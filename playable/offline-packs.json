@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "e6ce99773813ef2e",
+  "release": "3b0f128986a44f94",
   "maxPackBytes": 100663296,
   "coreBytes": 15515320,
   "core": [
@@ -615,17 +615,17 @@
     },
     {
       "id": "dino-run",
-      "bytes": 993045,
-      "totalBytes": 16508365,
+      "bytes": 1186405,
+      "totalBytes": 16701725,
       "files": [
         {
           "path": "assets/characters/darya/dino-run-v15/atlas.json",
-          "bytes": 14735,
-          "sha256": "cfe48e7d6f4967cfdf34ee2c3a0768c5781ee795dd0be13f31758a8247a10e59"
+          "bytes": 20781,
+          "sha256": "a943ce8fde6e46dc183f3ce1ec93039a1acea69661e9e5ee571dce922d3ee12c"
         },
         {
           "path": "assets/characters/darya/dino-run-v15/sprites.webp",
-          "bytes": 381374
+          "bytes": 568688
         },
         {
           "path": "assets/characters/uzudi/dino-run-v15/atlas.json",

@@ -17,14 +17,14 @@ SOURCE_COLUMNS = 4
 SOURCE_ROWS = 8
 
 
-def read_atlas(slug):
-    return json.loads((CHARACTERS / slug / f'{slug}-atlas-v15-mobile.json').read_text(encoding='utf-8'))
+def read_atlas(slug, version=15):
+    return json.loads((CHARACTERS / slug / f'{slug}-atlas-v{version}-mobile.json').read_text(encoding='utf-8'))
 
 
-def load_poses(source):
+def load_poses(source, rows=SOURCE_ROWS):
     with Image.open(source) as sheet:
-        if sheet.size != (SOURCE_COLUMNS * CELL, SOURCE_ROWS * CELL):
-            raise ValueError(f'{source}: expected {SOURCE_COLUMNS} columns and {SOURCE_ROWS} rows of {CELL}px cells')
+        if sheet.size != (SOURCE_COLUMNS * CELL, rows * CELL):
+            raise ValueError(f'{source}: expected {SOURCE_COLUMNS} columns and {rows} rows of {CELL}px cells')
         return [
             sheet.crop((x, y, x + CELL, y + CELL)).convert('RGBA')
             for y in range(0, sheet.height, CELL)
@@ -32,12 +32,13 @@ def load_poses(source):
         ]
 
 
-def inbetweens(poses):
-    return [
-        frame
-        for i, pose in enumerate(poses)
-        for frame in (pose, aligned_tween(pose, poses[(i + 1) % len(poses)], .5))
-    ]
+def inbetweens(poses, steps=2):
+    frames = []
+    for i, pose in enumerate(poses):
+        next_pose = poses[(i + 1) % len(poses)]
+        frames.append(pose)
+        frames.extend(aligned_tween(pose, next_pose, step / steps) for step in range(1, steps))
+    return frames
 
 
 def breathing(frame, pivot):
@@ -70,12 +71,25 @@ def runner_sequences(poses, pivot):
 def build(slug, reference):
     character = read_atlas(slug)
     pivot = reference['pivot']
-    timing = reference['sideViewAnimations']
+    timing = dict(reference['sideViewAnimations'])
     directory = CHARACTERS / slug
-    poses = load_poses(directory / 'source-v15/runner-poses.webp')
+    source = directory / 'source-v15'
+    poses = load_poses(source / 'runner-poses.webp')
+    sequences = runner_sequences(poses, pivot['y'])
+    if slug == 'darya':
+        sequences['run'] = inbetweens(load_poses(source / 'runner-zohre-gait.webp', rows=2), steps=4)
+        zohre = read_atlas('zohre', version=14)['animations']
+        run_count = len(sequences['run'])
+        for state in ('run', 'sprint', 'dash', 'skid'):
+            gait = zohre['sprint' if state == 'sprint' else 'run']
+            timing[state] = {
+                **timing[state],
+                'fps': round(gait['fps'] * run_count / len(gait['frames']), 6),
+                'loop': gait['loop'], 'cycleCount': gait['cycleCount'],
+            }
     cells, clips = {}, {}
-    for state, sequence in runner_sequences(poses, pivot['y']).items():
-        if len(sequence) != len(timing[state]['frames']):
+    for state, sequence in sequences.items():
+        if (slug != 'darya' or state != 'run') and len(sequence) != len(timing[state]['frames']):
             raise ValueError(f'{slug}/{state}: pose count differs from Arsal V15')
         by_direction = {}
         for direction in ('e', 'w'):

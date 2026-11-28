@@ -198,6 +198,7 @@ def validate_dino_run_pack(slug):
     directory = ROOT / slug / 'dino-run-v15'
     atlas = load(directory / 'atlas.json')
     reference = load(ROOT / 'arsal/arsal-atlas-v15-mobile.json')
+    zohre = load(ROOT / 'zohre/zohre-atlas-v14-mobile.json') if slug == 'darya' else None
     meta, clips = atlas['meta'], atlas['animations']
     sprite = directory / 'sprites.webp'
     assert (meta['slug'], meta['version'], meta['variant'], meta['image']) == (slug, 15, 'runner', sprite.name)
@@ -207,7 +208,8 @@ def validate_dino_run_pack(slug):
     with Image.open(sprite) as packed:
         image = packed.convert('RGBA')
     assert image.size == (meta['size']['w'], meta['size']['h'])
-    assert image.width * image.height * 4 == meta['decodedBytes'] <= 4 * 1024 ** 2
+    budget = 6 if zohre else 4
+    assert image.width * image.height * 4 == meta['decodedBytes'] <= budget * 1024 ** 2
     cell = meta['frameSize']['w']
     assert cell == meta['frameSize']['h'] == 96
     assert set(atlas['frames']) == {frame for clip in clips.values() for frame in names(clip)}
@@ -223,13 +225,32 @@ def validate_dino_run_pack(slug):
 
     core_states = ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide')
     for state in core_states:
-        clip, timing = clips[state], reference['sideViewAnimations'][state]
+        clip = clips[state]
         assert set(clip['framesByDirection']) == {'e', 'w'}
         east, west = (clip['framesByDirection'][direction] for direction in ('e', 'w'))
-        assert clip['frames'] == east and len(east) == len(west) == len(timing['frames'])
-        assert all(clip.get(key) == timing.get(key) for key in ('fps', 'loop', 'cycleCount'))
+        assert clip['frames'] == east and len(east) == len(west)
+        if zohre and state in ('run', 'sprint'):
+            timing = zohre['animations'][state]
+            assert len(east) == 32
+            assert all(clip[key] == timing[key] for key in ('loop', 'cycleCount'))
+            assert abs(len(east) / clip['fps'] - len(timing['frames']) / timing['fps']) < 1e-9
+            current, expected = (data['motion']['locomotionProfile'] for data in (atlas, zohre))
+            assert all(current[key] == expected[key] for key in ('phaseDriver', 'maxStrideHz'))
+            assert current['strideLengths'][state] == expected['strideLengths'][state]
+        else:
+            timing = reference['sideViewAnimations'][state]
+            assert len(east) == len(timing['frames'])
+            assert all(clip.get(key) == timing.get(key) for key in ('fps', 'loop', 'cycleCount'))
         for right, left in zip(east, west, strict=True):
             assert artwork[right].transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes() == artwork[left].tobytes()
+
+    if zohre:
+        with Image.open(directory.parent / 'source-v15/runner-zohre-gait.webp') as source:
+            poses = clips['run']['frames'][::4]
+            assert source.size == (4 * cell, 2 * cell) and len(poses) == 8
+            for i, name in enumerate(poses):
+                x, y = i % 4 * cell, i // 4 * cell
+                assert artwork[name].tobytes() == source.crop((x, y, x + cell, y + cell)).convert('RGBA').tobytes()
 
     standard = load(ROOT.parents[2] / 'resources/game/character-visual-standard-v2.json')
     ratio = standard['characters'][slug]['standingHeightRatios']['sideView']
@@ -245,12 +266,14 @@ def validate_dino_run_pack(slug):
                     assert (ground - top) / cell * runner['bodyHeight'] / ratio <= ceiling - 1, (slug, name)
                     assert right - left >= cell * .63 and abs(bottom - ground) <= 1, (slug, name)
                 else:
-                    assert abs(bottom - ground) <= (1 if index % 3 != 2 else 3), (slug, name)
+                    assert abs(bottom - ground) <= (1 if zohre or index % 3 != 2 else 3), (slug, name)
     for state in ('idle', 'walk', 'run', 'sprint'):
         heights = [bounds[name][3] - bounds[name][1] for name in clips[state]['frames']]
         assert .96 <= median(heights) / cell / ratio <= 1.05, (slug, state)
     assert artwork[clips['land']['frames'][-1]].tobytes() == artwork[clips['idle']['frames'][0]].tobytes()
-    print(f'{slug} Dino Run: two profiles, 12 distinct run poses each, Arsal timing and low obstacle clearance verified.')
+    reference_slug = 'Zohre' if zohre else 'Arsal'
+    print(f"{slug} Dino Run: {len(clips['run']['frames'])} distinct frames in each direction, "
+          f"{reference_slug} cadence and low obstacle clearance verified.")
 
 
 def validate_pishi():

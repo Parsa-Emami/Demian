@@ -17,6 +17,9 @@ const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
 const referenceFile = resolve(project, 'public/assets/characters/arsal/arsal-atlas-v15-mobile.json');
 const referenceRunner = JSON.parse(await readFile(referenceFile, 'utf8')).sideViewAnimations;
+const zohreRunner = character === 'darya'
+    ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/zohre/zohre-atlas-v14-mobile.json'), 'utf8')).animations
+    : null;
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
     '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json' };
 await mkdir(out, { recursive:true });
@@ -154,8 +157,11 @@ try {
             }));
         });
         for (const state of ['run', 'sprint']) {
-            const { frames, fps, cycleCount } = referenceRunner[state];
-            assert.deepEqual(runnerGaits[state], { frames: frames.length, fps, cycleCount });
+            const { frames, fps, cycleCount } = (zohreRunner ?? referenceRunner)[state];
+            const expectedFrames = zohreRunner ? 32 : frames.length;
+            assert.equal(runnerGaits[state].frames, expectedFrames);
+            assert.equal(runnerGaits[state].cycleCount, cycleCount);
+            assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - frames.length / fps) < 1e-9);
         }
         const runnerBodyScale = await visibleBodyScale(page, 'runner');
         assert.ok(runnerBodyScale.jumpRecoveryRatio >= .96 && runnerBodyScale.jumpRecoveryRatio <= 1.05);
@@ -173,7 +179,7 @@ try {
                 await page.evaluate(x => { window.demianGameApplication.activeGame.actor.forward.x = x; }, x);
                 await page.waitForFunction(direction => window.demianGameApplication.activeGame.avatar.direction === direction, direction);
                 await watchAtlasDraws(page, 'dino-run', ['run']);
-                await page.waitForFunction(count => window.atlasDraws.seen.size === count, referenceRunner.run.frames.length);
+                await page.waitForFunction(count => window.atlasDraws.seen.size === count, runnerGaits.run.frames);
                 const capture = await page.evaluate(() => window.atlasDraws.stop());
                 assertDrawnAtlas(capture);
                 assert.ok(capture.frames.every(name => name.startsWith(`side_run_${direction}_`)));
