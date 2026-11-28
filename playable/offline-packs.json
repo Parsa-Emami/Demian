@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "d0eec7769636eabd",
+  "release": "076482a6334dfc5d",
   "maxPackBytes": 100663296,
-  "coreBytes": 15574646,
+  "coreBytes": 15514961,
   "core": [
     {
       "path": "assets/characters/ainaz/ainaz-atlas-v14-lite.json",
@@ -76,8 +76,8 @@
     },
     {
       "path": "assets/characters/darya/darya-atlas-v15-lite.json",
-      "bytes": 65153,
-      "sha256": "951d378db39f41674e255f488b5a5c360b2b526907925ab53cec3058b57c4849"
+      "bytes": 64094,
+      "sha256": "eff798e1abb98ae2c409f2833c758869d97c0cff9f3ca3e30c6149c40021626e"
     },
     {
       "path": "assets/characters/darya/darya-preview-v15.png",
@@ -85,7 +85,7 @@
     },
     {
       "path": "assets/characters/darya/darya-spritesheet-v15-lite.webp",
-      "bytes": 685870
+      "bytes": 627244
     },
     {
       "path": "assets/characters/elaheh/elaheh-atlas-v14-lite.json",
@@ -500,7 +500,7 @@
     {
       "id": "open-world",
       "bytes": 1304725,
-      "totalBytes": 16879371,
+      "totalBytes": 16819686,
       "files": [
         {
           "path": "assets/companions/pishi/atlas.json",
@@ -616,7 +616,7 @@
     {
       "id": "dino-run",
       "bytes": 146129,
-      "totalBytes": 15720775,
+      "totalBytes": 15661090,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -642,7 +642,7 @@
     {
       "id": "after-hours",
       "bytes": 496647,
-      "totalBytes": 16071293,
+      "totalBytes": 16011608,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -693,7 +693,7 @@
     {
       "id": "cafe-rush",
       "bytes": 502259,
-      "totalBytes": 16076905,
+      "totalBytes": 16017220,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -749,7 +749,7 @@
     {
       "id": "cafe-critters",
       "bytes": 287965,
-      "totalBytes": 15862611,
+      "totalBytes": 15802926,
       "files": [
         {
           "path": "assets/companions/pishi/portrait.webp",
@@ -875,7 +875,7 @@
     {
       "id": "coffee-crash",
       "bytes": 168188,
-      "totalBytes": 15742834,
+      "totalBytes": 15683149,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -916,7 +916,7 @@
     {
       "id": "cafe-drift",
       "bytes": 22138,
-      "totalBytes": 15596784,
+      "totalBytes": 15537099,
       "files": [
         {
           "path": "build/assets/CafeCueAudio-CnkMuVoO.js",

@@ -251,5 +251,10 @@
       "e": ["e_launch", "~w_walk-a", "e_walk-pass-a", "~w_walk-pass-b", "e_walk-pass-a", "e_run-a", "e_run-float-b", "e_run-b", "e_run-float-b"],
       "se": ["se_walk-pass-a", "se_walk-pass-a", "se_run-b", "se_walk-pass-a", "se_run-b", "se_run-b", "se_run-float-a", "se_run-b", "se_run-float-b"]
     }
+  },
+  "runner_run": {
+    "source": "runner-run.webp",
+    "sha256": "004d4601d622d018e5cae439a0844fbad1116e9874418bedbead8140522cf23a",
+    "provenance": "OpenAI ImageGen sheet using shipped Darya V15 running art for identity and Arsal V15 Dino Run for gait. Each of the twelve poses was isolated and normalized with one shared scale and the common foot line."
   }
 }
