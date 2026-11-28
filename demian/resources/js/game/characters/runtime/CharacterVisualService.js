@@ -4,8 +4,10 @@ import {
     BUILTIN_CHARACTER_SLUGS,
     DEFAULT_ACTIVE_SLUG,
     builtinCharacterAssetPair,
+    dinoRunCharacterFiles,
     normalizeSpriteVariant,
     characterSpriteRevisionUrl,
+    resolveCharacterAssetUrl,
 } from '../CharacterVisualContract.js';
 import { orderedSpriteVariants, characterRuntimeVariants, CHARACTER_ASSET_TIMEOUT_MS } from './CharacterRuntimePolicy.js';
 import {
@@ -105,7 +107,8 @@ export default class CharacterVisualService {
         return player ? variants.active : variants.npc;
     }
 
-    async loadPack(slug, preferredVariant = this.runtimeVariant({ player: true }), { background = false, speculative = false } = {}) {
+    async loadPack(slug, preferredVariant = this.runtimeVariant({ player: true }),
+        { background = false, speculative = false, sideView = false } = {}) {
         if (this.disposed) throw new Error('Sprite service disposed');
         const normalizedSlug = BUILTIN_CHARACTER_SLUGS.includes(slug) ? slug : this.activeSlug;
         // A downloaded offline pack deliberately contains the small lite art.
@@ -121,6 +124,7 @@ export default class CharacterVisualService {
         // variants: the explicit game launch retains the normal fallback chain.
         const candidates = orderedSpriteVariants(economicalNetwork
             ? 'lite' : normalizeSpriteVariant(preferredVariant));
+        if (sideView && dinoRunCharacterFiles(normalizedSlug)) candidates.unshift('runner');
         const variants = speculative ? candidates.slice(0, 1) : candidates;
         let lastError = null;
 
@@ -247,7 +251,11 @@ export default class CharacterVisualService {
 
     async loadPair(slug, variant, { signal = null, background = false } = {}) {
         if (this.disposed || signal?.aborted) throw abortedError();
-        const pair = builtinCharacterAssetPair(slug, variant);
+        const runner = variant === 'runner' ? dinoRunCharacterFiles(slug) : null;
+        const pair = runner ? {
+            atlasUrl: resolveCharacterAssetUrl(runner.atlas),
+            spriteUrl: resolveCharacterAssetUrl(runner.sprite),
+        } : builtinCharacterAssetPair(slug, variant);
         const controller = new AbortController();
         const onAbort = () => controller.abort();
         signal?.addEventListener('abort', onAbort, { once: true });
@@ -282,14 +290,13 @@ export default class CharacterVisualService {
             // this one format change; never trust arbitrary atlas URL paths.
             const expected = pair.spriteUrl.split(/[?#]/, 1)[0].split('/').pop();
             const declared = atlas?.meta?.image;
-            const format = declared === expected ? 'png'
-                : declared === expected?.replace(/\.png$/, '.webp') ? 'webp' : null;
-            if (!format) {
+            const optimized = expected.endsWith('.png') && declared === expected.replace(/\.png$/, '.webp');
+            if (declared !== expected && !optimized) {
                 const error = new Error('Atlas sprite path mismatch for ' + slug + '/' + variant);
                 error.code = 'ASSET_INTEGRITY';
                 throw error;
             }
-            const spriteSource = format === 'webp'
+            const spriteSource = optimized
                 ? pair.spriteUrl.replace(/\.png(?=[?#]|$)/, '.webp') : pair.spriteUrl;
             const spriteUrl = characterSpriteRevisionUrl(spriteSource, atlas);
             const image = await this.loadImage(spriteUrl, controller.signal, { background, variant });
@@ -369,7 +376,9 @@ export default class CharacterVisualService {
     async createCanvasAvatar(actorId, { player = false, index = 0, variant = null, background = false, sideView = false } = {}) {
         const slug = this.resolveSlug(actorId, { player, index });
         const target = variant ?? this.runtimeVariant({ player });
-        const pack = await this.loadPack(slug, variant ?? (player ? 'lite' : target), { background });
+        const options = { background };
+        if (sideView) options.sideView = true;
+        const pack = await this.loadPack(slug, variant ?? (player ? 'lite' : target), options);
         const avatar = new CanvasCharacterAvatar({
             slug,
             image: pack.image,
@@ -377,7 +386,9 @@ export default class CharacterVisualService {
             player,
             sideView,
         });
-        if (player && variant === null && target !== pack.variant) this.canvasHydrator.stage(avatar, target);
+        if (player && variant === null && pack.variant !== 'runner' && target !== pack.variant) {
+            this.canvasHydrator.stage(avatar, target);
+        }
         return avatar;
     }
 

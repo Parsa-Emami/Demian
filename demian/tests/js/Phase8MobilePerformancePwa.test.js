@@ -5,7 +5,9 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'nod
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildOfflinePackManifest, OFFLINE_HASH_MAX_BYTES, OFFLINE_GAME_IDS } from '../../tools/offline_pack_manifest.mjs';
-import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import {
+    BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
+} from '../../resources/js/game/characters/CharacterVisualContract.js';
 import TouchQaTracker from '../../resources/js/game/performance/TouchQaTracker.js';
 import { evaluateDeviceQaTargets } from '../../resources/js/game/performance/DeviceQaTargets.js';
 import RuntimeSoakProfiler from '../../resources/js/game/performance/RuntimeSoakProfiler.js';
@@ -37,6 +39,9 @@ function fixture(t) {
         write(base+'-atlas-v'+version+'-lite.json');
         write(base+'-spritesheet-v'+version+'-lite.png');
     }
+    for (const slug of DINO_RUN_CHARACTER_SLUGS) {
+        for (const path of Object.values(dinoRunCharacterFiles(slug))) write(path);
+    }
     return {root,write};
 }
 test('F8-01/02/07/09 PWA manifest hashes small executable assets, not large textures', t=>{
@@ -54,6 +59,13 @@ test('F8-01/02/07/09 PWA manifest hashes small executable assets, not large text
     assert.match(js.sha256,/^[a-f0-9]{64}$/);
     const sprite=manifest.core.find(row=>row.path.endsWith('lite.png'));
     assert.equal(sprite.sha256,undefined,'no second decoded texture copy for hashing');
+    const dinoRun = manifest.games.find(game => game.id === 'dino-run');
+    for (const slug of DINO_RUN_CHARACTER_SLUGS) {
+        const { atlas, sprite } = dinoRunCharacterFiles(slug);
+        assert.ok(dinoRun.files.find(row => row.path === atlas)?.sha256);
+        assert.ok(dinoRun.files.some(row => row.path === sprite));
+        assert.ok(manifest.core.every(row => row.path !== atlas && row.path !== sprite));
+    }
     const huge=Buffer.alloc(OFFLINE_HASH_MAX_BYTES+1,42);
     write('assets/environments/demian-fbx/floorplan-detail.webp',huge);
     const larger=buildOfflinePackManifest({

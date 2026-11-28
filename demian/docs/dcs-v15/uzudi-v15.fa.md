@@ -9,7 +9,7 @@
 | After Hours و Café Rush | نمایش فریم‌های اطلس نسخهٔ ۱۵ برای آواتار انتخاب‌شده |
 | Café Critters، Coffee Crash و Café Drift | حفظ انتخاب اوزودی هنگام ورود و جابه‌جایی بین بازی‌ها |
 
-شیت هشت‌جهته ۱۱۲ پوز پایه، ۱۶ پوز تماس دست و زانو و هشت پوز اختصاصی سرخوردن دارد. راه‌رفتن و دویدن در هر جهت ۱۲ فریم زمانی دارند. نسخه‌های Lite و Runtime هشت تصویر متمایز از همان چرخه را در ۱۲ جایگاه زمانی نمایش می‌دهند. خزیدن در هر جهت چهار فریم دارد. در Dino Run، پوزهای نمای بغل پرش و فرود و فریم‌های اسلاید از طرح پیشین خود اوزودی آمده‌اند.
+شیت هشت‌جهته ۱۱۲ پوز پایه، ۱۶ پوز تماس دست و زانو و هشت پوز اختصاصی سرخوردن دارد. راه‌رفتن و دویدن در هر جهت ۱۲ فریم زمانی دارند. نسخه‌های Lite و Runtime هشت تصویر متمایز از همان چرخه را در ۱۲ جایگاه زمانی نمایش می‌دهند. خزیدن در هر جهت چهار فریم دارد. ایستادن، راه‌رفتن، دویدن، پرش، فرود و اسلاید Dino Run از اطلس اختصاصی نمای بغل پخش می‌شوند. [منبع و مشخصات اطلس Dino Run](dino-run-darya-uzudi.fa.md)
 
 ## بازسازی و بررسی
 
@@ -18,6 +18,7 @@
 ```bash
 python3 -m pip install -r tools/requirements-character-art.txt
 npm run build:uzudi:v15
+python3 tools/build_dino_run_character_packs.py --characters uzudi
 npm run validate:character-art
 npm run build:static
 DEMIAN_QA_SITE=_site npm run test:uzudi:browser

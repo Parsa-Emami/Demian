@@ -2,7 +2,9 @@
 import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
+import {
+    BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
+} from '../resources/js/game/characters/CharacterVisualContract.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 
 export const OFFLINE_GAME_IDS = Object.freeze([
@@ -157,7 +159,10 @@ export function buildOfflinePackManifest({ release, entry, releaseId, viteManife
     // preview remains playable when optional high-resolution tiles are absent.
     const extras = {
         'open-world': [...smallTiles, 'assets/companions/pishi/atlas.json', 'assets/companions/pishi/pishi.webp'],
-        'dino-run': ['assets/environments/demian-fbx/floorplan.webp'],
+        'dino-run': [
+            'assets/environments/demian-fbx/floorplan.webp',
+            ...DINO_RUN_CHARACTER_SLUGS.flatMap(slug => Object.values(dinoRunCharacterFiles(slug))),
+        ],
         'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-critters': [...smallTiles, 'assets/companions/pishi/portrait.webp'],

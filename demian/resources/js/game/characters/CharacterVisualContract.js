@@ -140,6 +140,14 @@ export function builtinCharacterAssetPair(slug, variant = 'mobile', baseUrl = gl
     });
 }
 
+export const DINO_RUN_CHARACTER_SLUGS = Object.freeze(['darya', 'uzudi']);
+
+export function dinoRunCharacterFiles(slug) {
+    if (!DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
+    const directory = 'assets/characters/' + slug + '/dino-run-v15';
+    return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
+}
+
 export function builtinCharacterPreviewUrl(slug, baseUrl = globalThis.document?.baseURI) {
     return resolveCharacterAssetUrl(`assets/characters/${slug}/${slug}-preview-v${characterPackVersion(slug)}.png`, baseUrl);
 }

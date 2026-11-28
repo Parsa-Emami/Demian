@@ -4,7 +4,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, truncateSync, readFileSy
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { buildOfflinePackManifest, splitOfflineModules, OFFLINE_GAME_IDS, OFFLINE_MAX_PACK_BYTES } from '../../../tools/offline_pack_manifest.mjs';
-import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../../resources/js/game/characters/CharacterVisualContract.js';
+import {
+    BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
+} from '../../../resources/js/game/characters/CharacterVisualContract.js';
 import { sendPwaMessage } from '../helpers/PwaWorkerClient.js';
 
 const entry = { file: 'assets/app-test.js', css: ['assets/app-test.css'] };
@@ -41,6 +43,9 @@ function fixture() {
         write(base + '-preview-v' + v + '.png');
         write(base + '-atlas-v' + v + '-lite.json');
         write(base + '-spritesheet-v' + v + '-lite.png');
+    }
+    for (const slug of DINO_RUN_CHARACTER_SLUGS) {
+        for (const path of Object.values(dinoRunCharacterFiles(slug))) write(path);
     }
     return { root, write };
 }

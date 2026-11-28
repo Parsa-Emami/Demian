@@ -194,6 +194,65 @@ def validate_character(slug, entry):
     print(f'{slug} V15: six variants, eight distinct directional views, stable pivots, runner slide and decoded budgets verified.')
 
 
+def validate_dino_run_pack(slug):
+    directory = ROOT / slug / 'dino-run-v15'
+    atlas = load(directory / 'atlas.json')
+    reference = load(ROOT / 'arsal/arsal-atlas-v15-mobile.json')
+    meta, clips = atlas['meta'], atlas['animations']
+    sprite = directory / 'sprites.webp'
+    assert (meta['slug'], meta['version'], meta['variant'], meta['image']) == (slug, 15, 'runner', sprite.name)
+    assert meta['imageRevision'] == hashlib.sha256(sprite.read_bytes()).hexdigest()
+    assert atlas['pivot'] == reference['pivot'] and atlas['motion'] == reference['motion']
+    assert atlas['render']['physicsOwnsJumpHeight'] and atlas['render']['lockBodyScale']
+    with Image.open(sprite) as packed:
+        image = packed.convert('RGBA')
+    assert image.size == (meta['size']['w'], meta['size']['h'])
+    assert image.width * image.height * 4 == meta['decodedBytes'] <= 4 * 1024 ** 2
+    cell = meta['frameSize']['w']
+    assert cell == meta['frameSize']['h'] == 96
+    assert set(atlas['frames']) == {frame for clip in clips.values() for frame in names(clip)}
+    artwork, bounds = {}, {}
+    for name, spec in atlas['frames'].items():
+        x, y, w, h = (spec[key] for key in ('x', 'y', 'w', 'h'))
+        assert w == h == cell and x % cell == y % cell == 0
+        assert 0 <= x <= image.width - cell and 0 <= y <= image.height - cell
+        frame = image.crop((x, y, x + cell, y + cell))
+        left, top, right, bottom = frame.getchannel('A').point(lambda value: 255 if value > 32 else 0).getbbox()
+        assert left > 0 and top > 0 and right < cell and bottom < cell, (slug, name)
+        artwork[name], bounds[name] = frame, (left, top, right, bottom)
+
+    core_states = ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide')
+    for state in core_states:
+        clip, timing = clips[state], reference['sideViewAnimations'][state]
+        assert set(clip['framesByDirection']) == {'e', 'w'}
+        east, west = (clip['framesByDirection'][direction] for direction in ('e', 'w'))
+        assert clip['frames'] == east and len(east) == len(west) == len(timing['frames'])
+        assert all(clip.get(key) == timing.get(key) for key in ('fps', 'loop', 'cycleCount'))
+        for right, left in zip(east, west, strict=True):
+            assert artwork[right].transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes() == artwork[left].tobytes()
+
+    standard = load(ROOT.parents[2] / 'resources/game/character-visual-standard-v2.json')
+    ratio = standard['characters'][slug]['standingHeightRatios']['sideView']
+    runner = load(ROOT.parents[2] / 'resources/game/runner-rules.json')
+    ceiling = min(item['y'] for item in runner['obstacleCatalog'] if item['y'] > 0)
+    ground = round(cell * atlas['pivot']['y'])
+    for state in ('run', 'sprint', 'slide'):
+        for direction, sequence in clips[state]['framesByDirection'].items():
+            assert len({artwork[name].tobytes() for name in sequence}) == len(sequence), (slug, state, direction)
+            for index, name in enumerate(sequence):
+                left, top, right, bottom = bounds[name]
+                if state == 'slide':
+                    assert (ground - top) / cell * runner['bodyHeight'] / ratio <= ceiling - 1, (slug, name)
+                    assert right - left >= cell * .63 and abs(bottom - ground) <= 1, (slug, name)
+                else:
+                    assert abs(bottom - ground) <= (1 if index % 3 != 2 else 3), (slug, name)
+    for state in ('idle', 'walk', 'run', 'sprint'):
+        heights = [bounds[name][3] - bounds[name][1] for name in clips[state]['frames']]
+        assert .96 <= median(heights) / cell / ratio <= 1.05, (slug, state)
+    assert artwork[clips['land']['frames'][-1]].tobytes() == artwork[clips['idle']['frames'][0]].tobytes()
+    print(f'{slug} Dino Run: two profiles, 12 distinct run poses each, Arsal timing and low obstacle clearance verified.')
+
+
 def validate_pishi():
     directory = ROOT.parent / 'companions/pishi'
     atlas = load(directory / 'atlas.json')
@@ -216,6 +275,8 @@ def main():
     args = parser.parse_args()
     for slug in args.characters:
         validate_character(slug, roster[slug])
+        if slug in ('darya', 'uzudi'):
+            validate_dino_run_pack(slug)
     if 'darya' in args.characters:
         validate_pishi()
 

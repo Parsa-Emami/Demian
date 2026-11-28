@@ -143,6 +143,9 @@ try {
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', {seed:127}));
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.model?.status === 'ready');
         assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.avatar.slug), character);
+        if (character !== 'arsal') {
+            assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.avatar.atlas.meta.variant), 'runner');
+        }
         const runnerGaits = await page.evaluate(() => {
             const { animations } = window.demianGameApplication.activeGame.avatar.animator;
             return Object.fromEntries(['run', 'sprint'].map(state => {
@@ -165,7 +168,7 @@ try {
         await page.evaluate(() => { const model = window.demianGameApplication.activeGame.model; model.spawnIn = 999; model.obstacles = []; });
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y === 0);
         const runnerDraws = {};
-        if (character === 'darya') {
+        if (character !== 'arsal') {
             for (const [direction, x] of [['e', 1], ['w', -1]]) {
                 await page.evaluate(x => { window.demianGameApplication.activeGame.actor.forward.x = x; }, x);
                 await page.waitForFunction(direction => window.demianGameApplication.activeGame.avatar.direction === direction, direction);
@@ -219,6 +222,7 @@ try {
         });
         assert.equal(pack.actualRevision, pack.expectedRevision);
         assert.equal(pack.version, 15);
+        if (character !== 'arsal') assert.equal(pack.variant, 'runner');
         assert.match(await page.evaluate(() => window.demianGameApplication.activeGame.avatar.animator.currentFrameName()), /^side_slide_e_/);
         await page.screenshot({path:resolve(screenshots, `${character}-slide-${width}.png`)});
         if (touch) await touch.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});

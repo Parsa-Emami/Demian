@@ -47,7 +47,7 @@ export default class DinoRunGame extends BaseGame {
             if (this.context !== context || this.disposed || generation !== this.attackerGeneration) return;
             for (const slug of attackers) {
                 void context.services.characterVisuals.createCanvasAvatar(slug,
-                    { variant: 'lite', background: true }).then(base => {
+                    { variant: 'lite', background: true, sideView: true }).then(base => {
                     if (this.context !== context || this.disposed || generation !== this.attackerGeneration) return;
                     for (const response of ['jump', 'duck']) {
                         this.attackAvatars.set(`${slug}:${response}`, new CanvasCharacterAvatar({

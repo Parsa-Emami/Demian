@@ -28,3 +28,21 @@ test('a timeout that already fired rejects immediately rather than leaving the i
         await assert.rejects(service.loadImage('broken.png', controller.signal), /aborted/);
     } finally { globalThis.Image = original; }
 });
+
+test('Dino Run selects its side-view pack and keeps the normal lite pack available for fallback', async t => {
+    const service = new CharacterVisualService({ storage: null });
+    t.after(() => service.dispose());
+    const requests = [];
+    service.loadPair = async (slug, variant) => {
+        requests.push([slug, variant]);
+        if (slug === 'uzudi' && variant === 'runner') throw new Error('missing runner art');
+        return { slug, variant, image: { width: 960, height: 960 }, atlas: { meta: { variant } } };
+    };
+    assert.equal((await service.loadPack('darya', 'lite', { sideView: true })).variant, 'runner');
+    assert.equal((await service.loadPack('darya', 'lite')).variant, 'lite');
+    assert.equal((await service.loadPack('uzudi', 'lite', { sideView: true })).variant, 'lite');
+    assert.equal((await service.loadPack('arsal', 'lite', { sideView: true })).variant, 'lite');
+    assert.deepEqual(requests, [
+        ['darya', 'runner'], ['darya', 'lite'], ['uzudi', 'runner'], ['uzudi', 'lite'], ['arsal', 'lite'],
+    ]);
+});
