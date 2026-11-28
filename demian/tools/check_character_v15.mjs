@@ -164,6 +164,22 @@ try {
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.status === 'running');
         await page.evaluate(() => { const model = window.demianGameApplication.activeGame.model; model.spawnIn = 999; model.obstacles = []; });
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y === 0);
+        const runnerDraws = {};
+        if (character === 'darya') {
+            for (const [direction, x] of [['e', 1], ['w', -1]]) {
+                await page.evaluate(x => { window.demianGameApplication.activeGame.actor.forward.x = x; }, x);
+                await page.waitForFunction(direction => window.demianGameApplication.activeGame.avatar.direction === direction, direction);
+                await watchAtlasDraws(page, 'dino-run', ['run']);
+                await page.waitForFunction(count => window.atlasDraws.seen.size === count, referenceRunner.run.frames.length);
+                const capture = await page.evaluate(() => window.atlasDraws.stop());
+                assertDrawnAtlas(capture);
+                assert.ok(capture.frames.every(name => name.startsWith(`side_run_${direction}_`)));
+                runnerDraws[direction] = capture;
+            }
+            await page.evaluate(() => { window.demianGameApplication.activeGame.actor.forward.x = 1; });
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.avatar.direction === 'e');
+            await page.screenshot({ path:resolve(screenshots, `${character}-runner-gait-${width}.png`) });
+        }
         if (mobile) await page.locator('.runner-controls__jump').tap();
         else await page.keyboard.down('Space');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y > 8);
@@ -392,7 +408,7 @@ try {
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
-            companion,runnerGaits,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,errors,failures});
+            companion,runnerGaits,runnerDraws,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);
     }

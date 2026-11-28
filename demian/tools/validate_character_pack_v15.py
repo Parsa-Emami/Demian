@@ -116,11 +116,18 @@ def validate(slug, variant, cell, target):
             }, (slug, variant, state, 'runner directions')
         for state in ('run', 'sprint'):
             clip = side[state]
-            for sequence in clip['framesByDirection'].values():
-                cycle = len(sequence) // clip['cycleCount']
-                first = [rect(name) for name in sequence[:cycle]]
-                assert len(set(first)) == cycle
-                assert [rect(name) for name in sequence] == first * clip['cycleCount']
+            for direction, sequence in clip['framesByDirection'].items():
+                bounds = [rect(name) for name in sequence]
+                if slug == 'darya':
+                    assert len({pixels[box] for box in bounds}) == len(sequence), (variant, state, direction)
+                    measured = [measures[box] for box in bounds]
+                    assert max(abs(frame['ground_offset_cell']) for frame in measured) <= .055, (variant, state, direction)
+                    for index in range(0, len(sequence), 3):
+                        assert abs(measured[index]['ground_offset_cell']) <= .025, (variant, state, direction, index)
+                else:
+                    cycle = len(sequence) // clip['cycleCount']
+                    assert len(set(bounds[:cycle])) == cycle
+                    assert bounds == bounds[:cycle] * clip['cycleCount']
     if slug == 'darya':
         with Image.open(ROOT / 'arsal' / reference_atlas['meta']['image']) as reference_image:
             reference_idle = reference_atlas['animations']['idle']['framesByDirection']

@@ -330,15 +330,40 @@ def use_reference_runner_gait(slug, side, art, reference, layout):
             repeat = [f'{name}_{cycle + 1}' for name in sequence]
             aliases.update(zip(repeat, sequence))
             by_direction[direction].extend(repeat)
+    set_reference_runner_timing(slug, side, reference, by_direction)
+    return aliases
+
+
+def set_reference_runner_timing(slug, side, reference, by_direction):
+    cycles = reference['run']['cycleCount']
     for state in ('run', 'sprint'):
         timing = reference[state]
-        if len(timing['frames']) != len(phases) * cycles or timing['cycleCount'] != cycles:
+        if timing['cycleCount'] != cycles or any(len(sequence) != len(timing['frames']) for sequence in by_direction.values()):
             raise ValueError(f'{slug}/{state}: Arsal runner timing no longer matches the authored gait')
         side[state] = {'frames': by_direction['e'], 'framesByDirection': by_direction,
                        'fps': timing['fps'], 'loop': timing['loop'], 'cycleCount': cycles}
     for state in ('skid', 'dash'):
         side[state] = {**side['run'], 'sharedFrameSource': 'run'}
-    return aliases
+
+
+def build_darya_runner_gait(source, layout, art, side, reference):
+    spec = layout['runner_run']
+    path = source / spec['source']
+    if hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
+        raise ValueError(f'{path}: runner artwork revision differs from layout')
+    cell = layout['cell']
+    count = len(reference['run']['frames'])
+    by_direction = {'e': [], 'w': []}
+    with Image.open(path) as image:
+        if image.size != (count * cell, cell):
+            raise ValueError(f'{path}: expected {count} normalized running poses')
+        for index in range(count):
+            east = image.crop((index * cell, 0, (index + 1) * cell, cell)).convert('RGBA')
+            for direction, frame in (('e', east), ('w', east.transpose(Image.Transpose.FLIP_LEFT_RIGHT))):
+                name = f'side_run_{direction}_{index:03d}'
+                art[name] = frame
+                by_direction[direction].append(name)
+    set_reference_runner_timing('darya', side, reference, by_direction)
 
 
 def build_uzudi_runner_slide(directory, layout, art, side):
@@ -502,13 +527,14 @@ def build(slug):
     runner_aliases = {}
     if slug in ('darya', 'uzudi'):
         reference = read_json(CHARACTERS / 'arsal/arsal-atlas-v15-mobile.json')['sideViewAnimations']
+    if slug == 'uzudi':
         runner_aliases = use_reference_runner_gait(slug, side, art, reference, layout)
-    if slug == 'darya':
+        build_uzudi_runner_slide(directory, layout, art, side)
+    elif slug == 'darya':
+        build_darya_runner_gait(source, layout, art, side, reference)
         separate_darya_runner_art(directory, layout, art, side)
         build_darya_runner_slide(source, layout, art, side)
         build_pishi(cats, layout)
-    if slug == 'uzudi':
-        build_uzudi_runner_slide(directory, layout, art, side)
     targets = {variant: build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, runner_aliases)
                for variant, cell in VARIANTS.items()}
     art['world_s_idle'].resize((224, 224), Image.Resampling.LANCZOS).save(
@@ -529,6 +555,7 @@ def build(slug):
         **({'side_view_run_art': 'V15', 'side_view_run_timing_reference': 'arsal',
             'side_view_slide_art': 'V15 contour reconstruction' if slug == 'darya' else 'V14 folded-wing poses'}
            if slug in ('darya', 'uzudi') else {}),
+        **({'side_view_run_source': layout['runner_run']['source']} if slug == 'darya' else {}),
         'states': {name: {key: clip[key] for key in ('fps', 'loop') } |
                    {'frames': len(clip['frames'])} for name, clip in animations.items()},
     })

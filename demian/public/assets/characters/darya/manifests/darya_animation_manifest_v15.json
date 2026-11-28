@@ -17,6 +17,7 @@
   "side_view_run_art": "V15",
   "side_view_run_timing_reference": "arsal",
   "side_view_slide_art": "V15 contour reconstruction",
+  "side_view_run_source": "runner-run.webp",
   "states": {
     "idle": {
       "fps": 4,
