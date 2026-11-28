@@ -36,8 +36,8 @@
       "slug": "uzudi",
       "is_builtin": true,
       "is_active": false,
-      "sprite_url": "assets/characters/uzudi/uzudi-spritesheet-v14-mobile.png",
-      "atlas_url": "assets/characters/uzudi/uzudi-atlas-v14-mobile.json",
+      "sprite_url": "assets/characters/uzudi/uzudi-spritesheet-v15-mobile.png",
+      "atlas_url": "assets/characters/uzudi/uzudi-atlas-v15-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,

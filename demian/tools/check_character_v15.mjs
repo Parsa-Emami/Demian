@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { characterReferenceBodyHeightRatio } from '../resources/js/game/characters/CharacterVisualContract.js';
 
 const character = process.argv[2] ?? 'arsal';
-assert.ok(['arsal', 'darya'].includes(character));
+assert.ok(['arsal', 'darya', 'uzudi'].includes(character));
+const checksLowSlide = character !== 'arsal';
 const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
@@ -179,17 +180,16 @@ try {
         } else await page.keyboard.down('ArrowDown');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.avatar.state === 'slide');
         await watchAtlasDraws(page, 'dino-run', ['slide']);
-        if (character === 'darya') await page.waitForFunction(() => window.atlasDraws.seen.size === 8);
+        if (checksLowSlide) await page.waitForFunction(() => window.atlasDraws.seen.size === 8);
         await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
         const slideDraw = await page.evaluate(() => window.atlasDraws.stop());
         assertDrawnAtlas(slideDraw);
-        await page.evaluate(character => {
-            const low = character === 'darya';
+        await page.evaluate(low => {
             window.demianGameApplication.activeGame.model.obstacles = [
                 { id: 1, type: 'bird', appearance: low ? 'serving-tray' : 'pendant',
                     x: 116, previousX: 116, y: low ? 42 : 46, w: 58, h: 22, scored: false },
             ];
-        }, character);
+        }, checksLowSlide);
         await page.waitForFunction(() => {
             const { model } = window.demianGameApplication.activeGame;
             return model.status === 'over' || model.passed > 0;
@@ -333,6 +333,24 @@ try {
             await worldTouch.detach();
         }
 
+        let worldSlideDraw;
+        if (character === 'uzudi') {
+            await page.waitForFunction(() => {
+                const actor = window.demianGameApplication.characterManager.activeEntity;
+                return actor.grounded && actor.stateLock <= 0;
+            });
+            await watchAtlasDraws(page, 'open-world', ['slide']);
+            if (mobile) {
+                const button = page.locator('[data-control-surface="world"] [data-input-press="slide"]');
+                if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
+                await press(button);
+            } else await page.keyboard.press('g');
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.endsWith('_slide-glide')));
+            worldSlideDraw = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(worldSlideDraw);
+            await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
+        }
+
         if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
         else await page.keyboard.down('Space');
         await page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
@@ -374,7 +392,7 @@ try {
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
-            companion,runnerGaits,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,errors,failures});
+            companion,runnerGaits,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);
     }

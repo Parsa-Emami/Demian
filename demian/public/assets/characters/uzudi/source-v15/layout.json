@@ -1,0 +1,147 @@
+{
+  "character": "uzudi",
+  "version": 15,
+  "source": "poses.webp",
+  "source_sha256": "3fa4fe8d02cd6940667cf9412fbad031bcfa4cdb207a268bb68064246e234e12",
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "poses": [
+    "walk-a",
+    "walk-pass-a",
+    "walk-b",
+    "walk-pass-b",
+    "idle",
+    "run-a",
+    "run-float-a",
+    "impact",
+    "launch",
+    "tuck",
+    "descend",
+    "greet",
+    "run-b",
+    "run-float-b"
+  ],
+  "crawl": {
+    "source": "crawl.webp",
+    "sha256": "6df62c25ec0bb17af7ad005cc9f22c2854029061b74c1f40f9ca046bac67b5ac",
+    "art": "Two low hand-and-knee contact poses in each direction with folded wings."
+  },
+  "provenance": {
+    "generated_with": "OpenAI ImageGen",
+    "identity_reference": "../source-v14/master.png",
+    "motion_reference": "../../arsal/source-v15/layout.json",
+    "inputs": {
+      "idle": {
+        "sha256": "78aab7d901f6d04bd227b20f1328819a692a11eb5deb297cfa8e9441c5ee002f",
+        "source": "../source-v14/master.png",
+        "scale": 0.675141,
+        "southwest": "Mirrored to correct the front diagonal facing in the original turnaround."
+      },
+      "walk-cardinal": {
+        "sha256": "7297a763d970909574583fb812d56de1188096ea4dbe6ba3c99412fee5ca721a",
+        "size": [
+          1254,
+          1254
+        ],
+        "scale": 0.414545
+      },
+      "walk-diagonal": {
+        "sha256": "5ab37099f9286de704089f9066e802f1d1676e1ae453eb8ee8d6f018c0870545",
+        "size": [
+          1254,
+          1254
+        ],
+        "scale": 0.425373
+      },
+      "run-cardinal": {
+        "sha256": "9047a9375de0ba7719b5d061c7ebfbc120221939a479c91423e424fa42ddb655",
+        "size": [
+          1254,
+          1254
+        ],
+        "scale": 0.428016
+      },
+      "run-diagonal": {
+        "sha256": "56c94ff1cb097b469a00a17f01e9dba4ea4fa3272b672c1cbdfca11a9deeda2f",
+        "size": [
+          1254,
+          1254
+        ],
+        "scale": 0.438247
+      },
+      "air-cardinal": {
+        "sha256": "1fbfa4bf6ae1b8c48cbbdf9cf3da6ca5538c9673fa72b1a40181ec0a07551305",
+        "size": [
+          1254,
+          1254
+        ],
+        "scale": 0.417391
+      },
+      "air-diagonal": {
+        "sha256": "13e63342fae7211ae92e0f2416add2a60864def72cacab743b639d3c4c3b689a",
+        "size": [
+          1254,
+          1254
+        ],
+        "scale": 0.433409
+      },
+      "crawl-cardinal": {
+        "sha256": "342019927167dd3875e26a790221b619e0cf6f4965504dff71e59f95126a9d35",
+        "size": [
+          1448,
+          1086
+        ],
+        "scale": 0.334286
+      },
+      "crawl-diagonal": {
+        "sha256": "956f44d90ffbe7fa4242d84ddbb6fc0cc242e8ace761e2250c441a9eb53bd648",
+        "size": [
+          1448,
+          1086
+        ],
+        "scale": 0.349254
+      },
+      "world-slide": {
+        "sha256": "6c0b7423b5647e48975c5091cd97252cd92fcded3f44cd57269bb2454ad4653d",
+        "size": [
+          1774,
+          887
+        ],
+        "scale": 0.268908,
+        "southwest": "Mirrored to correct the front diagonal facing."
+      }
+    },
+    "normalization": "Extracted each subject by alpha. Used uniform scale across each source sheet, centered the torso, and aligned ground contacts to the shared foot pivot."
+  },
+  "standing_height_ratio": 0.74653,
+  "world_slide": {
+    "source": "slide.webp",
+    "sha256": "eb536fdecb55d64ce61679dbcd18ad40215741110473d36da08a77ef3117f696"
+  },
+  "runner_slide": {
+    "source": "../uzudi-atlas-v14-desktop.json",
+    "legacy_frame_indices": [
+      0,
+      6,
+      10,
+      12,
+      36,
+      43,
+      49,
+      55
+    ]
+  }
+}

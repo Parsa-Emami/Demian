@@ -8,9 +8,9 @@
   ],
   "candidates": 78,
   "converted": 71,
-  "inputBytes": 127491853,
-  "outputBytes": 103833736,
-  "savedBytes": 23658117,
+  "inputBytes": 125832640,
+  "outputBytes": 102259366,
+  "savedBytes": 23573274,
   "skippedBytes": 2144878,
   "entries": [
     {
@@ -59,22 +59,22 @@
       "slug": "uzudi",
       "variant": "lite",
       "format": "webp",
-      "inputBytes": 942465,
-      "outputBytes": 763044
+      "inputBytes": 984658,
+      "outputBytes": 738534
     },
     {
       "slug": "uzudi",
       "variant": "runtime",
       "format": "webp",
-      "inputBytes": 2530383,
-      "outputBytes": 2047354
+      "inputBytes": 2389897,
+      "outputBytes": 1898182
     },
     {
       "slug": "uzudi",
       "variant": "detail",
       "format": "webp",
-      "inputBytes": 6958068,
-      "outputBytes": 5575466
+      "inputBytes": 5397148,
+      "outputBytes": 4174778
     },
     {
       "slug": "tiam",
@@ -560,5 +560,5 @@
       "outputBytes": 668300
     }
   ],
-  "savingsFraction": 0.18557
+  "savingsFraction": 0.18734
 }

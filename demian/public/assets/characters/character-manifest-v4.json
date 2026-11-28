@@ -42,7 +42,7 @@
       "display_name": "UZUDI / اوزودی",
       "production_status": "gold_standard_production",
       "is_default_active": false,
-      "pack_version": 14,
+      "pack_version": 15,
       "locomotion_style": "wing-assisted",
       "manifest": "uzudi/manifests/character_manifest_v4.json",
       "has_shipped_assets": true,
@@ -364,7 +364,7 @@
   ],
   "master_motion": {
     "version": "master-motion-v1",
-    "source_sha256": "a44db02ea9d35631cc3b01c2af580763c7db994586908cc620d18d944f29d058",
+    "source_sha256": "a6efedb5b3ee936e26bc2f6bb065a83a102280a36646bdee26b7b759112cf6fd",
     "url": "assets/characters/master-motion-v1.json"
   }
 }

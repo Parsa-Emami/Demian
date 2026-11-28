@@ -1,0 +1,428 @@
+{
+  "character": "uzudi",
+  "browser": "158.0.8127.0",
+  "physicalPhoneMeasured": false,
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "native-touch-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "lite",
+        "version": 15,
+        "actualRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+        "expectedRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 12,
+          "fps": 14.4,
+          "cycleCount": 2
+        },
+        "sprint": {
+          "frames": 12,
+          "fps": 16.8,
+          "cycleCount": 2
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9870509877638579,
+          "walk": 0.9870509877638579,
+          "run": 1.0144690707572985,
+          "sprint": 1.0144690707572985
+        },
+        "jumpRecoveryRatio": 0.9870509877638579,
+        "airborneRatio": 0.9047967387835364,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "lite"
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 1.004648172210092,
+          "walk": 0.953127753122395,
+          "run": 0.9273675435785464,
+          "sprint": 0.9273675435785464
+        },
+        "jumpRecoveryRatio": 1.004648172210092,
+        "airborneRatio": 0.953127753122395,
+        "frameWorldHeight": 5.02324086105046,
+        "currentWorldHeight": 3.574229074208981,
+        "bodyScale": 1,
+        "variant": "lite"
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 1.004648172210092,
+          "walk": 0.953127753122395,
+          "run": 0.9273675435785464,
+          "sprint": 0.9273675435785464
+        },
+        "jumpRecoveryRatio": 1.004648172210092,
+        "airborneRatio": 0.953127753122395,
+        "frameWorldHeight": 5.02324086105046,
+        "currentWorldHeight": 3.574229074208981,
+        "bodyScale": 1,
+        "variant": "lite"
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "textureRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "frames": [
+            "world_e_walk-a",
+            "world_se_walk-a",
+            "world_se_walk-a-exit",
+            "world_s_walk-a-exit",
+            "world_s_walk-pass-a",
+            "world_s_walk-pass-a-exit",
+            "world_sw_walk-pass-a-exit",
+            "world_w_walk-pass-a-exit",
+            "world_w_walk-b",
+            "world_nw_walk-b",
+            "world_nw_walk-b-exit",
+            "world_n_walk-b-exit",
+            "world_e_walk-pass-b",
+            "world_ne_walk-pass-b",
+            "world_ne_walk-pass-b-exit"
+          ]
+        },
+        "dino-run": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "textureRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "frames": [
+            "side_slide_e_000",
+            "side_slide_e_008",
+            "side_slide_e_016",
+            "side_slide_e_024",
+            "side_slide_e_032",
+            "side_slide_e_040",
+            "side_slide_e_048",
+            "side_slide_e_056"
+          ]
+        },
+        "after-hours": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "textureRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-a",
+            "world_e_walk-a-exit",
+            "world_e_walk-pass-a",
+            "world_e_walk-pass-a-exit"
+          ]
+        },
+        "cafe-rush": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "textureRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-a",
+            "world_e_walk-a-exit",
+            "world_e_walk-pass-a",
+            "world_e_walk-pass-a-exit"
+          ]
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "uzudi",
+        "version": 15,
+        "revision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+        "textureRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+        "frames": [
+          "world_e_crawl-a",
+          "world_e_crawl-b",
+          "world_se_crawl-a",
+          "world_se_crawl-b",
+          "world_s_crawl-a",
+          "world_s_crawl-b",
+          "world_sw_crawl-a",
+          "world_sw_crawl-b",
+          "world_w_crawl-a",
+          "world_w_crawl-b",
+          "world_nw_crawl-a",
+          "world_nw_crawl-b",
+          "world_n_crawl-a",
+          "world_n_crawl-b",
+          "world_ne_crawl-a"
+        ]
+      },
+      "worldSlideDraw": {
+        "slug": "uzudi",
+        "version": 15,
+        "revision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+        "textureRevision": "8ecb593b42977f8f6cdf72132dd80a9d535f9f3311f57c519472287a053eab55",
+        "frames": [
+          "world_e_impact",
+          "world_e_slide-glide"
+        ]
+      },
+      "errors": [],
+      "failures": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "keyboard-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "detail",
+        "version": 15,
+        "actualRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+        "expectedRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 12,
+          "fps": 14.4,
+          "cycleCount": 2
+        },
+        "sprint": {
+          "frames": 12,
+          "fps": 16.8,
+          "cycleCount": 2
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9870509877638579,
+          "walk": 0.9870509877638579,
+          "run": 1.0144690707572985,
+          "sprint": 1.0144690707572985
+        },
+        "jumpRecoveryRatio": 0.9870509877638579,
+        "airborneRatio": 0.9047967387835364,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "lite"
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 0.9889505445193093,
+          "walk": 0.9523227465741497,
+          "run": 0.9104624060653959,
+          "sprint": 0.9104624060653959
+        },
+        "jumpRecoveryRatio": 0.9941830870829035,
+        "airborneRatio": 0.9313925763197728,
+        "frameWorldHeight": 5.02324086105046,
+        "currentWorldHeight": 3.5712102996530612,
+        "bodyScale": 1,
+        "variant": "detail"
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 0.9889505445193093,
+          "walk": 0.9523227465741497,
+          "run": 0.9104624060653959,
+          "sprint": 0.9104624060653959
+        },
+        "jumpRecoveryRatio": 0.9941830870829035,
+        "airborneRatio": 0.9313925763197728,
+        "frameWorldHeight": 5.02324086105046,
+        "currentWorldHeight": 3.5319662304261046,
+        "bodyScale": 1,
+        "variant": "detail"
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "textureRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "frames": [
+            "world_e_walk-a-mid",
+            "world_se_walk-a-mid",
+            "world_se_walk-a-exit",
+            "world_s_walk-a-exit",
+            "world_s_walk-pass-a",
+            "world_sw_walk-pass-a-mid",
+            "world_sw_walk-pass-a-exit",
+            "world_w_walk-pass-a-exit",
+            "world_w_walk-b",
+            "world_nw_walk-b",
+            "world_nw_walk-b-mid",
+            "world_n_walk-b-exit",
+            "world_n_walk-pass-b",
+            "world_ne_walk-pass-b",
+            "world_ne_walk-pass-b-mid",
+            "world_n_walk-pass-b-mid"
+          ]
+        },
+        "dino-run": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "textureRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "frames": [
+            "side_slide_e_000",
+            "side_slide_e_008",
+            "side_slide_e_016",
+            "side_slide_e_024",
+            "side_slide_e_032",
+            "side_slide_e_040",
+            "side_slide_e_048",
+            "side_slide_e_056"
+          ]
+        },
+        "after-hours": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "textureRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-a",
+            "world_e_walk-a-mid",
+            "world_e_walk-a-exit",
+            "world_e_walk-pass-a",
+            "world_e_walk-pass-a-mid",
+            "world_e_idle"
+          ]
+        },
+        "cafe-rush": {
+          "slug": "uzudi",
+          "version": 15,
+          "revision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "textureRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-a",
+            "world_e_walk-a-mid",
+            "world_e_walk-a-exit",
+            "world_e_walk-pass-a",
+            "world_e_walk-pass-a-mid",
+            "world_e_walk-pass-a-exit"
+          ]
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "uzudi",
+        "version": 15,
+        "revision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+        "textureRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+        "frames": [
+          "world_n_crawl-a",
+          "world_e_crawl-a",
+          "world_se_crawl-a",
+          "world_s_crawl-a",
+          "world_sw_crawl-a",
+          "world_w_crawl-a",
+          "world_nw_crawl-a",
+          "world_ne_crawl-a"
+        ]
+      },
+      "worldSlideDraw": {
+        "slug": "uzudi",
+        "version": 15,
+        "revision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+        "textureRevision": "8acd7081a93b2abaf4292f233f5ea13466560e22c10bcacdc7b31bb12e74b014",
+        "frames": [
+          "world_ne_impact",
+          "world_ne_slide-glide"
+        ]
+      },
+      "errors": [],
+      "failures": []
+    }
+  ],
+  "status": "passed"
+}

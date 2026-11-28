@@ -11,7 +11,7 @@ import {
     sanitizeCharacterAnimation,
 } from '../../resources/js/game/characters/CharacterVisualContract.js';
 
-test('canonical packs resolve every Demian roster member and both reference characters resolve V15', () => {
+test('canonical packs resolve every Demian roster member, including the three V15 packs', () => {
     assert.equal(CHARACTER_PACK_VERSION, 6);
     ['attack', 'combo', 'uppercut', 'cast', 'charge', 'hurt', 'hit'].forEach((name) => {
         assert.equal(isRemovedCombatAnimation(name), true);
@@ -20,7 +20,7 @@ test('canonical packs resolve every Demian roster member and both reference char
 
     assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'setayesh', 'uzudi', 'tiam', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar']);
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const version = ['arsal', 'darya'].includes(slug) ? 15 : 14;
+        const version = ['arsal', 'darya', 'uzudi'].includes(slug) ? 15 : 14;
         assert.equal(characterPackVersion(slug), version);
         const pair = builtinCharacterAssetPair(slug, 'mobile', 'https://example.test/game/');
         assert.ok(pair.spriteUrl.endsWith(`${slug}-spritesheet-v${version}-mobile.png`));

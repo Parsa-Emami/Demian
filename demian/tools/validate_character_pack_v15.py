@@ -101,19 +101,27 @@ def validate(slug, variant, cell, target):
         assert set(side[state]['framesByDirection']) == {'e', 'w'}
         assert all(name.startswith('side_') for name in names(side[state]))
         assert side[state]['framesByDirection']['e'] != side[state]['framesByDirection']['w']
-    if slug == 'darya':
-        reference = load(ROOT / 'arsal' / f'arsal-atlas-v15-{variant}.json')['sideViewAnimations']
+    if slug in ('darya', 'uzudi'):
+        reference_atlas = load(ROOT / 'arsal' / f'arsal-atlas-v15-{variant}.json')
+        reference = reference_atlas['sideViewAnimations']
+        assert world == reference_atlas['animations'], (slug, variant, 'world timing')
+        for state, clip in side.items():
+            expected = reference[state]
+            assert {key: value for key, value in clip.items() if key not in ('frames', 'framesByDirection')} == {
+                key: value for key, value in expected.items() if key not in ('frames', 'framesByDirection')
+            }, (slug, variant, state, 'runner timing')
+            assert len(clip['frames']) == len(expected['frames']), (slug, variant, state)
+            assert {direction: len(sequence) for direction, sequence in clip.get('framesByDirection', {}).items()} == {
+                direction: len(sequence) for direction, sequence in expected.get('framesByDirection', {}).items()
+            }, (slug, variant, state, 'runner directions')
         for state in ('run', 'sprint'):
             clip = side[state]
-            for key in ('fps', 'loop', 'cycleCount'):
-                assert clip[key] == reference[state][key], (variant, state, key)
-            for direction, sequence in clip['framesByDirection'].items():
-                assert len(sequence) == len(reference[state]['framesByDirection'][direction])
+            for sequence in clip['framesByDirection'].values():
                 cycle = len(sequence) // clip['cycleCount']
                 first = [rect(name) for name in sequence[:cycle]]
                 assert len(set(first)) == cycle
                 assert [rect(name) for name in sequence] == first * clip['cycleCount']
-        reference_atlas = load(ROOT / 'arsal' / f'arsal-atlas-v15-{variant}.json')
+    if slug == 'darya':
         with Image.open(ROOT / 'arsal' / reference_atlas['meta']['image']) as reference_image:
             reference_idle = reference_atlas['animations']['idle']['framesByDirection']
             for direction, sequence in world['idle']['framesByDirection'].items():
@@ -128,7 +136,7 @@ def validate(slug, variant, cell, target):
         side_heights = [measures[rect(frame)]['silhouette_height_px'] for frame in side['idle']['frames']]
         assert abs(median(side_heights) - median(reference_side_heights)) <= 2, variant
     slide = side['slide']
-    if slug == 'darya':
+    if slug in ('darya', 'uzudi'):
         visual_standard = load(ROOT.parents[2] / 'resources/game/character-visual-standard-v2.json')
         side_ratio = visual_standard['characters'][slug]['standingHeightRatios']['sideView']
         runner = load(ROOT.parents[2] / 'resources/game/runner-rules.json')
@@ -142,10 +150,11 @@ def validate(slug, variant, cell, target):
                 assert visible_height <= ceiling - 1, (variant, name, visible_height)
                 assert abs(bottom / cell - atlas['pivot']['y']) <= .02, (variant, name, bottom)
                 assert right - left >= cell * .63, (variant, name, left, right)
-                edge = round(cell / 4)
-                hair_x = (0, edge) if direction == 'e' else (cell - edge, cell)
-                hair = alpha.crop((hair_x[0], round(cell * .755), hair_x[1], round(cell * .82)))
-                assert sum(hair.histogram()[33:]) >= cell * cell * .0009, (variant, name, 'hair contour')
+                if slug == 'darya':
+                    edge = round(cell / 4)
+                    hair_x = (0, edge) if direction == 'e' else (cell - edge, cell)
+                    hair = alpha.crop((hair_x[0], round(cell * .755), hair_x[1], round(cell * .82)))
+                    assert sum(hair.histogram()[33:]) >= cell * cell * .0009, (variant, name, 'hair contour')
     assert set(names(slide)).isdisjoint(names(side['run']))
     assert max(measures[rect(name)]['height_cell_ratio'] / ratio * 58 for name in names(slide)) < 46
     assert world['stop']['loop'] is False and world['skid']['loop'] is False
@@ -163,6 +172,9 @@ def validate_character(slug, entry):
     assert len(layout['poses']) * len(layout['directions']) == 112
     crawl_source = layout['crawl']
     assert hashlib.sha256((source / crawl_source['source']).read_bytes()).hexdigest() == crawl_source['sha256']
+    if slug == 'uzudi':
+        slide_source = layout['world_slide']
+        assert hashlib.sha256((source / slide_source['source']).read_bytes()).hexdigest() == slide_source['sha256']
     targets = manifest['runtime']['atlas_targets']
     assert targets.keys() == VARIANTS.keys()
     expected_world, expected_side = None, None

@@ -45,7 +45,6 @@ export const CHARACTER_PACK_VERSION_OVERRIDES = Object.freeze({
     tiam: 14,
     sorkhi: 14,
     'taher-db': 14,
-    uzudi: 14,
 });
 
 export function characterPackVersion(slug) {

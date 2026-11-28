@@ -14,7 +14,7 @@ from validate_character_pack_v15 import VARIANTS
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
-REFERENCES = ('arsal', 'darya')
+CHARACTER_PACKS = ('arsal', 'darya', 'uzudi')
 WALK = ('walk-a', 'walk-pass-a', 'walk-b', 'walk-pass-b')
 RUN = ('run-a', 'run-float-a', 'run-b', 'run-float-b')
 CRAWL = ('crawl-a', 'crawl-a-mid', 'crawl-b', 'crawl-b-mid')
@@ -202,6 +202,17 @@ def load_world_art(source, layout):
 
     cats = separate_darya_world_art(keyframes, layout) if 'companion_motion' in layout else {}
     load_crawl_art(source, layout, keyframes)
+    slide = layout.get('world_slide')
+    if slide:
+        path = source / slide['source']
+        if hashlib.sha256(path.read_bytes()).hexdigest() != slide['sha256']:
+            raise ValueError(f'{path}: slide artwork revision differs from layout')
+        with Image.open(path) as image:
+            if image.size != (len(directions) * cell, cell):
+                raise ValueError(f'{path}: expected one slide pose per world direction')
+            for i, direction in enumerate(directions):
+                keyframes[world_name('slide-glide', direction)] = image.crop(
+                    (i * cell, 0, (i + 1) * cell, cell)).convert('RGBA')
     for direction in directions:
         def pose(name):
             return keyframes[world_name(name, direction)]
@@ -219,8 +230,9 @@ def load_world_art(source, layout):
         add('recover', aligned_tween(pose('impact'), pose('walk-pass-a'), .70))
         add('wave-raise', aligned_tween(idle, pose('greet'), .55))
         add('wave-peak', pose('greet').rotate(-2.2, Image.Resampling.BICUBIC, center=(cell / 2, cell * .94)))
-        add('slide-glide', pose('impact').rotate(4 if 'w' in direction else -4, Image.Resampling.BICUBIC,
-                                                 center=(cell / 2, cell * .94)))
+        if not slide:
+            add('slide-glide', pose('impact').rotate(4 if 'w' in direction else -4, Image.Resampling.BICUBIC,
+                                                     center=(cell / 2, cell * .94)))
         for group in (WALK, RUN):
             for i, name in enumerate(group):
                 first, second = pose(name), pose(group[(i + 1) % len(group)])
@@ -295,7 +307,7 @@ def side_animations(legacy):
     return animations
 
 
-def use_darya_runner_gait(side, art, reference, layout):
+def use_reference_runner_gait(slug, side, art, reference, layout):
     phases = ('run-a', 'run-a-mid', 'run-float-a', 'run-b', 'run-b-mid', 'run-float-b')
     cycles = reference['run']['cycleCount']
     cell = layout['cell']
@@ -303,7 +315,7 @@ def use_darya_runner_gait(side, art, reference, layout):
     silhouettes = [alpha_box(art[world_name(phase, direction)])
                    for direction in ('e', 'w') for phase in phases]
     calibration = read_json(ROOT / 'resources/game/character-visual-standard-v2.json')
-    target_height = calibration['characters']['darya']['standingHeightRatios']['sideView'] * cell
+    target_height = calibration['characters'][slug]['standingHeightRatios']['sideView'] * cell
     inverse_scale = median(bottom - top for _, top, _, bottom in silhouettes) / target_height
     transform = (inverse_scale, 0, pivot_x * (1 - inverse_scale),
                  0, inverse_scale, pivot_y * (1 - inverse_scale))
@@ -321,12 +333,27 @@ def use_darya_runner_gait(side, art, reference, layout):
     for state in ('run', 'sprint'):
         timing = reference[state]
         if len(timing['frames']) != len(phases) * cycles or timing['cycleCount'] != cycles:
-            raise ValueError(f'{state}: Arsal runner timing no longer matches the authored Darya gait')
+            raise ValueError(f'{slug}/{state}: Arsal runner timing no longer matches the authored gait')
         side[state] = {'frames': by_direction['e'], 'framesByDirection': by_direction,
                        'fps': timing['fps'], 'loop': timing['loop'], 'cycleCount': cycles}
     for state in ('skid', 'dash'):
         side[state] = {**side['run'], 'sharedFrameSource': 'run'}
     return aliases
+
+
+def build_uzudi_runner_slide(directory, layout, art, side):
+    spec = layout['runner_slide']
+    source = read_json(directory / 'source-v15' / spec['source'])
+    choices = spec['legacy_frame_indices']
+    cell = layout['cell']
+    with Image.open(directory / source['meta']['image']) as image:
+        for direction, names in side['slide']['framesByDirection'].items():
+            frames = source['animations']['slide']['framesByDirection'][direction]
+            for name, index in zip(names, choices, strict=True):
+                bounds = source['frames'][frames[index]]
+                x, y, w, h = (bounds[key] for key in ('x', 'y', 'w', 'h'))
+                frame = image.crop((x, y, x + w, y + h)).convert('RGBA')
+                art[name] = frame.resize((cell, cell), Image.Resampling.LANCZOS)
 
 
 def separate_darya_runner_art(directory, layout, art, side):
@@ -443,6 +470,8 @@ def build_variant(directory, slug, variant, cell, layout, art, sparse, animation
     }
     render = dict(legacy['render'])
     render.pop('bodyScaleCalibration', None)
+    if 'standing_height_ratio' in layout:
+        render['referenceBodyHeightRatio'] = layout['standing_height_ratio']
     motion = legacy['motion']
     motion['locomotionProfile']['strideLengths']['crawl'] = 1.35
     result = {
@@ -468,14 +497,18 @@ def build(slug):
         raise ValueError(f'{source}: incorrect character or pack version')
     art, sparse, cats = load_world_art(source, layout)
     animations = world_animations(layout['directions'])
-    side = side_animations(read_json(directory / f'{slug}-atlas-v14-mobile.json')['animations'])
+    legacy_side = read_json(directory / f'{slug}-atlas-v14-mobile.json')['animations']
+    side = side_animations(legacy_side)
     runner_aliases = {}
-    if slug == 'darya':
+    if slug in ('darya', 'uzudi'):
         reference = read_json(CHARACTERS / 'arsal/arsal-atlas-v15-mobile.json')['sideViewAnimations']
-        runner_aliases = use_darya_runner_gait(side, art, reference, layout)
+        runner_aliases = use_reference_runner_gait(slug, side, art, reference, layout)
+    if slug == 'darya':
         separate_darya_runner_art(directory, layout, art, side)
         build_darya_runner_slide(source, layout, art, side)
         build_pishi(cats, layout)
+    if slug == 'uzudi':
+        build_uzudi_runner_slide(directory, layout, art, side)
     targets = {variant: build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, runner_aliases)
                for variant, cell in VARIANTS.items()}
     art['world_s_idle'].resize((224, 224), Image.Resampling.LANCZOS).save(
@@ -492,8 +525,10 @@ def build(slug):
         'character_key': slug, 'pack_version': 15, 'source': '../source-v15/layout.json',
         'directions': layout['directions'], 'side_view_previous_art': 'V14',
         'crawl_source': layout['crawl']['source'],
+        **({'world_slide_source': layout['world_slide']['source']} if 'world_slide' in layout else {}),
         **({'side_view_run_art': 'V15', 'side_view_run_timing_reference': 'arsal',
-            'side_view_slide_art': 'V15 contour reconstruction'} if slug == 'darya' else {}),
+            'side_view_slide_art': 'V15 contour reconstruction' if slug == 'darya' else 'V14 folded-wing poses'}
+           if slug in ('darya', 'uzudi') else {}),
         'states': {name: {key: clip[key] for key in ('fps', 'loop') } |
                    {'frames': len(clip['frames'])} for name, clip in animations.items()},
     })
@@ -501,7 +536,7 @@ def build(slug):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--characters', nargs='+', choices=REFERENCES, default=REFERENCES)
+    parser.add_argument('--characters', nargs='+', choices=CHARACTER_PACKS, default=CHARACTER_PACKS)
     cv2.setNumThreads(1)
     for slug in parser.parse_args().characters:
         build(slug)

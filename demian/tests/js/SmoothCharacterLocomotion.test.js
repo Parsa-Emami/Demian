@@ -6,14 +6,13 @@ import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { CHARACTER_STRIDE_LENGTHS, characterGravity, groundLocomotionState } from '../../resources/js/game/characters/CharacterLocomotionModel.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../resources/js/game/characters/CharacterVisualContract.js';
-import { characterSpriteRevisionUrl } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion, characterSpriteRevisionUrl } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import CharacterVisualService from '../../resources/js/game/characters/runtime/CharacterVisualService.js';
 import DinoRunModel, { RUNNER_CONFIG } from '../../resources/js/game/games/dino-run/DinoRunModel.js';
 import { INPUT_CONTEXTS } from '../../resources/js/game/input/InputContexts.js';
 
-const read = (slug, variant = 'runtime') => JSON.parse(readFileSync(resolve(import.meta.dirname,
-    `../../public/assets/characters/${slug}/${slug}-atlas-v14-${variant}.json`), 'utf8'));
+const read = (slug, variant = 'runtime', version = 14) => JSON.parse(readFileSync(resolve(import.meta.dirname,
+    `../../public/assets/characters/${slug}/${slug}-atlas-v${version}-${variant}.json`), 'utf8'));
 const close = (a, b, label = '') => assert.ok(Math.abs(a - b) < 1e-8, `${label}: ${a} != ${b}`);
 
 test('travelled-distance gait has the same phase at 30, 60 and 120 Hz on every installed character', () => {
@@ -124,12 +123,15 @@ test('image revision replaces an old cache key while preserving asset queries an
 });
 
 test('the actual pack loader requests the sprite revision paired with the freshly fetched atlas', async () => {
-    const atlas=read('uzudi'),originalFetch=globalThis.fetch;
+    const atlas=read('uzudi','runtime',characterPackVersion('uzudi')),originalFetch=globalThis.fetch;
     let fetched,loaded;
     globalThis.fetch=async(url,options)=>{fetched={url,options};return {ok:true,json:async()=>atlas};};
     try {
         const service=new CharacterVisualService({storage:null});
-        service.loadImage=async(url)=>{loaded=url;return {naturalWidth:1536,naturalHeight:1920};};
+        service.loadImage=async(url)=>{
+            loaded=url;
+            return {naturalWidth:atlas.meta.size.w,naturalHeight:atlas.meta.size.h};
+        };
         const pack=await service.loadPair('uzudi','runtime');
         assert.equal(fetched.options.cache,'no-cache');
         assert.equal(new URL(loaded,'https://demian.test').searchParams.get('sprite_rev'),atlas.meta.imageRevision);
