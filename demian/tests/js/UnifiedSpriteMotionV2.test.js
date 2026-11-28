@@ -12,16 +12,17 @@ function atlasFor({ slug, packVersion }, variant) {
     return JSON.parse(readFileSync(url, 'utf8'));
 }
 
-test('the shared crawl and dodge visual fallbacks work across all shipped directional packs', () => {
+test('authored crawl and older crawl and dodge fallbacks work across shipped packs', () => {
     for (const character of roster.characters) {
         const atlas = atlasFor(character, 'mobile');
         for (const sideView of [false, true]) {
             const animator = new FrameAnimator(atlas, { sideView });
             assert.equal(animator.has('crawl'), true, character.slug);
-            assert.equal(animator.play('crawl'), 'crouch', character.slug);
+            const authoredCrawl = Boolean(atlas.animations.crawl);
+            assert.equal(animator.play('crawl'), authoredCrawl ? 'crawl' : 'crouch', character.slug);
             for (const direction of standard.directions) {
                 animator.setDirection(direction);
-                assert.equal(animator.currentFrames().length, 1, character.slug);
+                assert.equal(animator.currentFrames().length, authoredCrawl ? 4 : 1, character.slug);
                 assert.ok(atlas.frames[animator.currentFrameName()], character.slug);
             }
             assert.equal(animator.play('dodge'), atlas.animations.dodge ? 'dodge' : 'slide', character.slug);

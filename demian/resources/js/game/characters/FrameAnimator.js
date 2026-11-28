@@ -52,7 +52,9 @@ export default class FrameAnimator {
         const version = atlas.meta?.version;
         const pack = Number.isInteger(version) ? spriteMotion.packs[version] : null;
         const frameCount = atlas.meta?.generatedFrameCount;
-        const standardPack = pack && (frameCount === pack.logicalFrames || (frameCount != null && frameCount === pack.logicalFramesByCharacter?.[slug]));
+        const standardPack = pack && Number.isInteger(frameCount) && [
+            pack.logicalFrames, pack.logicalFramesByCharacter?.[slug], pack.legacyLogicalFramesByCharacter?.[slug],
+        ].includes(frameCount);
         this.sharedAliases = character && standardPack ? spriteMotion.aliases : null;
         this.masterMotion = character ? new MasterMotionController(slug) : null;
         this.requestedAnimationName = null;

@@ -319,3 +319,7 @@
         ) + 10px);
     }
 }
+
+.touch-action[data-input-hold="crawl"][hidden] {
+    display: none;
+}

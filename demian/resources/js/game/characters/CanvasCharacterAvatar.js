@@ -1,4 +1,5 @@
 import FrameAnimator from './FrameAnimator.js';
+import { directionFromVector } from './DirectionResolver.js';
 import {
     advanceCharacterAnimation,
     characterJumpPose,
@@ -8,17 +9,6 @@ import {
 import { CHARACTER_CANONICAL_BODY } from './CharacterVisualContract.js';
 import { groundLocomotionState } from './CharacterLocomotionModel.js';
 import { captureCharacterStep } from './CharacterRenderState.js';
-
-const DIRECTIONS = Object.freeze(['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']);
-
-function directionFromForward(forward, fallback = 'e') {
-    const x = Number(forward?.x) || 0;
-    const z = Number(forward?.z) || 0;
-    if (x * x + z * z < 0.0004) return fallback;
-    const angle = Math.atan2(z, x);
-    const sector = Math.round(angle / (Math.PI / 4));
-    return DIRECTIONS[((sector % 8) + 8) % 8];
-}
 
 function damp(current, target, smoothing, deltaTime) {
     const alpha = 1 - Math.exp(-Math.max(0, smoothing) * Math.max(0, deltaTime));
@@ -85,7 +75,7 @@ export default class CanvasCharacterAvatar {
         this.lastPosition = { x, z };
 
         const forward = actor.forward ?? actor.lastMoveDirection ?? actor.velocity ?? { x: this.facing, z: 0 };
-        const direction = directionFromForward(forward, this.direction);
+        const direction = directionFromVector(forward, this.direction, .055);
         this.direction = direction;
         this.animator.setDirection(direction);
         const fx = Number(forward?.x) || 0;

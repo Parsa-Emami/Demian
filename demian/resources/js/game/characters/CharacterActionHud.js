@@ -1,10 +1,11 @@
 import { keyLabel } from '../input/InputBindingStore.js';
-const PAD_LABELS = { jump: 'A', dash: 'X', dodge: 'B', slide: 'L3', wave: 'LT', ability: 'LB', interact: 'Y', run: 'RB', celebrate: 'RT', speak: 'R3', toggleMap: 'View', quickSave: '—' };
-const ACTION_NAMES = { dash: 'دش', dodge: 'جاخالی', slide: 'اسلاید', takeoff: 'پرش', jump: 'پرش', fall: 'فرود', land: 'فرود', run: 'دویدن', sprint: 'دویدن', wave: 'سلام', celebrate: 'شادی' };
+const PAD_LABELS = { jump: 'A', dash: 'X', dodge: 'B', slide: 'L3', crawl: 'LB + RB', wave: 'LT', ability: 'LB', interact: 'Y', run: 'RB', celebrate: 'RT', speak: 'R3', toggleMap: 'View', quickSave: '—' };
+const ACTION_NAMES = { dash: 'دش', dodge: 'جاخالی', slide: 'اسلاید', crawl: 'خزیدن', 'crawl-idle': 'خزیدن', takeoff: 'پرش', jump: 'پرش', fall: 'فرود', land: 'فرود', run: 'دویدن', sprint: 'دویدن', wave: 'سلام', celebrate: 'شادی' };
 export default class CharacterActionHud {
     constructor(root, input) {
         this.root = root; this.input = input; this.element = root?.querySelector('[data-action-status]');
         this.buttons = [...root.querySelectorAll('[data-input-press="dash"], [data-input-press="dodge"], [data-input-press="slide"]')];
+        this.crawlButton = root.querySelector('[data-input-hold="crawl"]');
         this.refreshPrompts = this.refreshPrompts.bind(this);
         document.addEventListener('input:device-changed', this.refreshPrompts); document.addEventListener('input:bindings-changed', this.refreshPrompts); this.refreshPrompts();
     }
@@ -17,6 +18,7 @@ export default class CharacterActionHud {
     }
     update(entity) {
         if (!entity) return;
+        if (this.crawlButton) this.crawlButton.hidden = !entity.animator?.animations?.crawl;
         const remaining = Math.max(0, entity.actionCooldown ?? 0);
         for (const button of this.buttons) {
             const unavailable = remaining > .12; button.disabled = unavailable; button.setAttribute('aria-disabled', String(unavailable));

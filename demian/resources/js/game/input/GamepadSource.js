@@ -35,6 +35,11 @@ export default class GamepadSource {
             if (buttons.has(Number(index))) this.held.add(action === 'jump' ? 'jumpHeld' : action);
             if (rising.has(Number(index))) this.pressed.add(action);
         }
+        if (context === 'OPEN_WORLD' && buttons.has(4) && buttons.has(5)) {
+            this.pressed.delete('ability');
+            this.held.delete('run');
+            this.held.add('crawl');
+        }
         const ui = [];
         if (rising.has(9)) ui.push('pause');
         if (rising.has(0)) ui.push('confirm');

@@ -1,9 +1,9 @@
 export const DEFAULT_BINDINGS = Object.freeze({
-    moveUp: 'w', moveDown: 's', moveLeft: 'a', moveRight: 'd', run: 'shift', jump: 'space', dash: 'x', dodge: 'c', slide: 'g',
+    moveUp: 'w', moveDown: 's', moveLeft: 'a', moveRight: 'd', run: 'shift', jump: 'space', dash: 'x', dodge: 'c', slide: 'g', crawl: 'z',
     wave: 'v', celebrate: 'o', ability: 'q', interact: 'enter', speak: 'h', toggleMap: 'm', quickSave: 'f6',
 });
 export const BINDING_LABELS = Object.freeze({
-    moveUp: 'حرکت بالا', moveDown: 'حرکت پایین', moveLeft: 'حرکت چپ', moveRight: 'حرکت راست', run: 'دویدن', jump: 'پرش', dash: 'دش', dodge: 'جاخالی', slide: 'اسلاید',
+    moveUp: 'حرکت بالا', moveDown: 'حرکت پایین', moveLeft: 'حرکت چپ', moveRight: 'حرکت راست', run: 'دویدن', jump: 'پرش', dash: 'دش', dodge: 'جاخالی', slide: 'اسلاید', crawl: 'خزیدن',
     wave: 'سلام', celebrate: 'شادی', ability: 'توانایی ویژه', interact: 'تعامل', speak: 'گفتگو', toggleMap: 'نقشه', quickSave: 'ذخیره سریع',
 });
 export function keyboardToken(event) {
@@ -21,6 +21,10 @@ export default class InputBindingStore {
         this.storage = storage; this.key = 'demian.controls.v1'; this.bindings = { ...DEFAULT_BINDINGS };
         try {
             const saved = JSON.parse(storage?.getItem(this.key) ?? 'null');
+            if (saved && saved.crawl === undefined) {
+                const used = new Set(Object.values(saved));
+                saved.crawl = [...'zbnuyjktl123456789'].find(key => !used.has(key));
+            }
             if (saved && Object.keys(DEFAULT_BINDINGS).every(name => this.valid(saved[name])) && new Set(Object.values(saved)).size === Object.keys(DEFAULT_BINDINGS).length)
                 this.bindings = Object.fromEntries(Object.keys(DEFAULT_BINDINGS).map(name => [name, saved[name]]));
         } catch {}

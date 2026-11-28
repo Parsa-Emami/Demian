@@ -44,6 +44,7 @@ export const INPUT_CONTEXTS = Object.freeze({
             celebrate: pressed('o', 'celebrate'),
             ability: pressed('q', 'ability'),
             slide: pressed('g', 'slide'),
+            crawl: held('z', 'crawl'),
             dash: pressed('x', 'dash'),
             dodge: pressed('c', 'dodge'),
             wave: pressed('v', 'wave'),

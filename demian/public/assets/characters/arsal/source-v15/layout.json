@@ -34,6 +34,15 @@
     "run-b",
     "run-float-b"
   ],
+  "crawl": {
+    "source": "crawl.webp",
+    "sha256": "06ecc528705bf310a9e71b01248426f619989292b0c585f3a8ee352933464ff4",
+    "art": "Two contact poses per direction, generated from the original V15 turnaround with OpenAI ImageGen, then isolated and uniformly normalized to the shared foot pivot.",
+    "input_sha256": [
+      "b8d6797a4db5dc6fa31fc680144523b72d6e6204626211221f1f47f2d9bb2b55",
+      "4f9438c6c7f5e99d2cef8f05d8bd4189b385aab42f8f71dfc52b9ca0661e7c44"
+    ]
+  },
   "provenance": {
     "generated_with": "OpenAI ImageGen",
     "reference_asset": "../source-v14/master.png",

@@ -95,13 +95,13 @@ export function advanceCharacterAnimation(animator, {
     }
     const profile = animator.atlas.motion?.locomotionProfile;
     if (profile && animator.animation?.loop !== false && Number.isFinite(movementSpeed)
-        && ['walk', 'tiptoe', 'run', 'sprint', 'skid'].includes(state)) {
+        && ['walk', 'tiptoe', 'crawl', 'run', 'sprint', 'skid'].includes(state)) {
         // One phase follows travelled distance, surviving walk/run/sprint changes
         // and the two authored cycles in Tiam's run. Stopped feet do not flutter.
         if (previousState && !sharesLocomotionPhase(previousState, state) && previousState !== 'skid') {
             animator.locomotionPhase = Math.round(animator.locomotionPhase * 2) / 2;
         }
-        const family = ['walk', 'tiptoe'].includes(state) ? 'walk' : state === 'sprint' ? 'sprint' : 'run';
+        const family = ['walk', 'tiptoe'].includes(state) ? 'walk' : ['crawl', 'sprint'].includes(state) ? state : 'run';
         const stride = profile.strideLengths?.[family] ?? CHARACTER_STRIDE_LENGTHS[family];
         const dt = clamp(deltaTime, 0, .25), maximum = profile.maxStrideHz ?? 1.55;
         const speed = Math.max(0, movementSpeed);

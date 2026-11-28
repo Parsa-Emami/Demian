@@ -10,13 +10,14 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
 from build_character_pack_v14 import WORK, extract, grey, normalized, read_json, write_json
-from validate_character_pack_v14 import VARIANTS
+from validate_character_pack_v15 import VARIANTS
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
 REFERENCES = ('arsal', 'darya')
 WALK = ('walk-a', 'walk-pass-a', 'walk-b', 'walk-pass-b')
 RUN = ('run-a', 'run-float-a', 'run-b', 'run-float-b')
+CRAWL = ('crawl-a', 'crawl-a-mid', 'crawl-b', 'crawl-b-mid')
 SIDE_COUNTS = {
     'idle': 5, 'walk': 8, 'run': 12, 'sprint': 12,
     'takeoff': 3, 'jump': 4, 'fall': 3, 'land': 4, 'slide': 8, 'crouch': 1,
@@ -32,15 +33,27 @@ def world_name(pose, direction):
     return f'world_{direction}_{pose}'
 
 
-def midpoint(first, second):
+def tween(first, second, progress=.5):
+    if progress > .5:
+        first, second, progress = second, first, 1 - progress
     first, second = np.array(first), np.array(second)
     flow = cv2.calcOpticalFlowFarneback(grey(first), grey(second), None, .5, 4, 23, 5, 7, 1.5, 0)
-    flow = np.clip(flow, -11, 11) * .5
+    flow = np.clip(flow, -11, 11) * progress
     x, y = np.meshgrid(np.arange(first.shape[1], dtype=np.float32), np.arange(first.shape[0], dtype=np.float32))
     frame = cv2.remap(first, x - flow[:, :, 0], y - flow[:, :, 1], cv2.INTER_LINEAR,
                       borderMode=cv2.BORDER_CONSTANT)
     frame[frame[:, :, 3] < 20] = 0
     return Image.fromarray(frame)
+
+
+def midpoint(first, second):
+    return tween(first, second)
+
+
+def aligned_tween(first, second, progress):
+    frame = tween(first, second, progress)
+    ground = round(alpha_box(first)[3] * (1 - progress) + alpha_box(second)[3] * progress)
+    return offset(frame, 0, ground - alpha_box(frame)[3])
 
 
 def alpha_box(frame):
@@ -156,6 +169,23 @@ def build_pishi(cats, layout):
     })
 
 
+def load_crawl_art(source, layout, frames):
+    spec = layout['crawl']
+    path = source / spec['source']
+    if hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
+        raise ValueError(f'{path}: crawl artwork revision differs from layout')
+    cell = layout['cell']
+    with Image.open(path) as image:
+        if image.size != (cell * 8, cell * 2):
+            raise ValueError(f'{path}: expected two contact rows in the eight world directions')
+        for x, direction in enumerate(layout['directions']):
+            phases = [image.crop((x * cell, y * cell, (x + 1) * cell, (y + 1) * cell)).convert('RGBA')
+                      for y in range(2)]
+            for i, phase in enumerate(phases):
+                frames[world_name(CRAWL[i * 2], direction)] = phase
+                frames[world_name(CRAWL[i * 2 + 1], direction)] = aligned_tween(phase, phases[1 - i], .5)
+
+
 def load_world_art(source, layout):
     path = source / layout['source']
     if hashlib.sha256(path.read_bytes()).hexdigest() != layout['source_sha256']:
@@ -171,32 +201,36 @@ def load_world_art(source, layout):
                 keyframes[world_name(pose, direction)] = image.crop(rect).convert('RGBA')
 
     cats = separate_darya_world_art(keyframes, layout) if 'companion_motion' in layout else {}
+    load_crawl_art(source, layout, keyframes)
     for direction in directions:
-        if cats:
-            tuck = keyframes[world_name('tuck', direction)]
-            descend = keyframes[world_name('descend', direction)]
-            keyframes[world_name('apex-release', direction)] = midpoint(tuck, descend)
-        idle = keyframes[world_name('idle', direction)]
-        keyframes[world_name('breath', direction)] = idle.transform(
+        def pose(name):
+            return keyframes[world_name(name, direction)]
+
+        def add(name, frame):
+            keyframes[world_name(name, direction)] = frame
+
+        add('apex-release', tween(pose('tuck'), pose('descend'), .56))
+        idle = pose('idle')
+        add('breath', idle.transform(
             idle.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1.012, -1.012 * cell * .012 * .94),
             Image.Resampling.BICUBIC,
-        )
+        ))
+        add('start-lean', aligned_tween(idle, pose('walk-a'), .43))
+        add('recover', aligned_tween(pose('impact'), pose('walk-pass-a'), .70))
+        add('wave-raise', aligned_tween(idle, pose('greet'), .55))
+        add('wave-peak', pose('greet').rotate(-2.2, Image.Resampling.BICUBIC, center=(cell / 2, cell * .94)))
+        add('slide-glide', pose('impact').rotate(4 if 'w' in direction else -4, Image.Resampling.BICUBIC,
+                                                 center=(cell / 2, cell * .94)))
         for group in (WALK, RUN):
-            for i, pose in enumerate(group):
-                first = world_name(pose, direction)
-                second = world_name(group[(i + 1) % len(group)], direction)
-                between = world_name(pose + '-mid', direction)
-                frame = midpoint(keyframes[first], keyframes[second])
-                if cats and group == RUN:
-                    min_foot_line = round(cell * layout['pivot']['y']) - 3
-                    frame = offset(frame, 0, max(0, min_foot_line - alpha_box(frame)[3]))
-                keyframes[between] = frame
-                if i % 2 == 0:
-                    sparse[between] = first
+            for i, name in enumerate(group):
+                first, second = pose(name), pose(group[(i + 1) % len(group)])
+                add(name + '-mid', aligned_tween(first, second, 1 / 3))
+                add(name + '-exit', aligned_tween(first, second, 2 / 3))
+                sparse[world_name(name + '-exit', direction)] = world_name(name + '-mid', direction)
     return keyframes, sparse, cats
 
 
-def world_animations(directions, darya=False):
+def world_animations(directions):
     def clip(poses, fps, loop=False, **metadata):
         by_direction = {
             direction: [world_name(pose, direction) for pose in poses]
@@ -205,33 +239,32 @@ def world_animations(directions, darya=False):
         return {'frames': by_direction['e'], 'framesByDirection': by_direction,
                 'fps': fps, 'loop': loop, **metadata}
 
-    walk = [p for pose in WALK for p in (pose, pose + '-mid')]
-    run = [p for pose in RUN for p in (pose, pose + '-mid')]
-    stop = clip(('run-b', 'impact', 'walk-pass-b', 'idle'), 16)
-    wave = clip(('idle', 'greet', 'greet', 'greet', 'idle'), 6)
+    walk = [p for pose in WALK for p in (pose, pose + '-mid', pose + '-exit')]
+    run = [p for pose in RUN for p in (pose, pose + '-mid', pose + '-exit')]
+    stop = clip(('run-b', 'impact', 'recover', 'walk-pass-b', 'idle'), 20)
+    wave = clip(('idle', 'wave-raise', 'greet', 'wave-peak', 'greet', 'wave-raise', 'idle'), 8)
     animations = {
         'idle': clip(('idle', 'idle', 'breath', 'breath'), 4, True),
-        'walk': clip(walk, 9, True, cycleCount=1, contactFrames=[0, 4]),
-        'run': clip(run, 13, True, cycleCount=1, contactFrames=[0, 4]),
-        'sprint': clip(run, 15, True, cycleCount=1, contactFrames=[0, 4]),
-        'start': clip(('idle', 'walk-a', 'walk-pass-a'), 15),
+        'walk': clip(walk, 13.5, True, cycleCount=1, contactFrames=[0, 6]),
+        'run': clip(run, 19.5, True, cycleCount=1, contactFrames=[0, 6]),
+        'sprint': clip(run, 22.5, True, cycleCount=1, contactFrames=[0, 6]),
+        'start': clip(('idle', 'start-lean', 'walk-a', 'walk-pass-a'), 20),
         'stop': stop,
         'turn': clip(('breath', 'idle'), 12),
         'takeoff': clip(('impact', 'launch'), 12),
-        'jump': clip(('launch', 'tuck', 'tuck'), 12),
-        'fall': clip(('tuck', 'descend', 'descend'), 12),
-        'land': clip(('impact', 'walk-pass-a', 'breath', 'idle'), 25),
+        'jump': clip(('launch', 'tuck', 'apex-release'), 12),
+        'fall': clip(('apex-release', 'descend', 'descend'), 12),
+        'land': clip(('impact', 'recover', 'breath', 'idle'), 25),
         'crouch': clip(('impact',), 1),
-        'slide': clip(('impact', 'impact', 'impact', 'walk-pass-a'), 9),
+        'crawl': clip(CRAWL, 8, True, cycleCount=1, contactFrames=[0, 2]),
+        'crawl-idle': clip((CRAWL[0],), 1),
+        'slide': clip(('impact', 'slide-glide', 'slide-glide', 'recover'), 9),
         'wave': wave,
-        'celebrate': {**wave, 'sharedFrameSource': 'wave'},
-        'win': {**wave, 'sharedFrameSource': 'wave'},
+        'celebrate': clip(('start-lean', 'greet', 'wave-peak', 'greet', 'wave-peak', 'wave-raise', 'idle'), 8),
+        'win': clip(('wave-raise', 'wave-peak', 'greet', 'wave-peak', 'idle'), 6),
         'skid': {**stop, 'sharedFrameSource': 'stop'},
-        'dash': clip(run, 19, True, cycleCount=1, contactFrames=[0, 4]),
+        'dash': clip(run, 28.5, True, cycleCount=1, contactFrames=[0, 6]),
     }
-    if darya:
-        animations.update(jump=clip(('tuck', 'tuck', 'apex-release'), 12),
-                          fall=clip(('apex-release', 'descend', 'descend'), 12))
     animations.update({alias: {**animations[target], 'sharedFrameSource': target}
                        for alias, target in ALIASES.items()})
     return animations
@@ -374,8 +407,8 @@ def build_variant(directory, slug, variant, cell, layout, art, sparse, animation
                               for frames in [clip['frames'], *clip.get('framesByDirection', {}).values()]
                               for name in frames if name not in art and name not in runner_aliases)
     images = {name: frame.resize((cell, cell), Image.Resampling.LANCZOS)
-              for name, frame in art.items() if variant != 'lite' or name not in sparse}
-    aliases = {**runner_aliases, **(sparse if variant == 'lite' else {})}
+              for name, frame in art.items() if variant not in ('lite', 'runtime') or name not in sparse}
+    aliases = {**runner_aliases, **(sparse if variant in ('lite', 'runtime') else {})}
     with Image.open(directory / legacy['meta']['image']) as atlas:
         seen = {}
         for name in side_names:
@@ -385,7 +418,8 @@ def build_variant(directory, slug, variant, cell, layout, art, sparse, animation
                 aliases[name] = seen[box]
             else:
                 seen[box] = name
-                images[name] = atlas.crop(box).convert('RGBA')
+                frame = atlas.crop(box).convert('RGBA')
+                images[name] = frame if frame.size == (cell, cell) else frame.resize((cell, cell), Image.Resampling.LANCZOS)
 
     columns = math.ceil(math.sqrt(len(images)))
     rows = math.ceil(len(images) / columns)
@@ -409,10 +443,12 @@ def build_variant(directory, slug, variant, cell, layout, art, sparse, animation
     }
     render = dict(legacy['render'])
     render.pop('bodyScaleCalibration', None)
+    motion = legacy['motion']
+    motion['locomotionProfile']['strideLengths']['crawl'] = 1.35
     result = {
         'meta': meta, 'frames': frames, 'animations': animations, 'sideViewAnimations': side,
         'pivot': layout['pivot'], 'display': legacy['display'], 'render': render,
-        'motion': legacy['motion'], 'movement': legacy['movement'],
+        'motion': motion, 'movement': legacy['movement'],
         **({'speech': legacy['speech']} if 'speech' in legacy else {}),
         'fallbacks': legacy['fallbacks'],
     }
@@ -431,7 +467,7 @@ def build(slug):
     if layout['character'] != slug or layout['version'] != 15:
         raise ValueError(f'{source}: incorrect character or pack version')
     art, sparse, cats = load_world_art(source, layout)
-    animations = world_animations(layout['directions'], darya=slug == 'darya')
+    animations = world_animations(layout['directions'])
     side = side_animations(read_json(directory / f'{slug}-atlas-v14-mobile.json')['animations'])
     runner_aliases = {}
     if slug == 'darya':
@@ -455,6 +491,7 @@ def build(slug):
     write_json(manifests / animation_filename, {
         'character_key': slug, 'pack_version': 15, 'source': '../source-v15/layout.json',
         'directions': layout['directions'], 'side_view_previous_art': 'V14',
+        'crawl_source': layout['crawl']['source'],
         **({'side_view_run_art': 'V15', 'side_view_run_timing_reference': 'arsal',
             'side_view_slide_art': 'V15 contour reconstruction'} if slug == 'darya' else {}),
         'states': {name: {key: clip[key] for key in ('fps', 'loop') } |

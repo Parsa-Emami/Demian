@@ -10,6 +10,15 @@
   },
   "directions": ["s", "sw", "w", "nw", "n", "ne", "e", "se"],
   "poses": ["walk-a", "walk-pass-a", "walk-b", "walk-pass-b", "idle", "run-a", "run-float-a", "impact", "launch", "tuck", "descend", "greet", "run-b", "run-float-b"],
+  "crawl": {
+    "source": "crawl.webp",
+    "sha256": "d7b2775464600845f5b96bc386cbdcc95fb46a76b800e05e3b75cfbff4b5bfd7",
+    "art": "Two contact poses per direction, generated from the original V15 turnaround with OpenAI ImageGen, then isolated and uniformly normalized to the shared foot pivot.",
+    "input_sha256": [
+      "49288f51a8c21d29dcb45f4bcd35f099d6e61568ea2abdb8512923135018fa84",
+      "bc76b0bc59a26cfd36e017ea2b5fc73b16de622bdd5ff6b2b84960d5c7e2abf7"
+    ]
+  },
   "provenance": {
     "generated_with": "OpenAI ImageGen",
     "reference_asset": "../source-v14/master.png",

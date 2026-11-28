@@ -509,10 +509,9 @@ export default class OpenWorldGame extends BaseGame {
         const basis = this.cameraController.movementBasis();
         const gameplayInput = this.context?.app?.sessionState === 'playing' && this.context.root.dataset.sidebarState !== 'expanded' && !this.mapOpen ? input : {};
         this.characterManager.update(deltaTime, gameplayInput, basis);
-        if (this.context.app.sessionState === 'playing' && !this.mapOpen) {
-            const darya = this.characterManager.activeRecord?.slug === 'darya';
-            this.pishi?.step(deltaTime, darya ? this.characterManager.position() : null,
-                this.characterManager.forward());
+        if (this.pishi && this.context.app.sessionState === 'playing' && !this.mapOpen) {
+            const darya = this.daryaEntity();
+            this.pishi.step(deltaTime, darya?.group.position, darya?.lastMoveDirection);
         }
         if (gameplayInput !== input || this.mapOpen) {
             // Paused/map interactions do not accrue ranked movement time.
@@ -568,6 +567,15 @@ export default class OpenWorldGame extends BaseGame {
         });
     }
 
+    daryaEntity() {
+        const manager = this.characterManager;
+        if (manager.activeEntity?.character.slug === 'darya') return manager.activeEntity;
+        for (const entity of manager.entities.values()) {
+            if (entity.character.slug === 'darya') return entity;
+        }
+        return undefined;
+    }
+
     render(alpha = 1, deltaTime = 0) {
         const rendered = this.renderScene({ phase: 'frame', strict: true, alpha, deltaTime });
         if (rendered && this.backgroundHydrationPending && this.context.app.sessionState === 'playing') {
@@ -575,7 +583,7 @@ export default class OpenWorldGame extends BaseGame {
             this.characterManager.startBackgroundHydration();
             this.pishiLoad = new AbortController();
             const { signal } = this.pishiLoad;
-            this.pishi = new PishiCompanion(this.navigationGrid, this.manifest.spawn);
+            this.pishi = new PishiCompanion(this.navigationGrid, this.manifest.spawn, this.daryaEntity()?.group.position);
             void this.pishi.load(signal).catch(error => {
                 if (!signal.aborted) console.warn('[Open World] Pishi art unavailable.', error);
             });

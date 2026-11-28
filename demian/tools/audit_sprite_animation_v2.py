@@ -99,7 +99,7 @@ def audit(output):
                     a,b = spec['range']
                     assert anim['frames'] == [f'jump_e_{i:03}' for i in range(a,b)]
                     assert anim['framesLeft'] == [f'jump_w_{i:03}' for i in range(a,b)]
-                if state in ('walk','run','sprint'):
+                if state in ('walk','run','sprint','crawl'):
                     assert anim['cycleCount'] in (1,2)
                 names = anim['frames']
                 assert set(anim['framesByDirection']) == set(STANDARD['directions'])
@@ -132,7 +132,7 @@ def audit(output):
     report['logical_frame_checks']=sum(v['logical_frames'] for r in report['characters'] for v in r['variants'])
     report['limits']=['Raster silhouettes include costumes and pets.',
                       'Threshold exceedances require human review, not image warping.',
-                      'Crawl is a static crouch fallback; dodge shares the real slide frames.',
+                      'Reference packs have directional crawl artwork; legacy packs use crouch. Dodge shares slide frames.',
                       'Original authored source pixels are unchanged.']
     (output/'animation-v2.json').write_text(json.dumps(report,indent=2)+'\n')
     print('Unified animation V2:',report['logical_frame_checks'],'logical frame checks; manual art gate pending.')

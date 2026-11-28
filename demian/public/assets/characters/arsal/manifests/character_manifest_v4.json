@@ -20,6 +20,8 @@
     "fall",
     "land",
     "crouch",
+    "crawl",
+    "crawl-idle",
     "slide",
     "wave",
     "celebrate",

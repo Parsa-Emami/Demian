@@ -6,7 +6,6 @@ import CharacterEffects from './CharacterEffects';
 import CharacterSpeechBubble from './CharacterSpeechBubble';
 import CharacterAbilityController from './abilities/CharacterAbilityController.js';
 import {
-    cameraRelativeDirection,
     directionFromVector,
     directionProfile,
 } from './DirectionResolver';
@@ -65,6 +64,18 @@ const ACTIONS = Object.freeze([
 const IDLE_VARIANTS = Object.freeze(['blink', 'breathe', 'ready']);
 function damp(current, target, smoothing, deltaTime) {
     return THREE.MathUtils.damp(current, target, smoothing, deltaTime);
+}
+
+function cameraRelativeDirection(inputX, inputZ, basis) {
+    const right = basis?.right?.clone?.() ?? new THREE.Vector3(1, 0, 0);
+    const forward = basis?.forward?.clone?.() ?? new THREE.Vector3(0, 0, -1);
+
+    right.y = 0;
+    forward.y = 0;
+    right.normalize();
+    forward.normalize();
+
+    return right.multiplyScalar(inputX).add(forward.multiplyScalar(-inputZ));
 }
 
 export default class SpriteCharacter {
@@ -493,6 +504,7 @@ export default class SpriteCharacter {
         }
 
         this.consumeBufferedJump(rawMove, inputMagnitude);
+        const crawling = Boolean(input.crawl && this.grounded && this.animator.animations.crawl);
 
         if (this.grounded && this.stateLock <= 0) {
             const buffered = this.actionBuffer.take(this.actionCooldown <= 0);
@@ -509,15 +521,15 @@ export default class SpriteCharacter {
             this.lastMoveDirection.lerp(this.moveDirection, directionAlpha).normalize();
             this.actionDirection.copy(this.lastMoveDirection);
 
-            const nextDirection = directionFromVector(this.moveDirection, this.direction);
+            const nextDirection = directionFromVector(this.moveDirection, this.direction, .055);
             this.setDirection(nextDirection);
  
             if (Math.abs(this.moveDirection.x) > 0.12) {
                 this.setFacing(this.moveDirection.x > 0 ? 1 : -1);
             }
 
-            const sprinting = input.run && inputMagnitude > 0.9;
-            const targetSpeed = sprinting
+            const sprinting = !crawling && input.run && inputMagnitude > 0.9;
+            const targetSpeed = crawling ? 1.55 : sprinting
                 ? this.sprintSpeed
                 : input.run
                     ? this.runSpeed
@@ -534,7 +546,7 @@ export default class SpriteCharacter {
                 : THREE.MathUtils.lerp(5.5, 10.5, this.airControl);
             const acceleration = 1 - Math.exp(-accelerationRate * deltaTime);
             this.velocity.lerp(this.desiredVelocity, acceleration);
-            this.skidArmed = this.grounded;
+            this.skidArmed = this.grounded && !crawling;
         } else if (impulseAction) {
             const drag = 1 - Math.exp(-3.1 * deltaTime);
             this.velocity.lerp(this.zeroVelocity, drag);
@@ -572,7 +584,7 @@ export default class SpriteCharacter {
         if ((hasMovement || this.actionBuffer.remaining > 0) && isInterruptibleRecovery(this.state)) this.stateLock = 0;
 
         if (this.stateLock <= 0) {
-            this.selectLocomotionState(input, inputMagnitude, deltaTime);
+            this.selectLocomotionState(input, inputMagnitude, deltaTime, crawling);
             this.maybePerformSignatureAction(deltaTime);
         }
 
@@ -636,13 +648,17 @@ export default class SpriteCharacter {
         this.playLocked('land', impact > this.jumpForce * 1.25 ? 0.28 : 0.18);
     }
 
-    selectLocomotionState(input, inputMagnitude, deltaTime) {
+    selectLocomotionState(input, inputMagnitude, deltaTime, crawling = false) {
         if (!this.grounded) {
             this.setState(characterJumpPose(this.jumpVelocity, this.jumpForce).state);
             return;
         }
 
         const planarSpeed = this.speed();
+        if (crawling) {
+            this.setState(inputMagnitude > .06 && planarSpeed > .12 ? 'crawl' : 'crawl-idle');
+            return;
+        }
         const gait = groundLocomotionState(planarSpeed, this.state, {
             walkSpeed: this.walkSpeed, runSpeed: this.runSpeed,
             sprintAllowed: Boolean(input.run) && inputMagnitude > .9,

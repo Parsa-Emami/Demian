@@ -227,10 +227,13 @@ try {
         assert.deepEqual(companion,
             { atlas: 'pishi', separate: true, selectable: false, inCharacterEntities: false, walkable: true });
         const initialCompanionPosition = await page.evaluate(() => window.demianGameApplication.activeGame.pishi.position);
-        await page.waitForFunction(origin => {
-            const { x, z } = window.demianGameApplication.activeGame.pishi.position;
-            return Math.hypot(x - origin.x, z - origin.z) >= .35;
-        }, initialCompanionPosition);
+        if (character === 'darya') {
+            assert.ok(await page.evaluate(() => {
+                const game = window.demianGameApplication.activeGame;
+                const darya = game.characterManager.activeEntity.group.position;
+                return Math.hypot(game.pishi.position.x - darya.x, game.pishi.position.z - darya.z) < 2.6;
+            }), 'Pishi should enter near Darya');
+        }
         await page.evaluate(() => window.demianGameApplication.activeGame.focusCharacter({close:true}));
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
@@ -281,9 +284,59 @@ try {
         const worldDraw = await page.evaluate(() => window.atlasDraws.stop());
         assertDrawnAtlas(worldDraw);
 
-        await page.keyboard.down('Space');
+        if (character === 'darya') {
+            await page.waitForFunction(origin => {
+                const game = window.demianGameApplication.activeGame;
+                const darya = game.characterManager.activeEntity.group.position;
+                const { x, z } = game.pishi.position;
+                return Math.hypot(x - darya.x, z - darya.z) < 2.75 && Math.hypot(x - origin.x, z - origin.z) > .25;
+            }, initialCompanionPosition);
+        }
+        await watchAtlasDraws(page, 'open-world', ['crawl', 'crawl-idle']);
+        await page.keyboard.down('z');
+        const crawled = new Set();
+        for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
+            for (const key of keys) await page.keyboard.down(key);
+            await page.waitForTimeout(110);
+            const direction = await page.evaluate(() => {
+                const actor = window.demianGameApplication.activeGame.characterManager.activeEntity;
+                return actor.state === 'crawl' && actor.animator.currentFrameName().startsWith('world_' + actor.direction + '_crawl')
+                    ? actor.direction : null;
+            });
+            if (direction) crawled.add(direction);
+            for (const key of keys) await page.keyboard.up(key);
+        }
+        assert.deepEqual([...crawled].sort(), ['e', 'n', 'ne', 'nw', 's', 'se', 'sw', 'w']);
+        const crawlDraw = await page.evaluate(() => window.atlasDraws.stop());
+        assertDrawnAtlas(crawlDraw);
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.activeEntity.state === 'crawl-idle');
+        await page.screenshot({path:resolve(screenshots, character + '-crawl-' + width + '.png')});
+        await page.keyboard.up('z');
+        if (mobile) {
+            await page.evaluate(() => window.demianGameApplication.input.setDevice('touch'));
+            await press(page.locator('[data-mobile-actions-toggle]'));
+            const point = async (selector, id) => {
+                const box = await page.locator(selector).boundingBox();
+                assert.ok(box, selector + ' must be visible for touch crawl');
+                return { id, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            };
+            const stick = await point('[data-virtual-stick]', 1);
+            const crawl = await point('[data-input-hold="crawl"]', 2);
+            const worldTouch = await context.newCDPSession(page);
+            await worldTouch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [crawl, stick] });
+            await worldTouch.send('Input.dispatchTouchEvent', {
+                type: 'touchMove', touchPoints: [crawl, { ...stick, x: stick.x + 34 }],
+            });
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.activeEntity.state === 'crawl');
+            await worldTouch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            await page.waitForFunction(() => !window.demianGameApplication.activeGame.characterManager.activeEntity.state.startsWith('crawl'));
+            await worldTouch.detach();
+        }
+
+        if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
+        else await page.keyboard.down('Space');
         await page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
-        await page.keyboard.up('Space');
+        if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
         await page.keyboard.press('o');
         await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'celebrate');
@@ -321,7 +374,7 @@ try {
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
-            companion,runnerGaits,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,errors,failures});
+            companion,runnerGaits,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);
     }

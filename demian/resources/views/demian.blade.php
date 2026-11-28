@@ -1067,6 +1067,7 @@
                         <button type="button" data-input-press="dash" class="touch-action touch-action--mini touch-action--dash"><span>دش</span><kbd data-action-key="dash">X</kbd></button>
                         <button type="button" data-input-press="dodge" class="touch-action touch-action--mini"><span>جاخالی</span><kbd data-action-key="dodge">C</kbd></button>
                         <button type="button" data-input-press="slide" class="touch-action touch-action--mini"><span>اسلاید</span><kbd data-action-key="slide">G</kbd></button>
+                        <button type="button" hidden data-input-hold="crawl" class="touch-action touch-action--mini"><span>خزیدن</span><kbd data-action-key="crawl">Z</kbd></button>
                         <button type="button" data-input-press="celebrate" class="touch-action touch-action--mini">شادی</button>
                         <button type="button" data-input-press="ability" data-character-ability hidden class="touch-action touch-action--mini" aria-label="ابیلیتی کاراکتر">شکوفهٔ لبخند</button>
                         <button type="button" data-input-press="speak" class="touch-action touch-action--mini touch-action--speak">گفتگو</button>

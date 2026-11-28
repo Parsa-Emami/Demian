@@ -103,7 +103,8 @@
     },
     "15": {
       "logicalFrames": 286,
-      "logicalFramesByCharacter": { "darya": 294 },
+      "logicalFramesByCharacter": { "arsal": 430, "darya": 430 },
+      "legacyLogicalFramesByCharacter": { "darya": 294 },
       "clips": {
         "idle": {
           "frames": 4,
@@ -111,18 +112,18 @@
           "loop": true
         },
         "walk": {
-          "frames": 8,
-          "fps": 9,
+          "frames": 12,
+          "fps": 13.5,
           "loop": true
         },
         "run": {
-          "frames": 8,
-          "fps": 13,
+          "frames": 12,
+          "fps": 19.5,
           "loop": true
         },
         "sprint": {
-          "frames": 8,
-          "fps": 15,
+          "frames": 12,
+          "fps": 22.5,
           "loop": true
         },
         "takeoff": {
@@ -149,6 +150,11 @@
           "frames": 4,
           "fps": 9,
           "loop": false
+        },
+        "crawl": {
+          "frames": 4,
+          "fps": 8,
+          "loop": true
         },
         "crouch": {
           "frames": 1,

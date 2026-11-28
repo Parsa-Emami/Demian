@@ -13,6 +13,7 @@
     "se"
   ],
   "side_view_previous_art": "V14",
+  "crawl_source": "crawl.webp",
   "side_view_run_art": "V15",
   "side_view_run_timing_reference": "arsal",
   "side_view_slide_art": "V15 contour reconstruction",
@@ -23,29 +24,29 @@
       "frames": 4
     },
     "walk": {
-      "fps": 9,
+      "fps": 13.5,
       "loop": true,
-      "frames": 8
+      "frames": 12
     },
     "run": {
-      "fps": 13,
+      "fps": 19.5,
       "loop": true,
-      "frames": 8
+      "frames": 12
     },
     "sprint": {
-      "fps": 15,
+      "fps": 22.5,
       "loop": true,
-      "frames": 8
+      "frames": 12
     },
     "start": {
-      "fps": 15,
-      "loop": false,
-      "frames": 3
-    },
-    "stop": {
-      "fps": 16,
+      "fps": 20,
       "loop": false,
       "frames": 4
+    },
+    "stop": {
+      "fps": 20,
+      "loop": false,
+      "frames": 5
     },
     "turn": {
       "fps": 12,
@@ -77,20 +78,30 @@
       "loop": false,
       "frames": 1
     },
+    "crawl": {
+      "fps": 8,
+      "loop": true,
+      "frames": 4
+    },
+    "crawl-idle": {
+      "fps": 1,
+      "loop": false,
+      "frames": 1
+    },
     "slide": {
       "fps": 9,
       "loop": false,
       "frames": 4
     },
     "wave": {
-      "fps": 6,
+      "fps": 8,
       "loop": false,
-      "frames": 5
+      "frames": 7
     },
     "celebrate": {
-      "fps": 6,
+      "fps": 8,
       "loop": false,
-      "frames": 5
+      "frames": 7
     },
     "win": {
       "fps": 6,
@@ -98,14 +109,14 @@
       "frames": 5
     },
     "skid": {
-      "fps": 16,
+      "fps": 20,
       "loop": false,
-      "frames": 4
+      "frames": 5
     },
     "dash": {
-      "fps": 19,
+      "fps": 28.5,
       "loop": true,
-      "frames": 8
+      "frames": 12
     },
     "breathe": {
       "fps": 4,
@@ -123,9 +134,9 @@
       "frames": 4
     },
     "tiptoe": {
-      "fps": 9,
+      "fps": 13.5,
       "loop": true,
-      "frames": 8
+      "frames": 12
     },
     "hop": {
       "fps": 12,
@@ -143,9 +154,9 @@
       "frames": 4
     },
     "salute": {
-      "fps": 6,
+      "fps": 8,
       "loop": false,
-      "frames": 5
+      "frames": 7
     }
   }
 }

@@ -8,7 +8,9 @@ from PIL import Image
 
 from audit_dcs_v15_scale_directions import measure_frame
 from character_art_registry import ACTIVE_CHARACTER_DEFINITIONS
-from validate_character_pack_v14 import VARIANTS
+from validate_character_pack_v14 import VARIANTS as V14_VARIANTS
+
+VARIANTS = {**V14_VARIANTS, 'lite': 52, 'runtime': 88, 'desktop': 140}
 
 ROOT = Path(__file__).resolve().parents[1] / 'public/assets/characters'
 ACTIVE = tuple(slug for slug, profile in ACTIVE_CHARACTER_DEFINITIONS.items() if profile['pack_version'] == 15)
@@ -16,7 +18,7 @@ DIRECTIONS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 BUDGETS = {'lite': 4, 'runtime': 12, 'detail': 34, 'compact': 12, 'mobile': 24, 'desktop': 34}
 GAITS = {'idle': (.95, 1.05), 'walk': (.88, 1.05), 'run': (.82, 1.05), 'sprint': (.82, 1.05)}
 DIRECTIONAL = ('idle', 'walk', 'run', 'sprint', 'start', 'stop', 'turn',
-               'takeoff', 'jump', 'fall', 'land', 'crouch', 'wave')
+               'takeoff', 'jump', 'fall', 'land', 'crouch', 'crawl', 'crawl-idle', 'slide', 'wave', 'celebrate', 'win', 'dash', 'skid')
 
 
 def load(path):
@@ -81,8 +83,12 @@ def validate(slug, variant, cell, target):
                 low, high = GAITS[state]
                 assert low <= height <= high, (variant, state, height)
                 assert max(abs(frame['ground_offset_cell']) for frame in measured) <= .055
-            if state in ('walk', 'run', 'sprint'):
-                assert len({pixels[rect(name)] for name in chain}) >= (6 if variant == 'lite' else 8)
+            if state in ('walk', 'run', 'sprint', 'crawl'):
+                minimum = 4 if state == 'crawl' else 8 if variant in ('lite', 'runtime') else 12
+                assert len({pixels[rect(name)] for name in chain}) >= minimum, (variant, state, chain)
+                if state == 'crawl':
+                    assert all(.38 <= frame['height_cell_ratio'] <= .58 for frame in measured), (variant, chain)
+                    assert max(abs(frame['ground_offset_cell']) for frame in measured) < .037
                 for index in clip['contactFrames']:
                     assert abs(measured[index]['ground_offset_cell']) <= .025, (variant, state, index)
             if state == 'land':
@@ -155,6 +161,8 @@ def validate_character(slug, entry):
     assert layout['character'] == slug and layout['version'] == 15
     assert hashlib.sha256((source / layout['source']).read_bytes()).hexdigest() == layout['source_sha256']
     assert len(layout['poses']) * len(layout['directions']) == 112
+    crawl_source = layout['crawl']
+    assert hashlib.sha256((source / crawl_source['source']).read_bytes()).hexdigest() == crawl_source['sha256']
     targets = manifest['runtime']['atlas_targets']
     assert targets.keys() == VARIANTS.keys()
     expected_world, expected_side = None, None
