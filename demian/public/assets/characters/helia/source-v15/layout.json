@@ -200,5 +200,34 @@
       "fps": 1,
       "loop": false
     }
+  },
+  "identity_reference": {
+    "source": "reference-turnaround.png",
+    "sha256": "64172e4d966b001a47731238f41021dfa374cf32b1e717985e08cb54faa0f319",
+    "original_upload_sha256": "9ff9a2b3f5512e46fc479c05fa1f33fd5b4a9c87264a9026d3d41798876997a0",
+    "format": "Reduced transparent, palette-quantized extraction of the four standing views from the user-approved HELIA board; not the original poster or runtime atlas.",
+    "size": [
+      112,
+      64
+    ],
+    "views": [
+      "front",
+      "front-three-quarter-left",
+      "left",
+      "back"
+    ],
+    "cell": [
+      28,
+      64
+    ],
+    "identity": [
+      "short wavy brown bob",
+      "black button-front blouse with sleeves to elbows",
+      "pendant necklace",
+      "black belt with rectangular silver buckle",
+      "wide black trousers",
+      "black shoes"
+    ],
+    "world_direction_policy": "Use high-resolution authored standing artwork per direction; mirror opposite views where authored. Rear three-quarter views are authored extrapolations."
   }
 }

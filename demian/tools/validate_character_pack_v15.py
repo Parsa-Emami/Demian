@@ -9,7 +9,7 @@ from PIL import Image
 from audit_dcs_v15_scale_directions import measure_frame
 from character_art_registry import ACTIVE_CHARACTER_DEFINITIONS
 from validate_character_pack_v14 import VARIANTS as V14_VARIANTS
-from helia_world_identity import GAIT_POSES, preserve_neutral_head
+from helia_world_identity import GAIT_POSES, preserve_neutral_head, validate_identity_reference
 
 VARIANTS = {**V14_VARIANTS, 'lite': 52, 'runtime': 88, 'desktop': 140}
 
@@ -250,6 +250,8 @@ def validate_character(slug, entry):
     source = ROOT / slug / 'source-v15'
     layout = load(source / 'layout.json')
     assert layout['character'] == slug and layout['version'] == 15
+    if slug == 'helia':
+        validate_identity_reference(source, layout)
     assert hashlib.sha256((source / layout['source']).read_bytes()).hexdigest() == layout['source_sha256']
     assert len(layout['poses']) * len(layout['directions']) == 112
     crawl_source = layout['crawl']

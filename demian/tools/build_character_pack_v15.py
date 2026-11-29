@@ -11,7 +11,7 @@ from PIL import Image
 
 from build_character_pack_v14 import grey, read_json, write_json
 from validate_character_pack_v15 import VARIANTS
-from helia_world_identity import GAIT_POSES, preserve_neutral_head
+from helia_world_identity import GAIT_POSES, IDENTITY_TRANSITIONS, preserve_neutral_head, validate_identity_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
@@ -255,6 +255,8 @@ def retime_darya_runner(clips, layout):
 
 
 def load_world_art(source, layout):
+    if layout['character'] == 'helia':
+        validate_identity_reference(source, layout)
     path = source / layout['source']
     if hashlib.sha256(path.read_bytes()).hexdigest() != layout['source_sha256']:
         raise ValueError(f'{path}: source revision differs from layout')
@@ -317,7 +319,7 @@ def load_world_art(source, layout):
                 add(name + '-exit', aligned_tween(first, second, 2 / 3))
                 sparse[world_name(name + '-exit', direction)] = world_name(name + '-mid', direction)
         if layout['character'] == 'helia':
-            for name in ('start-lean', *(pose + suffix for pose in GAIT_POSES for suffix in ('', '-mid', '-exit'))):
+            for name in (*IDENTITY_TRANSITIONS, *(pose + suffix for pose in GAIT_POSES for suffix in ('', '-mid', '-exit'))):
                 add(name, preserve_neutral_head(pose(name), idle))
     return keyframes, sparse, cats
 

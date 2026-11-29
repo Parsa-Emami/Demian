@@ -1,7 +1,30 @@
+import hashlib
+
 from PIL import Image, ImageDraw
 
 GAIT_POSES = ('walk-a', 'walk-pass-a', 'walk-b', 'walk-pass-b',
               'run-a', 'run-float-a', 'run-b', 'run-float-b')
+
+
+IDENTITY_TRANSITIONS = ('breath', 'start-lean', 'recover')
+
+
+def validate_identity_reference(source, layout):
+    reference = layout['identity_reference']
+    path = source / reference['source']
+    if hashlib.sha256(path.read_bytes()).hexdigest() != reference['sha256']:
+        raise ValueError('Helia approved reference revision mismatch')
+    with Image.open(path) as sheet:
+        if sheet.size != tuple(reference['size']):
+            raise ValueError('Helia approved turnaround dimensions mismatch')
+        width, height = reference['cell']
+        if sheet.size != (width * len(reference['views']), height):
+            raise ValueError('Helia approved turnaround grid mismatch')
+        for index in range(len(reference['views'])):
+            frame = sheet.crop((index * width, 0, (index + 1) * width, height)).convert('RGBA')
+            left, top, right, bottom = visible_bounds(frame)
+            if right - left < width // 3 or bottom - top < height * .8:
+                raise ValueError('Helia approved reference pose is incomplete')
 
 
 def visible_bounds(frame):

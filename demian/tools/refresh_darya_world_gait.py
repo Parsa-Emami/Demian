@@ -5,6 +5,7 @@ import json
 from PIL import Image
 
 from build_character_pack_v15 import CHARACTERS, WALK, RUN, VARIANTS, load_world_art, read_json, world_name
+from helia_world_identity import IDENTITY_TRANSITIONS
 
 
 def refresh(slug):
@@ -16,7 +17,8 @@ def refresh(slug):
             for direction in layout['directions']
             for pose in (*WALK, *RUN)
             for suffix in ('', '-mid', '-exit')}
-    gait.update(world_name('start-lean', direction) for direction in layout['directions'])
+    transitions = IDENTITY_TRANSITIONS if slug == 'helia' else ('start-lean',)
+    gait.update(world_name(pose, direction) for pose in transitions for direction in layout['directions'])
     for variant, cell in VARIANTS.items():
         atlas_path = directory / f'{slug}-atlas-v15-{variant}.json'
         atlas = read_json(atlas_path)
