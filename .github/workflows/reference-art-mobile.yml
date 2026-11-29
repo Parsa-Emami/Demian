@@ -33,8 +33,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow
+      - run: pip install -r tools/requirements-character-art.txt
       - run: npm ci
+      - name: Rebuild Darya world locomotion from canonical V15 artwork
+        run: npm run build:darya:world-gait
       - run: npm run validate:character-art
       - run: npm run build:static
       - run: npm run validate:build

@@ -272,7 +272,11 @@ def load_world_art(source, layout):
     motion = layout.get('world_motion')
     if motion:
         names = [world_name(pose, direction) for pose in motion['poses'] for direction in directions]
-        keyframes.update(zip(names, sprite_cells(source, motion, cell, len(directions), len(motion['poses'])), strict=True))
+        replacement_art = dict(zip(names, sprite_cells(source, motion, cell, len(directions), len(motion['poses'])), strict=True))
+        if layout['character'] == 'darya':
+            replacement_art = {name: frame for name, frame in replacement_art.items()
+                               if name.endswith(('_slide-glide', '_slide-extend'))}
+        keyframes.update(replacement_art)
     slide = layout.get('world_slide')
     if slide:
         path = source / slide['source']
