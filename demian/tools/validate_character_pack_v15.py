@@ -175,8 +175,8 @@ def validate(slug, variant, cell, target):
                 visible_height = (atlas['pivot']['y'] - top / cell) * runner['bodyHeight'] / side_ratio
                 assert visible_height <= ceiling - 1, (variant, name, visible_height)
                 assert abs(bottom / cell - atlas['pivot']['y']) <= .02, (variant, name, bottom)
-                minimum_width = .53 if slug == 'darya' else .63
-                assert right - left >= cell * minimum_width, (variant, name, left, right)
+                minimum_width = bottom - top if slug == 'darya' else cell * .63
+                assert right - left >= minimum_width, (variant, name, left, right)
     assert set(names(slide)).isdisjoint(names(side['run']))
     assert max(measures[rect(name)]['height_cell_ratio'] / ratio * 58 for name in names(slide)) < 46
     assert world['stop']['loop'] is False and world['skid']['loop'] is False
@@ -267,6 +267,14 @@ def validate_dino_run_pack(slug):
 
     if references:
         layout = load(directory.parent / 'source-v15/layout.json')
+        actions = layout['runner_actions']
+        with Image.open(directory.parent / 'source-v15' / actions['source']) as source:
+            for pose, state, frame_index in (('descend', 'fall', 1), ('slide-reach', 'slide', 4),
+                                             ('walk-contact-b', 'walk', 4)):
+                index = actions['poses'].index(pose)
+                x, y = index % 4 * cell, index // 4 * cell
+                name = clips[state]['frames'][frame_index]
+                assert artwork[name].tobytes() == source.crop((x, y, x + cell, y + cell)).convert('RGBA').tobytes(), pose
         with Image.open(directory.parent / 'source-v15' / layout['runner_gait']['source']) as source:
             poses = clips['run']['frames'][::4]
             assert source.size == (4 * cell, 2 * cell) and len(poses) == 8
@@ -294,8 +302,8 @@ def validate_dino_run_pack(slug):
                 left, top, right, bottom = bounds[name]
                 if state == 'slide':
                     assert (ground - top) / cell * runner['bodyHeight'] / ratio <= ceiling - 1, (slug, name)
-                    minimum_width = .53 if references else .63
-                    assert right - left >= cell * minimum_width and abs(bottom - ground) <= 1, (slug, name)
+                    minimum_width = bottom - top if references else cell * .63
+                    assert right - left >= minimum_width and abs(bottom - ground) <= 1, (slug, name)
                 else:
                     assert abs(bottom - ground) <= (1 if references or index % 3 != 2 else 3), (slug, name)
     for state in ('idle', 'walk', 'run', 'sprint'):
