@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "451edac1409da5d9",
+  "release": "39faa5756c9b092f",
   "maxPackBytes": 100663296,
-  "coreBytes": 15525465,
+  "coreBytes": 15528675,
   "core": [
     {
       "path": "assets/characters/ainaz/ainaz-atlas-v14-lite.json",
@@ -77,7 +77,7 @@
     {
       "path": "assets/characters/darya/darya-atlas-v15-lite.json",
       "bytes": 64546,
-      "sha256": "0b9621a158c1918e15f719be4ba9e1099eab81828213e56c95bdf94259f4024e"
+      "sha256": "d150e9e0a416de1e84fdd6ca47df45a7a9f81de3fc70bd66fc41c6f4617bc1dc"
     },
     {
       "path": "assets/characters/darya/darya-preview-v15.png",
@@ -85,7 +85,7 @@
     },
     {
       "path": "assets/characters/darya/darya-spritesheet-v15-lite.webp",
-      "bytes": 636924
+      "bytes": 640134
     },
     {
       "path": "assets/characters/elaheh/elaheh-atlas-v14-lite.json",
@@ -500,7 +500,7 @@
     {
       "id": "open-world",
       "bytes": 1304725,
-      "totalBytes": 16830190,
+      "totalBytes": 16833400,
       "files": [
         {
           "path": "assets/companions/pishi/atlas.json",
@@ -615,17 +615,17 @@
     },
     {
       "id": "dino-run",
-      "bytes": 1090749,
-      "totalBytes": 16616214,
+      "bytes": 1089001,
+      "totalBytes": 16617676,
       "files": [
         {
           "path": "assets/characters/darya/dino-run-v15/atlas.json",
           "bytes": 20781,
-          "sha256": "780627b9bfb993dafe4e454d41c0cec3021801050b8f648afc3637b0294aa16d"
+          "sha256": "e9e7dbeed2aa0d55a6d205b1bee3a93b7cabeebe72c3ec27faceb39bc053a452"
         },
         {
           "path": "assets/characters/darya/dino-run-v15/sprites.webp",
-          "bytes": 473032
+          "bytes": 471284
         },
         {
           "path": "assets/characters/uzudi/dino-run-v15/atlas.json",
@@ -660,7 +660,7 @@
     {
       "id": "after-hours",
       "bytes": 496647,
-      "totalBytes": 16022112,
+      "totalBytes": 16025322,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -711,7 +711,7 @@
     {
       "id": "cafe-rush",
       "bytes": 502259,
-      "totalBytes": 16027724,
+      "totalBytes": 16030934,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -767,7 +767,7 @@
     {
       "id": "cafe-critters",
       "bytes": 287965,
-      "totalBytes": 15813430,
+      "totalBytes": 15816640,
       "files": [
         {
           "path": "assets/companions/pishi/portrait.webp",
@@ -893,7 +893,7 @@
     {
       "id": "coffee-crash",
       "bytes": 168188,
-      "totalBytes": 15693653,
+      "totalBytes": 15696863,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -934,7 +934,7 @@
     {
       "id": "cafe-drift",
       "bytes": 22138,
-      "totalBytes": 15547603,
+      "totalBytes": 15550813,
       "files": [
         {
           "path": "build/assets/CafeCueAudio-CnkMuVoO.js",

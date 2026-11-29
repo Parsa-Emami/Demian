@@ -42,6 +42,33 @@ def validate_reference_cadence(state, clip, references):
         assert abs(len(clip['frames']) / clip['fps'] - len(reference['frames']) / reference['fps']) < 1e-6, state
 
 
+def darya_runner_head_height(frame, top):
+    pixels = frame.load()
+
+    def skin(x, y):
+        red, green, blue, alpha = pixels[x, y]
+        return red >= 160 and green > 105 and blue > 55 and red > green * 1.15 and green > blue * 1.12 and alpha > 155
+
+    crown = frame.getchannel('A').crop((0, top, frame.width, top + 12))
+    left, _, right, _ = crown.point(lambda value: 255 if value > 32 else 0).getbbox()
+    center = (left + right - 1) // 2
+    face_columns = [x for y in range(top + 12, top + 24) for x in range(center - 3, center + 20) if skin(x, y)]
+    assert face_columns, 'Darya runner frame needs a readable face'
+    face_center = round(median(face_columns))
+    jaw = []
+    for x in range(face_center - 3, face_center + 5):
+        last_skin = None
+        for row in range(17, 34):
+            if skin(x, top + row):
+                if last_skin is not None and last_skin >= 21 and row - last_skin >= 5:
+                    break
+                last_skin = row
+        if last_skin is not None:
+            jaw.append(last_skin + 1)
+    assert jaw, 'Darya runner frame needs a visible jaw'
+    return median(jaw)
+
+
 def validate(slug, variant, cell, target):
     directory = ROOT / slug
     atlas_path = directory / f'{slug}-atlas-v15-{variant}.json'
@@ -268,6 +295,10 @@ def validate_dino_run_pack(slug):
     if references:
         layout = load(directory.parent / 'source-v15/layout.json')
         actions = layout['runner_actions']
+        for name, frame in artwork.items():
+            if '_e_' in name:
+                height = darya_runner_head_height(frame, bounds[name][1])
+                assert abs(height - actions['head_height']) <= 1.5, (slug, name, height)
         with Image.open(directory.parent / 'source-v15' / actions['source']) as source:
             for pose, state, frame_index in (('descend', 'fall', 1), ('slide-reach', 'slide', 4),
                                              ('walk-contact-b', 'walk', 4)):

@@ -99,8 +99,9 @@
   },
   "runner_actions": {
     "source": "runner-actions.webp",
-    "sha256": "eda2e2e60ad32d348ad28951404ff544c04f644dfbba1d148bd30d778016ccc3",
+    "sha256": "ad3d78caaf2b8dd76a701fe43d0a73ef8f984f2a762a1e63d9aa4b4a15ad5114",
     "cell": 96,
+    "head_height": 28,
     "poses": [
       "anticipation",
       "lift",
@@ -122,7 +123,7 @@
   },
   "runner_gait": {
     "source": "runner-zohre-gait.webp",
-    "sha256": "7adb1e52c87e43d62ba7dae88a17d5b59bb507550d97c8e8d56e8ccf81bca8e6",
+    "sha256": "e8279c9fdbab1a6f730372d48d4a548c0d953c97330d41817a5da883a1f9b582",
     "cell": 96
   },
   "companion_motion": {

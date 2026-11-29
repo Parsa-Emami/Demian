@@ -33,21 +33,36 @@ def world_name(pose, direction):
     return f'world_{direction}_{pose}'
 
 
-def tween(first, second, progress=.5, *, sampling=cv2.INTER_LINEAR):
+def runner_head_anchor(frame, height):
+    top = alpha_box(frame)[1]
+    crown = frame.crop((0, top, frame.width, top + height // 2))
+    left, _, right, _ = alpha_box(crown)
+    return np.array(((left + right) / 2, top), dtype=np.float32)
+
+
+def tween(first, second, progress=.5, *, sampling=cv2.INTER_LINEAR, head_height=None):
     if progress > .5:
         first, second, progress = second, first, 1 - progress
+    if head_height:
+        head = runner_head_anchor(first, head_height)
+        displacement = runner_head_anchor(second, head_height) - head
     first, second = np.array(first), np.array(second)
     flow = cv2.calcOpticalFlowFarneback(grey(first), grey(second), None, .5, 4, 23, 5, 7, 1.5, 0)
-    flow = np.clip(flow, -11, 11) * progress
     x, y = np.meshgrid(np.arange(first.shape[1], dtype=np.float32), np.arange(first.shape[0], dtype=np.float32))
+    flow = np.clip(flow, -11, 11)
+    if head_height:
+        neck = head[1] + head_height
+        weight = np.clip((neck + 5 - y) / 5, 0, 1)[:, :, None]
+        flow = flow * (1 - weight) + displacement * weight
+    flow *= progress
     frame = cv2.remap(first, x - flow[:, :, 0], y - flow[:, :, 1], sampling,
                       borderMode=cv2.BORDER_CONSTANT)
     frame[frame[:, :, 3] < 20] = 0
     return Image.fromarray(frame)
 
 
-def aligned_tween(first, second, progress, *, sampling=cv2.INTER_LINEAR):
-    frame = tween(first, second, progress, sampling=sampling)
+def aligned_tween(first, second, progress, *, sampling=cv2.INTER_LINEAR, head_height=None):
+    frame = tween(first, second, progress, sampling=sampling, head_height=head_height)
     ground = round(alpha_box(first)[3] * (1 - progress) + alpha_box(second)[3] * progress)
     return offset(frame, 0, ground - alpha_box(frame)[3])
 
@@ -199,25 +214,23 @@ def darya_runner_sequences(source, layout):
     cell = spec['cell']
     art = dict(zip(spec['poses'], sprite_cells(source, spec, cell, 4, 4), strict=True))
     gait = sprite_cells(source, layout['runner_gait'], cell, 4, 2)
-    ground = round(cell * layout['pivot']['y'])
+    head_height = spec['head_height']
 
     def loop(poses, steps):
         frames = []
         for i, pose in enumerate(poses):
             following = poses[(i + 1) % len(poses)]
             frames.append(pose)
-            frames.extend(aligned_tween(pose, following, step / steps, sampling=cv2.INTER_NEAREST)
+            frames.extend(aligned_tween(pose, following, step / steps, sampling=cv2.INTER_NEAREST, head_height=head_height)
                           for step in range(1, steps))
         return frames
 
     def between(first, second, weight):
-        return aligned_tween(art[first], art[second], weight)
+        return aligned_tween(art[first], art[second], weight, head_height=head_height)
 
     idle = art['neutral']
     return {
-        'idle': [idle, *(idle.transform(idle.size, Image.Transform.AFFINE,
-                                       (1, 0, 0, 0, scale, ground * (1 - scale)), Image.Resampling.BICUBIC)
-                         for scale in (1.006, .994, .988, .996))],
+        'idle': [idle, *(between('neutral', 'anticipation', weight) for weight in (.10, .18, .13, .06))],
         'walk': loop([art[name] for name in ('walk-contact-a', 'walk-pass-a', 'walk-contact-b', 'walk-pass-b')], 2),
         'run': loop(gait, 4),
         'takeoff': [art['anticipation'], art['lift'], art['tuck']],
