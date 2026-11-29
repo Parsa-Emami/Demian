@@ -17,7 +17,7 @@
 .coffee-receipt > .coffee-eyebrow { font-size: .6rem; letter-spacing: 0; }
 .coffee-receipt > div { display: flex; gap: 6px; justify-content: space-around; }
 .coffee-goal { display: flex; align-items: center; gap: 2px; }
-.coffee-goal svg { width: 40px; height: 44px; }
+.coffee-goal :is(svg, .coffee-cup) { width: 40px; height: 44px; }
 .coffee-goal span { display: grid; gap: 2px; }
 .coffee-goal b { font-size: .8rem; white-space: nowrap; }
 .coffee-goal small { font-size: .58rem; color: var(--coffee-muted); }
@@ -29,7 +29,7 @@
 .coffee-grid button { position: relative; display: block; width: 100%; height: 100%; border: 0; padding: 0; border-radius: 12px; background: #fbf8ef; cursor: pointer; -webkit-tap-highlight-color: transparent; color: var(--coffee-ink); touch-action: none; }
 .coffee-grid button[aria-disabled="true"] { cursor: wait; }
 .coffee-piece { display: block; width: 100%; height: 100%; transform-origin: center; }
-.coffee-piece svg { width: 100%; height: 100%; pointer-events: none; }
+.coffee-piece :is(svg, .coffee-cup) { width: 100%; height: 100%; pointer-events: none; }
 .coffee-grid button[aria-pressed="true"] { outline: 3px solid #56745d; outline-offset: -3px; background: #e6eacb; }
 .coffee-grid button[data-hint="true"] { outline: 3px dashed #93682e; outline-offset: -3px; background: #f7e5b9; }
 .coffee-grid button[data-clearing="true"] .coffee-piece { animation: coffee-pop .19s ease-in both; }
@@ -76,7 +76,7 @@
     .coffee-tray { padding: 5px; border-radius: 20px; }
     .coffee-moves { min-width: 54px; }
     .coffee-receipt { padding-inline: 6px; }
-    .coffee-goal svg { width: 32px; }
+    .coffee-goal :is(svg, .coffee-cup) { width: 32px; }
     .coffee-goal b { font-size: .68rem; }
     .coffee-goal small { font-size: .53rem; }
     .coffee-receipt > div { gap: 2px; }
@@ -92,3 +92,9 @@
     .coffee-tray { grid-column: 2; grid-row: 1 / 7; width: 350px; }
     .coffee-order { max-height: 86px; }
 }
+
+.coffee-cup { display: block; background: center / contain no-repeat; }
+.coffee-cup--espresso { background-image: url('./coffee-crash/espresso.webp?inline'); }
+.coffee-cup--latte { background-image: url('./coffee-crash/latte.webp?inline'); }
+.coffee-cup--berry { background-image: url('./coffee-crash/berry.webp?inline'); }
+.coffee-cup--lavender { background-image: url('./coffee-crash/lavender.webp?inline'); }

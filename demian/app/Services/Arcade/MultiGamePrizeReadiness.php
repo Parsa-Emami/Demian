@@ -107,7 +107,8 @@ final class MultiGamePrizeReadiness
 
     public function evidenceValid(string $game, string $version, array $evidence, array $hashes, CarbonImmutable $now, ?string $periodKey = null): bool
     {
-        if (! isset(self::GAMES[$game]) || ! in_array($version, [self::GAMES[$game]['legacy'], WeeklyContent::version($game)], true)
+        if (! isset(self::GAMES[$game]) || ! in_array($version, [self::GAMES[$game]['legacy'], WeeklyContent::version($game),
+                ...($game === 'coffee-crash' ? [WeeklyContent::coffeeScoreRules()['version']] : [])], true)
             || ($evidence['schema'] ?? null) !== 1 || ($evidence['policy'] ?? null) !== self::POLICY
             || ($evidence['game_id'] ?? null) !== $game || ($evidence['rules_version'] ?? null) !== $version
             || ($evidence['scope'] ?? null) !== 'original-game' || ($evidence['status'] ?? null) !== 'approved'

@@ -86,6 +86,7 @@ final class ArcadeTurnRunService
                 'Refresh game rules before starting a ranked replay.');
             $seed = match ($data['rules_version']) {
                 CafeDriftReplayVerifier::VERSION => $this->drift->seedAt($started),
+                WeeklyContent::coffeeScoreRules()['version'] => WeeklyContent::coffeeScoreStage(WeeklyContent::index($started))['seed'],
                 WeeklyContent::version('coffee-crash') => WeeklyContent::coffee(WeeklyContent::index($started), 1)['seed'],
                 WeeklyContent::version('cafe-critters') => WeeklyContent::index($started) + 1,
                 default => random_int(1, 2147483647),
@@ -148,6 +149,8 @@ final class ArcadeTurnRunService
         $verified = match ($run->rules_version) {
             CafeDriftReplayVerifier::VERSION =>
                 $this->drift->verify((int) $run->seed, $data['ticks'], $data['frames']),
+            WeeklyContent::coffeeScoreRules()['version'] =>
+                $this->coffee->verify((int) $run->seed, $data['ticks'], $data['actions'], WeeklyContent::coffeeScoreStage($week)),
             WeeklyContent::version('coffee-crash') =>
                 $this->coffee->verify((int) $run->seed, $data['ticks'], $data['actions'], WeeklyContent::coffee($week, 1)),
             WeeklyContent::version('cafe-critters') =>

@@ -29,7 +29,25 @@ final class WeeklyContent
     public static function effectiveVersion(string $game, string $legacy, DateTimeInterface $at, ?string $rollout = null): string
     {
         $activation = new DateTimeImmutable($rollout ?? self::catalog()['epoch']);
-        return $at < $activation ? $legacy : self::version($game);
+        if ($at < $activation) {
+            return $legacy;
+        }
+        if ($game === 'coffee-crash' && $at >= new DateTimeImmutable(self::coffeeScoreRules()['startsAt'])) {
+            return self::coffeeScoreRules()['version'];
+        }
+        return self::version($game);
+    }
+
+    public static function coffeeScoreRules(): array
+    {
+        return self::catalog()['coffeeScoreAttack'];
+    }
+
+    public static function coffeeScoreStage(int $week): array
+    {
+        return array_replace(self::coffee($week, 1), [
+            'moves' => self::coffeeScoreRules()['moves'], 'goals' => [], 'scoreAttack' => true,
+        ]);
     }
 
     public static function runner(array $rules, int $week, string $character): array

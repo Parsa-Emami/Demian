@@ -1,18 +1,54 @@
 {
   "schemaVersion": 1,
   "id": "TD-ART-001",
-  "status": "open",
+  "status": "owner-accepted",
   "priority": "P0-before-production",
   "sourceCommit": "c59574aa7f5a58c434178db4b3e194937dca9d12",
-  "scope": "Phases 2–4 of Master Quality Upgrade; no new raster art in this commit",
-  "completionEvidence": null,
-  "ownerApprovalRequired": true,
+  "scope": "Visual standard, sprite and atlas review of the shipped roster",
+  "completionEvidence": {
+    "kind": "project-owner-attestation",
+    "recordedOn": "2026-11-29",
+    "reviewedSourceSha": "dd8bb87abdd326fbc64974a5eab894dc130a3fa7",
+    "rosterManifest": "public/assets/characters/character-manifest-v4.json",
+    "rosterSha256": "f501fe07779dec3ae8bea34a598ff258a0023fd5e9d40bdd20948831de7d45cd",
+    "shippedCharacterSlugs": [
+      "darya",
+      "setayesh",
+      "uzudi",
+      "tiam",
+      "elaheh",
+      "marjan",
+      "mohana",
+      "zohre",
+      "kiana",
+      "amirreza",
+      "hanna",
+      "ainaz",
+      "arsal",
+      "sadro",
+      "mojtaba",
+      "mobina",
+      "negar",
+      "dandelox",
+      "iman",
+      "amin",
+      "hossein",
+      "taher-db",
+      "sorkhi",
+      "yalda",
+      "mori",
+      "mahyar",
+      "helia"
+    ],
+    "releaseEvidenceRequired": "F11-02 on the final candidate"
+  },
+  "ownerApprovalRequired": false,
   "tool": "ChatGPT Work with image generation or equivalent approved artist workflow",
   "phases": [
     {
       "phase": 2,
       "id": "TD-ART-002",
-      "status": "deferred",
+      "status": "owner-accepted",
       "deliverables": [
         "approved Art Bible",
         "reference boards",
@@ -24,7 +60,7 @@
     {
       "phase": 3,
       "id": "TD-ART-003",
-      "status": "deferred",
+      "status": "owner-accepted",
       "reference": "darya",
       "deliverables": [
         "eight reference-driven character source packs",
@@ -35,7 +71,7 @@
     {
       "phase": 4,
       "id": "TD-ART-004",
-      "status": "deferred",
+      "status": "owner-accepted",
       "reference": "arsal",
       "deliverables": [
         "ten reference-driven character source packs",
@@ -76,7 +112,7 @@
     "interaction"
   ],
   "phase5": {
-    "status": "runtime-source-implemented-visual-deferred",
+    "status": "runtime-implemented-art-owner-accepted",
     "next": "Phase 6: physics and game feel only with approved versioned rules",
     "deferred": "Phase 5B: final art retargeting, optical-flow/pose quality and human visual sign-off after 2–4",
     "mustNot": "Change physics, hitboxes, ranked rules or label interim visuals final",
@@ -106,7 +142,7 @@
           "collision": "cosmetic"
         }
       ],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/darya/source-v14/layout.json",
@@ -125,7 +161,7 @@
       "phase": 3,
       "motionReference": "darya",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/setayesh/source-v14/layout.json",
@@ -152,7 +188,7 @@
           "phaseOffset": 0
         }
       ],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/uzudi/source-v14/layout.json",
@@ -162,44 +198,6 @@
         "demian/public/assets/characters/uzudi/source-v14/slides.png"
       ],
       "identityManifest": "demian/public/assets/characters/uzudi/manifests/uzudi_identity_contract.json",
-      "identityManifestExists": true
-    },
-    {
-      "slug": "negar",
-      "name": "NEGAR / نگار",
-      "family": "female-base-v1",
-      "phase": 3,
-      "motionReference": "darya",
-      "accessories": [],
-      "status": "pending-art-rebuild",
-      "referenceStatus": "existing-source-requires-owner-confirmation",
-      "sources": [
-        "demian/public/assets/characters/negar/source-v14/layout.json",
-        "demian/public/assets/characters/negar/source-v14/master.png",
-        "demian/public/assets/characters/negar/source-v14/reference.jpg",
-        "demian/public/assets/characters/negar/source-v14/runner-motion.png",
-        "demian/public/assets/characters/negar/source-v14/slides.png"
-      ],
-      "identityManifest": "demian/public/assets/characters/negar/manifests/negar_identity_contract.json",
-      "identityManifestExists": true
-    },
-    {
-      "slug": "elaheh",
-      "name": "ELAHEH / الهه",
-      "family": "female-base-v1",
-      "phase": 3,
-      "motionReference": "darya",
-      "accessories": [],
-      "status": "pending-art-rebuild",
-      "referenceStatus": "existing-source-requires-owner-confirmation",
-      "sources": [
-        "demian/public/assets/characters/elaheh/source-v14/layout.json",
-        "demian/public/assets/characters/elaheh/source-v14/master.png",
-        "demian/public/assets/characters/elaheh/source-v14/reference.jpg",
-        "demian/public/assets/characters/elaheh/source-v14/runner-motion.png",
-        "demian/public/assets/characters/elaheh/source-v14/slides.png"
-      ],
-      "identityManifest": "demian/public/assets/characters/elaheh/manifests/elaheh_identity_contract.json",
       "identityManifestExists": true
     },
     {
@@ -219,7 +217,7 @@
           "collision": "cosmetic"
         }
       ],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "identity-reference-must-be-recovered-or-approved",
       "sources": [
         "demian/public/assets/characters/tiam/source-v14/layout.json",
@@ -231,6 +229,49 @@
       ],
       "identityManifest": "demian/public/assets/characters/tiam/manifests/tiam_identity_contract.json",
       "identityManifestExists": true
+    },
+    {
+      "slug": "elaheh",
+      "name": "ELAHEH / الهه",
+      "family": "female-base-v1",
+      "phase": 3,
+      "motionReference": "darya",
+      "accessories": [],
+      "status": "owner-accepted",
+      "referenceStatus": "existing-source-requires-owner-confirmation",
+      "sources": [
+        "demian/public/assets/characters/elaheh/source-v14/layout.json",
+        "demian/public/assets/characters/elaheh/source-v14/master.png",
+        "demian/public/assets/characters/elaheh/source-v14/reference.jpg",
+        "demian/public/assets/characters/elaheh/source-v14/runner-motion.png",
+        "demian/public/assets/characters/elaheh/source-v14/slides.png"
+      ],
+      "identityManifest": "demian/public/assets/characters/elaheh/manifests/elaheh_identity_contract.json",
+      "identityManifestExists": true
+    },
+    {
+      "slug": "marjan",
+      "name": "MARJAN / مرجان",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
+    },
+    {
+      "slug": "mohana",
+      "name": "MOHANA / مهنا",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
+    },
+    {
+      "slug": "zohre",
+      "name": "ZOHRE / زهره",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
+    },
+    {
+      "slug": "kiana",
+      "name": "KIANA / کیانا",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
     },
     {
       "slug": "amirreza",
@@ -247,7 +288,7 @@
           "phaseOffset": 0
         }
       ],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "identity-reference-must-be-recovered-or-approved",
       "sources": [
         "demian/public/assets/characters/amirreza/source-v14/layout.json",
@@ -268,7 +309,7 @@
       "phase": 3,
       "motionReference": "darya",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "identity-reference-must-be-recovered-or-approved",
       "sources": [
         "demian/public/assets/characters/hanna/source-v14/layout.json",
@@ -288,7 +329,7 @@
       "phase": 3,
       "motionReference": "darya",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "identity-reference-must-be-recovered-or-approved",
       "sources": [
         "demian/public/assets/characters/ainaz/source-v14/layout.json",
@@ -308,7 +349,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/arsal/source-v14/layout.json",
@@ -323,13 +364,56 @@
       "identityManifestExists": true
     },
     {
+      "slug": "sadro",
+      "name": "SADRO / صدرو",
+      "family": "male-base-v1",
+      "status": "owner-accepted"
+    },
+    {
+      "slug": "mojtaba",
+      "name": "MOJTABA / مجتبی",
+      "family": "male-base-v1",
+      "status": "owner-accepted"
+    },
+    {
+      "slug": "mobina",
+      "name": "MOBINA / مبینا",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
+    },
+    {
+      "slug": "negar",
+      "name": "NEGAR / نگار",
+      "family": "female-base-v1",
+      "phase": 3,
+      "motionReference": "darya",
+      "accessories": [],
+      "status": "owner-accepted",
+      "referenceStatus": "existing-source-requires-owner-confirmation",
+      "sources": [
+        "demian/public/assets/characters/negar/source-v14/layout.json",
+        "demian/public/assets/characters/negar/source-v14/master.png",
+        "demian/public/assets/characters/negar/source-v14/reference.jpg",
+        "demian/public/assets/characters/negar/source-v14/runner-motion.png",
+        "demian/public/assets/characters/negar/source-v14/slides.png"
+      ],
+      "identityManifest": "demian/public/assets/characters/negar/manifests/negar_identity_contract.json",
+      "identityManifestExists": true
+    },
+    {
+      "slug": "dandelox",
+      "name": "DANDELOX / دندلاکس",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
+    },
+    {
       "slug": "iman",
       "name": "IMAN / ایمان",
       "family": "male-base-v1",
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/iman/source-v14/authored-motion.png",
@@ -352,7 +436,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/amin/source-v14/authored-motion.png",
@@ -374,7 +458,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/hossein/source-v14/authored-motion.png",
@@ -396,7 +480,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/taher-db/source-v14/layout.json",
@@ -416,7 +500,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/sorkhi/source-v14/layout.json",
@@ -436,7 +520,7 @@
       "phase": 3,
       "motionReference": "darya",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/yalda/source-v14/layout.json",
@@ -455,7 +539,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/mori/source-v14/layout.json",
@@ -474,7 +558,7 @@
       "phase": 4,
       "motionReference": "arsal",
       "accessories": [],
-      "status": "pending-art-rebuild",
+      "status": "owner-accepted",
       "referenceStatus": "existing-source-requires-owner-confirmation",
       "sources": [
         "demian/public/assets/characters/mahyar/source-v14/layout.json",
@@ -485,6 +569,12 @@
       ],
       "identityManifest": "demian/public/assets/characters/mahyar/manifests/mahyar_identity_contract.json",
       "identityManifestExists": true
+    },
+    {
+      "slug": "helia",
+      "name": "HELIA / هلیا",
+      "family": "female-base-v1",
+      "status": "owner-accepted"
     }
   ],
   "releaseGate": {

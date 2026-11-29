@@ -124,8 +124,11 @@ export default class CoffeeCrashUi {
         this.nodes.moves.textContent = n(frame.moves);
         this.hud.dataset.urgent = String(frame.moves <= 5);
         this.nodes.score.textContent = n(frame.score);
-        this.nodes.best.textContent = `بهترین ${n(store.records[model.level.id]?.score ?? 0)}`;
-        this.nodes.goals.innerHTML = model.level.goals.map(goal => {
+        this.nodes.best.textContent = model.level.scoreAttack ? 'بیشترین امتیاز در حرکت‌های برابر' : `بهترین ${n(store.records[model.level.id]?.score ?? 0)}`;
+        this.undoButton.hidden = model.level.scoreAttack === true;
+        this.nodes.goals.innerHTML = model.level.scoreAttack
+            ? '<small>بهترین رکورد تأییدشده در رتبه‌بندی هفتگی</small>'
+            : model.level.goals.map(goal => {
             const count = Math.min(goal.count, frame.collected[goal.type]);
             const complete = count === goal.count;
             return `<div class="coffee-goal" data-complete="${complete}" aria-label="${INGREDIENTS[goal.type].label}: ${n(count)} از ${n(goal.count)}">${ingredientArt(goal.type)}<span><b dir="ltr">${n(count)} / ${n(goal.count)}</b><small>${complete ? 'آماده ✓' : INGREDIENTS[goal.type].label}</small></span></div>`;

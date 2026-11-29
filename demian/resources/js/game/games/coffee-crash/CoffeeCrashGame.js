@@ -1,4 +1,4 @@
-import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
+import { coffeeScoreStage, COFFEE_SCORE_ATTACK, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
 import CafeCueAudio from '../../shared/cafe/CafeCueAudio.js';
@@ -56,6 +56,7 @@ export default class CoffeeCrashGame extends BaseGame {
         this.finished = false;
         this.ui.block(false);
         this.ui.select(null);
+        this.model.levels = this.levels;
         this.model.reset(this.store.unlocked);
         this.redraw();
         this.openDialog('entry');
@@ -103,7 +104,7 @@ export default class CoffeeCrashGame extends BaseGame {
                 if (offered?.mode === 'ranked'
                     && offered.game_id === 'coffee-crash'
                     && (offered.rules_version === 'coffee-crash-replay-v1'
-                        || (offered.rules_version === WEEKLY_VERSIONS['coffee-crash']
+                        || ([WEEKLY_VERSIONS['coffee-crash'], COFFEE_SCORE_ATTACK.version].includes(offered.rules_version)
                             && offered.content_week === this.contentWeek && offered.seed === this.levels[0].seed))
                     && Number.isSafeInteger(offered.seed)
                     && offered.seed >= 1 && offered.seed <= 0xffffffff
@@ -118,14 +119,18 @@ export default class CoffeeCrashGame extends BaseGame {
         this.rankRun = run;
         this.rankActions = [];
         this.rankSeconds = 0;
-        this.model.levels = run.rules_version === 'coffee-crash-replay-v1' ? LEVELS : this.levels;
+        const scoreAttack = run.rules_version === COFFEE_SCORE_ATTACK.version;
+        this.model.levels = scoreAttack ? [coffeeScoreStage(run.content_week)]
+            : run.rules_version === 'coffee-crash-replay-v1' ? LEVELS : this.levels;
         this.model.reset(level);
         if (run.mode === 'ranked') {
             // Use the server-issued seed with the SAME model generator; the
             // PHP verifier replays each swap from this initial board.
             this.model.rng = run.seed;
             this.model.generate();
-            this.context.app.shell.toast('این مرحله با بازپخش سروری امتیازدهی می‌شود.', 'info');
+            this.context.app.shell.toast(scoreAttack
+                ? `در ${digits.format(this.model.level.moves)} حرکت امتیاز بگیر. بهترین رکورد تأییدشدهٔ هفته ثبت می‌شود.`
+                : 'این مرحله با بازپخش سروری امتیازدهی می‌شود.', 'info');
         }
         this.startingRanked = false;
         this.ui.block(false);
@@ -221,19 +226,23 @@ export default class CoffeeCrashGame extends BaseGame {
     finish() {
         if (this.finished) return;
         this.finished = true;
-        if (this.rankRun?.rules_version !== 'coffee-crash-replay-v1') this.store.record(this.model);
+        const scoreAttack = this.model.level.scoreAttack === true;
+        if (!scoreAttack && this.rankRun?.rules_version !== 'coffee-crash-replay-v1') this.store.record(this.model);
         const won = this.model.status === 'won';
         if (won) this.audio.play('win');
         this.context.app.completeGame({
-            title: won ? 'سفارش آماده است!' : 'این نوبت تمام شد',
-            subtitle: won ? `${'★'.repeat(this.model.stars)} · مرحلهٔ ${digits.format(this.model.level.id)} کامل شد.` : 'دوباره امتحان کن؛ دنبال ترکیب‌های چهارتایی و پنج‌تایی بگرد.',
+            title: scoreAttack ? 'رقابت هفتگی تمام شد' : won ? 'سفارش آماده است!' : 'این نوبت تمام شد',
+            subtitle: scoreAttack ? 'بهترین امتیاز تأییدشدهٔ تو در جدول این هفته می‌ماند.' : won ? `${'★'.repeat(this.model.stars)} · مرحلهٔ ${digits.format(this.model.level.id)} کامل شد.` : 'دوباره امتحان کن؛ دنبال ترکیب‌های چهارتایی و پنج‌تایی بگرد.',
             won, score: digits.format(this.model.score),
-            deviceRecord: { score: this.model.score, stage: this.model.level.id },
+            deviceRecord: scoreAttack ? undefined : { score: this.model.score, stage: this.model.level.id },
             ranking: this.rankRun?.mode === 'ranked'
                 ? this.context.services.leaderboards.finishTurnRun(this.rankRun,
                     this.rankActions, (this.rankActions.at(-1)?.tick ?? 0) + 1)
                 : { status: 'practice' },
-            stats: { 'مرحله': digits.format(this.model.level.id), 'حرکت باقی‌مانده': digits.format(this.model.moves),
+            stats: scoreAttack
+                ? { 'حرکت انجام‌شده': digits.format(this.model.level.moves - this.model.moves),
+                    'بیشترین آبشار': digits.format(this.model.bestChain) }
+                : { 'مرحله': digits.format(this.model.level.id), 'حرکت باقی‌مانده': digits.format(this.model.moves),
                 'بیشترین آبشار': digits.format(this.model.bestChain), 'ستاره': digits.format(this.model.stars) },
         });
     }

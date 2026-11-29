@@ -149,7 +149,7 @@ export default class CoffeeCrashModel {
             this.shuffle();
             frames.push(this.frame('shuffle'));
         }
-        this.status = this.level.goals.every(goal => this.collected[goal.type] >= goal.count)
+        this.status = !this.level.scoreAttack && this.level.goals.every(goal => this.collected[goal.type] >= goal.count)
             ? 'won' : this.moves <= 0 ? 'lost' : 'playing';
         frames.push(this.frame('settled'));
         return { accepted: true, frames, chain, status: this.status };
@@ -224,7 +224,7 @@ export default class CoffeeCrashModel {
     }
 
     undo() {
-        if (!this.history || this.usedUndo || this.status !== 'playing') return false;
+        if (this.level.scoreAttack || !this.history || this.usedUndo || this.status !== 'playing') return false;
         Object.assign(this, copy(this.history));
         this.history = null;
         this.usedUndo = true;

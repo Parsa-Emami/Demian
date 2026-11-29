@@ -25,6 +25,10 @@ actual="$(sha256sum "$archive" | cut -d' ' -f1)"
 [[ "$actual" == "$expected" ]] || {
     echo "Backup digest differs from independent offsite receipt" >&2; exit 1;
 }
+existing="$("$mysql_bin" "--defaults-extra-file=$credentials" "--database=$test_db" --batch --skip-column-names \
+    -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$test_db';")"
+[[ "$existing" == 0 ]] || { echo "Restore database must be empty" >&2; exit 1; }
+started="$(date +%s)"
 # The dedicated restore user must have NO permissions on production databases.
 # The source backup uses no --databases or USE statement.
 age -d -i "$identity" "$archive" | gzip -dc |
@@ -38,7 +42,7 @@ tables="$("$mysql_bin" "--defaults-extra-file=$credentials" \
 mkdir -p -- "$out"
 chmod 700 -- "$out"
 receipt="$out/demian-restore-$(date -u +%Y%m%dT%H%M%SZ).json"
-printf '{"status":"passed","mode":"disposable-schema-only","source_sha256":"%s","critical_tables_present":%s,"production_db_untouched_by_script":true,"completed_utc":"%s"}\n' \
-    "$actual" "$tables" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$receipt"
+printf '{"status":"passed","mode":"disposable-schema-only","source_sha256":"%s","critical_tables_present":%s,"restore_seconds":%s,"production_db_untouched_by_script":true,"completed_utc":"%s"}\n' \
+    "$actual" "$tables" "$(( $(date +%s) - started ))" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$receipt"
 chmod 600 "$receipt"
 printf 'Private restore-drill receipt: %s\n' "$receipt"
