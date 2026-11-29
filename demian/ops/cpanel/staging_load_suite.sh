@@ -21,7 +21,7 @@ run() {
     probe
     export DEMIAN_TEST_RUN_ID
     DEMIAN_TEST_RUN_ID="$(node -p 'require("crypto").randomBytes(4).toString("hex")')"
-    k6 run --summary-export "$output/$scenario.json" "$source_root/tools/load/$profile" > "$output/$scenario.log" 2>&1
+    k6 run --summary-trend-stats "avg,min,med,max,p(95),p(99)" --summary-export "$output/$scenario.json" "$source_root/tools/load/$profile" > "$output/$scenario.log" 2>&1
     node "$source_root/tools/load/assess_phase10_k6.mjs" --target=staging --approval="$approval" \
         --scenario="$scenario" --input="$output/$scenario.json" > "$output/$scenario.assessment.json"
     probe
