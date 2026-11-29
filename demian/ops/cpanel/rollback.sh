@@ -3,9 +3,10 @@
 # Usage: rollback.sh ROOT RELEASE_SHA HTTPS_ORIGIN PHP_BIN ROLLBACK_CODE_ONLY_DB_COMPATIBLE
 set -Eeuo pipefail
 umask 077
-[[ "$#" -eq 5 ]] || { echo "Expected root, SHA, origin, PHP and acknowledgement" >&2; exit 2; }
-root="$1"; sha="$2"; origin="$3"; php_bin="$4"; ack="$5"
+[[ "$#" -eq 5 || "$#" -eq 6 ]] || { echo "Expected root, SHA, origin, PHP and acknowledgement" >&2; exit 2; }
+root="$1"; sha="$2"; origin="$3"; php_bin="$4"; ack="$5"; expected_current="${6:-}"
 [[ -n "${HOME:-}" && "$root" == "$HOME/"* && "$root" != *..* && "$root" != */ ]] || exit 2
+[[ -z "$expected_current" || "$expected_current" =~ ^[a-f0-9]{40}$ ]] || exit 2
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 2
 [[ "$origin" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || exit 2
 [[ "$php_bin" =~ ^[A-Za-z0-9_./-]+$ ]] || exit 2
@@ -20,6 +21,9 @@ flock -n 9 || { echo "Deployment or rollback already running" >&2; exit 1; }
 [[ -L "$root/current" ]] || exit 1
 previous="$(readlink -f "$root/current")"
 target="$root/releases/$sha"
+[[ -z "$expected_current" || "$previous" == "$root/releases/$expected_current" ]] || {
+    echo "Active release changed before rollback; no release modified" >&2; exit 1;
+}
 [[ "$previous" == "$root/releases/"* && -d "$previous" ]] || exit 1
 [[ "$target" != "$previous" && -d "$target" && ! -L "$target" ]] || exit 1
 [[ -f "$target/.mobile11-release" && "$(cat "$target/.mobile11-release")" == "$sha" ]] || exit 1

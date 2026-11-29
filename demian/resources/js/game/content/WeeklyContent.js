@@ -3,6 +3,7 @@ import config from '../../../game/weekly-content.json' with { type: 'json' };
 const EPOCH = Date.parse(config.epoch);
 const WEEK_MS = 604800000;
 export const WEEKLY_VERSIONS = Object.freeze(config.versions);
+export const COFFEE_SCORE_ATTACK = Object.freeze(config.coffeeScoreAttack);
 export const RUSH_STATION_REACH = config.rushStationReach;
 
 export function weeklyIndex(at = Date.now()) {
@@ -11,7 +12,15 @@ export function weeklyIndex(at = Date.now()) {
 }
 
 export function weeklyVersion(game, legacy, at = Date.now()) {
-    return new Date(at).getTime() >= EPOCH ? WEEKLY_VERSIONS[game] ?? legacy : legacy;
+    const time = new Date(at).getTime();
+    if (game === 'coffee-crash' && time >= Date.parse(COFFEE_SCORE_ATTACK.startsAt)) {
+        return COFFEE_SCORE_ATTACK.version;
+    }
+    return time >= EPOCH ? WEEKLY_VERSIONS[game] ?? legacy : legacy;
+}
+
+export function coffeeScoreStage(week) {
+    return { ...coffeeStageSpec(week, 1), name: 'رقابت هفتگی', moves: COFFEE_SCORE_ATTACK.moves, goals: [], scoreAttack: true };
 }
 
 export function runnerWeek(rules, week, character) {

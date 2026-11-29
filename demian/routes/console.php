@@ -135,3 +135,8 @@ Schedule::command('arcade:push:prune')->dailyAt('04:40')->timezone('Asia/Tehran'
 \Illuminate\Support\Facades\Schedule::command('arcade:ops:check --json')
     ->everyFiveMinutes()->withoutOverlapping(5)->onOneServer()
     ->when(fn (): bool => config('demian-ops.enabled') === true);
+
+\Illuminate\Support\Facades\Artisan::command('arcade:tables:prune',function(): void {
+    app(\App\Services\Arcade\CafeTableService::class)->prune();
+})->purpose('Expire anonymous table launch deduplication markers and old aggregates.');
+\Illuminate\Support\Facades\Schedule::command('arcade:tables:prune')->dailyAt('04:20')->withoutOverlapping(10)->onOneServer();

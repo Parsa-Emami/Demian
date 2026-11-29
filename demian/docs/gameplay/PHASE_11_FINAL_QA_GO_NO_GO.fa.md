@@ -29,6 +29,8 @@
 | F11-13 Release Audit | هش PWA، Rules Version، CI و API Smoke | Release API+PWA یکسان، TLS واقعی، Backup و Rollback |
 | F11-14 Go/No-Go | Policy fail-closed و Workflow حفاظت‌شده | چهار بازبین مستقل و مصوبهٔ رسمی؛ بدون شواهد = NO-GO |
 
+تأیید مالک دربارهٔ بازبینی شخصیت‌های roster مرجع در [TD-ART-001](../technical-debt/TD-ART-001-ART-REBUILD.fa.md) ثبت شده است. برای F11-02 همان مدارک را با manifest نامزد نهایی تطبیق دهید. دستورهای تمرین cPanel، تحلیل جفتی امتیاز، SMS و صندوق در [پذیرش نسخه روی cPanel](../production/STAGING_RELEASE_REHEARSAL.fa.md) آمده‌اند.
+
 ## پذیرش فیزیکی Android/iOS
 
 برای هر گوشی واقعی، آزمونگر باید مدل، نسخه OS و Browser، SHA کامل، release ID، نوع شبکه، وجود PWA نصب‌شده، Portrait/Landscape، شرایط Battery/Heat، زمان بازشدن منو، نتیجهٔ هر هفت بازی، p50 FPS، p95 Frame Time، رشد حافظه در ۱۵ دقیقه، p95 پاسخ لمس، Offline/Reconnect، Background/Resume، Safe Area و نقص‌های مشاهده‌شده را ثبت کند. سند ویدئو/لاگ خصوصی و digest SHA-256 آن، بدون دادهٔ شخصی، در یک Issue قابل پیگیری نگهداری شود.

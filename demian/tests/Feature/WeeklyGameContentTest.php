@@ -41,6 +41,11 @@ final class WeeklyGameContentTest extends TestCase
             $c = $replays['coffee'];
             $this->assertSame(['score' => $c['score'], 'ticks' => $c['ticks'], 'passed' => $c['passed']],
                 $coffee->verify($profiles['coffee']['seed'], $c['ticks'], $c['actions'], $profiles['coffee']));
+            $stage = WeeklyContent::coffeeScoreStage($week);
+            $score = $replays['coffeeScore'];
+            $this->assertCount($stage['moves'], $score['actions']);
+            $this->assertSame(['score' => $score['score'], 'ticks' => $score['ticks'], 'passed' => $score['passed']],
+                $coffee->verify($stage['seed'], $score['ticks'], $score['actions'], $stage));
             $p = $replays['critters'];
             $this->assertSame(3, $critters->verify($week + 1, $p['ticks'], $p['actions'], $week)['passed']);
         }
@@ -75,5 +80,35 @@ final class WeeklyGameContentTest extends TestCase
         $this->postJson('/api/v1/arcade/turn-runs', ['request_id' => (string) Str::uuid(),
             'game_id' => 'coffee-crash', 'rules_version' => WeeklyContent::version('coffee-crash')])
             ->assertCreated()->assertJsonPath('content_week', 1)->assertJsonPath('seed', WeeklyContent::coffee(1, 1)['seed']);
+    }
+
+    public function test_coffee_score_attack_requires_full_budget_and_keeps_one_verified_weekly_best(): void
+    {
+        config()->set('demian-arcade.weekly_content_at', null);
+        config()->set('demian-arcade.coffee_ranked_enabled', true);
+        $this->travelTo(CarbonImmutable::parse('2026-12-05T12:00:00Z'));
+        $player = $this->postJson('/api/v1/arcade/players', ['display_name' => 'Coffee Score'])->assertCreated()->json();
+        $this->withToken($player['token']);
+        $base = ['game_id' => 'coffee-crash', 'request_id' => (string) Str::uuid()];
+        $this->postJson('/api/v1/arcade/turn-runs', $base + [
+            'rules_version' => WeeklyContent::version('coffee-crash'),
+        ])->assertConflict();
+        $newVersion = WeeklyContent::coffeeScoreRules()['version'];
+        $run = $this->postJson('/api/v1/arcade/turn-runs', $base + ['rules_version' => $newVersion])
+            ->assertCreated()->assertJsonPath('content_week', 2)->json();
+        $fixture = collect($this->fixtures())->firstWhere('week', 2)['replays']['coffeeScore'];
+        $valid = ['ticks' => $fixture['ticks'], 'actions' => $fixture['actions']];
+        $url = '/api/v1/arcade/turn-runs/'.$run['run_id'].'/complete';
+        $this->travel(30)->seconds();
+
+        $this->postJson($url, ['ticks' => 11, 'actions' => [$fixture['actions'][0]]])->assertUnprocessable();
+        $this->postJson($url, ['ticks' => 12, 'actions' => [
+            $fixture['actions'][0], ['tick' => 11, 'kind' => 'undo'],
+        ]])->assertUnprocessable();
+        $this->postJson($url, $valid)->assertOk()->assertJsonPath('score', $fixture['score']);
+        $this->postJson($url, $valid)->assertOk()->assertJsonPath('score', $fixture['score']);
+        $this->getJson('/api/v1/arcade/leaderboards/coffee-crash?period=weekly')->assertOk()
+            ->assertJsonPath('rules_version', $newVersion)
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.score', $fixture['score']);
     }
 }

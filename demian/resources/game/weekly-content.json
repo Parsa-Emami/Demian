@@ -8,6 +8,11 @@
     "after-hours": "after-hours-frames-v2",
     "open-world": "open-world-route-weekly-v3"
   },
+  "coffeeScoreAttack": {
+    "version": "coffee-crash-weekly-score-v3",
+    "startsAt": "2026-12-04T20:30:00Z",
+    "moves": 25
+  },
   "crittersPacks": 1000,
   "runnerCast": [
     "uzudi",

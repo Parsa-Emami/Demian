@@ -22,6 +22,7 @@
 @endif
 @if (in_array('report.global', $permissions, true))
   <a class="button secondary" href="{{ route('cashier.report.global') }}">گزارش همه شعب</a>
+  <a class="button secondary" href="{{ route('cashier.tables') }}">QR میزهای کافه</a>
 @endif
 @if ($staff->role === 'super_admin')
   <a class="button secondary" href="{{ route('cashier.quiet-hours') }}">تخفیف ساعات خلوت</a>
@@ -39,6 +40,7 @@
 @endif
 @if (in_array('operations.readiness', $permissions, true))
   <a class="button secondary" href="{{ route('cashier.readiness') }}">آمادگی انتشار</a>
+  <a class="button secondary" href="{{ route('cashier.pilot') }}">پایلوت تجاری</a>
 @endif
 </div>
 <h2>اعتبارسنجی حضوری کد تخفیف</h2>

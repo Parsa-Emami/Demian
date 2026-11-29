@@ -1,6 +1,6 @@
 import driftRules from '../../../game/cafe-drift-rules.json' with { type: 'json' };
 import { RECORD_GAMES, deviceMetric } from './GameRecord.js';
-import { weeklyVersion, WEEKLY_VERSIONS } from '../content/WeeklyContent.js';
+import { COFFEE_SCORE_ATTACK, weeklyVersion, WEEKLY_VERSIONS } from '../content/WeeklyContent.js';
 import rules from '../../../game/runner-rules.json' with { type: 'json' };
 import { validRunnerSession } from './RunnerSessionContract.js';
 import { isBeginnerProfile, PRACTICE_VERSION, PRACTICE_RECORDS_KEY, PRACTICE_BEST_KEY } from '../games/dino-run/RunnerPracticeProfile.js';
@@ -429,7 +429,7 @@ export default class ArcadeLeaderboardService {
             if (response.game_id !== gameId
                 || response.rules_version !== expectedVersion
                 || !Number.isSafeInteger(response.seed)
-                || (expectedVersion === WEEKLY_VERSIONS[gameId] && (!Number.isSafeInteger(response.content_week) || response.content_week < 0))) throw new Error('نسخه یا بذر سرور نامعتبر است.');
+                || ([WEEKLY_VERSIONS[gameId], ...(gameId === 'coffee-crash' ? [COFFEE_SCORE_ATTACK.version] : [])].includes(expectedVersion) && (!Number.isSafeInteger(response.content_week) || response.content_week < 0))) throw new Error('نسخه یا بذر سرور نامعتبر است.');
             return { ...response, mode: 'ranked' };
         } catch (error) {
             if (error.status === 401) {

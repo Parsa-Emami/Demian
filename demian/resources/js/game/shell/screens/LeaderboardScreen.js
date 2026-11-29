@@ -1,3 +1,4 @@
+import { COFFEE_SCORE_ATTACK } from '../../content/WeeklyContent.js';
 import { RECORD_GAMES, recordHeading, formatGameRecord } from '../../leaderboard/GameRecord.js';
 import BaseScreen from './BaseScreen.js';
 import SkillLeaguePanel from '../../leaderboard/SkillLeaguePanel.js';
@@ -427,6 +428,10 @@ export default class LeaderboardScreen extends BaseScreen {
                     if (prizes === 'campaign_active') this.status.textContent += ' · کمپین جایزه فعال است';
                     if (prizes === 'campaign_pending') this.status.textContent += ' · کمپین جایزه منتظر فعال‌سازی است';
                     if (prizes === 'unavailable') this.status.textContent += ' · این دوره بدون جایزه است';
+                }
+                if (result.mode === 'online' && activeGame === 'coffee-crash'
+                    && result.rules_version === COFFEE_SCORE_ATTACK.version) {
+                    this.status.textContent += ` · بهترین امتیاز در ${new Intl.NumberFormat('fa-IR').format(COFFEE_SCORE_ATTACK.moves)} حرکت`;
                 }
                 if (!result.data?.length) this.status.textContent += ' هنوز رکوردی ثبت نشده است.';
             }

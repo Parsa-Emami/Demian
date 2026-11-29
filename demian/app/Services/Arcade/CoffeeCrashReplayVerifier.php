@@ -27,6 +27,7 @@ final class CoffeeCrashReplayVerifier
     private int $score = 0;
     private int $moves = 24;
     private int $bestChain = 0;
+    private bool $scoreAttack = false;
     private bool $usedUndo = false;
     private string $status = 'playing';
     private array $collected = [0, 0, 0, 0, 0];
@@ -41,6 +42,7 @@ final class CoffeeCrashReplayVerifier
     private function reset(int $seed, ?array $stage): void
     {
         $this->rng = $seed & 0xffffffff;
+        $this->scoreAttack = ($stage['scoreAttack'] ?? false) === true;
         $this->goals = $stage['goals'] ?? [['type' => 0, 'count' => 12]];
         $this->score = 0; $this->moves = $stage['moves'] ?? 24; $this->bestChain = 0;
         $this->status = 'playing'; $this->usedUndo = false;
@@ -348,14 +350,14 @@ final class CoffeeCrashReplayVerifier
 
         $complete = true;
         foreach ($this->goals as $goal) $complete = $complete && $this->collected[$goal['type']] >= $goal['count'];
-        $this->status = $complete ? 'won'
+        $this->status = ! $this->scoreAttack && $complete ? 'won'
             : ($this->moves <= 0 ? 'lost' : 'playing');
         return true;
     }
 
     private function undo(): bool
     {
-        if ($this->history === null || $this->usedUndo || $this->status !== 'playing') {
+        if ($this->scoreAttack || $this->history === null || $this->usedUndo || $this->status !== 'playing') {
             return false;
         }
         $this->board = $this->history['board'];
