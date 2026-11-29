@@ -18,7 +18,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Rate } from 'k6/metrics';
-import { firstCollisionReplay } from './runner_first_collision.js';
+import { firstCollisionReplay, weeklyCollisionProfile } from './runner_first_collision.js';
 
 const origin = __ENV.DEMIAN_BASE_URL || '';
 const approved = __ENV.DEMIAN_TARGET === 'staging'
@@ -36,7 +36,8 @@ if (!Array.isArray(identities) || identities.length !== 50
     || new Set(identities.map(v => v.token)).size !== 50) {
     throw Error('Provide exactly 50 unique, secret, disposable staging bearer tokens.');
 }
-const rules = JSON.parse(open('../../resources/game/runner-rules.json'));
+const legacy = JSON.parse(open('../../resources/game/runner-rules.json')).version;
+const weekly = JSON.parse(open('../../resources/game/weekly-content.json')).versions['dino-run'];
 const failures = new Rate('demian_verified_replay_errors');
 export const options = {
     scenarios: {
@@ -52,6 +53,18 @@ export const options = {
     },
 };
 
+export function setup() {
+    const response = http.get(origin + '/api/v1/arcade/rules', {
+        headers: { Accept: 'application/json' }, redirects: 0, timeout: '15s',
+    });
+    const rules = decoded(response)?.rules;
+    if (response.status !== 200 || !rules || ![legacy, weekly].includes(rules.version)
+        || !Array.isArray(rules.obstacleCatalog) || rules.tickRate !== 60) {
+        throw Error('Staging did not return a supported authoritative Dino Run ruleset.');
+    }
+    return rules;
+}
+
 function post(path, data, token) {
     return http.post(origin + '/api/v1/arcade' + path,
         JSON.stringify(data), {
@@ -65,7 +78,7 @@ function decoded(response) {
     if (response.status < 200 || response.status >= 300) return null;
     try { return response.json(); } catch { return null; }
 }
-export default function () {
+export default function (rules) {
     const token = identities[__VU - 1]?.token;
     let okay = false;
     try {
@@ -78,10 +91,11 @@ export default function () {
         }, token);
         const result = decoded(start);
         if (start.status !== 201 || typeof result?.run_id !== 'string'
-            || !Number.isSafeInteger(result.seed) || result.seed < 1) {
+            || result.rules_version !== version || !Number.isSafeInteger(result.seed) || result.seed < 1) {
             throw Error('Server did not issue a valid run');
         }
-        const replay = firstCollisionReplay(rules, result.seed, 420);
+        const profile = version === weekly ? weeklyCollisionProfile(rules, result.content_week) : rules;
+        const replay = firstCollisionReplay(profile, result.seed, 420);
         // Respect server's clock-based anti-cheat. Proof is deliberately
         // computed locally only for CPU/DB staging load; never used as prizes.
         sleep(replay.elapsedSeconds + 0.25);

@@ -106,3 +106,19 @@ export function firstCollisionReplay(r, seed, width) {
     }
     throw Error('No terminal collision in bounded staging runner fixture');
 }
+
+
+export function weeklyCollisionProfile(rules, week) {
+    if (!Number.isSafeInteger(week) || week < 0) throw Error('Missing server-issued content week');
+    const ground = rules.obstacleCatalog.filter(spot => spot.y === 0);
+    const overhead = rules.obstacleCatalog.filter(spot => spot.y > 0);
+    const groundCount = 5 + Math.floor(week / (ground.length * overhead.length)) % 3;
+    const group = (items, start, count) => Array.from({ length: count }, (_, i) => items[(start + i) % items.length]);
+    return {
+        ...rules,
+        obstacleCatalog: [...group(ground, week % ground.length, groundCount),
+            ...group(overhead, Math.floor(week / ground.length) % overhead.length, 3)],
+        attackChance: [.24, .29, .34][week % 3],
+        overheadChance: [.26, .35, .43][Math.floor(week / 3) % 3],
+    };
+}
