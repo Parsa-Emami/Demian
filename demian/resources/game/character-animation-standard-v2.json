@@ -103,8 +103,8 @@
     },
     "15": {
       "logicalFrames": 286,
-      "logicalFramesByCharacter": { "arsal": 430, "darya": 430, "uzudi": 430 },
-      "legacyLogicalFramesByCharacter": { "darya": 294 },
+      "logicalFramesByCharacter": { "arsal": 430, "darya": 438, "uzudi": 430 },
+      "legacyLogicalFramesByCharacter": { "darya": [294, 430] },
       "clips": {
         "idle": {
           "frames": 4,

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from build_character_pack_v15 import aligned_tween
+from build_character_pack_v15 import aligned_tween, darya_runner_sequences, retime_darya_runner
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,25 +71,17 @@ def runner_sequences(poses, pivot):
 def build(slug, reference):
     character = read_atlas(slug)
     pivot = reference['pivot']
-    timing = dict(reference['sideViewAnimations'])
+    timing = {state: dict(clip) for state, clip in reference['sideViewAnimations'].items()}
     directory = CHARACTERS / slug
     source = directory / 'source-v15'
-    poses = load_poses(source / 'runner-poses.webp')
-    sequences = runner_sequences(poses, pivot['y'])
     if slug == 'darya':
-        sequences['run'] = inbetweens(load_poses(source / 'runner-zohre-gait.webp', rows=2), steps=4)
-        zohre = read_atlas('zohre', version=14)['animations']
-        run_count = len(sequences['run'])
-        for state in ('run', 'sprint', 'dash', 'skid'):
-            gait = zohre['sprint' if state == 'sprint' else 'run']
-            timing[state] = {
-                **timing[state],
-                'fps': round(gait['fps'] * run_count / len(gait['frames']), 6),
-                'loop': gait['loop'], 'cycleCount': gait['cycleCount'],
-            }
+        layout = json.loads((source / 'layout.json').read_text(encoding='utf-8'))
+        sequences = darya_runner_sequences(source, layout)
+    else:
+        sequences = runner_sequences(load_poses(source / 'runner-poses.webp'), pivot['y'])
     cells, clips = {}, {}
     for state, sequence in sequences.items():
-        if (slug != 'darya' or state != 'run') and len(sequence) != len(timing[state]['frames']):
+        if slug != 'darya' and len(sequence) != len(timing[state]['frames']):
             raise ValueError(f'{slug}/{state}: pose count differs from Arsal V15')
         by_direction = {}
         for direction in ('e', 'w'):
@@ -105,6 +97,12 @@ def build(slug, reference):
         if source in clips:
             clips[state] = {**contract, 'frames': clips[source]['frames'],
                             'framesByDirection': clips[source]['framesByDirection']}
+    if slug == 'darya':
+        retime_darya_runner(clips, layout)
+        for state, clip in clips.items():
+            source = clip.get('sharedFrameSource')
+            if source in clips:
+                clips[state] = {**clips[source], 'sharedFrameSource': source}
 
     columns = math.ceil(math.sqrt(len(cells)))
     rows = math.ceil(len(cells) / columns)

@@ -189,11 +189,21 @@ try {
             await page.waitForFunction(() => window.demianGameApplication.activeGame.avatar.direction === 'e');
             await page.screenshot({ path:resolve(screenshots, `${character}-runner-gait-${width}.png`) });
         }
+        let runnerAirDraw;
+        if (character === 'darya') await watchAtlasDraws(page, 'dino-run', ['takeoff', 'jump', 'fall', 'land']);
         if (mobile) await page.locator('.runner-controls__jump').tap();
         else await page.keyboard.down('Space');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y > 8);
         if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y === 0);
+        if (character === 'darya') {
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.startsWith('side_land_')));
+            runnerAirDraw = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(runnerAirDraw);
+            for (const state of ['takeoff', 'jump', 'fall', 'land']) {
+                assert.ok(runnerAirDraw.frames.some(frame => frame.startsWith(`side_${state}_`)), state);
+            }
+        }
         let touch;
         if (mobile) {
             touch = await context.newCDPSession(page);
@@ -360,7 +370,7 @@ try {
         }
 
         let worldSlideDraw;
-        if (character === 'uzudi') {
+        if (checksLowSlide) {
             await page.waitForFunction(() => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
                 return actor.grounded && actor.stateLock <= 0;
@@ -372,16 +382,29 @@ try {
                 await press(button);
             } else await page.keyboard.press('g');
             await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.endsWith('_slide-glide')));
+            if (character === 'darya') {
+                await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.endsWith('_slide-extend')));
+                await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
+            }
             worldSlideDraw = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(worldSlideDraw);
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
         }
 
+        let worldAirDraw;
+        if (character === 'darya') await watchAtlasDraws(page, 'open-world', ['takeoff', 'jump', 'fall', 'land']);
         if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
         else await page.keyboard.down('Space');
         await page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
         if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
+        if (character === 'darya') {
+            worldAirDraw = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(worldAirDraw);
+            for (const pose of ['launch', 'tuck', 'descend', 'impact']) {
+                assert.ok(worldAirDraw.frames.some(frame => frame.endsWith(`_${pose}`)), pose);
+            }
+        }
         await page.keyboard.press('o');
         await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'celebrate');
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
@@ -418,7 +441,8 @@ try {
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
-            companion,runnerGaits,runnerDraws,runnerBodyScale,walkScale,runScale,directions:[...observed],games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,errors,failures});
+            companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);
     }

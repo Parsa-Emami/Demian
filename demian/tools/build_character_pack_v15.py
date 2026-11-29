@@ -7,9 +7,9 @@ from statistics import median
 
 import cv2
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image
 
-from build_character_pack_v14 import WORK, extract, grey, normalized, read_json, write_json
+from build_character_pack_v14 import grey, read_json, write_json
 from validate_character_pack_v15 import VARIANTS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,25 +33,21 @@ def world_name(pose, direction):
     return f'world_{direction}_{pose}'
 
 
-def tween(first, second, progress=.5):
+def tween(first, second, progress=.5, *, sampling=cv2.INTER_LINEAR):
     if progress > .5:
         first, second, progress = second, first, 1 - progress
     first, second = np.array(first), np.array(second)
     flow = cv2.calcOpticalFlowFarneback(grey(first), grey(second), None, .5, 4, 23, 5, 7, 1.5, 0)
     flow = np.clip(flow, -11, 11) * progress
     x, y = np.meshgrid(np.arange(first.shape[1], dtype=np.float32), np.arange(first.shape[0], dtype=np.float32))
-    frame = cv2.remap(first, x - flow[:, :, 0], y - flow[:, :, 1], cv2.INTER_LINEAR,
+    frame = cv2.remap(first, x - flow[:, :, 0], y - flow[:, :, 1], sampling,
                       borderMode=cv2.BORDER_CONSTANT)
     frame[frame[:, :, 3] < 20] = 0
     return Image.fromarray(frame)
 
 
-def midpoint(first, second):
-    return tween(first, second)
-
-
-def aligned_tween(first, second, progress):
-    frame = tween(first, second, progress)
+def aligned_tween(first, second, progress, *, sampling=cv2.INTER_LINEAR):
+    frame = tween(first, second, progress, sampling=sampling)
     ground = round(alpha_box(first)[3] * (1 - progress) + alpha_box(second)[3] * progress)
     return offset(frame, 0, ground - alpha_box(frame)[3])
 
@@ -112,13 +108,14 @@ def separate_darya_world_art(keyframes, layout):
         for pose in layout['poses']:
             name = world_name(pose, direction)
             body, cat = split_companion(keyframes[name], overrides.get(pose, default_side), seams.get(pose))
-            if pose not in ('tuck', 'descend'):
-                baseline = ground - 2 if pose.startswith('run-float') else ground
-                body = offset(body, 0, baseline - alpha_box(body)[3])
+            lift = 2 if pose == 'tuck' or pose.startswith('run-float') else 1 if pose == 'descend' else 0
+            body = offset(body, 0, ground - lift - alpha_box(body)[3])
             keyframes[name] = body
             cats[name] = cat
     for pose in WALK:
         keyframes[world_name(pose, 'e')] = keyframes[world_name(pose, 'w')].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    for pose in ('idle', 'greet'):
+        keyframes[world_name(pose, 'nw')] = keyframes[world_name(pose, 'ne')].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return cats
 
 
@@ -186,6 +183,63 @@ def load_crawl_art(source, layout, frames):
                 frames[world_name(CRAWL[i * 2 + 1], direction)] = aligned_tween(phase, phases[1 - i], .5)
 
 
+def sprite_cells(source, spec, cell, columns, rows):
+    path = source / spec['source']
+    if hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
+        raise ValueError(f'{path}: artwork revision differs from layout')
+    with Image.open(path) as image:
+        if image.size != (columns * cell, rows * cell):
+            raise ValueError(f'{path}: expected {columns} by {rows} cells of {cell}px')
+        return [image.crop((x, y, x + cell, y + cell)).convert('RGBA')
+                for y in range(0, image.height, cell) for x in range(0, image.width, cell)]
+
+
+def darya_runner_sequences(source, layout):
+    spec = layout['runner_actions']
+    cell = spec['cell']
+    art = dict(zip(spec['poses'], sprite_cells(source, spec, cell, 4, 4), strict=True))
+    gait = sprite_cells(source, layout['runner_gait'], cell, 4, 2)
+    ground = round(cell * layout['pivot']['y'])
+
+    def loop(poses, steps):
+        frames = []
+        for i, pose in enumerate(poses):
+            following = poses[(i + 1) % len(poses)]
+            frames.append(pose)
+            frames.extend(aligned_tween(pose, following, step / steps, sampling=cv2.INTER_NEAREST)
+                          for step in range(1, steps))
+        return frames
+
+    def between(first, second, weight):
+        return aligned_tween(art[first], art[second], weight)
+
+    idle = art['neutral']
+    return {
+        'idle': [idle, *(idle.transform(idle.size, Image.Transform.AFFINE,
+                                       (1, 0, 0, 0, scale, ground * (1 - scale)), Image.Resampling.BICUBIC)
+                         for scale in (1.006, .994, .988, .996))],
+        'walk': loop([art[name] for name in ('walk-contact-a', 'walk-pass-a', 'walk-contact-b', 'walk-pass-b')], 2),
+        'run': loop(gait, 4),
+        'takeoff': [art['anticipation'], art['lift'], art['tuck']],
+        'jump': [art['tuck'], art['apex'], between('apex', 'release', .45), art['release']],
+        'fall': [art['release'], art['descend'], between('descend', 'contact', .68)],
+        'land': [art['contact'], between('contact', 'neutral', .38), between('contact', 'neutral', .78), idle],
+        'slide': loop([art[name] for name in ('slide-brace', 'slide-glide', 'slide-reach', 'slide-settle')], 2),
+        'crouch': [art['slide-brace']],
+    }
+
+
+def retime_darya_runner(clips, layout):
+    references = [read_json(CHARACTERS / slug / f'{slug}-atlas-v14-mobile.json')['animations']
+                  for slug in layout['motion_references']]
+    for state in ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide'):
+        durations = [len(reference[state]['frames']) / reference[state]['fps'] for reference in references]
+        clip = clips[state]
+        clip['fps'] = round(len(clip['frames']) / median(durations), 6)
+        if state in ('walk', 'run', 'sprint'):
+            clip['cycleCount'] = references[0][state]['cycleCount']
+
+
 def load_world_art(source, layout):
     path = source / layout['source']
     if hashlib.sha256(path.read_bytes()).hexdigest() != layout['source_sha256']:
@@ -202,6 +256,10 @@ def load_world_art(source, layout):
 
     cats = separate_darya_world_art(keyframes, layout) if 'companion_motion' in layout else {}
     load_crawl_art(source, layout, keyframes)
+    motion = layout.get('world_motion')
+    if motion:
+        names = [world_name(pose, direction) for pose in motion['poses'] for direction in directions]
+        keyframes.update(zip(names, sprite_cells(source, motion, cell, len(directions), len(motion['poses'])), strict=True))
     slide = layout.get('world_slide')
     if slide:
         path = source / slide['source']
@@ -220,7 +278,8 @@ def load_world_art(source, layout):
         def add(name, frame):
             keyframes[world_name(name, direction)] = frame
 
-        add('apex-release', tween(pose('tuck'), pose('descend'), .56))
+        transition = aligned_tween if motion else tween
+        add('apex-release', transition(pose('tuck'), pose('descend'), .56))
         idle = pose('idle')
         add('breath', idle.transform(
             idle.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1.012, -1.012 * cell * .012 * .94),
@@ -230,7 +289,7 @@ def load_world_art(source, layout):
         add('recover', aligned_tween(pose('impact'), pose('walk-pass-a'), .70))
         add('wave-raise', aligned_tween(idle, pose('greet'), .55))
         add('wave-peak', pose('greet').rotate(-2.2, Image.Resampling.BICUBIC, center=(cell / 2, cell * .94)))
-        if not slide:
+        if not slide and not motion:
             add('slide-glide', pose('impact').rotate(4 if 'w' in direction else -4, Image.Resampling.BICUBIC,
                                                      center=(cell / 2, cell * .94)))
         for group in (WALK, RUN):
@@ -242,7 +301,7 @@ def load_world_art(source, layout):
     return keyframes, sparse, cats
 
 
-def world_animations(directions):
+def world_animations(directions, *, revised_slide=False):
     def clip(poses, fps, loop=False, **metadata):
         by_direction = {
             direction: [world_name(pose, direction) for pose in poses]
@@ -265,12 +324,12 @@ def world_animations(directions):
         'turn': clip(('breath', 'idle'), 12),
         'takeoff': clip(('impact', 'launch'), 12),
         'jump': clip(('launch', 'tuck', 'apex-release'), 12),
-        'fall': clip(('apex-release', 'descend', 'descend'), 12),
+        'fall': clip(('apex-release', 'descend', 'impact' if revised_slide else 'descend'), 12),
         'land': clip(('impact', 'recover', 'breath', 'idle'), 25),
         'crouch': clip(('impact',), 1),
         'crawl': clip(CRAWL, 8, True, cycleCount=1, contactFrames=[0, 2]),
         'crawl-idle': clip((CRAWL[0],), 1),
-        'slide': clip(('impact', 'slide-glide', 'slide-glide', 'recover'), 9),
+        'slide': clip(('impact', 'slide-glide', 'slide-extend' if revised_slide else 'slide-glide', 'recover'), 9),
         'wave': wave,
         'celebrate': clip(('start-lean', 'greet', 'wave-peak', 'greet', 'wave-peak', 'wave-raise', 'idle'), 8),
         'win': clip(('wave-raise', 'wave-peak', 'greet', 'wave-peak', 'idle'), 6),
@@ -346,26 +405,6 @@ def set_reference_runner_timing(slug, side, reference, by_direction):
         side[state] = {**side['run'], 'sharedFrameSource': 'run'}
 
 
-def build_darya_runner_gait(source, layout, art, side, reference):
-    spec = layout['runner_run']
-    path = source / spec['source']
-    if hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
-        raise ValueError(f'{path}: runner artwork revision differs from layout')
-    cell = layout['cell']
-    count = len(reference['run']['frames'])
-    by_direction = {'e': [], 'w': []}
-    with Image.open(path) as image:
-        if image.size != (count * cell, cell):
-            raise ValueError(f'{path}: expected {count} normalized running poses')
-        for index in range(count):
-            east = image.crop((index * cell, 0, (index + 1) * cell, cell)).convert('RGBA')
-            for direction, frame in (('e', east), ('w', east.transpose(Image.Transpose.FLIP_LEFT_RIGHT))):
-                name = f'side_run_{direction}_{index:03d}'
-                art[name] = frame
-                by_direction[direction].append(name)
-    set_reference_runner_timing('darya', side, reference, by_direction)
-
-
 def build_uzudi_runner_slide(directory, layout, art, side):
     spec = layout['runner_slide']
     source = read_json(directory / 'source-v15' / spec['source'])
@@ -381,76 +420,40 @@ def build_uzudi_runner_slide(directory, layout, art, side):
                 art[name] = frame.resize((cell, cell), Image.Resampling.LANCZOS)
 
 
-def separate_darya_runner_art(directory, layout, art, side):
+def build_darya_side_art(directory, layout, art, side):
+    source = directory / 'source-v15'
+    sequences = darya_runner_sequences(source, layout)
+    count = SIDE_COUNTS['run']
+    gait = sequences['run']
+    sequences['run'] = [gait[i * len(gait) // count] for i in range(count)]
+    for state, frames in sequences.items():
+        if state == 'crouch':
+            continue
+        by_direction = side[state]['framesByDirection']
+        if state == 'run':
+            by_direction = {direction: [f'side_run_{direction}_{i:03d}' for i in range(count)]
+                            for direction in ('e', 'w')}
+            side[state].update(frames=by_direction['e'], framesByDirection=by_direction)
+        art.update(zip(by_direction['e'], frames, strict=True))
+        art.update(zip(by_direction['w'], (frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in frames),
+                       strict=True))
+
+    side['sprint'] = dict(side['run'])
+    retime_darya_runner(side, layout)
+    for alias, state in {**ALIASES, 'skid': 'run', 'dash': 'run', 'turn': 'idle'}.items():
+        side[alias] = {**side[state], 'sharedFrameSource': state}
+
     legacy = read_json(directory / 'darya-atlas-v14-desktop.json')
-    cuts = layout['companion_motion']['runner_seams']
-    groups = {
-        'idle': side['idle']['frames'],
-        'walk': side['walk']['frames'],
-        'jump': [frame for state in ('takeoff', 'jump', 'fall') for frame in side[state]['frames']],
-        'land': side['land']['frames'],
-        'celebrate': list(dict.fromkeys(frame for state in ('wave', 'celebrate', 'win') for frame in side[state]['frames'])),
-    }
+    gestures = dict.fromkeys(name for state in ('wave', 'celebrate', 'win') for name in side[state]['frames'])
     cell = layout['cell']
     ground = round(layout['pivot']['y'] * cell)
-    walk_scale = 1 / 1.022
-    walk_transform = (walk_scale, 0, cell * .5 * (1 - walk_scale),
-                      0, walk_scale, ground * (1 - walk_scale))
     with Image.open(directory / legacy['meta']['image']) as image:
-        for state, names in groups.items():
-            for name, seam in zip(names, cuts[state], strict=True):
-                x, y, w, h = (legacy['frames'][name.removeprefix('side_')][key] for key in ('x', 'y', 'w', 'h'))
-                frame = image.crop((x, y, x + w, y + h)).convert('RGBA').resize((cell, cell), Image.Resampling.LANCZOS)
-                body, _ = split_companion(frame, 'left', seam)
-                if state != 'jump':
-                    body = offset(body, 0, ground - alpha_box(body)[3])
-                if state == 'walk':
-                    body = body.transform(body.size, Image.Transform.AFFINE, walk_transform, Image.Resampling.BICUBIC)
-                if name == side['land']['frames'][-1]:
-                    body = art[side['idle']['frames'][0]]
-                art[name] = body
-                if '_e_' in name:
-                    art[name.replace('_e_', '_w_')] = body.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        for name, seam in zip(gestures, layout['companion_motion']['runner_seams']['celebrate'], strict=True):
+            x, y, w, h = (legacy['frames'][name.removeprefix('side_')][key] for key in ('x', 'y', 'w', 'h'))
+            frame = image.crop((x, y, x + w, y + h)).convert('RGBA').resize((cell, cell), Image.Resampling.LANCZOS)
+            body, _ = split_companion(frame, 'left', seam)
+            art[name] = offset(body, 0, ground - alpha_box(body)[3])
     art['side_turn_002'] = art[world_name('idle', 'w')]
-
-
-def build_darya_runner_slide(source, layout, art, side):
-    spec = layout['runner_slide']
-    path = source / spec['source']
-    if hashlib.sha256(path.read_bytes()).hexdigest() != spec['sha256']:
-        raise ValueError(f'{path}: slide source revision differs from layout')
-    with Image.open(path) as image:
-        poses = extract(image.convert('RGBA'), [0, image.height // 2, image.height], columns=4)[1]
-
-    keyframes = []
-    for pose, contour in zip(poses, spec['companion_masks'], strict=True):
-        frame = Image.fromarray(normalized(pose, spec['scale']))
-        top_line = [(0, contour[0][1]), *contour, (contour[-1][0], WORK), (0, WORK)]
-        mask = Image.new('L', (WORK * 4, WORK * 4), 255)
-        ImageDraw.Draw(mask).polygon([(x * 4, y * 4) for x, y in top_line], fill=0)
-        alpha = ImageChops.multiply(frame.getchannel('A'), mask.resize(frame.size, Image.Resampling.LANCZOS))
-        frame.putalpha(alpha)
-        clean = Image.new('RGBA', frame.size)
-        clean.alpha_composite(frame)
-        keyframes.append(clean)
-
-    sequence = [frame for i, pose in enumerate(keyframes)
-                for frame in (pose, midpoint(pose, keyframes[(i + 1) % len(keyframes)]))]
-    standard = read_json(ROOT / 'resources/game/character-visual-standard-v2.json')
-    height_ratio = standard['characters']['darya']['standingHeightRatios']['sideView']
-    runner = read_json(ROOT / 'resources/game/runner-rules.json')
-    pivot_x, pivot_y = (layout['pivot'][axis] * WORK for axis in ('x', 'y'))
-    max_height = (pivot_y - min(alpha_box(frame)[1] for frame in sequence)) / WORK
-    inverse_scale = max(1, max_height * runner['bodyHeight'] / (height_ratio * spec['runner_height']))
-    transform = (inverse_scale, 0, pivot_x * (1 - inverse_scale),
-                 0, inverse_scale, pivot_y * (1 - inverse_scale))
-    cell = layout['cell']
-    east, west = (side['slide']['framesByDirection'][direction] for direction in ('e', 'w'))
-    for east_name, west_name, frame in zip(east, west, sequence, strict=True):
-        frame = frame.transform(frame.size, Image.Transform.AFFINE, transform, Image.Resampling.BICUBIC)
-        frame = frame.resize((cell, cell), Image.Resampling.LANCZOS)
-        art[east_name] = frame
-        art[west_name] = frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
 
 def build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, runner_aliases):
@@ -521,19 +524,16 @@ def build(slug):
     if layout['character'] != slug or layout['version'] != 15:
         raise ValueError(f'{source}: incorrect character or pack version')
     art, sparse, cats = load_world_art(source, layout)
-    animations = world_animations(layout['directions'])
+    animations = world_animations(layout['directions'], revised_slide='world_motion' in layout)
     legacy_side = read_json(directory / f'{slug}-atlas-v14-mobile.json')['animations']
     side = side_animations(legacy_side)
     runner_aliases = {}
-    if slug in ('darya', 'uzudi'):
-        reference = read_json(CHARACTERS / 'arsal/arsal-atlas-v15-mobile.json')['sideViewAnimations']
     if slug == 'uzudi':
+        reference = read_json(CHARACTERS / 'arsal/arsal-atlas-v15-mobile.json')['sideViewAnimations']
         runner_aliases = use_reference_runner_gait(slug, side, art, reference, layout)
         build_uzudi_runner_slide(directory, layout, art, side)
     elif slug == 'darya':
-        build_darya_runner_gait(source, layout, art, side, reference)
-        separate_darya_runner_art(directory, layout, art, side)
-        build_darya_runner_slide(source, layout, art, side)
+        build_darya_side_art(directory, layout, art, side)
         build_pishi(cats, layout)
     targets = {variant: build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, runner_aliases)
                for variant, cell in VARIANTS.items()}
@@ -553,9 +553,11 @@ def build(slug):
         'crawl_source': layout['crawl']['source'],
         **({'world_slide_source': layout['world_slide']['source']} if 'world_slide' in layout else {}),
         **({'side_view_run_art': 'V15', 'side_view_run_timing_reference': 'arsal',
-            'side_view_slide_art': 'V15 contour reconstruction' if slug == 'darya' else 'V14 folded-wing poses'}
-           if slug in ('darya', 'uzudi') else {}),
-        **({'side_view_run_source': layout['runner_run']['source']} if slug == 'darya' else {}),
+            'side_view_slide_art': 'V14 folded-wing poses'} if slug == 'uzudi' else {}),
+        **({'world_motion_source': layout['world_motion']['source'],
+            'side_view_action_source': layout['runner_actions']['source'],
+            'side_view_run_source': layout['runner_gait']['source'],
+            'motion_references': layout['motion_references']} if slug == 'darya' else {}),
         'states': {name: {key: clip[key] for key in ('fps', 'loop') } |
                    {'frames': len(clip['frames'])} for name, clip in animations.items()},
     })
