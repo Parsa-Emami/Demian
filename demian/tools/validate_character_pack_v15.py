@@ -9,6 +9,7 @@ from PIL import Image
 from audit_dcs_v15_scale_directions import measure_frame
 from character_art_registry import ACTIVE_CHARACTER_DEFINITIONS
 from validate_character_pack_v14 import VARIANTS as V14_VARIANTS
+from helia_world_identity import GAIT_POSES, preserve_neutral_head
 
 VARIANTS = {**V14_VARIANTS, 'lite': 52, 'runtime': 88, 'desktop': 140}
 
@@ -194,7 +195,12 @@ def validate(slug, variant, cell, target):
                 for y, pose in enumerate(poses):
                     for x, direction in enumerate(DIRECTIONS):
                         cell_bounds = (x * source_cell, y * source_cell, (x + 1) * source_cell, (y + 1) * source_cell)
-                        keyframe = sheet.crop(cell_bounds).convert('RGBA').resize((cell, cell), Image.Resampling.LANCZOS)
+                        keyframe = sheet.crop(cell_bounds).convert('RGBA')
+                        if filename == layout['source'] and pose in GAIT_POSES:
+                            idle_y = layout['poses'].index('idle') * source_cell
+                            neutral = sheet.crop((x * source_cell, idle_y, (x + 1) * source_cell, idle_y + source_cell)).convert('RGBA')
+                            keyframe = preserve_neutral_head(keyframe, neutral)
+                        keyframe = keyframe.resize((cell, cell), Image.Resampling.LANCZOS)
                         name = f'world_{direction}_{pose}'
                         assert pixels[rect(name)] == hashlib.sha256(keyframe.tobytes()).hexdigest(), (variant, name)
     if slug == 'darya':

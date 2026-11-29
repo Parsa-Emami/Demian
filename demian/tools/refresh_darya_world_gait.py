@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 
@@ -6,8 +7,8 @@ from PIL import Image
 from build_character_pack_v15 import CHARACTERS, WALK, RUN, VARIANTS, load_world_art, read_json, world_name
 
 
-def refresh():
-    directory = CHARACTERS / 'darya'
+def refresh(slug):
+    directory = CHARACTERS / slug
     source = directory / 'source-v15'
     layout = read_json(source / 'layout.json')
     art, sparse, _ = load_world_art(source, layout)
@@ -17,7 +18,7 @@ def refresh():
             for suffix in ('', '-mid', '-exit')}
     gait.update(world_name('start-lean', direction) for direction in layout['directions'])
     for variant, cell in VARIANTS.items():
-        atlas_path = directory / f'darya-atlas-v15-{variant}.json'
+        atlas_path = directory / f'{slug}-atlas-v15-{variant}.json'
         atlas = read_json(atlas_path)
         meta = atlas['meta']
         image_path = directory / meta['image']
@@ -50,8 +51,10 @@ def refresh():
             packed.save(image_path, optimize=True)
             meta['imageRevision'] = hashlib.sha256(image_path.read_bytes()).hexdigest()
             atlas_path.write_text(json.dumps(atlas, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-        print(f'Darya {variant}: {len(changes)} world gait cells checked; other atlas cells preserved')
+        print(f'{slug} {variant}: {len(changes)} world gait cells checked; other atlas cells preserved')
 
 
 if __name__ == '__main__':
-    refresh()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--character', choices=('darya', 'helia'), default='darya')
+    refresh(parser.parse_args().character)

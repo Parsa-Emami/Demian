@@ -11,6 +11,7 @@ from PIL import Image
 
 from build_character_pack_v14 import grey, read_json, write_json
 from validate_character_pack_v15 import VARIANTS
+from helia_world_identity import GAIT_POSES, preserve_neutral_head
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
@@ -315,6 +316,9 @@ def load_world_art(source, layout):
                 add(name + '-mid', aligned_tween(first, second, 1 / 3))
                 add(name + '-exit', aligned_tween(first, second, 2 / 3))
                 sparse[world_name(name + '-exit', direction)] = world_name(name + '-mid', direction)
+        if layout['character'] == 'helia':
+            for name in ('start-lean', *(pose + suffix for pose in GAIT_POSES for suffix in ('', '-mid', '-exit'))):
+                add(name, preserve_neutral_head(pose(name), idle))
     return keyframes, sparse, cats
 
 

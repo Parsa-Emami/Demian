@@ -39,6 +39,8 @@ jobs:
       - run: npm ci
       - name: Rebuild Darya world locomotion from canonical V15 artwork
         run: npm run build:darya:world-gait
+      - name: Preserve Helia standing identity in eight-direction world gait
+        run: npm run build:helia:world-gait
       - run: npm run validate:skills
       - run: npm run validate:motion
       - run: npm run validate:cafe-presentation
@@ -126,6 +128,12 @@ jobs:
       - name: Startup/PWA selective chunk and offline CSS release gate
         run: node tools/check_lazy_pwa_manifest.mjs
       - run: npx playwright install chromium --only-shell
+      - name: Helia V15 browser regression
+        run: npm run test:helia:browser
+        env:
+          DEMIAN_QA_SITE: _site
+          DEMIAN_QA_REPORT_DIR: ${{ runner.temp }}/helia-v15
+          DEMIAN_QA_SCREENSHOT_DIR: ${{ runner.temp }}/helia-v15/screenshots
       - name: Install Firefox and WebKit for Phase 6 Step 31 engine compatibility
         run: npx playwright install --with-deps firefox webkit
       - name: Retrieve prior-main artifact for paired loading comparison

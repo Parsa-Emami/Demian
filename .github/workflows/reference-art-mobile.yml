@@ -8,6 +8,9 @@ on:
       - 'demian/docs/character-reference-v2/**'
       - 'demian/public/assets/characters/darya/**'
       - 'demian/public/assets/characters/arsal/**'
+      - 'demian/public/assets/characters/helia/**'
+      - 'demian/tools/helia_world_identity.py'
+      - 'demian/tools/refresh_darya_world_gait.py'
       - 'demian/resources/js/game/characters/**'
       - 'demian/resources/js/game/games/open-world/**'
   workflow_dispatch:
@@ -37,6 +40,8 @@ jobs:
       - run: npm ci
       - name: Rebuild Darya world locomotion from canonical V15 artwork
         run: npm run build:darya:world-gait
+      - name: Preserve Helia standing identity in eight-direction world gait
+        run: npm run build:helia:world-gait
       - run: npm run validate:character-art
       - run: npm run build:static
       - run: npm run validate:build
