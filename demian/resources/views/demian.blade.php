@@ -1106,6 +1106,7 @@
                 <button type="button" data-input-press="map" class="world-map-toggle" aria-label="نقشهٔ کافه">▦</button>
                 <button type="button" data-mobile-fullscreen class="play-fullscreen" aria-label="تمام‌صفحه">⛶</button>
                 <button type="button" data-shell-action="menu" aria-label="بازگشت به منو">⌂</button>
+                <img data-player-character-portrait class="play-toolbar__portrait" width="44" height="44" alt="" decoding="async" hidden>
             </nav>
             <section data-gameplay-ui data-control-surface="dino-run" data-ui-layer="controls" class="runner-controls" dir="rtl" aria-label="کنترل‌های رانر">
                 <button type="button" data-input-press="jump" data-input-hold="jumpHeld" class="runner-controls__jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>پرش</span><small>نگه‌دار: بلندتر</small></button>

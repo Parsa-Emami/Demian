@@ -18,12 +18,12 @@ const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpd
 const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
 const referenceFile = resolve(project, 'public/assets/characters/arsal/arsal-atlas-v15-mobile.json');
-const referenceRunner = JSON.parse(await readFile(referenceFile, 'utf8')).sideViewAnimations;
+const referenceRunner = character === 'helia' ? null : JSON.parse(await readFile(referenceFile, 'utf8')).sideViewAnimations;
 const zohreRunner = character === 'darya'
     ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/zohre/zohre-atlas-v14-mobile.json'), 'utf8')).animations
     : null;
-const daryaRunner = character === 'helia'
-    ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/darya/dino-run-v15/atlas.json'), 'utf8')).animations
+const heliaRunner = character === 'helia'
+    ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/helia/source-v15/layout.json'), 'utf8')).runner_clips
     : null;
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
     '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json' };
@@ -142,6 +142,23 @@ try {
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, {timeout:45000});
         const id = 'builtin-' + character;
         await press(page.locator('.menu-character-button'));
+        const rosterPairWidths = [];
+        if (character === 'helia') {
+            const tiam = page.locator('[data-character-card="builtin-tiam"]');
+            await tiam.waitFor({ state: 'visible' });
+            for (const testWidth of mobile ? [width, 360] : [width]) {
+                if (testWidth !== width) await page.setViewportSize({ width: testWidth, height });
+                const pair = await tiam.evaluate(card => {
+                    const next = card.nextElementSibling;
+                    const first = card.getBoundingClientRect();
+                    const second = next?.getBoundingClientRect();
+                    return { slug: next?.dataset.characterCard, sameRow: first.top === second?.top };
+                });
+                assert.deepEqual(pair, { slug: 'builtin-helia', sameRow: true });
+                rosterPairWidths.push(testWidth);
+            }
+            if (mobile) await page.setViewportSize({ width, height });
+        }
         await page.locator(`[data-character-card="${id}"]`).scrollIntoViewIfNeeded();
         await page.waitForFunction(expected => document.querySelector(`[data-character-card="${expected}"] [data-character-preview]`)?.dataset.previewState === 'ready', id);
         await press(page.locator(`[data-select-character="${id}"]`));
@@ -162,11 +179,12 @@ try {
             }));
         });
         for (const state of ['run', 'sprint']) {
-            const { frames, fps, cycleCount } = (daryaRunner ?? zohreRunner ?? referenceRunner)[state];
-            const expectedFrames = zohreRunner ? 32 : frames.length;
+            const { frames, frameCount, fps, cycleCount } = (heliaRunner ?? zohreRunner ?? referenceRunner)[state];
+            const referenceCount = frameCount ?? frames.length;
+            const expectedFrames = zohreRunner ? 32 : referenceCount;
             assert.equal(runnerGaits[state].frames, expectedFrames);
             assert.equal(runnerGaits[state].cycleCount, cycleCount);
-            assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - frames.length / fps) < 1e-9);
+            assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - referenceCount / fps) < 1e-9);
         }
         const runnerBodyScale = await visibleBodyScale(page, 'runner');
         assert.ok(runnerBodyScale.jumpRecoveryRatio >= .96 && runnerBodyScale.jumpRecoveryRatio <= 1.05);
@@ -415,6 +433,7 @@ try {
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
         const games = ['open-world', 'dino-run'];
         const renderedAtlases = { 'open-world': worldDraw, 'dino-run': slideDraw };
+        const renderedPortraits = {};
         for (const gameId of ['after-hours','cafe-rush','cafe-critters','coffee-crash','cafe-drift']) {
             await page.evaluate(gameId => window.demianGameApplication.launchGame(gameId), gameId);
             await page.waitForFunction(gameId => window.demianGameApplication.activeGameId === gameId
@@ -434,6 +453,21 @@ try {
                 assert.ok(drawing.frames.every(frame => frame.startsWith('world_')));
                 assert.ok(drawing.frames.some(frame => frame.includes('_walk-')), gameId + ' should draw walking art');
                 renderedAtlases[gameId] = drawing;
+            } else if (character === 'helia') {
+                const entry = gameId === 'cafe-drift'
+                    ? page.locator('[data-drift-practice]')
+                    : page.locator('[data-shift-action="confirm"]:visible');
+                await press(entry);
+                const portrait = page.locator('.play-toolbar [data-player-character-portrait]');
+                await portrait.waitFor({ state: 'visible' });
+                await page.waitForFunction(() => {
+                    const image = document.querySelector('[data-player-character-portrait]');
+                    return image.complete && image.naturalWidth === 224;
+                });
+                const preview = await portrait.evaluate(image => ({ path: new URL(image.src).pathname, name: image.alt }));
+                assert.deepEqual(preview, { path: '/assets/characters/helia/helia-preview-v15.png', name: 'هلیا' });
+                renderedPortraits[gameId] = preview;
+                await page.screenshot({ path: resolve(screenshots, `helia-${gameId}-${width}.png`) });
             }
             assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
             games.push(gameId);
@@ -464,7 +498,8 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,errors,failures});
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,
+            ...(rosterPairWidths.length ? { rosterPairWidths, renderedPortraits } : {}),errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);
     }

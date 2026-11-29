@@ -12,8 +12,63 @@
     "e",
     "se"
   ],
-  "motion_reference": "darya",
   "world_motion_source": "slide.webp",
+  "runner_clips": {
+    "idle": {
+      "frameCount": 5,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frameCount": 8,
+      "fps": 10,
+      "loop": true,
+      "cycleCount": 1
+    },
+    "run": {
+      "frameCount": 32,
+      "fps": 40,
+      "loop": true,
+      "cycleCount": 1
+    },
+    "sprint": {
+      "frameCount": 32,
+      "fps": 46,
+      "loop": true,
+      "cycleCount": 1,
+      "sharedFrameSource": "run"
+    },
+    "takeoff": {
+      "frameCount": 3,
+      "fps": 18,
+      "loop": false
+    },
+    "jump": {
+      "frameCount": 4,
+      "fps": 16,
+      "loop": false
+    },
+    "fall": {
+      "frameCount": 3,
+      "fps": 12,
+      "loop": false
+    },
+    "land": {
+      "frameCount": 4,
+      "fps": 25,
+      "loop": false
+    },
+    "slide": {
+      "frameCount": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "crouch": {
+      "frameCount": 1,
+      "fps": 1,
+      "loop": false
+    }
+  },
   "side_view_action_source": "runner-actions.webp",
   "side_view_run_source": "runner-gait.webp",
   "crawl_source": "crawl.webp",

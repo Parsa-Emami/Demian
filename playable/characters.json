@@ -16,6 +16,36 @@
       }
     },
     {
+      "id": "builtin-tiam",
+      "name": "TIAM / تیام",
+      "slug": "tiam",
+      "is_builtin": true,
+      "is_active": false,
+      "sprite_url": "assets/characters/tiam/tiam-spritesheet-v14-mobile.png",
+      "atlas_url": "assets/characters/tiam/tiam-atlas-v14-mobile.json",
+      "settings": {
+        "scale": 1,
+        "walk_speed": 3.55,
+        "run_speed": 6.9,
+        "jump_force": 6.8
+      }
+    },
+    {
+      "id": "builtin-helia",
+      "name": "HELIA / هلیا",
+      "slug": "helia",
+      "is_builtin": true,
+      "is_active": false,
+      "sprite_url": "assets/characters/helia/helia-spritesheet-v15-mobile.png",
+      "atlas_url": "assets/characters/helia/helia-atlas-v15-mobile.json",
+      "settings": {
+        "scale": 1,
+        "walk_speed": 3.55,
+        "run_speed": 6.9,
+        "jump_force": 6.8
+      }
+    },
+    {
       "id": "builtin-setayesh",
       "name": "SETAYESH / ستایش",
       "slug": "setayesh",
@@ -38,21 +68,6 @@
       "is_active": false,
       "sprite_url": "assets/characters/uzudi/uzudi-spritesheet-v15-mobile.png",
       "atlas_url": "assets/characters/uzudi/uzudi-atlas-v15-mobile.json",
-      "settings": {
-        "scale": 1,
-        "walk_speed": 3.55,
-        "run_speed": 6.9,
-        "jump_force": 6.8
-      }
-    },
-    {
-      "id": "builtin-tiam",
-      "name": "TIAM / تیام",
-      "slug": "tiam",
-      "is_builtin": true,
-      "is_active": false,
-      "sprite_url": "assets/characters/tiam/tiam-spritesheet-v14-mobile.png",
-      "atlas_url": "assets/characters/tiam/tiam-atlas-v14-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,
@@ -383,21 +398,6 @@
       "is_active": false,
       "sprite_url": "assets/characters/mahyar/mahyar-spritesheet-v14-mobile.png",
       "atlas_url": "assets/characters/mahyar/mahyar-atlas-v14-mobile.json",
-      "settings": {
-        "scale": 1,
-        "walk_speed": 3.55,
-        "run_speed": 6.9,
-        "jump_force": 6.8
-      }
-    },
-    {
-      "id": "builtin-helia",
-      "name": "HELIA / هلیا",
-      "slug": "helia",
-      "is_builtin": true,
-      "is_active": false,
-      "sprite_url": "assets/characters/helia/helia-spritesheet-v15-mobile.png",
-      "atlas_url": "assets/characters/helia/helia-atlas-v15-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,

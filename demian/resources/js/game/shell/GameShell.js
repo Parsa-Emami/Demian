@@ -13,6 +13,10 @@ import ResultsScreen from './screens/ResultsScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen.js';
 import CouponWalletScreen from './screens/CouponWalletScreen.js';
 import { gameLoadRecovery } from '../ui/GameFailureUX.js';
+import { builtinCharacterPreviewUrl } from '../characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_LABELS } from '../characters/manifests/CharacterManifestRegistry.js';
+
+const PORTRAIT_GAMES = new Set(['cafe-critters', 'coffee-crash', 'cafe-drift']);
 
 const SCREEN_IDS = Object.freeze({
     BOOT: 'boot',
@@ -49,6 +53,7 @@ export default class GameShell {
         this.shellRoot = root.querySelector('[data-game-shell]');
         this.announcer = this.shellRoot?.querySelector('[data-shell-announcer]') ?? null;
         this.networkNotice = this.shellRoot?.querySelector('[data-shell-network-status]') ?? null;
+        this.playerPortrait = root.querySelector('[data-player-character-portrait]');
         this.manager = new ScreenManager({ eventBus });
         this.unsubscribers = [];
         this.booted = false;
@@ -127,8 +132,21 @@ export default class GameShell {
             this.eventBus.on('game:load-failed', ({ error }) => {
                 this.toast(gameLoadRecovery(error, { online: globalThis.navigator?.onLine !== false }), 'error');
             }),
+            this.eventBus.on('game:session-started', ({ gameId }) => this.syncPlayerPortrait(gameId)),
+            this.eventBus.on('character:selected', () => this.syncPlayerPortrait(this.app.activeGameId)),
             this.eventBus.on('game:completed', (result) => this.showResults(result))
         );
+    }
+
+    syncPlayerPortrait(gameId) {
+        const portrait = this.playerPortrait;
+        if (!portrait) return;
+        const slug = this.app.characterVisuals.activeSlug;
+        const name = BUILTIN_CHARACTER_LABELS[slug];
+        portrait.hidden = !PORTRAIT_GAMES.has(gameId) || !name;
+        if (portrait.hidden) return;
+        portrait.alt = name.split('/').at(-1).trim();
+        portrait.src = builtinCharacterPreviewUrl(slug);
     }
 
     onNetworkChange() {

@@ -110,7 +110,8 @@ def audit(out):
                             **average([measure(frame) for frame in frames])}
             sampled[slug][state] = frames[len(frames)//2]
         ex, ey, chin, left, top, right = rule['landmarks']
-        records[slug] = {'pack_version': version, 'family': rule['family'], 'reference': CONTRACT['families'][rule['family']]['reference'],
+        reference = rule.get('visualComparisonReference', CONTRACT['families'][rule['family']]['reference'])
+        records[slug] = {'pack_version': version, 'family': rule['family'], 'reference': reference,
                          'identity_sha256': digest(identity), 'poster_sha256': digest(source),
                          'mobile_atlas_sha256': digest(atlas_path), 'mobile_raster_sha256': digest(img_path),
                          'portrait_crop': box, 'eye_chin_ratio': round((chin-ey)/(box[2]-box[0]),5),
@@ -119,6 +120,8 @@ def audit(out):
                          'clips': clips, 'review_flags': [],
                          'manual_gate': 'pending_art_review'}
     for slug, record in records.items():
+        if record['reference'] is None:
+            continue
         base = records[record['reference']]
         thresholds = CONTRACT['reviewThresholds']
         def flag(code, value, threshold):

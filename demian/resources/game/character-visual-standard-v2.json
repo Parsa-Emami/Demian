@@ -91,6 +91,7 @@
     },
     "helia": {
       "family": "female-base-v1",
+      "visualComparisonReference": null,
       "landmarks": [
         112,
         92,

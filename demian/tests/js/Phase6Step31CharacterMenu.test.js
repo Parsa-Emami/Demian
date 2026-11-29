@@ -35,6 +35,8 @@ test('menu roster shows all characters and persists a valid selection without bo
     });
     assert.equal(menu.characters.length, BUILTIN_CHARACTER_SLUGS.length);
     assert.equal(menu.activeRecord.slug, 'darya');
+    const tiamPosition = menu.characters.findIndex(record => record.slug === 'tiam');
+    assert.equal(menu.characters[tiamPosition + 1]?.slug, 'helia');
     const elahehPosition = menu.characters.findIndex(record => record.slug === 'elaheh');
     assert.equal(menu.characters[elahehPosition + 1]?.slug, 'marjan');
     const zohrePosition = menu.characters.findIndex(record => record.slug === 'zohre');
@@ -53,7 +55,7 @@ test('menu roster shows all characters and persists a valid selection without bo
     assert.equal(events[1][0], 'character:selected');
     await assert.rejects(menu.select('builtin-fake'), /وجود ندارد/);
     assert.equal(visuals.activeSlug, 'negar');
-    for (const slug of ['sadro', 'mojtaba', 'mobina', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar']) {
+    for (const slug of ['helia', 'sadro', 'mojtaba', 'mobina', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar']) {
         assert.equal((await menu.select(`builtin-${slug}`)).slug, slug);
         assert.equal(menu.activeRecord.slug, slug);
         assert.equal(visuals.activeSlug, slug);
