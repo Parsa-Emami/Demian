@@ -140,7 +140,7 @@ export function builtinCharacterAssetPair(slug, variant = 'mobile', baseUrl = gl
     });
 }
 
-export const DINO_RUN_CHARACTER_SLUGS = Object.freeze(['darya', 'uzudi']);
+export const DINO_RUN_CHARACTER_SLUGS = Object.freeze(['darya', 'uzudi', 'helia']);
 
 export function dinoRunCharacterFiles(slug) {
     if (!DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;

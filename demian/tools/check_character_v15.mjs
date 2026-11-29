@@ -5,10 +5,12 @@ import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { characterReferenceBodyHeightRatio } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'arsal';
-assert.ok(['arsal', 'darya', 'uzudi'].includes(character));
+assert.ok(['arsal', 'darya', 'uzudi', 'helia'].includes(character));
 const checksLowSlide = character !== 'arsal';
+const checksAirAndSlideExtension = ['darya', 'helia'].includes(character);
 const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
@@ -19,6 +21,9 @@ const referenceFile = resolve(project, 'public/assets/characters/arsal/arsal-atl
 const referenceRunner = JSON.parse(await readFile(referenceFile, 'utf8')).sideViewAnimations;
 const zohreRunner = character === 'darya'
     ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/zohre/zohre-atlas-v14-mobile.json'), 'utf8')).animations
+    : null;
+const daryaRunner = character === 'helia'
+    ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/darya/dino-run-v15/atlas.json'), 'utf8')).animations
     : null;
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
     '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json' };
@@ -157,7 +162,7 @@ try {
             }));
         });
         for (const state of ['run', 'sprint']) {
-            const { frames, fps, cycleCount } = (zohreRunner ?? referenceRunner)[state];
+            const { frames, fps, cycleCount } = (daryaRunner ?? zohreRunner ?? referenceRunner)[state];
             const expectedFrames = zohreRunner ? 32 : frames.length;
             assert.equal(runnerGaits[state].frames, expectedFrames);
             assert.equal(runnerGaits[state].cycleCount, cycleCount);
@@ -190,13 +195,13 @@ try {
             await page.screenshot({ path:resolve(screenshots, `${character}-runner-gait-${width}.png`) });
         }
         let runnerAirDraw;
-        if (character === 'darya') await watchAtlasDraws(page, 'dino-run', ['takeoff', 'jump', 'fall', 'land']);
+        if (checksAirAndSlideExtension) await watchAtlasDraws(page, 'dino-run', ['takeoff', 'jump', 'fall', 'land']);
         if (mobile) await page.locator('.runner-controls__jump').tap();
         else await page.keyboard.down('Space');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y > 8);
         if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y === 0);
-        if (character === 'darya') {
+        if (checksAirAndSlideExtension) {
             await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.startsWith('side_land_')));
             runnerAirDraw = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(runnerAirDraw);
@@ -382,7 +387,7 @@ try {
                 await press(button);
             } else await page.keyboard.press('g');
             await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.endsWith('_slide-glide')));
-            if (character === 'darya') {
+            if (checksAirAndSlideExtension) {
                 await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.endsWith('_slide-extend')));
                 await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
             }
@@ -392,13 +397,13 @@ try {
         }
 
         let worldAirDraw;
-        if (character === 'darya') await watchAtlasDraws(page, 'open-world', ['takeoff', 'jump', 'fall', 'land']);
+        if (checksAirAndSlideExtension) await watchAtlasDraws(page, 'open-world', ['takeoff', 'jump', 'fall', 'land']);
         if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
         else await page.keyboard.down('Space');
         await page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
         if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
-        if (character === 'darya') {
+        if (checksAirAndSlideExtension) {
             worldAirDraw = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(worldAirDraw);
             for (const pose of ['launch', 'tuck', 'descend', 'impact']) {
@@ -437,12 +442,29 @@ try {
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth+1), false);
+        let offlineRunner;
+        if (mobile && character === 'helia') {
+            await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
+            const { games: cached } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run');
+            assert.equal(cached['dino-run'], true);
+            await context.setOffline(true);
+            await page.reload();
+            await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+            await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 127 }));
+            await page.waitForFunction(() => window.demianGameApplication.activeGame?.model?.status === 'ready');
+            await watchAtlasDraws(page, 'dino-run', ['idle', 'run']);
+            await press(page.locator('.runner-ready:not(.runner-lesson) [data-input-press="jump"]'));
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.startsWith('side_run_')));
+            offlineRunner = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(offlineRunner);
+            assert.equal(offlineRunner.revision, pack.expectedRevision);
+        }
         assert.deepEqual(errors, []); assert.deepEqual(failures, []);
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,errors,failures});
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);
     }

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
 const frames = (n, prefix = 'f') => Array.from({ length: n }, (_, i) => prefix + i);
@@ -88,7 +88,7 @@ test('nonfinite timing is bounded and zero real travel reports zero cadence', ()
 
 test('all shipped lite and runtime atlas upgrades keep phase without changing character identity', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const read = variant => JSON.parse(readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-atlas-v14-${variant}.json`, import.meta.url), 'utf8'));
+        const read = variant => JSON.parse(readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug)}-${variant}.json`, import.meta.url), 'utf8'));
         const avatar = new CanvasCharacterAvatar({ slug, atlas: read('lite'), image: {} });
         const actor = { position: { x: 0, z: 0 }, speed: 6, forward: { x: 1, z: 0 }, grounded: true };
         for (let i = 0; i < 19; ++i) avatar.sync(actor, 1/60);

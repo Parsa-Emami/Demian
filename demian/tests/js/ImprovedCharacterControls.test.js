@@ -11,7 +11,7 @@ import CharacterFollowRig from '../../resources/js/game/rendering2d/CharacterFol
 import GameRuntime from '../../resources/js/game/runtime/GameRuntime.js';
 import InputRouter from '../../resources/js/game/input/InputRouter.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
 const pad = ({ buttons = [], axes = [0, 0], index = 0 } = {}) => ({ index, connected: true, mapping: 'standard', axes,
     buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: buttons.includes(i), value: Number(buttons.includes(i)) })) });
 const source = () => { const input = new GamepadSource(); input.poll([pad()], 'OPEN_WORLD'); return input; };
@@ -66,10 +66,10 @@ test('impulse poses follow physical duration independently of source clip length
     for (const [state, timing] of Object.entries(IMPULSE_ACTIONS)) advanceCharacterAnimation(animator, { state, stateTime: timing.duration / 2, actionDuration: timing.duration });
     assert.deepEqual(samples, [.5, .5, .5]);
 });
-test('all ten characters and six variants resolve every enabled action to installed artwork', () => {
+test('all characters and six variants resolve every enabled action to installed artwork', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) for (const variant of ['desktop', 'mobile', 'lite', 'runtime', 'detail', 'compact']) {
         const suffix = `-${variant}`;
-        const atlas = JSON.parse(readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-atlas-v14${suffix}.json`, import.meta.url)));
+        const atlas = JSON.parse(readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug)}${suffix}.json`, import.meta.url)));
         const animator = new FrameAnimator(atlas);
         for (const action of ['dash', 'dodge', 'slide', 'wave', 'celebrate']) {
             const resolved = animator.resolveName(action); assert.notEqual(resolved, 'idle', `${slug}:${variant}:${action}`);

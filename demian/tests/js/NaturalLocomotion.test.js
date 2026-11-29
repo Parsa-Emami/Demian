@@ -4,19 +4,20 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { characterPlaybackRate } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 
-function atlas(slug, variant = 'runtime') {
+function atlas(slug, variant = 'runtime', version = 14) {
     return JSON.parse(readFileSync(resolve(import.meta.dirname,
-        `../../public/assets/characters/${slug}/${slug}-atlas-v14-${variant}.json`), 'utf8'));
+        `../../public/assets/characters/${slug}/${slug}-atlas-v${version}-${variant}.json`), 'utf8'));
 }
 
-test('every shipped character has the same bounded stride cadence at equal speeds, including Tiam', () => {
+test('V14 characters have the same bounded clock-based stride cadence, including Tiam', () => {
+    const legacyCadenceSlugs = BUILTIN_CHARACTER_SLUGS.filter(slug => characterPackVersion(slug) === 14);
     for (const state of ['walk', 'run', 'sprint']) {
         for (const ratio of [0.3, 0.9, 1.2]) {
             let reference;
-            for (const slug of BUILTIN_CHARACTER_SLUGS) {
+            for (const slug of legacyCadenceSlugs) {
                 const animation = atlas(slug).animations[state];
                 const rate = characterPlaybackRate(state, ratio, animation);
                 const strides = animation.cycleCount * animation.fps * rate / animation.frames.length;
@@ -60,8 +61,9 @@ test('Elaheh uses Darya’s walk, run, jump and dodge sampling with her own artw
 
 test('authored arms and legs keep advancing during rise, apex and fall on every character and device', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) for (const variant of ['runtime', 'lite', 'mobile']) {
-        const data = atlas(slug, variant);
-        const avatar = new CanvasCharacterAvatar({ slug, atlas: data, image: {} });
+        const version = characterPackVersion(slug);
+        const data = atlas(slug, variant, version);
+        const avatar = new CanvasCharacterAvatar({ slug, atlas: data, image: {}, sideView: version >= 15 });
         const actor = { position: {x:0,z:0}, speed: 5, forward: {x:1,z:0}, airborne: true, jumpForce: 6.5 };
         const states = new Set(), rectangles = new Map();
         let previousSource = 0;
@@ -69,16 +71,23 @@ test('authored arms and legs keep advancing during rise, apex and fall on every 
             avatar.sync({ ...actor, jumpVelocity: 6.5 * (1 - i / 60) }, 1 / 60);
             states.add(avatar.state);
             const name = avatar.animator.currentFrameName();
-            const source = Number(name.split('_').at(-1));
-            assert.ok(source >= previousSource, 'Jump poses must not restart at phase transitions');
-            previousSource = source;
+            if (version === 14) {
+                const source = Number(name.split('_').at(-1));
+                assert.ok(source >= previousSource, 'Jump poses must not restart at phase transitions');
+                previousSource = source;
+            } else {
+                const clip = data.sideViewAnimations[avatar.state];
+                assert.ok(clip.framesByDirection.e.includes(name), `${slug}/${avatar.state}/${name}`);
+            }
             const f = data.frames[name];
             const set = rectangles.get(avatar.state) ?? new Set();
             set.add(`${f.x}:${f.y}`); rectangles.set(avatar.state, set);
         }
         assert.deepEqual([...states], ['takeoff', 'jump', 'fall']);
-        for (const state of states) assert.ok(rectangles.get(state).size >= 3, `${slug}/${variant}/${state} froze`);
-        assert.ok(previousSource < 47, 'Standing recovery belongs to landing, not airborne descent');
+        for (const state of states) {
+            assert.ok(rectangles.get(state).size >= (version === 14 ? 3 : 2), `${slug}/${variant}/${state} froze`);
+        }
+        if (version === 14) assert.ok(previousSource < 47, 'Standing recovery belongs to landing, not airborne descent');
         assert.deepEqual(avatar.visual, {width:1,height:1,bob:0,tilt:0,x:0,y:0});
     }
 });

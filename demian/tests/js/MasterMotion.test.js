@@ -5,11 +5,11 @@ import { MASTER_MOTION, MOTION_CHARACTERS, motionCharacter, masterFootPath, samp
 import MasterMotionController from '../../resources/js/game/characters/motion/MasterMotionController.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
 
 test('runtime characters resolve explicit immutable families and cosmetics', () => {
     assert.deepEqual(MOTION_CHARACTERS.map(entry => entry.slug), BUILTIN_CHARACTER_SLUGS);
-    assert.equal(MOTION_CHARACTERS.filter(entry => entry.family === 'female-base-v1').length, 14);
+    assert.equal(MOTION_CHARACTERS.filter(entry => entry.family === 'female-base-v1').length, 15);
     assert.equal(MOTION_CHARACTERS.filter(entry => entry.family === 'male-base-v1').length, 12);
     assert(Object.isFrozen(MASTER_MOTION.families));
     assert.equal(motionCharacter('TIAM').family, 'female-base-v1');
@@ -128,7 +128,7 @@ test('all poses mirror deterministically and unreachable IK targets stay finite'
 
 test('the production frame animator exposes master poses without altering authored sprite ownership', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const data = JSON.parse(readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-atlas-v14-lite.json`, import.meta.url)));
+        const data = JSON.parse(readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug)}-lite.json`, import.meta.url)));
         const animator = new FrameAnimator(data);
         assert.equal(animator.masterMotion.definition.slug, slug);
         animator.play('run');

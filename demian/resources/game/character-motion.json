@@ -392,6 +392,16 @@
       "skin": "mahyar",
       "accessories": [],
       "identityContract": "assets/characters/mahyar/manifests/mahyar_identity_contract.json"
+    },
+    {
+      "slug": "helia",
+      "displayName": "HELIA / هلیا",
+      "family": "female-base-v1",
+      "packVersion": 15,
+      "defaultActive": false,
+      "skin": "helia",
+      "accessories": [],
+      "identityContract": "assets/characters/helia/manifests/helia_identity_contract.json"
     }
   ]
 }

@@ -58,7 +58,10 @@ def main():
         assert not (missing or unexpected), (
             f'{slug}: atlas targets missing={sorted(missing)}, unexpected={sorted(unexpected)}'
         )
-        source_layout = json.loads((directory / 'source-v14/layout.json').read_text())
+        layout_path = directory / 'source-v14/layout.json'
+        if manifest['pack_version'] > 14 and not layout_path.is_file():
+            continue
+        source_layout = json.loads(layout_path.read_text())
         authored_turns = 'idleLoopDirections' in source_layout
         animation_manifest = json.loads((directory / f'manifests/{slug}_animation_manifest.json').read_text())
         for variant, cell in VARIANTS.items():
@@ -185,7 +188,7 @@ def main():
     out = ROOT / 'docs/release-v14'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'asset-validation.json').write_text(json.dumps({'status': 'passed', 'variants': results}, indent=2) + '\n')
-    print(f'V14 asset validation passed: {len(SLUGS)} characters / {len(results)} manifest atlas/image pairs; 672 animation frame names each (runtime cells share sampled poses).')
+    print(f'V14 asset validation passed: {len(results) // len(VARIANTS)} characters / {len(results)} manifest atlas/image pairs; 672 animation frame names each (runtime cells share sampled poses).')
 
 
 if __name__ == '__main__':

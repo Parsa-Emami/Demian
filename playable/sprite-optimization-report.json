@@ -6,11 +6,11 @@
     "runtime",
     "detail"
   ],
-  "candidates": 78,
-  "converted": 71,
-  "inputBytes": 125972817,
-  "outputBytes": 102251684,
-  "savedBytes": 23721133,
+  "candidates": 81,
+  "converted": 74,
+  "inputBytes": 133186736,
+  "outputBytes": 107675786,
+  "savedBytes": 25510950,
   "skippedBytes": 2144878,
   "entries": [
     {
@@ -558,7 +558,28 @@
       "format": "webp",
       "inputBytes": 911517,
       "outputBytes": 668300
+    },
+    {
+      "slug": "helia",
+      "variant": "lite",
+      "format": "webp",
+      "inputBytes": 817166,
+      "outputBytes": 544976
+    },
+    {
+      "slug": "helia",
+      "variant": "runtime",
+      "format": "webp",
+      "inputBytes": 1957481,
+      "outputBytes": 1529500
+    },
+    {
+      "slug": "helia",
+      "variant": "detail",
+      "format": "webp",
+      "inputBytes": 4439272,
+      "outputBytes": 3349626
     }
   ],
-  "savingsFraction": 0.1883
+  "savingsFraction": 0.19154
 }

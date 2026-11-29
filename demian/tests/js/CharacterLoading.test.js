@@ -42,7 +42,10 @@ test('Dino Run selects its side-view pack and keeps the normal lite pack availab
     assert.equal((await service.loadPack('darya', 'lite')).variant, 'lite');
     assert.equal((await service.loadPack('uzudi', 'lite', { sideView: true })).variant, 'lite');
     assert.equal((await service.loadPack('arsal', 'lite', { sideView: true })).variant, 'lite');
+    assert.equal((await service.loadPack('helia', 'lite', { sideView: true })).variant, 'runner');
+    assert.equal((await service.loadPack('helia', 'lite')).variant, 'lite');
     assert.deepEqual(requests, [
-        ['darya', 'runner'], ['darya', 'lite'], ['uzudi', 'runner'], ['uzudi', 'lite'], ['arsal', 'lite'],
+        ['darya', 'runner'], ['darya', 'lite'], ['uzudi', 'runner'], ['uzudi', 'lite'],
+        ['arsal', 'lite'], ['helia', 'runner'], ['helia', 'lite'],
     ]);
 });

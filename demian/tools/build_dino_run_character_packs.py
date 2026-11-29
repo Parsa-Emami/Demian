@@ -4,14 +4,15 @@ import json
 import math
 from pathlib import Path
 
+import cv2
 from PIL import Image
 
-from build_character_pack_v15 import aligned_tween, darya_runner_sequences, retime_darya_runner
+from build_character_pack_v15 import aligned_tween, authored_runner_sequences, pack_runner_sequences, retime_darya_runner
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
-RUNNERS = ('darya', 'uzudi')
+RUNNERS = ('darya', 'uzudi', 'helia')
 CELL = 96
 SOURCE_COLUMNS = 4
 SOURCE_ROWS = 8
@@ -74,29 +75,19 @@ def build(slug, reference):
     timing = {state: dict(clip) for state, clip in reference['sideViewAnimations'].items()}
     directory = CHARACTERS / slug
     source = directory / 'source-v15'
-    if slug == 'darya':
+    if slug in ('darya', 'helia'):
         layout = json.loads((source / 'layout.json').read_text(encoding='utf-8'))
-        sequences = darya_runner_sequences(source, layout)
+        sampling = cv2.INTER_LINEAR if slug == 'helia' else cv2.INTER_NEAREST
+        sequences = authored_runner_sequences(source, layout, sampling=sampling)
+        if slug == 'helia':
+            timing = json.loads((CHARACTERS / 'darya/dino-run-v15/atlas.json').read_text(encoding='utf-8'))['animations']
     else:
         sequences = runner_sequences(load_poses(source / 'runner-poses.webp'), pivot['y'])
-    cells, clips = {}, {}
-    for state, sequence in sequences.items():
-        if slug != 'darya' and len(sequence) != len(timing[state]['frames']):
-            raise ValueError(f'{slug}/{state}: pose count differs from Arsal V15')
-        by_direction = {}
-        for direction in ('e', 'w'):
-            names = [f'side_{state}_{direction}_{i:03d}' for i in range(len(sequence))]
-            artwork = sequence if direction == 'e' else [
-                frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in sequence
-            ]
-            cells.update(zip(names, artwork, strict=True))
-            by_direction[direction] = names
-        clips[state] = {**timing[state], 'frames': by_direction['e'], 'framesByDirection': by_direction}
-    for state, contract in timing.items():
-        source = contract.get('sharedFrameSource', 'run' if state == 'sprint' else None)
-        if source in clips:
-            clips[state] = {**contract, 'frames': clips[source]['frames'],
-                            'framesByDirection': clips[source]['framesByDirection']}
+    if slug != 'darya':
+        for state, sequence in sequences.items():
+            if len(sequence) != len(timing[state]['frames']):
+                raise ValueError(f'{slug}/{state}: pose count differs from the runner timing contract')
+    cells, clips = pack_runner_sequences(sequences, timing)
     if slug == 'darya':
         retime_darya_runner(clips, layout)
         for state, clip in clips.items():

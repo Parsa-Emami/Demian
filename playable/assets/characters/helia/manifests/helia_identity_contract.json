@@ -1,0 +1,12 @@
+{
+  "character_key": "helia",
+  "reference": "../source-v15/poses.webp",
+  "invariants": [
+    "brown wavy hair",
+    "brown eyes",
+    "black short-sleeve top",
+    "black wide trousers",
+    "dark shoes"
+  ],
+  "pack_version": 15
+}

@@ -360,11 +360,23 @@
       "has_shipped_assets": true,
       "motion_family": "male-base-v1",
       "motion_accessories": []
+    },
+    {
+      "slug": "helia",
+      "display_name": "HELIA / هلیا",
+      "production_status": "gold_standard_production",
+      "is_default_active": false,
+      "pack_version": 15,
+      "locomotion_style": "ground-runner",
+      "manifest": "helia/manifests/character_manifest_v4.json",
+      "has_shipped_assets": true,
+      "motion_family": "female-base-v1",
+      "motion_accessories": []
     }
   ],
   "master_motion": {
     "version": "master-motion-v1",
-    "source_sha256": "a6efedb5b3ee936e26bc2f6bb065a83a102280a36646bdee26b7b759112cf6fd",
+    "source_sha256": "e01ce6275d316074105ecfc8eef809acbe9aea29c52e6a2837707cceb8905129",
     "url": "assets/characters/master-motion-v1.json"
   }
 }

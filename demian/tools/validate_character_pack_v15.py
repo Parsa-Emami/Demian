@@ -19,6 +19,7 @@ BUDGETS = {'lite': 4, 'runtime': 12, 'detail': 34, 'compact': 12, 'mobile': 24, 
 GAITS = {'idle': (.95, 1.05), 'walk': (.88, 1.05), 'run': (.82, 1.05), 'sprint': (.82, 1.05)}
 DIRECTIONAL = ('idle', 'walk', 'run', 'sprint', 'start', 'stop', 'turn',
                'takeoff', 'jump', 'fall', 'land', 'crouch', 'crawl', 'crawl-idle', 'slide', 'wave', 'celebrate', 'win', 'dash', 'skid')
+DINO_RUN_CHARACTERS = ('darya', 'uzudi', 'helia')
 
 
 def load(path):
@@ -83,7 +84,7 @@ def validate(slug, variant, cell, target):
     assert atlas['pivot'] == {'x': .5, 'y': .94}
     assert atlas['render']['lockBodyScale'] and not atlas['render']['frameBlend']
     assert atlas['render']['physicsOwnsJumpHeight']
-    if slug == 'darya':
+    if slug in ('darya', 'helia'):
         assert 'companion' not in atlas and 'companion' not in atlas['animations']
     ratio = atlas['render']['referenceBodyHeightRatio']
     world_height = atlas['display']['worldHeight']
@@ -162,11 +163,7 @@ def validate(slug, variant, cell, target):
                 cycle = len(sequence) // clip['cycleCount']
                 assert len(set(bounds[:cycle])) == cycle
                 assert bounds == bounds[:cycle] * clip['cycleCount']
-    if slug == 'darya':
-        references = darya_motion_references()
-        for state in ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide'):
-            validate_reference_cadence(state, side[state], references)
-            assert len(side[state]['frames']) == len(reference[state]['frames']), (variant, state)
+    if slug in ('darya', 'helia'):
         for direction, chain in world['slide']['framesByDirection'].items():
             glide = [measures[rect(name)] for name in chain[1:3]]
             assert chain[1:3] == [f'world_{direction}_slide-glide', f'world_{direction}_slide-extend']
@@ -175,6 +172,18 @@ def validate(slug, variant, cell, target):
                        for frame in glide), (variant, direction, glide)
             assert world['jump']['framesByDirection'][direction][-1] == world['fall']['framesByDirection'][direction][0]
             assert world['fall']['framesByDirection'][direction][-1] == world['land']['framesByDirection'][direction][0]
+    if slug == 'helia':
+        darya = load(ROOT / 'darya' / f'darya-atlas-v15-{variant}.json')
+        assert world == darya['animations']
+        for state, clip in side.items():
+            expected = darya['animations' if state in ('wave', 'salute', 'celebrate', 'win') else 'sideViewAnimations'][state]
+            assert len(clip['frames']) == len(expected['frames']), (slug, variant, state)
+            assert all(clip.get(key) == expected.get(key) for key in ('fps', 'cycleCount', 'loop')), (variant, state)
+    if slug == 'darya':
+        references = darya_motion_references()
+        for state in ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide'):
+            validate_reference_cadence(state, side[state], references)
+            assert len(side[state]['frames']) == len(reference[state]['frames']), (variant, state)
         with Image.open(ROOT / 'arsal' / reference_atlas['meta']['image']) as reference_image:
             reference_idle = reference_atlas['animations']['idle']['framesByDirection']
             for direction, sequence in world['idle']['framesByDirection'].items():
@@ -189,7 +198,7 @@ def validate(slug, variant, cell, target):
         side_heights = [measures[rect(frame)]['silhouette_height_px'] for frame in side['idle']['frames']]
         assert abs(median(side_heights) - median(reference_side_heights)) <= 2, variant
     slide = side['slide']
-    if slug in ('darya', 'uzudi'):
+    if slug in DINO_RUN_CHARACTERS:
         visual_standard = load(ROOT.parents[2] / 'resources/game/character-visual-standard-v2.json')
         side_ratio = visual_standard['characters'][slug]['standingHeightRatios']['sideView']
         runner = load(ROOT.parents[2] / 'resources/game/runner-rules.json')
@@ -202,7 +211,7 @@ def validate(slug, variant, cell, target):
                 visible_height = (atlas['pivot']['y'] - top / cell) * runner['bodyHeight'] / side_ratio
                 assert visible_height <= ceiling - 1, (variant, name, visible_height)
                 assert abs(bottom / cell - atlas['pivot']['y']) <= .02, (variant, name, bottom)
-                minimum_width = bottom - top if slug == 'darya' else cell * .63
+                minimum_width = cell * .63 if slug == 'uzudi' else bottom - top
                 assert right - left >= minimum_width, (variant, name, left, right)
     assert set(names(slide)).isdisjoint(names(side['run']))
     assert max(measures[rect(name)]['height_cell_ratio'] / ratio * 58 for name in names(slide)) < 46
@@ -221,7 +230,7 @@ def validate_character(slug, entry):
     assert len(layout['poses']) * len(layout['directions']) == 112
     crawl_source = layout['crawl']
     assert hashlib.sha256((source / crawl_source['source']).read_bytes()).hexdigest() == crawl_source['sha256']
-    if slug == 'darya':
+    if slug in ('darya', 'helia'):
         for name in ('world_motion', 'runner_actions', 'runner_gait'):
             artwork = layout[name]
             assert hashlib.sha256((source / artwork['source']).read_bytes()).hexdigest() == artwork['sha256']
@@ -245,6 +254,7 @@ def validate_dino_run_pack(slug):
     atlas = load(directory / 'atlas.json')
     reference = load(ROOT / 'arsal/arsal-atlas-v15-mobile.json')
     references = darya_motion_references() if slug == 'darya' else None
+    helia_timing = load(ROOT / 'darya/dino-run-v15/atlas.json')['animations'] if slug == 'helia' else None
     meta, clips = atlas['meta'], atlas['animations']
     sprite = directory / 'sprites.webp'
     assert (meta['slug'], meta['version'], meta['variant'], meta['image']) == (slug, 15, 'runner', sprite.name)
@@ -254,7 +264,7 @@ def validate_dino_run_pack(slug):
     with Image.open(sprite) as packed:
         image = packed.convert('RGBA')
     assert image.size == (meta['size']['w'], meta['size']['h'])
-    budget = 6 if references else 4
+    budget = 4 if slug == 'uzudi' else 6
     assert image.width * image.height * 4 == meta['decodedBytes'] <= budget * 1024 ** 2
     cell = meta['frameSize']['w']
     assert cell == meta['frameSize']['h'] == 96
@@ -286,19 +296,20 @@ def validate_dino_run_pack(slug):
                     assert all(current[key] == expected[key] for key in ('phaseDriver', 'maxStrideHz'))
                     assert current['strideLengths'][state] == expected['strideLengths'][state]
         else:
-            timing = reference['sideViewAnimations'][state]
+            timing = (helia_timing or reference['sideViewAnimations'])[state]
             assert len(east) == len(timing['frames'])
             assert all(clip.get(key) == timing.get(key) for key in ('fps', 'loop', 'cycleCount'))
         for right, left in zip(east, west, strict=True):
             assert artwork[right].transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes() == artwork[left].tobytes()
 
-    if references:
+    if slug in ('darya', 'helia'):
         layout = load(directory.parent / 'source-v15/layout.json')
         actions = layout['runner_actions']
-        for name, frame in artwork.items():
-            if '_e_' in name:
-                height = darya_runner_head_height(frame, bounds[name][1])
-                assert abs(height - actions['head_height']) <= 1.5, (slug, name, height)
+        if references:
+            for name, frame in artwork.items():
+                if '_e_' in name:
+                    height = darya_runner_head_height(frame, bounds[name][1])
+                    assert abs(height - actions['head_height']) <= 1.5, (slug, name, height)
         with Image.open(directory.parent / 'source-v15' / actions['source']) as source:
             for pose, state, frame_index in (('descend', 'fall', 1), ('slide-reach', 'slide', 4),
                                              ('walk-contact-b', 'walk', 4)):
@@ -333,15 +344,15 @@ def validate_dino_run_pack(slug):
                 left, top, right, bottom = bounds[name]
                 if state == 'slide':
                     assert (ground - top) / cell * runner['bodyHeight'] / ratio <= ceiling - 1, (slug, name)
-                    minimum_width = bottom - top if references else cell * .63
+                    minimum_width = cell * .63 if slug == 'uzudi' else bottom - top
                     assert right - left >= minimum_width and abs(bottom - ground) <= 1, (slug, name)
                 else:
-                    assert abs(bottom - ground) <= (1 if references or index % 3 != 2 else 3), (slug, name)
+                    assert abs(bottom - ground) <= (3 if slug == 'uzudi' and index % 3 == 2 else 1), (slug, name)
     for state in ('idle', 'walk', 'run', 'sprint'):
         heights = [bounds[name][3] - bounds[name][1] for name in clips[state]['frames']]
         assert .96 <= median(heights) / cell / ratio <= 1.05, (slug, state)
     assert artwork[clips['land']['frames'][-1]].tobytes() == artwork[clips['idle']['frames'][0]].tobytes()
-    reference_slug = 'Mehna, Zohre, Kiana and Mobina' if references else 'Arsal'
+    reference_slug = {'darya': 'Mehna, Zohre, Kiana and Mobina', 'helia': 'Darya', 'uzudi': 'Arsal'}[slug]
     print(f"{slug} Dino Run: {len(clips['run']['frames'])} distinct frames in each direction, "
           f"{reference_slug} cadence and low obstacle clearance verified.")
 
@@ -368,7 +379,7 @@ def main():
     args = parser.parse_args()
     for slug in args.characters:
         validate_character(slug, roster[slug])
-        if slug in ('darya', 'uzudi'):
+        if slug in DINO_RUN_CHARACTERS:
             validate_dino_run_pack(slug)
     if 'darya' in args.characters:
         validate_pishi()

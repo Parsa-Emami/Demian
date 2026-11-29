@@ -1,0 +1,148 @@
+{
+  "character": "helia",
+  "version": 15,
+  "source": "poses.webp",
+  "source_sha256": "3ec6c3b975707ba96572a0e9f3d3eb333e01f0eaae76562c3176c86d5cbf37d7",
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "standing_height_ratio": 0.7,
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "poses": [
+    "walk-a",
+    "walk-pass-a",
+    "walk-b",
+    "walk-pass-b",
+    "idle",
+    "run-a",
+    "run-float-a",
+    "impact",
+    "launch",
+    "tuck",
+    "descend",
+    "greet",
+    "run-b",
+    "run-float-b"
+  ],
+  "crawl": {
+    "source": "crawl.webp",
+    "sha256": "54b82858d90b01ee5986ce2bccc69231c2a6d7563332d08cc764f2ae40851632"
+  },
+  "world_motion": {
+    "source": "slide.webp",
+    "sha256": "b40adf51bf075bb05c90f999cf20e5cbe0ccad291757634a715bfd7d75bf9046",
+    "poses": [
+      "slide-glide",
+      "slide-extend"
+    ]
+  },
+  "runner_actions": {
+    "source": "runner-actions.webp",
+    "sha256": "b26283e2c923b96898e1d35da6c703854d0cb2c7f1e2a2a0d7758009166be7cf",
+    "cell": 96,
+    "head_height": 30,
+    "poses": [
+      "anticipation",
+      "lift",
+      "tuck",
+      "apex",
+      "release",
+      "descend",
+      "contact",
+      "neutral",
+      "slide-brace",
+      "slide-glide",
+      "slide-reach",
+      "slide-settle",
+      "walk-contact-a",
+      "walk-pass-a",
+      "walk-contact-b",
+      "walk-pass-b"
+    ]
+  },
+  "runner_gait": {
+    "source": "runner-gait.webp",
+    "sha256": "4827a75f887e57d5045ac7f5243f6edf90ce1513efa3fd25347f407dbce4dae1"
+  },
+  "provenance": {
+    "source": "Sprite sheets in the Helia design conversation supplied with the implementation request",
+    "generated_with": "OpenAI ImageGen",
+    "inputs": {
+      "runner-actions": {
+        "sha256": "a5fb5f41e11cd9e75b00c8e75db5239fa3f35f83b4df1f56400881f6bcf6a4af",
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "turnaround": {
+        "sha256": "7d3eabb1c49f1d3c4e60db8d819d1db37138bc28ff51e7137214a2aaa827efd9",
+        "size": [
+          1536,
+          1024
+        ]
+      },
+      "runner-gait": {
+        "sha256": "7c5330fc0d5fe28396936b957e3db25ff1625c3266736c3afa38b3920a520ff4",
+        "size": [
+          1774,
+          887
+        ]
+      },
+      "walk": {
+        "sha256": "96932d8282f26e6984187a45de4a7d549924a01eb2184a9835281c646c319ba0",
+        "size": [
+          1402,
+          1122
+        ]
+      },
+      "wave": {
+        "sha256": "9691f31cf6f4ecaf44a1f863e4ba8cdf654419ea74c2914d7bd7c9232e5a66a5",
+        "size": [
+          1536,
+          1024
+        ]
+      },
+      "run": {
+        "sha256": "23c398bed80bed6b139bcd908a30ecd8eb39dae04ecaa0dfc42298dac5eb86ce",
+        "size": [
+          1402,
+          1122
+        ]
+      },
+      "slide-and-crawl": {
+        "sha256": "534b05e1cf10879de2c44ecc2ece104bfa9f820cf5cfba34c5847d367784b718",
+        "size": [
+          1402,
+          1122
+        ]
+      },
+      "air": {
+        "sha256": "1bd847b0f64d7374d73a0257f816dd0e6caee8826d1161069074b467020d591e",
+        "size": [
+          1402,
+          1122
+        ]
+      }
+    },
+    "mirrored_directions": [
+      "sw",
+      "w",
+      "nw"
+    ],
+    "motion_reference": "darya",
+    "normalization": "Remove disconnected alpha debris, uniformly resize each pose, align standing and action silhouettes to the shared ground pivot, and mirror the three left-facing world views."
+  },
+  "display_name": "HELIA / هلیا"
+}

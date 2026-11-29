@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { captureCharacterStep, characterRenderPose } from '../../resources/js/game/characters/CharacterRenderState.js';
-import { BUILTIN_CHARACTER_SLUGS, builtinCharacterAssetPair } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, builtinCharacterAssetPair, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { characterRuntimeVariants, orderedSpriteVariants } from '../../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 import PixelCamera2D from '../../resources/js/game/rendering2d/PixelCamera2D.js';
 import StaticSceneCache from '../../resources/js/game/rendering2d/StaticSceneCache.js';
 import { spriteDrawMetrics } from '../../resources/js/game/rendering2d/PixelActorRenderer.js';
 
 const root = new URL('../../public/assets/characters/', import.meta.url);
-const readAtlas = (slug, variant) => JSON.parse(readFileSync(new URL(`${slug}/${slug}-atlas-v14-${variant}.json`, root)));
+const readAtlas = (slug, variant) => JSON.parse(readFileSync(new URL(`${slug}/${slug}-atlas-v${characterPackVersion(slug)}-${variant}.json`, root)));
 
 test('detail packs retain every locomotion pose with bounded memory and exact image revisions', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {

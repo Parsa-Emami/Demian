@@ -1,0 +1,35 @@
+{
+  "character_key": "helia",
+  "pack_version": 15,
+  "status": "validated_in_emulated_browser",
+  "checks": {
+    "source_key_poses": 112,
+    "direction_count": 8,
+    "all_variants": true,
+    "asset_geometry": "passed",
+    "grounded_pivots": "passed",
+    "darya_timing": "passed",
+    "runner_run_frames_per_direction": 32,
+    "runner_jump_and_slide": "passed",
+    "mobile_offline_runner": "passed",
+    "games_started_per_viewport": 7
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "158.0.8127.0",
+    "viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        1440,
+        900
+      ]
+    ]
+  },
+  "evidence": "../../../../../docs/dcs-v15/helia-browser-checks.json",
+  "limitations": [
+    "Mobile viewport and touch were emulated. Physical hardware performance was not measured."
+  ]
+}

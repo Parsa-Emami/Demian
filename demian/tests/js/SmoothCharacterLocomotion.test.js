@@ -17,7 +17,7 @@ const close = (a, b, label = '') => assert.ok(Math.abs(a - b) < 1e-8, `${label}:
 
 test('travelled-distance gait has the same phase at 30, 60 and 120 Hz on every installed character', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) for (const hz of [30, 60, 120]) {
-        const avatar = new CanvasCharacterAvatar({slug, atlas:read(slug), image:{}});
+        const avatar = new CanvasCharacterAvatar({slug, atlas:read(slug, 'runtime', characterPackVersion(slug)), image:{}});
         const actor = {position:{x:0,z:0},speed:6,forward:{x:1,z:0},grounded:true};
         for (let i = 0; i < hz * 1.9; i++) avatar.sync(actor, 1 / hz);
         const frequency = Math.min(avatar.atlas.motion.locomotionProfile.maxStrideHz,
@@ -43,7 +43,7 @@ test('slower travel advances fewer limb poses and a blocked step holds its exact
 
 test('walk/run/sprint switches preserve fractional foot phase even in Tiam two-cycle clips', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const a = new FrameAnimator(read(slug));a.play('walk');
+        const a = new FrameAnimator(read(slug, 'runtime', characterPackVersion(slug)));a.play('walk');
         advanceCharacterAnimation(a,{state:'walk',movementSpeed:3.4,deltaTime:.23});
         const phase = 3.4 * .23 / a.atlas.motion.locomotionProfile.strideLengths.walk;
         for (const state of ['run','sprint','walk']) {
@@ -71,10 +71,11 @@ test('AmirReza and Uzudi share the complete movement model and denser runtime li
         assert.deepEqual(read('amirreza',variant).motion.locomotionProfile.strideLengths,CHARACTER_STRIDE_LENGTHS);
     }
     for (const slug of BUILTIN_CHARACTER_SLUGS) for (const variant of ['runtime','lite']) {
-        const data=read(slug,variant);
+        const version = characterPackVersion(slug);
+        const data = read(slug, variant, version);
         const cells = name => new Set(data.animations[name].frames.map(id=>`${data.frames[id].x}:${data.frames[id].y}`)).size;
-        assert.ok(cells('walk') >= (variant==='runtime'?32:22),`${slug}/${variant} walk`);
-        assert.ok(cells('run') >= (variant==='runtime'?40:27),`${slug}/${variant} run`);
+        assert.ok(cells('walk') >= (version >= 15 ? 8 : variant === 'runtime' ? 32 : 22),`${slug}/${variant} walk`);
+        assert.ok(cells('run') >= (version >= 15 ? 8 : variant === 'runtime' ? 40 : 27),`${slug}/${variant} run`);
         assert.ok(cells('jump') >= 3,`${slug}/${variant} apex`);
         assert.ok(data.meta.decodedBytes <= (variant==='runtime'?12:4)*1024**2);
     }

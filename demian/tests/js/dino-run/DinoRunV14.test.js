@@ -6,7 +6,7 @@ import DinoRunModel, { RUNNER_CONFIG } from '../../../resources/js/game/games/di
 import DinoRunGame from '../../../resources/js/game/games/dino-run/DinoRunGame.js';
 import { BEGINNER_PROFILE } from '../../../resources/js/game/games/dino-run/RunnerPracticeProfile.js';
 import { runnerLighting } from '../../../resources/js/game/games/dino-run/DinoRunEnvironment.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry } from '../../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import CharacterVisualService from '../../../resources/js/game/characters/runtime/CharacterVisualService.js';
 import { smoothPresentationGrid } from '../../../resources/js/game/services/RendererService.js';
@@ -34,14 +34,18 @@ test('runner sends a real slide state to the shared avatar, then releases it wit
 
 test('each installed character has a dense, independent low slide cycle and correct wing metadata', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
+        const version = characterPackVersion(slug);
         const atlas = JSON.parse(readFileSync(resolve(import.meta.dirname,
-            `../../../public/assets/characters/${slug}/${slug}-atlas-v14-mobile.json`), 'utf8'));
-        assert.equal(Object.keys(atlas.frames).length, 672);
-        assert.equal(atlas.animations.run.frames.length, 80);
-        assert.equal(atlas.animations.slide.frames.length, 64);
-        assert.equal(atlas.animations.slide.loop, true);
-        const running = new Set(atlas.animations.run.frames);
-        assert.ok(atlas.animations.slide.frames.every((f) => !running.has(f) && atlas.frames[f]));
+            `../../../public/assets/characters/${slug}/${slug}-atlas-v${version}-mobile.json`), 'utf8'));
+        const { run, slide } = atlas.sideViewAnimations ?? atlas.animations;
+        if (version === 14) {
+            assert.equal(Object.keys(atlas.frames).length, 672);
+            assert.equal(run.frames.length, 80);
+        }
+        assert.equal(slide.frames.length, version === 14 ? 64 : 8);
+        assert.equal(slide.loop, true);
+        const running = new Set(run.frames);
+        assert.ok(slide.frames.every(f => !running.has(f) && atlas.frames[f]));
         assert.equal(atlas.render.dedicatedSlide, true);
         assert.equal(atlas.render.frameBlend, false);
         if (characterManifestEntry(slug).locomotionStyle === 'wing-assisted') assert.deepEqual(atlas.movement.wingPoweredStates,
