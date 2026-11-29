@@ -64,6 +64,15 @@ body { background: var(--release-bg); }
 .play-toolbar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: flex; gap: 6px; pointer-events: auto; }
 .play-toolbar button { background: #17251fec; color: #f2efe4; border: 1px solid #657358; border-radius: 14px; min-width: 44px; height: 44px; padding: 0 12px; font: 700 14px system-ui; touch-action: manipulation; }
 .play-toolbar button span { font-size: 11px; }
+.play-toolbar__portrait {
+    align-self: center;
+    flex: none;
+    object-fit: contain;
+    border: 1px solid #657358;
+    border-radius: 14px;
+    background: #17251fec;
+    pointer-events: none;
+}
 .runner-hud { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); color: #30412f; display: flex; align-items: center; gap: 24px; }
 .runner-hud__title { display: none; }
 .runner-hud__score { display: flex; gap: 16px; }

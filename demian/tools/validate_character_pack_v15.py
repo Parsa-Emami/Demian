@@ -173,12 +173,30 @@ def validate(slug, variant, cell, target):
             assert world['jump']['framesByDirection'][direction][-1] == world['fall']['framesByDirection'][direction][0]
             assert world['fall']['framesByDirection'][direction][-1] == world['land']['framesByDirection'][direction][0]
     if slug == 'helia':
-        darya = load(ROOT / 'darya' / f'darya-atlas-v15-{variant}.json')
-        assert world == darya['animations']
-        for state, clip in side.items():
-            expected = darya['animations' if state in ('wave', 'salute', 'celebrate', 'win') else 'sideViewAnimations'][state]
-            assert len(clip['frames']) == len(expected['frames']), (slug, variant, state)
-            assert all(clip.get(key) == expected.get(key) for key in ('fps', 'cycleCount', 'loop')), (variant, state)
+        source = directory / 'source-v15'
+        layout = load(source / 'layout.json')
+        profile = load(directory / 'manifests/helia_motion_profile.json')
+        assert atlas['motion']['locomotionProfile'] == profile['locomotion_profile']
+        assert profile['locomotion_profile']['referenceCharacter'] is None
+        for state, expected in layout['runner_clips'].items():
+            clip = side[state]
+            assert len(clip['frames']) == (12 if state in ('run', 'sprint') else expected['frameCount'])
+            assert abs(len(clip['frames']) / clip['fps'] - expected['frameCount'] / expected['fps']) < 1e-9
+            assert all(clip.get(key) == expected.get(key) for key in ('cycleCount', 'loop')), (variant, state)
+        source_cell = layout['cell']
+        for filename, poses in (
+            (layout['source'], layout['poses']),
+            (layout['crawl']['source'], ('crawl-a', 'crawl-b')),
+            (layout['world_motion']['source'], layout['world_motion']['poses']),
+        ):
+            with Image.open(source / filename) as sheet:
+                assert sheet.size == (source_cell * len(DIRECTIONS), source_cell * len(poses))
+                for y, pose in enumerate(poses):
+                    for x, direction in enumerate(DIRECTIONS):
+                        cell_bounds = (x * source_cell, y * source_cell, (x + 1) * source_cell, (y + 1) * source_cell)
+                        keyframe = sheet.crop(cell_bounds).convert('RGBA').resize((cell, cell), Image.Resampling.LANCZOS)
+                        name = f'world_{direction}_{pose}'
+                        assert pixels[rect(name)] == hashlib.sha256(keyframe.tobytes()).hexdigest(), (variant, name)
     if slug == 'darya':
         references = darya_motion_references()
         for state in ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide'):
@@ -252,9 +270,10 @@ def validate_character(slug, entry):
 def validate_dino_run_pack(slug):
     directory = ROOT / slug / 'dino-run-v15'
     atlas = load(directory / 'atlas.json')
-    reference = load(ROOT / 'arsal/arsal-atlas-v15-mobile.json')
+    reference_slug = 'helia' if slug == 'helia' else 'arsal'
+    reference = load(ROOT / reference_slug / f'{reference_slug}-atlas-v15-mobile.json')
     references = darya_motion_references() if slug == 'darya' else None
-    helia_timing = load(ROOT / 'darya/dino-run-v15/atlas.json')['animations'] if slug == 'helia' else None
+    helia_timing = load(directory.parent / 'source-v15/layout.json')['runner_clips'] if slug == 'helia' else None
     meta, clips = atlas['meta'], atlas['animations']
     sprite = directory / 'sprites.webp'
     assert (meta['slug'], meta['version'], meta['variant'], meta['image']) == (slug, 15, 'runner', sprite.name)
@@ -296,8 +315,9 @@ def validate_dino_run_pack(slug):
                     assert all(current[key] == expected[key] for key in ('phaseDriver', 'maxStrideHz'))
                     assert current['strideLengths'][state] == expected['strideLengths'][state]
         else:
-            timing = (helia_timing or reference['sideViewAnimations'])[state]
-            assert len(east) == len(timing['frames'])
+            timing = helia_timing[state] if helia_timing else reference['sideViewAnimations'][state]
+            count = timing['frameCount'] if helia_timing else len(timing['frames'])
+            assert len(east) == count
             assert all(clip.get(key) == timing.get(key) for key in ('fps', 'loop', 'cycleCount'))
         for right, left in zip(east, west, strict=True):
             assert artwork[right].transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes() == artwork[left].tobytes()
@@ -310,9 +330,19 @@ def validate_dino_run_pack(slug):
                 if '_e_' in name:
                     height = darya_runner_head_height(frame, bounds[name][1])
                     assert abs(height - actions['head_height']) <= 1.5, (slug, name, height)
+        authored_actions = [
+            ('descend', 'fall', 1), ('slide-reach', 'slide', 4), ('walk-contact-b', 'walk', 4),
+        ]
+        if slug == 'helia':
+            authored_actions.extend((
+                ('anticipation', 'takeoff', 0), ('lift', 'takeoff', 1), ('tuck', 'takeoff', 2),
+                ('apex', 'jump', 1), ('release', 'jump', 3), ('contact', 'land', 0), ('neutral', 'idle', 0),
+                ('slide-brace', 'slide', 0), ('slide-glide', 'slide', 2), ('slide-settle', 'slide', 6),
+                ('walk-contact-a', 'walk', 0), ('walk-pass-a', 'walk', 2), ('walk-pass-b', 'walk', 6),
+            ))
+            assert {pose for pose, _, _ in authored_actions} == set(actions['poses'])
         with Image.open(directory.parent / 'source-v15' / actions['source']) as source:
-            for pose, state, frame_index in (('descend', 'fall', 1), ('slide-reach', 'slide', 4),
-                                             ('walk-contact-b', 'walk', 4)):
+            for pose, state, frame_index in authored_actions:
                 index = actions['poses'].index(pose)
                 x, y = index % 4 * cell, index // 4 * cell
                 name = clips[state]['frames'][frame_index]
@@ -352,9 +382,9 @@ def validate_dino_run_pack(slug):
         heights = [bounds[name][3] - bounds[name][1] for name in clips[state]['frames']]
         assert .96 <= median(heights) / cell / ratio <= 1.05, (slug, state)
     assert artwork[clips['land']['frames'][-1]].tobytes() == artwork[clips['idle']['frames'][0]].tobytes()
-    reference_slug = {'darya': 'Mehna, Zohre, Kiana and Mobina', 'helia': 'Darya', 'uzudi': 'Arsal'}[slug]
+    timing_label = {'darya': 'Mehna, Zohre, Kiana and Mobina', 'helia': 'own authored', 'uzudi': 'Arsal'}[slug]
     print(f"{slug} Dino Run: {len(clips['run']['frames'])} distinct frames in each direction, "
-          f"{reference_slug} cadence and low obstacle clearance verified.")
+          f"{timing_label} cadence and low obstacle clearance verified.")
 
 
 def validate_pishi():

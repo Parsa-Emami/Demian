@@ -35,6 +35,48 @@
       "outputBytes": 3563342
     },
     {
+      "slug": "tiam",
+      "variant": "lite",
+      "format": "webp",
+      "inputBytes": 869575,
+      "outputBytes": 724968
+    },
+    {
+      "slug": "tiam",
+      "variant": "runtime",
+      "format": "webp",
+      "inputBytes": 2296339,
+      "outputBytes": 1885346
+    },
+    {
+      "slug": "tiam",
+      "variant": "detail",
+      "format": "webp",
+      "inputBytes": 6229442,
+      "outputBytes": 4324042
+    },
+    {
+      "slug": "helia",
+      "variant": "lite",
+      "format": "webp",
+      "inputBytes": 817166,
+      "outputBytes": 544976
+    },
+    {
+      "slug": "helia",
+      "variant": "runtime",
+      "format": "webp",
+      "inputBytes": 1957481,
+      "outputBytes": 1529500
+    },
+    {
+      "slug": "helia",
+      "variant": "detail",
+      "format": "webp",
+      "inputBytes": 4439272,
+      "outputBytes": 3349626
+    },
+    {
       "slug": "setayesh",
       "variant": "lite",
       "format": "webp",
@@ -75,27 +117,6 @@
       "format": "webp",
       "inputBytes": 5397148,
       "outputBytes": 4174778
-    },
-    {
-      "slug": "tiam",
-      "variant": "lite",
-      "format": "webp",
-      "inputBytes": 869575,
-      "outputBytes": 724968
-    },
-    {
-      "slug": "tiam",
-      "variant": "runtime",
-      "format": "webp",
-      "inputBytes": 2296339,
-      "outputBytes": 1885346
-    },
-    {
-      "slug": "tiam",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 6229442,
-      "outputBytes": 4324042
     },
     {
       "slug": "elaheh",
@@ -558,27 +579,6 @@
       "format": "webp",
       "inputBytes": 911517,
       "outputBytes": 668300
-    },
-    {
-      "slug": "helia",
-      "variant": "lite",
-      "format": "webp",
-      "inputBytes": 817166,
-      "outputBytes": 544976
-    },
-    {
-      "slug": "helia",
-      "variant": "runtime",
-      "format": "webp",
-      "inputBytes": 1957481,
-      "outputBytes": 1529500
-    },
-    {
-      "slug": "helia",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 4439272,
-      "outputBytes": 3349626
     }
   ],
   "savingsFraction": 0.19154

@@ -31,12 +31,12 @@
       "runnerGaits": {
         "run": {
           "frames": 32,
-          "fps": 38.4,
+          "fps": 40,
           "cycleCount": 1
         },
         "sprint": {
           "frames": 32,
-          "fps": 44.8,
+          "fps": 46,
           "cycleCount": 1
         }
       },
@@ -212,12 +212,15 @@
             "world_s_walk-a",
             "world_s_walk-a-exit",
             "world_sw_walk-a-exit",
+            "world_w_walk-a-exit",
             "world_w_walk-pass-a",
-            "world_w_walk-pass-a-exit",
+            "world_nw_walk-pass-a",
             "world_nw_walk-pass-a-exit",
             "world_n_walk-pass-a-exit",
             "world_n_walk-b",
-            "world_ne_walk-b-exit"
+            "world_ne_walk-b",
+            "world_ne_walk-b-exit",
+            "world_n_walk-b-exit"
           ]
         },
         "dino-run": {
@@ -280,21 +283,13 @@
         "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
         "frames": [
           "world_e_crawl-b",
-          "world_e_crawl-a",
           "world_se_crawl-b",
-          "world_se_crawl-a",
           "world_s_crawl-b",
-          "world_s_crawl-a",
           "world_sw_crawl-b",
-          "world_sw_crawl-a",
           "world_w_crawl-b",
-          "world_w_crawl-a",
           "world_nw_crawl-b",
-          "world_nw_crawl-a",
           "world_n_crawl-b",
-          "world_n_crawl-a",
-          "world_ne_crawl-b",
-          "world_ne_crawl-a"
+          "world_ne_crawl-b"
         ]
       },
       "worldSlideDraw": {
@@ -334,6 +329,24 @@
           "side_run_e_000"
         ]
       },
+      "rosterPairWidths": [
+        390,
+        360
+      ],
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/helia/helia-preview-v15.png",
+          "name": "هلیا"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/helia/helia-preview-v15.png",
+          "name": "هلیا"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/helia/helia-preview-v15.png",
+          "name": "هلیا"
+        }
+      },
       "errors": [],
       "failures": []
     },
@@ -365,12 +378,12 @@
       "runnerGaits": {
         "run": {
           "frames": 32,
-          "fps": 38.4,
+          "fps": 40,
           "cycleCount": 1
         },
         "sprint": {
           "frames": 32,
-          "fps": 44.8,
+          "fps": 46,
           "cycleCount": 1
         }
       },
@@ -483,7 +496,8 @@
           "side_jump_e_002",
           "side_fall_e_000",
           "side_fall_e_001",
-          "side_land_e_000"
+          "side_land_e_000",
+          "side_land_e_001"
         ]
       },
       "walkScale": {
@@ -510,7 +524,7 @@
         "jumpRecoveryRatio": 1.0044642857142858,
         "airborneRatio": 0.9375000000000001,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.348214285714286,
+        "currentWorldHeight": 3.4319196428571432,
         "bodyScale": 1,
         "variant": "detail"
       },
@@ -540,24 +554,22 @@
           "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
           "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
           "frames": [
-            "world_e_walk-a-mid",
+            "world_e_walk-a",
+            "world_se_walk-a",
             "world_se_walk-a-mid",
-            "world_se_walk-a-exit",
             "world_s_walk-a-exit",
             "world_s_walk-pass-a",
-            "world_s_walk-pass-a-mid",
+            "world_sw_walk-pass-a",
             "world_sw_walk-pass-a-mid",
-            "world_sw_walk-pass-a-exit",
+            "world_w_walk-pass-a-mid",
             "world_w_walk-pass-a-exit",
-            "world_w_walk-b",
-            "world_w_walk-b-mid",
+            "world_nw_walk-pass-a-exit",
+            "world_nw_walk-b",
             "world_nw_walk-b-mid",
-            "world_nw_walk-b-exit",
+            "world_n_walk-b-mid",
             "world_n_walk-b-exit",
-            "world_n_walk-pass-b",
-            "world_n_walk-pass-b-mid",
-            "world_ne_walk-pass-b-mid",
-            "world_ne_walk-pass-b-exit"
+            "world_ne_walk-b-exit",
+            "world_ne_walk-pass-b"
           ]
         },
         "dino-run": {
@@ -588,6 +600,7 @@
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
             "world_e_walk-pass-a-mid",
+            "world_e_walk-pass-a-exit",
             "world_e_idle"
           ]
         },
@@ -602,7 +615,9 @@
             "world_e_walk-a-mid",
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
-            "world_e_walk-pass-a-mid"
+            "world_e_walk-pass-a-mid",
+            "world_e_walk-pass-a-exit",
+            "world_e_idle"
           ]
         }
       },
@@ -666,6 +681,23 @@
           "world_ne_breath",
           "world_ne_idle"
         ]
+      },
+      "rosterPairWidths": [
+        1440
+      ],
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/helia/helia-preview-v15.png",
+          "name": "هلیا"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/helia/helia-preview-v15.png",
+          "name": "هلیا"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/helia/helia-preview-v15.png",
+          "name": "هلیا"
+        }
       },
       "errors": [],
       "failures": []

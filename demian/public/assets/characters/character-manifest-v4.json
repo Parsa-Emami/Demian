@@ -26,6 +26,40 @@
       ]
     },
     {
+      "slug": "tiam",
+      "display_name": "TIAM / تیام",
+      "production_status": "gold_standard_production",
+      "is_default_active": false,
+      "pack_version": 14,
+      "locomotion_style": "ground-runner",
+      "manifest": "tiam/manifests/character_manifest_v4.json",
+      "has_shipped_assets": true,
+      "motion_family": "female-base-v1",
+      "motion_accessories": [
+        {
+          "kind": "homayoun",
+          "anchor": "shoulderNear",
+          "offset": [
+            -0.025,
+            -0.045
+          ],
+          "collision": "cosmetic"
+        }
+      ]
+    },
+    {
+      "slug": "helia",
+      "display_name": "HELIA / هلیا",
+      "production_status": "gold_standard_production",
+      "is_default_active": false,
+      "pack_version": 15,
+      "locomotion_style": "ground-runner",
+      "manifest": "helia/manifests/character_manifest_v4.json",
+      "has_shipped_assets": true,
+      "motion_family": "female-base-v1",
+      "motion_accessories": []
+    },
+    {
       "slug": "setayesh",
       "display_name": "SETAYESH / ستایش",
       "production_status": "gold_standard_production",
@@ -54,28 +88,6 @@
           "span": 0.3,
           "amplitude": 0.18,
           "phaseOffset": 0
-        }
-      ]
-    },
-    {
-      "slug": "tiam",
-      "display_name": "TIAM / تیام",
-      "production_status": "gold_standard_production",
-      "is_default_active": false,
-      "pack_version": 14,
-      "locomotion_style": "ground-runner",
-      "manifest": "tiam/manifests/character_manifest_v4.json",
-      "has_shipped_assets": true,
-      "motion_family": "female-base-v1",
-      "motion_accessories": [
-        {
-          "kind": "homayoun",
-          "anchor": "shoulderNear",
-          "offset": [
-            -0.025,
-            -0.045
-          ],
-          "collision": "cosmetic"
         }
       ]
     },
@@ -360,23 +372,11 @@
       "has_shipped_assets": true,
       "motion_family": "male-base-v1",
       "motion_accessories": []
-    },
-    {
-      "slug": "helia",
-      "display_name": "HELIA / هلیا",
-      "production_status": "gold_standard_production",
-      "is_default_active": false,
-      "pack_version": 15,
-      "locomotion_style": "ground-runner",
-      "manifest": "helia/manifests/character_manifest_v4.json",
-      "has_shipped_assets": true,
-      "motion_family": "female-base-v1",
-      "motion_accessories": []
     }
   ],
   "master_motion": {
     "version": "master-motion-v1",
-    "source_sha256": "e01ce6275d316074105ecfc8eef809acbe9aea29c52e6a2837707cceb8905129",
+    "source_sha256": "8d255bcd8355701c551a81cc517ce1693320d0dd1fe8566b069abcafe318a79b",
     "url": "assets/characters/master-motion-v1.json"
   }
 }

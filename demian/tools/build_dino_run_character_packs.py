@@ -7,7 +7,9 @@ from pathlib import Path
 import cv2
 from PIL import Image
 
-from build_character_pack_v15 import aligned_tween, authored_runner_sequences, pack_runner_sequences, retime_darya_runner
+from build_character_pack_v15 import (
+    aligned_tween, authored_runner_sequences, helia_runner_timing, pack_runner_sequences, retime_darya_runner,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,23 +71,24 @@ def runner_sequences(poses, pivot):
     }
 
 
-def build(slug, reference):
+def build(slug):
     character = read_atlas(slug)
+    reference = character if slug == 'helia' else read_atlas('arsal')
     pivot = reference['pivot']
-    timing = {state: dict(clip) for state, clip in reference['sideViewAnimations'].items()}
     directory = CHARACTERS / slug
     source = directory / 'source-v15'
     if slug in ('darya', 'helia'):
         layout = json.loads((source / 'layout.json').read_text(encoding='utf-8'))
         sampling = cv2.INTER_LINEAR if slug == 'helia' else cv2.INTER_NEAREST
         sequences = authored_runner_sequences(source, layout, sampling=sampling)
-        if slug == 'helia':
-            timing = json.loads((CHARACTERS / 'darya/dino-run-v15/atlas.json').read_text(encoding='utf-8'))['animations']
     else:
         sequences = runner_sequences(load_poses(source / 'runner-poses.webp'), pivot['y'])
+    timing = helia_runner_timing(layout) if slug == 'helia' else reference['sideViewAnimations']
     if slug != 'darya':
         for state, sequence in sequences.items():
-            if len(sequence) != len(timing[state]['frames']):
+            clip = timing[state]
+            count = clip['frameCount'] if 'frameCount' in clip else len(clip['frames'])
+            if len(sequence) != count:
                 raise ValueError(f'{slug}/{state}: pose count differs from the runner timing contract')
     cells, clips = pack_runner_sequences(sequences, timing)
     if slug == 'darya':
@@ -128,6 +131,5 @@ def build(slug, reference):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--characters', nargs='+', choices=RUNNERS, default=RUNNERS)
-    reference_atlas = read_atlas('arsal')
     for character_slug in parser.parse_args().characters:
-        build(character_slug, reference_atlas)
+        build(character_slug)

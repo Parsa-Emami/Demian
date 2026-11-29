@@ -108,6 +108,36 @@
       "identityContract": "assets/characters/darya/manifests/darya_identity_contract.json"
     },
     {
+      "slug": "tiam",
+      "displayName": "TIAM / تیام",
+      "family": "female-base-v1",
+      "packVersion": 14,
+      "defaultActive": false,
+      "skin": "tiam",
+      "accessories": [
+        {
+          "kind": "homayoun",
+          "anchor": "shoulderNear",
+          "offset": [
+            -0.025,
+            -0.045
+          ],
+          "collision": "cosmetic"
+        }
+      ],
+      "identityContract": "assets/characters/tiam/manifests/tiam_identity_contract.json"
+    },
+    {
+      "slug": "helia",
+      "displayName": "HELIA / هلیا",
+      "family": "female-base-v1",
+      "packVersion": 15,
+      "defaultActive": false,
+      "skin": "helia",
+      "accessories": [],
+      "identityContract": "assets/characters/helia/manifests/helia_identity_contract.json"
+    },
+    {
       "slug": "setayesh",
       "displayName": "SETAYESH / ستایش",
       "family": "female-base-v1",
@@ -134,26 +164,6 @@
         }
       ],
       "identityContract": "assets/characters/uzudi/manifests/uzudi_identity_contract.json"
-    },
-    {
-      "slug": "tiam",
-      "displayName": "TIAM / تیام",
-      "family": "female-base-v1",
-      "packVersion": 14,
-      "defaultActive": false,
-      "skin": "tiam",
-      "accessories": [
-        {
-          "kind": "homayoun",
-          "anchor": "shoulderNear",
-          "offset": [
-            -0.025,
-            -0.045
-          ],
-          "collision": "cosmetic"
-        }
-      ],
-      "identityContract": "assets/characters/tiam/manifests/tiam_identity_contract.json"
     },
     {
       "slug": "elaheh",
@@ -392,17 +402,7 @@
       "skin": "mahyar",
       "accessories": [],
       "identityContract": "assets/characters/mahyar/manifests/mahyar_identity_contract.json"
-    },
-    {
-      "slug": "helia",
-      "displayName": "HELIA / هلیا",
-      "family": "female-base-v1",
-      "packVersion": 15,
-      "defaultActive": false,
-      "skin": "helia",
-      "accessories": [],
-      "identityContract": "assets/characters/helia/manifests/helia_identity_contract.json"
     }
   ],
-  "sourceSha256": "e01ce6275d316074105ecfc8eef809acbe9aea29c52e6a2837707cceb8905129"
+  "sourceSha256": "8d255bcd8355701c551a81cc517ce1693320d0dd1fe8566b069abcafe318a79b"
 }

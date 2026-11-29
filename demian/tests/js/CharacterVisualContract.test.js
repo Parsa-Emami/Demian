@@ -18,7 +18,7 @@ test('canonical packs resolve every Demian roster member, including the three V1
         assert.equal(sanitizeCharacterAnimation(name), 'idle');
     });
 
-    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'setayesh', 'uzudi', 'tiam', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar', 'helia']);
+    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar']);
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const version = ['arsal', 'darya', 'uzudi', 'helia'].includes(slug) ? 15 : 14;
         assert.equal(characterPackVersion(slug), version);
