@@ -55,6 +55,7 @@ jobs:
           path: ${{ runner.temp }}/character-visual-v2/
           if-no-files-found: warn
       - run: npm run validate:characters:v15
+      - run: npm run validate:characters:v16
       - name: Restore previous hashed modules before a main release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: node tools/restore_previous_build.mjs
@@ -124,6 +125,17 @@ jobs:
       - name: Startup/PWA selective chunk and offline CSS release gate
         run: node tools/check_lazy_pwa_manifest.mjs
       - run: npx playwright install chromium --only-shell
+      - name: Helia V16 artwork, animation states and offline Runner
+        run: timeout --signal=TERM --kill-after=10s 180s npm run test:helia:browser
+        env:
+          DEMIAN_QA_SITE: _site
+          DEMIAN_QA_REPORT_DIR: ${{ runner.temp }}/helia-v16
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: helia-v16-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/helia-v16/
+          if-no-files-found: warn
       - name: Install Firefox and WebKit for Phase 6 Step 31 engine compatibility
         run: npx playwright install --with-deps firefox webkit
       - name: Retrieve prior-main artifact for paired loading comparison

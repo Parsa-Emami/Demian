@@ -101,6 +101,14 @@
         }
       }
     },
+    "16": {
+      "inherits": 15,
+      "logicalFramesByCharacter": { "helia": 562 },
+      "legacyLogicalFramesByCharacter": { "helia": [434, 432] },
+      "clips": {
+        "sprint": { "frames": 16, "fps": 30, "loop": true }
+      }
+    },
     "15": {
       "logicalFrames": 286,
       "logicalFramesByCharacter": { "arsal": 430, "darya": 438, "uzudi": 430, "helia": 434 },

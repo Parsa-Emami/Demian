@@ -650,7 +650,8 @@ def build(slug):
         directory / f'{slug}-preview-v15.png', optimize=True,
     )
     manifests = directory / 'manifests'
-    manifest_path = manifests / 'character_manifest_v4.json'
+    legacy_manifest_path = manifests / 'character_manifest_v4-v15.json'
+    manifest_path = legacy_manifest_path if legacy_manifest_path.is_file() else manifests / 'character_manifest_v4.json'
     animation_filename = f'{slug}_animation_manifest_v15.json'
     manifest = read_json(manifest_path)
     manifest.update(pack_version=15, animations=list(animations))

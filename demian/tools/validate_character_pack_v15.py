@@ -13,7 +13,8 @@ from validate_character_pack_v14 import VARIANTS as V14_VARIANTS
 VARIANTS = {**V14_VARIANTS, 'lite': 52, 'runtime': 88, 'desktop': 140}
 
 ROOT = Path(__file__).resolve().parents[1] / 'public/assets/characters'
-ACTIVE = tuple(slug for slug, profile in ACTIVE_CHARACTER_DEFINITIONS.items() if profile['pack_version'] == 15)
+ACTIVE = tuple(slug for slug, profile in ACTIVE_CHARACTER_DEFINITIONS.items() if profile['pack_version'] == 15 or
+               (ROOT / slug / 'manifests/character_manifest_v4-v15.json').is_file())
 DIRECTIONS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 BUDGETS = {'lite': 4, 'runtime': 12, 'detail': 34, 'compact': 12, 'mobile': 24, 'desktop': 34}
 GAITS = {'idle': (.95, 1.05), 'walk': (.88, 1.05), 'run': (.82, 1.05), 'sprint': (.82, 1.05)}
@@ -259,8 +260,10 @@ def validate(slug, variant, cell, target):
 
 
 def validate_character(slug, entry):
-    assert entry['pack_version'] == 15
-    manifest = load(ROOT / entry['manifest'])
+    manifest_path = ROOT / entry['manifest']
+    if entry['pack_version'] != 15:
+        manifest_path = manifest_path.with_name('character_manifest_v4-v15.json')
+    manifest = load(manifest_path)
     assert manifest['character_key'] == slug and manifest['pack_version'] == 15
     source = ROOT / slug / 'source-v15'
     layout = load(source / 'layout.json')
