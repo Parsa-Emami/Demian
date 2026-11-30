@@ -4,7 +4,7 @@
 
 **Standard:** DCS-V16-U | **Version:** V16 Ultimate | **Target:** World-class production-grade 2D characters  
 **Repository:** https://github.com/Parsa-Emami/Demian | **Target branch:** main  
-**Document scope:** reusable master prompt and production specification; not evidence of implemented V16 features or passed release gates.
+**Document scope:** reusable master prompt and production specification; not evidence of implemented V16 features or passed release gates. **Coverage:** sections 00–58, 98 advanced requirement IDs plus 18 migration IDs; all applicable requirements are normative.
 
 <div dir="rtl">
 
@@ -14,7 +14,7 @@
 
 **تصویر مرجع / Character Reference:** [تصویر پیوست‌شده]
 
-همین دو ورودی کافی‌اند. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
+همین دو ورودی کافی‌اند. قبل از اقدام تمام بخش‌های 00–58، به‌ویژه قراردادهای تکمیلی 51–58 و مهاجرت 42 را بخوان. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
 
 ## 01. ROLE & PRIMARY MISSION
 
@@ -67,7 +67,7 @@ Ersel / arsal V15 برای مردان؛ Darya V15 و مرجع اصلی دریا 
 
 ## 10. UNIVERSAL ANIMATION QUALITY
 
-Anticipation، timing، spacing، arcs، follow-through، overlapping/secondary motion، weight transfer، balance، contact/passing، compression/extension، impact/recovery، silhouette readability، controlled exaggeration، loop continuity و gait phase. تعداد فریم در جداول هدف تولید است، نه الزام به تکرار مصنوعی. فریم authored، generated، mirrored، interpolated، reused و hold را متمایز کن. از فریم‌های مصنوعی تغییرشکل‌یافته و optical flow معیوب استفاده نکن. اگر rig یا روش hybrid کیفیت بهتری دارد، تنها پس از مقایسه هنری انتخاب کن. هر حرکت را با playback واقعی، frame-step، سرعت‌های مختلف و انتقال‌ها بررسی کن. از پرش هویت یا مقیاس در مرز صفحات جلوگیری کن.
+Anticipation، timing، spacing، arcs، follow-through، overlapping/secondary motion، weight transfer، balance، contact/passing، compression/extension، impact/recovery، silhouette readability، controlled exaggeration، loop continuity و gait phase. تعداد فریم در جداول هدف تولید است، نه الزام به تکرار مصنوعی. فریم authored، generated، mirrored، interpolated، reused و hold را متمایز کن. از فریم‌های مصنوعی تغییرشکل‌یافته و optical flow معیوب استفاده نکن. اگر rig یا روش hybrid کیفیت بهتری دارد، تنها پس از مقایسه هنری انتخاب کن. هر حرکت را با playback واقعی، frame-step، سرعت‌های مختلف و انتقال‌ها طبق ANI-01..ANI-12 و QA-01..QA-15 بررسی کن. از پرش هویت یا مقیاس در مرز صفحات جلوگیری کن.
 
 ## 11. OPEN WORLD V16 ULTIMATE PACK
 
@@ -175,7 +175,7 @@ Footstep L/R, Takeoff, Landing/Hard Landing, Slide Start/Contact, Attack Swing/I
 
 ## 24. SPRITE SHEET GENERATION PROTOCOL
 
-هر animation/direction را مستقل یا چندصفحه‌ای تولید کن. از صدها حرکت در یک تصویر عظیم و غیرقابل برش خودداری کن. grid پیشنهادی:
+هر animation/direction را مستقل یا چندصفحه‌ای تولید کن. از صدها حرکت در یک تصویر عظیم و غیرقابل برش خودداری کن؛ batch plan و provenance طبق بخش 54 الزامی است. grid پیشنهادی:
 
 | Frames | Grid (columns × rows) |
 |---:|---|
@@ -207,7 +207,7 @@ Multi-page، deterministic packing، stable frame IDs، trimming با source siz
 
 ## 29. SIX QUALITY VARIANTS
 
-Desktop, Mobile, Compact, Runtime, Lite, Detail. از Master تاییدشده واحد؛ identity، تناسب، scale/pivot، frame IDs/state mapping، timing و physics/collision یکسان. تفاوت تنها resolution، حجم، حافظه، کیفیت FX و فرمت سازگار. Lite نباید چهره را تغییر دهد. کیفیت‌های فاقد بودجه معتبر را دوباره کالیبره کن؛ هیچ variant ناقص را accepted نکن.
+Desktop, Mobile, Compact, Runtime, Lite, Detail. از Master تاییدشده واحد؛ identity، تناسب، scale/pivot، frame IDs/state mapping، timing و physics/collision یکسان. تفاوت تنها resolution، حجم، حافظه، کیفیت FX و فرمت سازگار. ماتریس اندازه/بودجه و آزمون TEX-01..TEX-10 در بخش 55 الزام‌آور است. Lite نباید چهره را تغییر دهد. کیفیت‌های فاقد بودجه معتبر را دوباره کالیبره کن؛ هیچ variant ناقص را accepted نکن.
 
 ## 30. METADATA & MANIFESTS
 
@@ -226,7 +226,7 @@ Character ID/slug/FA/EN/version/identity revision/capabilities، reference paths
 - character_game_compatibility_v16.json
 - character_qa_status_v16.json
 
-از ساختار مشترک موجود در صورت امکان استفاده کن. JSON Schema، referential integrity، واحدها (px, normalized, ms, ticks) و coordinate origin صریح. SHA-256 از bytes واقعی. game-specific data authoritative از physics؛ اعداد حدسی فقط proposal، نه نتیجه QA.
+از ساختار مشترک موجود در صورت امکان استفاده کن. قراردادهای تکمیلی art/clip/texture/execution/acceptance sections 51–58 نیز لازم‌اند. JSON Schema، referential integrity، واحدها (px, normalized, ms, ticks) و coordinate origin صریح. SHA-256 از bytes واقعی. game-specific data authoritative از physics؛ اعداد حدسی فقط proposal، نه نتیجه QA.
 
 ## 31. DIRECTORY STRUCTURE
 
@@ -472,11 +472,11 @@ All 18 are required for the applicable migration scope, including High items; no
 | Documentation & QA | 5 |
 | Total | 100 |
 
-0–49 Rejected; 50–69 Prototype; 70–79 Alpha; 80–89 Beta; 90–94 Release Candidate; 95–100 Production Candidate. هدف ≥95؛ امتیاز با evidence و rubric مشخص. برای بخش NOT_TESTED امتیاز قطعی نساز؛ N/A با دلیل و روش محاسبه ثبت شود. حتی 100 بدون release gates مجوز انتشار نیست.
+rubric تفصیلی و evidence طبق بخش 57 الزامی است؛ امتیاز بدون آزمون نهایی نیست. 0–49 Rejected; 50–69 Prototype; 70–79 Alpha; 80–89 Beta; 90–94 Release Candidate; 95–100 Production Candidate. هدف ≥95؛ امتیاز با evidence و rubric مشخص. برای بخش NOT_TESTED امتیاز قطعی نساز؛ N/A با دلیل و روش محاسبه ثبت شود. حتی 100 بدون release gates مجوز انتشار نیست.
 
 ## 44. RELEASE GATES
 
-Missing required frames/references/invalid regions/manifest errors/critical artistic, animation, gameplay defects/unauthorized identity or scale changes/known critical regressions = 0. Required coverage/schema/CI = 100%. True alpha valid؛ selection، required games، V14/V15/V16 compatibility (or justified N/A), applicable MIG-01 through MIG-18 accepted، artistic/runtime reviews، required physical devices و performance passed. تعریف required از coverage matrix قبل از تولید. هر gate دارای test command، evidence، SHA، تاریخ و status. شکست یا آزمون انجام‌نشده = no production activation.
+Missing required frames/references/invalid regions/manifest errors/critical artistic, animation, gameplay defects/unauthorized identity or scale changes/known critical regressions = 0. Required coverage/schema/CI = 100%. True alpha valid؛ selection، required games، V14/V15/V16 compatibility (or justified N/A), applicable MIG-01 through MIG-18 and ART/ANI/BODY/GEN/TEX/FGT/QA/OPS requirements accepted (sections 51–58)، artistic/runtime reviews، required physical devices و performance passed. تعریف required از coverage matrix قبل از تولید. هر gate دارای test command، evidence، SHA، تاریخ و status. شکست یا آزمون انجام‌نشده = no production activation.
 
 ## 45. PRESENTATION BOARD
 
@@ -488,7 +488,7 @@ DEMIAN CHARACTER SYSTEM V16 ULTIMATE؛ نام FA/EN، portrait تمام‌قد،
 
 01 Original Reference Archive; 02 Identity Contract; 03 High-resolution Master Portrait; 04 Face Reference; 05 Hair Reference; 06 Clothing Reference; 07 Palette; 08 Eight-direction Identity Sheet; 09 Idle Pack; 10 Walk Pack; 11 Run Pack; 12 Sprint Pack; 13 Jump Pack; 14 Landing Pack; 15 Crouch; 16 Crawl; 17 Slide; 18 Dash/Dodge; 19 Open World; 20 Dino Run; 21 Fighting; 22 Platformer; 23 Game-specific; 24 Wings; 25 Cape; 26 Companion; 27 Accessories; 28 Equipment; 29 Social Emote; 30 Cafe Interaction; 31 UI Portrait; 32 Character Card; 33 Independent FX; 34 Audio Event Metadata; 35 Individual Transparent Master Frames; 36 Source Sheets; 37 Runtime Atlases; 38 Desktop; 39 Mobile; 40 Compact; 41 Runtime; 42 Lite; 43 Detail; 44 Capability Manifest; 45 Animation Manifest; 46 Motion Profile; 47 Combat Frame Data; 48 Collision Profile; 49 Attachment Profile; 50 Asset Integrity Manifest; 51 Game Compatibility Matrix; 52 Animated Previews; 53 Before/After; 54 Artistic QA; 55 Animation QA; 56 Technical QA; 57 Gameplay QA; 58 Performance Benchmark; 59 PWA Acceptance; 60 Device Acceptance; 61 Regression Report; 62 Presentation Board; 63 Production Readiness; 64 Commit Evidence; 65 CI Evidence.
 
-برای هر خروجی path، hash، status و evidence ثبت کن. برای migration، مدارک تکمیلی بخش 42.13 و ledger هجده‌گانه الزامی‌اند؛ 65 دسته اصلی همچنان حفظ می‌شوند. خروجی تولیدنشده Pending/Blocked، نه Delivered.
+برای هر خروجی path، hash، status و evidence ثبت کن. قراردادهای تکمیلی sections 51–58 و execution plan/acceptance report الزامی هستند؛ دسته‌بندی 65 خروجی اصلی حفظ می‌شود. برای migration، مدارک تکمیلی بخش 42.13 و ledger هجده‌گانه الزامی‌اند؛ 65 دسته اصلی همچنان حفظ می‌شوند. خروجی تولیدنشده Pending/Blocked، نه Delivered.
 
 ## 47. DOCUMENTATION
 
@@ -505,11 +505,355 @@ main/SHA مبنا، branch کاری، حفظ legacy V14/V15/V16 و rollout/rollb
 
 ## 49. FINAL EXECUTION REPORT
 
-فارسی، با نام/slug/operation/version/base SHA، identity/capabilities، detected source version per game/pack، migration path، inventory hash، rollback descriptor/drill، MIG-01..MIG-18 statuses، packs، target/generated/valid/remaining per state و direction، تعداد state/logical/unique/authored/AI/mirrored/interpolated/shared/hold frames، atlas count و sizes/memory/variants، وضعیت هر بازی، artistic/animation/technical/gameplay/performance/PWA/physical device/regression tests، score و gates، solved/remaining/blockers، changed files، commit/PR/CI/main verification، production readiness و next step. GENERATED ≠ VALIDATED ≠ INTEGRATED ≠ ACCEPTED. برای هر ادعا evidence و لینک واقعی. هیچ تست یا نتیجه ساختگی.
+فارسی، با نام/slug/operation/version/base SHA، identity/capabilities، detected source version per game/pack، migration path، inventory hash، rollback descriptor/drill، MIG-01..MIG-18 statuses، ART/ANI/BODY/GEN/TEX/FGT/QA/OPS per-ID evidence and status، machine-readable plan/report، packs، target/generated/valid/remaining per state و direction، تعداد state/logical/unique/authored/AI/mirrored/interpolated/shared/hold frames، atlas count و sizes/memory/variants، وضعیت هر بازی، artistic/animation/technical/gameplay/performance/PWA/physical device/regression tests، score و gates، solved/remaining/blockers، changed files، commit/PR/CI/main verification، production readiness و next step. GENERATED ≠ VALIDATED ≠ INTEGRATED ≠ ACCEPTED. برای هر ادعا evidence و لینک واقعی. هیچ تست یا نتیجه ساختگی.
 
 ## 50. FINAL MASTER EXECUTION COMMAND
 
-اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
+اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن؛ ابتدا همه بخش‌ها تا 58 را بخوان و قراردادهای تکمیلی را اجرا کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
+
+## 51. ADVANCED ART DIRECTION, MASTER GEOMETRY & IDENTITY MEASUREMENT — ART-01..ART-12
+
+قراردادهای 51 تا 58 الزام‌آور و مکمل 00 تا 50 هستند. ابتدا همه را بخوان؛ سپس برنامه اجرایی را بساز. اولویت: هویت تاییدشده و حقوق تصویر → قوانین واقعی بازی و ایمنی نسخه → قراردادهای قابل آزمون → کیفیت هنری → تعداد فریم و بودجه. تعارض را ثبت و حل کن؛ معیار را مخفیانه تغییر نده. برای کاراکتر جدید بدون legacy، قراردادهای عمومی همچنان الزامی هستند؛ فقط تست‌های مختص migration با دلیل N/A. هیچ تغییر نسخه‌ای از V16 به V17 لازم نیست.
+
+### 51.1. Art production contract and acceptance ledger
+
+| ID | Priority | Normative requirement and acceptance evidence |
+|---|---|---|
+| ART-01 | Critical | Master Sprite dimensions: برای هر archetype/pack یک canvas source مشترک با width/height، logical pixel grid، body height، widest/extreme pose envelope، anchor و safe margin تعریف کن. ابتدا envelope همه ژست‌های لازم را اندازه بگیر. از profile بخش 55 استفاده کن؛ برای بال/شنل canvas را بزرگ کن نه بدن را کوچک. تمام frame source sizes و bounds با schema و contact sheet تایید شوند. |
+| ART-02 | Critical | Pixel density: ثبت logical pixels per body-height و per world-unit، native artwork scale، export scale و DPR policy. پیکسل‌های منطقی در شیت ثابت، pixel clusters خوانا، بدون upscale مولد یا resampling متوالی. در کاهش اندازه، یک تبدیل از master و بازبینی face/detail در 1× و 2×. فریم‌های یک pack/variant از یک grid واحد؛ evidence از نمونه render واقعی. |
+| ART-03 | High | Outline: مرجع contour خارجی/داخلی را به‌صورت palette role و logical stroke width ثبت کن. برای سبک pixel art معمولی 1 logical px در contour ظریف، 2 در وزن‌های انتخابی نقطه شروع است نه الزام همه شخصیت‌ها. سایه و occlusion نباید contour مضاعف یا fringe ایجاد کند. در جهت‌ها و motion نمونه‌ها اندازه‌گیری و visual review کن. |
+| ART-04 | High | Palette: color-role swatches در sRGB RGBA برای skin/hair/clothing/equipment/light/shadow/outline؛ تعداد رنگ واقعی و نسخه palette ثبت شود. بودجه اولیه پیشنهادی 24–64 رنگ opaque برای base body معمولی، بدون تحمیل به art تأییدشده؛ لایه‌های FX/companion جدا. رنگ قفل‌شده در ناحیه هم‌نور باید همان swatch یا shade مجاز باشد. تغییر palette نیازمند review. Quantization نباید هویت را حذف کند. |
+| ART-05 | High | Lighting: جهت نور در فضای scene/camera، ambient level، shadow/highlight ramps و قواعد mirror ثبت شوند. Default نور نرم بالا-چپ در view-space فقط اگر با مرجع و renderer سازگار است. Mirror نباید نور نامعتبر یا تجهیزات وارونه بسازد؛ روز/شب از scene lighting، نه تغییر هویت. مقایسه تمام نماها در زمینه روشن/تیره. |
+| ART-06 | Critical | Face stability: ناحیه قابل مشاهده صورت با landmarks (eyes/eyebrow/nose/mouth/chin یا معادل anatomy) و palette، pose-matched reference و approved expression variants؛ فاصله landmark نرمال‌شده و تطابق swatch طبق QA-01. پلک زدن/بیان چهره یا occlusion طبیعی استثنا با evidence؛ تغییر ناخواسته شکل چهره صفر. |
+| ART-07 | Critical | Hair stability: ثبت silhouette در هشت جهت، طول واقعی نسبت به head/neck/shoulder anchors، hairline/part، حجم، رنگ و motion envelope. برای secondary motion از طول مسیر strand/cluster و pose-aware mask استفاده کن، نه فقط bounding box. کوتاه/بلند شدن ناخواسته ممنوع؛ مقایسه overlay و review در run/jump/slide. |
+| ART-08 | Critical | Clothing stability: garment ID، cut، neckline، sleeve hem نسبت به shoulder/elbow/wrist، pant hem، shoes، details، accessory sides و palette. در pose مشابه اندازه‌گیری و mask comparison؛ چین/occlusion مجاز، تغییر طول آستین یا تبدیل لباس ممنوع. نمونه‌های side/diagonal و high motion الزام‌آور. |
+| ART-09 | Critical | Head/body ratio: standing body height بدون بال/شنل/FX، head height/width، نسبت head/body و segment length را از reference معتبر archetype و identity خود شخصیت استخراج کن. برای انسان‌نما از canonicalRig واقعی V2 به عنوان reference نه anatomy اجباری استفاده کن. یک نسبت برای تمام جنسیت‌ها/تیپ‌ها تحمیل نشود؛ scale world طبق قرارداد رقابتی. |
+| ART-10 | Critical | Body Landmark Tracking: stable root/pelvis/chest/head، joints/hand/foot، attachment points، confidence، visible/occluded flags، view و frame ID. Coordinates در untrimmed logical pixels و normalized space با origin مشخص. برای بدن غیرانسان‌نما landmark graph اختصاصی بخش 53. در occlusion مقدار نامعلوم ثبت کن، نه تخمین قطعی؛ کنترل طول segment و ground contact. |
+| ART-11 | Critical | Identity regions: mask جداگانه face, hair, garment, skin, footwear, accessory و optional wing/cape/companion؛ label و anchor، allowed motion/deformation، palette roles، side asymmetry و visibility. Immutable Master + reference hashes؛ تغییر خارج از mask تاییدشده یا تغییر ناحیه قفل‌شده بدون review ممنوع. |
+| ART-12 | High | Local defect repair: frame ID + defect mask + previous/next approved poses + master identity crop را ورودی repair قرار بده. فقط ناحیه لازم یا کل فریم در صورت ضرورت بازتولید شود؛ برای local repair پیکسل‌های opaque خارج mask و feather boundary تاییدشده باید unchanged باشند. Hash قبل/بعد و overlay، بازبینی دو همسایه و loop/transition؛ فریم پذیرفته‌شده دیگر بی‌دلیل بازتولید نشود. |
+
+### 51.2. Master and reference calibration
+
+در آغاز کار، فایل منطقی character_art_contract_v16.json (یا قرارداد معادل موجود) را با schema version، identity revision، reference hashes، body archetype، approved views، native logical grid، source canvas per pack، standing body height/width، head ratios، limb graph، masks/landmarks، palette roles، lighting/outline policy، asymmetric features، camera per pack، safe margin و calibrated tolerances بساز. Reference اولیه ممکن است عکس یا poster باشد: هیچ metric خودکار به‌تنهایی معادل شباهت هنری نیست. ابتدا Master را با مرجع واقعی بازبینی کن؛ سپس هشت جهت، side-view runner و combat ready را به عنوان Golden References مستقل ثبت کن. اگر review لازم در دسترس نیست، status provisional/NOT_TESTED.
+
+نمونه مبنا در مخزن: character-visual-standard-v2.json دارای atlas.pivot=(0.5,0.94)، worldSize=3.75، referenceBodyHeightRatio=0.7، canonicalRig (hipHeight=.28, chestHeight=.48, headHeight=.72, upperLeg/lowerLeg=.2, upperArm=.125, lowerArm=.115, shoulderSpread=.035, headRadius=.17) و reviewThresholds (standingHeightDelta=.08, headWidthRatioDelta=.22, gaitHeightRatioDelta=.18) است. معنای واحد/نسبت را از implementation خوانده و دوباره تایید کن؛ این داده‌های V2 اندازه قطعی V16 یا همه archetypeها نیستند. تفاوت واقعی قد و silhouette مجاز، تغییر اتفاقی scale در یک شخصیت غیرمجاز.
+
+Master source با PNG lossless و در صورت امکان فایل editable (.aseprite، layered source یا rig + texture) آرشیو شود؛ اگر ابزار فقط raster دارد، آن را layered اعلام نکن. حق استفاده، privacy و مجوز انتشار source را بررسی کن. Metadata بدون اطلاعات شخصی غیرضروری. فقط نام و تصویر ورودی کاربر باقی می‌مانند؛ جزئیات از repo و مرجع استخراج یا با وضعیت provisional ثبت می‌شوند.
+
+## 52. ADVANCED ANIMATION TIMING, PHASE & TRANSITION CONTRACT — ANI-01..ANI-12
+
+فریم تصویری، نرخ رندر، فریم منطقی و simulation tick چهار مفهوم مستقل هستند. تعداد تصاویر هدف بخش‌های 11–23 را با زمان واقعی و نیاز game adapter هماهنگ کن. برای هر state/direction یک clip contract مستقل یا shared clip با دلیل بساز؛ هیچ state ضروری بدون duration، phase، events و transition rules نباشد.
+
+| ID | Priority | Normative requirement and acceptance evidence |
+|---|---|---|
+| ANI-01 | Critical | Animation Duration: total durationMs = sum(frameDurationMs) برای یک cycle/one-shot؛ repeat/hold policy و simulation duration/ticks جدا. زمان physics موجود مبنا؛ clipهای آینده provisional تا تست. اندازه‌گیری playback و event timing. |
+| ANI-02 | Critical | Per-frame Duration: sequence of frame IDs + positive finite durationMs (یا rational/tick timebase)، total و cumulative boundaries؛ intentional hold explicit، بدون تکرار صوری تصویر. در render با delta time و event crossing درست، نه یک advance به ازای render frame؛ تست variable FPS و long-frame behavior. |
+| ANI-03 | Critical | FPS Profile: nominal visual fps = 1000 × frame count / durationMs؛ variable frame duration allowed. Render 30/60/120 Hz یا refresh واقعی مستقل؛ effective presentation FPS و dropped visual frames ثبت شوند. نرخ V14/V15 را بدون کپی blind استخراج کن؛ QA timing parity. |
+| ANI-04 | High | Keyframes & breakdown: pose plan با contact, passing, compression, extension, flight, anticipation, impact, settle و سایر semantic events؛ key pose approval قبل از in-between. فریم‌ها بر مبنای action arcs و silhouette و anatomy. Storyboard و keyframe IDs ثبت شوند. |
+| ANI-05 | Critical | In-between quality: review هر فریم و همسایه، no ghost limbs/face morph/disconnected limbs/texture shimmer. Motion continuity در playback و frame-step؛ interpolation provenance، repair یا redraw در صورت failure؛ authored poses را با generated count اشتباه نگیر. |
+| ANI-06 | High | Timing curves: normalized time 0..1، phase/position/easing curve و units؛ acceleration/deceleration و secondary motion متناسب. Physics path مستقل و authoritative؛ monotonic elapsed time، discontinuity فقط intentional impact/hold. curve samples در سرعت‌های مختلف تست شوند. |
+| ANI-07 | Critical | Transition matrix: from/to، trigger، guard، priority، source exit phase، target entry phase، min/max blend/transition duration، allowed cancel، event behavior، fallback. تمام edgeهای runtime و reachability/unknown-state tests؛ transition art در صورت نیاز تولید شود. |
+| ANI-08 | Critical | Loop Boundary: آخر→اول همان cycle phase و سرعت پیوسته؛ تکرار endpoint غیرضروری ممنوع. wrap displacement/contact/landmark/palette metrics طبق QA-06؛ سه تکرار playback حداقل برای review، بدون مکث/پرش ناخواسته. |
+| ANI-09 | Critical | Directional phase synchronization: جهت‌های هم‌گام contact event و cycle phase مشترک؛ هنگام تغییر جهت progress و foot support حفظ شود، direction view صحیح و mirror مجاز. تست هشت جهت، تغییر سریع و جهت قطری. |
+| ANI-10 | Critical | Interrupt matrix: state priority و allowed interruption برای jump, slide, hit, knockdown, recovery, victory/defeat, pause/restart و سایر states واقعی؛ event idempotency، safe queue، no input lock/deadlock؛ interrupted one-shot به state معتبر بازگردد. |
+| ANI-11 | High | Motion retargeting: semantic poses و phase از rig/reference، بازتنظیم طول اندام/limb topology و attachments به identity مقصد؛ انتقال حرکت نه ظاهر یا texture شخصیت دیگر. برای بدن متفاوت re-author؛ comparison of contact, balance, silhouette. |
+| ANI-12 | High | Playback speed ranges: ثبت min/nominal/max multipliers، source speed units و gait distance، limits و fallback برای توقف یا سرعت خارج range؛ one-shot physics-synced جدا. تست کم/اسمی/زیاد و تغییر ناگهانی، بدون تغییر قوانین گیم‌پلی یا تغییر اندازه. |
+
+### 52.1. Timing profiles — initial tuning targets, not fixed physics
+
+| Clip family | Initial visual duration / rate strategy |
+|---|---|
+| Idle/Breath | cycle 1.2–2.5 s; intentional holds allowed; 4–12 visual fps if artwork supports |
+| Walk | cycle 0.75–1.2 s; 12–16 authored frames; phase locked to traveled distance |
+| World Run | cycle 0.55–0.85 s; 16–24 target frames; gait phase lock |
+| World Sprint | cycle 0.45–0.75 s; distinct stride/pose and speed, 16–24 frames |
+| Dino Run / Sprint | 24–32 frames per authored cycle, initial run 0.65–0.9 s and sprint 0.5–0.8 s; tune stride/speed and actual device |
+| Start/Stop/Turn | initial 0.15–0.4 s, adaptive phase, no input latency introduced |
+| Jump/Fall/Landing | duration derived from actual physics; use takeoff, rise, apex, fall, land events; no fixed visual jump height |
+| Slide | entry/exit and loop aligned with actual obstacle clearance and slide timer; no forced extra slide duration |
+| Hit/Combat | actual move data governs startup/active/recovery in ticks, visuals fitted to timeline; no damage during visual-only hold |
+| Emotes/FX | independent duration 0.5–3 s as initial range, loop/interruptible per game |
+
+These are Demian design defaults for calibration, not measured results or external engine requirements. Legacy V15 baseline walk 12 frames at 13.5 fps, run 12 at 19.5 fps, sprint 12 at 22.5 fps and other timings vary per pack. Helia Dino Run has its own timing. Read actual version/character/game, preserve competitive physics and tune art rather than imposing these starting values. For variable frame durations enforce cumulative schedule; cap or substep simulation according to existing engine; never drop gameplay events because render skipped visual frames.
+
+### 52.2. Clip and transition records
+
+Logical clip record fields: clipId, pack, gameScope, direction, bodyForm, loopMode, frames[{id,durationMs,phase,contactMask,poseRole,eventIds}], totalDurationMs, nominalVisualFps, simulationTicks/physicsEventBinding, rootMotionPolicy, speedRange, gaitDistanceWorldUnits, sourceRevision, provenance, fallback and QA. Each event has unique ID, phase/time/tick binding and trigger policy. Uniform rate is optional; validate sums, units, monotonic phases (with wrap), references and positive durations.
+
+Transition record fields: fromState, toState, trigger, guard, priority, interruptible, minExitPhase, entryPhasePolicy, transitionClip, durationPolicy, physicsSync, eventCarryPolicy, fallbackState. For jump/slide/attack, simulation guard wins over cosmetic clip completion. For idle→walk→run, speed and gait phase guide transition. For direction-only changes use equivalent phase without arbitrary restart. Combat cancel obeys FGT-04. Explicitly test paused scene, resume, reduced motion, focus loss, long frames, rapid inputs and repeated transitions. Default playback multiplier 0.75–1.25 for reviewable adaptive loops is a starting envelope only, not gameplay speed; expand only after review or choose another authored gait. Required game state mapping and transition matrix must be finalized before mass generation.
+
+## 53. UNIVERSAL BODY ARCHETYPE & ANATOMY CONTRACT — BODY-01..BODY-15
+
+Body archetype is a composable artistic/anatomical descriptor, not gender or a gameplay class. Small/tall/heavy/athletic/chibi can coexist with humanoid/robot/fantasy. Do not infer personal traits from source beyond visible art. Use anatomy/rig topology and motion profile per form; no universal two-arm/two-leg assumption. For every archetype document compatible game/pack, required and inapplicable states, physics, scale, anchors and collision policy.
+
+| ID | Archetype | Required anatomy, animation and acceptance contract |
+|---|---|---|
+| BODY-01 | Humanoid | head/torso/pelvis, two arms/legs when reference has them, hand/foot joints, grounded biped gait, natural weight transfer; eight views, runner, combat/platformer as supported. Validate segments and ground contacts. |
+| BODY-02 | Small | preserve intentionally small visible stature and limb proportions, stable world-scale policy; no auto enlargement per clip, tune stride cadence and readable portrait/outline. Shared competitive collision unless game explicitly allows otherwise. |
+| BODY-03 | Tall | preserve reference height/long limbs, expand canvas for reach and overhead moves, normalize world display only by approved scale policy; no clipping or changing leg length, stable pivot. |
+| BODY-04 | Heavy | preserve body mass silhouette and proportions; planted contacts, weight transfer, controlled anticipation/follow-through without caricature or unwanted squash. Physical speed/mass differ only under explicit game rules. |
+| BODY-05 | Athletic | reference-defined limb lengths and posture; articulated gait, acceleration, action readability; no unapproved strength, speed, damage or body redesign. |
+| BODY-06 | Chibi | large head/shorter limb ratios from approved reference, readable face at Lite resolution; stable head ratio in extreme poses, avoid stretching limbs to fill cell. |
+| BODY-07 | Robotic | rigid segments/joints, hinge limits, panel seams, consistent materials/LED states; no organic bending of rigid parts, actuator events separate; compatible locomotion or hover defined by reference. |
+| BODY-08 | Animal | species/fictional anatomy graph, head/tail/ears/paws/wings as visible; species-appropriate gait and behavior, nonhuman emote alternatives; no human body substitution. |
+| BODY-09 | Quadruped | four-leg contact schedule, front/hind leg anchors, walk/trot/gallop if applicable, sit/lie/jump/land; validate paired gait and support polygon; map humanoid states only to approved equivalents. |
+| BODY-10 | Fantasy creature | locked morphology and attachments (horns/tails/wings etc.), pose-aware occlusion, authored locomotion/attack equivalent; no invented abilities or anatomy mutation. |
+| BODY-11 | Multi-limb | explicit ordered limb IDs, attachment graph, expected visible/occluded counts by view, independent motion/contact timelines and occlusion; no duplicate/missing limbs. |
+| BODY-12 | Floating | hover root, ground projection/shadow anchor, visual oscillation envelope, takeoff/hover/descent if permitted; foot-contact metrics N/A where no feet, replace with root/shadow stability; collision independent. |
+| BODY-13 | Non-humanoid | custom topology, anchor set, contact/propulsion model and move equivalence map; required game state still works via approved adapter or scope blocked; no fake humanoid fallback. |
+| BODY-14 | Transforming | locked source/target form IDs, authored transformation states, duration/interrupt/rollback, collision and physics transition only under game rules; no accidental morph in ordinary animations. |
+| BODY-15 | Multi-form | stable character ID plus form IDs and per-form art/animation/scale/anchors/capabilities, valid transitions and form-specific QA, no cache/version mixing; all enabled forms independently pass gates. |
+
+All 15 archetypes must be supported by the specification; only applicable ones implemented for the requested character. For each, record classification evidence from the image/repo, anatomy graph (node IDs/parent/limb role/nominal segment lengths/visibility), neutral/pose-specific body bounds, normalized anchors, directional camera, allowable deformation ranges, animation equivalents, grounded/floating/contact policy, competitive physics and N/A rationale. Missing view or attachment remains unknown until art review. Inapplicability of a limb metric does not exempt an entire game: use equivalent locomotion, collision and visual metrics. Transformation and additional forms require an approved reference or explicit game capability; do not invent new forms to satisfy the prompt.
+
+## 54. AI IMAGE GENERATION, BATCHING, REPAIR & RESUME CONTRACT — GEN-01..GEN-12
+
+Image generation is a production tool, not an automatic proof of fidelity. Never replace missing generated art with invented JSON, copies of another character, a poster or arbitrary transformations. If tooling cannot produce/edit actual images, report ARTISTIC_ASSET_BLOCKED, preserve legacy and return resumable plan.
+
+| ID | Priority | Normative requirement and acceptance evidence |
+|---|---|---|
+| GEN-01 | Critical | Master Reference Lock: original hash and approved Master/turnaround/side/combat reference hashes with revision and explicit immutable storage. Every dependent prompt links same identity revision. Master revision changes invalidate dependent reviews. |
+| GEN-02 | Critical | Character-specific prompt: derive visible identity, body archetype, asymmetries, allowed accessories, palette, style, scale, camera, capability and negative constraints. Save actual prompt and reference IDs; compare to input, no generic copy of another character. |
+| GEN-03 | Critical | Per-animation prompt: state, direction, pose progression/semantic events, frame IDs/count/grid, duration plan, scale/anchors, layers, alpha and expected output. Reuse Master and previous approved boundary poses. Store per batch, not a single mega-poster prompt. |
+| GEN-04 | High | Generation parameters: tool/model/version, seed if actually exposed, resolution/aspect ratio, image conditioning/reference weight/edit mask and generation options when available; unavailable=null with reason, no invented seed or reproducibility claim. |
+| GEN-05 | Critical | Reference consistency: same identity revision, native style, scale, palette, camera and context; compare first/last and contact poses across batches; use approved image references where tool supports; if not, reduce batch size and review. |
+| GEN-06 | Critical | Batch contract: predeclare IDs/direction/pose keyframes/grid/cell capacity, expected count, source dependencies and continuity boundary; normally 4–16 cells, split larger cycles. Output map verifies actual cells and counts, not assumed layout. |
+| GEN-07 | Critical | Missing frame detection: compare expected frame IDs and semantic poses against extracted files, count nonempty alpha, validate single intended body, bounds and provenance; duplicate perceptual/hash audit; missing or invalid remains open. |
+| GEN-08 | Critical | Isolated regeneration: re-author defective pose/region using ART-12, neighbors and Master; retain accepted frames, revalidate dependent clips/atlases/variants and transition boundaries; evidence of repaired defect. |
+| GEN-09 | High | Retry ceiling: initial maximum 3 repair attempts per defective frame/batch after first generation; record quality change and costs; stop/choose different approved method if no improvement or budget exhausted. Escalate BLOCKED rather than infinite attempts; ceiling can change with recorded rationale/budget. |
+| GEN-10 | High | Candidate selection: compare alternatives using identity/anatomy/continuity/style/alpha/readability gates before aesthetic tie-break. Keep best valid candidate; score alone cannot waive a hard failure. Retain candidate IDs and rejection reasons; never claim multi-candidate comparison if only one. |
+| GEN-11 | High | Provenance: record original source/reference hashes, actual prompt, actual tool/model and date, output hashes, generation/edit/interpolation/mirror/reuse methods, asset rights and parent frame IDs. No invented tool result or private source disclosure. |
+| GEN-12 | Critical | Resume: persisted job/checkpoint with exact inputs/revisions, completed/validated/pending/blocked frame IDs, artifacts and hashes; re-read repo/head and validate hashes before resuming, reuse accepted outputs, invalidate changed dependencies; no destructive overwrite. |
+
+### 54.1. Required per-batch prompt template (derived automatically)
+
+Use the following template after identity lock; fill with verified data, not placeholders in a generation call.
+
+~~~text
+Character: [stable slug and approved identity revision]
+References: [original + approved Master + direction-specific reference IDs]
+Identity lock: [visible face/hair/skin/garment/length/accessories/anatomy]
+Art contract: [native pixel grid, palette, outline, light, style]
+Pack / animation / direction / body form / layer: [values]
+Target poses in chronological order: [semantic key poses and breakdowns]
+Frame IDs and batch continuation: [expected IDs, prior/next key poses]
+Fixed body scale and untrimmed cell: [geometry, anchor, safe margin]
+Output: equal cells, full silhouette, ordered left-to-right top-to-bottom,
+true transparent background if supported, no labels, grid, shadow or FX.
+Negative: identity drift, extra/missing limbs, altered hair/sleeves,
+body resizing, clipping, merged cells, duplicates, ghosting, perspective drift.
+Do not redraw unrelated accepted frames; preserve asymmetric details.
+~~~
+
+If the output has an opaque background, extract and validate true alpha in post-processing without losing pixels, or regenerate. Never treat a displayed checkerboard as alpha. Batch pipeline: PLAN → GENERATE → EXTRACT → VALIDATE → REVIEW → ACCEPT or REPAIR → REVALIDATE. Atomic artifact writes, staging before publish; store contact sheets/animated preview, per-frame QA and failed attempts. Record seed/config only if exposed. If tool produces a single image per call, schedule individual batches in the current authorized environment; do not promise background completion. Tool discovery, budget, checkpoint and acceptance rules in section 58 apply.
+
+## 55. MASTER RESOLUTION, RUNTIME CELLS & TEXTURE BUDGET CONTRACT — TEX-01..TEX-10
+
+### 55.1. Explicit size profiles and compatibility
+
+Use actual repository standards and current runtime variant values first. Current V2 nominal atlas cells (square logical source/output profile) are shown below; the inspected Helia V15 values demonstrate valid historical variation. Do not silently change active pack or require identical old cell sizes. V16 defaults are starting profiles for ordinary humanoid world sprites and must pass visual/performance calibration. Expanded rectangular cells for combat, wings, pets and large poses are allowed with stable body world-scale.
+
+| Variant | V2 nominal cell px / V16 starting profile | Observed Helia V15 cell px |
+|---|---:|---:|
+| Desktop | 144×144 | 140×140 |
+| Mobile | 112×112 | 112×112 |
+| Compact | 80×80 | 80×80 |
+| Runtime | 96×96 | 88×88 |
+| Lite | 64×64 | 52×52 |
+| Detail | 128×128 | 128×128 |
+
+Master authoring starting profiles: 288×288 or 384×384 untrimmed logical pixel canvas for ordinary humanoid (or 2× approved target grid where quality benefits); 512×512 or rectangular 512×384 / 512×512 for extended silhouettes as initial examples. These are optional design profiles, not guaranteed image model output sizes or mandatory runtime allocations. Choose native logical pixel resolution from actual source/pixel density and largest pose, keep master body height ratio calibrated and allow margins. If the generator output size differs, inspect and align to a consistent logical grid; never claim native detail from simple upscale. High-res portraits may be independent of sprite grid; source can be layered or raster with true alpha. Each runtime pack records untrimmed logical source size, trimmed size, texture size and world scale; runner side-view may have separate approved cell sizes.
+
+| ID | Normative requirement and acceptance evidence |
+|---|---|
+| TEX-01 | Master profiles: choose logical grid, native px, untrimmed canvas, max pose envelope and source format per body/pack; record reason, actual dimensions and reference; editable source if possible, lossless PNG export. No clipping or fake high resolution. |
+| TEX-02 | Runtime cell matrix: resolve each of six quality variants × game/pack, source/target cell size, untrimmed pivot, body ratio and scale policy. V2 defaults above; exceptions compared to baseline, no identity/physics change. Validate actual atlas metadata and bytes. |
+| TEX-03 | Per-game budget: determine concurrent actors/active packs/FX/texture pages, device-tier decoded/GPU budget, network cold/warm budget, load time and peak memory. Baseline and proposed numerical limits approved before packing; measure scene behavior and lazy-load/dispose. |
+| TEX-04 | Per-character budget: assign active resident decoded bytes, texture pages, compressed transfer bytes and peak switch overhead within game budget, reserve for other actors/shared textures. Master and inactive packs outside runtime payload; compare all variants with baseline. |
+| TEX-05 | Max page count: derive from measured device MAX_TEXTURE_SIZE, configured per-tier cap and resident byte limit, count all simultaneous pages including cross-version transition. Initial max page dimension min(device limit,4096 desktop/2048 mobile), initial page-residency target ≤2 per active core pack where achievable; not total library count. Exceed only with measured budget and streaming approval. |
+| TEX-06 | Padding: initial minimum 2 logical output pixels clear padding between sprite rect/extrusion boundaries for packed atlases; additionally 1 px extrusion each edge (or larger per sampler/mipmap test). Preserve original trim offsets and full sprite content; validate no overlap or bleed. |
+| TEX-07 | Extrusion: copy edge texels including alpha outward into dedicated 1 px border initially, 2+ if tested necessary; not counted in frame rect. For straight/premultiplied alpha use consistent edge treatment. If legacy unpadded atlas must remain unchanged, V16 adapter/packing test handles separately. |
+| TEX-08 | Filtering: pixel-art nearest filtering/integer scale where supported and visually correct; preserve approved smoothSampling in legacy or explicit V16 profile where tested. No repeated resample; mipmaps off by default for pixel grid if safe; otherwise extrude/pad for actual LOD. Test WebGL/Canvas, fractional DPR and rotation where used. |
+| TEX-09 | Alpha edge acceptance: actual alpha channel, transparent outside intended masks, no baked background or detached debris; 0 unintended opaque pixels outside approved silhouette+edge region, review over light/dark backgrounds. Semi-transparent hair/FX only if intentional and profile permits. Premultiply/straight alpha must match renderer; no dark/white halo. |
+| TEX-10 | Lossless conversion: compare dimensions and decoded RGBA of source and lossless PNG/WebP round-trip (transparent RGB normalization only if documented and no visible effect). Preserve exact alpha and visible RGB for lossless conversion; resize is separate intentionally non-identical transform, tested against accepted resample. Record codec/version/hash and actual output. |
+
+### 55.2. Budget calculations and acceptance
+
+RGBA8 base decoded memory = width × height × 4 bytes per page. Sum resident unique textures, include mipmaps if enabled, temporary decode/upload buffers, previous/new revision overlap, and actual platform overhead separately; estimate not device measurement. Compute max resident page count from measured available budget divided by page bytes (use sum for mixed page sizes); if zero pages fit, reduce dimensions or split/stream, not disable validation. Example: 2048² RGBA8 = 16 MiB, 4096² = 64 MiB. These are calculations, not measured device performance.
+
+Use existing V14/V15 cache/visual budgets as baselines, not universal V16 entitlement. Helia V15 inspected Desktop atlas 2940² / 34,574,400 decoded bytes; Mobile 2352² / 22,127,616; Runtime 1760×1672 / 11,770,880; Lite 1040×988 / 4,110,080. Current V2 nominal cell sizes and actual variant exceptions above must be re-read on each run. For new characters, choose a comparable accepted archetype and actual game/device budget. As a conservative initial regression guard, require no increase in peak scene memory, cold-start time or frame-time p95 beyond the approved baseline budget unless measured and explicitly justified with platform-specific approval; record numeric limits before acceptance, not after results. 60 FPS desktop/modern mobile and 30 stable low-end targets remain section 36. If no physical devices or measurable baseline, status NOT_TESTED; no unconditional production approval.
+
+Record texture_budget_v16 (or equivalent) with game/quality/device, max page dimensions, max resident pages, max download bytes, max decoded/GPU estimate bytes, switch peak, startup p95/frame-time p95, baseline SHA, actual results and evidence. Validate all six independently; pack streams by state/game, not loading all authored animations at login. Preserve directory and resolver compatibility with section 42.
+
+## 56. ADVANCED FIGHTING MOVE-SET & BALANCE CONTRACT — FGT-01..FGT-12
+
+Keep fighting art and actual gameplay implementation separate. Fictional non-graphic animation, character-specific readable poses and effects; game-authorized moves only. If no fighting engine exists, provide independently validated visual assets, proposed move data and adapter contract with ASSET_READY/NOT_IMPLEMENTED gameplay. Never imply a complete fighting game from images alone.
+
+| ID | Normative requirement and acceptance evidence |
+|---|---|
+| FGT-01 | Move-set: stable moveId, name, category, body form, compatible directions, input command, art clip, startup/active/recovery ticks, hit level, resource and capability requirements, hitbox/hurtbox/pushbox, cancel/interrupt, effects/sound and outcome. Cover all applicable section 13 moves; unimplemented moves explicitly disabled. |
+| FGT-02 | Attack timing matrix: every move has explicit tick ranges [start,end) and total duration, active windows may be multiple; visual key impact mapped to tick, hitstop/hitstun separate, no damage outside active. Default new engine proposal 60 simulation ticks/s only after architecture validation; existing authoritative tick rate retained. Verify with frame-step and deterministic replay. |
+| FGT-03 | Attack reach: measure max authorized hitbox reach relative to root/world units, offsets and height, per direction/facing and body form; visual silhouette and VFX do not set damage. Compare with approved move/balance policy and short/tall bodies; no advantage from accessory size. |
+| FGT-04 | Combo transitions: from/to move IDs, on-hit/on-block/on-whiff conditions, min/max cancel ticks, resource/position guard, priority, input buffer and recovery. Validate no unintended infinite loops, invalid cancel, duplicated damage or input loss; actual combo fixtures. |
+| FGT-05 | Ground/air transitions: jump/fall/landing state guards, launch/air juggle/air recovery/ground bounce/wall bounce if supported, movement and damage windows in fixed ticks. Air move must obey physics and land/cancel policy. Test landing during attack and interrupted flight. |
+| FGT-06 | Two-character sync: throw/grab/high-five or paired move with attacker/receiver timelines, participant anchors and relative transforms, sync start/impact/release, differing scale/form/facing, escape/whiff/interruption. No teleport/clipping or broken control; test both actors and rollback/replay if applicable. |
+| FGT-07 | Facing: resolve opponent side, cross-up/turn timing, preserve handedness/accessories and valid mirror rules; transform hitbox coordinates relative to root, lock facing during move when contract requires. Test crossing, switching at cancel and corner. |
+| FGT-08 | Projectile: only when approved by game/character. Separate sprite/VFX, spawn/despawn/impact clips and events, origin anchor, velocity/lifetime/collision, ownership, hit rules, replay and resource cleanup; no baked projectile in body or unauthorized mechanic. |
+| FGT-09 | Weapon extension: for approved fictional equipment only, attachment/hand anchors, draw/stow/idle/attack/block/drop if supported, motion and occlusion, independent hitbox and durability/resources if game defines; no weapon invented for ordinary character. |
+| FGT-10 | Transformation: only approved form transition BODY-14/15; lock identities per form, VFX separate, sync hitbox/state/resource/tick rules, interrupt/rollback and cache; no unapproved morph, prove both forms pass QA. |
+| FGT-11 | Match lifecycle: entrance/intro/ready/round-start, countdown, victory/loss/draw/KO, next-round/restart, pause/disconnect/replay if supported. Cosmetic intro cannot change match timer/input lock beyond rules; state reset and event idempotency tested. |
+| FGT-12 | Balance matrix: per move/body/variant compare reach, startup/active/recovery, damage, block/hitstun, knockback, resource cost, cancel availability, punish windows, deterministic outcomes and performance. Shared rule profiles unchanged unless explicitly approved. Test mirror match and representative diverse matchups; no claimed balance from visual review. |
+
+### 56.1. Move data and timing acceptance
+
+Canonical move fields: moveId, clipId, applicableForms, command, direction/facing, tickRate, totalTicks, startupRange, activeRanges[], recoveryRange, hurtboxTimeline, hitboxTimeline, pushbox, reachWorldUnits, damage, hitstopTicks, hitstunTicks, blockstunTicks, knockback, guardLevel, resourceCost, cancelWindows[], armor/invulnerabilityWindows[], movementCurve, hitEventIds, visualEvents, interruptRules, recoveryState and balanceRevision. Example illustrative move: total 24 ticks at 60 Hz, startup [0,6), active [6,9), recovery [9,24), 400 ms logical duration before any separate hitstop; **not a Demian move or approved value**. Per-move data actual engine derives/validates. All ranges bounded, monotonic where required, explicit multi-hit cooldown/target policy and no repeated hit outside rules. Visual frames independently timed with ANI contract; only gameplay-authoritative ticks apply damage. Use approved physics/competitive policy as mandatory; proposed new game data remains inactive.
+
+Required fixtures per applicable move: startup/active/recovery boundary, whiff/block/hit, facing mirror, interrupt/cancel, grounded/air/corner, hitstop with different render rates, two-actor sync if applicable, deterministic replay and balance acceptance. FGT-08–10 only if ability/equipment/form exists. Never add new mechanics to the current game simply to exercise future asset coverage.
+
+## 57. QUANTITATIVE QUALITY, GOLDEN REFERENCES & ACCEPTANCE RUBRIC — QA-01..QA-15
+
+### 57.1. Measurements and calibration before generation
+
+Use approved Master and pose/direction-specific golden frames, at native logical grid after untrim and anchor registration. Body length H = approved standing body height in logical px or world units as stated, excluding accessories/FX; head reference width W and actual landmark coordinate system recorded. Compare same view/form/pose class and visibility; pose-aware registration must not independently rescale defective frames to hide drift. For perspective/foreshortening, compare equivalent pose landmarks and approved expected projected lengths, not raw 2D length across angles. All numerical starting tolerances below are project proposals pending calibration, not tested results or universal perceptual thresholds. Freeze per-character/pack threshold profile before mass generation; calibration uses validated positives and deliberately defective fixtures, records false accepts/rejects, sample sizes and reviewer. If no validated profile, measured values are diagnostic only, release gate BLOCKED. Never weaken thresholds after failures to pass.
+
+| ID | Priority | Metric, starting guardrail and evidence |
+|---|---|---|
+| QA-01 | Critical | Face: mean visible landmark error / W ≤0.05 as initial screen; locked palette region matching ≥95% for comparable fully visible opaque pixels with permitted shade roles, report sample coverage. Review silhouette/eye/hairline/expression; zero unauthorized identity changes even if metric passes. No automated face recognition of real photo required; use sprite geometry and visual reference. |
+| QA-02 | Critical | Body proportions: absolute relative difference of comparable segment lengths/head-to-body ratio ≤5% initial for pose-matched neutral/grounded frames, per landmark graph and confidence. Occluded landmarks N/A per frame with reason; review all required poses; intentional form change separate. |
+| QA-03 | Critical | Scale drift: abs(measured approved landmark scale / reference scale − 1) ≤0.03 initial for comparable pose; use robust multiple landmarks/median, no auto-resize masking. For animated perspective, calibrated expected scale per direction. Zero unauthorized body resizing; log max/p95 and worst frame IDs. |
+| QA-04 | Critical | Pivot drift: distance between expected ground/root anchor and observed registered anchor / H ≤0.02 initial for grounded pose; also exact metadata pivot within one logical px rounding tolerance where conversion applies. Airborne state uses physics projected ground/root not moving foot; test trim/atlas transforms. |
+| QA-05 | Critical | Foot sliding: max cumulative planted-foot world displacement relative to intended stationary ground during contact divided by H ≤0.035 initial V2-derived target; measure root + local foot and direction/speed, exclude swing and deliberate skid/slide. Quadruped per contact, floating equivalent root/shadow stability. |
+| QA-06 | Critical | Loop boundary: last→first transition compares expected next phase, normalized landmark displacement and velocity, palette and contact. Initial boundary displacement/velocity jump no greater than calibrated typical adjacent-frame maximum (also screen with V2 center/height ratio .12 where applicable); test repeated playback, no repeated endpoint or visible pop. |
+| QA-07 | Critical | Transition: source exit/target entry expected root, body scale, facing, contact/phase and physics event alignment; initial unintentional root jump ≤0.02H and phase mismatch ≤0.10 cycle for same gait, timing error ≤1 simulation tick where physics-bound. Natural direction/pose change not rejected solely by silhouette. Review all required transition edges. |
+| QA-08 | Critical | Limb integrity: expected topology/visible limb count, zero extra/missing visible limbs, disconnected joints or unintended ghosting. Use segmentation/connected components as hints only (occlusion can merge components); manual visual review and archetype graph mandatory. |
+| QA-09 | Critical | Identity drift: compare ART-06/07/08/11 regions, palette, garment topology, hair/hem length and side-specific features. Initial comparable landmark/hem length difference ≤5% after approved pose projection; zero unapproved changes, all flagged frames reviewed; no pixel similarity metric alone can accept. |
+| QA-10 | Critical | Golden suite: approved reference hashes and golden frames/clips for each archetype/direction, base locomotion, run/jump/slide/land, combat if applicable, layers/variants and UI. Positive plus deliberate defects (face/hair/sleeve change, scale, missing limb/frame, pivot, broken alpha, stale atlas); ensure validator rejects critical defects. |
+| QA-11 | High | Defect classification: frame/clip/game/variant/revision ID, type, severity, expected/actual, metrics, visual evidence, reproduction steps, cause, fix status and reviewer. Critical identity/anatomy/physics/runtime/required coverage/data integrity; high obvious visual/transition degradation; medium/minor cosmetic; severity may escalate based on impact. |
+| QA-12 | High | Repair pipeline: quarantine defective frame/batch, reproduce, select local repair/regenerate/re-author, re-extract, revalidate same and dependent clips/variants/atlases, compare previous accepted hashes; retry budget GEN-09, no silent metric relaxation. |
+| QA-13 | High | Independent artistic review: separate reviewer or independent review pass with contact sheets and motion playback, reference/variant comparison, reviewer ID/date and evidence; self-review alone not an independent human approval. If required reviewer unavailable, record pending; integrate existing PRODUCTION_ART_GATE. |
+| QA-14 | Critical | Mandatory evidence: for each gate/requirement record command/tool/version, scope, input/output hashes, test fixture, threshold profile, actual measured value, status, reviewer/date, evidence path and exact release SHA. Missing evidence = NOT_TESTED/BLOCKED, not pass. |
+| QA-15 | Critical | Acceptance rubric: weighted scoring per section 43 with explicit subcriteria below, zero critical defects, no missing required tests, 100% required coverage and actual art gate. ≥95/100 target only after all required categories assessed and gates passed. No fabricated score or exemption based on average. |
+
+The V2 thresholds actually observed: maxFootDriftRatio=.035, maxAdjacentHeightChangeRatio=.12, maxAdjacentCenterChangeRatio=.12; visual standard reviewThresholds standingHeightDelta=.08, headWidthRatioDelta=.22, gaitHeightRatioDelta=.18. These are baseline definitions to inspect in code, not necessarily identical to the new formulas above. Do not substitute new QA thresholds into legacy code without calibration and migration tests. For face/hair/clothing comparison, report visible comparable area fraction and N/A (occlusion) per frame; if required coverage inadequate, collect additional approved views. At least all authored/runtime-required frames get structural validation and review; sample-based performance/metric tests report exact population/sampling. Critical visual defects require manual review even if a machine metric passes.
+
+### 57.2. Rubric and mandatory evidence
+
+| Category | Points | Subcriteria |
+|---|---:|---|
+| Character Identity | 15 | face 5, hair/clothing/accessories 5, anatomy/proportions 5 |
+| Artistic Quality | 15 | style/palette/lighting 5, silhouette/readability 5, pixel quality/edge integrity 5 |
+| Animation Quality | 20 | timing/spacing 5, contact/gait 5, loop/transition 5, key/in-between/secondary motion 5 |
+| Directional Consistency | 10 | required views 4, phase 3, asymmetry/occlusion 3 |
+| Gameplay Compatibility | 15 | all-game integration 5, input/state 5, physics/fairness 5 |
+| Technical Integrity | 10 | alpha/atlas/frame validity 4, schema/hash/provenance 3, version/cache compatibility 3 |
+| Performance | 10 | device FPS/frame time 4, memory/texture 3, startup/switch/PWA 3 |
+| Documentation & QA | 5 | reproducible evidence 3, reports/review 2 |
+| Total | 100 | every applicable subcriterion scored using evidence |
+
+Each applicable subcriterion: 100% of points if all its explicit thresholds/checks/review pass; partial point credit only for documented measurable non-critical shortfall, proportional to predeclared checks (state formula, denominator and affected points), not subjective inflation. Required failed gates block release regardless of score. N/A is scoped and justified before execution; redistribute only within same category with documented method and reviewer approval, never for missing mandatory work. NOT_TESTED has no confirmed score; report assessed points / total and remaining unassessed, not normalized as final. No production activation without required independent art approval. Existing PRODUCTION_ART_GATE.md and verify_character_art_acceptance.py must be respected: reviewer/date, nine checks defined by verifier, active pack file hashes, standards hashes and evidence SHA-256. Read actual verifier/config first, do not fabricate acceptance JSON; current inspected production-art-acceptance.json was pending. Extend verifier compatibly only where needed; original gate cannot be bypassed by V16 score. Every gate includes exact candidate/release SHA or immutable revision and post-merge re-verification. Report score as measured only with complete evidence, not "99" by prompt assertion.
+
+## 58. EXECUTION ORCHESTRATION, TOOL DISCOVERY & RESUMABLE DELIVERY — OPS-01..OPS-10
+
+This is an operational prompt, not an autonomous service. Execute only actions supported and authorized in the current environment. A user supplies name + image; repo, approved baseline and tool discovery determine the rest. Do not ask redundant questions; essential identity/rights ambiguity or irreversible operations require clarification/authorization rather than guessing. Do not run work in background or promise future completion unless a supported authorized workflow exists.
+
+| ID | Normative requirement and acceptance evidence |
+|---|---|
+| OPS-01 | Tool capability discovery: inventory real image generation/edit, file extraction/read/write, alpha/masks, atlas tooling, preview, code execution, browser/device tests, GitHub read/write/CI and permitted network. Verify availability and limits with actual safe calls; tool unavailable → BLOCKED scope. |
+| OPS-02 | Automated tool selection: choose image tool for artistic creation, editor/processor for deterministic crop/alpha/packing, runtime/tests for validation, GitHub for commit. Prefer existing repo pipeline; compare suitability, quality, licenses and resource cost; record chosen tool and fallback. Never use fabricated art/code to substitute absent capabilities. |
+| OPS-03 | Mandatory image generation verification: actual image outputs with path/bytes/hash/dimensions and visual inspection; check extraction, alpha, count and identity. Evidence links to generated files, not merely prompts/tool text. If only reused legacy frames, mark reuse; no claim newly generated. |
+| OPS-04 | Checkpoint/resume: execution plan and immutable dependencies, stage statuses, output hashes, pending IDs, failures, retry counts, last accepted pack, base SHA and resume instructions. Persist after each accepted batch/stage; validate stale head and inputs on resume. |
+| OPS-05 | Dependency validation: lockfile/tool/engine versions, required scripts, codecs, source references, permissions, disk/memory/texture limits, game adapters and build pipeline. Run preflight; use existing install procedures, no unauthorized dependencies/config changes; record actual commands/results. |
+| OPS-06 | Generation budget: plan number of clips, directions, unique frames, batches, candidate retries, storage, transfer and available tool capacity. Mandatory actual-game/legacy parity first, then future packs and optional content; budget exhaustion does not mark required states N/A. No artificial duplicated frames or unapproved quality downgrade. |
+| OPS-07 | Failure recovery: classify tool/asset/dependency/test failure, isolate staging, preserve accepted assets, retry within GEN-09, alternate supported method or mark BLOCKED; rollback exact previous descriptor per 42.8, never hide failure. |
+| OPS-08 | Partial completion: record generated/validated/integrated/accepted separately; save actual deliverables, unresolved scope and precise next action; keep incomplete V16 inactive. Resume without repeating accepted work unless dependencies changed; do not commit partial runtime activation. |
+| OPS-09 | Machine-readable execution plan: versioned schema with character/source/target revisions, refs, archetype/identity, requirements/applicability, tasks/dependencies, per-pack/frame expected outputs, tool/budget, acceptance evidence, statuses, checkpoint; validate JSON Schema and acyclic dependencies. |
+| OPS-10 | Machine-readable acceptance report: schema, exact scope and hashes, per-requirement status/evidence/metrics, per-game/variant/state coverage, scores/gates, tests/reviewer, blockers, rollback, commit/CI and production state. Verify references and SHA; no fabricated evidence. |
+
+### 58.1. Executable plan and report schema contracts
+
+Use existing machine-readable repo records where equivalent; otherwise create versioned logical files character_execution_plan_v16.json and character_acceptance_report_v16.json, plus art/animation/texture contracts and migration records described above. JSON Schema required fields/types and cross-record validation; example skeletons below are illustrative templates, NOT evidence or executed data. In actual records resolve all placeholders or use null with explicit unavailable reason and non-passing status.
+
+~~~json
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "characterId": "<stable-id>",
+  "operation": "CREATE_OR_REDESIGN",
+  "baseCommitSha": null,
+  "sourceVersions": [],
+  "targetVersion": 16,
+  "identityRevision": null,
+  "referenceHashes": [],
+  "archetypes": [],
+  "tools": [],
+  "budgets": {},
+  "requirements": [],
+  "tasks": [
+    {
+      "id": "IDENTITY",
+      "dependsOn": [],
+      "scope": "master-reference",
+      "expectedArtifacts": [],
+      "acceptanceChecks": ["ART-06", "ART-11", "GEN-01"],
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "attempts": 0,
+      "blocker": null
+    }
+  ],
+  "checkpoint": null
+}
+~~~
+
+~~~json
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "characterId": "<stable-id>",
+  "candidateRevision": null,
+  "baseCommitSha": null,
+  "releaseCommitSha": null,
+  "requirements": [],
+  "coverage": [],
+  "tests": [],
+  "qualityVariants": [],
+  "metrics": [],
+  "rubric": {"assessedPoints": null, "unassessedPoints": 100, "finalScore": null},
+  "migration": null,
+  "rollback": null,
+  "review": null,
+  "gates": [],
+  "ci": null,
+  "blockers": [],
+  "productionStatus": "NOT_TESTED"
+}
+~~~
+
+Actual plan must enumerate every applicable requirement ID, tasks with unique IDs/dependencies, expected frame/clip/game/variant outputs, estimated budget and acceptance criteria. Report requirement entry: id, applicability, reason, status, metric/threshold, artifact hashes, evidence IDs, test IDs and reviewer. Evidence record: id/path/hash/tool/command/date/scope/actual result; test record includes device/environment and candidate revision. Enforce known status enum NOT_STARTED, IN_PROGRESS, GENERATED, IMPLEMENTED, TESTED, ACCEPTED, BLOCKED, FAILED, NOT_TESTED, N/A; N/A requires reason and approval when applicable. Structural schema pass alone is not semantic acceptance. Validate no missing requirement, no cyclic dependencies, no dangling refs, hashes match, coverage denominator predeclared, all required gates passed and actual production art approval. Candidate can be committed disabled with explicit status where repository permits; only verified accepted descriptor can activate. Main re-fetch and CI must be linked to exact SHA; if merge changes SHA, revalidate appropriate checks.
+
+### 58.2. Mandatory extended requirements ledger and execution order
+
+All groups below are normative. Every ID appears in the actual plan and report exactly once as a requirement record; related evidence can be shared by reference only when it truly supports each requirement. All Critical/High and unlabelled requirements are mandatory when applicable. Do not use N/A to evade unavailable tools or failed tests. BODY IDs identify supported archetypes; only applicable anatomy profiles for that character require assets, with reason for other profiles. Distinguish documented from implemented/tested/accepted.
+
+| Group | IDs | Count |
+|---|---|---:|
+| Advanced Art | ART-01..ART-12 | 12 |
+| Animation Timing | ANI-01..ANI-12 | 12 |
+| Body Archetypes | BODY-01..BODY-15 | 15 |
+| AI Generation | GEN-01..GEN-12 | 12 |
+| Texture Standards | TEX-01..TEX-10 | 10 |
+| Fighting System | FGT-01..FGT-12 | 12 |
+| Quantitative QA | QA-01..QA-15 | 15 |
+| Execution Operations | OPS-01..OPS-10 | 10 |
+| Extended total | | 98 |
+| Legacy Migration | MIG-01..MIG-18 (section 42) | 18 |
+| Combined tracked requirements | | 116 |
+
+Execution order: input + repo/tool discovery → version detection/legacy inventory → capability/body archetype → art contract/identity lock → approved Master/turnaround → measured animation/transition/texture budget plan → independent generation batches → extraction and frame-level QA → targeted repair or blocked checkpoint → accepted Master animation library → deterministic packing and six variants → real all-game integration → migration/physics/regression/cache QA → performance and physical device QA → independent art review + rubric + all release gates → disabled staging/commit as appropriate, accepted activation and main integration per 42 and 48 → SHA-specific CI and final acceptance evidence. Failure anywhere retains valid legacy or disables unaccepted new entry. No extra user input beyond name/reference unless essential ambiguity/permission prevents safe work.
+
+Pilot coverage before broad rollout: one actually active V14 character direct to V16; Helia for runner/fighting V15→V16; Ersel as male reference; Darya & Pishi as female/companion; Uzudi for winged/asymmetric cases; add an approved cape and non-humanoid archetype when available. These are candidates, not completed pilots. Validate real active versions and applicable paths; no one pilot substitutes for the others. Keep existing roster working and existing production gate pending until real acceptance. Do not expand the text endlessly in place of implementing and measuring the system.
+
+**Final execution instruction:** Read sections 00–58 in full before acting. Execute section 50 together with all applicable ART, ANI, BODY, GEN, TEX, FGT, QA, OPS and MIG contracts above. The final quality target is the highest evidence-backed art and gameplay quality possible, not the longest prompt, largest atlas or most nominal frames. No fabricated assets, tests, commits, or approval.
 
 </div>
 
