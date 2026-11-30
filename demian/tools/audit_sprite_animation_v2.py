@@ -72,7 +72,11 @@ def audit(output):
             atlas = read(directory/f'{slug}-atlas-v{version}-{variant}.json')
             assert atlas['animations'] == base['animations'], f'{slug}/{variant}: animation variants diverge'
             assert atlas.get('sideViewAnimations') == base.get('sideViewAnimations')
-            assert len(atlas['frames']) == atlas['meta']['generatedFrameCount'] == logical_frames
+            actual = len(atlas['frames'])
+            declared = atlas['meta']['generatedFrameCount']
+            assert actual == declared == logical_frames, (
+                f'{slug}/{variant}: expected {logical_frames} logical frames, atlas has {actual}, metadata declares {declared}'
+            )
             assert atlas['pivot'] == VISUAL['atlas']['pivot']
             assert atlas['render']['lockBodyScale'] and not atlas['render']['frameBlend']
             assert atlas['render']['physicsOwnsJumpHeight']

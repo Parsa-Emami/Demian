@@ -206,21 +206,19 @@
           "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
           "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
           "frames": [
-            "world_e_walk-a",
+            "world_e_walk-pass-b-exit",
+            "world_se_walk-pass-b-exit",
             "world_se_walk-a",
-            "world_se_walk-a-exit",
+            "world_s_walk-a",
             "world_s_walk-a-exit",
-            "world_s_walk-pass-a",
+            "world_sw_walk-a-exit",
             "world_sw_walk-pass-a",
-            "world_sw_walk-pass-a-exit",
+            "world_w_walk-pass-a",
             "world_w_walk-pass-a-exit",
             "world_nw_walk-pass-a-exit",
-            "world_nw_walk-b",
+            "world_n_walk-pass-a-exit",
             "world_n_walk-b",
-            "world_n_walk-b-exit",
-            "world_e_walk-b-exit",
-            "world_ne_walk-b-exit",
-            "world_ne_walk-pass-b"
+            "world_ne_walk-b-exit"
           ]
         },
         "dino-run": {
@@ -262,7 +260,8 @@
             "world_e_walk-a",
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
-            "world_e_walk-pass-a-exit"
+            "world_e_walk-pass-a-exit",
+            "world_e_idle"
           ]
         }
       },
@@ -282,22 +281,22 @@
         "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
         "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
         "frames": [
-          "world_e_crawl-a",
           "world_e_crawl-b",
-          "world_se_crawl-a",
+          "world_e_crawl-a",
           "world_se_crawl-b",
-          "world_s_crawl-a",
+          "world_se_crawl-a",
           "world_s_crawl-b",
-          "world_sw_crawl-a",
+          "world_s_crawl-a",
           "world_sw_crawl-b",
-          "world_w_crawl-a",
+          "world_sw_crawl-a",
           "world_w_crawl-b",
-          "world_nw_crawl-a",
+          "world_w_crawl-a",
           "world_nw_crawl-b",
-          "world_n_crawl-a",
+          "world_nw_crawl-a",
           "world_n_crawl-b",
-          "world_ne_crawl-a",
-          "world_ne_crawl-b"
+          "world_n_crawl-a",
+          "world_ne_crawl-b",
+          "world_ne_crawl-a"
         ]
       },
       "worldSlideDraw": {
@@ -530,7 +529,7 @@
         "jumpRecoveryRatio": 1.0044642857142858,
         "airborneRatio": 0.9375000000000001,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.641183035714286,
+        "currentWorldHeight": 3.7248883928571432,
         "bodyScale": 1,
         "variant": "detail"
       },
@@ -544,7 +543,7 @@
         "jumpRecoveryRatio": 1.0044642857142858,
         "airborneRatio": 0.9375000000000001,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.4319196428571432,
+        "currentWorldHeight": 3.348214285714286,
         "bodyScale": 1,
         "variant": "detail"
       },
@@ -575,20 +574,19 @@
           "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
           "frames": [
             "world_e_walk-a",
-            "world_se_walk-a",
             "world_se_walk-a-mid",
+            "world_se_walk-a-exit",
             "world_s_walk-a-exit",
             "world_s_walk-pass-a",
             "world_sw_walk-pass-a",
             "world_sw_walk-pass-a-mid",
-            "world_w_walk-pass-a-mid",
             "world_w_walk-pass-a-exit",
+            "world_w_walk-b",
             "world_nw_walk-b",
             "world_nw_walk-b-mid",
-            "world_n_walk-b-mid",
             "world_n_walk-b-exit",
-            "world_ne_walk-b-exit",
-            "world_ne_walk-pass-b"
+            "world_ne_walk-pass-b",
+            "world_n_walk-pass-b-mid"
           ]
         },
         "dino-run": {
@@ -619,6 +617,7 @@
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
             "world_e_walk-pass-a-mid",
+            "world_e_walk-pass-a-exit",
             "world_e_idle"
           ]
         },
@@ -634,8 +633,7 @@
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
             "world_e_walk-pass-a-mid",
-            "world_e_walk-pass-a-exit",
-            "world_e_idle"
+            "world_e_walk-pass-a-exit"
           ]
         }
       },
@@ -655,21 +653,14 @@
         "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
         "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
         "frames": [
-          "world_ne_crawl-a",
           "world_e_crawl-a",
-          "world_e_crawl-a-mid",
           "world_se_crawl-a",
-          "world_se_crawl-a-mid",
           "world_s_crawl-a",
-          "world_s_crawl-a-mid",
           "world_sw_crawl-a",
-          "world_sw_crawl-a-mid",
           "world_w_crawl-a",
-          "world_w_crawl-a-mid",
           "world_nw_crawl-a",
-          "world_nw_crawl-a-mid",
           "world_n_crawl-a",
-          "world_ne_crawl-a-mid"
+          "world_ne_crawl-a"
         ]
       },
       "worldSlideDraw": {
