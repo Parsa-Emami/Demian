@@ -1,0 +1,91 @@
+{
+  "character": "helia",
+  "version": 16,
+  "referenceSha256": "2088e3d683e6d79df20d52a25e41534731964d29dc7429b1a4496e4696d8a157",
+  "generatedWith": "OpenAI ImageGen",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "runnerActionPoses": [
+    "anticipation",
+    "rise",
+    "fall",
+    "hard-land",
+    "crouch",
+    "slide",
+    "stumble",
+    "victory"
+  ],
+  "sources": {
+    "turnaround": {
+      "file": "turnaround.png",
+      "sha256": "72965b3af39a1f1f1c45aede8206ca7962431c8cec69037ed566eac447726211",
+      "generatedSourceSha256": "4790d3d0e0ee41e5d66ff81d7b300c06f6a82d6cc7505ec098ec2368922d9fb3",
+      "cell": 160
+    },
+    "sprint-east": {
+      "file": "sprint-east.png",
+      "sha256": "706b4e0562b6d21ef22be1e7da1784dc718de209528554c72c4a1801f6fdbbad",
+      "generatedSourceSha256": "f31914a5e5b6be498402a8d09a1a0534197184551fd9c96ec8b56926eda6f965",
+      "cell": 96
+    },
+    "runner-actions": {
+      "file": "runner-actions.png",
+      "sha256": "4939f3fa3cfbc2814efbc82a2c5650e3f82b9faf70f1fb4a983ca730f518e009",
+      "generatedSourceSha256": "a056e599baff5a04f05b6268dfff8a776d484b04e900f94e5433426995fc330c",
+      "cell": 96,
+      "status": "concept-only"
+    },
+    "sprint-west": {
+      "file": "sprint-west.png",
+      "sha256": "ec0038e54a5714da278993762ad5c3c006338936789f06d2ba74eb13bb8509f6",
+      "generatedSourceSha256": "25c899932b1895c2b841bd60cc815bb66640491e240bbadddbb32352b2610c48",
+      "cell": 96
+    },
+    "fighting-concepts": {
+      "file": "fighting-concepts.png",
+      "sha256": "0b16bb2548eb33335482f6c277e24ba67bfa6ec842ddad8a0393f161603c3e30",
+      "generatedSourceSha256": "186ba6d324ab09a8976802af1c58c887882cc07183db2182a5a19fd359abed11",
+      "cell": 160,
+      "poses": [
+        "ready",
+        "jab",
+        "high-kick",
+        "high-block",
+        "recoil",
+        "knockdown",
+        "rise",
+        "victory"
+      ],
+      "status": "concept-only"
+    },
+    "platformer-concepts": {
+      "file": "platformer-concepts.png",
+      "sha256": "0d6d36c9475467627ec423e5d854152608a676af395688753dd30ff8c9064979",
+      "generatedSourceSha256": "8996c32d902f773fd7d13bf820378e08ccb706bed050e73480622b01dc8b38d4",
+      "cell": 160,
+      "poses": [
+        "idle",
+        "takeoff",
+        "fast-fall",
+        "landing",
+        "wall-slide",
+        "ledge-hang",
+        "ledge-climb",
+        "push"
+      ],
+      "status": "concept-only"
+    }
+  }
+}

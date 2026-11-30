@@ -43,6 +43,10 @@ export function assetDecision(relativeAssetPath, { directory = false } = {}) {
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
+    const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
+    if (runner && Number(runner[1]) !== characterPackVersion(segments[1])) {
+        return { keep: false, reason: 'historical-runner-pack' };
+    }
     if (directory) return { keep: true, reason: 'runtime-directory' };
     const filename = basename(path);
     const pack = packPattern.exec(filename);

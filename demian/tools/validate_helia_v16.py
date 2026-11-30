@@ -1,0 +1,93 @@
+import hashlib
+from statistics import median
+
+from PIL import Image
+
+from build_helia_v16 import HELIA, ROOT, SOURCE, animation_frame_names, digest, frame_rect, load_sheet, read, write
+from validate_character_pack_v15 import BUDGETS, DIRECTIONS, VARIANTS
+
+
+def inspect_atlas(path, budget):
+    atlas = read(path)
+    meta = atlas['meta']
+    sprite = path.with_name(meta['image'])
+    assert meta['version'] == 16 and meta['imageRevision'] == digest(sprite), path
+    assert atlas['pivot'] == {'x': .5, 'y': .94}, path
+    assert atlas['render']['lockBodyScale'] and atlas['render']['physicsOwnsJumpHeight'], path
+    assert meta['generatedFrameCount'] == len(atlas['frames']), path
+    metrics, hashes, cells = {}, {}, {}
+    with Image.open(sprite) as original:
+        image = original.convert('RGBA')
+        assert image.size == (meta['size']['w'], meta['size']['h']), path
+        assert image.width * image.height * 4 == meta['decodedBytes'] <= budget * 1024 ** 2, path
+        for name, bounds in atlas['frames'].items():
+            rect = frame_rect(bounds)
+            x, y, right, bottom = rect
+            assert 0 <= x < right <= image.width and 0 <= y < bottom <= image.height, name
+            if rect not in cells:
+                frame = image.crop(rect)
+                box = frame.getchannel('A').point(lambda alpha: 255 if alpha > 32 else 0).getbbox()
+                assert box and 0 < box[0] < box[2] < frame.width and 0 < box[1] < box[3] < frame.height, name
+                cells[rect] = box, hashlib.sha256(frame.tobytes()).hexdigest()
+            metrics[name], hashes[name] = cells[rect]
+    for clips in (atlas['animations'], atlas.get('sideViewAnimations', {})):
+        for name, clip in clips.items():
+            assert set(animation_frame_names(clip)) <= atlas['frames'].keys(), (path, name)
+    return atlas, metrics, hashes
+
+
+def main():
+    layout = read(SOURCE / 'layout.json')
+    for spec in layout['sources'].values():
+        poses = load_sheet(spec)
+        assert len({pose.tobytes() for pose in poses}) == 8
+    assert set(layout['directions']) == set(DIRECTIONS)
+    variants = {}
+    for quality, cell in VARIANTS.items():
+        path = HELIA / f'helia-atlas-v16-{quality}.json'
+        atlas, metrics, hashes = inspect_atlas(path, BUDGETS[quality])
+        legacy = read(HELIA / f'helia-atlas-v15-{quality}.json')
+        assert atlas['animations'] == legacy['animations'] and atlas['sideViewAnimations'] == legacy['sideViewAnimations']
+        routes = atlas['animations']['idle']['framesByDirection']
+        assert tuple(routes) == DIRECTIONS
+        idle_names = [route[0] for route in routes.values()]
+        assert len({hashes[name] for name in idle_names}) == len(DIRECTIONS)
+        for name in idle_names:
+            _, top, _, bottom = metrics[name]
+            assert abs(bottom - cell * .94) <= 2.5, (quality, name)
+            assert abs((bottom - top) / cell - .70) <= .035, (quality, name)
+        variants[quality] = {key: atlas['meta'][key] for key in ('decodedBytes', 'generatedFrameCount', 'imageRevision')}
+    runner, metrics, hashes = inspect_atlas(HELIA / 'dino-run-v16/atlas.json', 6)
+    previous = read(HELIA / 'dino-run-v15/atlas.json')
+    assert runner['motion'] == previous['motion'] and runner['render'] == previous['render']
+    rules = read(ROOT / 'resources/game/runner-rules.json')
+    ratio = read(ROOT / 'resources/game/character-visual-standard-v2.json')['characters']['helia']['standingHeightRatios']['sideView']
+    ceiling = min(item['y'] for item in rules['obstacleCatalog'] if item['y'] > 0)
+    cell = runner['meta']['frameSize']['w']
+    runner_stats = {}
+    for direction in ('e', 'w'):
+        selections = {state: clip['framesByDirection'][direction] for state, clip in runner['animations'].items()}
+        run, sprint = selections['run'], selections['sprint']
+        assert len(run) == len(sprint) == len(set(hashes[name] for name in sprint)) == 32
+        assert set(run).isdisjoint(sprint)
+        assert len(set(hashes[name] for name in selections['idle'])) == len(selections['idle'])
+        assert hashes[selections['land'][-1]] == hashes[selections['idle'][0]]
+        height = median(metrics[name][3] - metrics[name][1] for name in sprint)
+        assert .96 <= height / cell / ratio <= 1.05, direction
+        slide = [metrics[name] for name in selections['slide']]
+        clearance = max((.94 - top / cell) * rules['bodyHeight'] / ratio for _, top, _, _ in slide)
+        assert clearance < ceiling and all(abs(bottom - cell * .94) < 2 for _, _, _, bottom in slide), direction
+        runner_stats[direction] = {'sprintFrames': len(sprint), 'slideFrames': len(slide),
+                                   'slideVisibleHeight': round(clearance, 3), 'obstacleCeiling': ceiling}
+    write(HELIA / 'manifests/helia_qa_status_v16.json', {
+        'character_key': 'helia', 'pack_version': 16, 'status': 'candidate',
+        'asset_validation': 'passed', 'reference_sha256': layout['referenceSha256'],
+        'world_variants': variants,
+        'runner': {'decodedBytes': runner['meta']['decodedBytes'], 'directions': runner_stats},
+        'production_acceptance': 'pending',
+    })
+    print('Helia V16 candidate: 6 world qualities, 8 independent idle views, 64 unique sprint frames and low slide verified.')
+
+
+if __name__ == '__main__':
+    main()

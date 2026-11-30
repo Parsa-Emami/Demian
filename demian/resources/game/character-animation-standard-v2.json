@@ -101,6 +101,9 @@
         }
       }
     },
+    "16": {
+      "inherits": 15
+    },
     "15": {
       "logicalFrames": 286,
       "logicalFramesByCharacter": { "arsal": 430, "darya": 438, "uzudi": 430, "helia": 434 },
