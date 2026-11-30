@@ -1,44 +1,12 @@
-import hashlib
-import json
-from pathlib import Path
+from math import ceil, floor, isqrt, sqrt
 
 import cv2
 import numpy as np
 from PIL import Image
 
 from build_character_pack_v15 import aligned_tween
-from validate_character_pack_v15 import VARIANTS
-
-ROOT = Path(__file__).resolve().parents[1]
-HELIA = ROOT / 'public/assets/characters/helia'
-SOURCE = HELIA / 'source-v16'
-
-
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
-def write(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def load_sheet(spec):
-    path = SOURCE / spec['file']
-    cell = spec['cell']
-    with Image.open(path) as image:
-        if digest(path) != spec['sha256'] or image.size != (4 * cell, 2 * cell):
-            raise ValueError(f'{path}: mismatched source sheet')
-        return [image.crop((x, y, x + cell, y + cell)).convert('RGBA')
-                for y in range(0, image.height, cell) for x in range(0, image.width, cell)]
-
-
-def frame_rect(frame):
-    x, y, w, h = (frame[key] for key in ('x', 'y', 'w', 'h'))
-    return x, y, x + w, y + h
+from helia_v16_assets import HELIA, SOURCE, animation_frame_names, digest, frame_rect, load_sheet, read, write
+from validate_character_pack_v15 import BUDGETS, VARIANTS
 
 
 def recolor(image):
@@ -59,11 +27,6 @@ def stand_breath(frame, scale=1.02):
                            (1, 0, 0, 0, scale, (1 - scale) * ground), Image.Resampling.BICUBIC)
 
 
-def animation_frame_names(clip):
-    return dict.fromkeys([*clip['frames'], *(name for frames in clip.get('framesByDirection', {}).values()
-                                             for name in frames)])
-
-
 def save_atlas(atlas, image, image_path, json_path):
     if image_path.suffix == '.webp':
         image.save(image_path, lossless=True, exact=True, method=4)
@@ -73,83 +36,161 @@ def save_atlas(atlas, image, image_path, json_path):
     write(json_path, atlas)
 
 
-def build_world(standing, turnaround):
+def pack_frames(images, aliases, preferred_cell, budget):
+    def shape(columns):
+        rows = ceil(len(images) / columns)
+        cell = min(preferred_cell, 4096 // max(columns, rows),
+                   isqrt(budget * 1024 ** 2 // (4 * columns * rows)))
+        return cell, columns, rows
+
+    center = ceil(sqrt(len(images)))
+    cell, columns, rows = max((shape(columns) for columns in range(max(1, center // 2), 2 * center + 1)),
+                              key=lambda option: (option[0], -option[1] * option[2], -abs(option[1] - option[2])))
+    texture = Image.new('RGBA', (columns * cell, rows * cell))
+    frames = {}
+    for index, (name, sprite) in enumerate(images.items()):
+        x, y = index % columns * cell, index // columns * cell
+        texture.paste(sprite.resize((cell, cell), Image.Resampling.LANCZOS), (x, y))
+        frames[name] = {'x': x, 'y': y, 'w': cell, 'h': cell}
+    frames.update({name: frames[source] for name, source in aliases.items()})
+    stats = {'size': {'w': texture.width, 'h': texture.height}, 'frameSize': {'w': cell, 'h': cell},
+             'grid': {'columns': columns, 'rows': rows}, 'decodedBytes': texture.width * texture.height * 4,
+             'generatedFrameCount': len(frames), 'packedPhysicalFrameCount': len(images)}
+    return texture, frames, stats
+
+
+def cycle(keyframes, count, *, head_height):
+    if count % len(keyframes):
+        raise ValueError('A loop needs an integer number of samples per key pose')
+    steps = count // len(keyframes)
+    return [frame if n == 0 else aligned_tween(frame, keyframes[(i + 1) % len(keyframes)], n / steps,
+                                             head_height=head_height)
+            for i, frame in enumerate(keyframes) for n in range(steps)]
+
+
+def transition(keyframes, count, *, head_height):
+    frames = []
+    for index in range(count - 1):
+        position = index * (len(keyframes) - 1) / (count - 1)
+        source = floor(position)
+        progress = position - source
+        first, second = keyframes[source:source + 2]
+        frames.append(aligned_tween(first, second, progress, head_height=head_height) if progress else first)
+    return [*frames, keyframes[-1]]
+
+
+def retime_clip(clip, directions):
+    previous_length = len(clip['frames'])
+    frames = directions['e']
+    clip.update(frames=frames, framesByDirection=directions, fps=clip['fps'] * len(frames) / previous_length)
+
+
+def load_atlas_frames(directory, atlas):
+    with Image.open(directory / atlas['meta']['image']) as image:
+        tuned = recolor(image.convert('RGBA'))
+    return {name: tuned.crop(frame_rect(rect)) for name, rect in atlas['frames'].items()}
+
+
+def build_world(standing, sources):
     master = read(HELIA / 'helia-atlas-v15-desktop.json')
-    with Image.open(HELIA / master['meta']['image']) as image:
-        image = recolor(image.convert('RGBA'))
-    frames = {name: image.crop(frame_rect(rect)) for name, rect in master['frames'].items()}
+    frames = load_atlas_frames(HELIA, master)
+    directions = tuple(standing)
+    first, second = (dict(zip(directions, load_sheet(sources[key]), strict=True))
+                     for key in ('world-sprint-contact-a', 'world-sprint-contact-b'))
+    routes = {}
+    sprint_art = {}
     for direction, idle in standing.items():
-        frames[f'world_{direction}_idle'] = idle
-        frames[f'world_{direction}_breath'] = stand_breath(idle)
+        prefix = f'world_{direction}_'
+        frames[prefix + 'idle'] = idle
+        frames[prefix + 'breath'] = stand_breath(idle)
+        float_a, float_b = (frames[prefix + pose].resize(idle.size, Image.Resampling.LANCZOS)
+                            for pose in ('run-float-a', 'run-float-b'))
+        gait = cycle([first[direction], float_a, second[direction], float_b], 16, head_height=42)
+        routes[direction] = [f'{prefix}sprint_{index:03d}' for index in range(len(gait))]
+        sprint_art.update(zip(routes[direction], gait, strict=True))
+    social = dict(zip(sources['social-emotes']['poses'], load_sheet(sources['social-emotes']), strict=True))
+    more = sources['social-emotes-extra']
+    social.update(zip(more['poses'], load_sheet(more), strict=True))
+    wave = social['wave']
+    victory = social['victory']
+    frames.update(world_s_greet=wave, world_s_victory=victory)
+    for name, pose, progress in (('wave-raise', wave, .55), ('victory-raise', victory, .5)):
+        frames[f'world_s_{name}'] = aligned_tween(standing['s'], pose, progress, head_height=42)
+    frames['world_s_wave-peak'] = wave.rotate(-2, Image.Resampling.BICUBIC, center=(80, round(160 * .94)))
     targets = {}
-    for variant, cell in VARIANTS.items():
+    for variant, cell in {**VARIANTS, 'desktop': 124}.items():
         atlas = read(HELIA / f'helia-atlas-v15-{variant}.json')
-        size = atlas['meta']['size']
-        packed = Image.new('RGBA', (size['w'], size['h']))
-        placed = set()
+        physical = {}
+        images, aliases = {}, {}
         for name, bounds in atlas['frames'].items():
             rect = frame_rect(bounds)
-            if rect in placed:
-                continue
-            placed.add(rect)
-            frame = frames[name].resize((cell, cell), Image.Resampling.LANCZOS)
-            packed.paste(frame, rect[:2])
-        slug = f'helia-{{}}-v16-{variant}'
-        atlas_path = HELIA / (slug.format('atlas') + '.json')
-        sprite = HELIA / (slug.format('spritesheet') + '.png')
-        atlas['meta']['redesignSourceSha256'] = turnaround['sha256']
+            if rect in physical:
+                aliases[name] = physical[rect]
+            else:
+                images[name] = frames[name]
+                physical[rect] = name
+        for state, omitted in (('idle', (1, 3)), ('walk', (1, 5)), ('run', range(1, 12, 2))):
+            clip = atlas['sideViewAnimations'][state]
+            for names in clip['framesByDirection'].values():
+                for index in omitted:
+                    alias, source = names[index], names[index - 1]
+                    images.pop(alias)
+                    aliases[alias] = source
+        images.update(sprint_art)
+        clip = atlas['animations']['sprint']
+        retime_clip(clip, {direction: routes[direction] for direction in clip['framesByDirection']})
+        clip['contactFrames'] = [0, 8]
+        packed, atlas['frames'], stats = pack_frames(images, aliases, cell, BUDGETS[variant])
+        atlas['meta'].update(stats, redesignSourceSha256=sources['turnaround']['sha256'])
+        prefix = f'helia-{{}}-v16-{variant}'
+        atlas_path = HELIA / (prefix.format('atlas') + '.json')
+        sprite = HELIA / (prefix.format('spritesheet') + '.png')
         save_atlas(atlas, packed, sprite, atlas_path)
         targets[variant] = {'atlas': '../' + atlas_path.name, 'image': '../' + sprite.name}
     standing['s'].resize((224, 224), Image.Resampling.NEAREST).save(HELIA / 'helia-preview-v16.png', optimize=True)
     return targets
 
 
-def sprint_cycle(keyframes, count):
-    if count % len(keyframes):
-        raise ValueError('Sprint frame count must be a multiple of the number of keyframes')
-    steps = count // len(keyframes)
-    return [frame if n == 0 else aligned_tween(frame, keyframes[(i + 1) % len(keyframes)], n / steps,
-                                             head_height=29)
-            for i, frame in enumerate(keyframes) for n in range(steps)]
+def runner_motion(idle, sources, side, slide_keys):
+    gait = load_sheet(sources[f'runner-gait-{side}'])
+    sprint = load_sheet(sources[f'sprint-{side}'])
+    air = load_sheet(sources[f'runner-air-{side}'])
+    low = load_sheet(sources[f'runner-low-{side}'])
+    return {
+        'idle': [idle, *(stand_breath(idle, scale) for scale in (1.006, 1.016, 1.01, 1.003))],
+        'run': cycle(gait, 32, head_height=29),
+        'sprint': cycle(sprint, 32, head_height=29),
+        'takeoff': transition(air[:3], 6, head_height=29),
+        'jump': transition(air[2:5], 6, head_height=29),
+        'fall': transition(air[4:6], 6, head_height=29),
+        'land': transition([air[6], air[7], idle], 8, head_height=29),
+        'slide': cycle([low[index] for index in slide_keys], 8, head_height=29),
+    }
 
 
-def build_runner(standing, sources):
+def build_runner(standing, sources, slide_keys):
     previous = HELIA / 'dino-run-v15'
     atlas = read(previous / 'atlas.json')
-    with Image.open(previous / atlas['meta']['image']) as image:
-        image = recolor(image.convert('RGBA'))
     clips = atlas['animations']
     cell = atlas['meta']['frameSize']['w']
-    frames = {name: image.crop(frame_rect(rect)) for name, rect in atlas['frames'].items()}
-    for direction in ('e', 'w'):
-        idle = standing[direction].resize((cell, cell), Image.Resampling.LANCZOS)
-        idle_names = clips['idle']['framesByDirection'][direction]
-        scales = (1.006, 1.016, 1.01, 1.003)
-        breath = [idle, *(stand_breath(idle, scale) for scale in scales)]
-        frames.update(zip(idle_names, breath, strict=True))
-        frames[clips['land']['framesByDirection'][direction][-1]] = idle
-    count = len(clips['sprint']['frames'])
-    sprint = {}
+    frames = load_atlas_frames(previous, atlas)
+    routes = {}
     for direction, side in (('e', 'east'), ('w', 'west')):
-        keyframes = load_sheet(sources[f'sprint-{side}'])
-        names = [f'side_sprint_{direction}_{i:03d}' for i in range(count)]
-        frames.update(zip(names, sprint_cycle(keyframes, count), strict=True))
-        sprint[direction] = names
+        idle = standing[direction].resize((cell, cell), Image.Resampling.LANCZOS)
+        authored = runner_motion(idle, sources, side, slide_keys[direction])
+        for state, sequence in authored.items():
+            names = [f'side_{state}_{direction}_{i:03d}' for i in range(len(sequence))]
+            frames.update(zip(names, sequence, strict=True))
+            routes.setdefault(state, {})[direction] = names
     clips['sprint'].pop('sharedFrameSource', None)
-    clips['sprint'].update(frames=sprint['e'], framesByDirection=sprint)
+    for state, clip in clips.items():
+        route = routes.get(clip.get('sharedFrameSource', state))
+        if route:
+            retime_clip(clip, route)
     used = {name for clip in clips.values() for name in animation_frame_names(clip)}
     frames = {name: frame for name, frame in frames.items() if name in used}
-    cell = 84
-    columns = 16
-    rows = (len(frames) + columns - 1) // columns
-    packed = Image.new('RGBA', (columns * cell, rows * cell))
-    atlas['frames'] = {}
-    for index, (name, frame) in enumerate(frames.items()):
-        x, y = index % columns * cell, index // columns * cell
-        packed.paste(frame.resize((cell, cell), Image.Resampling.LANCZOS), (x, y))
-        atlas['frames'][name] = {'x': x, 'y': y, 'w': cell, 'h': cell}
-    atlas['meta'].update(size={'w': packed.width, 'h': packed.height}, frameSize={'w': cell, 'h': cell},
-                         decodedBytes=packed.width * packed.height * 4, generatedFrameCount=len(frames))
+    packed, atlas['frames'], stats = pack_frames(frames, {}, 84, 6)
+    atlas['meta'].update(stats)
     directory = HELIA / 'dino-run-v16'
     directory.mkdir(exist_ok=True)
     save_atlas(atlas, packed, directory / 'sprites.webp', directory / 'atlas.json')
@@ -186,7 +227,9 @@ def build_manifest(layout, targets):
         'directions': layout['directions'], 'source_compatibility': 15,
         'world_atlas': '../helia-atlas-v16-mobile.json', 'runner_atlas': '../dino-run-v16/atlas.json',
         'world_states': list(world['animations']), 'runner_states': list(runner['animations']),
-        'artwork': {'new_world_directions': layout['directions'], 'new_runner_states': ['idle', 'sprint'],
+        'social_reference_sheets': ['../source-v16/social-emotes.png', '../source-v16/social-emotes-extra.png'],
+        'artwork': {'new_world_directions': layout['directions'], 'new_world_states': ['idle', 'sprint', 'wave (s)', 'victory (s)'],
+                    'new_runner_states': ['idle', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide'],
                     'motion_source': 'Helia V15 frames with revised palette'},
     })
 
@@ -196,8 +239,8 @@ def main():
     layout = read(SOURCE / 'layout.json')
     sources = layout['sources']
     standing = dict(zip(layout['directions'], load_sheet(sources['turnaround']), strict=True))
-    build_runner(standing, sources)
-    targets = build_world(standing, sources['turnaround'])
+    build_runner(standing, sources, layout['runnerSlideKeyIndices'])
+    targets = build_world(standing, sources)
     build_manifest(layout, targets)
 
 

@@ -51,7 +51,8 @@ export default class FrameAnimator {
         const character = motionCharacter(slug);
         const version = atlas.meta?.version;
         const versionedPack = Number.isInteger(version) ? spriteMotion.packs[version] : null;
-        const pack = spriteMotion.packs[versionedPack?.inherits] ?? versionedPack;
+        const parentPack = spriteMotion.packs[versionedPack?.inherits];
+        const pack = parentPack ? { ...parentPack, ...versionedPack } : versionedPack;
         const frameCount = atlas.meta?.generatedFrameCount;
         const standardPack = pack && Number.isInteger(frameCount) && [
             pack.logicalFrames, pack.logicalFramesByCharacter?.[slug], pack.legacyLogicalFramesByCharacter?.[slug],

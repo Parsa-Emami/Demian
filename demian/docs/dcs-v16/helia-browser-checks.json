@@ -14,8 +14,8 @@
       "pack": {
         "variant": "runner",
         "version": 16,
-        "actualRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-        "expectedRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b"
+        "actualRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+        "expectedRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc"
       },
       "cafeMovement": "passed",
       "cafeJump": "passed",
@@ -44,8 +44,8 @@
         "e": {
           "slug": "helia",
           "version": 16,
-          "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-          "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
           "frames": [
             "side_run_e_000",
             "side_run_e_001",
@@ -84,8 +84,8 @@
         "w": {
           "slug": "helia",
           "version": 16,
-          "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-          "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
           "frames": [
             "side_run_w_031",
             "side_run_w_000",
@@ -122,15 +122,72 @@
           ]
         }
       },
+      "runnerSprintDraws": {
+        "e": {
+          "slug": "helia",
+          "version": 16,
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "frames": [
+            "side_sprint_e_001",
+            "side_sprint_e_002",
+            "side_sprint_e_003",
+            "side_sprint_e_004",
+            "side_sprint_e_005",
+            "side_sprint_e_006",
+            "side_sprint_e_007",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_010",
+            "side_sprint_e_011",
+            "side_sprint_e_012"
+          ]
+        },
+        "w": {
+          "slug": "helia",
+          "version": 16,
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "frames": [
+            "side_sprint_w_013",
+            "side_sprint_w_014",
+            "side_sprint_w_015",
+            "side_sprint_w_016",
+            "side_sprint_w_017",
+            "side_sprint_w_018",
+            "side_sprint_w_019",
+            "side_sprint_w_020",
+            "side_sprint_w_021",
+            "side_sprint_w_022",
+            "side_sprint_w_023",
+            "side_sprint_w_024"
+          ]
+        }
+      },
+      "menuReadyMs": 472,
+      "renderIntervals": {
+        "runnerSprint": {
+          "samples": 120,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "meanFramesPerSecond": 60
+        },
+        "openWorld": {
+          "samples": 120,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "meanFramesPerSecond": 53.7
+        }
+      },
       "runnerBodyScale": {
         "ratios": {
-          "idle": 1.001412840760422,
-          "walk": 0.9929262912624524,
-          "run": 1.001412840760422,
-          "sprint": 1.0353590387523006
+          "idle": 0.9963004615447777,
+          "walk": 0.9963004615447777,
+          "run": 0.9963004615447777,
+          "sprint": 1.030655649873908
         },
-        "jumpRecoveryRatio": 1.001412840760422,
-        "airborneRatio": 0.8826011477888466,
+        "jumpRecoveryRatio": 1.0134780557093428,
+        "airborneRatio": 0.8588797082282567,
         "frameWorldHeight": null,
         "currentWorldHeight": null,
         "bodyScale": 1,
@@ -139,44 +196,51 @@
       "runnerAirDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-        "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+        "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+        "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
         "frames": [
           "side_takeoff_e_000",
           "side_takeoff_e_001",
+          "side_takeoff_e_002",
+          "side_takeoff_e_003",
+          "side_takeoff_e_004",
           "side_jump_e_000",
           "side_jump_e_001",
           "side_jump_e_002",
+          "side_jump_e_003",
+          "side_jump_e_004",
           "side_fall_e_000",
           "side_fall_e_001",
+          "side_fall_e_002",
+          "side_fall_e_003",
           "side_land_e_000"
         ]
       },
       "walkScale": {
         "ratios": {
-          "idle": 1.0027472527472527,
-          "walk": 0.989010989010989,
-          "run": 0.947802197802198,
-          "sprint": 0.947802197802198
+          "idle": 1.0248447204968945,
+          "walk": 0.9937888198757764,
+          "run": 0.9472049689440996,
+          "sprint": 0.9627329192546584
         },
-        "jumpRecoveryRatio": 1.0164835164835166,
-        "airborneRatio": 0.9615384615384617,
+        "jumpRecoveryRatio": 1.0248447204968945,
+        "airborneRatio": 0.9627329192546584,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.708791208791209,
+        "currentWorldHeight": 3.726708074534162,
         "bodyScale": 1,
         "variant": "lite"
       },
       "runScale": {
         "ratios": {
-          "idle": 1.0027472527472527,
-          "walk": 0.989010989010989,
-          "run": 0.947802197802198,
-          "sprint": 0.947802197802198
+          "idle": 1.0248447204968945,
+          "walk": 0.9937888198757764,
+          "run": 0.9472049689440996,
+          "sprint": 0.9627329192546584
         },
-        "jumpRecoveryRatio": 1.0164835164835166,
-        "airborneRatio": 0.9615384615384617,
+        "jumpRecoveryRatio": 1.0248447204968945,
+        "airborneRatio": 0.9627329192546584,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.708791208791209,
+        "currentWorldHeight": 3.493788819875777,
         "bodyScale": 1,
         "variant": "lite"
       },
@@ -203,29 +267,30 @@
         "open-world": {
           "slug": "helia",
           "version": 16,
-          "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-          "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+          "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+          "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
           "frames": [
             "world_e_walk-pass-b-exit",
+            "world_se_walk-pass-b-exit",
             "world_se_walk-a",
-            "world_se_walk-a-exit",
+            "world_s_walk-a",
             "world_s_walk-a-exit",
+            "world_w_walk-a-exit",
             "world_sw_walk-a-exit",
             "world_sw_walk-pass-a",
             "world_w_walk-pass-a",
             "world_w_walk-pass-a-exit",
             "world_nw_walk-pass-a-exit",
-            "world_nw_walk-b",
+            "world_n_walk-pass-a-exit",
             "world_n_walk-b",
-            "world_n_walk-b-exit",
             "world_ne_walk-b-exit"
           ]
         },
         "dino-run": {
           "slug": "helia",
           "version": 16,
-          "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-          "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
           "frames": [
             "side_slide_e_000",
             "side_slide_e_001",
@@ -240,27 +305,29 @@
         "after-hours": {
           "slug": "helia",
           "version": 16,
-          "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-          "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+          "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+          "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
-            "world_e_walk-pass-a-exit"
+            "world_e_walk-pass-a-exit",
+            "world_e_idle"
           ]
         },
         "cafe-rush": {
           "slug": "helia",
           "version": 16,
-          "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-          "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+          "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+          "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
-            "world_e_walk-pass-a-exit"
+            "world_e_walk-pass-a-exit",
+            "world_e_idle"
           ]
         }
       },
@@ -277,32 +344,31 @@
       "crawlDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-        "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+        "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+        "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
         "frames": [
+          "world_ne_crawl-a",
           "world_e_crawl-b",
-          "world_e_crawl-a",
           "world_se_crawl-b",
-          "world_se_crawl-a",
           "world_s_crawl-b",
-          "world_s_crawl-a",
+          "world_s_crawl-b-mid",
           "world_sw_crawl-b",
-          "world_sw_crawl-a",
+          "world_sw_crawl-b-mid",
           "world_w_crawl-b",
-          "world_w_crawl-a",
+          "world_w_crawl-b-mid",
           "world_nw_crawl-b",
-          "world_nw_crawl-a",
+          "world_nw_crawl-b-mid",
           "world_n_crawl-b",
-          "world_n_crawl-a",
+          "world_n_crawl-b-mid",
           "world_ne_crawl-b",
-          "world_ne_crawl-a"
+          "world_ne_crawl-b-mid"
         ]
       },
       "worldSlideDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-        "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+        "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+        "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
         "frames": [
           "world_e_impact",
           "world_e_slide-glide",
@@ -312,8 +378,8 @@
       "worldAirDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-        "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+        "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+        "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
         "frames": [
           "world_e_impact",
           "world_e_launch",
@@ -328,8 +394,8 @@
       "offlineRunner": {
         "slug": "helia",
         "version": 16,
-        "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-        "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+        "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+        "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
         "frames": [
           "side_idle_e_000",
           "side_run_e_000"
@@ -338,8 +404,8 @@
       "heliaReferenceDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
-        "textureRevision": "03fbe46054aa298d79d5140248f67ff716aa3cd4c3854e5db5e97f4fa10df8c3",
+        "revision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
+        "textureRevision": "68801c75923163c50270ee1c503cbf633c54d946351ff47587cf4bab0fcc50f7",
         "frames": [
           "world_ne_idle",
           "world_nw_idle",
@@ -380,8 +446,8 @@
       "pack": {
         "variant": "runner",
         "version": 16,
-        "actualRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-        "expectedRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b"
+        "actualRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+        "expectedRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc"
       },
       "cafeMovement": "passed",
       "cafeJump": "passed",
@@ -410,8 +476,8 @@
         "e": {
           "slug": "helia",
           "version": 16,
-          "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-          "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
           "frames": [
             "side_run_e_000",
             "side_run_e_001",
@@ -450,11 +516,9 @@
         "w": {
           "slug": "helia",
           "version": 16,
-          "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-          "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
           "frames": [
-            "side_run_w_031",
-            "side_run_w_000",
             "side_run_w_001",
             "side_run_w_002",
             "side_run_w_003",
@@ -484,19 +548,78 @@
             "side_run_w_027",
             "side_run_w_028",
             "side_run_w_029",
-            "side_run_w_030"
+            "side_run_w_030",
+            "side_run_w_031",
+            "side_run_w_000"
           ]
+        }
+      },
+      "runnerSprintDraws": {
+        "e": {
+          "slug": "helia",
+          "version": 16,
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "frames": [
+            "side_sprint_e_021",
+            "side_sprint_e_022",
+            "side_sprint_e_023",
+            "side_sprint_e_024",
+            "side_sprint_e_025",
+            "side_sprint_e_026",
+            "side_sprint_e_027",
+            "side_sprint_e_028",
+            "side_sprint_e_030",
+            "side_sprint_e_031",
+            "side_sprint_e_000",
+            "side_sprint_e_001"
+          ]
+        },
+        "w": {
+          "slug": "helia",
+          "version": 16,
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "frames": [
+            "side_sprint_w_003",
+            "side_sprint_w_004",
+            "side_sprint_w_005",
+            "side_sprint_w_006",
+            "side_sprint_w_007",
+            "side_sprint_w_008",
+            "side_sprint_w_009",
+            "side_sprint_w_010",
+            "side_sprint_w_011",
+            "side_sprint_w_012",
+            "side_sprint_w_013",
+            "side_sprint_w_014"
+          ]
+        }
+      },
+      "menuReadyMs": 423,
+      "renderIntervals": {
+        "runnerSprint": {
+          "samples": 120,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "meanFramesPerSecond": 59.5
+        },
+        "openWorld": {
+          "samples": 120,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "meanFramesPerSecond": 59
         }
       },
       "runnerBodyScale": {
         "ratios": {
-          "idle": 1.001412840760422,
-          "walk": 0.9929262912624524,
-          "run": 1.001412840760422,
-          "sprint": 1.0353590387523006
+          "idle": 0.9963004615447777,
+          "walk": 0.9963004615447777,
+          "run": 0.9963004615447777,
+          "sprint": 1.030655649873908
         },
-        "jumpRecoveryRatio": 1.001412840760422,
-        "airborneRatio": 0.8826011477888466,
+        "jumpRecoveryRatio": 1.0134780557093428,
+        "airborneRatio": 0.8588797082282567,
         "frameWorldHeight": null,
         "currentWorldHeight": null,
         "bodyScale": 1,
@@ -505,16 +628,23 @@
       "runnerAirDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-        "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+        "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+        "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
         "frames": [
           "side_takeoff_e_000",
           "side_takeoff_e_001",
+          "side_takeoff_e_002",
+          "side_takeoff_e_003",
+          "side_takeoff_e_004",
           "side_jump_e_000",
           "side_jump_e_001",
           "side_jump_e_002",
+          "side_jump_e_003",
+          "side_jump_e_004",
           "side_fall_e_000",
           "side_fall_e_001",
+          "side_fall_e_002",
+          "side_fall_e_003",
           "side_land_e_000"
         ]
       },
@@ -523,7 +653,7 @@
           "idle": 0.9933035714285715,
           "walk": 0.9709821428571429,
           "run": 0.9375000000000001,
-          "sprint": 0.9375000000000001
+          "sprint": 0.9486607142857143
         },
         "jumpRecoveryRatio": 1.0044642857142858,
         "airborneRatio": 0.9375000000000001,
@@ -537,12 +667,12 @@
           "idle": 0.9933035714285715,
           "walk": 0.9709821428571429,
           "run": 0.9375000000000001,
-          "sprint": 0.9375000000000001
+          "sprint": 0.9486607142857143
         },
         "jumpRecoveryRatio": 1.0044642857142858,
         "airborneRatio": 0.9375000000000001,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.348214285714286,
+        "currentWorldHeight": 3.4319196428571432,
         "bodyScale": 1,
         "variant": "detail"
       },
@@ -569,32 +699,33 @@
         "open-world": {
           "slug": "helia",
           "version": 16,
-          "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-          "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
+          "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+          "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
           "frames": [
-            "world_e_walk-a-mid",
-            "world_se_walk-a-mid",
+            "world_e_walk-a-exit",
             "world_se_walk-a-exit",
-            "world_s_walk-a-exit",
+            "world_se_walk-pass-a",
             "world_s_walk-pass-a",
+            "world_s_walk-pass-a-mid",
+            "world_w_walk-pass-a-mid",
             "world_sw_walk-pass-a-mid",
             "world_sw_walk-pass-a-exit",
-            "world_s_walk-pass-a-exit",
-            "world_w_walk-pass-a-exit",
             "world_w_walk-b",
-            "world_nw_walk-b-mid",
+            "world_w_walk-b-mid",
+            "world_w_walk-b-exit",
             "world_nw_walk-b-exit",
-            "world_n_walk-b-exit",
-            "world_n_walk-pass-b",
-            "world_ne_walk-pass-b",
-            "world_ne_walk-pass-b-mid"
+            "world_nw_walk-pass-b",
+            "world_n_walk-pass-b-mid",
+            "world_n_walk-pass-b-exit",
+            "world_ne_walk-pass-b-exit",
+            "world_ne_walk-a"
           ]
         },
         "dino-run": {
           "slug": "helia",
           "version": 16,
-          "revision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
-          "textureRevision": "4c2c498c17775c08b5bbc740b55906ca2202e24b330a80da61777cf35c230d6b",
+          "revision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
+          "textureRevision": "b9e3da0d2351960e28f3f276740087390d9283583637fa97b534948621b67adc",
           "frames": [
             "side_slide_e_000",
             "side_slide_e_001",
@@ -609,8 +740,24 @@
         "after-hours": {
           "slug": "helia",
           "version": 16,
-          "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-          "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
+          "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+          "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-a",
+            "world_e_walk-a-mid",
+            "world_e_walk-a-exit",
+            "world_e_walk-pass-a",
+            "world_e_walk-pass-a-mid",
+            "world_e_walk-pass-a-exit",
+            "world_e_idle"
+          ]
+        },
+        "cafe-rush": {
+          "slug": "helia",
+          "version": 16,
+          "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+          "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
@@ -619,21 +766,6 @@
             "world_e_walk-pass-a",
             "world_e_walk-pass-a-mid",
             "world_e_idle"
-          ]
-        },
-        "cafe-rush": {
-          "slug": "helia",
-          "version": 16,
-          "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-          "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-          "frames": [
-            "world_n_idle",
-            "world_e_walk-a",
-            "world_e_walk-a-mid",
-            "world_e_walk-a-exit",
-            "world_e_walk-pass-a",
-            "world_e_walk-pass-a-mid",
-            "world_e_walk-pass-a-exit"
           ]
         }
       },
@@ -650,30 +782,24 @@
       "crawlDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-        "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
+        "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+        "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
         "frames": [
           "world_e_crawl-a",
-          "world_e_crawl-a-mid",
           "world_se_crawl-a",
           "world_s_crawl-a",
-          "world_s_crawl-a-mid",
           "world_sw_crawl-a",
-          "world_sw_crawl-a-mid",
           "world_w_crawl-a",
-          "world_w_crawl-a-mid",
           "world_nw_crawl-a",
           "world_n_crawl-a",
-          "world_n_crawl-a-mid",
-          "world_ne_crawl-a",
-          "world_ne_crawl-a-mid"
+          "world_ne_crawl-a"
         ]
       },
       "worldSlideDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-        "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
+        "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+        "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
         "frames": [
           "world_ne_impact",
           "world_ne_slide-glide",
@@ -683,8 +809,8 @@
       "worldAirDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-        "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
+        "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+        "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
         "frames": [
           "world_ne_impact",
           "world_ne_launch",
@@ -699,8 +825,8 @@
       "heliaReferenceDraw": {
         "slug": "helia",
         "version": 16,
-        "revision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
-        "textureRevision": "668c7ffe3e952d43683283d827b07fa466fcd28041076c8126b3caa02d27e2ad",
+        "revision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
+        "textureRevision": "4e3c36dcaa10a63fabb2e21f9bc0593787f71f8c2f97c766b1e2b39096d921c3",
         "frames": [
           "world_ne_idle",
           "world_nw_idle",

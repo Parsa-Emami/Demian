@@ -12,17 +12,23 @@ function atlasFor({ slug, packVersion }, variant) {
     return JSON.parse(readFileSync(url, 'utf8'));
 }
 
-test('Helia uses the shared motion contract in every current quality and with the previous cached atlas', () => {
-    const character = { slug: 'helia', packVersion: 15 };
+test('Helia uses the shared motion contract for V16 and the previous cached atlas', () => {
+    const character = { slug: 'helia', packVersion: 16 };
     const pack = standard.packs[character.packVersion];
     for (const variant of standard.variants) {
         const atlas = atlasFor(character, variant);
         assert.equal(Object.keys(atlas.frames).length, pack.logicalFramesByCharacter.helia, variant);
         assert.equal(atlas.meta.generatedFrameCount, pack.logicalFramesByCharacter.helia, variant);
         assert.equal(new FrameAnimator(atlas).sharedAlias('dodge'), 'slide', variant);
+        for (const direction of standard.directions) {
+            const sprint = atlas.animations.sprint.framesByDirection[direction];
+            const run = new Set(atlas.animations.run.framesByDirection[direction]);
+            assert.equal(sprint.length, 16, variant);
+            assert.ok(sprint.every(frame => atlas.frames[frame] && !run.has(frame)), variant);
+        }
     }
     const atlas = atlasFor(character, 'lite');
-    for (const [generatedFrameCount, expectedAlias] of [[432, 'slide'], [433, null]]) {
+    for (const [generatedFrameCount, expectedAlias] of [[432, 'slide'], [434, 'slide'], [433, null]]) {
         const cached = { ...atlas, meta: { ...atlas.meta, generatedFrameCount } };
         assert.equal(new FrameAnimator(cached).sharedAlias('dodge'), expectedAlias);
     }

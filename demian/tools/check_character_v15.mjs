@@ -82,6 +82,27 @@ async function visibleBodyScale(page, mode) {
             bodyScale:entity.bodyRoot?.scale?.y??1,variant:atlas.meta.variant};
     }, { mode, runnerRatio });
 }
+async function frameIntervals(page) {
+    return page.evaluate(() => new Promise(resolve => {
+        const intervals = [];
+        let previous;
+        function sample(now) {
+            if (previous !== undefined) intervals.push(now - previous);
+            previous = now;
+            if (intervals.length < 120) {
+                requestAnimationFrame(sample);
+                return;
+            }
+            const sorted = intervals.slice().sort((a, b) => a - b);
+            const quantile = p => Math.round(sorted[Math.ceil(sorted.length * p) - 1] * 100) / 100;
+            const seconds = intervals.reduce((sum, elapsed) => sum + elapsed, 0) / 1000;
+            resolve({ samples: intervals.length, medianMs: quantile(.5), p95Ms: quantile(.95),
+                meanFramesPerSecond: Math.round(intervals.length / seconds * 10) / 10 });
+        }
+        requestAnimationFrame(sample);
+    }));
+}
+
 async function watchAtlasDraws(page, gameId, states) {
     await page.evaluate(({ gameId, states }) => {
         const app = window.demianGameApplication;
@@ -141,6 +162,7 @@ try {
         page.on('response', response => { if (response.status() >= 400) failures.push(new URL(response.url()).pathname); });
         await page.goto(`http://127.0.0.1:${server.address().port}/`);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, {timeout:45000});
+        const menuReadyMs = await page.evaluate(() => Math.round(performance.now()));
         const id = 'builtin-' + character;
         await press(page.locator('.menu-character-button'));
         const rosterPairWidths = [];
@@ -271,6 +293,26 @@ try {
             const { model, avatar } = window.demianGameApplication.activeGame;
             return !model.duck && ['run', 'sprint'].includes(avatar.state);
         });
+        const runnerSprintDraws = {};
+        const renderIntervals = {};
+        if (character === 'helia' && expectedVersion >= 16) {
+            await page.evaluate(() => {
+                const { model } = window.demianGameApplication.activeGame;
+                model.profile = { ...model.profile, startSpeed: 550, maxSpeed: 550 };
+            });
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.avatar.state === 'sprint');
+            for (const [direction, value] of [['e', 1], ['w', -1]]) {
+                await page.evaluate(x => { window.demianGameApplication.activeGame.actor.forward.x = x; }, value);
+                await page.waitForFunction(d => window.demianGameApplication.activeGame.avatar.direction === d, direction);
+                await watchAtlasDraws(page, 'dino-run', ['sprint']);
+                await page.waitForFunction(() => window.atlasDraws.seen.size >= 12);
+                const drawn = await page.evaluate(() => window.atlasDraws.stop());
+                assertDrawnAtlas(drawn);
+                assert.ok(drawn.frames.every(name => name.startsWith(`side_sprint_${direction}_`)));
+                runnerSprintDraws[direction] = drawn;
+            }
+            renderIntervals.runnerSprint = await frameIntervals(page);
+        }
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
         await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world' && window.demianGameApplication.sessionState === 'playing');
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.pishi?.avatar?.texture.image.complete);
@@ -319,6 +361,7 @@ try {
             assert.ok(scale.ratios.idle >= .95 && scale.ratios.idle <= 1.05);
             assert.ok(scale.ratios.walk >= .88 && scale.ratios.walk <= 1.05);
             assert.ok(scale.ratios.run >= .82 && scale.ratios.run <= 1.05);
+            if (character === 'helia') assert.ok(scale.ratios.sprint >= .82 && scale.ratios.sprint <= 1.05);
         }
         assert.equal(walkScale.frameWorldHeight,runScale.frameWorldHeight);
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
@@ -343,6 +386,7 @@ try {
         assert.deepEqual([...observed].sort(), ['e', 'n', 'ne', 'nw', 's', 'se', 'sw', 'w']);
         const worldDraw = await page.evaluate(() => window.atlasDraws.stop());
         assertDrawnAtlas(worldDraw);
+        if (character === 'helia' && expectedVersion >= 16) renderIntervals.openWorld = await frameIntervals(page);
 
         if (character === 'darya') {
             await page.waitForFunction(origin => {
@@ -516,7 +560,7 @@ try {
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
-            companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
+            companion,runnerGaits,runnerDraws,runnerSprintDraws,menuReadyMs,renderIntervals,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths, renderedPortraits } : {}),errors,failures});
         await context.close();

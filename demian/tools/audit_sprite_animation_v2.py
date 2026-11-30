@@ -63,7 +63,9 @@ def audit(output):
         slug, version = character['slug'], character['pack_version']
         definition = VISUAL['characters'][slug]
         pack = STANDARD['packs'][str(version)]
-        pack = STANDARD['packs'][str(pack['inherits'])] if 'inherits' in pack else pack
+        if 'inherits' in pack:
+            parent = STANDARD['packs'][str(pack['inherits'])]
+            pack = {**parent, **pack, 'clips': {**parent['clips'], **pack.get('clips', {})}}
         logical_frames = pack.get('logicalFramesByCharacter', {}).get(slug, pack['logicalFrames'])
         directory = ASSETS/slug
         base = read(directory/f'{slug}-atlas-v{version}-mobile.json')
