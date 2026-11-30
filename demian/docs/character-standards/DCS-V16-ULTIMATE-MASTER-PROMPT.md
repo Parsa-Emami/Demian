@@ -14,7 +14,7 @@
 
 **تصویر مرجع / Character Reference:** [تصویر پیوست‌شده]
 
-همین دو ورودی کافی‌اند. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، Full Character Redesign & Upgrade؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
+همین دو ورودی کافی‌اند. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
 
 ## 01. ROLE & PRIMARY MISSION
 
@@ -22,7 +22,7 @@
 
 ## 02. REPOSITORY DISCOVERY & AUTO-DETECTION
 
-قبل از تغییر، main و SHA مبنا، قوانین شاخه، AGENTS و راهنماهای پروژه را بخوان. Character Registry/Selection UI، Identity/Animation Manifests، Loader، Animation/Direction Resolver، Texture Manager، Atlas Pipeline، Physics/Collision، State Machines، Game Registry، Adapterها، PWA/Service Worker، شش کیفیت، تست‌ها، CI/CD، deployment و خروجی playable را بررسی کن. برای هر بازی نوع نمایش (portrait، 2D avatar، side/top-down، vehicle، 3D billboard یا سایر) و state/جهت لازم را استخراج کن. نسخه و ایرادات واقعی شخصیت را ثبت کن؛ مسیر، کلاس، مکانیک یا بازی را حدس نزن. قبل از طراحی ماتریس نیازمندی و baseline تصویری/عملکردی تهیه کن. تغییرات هم‌زمان دیگران را حفظ کن.
+قبل از تغییر، main و SHA مبنا، قوانین شاخه، AGENTS و راهنماهای پروژه را بخوان. Character Registry/Selection UI، Identity/Animation Manifests، Loader، Animation/Direction Resolver، Texture Manager، Atlas Pipeline، Physics/Collision، State Machines، Game Registry، Adapterها، PWA/Service Worker، شش کیفیت، تست‌ها، CI/CD، deployment و خروجی playable را بررسی کن. برای هر بازی نوع نمایش (portrait، 2D avatar، side/top-down، vehicle، 3D billboard یا سایر) و state/جهت لازم را استخراج کن. نسخه و ایرادات واقعی شخصیت را ثبت کن؛ مسیر، کلاس، مکانیک یا بازی را حدس نزن. قبل از طراحی ماتریس نیازمندی و baseline تصویری/عملکردی تهیه کن؛ inventory و rollback descriptor نسخه واقعی V14/V15/V16 طبق بخش 42 الزامی است. تغییرات هم‌زمان دیگران را حفظ کن.
 
 ## 03. UNIVERSAL CAPABILITY SYSTEM
 
@@ -63,7 +63,7 @@ Ersel / arsal V15 برای مردان؛ Darya V15 و مرجع اصلی دریا 
 
 ## 09. SCALE, ANATOMY & PIVOT
 
-قرارداد مشترک V15 را بررسی کن؛ ground pivot پیشنهادی (0.50, 0.94) در مختصات normalized فریم untrimmed حفظ شود مگر تغییر ضروری و آزموده. برای هر فریم body root، pelvis، chest، head، دو hand/foot/shoulder، back، waist، equipment، wing/cape anchors، body bounds و visual bounds ثبت کن. مقیاس بدن یک‌بار از مرجع تعیین شود؛ auto-scale مستقل هر فریم ممنوع. اندازه سر و طول اندام ثابت؛ خم شدن، اسلاید، crouch و landing می‌توانند ارتفاع ظاهری را طبیعی تغییر دهند. سایه، pivot، برخورد، مرکز جرم و bounding box بصری مستقل‌اند. وسعت بال/شنل دلیل کوچک کردن بدن نیست. تفاوت طبیعی قد و تیپ بدنی با قرارداد مشترک حفظ شود. Root motion و physics دوباره اعمال نشوند.
+قراردادهای مشترک V14 و V15 و نسخه فعال را طبق بخش 42 بررسی کن؛ ground pivot پیشنهادی (0.50, 0.94) در مختصات normalized فریم untrimmed حفظ شود مگر تغییر ضروری و آزموده. برای هر فریم body root، pelvis، chest، head، دو hand/foot/shoulder، back، waist، equipment، wing/cape anchors، body bounds و visual bounds ثبت کن. مقیاس بدن یک‌بار از مرجع تعیین شود؛ auto-scale مستقل هر فریم ممنوع. اندازه سر و طول اندام ثابت؛ خم شدن، اسلاید، crouch و landing می‌توانند ارتفاع ظاهری را طبیعی تغییر دهند. سایه، pivot، برخورد، مرکز جرم و bounding box بصری مستقل‌اند. وسعت بال/شنل دلیل کوچک کردن بدن نیست. تفاوت طبیعی قد و تیپ بدنی با قرارداد مشترک حفظ شود. Root motion و physics دوباره اعمال نشوند.
 
 ## 10. UNIVERSAL ANIMATION QUALITY
 
@@ -199,7 +199,7 @@ Alpha واقعی، PNG/WebP lossless؛ پس‌زمینه سفید/سیاه/شط�
 
 ## 27. RUNTIME ARCHITECTURE
 
-ماژول‌های منطقی DCS-V16-CORE, IDENTITY, SCALE, LOCOMOTION, DIRECTION, WORLD, RUNNER, COMBAT, PLATFORMER, FLIGHT, CAPE, COMPANION, ACCESSORY, EQUIPMENT, EMOTE, VEHICLE, FX, AUDIO, RUNTIME, PERFORMANCE, QA, LEGACY. با معماری واقعی تطبیق بده؛ hardcode اختصاصی یا framework جدید غیرضروری نساز. State priority/guards/transitions، interrupts، loop، per-frame duration، speed، phase، direction changes، events، input buffering، recovery، physics sync، layer sync و fallback. لایه‌های body/wings/cape/companion/equipment/FX مستقل در صورت امکان؛ جلوگیری از state explosion. Fallback فقط همان شخصیت و قابلیت تاییدشده؛ V15 برای migration.
+ماژول‌های منطقی DCS-V16-CORE, IDENTITY, SCALE, LOCOMOTION, DIRECTION, WORLD, RUNNER, COMBAT, PLATFORMER, FLIGHT, CAPE, COMPANION, ACCESSORY, EQUIPMENT, EMOTE, VEHICLE, FX, AUDIO, RUNTIME, PERFORMANCE, QA, LEGACY, LEGACY-V14, LEGACY-V15, MIGRATION, VERSION-RESOLVER, ROLLBACK, MIGRATION-QA. با معماری واقعی تطبیق بده؛ hardcode اختصاصی یا framework جدید غیرضروری نساز. State priority/guards/transitions، interrupts، loop، per-frame duration، speed، phase، direction changes، events، input buffering، recovery، physics sync، layer sync و fallback. لایه‌های body/wings/cape/companion/equipment/FX مستقل در صورت امکان؛ جلوگیری از state explosion. Fallback فقط همان شخصیت و قابلیت تاییدشده؛ نسخه دقیق پذیرفته‌شده V14/V15/V16 طبق resolver و rollback بخش 42.
 
 ## 28. ATLAS PACKING
 
@@ -238,7 +238,7 @@ Character ID/slug/FA/EN/version/identity revision/capabilities، reference paths
 
 01 Reference Analysis; 02 Existing Character Detection; 03 Identity Extraction; 04 Identity Lock; 05 Capability Detection; 06 Master Portrait; 07 Identity Sheet; 08 Eight-direction Turnaround; 09 Artistic Reference Review; 10 Coverage Planning; 11 Base Locomotion; 12 Open World; 13 Dino Run; 14 Fighting; 15 Platformer; 16 Game-specific; 17 Wings; 18 Cape; 19 Companion; 20 Accessories/Equipment; 21 Emotes/Cafe; 22 UI Portraits; 23 Independent FX; 24 Frame Extraction; 25 Alpha Validation; 26 Pixel Cleanup; 27 Anatomy Review; 28 Scale Normalization; 29 Pivot Normalization; 30 Foot Contact; 31 Timing; 32 Transition Validation; 33 Atlas Packing; 34 Metadata; 35 Quality Variants; 36 Animated Previews; 37 Automated Asset QA; 38 Artistic QA; 39 Runtime Integration; 40 All-game Tests; 41 Performance; 42 PWA; 43 Device Tests; 44 Regression; 45 Defect Elimination; 46 Documentation; 47 Release Gate Review; 48 Commit; 49 CI Verification; 50 Main Integration.
 
-وضعیت هر مرحله NOT_STARTED, IN_PROGRESS, GENERATED, IMPLEMENTED, TESTED, BLOCKED, ACCEPTED, N/A (با دلیل). ثبت scope، input/output hashes، evidence paths، tests، blockers، dependency و commit. در صورت محدودیت ابزار/زمان، progress واقعی و next action ثبت شود؛ ادعای ادامه در پس‌زمینه نکن. ابزارهای CLI پیشنهادی با معماری واقعی: character:create/rebuild/build/validate/audit/preview/benchmark/compare/migrate-v15/release-check؛ امکان اجرای یک شخصیت/pack یا roster. تکرار build با منابع ثابت باید قابل بازسازی باشد.
+وضعیت هر مرحله NOT_STARTED, IN_PROGRESS, GENERATED, IMPLEMENTED, TESTED, BLOCKED, ACCEPTED, N/A (با دلیل). ثبت scope، input/output hashes، evidence paths، tests، blockers، dependency و commit. در صورت محدودیت ابزار/زمان، progress واقعی و next action ثبت شود؛ ادعای ادامه در پس‌زمینه نکن. ابزارهای CLI پیشنهادی با معماری واقعی: character:create/rebuild/build/validate/audit/preview/benchmark/compare/migrate-v14/migrate-v15/migrate/migration-check/rollback/release-check؛ امکان اجرای یک شخصیت/pack یا roster. تکرار build با منابع ثابت باید قابل بازسازی باشد.
 
 ## 33. PREVIEW STUDIO
 
@@ -258,7 +258,7 @@ Speed, acceleration, gravity, jump height/duration, slide duration, collision si
 
 ## 37. PWA & CROSS-PLATFORM
 
-Service worker، cache version/hash، migration، offline selection/play، missing cache recovery و previous cache compatibility. Chromium/Firefox/Safari، Windows/macOS/Linux، Android browser/PWA، iPhone Safari/PWA، tablet و low-end mobile؛ keyboard/touch/mouse/virtual controls/gamepad در صورت پشتیبانی. سناریو cold/warm، update از V15، قطع شبکه و reconnect. Browser emulation از physical device test متمایز. اگر دسترسی دستگاه واقعی نیست، NOT_TESTED/BLOCKED؛ انتشار فعال منتظر release gate.
+Service worker، cache version/hash، migration، offline selection/play، missing cache recovery و previous cache compatibility. Chromium/Firefox/Safari، Windows/macOS/Linux، Android browser/PWA، iPhone Safari/PWA، tablet و low-end mobile؛ keyboard/touch/mouse/virtual controls/gamepad در صورت پشتیبانی. سناریو cold/warm، update مستقیم از V14 یا V15 و rollback/cache coexistence طبق بخش 42، قطع شبکه و reconnect. Browser emulation از physical device test متمایز. اگر دسترسی دستگاه واقعی نیست، NOT_TESTED/BLOCKED؛ انتشار فعال منتظر release gate.
 
 ## 38. ARTISTIC & TECHNICAL QA
 
@@ -268,7 +268,7 @@ baseline فعلی V2 را از مخزن بررسی کن: maxFootDriftRatio 0.035
 
 ## 39. VISUAL REGRESSION
 
-Original vs V15 vs V16، side-by-side هشت جهت، run/jump/slide/combat، portrait و scale، frame-step و playback. تغییر ناخواسته صورت، مو، لباس، اندازه، شکست حرکت، افت Dino Run، اختلال slide/jump، hitbox mismatch، حذف registry، خرابی offline، memory regression و اثر بر دیگر شخصیت‌ها critical هستند. snapshot deterministic، محیط و viewport مشخص؛ tolerance فقط برای اختلاف موجه. تست V15 و سایر شخصیت‌ها حتی در بازطراحی یک نفر. V16 با نقص بحرانی فعال نشود.
+Original vs V14 vs V15 vs V16 (نسخه غایب N/A)، side-by-side هشت جهت، run/jump/slide/combat، portrait و scale، frame-step و playback. تغییر ناخواسته صورت، مو، لباس، اندازه، شکست حرکت، افت Dino Run، اختلال slide/jump، hitbox mismatch، حذف registry، خرابی offline، memory regression و اثر بر دیگر شخصیت‌ها critical هستند. snapshot deterministic، محیط و viewport مشخص؛ tolerance فقط برای اختلاف موجه. تست V14/V15/V16 و سایر شخصیت‌ها حتی در بازطراحی یک نفر. V16 با نقص بحرانی فعال نشود.
 
 ## 40. NEGATIVE PROMPT — ABSOLUTE RESTRICTIONS
 
@@ -276,11 +276,187 @@ No wrong identity, face/eyes/skin/hair/hair length/outfit/sleeve/shoes/accessori
 
 ## 41. CI & QUALITY GATES
 
-Registry/identity/capability/schema/asset integrity، missing frames، atlas bounds، alpha، coverage، duplicate audit، scale/pivot، V15 compatibility، unit/integration/browser/gameplay/visual regression/performance budget/build/PWA/offline checks. Gate failure blocks activation. هیچ تست معتبر حذف یا معیار به‌صورت غیرموجه ضعیف نشود؛ mock به‌عنوان evidence واقعی ممنوع. CI واقعی را با SHA دقیق بررسی کن؛ no checks reported ≠ pass. تغییر docs به معنای ساخت سیستم نیست.
+Registry/identity/capability/schema/asset integrity، missing frames، atlas bounds، alpha، coverage، duplicate audit، scale/pivot، V14/V15/V16 compatibility، migration adapters/resolver/rollback tests طبق بخش 42، unit/integration/browser/gameplay/visual regression/performance budget/build/PWA/offline checks. Gate failure blocks activation. هیچ تست معتبر حذف یا معیار به‌صورت غیرموجه ضعیف نشود؛ mock به‌عنوان evidence واقعی ممنوع. CI واقعی را با SHA دقیق بررسی کن؛ no checks reported ≠ pass. تغییر docs به معنای ساخت سیستم نیست.
 
-## 42. SAFE V15 → V16 MIGRATION
+## 42. UNIVERSAL LEGACY MIGRATION, MULTI-VERSION COMPATIBILITY & SAFE ROLLBACK — V14 / V15 / V16
 
-Legacy assets، ID، selection/save/profile/score، بازی و cache حفظ شود. version resolver/feature flag per-character/per-game؛ V16 جدا و reversible، fallback به نسخه معتبر همان شخصیت. مراحل pilot → Ersel/Darya baselines → wing/cape/companion samples → migration roster. هیچ hard reset/force push، حذف معتبر یا تغییر غیرضروری DB/.env/deploy infra. برای کاراکتر جدید که V15 ندارد rollback یعنی عدم فعال‌سازی entry جدید یا بازگشت به baseline registry. دارایی incomplete می‌تواند در working branch یا پشت flag خاموش بماند.
+**Normative migration contract — MIG-01 through MIG-18.** این بخش برای هر درخواست ایجاد یا بازطراحی کاراکتر الزام‌آور است؛ تنها ورودی کاربر نام و تصویر مرجع (از جمله تصویر شیت V14) است. مسیر مهاجرت از وضعیت واقعی مخزن تشخیص داده می‌شود. V14 → V16 مستقیم مسیر معتبر و مستقل است؛ ساخت یا فعال‌سازی V15 واسطه اجباری نیست. تکمیل مستندات به معنای وجود adapter، resolver یا قبولی آزمون اجرایی نیست.
+
+### 42.1. Supported paths and automatic entry (MIG-01, MIG-02)
+
+| Source | Target | Rollback target |
+|---|---|---|
+| Active V14 | V16 directly | Exact previously accepted V14 revision |
+| Active V15 | V16 directly | Exact previously accepted V15 revision |
+| Active V16 | New V16 revision | Exact previously accepted V16 revision |
+| Mixed V14/V15 packs | V16 per game/pack after acceptance | Original accepted version/revision for each affected game/pack |
+| New character | V16 | Prior registry snapshot; new entry stays disabled |
+| Unknown or conflicting legacy version | No activation until resolved | Existing untouched configuration |
+
+V14 → V15 فقط در صورت نیاز فنی اثبات‌شده و پذیرش مستقل مجاز است؛ prerequisite عمومی نیست. شیت ارسالی ممکن است قدیمی، نمایشی، JPG، دارای متن/پس‌زمینه یا صرفاً شامل چند ژست باشد. تصویر منبع هویت است، نه مدرک نسخه اجرایی یا اطلس آماده. نام را با registry و aliases موجود تطبیق بده، slug را حفظ کن، تصویر را hash و آرشیو کن و با مرجع تاییدشده مقایسه کن. نسخه فعال را برای هر game/pack/variant از resolver واقعی، global manifest، character manifest، atlas meta و خروجی playable استخراج کن؛ وجود فایل source-v14 یا نام locomotion-v15 به تنهایی نسخه فعال را اثبات نمی‌کند. در اختلاف، گزارش conflict و توقف activation؛ دارایی معتبر قبلی را دست نزن. موارد قابل استخراج را از کاربر دوباره نپرس؛ ابهام مهم هویت یا مجوز انتشار را بدون حدس مخرب حل کن.
+
+### 42.2. Repository-grounded baseline and immutable inventory (MIG-03)
+
+مسیرهای واقعی مشاهده‌شده در baseline مستندات (در هر اجرا دوباره بررسی شوند):
+- demian/docs/character-standards/MOBILE_CHARACTER_V14.fa.md
+- demian/resources/game/character-animation-standard-v2.json
+- demian/public/assets/characters/character-manifest-v4.json
+- demian/public/assets/characters/[slug]/manifests/character_manifest_v4.json
+- demian/public/assets/characters/[slug]/source-v14/layout.json
+- demian/public/assets/characters/[slug]/[slug]-atlas-v14-[variant].json
+- demian/tools/build_character_pack_v14.py
+- CharacterManifestRegistry.js, CharacterVisualContract.js, CharacterVisualService و معادل‌های واقعی فعلی، loader، direction resolver، game adapters، seed/URL Laravel و playable output.
+
+مثال واقعی V14 آیناز: pack_version=14؛ atlas runtime meta.version=14، generatedFrameCount=672، packedPhysicalFrameCount=316، frameSize=96×96، runtimeSamplingStride=2 و pivot=(0.50,0.94). این اعداد ویژگی همان snapshot/variant هستند، نه حد عمومی V16 یا تمام شخصیت‌ها. V14 می‌تواند 672 فریم منطقی و تعداد کمتر تصاویر فیزیکی، alias و optical-flow داشته باشد. V15 شمارش وابسته به شخصیت و legacy cache revisions دارد. هیچ عدد یا مسیر قبلی را بدون re-fetch به همه تعمیم نده.
+
+پیش از تولید، base commit SHA و inventory از تمام source/master/reference، layout، atlas JSON/PNG/WebP، manifests/identity/motion/ability/QA، portrait، registry/snapshot، runtime paths، source-to-playable output، cache revisions و physics contracts تهیه کن. برای هر فایل SHA-256 bytes، path، size، role، version/revision و game/variant ثبت کن. فایل‌های legacy و URLهای فعال را immutable حفظ کن؛ نه overwrite، rename، delete یا تغییر silent. اگر فضای ذخیره نیاز است فقط نسخه‌های مشتق‌شده غیرضروری با سیاست retention مستقل بررسی شوند. قبل/بعد hash و reachability فایل‌های لازم برای rollback برابر باشند. baseline ناقص یا از قبل خراب را ثبت کن و بدون جعل شواهد repair scope جدا تعریف کن. مرجع خصوصی را بدون مجوز public نکن.
+
+### 42.3. V14/V15 compatibility adapters and canonical descriptor (MIG-04, MIG-07)
+
+ماژول‌های منطقی (نام‌ها با معماری موجود تطبیق داده شوند):
+- DCS-V16-LEGACY-V14
+- DCS-V16-LEGACY-V15
+- DCS-V16-MIGRATION
+- DCS-V16-VERSION-RESOLVER
+- DCS-V16-ROLLBACK
+- DCS-V16-MIGRATION-QA
+
+Adapter مستقل V14 و V15، read-only و بدون تغییر فایل اصلی. ورودی native schema و خروجی canonical descriptor مشترک؛ contract version را از asset pack version جدا کن. خواندن legacy درجا، validation سخت‌گیرانه و خطای قابل تشخیص برای schema ناشناخته، reference گمشده، frame خارج اطلس یا hash mismatch. از parser/adapter موجود استفاده یا آن را توسعه بده؛ duplicate loader نساز. Adapter صرفاً سازگاری داده است، نه بازطراحی هنری یا اثبات پوشش V16.
+
+| Legacy source | Canonical mapping / validation |
+|---|---|
+| character_key, display_name, pack_version | stable character ID/slug/display names; detected source version |
+| runtime.atlas_targets | variant → validated atlas/image pair |
+| meta.version, variant, image, imageRevision | pack version, quality, texture reference and revision |
+| meta.size, frameSize, grid | texture dimensions, source frame geometry; verify against bytes |
+| frames x/y/w/h or native trimmed record | source/trimmed rect, offset, untrimmed size; validate bounds |
+| animations, fallbacks, aliases | canonical state/direction/timeline; explicit alias provenance |
+| pivot, display, motion, render, movement | normalized origin, body scale, timing, render and physics policy |
+| generatedFrameCount, packedPhysicalFrameCount, sourceKeyPoseCount, sampling metadata | separate logical references, physical regions, source poses, sampling and unique visual frames |
+| identity/reference/ability/QA manifests and source layout | identity, capabilities, evidence, provenance; unknown remains unknown |
+| speech and optional custom fields | preserve semantically relevant extension data; no silent data loss |
+
+Parse actual direction representation and animation sequences, not assumed frame-name patterns. Validate image/JSON pairing, distinct animation refs, duration, range boundary semantics, direction coverage and fallback cycles. Unrecognized fields preserved as extension data where safe, or documented as not applicable. No fabricated coordinates, anchors, identity, frame count or approval. Old and new schemas must round-trip semantically for existing runtime behavior; byte-for-byte preservation applies to original files, not derived descriptors. Idempotent migration: identical input hashes/config produce identical derived manifests/atlas layout where processing is deterministic; image generation provenance captured rather than claiming deterministic AI pixels.
+
+### 42.4. Version resolver and transactional activation (MIG-05, MIG-11)
+
+Resolver keyed by stable character ID + game/pack + quality + accepted asset revision. Independent schema/pack/cache revisions. Keep V14, V15 and V16 usable side by side, including different versions on different characters in one scene. Avoid global forced-upgrade and cross-character shared mutable state. Use one coherent version/revision for all dependencies within an animation pack/session; no mixing V14 JSON and V16 texture or body/attachments of incompatible versions.
+
+Resolution order:
+1. Current session pin to a validated coherent release descriptor (do not hot-swap during a run, fight, replay or physics step).
+2. Explicit rollback override to the exact recorded accepted prior descriptor.
+3. Enabled V16 candidate ONLY if all mandatory gates for its activation scope pass, dependencies and selected variant are validated, and feature flag permits.
+4. Previously accepted active legacy version/revision for that character and game (V14 or V15, not always V15).
+5. Same-character compatible accepted quality/fallback only if verified safe; otherwise controlled unavailable/retry state with user-visible error. Never use another character or select an unaccepted candidate.
+
+Version flags and activation records must be explicit, auditable, per-character/per-game where supported; a required global gate still blocks public activation. Stage textures, atlases, manifests, registry and caches first; validate complete set, then atomically switch descriptor/pointer at safe scene boundary. If runtime architecture lacks atomic publish, use immutable revisioned assets and a final manifest pointer commit/release; never expose partial upload. Concurrent loads and version switches tested. Failure during staging keeps old descriptor active. No activation if mandatory CI/physical QA/performance/identity gates unresolved. Candidate may be committed behind disabled flag on a work branch or main only as permitted by repository rules and clearly marked inactive.
+
+### 42.5. Artistic reconstruction from the submitted V14 sheet (MIG-02, MIG-08, MIG-09)
+
+1. Resolve original identity/reference, old runtime packs and approved features; create identity lock and before snapshot.
+2. Analyze source sheet panel/pose layout, actual alpha, missing angles, asymmetry, companion/wings/cape/equipment; manually verify extraction boundaries. Do not crop off hair, wings or pets by naive grid.
+3. Create high-resolution Master and all eight approved directions; maintain face/hair/clothing/anatomy from submitted reference and verified identity. Do not copy Ersel/Darya/Helia's appearance. Document new unseen-view design assumptions.
+4. Audit legacy art; reuse only valid approved poses of the same character with traceable provenance. Recreate weak or missing poses and transitions as independent V16 art. Do not merely rename V14 assets, upscale, stretch, duplicate or interpolate to inflate counts.
+5. Produce every required pack in sections 11–23 and all-game matrix, including exclusive side-view Dino Run, Fighting/Platformer asset readiness, optional capability packs and UI. For existing games all required states must work; future mechanics remain inactive.
+6. Process true-alpha frames, establish fixed body scale and calibrated pivot, extract real metadata, produce six quality variants and V16 atlases. Keep legacy data untouched.
+7. Review visual comparisons and playback in real games. Run migration test matrix below; only then activate V16.
+
+For a single submitted poster or V14 sheet, missing frames are a production task, not grounds to fabricate output. If image generation/processing tools are absent, record ARTISTIC_ASSET_BLOCKED and keep original version active. Never treat preview image as runtime atlas.
+
+### 42.6. Pivot, scale, frame and state conversion (MIG-08, MIG-09)
+
+Read actual per-version display/render/pivot contracts. Convert source-coordinate pivot to trimmed/packed coordinate using original size and offset; e.g. untrimmed anchor px=(normalized x × source width, normalized y × source height), trim-local anchor=untrimmed anchor−trim origin, subject to engine coordinate conventions. Keep approved ground reference (0.50,0.94 where valid) and shared world-unit scale. Calibrate via stable body landmarks and standing height, not per-frame visual bounds including accessories. Natural crouch/slide/airborne shape changes are not scale drift. Verify grounded contact, feet phase, root motion, shadow, body bounds and collision independent of art. Keep physics authoritative; don't carry old incorrect artistic offsets into V16.
+
+| Legacy semantic state | V16 mapping |
+|---|---|
+| idle / breathe / blink / ready | neutral idle / breathing / blinking / ready; independent clips where required |
+| walk / run / sprint | walk / run / sprint with actual gait phase and speed; replace unapproved aliases |
+| turn | directional turnaround / pivot transition |
+| takeoff / jump / fall | preparation/takeoff / rise+apex / fall; map existing ranges by verified timeline |
+| land | soft/hard/running landing as required by physics |
+| slide / crouch | slide start+loop+end / crouch start+idle+end |
+| wave / celebrate / win | wave / celebrate / victory |
+| tiptoe / hop / hover / skid / dash / dodge / salute / crawl | actual V16 counterpart only when applicable; audit legacy alias and capability |
+
+This is a semantic mapping, not a fixed index table. Read actual animation IDs, direction keys, range endpoints, durations, playback speed, repeat behavior, alias targets, sampling stride and physical frame references. V14 V2 baseline includes idle40, walk64, run80, sprint80, takeoff12, jump8, fall11, land24, slide64, crouch1 in its native contract; do not multiply blindly by 8 or require identical V16 FPS. Preserve elapsed simulation behavior and event timing, but author improved visual cycles. Convert phase via normalized cycle progress and foot contacts; map one-shot states by elapsed duration and physics event, not raw frame number. Validate transition Run→Jump→Fall→Land→Run, Run→Slide→Run, stop/turn and rapid input. Aliases may remain only with explicit quality approval; no fake coverage. Unknown required state/direction blocks activation. Optional unsupported state N/A with reason.
+
+### 42.7. Persistent identity, user data and fairness (MIG-10, MIG-16)
+
+Stable character ID/slug, FA/EN display identity, selection, player profiles, unlocks, inventory where present, saved games, scores, leaderboard, replay references, achievements and registry position preserved. No unnecessary database schema, seed destructive reset, environment or deployment changes. Registry version metadata may change but existing saved identifiers continue to resolve. Test old saved selection from V14 and V15 after V16 activation, refresh, offline, rollback and reactivation. New characters do not invalidate existing selections. Keep same input trace, collision, run speed, gravity, jump timing/height, slide timing, obstacle clearance, scoring, recovery and competitive outcomes for shared physics. Verify replay parity with fixed seed and deterministic input where supported; record legitimate tolerance. Wing/cape/pet visual bounds cannot enlarge competitive hitbox or allow obstacle bypass. Do not reset scores to mask regression.
+
+### 42.8. Exact rollback and recovery (MIG-06)
+
+Before any activation persist a rollback descriptor including base commit, character/game/pack, previous version and immutable revision, enabled flags, six quality atlas/image refs and hashes, manifests, registry/resolver state, cache namespace/revision, compatible client/build and save schema. Test actual rollback before release. Disable V16 activation, switch pointer at safe boundary, restore previous accepted descriptor and ensure all original assets accessible offline/online; reload scene safely or defer until current match ends. On cache miss fetch validated old revision if online, otherwise use pinned verified local version or controlled unavailable state. Do not fall back to wrong character or arbitrary legacy revision. Failed rollback triggers release hold and explicit recovery incident. Rollback is configuration/revert commit or controlled release, never hard reset/force push; do not revert unrelated work. For new character restore previous registry availability without deleting user data. Re-enable V16 only after root cause fixed and all applicable gates rerun. Record rollback drill evidence and elapsed recovery time; don't claim rollback solely from presence of backups.
+
+### 42.9. Cache and Service Worker migration (MIG-12)
+
+Use immutable URL/revision/hash per pack and coherent precache manifest; old URLs remain valid. Stage and validate new dependency set before marking release ready; retain exact active and rollback caches while supported clients may need them. Cache namespaces include build/pack revision where appropriate, avoid stale manifest/texture pairs and cross-version key collisions. Handle old open tabs, clients with V14/V15 caches, cold/warm cache, intermittent network, partial downloads, interrupted service worker install/activate, offline launch, quota eviction, concurrent tabs, reconnection and rollback. Do not force skipWaiting/clients.claim in a way that breaks active sessions; follow existing safe lifecycle. Garbage-collect obsolete unpinned caches only after compatibility/retention policy and verified no active dependency; respect storage budget. Offline update incomplete → retain previous coherent release. Test online→offline→online, old client with new server, new client with old cache and rollback after update; capture network and service worker evidence. Never claim offline rollback if required legacy files unavailable.
+
+### 42.10. Six variant and visual comparison (MIG-13, MIG-14)
+
+Test Desktop, Mobile, Compact, Runtime, Lite, Detail independently against actual available baseline variants: atlas dimensions, physical/logical refs, alpha, body scale/pivot, anchor consistency, direction coverage, timing, state transitions, memory, texture limits, cache and UI. V14 may use reduced physical sampling with logical sequence retained; compare playback rather than raw counts. All six required V16 variants derive from the same Master, no generative redesign per variant. Record old V14/V15/new V16 stills and animated comparisons by direction, idle/walk/run/sprint/jump/fall/landing/slide/crouch/dash, combat if available, portrait, identity and scale; compare V14→V16 even when V15 is absent. Mark missing intermediate V15 N/A, never invent it. Include original reference, before/after GIF/WebM, frame-step, light/dark/transparent view, pivot/body/hitbox overlays, pixel/landmark review; detect actual identity drift. Validate physical Android/iPhone separately from emulation.
+
+### 42.11. All-game regression and executable test matrix (MIG-15, MIG-16)
+
+Discover every real game and adapter; do not assume all listed games have full avatar animation. Test portrait-only presentation too. At minimum the following migration scenarios, with actual commands/fixtures/evidence and stable input seeds where relevant:
+
+| Test ID | Scenario | Required outcome |
+|---|---|---|
+| MT-01 | V14-only character discovery, image input | Correct existing ID and active version; no V15 dependency |
+| MT-02 | V15-only / mixed packs / V16 revision / new character | Correct path and rollback target per scope |
+| MT-03 | V14 source/atlas inventory before vs after | Zero unauthorized changes; all rollback refs reachable |
+| MT-04 | V14 and V15 adapter schema + invalid inputs | Semantic equivalence; deterministic safe rejection |
+| MT-05 | Resolver flags and priority; same scene V14/V15/V16 | Correct coherent version; no cross-character contamination |
+| MT-06 | Direct V14→V16 staging + activation | No missing assets; required gates pass; V15 not required |
+| MT-07 | Failed/missing V16 texture or manifest and interrupted staging | Original accepted revision remains active |
+| MT-08 | Exact V16→V14, V16→V15 and V16 revision rollback | Original selection, refs, behavior and scores restored |
+| MT-09 | All required V16 states/8 directions and runner side views | Coverage, continuity, scale, pivot and contacts pass |
+| MT-10 | Six variants × applicable version × character/game | Correct frame mapping, visual identity and resource budget |
+| MT-11 | All games × existing and migrated characters | Load, select, play, restart, pause, return to lobby; no regression |
+| MT-12 | V14/V15 saved selection → V16 → rollback | IDs and user state retained; no destructive migration |
+| MT-13 | Shared-physics deterministic input replay | Collision, score, movement and obstacle parity |
+| MT-14 | Legacy warm cache → V16, offline/partial install/old tab | Coherent version retained; no stale pair |
+| MT-15 | Offline rollback, quota/eviction, reconnect | Verified recovery or controlled unavailable; no wrong identity |
+| MT-16 | Concurrent tabs / switch at safe boundary / repeated activation | Atomic, idempotent, no mid-session change |
+| MT-17 | Physical Android/iPhone + desktop/tablet/browser QA | Required device checks and performance budgets pass |
+| MT-18 | Winged/cape/pet/asymmetric reference migration | Identity, attachment, occlusion and fairness preserved |
+| MT-19 | Roster regression including non-migrated V14/V15 | Zero critical regressions, no unintended version switches |
+| MT-20 | Corrupted input/unknown version/duplicate ID and no image tools | Fail safely, precise blocker, no fabricated assets |
+
+Use actual repo validators (including validate:characters:v14 where still present), V15 tests, new V16/schema/resolver/rollback tests, build, browser/PWA and CI. For mixed roster test actual loaded version per character/game, not just a registry entry. Test old cached revisions declared compatible by runtime. Validate all mandatory gates in section 44 and record exact commit SHA. No pass from mocks alone or emulated devices reported as physical. Failures block activation, not documentation-only updates.
+
+### 42.12. Gradual roster rollout (MIG-17)
+
+Pilot Helia for V15→V16 and at least one representative actually active V14 character for direct V14→V16 (choose from registry and report why; do not assume all V14 assets active). Validate both paths independently before broad rollout. Then accepted Ersel/Darya baselines, winged/cape/companion/asymmetric examples, small batches of remaining characters by capability and risk. Per-character/per-game opt-in/flag, rollback target and performance observation; never globally flip all versions. Stop rollout on critical failure, revert only affected activation and preserve remaining roster. Existing V14/V15 characters remain playable until their own V16 accepted. No forced V14→V15 bridge. Track inventory, migration wave, dependency, gate status, owner/evidence and next action; don't claim full roster migrated from a single pilot. Retire a legacy version only after separate explicit approval, all supported clients migrated, retention/rollback needs resolved and regression evidence; this prompt does not authorize deletion.
+
+### 42.13. Acceptance records, schema and deliverables (MIG-18)
+
+Use existing contracts or equivalent additive records, not redundant files when a shared schema exists. Suggested logical artifacts: character_migration_manifest_v16.json, character_legacy_inventory_v16.json, character_version_resolution_v16.json, character_rollback_descriptor_v16.json, character_migration_qa_v16.json, migration coverage matrix, before/after previews, cache/rollback drill evidence and migration report. Store non-runtime evidence separately. Fields: stable ID, source active versions per game/pack, source revision/hash, target candidate revision, base SHA, reference hashes, detection evidence, immutable inventory, native→canonical schema mapping, state/phase mapping, scale/pivot calibration, six variant results, game/device/cache/physics tests, rollback target and rehearsal, feature flags, stage/activation state, evidence paths and commit SHA. Validate against JSON Schema and real paths. CLI (adapt naming to existing scripts): character:migrate-v14, character:migrate-v15, character:migrate --from=auto --to=16, character:migration-check, character:rollback --dry-run, character:rollback --to=recorded-previous. Dry-run non-mutating; repeatable planning, no unsafe defaults. Actual rollback must honor approved scope.
+
+### 42.14. Mandatory 18-item acceptance ledger
+
+| ID | Requirement | Priority | Minimum acceptance evidence |
+|---|---|---|---|
+| MIG-01 | Auto-detect V14/V15/V16 | Critical | Registry + runtime + atlas proof; MT-01/02 |
+| MIG-02 | Direct V14→V16 | Critical | No V15 prerequisite; generated/validated V16 and MT-06 |
+| MIG-03 | Preserve original V14 assets | Critical | Inventory hashes and MT-03 |
+| MIG-04 | Dedicated V14 legacy adapter | Critical | Read-only adapter and MT-04 |
+| MIG-05 | Three-version resolver | Critical | Version/revision selection and MT-05/07 |
+| MIG-06 | Exact per-character rollback | Critical | Rollback descriptor and actual MT-08/15 drill |
+| MIG-07 | Manifest conversion | Critical | Canonical schema, semantic mapping and MT-04 |
+| MIG-08 | Pivot and body-scale alignment | Critical | Landmark/pivot evidence and MT-09/10 |
+| MIG-09 | Frames/states/phase conversion | Critical | Coverage/alias/timing map and MT-09 |
+| MIG-10 | Preserve ID and saved selection | Critical | MT-12 and persistence evidence |
+| MIG-11 | Simultaneous V14/V15/V16 | Critical | MT-05/16/19 |
+| MIG-12 | Cache and Service Worker migration | Critical | MT-14/15/16 |
+| MIG-13 | Six independent quality tests | High | MT-10 for all six |
+| MIG-14 | V14/V15/V16 visual comparison | High | Before/after and valid N/A for absent V15 |
+| MIG-15 | All-game regression | Critical | MT-11/17/19 and actual game matrix |
+| MIG-16 | Competitive fairness | Critical | MT-13/18, physics and score parity |
+| MIG-17 | Gradual roster migration | High | Two independent pilots, rollout ledger, MT-19 |
+| MIG-18 | Independent migration acceptance report | Critical | Complete signed-off evidence/status per path and revision |
+
+All 18 are required for the applicable migration scope, including High items; no critical defect, unexplained N/A or missing mandatory test is accepted. Status per item: NOT_STARTED, IN_PROGRESS, IMPLEMENTED, TESTED, BLOCKED, ACCEPTED, N/A with reason. Distinguish design documented from runtime implemented and tested. A document commit alone must never mark MIG items ACCEPTED. Report separate outcomes for V14→V16, V15→V16, V16 revisions, mixed packs and new characters; no evidence borrowing across paths.
 
 ## 43. QUALITY SCORING
 
@@ -300,7 +476,7 @@ Legacy assets، ID، selection/save/profile/score، بازی و cache حفظ ش�
 
 ## 44. RELEASE GATES
 
-Missing required frames/references/invalid regions/manifest errors/critical artistic, animation, gameplay defects/unauthorized identity or scale changes/known critical regressions = 0. Required coverage/schema/CI = 100%. True alpha valid؛ selection، required games، V15 compatibility (or justified N/A)، artistic/runtime reviews، required physical devices و performance passed. تعریف required از coverage matrix قبل از تولید. هر gate دارای test command، evidence، SHA، تاریخ و status. شکست یا آزمون انجام‌نشده = no production activation.
+Missing required frames/references/invalid regions/manifest errors/critical artistic, animation, gameplay defects/unauthorized identity or scale changes/known critical regressions = 0. Required coverage/schema/CI = 100%. True alpha valid؛ selection، required games، V14/V15/V16 compatibility (or justified N/A), applicable MIG-01 through MIG-18 accepted، artistic/runtime reviews، required physical devices و performance passed. تعریف required از coverage matrix قبل از تولید. هر gate دارای test command، evidence، SHA، تاریخ و status. شکست یا آزمون انجام‌نشده = no production activation.
 
 ## 45. PRESENTATION BOARD
 
@@ -312,15 +488,15 @@ DEMIAN CHARACTER SYSTEM V16 ULTIMATE؛ نام FA/EN، portrait تمام‌قد،
 
 01 Original Reference Archive; 02 Identity Contract; 03 High-resolution Master Portrait; 04 Face Reference; 05 Hair Reference; 06 Clothing Reference; 07 Palette; 08 Eight-direction Identity Sheet; 09 Idle Pack; 10 Walk Pack; 11 Run Pack; 12 Sprint Pack; 13 Jump Pack; 14 Landing Pack; 15 Crouch; 16 Crawl; 17 Slide; 18 Dash/Dodge; 19 Open World; 20 Dino Run; 21 Fighting; 22 Platformer; 23 Game-specific; 24 Wings; 25 Cape; 26 Companion; 27 Accessories; 28 Equipment; 29 Social Emote; 30 Cafe Interaction; 31 UI Portrait; 32 Character Card; 33 Independent FX; 34 Audio Event Metadata; 35 Individual Transparent Master Frames; 36 Source Sheets; 37 Runtime Atlases; 38 Desktop; 39 Mobile; 40 Compact; 41 Runtime; 42 Lite; 43 Detail; 44 Capability Manifest; 45 Animation Manifest; 46 Motion Profile; 47 Combat Frame Data; 48 Collision Profile; 49 Attachment Profile; 50 Asset Integrity Manifest; 51 Game Compatibility Matrix; 52 Animated Previews; 53 Before/After; 54 Artistic QA; 55 Animation QA; 56 Technical QA; 57 Gameplay QA; 58 Performance Benchmark; 59 PWA Acceptance; 60 Device Acceptance; 61 Regression Report; 62 Presentation Board; 63 Production Readiness; 64 Commit Evidence; 65 CI Evidence.
 
-برای هر خروجی path، hash، status و evidence ثبت کن. خروجی تولیدنشده Pending/Blocked، نه Delivered.
+برای هر خروجی path، hash، status و evidence ثبت کن. برای migration، مدارک تکمیلی بخش 42.13 و ledger هجده‌گانه الزامی‌اند؛ 65 دسته اصلی همچنان حفظ می‌شوند. خروجی تولیدنشده Pending/Blocked، نه Delivered.
 
 ## 47. DOCUMENTATION
 
-در docs: identity/reference/design decisions، coverage، motion، game compatibility، capabilities، directory/atlas/naming، contracts/physics، budgets، provenance، known issues، tests، score/status، migration/rollback. FA RTL و EN LTR؛ توضیح معماری در docs، بدون کامنت غیرضروری در کد. roadmap 30 فازی DCS16-01 تا DCS16-30 (audit، contracts، identity/scale، state machine، pipeline، world، runner، fighting، frame data، platformer، wings، cape، companion، accessories، emotes، variants، preview، QA، CI، Helia pilot، Ersel، Darya، winged reference، cape reference، roster migration، optimization، physical QA، regression، docs، release) با وضعیت و SHA واقعی ثبت شود.
+در docs: identity/reference/design decisions، coverage، motion، game compatibility، capabilities، directory/atlas/naming، contracts/physics، budgets، provenance، known issues، tests، score/status، migration/rollback و گزارش مستقل V14→V16/V15→V16 و mixed-version طبق بخش 42. FA RTL و EN LTR؛ توضیح معماری در docs، بدون کامنت غیرضروری در کد. roadmap 30 فازی DCS16-01 تا DCS16-30 (audit، contracts، identity/scale، state machine، pipeline، world، runner، fighting، frame data، platformer، wings، cape، companion، accessories، emotes، variants، preview، QA، CI، Helia pilot، Ersel، Darya، winged reference، cape reference، roster migration، optimization، physical QA، regression، docs، release) با وضعیت و SHA واقعی ثبت شود.
 
 ## 48. GITHUB COMMIT & MAIN INTEGRATION
 
-main/SHA مبنا، branch کاری، حفظ legacy، تولید و validation، registry، all-game integration، build/tests/artistic QA/regression، commit، CI SHA-specific، ادغام طبق branch rules و re-fetch main. اگر دسترسی یا approval/check نیست PR ایجاد کن و وضعیت را دقیق اعلام کن. هیچ force push/hard reset؛ هیچ secret یا تصویر مرجع خصوصی را منتشر نکن. فقط scope شخصیت درخواستی؛ refactor مشترک ضروری با تست کل roster. Commit titles:
+main/SHA مبنا، branch کاری، حفظ legacy V14/V15/V16 و rollout/rollback طبق بخش 42، تولید و validation، registry، all-game integration، build/tests/artistic QA/regression، commit، CI SHA-specific، ادغام طبق branch rules و re-fetch main. اگر دسترسی یا approval/check نیست PR ایجاد کن و وضعیت را دقیق اعلام کن. هیچ force push/hard reset؛ هیچ secret یا تصویر مرجع خصوصی را منتشر نکن. فقط scope شخصیت درخواستی؛ refactor مشترک ضروری با تست کل roster. Commit titles:
 
 - feat(characters): introduce [slug] with DCS V16 Ultimate animation packs
 - feat(characters): redesign [slug] using DCS V16 Ultimate
@@ -329,11 +505,11 @@ main/SHA مبنا، branch کاری، حفظ legacy، تولید و validation،
 
 ## 49. FINAL EXECUTION REPORT
 
-فارسی، با نام/slug/operation/version/base SHA، identity/capabilities، packs، target/generated/valid/remaining per state و direction، تعداد state/logical/unique/authored/AI/mirrored/interpolated/shared/hold frames، atlas count و sizes/memory/variants، وضعیت هر بازی، artistic/animation/technical/gameplay/performance/PWA/physical device/regression tests، score و gates، solved/remaining/blockers، changed files، commit/PR/CI/main verification، production readiness و next step. GENERATED ≠ VALIDATED ≠ INTEGRATED ≠ ACCEPTED. برای هر ادعا evidence و لینک واقعی. هیچ تست یا نتیجه ساختگی.
+فارسی، با نام/slug/operation/version/base SHA، identity/capabilities، detected source version per game/pack، migration path، inventory hash، rollback descriptor/drill، MIG-01..MIG-18 statuses، packs، target/generated/valid/remaining per state و direction، تعداد state/logical/unique/authored/AI/mirrored/interpolated/shared/hold frames، atlas count و sizes/memory/variants، وضعیت هر بازی، artistic/animation/technical/gameplay/performance/PWA/physical device/regression tests، score و gates، solved/remaining/blockers، changed files، commit/PR/CI/main verification، production readiness و next step. GENERATED ≠ VALIDATED ≠ INTEGRATED ≠ ACCEPTED. برای هر ادعا evidence و لینک واقعی. هیچ تست یا نتیجه ساختگی.
 
 ## 50. FINAL MASTER EXECUTION COMMAND
 
-اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن. اول discovery/identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
+اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
 
 </div>
 
