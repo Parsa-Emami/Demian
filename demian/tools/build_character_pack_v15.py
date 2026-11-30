@@ -267,6 +267,12 @@ def load_world_art(source, layout):
                 rect = (col * cell, row * cell, (col + 1) * cell, (row + 1) * cell)
                 keyframes[world_name(pose, direction)] = image.crop(rect).convert('RGBA')
 
+    turn_and_win = layout.get('turn_and_win')
+    if turn_and_win:
+        rear, victory = sprite_cells(source, turn_and_win, cell, 2, 1)
+        keyframes[world_name('idle', 'ne')] = rear
+        keyframes[world_name('idle', 'nw')] = rear.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+
     cats = separate_darya_world_art(keyframes, layout) if 'companion_motion' in layout else {}
     load_crawl_art(source, layout, keyframes)
     motion = layout.get('world_motion')
@@ -311,6 +317,10 @@ def load_world_art(source, layout):
                 add(name + '-mid', aligned_tween(first, second, 1 / 3))
                 add(name + '-exit', aligned_tween(first, second, 2 / 3))
                 sparse[world_name(name + '-exit', direction)] = world_name(name + '-mid', direction)
+    if turn_and_win:
+        keyframes[world_name('victory', 's')] = victory
+        keyframes[world_name('victory-raise', 's')] = aligned_tween(
+            keyframes[world_name('idle', 's')], victory, .5)
     return keyframes, sparse, cats
 
 
@@ -612,6 +622,14 @@ def build(slug):
     animations = world_animations(layout['directions'], revised_slide='world_motion' in layout)
     runner_aliases = {}
     if slug == 'helia':
+        if 'turn_and_win' in layout:
+            raise_arm = world_name('victory-raise', 's')
+            victory = world_name('victory', 's')
+            idle = world_name('idle', 's')
+            animations['celebrate']['framesByDirection']['s'] = [
+                idle, raise_arm, victory, victory, victory, raise_arm, idle]
+            animations['win']['framesByDirection']['s'] = [
+                raise_arm, victory, victory, raise_arm, idle]
         runner_art, side = build_helia_side_art(source, layout, animations)
         art.update(runner_art)
         templates = dict.fromkeys(VARIANTS, helia_atlas_settings(directory, layout, art))
@@ -643,6 +661,7 @@ def build(slug):
         'directions': layout['directions'],
         **({'side_view_previous_art': 'V14'} if slug != 'helia' else {
             'world_motion_source': layout['world_motion']['source'], 'runner_clips': layout['runner_clips'],
+            **({'turn_and_win_source': layout['turn_and_win']['source']} if 'turn_and_win' in layout else {}),
             'side_view_action_source': layout['runner_actions']['source'],
             'side_view_run_source': layout['runner_gait']['source'],
         }),

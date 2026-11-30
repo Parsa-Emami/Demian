@@ -428,8 +428,26 @@ try {
                 assert.ok(worldAirDraw.frames.some(frame => frame.endsWith(`_${pose}`)), pose);
             }
         }
+        let heliaReferenceDraw;
+        if (character === 'helia') {
+            await watchAtlasDraws(page, 'open-world', ['idle', 'celebrate']);
+            for (const [direction, keys] of [['ne', ['d', 'w']], ['nw', ['a', 'w']], ['s', ['s']]]) {
+                for (const key of keys) await page.keyboard.down(key);
+                await page.waitForFunction(direction => {
+                    const actor = window.demianGameApplication.characterManager.activeEntity;
+                    return actor.state === 'walk' && actor.direction === direction;
+                }, direction);
+                for (const key of keys) await page.keyboard.up(key);
+                await page.waitForFunction(direction => window.atlasDraws.seen.has(`world_${direction}_idle`), direction);
+            }
+        }
         await page.keyboard.press('o');
         await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'celebrate');
+        if (character === 'helia') {
+            await page.waitForFunction(() => window.atlasDraws.seen.has('world_s_victory'));
+            heliaReferenceDraw = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(heliaReferenceDraw);
+        }
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
         const games = ['open-world', 'dino-run'];
         const renderedAtlases = { 'open-world': worldDraw, 'dino-run': slideDraw };
@@ -498,7 +516,7 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths, renderedPortraits } : {}),errors,failures});
         await context.close();
         console.log(`${character} browser QA passed: ${width}x${height}`);

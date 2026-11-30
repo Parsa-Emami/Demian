@@ -9,6 +9,14 @@
     "y": 0.94
   },
   "standing_height_ratio": 0.7,
+  "turn_and_win": {
+    "source": "turn-and-win.webp",
+    "sha256": "27214d8eb1d6ed63a5fb74ba63b0a662fa05a41d386bd2951d9705fd8c4b2443",
+    "reference_sha256": "cb54ad17907546410903a3730afb23ec53a9b47ee9bebdd714d994b749eeea97",
+    "generated_with": "OpenAI ImageGen",
+    "generated_strip_sha256": "e1e9094d24a03a4b5d4c7bcb209d8861cf9bc1897fbcb2f65b47efee5ffa1283",
+    "poses": ["world_ne_idle", "world_s_victory"]
+  },
   "directions": [
     "s",
     "sw",

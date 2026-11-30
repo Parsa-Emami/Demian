@@ -184,6 +184,25 @@ def validate(slug, variant, cell, target):
             assert abs(len(clip['frames']) / clip['fps'] - expected['frameCount'] / expected['fps']) < 1e-9
             assert all(clip.get(key) == expected.get(key) for key in ('cycleCount', 'loop')), (variant, state)
         source_cell = layout['cell']
+        supplement = layout['turn_and_win']
+        with Image.open(source / supplement['source']) as sheet:
+            assert sheet.size == (source_cell * 2, source_cell)
+            rear = sheet.crop((0, 0, source_cell, source_cell)).convert('RGBA')
+            victory = sheet.crop((source_cell, 0, source_cell * 2, source_cell)).convert('RGBA')
+        replacements = {
+            'world_ne_idle': rear,
+            'world_nw_idle': rear.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
+            'world_s_victory': victory,
+        }
+        for name, keyframe in replacements.items():
+            resized = keyframe.resize((cell, cell), Image.Resampling.LANCZOS)
+            assert pixels[rect(name)] == hashlib.sha256(resized.tobytes()).hexdigest(), (variant, name)
+            assert abs(measures[rect(name)]['ground_offset_cell']) <= .025, (variant, name)
+        for state in ('celebrate', 'win'):
+            chain = world[state]['framesByDirection']['s']
+            assert chain.count('world_s_victory') >= 2 and chain[-1] == 'world_s_idle'
+            assert len({pixels[rect(name)] for name in chain}) >= 3
+        assert 'world_s_victory' not in world['wave']['framesByDirection']['s']
         for filename, poses in (
             (layout['source'], layout['poses']),
             (layout['crawl']['source'], ('crawl-a', 'crawl-b')),
@@ -196,6 +215,8 @@ def validate(slug, variant, cell, target):
                         cell_bounds = (x * source_cell, y * source_cell, (x + 1) * source_cell, (y + 1) * source_cell)
                         keyframe = sheet.crop(cell_bounds).convert('RGBA').resize((cell, cell), Image.Resampling.LANCZOS)
                         name = f'world_{direction}_{pose}'
+                        if name in replacements:
+                            continue
                         assert pixels[rect(name)] == hashlib.sha256(keyframe.tobytes()).hexdigest(), (variant, name)
     if slug == 'darya':
         references = darya_motion_references()
@@ -251,6 +272,9 @@ def validate_character(slug, entry):
     if slug in ('darya', 'helia'):
         for name in ('world_motion', 'runner_actions', 'runner_gait'):
             artwork = layout[name]
+            assert hashlib.sha256((source / artwork['source']).read_bytes()).hexdigest() == artwork['sha256']
+        if slug == 'helia':
+            artwork = layout['turn_and_win']
             assert hashlib.sha256((source / artwork['source']).read_bytes()).hexdigest() == artwork['sha256']
     elif slug == 'uzudi':
         slide_source = layout['world_slide']

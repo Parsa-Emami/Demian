@@ -203,24 +203,24 @@
         "open-world": {
           "slug": "helia",
           "version": 15,
-          "revision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
-          "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
+          "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+          "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
           "frames": [
-            "world_e_walk-pass-b-exit",
-            "world_se_walk-pass-b-exit",
+            "world_e_walk-a",
             "world_se_walk-a",
-            "world_s_walk-a",
+            "world_se_walk-a-exit",
             "world_s_walk-a-exit",
-            "world_sw_walk-a-exit",
-            "world_w_walk-a-exit",
-            "world_w_walk-pass-a",
-            "world_nw_walk-pass-a",
+            "world_s_walk-pass-a",
+            "world_sw_walk-pass-a",
+            "world_sw_walk-pass-a-exit",
+            "world_w_walk-pass-a-exit",
             "world_nw_walk-pass-a-exit",
-            "world_n_walk-pass-a-exit",
+            "world_nw_walk-b",
             "world_n_walk-b",
-            "world_ne_walk-b",
+            "world_n_walk-b-exit",
+            "world_e_walk-b-exit",
             "world_ne_walk-b-exit",
-            "world_n_walk-b-exit"
+            "world_ne_walk-pass-b"
           ]
         },
         "dino-run": {
@@ -242,8 +242,8 @@
         "after-hours": {
           "slug": "helia",
           "version": 15,
-          "revision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
-          "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
+          "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+          "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
@@ -255,8 +255,8 @@
         "cafe-rush": {
           "slug": "helia",
           "version": 15,
-          "revision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
-          "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
+          "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+          "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
@@ -279,24 +279,32 @@
       "crawlDraw": {
         "slug": "helia",
         "version": 15,
-        "revision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
-        "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
+        "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+        "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
         "frames": [
+          "world_e_crawl-a",
           "world_e_crawl-b",
+          "world_se_crawl-a",
           "world_se_crawl-b",
+          "world_s_crawl-a",
           "world_s_crawl-b",
+          "world_sw_crawl-a",
           "world_sw_crawl-b",
+          "world_w_crawl-a",
           "world_w_crawl-b",
+          "world_nw_crawl-a",
           "world_nw_crawl-b",
+          "world_n_crawl-a",
           "world_n_crawl-b",
+          "world_ne_crawl-a",
           "world_ne_crawl-b"
         ]
       },
       "worldSlideDraw": {
         "slug": "helia",
         "version": 15,
-        "revision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
-        "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
+        "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+        "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
         "frames": [
           "world_e_impact",
           "world_e_slide-glide",
@@ -306,8 +314,8 @@
       "worldAirDraw": {
         "slug": "helia",
         "version": 15,
-        "revision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
-        "textureRevision": "39d7a86c12439f60340ccb230b06519654c4179ab8f7a1d5b3f0b9737a37ba8c",
+        "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+        "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
         "frames": [
           "world_e_impact",
           "world_e_launch",
@@ -327,6 +335,19 @@
         "frames": [
           "side_idle_e_000",
           "side_run_e_000"
+        ]
+      },
+      "heliaReferenceDraw": {
+        "slug": "helia",
+        "version": 15,
+        "revision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+        "textureRevision": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+        "frames": [
+          "world_ne_idle",
+          "world_nw_idle",
+          "world_s_idle",
+          "world_s_victory-raise",
+          "world_s_victory"
         ]
       },
       "rosterPairWidths": [
@@ -496,8 +517,7 @@
           "side_jump_e_002",
           "side_fall_e_000",
           "side_fall_e_001",
-          "side_land_e_000",
-          "side_land_e_001"
+          "side_land_e_000"
         ]
       },
       "walkScale": {
@@ -551,8 +571,8 @@
         "open-world": {
           "slug": "helia",
           "version": 15,
-          "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
-          "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
+          "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+          "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
           "frames": [
             "world_e_walk-a",
             "world_se_walk-a",
@@ -563,7 +583,6 @@
             "world_sw_walk-pass-a-mid",
             "world_w_walk-pass-a-mid",
             "world_w_walk-pass-a-exit",
-            "world_nw_walk-pass-a-exit",
             "world_nw_walk-b",
             "world_nw_walk-b-mid",
             "world_n_walk-b-mid",
@@ -591,8 +610,8 @@
         "after-hours": {
           "slug": "helia",
           "version": 15,
-          "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
-          "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
+          "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+          "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
@@ -600,15 +619,14 @@
             "world_e_walk-a-exit",
             "world_e_walk-pass-a",
             "world_e_walk-pass-a-mid",
-            "world_e_walk-pass-a-exit",
             "world_e_idle"
           ]
         },
         "cafe-rush": {
           "slug": "helia",
           "version": 15,
-          "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
-          "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
+          "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+          "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
           "frames": [
             "world_n_idle",
             "world_e_walk-a",
@@ -634,32 +652,31 @@
       "crawlDraw": {
         "slug": "helia",
         "version": 15,
-        "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
-        "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
+        "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+        "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
         "frames": [
-          "world_e_crawl-a",
-          "world_e_crawl-b",
-          "world_se_crawl-a",
-          "world_se_crawl-b",
-          "world_s_crawl-a",
-          "world_s_crawl-b",
-          "world_sw_crawl-a",
-          "world_sw_crawl-b",
-          "world_w_crawl-a",
-          "world_w_crawl-b",
-          "world_nw_crawl-a",
-          "world_nw_crawl-b",
-          "world_n_crawl-a",
-          "world_n_crawl-b",
           "world_ne_crawl-a",
-          "world_ne_crawl-b"
+          "world_e_crawl-a",
+          "world_e_crawl-a-mid",
+          "world_se_crawl-a",
+          "world_se_crawl-a-mid",
+          "world_s_crawl-a",
+          "world_s_crawl-a-mid",
+          "world_sw_crawl-a",
+          "world_sw_crawl-a-mid",
+          "world_w_crawl-a",
+          "world_w_crawl-a-mid",
+          "world_nw_crawl-a",
+          "world_nw_crawl-a-mid",
+          "world_n_crawl-a",
+          "world_ne_crawl-a-mid"
         ]
       },
       "worldSlideDraw": {
         "slug": "helia",
         "version": 15,
-        "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
-        "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
+        "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+        "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
         "frames": [
           "world_ne_impact",
           "world_ne_slide-glide",
@@ -669,8 +686,8 @@
       "worldAirDraw": {
         "slug": "helia",
         "version": 15,
-        "revision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
-        "textureRevision": "a43c39a1f192b5abf7ab2325ead3fb734aa5ba9e95c007decaea1797b56931c6",
+        "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+        "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
         "frames": [
           "world_ne_impact",
           "world_ne_launch",
@@ -680,6 +697,19 @@
           "world_ne_recover",
           "world_ne_breath",
           "world_ne_idle"
+        ]
+      },
+      "heliaReferenceDraw": {
+        "slug": "helia",
+        "version": 15,
+        "revision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+        "textureRevision": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+        "frames": [
+          "world_ne_idle",
+          "world_nw_idle",
+          "world_s_idle",
+          "world_s_victory-raise",
+          "world_s_victory"
         ]
       },
       "rosterPairWidths": [

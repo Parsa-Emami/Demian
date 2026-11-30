@@ -69,6 +69,7 @@
       "loop": false
     }
   },
+  "turn_and_win_source": "turn-and-win.webp",
   "side_view_action_source": "runner-actions.webp",
   "side_view_run_source": "runner-gait.webp",
   "crawl_source": "crawl.webp",
