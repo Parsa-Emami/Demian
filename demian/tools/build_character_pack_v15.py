@@ -645,6 +645,7 @@ def build(slug):
             'world_motion_source': layout['world_motion']['source'], 'runner_clips': layout['runner_clips'],
             'side_view_action_source': layout['runner_actions']['source'],
             'side_view_run_source': layout['runner_gait']['source'],
+            'motion_references': layout['motion_references'],
         }),
         'crawl_source': layout['crawl']['source'],
         **({'world_slide_source': layout['world_slide']['source']} if 'world_slide' in layout else {}),

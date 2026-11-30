@@ -16,61 +16,66 @@
   "runner_clips": {
     "idle": {
       "frameCount": 5,
-      "fps": 4,
+      "fps": 3.0,
       "loop": true
     },
     "walk": {
       "frameCount": 8,
-      "fps": 10,
+      "fps": 9.0,
       "loop": true,
       "cycleCount": 1
     },
     "run": {
       "frameCount": 32,
-      "fps": 40,
+      "fps": 38.4,
       "loop": true,
       "cycleCount": 1
     },
     "sprint": {
       "frameCount": 32,
-      "fps": 46,
+      "fps": 44.8,
       "loop": true,
       "cycleCount": 1,
       "sharedFrameSource": "run"
     },
     "takeoff": {
       "frameCount": 3,
-      "fps": 18,
+      "fps": 18.0,
       "loop": false
     },
     "jump": {
       "frameCount": 4,
-      "fps": 16,
+      "fps": 16.0,
       "loop": false
     },
     "fall": {
       "frameCount": 3,
-      "fps": 12,
+      "fps": 12.0,
       "loop": false
     },
     "land": {
       "frameCount": 4,
-      "fps": 25,
+      "fps": 25.0,
       "loop": false
     },
     "slide": {
       "frameCount": 8,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "crouch": {
       "frameCount": 1,
-      "fps": 1,
+      "fps": 1.0,
       "loop": false
     }
   },
   "side_view_action_source": "runner-actions.webp",
   "side_view_run_source": "runner-gait.webp",
+  "motion_references": [
+    "mohana",
+    "zohre",
+    "kiana"
+  ],
   "crawl_source": "crawl.webp",
   "states": {
     "idle": {

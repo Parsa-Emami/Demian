@@ -2,11 +2,13 @@
   "character_key": "helia",
   "reference": "../source-v15/poses.webp",
   "invariants": [
-    "brown wavy hair",
+    "short chin-length wavy brown bob with a side-swept fringe",
     "brown eyes",
-    "black short-sleeve top",
-    "black wide trousers",
-    "dark shoes"
+    "black long-sleeve button-front henley",
+    "silver pendant on a dark cord",
+    "silver rectangular belt buckle",
+    "wide charcoal trousers",
+    "chunky black shoes"
   ],
   "pack_version": 15
 }

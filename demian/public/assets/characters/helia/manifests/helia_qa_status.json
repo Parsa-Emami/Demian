@@ -12,16 +12,19 @@
     "runner_jump_and_slide": "passed",
     "mobile_offline_runner": "passed",
     "games_started_per_viewport": 7,
-    "independent_character_build": "passed",
     "exclusive_world_source_poses": 144,
     "exclusive_runner_source_poses": 24,
-    "own_runner_timing": "passed",
     "animated_atlas_games_per_viewport": 4,
     "full_body_portrait_games_per_viewport": 3,
     "tiam_same_row_viewport_widths": [
       360,
       390,
       1440
+    ],
+    "runner_cadence_references": [
+      "mohana",
+      "zohre",
+      "kiana"
     ]
   },
   "browser": {

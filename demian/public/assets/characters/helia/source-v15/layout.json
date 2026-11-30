@@ -2,7 +2,7 @@
   "character": "helia",
   "version": 15,
   "source": "poses.webp",
-  "source_sha256": "3ec6c3b975707ba96572a0e9f3d3eb333e01f0eaae76562c3176c86d5cbf37d7",
+  "source_sha256": "d7f58b575c919a6058d2558472a4003efdb2e6813118281296543e3194d77d95",
   "cell": 160,
   "pivot": {
     "x": 0.5,
@@ -37,11 +37,11 @@
   ],
   "crawl": {
     "source": "crawl.webp",
-    "sha256": "54b82858d90b01ee5986ce2bccc69231c2a6d7563332d08cc764f2ae40851632"
+    "sha256": "dfba24274d76a9e3491e46c8a30214befb50f9295d20d1d294c3cfdda94978c4"
   },
   "world_motion": {
     "source": "slide.webp",
-    "sha256": "b40adf51bf075bb05c90f999cf20e5cbe0ccad291757634a715bfd7d75bf9046",
+    "sha256": "18c6ce4c5b063d329100366d0570c9af5a8fa41eddda3b4129828c8c6bbfe438",
     "poses": [
       "slide-glide",
       "slide-extend"
@@ -49,7 +49,7 @@
   },
   "runner_actions": {
     "source": "runner-actions.webp",
-    "sha256": "b26283e2c923b96898e1d35da6c703854d0cb2c7f1e2a2a0d7758009166be7cf",
+    "sha256": "7d914efc019efdec34b753382fddff5a8bb0a08ca6cf31202af3c2c1aa18c3d1",
     "cell": 96,
     "head_height": 30,
     "poses": [
@@ -73,66 +73,52 @@
   },
   "runner_gait": {
     "source": "runner-gait.webp",
-    "sha256": "4827a75f887e57d5045ac7f5243f6edf90ce1513efa3fd25347f407dbce4dae1"
+    "sha256": "57cce2c22c45e854a4f6039bf18991ecd44f44092dc1a2628d6a9b1fd5b29841"
   },
   "provenance": {
-    "source": "Sprite sheets in the Helia design conversation supplied with the implementation request",
+    "source": "Owner-provided Helia Retro Pixel Character Sheet",
     "generated_with": "OpenAI ImageGen",
     "inputs": {
-      "runner-actions": {
-        "sha256": "a5fb5f41e11cd9e75b00c8e75db5239fa3f35f83b4df1f56400881f6bcf6a4af",
+      "owner-reference": {
+        "sha256": "0e67924383e4c81ce9b00123ba6f32247aa3cb683af69d7a901d9abdad7c9d8c",
+        "size": [
+          1448,
+          1086
+        ]
+      },
+      "turnaround": {
+        "sha256": "2babdf713eb8be6a499d38bb5d98056ee854235247c67f333ac4b7608a613c70",
         "size": [
           1254,
           1254
         ]
       },
-      "turnaround": {
-        "sha256": "7d3eabb1c49f1d3c4e60db8d819d1db37138bc28ff51e7137214a2aaa827efd9",
+      "runner-actions": {
+        "sha256": "9e58a7c1e84baed8422c19f10333600fc9f11856b988f531b3328db391bab6e9",
         "size": [
-          1536,
-          1024
+          1254,
+          1254
         ]
       },
-      "runner-gait": {
-        "sha256": "7c5330fc0d5fe28396936b957e3db25ff1625c3266736c3afa38b3920a520ff4",
+      "world": {
+        "sha256": "63ce6148c7ea5640eae509e04310edf5f826148439640c51c92449c8c9efc4d5",
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "gait": {
+        "sha256": "0954fb111cb28a3f7ec045c3bef3be2272be72ba1ae514f8d75f1a1277a5143d",
         "size": [
           1774,
           887
         ]
       },
       "walk": {
-        "sha256": "96932d8282f26e6984187a45de4a7d549924a01eb2184a9835281c646c319ba0",
+        "sha256": "476a22fd9a61051e6f1b6ef31f8e9874282e5103841535492d72de6f2b4b7bb0",
         "size": [
-          1402,
-          1122
-        ]
-      },
-      "wave": {
-        "sha256": "9691f31cf6f4ecaf44a1f863e4ba8cdf654419ea74c2914d7bd7c9232e5a66a5",
-        "size": [
-          1536,
-          1024
-        ]
-      },
-      "run": {
-        "sha256": "23c398bed80bed6b139bcd908a30ecd8eb39dae04ecaa0dfc42298dac5eb86ce",
-        "size": [
-          1402,
-          1122
-        ]
-      },
-      "slide-and-crawl": {
-        "sha256": "534b05e1cf10879de2c44ecc2ece104bfa9f820cf5cfba34c5847d367784b718",
-        "size": [
-          1402,
-          1122
-        ]
-      },
-      "air": {
-        "sha256": "1bd847b0f64d7374d73a0257f816dd0e6caee8826d1161069074b467020d591e",
-        "size": [
-          1402,
-          1122
+          1254,
+          1254
         ]
       }
     },
@@ -141,64 +127,69 @@
       "w",
       "nw"
     ],
-    "normalization": "Remove disconnected alpha debris, uniformly resize each pose, align standing and action silhouettes to the shared ground pivot, and mirror the three left-facing world views.",
+    "normalization": "Remove matte fringes and disconnected alpha, normalize pivots and proportions, and map colours to a shared warm palette. Preserve Helia-authored directional motion where needed, repainting clothes and cuffs to match the updated model.",
     "character_art": "helia"
   },
   "display_name": "HELIA / هلیا",
   "runner_clips": {
     "idle": {
       "frameCount": 5,
-      "fps": 4,
+      "fps": 3.0,
       "loop": true
     },
     "walk": {
       "frameCount": 8,
-      "fps": 10,
+      "fps": 9.0,
       "loop": true,
       "cycleCount": 1
     },
     "run": {
       "frameCount": 32,
-      "fps": 40,
+      "fps": 38.4,
       "loop": true,
       "cycleCount": 1
     },
     "sprint": {
       "frameCount": 32,
-      "fps": 46,
+      "fps": 44.8,
       "loop": true,
       "cycleCount": 1,
       "sharedFrameSource": "run"
     },
     "takeoff": {
       "frameCount": 3,
-      "fps": 18,
+      "fps": 18.0,
       "loop": false
     },
     "jump": {
       "frameCount": 4,
-      "fps": 16,
+      "fps": 16.0,
       "loop": false
     },
     "fall": {
       "frameCount": 3,
-      "fps": 12,
+      "fps": 12.0,
       "loop": false
     },
     "land": {
       "frameCount": 4,
-      "fps": 25,
+      "fps": 25.0,
       "loop": false
     },
     "slide": {
       "frameCount": 8,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "crouch": {
       "frameCount": 1,
-      "fps": 1,
+      "fps": 1.0,
       "loop": false
     }
-  }
+  },
+  "motion_references": [
+    "mohana",
+    "zohre",
+    "kiana"
+  ]
 }

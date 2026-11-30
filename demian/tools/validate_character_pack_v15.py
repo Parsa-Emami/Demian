@@ -33,7 +33,11 @@ def names(clip):
 def darya_motion_references():
     layout = load(ROOT / 'darya/source-v15/layout.json')
     assert tuple(layout['motion_references']) == ('mohana', 'zohre', 'kiana', 'mobina')
-    return [load(ROOT / slug / f'{slug}-atlas-v14-mobile.json') for slug in layout['motion_references']]
+    return motion_reference_atlases(layout['motion_references'])
+
+
+def motion_reference_atlases(slugs):
+    return [load(ROOT / slug / f'{slug}-atlas-v14-mobile.json') for slug in slugs]
 
 
 def validate_reference_cadence(state, clip, references):
@@ -175,6 +179,8 @@ def validate(slug, variant, cell, target):
     if slug == 'helia':
         source = directory / 'source-v15'
         layout = load(source / 'layout.json')
+        assert tuple(layout['motion_references']) == ('mohana', 'zohre', 'kiana')
+        references = motion_reference_atlases(layout['motion_references'])
         profile = load(directory / 'manifests/helia_motion_profile.json')
         assert atlas['motion']['locomotionProfile'] == profile['locomotion_profile']
         assert profile['locomotion_profile']['referenceCharacter'] is None
@@ -183,6 +189,7 @@ def validate(slug, variant, cell, target):
             assert len(clip['frames']) == (12 if state in ('run', 'sprint') else expected['frameCount'])
             assert abs(len(clip['frames']) / clip['fps'] - expected['frameCount'] / expected['fps']) < 1e-9
             assert all(clip.get(key) == expected.get(key) for key in ('cycleCount', 'loop')), (variant, state)
+            validate_reference_cadence(state, clip, references)
         source_cell = layout['cell']
         for filename, poses in (
             (layout['source'], layout['poses']),
@@ -273,7 +280,8 @@ def validate_dino_run_pack(slug):
     reference_slug = 'helia' if slug == 'helia' else 'arsal'
     reference = load(ROOT / reference_slug / f'{reference_slug}-atlas-v15-mobile.json')
     references = darya_motion_references() if slug == 'darya' else None
-    helia_timing = load(directory.parent / 'source-v15/layout.json')['runner_clips'] if slug == 'helia' else None
+    helia_layout = load(directory.parent / 'source-v15/layout.json') if slug == 'helia' else None
+    helia_references = motion_reference_atlases(helia_layout['motion_references']) if helia_layout else None
     meta, clips = atlas['meta'], atlas['animations']
     sprite = directory / 'sprites.webp'
     assert (meta['slug'], meta['version'], meta['variant'], meta['image']) == (slug, 15, 'runner', sprite.name)
@@ -315,10 +323,12 @@ def validate_dino_run_pack(slug):
                     assert all(current[key] == expected[key] for key in ('phaseDriver', 'maxStrideHz'))
                     assert current['strideLengths'][state] == expected['strideLengths'][state]
         else:
-            timing = helia_timing[state] if helia_timing else reference['sideViewAnimations'][state]
-            count = timing['frameCount'] if helia_timing else len(timing['frames'])
+            timing = helia_layout['runner_clips'][state] if helia_layout else reference['sideViewAnimations'][state]
+            count = timing['frameCount'] if helia_layout else len(timing['frames'])
             assert len(east) == count
             assert all(clip.get(key) == timing.get(key) for key in ('fps', 'loop', 'cycleCount'))
+            if helia_references:
+                validate_reference_cadence(state, clip, helia_references)
         for right, left in zip(east, west, strict=True):
             assert artwork[right].transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes() == artwork[left].tobytes()
 
@@ -382,7 +392,7 @@ def validate_dino_run_pack(slug):
         heights = [bounds[name][3] - bounds[name][1] for name in clips[state]['frames']]
         assert .96 <= median(heights) / cell / ratio <= 1.05, (slug, state)
     assert artwork[clips['land']['frames'][-1]].tobytes() == artwork[clips['idle']['frames'][0]].tobytes()
-    timing_label = {'darya': 'Mehna, Zohre, Kiana and Mobina', 'helia': 'own authored', 'uzudi': 'Arsal'}[slug]
+    timing_label = {'darya': 'Mehna, Zohre, Kiana and Mobina', 'helia': 'Mehna, Zohre and Kiana', 'uzudi': 'Arsal'}[slug]
     print(f"{slug} Dino Run: {len(clips['run']['frames'])} distinct frames in each direction, "
           f"{timing_label} cadence and low obstacle clearance verified.")
 

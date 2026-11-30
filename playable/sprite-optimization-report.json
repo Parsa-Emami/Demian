@@ -8,9 +8,9 @@
   ],
   "candidates": 81,
   "converted": 74,
-  "inputBytes": 133186736,
-  "outputBytes": 107675786,
-  "savedBytes": 25510950,
+  "inputBytes": 132238866,
+  "outputBytes": 106828920,
+  "savedBytes": 25409946,
   "skippedBytes": 2144878,
   "entries": [
     {
@@ -59,22 +59,22 @@
       "slug": "helia",
       "variant": "lite",
       "format": "webp",
-      "inputBytes": 817166,
-      "outputBytes": 544976
+      "inputBytes": 737316,
+      "outputBytes": 477470
     },
     {
       "slug": "helia",
       "variant": "runtime",
       "format": "webp",
-      "inputBytes": 1957481,
-      "outputBytes": 1529500
+      "inputBytes": 1721433,
+      "outputBytes": 1310164
     },
     {
       "slug": "helia",
       "variant": "detail",
       "format": "webp",
-      "inputBytes": 4439272,
-      "outputBytes": 3349626
+      "inputBytes": 3807300,
+      "outputBytes": 2789602
     },
     {
       "slug": "setayesh",
@@ -581,5 +581,5 @@
       "outputBytes": 668300
     }
   ],
-  "savingsFraction": 0.19154
+  "savingsFraction": 0.19215
 }
