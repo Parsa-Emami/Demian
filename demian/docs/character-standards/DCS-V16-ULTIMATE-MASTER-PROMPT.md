@@ -14,7 +14,7 @@
 
 **تصویر مرجع / Character Reference:** [تصویر پیوست‌شده]
 
-همین دو ورودی کافی‌اند. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
+همین دو ورودی کافی‌اند. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
 
 ## 01. ROLE & PRIMARY MISSION
 
@@ -242,7 +242,7 @@ Character ID/slug/FA/EN/version/identity revision/capabilities، reference paths
 
 ## 33. PREVIEW STUDIO
 
-Development-only: انتخاب character/version/pack/state/direction، side-by-side before/after، playback/pause/frame-step/speed/loop/timeline، FPS/duration، overlays pivot/body root/foot contact/body & visual bounds/hitbox/hurtbox/pushbox/anchors، wing/cape/companion layers، FX toggle، light/dark/alpha، six quality comparison و QA errors. GIF/APNG/WebM یا preview معتبر از فریم واقعی. آخرین فریم به نخستین و انتقال بین stateها بررسی شود. پیش‌نمایش جایگزین اجرای بازی نیست.
+Development-only: انتخاب character/version/pack/state/direction (V14/V15/V16)، side-by-side before/after، playback/pause/frame-step/speed/loop/timeline، FPS/duration، overlays pivot/body root/foot contact/body & visual bounds/hitbox/hurtbox/pushbox/anchors، wing/cape/companion layers، FX toggle، light/dark/alpha، six quality comparison و QA errors. GIF/APNG/WebM یا preview معتبر از فریم واقعی. آخرین فریم به نخستین و انتقال بین stateها بررسی شود. پیش‌نمایش جایگزین اجرای بازی نیست.
 
 ## 34. ALL-GAME INTEGRATION
 
