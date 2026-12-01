@@ -1,0 +1,288 @@
+{
+  "sourceImageSha256": "8214dce7fc021d4904efd7ff9a57996ffe5161c393aea99f74c65cc9c50b2a68",
+  "sheetSha256": "cf1f214e120a774114383b4c9117a04d41498467c620133dde1f8ead468ed95f",
+  "sourceGrid": [
+    4,
+    2
+  ],
+  "sourceOrder": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "sheetOrder": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "alphaThreshold": 128,
+  "cellSize": [
+    160,
+    160
+  ],
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "groundRowExclusive": 150,
+  "commonScale": 0.24034334763948498,
+  "directions": {
+    "s": {
+      "sourceBounds": [
+        122,
+        15,
+        316,
+        481
+      ],
+      "visibleBounds": [
+        56,
+        38,
+        103,
+        150
+      ],
+      "pixelSha256": "d3c44ee4f4ecf210aac579cb14613af9fcd8320f3c57d5e4ff6bcc71d9905d2e"
+    },
+    "se": {
+      "sourceBounds": [
+        71,
+        16,
+        261,
+        484
+      ],
+      "visibleBounds": [
+        54,
+        38,
+        100,
+        150
+      ],
+      "pixelSha256": "c859fbc7be22fdcc911dc11096482ac4ab78b5c4d562fe8431c5544b8131a050"
+    },
+    "e": {
+      "sourceBounds": [
+        79,
+        19,
+        264,
+        484
+      ],
+      "visibleBounds": [
+        54,
+        38,
+        98,
+        150
+      ],
+      "pixelSha256": "1b9d0e0f70ac38be3d75ee1898f0e8e0b2257a250ed435d2a361f28c723e1d0d"
+    },
+    "ne": {
+      "sourceBounds": [
+        105,
+        18,
+        285,
+        484
+      ],
+      "visibleBounds": [
+        58,
+        38,
+        101,
+        150
+      ],
+      "pixelSha256": "93af60db26264e46a503dd3e8c30205a4d75d4b361621f1311583f237172db79"
+    },
+    "n": {
+      "sourceBounds": [
+        122,
+        16,
+        310,
+        484
+      ],
+      "visibleBounds": [
+        58,
+        38,
+        103,
+        150
+      ],
+      "pixelSha256": "879416d4f00d1e045eba42eb0fa2b5a7a6fec346111ef58482be3a2179dd2a75"
+    },
+    "nw": {
+      "sourceBounds": [
+        75,
+        15,
+        267,
+        481
+      ],
+      "visibleBounds": [
+        59,
+        38,
+        105,
+        150
+      ],
+      "pixelSha256": "801254146647e0bdd233d22bcc3de5fee2490f547822c4b40c5f6a1f6ea89685"
+    },
+    "w": {
+      "sourceBounds": [
+        91,
+        15,
+        282,
+        481
+      ],
+      "visibleBounds": [
+        61,
+        38,
+        107,
+        150
+      ],
+      "pixelSha256": "8c673e3aa6cb260562954ee43404719820e8656be7d15ed2186b6a695c4578dc"
+    },
+    "sw": {
+      "sourceBounds": [
+        99,
+        15,
+        301,
+        481
+      ],
+      "visibleBounds": [
+        56,
+        38,
+        105,
+        150
+      ],
+      "pixelSha256": "7e7f47f3b010778979724f226398f516e560ff54a3272f95cc14bb370855aea5"
+    }
+  },
+  "southWalkStudy": {
+    "sourceImageSha256": "9cf16ad9085e16c1c23e02107f785d528dccd0e677448fad6097faac7221785a",
+    "sheetSha256": "c46b80f46eadc9ec99c5cacf75b28d385a8e250d8bec1325e85e5f987a89b4d0",
+    "commonScale": 0.24724061810154527,
+    "frames": {
+      "walk_00": {
+        "sourceBounds": [
+          112,
+          24,
+          292,
+          480
+        ],
+        "visibleBounds": [
+          58,
+          37,
+          103,
+          150
+        ],
+        "pixelSha256": "1d3102a8b6eb5ae6dd257e99a7b1ed14bc213ba558beaf5b605a95cfe3f1cd48"
+      },
+      "walk_01": {
+        "sourceBounds": [
+          112,
+          24,
+          292,
+          478
+        ],
+        "visibleBounds": [
+          58,
+          38,
+          103,
+          150
+        ],
+        "pixelSha256": "fb0cccf6e5096cdeeedb376a0afa1ee22a0298a31f59af9366bb67c08aa908ce"
+      },
+      "walk_02": {
+        "sourceBounds": [
+          112,
+          24,
+          292,
+          476
+        ],
+        "visibleBounds": [
+          58,
+          38,
+          103,
+          150
+        ],
+        "pixelSha256": "2bdabf221cbd8f06a59d887203dc9dcf7b1a1af50571c3a072f7908027fc9252"
+      },
+      "walk_03": {
+        "sourceBounds": [
+          112,
+          24,
+          292,
+          476
+        ],
+        "visibleBounds": [
+          58,
+          38,
+          103,
+          150
+        ],
+        "pixelSha256": "40a19c1fd51d4c52e06386863ba5ec143948ad0eb672246151cc6b56a3a143b5"
+      },
+      "walk_04": {
+        "sourceBounds": [
+          112,
+          25,
+          292,
+          480
+        ],
+        "visibleBounds": [
+          58,
+          38,
+          103,
+          150
+        ],
+        "pixelSha256": "ce1905d54ff2857d4e90302ef83175879935598c38e17a7bc6984417f8b0e0ec"
+      },
+      "walk_05": {
+        "sourceBounds": [
+          112,
+          25,
+          292,
+          480
+        ],
+        "visibleBounds": [
+          58,
+          38,
+          103,
+          150
+        ],
+        "pixelSha256": "f4979a46c641626315138a51a818055a9e87069ca03d6f53ce2a4b1f09e07268"
+      },
+      "walk_06": {
+        "sourceBounds": [
+          112,
+          25,
+          292,
+          477
+        ],
+        "visibleBounds": [
+          58,
+          38,
+          103,
+          150
+        ],
+        "pixelSha256": "d3ec9b297d9f7849e76184575b9c38ae8ad9a719c09bc89f01c4184294d9cb18"
+      },
+      "walk_07": {
+        "sourceBounds": [
+          112,
+          25,
+          292,
+          475
+        ],
+        "visibleBounds": [
+          58,
+          39,
+          103,
+          150
+        ],
+        "pixelSha256": "1b935d501b793e34d0167bf20156187b00c2019ea325abca60584995999c9da5"
+      }
+    }
+  }
+}
