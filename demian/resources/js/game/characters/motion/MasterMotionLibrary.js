@@ -1,5 +1,7 @@
 import contract from '../../../../game/character-motion.json' with { type: 'json' };
 
+import activations from '../../../../game/character-v16-activations.json' with { type: 'json' };
+
 function freeze(value) {
     if (value && typeof value === 'object') {
         Object.values(value).forEach(freeze);
@@ -8,7 +10,21 @@ function freeze(value) {
     return value;
 }
 
-export const MASTER_MOTION = freeze(contract);
+const characters = contract.characters.flatMap(entry => {
+    const revision = Object.hasOwn(activations.characters, entry.slug)
+        ? activations.characters[entry.slug] : null;
+    if (!/^[a-f0-9]{64}$/.test(revision ?? '')) return entry.packVersion ? [entry] : [];
+    const manifests = `assets/characters/${entry.slug}/manifests`;
+    return [{
+        ...entry,
+        packVersion: 16,
+        identityContract: `${manifests}/${entry.slug}_identity_contract_v16.json`,
+        assetManifest: `${manifests}/character_manifest_v4-v16.json`,
+        v16Revision: revision,
+    }];
+});
+
+export const MASTER_MOTION = freeze({ ...contract, characters });
 export const MOTION_CHARACTERS = MASTER_MOTION.characters;
 export const MOTION_SAMPLES = MASTER_MOTION.samples;
 export const MOTION_BONES = freeze([

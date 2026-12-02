@@ -12,6 +12,9 @@ import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
 const root = resolve(import.meta.dirname, '..');
+execFileSync(process.env.DEMIAN_PYTHON_BIN || 'python3', ['tools/character_v16.py', 'release'], {
+    cwd: root, stdio: 'inherit',
+});
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';

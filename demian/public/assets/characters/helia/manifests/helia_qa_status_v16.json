@@ -1,7 +1,7 @@
 {
   "character_key": "helia",
   "pack_version": 16,
-  "status": "released",
+  "status": "candidate",
   "asset_validation": "passed",
   "reference_sha256": "0e67924383e4c81ce9b00123ba6f32247aa3cb683af69d7a901d9abdad7c9d8c",
   "sourceFiles": 33,

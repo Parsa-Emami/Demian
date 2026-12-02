@@ -37,3 +37,8 @@ Thumbs.db
 # Phase 11 field evidence belongs in a protected GitHub Environment secret, not Git history.
 /ops/phase11/acceptance.production.json
 /ops/phase11/*.private.json
+
+/.release-asset-archive/
+/tools/dcs_v16/__pycache__/
+/tests/dcs_v16/__pycache__/
+/storage/app/dcs-v16/

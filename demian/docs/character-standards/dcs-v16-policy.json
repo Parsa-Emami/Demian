@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "minimumScore": 95,
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "variants": {
+    "desktop": [
+      4096,
+      35651584,
+      8388608
+    ],
+    "mobile": [
+      2048,
+      25165824,
+      5242880
+    ],
+    "compact": [
+      2048,
+      12582912,
+      3145728
+    ],
+    "runtime": [
+      2048,
+      12582912,
+      3145728
+    ],
+    "lite": [
+      2048,
+      4194304,
+      2097152
+    ],
+    "detail": [
+      4096,
+      35651584,
+      8388608
+    ],
+    "runner": [
+      2048,
+      16777216,
+      3145728
+    ]
+  },
+  "runtime": {
+    "world": {
+      "idle": 4,
+      "walk": 6,
+      "run": 8,
+      "sprint": 8,
+      "start": 4,
+      "stop": 4,
+      "turn": 4,
+      "skid": 4,
+      "takeoff": 3,
+      "jump": 5,
+      "fall": 3,
+      "land": 4,
+      "crouch": 3,
+      "crawl": 5,
+      "crawl-idle": 3,
+      "slide": 5,
+      "dash": 5,
+      "wave": 4,
+      "celebrate": 6,
+      "win": 6
+    },
+    "runner": {
+      "idle": 4,
+      "walk": 6,
+      "run": 10,
+      "sprint": 10,
+      "takeoff": 3,
+      "jump": 5,
+      "fall": 3,
+      "land": 4,
+      "slide-start": 3,
+      "slide": 6,
+      "slide-end": 3,
+      "crouch": 3,
+      "wave": 4,
+      "celebrate": 6,
+      "win": 6
+    }
+  },
+  "transitions": {
+    "world": [
+      [
+        "idle",
+        "start",
+        "walk",
+        "run",
+        "sprint",
+        "stop",
+        "idle"
+      ],
+      [
+        "run",
+        "takeoff",
+        "jump",
+        "fall",
+        "land",
+        "run"
+      ],
+      [
+        "crouch",
+        "crawl",
+        "crawl-idle",
+        "crouch"
+      ],
+      [
+        "run",
+        "slide",
+        "run"
+      ]
+    ],
+    "runner": [
+      [
+        "run",
+        "takeoff",
+        "jump",
+        "fall",
+        "land",
+        "run"
+      ],
+      [
+        "run",
+        "slide-start",
+        "slide",
+        "slide-end",
+        "run"
+      ]
+    ]
+  },
+  "rubric": {
+    "face": 5,
+    "hairClothingAccessories": 5,
+    "anatomyProportions": 5,
+    "stylePaletteLighting": 5,
+    "silhouetteReadability": 5,
+    "pixelEdges": 5,
+    "timingSpacing": 5,
+    "contactGait": 5,
+    "loopTransition": 5,
+    "secondaryMotion": 5,
+    "views": 4,
+    "phase": 3,
+    "asymmetryOcclusion": 3,
+    "allGames": 5,
+    "inputState": 5,
+    "physicsFairness": 5,
+    "alphaAtlasFrames": 4,
+    "schemaHashProvenance": 3,
+    "versionCache": 3,
+    "frameTime": 4,
+    "memoryTexture": 3,
+    "startupSwitchPwa": 3,
+    "reproducibility": 3,
+    "reviewReports": 2
+  },
+  "physicalFrameTimeP95Ms": {
+    "desktop": 16.667,
+    "modern-mobile": 16.667,
+    "low-end-mobile": 33.334
+  },
+  "authoringTargets": {
+    "world": {
+      "idle": 8,
+      "walk": 12,
+      "run": 16,
+      "sprint": 16,
+      "start": 6,
+      "stop": 6,
+      "turn": 6,
+      "skid": 8,
+      "takeoff": 4,
+      "jump": 12,
+      "fall": 6,
+      "land": 6,
+      "crouch": 4,
+      "crawl": 8,
+      "crawl-idle": 4,
+      "slide": 8,
+      "dash": 8,
+      "wave": 8,
+      "celebrate": 12,
+      "win": 12
+    },
+    "runner": {
+      "idle": 8,
+      "walk": 12,
+      "run": 24,
+      "sprint": 24,
+      "takeoff": 4,
+      "jump": 12,
+      "fall": 6,
+      "land": 6,
+      "slide-start": 4,
+      "slide": 8,
+      "slide-end": 4,
+      "crouch": 4,
+      "wave": 8,
+      "celebrate": 12,
+      "win": 12
+    }
+  }
+}

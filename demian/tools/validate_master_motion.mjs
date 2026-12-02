@@ -11,6 +11,9 @@ const published = read('public/assets/characters/master-motion-v1.json');
 assert.equal(published.sourceSha256, hash, 'Recompile the published motion contract');
 assert.equal(published.version, MASTER_MOTION.version);
 const roster = read('public/assets/characters/character-manifest-v4.json');
+const slugs = MOTION_CHARACTERS.map(({ slug }) => slug);
+assert.deepEqual(roster.characters.map(({ slug }) => slug), slugs, 'Recompile the public roster');
+assert.deepEqual(read('resources/game/character-slugs.json'), slugs, 'Recompile the arcade API roster');
 for (const entry of MOTION_CHARACTERS) {
     const profile = read(`public/assets/characters/${entry.slug}/manifests/${entry.slug}_motion_profile.json`);
     assert.equal(profile.master_motion.source_sha256, hash);

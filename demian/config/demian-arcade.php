@@ -79,5 +79,10 @@ return [
     'recovery_link_minutes' => 20,
     // Manually saved, single-use long-term backup capability for anonymous accounts.
     'backup_code_days' => 180,
-    'characters' => ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar'],
+    'characters' => json_decode(
+        file_get_contents(__DIR__ . '/../resources/game/character-slugs.json'),
+        true,
+        512,
+        JSON_THROW_ON_ERROR,
+    ),
 ];

@@ -83,8 +83,16 @@ class CharacterManagerTest extends TestCase
             ]);
         }
 
-        // Updated asset pack versions
-        $packVersions = ['darya' => 15, 'tiam' => 14, 'helia' => 16, 'setayesh' => 14, 'uzudi' => 15, 'elaheh' => 14, 'marjan' => 14, 'mohana' => 14, 'zohre' => 16, 'kiana' => 14, 'amirreza' => 14, 'hanna' => 14, 'ainaz' => 14, 'arsal' => 15, 'sadro' => 14, 'mojtaba' => 14, 'mobina' => 14, 'negar' => 14, 'dandelox' => 14, 'iman' => 14, 'amin' => 14, 'hossein' => 14, 'taher-db' => 14, 'sorkhi' => 14, 'yalda' => 14, 'mori' => 14, 'mahyar' => 14];
+        $motion = json_decode(file_get_contents(resource_path('game/character-motion.json')), true, 512, JSON_THROW_ON_ERROR);
+        $activations = json_decode(file_get_contents(resource_path('game/character-v16-activations.json')), true, 512, JSON_THROW_ON_ERROR);
+        $packVersions = [];
+        foreach ($motion['characters'] as $entry) {
+            $slug = $entry['slug'];
+            $version = isset($activations['characters'][$slug]) ? 16 : $entry['packVersion'];
+            if ($version > 0) {
+                $packVersions[$slug] = $version;
+            }
+        }
         $this->assertSame(array_keys($packVersions), config('demian-arcade.characters'));
 
         foreach ($packVersions as $slug => $version) {
