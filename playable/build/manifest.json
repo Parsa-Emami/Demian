@@ -6,12 +6,12 @@
       "_rolldown-runtime-B0lUwjiP.js"
     ]
   },
-  "_CafeGameRenderer2D-DRfBpY0s.js": {
-    "file": "assets/CafeGameRenderer2D-DRfBpY0s.js",
+  "_CafeGameRenderer2D-SgCx2X5p.js": {
+    "file": "assets/CafeGameRenderer2D-SgCx2X5p.js",
     "name": "CafeGameRenderer2D",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_PixelRenderQueue-IT-cwUpg.js"
+      "_PixelRenderQueue-DoFPxzBe.js"
     ]
   },
   "_CafeWalkthroughPalette-BVh6XJAO.js": {
@@ -21,8 +21,8 @@
       "_rolldown-runtime-B0lUwjiP.js"
     ]
   },
-  "_PixelRenderQueue-IT-cwUpg.js": {
-    "file": "assets/PixelRenderQueue-IT-cwUpg.js",
+  "_PixelRenderQueue-DoFPxzBe.js": {
+    "file": "assets/PixelRenderQueue-DoFPxzBe.js",
     "name": "PixelRenderQueue",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
@@ -30,22 +30,22 @@
       "_CafeWalkthroughPalette-BVh6XJAO.js"
     ]
   },
-  "_RankedGameplayChallenge-BkdiQPGO.js": {
-    "file": "assets/RankedGameplayChallenge-BkdiQPGO.js",
+  "_RankedGameplayChallenge-CFqA-NP1.js": {
+    "file": "assets/RankedGameplayChallenge-CFqA-NP1.js",
     "name": "RankedGameplayChallenge",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
       "resources/js/app.js",
-      "_PixelRenderQueue-IT-cwUpg.js"
+      "_PixelRenderQueue-DoFPxzBe.js"
     ]
   },
-  "_TouchInteractionLabel-Dynt-aDW.js": {
-    "file": "assets/TouchInteractionLabel-Dynt-aDW.js",
+  "_TouchInteractionLabel-BhzoqzVp.js": {
+    "file": "assets/TouchInteractionLabel-BhzoqzVp.js",
     "name": "TouchInteractionLabel",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
       "resources/js/app.js",
-      "_PixelRenderQueue-IT-cwUpg.js"
+      "_PixelRenderQueue-DoFPxzBe.js"
     ]
   },
   "_rolldown-runtime-B0lUwjiP.js": {
@@ -97,7 +97,7 @@
     "src": "resources/fonts/vazirmatn-latin-900-normal.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-hWy6AZK7.js",
+    "file": "assets/app-Gqk0pDJM.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -128,7 +128,7 @@
     ]
   },
   "resources/js/game/games/after-hours/AfterHoursGame.js": {
-    "file": "assets/AfterHoursGame-B0Jm4hl3.js",
+    "file": "assets/AfterHoursGame-1IXfZzQa.js",
     "name": "AfterHoursGame",
     "src": "resources/js/game/games/after-hours/AfterHoursGame.js",
     "isDynamicEntry": true,
@@ -137,14 +137,14 @@
       "resources/js/app.js",
       "_CafeWalkthroughPalette-BVh6XJAO.js",
       "_CafeCueAudio-CnkMuVoO.js",
-      "_PixelRenderQueue-IT-cwUpg.js",
-      "_RankedGameplayChallenge-BkdiQPGO.js",
-      "_CafeGameRenderer2D-DRfBpY0s.js",
-      "_TouchInteractionLabel-Dynt-aDW.js"
+      "_PixelRenderQueue-DoFPxzBe.js",
+      "_RankedGameplayChallenge-CFqA-NP1.js",
+      "_CafeGameRenderer2D-SgCx2X5p.js",
+      "_TouchInteractionLabel-BhzoqzVp.js"
     ]
   },
   "resources/js/game/games/cafe-critters/CafeCrittersGame.js": {
-    "file": "assets/CafeCrittersGame-Bqp1FJR5.js",
+    "file": "assets/CafeCrittersGame-5ImomXxr.js",
     "name": "CafeCrittersGame",
     "src": "resources/js/game/games/cafe-critters/CafeCrittersGame.js",
     "isDynamicEntry": true,
@@ -153,12 +153,12 @@
       "resources/js/app.js",
       "_CafeWalkthroughPalette-BVh6XJAO.js",
       "_CafeCueAudio-CnkMuVoO.js",
-      "_PixelRenderQueue-IT-cwUpg.js",
-      "_CafeGameRenderer2D-DRfBpY0s.js"
+      "_PixelRenderQueue-DoFPxzBe.js",
+      "_CafeGameRenderer2D-SgCx2X5p.js"
     ]
   },
   "resources/js/game/games/cafe-drift/CafeDriftGame.js": {
-    "file": "assets/CafeDriftGame-CVYIw9hG.js",
+    "file": "assets/CafeDriftGame-B7OcQI7W.js",
     "name": "CafeDriftGame",
     "src": "resources/js/game/games/cafe-drift/CafeDriftGame.js",
     "isDynamicEntry": true,
@@ -173,7 +173,7 @@
     ]
   },
   "resources/js/game/games/cafe-rush/CafeRushGame.js": {
-    "file": "assets/CafeRushGame-DbArT2mK.js",
+    "file": "assets/CafeRushGame-6YxrKdU_.js",
     "name": "CafeRushGame",
     "src": "resources/js/game/games/cafe-rush/CafeRushGame.js",
     "isDynamicEntry": true,
@@ -182,14 +182,14 @@
       "resources/js/app.js",
       "_CafeWalkthroughPalette-BVh6XJAO.js",
       "_CafeCueAudio-CnkMuVoO.js",
-      "_PixelRenderQueue-IT-cwUpg.js",
-      "_RankedGameplayChallenge-BkdiQPGO.js",
-      "_CafeGameRenderer2D-DRfBpY0s.js",
-      "_TouchInteractionLabel-Dynt-aDW.js"
+      "_PixelRenderQueue-DoFPxzBe.js",
+      "_RankedGameplayChallenge-CFqA-NP1.js",
+      "_CafeGameRenderer2D-SgCx2X5p.js",
+      "_TouchInteractionLabel-BhzoqzVp.js"
     ]
   },
   "resources/js/game/games/coffee-crash/CoffeeCrashGame.js": {
-    "file": "assets/CoffeeCrashGame-Dm2FmDT_.js",
+    "file": "assets/CoffeeCrashGame-BDfnUv-o.js",
     "name": "CoffeeCrashGame",
     "src": "resources/js/game/games/coffee-crash/CoffeeCrashGame.js",
     "isDynamicEntry": true,
@@ -198,12 +198,12 @@
       "resources/js/app.js",
       "_CafeWalkthroughPalette-BVh6XJAO.js",
       "_CafeCueAudio-CnkMuVoO.js",
-      "_PixelRenderQueue-IT-cwUpg.js",
-      "_CafeGameRenderer2D-DRfBpY0s.js"
+      "_PixelRenderQueue-DoFPxzBe.js",
+      "_CafeGameRenderer2D-SgCx2X5p.js"
     ]
   },
   "resources/js/game/games/dino-run/DinoRunGame.js": {
-    "file": "assets/DinoRunGame-D62z5FGo.js",
+    "file": "assets/DinoRunGame-DQDDlTM4.js",
     "name": "DinoRunGame",
     "src": "resources/js/game/games/dino-run/DinoRunGame.js",
     "isDynamicEntry": true,
@@ -214,7 +214,7 @@
     ]
   },
   "resources/js/game/games/open-world/OpenWorldGame.js": {
-    "file": "assets/OpenWorldGame-LWrh1lIG.js",
+    "file": "assets/OpenWorldGame-B8HUgHoE.js",
     "name": "OpenWorldGame",
     "src": "resources/js/game/games/open-world/OpenWorldGame.js",
     "isDynamicEntry": true,
@@ -222,8 +222,8 @@
       "_rolldown-runtime-B0lUwjiP.js",
       "resources/js/app.js",
       "_CafeWalkthroughPalette-BVh6XJAO.js",
-      "_PixelRenderQueue-IT-cwUpg.js",
-      "_TouchInteractionLabel-Dynt-aDW.js"
+      "_PixelRenderQueue-DoFPxzBe.js",
+      "_TouchInteractionLabel-BhzoqzVp.js"
     ]
   },
   "resources/js/game/leaderboard/PlayerProgressPanels.js": {

@@ -1,3 +1,4 @@
+import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import BaseScreen from './BaseScreen.js';
 import MasterMotionController from '../../characters/motion/MasterMotionController.js';
 import { MASTER_MOTION, MOTION_CHARACTERS, MOTION_SAMPLES, motionCharacter, motionFamily, normalizedPhase } from '../../characters/motion/MasterMotionLibrary.js';
@@ -170,7 +171,7 @@ export default class MotionComparisonScreen extends BaseScreen {
                     const size = 244 / characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .7 });
                     const pivot = avatar.atlas.pivot ?? { x: .5, y: .94 };
                     ctx.imageSmoothingEnabled = true;
-                    ctx.drawImage(avatar.texture.image, f.x, f.y, f.w, f.h, 141 - size * pivot.x, 302 - size * pivot.y, size, size);
+                    drawCharacterFrame(ctx, avatar.texture.image, f, 141 - size * pivot.x, 302 - size * pivot.y, size, size);
                 }
             }
             drawMasterRig(ctx, pose, { x: 418, ground: 302, scale: 274,

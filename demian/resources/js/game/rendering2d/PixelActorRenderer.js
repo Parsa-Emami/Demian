@@ -1,3 +1,4 @@
+import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 import { characterFrameWorldSize } from '../characters/CharacterVisualContract.js';
 import { cssColor, PIXEL_PALETTE as P } from './PixelPalette.js';
 import { drawCharacterAbility } from '../characters/abilities/CharacterAbilityRenderer.js';
@@ -171,7 +172,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;
     const destY = -metrics.pivotY * metrics.frameHeight;
-    ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, destX, destY, metrics.frameWidth, metrics.frameHeight);
+    drawCharacterFrame(ctx, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight);
 
     // Opt-in sub-frame smoothing: characters whose atlas sets
     // render.frameBlend cross-fade in a sliver of the upcoming frame,
@@ -189,7 +190,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
         if (blendAlpha > 0.015) {
             const baseAlpha = ctx.globalAlpha;
             ctx.globalAlpha = baseAlpha * blendAlpha;
-            ctx.drawImage(image, nextFrame.x, nextFrame.y, nextFrame.w, nextFrame.h, destX, destY, metrics.frameWidth, metrics.frameHeight);
+            drawCharacterFrame(ctx, image, nextFrame, destX, destY, metrics.frameWidth, metrics.frameHeight);
             ctx.globalAlpha = baseAlpha;
         }
     }

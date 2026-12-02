@@ -1,3 +1,4 @@
+import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import { runnerWeek, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import DinoRunModel, { RUNNER_CONFIG } from './DinoRunModel.js';
@@ -484,7 +485,7 @@ export default class DinoRunGame extends BaseGame {
             ctx.save(); ctx.translate(x, y);
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(avatar.texture.image, sprite.x, sprite.y, sprite.w, sprite.h,
+            drawCharacterFrame(ctx, avatar.texture.image, sprite,
                 -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize);
             ctx.restore();
         }
@@ -529,7 +530,7 @@ export default class DinoRunGame extends BaseGame {
             }
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(avatar.texture.image, sprite.x, sprite.y, sprite.w, sprite.h,
+            drawCharacterFrame(ctx, avatar.texture.image, sprite,
                 x - size * (avatar.atlas.pivot?.x ?? .5), y - size * (avatar.atlas.pivot?.y ?? .965), size, size);
             const label = `← ${ATTACKER_LABELS[obstacle.attacker]}`;
             ctx.direction = 'rtl';

@@ -1,7 +1,7 @@
 {
   "character_key": "helia",
   "pack_version": 16,
-  "art_revision": "16.2",
+  "art_revision": "16.3",
   "root_motion": "physics-authoritative",
   "clips": {
     "world": {
@@ -9,48 +9,62 @@
         "exposures": 8,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "walk": {
         "exposures": 16,
         "durationMs": 888.8889,
         "decodedPoses": {
-          "s": 6,
-          "sw": 6,
-          "w": 6,
-          "nw": 6,
-          "n": 6,
-          "ne": 6,
-          "e": 6,
-          "se": 6
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
         }
       },
       "run": {
         "exposures": 16,
         "durationMs": 615.3846,
         "decodedPoses": {
-          "s": 6,
-          "sw": 6,
-          "w": 6,
-          "nw": 6,
-          "n": 6,
-          "ne": 6,
-          "e": 6,
-          "se": 6
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
         }
       },
       "sprint": {
         "exposures": 16,
         "durationMs": 533.3333,
         "decodedPoses": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        }
+      },
+      "start": {
+        "exposures": 6,
+        "durationMs": 160.0,
+        "decodedPoses": {
           "s": 6,
           "sw": 6,
           "w": 6,
@@ -61,37 +75,23 @@
           "se": 6
         }
       },
-      "start": {
-        "exposures": 6,
-        "durationMs": 200.0,
-        "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
-        }
-      },
       "stop": {
         "exposures": 6,
-        "durationMs": 250.0,
+        "durationMs": 160.0,
         "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
         }
       },
       "turn": {
         "exposures": 6,
-        "durationMs": 166.6667,
+        "durationMs": 100.0,
         "decodedPoses": {
           "s": 3,
           "sw": 3,
@@ -104,77 +104,77 @@
         }
       },
       "takeoff": {
-        "exposures": 5,
+        "exposures": 6,
         "durationMs": 166.6667,
         "decodedPoses": {
-          "s": 3,
-          "sw": 3,
-          "w": 3,
-          "nw": 3,
-          "n": 3,
-          "ne": 3,
-          "e": 3,
-          "se": 3
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
         }
       },
       "jump": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "s": 2,
-          "sw": 2,
-          "w": 2,
-          "nw": 2,
-          "n": 2,
-          "ne": 2,
-          "e": 2,
-          "se": 2
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "fall": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "s": 3,
-          "sw": 3,
-          "w": 3,
-          "nw": 3,
-          "n": 3,
-          "ne": 3,
-          "e": 3,
-          "se": 3
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "land": {
-        "exposures": 7,
+        "exposures": 8,
         "durationMs": 160.0,
         "decodedPoses": {
-          "s": 3,
-          "sw": 3,
-          "w": 3,
-          "nw": 3,
-          "n": 3,
-          "ne": 3,
-          "e": 3,
-          "se": 3
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "crouch": {
         "exposures": 4,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "s": 3,
-          "sw": 3,
-          "w": 3,
-          "nw": 3,
-          "n": 3,
-          "ne": 3,
-          "e": 3,
-          "se": 3
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
         }
       },
       "crawl": {
-        "exposures": 8,
+        "exposures": 4,
         "durationMs": 500.0,
         "decodedPoses": {
           "s": 4,
@@ -258,115 +258,115 @@
         }
       },
       "skid": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "dash": {
         "exposures": 16,
         "durationMs": 421.0526,
         "decodedPoses": {
-          "s": 6,
-          "sw": 6,
-          "w": 6,
-          "nw": 6,
-          "n": 6,
-          "ne": 6,
-          "e": 6,
-          "se": 6
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
         }
       },
       "breathe": {
         "exposures": 8,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "blink": {
         "exposures": 8,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "ready": {
         "exposures": 8,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "s": 4,
-          "sw": 4,
-          "w": 4,
-          "nw": 4,
-          "n": 4,
-          "ne": 4,
-          "e": 4,
-          "se": 4
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "tiptoe": {
         "exposures": 16,
         "durationMs": 888.8889,
         "decodedPoses": {
-          "s": 6,
-          "sw": 6,
-          "w": 6,
-          "nw": 6,
-          "n": 6,
-          "ne": 6,
-          "e": 6,
-          "se": 6
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
         }
       },
       "hop": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "s": 2,
-          "sw": 2,
-          "w": 2,
-          "nw": 2,
-          "n": 2,
-          "ne": 2,
-          "e": 2,
-          "se": 2
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "hover": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "s": 2,
-          "sw": 2,
-          "w": 2,
-          "nw": 2,
-          "n": 2,
-          "ne": 2,
-          "e": 2,
-          "se": 2
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
         }
       },
       "dodge": {
@@ -396,6 +396,244 @@
           "e": 3,
           "se": 3
         }
+      },
+      "run-start": {
+        "exposures": 6,
+        "durationMs": 160.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "sprint-start": {
+        "exposures": 6,
+        "durationMs": 160.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "stop-b": {
+        "exposures": 6,
+        "durationMs": 160.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "run-stop": {
+        "exposures": 6,
+        "durationMs": 180.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "run-stop-b": {
+        "exposures": 6,
+        "durationMs": 180.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "sprint-stop": {
+        "exposures": 8,
+        "durationMs": 220.0,
+        "decodedPoses": {
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
+        }
+      },
+      "sprint-stop-b": {
+        "exposures": 8,
+        "durationMs": 220.0,
+        "decodedPoses": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        }
+      },
+      "walk-to-run": {
+        "exposures": 6,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "walk-to-run-b": {
+        "exposures": 6,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "walk-to-sprint": {
+        "exposures": 6,
+        "durationMs": 150.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "walk-to-sprint-b": {
+        "exposures": 6,
+        "durationMs": 150.0,
+        "decodedPoses": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        }
+      },
+      "run-to-sprint": {
+        "exposures": 6,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 6,
+          "sw": 6,
+          "w": 6,
+          "nw": 6,
+          "n": 6,
+          "ne": 6,
+          "e": 6,
+          "se": 6
+        }
+      },
+      "run-to-sprint-b": {
+        "exposures": 6,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        }
+      },
+      "land-walk": {
+        "exposures": 7,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      },
+      "land-run": {
+        "exposures": 7,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      },
+      "land-sprint": {
+        "exposures": 7,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      },
+      "hard-landing": {
+        "exposures": 8,
+        "durationMs": 230.0,
+        "decodedPoses": {
+          "s": 8,
+          "sw": 8,
+          "w": 8,
+          "nw": 8,
+          "n": 8,
+          "ne": 8,
+          "e": 8,
+          "se": 8
+        }
       }
     },
     "sideView": {
@@ -403,56 +641,56 @@
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "walk": {
         "exposures": 16,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 6,
-          "w": 6
+          "e": 16,
+          "w": 16
         }
       },
       "run": {
         "exposures": 16,
         "durationMs": 800.0,
         "decodedPoses": {
+          "e": 16,
+          "w": 16
+        }
+      },
+      "takeoff": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
           "e": 6,
           "w": 6
         }
       },
-      "takeoff": {
-        "exposures": 5,
-        "durationMs": 166.6667,
-        "decodedPoses": {
-          "e": 3,
-          "w": 3
-        }
-      },
       "jump": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 2,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "fall": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 3
+          "e": 8,
+          "w": 8
         }
       },
       "land": {
-        "exposures": 7,
+        "exposures": 8,
         "durationMs": 160.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 3
+          "e": 8,
+          "w": 8
         }
       },
       "slide": {
@@ -467,64 +705,64 @@
         "exposures": 4,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 3
+          "e": 4,
+          "w": 4
         }
       },
       "sprint": {
         "exposures": 16,
         "durationMs": 695.6522,
         "decodedPoses": {
-          "e": 6,
-          "w": 6
+          "e": 16,
+          "w": 16
         }
       },
       "breathe": {
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "blink": {
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "ready": {
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "tiptoe": {
         "exposures": 16,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 6,
-          "w": 6
+          "e": 16,
+          "w": 16
         }
       },
       "hop": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 2,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "hover": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 2,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "dodge": {
@@ -536,19 +774,19 @@
         }
       },
       "skid": {
-        "exposures": 6,
+        "exposures": 8,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "dash": {
         "exposures": 16,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 6,
-          "w": 6
+          "e": 16,
+          "w": 16
         }
       },
       "turn": {
@@ -597,56 +835,56 @@
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "walk": {
         "exposures": 16,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 6,
-          "w": 6
+          "e": 16,
+          "w": 16
         }
       },
       "run": {
         "exposures": 32,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 12,
-          "w": 12
+          "e": 32,
+          "w": 32
         }
       },
       "takeoff": {
         "exposures": 6,
         "durationMs": 166.6667,
         "decodedPoses": {
-          "e": 3,
-          "w": 2
+          "e": 6,
+          "w": 6
         }
       },
       "jump": {
         "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "fall": {
         "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "land": {
         "exposures": 8,
         "durationMs": 160.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 3
+          "e": 8,
+          "w": 8
         }
       },
       "slide": {
@@ -661,32 +899,32 @@
         "exposures": 4,
         "durationMs": 1000.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 3
+          "e": 4,
+          "w": 4
         }
       },
       "sprint": {
         "exposures": 32,
         "durationMs": 695.6522,
         "decodedPoses": {
-          "e": 12,
-          "w": 12
+          "e": 32,
+          "w": 32
         }
       },
       "breathe": {
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "blink": {
         "exposures": 8,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 8,
+          "w": 8
         }
       },
       "ready": {
@@ -701,24 +939,24 @@
         "exposures": 16,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 6,
-          "w": 6
+          "e": 16,
+          "w": 16
         }
       },
       "hop": {
         "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "hover": {
         "exposures": 8,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 2
+          "e": 8,
+          "w": 8
         }
       },
       "dodge": {
@@ -733,8 +971,8 @@
         "exposures": 6,
         "durationMs": 800.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 6,
+          "w": 6
         }
       },
       "dash": {
@@ -749,16 +987,16 @@
         "exposures": 4,
         "durationMs": 1250.0,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 3,
+          "w": 3
         }
       },
       "run-start": {
-        "exposures": 5,
+        "exposures": 6,
         "durationMs": 208.3333,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 6,
+          "w": 6
         }
       },
       "slide-enter": {
@@ -770,19 +1008,19 @@
         }
       },
       "slide-exit": {
-        "exposures": 5,
+        "exposures": 6,
         "durationMs": 166.6667,
         "decodedPoses": {
-          "e": 4,
-          "w": 4
+          "e": 6,
+          "w": 6
         }
       },
       "obstacle-hit": {
         "exposures": 6,
         "durationMs": 250.0,
         "decodedPoses": {
-          "e": 3,
-          "w": 2
+          "e": 6,
+          "w": 3
         }
       },
       "stumble": {
@@ -805,7 +1043,7 @@
         "exposures": 4,
         "durationMs": 333.3333,
         "decodedPoses": {
-          "e": 3,
+          "e": 4,
           "w": 2
         }
       },
@@ -816,6 +1054,86 @@
           "e": 3,
           "w": 3
         }
+      },
+      "run-to-sprint": {
+        "exposures": 6,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "run-to-sprint-b": {
+        "exposures": 6,
+        "durationMs": 130.0,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-0": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-1": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-2": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-3": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-4": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-5": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-6": {
+        "exposures": 6,
+        "durationMs": 166.6667,
+        "decodedPoses": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "hard-landing": {
+        "exposures": 8,
+        "durationMs": 230.0,
+        "decodedPoses": {
+          "e": 8,
+          "w": 8
+        }
       }
     }
   },
@@ -823,8 +1141,10 @@
   "runner": "../dino-run-v16/atlas.json",
   "provenance": {
     "source": "demian/sources/helia-v16-rebuild/layout.json",
-    "exposures": "Authored key poses with explicit holds",
-    "visualSource": "Current user reference and newly generated key poses",
+    "exposures": "Registered V16.2 key poses and deterministic single-silhouette in-betweens",
+    "visualSource": "Current user reference and the sealed V16.2 source sheets",
+    "motionSourceRevision": "16.2",
+    "motionGeneratorSha256": "272816751ceaec802cee548fb7add2f9eed84922ba7beefd88051b4508c7d527",
     "mirrored": {
       "turnaround": [
         "se",

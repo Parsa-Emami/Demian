@@ -39,18 +39,20 @@ test('Mobile speed: optional avatar requests are flagged as cancellable backgrou
     } finally { service.dispose(); }
 });
 
-test('Helia upgrade is limited to the player in the V16.2 public preview', () => {
+test('Helia upgrade is limited to the player in Helia public previews', () => {
     const savedDocument = globalThis.document;
     const service = new CharacterVisualService({ storage: null, performanceProfile: { tier: 'performance' } });
     try {
         globalThis.document = { querySelector: () => null };
         assert.equal(service.runtimeVariant({ player: true, slug: 'helia' }), 'lite');
 
-        globalThis.document.querySelector = selector => selector === 'meta[name="demian-helia-preview"]'
-            ? { content: '16.2' } : null;
-        assert.equal(service.runtimeVariant({ player: true, slug: 'helia' }), 'runtime');
-        assert.equal(service.runtimeVariant({ player: false, slug: 'helia' }), 'lite');
-        assert.equal(service.runtimeVariant({ player: true, slug: 'darya' }), 'lite');
+        for (const content of ['16.2', '16.3']) {
+            globalThis.document.querySelector = selector => selector === 'meta[name="demian-helia-preview"]'
+                ? { content } : null;
+            assert.equal(service.runtimeVariant({ player: true, slug: 'helia' }), 'runtime');
+            assert.equal(service.runtimeVariant({ player: false, slug: 'helia' }), 'lite');
+            assert.equal(service.runtimeVariant({ player: true, slug: 'darya' }), 'lite');
+        }
     } finally {
         globalThis.document = savedDocument;
         service.dispose();

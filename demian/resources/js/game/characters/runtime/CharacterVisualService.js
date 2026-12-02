@@ -104,8 +104,8 @@ export default class CharacterVisualService {
 
     runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
-        if (player && slug === 'helia' && variants.active === 'lite'
-            && globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content === '16.2') {
+        const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
+        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3'].includes(preview)) {
             return 'runtime';
         }
         return player ? variants.active : variants.npc;

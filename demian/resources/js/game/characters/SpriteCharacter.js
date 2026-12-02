@@ -261,6 +261,7 @@ export default class SpriteCharacter {
             x: 0,
             y: 0,
         };
+        this.sizeSprite(this.sprite, atlas.frames[this.animator.currentFrameName()], this.baseWidth, this.baseHeight);
         this.applySpawnPose(0);
     }
 
@@ -645,7 +646,8 @@ export default class SpriteCharacter {
         this.grounded = true;
         this.coyoteTimer = CHARACTER_JUMP_TUNING.coyoteSeconds;
         this.effects.landing(impact);
-        this.playLocked('land', impact > this.jumpForce * 1.25 ? 0.28 : 0.18);
+        const hardLanding = impact > this.jumpForce * 1.25;
+        this.playLocked(hardLanding && this.animator.has('hard-landing') ? 'hard-landing' : 'land', hardLanding ? .28 : .18);
     }
 
     selectLocomotionState(input, inputMagnitude, deltaTime, crawling = false) {
@@ -922,17 +924,16 @@ export default class SpriteCharacter {
             ? Math.sign(Math.cos(this.animator.progress() * Math.PI * 4) || 1)
             : 1;
 
-        this.sprite.scale.set(
-            this.baseWidth * this.visual.width * facingScale * spinSign,
-            this.baseHeight * this.visual.height,
-            1
-        );
+        const frame = this.atlas.frames[this.animator.currentFrameName()];
+        const width = this.baseWidth * this.visual.width * facingScale * spinSign;
+        const height = this.baseHeight * this.visual.height;
+        this.sizeSprite(this.sprite, frame, width, height);
         this.sprite.position.x = this.visual.x;
         this.sprite.position.y = 0.02 + this.visual.bob + this.visual.y;
         this.sprite.material.rotation = this.visual.tilt;
         if (this.blendSprite) {
-            this.blendSprite.center.copy(this.sprite.center);
-            this.blendSprite.scale.copy(this.sprite.scale);
+            const next = this.atlas.frames[this.animator.nextFrameName()];
+            this.sizeSprite(this.blendSprite, next, width, height);
             this.blendSprite.position.copy(this.sprite.position);
             this.blendSprite.material.rotation = this.visual.tilt;
         }
@@ -962,6 +963,18 @@ export default class SpriteCharacter {
             0.5 +
             Math.sin(time * 4.2) * 0.15 +
             THREE.MathUtils.clamp(movementSpeed / this.runSpeed, 0, 1) * 0.14;
+    }
+
+    sizeSprite(sprite, frame, width, height) {
+        const pivot = this.atlas.pivot ?? { x: .5, y: .96 };
+        const trim = frame?.trim;
+        if (trim) {
+            sprite.center.set((pivot.x * trim.w - trim.x) / frame.w, 1 - (pivot.y * trim.h - trim.y) / frame.h);
+            sprite.scale.set(width * frame.w / trim.w, height * frame.h / trim.h, 1);
+        } else {
+            sprite.center.set(Number(pivot.x ?? .5), THREE.MathUtils.clamp(1 - Number(pivot.y ?? .96), 0, 1));
+            sprite.scale.set(width, height, 1);
+        }
     }
 
     focusPoint() {
