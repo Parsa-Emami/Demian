@@ -1,3 +1,4 @@
+import { advanceSpriteMotionTransition } from './motion/SpriteMotionTransitions.js';
 import { CHARACTER_STRIDE_LENGTHS } from './CharacterLocomotionModel.js';
 
 function clamp(value, min, max) {
@@ -74,11 +75,16 @@ function syncMasterMotion(animator, state, deltaTime) {
 
 export function advanceCharacterAnimation(animator, {
     state, movementRatio = 0, deltaTime = 0, jumpVelocity = 0, jumpForce = 6.5,
-    physicsOwnsJumpHeight = false, movementSpeed = null, travelledDistance = null, stateTime = 0, actionDuration = 0,
+    physicsOwnsJumpHeight = false, movementSpeed = null, travelledDistance = null, stateTime = 0, actionDuration = 0, previousFrameIndex = 0,
 } = {}) {
     const previousState = animator.motionState;
+    const transitioning = advanceSpriteMotionTransition(animator, state, deltaTime, movementSpeed, previousFrameIndex);
     animator.motionState = state;
     animator.locomotionFrequency = 0;
+    if (transitioning) {
+        syncMasterMotion(animator, state, deltaTime);
+        return;
+    }
     animator.setPlaybackRate(characterPlaybackRate(state, movementRatio, animator.animation));
     if (physicsOwnsJumpHeight && ['takeoff', 'jump', 'fall'].includes(state)) {
         const phase = characterJumpPose(jumpVelocity, jumpForce);

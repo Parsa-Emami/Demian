@@ -53,6 +53,7 @@ export default class CanvasCharacterAvatar {
     sync(actor, deltaTime = 0) {
         if (!actor) return this;
         captureCharacterStep(this);
+        const previousFrameIndex = this.animator.frameIndex;
         const dt = Number.isFinite(Number(deltaTime)) ? Math.min(.25, Math.max(0, Number(deltaTime))) : 0;
         const nextPosition = actor.position ?? actor.group?.position ?? actor;
         const x = Number.isFinite(Number(nextPosition?.x)) ? Number(nextPosition.x) : this.position.x;
@@ -103,7 +104,7 @@ export default class CanvasCharacterAvatar {
             jumpForce: actor.jumpForce ?? 6.5,
             physicsOwnsJumpHeight: Boolean(this.atlas.render?.physicsOwnsJumpHeight),
             movementSpeed: this.speedValue, travelledDistance: actor.travelledDistance ?? null,
-            stateTime: this.stateTime,
+            stateTime: this.stateTime, previousFrameIndex,
         });
 
         const target = characterPresentationPose({

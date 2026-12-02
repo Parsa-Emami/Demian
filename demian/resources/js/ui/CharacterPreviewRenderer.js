@@ -1,3 +1,4 @@
+import { drawCharacterFrame } from '../game/characters/CharacterFrame.js';
 import { resolvePortraitFrame } from './CharacterPortraitStandard.js';
 
 const PREVIEW_ANIMATIONS = Object.freeze([
@@ -54,7 +55,7 @@ export function resolvePreviewFrame(atlas) {
         return null;
     }
 
-    return Object.freeze({ name, x, y, w, h });
+    return Object.freeze({ name, x, y, w, h, ...(frame.trim ? { trim: frame.trim } : {}) });
 }
 
 function resolveUrl(value, baseUrl = globalThis.document?.baseURI) {
@@ -169,23 +170,14 @@ export default class CharacterPreviewRenderer {
         const inset = Math.max(2, Math.round(Math.min(canvas.width, canvas.height) * 0.035));
         const targetWidth = canvas.width - inset * 2;
         const targetHeight = canvas.height - inset * 2;
-        const scale = Math.min(targetWidth / frame.w, targetHeight / frame.h);
-        const drawWidth = Math.max(1, Math.round(frame.w * scale));
-        const drawHeight = Math.max(1, Math.round(frame.h * scale));
+        const { w, h } = frame.trim ?? frame;
+        const scale = Math.min(targetWidth / w, targetHeight / h);
+        const drawWidth = Math.max(1, Math.round(w * scale));
+        const drawHeight = Math.max(1, Math.round(h * scale));
         const dx = Math.round((canvas.width - drawWidth) / 2);
         const dy = Math.round((canvas.height - drawHeight) / 2);
 
-        context.drawImage(
-            image,
-            frame.x,
-            frame.y,
-            frame.w,
-            frame.h,
-            dx,
-            dy,
-            drawWidth,
-            drawHeight
-        );
+        drawCharacterFrame(context, image, frame, dx, dy, drawWidth, drawHeight);
     }
 
     drawFallback(canvas, character) {

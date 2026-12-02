@@ -75,7 +75,7 @@
       "image": "../dino-run-v16/sprites.webp"
     }
   },
-  "art_revision": "16.2",
+  "art_revision": "16.3",
   "activation": {
     "enabled": false,
     "fallback": "character_manifest_v4-v16.json",

@@ -67,7 +67,8 @@ async function visibleBodyScale(page, mode) {
         const ctx = canvas.getContext('2d', {willReadFrequently:true});
         function height(name) {
             const f=atlas.frames[name]; ctx.clearRect(0,0,cell,cell);
-            ctx.drawImage(image,f.x,f.y,f.w,f.h,0,0,cell,cell);
+            const trim = f.trim;
+            ctx.drawImage(image, f.x, f.y, f.w, f.h, trim?.x ?? 0, trim?.y ?? 0, trim ? f.w : cell, trim ? f.h : cell);
             const pixels=ctx.getImageData(0,0,cell,cell).data;
             let top=cell,bottom=-1;
             for(let y=0;y<cell;y++)for(let x=0;x<cell;x++)if(pixels[(y*cell+x)*4+3]>32){top=Math.min(top,y);bottom=Math.max(bottom,y);}
@@ -340,12 +341,12 @@ try {
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
         await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world' && window.demianGameApplication.sessionState === 'playing');
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.pishi?.avatar?.texture.image.complete);
-        if (mobile && pagesPreview === '16.2') {
-            await page.waitForFunction(() => {
+        if (mobile && pagesPreview) {
+            await page.waitForFunction(revision => {
                 const atlas = window.demianGameApplication.characterManager.activeEntity?.atlas;
-                return atlas?.meta?.artRevision === '16.2' && atlas.meta.variant === 'runtime'
+                return atlas?.meta?.artRevision === revision && atlas.meta.variant === 'runtime'
                     && atlas.meta.frameSize.w >= 88;
-            });
+            }, pagesPreview);
         }
         const companion = await page.evaluate(() => {
             const game = window.demianGameApplication.activeGame;
@@ -370,6 +371,18 @@ try {
         await page.evaluate(() => window.demianGameApplication.activeGame.focusCharacter({close:true}));
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
+        let worldMotionContinuity;
+        if (candidateRevision === '16.3') {
+            await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
+            await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
+            await page.keyboard.down('d');
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_start-')));
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_walk-')));
+            await page.keyboard.up('d');
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_stop-')));
+            worldMotionContinuity = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(worldMotionContinuity);
+        }
         let walkScale, runScale;
         for (const key of ['d','a','w','s']) {
             const start = await page.evaluate(() => { const p=window.demianGameApplication.characterManager.activeEntity.group.position; return {x:p.x,z:p.z}; });
@@ -406,7 +419,7 @@ try {
             await page.waitForTimeout(100);
             await page.waitForFunction(() => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
-                return actor.state === 'walk' && actor.animator.currentFrameName()?.startsWith('world_');
+                return actor.state === 'walk' && actor.animator.currentFrameName()?.startsWith('world_' + actor.direction + '_walk-');
             });
             const { direction, frame, version } = await page.evaluate(() => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
@@ -605,6 +618,7 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
+            worldMotionContinuity,
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths, renderedPortraits } : {}),
             ...(refinedHelia ? { nativeForwardFacing: 'e', runnerSlideTransitions: ['slide-enter', 'slide', 'slide-exit'] } : {}),

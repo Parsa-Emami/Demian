@@ -582,6 +582,14 @@ Logical clip record fields: clipId, pack, gameScope, direction, bodyForm, loopMo
 
 Transition record fields: fromState, toState, trigger, guard, priority, interruptible, minExitPhase, entryPhasePolicy, transitionClip, durationPolicy, physicsSync, eventCarryPolicy, fallbackState. For jump/slide/attack, simulation guard wins over cosmetic clip completion. For idle→walk→run, speed and gait phase guide transition. For direction-only changes use equivalent phase without arbitrary restart. Combat cancel obeys FGT-04. Explicitly test paused scene, resume, reduced motion, focus loss, long frames, rapid inputs and repeated transitions. Default playback multiplier 0.75–1.25 for reviewable adaptive loops is a starting envelope only, not gameplay speed; expand only after review or choose another authored gait. Required game state mapping and transition matrix must be finalized before mass generation.
 
+### 52.3. اجرای انتقال‌ها در موتور دمیان
+
+- اطلس باید مسیرهای ورودی و خروجیِ قابل پخش را با نام کلیپ، جهت، زمان، فاز تماس و شیوهٔ قطع مشخص کند. در انیمیشن‌های راه‌رفتن، دویدن و اسپرینت همان فاز پیموده‌شده را برای نماهای مختلف استفاده کن. هر کلیپ انتقالِ وابسته به پای اتکا باید مسیرهای جداگانهٔ نیم‌چرخهٔ اول و دوم داشته باشد. در خروج، ژست آخر انتقال را با ژست ورودیِ چرخهٔ مقصد مقایسه کن.
+- شروع حرکت شامل جابه‌جایی وزن، آزادشدن دست و قدم اول است. برای کاراکتری که دستش را در جیب می‌گذارد، ژست آزادکردن دست را با سیلوئت ایستاده هماهنگ کن. ابتدا نسبت سر به تنه را میان Idle و ژست عبوری Walk کالیبره کن. اندازهٔ فریم منطقی و نقطهٔ اتکای پای ثابت بمانند.
+- انتقال تصویری باید از شبیه‌سازی حرکت مستقل باشد. پرش، اسلاید و برخورد با فیزیک خود اجرا می‌شوند و امکان قطع کلیپ حرکتی را دارند. سرعت عمودی، آغاز و پایان مراحل هوایی را تعیین می‌کند. مسیرهای فرود ساکن، فرود با حرکت و فرود شدید را در اجرای بازی بررسی کن.
+- فریم مرجع، ژست طراحی‌شده، میان‌فریم هندسی و تکرار زمانی را در شواهد جداگانه شمارش کن. بازنمونه‌گیری رنگ، فشرده‌سازی بافت و جابه‌جایی کامل یک تصویر برای افزایش شمار ژست‌ها پذیرفته نیست. برای میان‌فریم هندسی، پیوستگی فرم دست و پا، چهره و سیلوئت را هم فریم‌به‌فریم و هم در اجرای بازی داوری کن.
+- بافت می‌تواند حاشیهٔ شفاف فریم را حذف کند. مستطیل فریم و ابعاد و آفست سلول منطقی باید در اطلس باشند. رندر و ابزار بررسی پیش‌نمایش، جابه‌جایی و مقیاس را بر مبنای همان سلول بازیابی کنند. اندازهٔ بومی، ابعاد بافت، بایت‌های دیکدشده و شمار ژست پس از دیکد را در هر شش پروفایل ثبت کن.
+
 ## 53. UNIVERSAL BODY ARCHETYPE & ANATOMY CONTRACT — BODY-01..BODY-15
 
 Body archetype is a composable artistic/anatomical descriptor, not gender or a gameplay class. Small/tall/heavy/athletic/chibi can coexist with humanoid/robot/fantasy. Do not infer personal traits from source beyond visible art. Use anatomy/rig topology and motion profile per form; no universal two-arm/two-leg assumption. For every archetype document compatible game/pack, required and inapplicable states, physics, scale, anchors and collision policy.

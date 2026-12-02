@@ -216,6 +216,12 @@ export default class FrameAnimator {
         this.locomotionPhase = snapshot.locomotionPhase;
         this.locomotionFrequency = snapshot.locomotionFrequency;
         this.motionState = snapshot.motionState;
+        if (this.atlas.motion?.transitionClips && this.atlas.meta?.artRevision === previous.atlas.meta?.artRevision) {
+            this.presentedMotionState = previous.presentedMotionState;
+            this.motionHeading = previous.motionHeading;
+            const transition = previous.spriteMotionTransition;
+            if (transition && this.animations[transition.clip]) this.spriteMotionTransition = { ...transition };
+        }
         if (this.masterMotion && previous.masterMotion?.definition.slug === this.masterMotion.definition.slug) {
             this.masterMotion.adoptFrom(previous.masterMotion);
         }

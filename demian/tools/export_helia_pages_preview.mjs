@@ -7,8 +7,8 @@ export function exportHeliaPagesPreview(project, output) {
     const source = join(project, 'sources/helia-v16-rebuild');
     const descriptor = JSON.parse(readFileSync(join(source, 'candidate.json'), 'utf8'));
     if (descriptor.character !== 'helia' || descriptor.version !== 16
-        || descriptor.artRevision !== '16.2' || descriptor.active !== false) {
-        throw new Error('Expected the sealed Helia 16.2 preview descriptor.');
+        || descriptor.artRevision !== '16.3' || descriptor.active !== false) {
+        throw new Error('Expected the sealed Helia 16.3 preview descriptor.');
     }
 
     const layout = readFileSync(join(source, 'layout.json'));
@@ -31,7 +31,7 @@ export function exportHeliaPagesPreview(project, output) {
     const record = files.find(file => file.name === manifestPath);
     const manifest = JSON.parse(record?.bytes.toString('utf8') ?? 'null');
     if (manifest?.art_revision !== descriptor.artRevision || manifest.activation?.enabled !== false) {
-        throw new Error('Expected the inactive V16.2 source manifest.');
+        throw new Error(`Expected the inactive Helia ${descriptor.artRevision} source manifest.`);
     }
     manifest.activation = { ...manifest.activation, enabled: true, scope: 'github-pages-preview',
         basis: 'explicit-release-request' };

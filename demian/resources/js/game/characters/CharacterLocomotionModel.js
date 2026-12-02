@@ -24,7 +24,7 @@ export function characterGravity(velocity, force, gravity, held = true) {
 }
 
 export function isInterruptibleRecovery(state) {
-    return ['land', 'skid', 'turn', 'ready', 'blink'].includes(state);
+    return ['land', 'hard-landing', 'skid', 'turn', 'ready', 'blink'].includes(state);
 }
 
 /** Separate enter/leave speeds prevent a noisy velocity from flipping clips. */
