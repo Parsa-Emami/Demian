@@ -39,6 +39,24 @@ test('Mobile speed: optional avatar requests are flagged as cancellable backgrou
     } finally { service.dispose(); }
 });
 
+test('Helia upgrade is limited to the player in the V16.2 public preview', () => {
+    const savedDocument = globalThis.document;
+    const service = new CharacterVisualService({ storage: null, performanceProfile: { tier: 'performance' } });
+    try {
+        globalThis.document = { querySelector: () => null };
+        assert.equal(service.runtimeVariant({ player: true, slug: 'helia' }), 'lite');
+
+        globalThis.document.querySelector = selector => selector === 'meta[name="demian-helia-preview"]'
+            ? { content: '16.2' } : null;
+        assert.equal(service.runtimeVariant({ player: true, slug: 'helia' }), 'runtime');
+        assert.equal(service.runtimeVariant({ player: false, slug: 'helia' }), 'lite');
+        assert.equal(service.runtimeVariant({ player: true, slug: 'darya' }), 'lite');
+    } finally {
+        globalThis.document = savedDocument;
+        service.dispose();
+    }
+});
+
 test('Mobile speed: Dino Run only awaits the player, then renders safe visual hazards until attackers hydrate', () => {
     const code = readFileSync(new URL('../../resources/js/game/games/dino-run/DinoRunGame.js', import.meta.url), 'utf8');
     const preload = code.slice(code.indexOf('    async preload(context) {'),

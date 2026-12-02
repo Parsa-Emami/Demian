@@ -48,22 +48,29 @@ async function checkUltimate(page, context, mobile) {
     await wait(page, () => window.demianGameApplication.activeGame.model.body.jumps === 2);
 
     if (mobile) {
-        const point = await page.evaluate(() => {
-            const canvas = window.demianGameApplication.rendererService.canvas;
-            const rect = canvas.getBoundingClientRect();
-            for (const column of [.55, .4, .7, .25]) {
-                const x = rect.x + rect.width * column;
-                const y = rect.y + rect.height * .48;
-                if (document.elementFromPoint(x, y) === canvas && document.elementFromPoint(x, y + 45) === canvas) {
-                    return { x, y };
+        const swipeDistance = 45;
+        const surface = await page.waitForFunction(distance => {
+            const { canvas } = window.demianGameApplication.rendererService;
+            const bounds = canvas.getBoundingClientRect();
+            const left = Math.max(bounds.left, 0), right = Math.min(bounds.right, innerWidth);
+            const top = Math.max(bounds.top, 0), bottom = Math.min(bounds.bottom, innerHeight) - distance;
+            if (right <= left || bottom <= top) return null;
+            for (const row of [.5, .35, .65, .2, .8]) {
+                for (const column of [.5, .3, .7, .15, .85]) {
+                    const x = left + (right - left) * column;
+                    const y = top + (bottom - top) * row;
+                    if ([0, distance / 2, distance].every(offset => document.elementFromPoint(x, y + offset) === canvas)) {
+                        return { x, y };
+                    }
                 }
             }
             return null;
-        });
-        assert.ok(point, 'The runner canvas must expose a swipe surface');
+        }, swipeDistance, { timeout: 3000 });
+        const point = await surface.jsonValue();
+        await surface.dispose();
         const touch = await context.newCDPSession(page);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y + 45 }] });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y + swipeDistance }] });
         await wait(page, () => window.demianGameApplication.activeGame.replay.data.transitions.some(entry => entry.mask & 8));
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await touch.detach();

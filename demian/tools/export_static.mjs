@@ -11,9 +11,11 @@ import { RETAINED_CHARACTER_ASSETS, shouldExportAsset } from './release_asset_po
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
+import { exportHeliaPagesPreview } from './export_helia_pages_preview.mjs';
 const root = resolve(import.meta.dirname, '..');
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
+const heliaPreview = !arcadeApi && process.argv.includes('--helia-preview');
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
 if (pagesCustomDomain && (pagesCustomDomain !== 'demiancafe.ir' || publicOrigin !== 'https://demiancafe.ir')) {
@@ -44,6 +46,7 @@ for (const slug of RETIRED_CHARACTER_SLUGS) {
 for (const slug of BUILTIN_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });
 }
+const heliaPreviewRevision = heliaPreview ? exportHeliaPagesPreview(root, out) : null;
 // Only this build owns the bundle directory. Do not remove unrelated user files.
 rmSync(join(out, 'build'), { recursive: true, force: true });
 cpSync(join(root, 'public/build'), join(out, 'build'), { recursive: true });
@@ -58,6 +61,9 @@ let html = renderStaticTemplate(readFileSync(join(root, 'resources/views/demian.
 if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {
     html = html.replace('name="demian-ops-client" content="off"',
         'name="demian-ops-client" content="on"');
+}
+if (heliaPreviewRevision) {
+    html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
 writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.

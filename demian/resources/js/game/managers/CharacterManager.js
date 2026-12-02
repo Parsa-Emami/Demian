@@ -217,7 +217,9 @@ export default class CharacterManager {
 
         if (active) {
             await this.ensureEntity(active, 0, {
-                variant: this.runtimeVariants.active, background,
+                variant: this.visualService?.runtimeVariant?.({ player: true, slug: active.slug })
+                    ?? this.runtimeVariants.active,
+                background,
             });
         }
 

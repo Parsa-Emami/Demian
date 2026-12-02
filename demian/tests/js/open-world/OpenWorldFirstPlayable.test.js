@@ -45,7 +45,7 @@ test('initial boot and character switches select lite before optional quality up
     assert.match(boot, /rosterPromise \?\? CharacterManager\.preloadRoster/);
     assert.match(selection, /variant = 'lite'/);
     assert.match(selection, /ensureEntity\(record, this\.entities\.size, \{ variant \}\)/);
-    assert.match(manager, /variant: this\.runtimeVariants\.active, background/);
+    assert.match(manager, /variant: this\.visualService\?\.runtimeVariant\?\.\(\{ player: true, slug: active\.slug \}\)\s*\?\? this\.runtimeVariants\.active,\s*background/);
 });
 
 test('Open World renders the cafe before boot; streaming and visual upgrades follow the lite player', () => {
