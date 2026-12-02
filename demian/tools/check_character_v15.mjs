@@ -10,11 +10,14 @@ import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 const character = process.argv[2] ?? 'arsal';
 assert.ok(['arsal', 'darya', 'uzudi', 'helia'].includes(character));
 const packVersion = characterPackVersion(character);
-const candidateRevision = character === 'helia' ? process.env.DEMIAN_QA_HELIA_ART_REVISION : undefined;
 const checksLowSlide = character !== 'arsal';
 const checksAirAndSlideExtension = ['darya', 'helia'].includes(character);
 const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
+const pagesPreview = character === 'helia' ? (await readFile(resolve(playable, 'index.html'), 'utf8'))
+    .match(/<meta name="demian-helia-preview" content="([\d.]+)">/)?.[1] : undefined;
+const candidateRevision = character === 'helia'
+    ? process.env.DEMIAN_QA_HELIA_ART_REVISION ?? pagesPreview : undefined;
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
 const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), `demian-${character}-v${packVersion}`));
 const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
@@ -164,7 +167,8 @@ async function waitForRunnerCycle(page, state, direction, expectedExposures) {
 try {
     for (const [width, height] of [[390,844], [1440,900]]) {
         const mobile = width < 1024;
-        const context = await browser.newContext({ viewport:{width,height}, isMobile:mobile, hasTouch:mobile });
+        const context = await browser.newContext({ viewport:{width,height}, isMobile:mobile, hasTouch:mobile,
+            deviceScaleFactor: mobile && pagesPreview ? 2 : 1 });
         const page = await context.newPage();
         const press = locator => mobile ? locator.tap() : locator.click();
         const errors = [], failures = [];
@@ -336,6 +340,13 @@ try {
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
         await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world' && window.demianGameApplication.sessionState === 'playing');
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.pishi?.avatar?.texture.image.complete);
+        if (mobile && pagesPreview === '16.2') {
+            await page.waitForFunction(() => {
+                const atlas = window.demianGameApplication.characterManager.activeEntity?.atlas;
+                return atlas?.meta?.artRevision === '16.2' && atlas.meta.variant === 'runtime'
+                    && atlas.meta.frameSize.w >= 88;
+            });
+        }
         const companion = await page.evaluate(() => {
             const game = window.demianGameApplication.activeGame;
             return {

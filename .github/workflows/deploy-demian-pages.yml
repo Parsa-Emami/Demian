@@ -81,7 +81,7 @@ jobs:
           jq -e '.jobs | any(.name == "protected-review" and .conclusion == "success")' <<< "$jobs" >/dev/null
           echo "Phase 11 protected same-SHA review verified; ranked frontend build authorized by repository owner."
       - name: Build static release (API opt-in only after provisioning)
-        run: npm run build:static
+        run: npm run build:static -- --helia-preview
         env:
           DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
           # Set only after domain DNS and GitHub Pages verification.
@@ -112,7 +112,13 @@ jobs:
           if-no-files-found: error
       - name: Package portable static PWA for cPanel public_html
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: tar -czf "$RUNNER_TEMP/demiancafe-static.tar.gz" -C _site .
+        run: |
+          node tools/export_static.mjs --out="$RUNNER_TEMP/demian-cpanel-www"
+          tar -czf "$RUNNER_TEMP/demiancafe-static.tar.gz" -C "$RUNNER_TEMP/demian-cpanel-www" .
+        env:
+          DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
+          DEMIAN_PAGES_CUSTOM_DOMAIN: ${{ vars.DEMIAN_PAGES_CUSTOM_DOMAIN || '' }}
+          DEMIAN_ARCADE_API_URL: ${{ vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true' && vars.DEMIAN_ARCADE_API_URL || '' }}
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -230,6 +236,11 @@ jobs:
         run: timeout --signal=TERM --kill-after=10s 120s npm run test:feedback:browser
       - name: Phase 5 Step 23 Dino Run desktop and mobile gameplay acceptance
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:dino-step23:browser
+      - name: Helia atlas in all seven games and offline Dino Run
+        run: timeout --signal=TERM --kill-after=10s 180s npm run test:helia:browser
+        env:
+          DEMIAN_QA_SITE: _site
+          DEMIAN_QA_REPORT_DIR: storage/app/qa/helia-pages
       - name: Phase 5 Step 24 Open World exploration, streaming and lifecycle acceptance
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:open-world-step24:browser
       - name: Mobile Runtime sustained full-catalog FPS and memory soak

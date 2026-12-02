@@ -102,12 +102,16 @@ export default class CharacterVisualService {
         return roster[Math.abs(Number(index) || 0) % Math.max(roster.length, 1)] ?? this.activeSlug;
     }
 
-    runtimeVariant({ player = false } = {}) {
+    runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
+        if (player && slug === 'helia' && variants.active === 'lite'
+            && globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content === '16.2') {
+            return 'runtime';
+        }
         return player ? variants.active : variants.npc;
     }
 
-    async loadPack(slug, preferredVariant = this.runtimeVariant({ player: true }),
+    async loadPack(slug, preferredVariant = this.runtimeVariant({ player: true, slug }),
         { background = false, speculative = false, sideView = false } = {}) {
         if (this.disposed) throw new Error('Sprite service disposed');
         const normalizedSlug = BUILTIN_CHARACTER_SLUGS.includes(slug) ? slug : this.activeSlug;
@@ -375,7 +379,7 @@ export default class CharacterVisualService {
 
     async createCanvasAvatar(actorId, { player = false, index = 0, variant = null, background = false, sideView = false } = {}) {
         const slug = this.resolveSlug(actorId, { player, index });
-        const target = variant ?? this.runtimeVariant({ player });
+        const target = variant ?? this.runtimeVariant({ player, slug });
         const options = { background };
         if (sideView) options.sideView = true;
         const pack = await this.loadPack(slug, variant ?? (player ? 'lite' : target), options);
