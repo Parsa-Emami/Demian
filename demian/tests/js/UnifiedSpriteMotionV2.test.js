@@ -35,10 +35,11 @@ test('authored crawl and older crawl and dodge fallbacks work across shipped pac
             const animator = new FrameAnimator(atlas, { sideView });
             assert.equal(animator.has('crawl'), true, character.slug);
             const authoredCrawl = Boolean(atlas.animations.crawl);
+            const crawlCount = standard.packs[character.packVersion]?.clipsByCharacter?.[character.slug]?.crawl?.frames ?? 4;
             assert.equal(animator.play('crawl'), authoredCrawl ? 'crawl' : 'crouch', character.slug);
             for (const direction of standard.directions) {
                 animator.setDirection(direction);
-                assert.equal(animator.currentFrames().length, authoredCrawl ? 4 : 1, character.slug);
+                assert.equal(animator.currentFrames().length, authoredCrawl ? crawlCount : 1, character.slug);
                 assert.ok(atlas.frames[animator.currentFrameName()], character.slug);
             }
             assert.equal(animator.play('dodge'), atlas.animations.dodge ? 'dodge' : 'slide', character.slug);

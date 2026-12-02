@@ -239,13 +239,14 @@ export default class DinoRunGame extends BaseGame {
         if (!this.lessonStep && model.passed > passedBefore) {
             this.context.eventBus.emit('feedback:cue', { gameId: 'dino-run', kind: 'passed' });
         }
-        this.actor.speed = model.status === 'ready' ? 0 : Math.min(8.4, 6 * model.speed / RUNNER_CONFIG.startSpeed);
+        const referenceSpeed = this.avatar.atlas?.render?.paceByTrackProfile ? model.profile.startSpeed : RUNNER_CONFIG.startSpeed;
+        this.actor.speed = model.status === 'ready' ? 0 : Math.min(8.4, 6 * model.speed / referenceSpeed);
         this.actor.travelledDistance = this.actor.speed * dt;
         this.actor.airborne = model.y > 0 || model.vy > 0; this.actor.grounded = !this.actor.airborne;
         this.actor.jumpVelocity = model.vy / 100;
         const sprintThreshold = this.avatar.state === 'sprint' ? 6 : 6.6;
         const gait = this.actor.speed === 0 ? 'idle' : this.actor.speed > sprintThreshold ? 'sprint' : 'run';
-        this.actor.motionState = model.duck ? 'slide' : model.landingTime > 0 ? 'land' : gait;
+        this.actor.motionState = this.runnerMotionState(model, gait);
         this.avatar.sync(this.actor, dt);
         for (const [key, avatar] of this.attackAvatars ?? []) {
             const airborne = key.endsWith(':duck');
@@ -257,6 +258,27 @@ export default class DinoRunGame extends BaseGame {
             if (model.status === 'over') this.showLesson(this.lessonStep, true);
             else if (model.passed) this.showLesson(this.lessonStep === 'jump' ? 'duck' : 'done');
         } else if (model.status === 'over') this.finish();
+    }
+    runnerMotionState(model, gait) {
+        const { animator, state, stateTime } = this.avatar;
+        const supports = name => animator?.has(name) === true;
+        const continuing = name => state === name && stateTime < animator.duration(name);
+        if (model.status === 'over') {
+            const terminal = model.hitObstacle ? 'obstacle-hit' : model.score > this.best ? 'record-break' : 'defeat';
+            if (supports(terminal)) return terminal;
+        }
+        if (model.duck) {
+            const enteringSlide = state !== 'slide' && state !== 'slide-enter';
+            return supports('slide-enter') && (enteringSlide || continuing('slide-enter')) ? 'slide-enter' : 'slide';
+        }
+        if (model.landingTime > 0) return 'land';
+        if (supports('slide-exit') && (state === 'slide' || state === 'slide-enter' || continuing('slide-exit'))) {
+            return 'slide-exit';
+        }
+        if (gait !== 'idle' && supports('run-start') && (state === 'idle' || continuing('run-start'))) {
+            return 'run-start';
+        }
+        return gait;
     }
     update(dt = 0) {
         this.uiTime += dt;
@@ -325,7 +347,8 @@ export default class DinoRunGame extends BaseGame {
             ctx.fillStyle = `rgba(35,48,32,${.18 * (1 - lift * .65)})`;
             ctx.beginPath(); ctx.ellipse(x, ground, (25 - lift * 7) * s, (3 + lift) * s, 0, 0, Math.PI * 2); ctx.fill();
             ctx.save(); ctx.translate(x, y);
-            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(avatar.texture.image, sprite.x, sprite.y, sprite.w, sprite.h,
                 -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize);
             ctx.restore();
@@ -369,7 +392,8 @@ export default class DinoRunGame extends BaseGame {
                     ctx.lineTo(x + (42 + 9 * i) * s, y - (14 + 12 * i) * s); ctx.stroke();
                 }
             }
-            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(avatar.texture.image, sprite.x, sprite.y, sprite.w, sprite.h,
                 x - size * (avatar.atlas.pivot?.x ?? .5), y - size * (avatar.atlas.pivot?.y ?? .965), size, size);
             const label = `← ${ATTACKER_LABELS[obstacle.attacker]}`;

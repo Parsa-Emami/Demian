@@ -3,7 +3,7 @@ import json
 from math import ceil, floor, isqrt, sqrt
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from validate_character_pack_v15 import BUDGETS, DIRECTIONS, VARIANTS
 
@@ -14,6 +14,13 @@ SOURCE = HELIA / 'source-v16'
 GROUND = .94
 CELL = 160
 WORLD_CELLS = {**VARIANTS, 'desktop': 100, 'compact': 55}
+RUNNER_CELL = 128
+RUNNER_BUDGET = 9
+ART_REVISION = '16.1'
+RUNNER_TRANSITIONS = {
+    'run-start': 24, 'slide-enter': 32, 'slide-exit': 30, 'obstacle-hit': 24,
+    'stumble': 20, 'recover': 20, 'defeat': 12, 'record-break': 16,
+}
 
 
 def digest(path):
@@ -57,6 +64,14 @@ def resample(frame, size):
     return frame.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def clean_raster(frame, size):
+    result = resample(frame, size)
+    alpha = result.getchannel('A').point([0 if value < 24 else value for value in range(256)])
+    result.putalpha(alpha)
+    result.paste((0, 0, 0, 0), mask=alpha.point([255] + [0] * 255))
+    return result
+
+
 def breath(frame, amount):
     size = frame.height
     hip = round(size * .61)
@@ -68,9 +83,14 @@ def breath(frame, amount):
 
 
 def tween(first, second, progress, *, head):
-    from build_character_pack_v15 import aligned_tween
+    from build_character_pack_v15 import aligned_tween, alpha_box
 
-    return aligned_tween(first, second, progress, head_height=head)
+    frame = aligned_tween(first, second, progress, head_height=head)
+    _, top, _, bottom = alpha_box(frame)
+    heights = [box[3] - box[1] for box in (alpha_box(first), alpha_box(second))]
+    if min(heights) - 3 <= bottom - top <= max(heights) + 3:
+        return frame
+    return first if progress <= .5 else second
 
 
 def loop(keyframes, samples, *, head):
@@ -131,7 +151,7 @@ def save_atlas(atlas, artwork, path, new_size, budget, max_dimension=2048):
     frames = {}
     for index, (name, sprite) in enumerate(images.items()):
         x, y = index % columns * cell, index // columns * cell
-        texture.paste(resample(sprite, cell), (x, y))
+        texture.paste(clean_raster(sprite, cell), (x, y))
         frames[name] = {'x': x, 'y': y, 'w': cell, 'h': cell}
     frames.update({name: frames[source] for name, source in aliases.items()})
     atlas['frames'] = frames
@@ -141,7 +161,7 @@ def save_atlas(atlas, artwork, path, new_size, budget, max_dimension=2048):
     if target.suffix == '.png':
         texture = texture.quantize(colors=256, method=Image.Quantize.FASTOCTREE)
     texture.save(target, **options)
-    atlas['meta'].update(version=16, image=image, imageRevision=digest(target),
+    atlas['meta'].update(version=16, artRevision=ART_REVISION, image=image, imageRevision=digest(target),
                          size={'w': texture.width, 'h': texture.height}, frameSize={'w': cell, 'h': cell},
                          grid={'columns': columns, 'rows': rows}, decodedBytes=texture.width * texture.height * 4,
                          generatedFrameCount=len(frames), packedPhysicalFrameCount=len(images))
@@ -150,26 +170,49 @@ def save_atlas(atlas, artwork, path, new_size, budget, max_dimension=2048):
 
 
 def runner_art(idle, walk, sources, side, slide_keys):
-    gait, sprint, air, low = (sheet(sources[key]) for key in (
-        f'runner-gait-{side}', f'sprint-{side}', f'runner-air-{side}', f'runner-low-{side}'))
-    idle = resample(idle, 96)
+    gait = sheet(sources['runner-forward'])
+    transitions = sheet(sources['runner-transitions'])
+    if side == 'west':
+        gait = [ImageOps.mirror(frame) for frame in gait]
+        transitions = [ImageOps.mirror(frame) for frame in transitions]
+    air, low = ([resample(frame, RUNNER_CELL) for frame in sheet(sources[key])] for key in (
+        f'runner-air-{side}', f'runner-low-{side}'))
+    idle = resample(idle, RUNNER_CELL)
+    walk = [resample(frame, RUNNER_CELL) for frame in walk]
+    slide = [low[index] for index in slide_keys]
+    run, sprint = gait[:8], gait[8:]
+    (anticipation, push, brake, brace, _, _, slide_recover, rise, hit, stumble,
+     recover, run_recover, defeat, ready, record, settle) = transitions
     return {
-        'idle': [idle, *(breath(idle, amount) for amount in (1, 2, 1, 0))],
-        'walk': [resample(frame, 96) for frame in walk],
-        'run': loop(gait, 32, head=29),
-        'sprint': loop(sprint, 32, head=29),
-        'takeoff': transition(air[:3], 6, head=29),
-        'jump': transition(air[2:5], 6, head=29),
-        'fall': transition(air[4:6], 6, head=29),
-        'land': transition([air[6], air[7], idle], 8, head=29),
-        'slide': loop([low[index] for index in slide_keys], 8, head=29),
-        'crouch': [low[slide_keys[0]]],
+        'idle': [breath(idle, amount) for amount in (0, 1, 2, 3, 4, 3, 2, 1)],
+        'walk': loop(walk, 16, head=38),
+        'run': loop(run, 32, head=38),
+        'sprint': loop(sprint, 32, head=38),
+        'takeoff': transition(air[:3], 6, head=38),
+        'jump': transition(air[2:5], 8, head=38),
+        'fall': transition(air[4:6], 8, head=38),
+        'land': transition([air[6], air[7], run[0]], 8, head=38),
+        'slide': loop(slide, 8, head=38),
+        'crouch': transition(slide[:2], 4, head=38),
+        'ready': [idle, anticipation, ready, anticipation],
+        'skid': transition([run[0], brake, brace, anticipation], 6, head=38),
+        'dash': [anticipation, push, *sprint[:4], sprint[4], sprint[5]],
+        'turn': [idle, brace, anticipation, idle],
+        'run-start': transition([idle, anticipation, push, run[2]], 5, head=38),
+        'slide-enter': transition(slide[:2], 4, head=38),
+        'slide-exit': transition([slide[-1], slide_recover, rise, run[1]], 5, head=38),
+        'obstacle-hit': [hit, hit, stumble, recover, defeat, defeat],
+        'stumble': [hit, stumble, recover, run_recover],
+        'recover': [recover, rise, run_recover, run[0]],
+        'defeat': [brace, recover, defeat, defeat],
+        'record-break': [ready, record, record, record, settle, idle],
     }
 
 
 def runner_pack(standing, walks, layout):
     atlas, frames = asset_set(HELIA / 'dino-run-v15/atlas.json')
     clips = atlas['animations']
+    atlas['render'].update(smoothSampling=False, paceByTrackProfile=True)
     routes = {}
     for direction, side in (('e', 'east'), ('w', 'west')):
         by_state = runner_art(standing[direction], walks[direction], layout['sources'], side,
@@ -178,27 +221,52 @@ def runner_pack(standing, walks, layout):
             names = [f'side_{state}_{direction}_{index:03d}' for index in range(len(sequence))]
             frames.update(zip(names, sequence, strict=True))
             routes.setdefault(state, {})[direction] = names
-    clips['sprint'].pop('sharedFrameSource', None)
     for state, clip in clips.items():
+        if state in routes:
+            clip.pop('sharedFrameSource', None)
         set_clip(clip, routes[clip.get('sharedFrameSource', state)])
+    for state, fps in RUNNER_TRANSITIONS.items():
+        clips[state] = {'frames': routes[state]['e'], 'framesByDirection': routes[state], 'fps': fps, 'loop': False}
+    for state in ('run', 'sprint'):
+        clips[state]['contactFrames'] = [0, 16]
     directory = HELIA / 'dino-run-v16'
     directory.mkdir(exist_ok=True)
     atlas['meta']['referenceSha256'] = layout['referenceSha256']
-    save_atlas(atlas, frames, directory / 'atlas.json', 84, 6)
+    save_atlas(atlas, frames, directory / 'atlas.json', 96, RUNNER_BUDGET)
     return clips, frames
 
 
-def world_art(standing, walks, layout, legacy):
+def directional_board(sources, name, directions):
+    frames = sheet(sources[name])
+    return {direction: frames[index * 4:index * 4 + 4] for index, direction in enumerate(directions)}
+
+
+def mirror_directions(poses, pairs):
+    for target, source in pairs:
+        poses[target] = [ImageOps.mirror(frame) for frame in poses[source]]
+
+
+def world_art(standing, walks, layout):
     sources = layout['sources']
     source_directions = ('s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw')
     sprints = [dict(zip(source_directions, sheet(sources[f'world-sprint-contact-{suffix}']), strict=True))
                for suffix in ('a', 'b')]
     routes = {}
-    artwork = legacy.copy()
+    artwork = {}
+    low = directional_board(sources, 'world-crawl', ('s', 'n', 'e', 'se'))
+    low.update(directional_board(sources, 'world-crawl-rear', ('ne', 'nw')))
+    mirror_directions(low, (('w', 'e'), ('sw', 'se')))
+    slides = dict(zip(DIRECTIONS, sheet(sources['world-slide']), strict=True))
+    social = directional_board(sources, 'world-social', ('e', 'se', 'ne', 'n'))
+    mirror_directions(social, (('w', 'e'), ('sw', 'se'), ('nw', 'ne')))
 
     def assign(state, direction, names, frames):
-        ids = [f'world_{direction}_{name}' for name in names]
-        artwork.update(zip(ids, frames, strict=True))
+        ids, unique = [], {}
+        for name, frame in zip(names, frames, strict=True):
+            signature = hashlib.sha256(frame.tobytes()).digest()
+            frame_id = unique.setdefault(signature, f'world_{direction}_{name}')
+            artwork[frame_id] = frame
+            ids.append(frame_id)
         routes.setdefault(state, {})[direction] = ids
 
     for direction, idle in standing.items():
@@ -207,82 +275,119 @@ def world_art(standing, walks, layout, legacy):
         walk = loop(walks[direction], 16, head=40)
         run = loop([run_a, passing_a, run_b, passing_b], 16, head=40)
         sprint = loop([sprints[0][direction], passing_a, sprints[1][direction], passing_b], 16, head=40)
-        recovery = transition([impact, idle], 4, head=40)
-        descend = tween(tuck, launch, .7, head=40)
-        assign('idle', direction, idle_names, [idle, *(breath(idle, amount) for amount in (1, 2, 1))])
+        crouch, reach_a, passing, reach_b = low[direction]
+        slide = slides[direction]
+        airborne = tween(launch, tuck, .5, head=40)
+        descent = tween(tuck, launch, .27, head=40)
+        lower = tween(prepare, impact, .5, head=40)
+        last_heading = DIRECTIONS[(DIRECTIONS.index(direction) - 1) % len(DIRECTIONS)]
+        assign('idle', direction, idle_names, [idle, *(breath(idle, amount) for amount in (1, 2, 3))])
+        routes['idle'][direction].extend(routes['idle'][direction][::-1])
         for state, cycle in (('walk', walk), ('run', run), ('sprint', sprint)):
             assign(state, direction, [f'{state}-{index:02d}' for index in range(len(cycle))], cycle)
-        assign('takeoff', direction, ('prepare', 'launch'), [prepare, launch])
-        assign('jump', direction, ('launch', 'rise', 'tuck'),
-               [launch, tween(launch, tuck, .5, head=40), tuck])
-        assign('fall', direction, ('tuck', 'descend', 'prepare'), [tuck, descend, prepare])
-        assign('land', direction, ('impact', 'recover', 'recover-end', 'idle'), recovery)
-        assign('crouch', direction, ('prepare',), [prepare])
-        assign('start', direction, ('idle', 'start-lean', 'walk-00', 'walk-01'),
-               [idle, tween(idle, walks[direction][0], .6, head=40), *walk[:2]])
-        assign('stop', direction, ('run-08', 'impact', 'recover', 'recover-end', 'idle'),
-               [run[8], *recovery])
-        assign('turn', direction, ('breath', 'idle'), [breath(idle, 2), idle])
+        air_states = {
+            'takeoff': ([prepare, launch, airborne], 5),
+            'jump': ([airborne, tuck, descent], 6),
+            'fall': ([descent, lower, impact], 6),
+            'land': ([impact, prepare, idle], 7),
+        }
+        for state, (keys, samples) in air_states.items():
+            names = [f'{state}-{index:02d}' for index in range(samples)]
+            if state == 'land':
+                names[-1] = 'idle'
+            assign(state, direction, names, transition(keys, samples, head=40))
+        assign('crouch', direction, ('crouch-a', 'crouch-b', 'crouch-c', 'crouch-b'),
+               [breath(crouch, amount) for amount in (0, 1, 2, 1)])
+        assign('crawl-idle', direction, ('crouch-a',), [crouch])
+        assign('crawl', direction, [f'crawl-{index:02d}' for index in range(8)],
+               loop([reach_a, passing, reach_b, crouch], 8, head=40))
+        assign('slide', direction, ('slide-entry', 'slide-low', 'slide-hold', 'slide-exit'),
+               [tween(crouch, slide, .6, head=40), slide, breath(slide, 1), tween(slide, crouch, .65, head=40)])
+        transitions = {
+            'start': [idle, prepare, walk[0], walk[0], walk[1], walk[1]],
+            'stop': [run[8], prepare, prepare, lower, idle, idle],
+            'skid': [sprints[1][direction], impact, impact, prepare, idle, idle],
+            'turn': [standing[last_heading], standing[last_heading], prepare, prepare, idle, idle],
+        }
+        for state, frames in transitions.items():
+            assign(state, direction, [f'{state}-{index:02d}' for index in range(6)], frames)
 
-    if 'front-gesture' in sources:
-        wave_a, wave_b, wave_c, wave_d, win_a, win_b, win_c, win_d = sheet(sources['front-gesture'])
-        artwork.update({
-            'world_s_wave-raise': wave_a, 'world_s_greet': wave_b, 'world_s_wave-peak': wave_c,
-            'world_s_victory-raise': win_b, 'world_s_victory': win_c,
-            'world_s_wave-lower': wave_d, 'world_s_victory-lower': win_d, 'world_s_victory-ready': win_a,
-        })
-        routes['wave'] = {'s': [f'world_s_{name}' for name in
-                               ('idle', 'wave-raise', 'greet', 'wave-peak', 'greet', 'wave-lower', 'idle')]}
-        routes['celebrate'] = {'s': [f'world_s_{name}' for name in
-                                    ('victory-ready', 'victory-raise', 'victory', 'victory',
-                                     'victory-lower', 'victory-ready', 'idle')]}
-        routes['win'] = {'s': [f'world_s_{name}' for name in
-                               ('victory-ready', 'victory-raise', 'victory', 'victory', 'victory-lower')]}
+        if direction == 's':
+            wave_a, wave_b, wave_c, wave_d, win_a, _, win_c, win_d = sheet(sources['front-gesture'])
+        else:
+            wave_a, wave_c, win_a, win_c = social[direction]
+            wave_b = tween(wave_a, wave_c, .4, head=40)
+            wave_d, win_d = wave_a, win_a
+        assign('wave', direction, ('idle', 'wave-raise', 'wave-mid', 'greet', 'greet', 'wave-mid',
+                                  'wave-lower', 'idle'),
+               [idle, wave_a, wave_b, wave_c, wave_c, wave_b, wave_d, idle])
+        assign('celebrate', direction, ('idle', 'win-ready', 'win-ready', 'win', 'win', 'win',
+                                       'win', 'win-lower', 'win-lower', 'win-ready', 'idle', 'idle'),
+               [idle, win_a, win_a, win_c, win_c, win_c, win_c, win_d, win_d, win_a, idle, idle])
+        names = routes['celebrate'][direction]
+        routes.setdefault('win', {})[direction] = [*names[:3], *([names[3]] * 6), names[7], names[9], names[10]]
     return routes, artwork
 
 
+def lite_exposures(atlas, artwork):
+    variants = artwork.copy()
+    held = (1, 3, 5, 9, 11, 13)
+    for state in ('walk', 'run', 'sprint'):
+        for route in atlas['animations'][state]['framesByDirection'].values():
+            retained = {frame for index, frame in enumerate(route) if index not in held}
+            for index in held:
+                frame = route[index]
+                if frame not in retained:
+                    variants[frame] = artwork[route[index - 1]]
+    return variants
+
+
 def world_pack(standing, walks, layout, runner_clips, runner_frames):
-    _, legacy = asset_set(HELIA / 'helia-atlas-v15-desktop.json')
-    routes, artwork = world_art(standing, walks, layout, legacy)
+    routes, artwork = world_art(standing, walks, layout)
     artwork.update(runner_frames)
     targets = {}
     for variant, cell in WORLD_CELLS.items():
         atlas = read(HELIA / f'helia-atlas-v15-{variant}.json')
         atlas['meta']['referenceSha256'] = layout['referenceSha256']
-        if variant == 'lite':
-            atlas['render']['smoothSampling'] = False
+        atlas['render']['smoothSampling'] = False
         atlas['meta']['sourceKeyPoseCount'] = sum(len(spec.get('poses', [])) for name, spec in layout['sources'].items()
                                                    if name.startswith(('walk-', 'action-')) or name in ('turnaround', 'front-gesture'))
         for state, clip in atlas['animations'].items():
+            if state in routes:
+                clip.pop('sharedFrameSource', None)
             source = 'sprint' if state == 'dash' else clip.get('sharedFrameSource', state)
             replacement = routes.get(source, {})
             if replacement:
                 directions = {direction: replacement.get(direction, original)
                               for direction, original in clip['framesByDirection'].items()}
-                set_clip(clip, directions, contacts=[0, 8] if source in ('walk', 'run', 'sprint') else None)
+                contacts = [0, 8] if source in ('walk', 'run', 'sprint') else [0, 4] if source == 'crawl' else None
+                set_clip(clip, directions, contacts=contacts)
         for state, clip in atlas['sideViewAnimations'].items():
-            if state in runner_clips:
-                clip.pop('sharedFrameSource', None)
-                if 'sharedFrameSource' in runner_clips[state]:
-                    clip['sharedFrameSource'] = runner_clips[state]['sharedFrameSource']
-                set_clip(clip, runner_clips[state]['framesByDirection'])
+            source = runner_clips if state in ('slide', 'dodge', 'crouch') else atlas['animations']
+            replacement = source[state]
+            clip.pop('sharedFrameSource', None)
+            if 'sharedFrameSource' in replacement:
+                clip['sharedFrameSource'] = replacement['sharedFrameSource']
+            directions = {direction: replacement['framesByDirection'][direction] for direction in ('e', 'w')}
+            set_clip(clip, directions)
         max_dimension = 4096 if variant in ('desktop', 'detail') else 2048
-        targets[variant] = save_atlas(atlas, artwork, HELIA / f'helia-atlas-v16-{variant}.json', cell,
+        drawings = lite_exposures(atlas, artwork) if variant == 'lite' else artwork
+        targets[variant] = save_atlas(atlas, drawings, HELIA / f'helia-atlas-v16-{variant}.json', cell,
                                       BUDGETS[variant], max_dimension)
-    resample(standing['s'], 224).save(HELIA / 'helia-preview-v16.png', optimize=True)
+    clean_raster(standing['s'], 224).save(HELIA / 'helia-preview-v16.png', optimize=True)
     return targets
 
 
 def manifest(layout, targets):
     manifests = HELIA / 'manifests'
     name = 'character_manifest_v4-v16.json'
-    path = manifests / name
-    previous = read(path) if path.exists() else {}
+    candidate_path = manifests / name
+    previous = read(candidate_path) if candidate_path.exists() else {}
     identity = 'helia_identity_contract_v16.json'
     animation = 'helia_animation_manifest_v16.json'
     clip_data = {}
-    for pack, path in (('world', HELIA / 'helia-atlas-v16-mobile.json'), ('runner', HELIA / 'dino-run-v16/atlas.json')):
-        clips = read(path)['animations']
+    for pack, atlas_path in (('world', HELIA / 'helia-atlas-v16-mobile.json'), ('runner', HELIA / 'dino-run-v16/atlas.json')):
+        clips = read(atlas_path)['animations']
         clip_data[pack] = {
             state: {'directions': list(clip['framesByDirection']), 'frameCount': len(clip['frames']),
                     'fps': clip['fps'], 'durationMs': round(1000 * len(clip['frames']) / clip['fps'], 6),
@@ -291,7 +396,7 @@ def manifest(layout, targets):
             for state, clip in clips.items()
         }
     candidate = read(manifests / 'character_manifest_v4.json')
-    candidate.update(pack_version=16, production_status=previous.get('production_status', 'candidate'), identity_contract=identity,
+    candidate.update(pack_version=16, art_revision=ART_REVISION, production_status=previous.get('production_status', 'candidate'), identity_contract=identity,
                      source_of_truth={'reference_manifest': identity})
     candidate['runtime'].update(asset_manifest=name, identity_manifest=identity, animation_manifest=animation,
                                 atlas_targets=targets, qa_status='helia_qa_status_v16.json',
@@ -300,7 +405,7 @@ def manifest(layout, targets):
         'enabled': False, 'fallback': 'character_manifest_v4.json',
         'pending': ['independent-art-review', 'physical-device-acceptance'],
     })
-    write(path, candidate)
+    write(candidate_path, candidate)
     write(manifests / identity, {
         'character_key': 'helia', 'pack_version': 16, 'reference_sha256': layout['referenceSha256'],
         'turnaround_sha256': layout['sources']['turnaround']['sha256'], 'source': '../source-v16/layout.json',
@@ -310,7 +415,7 @@ def manifest(layout, targets):
         'capabilities': ['ground-locomotion', 'side-view-runner', 'social'],
     })
     write(manifests / animation, {
-        'character_key': 'helia', 'pack_version': 16, 'source': '../source-v16/layout.json',
+        'character_key': 'helia', 'pack_version': 16, 'art_revision': ART_REVISION, 'source': '../source-v16/layout.json',
         'world': '../helia-atlas-v16-mobile.json', 'runner': '../dino-run-v16/atlas.json',
         'clips': clip_data, 'root_motion': 'physics-authoritative',
         'states': {name: {'frames': clip['frameCount'], 'fps': clip['fps'], 'loop': clip['loop']}
@@ -319,10 +424,12 @@ def manifest(layout, targets):
             'world': {'turnaround': 'submitted reference', 'walk': 'eight new authored directional strips',
                       'run_and_air': 'new directional keyframes with deterministic in-betweens',
                       'sprint': 'previous Helia V16 contact keys with new passing poses',
-                      'low_motion_and_non_front_gestures': 'existing Helia V15',
+                      'low_motion_and_gestures': 'new directional Helia key poses, with selected mirrored views',
                       'front_wave_and_victory': 'submitted reference'},
             'runner': {'idle_and_walk': 'submitted reference',
-                       'run_sprint_air_and_low_motion': 'previous Helia V16 authored keys and in-betweens'},
+                       'run_and_sprint': 'new forward key poses, mirrored west, with aligned in-betweens',
+                       'air_and_slide': 'Helia V16 key poses and phase-aligned transitions',
+                       'presentation_transitions': 'new Helia side-view reaction and transition key poses'},
         },
         'future_pack_status': {'fighting': 'pose studies', 'platformer': 'pose studies'},
     })

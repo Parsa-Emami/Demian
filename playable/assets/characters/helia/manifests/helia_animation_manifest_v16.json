@@ -1,6 +1,7 @@
 {
   "character_key": "helia",
   "pack_version": 16,
+  "art_revision": "16.1",
   "source": "../source-v16/layout.json",
   "world": "../helia-atlas-v16-mobile.json",
   "runner": "../dino-run-v16/atlas.json",
@@ -17,8 +18,8 @@
           "e",
           "se"
         ],
-        "frameCount": 4,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 8.0,
         "durationMs": 1000.0,
         "loop": true,
         "contactFrames": []
@@ -94,8 +95,8 @@
           "e",
           "se"
         ],
-        "frameCount": 4,
-        "fps": 20.0,
+        "frameCount": 6,
+        "fps": 30.0,
         "durationMs": 200.0,
         "loop": false,
         "contactFrames": []
@@ -111,8 +112,8 @@
           "e",
           "se"
         ],
-        "frameCount": 5,
-        "fps": 20.0,
+        "frameCount": 6,
+        "fps": 24.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": []
@@ -128,8 +129,8 @@
           "e",
           "se"
         ],
-        "frameCount": 2,
-        "fps": 12.0,
+        "frameCount": 6,
+        "fps": 36.0,
         "durationMs": 166.666667,
         "loop": false,
         "contactFrames": []
@@ -145,8 +146,8 @@
           "e",
           "se"
         ],
-        "frameCount": 2,
-        "fps": 12.0,
+        "frameCount": 5,
+        "fps": 30.0,
         "durationMs": 166.666667,
         "loop": false,
         "contactFrames": []
@@ -162,8 +163,8 @@
           "e",
           "se"
         ],
-        "frameCount": 3,
-        "fps": 12.0,
+        "frameCount": 6,
+        "fps": 24.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": []
@@ -179,8 +180,8 @@
           "e",
           "se"
         ],
-        "frameCount": 3,
-        "fps": 12.0,
+        "frameCount": 6,
+        "fps": 24.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": []
@@ -196,13 +197,50 @@
           "e",
           "se"
         ],
-        "frameCount": 4,
-        "fps": 25.0,
+        "frameCount": 7,
+        "fps": 43.75,
         "durationMs": 160.0,
         "loop": false,
         "contactFrames": []
       },
       "crouch": {
+        "directions": [
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne",
+          "e",
+          "se"
+        ],
+        "frameCount": 4,
+        "fps": 4.0,
+        "durationMs": 1000.0,
+        "loop": false,
+        "contactFrames": []
+      },
+      "crawl": {
+        "directions": [
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne",
+          "e",
+          "se"
+        ],
+        "frameCount": 8,
+        "fps": 16.0,
+        "durationMs": 500.0,
+        "loop": true,
+        "contactFrames": [
+          0,
+          4
+        ]
+      },
+      "crawl-idle": {
         "directions": [
           "s",
           "sw",
@@ -219,43 +257,6 @@
         "loop": false,
         "contactFrames": []
       },
-      "crawl": {
-        "directions": [
-          "s",
-          "sw",
-          "w",
-          "nw",
-          "n",
-          "ne",
-          "e",
-          "se"
-        ],
-        "frameCount": 4,
-        "fps": 8,
-        "durationMs": 500.0,
-        "loop": true,
-        "contactFrames": [
-          0,
-          2
-        ]
-      },
-      "crawl-idle": {
-        "directions": [
-          "s",
-          "sw",
-          "w",
-          "nw",
-          "n",
-          "ne",
-          "e",
-          "se"
-        ],
-        "frameCount": 1,
-        "fps": 1,
-        "durationMs": 1000.0,
-        "loop": false,
-        "contactFrames": []
-      },
       "slide": {
         "directions": [
           "s",
@@ -268,7 +269,7 @@
           "se"
         ],
         "frameCount": 4,
-        "fps": 9,
+        "fps": 9.0,
         "durationMs": 444.444444,
         "loop": false,
         "contactFrames": []
@@ -284,8 +285,8 @@
           "e",
           "se"
         ],
-        "frameCount": 7,
-        "fps": 8.0,
+        "frameCount": 8,
+        "fps": 9.142857142857142,
         "durationMs": 875.0,
         "loop": false,
         "contactFrames": []
@@ -301,8 +302,8 @@
           "e",
           "se"
         ],
-        "frameCount": 7,
-        "fps": 8.0,
+        "frameCount": 12,
+        "fps": 13.714285714285714,
         "durationMs": 875.0,
         "loop": false,
         "contactFrames": []
@@ -318,8 +319,8 @@
           "e",
           "se"
         ],
-        "frameCount": 5,
-        "fps": 6.0,
+        "frameCount": 12,
+        "fps": 14.399999999999999,
         "durationMs": 833.333333,
         "loop": false,
         "contactFrames": []
@@ -335,12 +336,11 @@
           "e",
           "se"
         ],
-        "frameCount": 5,
-        "fps": 20.0,
+        "frameCount": 6,
+        "fps": 24.0,
         "durationMs": 250.0,
         "loop": false,
-        "contactFrames": [],
-        "sharedFrameSource": "stop"
+        "contactFrames": []
       },
       "dash": {
         "directions": [
@@ -373,8 +373,8 @@
           "e",
           "se"
         ],
-        "frameCount": 4,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 8.0,
         "durationMs": 1000.0,
         "loop": true,
         "contactFrames": [],
@@ -391,8 +391,8 @@
           "e",
           "se"
         ],
-        "frameCount": 4,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 8.0,
         "durationMs": 1000.0,
         "loop": true,
         "contactFrames": [],
@@ -409,8 +409,8 @@
           "e",
           "se"
         ],
-        "frameCount": 4,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 8.0,
         "durationMs": 1000.0,
         "loop": true,
         "contactFrames": [],
@@ -448,8 +448,8 @@
           "e",
           "se"
         ],
-        "frameCount": 3,
-        "fps": 12.0,
+        "frameCount": 6,
+        "fps": 24.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": [],
@@ -466,8 +466,8 @@
           "e",
           "se"
         ],
-        "frameCount": 3,
-        "fps": 12.0,
+        "frameCount": 6,
+        "fps": 24.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": [],
@@ -485,7 +485,7 @@
           "se"
         ],
         "frameCount": 4,
-        "fps": 9,
+        "fps": 9.0,
         "durationMs": 444.444444,
         "loop": false,
         "contactFrames": [],
@@ -502,8 +502,8 @@
           "e",
           "se"
         ],
-        "frameCount": 7,
-        "fps": 8.0,
+        "frameCount": 8,
+        "fps": 9.142857142857142,
         "durationMs": 875.0,
         "loop": false,
         "contactFrames": [],
@@ -516,8 +516,8 @@
           "e",
           "w"
         ],
-        "frameCount": 5,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 6.4,
         "durationMs": 1250.0,
         "loop": true,
         "contactFrames": []
@@ -527,8 +527,8 @@
           "e",
           "w"
         ],
-        "frameCount": 8,
-        "fps": 10.0,
+        "frameCount": 16,
+        "fps": 20.0,
         "durationMs": 800.0,
         "loop": true,
         "contactFrames": []
@@ -542,7 +542,10 @@
         "fps": 40.0,
         "durationMs": 800.0,
         "loop": true,
-        "contactFrames": []
+        "contactFrames": [
+          0,
+          16
+        ]
       },
       "takeoff": {
         "directions": [
@@ -560,8 +563,8 @@
           "e",
           "w"
         ],
-        "frameCount": 6,
-        "fps": 24.0,
+        "frameCount": 8,
+        "fps": 32.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": []
@@ -571,8 +574,8 @@
           "e",
           "w"
         ],
-        "frameCount": 6,
-        "fps": 24.0,
+        "frameCount": 8,
+        "fps": 32.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": []
@@ -604,8 +607,8 @@
           "e",
           "w"
         ],
-        "frameCount": 1,
-        "fps": 1.0,
+        "frameCount": 4,
+        "fps": 4.0,
         "durationMs": 1000.0,
         "loop": false,
         "contactFrames": []
@@ -619,15 +622,18 @@
         "fps": 46.0,
         "durationMs": 695.652174,
         "loop": true,
-        "contactFrames": []
+        "contactFrames": [
+          0,
+          16
+        ]
       },
       "breathe": {
         "directions": [
           "e",
           "w"
         ],
-        "frameCount": 5,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 6.4,
         "durationMs": 1250.0,
         "loop": true,
         "contactFrames": [],
@@ -638,8 +644,8 @@
           "e",
           "w"
         ],
-        "frameCount": 5,
-        "fps": 4.0,
+        "frameCount": 8,
+        "fps": 6.4,
         "durationMs": 1250.0,
         "loop": true,
         "contactFrames": [],
@@ -650,20 +656,19 @@
           "e",
           "w"
         ],
-        "frameCount": 5,
-        "fps": 4.0,
+        "frameCount": 4,
+        "fps": 3.2,
         "durationMs": 1250.0,
         "loop": true,
-        "contactFrames": [],
-        "sharedFrameSource": "idle"
+        "contactFrames": []
       },
       "tiptoe": {
         "directions": [
           "e",
           "w"
         ],
-        "frameCount": 8,
-        "fps": 10.0,
+        "frameCount": 16,
+        "fps": 20.0,
         "durationMs": 800.0,
         "loop": true,
         "contactFrames": [],
@@ -674,8 +679,8 @@
           "e",
           "w"
         ],
-        "frameCount": 6,
-        "fps": 24.0,
+        "frameCount": 8,
+        "fps": 32.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": [],
@@ -686,8 +691,8 @@
           "e",
           "w"
         ],
-        "frameCount": 6,
-        "fps": 24.0,
+        "frameCount": 8,
+        "fps": 32.0,
         "durationMs": 250.0,
         "loop": false,
         "contactFrames": [],
@@ -710,44 +715,129 @@
           "e",
           "w"
         ],
-        "frameCount": 32,
-        "fps": 40.0,
+        "frameCount": 6,
+        "fps": 7.5,
         "durationMs": 800.0,
         "loop": true,
-        "contactFrames": [],
-        "sharedFrameSource": "run"
+        "contactFrames": []
       },
       "dash": {
         "directions": [
           "e",
           "w"
         ],
-        "frameCount": 32,
-        "fps": 40.0,
+        "frameCount": 8,
+        "fps": 10.0,
         "durationMs": 800.0,
         "loop": true,
-        "contactFrames": [],
-        "sharedFrameSource": "run"
+        "contactFrames": []
       },
       "turn": {
         "directions": [
           "e",
           "w"
         ],
-        "frameCount": 5,
-        "fps": 4.0,
+        "frameCount": 4,
+        "fps": 3.2,
         "durationMs": 1250.0,
         "loop": true,
-        "contactFrames": [],
-        "sharedFrameSource": "idle"
+        "contactFrames": []
+      },
+      "run-start": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 5,
+        "fps": 24,
+        "durationMs": 208.333333,
+        "loop": false,
+        "contactFrames": []
+      },
+      "slide-enter": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 4,
+        "fps": 32,
+        "durationMs": 125.0,
+        "loop": false,
+        "contactFrames": []
+      },
+      "slide-exit": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 5,
+        "fps": 30,
+        "durationMs": 166.666667,
+        "loop": false,
+        "contactFrames": []
+      },
+      "obstacle-hit": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 6,
+        "fps": 24,
+        "durationMs": 250.0,
+        "loop": false,
+        "contactFrames": []
+      },
+      "stumble": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 4,
+        "fps": 20,
+        "durationMs": 200.0,
+        "loop": false,
+        "contactFrames": []
+      },
+      "recover": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 4,
+        "fps": 20,
+        "durationMs": 200.0,
+        "loop": false,
+        "contactFrames": []
+      },
+      "defeat": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 4,
+        "fps": 12,
+        "durationMs": 333.333333,
+        "loop": false,
+        "contactFrames": []
+      },
+      "record-break": {
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frameCount": 6,
+        "fps": 16,
+        "durationMs": 375.0,
+        "loop": false,
+        "contactFrames": []
       }
     }
   },
   "root_motion": "physics-authoritative",
   "states": {
     "idle": {
-      "frames": 4,
-      "fps": 4.0,
+      "frames": 8,
+      "fps": 8.0,
       "loop": true
     },
     "walk": {
@@ -766,78 +856,78 @@
       "loop": true
     },
     "start": {
-      "frames": 4,
-      "fps": 20.0,
+      "frames": 6,
+      "fps": 30.0,
       "loop": false
     },
     "stop": {
-      "frames": 5,
-      "fps": 20.0,
+      "frames": 6,
+      "fps": 24.0,
       "loop": false
     },
     "turn": {
-      "frames": 2,
-      "fps": 12.0,
+      "frames": 6,
+      "fps": 36.0,
       "loop": false
     },
     "takeoff": {
-      "frames": 2,
-      "fps": 12.0,
+      "frames": 5,
+      "fps": 30.0,
       "loop": false
     },
     "jump": {
-      "frames": 3,
-      "fps": 12.0,
+      "frames": 6,
+      "fps": 24.0,
       "loop": false
     },
     "fall": {
-      "frames": 3,
-      "fps": 12.0,
+      "frames": 6,
+      "fps": 24.0,
       "loop": false
     },
     "land": {
-      "frames": 4,
-      "fps": 25.0,
+      "frames": 7,
+      "fps": 43.75,
       "loop": false
     },
     "crouch": {
-      "frames": 1,
-      "fps": 1.0,
+      "frames": 4,
+      "fps": 4.0,
       "loop": false
     },
     "crawl": {
-      "frames": 4,
-      "fps": 8,
+      "frames": 8,
+      "fps": 16.0,
       "loop": true
     },
     "crawl-idle": {
       "frames": 1,
-      "fps": 1,
+      "fps": 1.0,
       "loop": false
     },
     "slide": {
       "frames": 4,
-      "fps": 9,
+      "fps": 9.0,
       "loop": false
     },
     "wave": {
-      "frames": 7,
-      "fps": 8.0,
+      "frames": 8,
+      "fps": 9.142857142857142,
       "loop": false
     },
     "celebrate": {
-      "frames": 7,
-      "fps": 8.0,
+      "frames": 12,
+      "fps": 13.714285714285714,
       "loop": false
     },
     "win": {
-      "frames": 5,
-      "fps": 6.0,
+      "frames": 12,
+      "fps": 14.399999999999999,
       "loop": false
     },
     "skid": {
-      "frames": 5,
-      "fps": 20.0,
+      "frames": 6,
+      "fps": 24.0,
       "loop": false
     },
     "dash": {
@@ -846,18 +936,18 @@
       "loop": true
     },
     "breathe": {
-      "frames": 4,
-      "fps": 4.0,
+      "frames": 8,
+      "fps": 8.0,
       "loop": true
     },
     "blink": {
-      "frames": 4,
-      "fps": 4.0,
+      "frames": 8,
+      "fps": 8.0,
       "loop": true
     },
     "ready": {
-      "frames": 4,
-      "fps": 4.0,
+      "frames": 8,
+      "fps": 8.0,
       "loop": true
     },
     "tiptoe": {
@@ -866,23 +956,23 @@
       "loop": true
     },
     "hop": {
-      "frames": 3,
-      "fps": 12.0,
+      "frames": 6,
+      "fps": 24.0,
       "loop": false
     },
     "hover": {
-      "frames": 3,
-      "fps": 12.0,
+      "frames": 6,
+      "fps": 24.0,
       "loop": false
     },
     "dodge": {
       "frames": 4,
-      "fps": 9,
+      "fps": 9.0,
       "loop": false
     },
     "salute": {
-      "frames": 7,
-      "fps": 8.0,
+      "frames": 8,
+      "fps": 9.142857142857142,
       "loop": false
     }
   },
@@ -892,12 +982,14 @@
       "walk": "eight new authored directional strips",
       "run_and_air": "new directional keyframes with deterministic in-betweens",
       "sprint": "previous Helia V16 contact keys with new passing poses",
-      "low_motion_and_non_front_gestures": "existing Helia V15",
+      "low_motion_and_gestures": "new directional Helia key poses, with selected mirrored views",
       "front_wave_and_victory": "submitted reference"
     },
     "runner": {
       "idle_and_walk": "submitted reference",
-      "run_sprint_air_and_low_motion": "previous Helia V16 authored keys and in-betweens"
+      "run_and_sprint": "new forward key poses, mirrored west, with aligned in-betweens",
+      "air_and_slide": "Helia V16 key poses and phase-aligned transitions",
+      "presentation_transitions": "new Helia side-view reaction and transition key poses"
     }
   },
   "future_pack_status": {

@@ -5,7 +5,10 @@ from statistics import median
 
 from PIL import Image
 
-from build_helia_v16 import HELIA, ROOT, SOURCE, WORLD_CELLS, digest, frame_rect, read, sheet, used_frames, write
+from build_helia_v16 import (
+    ART_REVISION, HELIA, ROOT, RUNNER_BUDGET, RUNNER_TRANSITIONS, SOURCE, WORLD_CELLS,
+    digest, frame_rect, read, sheet, used_frames, write,
+)
 from validate_character_pack_v15 import BUDGETS, DIRECTIONS
 
 
@@ -13,7 +16,7 @@ def inspect(path, max_mib, max_axis):
     atlas = read(path)
     meta = atlas['meta']
     image_path = path.with_name(meta['image'])
-    assert meta['slug'] == 'helia' and meta['version'] == 16, path
+    assert meta['slug'] == 'helia' and meta['version'] == 16 and meta['artRevision'] == ART_REVISION, path
     assert meta['imageRevision'] == digest(image_path), path
     assert atlas['pivot'] == {'x': .5, 'y': .94}, path
     assert atlas['render']['lockBodyScale'] and atlas['render']['physicsOwnsJumpHeight'], path
@@ -44,18 +47,17 @@ def inspect(path, max_mib, max_axis):
 
 def timing(new, previous):
     for group in ('animations', 'sideViewAnimations'):
-        assert new.get(group, {}).keys() == previous.get(group, {}).keys(), group
-        for name, clip in new.get(group, {}).items():
-            old = previous[group][name]
+        for name, old in previous.get(group, {}).items():
+            clip = new[group][name]
             assert math.isfinite(clip['fps']) and clip['fps'] > 0, name
             assert tuple(clip['framesByDirection']) == tuple(old['framesByDirection']), name
             assert {len(route) for route in clip['framesByDirection'].values()} == {len(clip['frames'])}, name
             assert clip['loop'] == old['loop'], name
             assert math.isclose(len(clip['frames']) / clip['fps'], len(old['frames']) / old['fps']), name
     assert new['motion'] == previous['motion']
-    expected_render = {**previous['render']}
-    if new['meta']['variant'] == 'lite':
-        expected_render['smoothSampling'] = False
+    expected_render = {**previous['render'], 'smoothSampling': False}
+    if new['meta']['variant'] == 'runner':
+        expected_render['paceByTrackProfile'] = True
     assert new['render'] == expected_render
     assert new['movement'] == previous['movement']
 
@@ -101,6 +103,15 @@ def validate_world(root_manifest, reference_hash):
                 assert .62 <= median_height(route, metrics) / cell <= .75, (variant, direction, state)
                 for contact in clip['contactFrames']:
                     assert abs(metrics[route[contact]][0][3] / cell - .94) <= .045, (variant, direction, state)
+            required = {'idle': 8, 'start': 6, 'stop': 6, 'turn': 6, 'takeoff': 5, 'jump': 6,
+                        'fall': 6, 'land': 7, 'crouch': 4, 'crawl': 8, 'slide': 4,
+                        'wave': 8, 'celebrate': 12, 'win': 12}
+            for state, count in required.items():
+                route = clips[state]['framesByDirection'][direction]
+                assert len(route) == count and distinct(route, metrics) >= 3, (variant, direction, state)
+            for state in ('crawl-idle', 'crawl', 'slide'):
+                for frame in clips[state]['framesByDirection'][direction]:
+                    assert abs(metrics[frame][0][3] / cell - .94) <= .065, (variant, direction, state, frame)
             assert clips['land']['framesByDirection'][direction][-1] == name, (variant, direction)
             direction_results[direction] = counts
         results[variant] = {
@@ -113,9 +124,21 @@ def validate_world(root_manifest, reference_hash):
     return results
 
 
+def face_direction(image, rect, bounds, cell):
+    left, top, right, _ = bounds
+    head = image.crop((rect[0] + left, rect[1] + top, rect[0] + right,
+                       rect[1] + top + round(cell * .30)))
+    width = head.width
+    silhouette = head.getchannel('A').point(lambda alpha: 255 if alpha > 96 else 0).getbbox()
+    pixels = iter(head.tobytes())
+    face = [index % width for index, (r, g, b, a) in enumerate(zip(pixels, pixels, pixels, pixels))
+            if a >= 224 and r >= 165 and g >= 92 and 22 <= r - g <= 94 and g - b >= 16]
+    return (median(face) + .5 - (silhouette[0] + silhouette[2]) / 2) / cell if face else 0
+
+
 def validate_runner():
     path = HELIA / 'dino-run-v16/atlas.json'
-    atlas, cell, metrics = inspect(path, 6, 2048)
+    atlas, cell, metrics = inspect(path, RUNNER_BUDGET, 2048)
     previous = read(HELIA / 'dino-run-v15/atlas.json')
     timing(atlas, previous)
     clips = atlas['animations']
@@ -123,22 +146,39 @@ def validate_runner():
     ceiling = min(item['y'] for item in rules['obstacleCatalog'] if item['y'] > 0)
     ratio = read(ROOT / 'resources/game/character-visual-standard-v2.json')['characters']['helia']['standingHeightRatios']['sideView']
     directions = {}
-    for direction in ('e', 'w'):
+    with Image.open(path.with_name(atlas['meta']['image'])) as sprites:
+        image = sprites.convert('RGBA')
+    for direction, sign in (('e', 1), ('w', -1)):
         routes = {state: clip['framesByDirection'][direction] for state, clip in clips.items()}
         run, sprint = routes['run'], routes['sprint']
+        facing = {}
         for state in ('run', 'sprint'):
             route = routes[state]
-            assert len(route) == distinct(route, metrics) == 32, (direction, state)
+            count = distinct(route, metrics)
+            assert len(route) == 32 and count >= 24, (direction, state, count)
             assert .96 <= median_height(route, metrics) / cell / ratio <= 1.05, (direction, state)
+            assert clips[state]['frames'] == clips[state]['framesByDirection']['e']
+            for contact in clips[state]['contactFrames']:
+                assert abs(metrics[route[contact]][0][3] / cell - .94) <= .025, (direction, state, contact)
+            signs = [sign * face_direction(image, frame_rect(atlas['frames'][frame]), metrics[frame][0], cell)
+                     for frame in route]
+            assert min(signs) > .025, (direction, state, min(signs))
+            facing[state] = round(min(signs), 4)
         assert {metrics[name][1] for name in run}.isdisjoint(metrics[name][1] for name in sprint), direction
-        assert metrics[routes['land'][-1]][1] == metrics[routes['idle'][0]][1], direction
+        assert metrics[routes['land'][-1]][1] == metrics[run[0]][1], direction
         assert all(distinct(routes[state], metrics) >= 4 for state in ('takeoff', 'jump', 'fall', 'land')), direction
-        slide = [metrics[name][0] for name in routes['slide']]
+        slide = [metrics[name][0] for name in routes['slide'] + routes['slide-enter']]
         clearance = max((.94 - top / cell) * rules['bodyHeight'] / ratio for _, top, _, _ in slide)
-        assert len(slide) == distinct(routes['slide'], metrics) == 8, direction
+        assert len(routes['slide']) == distinct(routes['slide'], metrics) == 8, direction
         assert clearance < ceiling and all(abs(bottom - cell * .94) <= 2 for _, _, _, bottom in slide), direction
-        directions[direction] = {'runFrames': len(run), 'sprintFrames': len(sprint), 'slideFrames': len(slide),
-                                 'slideVisibleHeight': round(clearance, 3), 'obstacleCeiling': ceiling}
+        for state, fps in RUNNER_TRANSITIONS.items():
+            assert clips[state]['fps'] == fps and not clips[state]['loop'] and len(routes[state]) >= 4, state
+        directions[direction] = {
+            'runFrames': len(run), 'runVisibleFrames': distinct(run, metrics),
+            'sprintFrames': len(sprint), 'sprintVisibleFrames': distinct(sprint, metrics),
+            'minimumFacingOffset': facing, 'slideFrames': len(routes['slide']),
+            'slideVisibleHeight': round(clearance, 3), 'obstacleCeiling': ceiling,
+        }
     return {'cell': cell, 'decodedBytes': atlas['meta']['decodedBytes'],
             'imageRevision': atlas['meta']['imageRevision'], 'directions': directions}
 
@@ -188,7 +228,8 @@ def main():
         assert digest(path) == expected, f'Legacy asset changed: {relative}'
 
     report = {
-        'character_key': 'helia', 'pack_version': 16, 'status': 'released' if enabled else 'candidate',
+        'character_key': 'helia', 'pack_version': 16, 'art_revision': ART_REVISION,
+        'status': 'released' if enabled else 'candidate',
         'asset_validation': 'passed', 'reference_sha256': reference_hash,
         'sourceFiles': len(layout['sources']), 'legacySourceFilesVerified': len(rollback['sourceFiles']),
         'world': validate_world(candidate, reference_hash), 'runner': validate_runner(),

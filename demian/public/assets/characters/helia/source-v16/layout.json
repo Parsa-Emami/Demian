@@ -822,6 +822,164 @@
         "fist-celebrate",
         "fist-lower"
       ]
+    },
+    "runner-forward": {
+      "file": "runner-forward.png",
+      "cell": 128,
+      "grid": [
+        4,
+        4
+      ],
+      "sha256": "7d5681893fb959cc5bc5e43a95eac23594d9da04dde7687ce62c736d7e11d2cd",
+      "poses": [
+        "run-contact-a",
+        "run-compression-a",
+        "run-passing-a",
+        "run-flight-a",
+        "run-contact-b",
+        "run-compression-b",
+        "run-passing-b",
+        "run-flight-b",
+        "sprint-contact-a",
+        "sprint-compression-a",
+        "sprint-passing-a",
+        "sprint-flight-a",
+        "sprint-contact-b",
+        "sprint-compression-b",
+        "sprint-passing-b",
+        "sprint-flight-b"
+      ],
+      "raw_sha256": "ac01abe7fbf17697771ebca062b17b65f706a83300bf9a8fea79c64b425f5395",
+      "sharedScale": 0.385
+    },
+    "runner-transitions": {
+      "file": "runner-transitions.png",
+      "cell": 128,
+      "grid": [
+        4,
+        4
+      ],
+      "sha256": "b2d9b2de04fe7e7a25503c54854de34154a138299ed6a3f45e2b5d73884e8ff3",
+      "poses": [
+        "anticipation",
+        "push-off",
+        "brake",
+        "brace",
+        "slide-prepare",
+        "slide-extend",
+        "slide-recover",
+        "slide-rise",
+        "hit",
+        "stumble",
+        "stumble-recover",
+        "run-recover",
+        "defeat",
+        "ready",
+        "record-raise",
+        "record-settle"
+      ],
+      "raw_sha256": "7cf0544e8000c74638147906dac930c19c402afb5149372501c1a31abaf0d17a",
+      "sharedScale": 0.38
+    },
+    "world-crawl": {
+      "file": "world-crawl.png",
+      "cell": 160,
+      "grid": [
+        4,
+        4
+      ],
+      "sha256": "c9e5ab9add269d32a0794af99c6607a97bebf4fcf9afb8758afc5a38d024fbde",
+      "poses": [
+        "s-crouch",
+        "s-near-reach",
+        "s-passing",
+        "s-far-reach",
+        "n-crouch",
+        "n-near-reach",
+        "n-passing",
+        "n-far-reach",
+        "e-crouch",
+        "e-near-reach",
+        "e-passing",
+        "e-far-reach",
+        "se-crouch",
+        "se-near-reach",
+        "se-passing",
+        "se-far-reach"
+      ],
+      "raw_sha256": "ede2eb1f63356818944dab0752348ba00664206351129ffcc76699ef45d56239",
+      "sharedScale": 0.32
+    },
+    "world-crawl-rear": {
+      "file": "world-crawl-rear.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "d3f904eca6c5b5f12043608c1661e19a1f62a3f44d98ca511ecbf2d1b4f2486d",
+      "poses": [
+        "ne-crouch",
+        "ne-near-reach",
+        "ne-passing",
+        "ne-far-reach",
+        "nw-crouch",
+        "nw-near-reach",
+        "nw-passing",
+        "nw-far-reach"
+      ],
+      "raw_sha256": "87d75c26c00cfd8bdefbc99bb868fca06bca21a6c0fe7abd946ccf864b0beccb",
+      "sharedScale": 0.215
+    },
+    "world-slide": {
+      "file": "world-slide.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "b4f96f2a9afbcc8b254c85ff866bb4864ce16359d3fdea5b6fbb50b6df54c16c",
+      "poses": [
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne",
+        "e",
+        "se"
+      ],
+      "raw_sha256": "d7a075d1df59e4b4e9fcd9761d3ddac0a30b00e147ebd304aa10acfa08267aaa",
+      "sharedScale": 0.24
+    },
+    "world-social": {
+      "file": "world-social.png",
+      "cell": 160,
+      "grid": [
+        4,
+        4
+      ],
+      "sha256": "9587d50f56f51850ab9672cfdb3bfe0deced9d34461b3690ddbe4af11a7c5d35",
+      "poses": [
+        "e-wave-prepare",
+        "e-wave",
+        "e-celebrate-prepare",
+        "e-celebrate",
+        "se-wave-prepare",
+        "se-wave",
+        "se-celebrate-prepare",
+        "se-celebrate",
+        "ne-wave-prepare",
+        "ne-wave",
+        "ne-celebrate-prepare",
+        "ne-celebrate",
+        "n-wave-prepare",
+        "n-wave",
+        "n-celebrate-prepare",
+        "n-celebrate"
+      ],
+      "raw_sha256": "25ed371ccbb498f0833c4d8d9db7820dcbd65a40ce502072953cb4768f6ba643",
+      "sharedScale": 0.39
     }
   }
 }

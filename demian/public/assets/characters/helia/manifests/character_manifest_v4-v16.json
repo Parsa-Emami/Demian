@@ -75,6 +75,7 @@
       "image": "../dino-run-v16/sprites.webp"
     }
   },
+  "art_revision": "16.1",
   "activation": {
     "enabled": true,
     "basis": "explicit-release-request",
