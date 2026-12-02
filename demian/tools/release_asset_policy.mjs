@@ -47,6 +47,9 @@ export function assetDecision(relativeAssetPath, { directory = false } = {}) {
     if (runner && Number(runner[1]) !== characterPackVersion(segments[1])) {
         return { keep: false, reason: 'inactive-runner-pack' };
     }
+    if (segments[1] === 'zohre' && segments[2] === 'candidate-v16') {
+        return { keep: false, reason: 'inactive-character-candidate' };
+    }
     if (directory) return { keep: true, reason: 'runtime-directory' };
     const filename = basename(path);
     const manifestVersion = segments[2] === 'manifests' ? /[-_]v(\d+)\.json$/.exec(filename) : null;

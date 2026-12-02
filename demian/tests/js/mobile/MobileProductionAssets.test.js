@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import {
     assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS,
 } from '../../../tools/release_asset_policy.mjs';
@@ -53,6 +54,17 @@ describe('Mobile-02 production asset selection', () => {
         assert.equal(assetDecision('characters/master-motion-v1.json').keep, true);
         assert.equal(assetDecision('environments/demian-fbx/polished-v1/lod-1536/0-0.webp').keep, true);
         assert.equal(assetDecision('reference/cafe/reference.png').keep, true);
+    });
+
+    it('keeps the verified Zohre V16 candidate outside the active release', () => {
+        assert.equal(characterPackVersion('zohre'), 14);
+        for (const name of ['candidate.json', 'runner/atlas.json', 'zohre-preview-v16.png']) {
+            assert.equal(assetDecision('characters/zohre/candidate-v16/' + name).keep, false);
+        }
+        assert.equal(assetDecision('characters/zohre/source-v16/turn-and-profile.webp').keep, false);
+        const validator = resolve(import.meta.dirname, '../../../tools/validate_zohre_v16.py');
+        const checked = spawnSync(process.env.DEMIAN_PYTHON_BIN || 'python3', [validator], { encoding: 'utf8' });
+        assert.equal(checked.status, 0, checked.stderr || checked.error?.message);
     });
 
     it('rejects path traversal and never exports outside the source root', () => {

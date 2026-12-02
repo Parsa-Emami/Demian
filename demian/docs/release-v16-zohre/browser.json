@@ -1,0 +1,129 @@
+{
+  "browser": "158.0.8127.0",
+  "rendering": "software",
+  "physicalDevice": false,
+  "profiles": [
+    {
+      "width": 1440,
+      "height": 900,
+      "candidate": {
+        "open-world": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+          "texture": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+          "walkDirections": [
+            "e",
+            "n",
+            "ne",
+            "nw",
+            "s",
+            "se",
+            "sw",
+            "w"
+          ]
+        },
+        "dino-run": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "runner",
+          "revision": "9a48e9f438ea5fc27bdcf214a30b03339bcf0a9315146966f9bd79e6f3f01a53",
+          "texture": "9a48e9f438ea5fc27bdcf214a30b03339bcf0a9315146966f9bd79e6f3f01a53",
+          "inputs": "keyboard jump and slide"
+        },
+        "after-hours": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "detail",
+          "revision": "ae4efc6787f9ece7bf5e09de3032de11bea19bbd8c8380eb2ef688773b222a3a",
+          "texture": "ae4efc6787f9ece7bf5e09de3032de11bea19bbd8c8380eb2ef688773b222a3a"
+        },
+        "cafe-rush": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "detail",
+          "revision": "ae4efc6787f9ece7bf5e09de3032de11bea19bbd8c8380eb2ef688773b222a3a",
+          "texture": "ae4efc6787f9ece7bf5e09de3032de11bea19bbd8c8380eb2ef688773b222a3a"
+        },
+        "cafe-critters": {
+          "launched": true
+        },
+        "coffee-crash": {
+          "launched": true
+        },
+        "cafe-drift": {
+          "launched": true
+        }
+      },
+      "rollback": {
+        "version": 14,
+        "slug": "zohre",
+        "variant": "lite",
+        "revision": "48ce3d261bbbb7e95409c13f4da63afa4082435bee7677e76a5de437f81a2ac5",
+        "texture": "48ce3d261bbbb7e95409c13f4da63afa4082435bee7677e76a5de437f81a2ac5"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "candidate": {
+        "open-world": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+          "texture": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+          "walkDirections": [
+            "e",
+            "n",
+            "ne",
+            "nw",
+            "s",
+            "se",
+            "sw",
+            "w"
+          ]
+        },
+        "dino-run": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "runner",
+          "revision": "9a48e9f438ea5fc27bdcf214a30b03339bcf0a9315146966f9bd79e6f3f01a53",
+          "texture": "9a48e9f438ea5fc27bdcf214a30b03339bcf0a9315146966f9bd79e6f3f01a53",
+          "inputs": "touch jump and slide"
+        },
+        "after-hours": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+          "texture": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1"
+        },
+        "cafe-rush": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+          "texture": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1"
+        },
+        "cafe-critters": {
+          "launched": true
+        },
+        "coffee-crash": {
+          "launched": true
+        },
+        "cafe-drift": {
+          "launched": true
+        }
+      },
+      "rollback": {
+        "version": 14,
+        "slug": "zohre",
+        "variant": "lite",
+        "revision": "48ce3d261bbbb7e95409c13f4da63afa4082435bee7677e76a5de437f81a2ac5",
+        "texture": "48ce3d261bbbb7e95409c13f4da63afa4082435bee7677e76a5de437f81a2ac5"
+      }
+    }
+  ]
+}

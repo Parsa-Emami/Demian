@@ -1,0 +1,1483 @@
+{
+  "schemaVersion": 1,
+  "slug": "zohre",
+  "label": "ZOHRE / زهره",
+  "assetVersion": 16,
+  "active": false,
+  "preview": {
+    "environment": "local-candidate-build",
+    "query": "zohre-pack=v16"
+  },
+  "reference": {
+    "filename": "42846.webp",
+    "sha256": "4b97ddc66fae59a56c1ec485d236288b1ce443549249027c85503115b80caf03",
+    "costume": [
+      "espresso wavy shoulder-length hair and bangs",
+      "brown eyes",
+      "crimson ribbed V-neck and white collar",
+      "charcoal trousers",
+      "black loafers"
+    ]
+  },
+  "sourceBoards": {
+    "actions.webp": "3e6db83d909ffed32da26de1ad44f90c4818530de243abdb6867d94b70fe9337",
+    "crawl-and-social.webp": "5bbd9afeb4b573c76ec70dcdda6505849bd98757a18329cfb7f65c92743b3ae9",
+    "diagonals.webp": "bfafd7b686146395468c84e97d6eff07700dc1b9c1a94e2b43c257d621522828",
+    "front-and-back.webp": "95d9707e799eac1f257a1f80beb726f837ab88c0022b8f6b152c98eeda42b341",
+    "runner.webp": "ef04b3a7a61ff85da84619004e2fae5c52933aaa3f3c8c0a341caed936e4f635",
+    "turn-and-profile.webp": "d810e4da928f4a460df9300877c6aaaa1046ebcf86a223ca04ca649b25c35b99"
+  },
+  "portrait": {
+    "image": "zohre-preview-v16.png",
+    "sha256": "21a3ab7c21f713d971c1673781e2a398af1a306150bde3f69186a8f80375dddf"
+  },
+  "variants": {
+    "desktop": {
+      "atlas": "zohre-atlas-v16-desktop.json",
+      "atlasSha256": "46e05de4532e04619b16f7b140ea9a760f9166790db3c7d499041f2d5e2ea14f",
+      "image": "zohre-spritesheet-v16-desktop.webp",
+      "imageSha256": "ada51c328277e02794c9f90f83e50b0bbf067a07d0b79f8fa8e23060195736b3",
+      "imageBytes": 1585392,
+      "decodedBytes": 15095808,
+      "regions": 172,
+      "frameIds": 172
+    },
+    "mobile": {
+      "atlas": "zohre-atlas-v16-mobile.json",
+      "atlasSha256": "5bd66565674e6a1e618e53903b4edfe6217405f2ab1b164cfec43847e82b79fe",
+      "image": "zohre-spritesheet-v16-mobile.webp",
+      "imageSha256": "f363fe64baa716fb479ecb9c0de07923f85074230aa43653f49ec327d4ba7ffa",
+      "imageBytes": 1029186,
+      "decodedBytes": 9132032,
+      "regions": 172,
+      "frameIds": 172
+    },
+    "compact": {
+      "atlas": "zohre-atlas-v16-compact.json",
+      "atlasSha256": "d8a917f2ccea2361a9a9a2287c84bdcfa7f0458a9526a855b3bfad72ef69efb7",
+      "image": "zohre-spritesheet-v16-compact.webp",
+      "imageSha256": "f4cfb5c598157214b511ace6a2498f75505f3a6cdd145277fb77ee353cb5f08a",
+      "imageBytes": 583790,
+      "decodedBytes": 4659200,
+      "regions": 172,
+      "frameIds": 172
+    },
+    "runtime": {
+      "atlas": "zohre-atlas-v16-runtime.json",
+      "atlasSha256": "0d8a3f12821a375758e5e0ae32fff1d95c5b7921f88191c5f08f16e32437dbab",
+      "image": "zohre-spritesheet-v16-runtime.webp",
+      "imageSha256": "951e57b9d6b5469b00eec514211d62c3b32e56f837080bd77c20ca3b8ca47a71",
+      "imageBytes": 786800,
+      "decodedBytes": 6709248,
+      "regions": 172,
+      "frameIds": 172
+    },
+    "lite": {
+      "atlas": "zohre-atlas-v16-lite.json",
+      "atlasSha256": "5c4d1cf3dbda967251bba345857b731efa010a74885ae40e6cbe7ab1b452b639",
+      "image": "zohre-spritesheet-v16-lite.webp",
+      "imageSha256": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
+      "imageBytes": 398360,
+      "decodedBytes": 2981888,
+      "regions": 172,
+      "frameIds": 172
+    },
+    "detail": {
+      "atlas": "zohre-atlas-v16-detail.json",
+      "atlasSha256": "7a054c0db53519a4312bcbaf036a79483777b7775ecb93493b277fe0acaed6b9",
+      "image": "zohre-spritesheet-v16-detail.webp",
+      "imageSha256": "ae4efc6787f9ece7bf5e09de3032de11bea19bbd8c8380eb2ef688773b222a3a",
+      "imageBytes": 1297440,
+      "decodedBytes": 11927552,
+      "regions": 172,
+      "frameIds": 172
+    },
+    "runner": {
+      "atlas": "runner/atlas.json",
+      "atlasSha256": "4977fd2def70df8a3fd73769f90e2c447ed284bb55f865bbb6182b2e8c213e2b",
+      "image": "runner/sprites.webp",
+      "imageSha256": "9a48e9f438ea5fc27bdcf214a30b03339bcf0a9315146966f9bd79e6f3f01a53",
+      "imageBytes": 218312,
+      "decodedBytes": 2064384,
+      "regions": 55,
+      "frameIds": 63
+    }
+  },
+  "provenance": {
+    "world": {
+      "v16_idle_s": {
+        "board": "turn-and-profile",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_sw": {
+        "board": "turn-and-profile",
+        "cell": 7,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_w": {
+        "board": "turn-and-profile",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_nw": {
+        "board": "turn-and-profile",
+        "cell": 5,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_n": {
+        "board": "turn-and-profile",
+        "cell": 4,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_ne": {
+        "board": "turn-and-profile",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_e": {
+        "board": "turn-and-profile",
+        "cell": 6,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_idle_se": {
+        "board": "turn-and-profile",
+        "cell": 1,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_s_0": {
+        "board": "front-and-back",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_walk_s_1": {
+        "board": "front-and-back",
+        "cell": 1,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_walk_s_2": {
+        "board": "front-and-back",
+        "cell": 0,
+        "mirrored": true,
+        "scale": 0.335995
+      },
+      "v16_walk_s_3": {
+        "board": "front-and-back",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_walk_sw_0": {
+        "board": "diagonals",
+        "cell": 0,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_sw_1": {
+        "board": "diagonals",
+        "cell": 1,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_sw_2": {
+        "board": "diagonals",
+        "cell": 2,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_sw_3": {
+        "board": "diagonals",
+        "cell": 3,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_w_0": {
+        "board": "turn-and-profile",
+        "cell": 8,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_w_1": {
+        "board": "turn-and-profile",
+        "cell": 9,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_w_2": {
+        "board": "turn-and-profile",
+        "cell": 10,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_w_3": {
+        "board": "turn-and-profile",
+        "cell": 11,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_nw_0": {
+        "board": "diagonals",
+        "cell": 4,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_nw_1": {
+        "board": "diagonals",
+        "cell": 5,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_nw_2": {
+        "board": "diagonals",
+        "cell": 6,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_nw_3": {
+        "board": "diagonals",
+        "cell": 7,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_walk_n_0": {
+        "board": "front-and-back",
+        "cell": 4,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_walk_n_1": {
+        "board": "front-and-back",
+        "cell": 5,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_walk_n_2": {
+        "board": "front-and-back",
+        "cell": 4,
+        "mirrored": true,
+        "scale": 0.335995
+      },
+      "v16_walk_n_3": {
+        "board": "front-and-back",
+        "cell": 7,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_walk_ne_0": {
+        "board": "diagonals",
+        "cell": 4,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_ne_1": {
+        "board": "diagonals",
+        "cell": 5,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_ne_2": {
+        "board": "diagonals",
+        "cell": 6,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_ne_3": {
+        "board": "diagonals",
+        "cell": 7,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_e_0": {
+        "board": "turn-and-profile",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_e_1": {
+        "board": "turn-and-profile",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_e_2": {
+        "board": "turn-and-profile",
+        "cell": 10,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_e_3": {
+        "board": "turn-and-profile",
+        "cell": 11,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_se_0": {
+        "board": "diagonals",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_se_1": {
+        "board": "diagonals",
+        "cell": 1,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_se_2": {
+        "board": "diagonals",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_walk_se_3": {
+        "board": "diagonals",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_s_0": {
+        "board": "front-and-back",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_s_1": {
+        "board": "front-and-back",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_s_2": {
+        "board": "front-and-back",
+        "cell": 10,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_s_3": {
+        "board": "front-and-back",
+        "cell": 11,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_sw_0": {
+        "board": "diagonals",
+        "cell": 8,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_sw_1": {
+        "board": "diagonals",
+        "cell": 9,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_sw_2": {
+        "board": "diagonals",
+        "cell": 10,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_sw_3": {
+        "board": "diagonals",
+        "cell": 11,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_w_0": {
+        "board": "turn-and-profile",
+        "cell": 12,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_w_1": {
+        "board": "turn-and-profile",
+        "cell": 13,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_w_2": {
+        "board": "turn-and-profile",
+        "cell": 14,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_w_3": {
+        "board": "turn-and-profile",
+        "cell": 15,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_nw_0": {
+        "board": "diagonals",
+        "cell": 12,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_nw_1": {
+        "board": "diagonals",
+        "cell": 13,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_nw_2": {
+        "board": "diagonals",
+        "cell": 14,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_nw_3": {
+        "board": "diagonals",
+        "cell": 15,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_run_n_0": {
+        "board": "front-and-back",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_n_1": {
+        "board": "front-and-back",
+        "cell": 13,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_n_2": {
+        "board": "front-and-back",
+        "cell": 14,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_n_3": {
+        "board": "front-and-back",
+        "cell": 15,
+        "mirrored": false,
+        "scale": 0.335995
+      },
+      "v16_run_ne_0": {
+        "board": "diagonals",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_ne_1": {
+        "board": "diagonals",
+        "cell": 13,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_ne_2": {
+        "board": "diagonals",
+        "cell": 14,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_ne_3": {
+        "board": "diagonals",
+        "cell": 15,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_e_0": {
+        "board": "turn-and-profile",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_e_1": {
+        "board": "turn-and-profile",
+        "cell": 13,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_e_2": {
+        "board": "turn-and-profile",
+        "cell": 14,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_e_3": {
+        "board": "turn-and-profile",
+        "cell": 15,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_se_0": {
+        "board": "diagonals",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_se_1": {
+        "board": "diagonals",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_se_2": {
+        "board": "diagonals",
+        "cell": 10,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_run_se_3": {
+        "board": "diagonals",
+        "cell": 11,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_s_0": {
+        "board": "crawl-and-social",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_s_1": {
+        "board": "crawl-and-social",
+        "cell": 1,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_n_0": {
+        "board": "crawl-and-social",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_n_1": {
+        "board": "crawl-and-social",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_e_0": {
+        "board": "crawl-and-social",
+        "cell": 4,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_e_1": {
+        "board": "crawl-and-social",
+        "cell": 5,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_w_0": {
+        "board": "crawl-and-social",
+        "cell": 4,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_crawl_w_1": {
+        "board": "crawl-and-social",
+        "cell": 5,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_crawl_se_0": {
+        "board": "crawl-and-social",
+        "cell": 6,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_se_1": {
+        "board": "crawl-and-social",
+        "cell": 7,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_sw_0": {
+        "board": "crawl-and-social",
+        "cell": 6,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_crawl_sw_1": {
+        "board": "crawl-and-social",
+        "cell": 7,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_crawl_ne_0": {
+        "board": "crawl-and-social",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_ne_1": {
+        "board": "crawl-and-social",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_crawl_nw_0": {
+        "board": "crawl-and-social",
+        "cell": 8,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_crawl_nw_1": {
+        "board": "crawl-and-social",
+        "cell": 9,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_dash_e_0": {
+        "board": "crawl-and-social",
+        "cell": 10,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_dash_e_1": {
+        "board": "crawl-and-social",
+        "cell": 11,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_dash_w_0": {
+        "board": "crawl-and-social",
+        "cell": 10,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_dash_w_1": {
+        "board": "crawl-and-social",
+        "cell": 11,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_greet_start": {
+        "board": "crawl-and-social",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_greet_hold": {
+        "board": "actions",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_interact_reach": {
+        "board": "actions",
+        "cell": 13,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_interact_pickup": {
+        "board": "crawl-and-social",
+        "cell": 14,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_cheer": {
+        "board": "actions",
+        "cell": 14,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "idle_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "idle_000"
+      },
+      "idle_007": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "idle_007"
+      },
+      "idle_013": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "idle_013"
+      },
+      "idle_020": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "idle_020"
+      },
+      "idle_027": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "idle_027"
+      },
+      "idle_033": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "idle_033"
+      },
+      "turn_001": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_001"
+      },
+      "turn_002": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_002"
+      },
+      "turn_003": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_003"
+      },
+      "turn_004": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_004"
+      },
+      "turn_005": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_005"
+      },
+      "turn_006": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_006"
+      },
+      "turn_007": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "turn_007"
+      },
+      "run_e_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_000"
+      },
+      "run_e_010": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_010"
+      },
+      "run_e_020": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_020"
+      },
+      "run_e_030": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_030"
+      },
+      "run_e_040": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_040"
+      },
+      "run_e_050": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_050"
+      },
+      "run_e_060": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_060"
+      },
+      "run_e_070": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_e_070"
+      },
+      "run_w_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_000"
+      },
+      "run_w_010": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_010"
+      },
+      "run_w_020": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_020"
+      },
+      "run_w_030": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_030"
+      },
+      "run_w_040": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_040"
+      },
+      "run_w_050": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_050"
+      },
+      "run_w_060": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_060"
+      },
+      "run_w_070": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "run_w_070"
+      },
+      "jump_e_012": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_012"
+      },
+      "jump_e_016": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_016"
+      },
+      "jump_e_019": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_019"
+      },
+      "jump_e_023": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_023"
+      },
+      "jump_w_012": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_012"
+      },
+      "jump_w_016": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_016"
+      },
+      "jump_w_019": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_019"
+      },
+      "jump_w_023": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_023"
+      },
+      "jump_e_024": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_024"
+      },
+      "jump_e_026": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_026"
+      },
+      "jump_e_029": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_029"
+      },
+      "jump_e_031": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_031"
+      },
+      "jump_w_024": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_024"
+      },
+      "jump_w_026": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_026"
+      },
+      "jump_w_029": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_029"
+      },
+      "jump_w_031": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_031"
+      },
+      "jump_e_032": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_032"
+      },
+      "jump_e_035": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_035"
+      },
+      "jump_e_039": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_039"
+      },
+      "jump_e_042": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_e_042"
+      },
+      "jump_w_032": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_032"
+      },
+      "jump_w_035": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_035"
+      },
+      "jump_w_039": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_039"
+      },
+      "jump_w_042": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "jump_w_042"
+      },
+      "land_e_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_e_000"
+      },
+      "land_e_006": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_e_006"
+      },
+      "land_e_012": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_e_012"
+      },
+      "land_e_017": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_e_017"
+      },
+      "land_e_023": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_e_023"
+      },
+      "land_w_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_w_000"
+      },
+      "land_w_006": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_w_006"
+      },
+      "land_w_012": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_w_012"
+      },
+      "land_w_017": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_w_017"
+      },
+      "land_w_023": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "land_w_023"
+      },
+      "slide_e_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_000"
+      },
+      "slide_e_011": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_011"
+      },
+      "slide_e_021": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_021"
+      },
+      "slide_e_032": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_032"
+      },
+      "slide_e_043": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_043"
+      },
+      "slide_e_053": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_053"
+      },
+      "slide_w_000": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_000"
+      },
+      "slide_w_011": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_011"
+      },
+      "slide_w_021": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_021"
+      },
+      "slide_w_032": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_032"
+      },
+      "slide_w_043": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_043"
+      },
+      "slide_w_053": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_053"
+      }
+    },
+    "runner": {
+      "v16_idle_se": {
+        "board": "turn-and-profile",
+        "cell": 1,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_greet_start": {
+        "board": "crawl-and-social",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_greet_hold": {
+        "board": "actions",
+        "cell": 12,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_idle_s": {
+        "board": "turn-and-profile",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_cheer": {
+        "board": "actions",
+        "cell": 14,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_idle_e0": {
+        "board": "turn-and-profile",
+        "cell": 6,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_idle_w0": {
+        "board": "turn-and-profile",
+        "cell": 6,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_e0": {
+        "board": "turn-and-profile",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_e1": {
+        "board": "turn-and-profile",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_e2": {
+        "board": "turn-and-profile",
+        "cell": 11,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_e3": {
+        "board": "turn-and-profile",
+        "cell": 10,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_w0": {
+        "board": "turn-and-profile",
+        "cell": 8,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_w1": {
+        "board": "turn-and-profile",
+        "cell": 9,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_w2": {
+        "board": "turn-and-profile",
+        "cell": 11,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_walk_w3": {
+        "board": "turn-and-profile",
+        "cell": 10,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_run_e0": {
+        "board": "runner",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_run_e1": {
+        "board": "runner",
+        "cell": 1,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_run_e2": {
+        "board": "runner",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_run_e3": {
+        "board": "runner",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_run_w0": {
+        "board": "runner",
+        "cell": 0,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_run_w1": {
+        "board": "runner",
+        "cell": 1,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_run_w2": {
+        "board": "runner",
+        "cell": 2,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_run_w3": {
+        "board": "runner",
+        "cell": 3,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_e0": {
+        "board": "runner",
+        "cell": 4,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_e1": {
+        "board": "runner",
+        "cell": 5,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_e2": {
+        "board": "runner",
+        "cell": 6,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_e3": {
+        "board": "runner",
+        "cell": 7,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_w0": {
+        "board": "runner",
+        "cell": 4,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_w1": {
+        "board": "runner",
+        "cell": 5,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_w2": {
+        "board": "runner",
+        "cell": 6,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_sprint_w3": {
+        "board": "runner",
+        "cell": 7,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_takeoff_e0": {
+        "board": "actions",
+        "cell": 0,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_takeoff_e1": {
+        "board": "actions",
+        "cell": 1,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_takeoff_e2": {
+        "board": "actions",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_takeoff_w0": {
+        "board": "actions",
+        "cell": 0,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_takeoff_w1": {
+        "board": "actions",
+        "cell": 1,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_takeoff_w2": {
+        "board": "actions",
+        "cell": 2,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_jump_e0": {
+        "board": "actions",
+        "cell": 1,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_jump_e1": {
+        "board": "actions",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_jump_e2": {
+        "board": "actions",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_jump_w0": {
+        "board": "actions",
+        "cell": 1,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_jump_w1": {
+        "board": "actions",
+        "cell": 2,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_jump_w2": {
+        "board": "actions",
+        "cell": 3,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_fall_e0": {
+        "board": "actions",
+        "cell": 2,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_fall_e1": {
+        "board": "actions",
+        "cell": 3,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_fall_w0": {
+        "board": "actions",
+        "cell": 2,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_fall_w1": {
+        "board": "actions",
+        "cell": 3,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_land_e0": {
+        "board": "actions",
+        "cell": 4,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_land_e1": {
+        "board": "actions",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_land_e2": {
+        "board": "actions",
+        "cell": 5,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_land_w0": {
+        "board": "actions",
+        "cell": 4,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_land_w1": {
+        "board": "actions",
+        "cell": 9,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_land_w2": {
+        "board": "actions",
+        "cell": 5,
+        "mirrored": true,
+        "scale": 0.367942
+      },
+      "v16_runner_slide_e0": {
+        "board": "runner",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_e1": {
+        "board": "runner",
+        "cell": 9,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_e2": {
+        "board": "runner",
+        "cell": 10,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_e3": {
+        "board": "runner",
+        "cell": 11,
+        "mirrored": false,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_w0": {
+        "board": "runner",
+        "cell": 8,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_w1": {
+        "board": "runner",
+        "cell": 9,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_w2": {
+        "board": "runner",
+        "cell": 10,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_slide_w3": {
+        "board": "runner",
+        "cell": 11,
+        "mirrored": true,
+        "scale": 0.33904
+      },
+      "v16_runner_crouch_e0": {
+        "board": "actions",
+        "cell": 8,
+        "mirrored": false,
+        "scale": 0.367942
+      },
+      "v16_runner_crouch_w0": {
+        "board": "actions",
+        "cell": 8,
+        "mirrored": true,
+        "scale": 0.367942
+      }
+    }
+  },
+  "rollback": {
+    "baseCommit": "17c03ad7cfa59873a192d6fe59afbd41cc4f37ee",
+    "characterKey": "zohre",
+    "packVersion": 14,
+    "releaseAssets": {
+      "manifests/character_manifest_v4.json": {
+        "sha256": "e7f6a682bf3e79d21e0bce0cda3570f725cd9a8f6135a72a3e4c1b56a4ce89d8",
+        "bytes": 1687
+      },
+      "manifests/zohre_ability_profile.json": {
+        "sha256": "f0f6d0865d12ee23df68383247bdd09c12194b8730e6ccc8c67c334eb6e114dd",
+        "bytes": 146
+      },
+      "manifests/zohre_animation_manifest.json": {
+        "sha256": "e1dd63ead04dc0c2a06e2f488f4fd4f909374a3cab5f4bab5a7135575ced2c7f",
+        "bytes": 1941
+      },
+      "manifests/zohre_identity_contract.json": {
+        "sha256": "fde56ded78745911fc0475dc3cb850dcdb70972a4fb920d12655ff6809023a76",
+        "bytes": 353
+      },
+      "manifests/zohre_motion_profile.json": {
+        "sha256": "c9e89a94fd9d15b048d9cae1fea70bf9c99524b377926ff495a6fadd46af647a",
+        "bytes": 891
+      },
+      "manifests/zohre_qa_status.json": {
+        "sha256": "4710c485a74afb6043bed577b977e3dd622798ed408de010e927742583f2626d",
+        "bytes": 754
+      },
+      "manifests/zohre_reference_manifest.json": {
+        "sha256": "aece3a2f03f3c1daa192e9300611d9e6c2b740f5d2e6a2fe8b85ae0d316b7d67",
+        "bytes": 1169
+      },
+      "source-v14/layout.json": {
+        "sha256": "bc5db43db99e1604ae591bfd06deba4f45dced04192dc3c504badb0fee3abd43",
+        "bytes": 2032
+      },
+      "source-v14/master.png": {
+        "sha256": "3d83f125fb53d69173511e4b1d16d24beed5fbae37eb1fb418d92fdccd86266a",
+        "bytes": 685824
+      },
+      "source-v14/reference.jpg": {
+        "sha256": "c47aa8da6a8444846d942c165d808e8b1a402da0c92d114c6d8d9659e3adee46",
+        "bytes": 381734
+      },
+      "source-v14/runner-motion.png": {
+        "sha256": "fa058834aa629f83c87a8ddebea1a703e57a748693da496d393bd5da0b6eb971",
+        "bytes": 713373
+      },
+      "source-v14/slides.png": {
+        "sha256": "26268d2d3e18d2def2bed7b9b8ffb97203e4cddb14165e7229108a381e245b75",
+        "bytes": 232218
+      },
+      "zohre-atlas-v14-compact.json": {
+        "sha256": "8885d68a268c260ecec28cef1736f82a68c1f6f4ede7b67310724f05861c83f9",
+        "bytes": 191724
+      },
+      "zohre-atlas-v14-desktop.json": {
+        "sha256": "85cd86191601b729b45f51cdfdd598235659ab3dcf8be74b764f083e22ee9607",
+        "bytes": 193434
+      },
+      "zohre-atlas-v14-detail.json": {
+        "sha256": "359fc0c588699079255d90e94ae17f1f8a55a026ac01319c2db5cf6503424077",
+        "bytes": 103730
+      },
+      "zohre-atlas-v14-lite.json": {
+        "sha256": "dff52ce4479a0d0561836000366d7bb4eb2d459a5fd58226b5ca33ec8a901ba1",
+        "bytes": 101385
+      },
+      "zohre-atlas-v14-mobile.json": {
+        "sha256": "f16ebd298a0d999a48196afdb0e846f9be462a1bbeeb7d73e83ab8f6b180e267",
+        "bytes": 193328
+      },
+      "zohre-atlas-v14-runtime.json": {
+        "sha256": "aedc5fc22ddfd117eda628a6703f1b60f3ebc5627a78317c68e93515ade9b192",
+        "bytes": 101928
+      },
+      "zohre-character.json": {
+        "sha256": "411db56190289b7ed2b968e81606717bb4e2826382a60f089e23c0bc00cd6211",
+        "bytes": 33
+      },
+      "zohre-preview-v14.png": {
+        "sha256": "ea75a9967e893a3a1e367d3ad4783a8907b60c5f39a724587f1cd9c94d26af9f",
+        "bytes": 27488
+      },
+      "zohre-spritesheet-v14-compact.png": {
+        "sha256": "00bf0f7708ef2f1686baf70c16efa60c392cb558025c3dfe930cdfc9a5d5d469",
+        "bytes": 483931
+      },
+      "zohre-spritesheet-v14-desktop.png": {
+        "sha256": "a025b0d7d489a7abf194e40049e35d2b7fcd5e658512118884bce114c8acf982",
+        "bytes": 1397970
+      },
+      "zohre-spritesheet-v14-detail.png": {
+        "sha256": "45cb714345fde48a6440c34b22aeaeae043ccc3f5eb9774017c68efe35cbbc63",
+        "bytes": 983298
+      },
+      "zohre-spritesheet-v14-lite.png": {
+        "sha256": "e04909da9210ac6a43092e582d9fbae0264c7a02ddd52567ee4f550e87343121",
+        "bytes": 145462
+      },
+      "zohre-spritesheet-v14-mobile.png": {
+        "sha256": "90c00c4918f406f5b82baa9944f577d1a14cd9b0d52bc836efc7c5f1ed47af94",
+        "bytes": 880736
+      },
+      "zohre-spritesheet-v14-runtime.png": {
+        "sha256": "310b08176c7d3d25ab4938dd23461b8487ba66fb7c3aea6bf5df0dfdd3e4f3c0",
+        "bytes": 376885
+      }
+    }
+  }
+}

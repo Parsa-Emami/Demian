@@ -120,4 +120,9 @@ const report = validateReleaseAssets({
 });
 console.log('Mobile-02 release: ' + report.output.fileCount + ' files, ' +
     report.output.totalBytes + ' bytes (' + report.removedAssetBytes + ' asset bytes pruned).');
+if (process.env.VITE_DEMIAN_ZOHRE_V16_PREVIEW === '1') {
+    execFileSync(process.env.DEMIAN_PYTHON_BIN || 'python3', ['tools/validate_zohre_v16.py'], { cwd: root, stdio: 'inherit' });
+    const relative = 'characters/zohre/candidate-v16';
+    cpSync(join(sourceAssets, relative), join(out, 'assets', relative), { recursive: true });
+}
 console.log(`Static release: ${out}`);
