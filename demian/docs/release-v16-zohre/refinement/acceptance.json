@@ -4,8 +4,8 @@
   "characterId": "zohre",
   "operation": "REDESIGN_EXISTING",
   "artBaselineCommit": "e2ada6b76355877789850bfa031b12739e8c10ab",
-  "standardRevisionCommit": "b20ac93bf56927c5899531d59018ff0e166a38e7",
-  "standardSha256": "8898a34bf977ece1a505ec7a5250a879afddc522feb38decf3dbcd391bdb848c",
+  "standardRevisionCommit": "4ef6c121e03900b39995e1cff170e318514db90e",
+  "standardSha256": "76a13f0803b91f697a85ecc710c868868196f4d357ec507aa8e4f854fcbffa0e",
   "sourceVersion": 16,
   "targetVersion": 16,
   "candidateRevision": "d8f19d51bdd86519b6ba3832562f976aa5e3620ae9fb5a8677644c65d2fbab02",
@@ -338,6 +338,132 @@
       "id": "BODY-15",
       "status": "N/A",
       "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "FA-01",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "layout",
+        "face-comparison"
+      ],
+      "reason": "Face source and native atlas crops exist. An approved Master Face and calibrated per-view detail floors are pending."
+    },
+    {
+      "id": "FA-02",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "world-comparison",
+        "layout"
+      ],
+      "reason": "Eight-view art and side-view runner frames exist. Independent registration and mirror review are pending."
+    },
+    {
+      "id": "FA-03",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser",
+        "artifact"
+      ],
+      "reason": "Chromium exercised the prior V16-derived walk cycle in eight directions. Additional authored poses and planted-foot measurements are pending."
+    },
+    {
+      "id": "FA-04",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "runner-comparison",
+        "artifact",
+        "validation"
+      ],
+      "reason": "Eight authored poses per runner gait and facing are verified. Longer DCS cycles and phase/contact measurements are pending."
+    },
+    {
+      "id": "FA-05",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "world-comparison",
+        "runner-comparison",
+        "browser"
+      ],
+      "reason": "World air and landing art covers eight directions and runner jump worked in Chromium. Per-direction contact and timing review are pending."
+    },
+    {
+      "id": "FA-06",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Eight walk directions were exercised. The full ordered transition matrix, phase bins, and reversals remain unmeasured."
+    },
+    {
+      "id": "FA-07",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Runner jump, landing and slide were exercised on keyboard and touch. The complete transition graph and interruption matrix remain open."
+    },
+    {
+      "id": "FA-08",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "face-comparison",
+        "runner-comparison",
+        "world-comparison",
+        "browser"
+      ],
+      "reason": "Atlas comparisons and an exact local rollback exist. Fully matched in-game clips and independent review are pending."
+    },
+    {
+      "id": "FA-09",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "reason": "No external gameplay benchmark comparison has been recorded."
+    },
+    {
+      "id": "FA-10",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "reason": "No controlled refresh-rate and frame-time matrix is available for the candidate."
+    },
+    {
+      "id": "FA-11",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "No physical Android or iPhone device session was available."
+    },
+    {
+      "id": "FA-12",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "artifact",
+        "validation",
+        "face-comparison"
+      ],
+      "reason": "All six variants pass structural validation. Calibrated visible face floors and all-state review are pending."
+    },
+    {
+      "id": "FA-13",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser",
+        "validation"
+      ],
+      "reason": "Seven games launched at both viewports and a fresh offline installation was tested. Mixed-cache update and physical matrices are pending."
+    },
+    {
+      "id": "FA-14",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "No independent human reviewer acceptance has been supplied."
+    },
+    {
+      "id": "FA-15",
+      "status": "BLOCKED",
+      "evidence": [
+        "artifact",
+        "browser"
+      ],
+      "reason": "The candidate is inactive. Face, art, physical-device, performance, coverage, and full release verification remain open."
     },
     {
       "id": "FACE-01",
@@ -930,5 +1056,44 @@
       "status": "NOT_TESTED"
     }
   ],
-  "checkpoint": "Inactive candidate built and verified in isolated static preview. Continue independent face and device QA before any production activation."
+  "checkpoint": "Inactive candidate built and verified in isolated static preview. Continue independent face and device QA before any production activation.",
+  "implementationStandardRevisionCommit": "b20ac93bf56927c5899531d59018ff0e166a38e7",
+  "candidateMainCommit": "e78365464cba549b1eee387132d43896af6757af",
+  "releaseCommitSha": null,
+  "reviewCi": {
+    "headSha": "823285c5a0c55d71633049b054fef18425849c9a",
+    "stateAtIntegration": "candidate and build gates passed; full browser-compatibility workflow still running",
+    "workflows": [
+      {
+        "name": "Deploy Demian mobile release",
+        "id": 46866777295,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Mobile-11 operations contracts",
+        "id": 46866777003,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "PR06 cPanel release acceptance (CI only)",
+        "id": 46866777811,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "PR09 isolated 100-client load and security acceptance (CI only)",
+        "id": 46866777171,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Arcade backend verification",
+        "id": 46866776904,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
 }
