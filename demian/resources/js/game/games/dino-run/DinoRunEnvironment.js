@@ -97,7 +97,21 @@ export default class DinoRunEnvironment {
             if (o.attacker || o.x + o.w < -12 || o.x > ctx.canvas.width / s + 12) continue;
             const x = o.x, y = -o.y - o.h;
             ctx.fillStyle = 'rgba(12,18,17,.30)'; ctx.beginPath(); ctx.ellipse(x + o.w / 2, 2, o.w * .72, 3, 0, 0, TAU); ctx.fill();
-            if (o.appearance === 'hanging-sign') {
+            if (o.appearance === 'cart') {
+                ctx.fillStyle = '#476257'; ctx.fillRect(x + 2, y + 4, o.w - 4, o.h - 11);
+                ctx.fillStyle = '#c79656'; ctx.fillRect(x, y, o.w, 5);
+                ctx.strokeStyle = '#263b35'; ctx.lineWidth = 2; ctx.strokeRect(x + 5, y + 10, o.w - 10, 10);
+                ctx.fillStyle = '#293333';
+                for (const dx of [8, o.w - 8]) {
+                    ctx.beginPath(); ctx.arc(x + dx, -5, 5, 0, TAU); ctx.fill();
+                }
+            } else if (o.appearance === 'drop') {
+                ctx.strokeStyle = '#70493b'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(x + o.w * .76, y + o.h * .45, o.w * .2, o.h * .22, 0, 0, TAU); ctx.stroke();
+                ctx.fillStyle = '#e8d5ae'; ctx.fillRect(x + 4, y + 2, o.w * .68, o.h - 5);
+                ctx.fillStyle = '#8a5b43'; ctx.fillRect(x + 5, y, o.w * .64, 5);
+                ctx.fillStyle = '#b07055'; ctx.fillRect(x + 9, y + o.h * .57, o.w * .42, 4);
+            } else if (o.appearance === 'hanging-sign' || o.appearance === 'swing') {
                 ctx.strokeStyle = '#b49362'; ctx.lineWidth = 2;
                 for (const dx of [8, o.w - 8]) { ctx.beginPath(); ctx.moveTo(x + dx, y - 58); ctx.lineTo(x + dx, y); ctx.stroke(); }
                 ctx.fillStyle = '#284c43'; ctx.fillRect(x, y, o.w, o.h);
@@ -113,7 +127,7 @@ export default class DinoRunEnvironment {
                 ctx.fillStyle = '#b8c6bc'; ctx.fillRect(x, y + 5, o.w, 4);
                 ctx.fillStyle = '#b07f50'; ctx.fillRect(x + 9, y, 7, o.h); ctx.fillRect(x + o.w - 16, y, 7, o.h);
                 ctx.strokeStyle = '#303f3e'; ctx.lineWidth = 2; ctx.strokeRect(x, y + 4, o.w, o.h - 8);
-            } else if (o.type === 'bird') {
+            } else if (o.type === 'bird' || o.appearance === 'pendant') {
                 ctx.strokeStyle = '#c79853'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + o.w / 2, y - 70); ctx.lineTo(x + o.w / 2, y + 2); ctx.stroke();
                 ctx.fillStyle = '#243d37'; ctx.beginPath(); ctx.moveTo(x + 10, y); ctx.lineTo(x + o.w - 10, y);
                 ctx.lineTo(x + o.w, y + o.h - 4); ctx.lineTo(x, y + o.h - 4); ctx.closePath(); ctx.fill();

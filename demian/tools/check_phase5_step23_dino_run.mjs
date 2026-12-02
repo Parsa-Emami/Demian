@@ -34,12 +34,78 @@ const report = {
         'A deterministic practice-only injected obstacle is used to exercise the game-over screen, not ranked score submission.',
     ],
 };
+async function checkUltimate(page, context, mobile) {
+    await page.locator('[data-runner-ultimate]').click();
+    await wait(page, () => {
+        const game = window.demianGameApplication.activeGame;
+        return game.run?.mode === 'ultimate' && !game.starting && !game.ultimateHud.hidden;
+    });
+    if (mobile) await page.locator('.runner-ready [data-input-press="jump"]').tap();
+    else await page.keyboard.press('ArrowUp');
+    await wait(page, () => window.demianGameApplication.activeGame.model.y > 8);
+    if (mobile) await page.locator('[data-control-surface="dino-run"] [data-input-press="jump"]').tap();
+    else await page.keyboard.press('ArrowUp');
+    await wait(page, () => window.demianGameApplication.activeGame.model.body.jumps === 2);
+
+    if (mobile) {
+        const point = await page.evaluate(() => {
+            const canvas = window.demianGameApplication.rendererService.canvas;
+            const rect = canvas.getBoundingClientRect();
+            for (const column of [.55, .4, .7, .25]) {
+                const x = rect.x + rect.width * column;
+                const y = rect.y + rect.height * .48;
+                if (document.elementFromPoint(x, y) === canvas && document.elementFromPoint(x, y + 45) === canvas) {
+                    return { x, y };
+                }
+            }
+            return null;
+        });
+        assert.ok(point, 'The runner canvas must expose a swipe surface');
+        const touch = await context.newCDPSession(page);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y + 45 }] });
+        await wait(page, () => window.demianGameApplication.activeGame.replay.data.transitions.some(entry => entry.mask & 8));
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await touch.detach();
+    } else {
+        await page.keyboard.down('ArrowDown');
+        await wait(page, () => window.demianGameApplication.activeGame.replay.data.transitions.some(entry => entry.mask & 8));
+        await page.keyboard.up('ArrowDown');
+    }
+
+    const result = page.locator('[data-screen="results"]');
+    await result.waitFor({ state: 'visible', timeout: 12000 });
+    const terminal = () => page.evaluate(() => {
+        const game = window.demianGameApplication.activeGame;
+        return { score: game.model.score, tick: game.model.tick, reason: game.model.endReason,
+            record: localStorage.getItem(game.bestKey) };
+    });
+    const original = await terminal();
+    assert.ok(original.score > 0);
+    assert.ok(['collision', 'fall'].includes(original.reason));
+    await result.locator('[data-results-replay]').click();
+    await wait(page, () => window.demianGameApplication.activeGame?.playback
+        && window.demianGameApplication.sessionState === 'playing', 35000);
+    await page.locator('[data-run-replay-badge]').waitFor({ state: 'visible', timeout: 10000 });
+    await result.waitFor({ state: 'visible', timeout: 12000 });
+    assert.deepEqual(await terminal(), original);
+    assert.equal(await result.locator('[data-results-title]').textContent(), 'بازپخش تمام شد');
+    assert.equal(await result.locator('[data-results-replay]').isVisible(), false);
+    await result.locator('[data-shell-action="restart"]').click();
+    await wait(page, () => {
+        const game = window.demianGameApplication.activeGame;
+        return game.run?.mode === 'ultimate' && !game.playback && game.model.status === 'ready' && game.model.tick === 0;
+    }, 35000);
+    return { ...original, input: mobile ? 'touch and canvas swipe' : 'keyboard', replayMatched: true };
+}
+
 let browser;
 try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const { chromium } = await import('playwright');
     browser = await chromium.launch({
-        headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+        headless: true, executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE,
+        args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     });
     const url = 'http://127.0.0.1:' + server.address().port + '/';
     for (const { label, width, height, mobile } of [
@@ -209,6 +275,7 @@ try {
             await page.locator('[data-screen="results"] [data-shell-action="restart"]').click();
             await wait(page, () => window.demianGameApplication?.activeGame?.model?.status === 'ready', 35000);
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.model.score), 0);
+            const ultimate = await checkUltimate(page, context, mobile);
             await page.evaluate(() => window.demianGameApplication.showMenu());
             await wait(page, () => window.demianGameApplication.sessionState === 'menu', 15000);
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGameId), null);
@@ -218,7 +285,7 @@ try {
                 controls: mobile ? 'touch + keyboard' : 'keyboard',
                 runMode: initial.mode, serverSubmitted: false,
                 score: final.score, replayTicks: final.replayTicks, trackWidth: initial.trackWidth,
-                pauseFrozen: true, restartReset: true, inputContext: initial.inputContext,
+                pauseFrozen: true, restartReset: true, inputContext: initial.inputContext, ultimate,
             });
         } finally {
             await context.close();

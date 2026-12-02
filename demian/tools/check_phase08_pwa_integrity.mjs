@@ -89,6 +89,11 @@ try{
     await page.evaluate(()=>window.demianGameApplication.launchGame('dino-run',{seed:127}));
     await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='playing',
         null,{timeout:60000});
+    await page.locator('[data-runner-ultimate]').click();
+    await page.waitForFunction(()=>window.demianGameApplication.activeGame.run?.mode==='ultimate');
+    await page.locator('.runner-ready [data-input-press="jump"]').tap();
+    await page.waitForFunction(()=>window.demianGameApplication.activeGame.model.tick>=4);
+    report.offlineUltimateAfterIntegrityRetry=true;
     await page.evaluate(()=>window.demianGameApplication.showMenu());
     await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu');
     report.offlinePracticeAfterIntegrityRetry=true;

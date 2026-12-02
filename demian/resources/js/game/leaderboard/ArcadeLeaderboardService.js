@@ -4,6 +4,7 @@ import { COFFEE_SCORE_ATTACK, weeklyVersion, WEEKLY_VERSIONS } from '../content/
 import rules from '../../../game/runner-rules.json' with { type: 'json' };
 import { validRunnerSession } from './RunnerSessionContract.js';
 import { isBeginnerProfile, PRACTICE_VERSION, PRACTICE_RECORDS_KEY, PRACTICE_BEST_KEY } from '../games/dino-run/RunnerPracticeProfile.js';
+import { ULTIMATE_BEST_KEY } from '../games/dino-run/RunnerUltimateRules.js';
 import { requestLegalAcknowledgement, LEGAL_VERSION } from './LegalConsent.js';
 import { clearGamePush } from '../ui/BrowserPushPanel.js';
 import { SKILL_LEAGUES } from './SkillLeaguePresentation.js';
@@ -698,6 +699,7 @@ export default class ArcadeLeaderboardService {
         safeWrite(this.storage, LOCAL_KEY, []);
         safeWrite(this.storage, PRACTICE_RECORDS_KEY, []);
         safeWrite(this.storage, PRACTICE_BEST_KEY, 0);
+        safeWrite(this.storage, ULTIMATE_BEST_KEY, 0);
         for (const game of RECORD_GAMES) safeWrite(this.storage, DEVICE_PREFIX + game, []);
         return { status: 'deleted' };
     }

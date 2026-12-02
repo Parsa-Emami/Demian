@@ -92,3 +92,37 @@
     opacity: .65;
     cursor: not-allowed;
 }
+
+.runner-hud__ultimate {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 3px 9px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 7px;
+    border-block-start: 1px solid currentColor;
+    font-size: clamp(10px, 2.5vw, 12px);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+.runner-hud__ultimate[hidden] { display: none; }
+
+.runner-hud__ultimate b {
+    font-size: inherit;
+    white-space: nowrap;
+    letter-spacing: normal;
+}
+
+.runner-hud__ultimate progress {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 4px;
+    accent-color: #a66436;
+}
+
+.runner-hud__ultimate [data-run-replay-badge] {
+    grid-column: 1 / -1;
+    color: inherit;
+}
