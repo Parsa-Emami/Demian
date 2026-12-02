@@ -1,0 +1,2367 @@
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "phase": "DCS-V16-FA",
+  "baselineCommitSha": "b20ac93bf56927c5899531d59018ff0e166a38e7",
+  "registryPath": "demian/public/assets/characters/character-manifest-v4.json",
+  "registryBlobSha": "e7042a8f65017a8632b75ffc515bdee4762c2f81",
+  "scope": "Inventory only; active versions declared by registry, not independently accepted. Refresh against actual registry and runtime before migration. No assets were changed or approved by this record.",
+  "productionArtGate": "pending",
+  "counts": {
+    "total": 27,
+    "v14": 22,
+    "v15": 3,
+    "v16": 2
+  },
+  "characters": [
+    {
+      "slug": "darya",
+      "displayName": "DARYA / دریا",
+      "declaredActiveVersion": 15,
+      "manifest": "darya/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V15_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "tiam",
+      "displayName": "TIAM / تیام",
+      "declaredActiveVersion": 14,
+      "manifest": "tiam/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "helia",
+      "displayName": "HELIA / هلیا",
+      "declaredActiveVersion": 16,
+      "manifest": "helia/manifests/character_manifest_v4-v16.json",
+      "targetVersion": 16,
+      "route": "V16_REVIEW_REPAIR",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "setayesh",
+      "displayName": "SETAYESH / ستایش",
+      "declaredActiveVersion": 14,
+      "manifest": "setayesh/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "uzudi",
+      "displayName": "UZUDI / اوزودی",
+      "declaredActiveVersion": 15,
+      "manifest": "uzudi/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V15_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "elaheh",
+      "displayName": "ELAHEH / الهه",
+      "declaredActiveVersion": 14,
+      "manifest": "elaheh/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "marjan",
+      "displayName": "MARJAN / مرجان",
+      "declaredActiveVersion": 14,
+      "manifest": "marjan/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "mohana",
+      "displayName": "MOHANA / مهنا",
+      "declaredActiveVersion": 14,
+      "manifest": "mohana/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "zohre",
+      "displayName": "ZOHRE / زهره",
+      "declaredActiveVersion": 16,
+      "manifest": "zohre/manifests/character_manifest_v4-v16.json",
+      "targetVersion": 16,
+      "route": "V16_REVIEW_REPAIR",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "kiana",
+      "displayName": "KIANA / کیانا",
+      "declaredActiveVersion": 14,
+      "manifest": "kiana/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "amirreza",
+      "displayName": "AMIRREZA / امیررضا",
+      "declaredActiveVersion": 14,
+      "manifest": "amirreza/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "hanna",
+      "displayName": "HANNA / حنا",
+      "declaredActiveVersion": 14,
+      "manifest": "hanna/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "ainaz",
+      "displayName": "AINAZ / آیناز",
+      "declaredActiveVersion": 14,
+      "manifest": "ainaz/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "arsal",
+      "displayName": "ARSAL / ارسل",
+      "declaredActiveVersion": 15,
+      "manifest": "arsal/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V15_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "sadro",
+      "displayName": "SADRO / صدرو",
+      "declaredActiveVersion": 14,
+      "manifest": "sadro/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "mojtaba",
+      "displayName": "MOJTABA / مجتبی",
+      "declaredActiveVersion": 14,
+      "manifest": "mojtaba/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "mobina",
+      "displayName": "MOBINA / مبینا",
+      "declaredActiveVersion": 14,
+      "manifest": "mobina/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "negar",
+      "displayName": "NEGAR / نگار",
+      "declaredActiveVersion": 14,
+      "manifest": "negar/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "dandelox",
+      "displayName": "DANDELOX / دندلاکس",
+      "declaredActiveVersion": 14,
+      "manifest": "dandelox/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "iman",
+      "displayName": "IMAN / ایمان",
+      "declaredActiveVersion": 14,
+      "manifest": "iman/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "amin",
+      "displayName": "AMIN / امین",
+      "declaredActiveVersion": 14,
+      "manifest": "amin/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "hossein",
+      "displayName": "HOSSEIN / حسین",
+      "declaredActiveVersion": 14,
+      "manifest": "hossein/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "taher-db",
+      "displayName": "TAHER DB / طاهر DB",
+      "declaredActiveVersion": 14,
+      "manifest": "taher-db/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "sorkhi",
+      "displayName": "SORKHI / سرخی",
+      "declaredActiveVersion": 14,
+      "manifest": "sorkhi/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "yalda",
+      "displayName": "YALDA / یلدا",
+      "declaredActiveVersion": 14,
+      "manifest": "yalda/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "mori",
+      "displayName": "MORI / موری",
+      "declaredActiveVersion": 14,
+      "manifest": "mori/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "slug": "mahyar",
+      "displayName": "MAHYAR / مهیار",
+      "declaredActiveVersion": 14,
+      "manifest": "mahyar/manifests/character_manifest_v4.json",
+      "targetVersion": 16,
+      "route": "V14_TO_V16",
+      "status": "NOT_TESTED",
+      "activation": "UNCHANGED",
+      "requirements": [
+        {
+          "id": "FA-01",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-02",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-03",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-04",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-05",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-06",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-07",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-08",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-09",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-10",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-11",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-12",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-13",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-14",
+          "status": "NOT_TESTED",
+          "evidence": []
+        },
+        {
+          "id": "FA-15",
+          "status": "NOT_TESTED",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}
