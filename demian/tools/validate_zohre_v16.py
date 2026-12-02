@@ -132,6 +132,8 @@ def validate(root, comparison=None):
     assert set(descriptor['variants']) == {*VARIANTS, 'runner'}
     for name, origin in descriptor['rollback']['releaseAssets'].items():
         path = CHARACTER / name
+        if name == 'manifests/zohre_motion_profile.json':
+            path = ROOT / 'docs/release-v16-zohre/legacy-motion-profile-v14.json'
         assert path.stat().st_size == origin['bytes'] and sha256(path) == origin['sha256'], name
     for name, revision in descriptor['sourceBoards'].items():
         assert sha256(SOURCE / name) == revision, name

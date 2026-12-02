@@ -1,9 +1,10 @@
+import activations from '../../../resources/game/character-v16-activations.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS, RETAINED_ZOHRE_ASSETS,
+    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_CHARACTER_ASSETS,
 } from '../../../tools/release_asset_policy.mjs';
 import {
     BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
@@ -56,22 +57,21 @@ describe('Mobile-02 production asset selection', () => {
         assert.equal(assetDecision('reference/cafe/reference.png').keep, true);
     });
 
-    it('keeps the canonical Zohre V16 pack active and retains the published V14 assets', () => {
-        assert.equal(characterPackVersion('zohre'), 16);
-        assert.equal(Object.keys(RETAINED_ZOHRE_ASSETS).length, 12);
-        const oldAtlas = 'characters/zohre/zohre-atlas-v14-lite.json';
-        assert.equal(assetDecision(oldAtlas).keep, false);
-        assert.equal(assetDecision(oldAtlas, { retained: true }).keep, true);
-        assert.deepEqual(dinoRunCharacterFiles('zohre'), {
-            atlas: 'assets/characters/zohre/dino-run-v16/atlas.json',
-            sprite: 'assets/characters/zohre/dino-run-v16/sprites.webp',
-        });
-        assert.equal(assetDecision('characters/zohre/manifests/character_manifest_v4-v16.json').keep, true);
+    it('publishes Zohre V14 while the V16 candidate awaits independent review', () => {
+        const promoted = Object.hasOwn(activations.characters, 'zohre');
+        assert.equal(characterPackVersion('zohre'), promoted ? 16 : 14);
+        assert.equal(Object.keys(RETAINED_CHARACTER_ASSETS).filter(path => path.startsWith("characters/zohre/")).length, promoted ? 12 : 0);
+        assert.equal(assetDecision('characters/zohre/zohre-atlas-v14-lite.json').keep, !promoted);
+        assert.equal(Boolean(dinoRunCharacterFiles('zohre')), promoted);
+        assert.equal(assetDecision('characters/zohre/manifests/character_manifest_v4-v16.json').keep, promoted);
+        assert.equal(assetDecision('characters/zohre/dino-run-v16/atlas.json').keep, promoted);
+        assert.equal(assetDecision('characters/new-character/candidate-v16/source.png').keep, false);
         for (const name of ['candidate.json', 'runner/atlas.json', 'zohre-preview-v16.png']) {
             assert.equal(assetDecision('characters/zohre/candidate-v16/' + name).keep, false);
         }
         assert.equal(assetDecision('characters/zohre/source-v16/turn-and-profile.webp').keep, false);
         const validator = resolve(import.meta.dirname, '../../../tools/validate_zohre_v16.py');
+        if (promoted) return;
         const checked = spawnSync(process.env.DEMIAN_PYTHON_BIN || 'python3', [validator], { encoding: 'utf8' });
         assert.equal(checked.status, 0, checked.stderr || checked.error?.message);
     });
@@ -98,7 +98,7 @@ describe('Mobile-02 production asset selection', () => {
         const legacyPath = `characters/helia/dino-run-v${other}/atlas.json`;
         assert.equal(assetDecision(legacyPath).keep, false);
         assert.equal(assetDecision(legacyPath, { retained: true }).keep, version === 16);
-        assert.equal(Object.keys(RETAINED_HELIA_ASSETS).length, version === 16 ? 14 : 0);
+        assert.equal(Object.keys(RETAINED_CHARACTER_ASSETS).filter(path => path.startsWith("characters/helia/")).length, version === 16 ? 14 : 0);
         assert.equal(assetDecision('characters/helia/manifests/character_manifest_v4-v16.json').keep, version === 16);
     });
 });

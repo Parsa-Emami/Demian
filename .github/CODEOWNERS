@@ -1,0 +1,6 @@
+/.github/CODEOWNERS @Parsa-Emami
+/demian/docs/character-standards/dcs-v16-policy.json @Parsa-Emami
+/demian/docs/character-standards/dcs-v16-reviewers.json @Parsa-Emami
+/demian/resources/game/character-v16-activations.json @Parsa-Emami
+/demian/tools/dcs_v16/ @Parsa-Emami
+/demian/tools/character_v16.py @Parsa-Emami

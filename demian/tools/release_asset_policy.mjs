@@ -1,7 +1,7 @@
 /** Mobile-02: deploy-only asset selection. Source art and validation packs stay intact. */
+import { readFileSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
-import zohreV14Inventory from '../docs/release-v16-zohre/legacy-inventory.json' with { type: 'json' };
-import heliaV15Inventory from '../docs/dcs-v16/helia/legacy-inventory.json' with { type: 'json' };
+import activations from '../resources/game/character-v16-activations.json' with { type: 'json' };
 import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
@@ -26,20 +26,18 @@ export const RELEASE_SPRITE_VARIANTS = Object.freeze(
 const variantSet = new Set(RELEASE_SPRITE_VARIANTS);
 const packPattern = /^([a-z][a-z0-9-]*)-(spritesheet|atlas)-v(\d+)-([a-z]+)\.(png|webp|json)$/;
 const previewPattern = /^([a-z][a-z0-9-]*)-preview-v(\d+)\.png$/;
-const oldHeliaRuntime = /^playable\/assets\/characters\/helia\/(?:dino-run-v15\/(?:atlas\.json|sprites\.webp)|helia-atlas-v15-[a-z]+\.json|helia-spritesheet-v15-[a-z]+\.(?:png|webp)|helia-preview-v15\.png|manifests\/character_manifest_v4\.json)$/;
-const oldZohreRuntime = /^playable\/assets\/characters\/zohre\/(?:zohre-atlas-v14-[a-z]+\.json|zohre-spritesheet-v14-[a-z]+\.(?:png|webp)|zohre-preview-v14\.png|manifests\/character_manifest_v4\.json)$/;
-
-function retainedAssets(inventory, matching) {
-    return characterPackVersion(inventory.character) > inventory.activeVersion
-        ? Object.fromEntries(Object.entries(inventory.playableFiles)
-            .filter(([path]) => matching.test(path))
-            .map(([path, digest]) => [path.slice('playable/assets/'.length), digest]))
-        : {};
-}
-
-export const RETAINED_HELIA_ASSETS = Object.freeze(retainedAssets(heliaV15Inventory, oldHeliaRuntime));
-export const RETAINED_ZOHRE_ASSETS = Object.freeze(retainedAssets(zohreV14Inventory, oldZohreRuntime));
-export const RETAINED_CHARACTER_ASSETS = Object.freeze({ ...RETAINED_HELIA_ASSETS, ...RETAINED_ZOHRE_ASSETS });
+export const RETAINED_CHARACTER_ASSETS = Object.freeze(Object.fromEntries(
+    Object.entries(activations.characters).flatMap(([slug, revision]) => {
+        if (!characters.has(slug) || !/^[a-z][a-z0-9-]*$/.test(slug) || !/^[a-f0-9]{64}$/.test(revision)) {
+            throw new Error('Invalid character activation selector: ' + slug);
+        }
+        const file = new URL(`../docs/dcs-v16/candidates/${slug}/${revision}/candidate.json`, import.meta.url);
+        const approved = JSON.parse(readFileSync(file, 'utf8'));
+        return Object.entries(approved.fallback?.playable ?? {}).map(([path, digest]) => [
+            `characters/${slug}/${path}`, digest,
+        ]);
+    }),
+));
 
 export function assetDecision(relativeAssetPath, { directory = false, retained = false } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
@@ -58,16 +56,22 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };
     if (retired.has(segments[1])) return { keep: false, reason: 'retired-character' };
+    if (/^(candidate|master|qa|preview)-v16$/i.test(segments[2] ?? '')) {
+        return { keep: false, reason: 'character-authoring-material' };
+    }
+    if (segments.length >= 3 && !characters.has(segments[1])) {
+        return { keep: false, reason: 'unregistered-character' };
+    }
     if (!characters.has(segments[1])) return { keep: true, reason: 'shared-character-metadata' };
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
     const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
+    if (!runner && /-v16$/i.test(segments[2] ?? '')) {
+        return { keep: false, reason: 'non-runtime-v16-directory' };
+    }
     if (runner && Number(runner[1]) !== characterPackVersion(segments[1])) {
         return { keep: false, reason: 'inactive-runner-pack' };
-    }
-    if (segments[1] === 'zohre' && segments[2] === 'candidate-v16') {
-        return { keep: false, reason: 'inactive-character-candidate' };
     }
     if (directory) return { keep: true, reason: 'runtime-directory' };
     const filename = basename(path);

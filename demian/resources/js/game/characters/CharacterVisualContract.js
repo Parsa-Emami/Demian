@@ -141,7 +141,8 @@ export function builtinCharacterAssetPair(slug, variant = 'mobile', baseUrl = gl
 }
 
 export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
-    'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
+    ...new Set(['darya', 'uzudi', 'helia',
+        ...BUILTIN_CHARACTER_SLUGS.filter(slug => characterPackVersion(slug) === 16)]),
 ]);
 
 export function dinoRunCharacterFiles(slug) {

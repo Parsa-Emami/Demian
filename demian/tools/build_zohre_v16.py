@@ -365,10 +365,11 @@ def install_release():
     runner = pairs.pop('runner')
     legacy.update({
         'pack_version': 16,
+        'production_status': 'candidate',
         'source_of_truth': {'reference_manifest': identity},
         'identity_contract': identity,
         'animations': list(clips['mobile']),
-        'activation': {'enabled': True, 'basis': 'explicit-release-request',
+        'activation': {'enabled': False, 'basis': 'pending-dcs-v16-acceptance',
                        'fallback': 'character_manifest_v4.json', 'pending': pending},
     })
     legacy['runtime'].update({
@@ -385,7 +386,7 @@ def install_release():
         'directions': list(DIRECTIONS), 'states': clips['mobile'], 'runner': clips['runner'],
     })
     write_json(manifests / qa, {
-        'character_key': 'zohre', 'pack_version': 16, 'status': 'released',
+        'character_key': 'zohre', 'pack_version': 16, 'status': 'candidate',
         'pending': pending, 'fallback_version': 14, 'evidence': 'docs/release-v16-zohre',
     })
 

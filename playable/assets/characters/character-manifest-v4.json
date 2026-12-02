@@ -52,9 +52,9 @@
       "display_name": "HELIA / هلیا",
       "production_status": "gold_standard_production",
       "is_default_active": false,
-      "pack_version": 16,
+      "pack_version": 15,
       "locomotion_style": "ground-runner",
-      "manifest": "helia/manifests/character_manifest_v4-v16.json",
+      "manifest": "helia/manifests/character_manifest_v4.json",
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
       "motion_accessories": []
@@ -132,9 +132,9 @@
       "display_name": "ZOHRE / زهره",
       "production_status": "gold_standard_production",
       "is_default_active": false,
-      "pack_version": 16,
+      "pack_version": 14,
       "locomotion_style": "ground-runner",
-      "manifest": "zohre/manifests/character_manifest_v4-v16.json",
+      "manifest": "zohre/manifests/character_manifest_v4.json",
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
       "motion_accessories": []
@@ -376,7 +376,7 @@
   ],
   "master_motion": {
     "version": "master-motion-v1",
-    "source_sha256": "1cb8947ca873a0513a5dd6a4388b33a686f89d73403974db64c0e6fb65257672",
+    "source_sha256": "8d255bcd8355701c551a81cc517ce1693320d0dd1fe8566b069abcafe318a79b",
     "url": "assets/characters/master-motion-v1.json"
   }
 }

@@ -2,6 +2,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from character_v16 import release
+from dcs_v16.policy import CANDIDATES, local, read, selection
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'public/assets/characters'
 EVIDENCE = ROOT / 'docs/character-standards/production-art-acceptance.json'
@@ -19,6 +22,13 @@ def sha(path):
 
 def files_for(slug, version):
     directory = ASSETS / slug
+    if version == 16:
+        revision = selection()[slug]
+        root = CANDIDATES / slug / revision
+        record = read(local(root, 'candidate.json'))
+        paths = [local(directory, path) for path in record['runtimeAssets']]
+        paths.extend(local(root, path) for path in {*record['references'], *record['artifacts']})
+        return {str(path.relative_to(ROOT)): sha(path) for path in paths}
     source = directory / f'source-v{version}'
     if not source.is_dir():
         raise SystemExit(f'PRODUCTION BLOCKED: missing authored source: {slug}')
@@ -31,6 +41,7 @@ def files_for(slug, version):
     return {str(path.relative_to(ROOT)): sha(path) for path in paths}
 
 def main():
+    release(raster=False)
     roster = json.loads((ASSETS/'character-manifest-v4.json').read_text())['characters']
     evidence = json.loads(EVIDENCE.read_text())
     if evidence.get('schema') != 1 or evidence.get('status') != 'approved':

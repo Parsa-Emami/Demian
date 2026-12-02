@@ -1,3 +1,5 @@
+import activations from '../../resources/game/character-v16-activations.json' with { type: 'json' };
+import motion from '../../resources/game/character-motion.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -18,10 +20,12 @@ test('canonical packs resolve the active version for every Demian roster member'
         assert.equal(sanitizeCharacterAnimation(name), 'idle');
     });
 
-    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar']);
-    const versions = { arsal: 15, darya: 15, uzudi: 15, helia: 16, zohre: 16 };
+    const versions = new Map(motion.characters.map(({ slug, packVersion }) => [
+        slug, Object.hasOwn(activations.characters, slug) ? 16 : packVersion,
+    ]).filter(([, version]) => version > 0));
+    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, [...versions.keys()]);
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const version = versions[slug] ?? 14;
+        const version = versions.get(slug);
         assert.equal(characterPackVersion(slug), version);
         const pair = builtinCharacterAssetPair(slug, 'mobile', 'https://example.test/game/');
         assert.ok(pair.spriteUrl.endsWith(`${slug}-spritesheet-v${version}-mobile.png`));

@@ -1,7 +1,7 @@
 {
   "character_key": "zohre",
   "display_name": "ZOHRE / زهره",
-  "production_status": "gold_standard_production",
+  "production_status": "candidate",
   "pack_version": 16,
   "source_of_truth": {
     "reference_manifest": "zohre_identity_contract_v16.json"
@@ -69,8 +69,8 @@
     }
   },
   "activation": {
-    "enabled": true,
-    "basis": "explicit-release-request",
+    "enabled": false,
+    "basis": "pending-dcs-v16-acceptance",
     "fallback": "character_manifest_v4.json",
     "pending": [
       "independent-art-review",

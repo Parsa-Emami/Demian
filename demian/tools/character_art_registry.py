@@ -12,19 +12,21 @@ import json
 from pathlib import Path
 from typing import Iterable
 from PIL import Image
+from dcs_v16.policy import selection
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTER_ROOT = ROOT / "public" / "assets" / "characters"
 
 MOTION_CONTRACT = json.loads((ROOT / 'resources/game/character-motion.json').read_text(encoding='utf-8'))
+ACTIVE_V16 = selection()
 ACTIVE_CHARACTER_DEFINITIONS = {
     entry['slug']: {
         'display_name': entry['displayName'],
         'locomotion_style': 'wing-assisted' if any(item['kind'] == 'wings' for item in entry['accessories']) else 'ground-runner',
         'motion_family': entry['family'],
-        'pack_version': entry['packVersion'],
+        'pack_version': 16 if entry['slug'] in ACTIVE_V16 else entry['packVersion'],
     }
-    for entry in MOTION_CONTRACT['characters']
+    for entry in MOTION_CONTRACT['characters'] if entry['packVersion'] or entry['slug'] in ACTIVE_V16
 }
 ACTIVE_CHARACTER_ROSTER = tuple(ACTIVE_CHARACTER_DEFINITIONS)
 
