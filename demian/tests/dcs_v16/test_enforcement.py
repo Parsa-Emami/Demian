@@ -128,6 +128,39 @@ class EnforcementTest(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "unique authoring poses"):
             inspect_authoring(self.root, artifacts, self.policy)
 
+    def test_preparation_seals_assets_without_selecting_the_candidate(self):
+        workspace = self.root / "storage/app/character"
+        workspace.mkdir(parents=True)
+        originals = self.root / "character-assets/test-character"
+        originals.mkdir(parents=True)
+        target = self.root / "candidates"
+        (originals / "runtime.json").write_text("{}")
+        reference = workspace / "reference.png"
+        reference.write_bytes(b"test reference")
+        (workspace / "authoring-motion.json").write_text("{}")
+        plan = {
+            "schemaVersion": 1, "targetVersion": 16, "characterId": "test-character",
+            "baseCommitSha": "a" * 40, "standards": gate.standard_hashes(), "fallback": None,
+            "reference": {"file": reference.name, "sha256": digest(reference)},
+        }
+        write(workspace / "execution-plan.json", plan)
+        inputs = workspace / "candidate-input.json"
+        write(inputs, {"contributors": ["artist"], "archetypes": ["BODY-01"], "capabilities": {},
+                       "motion": {}, "deviceBudgets": {}, "artifactPaths": ["authoring-motion.json"]})
+        with patch.multiple(gate, ROOT=self.root, CANDIDATES=target, ASSETS=originals.parent):
+            with patch.object(gate, "runtime_paths", return_value={"runtime.json"}), patch.object(gate, "candidate") as validate:
+                gate.prepare(workspace, inputs)
+                gate.prepare(workspace, inputs)
+        manifests = list(target.rglob("candidate.json"))
+        self.assertEqual(len(manifests), 1)
+        manifest = manifests[0]
+        self.assertEqual(manifest.parent.name, digest(manifest))
+        self.assertEqual(read(manifest)["references"]["reference.png"], digest(reference))
+        self.assertEqual(read(manifest)["runtimeAssets"]["runtime.json"], digest(originals / "runtime.json"))
+        self.assertEqual((manifest.parent / "reference.png").read_bytes(), reference.read_bytes())
+        self.assertFalse((manifest.parent / "acceptance.json").exists())
+        self.assertEqual(validate.call_count, 3)
+
     def test_signature_rejects_contributors_and_tampering(self):
         key = self.root / "reviewer"
         subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)

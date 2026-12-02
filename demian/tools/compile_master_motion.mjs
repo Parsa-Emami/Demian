@@ -46,4 +46,5 @@ for (const definition of MOTION_CHARACTERS) {
     write(path, profile);
 }
 write(rosterPath, roster);
+write('resources/game/character-slugs.json', MOTION_CHARACTERS.map(({ slug }) => slug));
 console.log(`Master motion compiled: ${MOTION_CHARACTERS.length} characters, 2 families, ${hash.slice(0, 12)}`);

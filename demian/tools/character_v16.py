@@ -3,6 +3,7 @@ import datetime as dt
 import hashlib
 import fcntl
 import re
+import shutil
 import json
 import subprocess
 import sys
@@ -90,11 +91,16 @@ def intake(name, reference, out, slug):
     print(f"{slug}: V16 intake prepared at {out}; artwork and reviews pending")
 
 
-def candidate(path, base, policy, *, raster=True):
+def runtime_paths(slug):
+    return {*pack_paths(slug, 16, runner=True), "manifests/character_manifest_v4-v16.json",
+            f"manifests/{slug}_identity_contract_v16.json", f"manifests/{slug}_animation_manifest_v16.json"}
+
+
+def candidate(path, base, policy, *, raster=True, candidate_root=None):
     slug = path.parent.parent.name
     revision = path.parent.name
     check(SLUG.fullmatch(slug) and revision_sha(revision), "Candidate directory must be <slug>/<candidate SHA-256>")
-    verified(CANDIDATES, f"{slug}/{revision}/candidate.json", revision)
+    verified(candidate_root or CANDIDATES, f"{slug}/{revision}/candidate.json", revision)
     value = read(path)
     keys(value, ("schemaVersion", "characterId", "standards", "contributors", "fallback", "references",
                  "identity", "capabilities", "runtimeAssets", "artifacts", "baseCommitSha", "motion", "deviceBudgets"), str(path))
@@ -132,9 +138,8 @@ def candidate(path, base, policy, *, raster=True):
               f"{slug}: runtime motion differs from the signed candidate")
         has_wings = any(item["kind"] == "wings" for item in base["accessories"])
         check(value["capabilities"]["wings"] == has_wings, f"{slug}: wings differ from the motion registry")
-    expected = {*pack_paths(slug, 16, runner=True), manifest_name, identity_name,
-                f"manifests/{slug}_animation_manifest_v16.json"}
-    check(runtime.keys() == expected and value["identity"]["manifest"] == identity_name, f"{slug}: incomplete runtime package")
+    check(runtime.keys() == runtime_paths(slug) and value["identity"]["manifest"] == identity_name,
+          f"{slug}: incomplete runtime package")
     root = ASSETS / slug
     for relative, sha in runtime.items():
         verified(root, relative, sha)
@@ -166,6 +171,61 @@ def candidate(path, base, policy, *, raster=True):
     if raster:
         inspect_all(root, slug, policy)
     return value
+
+
+def prepare(workspace, inputs_path):
+    workspace = workspace.resolve(strict=True)
+    check(workspace.is_relative_to(ROOT / "storage/app"), "Prepare requires an intake workspace")
+    plan = read(local(workspace, "execution-plan.json"))
+    slug = plan["characterId"]
+    check(SLUG.fullmatch(slug) and plan["schemaVersion"] == 1 and plan["targetVersion"] == 16,
+          "Invalid V16 intake plan")
+    base = motion_entries().get(slug)
+    check(plan["standards"] == standard_hashes() and plan["fallback"] == fallback(slug, base),
+          "Re-run intake against the current standard and legacy assets")
+    details = read(inputs_path)
+    keys(details, ("contributors", "archetypes", "capabilities", "motion", "deviceBudgets", "artifactPaths"),
+         "Candidate preparation inputs")
+    reference = plan["reference"]
+    original = verified(workspace, reference["file"], reference["sha256"])
+    artifact_paths = details["artifactPaths"]
+    check(isinstance(artifact_paths, list) and len(set(artifact_paths)) == len(artifact_paths)
+          and all(path == "authoring-motion.json" or path.startswith("masters/") or path.startswith("production/")
+                  for path in artifact_paths), "List only the authoring index, master frames and production artifacts")
+    assets = ASSETS / slug
+    record = {
+        "schemaVersion": 1, "characterId": slug, "baseCommitSha": plan["baseCommitSha"],
+        "standards": plan["standards"],
+        "contributors": details["contributors"], "motion": details["motion"],
+        "identity": {"manifest": f"manifests/{slug}_identity_contract_v16.json", "archetypes": details["archetypes"]},
+        "capabilities": details["capabilities"], "deviceBudgets": details["deviceBudgets"],
+        "fallback": plan["fallback"], "references": {original.name: reference["sha256"]},
+        "artifacts": {path: digest(local(workspace, path)) for path in sorted(artifact_paths)},
+        "runtimeAssets": {path: digest(local(assets, path)) for path in sorted(runtime_paths(slug))},
+    }
+    CANDIDATES.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CANDIDATES) as temporary:
+        temp = Path(temporary)
+        manifest = temp / "candidate.json"
+        write(manifest, record)
+        revision = digest(manifest)
+        staged = temp / slug / revision
+        staged.mkdir(parents=True)
+        manifest.rename(staged / manifest.name)
+        shutil.copyfile(original, staged / original.name)
+        for relative in record["artifacts"]:
+            target = staged / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(local(workspace, relative), target)
+        policy = read(POLICY)
+        candidate(staged / manifest.name, base, policy, candidate_root=temp)
+        target = CANDIDATES / slug / revision
+        target.parent.mkdir(exist_ok=True)
+        if target.exists():
+            candidate(target / manifest.name, base, policy)
+        else:
+            staged.rename(target)
+    print(f"{slug}: candidate {revision} verified at {target}; independent acceptance pending")
 
 
 def signed_review(folder, report, value):
@@ -279,6 +339,8 @@ def release(*, raster=True, roster=True):
         installed = {row["slug"]: row for row in rows}
         expected = {slug for slug, row in entries.items() if row["packVersion"] or slug in active}
         check(len(rows) == len(installed) and installed.keys() == expected, "Compiled character roster differs from source")
+        check(read(ROOT / "resources/game/character-slugs.json") == list(installed),
+              "Compiled arcade API roster differs from the installed character roster")
         for slug, row in installed.items():
             base = entries[slug]
             version = 16 if slug in active else base["packVersion"]
@@ -323,6 +385,9 @@ def main():
     packing = sub.add_parser("pack")
     packing.add_argument("definition", type=Path)
     packing.add_argument("--out", type=Path, required=True)
+    preparation = sub.add_parser("prepare")
+    preparation.add_argument("workspace", type=Path)
+    preparation.add_argument("inputs", type=Path)
     audit = sub.add_parser("audit")
     audit.add_argument("slug")
     audit.add_argument("revision")
@@ -338,6 +403,8 @@ def main():
         intake(args.name, args.sheet, args.out, args.slug)
     elif args.command == "pack":
         pack(args.definition, args.out)
+    elif args.command == "prepare":
+        prepare(args.workspace, args.inputs)
     elif args.command in ("audit", "activate"):
         check(SLUG.fullmatch(args.slug) and revision_sha(args.revision), "Invalid candidate slug/revision")
         folder = CANDIDATES / args.slug / args.revision
