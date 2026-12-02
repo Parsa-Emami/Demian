@@ -4,17 +4,18 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { characterReferenceBodyHeightRatio } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { characterPackVersion, characterReferenceBodyHeightRatio } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'arsal';
 assert.ok(['arsal', 'darya', 'uzudi', 'helia'].includes(character));
+const packVersion = characterPackVersion(character);
 const checksLowSlide = character !== 'arsal';
 const checksAirAndSlideExtension = ['darya', 'helia'].includes(character);
 const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
-const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-' + character + '-v15'));
+const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), `demian-${character}-v${packVersion}`));
 const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
 const referenceFile = resolve(project, 'public/assets/characters/arsal/arsal-atlas-v15-mobile.json');
@@ -44,7 +45,7 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ headless:true,
     ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE } : {}),
     args:process.env.DEMIAN_BROWSER_ARGS ? JSON.parse(process.env.DEMIAN_BROWSER_ARGS) : ['--no-sandbox','--disable-gpu'] });
-const report = { character, browser:browser.version(), physicalPhoneMeasured:false, viewports:[], status:'running' };
+const report = { character, packVersion, browser:browser.version(), physicalPhoneMeasured:false, viewports:[], status:'running' };
 async function visibleBodyScale(page, mode) {
     const meta = await page.evaluate(mode => {
         const app = window.demianGameApplication;
@@ -123,7 +124,7 @@ async function watchAtlasDraws(page, gameId, states) {
 
 function assertDrawnAtlas(capture) {
     assert.equal(capture.slug, character);
-    assert.equal(capture.version, 15);
+    assert.equal(capture.version, packVersion);
     assert.ok(capture.revision);
     assert.equal(capture.textureRevision, capture.revision);
     assert.ok(capture.frames.length > 0);
@@ -260,7 +261,7 @@ try {
                 expectedRevision:avatar.atlas.meta.imageRevision};
         });
         assert.equal(pack.actualRevision, pack.expectedRevision);
-        assert.equal(pack.version, 15);
+        assert.equal(pack.version, packVersion);
         if (character !== 'arsal') assert.equal(pack.variant, 'runner');
         assert.match(await page.evaluate(() => window.demianGameApplication.activeGame.avatar.animator.currentFrameName()), /^side_slide_e_/);
         await page.screenshot({path:resolve(screenshots, `${character}-slide-${width}.png`)});
@@ -324,6 +325,10 @@ try {
         await watchAtlasDraws(page, 'open-world', ['walk']);
         const observed = new Set();
         for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
+            await page.evaluate(() => {
+                const game = window.demianGameApplication.activeGame;
+                game.characterManager.setPosition(game.manifest.spawn);
+            });
             for (const key of keys) await page.keyboard.down(key);
             await page.waitForTimeout(100);
             await page.waitForFunction(() => {
@@ -334,7 +339,7 @@ try {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
                 return { direction: actor.direction, frame: actor.animator.currentFrameName(), version: actor.atlas.meta.version };
             });
-            assert.equal(version, 15);
+            assert.equal(version, packVersion);
             assert.ok(frame.startsWith('world_' + direction + '_walk-'), frame);
             observed.add(direction);
             for (const key of keys) await page.keyboard.up(key);
@@ -355,6 +360,10 @@ try {
         await page.keyboard.down('z');
         const crawled = new Set();
         for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
+            await page.evaluate(() => {
+                const game = window.demianGameApplication.activeGame;
+                game.characterManager.setPosition(game.manifest.spawn);
+            });
             for (const key of keys) await page.keyboard.down(key);
             await page.waitForTimeout(110);
             const direction = await page.evaluate(() => {
@@ -437,6 +446,11 @@ try {
                     const actor = window.demianGameApplication.characterManager.activeEntity;
                     return actor.state === 'walk' && actor.direction === direction;
                 }, direction);
+                await page.evaluate(keys => {
+                    for (const key of keys) {
+                        window.dispatchEvent(new KeyboardEvent('keyup', { key, code: `Key${key.toUpperCase()}` }));
+                    }
+                }, keys);
                 for (const key of keys) await page.keyboard.up(key);
                 await page.waitForFunction(direction => window.atlasDraws.seen.has(`world_${direction}_idle`), direction);
             }
@@ -483,7 +497,7 @@ try {
                     return image.complete && image.naturalWidth === 224;
                 });
                 const preview = await portrait.evaluate(image => ({ path: new URL(image.src).pathname, name: image.alt }));
-                assert.deepEqual(preview, { path: '/assets/characters/helia/helia-preview-v15.png', name: 'هلیا' });
+                assert.deepEqual(preview, { path: `/assets/characters/helia/helia-preview-v${packVersion}.png`, name: 'هلیا' });
                 renderedPortraits[gameId] = preview;
                 await page.screenshot({ path: resolve(screenshots, `helia-${gameId}-${width}.png`) });
             }

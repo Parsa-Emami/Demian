@@ -1,0 +1,40 @@
+{
+  "browser": "158.0.8127.0",
+  "scenario": "live V15 to isolated V16 to exact V15",
+  "serviceWorkers": "blocked for pointer and saved-selection isolation",
+  "unchangedCharacterSelection": true,
+  "exactRunnerRollback": true,
+  "hops": [
+    {
+      "slug": "helia",
+      "version": 15,
+      "atlasSha256": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "textureSha256": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "runnerAssets": [
+        "/assets/characters/helia/dino-run-v15/atlas.json",
+        "/assets/characters/helia/dino-run-v15/sprites.webp"
+      ]
+    },
+    {
+      "slug": "helia",
+      "version": 16,
+      "atlasSha256": "920472ecc36fd9fbddca1be0b113ff65e5655fe4735ac3b8d855298dfa8c2ba4",
+      "textureSha256": "920472ecc36fd9fbddca1be0b113ff65e5655fe4735ac3b8d855298dfa8c2ba4",
+      "runnerAssets": [
+        "/assets/characters/helia/dino-run-v16/atlas.json",
+        "/assets/characters/helia/dino-run-v16/sprites.webp"
+      ]
+    },
+    {
+      "slug": "helia",
+      "version": 15,
+      "atlasSha256": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "textureSha256": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "runnerAssets": [
+        "/assets/characters/helia/dino-run-v15/atlas.json",
+        "/assets/characters/helia/dino-run-v15/sprites.webp"
+      ]
+    }
+  ],
+  "failures": []
+}

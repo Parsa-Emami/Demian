@@ -1,0 +1,827 @@
+{
+  "character": "helia",
+  "version": 16,
+  "referenceSha256": "0e67924383e4c81ce9b00123ba6f32247aa3cb683af69d7a901d9abdad7c9d8c",
+  "generatedWith": "OpenAI ImageGen and deterministic sprite normalization",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "runnerSlideKeyIndices": {
+    "e": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "w": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "sources": {
+    "sprint-east": {
+      "file": "sprint-east.png",
+      "sha256": "706b4e0562b6d21ef22be1e7da1784dc718de209528554c72c4a1801f6fdbbad",
+      "generatedSourceSha256": "f31914a5e5b6be498402a8d09a1a0534197184551fd9c96ec8b56926eda6f965",
+      "cell": 96,
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-actions": {
+      "file": "runner-actions.png",
+      "sha256": "4939f3fa3cfbc2814efbc82a2c5650e3f82b9faf70f1fb4a983ca730f518e009",
+      "generatedSourceSha256": "a056e599baff5a04f05b6268dfff8a776d484b04e900f94e5433426995fc330c",
+      "cell": 96,
+      "status": "concept-only",
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "sprint-west": {
+      "file": "sprint-west.png",
+      "sha256": "ec0038e54a5714da278993762ad5c3c006338936789f06d2ba74eb13bb8509f6",
+      "generatedSourceSha256": "25c899932b1895c2b841bd60cc815bb66640491e240bbadddbb32352b2610c48",
+      "cell": 96,
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "fighting-concepts": {
+      "file": "fighting-concepts.png",
+      "sha256": "0b16bb2548eb33335482f6c277e24ba67bfa6ec842ddad8a0393f161603c3e30",
+      "generatedSourceSha256": "186ba6d324ab09a8976802af1c58c887882cc07183db2182a5a19fd359abed11",
+      "cell": 160,
+      "poses": [
+        "ready",
+        "jab",
+        "high-kick",
+        "high-block",
+        "recoil",
+        "knockdown",
+        "rise",
+        "victory"
+      ],
+      "status": "concept-only",
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "platformer-concepts": {
+      "file": "platformer-concepts.png",
+      "sha256": "0d6d36c9475467627ec423e5d854152608a676af395688753dd30ff8c9064979",
+      "generatedSourceSha256": "8996c32d902f773fd7d13bf820378e08ccb706bed050e73480622b01dc8b38d4",
+      "cell": 160,
+      "poses": [
+        "idle",
+        "takeoff",
+        "fast-fall",
+        "landing",
+        "wall-slide",
+        "ledge-hang",
+        "ledge-climb",
+        "push"
+      ],
+      "status": "concept-only",
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-gait-east": {
+      "file": "runner-gait-east.png",
+      "sha256": "aa7bcb7a90bedf9bc6bf4aaacb3e54d00b0c5c3a0846935a408af079de5e469a",
+      "generatedSourceSha256": "3bf34bf2fdee0c87682b55fd2b5d8620c1648af7e8f5461b29e9214a6f52a0aa",
+      "cell": 96,
+      "grid": [
+        4,
+        2
+      ],
+      "sourceScale": 0.174707,
+      "poses": [
+        "contact-a",
+        "compression-a",
+        "flight-a",
+        "reach-a",
+        "contact-b",
+        "compression-b",
+        "flight-b",
+        "reach-b"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-air-east": {
+      "file": "runner-air-east.png",
+      "sha256": "5d31c16eece016c9132c3b1a2d79e53aedc3d2a476c74b8df4e4875a782b7d7a",
+      "generatedSourceSha256": "873628ae541c1a6907dcd559da4286032d056db30ab2602fc1d890b31c28c4d3",
+      "cell": 96,
+      "grid": [
+        4,
+        2
+      ],
+      "sourceScale": 0.168766,
+      "poses": [
+        "prepare",
+        "lift",
+        "rise",
+        "tuck",
+        "extend",
+        "fall",
+        "impact",
+        "recovery"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-low-east": {
+      "file": "runner-low-east.png",
+      "sha256": "4526b32fa661795cc2d6a93f81374ed0d2a96175e437e3cfa06177f91177fc9f",
+      "generatedSourceSha256": "a74b5d25756d0d7042d350e8431723978493f8646dc357066d0dd039bd4f37fe",
+      "cell": 96,
+      "grid": [
+        4,
+        1
+      ],
+      "sourceScale": 0.161871,
+      "poses": [
+        "brace",
+        "extend",
+        "glide",
+        "settle"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-gait-west": {
+      "file": "runner-gait-west.png",
+      "sha256": "5ef515860a11783d5256da23c8fb22bfcfe63af5e9a6ec54e517c91f5187977c",
+      "generatedSourceSha256": "aae0c546fe4b09264cd14eeb5b9596a6d7d0f95c08c004175b684446947d20fa",
+      "cell": 96,
+      "grid": [
+        4,
+        2
+      ],
+      "sourceScale": 0.18281,
+      "poses": [
+        "contact-a",
+        "compression-a",
+        "flight-a",
+        "reach-a",
+        "contact-b",
+        "compression-b",
+        "flight-b",
+        "reach-b"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-air-west": {
+      "file": "runner-air-west.png",
+      "sha256": "9755f956ba7efd9a3aed3c1b14a84654c5df443054d20e32b3d0e6d1ea350dfd",
+      "generatedSourceSha256": "e4328a7a11a8a85eba1204359e361613336b1377915027ffcb6ef3c0b6984e96",
+      "cell": 96,
+      "grid": [
+        4,
+        2
+      ],
+      "sourceScale": 0.174026,
+      "poses": [
+        "prepare",
+        "lift",
+        "rise",
+        "tuck",
+        "extend",
+        "fall",
+        "impact",
+        "recovery"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "runner-low-west": {
+      "file": "runner-low-west.png",
+      "sha256": "b1fd35050fce6089f718568da11e62ed1709a04f18e5b463907b82a3a690cf7b",
+      "generatedSourceSha256": "97a6fd03772e0fb88b130a5d08e82e1c209e53132361e855f82beaaf89d0c2c2",
+      "cell": 96,
+      "grid": [
+        4,
+        1
+      ],
+      "sourceScale": 0.184805,
+      "poses": [
+        "brace",
+        "extend",
+        "glide",
+        "settle"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "world-sprint-contact-a": {
+      "file": "world-sprint-contact-a.png",
+      "sha256": "e9a5e2bb18e27805979538ee18e225b8e32c11b506edc62a3cb7d17395efeb6d",
+      "generatedSourceSha256": "e61eeb9af0fa4ef8354238d833d079e346caaf51345b153cd8313a334e5338dc",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sourceScale": 0.308555,
+      "poses": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "world-sprint-contact-b": {
+      "file": "world-sprint-contact-b.png",
+      "sha256": "5b1c594530e7277afc0eaed946a0b1df54b0a669d2bd09248632cf97ce14756c",
+      "generatedSourceSha256": "c222a132996a9a5baa1ad9dbc2792a9cc3dbc415c9f2a5c14fe295b8c5dc073c",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sourceScale": 0.294118,
+      "poses": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "social-emotes": {
+      "file": "social-emotes.png",
+      "sha256": "266933dc5afb556aef835e4412ebb55003cfde1167a161502b43d5009fe3c6b0",
+      "generatedSourceSha256": "3640ca364a4e9ba638cb82dde5f333c22ce7e46e28707b1be3147a2b08bfebb6",
+      "cell": 160,
+      "grid": [
+        4,
+        3
+      ],
+      "sourceScale": 0.353312,
+      "poses": [
+        "thumbs-up",
+        "sad",
+        "angry",
+        "surprised",
+        "laugh",
+        "cry",
+        "confused",
+        "thinking",
+        "wave",
+        "pointing",
+        "holding-cup",
+        "drinking-coffee"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "social-emotes-extra": {
+      "file": "social-emotes-extra.png",
+      "sha256": "452f430157aa027a6bf165ff9b99365a828e0653d4949378eae76cd82df064fe",
+      "generatedSourceSha256": "698dafee2c5f34c01468040d17e9e2e1fd665d6a82ce43600134d606d3d75848",
+      "cell": 160,
+      "grid": [
+        4,
+        3
+      ],
+      "sourceScale": 0.35,
+      "poses": [
+        "happy",
+        "salute",
+        "dance-a",
+        "celebrate",
+        "victory",
+        "defeat",
+        "sitting",
+        "talking",
+        "interacting",
+        "idle-social",
+        "greeting",
+        "dance-b"
+      ],
+      "provenance": "Demian PR 142, Helia-only V16 pilot artwork"
+    },
+    "turnaround": {
+      "file": "turnaround.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "1f221c2aa5f0248a2ea2022748c098a8c6e0efbd59f6abeb53c6d19a9c623aa7",
+      "generatedSourceSha256": "82fbca9a6a342365c791e7b85b550ce49599618d8e2ba950eb207b1bd00fab9d",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "poses": [
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne",
+        "e",
+        "se"
+      ],
+      "sourceGridOrder": [
+        "s",
+        "sw",
+        "w",
+        "ne",
+        "n",
+        "nw",
+        "e",
+        "se"
+      ],
+      "sourceScale": 0.2793017456359102,
+      "referenceImageSha256": "0e67924383e4c81ce9b00123ba6f32247aa3cb683af69d7a901d9abdad7c9d8c",
+      "directionRepairs": {
+        "se": "4069da921a759dc3074136aafdb5c53793948e7ce8781ca3f67b9fe57c1b80d4"
+      }
+    },
+    "walk-s": {
+      "file": "walk-s.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "121dfa4badd54c41f7461a0a2adebb3288e20d13ff23e0564418c94c67ee120a",
+      "generatedSourceSha256": "40931b7131e618a668cb0ea0c0deb7878762e329b6e972c62022268d55005ed9",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.27383863080684595,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "s"
+    },
+    "walk-sw": {
+      "file": "walk-sw.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "5d93c0c63ee453358584290fca1d5d04c9eed90ef5b2eb1772547d237abe3abc",
+      "generatedSourceSha256": "3f1f82d2dfa81a35ee0113dbee488a08ac4ff1d8d99393d7f247697d1c39ee59",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.27450980392156865,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "sw"
+    },
+    "walk-w": {
+      "file": "walk-w.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "3f5bbab1ffa2cdab5ddee9e49b045db819a6d1dcba88bbf72f8ed88e4169fbf4",
+      "generatedSourceSha256": "ebfba524f100630b5da7dfc9154cba11fdc361682c4afef0e734e1bff6648474",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.28211586901763225,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "w"
+    },
+    "walk-nw": {
+      "file": "walk-nw.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "63b8c30322c1c4f0d153c0e0092a5a9887ad7acf72181c728e2b208cd15c8014",
+      "generatedSourceSha256": "ebc520a6e62aa71aae02eadf4c84eaaf914e08e6547b6bd4b973edf51ea432b0",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.27791563275434245,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "nw"
+    },
+    "walk-n": {
+      "file": "walk-n.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "b339f27340df89e9e5938e94b817894500c4d16cfdd76c050cfa92bf145530cd",
+      "generatedSourceSha256": "71d0dc07b72210119bb442c87302fbd849398316a66a7a696fe12b8a82f25d5c",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.27757125154894674,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "n"
+    },
+    "walk-ne": {
+      "file": "walk-ne.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "40baee3d2c56c20a1a2ac21135bfe37788ba58d4d6dd0088dad9d086a849371d",
+      "generatedSourceSha256": "db44a37fb8a2ac0479666d3eaac19447214197985eb95d20a1287c098f0acc59",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.2725060827250608,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "ne"
+    },
+    "walk-e": {
+      "file": "walk-e.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "e1345f7c3b2ce98a852f98b52f1197b5c32f9eaf5fe16aec0ddd287332eccc55",
+      "generatedSourceSha256": "0f7a00090c4e5349aee0bae960f2b6b698305b2b9b94745c981e9dd7845b97f9",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.27383863080684595,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "e"
+    },
+    "walk-se": {
+      "file": "walk-se.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "47636d4e79632cd8793b2381b925314faa77ff18a58aac204748a01fcc3f9d06",
+      "generatedSourceSha256": "39bd61cc1c4c21ef15f3d561141aeecb8c85c695fbdfecf2d29ca8df33c18a6e",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.2765432098765432,
+      "poses": [
+        "contact-a",
+        "load-a",
+        "passing-a",
+        "push-a",
+        "contact-b",
+        "load-b",
+        "passing-b",
+        "push-b"
+      ],
+      "direction": "se"
+    },
+    "action-s": {
+      "file": "action-s.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "0e7a98e38e17f7e561e04523c54651e6388cc0b2c1729266e4be2378ee273074",
+      "generatedSourceSha256": "3dcbf2e876582014f9eca3d631b1e9822be9edc505a4cb35dda90d1c150bec6a",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.4108752327746741,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "s",
+      "inputGridRows": [
+        0,
+        1
+      ]
+    },
+    "action-n": {
+      "file": "action-n.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "2e4c139985dab894522fc645ad50a9ecb7ab2a1a9fac4e6ffa42840d7845c847",
+      "generatedSourceSha256": "3dcbf2e876582014f9eca3d631b1e9822be9edc505a4cb35dda90d1c150bec6a",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.4108752327746741,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "n",
+      "inputGridRows": [
+        2,
+        3
+      ]
+    },
+    "action-e": {
+      "file": "action-e.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "33e0b13849a425ec93ac2a463c6b5c8273320999b4af219a11c4187be719c0c6",
+      "generatedSourceSha256": "867867ee6e0f1060d7eb113591844c5b856b2eeb2cfd35e5a00dc044c8c7b569",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.4186717267552182,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "e",
+      "inputGridRows": [
+        0,
+        1
+      ]
+    },
+    "action-w": {
+      "file": "action-w.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "406656d8d034343d6d999ee832dc7987e23e4ea53950edfa41757795dae6a1af",
+      "generatedSourceSha256": "867867ee6e0f1060d7eb113591844c5b856b2eeb2cfd35e5a00dc044c8c7b569",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.4186717267552182,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "w",
+      "inputGridRows": [
+        2,
+        3
+      ]
+    },
+    "action-se": {
+      "file": "action-se.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "d4c9293a4047f0f4c0f1715ec85fcef434e348b75c588b56a917c9091d1d855c",
+      "generatedSourceSha256": "8a92cfb35ff3478be1044c5ab478ab09b3566914a080299b390c792e4a77682d",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.3982671480144404,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "se",
+      "inputGridRows": [
+        0,
+        1
+      ]
+    },
+    "action-sw": {
+      "file": "action-sw.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "7ca860f5d0bd78d49a5c4b3c67b4f22888daead03e77ec33b76acbb2f0492a79",
+      "generatedSourceSha256": "8a92cfb35ff3478be1044c5ab478ab09b3566914a080299b390c792e4a77682d",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.3982671480144404,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "sw",
+      "inputGridRows": [
+        2,
+        3
+      ]
+    },
+    "action-ne": {
+      "file": "action-ne.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "44550fca1fc59d779ce53eef0b092db7e6c533ab48141d2568bf384761ca5a9f",
+      "generatedSourceSha256": "b096671d794af859feae4ee5abaf90287ce4cc927a1f7eba30f0399303414dbc",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.42268199233716475,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "ne",
+      "inputGridRows": [
+        0,
+        1
+      ]
+    },
+    "action-nw": {
+      "file": "action-nw.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "10af4a2e77d16a09edbdc00ce8074b5766bc9dd5c3044a828b49b82f5d3c99dc",
+      "generatedSourceSha256": "b096671d794af859feae4ee5abaf90287ce4cc927a1f7eba30f0399303414dbc",
+      "inputSize": [
+        1254,
+        1254
+      ],
+      "sourceScale": 0.42268199233716475,
+      "poses": [
+        "run-contact-a",
+        "run-passing-a",
+        "run-contact-b",
+        "run-passing-b",
+        "jump-prepare",
+        "jump-takeoff",
+        "jump-apex",
+        "land-impact"
+      ],
+      "direction": "nw",
+      "inputGridRows": [
+        2,
+        3
+      ]
+    },
+    "front-gesture": {
+      "file": "front-gesture.png",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "d6a0a005f427a0aeeb67db6a1eac7f082d7562ac79bc7c19c633cf0293e79d7a",
+      "generatedSourceSha256": "7eb8b9da41141b95244ba0e88dbd567b9a7008693bf80af50440b2eeb53a97d0",
+      "inputSize": [
+        1774,
+        887
+      ],
+      "sourceScale": 0.2962962962962963,
+      "direction": "s",
+      "poses": [
+        "arms-down",
+        "wave-open",
+        "wave-peak",
+        "wave-lower",
+        "fist-ready",
+        "fist-rise",
+        "fist-celebrate",
+        "fist-lower"
+      ]
+    }
+  }
+}

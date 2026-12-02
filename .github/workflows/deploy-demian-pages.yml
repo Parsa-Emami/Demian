@@ -55,6 +55,7 @@ jobs:
           path: ${{ runner.temp }}/character-visual-v2/
           if-no-files-found: warn
       - run: npm run validate:characters:v15
+      - run: npm run validate:characters:v16
       - name: Restore previous hashed modules before a main release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: node tools/restore_previous_build.mjs

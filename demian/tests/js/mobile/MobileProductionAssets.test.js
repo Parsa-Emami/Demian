@@ -4,7 +4,9 @@ import { resolve } from 'node:path';
 import {
     assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS,
 } from '../../../tools/release_asset_policy.mjs';
-import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../../resources/js/game/characters/CharacterVisualContract.js';
+import {
+    BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
+} from '../../../resources/js/game/characters/CharacterVisualContract.js';
 import { orderedSpriteVariants, characterRuntimeVariants } from '../../../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 
 describe('Mobile-02 production asset selection', () => {
@@ -59,5 +61,20 @@ describe('Mobile-02 production asset selection', () => {
         const source = resolve('/tmp/demian/assets');
         assert.throws(() => shouldExportAsset(source, resolve('/tmp/private.txt')), /escaped source root/);
         assert.equal(shouldExportAsset(source, source), true);
+    });
+
+    it('keeps the runner texture and atlas from the same active version as the character pack', () => {
+        const version = characterPackVersion('helia');
+        const other = version === 15 ? 16 : 15;
+        const active = dinoRunCharacterFiles('helia');
+        assert.deepEqual(active, {
+            atlas: `assets/characters/helia/dino-run-v${version}/atlas.json`,
+            sprite: `assets/characters/helia/dino-run-v${version}/sprites.webp`,
+        });
+        for (const file of Object.values(active)) {
+            assert.equal(assetDecision(file.slice('assets/'.length)).keep, true);
+        }
+        assert.equal(assetDecision(`characters/helia/dino-run-v${other}/atlas.json`).keep, false);
+        assert.equal(assetDecision('characters/helia/manifests/character_manifest_v4-v16.json').keep, version === 16);
     });
 });

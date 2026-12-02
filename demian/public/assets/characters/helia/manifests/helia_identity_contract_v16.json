@@ -1,0 +1,25 @@
+{
+  "character_key": "helia",
+  "pack_version": 16,
+  "reference_sha256": "0e67924383e4c81ce9b00123ba6f32247aa3cb683af69d7a901d9abdad7c9d8c",
+  "turnaround_sha256": "1f221c2aa5f0248a2ea2022748c098a8c6e0efbd59f6abeb53c6d19a9c623aa7",
+  "source": "../source-v16/layout.json",
+  "archetype": "grounded humanoid",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "identity": [
+    "short asymmetric warm brown waves",
+    "warm skin and brown eyes",
+    "rolled long-sleeve black Henley",
+    "wide pleated black trousers",
+    "silver pendant and rectangular belt buckle",
+    "black platform shoes"
+  ],
+  "capabilities": [
+    "ground-locomotion",
+    "side-view-runner",
+    "social"
+  ]
+}

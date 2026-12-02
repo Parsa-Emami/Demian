@@ -43,8 +43,16 @@ export function assetDecision(relativeAssetPath, { directory = false } = {}) {
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
+    const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
+    if (runner && Number(runner[1]) !== characterPackVersion(segments[1])) {
+        return { keep: false, reason: 'inactive-runner-pack' };
+    }
     if (directory) return { keep: true, reason: 'runtime-directory' };
     const filename = basename(path);
+    const manifestVersion = segments[2] === 'manifests' ? /[-_]v(\d+)\.json$/.exec(filename) : null;
+    if (manifestVersion && Number(manifestVersion[1]) > characterPackVersion(segments[1])) {
+        return { keep: false, reason: 'candidate-manifest' };
+    }
     const pack = packPattern.exec(filename);
     if (pack && pack[1] === segments[1]) {
         if ((pack[2] === 'spritesheet' && !['png', 'webp'].includes(pack[5])) ||
