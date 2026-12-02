@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS,
+    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS,
 } from '../../../tools/release_asset_policy.mjs';
 import {
     BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
@@ -86,7 +86,10 @@ describe('Mobile-02 production asset selection', () => {
         for (const file of Object.values(active)) {
             assert.equal(assetDecision(file.slice('assets/'.length)).keep, true);
         }
-        assert.equal(assetDecision(`characters/helia/dino-run-v${other}/atlas.json`).keep, false);
+        const legacyPath = `characters/helia/dino-run-v${other}/atlas.json`;
+        assert.equal(assetDecision(legacyPath).keep, false);
+        assert.equal(assetDecision(legacyPath, { retained: true }).keep, version === 16);
+        assert.equal(Object.keys(RETAINED_HELIA_ASSETS).length, version === 16 ? 14 : 0);
         assert.equal(assetDecision('characters/helia/manifests/character_manifest_v4-v16.json').keep, version === 16);
     });
 });

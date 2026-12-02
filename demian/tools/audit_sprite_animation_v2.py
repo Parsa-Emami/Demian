@@ -90,7 +90,8 @@ def audit(output):
             boxes, physical = geometry(atlas,image)
             standing = standing_height_ratios(atlas, boxes)
             for view, height in standing.items():
-                calibrated = definition['standingHeightRatios'][view]
+                variant_ratios = definition.get('standingHeightRatiosByVariant', {}).get(variant, {})
+                calibrated = variant_ratios.get(view, definition['standingHeightRatios'][view])
                 assert abs(height / calibrated - 1) <= .035, (slug, variant, view, height, calibrated)
             for side in atlas.get('sideViewAnimations', {}).values():
                 assert all(frame in boxes for direction in ('frames', 'framesLeft', 'framesRight')

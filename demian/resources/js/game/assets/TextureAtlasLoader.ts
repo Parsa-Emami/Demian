@@ -11,6 +11,7 @@
 // carries no risk of regressing existing behaviour.
 
 import { AtlasRegistry, type CharacterManifestV4 } from './AtlasRegistry.ts';
+import { characterManifestEntry } from '../characters/manifests/CharacterManifestRegistry.js';
 
 export interface TextureAtlasLoaderOptions {
     /** Base URL every manifest/atlas path is resolved against. Defaults to '/'. */
@@ -20,7 +21,8 @@ export interface TextureAtlasLoaderOptions {
 }
 
 function manifestPathFor(characterKey: string): string {
-    return `assets/characters/${characterKey}/manifests/character_manifest_v4.json`;
+    return characterManifestEntry(characterKey)?.assetManifest
+        ?? `assets/characters/${characterKey}/manifests/character_manifest_v4.json`;
 }
 
 export class TextureAtlasLoader {

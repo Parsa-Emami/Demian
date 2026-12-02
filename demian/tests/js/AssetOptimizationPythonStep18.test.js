@@ -26,7 +26,13 @@ test('Step 18: production WebP transcode is lossless, atomic for a release and a
         writeFileSync(join(root, 'characters.json'),
             JSON.stringify({ data: [{ slug }] }));
         mkdirSync(join(dir, 'manifests'), { recursive: true });
-        writeFileSync(join(dir, 'manifests', 'character_manifest_v4.json'),
+        const legacyManifest = join(dir, 'manifests', 'character_manifest_v4.json');
+        const activeManifest = join(dir, 'manifests', 'character_manifest_v4-v14.json');
+        const legacy = JSON.stringify({ character_key: slug, pack_version: 13 });
+        writeFileSync(legacyManifest, legacy);
+        writeFileSync(join(root, 'assets', 'characters', 'character-manifest-v4.json'),
+            JSON.stringify({ characters: [{ slug, manifest: `${slug}/manifests/character_manifest_v4-v14.json` }] }));
+        writeFileSync(activeManifest,
             JSON.stringify({ character_key: slug, runtime: { atlas_targets: {
                 lite: { image: '../darya-spritesheet-v14-lite.png' },
                 runtime: { image: '../darya-spritesheet-v14-runtime.png' },
@@ -56,6 +62,7 @@ test('Step 18: production WebP transcode is lossless, atomic for a release and a
         assert.equal(report.converted, 3, JSON.stringify(report));
         assert.ok(report.savedBytes > 0);
         assert.equal(report.inputBytes - report.outputBytes, report.savedBytes);
+        assert.equal(readFileSync(legacyManifest, 'utf8'), legacy);
         for (const variant of ['lite', 'runtime', 'detail']) {
             const base = slug + '-spritesheet-v14-' + variant;
             assert.equal(existsSync(join(dir, base + '.png')), false);
@@ -67,8 +74,7 @@ test('Step 18: production WebP transcode is lossless, atomic for a release and a
                 createHash('sha256').update(webp).digest('hex'));
             assert.ok(atlas.frames.idle);
             assert.deepEqual(atlas.meta.size, { w: 256, h: 256 });
-            const manifest = JSON.parse(readFileSync(join(dir, 'manifests',
-                'character_manifest_v4.json'), 'utf8'));
+            const manifest = JSON.parse(readFileSync(activeManifest, 'utf8'));
             assert.equal(manifest.runtime.atlas_targets[variant].image,
                 '../' + base + '.webp');
         }

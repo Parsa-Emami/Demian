@@ -81,7 +81,7 @@ def audit(out):
         version = shipped[slug]['pack_version']
         assert version in CONTRACT['packVersions'] and version == roster[slug]['packVersion']
         source = d / f'{slug}-preview-v{version}.png'
-        identity = d / 'manifests' / f'{slug}_identity_contract.json'
+        identity = ROOT / 'public' / roster[slug]['identityContract']
         with Image.open(source) as original:
             poster = original.convert('RGBA')
         assert poster.size == (224,224) and poster.getchannel('A').getextrema()[0] == 0

@@ -1,5 +1,6 @@
 /** Mobile-02: deploy-only asset selection. Source art and validation packs stay intact. */
 import { basename, relative, sep } from 'node:path';
+import heliaV15Inventory from '../docs/dcs-v16/helia/legacy-inventory.json' with { type: 'json' };
 import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
@@ -24,8 +25,14 @@ export const RELEASE_SPRITE_VARIANTS = Object.freeze(
 const variantSet = new Set(RELEASE_SPRITE_VARIANTS);
 const packPattern = /^([a-z][a-z0-9-]*)-(spritesheet|atlas)-v(\d+)-([a-z]+)\.(png|webp|json)$/;
 const previewPattern = /^([a-z][a-z0-9-]*)-preview-v(\d+)\.png$/;
+const oldHeliaRuntime = /^playable\/assets\/characters\/helia\/(?:dino-run-v15\/(?:atlas\.json|sprites\.webp)|helia-atlas-v15-[a-z]+\.json|helia-spritesheet-v15-[a-z]+\.(?:png|webp)|helia-preview-v15\.png|manifests\/character_manifest_v4\.json)$/;
+export const RETAINED_HELIA_ASSETS = Object.freeze(characterPackVersion('helia') === 16
+    ? Object.fromEntries(Object.entries(heliaV15Inventory.playableFiles)
+        .filter(([path]) => oldHeliaRuntime.test(path))
+        .map(([path, digest]) => [path.slice('playable/assets/'.length), digest]))
+    : {});
 
-export function assetDecision(relativeAssetPath, { directory = false } = {}) {
+export function assetDecision(relativeAssetPath, { directory = false, retained = false } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
     const segments = path.split('/');
@@ -35,6 +42,9 @@ export function assetDecision(relativeAssetPath, { directory = false } = {}) {
     if (segments.some(segment => segment.startsWith('.'))) return { keep: false, reason: 'hidden' };
     if (segments.some(segment => /\.work\.|\.tmp$/i.test(segment))) return { keep: false, reason: 'temporary' };
     if (/^environments\/demian-fbx\/cafe\.glb$/i.test(path)) return { keep: false, reason: 'unused-raw-3d' };
+    if (retained && Object.hasOwn(RETAINED_HELIA_ASSETS, path)) {
+        return { keep: true, reason: 'compatible-character-assets' };
+    }
 
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };

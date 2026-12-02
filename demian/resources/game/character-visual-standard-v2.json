@@ -94,16 +94,22 @@
       "visualComparisonReference": null,
       "landmarks": [
         112,
-        92,
-        111,
-        73,
+        85,
+        101,
+        79,
         53,
-        150
+        145
       ],
       "accessories": [],
       "standingHeightRatios": {
         "world": 0.7,
         "sideView": 0.70139
+      },
+      "standingHeightRatiosByVariant": {
+        "lite": {
+          "world": 0.72972973,
+          "sideView": 0.72972973
+        }
       }
     },
     "setayesh": {
@@ -517,6 +523,7 @@
   },
   "packVersions": [
     14,
-    15
+    15,
+    16
   ]
 }

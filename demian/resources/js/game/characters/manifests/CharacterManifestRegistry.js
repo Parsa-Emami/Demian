@@ -34,6 +34,7 @@ const EMBEDDED_ROSTER_SNAPSHOT = Object.freeze({
         slug: entry.slug, displayName: entry.displayName,
         productionStatus: 'gold_standard_production', isDefaultActive: entry.defaultActive,
         packVersion: entry.packVersion, motionFamily: entry.family,
+        ...(entry.assetManifest ? { assetManifest: entry.assetManifest } : {}),
         locomotionStyle: entry.accessories.some(item => item.kind === 'wings') ? 'wing-assisted' : 'ground-runner',
     }))),
 });

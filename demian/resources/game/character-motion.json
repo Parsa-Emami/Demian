@@ -131,11 +131,12 @@
       "slug": "helia",
       "displayName": "HELIA / هلیا",
       "family": "female-base-v1",
-      "packVersion": 15,
+      "packVersion": 16,
       "defaultActive": false,
       "skin": "helia",
       "accessories": [],
-      "identityContract": "assets/characters/helia/manifests/helia_identity_contract.json"
+      "identityContract": "assets/characters/helia/manifests/helia_identity_contract_v16.json",
+      "assetManifest": "assets/characters/helia/manifests/character_manifest_v4-v16.json"
     },
     {
       "slug": "setayesh",

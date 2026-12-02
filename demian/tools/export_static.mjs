@@ -1,13 +1,13 @@
 /** MIT. Build a portable static release without PHP or a database. */
 import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
-import { resolve, join, basename } from 'node:path';
+import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS as labels } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
-import { shouldExportAsset } from './release_asset_policy.mjs';
+import { RETAINED_HELIA_ASSETS, shouldExportAsset } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
@@ -24,6 +24,13 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
+const retainedHelia = Object.entries(RETAINED_HELIA_ASSETS).map(([path, expected]) => {
+    const bytes = readFileSync(join(root, '../playable/assets', path));
+    if (createHash('sha256').update(bytes).digest('hex') !== expected) {
+        throw new Error('Compatible Helia asset differs from its published revision: ' + path);
+    }
+    return [path, bytes];
+});
 mkdirSync(out, { recursive: true });
 rmSync(join(out, 'assets'), { recursive: true, force: true });
 // Keep source art and historical sprite packs in Git, never in the deploy artifact.
@@ -82,6 +89,11 @@ const optimized = JSON.parse(execFileSync(process.env.DEMIAN_PYTHON_BIN || 'pyth
 ], { cwd: root, encoding: 'utf8', timeout: 240000, maxBuffer: 1024 * 1024 }));
 console.log('Phase 4 Step 18 pixel-exact sprites: ' + optimized.converted +
     '/' + optimized.candidates + ' WebP, ' + optimized.savedBytes + ' bytes saved.');
+for (const [path, bytes] of retainedHelia) {
+    const destination = join(out, 'assets', path);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, bytes);
+}
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
     releaseId: '0000000000000000' });
 // Hash the actual offline-critical assets as well as the atomic app bundle.

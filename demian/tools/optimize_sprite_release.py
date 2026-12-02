@@ -22,6 +22,12 @@ def optimize_release(release: Path) -> dict:
     characters = json.loads((release / "characters.json").read_text(encoding="utf-8"))["data"]
     if not isinstance(characters, list) or not characters:
         raise ValueError("Empty character roster")
+    assets = release / "assets" / "characters"
+    roster = assets / "character-manifest-v4.json"
+    manifest_paths = {
+        entry["slug"]: entry["manifest"]
+        for entry in json.loads(roster.read_text(encoding="utf-8"))["characters"]
+    } if roster.is_file() else {}
     report = {
         "schema": 1, "strategy": "lossless-webp-pixel-exact",
         "variants": list(VARIANTS), "candidates": 0, "converted": 0,
@@ -32,7 +38,10 @@ def optimize_release(release: Path) -> dict:
         slug = row["slug"]
         if not isinstance(slug, str) or not slug.isascii() or not slug.replace("-", "").isalnum() or slug.lower() != slug:
             raise ValueError("Unsafe character slug")
-        base = release / "assets" / "characters" / slug
+        base = assets / slug
+        manifest_path = assets / manifest_paths.get(slug, f"{slug}/manifests/character_manifest_v4.json")
+        if manifest_path.parent != base / "manifests" or manifest_path.suffix != ".json":
+            raise ValueError(f"Invalid character manifest path for {slug}")
         for variant in VARIANTS:
             atlases = list(base.glob(f"{slug}-atlas-v*-{variant}.json"))
             if len(atlases) != 1:
@@ -84,7 +93,6 @@ def optimize_release(release: Path) -> dict:
             png_path.unlink()
             # Keep every public manifest URL in sync with the transformed
             # atlas: TextureAtlasLoader reads the manifest's atlas_targets.
-            manifest_path = base / "manifests" / "character_manifest_v4.json"
             if manifest_path.exists():
                 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                 target = manifest.get("runtime", {}).get("atlas_targets", {}).get(variant)

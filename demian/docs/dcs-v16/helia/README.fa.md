@@ -17,30 +17,29 @@
 
 منبع هشت‌جهته و کلیدهای حرکت در سلول‌های ۱۶۰ پیکسلی تنظیم شده‌اند. اطلس‌های Open World هر شش کیفیت در مجموع ۷۸۹ شناسهٔ فریم در هر کیفیت دارند. ابعاد سلول‌های Lite، Compact، Runtime، Mobile، Desktop و Detail به‌ترتیب ۳۷، ۵۵، ۶۴، ۷۳، ۱۰۰ و ۱۰۸ پیکسل است. این اندازه‌ها از بودجهٔ حافظه و سقف ۲۰۴۸ برای ضلع اطلس‌های موبایل به دست آمده‌اند. Lite با نمونه‌برداری نزدیک‌ترین پیکسل رسم می‌شود تا لبه‌های پیکسلی در درشت‌نمایی خواناتر بمانند.
 
-نسخهٔ فعال انتشار عمومی V15 است. پیکربندی V16 در وضعیتی ثبت شده که برای بازبینی در ساخت جداگانه قابل اجراست. تأیید هنری مستقل و آزمون روی Android و iPhone واقعی برای فعال‌سازی عمومی باز هستند. [پروندهٔ دستگاه‌های واقعی](https://github.com/Parsa-Emami/Demian/issues/7)
+با درخواست انتشار هلیا، نسخهٔ فعال برای انتخاب `helia` به V16 تغییر کرد. پوستهٔ Web/PWA و بستهٔ آفلاین Dino Run مسیرهای V16 را انتخاب می‌کنند. فایل‌های اجرایی V15 با همان هش روی مسیرهای نسخه‌دار قبلی باقی می‌مانند تا جلسه‌های باز بتوانند همان اطلس را دریافت کنند. اندازهٔ بدن در کیفیت Lite از سیلوئت ۲۷ پیکسلی اطلس ۳۷ پیکسلی کالیبره شده است.
+
+بازبینی مستقل هنری و آزمون روی Android و iPhone واقعی در پروندهٔ پذیرش باز هستند. [پروندهٔ دستگاه‌های واقعی](https://github.com/Parsa-Emami/Demian/issues/7)
 
 ## شواهد
 
-تمام ۹۴۴ آزمون JavaScript، بررسی بسته‌های V14/V15/V16، ساخت و اعتبارسنجی خروجی استاتیک، PWA، لایه‌های رابط و سازگاری فایل‌های نسخه‌دار پاس شدند. هر هفت بازی با V16 در Chromium 158 روی ۱۴۴۰×۹۰۰ و موبایل شبیه‌سازی‌شدهٔ ۳۹۰×۸۴۴ اجرا شدند. Dino Run با همان اطلس V16 از بستهٔ آفلاین بارگذاری شد. در آزمایش مستقل جابه‌جایی بین دو ساخت، انتخاب هلیا از V15 به V16 منتقل شد و بازگشت، همان شناسه و هش تصویر V15 را بازیابی کرد.
+انتشار V16 با ۹۴۵ آزمون JavaScript، اعتبارسنجی بسته‌های V14/V15/V16 و بررسی یکپارچگی PWA آزموده شد. هر هفت بازی در Chromium 158 روی ۱۴۴۰×۹۰۰ و موبایل شبیه‌سازی‌شدهٔ ۳۹۰×۸۴۴ اجرا شدند. Dino Run اطلس V16 را از بستهٔ آفلاین بارگذاری کرد. در آزمایش جابه‌جایی بین دو ساخت، انتخاب هلیا از V15 به V16 منتقل شد و بازگشت، همان شناسه و هش تصویر V15 را بازیابی کرد.
 
-- [آزمون مرورگر V16](browser-v16.json)
+- [آزمون مرورگر انتشار V16](browser-release-v16.json)
+- [آزمون مرورگر پایلوت V16](browser-v16.json)
 - [آزمون پایهٔ V15](browser-v15.json)
-- [آزمایش بازگشت](rollover.json)
+- [آزمایش ارتقا و بازگشت انتشار](rollover-release-v16.json)
 - [فهرست هش‌های V15](legacy-inventory.json)
 - [پرامپت‌های تولید و منابع](generation-record.json)
 - [اندازه‌گیری اطلس‌ها و تعداد فریم‌ها](../../../public/assets/characters/helia/manifests/helia_qa_status_v16.json)
 
 </div>
 
-## Rebuild and preview
+## Rebuild and rollback
 
-Use `python3 demian/tools/validate_helia_v16.py` from the repository root to verify the committed candidate and the V15 inventory. The candidate uses the shipped character registry, shared motion controller, runtime asset selector and PWA exporter. The review fixture adjusts the Helia entry and manifest in a disposable worktree.
+Use `python3 demian/tools/validate_helia_v16.py` from the repository root to verify the active manifest, saved V15 inventory and V16 atlases. Build the portable release with the current registry to test all games.
 
 ```bash
-preview_dir="$(mktemp -d)"
-git worktree add --detach "$preview_dir" HEAD
-cd "$preview_dir"
-git apply demian/docs/dcs-v16/helia/preview.patch
 cd demian
 npm ci
 python3 -m pip install Pillow
@@ -49,6 +48,6 @@ npx playwright install chromium --only-shell
 DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR=storage/app/qa/helia-v16 npm run test:helia:browser
 ```
 
-To rehearse rollback in the same worktree, reverse `preview.patch`, rebuild the site and repeat the browser check. The published source and portable V15 pack files are pinned by [legacy-inventory.json](legacy-inventory.json). The image source inputs are normalized rasters in `public/assets/characters/helia/source-v16/`. To regenerate the candidate from those sources, install `tools/requirements-character-art.txt`, run `python3 tools/build_helia_v16.py`, and run `python3 tools/validate_helia_v16.py --write-report` on the default checkout. The original submitted poster is represented by its SHA-256 in the source layout. Reused Helia pilot artwork is attributed to [PR 142](https://github.com/Parsa-Emami/Demian/pull/142).
+Reverting the activation commit restores V15 selection and triggers a new PWA export with the same character ID. The published source and portable V15 pack files are pinned by [legacy-inventory.json](legacy-inventory.json). The image source inputs are normalized rasters in `public/assets/characters/helia/source-v16/`. To regenerate the V16 atlases from those sources, install `tools/requirements-character-art.txt`, run `python3 tools/build_helia_v16.py`, and run `python3 tools/validate_helia_v16.py --write-report`. The original submitted poster is represented by its SHA-256 in the source layout. Reused Helia pilot artwork is attributed to [PR 142](https://github.com/Parsa-Emami/Demian/pull/142).
 
 Project workflows recorded for the audit include `create-game-assets` for raster normalization, staging and visual validation, and the shared static export and Playwright gameplay checks.

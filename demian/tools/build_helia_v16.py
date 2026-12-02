@@ -276,6 +276,8 @@ def world_pack(standing, walks, layout, runner_clips, runner_frames):
 def manifest(layout, targets):
     manifests = HELIA / 'manifests'
     name = 'character_manifest_v4-v16.json'
+    path = manifests / name
+    previous = read(path) if path.exists() else {}
     identity = 'helia_identity_contract_v16.json'
     animation = 'helia_animation_manifest_v16.json'
     clip_data = {}
@@ -289,14 +291,16 @@ def manifest(layout, targets):
             for state, clip in clips.items()
         }
     candidate = read(manifests / 'character_manifest_v4.json')
-    candidate.update(pack_version=16, production_status='candidate', identity_contract=identity,
+    candidate.update(pack_version=16, production_status=previous.get('production_status', 'candidate'), identity_contract=identity,
                      source_of_truth={'reference_manifest': identity})
     candidate['runtime'].update(asset_manifest=name, identity_manifest=identity, animation_manifest=animation,
                                 atlas_targets=targets, qa_status='helia_qa_status_v16.json',
                                 runner={'atlas': '../dino-run-v16/atlas.json', 'image': '../dino-run-v16/sprites.webp'})
-    candidate['activation'] = {'enabled': False, 'fallback': 'character_manifest_v4.json',
-                               'pending': ['independent-art-review', 'physical-device-acceptance']}
-    write(manifests / name, candidate)
+    candidate['activation'] = previous.get('activation', {
+        'enabled': False, 'fallback': 'character_manifest_v4.json',
+        'pending': ['independent-art-review', 'physical-device-acceptance'],
+    })
+    write(path, candidate)
     write(manifests / identity, {
         'character_key': 'helia', 'pack_version': 16, 'reference_sha256': layout['referenceSha256'],
         'turnaround_sha256': layout['sources']['turnaround']['sha256'], 'source': '../source-v16/layout.json',

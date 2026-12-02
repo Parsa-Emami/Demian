@@ -154,23 +154,41 @@ def main():
             assert low == 0 and high >= 254, name
     assert tuple(layout['directions']) == DIRECTIONS
     manifests = HELIA / 'manifests'
-    live = read(manifests / 'character_manifest_v4.json')
-    candidate = read(manifests / 'character_manifest_v4-v16.json')
-    assert live['character_key'] == candidate['character_key'] == 'helia' and live['pack_version'] == 15
-    assert candidate['pack_version'] == 16 and candidate['activation']['enabled'] is False
-    assert candidate['activation']['fallback'] == 'character_manifest_v4.json'
+    legacy_name = 'character_manifest_v4.json'
+    versioned_name = 'character_manifest_v4-v16.json'
+    legacy = read(manifests / legacy_name)
+    candidate = read(manifests / versioned_name)
+    assert legacy['character_key'] == candidate['character_key'] == 'helia' and legacy['pack_version'] == 15
+    assert candidate['pack_version'] == 16 and candidate['activation']['fallback'] == legacy_name
+    roster = read(HELIA.parent / 'character-manifest-v4.json')
+    entry = next(item for item in roster['characters'] if item['slug'] == 'helia')
+    motion = read(ROOT / 'resources/game/character-motion.json')
+    definition = next(item for item in motion['characters'] if item['slug'] == 'helia')
+    enabled = candidate['activation']['enabled']
+    assert isinstance(enabled, bool)
+    active_name = versioned_name if enabled else legacy_name
+    active_version = 16 if enabled else 15
+    assert entry['pack_version'] == definition['packVersion'] == active_version
+    assert entry['manifest'] == 'helia/manifests/' + active_name
+    assert definition.get('assetManifest', 'assets/characters/helia/manifests/' + legacy_name) == 'assets/characters/' + entry['manifest']
+    assert definition['identityContract'] == 'assets/characters/helia/manifests/' + read(manifests / active_name)['identity_contract']
+    assert candidate['production_status'] == (entry['production_status'] if enabled else 'candidate')
     reference_hash = layout['referenceSha256']
     assert read(manifests / candidate['identity_contract'])['reference_sha256'] == reference_hash
     assert all((manifests / field).is_file() for field in (
         candidate['runtime']['asset_manifest'], candidate['runtime']['animation_manifest'],
         candidate['runtime']['ability_profile'], candidate['runtime']['motion_profile']))
 
-    rollback = read(ROOT / 'docs/dcs-v16/helia/legacy-inventory.json')
+    documentation = ROOT / 'docs/dcs-v16/helia'
+    rollback = read(documentation / 'legacy-inventory.json')
     for relative, expected in rollback['sourceFiles'].items():
-        assert digest(ROOT.parent / relative) == expected, f'Legacy asset changed: {relative}'
+        path = ROOT.parent / relative
+        if enabled and path == manifests / 'helia_motion_profile.json':
+            path = documentation / 'legacy-motion-profile-v15.json'
+        assert digest(path) == expected, f'Legacy asset changed: {relative}'
 
     report = {
-        'character_key': 'helia', 'pack_version': 16, 'status': 'candidate',
+        'character_key': 'helia', 'pack_version': 16, 'status': 'released' if enabled else 'candidate',
         'asset_validation': 'passed', 'reference_sha256': reference_hash,
         'sourceFiles': len(layout['sources']), 'legacySourceFilesVerified': len(rollback['sourceFiles']),
         'world': validate_world(candidate, reference_hash), 'runner': validate_runner(),
@@ -181,7 +199,7 @@ def main():
         write(path, report)
     else:
         assert read(path) == report, 'The Helia V16 QA report does not match the measured source assets'
-    print('Helia V16 candidate: original V15 assets, six qualities, eight directions and dedicated Dino Run validated.')
+    print('Helia V16: release pointers, original V15 assets, six qualities, eight directions and dedicated Dino Run validated.')
 
 
 if __name__ == '__main__':

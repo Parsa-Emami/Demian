@@ -46,8 +46,11 @@ def main():
     for character in roster['characters']:
         slug = character['slug']
         directory = base / slug
-        manifest_path = directory / 'manifests/character_manifest_v4.json'
-        assert base / character['manifest'] == manifest_path, f'{slug}: incorrect roster manifest path'
+        manifest_path = base / character['manifest']
+        manifest_names = {'character_manifest_v4.json', f"character_manifest_v4-v{character['pack_version']}.json"}
+        assert manifest_path.parent == directory / 'manifests' and manifest_path.name in manifest_names, (
+            f'{slug}: incorrect roster manifest path'
+        )
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         assert manifest.get('character_key') == slug, f'{slug}: incorrect manifest character_key'
         assert manifest.get('pack_version') == character['pack_version'], f'{slug}: incorrect active pack'

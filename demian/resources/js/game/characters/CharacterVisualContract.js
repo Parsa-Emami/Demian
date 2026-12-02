@@ -187,13 +187,15 @@ function clamp(value, min, max, fallback) {
 }
 
 export function characterReferenceBodyHeightRatio(atlas, { sideView = false, fallback = 0.86 } = {}) {
-    const { slug, version } = atlas?.meta ?? {};
+    const { slug, version, variant } = atlas?.meta ?? {};
     const standing = Object.hasOwn(visualStandard.characters, slug)
         && version === characterPackVersion(slug)
-        ? visualStandard.characters[slug].standingHeightRatios : undefined;
+        ? visualStandard.characters[slug] : undefined;
+    const view = sideView ? 'sideView' : 'world';
     const render = atlas?.render ?? {};
     return clamp(
-        standing?.[sideView ? 'sideView' : 'world'] ?? render.referenceBodyHeightRatio ?? render.normalizedBodyHeightRatio,
+        standing?.standingHeightRatiosByVariant?.[variant]?.[view] ?? standing?.standingHeightRatios?.[view]
+            ?? render.referenceBodyHeightRatio ?? render.normalizedBodyHeightRatio,
         CHARACTER_CANONICAL_BODY.minReferenceHeightRatio,
         CHARACTER_CANONICAL_BODY.maxReferenceHeightRatio,
         fallback
