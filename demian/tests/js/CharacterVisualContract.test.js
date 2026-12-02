@@ -19,7 +19,7 @@ test('canonical packs resolve the active version for every Demian roster member'
     });
 
     assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'taher-db', 'sorkhi', 'yalda', 'mori', 'mahyar']);
-    const versions = { arsal: 15, darya: 15, uzudi: 15, helia: 16 };
+    const versions = { arsal: 15, darya: 15, uzudi: 15, helia: 16, zohre: 16 };
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const version = versions[slug] ?? 14;
         assert.equal(characterPackVersion(slug), version);

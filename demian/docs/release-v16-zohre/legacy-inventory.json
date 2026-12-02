@@ -1,0 +1,19 @@
+{
+  "baseCommit": "01a431bd609972b8bcc81ff0220902802ef66bf1",
+  "character": "zohre",
+  "activeVersion": 14,
+  "playableFiles": {
+    "playable/assets/characters/zohre/manifests/character_manifest_v4.json": "c402463911bed7c939f0035f450e591792a7a987ce3446ca939d7a2640a758d5",
+    "playable/assets/characters/zohre/zohre-atlas-v14-compact.json": "8885d68a268c260ecec28cef1736f82a68c1f6f4ede7b67310724f05861c83f9",
+    "playable/assets/characters/zohre/zohre-atlas-v14-detail.json": "fb307cada4656986758630294c271727fafe7e699f34d0746582fafec07b118c",
+    "playable/assets/characters/zohre/zohre-atlas-v14-lite.json": "502484fcba1af63ad7839bd60d7313f3b905ea898dabc0826703fff847b8b6d8",
+    "playable/assets/characters/zohre/zohre-atlas-v14-mobile.json": "f16ebd298a0d999a48196afdb0e846f9be462a1bbeeb7d73e83ab8f6b180e267",
+    "playable/assets/characters/zohre/zohre-atlas-v14-runtime.json": "e92d39efa6c2cf0b6c40e9ef126b95852c16de2fa28ae5c0cd091a21d8800a48",
+    "playable/assets/characters/zohre/zohre-preview-v14.png": "ea75a9967e893a3a1e367d3ad4783a8907b60c5f39a724587f1cd9c94d26af9f",
+    "playable/assets/characters/zohre/zohre-spritesheet-v14-compact.png": "00bf0f7708ef2f1686baf70c16efa60c392cb558025c3dfe930cdfc9a5d5d469",
+    "playable/assets/characters/zohre/zohre-spritesheet-v14-detail.webp": "32d57059f77dda6de7891fc1433fa697d4e6a9d81737ca8dff5b52cdfa03ac9c",
+    "playable/assets/characters/zohre/zohre-spritesheet-v14-lite.webp": "48ce3d261bbbb7e95409c13f4da63afa4082435bee7677e76a5de437f81a2ac5",
+    "playable/assets/characters/zohre/zohre-spritesheet-v14-mobile.png": "90c00c4918f406f5b82baa9944f577d1a14cd9b0d52bc836efc7c5f1ed47af94",
+    "playable/assets/characters/zohre/zohre-spritesheet-v14-runtime.webp": "0c7041607d07d8b8ade9f252e46639adee5b57b0d1f8b1ca81a933bade152003"
+  }
+}

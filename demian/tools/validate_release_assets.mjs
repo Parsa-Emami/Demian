@@ -4,7 +4,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
-import { assetDecision, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS } from './release_asset_policy.mjs';
+import { assetDecision, RELEASE_SPRITE_VARIANTS, RETAINED_CHARACTER_ASSETS } from './release_asset_policy.mjs';
 
 function walkFiles(directory) {
     const files = [];
@@ -122,11 +122,11 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
 
-    for (const [path, expected] of Object.entries(RETAINED_HELIA_ASSETS)) {
+    for (const [path, expected] of Object.entries(RETAINED_CHARACTER_ASSETS)) {
         check('assets/' + path);
         const file = join(assetsRoot, path);
         if (existsSync(file) && createHash('sha256').update(readFileSync(file)).digest('hex') !== expected) {
-            errors.push('Compatible Helia asset differs from its published revision: ' + path);
+            errors.push('Compatible character asset differs from its published revision: ' + path);
         }
     }
     for (const filename of walkFiles(assetsRoot)) {

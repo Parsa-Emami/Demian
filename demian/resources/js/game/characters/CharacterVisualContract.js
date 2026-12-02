@@ -23,11 +23,6 @@ export {
     isProductionReady,
 };
 
-const ZOHRE_V16_DIRECTORY = 'assets/characters/zohre/candidate-v16';
-const zohreV16Preview = import.meta.env?.VITE_DEMIAN_ZOHRE_V16_PREVIEW === '1'
-    && ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname)
-    && new URLSearchParams(globalThis.location.search).get('zohre-pack') === 'v16';
-
 export const CHARACTER_PACK_VERSION = 6;
 
 // Per-character pack version overrides. This lets a single character move to
@@ -113,14 +108,12 @@ export function normalizeSpriteVariant(variant = 'mobile') {
 export function characterAssetRelativePath(slug, variant = 'mobile', type = 'sprite') {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     const normalizedVariant = normalizeSpriteVariant(variant);
-    const preview = normalizedSlug === 'zohre' && zohreV16Preview;
-    const packVersion = preview ? 16 : characterPackVersion(normalizedSlug);
-    const directory = preview ? ZOHRE_V16_DIRECTORY : `assets/characters/${normalizedSlug}`;
+    const packVersion = characterPackVersion(normalizedSlug);
     const filename = type === 'atlas'
         ? `${normalizedSlug}-atlas-v${packVersion}-${normalizedVariant}.json`
         : `${normalizedSlug}-spritesheet-v${packVersion}-${normalizedVariant}.png`;
 
-    return `${directory}/${filename}`;
+    return `assets/characters/${normalizedSlug}/${filename}`;
 }
 
 export function resolveCharacterAssetUrl(relativePath, baseUrl = globalThis.document?.baseURI) {
@@ -147,22 +140,17 @@ export function builtinCharacterAssetPair(slug, variant = 'mobile', baseUrl = gl
     });
 }
 
-export const DINO_RUN_CHARACTER_SLUGS = Object.freeze(['darya', 'uzudi', 'helia']);
+export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
+    'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
+]);
 
 export function dinoRunCharacterFiles(slug) {
-    if (slug === 'zohre' && zohreV16Preview) {
-        const directory = ZOHRE_V16_DIRECTORY + '/runner';
-        return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
-    }
     if (!DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
     const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 
 export function builtinCharacterPreviewUrl(slug, baseUrl = globalThis.document?.baseURI) {
-    if (slug === 'zohre' && zohreV16Preview) {
-        return resolveCharacterAssetUrl(ZOHRE_V16_DIRECTORY + '/zohre-preview-v16.png', baseUrl);
-    }
     return resolveCharacterAssetUrl(`assets/characters/${slug}/${slug}-preview-v${characterPackVersion(slug)}.png`, baseUrl);
 }
 

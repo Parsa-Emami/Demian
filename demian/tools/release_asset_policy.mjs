@@ -1,5 +1,6 @@
 /** Mobile-02: deploy-only asset selection. Source art and validation packs stay intact. */
 import { basename, relative, sep } from 'node:path';
+import zohreV14Inventory from '../docs/release-v16-zohre/legacy-inventory.json' with { type: 'json' };
 import heliaV15Inventory from '../docs/dcs-v16/helia/legacy-inventory.json' with { type: 'json' };
 import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion,
@@ -26,11 +27,19 @@ const variantSet = new Set(RELEASE_SPRITE_VARIANTS);
 const packPattern = /^([a-z][a-z0-9-]*)-(spritesheet|atlas)-v(\d+)-([a-z]+)\.(png|webp|json)$/;
 const previewPattern = /^([a-z][a-z0-9-]*)-preview-v(\d+)\.png$/;
 const oldHeliaRuntime = /^playable\/assets\/characters\/helia\/(?:dino-run-v15\/(?:atlas\.json|sprites\.webp)|helia-atlas-v15-[a-z]+\.json|helia-spritesheet-v15-[a-z]+\.(?:png|webp)|helia-preview-v15\.png|manifests\/character_manifest_v4\.json)$/;
-export const RETAINED_HELIA_ASSETS = Object.freeze(characterPackVersion('helia') === 16
-    ? Object.fromEntries(Object.entries(heliaV15Inventory.playableFiles)
-        .filter(([path]) => oldHeliaRuntime.test(path))
-        .map(([path, digest]) => [path.slice('playable/assets/'.length), digest]))
-    : {});
+const oldZohreRuntime = /^playable\/assets\/characters\/zohre\/(?:zohre-atlas-v14-[a-z]+\.json|zohre-spritesheet-v14-[a-z]+\.(?:png|webp)|zohre-preview-v14\.png|manifests\/character_manifest_v4\.json)$/;
+
+function retainedAssets(inventory, matching) {
+    return characterPackVersion(inventory.character) > inventory.activeVersion
+        ? Object.fromEntries(Object.entries(inventory.playableFiles)
+            .filter(([path]) => matching.test(path))
+            .map(([path, digest]) => [path.slice('playable/assets/'.length), digest]))
+        : {};
+}
+
+export const RETAINED_HELIA_ASSETS = Object.freeze(retainedAssets(heliaV15Inventory, oldHeliaRuntime));
+export const RETAINED_ZOHRE_ASSETS = Object.freeze(retainedAssets(zohreV14Inventory, oldZohreRuntime));
+export const RETAINED_CHARACTER_ASSETS = Object.freeze({ ...RETAINED_HELIA_ASSETS, ...RETAINED_ZOHRE_ASSETS });
 
 export function assetDecision(relativeAssetPath, { directory = false, retained = false } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
@@ -42,7 +51,7 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     if (segments.some(segment => segment.startsWith('.'))) return { keep: false, reason: 'hidden' };
     if (segments.some(segment => /\.work\.|\.tmp$/i.test(segment))) return { keep: false, reason: 'temporary' };
     if (/^environments\/demian-fbx\/cafe\.glb$/i.test(path)) return { keep: false, reason: 'unused-raw-3d' };
-    if (retained && Object.hasOwn(RETAINED_HELIA_ASSETS, path)) {
+    if (retained && Object.hasOwn(RETAINED_CHARACTER_ASSETS, path)) {
         return { keep: true, reason: 'compatible-character-assets' };
     }
 

@@ -126,8 +126,8 @@
       "slug": "zohre",
       "is_builtin": true,
       "is_active": false,
-      "sprite_url": "assets/characters/zohre/zohre-spritesheet-v14-mobile.png",
-      "atlas_url": "assets/characters/zohre/zohre-atlas-v14-mobile.json",
+      "sprite_url": "assets/characters/zohre/zohre-spritesheet-v16-mobile.png",
+      "atlas_url": "assets/characters/zohre/zohre-atlas-v16-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,

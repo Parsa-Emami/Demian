@@ -34,73 +34,73 @@
   "variants": {
     "desktop": {
       "atlas": "zohre-atlas-v16-desktop.json",
-      "atlasSha256": "46e05de4532e04619b16f7b140ea9a760f9166790db3c7d499041f2d5e2ea14f",
+      "atlasSha256": "f9c3bab0c1f545bb4a8e58bfebc967dad4ed88df6a25cb624c94f22e42d380d3",
       "image": "zohre-spritesheet-v16-desktop.webp",
-      "imageSha256": "ada51c328277e02794c9f90f83e50b0bbf067a07d0b79f8fa8e23060195736b3",
-      "imageBytes": 1585392,
-      "decodedBytes": 15095808,
-      "regions": 172,
-      "frameIds": 172
+      "imageSha256": "72e6dc23b3d056266b7c70a7c9bf8f20665ddefb8cb80f336c1bbcc91861d560",
+      "imageBytes": 2298636,
+      "decodedBytes": 21233664,
+      "regions": 256,
+      "frameIds": 256
     },
     "mobile": {
       "atlas": "zohre-atlas-v16-mobile.json",
-      "atlasSha256": "5bd66565674e6a1e618e53903b4edfe6217405f2ab1b164cfec43847e82b79fe",
+      "atlasSha256": "5899f01f205c0d4ce0ffcca17a299fa24c2b8eb176fa84ee509fc8c826979f57",
       "image": "zohre-spritesheet-v16-mobile.webp",
-      "imageSha256": "f363fe64baa716fb479ecb9c0de07923f85074230aa43653f49ec327d4ba7ffa",
-      "imageBytes": 1029186,
-      "decodedBytes": 9132032,
-      "regions": 172,
-      "frameIds": 172
+      "imageSha256": "2aef2ec4424f5d3af25cee6b5e565adcf389da2abc45d65fe8d0c4a20bdd8290",
+      "imageBytes": 1473656,
+      "decodedBytes": 12845056,
+      "regions": 256,
+      "frameIds": 256
     },
     "compact": {
       "atlas": "zohre-atlas-v16-compact.json",
-      "atlasSha256": "d8a917f2ccea2361a9a9a2287c84bdcfa7f0458a9526a855b3bfad72ef69efb7",
+      "atlasSha256": "a6a0de97d2302e5496dfbb38b77ccebd413ecce1a70c0a3742e3764cab1ea5f5",
       "image": "zohre-spritesheet-v16-compact.webp",
-      "imageSha256": "f4cfb5c598157214b511ace6a2498f75505f3a6cdd145277fb77ee353cb5f08a",
-      "imageBytes": 583790,
-      "decodedBytes": 4659200,
-      "regions": 172,
-      "frameIds": 172
+      "imageSha256": "a5c8e282c4c281b0c3d1c0375780653f0d6b2bdb40986fd071c000f551784118",
+      "imageBytes": 839292,
+      "decodedBytes": 6553600,
+      "regions": 256,
+      "frameIds": 256
     },
     "runtime": {
       "atlas": "zohre-atlas-v16-runtime.json",
-      "atlasSha256": "0d8a3f12821a375758e5e0ae32fff1d95c5b7921f88191c5f08f16e32437dbab",
+      "atlasSha256": "46308ea7c0d7b135c9059c2475e8333d6d3e18755e7ba05f56a90ab8f45e5c64",
       "image": "zohre-spritesheet-v16-runtime.webp",
-      "imageSha256": "951e57b9d6b5469b00eec514211d62c3b32e56f837080bd77c20ca3b8ca47a71",
-      "imageBytes": 786800,
-      "decodedBytes": 6709248,
-      "regions": 172,
-      "frameIds": 172
+      "imageSha256": "ac78b5e959ff7e5500d4cdb9376604224e9d5761f468b7f8fefcfc1ba3660e2f",
+      "imageBytes": 1129456,
+      "decodedBytes": 9437184,
+      "regions": 256,
+      "frameIds": 256
     },
     "lite": {
       "atlas": "zohre-atlas-v16-lite.json",
-      "atlasSha256": "5c4d1cf3dbda967251bba345857b731efa010a74885ae40e6cbe7ab1b452b639",
+      "atlasSha256": "c855506e87b55b0e7e83753036269a24086abbfa8d7b41a10c4c440ea8968538",
       "image": "zohre-spritesheet-v16-lite.webp",
-      "imageSha256": "eb6f8ebd9f8f9abd11fa8d78fa82dac974da31b7f689a2e05a8db6e320e0f7d1",
-      "imageBytes": 398360,
-      "decodedBytes": 2981888,
-      "regions": 172,
-      "frameIds": 172
+      "imageSha256": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d",
+      "imageBytes": 334770,
+      "decodedBytes": 2359296,
+      "regions": 256,
+      "frameIds": 256
     },
     "detail": {
       "atlas": "zohre-atlas-v16-detail.json",
-      "atlasSha256": "7a054c0db53519a4312bcbaf036a79483777b7775ecb93493b277fe0acaed6b9",
+      "atlasSha256": "82b792799301c4830a3cd93b3efe5968aac3f3deb1eaf9285e0c4848fcba18bb",
       "image": "zohre-spritesheet-v16-detail.webp",
-      "imageSha256": "ae4efc6787f9ece7bf5e09de3032de11bea19bbd8c8380eb2ef688773b222a3a",
-      "imageBytes": 1297440,
-      "decodedBytes": 11927552,
-      "regions": 172,
-      "frameIds": 172
+      "imageSha256": "192ec8f970b9fbfa7b6068135587701a22a9186bcd2b228c9a2b9cb283ec6ed2",
+      "imageBytes": 1845704,
+      "decodedBytes": 16777216,
+      "regions": 256,
+      "frameIds": 256
     },
     "runner": {
       "atlas": "runner/atlas.json",
-      "atlasSha256": "4977fd2def70df8a3fd73769f90e2c447ed284bb55f865bbb6182b2e8c213e2b",
+      "atlasSha256": "1d0d2f487f7dc8ca9bc2946d4e1ef1e2ca06fb043f2f924c1e14805fbbd1de34",
       "image": "runner/sprites.webp",
-      "imageSha256": "9a48e9f438ea5fc27bdcf214a30b03339bcf0a9315146966f9bd79e6f3f01a53",
-      "imageBytes": 218312,
-      "decodedBytes": 2064384,
-      "regions": 55,
-      "frameIds": 63
+      "imageSha256": "6bb5a4c9283dfa78db49f5a568427505d98aae8f1669a9b874338ecb271cb44b",
+      "imageBytes": 335852,
+      "decodedBytes": 3317760,
+      "regions": 87,
+      "frameIds": 95
     }
   },
   "provenance": {
@@ -177,6 +177,34 @@
         "mirrored": false,
         "scale": 0.335995
       },
+      "v16_walk_s_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_s_0",
+          "v16_walk_s_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_s_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_s_1",
+          "v16_walk_s_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_s_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_s_2",
+          "v16_walk_s_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_s_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_s_3",
+          "v16_walk_s_0"
+        ],
+        "progress": 0.5
+      },
       "v16_walk_sw_0": {
         "board": "diagonals",
         "cell": 0,
@@ -200,6 +228,34 @@
         "cell": 3,
         "mirrored": true,
         "scale": 0.33904
+      },
+      "v16_walk_sw_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_sw_0",
+          "v16_walk_sw_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_sw_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_sw_1",
+          "v16_walk_sw_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_sw_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_sw_2",
+          "v16_walk_sw_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_sw_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_sw_3",
+          "v16_walk_sw_0"
+        ],
+        "progress": 0.5
       },
       "v16_walk_w_0": {
         "board": "turn-and-profile",
@@ -225,6 +281,34 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_walk_w_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_w_0",
+          "v16_walk_w_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_w_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_w_1",
+          "v16_walk_w_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_w_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_w_2",
+          "v16_walk_w_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_w_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_w_3",
+          "v16_walk_w_0"
+        ],
+        "progress": 0.5
+      },
       "v16_walk_nw_0": {
         "board": "diagonals",
         "cell": 4,
@@ -248,6 +332,34 @@
         "cell": 7,
         "mirrored": true,
         "scale": 0.33904
+      },
+      "v16_walk_nw_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_nw_0",
+          "v16_walk_nw_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_nw_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_nw_1",
+          "v16_walk_nw_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_nw_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_nw_2",
+          "v16_walk_nw_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_nw_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_nw_3",
+          "v16_walk_nw_0"
+        ],
+        "progress": 0.5
       },
       "v16_walk_n_0": {
         "board": "front-and-back",
@@ -273,6 +385,34 @@
         "mirrored": false,
         "scale": 0.335995
       },
+      "v16_walk_n_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_n_0",
+          "v16_walk_n_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_n_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_n_1",
+          "v16_walk_n_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_n_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_n_2",
+          "v16_walk_n_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_n_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_n_3",
+          "v16_walk_n_0"
+        ],
+        "progress": 0.5
+      },
       "v16_walk_ne_0": {
         "board": "diagonals",
         "cell": 4,
@@ -296,6 +436,34 @@
         "cell": 7,
         "mirrored": false,
         "scale": 0.33904
+      },
+      "v16_walk_ne_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_ne_0",
+          "v16_walk_ne_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_ne_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_ne_1",
+          "v16_walk_ne_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_ne_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_ne_2",
+          "v16_walk_ne_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_ne_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_ne_3",
+          "v16_walk_ne_0"
+        ],
+        "progress": 0.5
       },
       "v16_walk_e_0": {
         "board": "turn-and-profile",
@@ -321,6 +489,34 @@
         "mirrored": false,
         "scale": 0.33904
       },
+      "v16_walk_e_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_e_0",
+          "v16_walk_e_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_e_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_e_1",
+          "v16_walk_e_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_e_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_e_2",
+          "v16_walk_e_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_e_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_e_3",
+          "v16_walk_e_0"
+        ],
+        "progress": 0.5
+      },
       "v16_walk_se_0": {
         "board": "diagonals",
         "cell": 0,
@@ -344,6 +540,34 @@
         "cell": 3,
         "mirrored": false,
         "scale": 0.33904
+      },
+      "v16_walk_se_0-between": {
+        "interpolatedBetween": [
+          "v16_walk_se_0",
+          "v16_walk_se_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_se_1-between": {
+        "interpolatedBetween": [
+          "v16_walk_se_1",
+          "v16_walk_se_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_se_2-between": {
+        "interpolatedBetween": [
+          "v16_walk_se_2",
+          "v16_walk_se_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_walk_se_3-between": {
+        "interpolatedBetween": [
+          "v16_walk_se_3",
+          "v16_walk_se_0"
+        ],
+        "progress": 0.5
       },
       "v16_run_s_0": {
         "board": "front-and-back",
@@ -369,6 +593,34 @@
         "mirrored": false,
         "scale": 0.335995
       },
+      "v16_run_s_0-between": {
+        "interpolatedBetween": [
+          "v16_run_s_0",
+          "v16_run_s_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_s_1-between": {
+        "interpolatedBetween": [
+          "v16_run_s_1",
+          "v16_run_s_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_s_2-between": {
+        "interpolatedBetween": [
+          "v16_run_s_2",
+          "v16_run_s_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_s_3-between": {
+        "interpolatedBetween": [
+          "v16_run_s_3",
+          "v16_run_s_0"
+        ],
+        "progress": 0.5
+      },
       "v16_run_sw_0": {
         "board": "diagonals",
         "cell": 8,
@@ -392,6 +644,34 @@
         "cell": 11,
         "mirrored": true,
         "scale": 0.33904
+      },
+      "v16_run_sw_0-between": {
+        "interpolatedBetween": [
+          "v16_run_sw_0",
+          "v16_run_sw_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_sw_1-between": {
+        "interpolatedBetween": [
+          "v16_run_sw_1",
+          "v16_run_sw_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_sw_2-between": {
+        "interpolatedBetween": [
+          "v16_run_sw_2",
+          "v16_run_sw_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_sw_3-between": {
+        "interpolatedBetween": [
+          "v16_run_sw_3",
+          "v16_run_sw_0"
+        ],
+        "progress": 0.5
       },
       "v16_run_w_0": {
         "board": "turn-and-profile",
@@ -417,6 +697,34 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_run_w_0-between": {
+        "interpolatedBetween": [
+          "v16_run_w_0",
+          "v16_run_w_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_w_1-between": {
+        "interpolatedBetween": [
+          "v16_run_w_1",
+          "v16_run_w_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_w_2-between": {
+        "interpolatedBetween": [
+          "v16_run_w_2",
+          "v16_run_w_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_w_3-between": {
+        "interpolatedBetween": [
+          "v16_run_w_3",
+          "v16_run_w_0"
+        ],
+        "progress": 0.5
+      },
       "v16_run_nw_0": {
         "board": "diagonals",
         "cell": 12,
@@ -440,6 +748,34 @@
         "cell": 15,
         "mirrored": true,
         "scale": 0.33904
+      },
+      "v16_run_nw_0-between": {
+        "interpolatedBetween": [
+          "v16_run_nw_0",
+          "v16_run_nw_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_nw_1-between": {
+        "interpolatedBetween": [
+          "v16_run_nw_1",
+          "v16_run_nw_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_nw_2-between": {
+        "interpolatedBetween": [
+          "v16_run_nw_2",
+          "v16_run_nw_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_nw_3-between": {
+        "interpolatedBetween": [
+          "v16_run_nw_3",
+          "v16_run_nw_0"
+        ],
+        "progress": 0.5
       },
       "v16_run_n_0": {
         "board": "front-and-back",
@@ -465,6 +801,34 @@
         "mirrored": false,
         "scale": 0.335995
       },
+      "v16_run_n_0-between": {
+        "interpolatedBetween": [
+          "v16_run_n_0",
+          "v16_run_n_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_n_1-between": {
+        "interpolatedBetween": [
+          "v16_run_n_1",
+          "v16_run_n_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_n_2-between": {
+        "interpolatedBetween": [
+          "v16_run_n_2",
+          "v16_run_n_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_n_3-between": {
+        "interpolatedBetween": [
+          "v16_run_n_3",
+          "v16_run_n_0"
+        ],
+        "progress": 0.5
+      },
       "v16_run_ne_0": {
         "board": "diagonals",
         "cell": 12,
@@ -488,6 +852,34 @@
         "cell": 15,
         "mirrored": false,
         "scale": 0.33904
+      },
+      "v16_run_ne_0-between": {
+        "interpolatedBetween": [
+          "v16_run_ne_0",
+          "v16_run_ne_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_ne_1-between": {
+        "interpolatedBetween": [
+          "v16_run_ne_1",
+          "v16_run_ne_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_ne_2-between": {
+        "interpolatedBetween": [
+          "v16_run_ne_2",
+          "v16_run_ne_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_ne_3-between": {
+        "interpolatedBetween": [
+          "v16_run_ne_3",
+          "v16_run_ne_0"
+        ],
+        "progress": 0.5
       },
       "v16_run_e_0": {
         "board": "turn-and-profile",
@@ -513,6 +905,34 @@
         "mirrored": false,
         "scale": 0.33904
       },
+      "v16_run_e_0-between": {
+        "interpolatedBetween": [
+          "v16_run_e_0",
+          "v16_run_e_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_e_1-between": {
+        "interpolatedBetween": [
+          "v16_run_e_1",
+          "v16_run_e_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_e_2-between": {
+        "interpolatedBetween": [
+          "v16_run_e_2",
+          "v16_run_e_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_e_3-between": {
+        "interpolatedBetween": [
+          "v16_run_e_3",
+          "v16_run_e_0"
+        ],
+        "progress": 0.5
+      },
       "v16_run_se_0": {
         "board": "diagonals",
         "cell": 8,
@@ -537,6 +957,34 @@
         "mirrored": false,
         "scale": 0.33904
       },
+      "v16_run_se_0-between": {
+        "interpolatedBetween": [
+          "v16_run_se_0",
+          "v16_run_se_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_se_1-between": {
+        "interpolatedBetween": [
+          "v16_run_se_1",
+          "v16_run_se_2"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_se_2-between": {
+        "interpolatedBetween": [
+          "v16_run_se_2",
+          "v16_run_se_3"
+        ],
+        "progress": 0.5
+      },
+      "v16_run_se_3-between": {
+        "interpolatedBetween": [
+          "v16_run_se_3",
+          "v16_run_se_0"
+        ],
+        "progress": 0.5
+      },
       "v16_crawl_s_0": {
         "board": "crawl-and-social",
         "cell": 0,
@@ -548,6 +996,20 @@
         "cell": 1,
         "mirrored": false,
         "scale": 0.33904
+      },
+      "v16_crawl_s_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_s_0",
+          "v16_crawl_s_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_s_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_s_1",
+          "v16_crawl_s_0"
+        ],
+        "progress": 0.5
       },
       "v16_crawl_n_0": {
         "board": "crawl-and-social",
@@ -561,6 +1023,20 @@
         "mirrored": false,
         "scale": 0.33904
       },
+      "v16_crawl_n_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_n_0",
+          "v16_crawl_n_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_n_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_n_1",
+          "v16_crawl_n_0"
+        ],
+        "progress": 0.5
+      },
       "v16_crawl_e_0": {
         "board": "crawl-and-social",
         "cell": 4,
@@ -572,6 +1048,20 @@
         "cell": 5,
         "mirrored": false,
         "scale": 0.33904
+      },
+      "v16_crawl_e_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_e_0",
+          "v16_crawl_e_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_e_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_e_1",
+          "v16_crawl_e_0"
+        ],
+        "progress": 0.5
       },
       "v16_crawl_w_0": {
         "board": "crawl-and-social",
@@ -585,6 +1075,20 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_crawl_w_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_w_0",
+          "v16_crawl_w_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_w_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_w_1",
+          "v16_crawl_w_0"
+        ],
+        "progress": 0.5
+      },
       "v16_crawl_se_0": {
         "board": "crawl-and-social",
         "cell": 6,
@@ -596,6 +1100,20 @@
         "cell": 7,
         "mirrored": false,
         "scale": 0.33904
+      },
+      "v16_crawl_se_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_se_0",
+          "v16_crawl_se_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_se_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_se_1",
+          "v16_crawl_se_0"
+        ],
+        "progress": 0.5
       },
       "v16_crawl_sw_0": {
         "board": "crawl-and-social",
@@ -609,6 +1127,20 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_crawl_sw_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_sw_0",
+          "v16_crawl_sw_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_sw_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_sw_1",
+          "v16_crawl_sw_0"
+        ],
+        "progress": 0.5
+      },
       "v16_crawl_ne_0": {
         "board": "crawl-and-social",
         "cell": 8,
@@ -621,6 +1153,20 @@
         "mirrored": false,
         "scale": 0.33904
       },
+      "v16_crawl_ne_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_ne_0",
+          "v16_crawl_ne_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_ne_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_ne_1",
+          "v16_crawl_ne_0"
+        ],
+        "progress": 0.5
+      },
       "v16_crawl_nw_0": {
         "board": "crawl-and-social",
         "cell": 8,
@@ -632,6 +1178,20 @@
         "cell": 9,
         "mirrored": true,
         "scale": 0.33904
+      },
+      "v16_crawl_nw_0-between": {
+        "interpolatedBetween": [
+          "v16_crawl_nw_0",
+          "v16_crawl_nw_1"
+        ],
+        "progress": 0.5
+      },
+      "v16_crawl_nw_1-between": {
+        "interpolatedBetween": [
+          "v16_crawl_nw_1",
+          "v16_crawl_nw_0"
+        ],
+        "progress": 0.5
       },
       "v16_dash_e_0": {
         "board": "crawl-and-social",
@@ -943,49 +1503,65 @@
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
         "legacyFrame": "slide_e_000"
       },
-      "slide_e_011": {
+      "slide_e_008": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_e_011"
+        "legacyFrame": "slide_e_008"
       },
-      "slide_e_021": {
+      "slide_e_016": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_e_021"
+        "legacyFrame": "slide_e_016"
+      },
+      "slide_e_024": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_024"
       },
       "slide_e_032": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
         "legacyFrame": "slide_e_032"
       },
-      "slide_e_043": {
+      "slide_e_040": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_e_043"
+        "legacyFrame": "slide_e_040"
       },
-      "slide_e_053": {
+      "slide_e_048": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_e_053"
+        "legacyFrame": "slide_e_048"
+      },
+      "slide_e_056": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_e_056"
       },
       "slide_w_000": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
         "legacyFrame": "slide_w_000"
       },
-      "slide_w_011": {
+      "slide_w_008": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_w_011"
+        "legacyFrame": "slide_w_008"
       },
-      "slide_w_021": {
+      "slide_w_016": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_w_021"
+        "legacyFrame": "slide_w_016"
+      },
+      "slide_w_024": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_024"
       },
       "slide_w_032": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
         "legacyFrame": "slide_w_032"
       },
-      "slide_w_043": {
+      "slide_w_040": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_w_043"
+        "legacyFrame": "slide_w_040"
       },
-      "slide_w_053": {
+      "slide_w_048": {
         "legacyAtlas": "zohre-atlas-v14-runtime.json",
-        "legacyFrame": "slide_w_053"
+        "legacyFrame": "slide_w_048"
+      },
+      "slide_w_056": {
+        "legacyAtlas": "zohre-atlas-v14-runtime.json",
+        "legacyFrame": "slide_w_056"
       }
     },
     "runner": {
@@ -1079,6 +1655,62 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_runner_walk_e0-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_e0",
+          "v16_runner_walk_e1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_e1-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_e1",
+          "v16_runner_walk_e2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_e2-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_e2",
+          "v16_runner_walk_e3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_e3-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_e3",
+          "v16_runner_walk_e0"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_w0-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_w0",
+          "v16_runner_walk_w1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_w1-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_w1",
+          "v16_runner_walk_w2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_w2-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_w2",
+          "v16_runner_walk_w3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_walk_w3-between": {
+        "interpolatedBetween": [
+          "v16_runner_walk_w3",
+          "v16_runner_walk_w0"
+        ],
+        "progress": 0.5
+      },
       "v16_runner_run_e0": {
         "board": "runner",
         "cell": 0,
@@ -1127,6 +1759,62 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_runner_run_e0-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_e0",
+          "v16_runner_run_e1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_e1-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_e1",
+          "v16_runner_run_e2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_e2-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_e2",
+          "v16_runner_run_e3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_e3-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_e3",
+          "v16_runner_run_e0"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_w0-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_w0",
+          "v16_runner_run_w1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_w1-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_w1",
+          "v16_runner_run_w2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_w2-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_w2",
+          "v16_runner_run_w3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_run_w3-between": {
+        "interpolatedBetween": [
+          "v16_runner_run_w3",
+          "v16_runner_run_w0"
+        ],
+        "progress": 0.5
+      },
       "v16_runner_sprint_e0": {
         "board": "runner",
         "cell": 4,
@@ -1174,6 +1862,62 @@
         "cell": 7,
         "mirrored": true,
         "scale": 0.33904
+      },
+      "v16_runner_sprint_e0-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_e0",
+          "v16_runner_sprint_e1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_e1-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_e1",
+          "v16_runner_sprint_e2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_e2-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_e2",
+          "v16_runner_sprint_e3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_e3-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_e3",
+          "v16_runner_sprint_e0"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_w0-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_w0",
+          "v16_runner_sprint_w1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_w1-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_w1",
+          "v16_runner_sprint_w2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_w2-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_w2",
+          "v16_runner_sprint_w3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_sprint_w3-between": {
+        "interpolatedBetween": [
+          "v16_runner_sprint_w3",
+          "v16_runner_sprint_w0"
+        ],
+        "progress": 0.5
       },
       "v16_runner_takeoff_e0": {
         "board": "actions",
@@ -1355,6 +2099,62 @@
         "mirrored": true,
         "scale": 0.33904
       },
+      "v16_runner_slide_e0-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_e0",
+          "v16_runner_slide_e1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_e1-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_e1",
+          "v16_runner_slide_e2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_e2-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_e2",
+          "v16_runner_slide_e3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_e3-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_e3",
+          "v16_runner_slide_e0"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_w0-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_w0",
+          "v16_runner_slide_w1"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_w1-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_w1",
+          "v16_runner_slide_w2"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_w2-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_w2",
+          "v16_runner_slide_w3"
+        ],
+        "progress": 0.5
+      },
+      "v16_runner_slide_w3-between": {
+        "interpolatedBetween": [
+          "v16_runner_slide_w3",
+          "v16_runner_slide_w0"
+        ],
+        "progress": 0.5
+      },
       "v16_runner_crouch_e0": {
         "board": "actions",
         "cell": 8,
@@ -1391,7 +2191,7 @@
         "bytes": 353
       },
       "manifests/zohre_motion_profile.json": {
-        "sha256": "c06891a3e663ac0fc597141a435640cf6c68f0f9ae1ad91d6915afa819355c2d",
+        "sha256": "e4990a3b18c4fdb0cd2573e606b453362612efd252e95ccd61da10b0a1aea2cd",
         "bytes": 891
       },
       "manifests/zohre_qa_status.json": {

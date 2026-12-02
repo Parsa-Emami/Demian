@@ -27,7 +27,7 @@
     "version": "master-motion-v1",
     "rig_version": 1,
     "family": "female-base-v1",
-    "source_sha256": "be7aaa874d859ccc6eb068d122119335e49f7493a61be552d0f9abb8f4d306bc",
+    "source_sha256": "1cb8947ca873a0513a5dd6a4388b33a686f89d73403974db64c0e6fb65257672",
     "art_status": "authored-atlas",
     "accessories": [
       {

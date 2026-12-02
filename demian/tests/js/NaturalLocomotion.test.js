@@ -76,7 +76,7 @@ test('authored arms and legs keep advancing during rise, apex and fall on every 
                 assert.ok(source >= previousSource, 'Jump poses must not restart at phase transitions');
                 previousSource = source;
             } else {
-                const clip = data.sideViewAnimations[avatar.state];
+                const clip = (data.sideViewAnimations ?? data.animations)[avatar.state];
                 assert.ok(clip.framesByDirection.e.includes(name), `${slug}/${avatar.state}/${name}`);
             }
             const f = data.frames[name];

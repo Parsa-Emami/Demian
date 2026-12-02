@@ -97,7 +97,8 @@ def audit(output):
                 assert all(frame in boxes for direction in ('frames', 'framesLeft', 'framesRight')
                            for frame in side.get(direction, []))
             states = {}
-            for state,spec in pack['clips'].items():
+            clips = pack.get('clipsByCharacter', {}).get(slug, pack['clips'])
+            for state,spec in clips.items():
                 anim = atlas['animations'][state]
                 assert (len(anim['frames']), anim['fps'], anim['loop']) == (spec['frames'],spec['fps'],spec['loop']), (slug,variant,state)
                 if 'range' in spec:

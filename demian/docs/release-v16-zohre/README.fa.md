@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# زهره · نامزد DCS V16
+# زهره · انتشار DCS V16
 
 بازطراحی از شیت ارسالی `42846.webp` انجام شد. موهای موج‌دار قهوه‌ای تیره با چتری، چشم‌های قهوه‌ای، بافت قرمز یقه‌هفت روی یقهٔ سفید، شلوار زغالی و کفش مشکی پلتفرم ویژگی‌های ثابت طرح‌اند. هش فایل ارسالی در [توصیف بسته](../../public/assets/characters/zohre/candidate-v16/candidate.json) ثبت شده است. تصویر ارسالی در خروجی وب قرار ندارد.
 
@@ -17,7 +17,7 @@
 | Café Critters، Coffee Crash و Café Drift | راه‌اندازی و بازگشت به منو با انتخاب زهره آزموده شد. شواهد این سه بازی محدود به راه‌اندازی و بازگشت به منوست. |
 | Fighting و Platformer | در فهرست بازی‌های فعال کاتالوگ وجود ندارند. بسته‌های کامل این دو حالت تولید نشده‌اند. |
 
-ژست‌های تازهٔ زهره از شش شیت جدید استخراج شده‌اند. برش بر اساس اجزای متصل کانال آلفا انجام می‌شود و برای هر شیت یک مقیاس ثابت اعمال می‌شود. معکوس‌سازی نماهای لازم پس از بررسی پوشش و نبود اکسسوری نامتقارن انتخاب شد. شناسهٔ شیت و سلول، جهت قرینه، مقیاس و شناسهٔ فریم‌های قدیمی در توصیف بسته ثبت شده‌اند. بخشی از حرکات Open World، از جمله چشمک، پرش، فرود، بعضی جهت‌های Dash و سرخوردن، از ژست‌های زهرهٔ V14 استفاده می‌کنند. تعداد ژست‌های فیزیکی جدید و استفاده‌های مجدد در همان توصیف جداگانه قابل بررسی است.
+ژست‌های تازهٔ زهره از شش شیت جدید استخراج شده‌اند. راه‌رفتن و دویدن در هر جهت ۸ فریم، خزیدن ۴ فریم و سرخوردن Dino Run در هر جهت ۸ فریم تصویری دارد. فریم‌های میانی با تکیه بر ژست‌های اصلی و هم‌ترازی تماس زمین ساخته و در پروندهٔ منشأ ثبت شده‌اند. برش بر اساس اجزای متصل کانال آلفا انجام می‌شود و برای هر شیت یک مقیاس ثابت اعمال می‌شود. معکوس‌سازی نماهای لازم پس از بررسی پوشش و نبود اکسسوری نامتقارن انتخاب شد. شناسهٔ شیت و سلول، جهت قرینه، مقیاس و شناسهٔ فریم‌های قدیمی در توصیف بسته ثبت شده‌اند. بخشی از حرکات Open World، از جمله چشمک، پرش، فرود، بعضی جهت‌های Dash و سرخوردن، از ژست‌های زهرهٔ V14 استفاده می‌کنند. تعداد ژست‌های فیزیکی جدید و استفاده‌های مجدد در همان توصیف جداگانه قابل بررسی است.
 
 محور کف پا `(0.5, 0.94)` و مقیاس ایستادهٔ زهره حفظ شده‌اند. تنظیمات فیزیک، برخورد و امتیاز از همان قرارداد بازی استفاده می‌کنند. کنترل‌های بازنشستهٔ مبارزه در بازی فعال نیستند.
 
@@ -25,27 +25,29 @@
 
 ## آزمون و وضعیت انتشار
 
-- اعتبارسنجی فنی، شش کیفیت Open World، بستهٔ Dino Run، آلفا، فاصلهٔ لبه از سلول، منابع، هش تصویر و اطلس، محور پا و همسانی توالی فریم‌ها را بررسی کرد. بلندترین فریم سرخوردن ۳۷ پیکسل در سلول ۹۶ پیکسلی است.
-- [نتایج مرورگر](browser.json) مربوط به Chromium با رندر نرم‌افزاری در اندازه‌های ۱۴۴۰×۹۰۰ و ۳۹۰×۸۴۴ است. این آزمون‌ها دستگاه فیزیکی را پوشش نمی‌دهند. تصویرهای بازی در [Open World](world-390.webp) و [Dino Run](runner-390.webp) ثبت شده‌اند.
-- ساخت استاتیک، صحت بستهٔ PWA، سازگاری ماژول‌های هش‌شده، کنترل لایهٔ رابط و اعتبارسنجی بسته‌های V14 و V15 پاس شدند. بازبینی فنی بستهٔ نامزد هلیا نیز پس از ادغام تغییرات هم‌زمان پاس شد. مجموعهٔ محلی JavaScript شامل ۹۳۶ قبولی و همان ۹ شکست محیطی نسخهٔ مبنا در آزمون‌های PHP و cPanel بود.
-- قطع پیش‌نمایش در بارگذاری مجدد مرورگر، اطلس V14 را با همان انتخاب زهره بازیابی کرد. توصیف بسته شامل هش و اندازهٔ دارایی‌های قبلی و SHA مبناست. آزمون بازگشت آفلاین و آزمون کش مختلط انجام نشده‌اند.
-- وضعیت بسته `active: false` است. خروجی عادی `playable/` با V14 ساخته می‌شود و دارایی‌های نامزد را منتشر نمی‌کند. آزمون گوشی فیزیکی، تأیید هنری مستقل، ارزیابی کارایی روی دستگاه واقعی، پوشش کامل انیمیشن‌های هدف و تأیید کامل مهاجرت برای فعال‌سازی باقی مانده‌اند.
+با درخواست عرضهٔ زهره، فهرست بازی، کارت انتخاب، اطلس‌ها و بستهٔ آفلاین Dino Run برای همان شناسهٔ `zohre` به V16 منتقل شدند. ساخت عمومی Web/PWA از مسیرهای نسخه‌دار V16 استفاده می‌کند.
+
+- [آزمون انتشار](browser-release-v16.json) اجرای هر هفت بازی در Chromium با رندر نرم‌افزاری روی ۱۴۴۰×۹۰۰ و موبایل شبیه‌سازی‌شدهٔ ۳۹۰×۸۴۴ را ثبت می‌کند. Open World در هر هشت جهت و Dino Run با پرش و سرخوردن آزموده شدند. اجرای آفلاین Dino Run، اطلس V16 و هش متناظر تصویر را بارگذاری کرد.
+- نشست V14 در زمان جابه‌جایی ساخت روی همان اطلس ماند. پس از بارگذاری مجدد، انتخاب زهره به V16 منتقل شد. آزمایش بازگشت ساخت، همان شناسه و هش تصویر V14 را بازیابی کرد. ۱۲ فایل اجرایی V14 با هش قبلی روی مسیرهای عمومی خود باقی مانده‌اند. [فهرست فایل‌ها و هش‌های V14](legacy-inventory.json)
+- اعتبارسنجی شش کیفیت، ۲۵۶ موقعیت تصویری در هر کیفیت، اطلس جانبی، محور کف پا، سلامت آلفا و همسانی پیکسل‌ها را پوشش داد. بلندترین فریم سرخوردن Dino Run برابر ۳۷ پیکسل در سلول ۹۶ پیکسلی است. ساخت استاتیک، آزمون لایهٔ رابط، آزمون حافظهٔ اطلس و صحت بستهٔ PWA پاس شدند.
+- بازبینی مستقل هنری، آزمون روی دستگاه فیزیکی، کارایی روی دستگاه واقعی و برخی حرکت‌های هدف گسترده‌تر V16 باز هستند. بازبینی خودکار پرتره نسبت عرض سر را در مقایسه با مرجع دریا به‌عنوان مورد بررسی ثبت کرد. ۹ آزمون محیطی PHP و cPanel در اجرای محلی JavaScript و در اجرای محلی نسخهٔ مبنا ناموفق بودند.
 
 </div>
 
-## Reproduce locally
+## Rebuild and rollback
 
-From `demian/`, install the character-art dependencies and the package-lock dependencies. Rebuild and validate the candidate. Run the optional build on loopback and open it with the V16 preview query.
+From `demian/`:
 
 ```sh
 python3 -m pip install -r tools/requirements-character-art.txt
 npm ci
-python3 tools/build_zohre_v16.py
-python3 tools/validate_zohre_v16.py --comparison docs/release-v16-zohre/turnaround.png
-VITE_DEMIAN_ZOHRE_V16_PREVIEW=1 npm run build:static
-python3 -m http.server --bind 127.0.0.1 --directory _site 8080
+python3 tools/build_zohre_v16.py --install-release
+python3 tools/validate_zohre_v16.py
+npm run build:static
+npx playwright install chromium --only-shell
+node tools/check_zohre_v16.mjs _site storage/app/qa/zohre-v16 /path/to/previous-v14-site
 ```
 
-Use [the local V16 preview](http://127.0.0.1:8080/?zohre-pack=v16) and select زهره. Reload the root URL to use V14. The preview build is opt-in and only resolves V16 on loopback. For browser evidence, run `node tools/check_zohre_v16.mjs _site` with Playwright Chromium installed or set `DEMIAN_BROWSER_EXECUTABLE` to a Chromium executable.
+Run `python3 tools/build_zohre_v16.py` to rebuild the staged art from the six source sheets. The immutable source art and provenance remain in the repository. The builder converts the validated authoring textures losslessly to the canonical source PNGs. The static exporter independently verifies and creates the runtime WebP copies.
 
-Artwork batches used the supplied reference for the eight views and character identity, then used the turnaround for matching front/back, diagonal, runner and café poses. Each generation prompt locked the face, hair, costume, pixel style and silhouette and asked for isolated sets on transparent backgrounds. The candidate build performs deterministic cropping, frame placement and atlas packing from the archived batches.
+Reverting the activation commit restores the V14 pointers and rebuilds the PWA with the same character identifier. The versioned V14 texture and atlas bytes are pinned in the legacy inventory.

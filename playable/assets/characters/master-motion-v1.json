@@ -200,11 +200,12 @@
       "slug": "zohre",
       "displayName": "ZOHRE / زهره",
       "family": "female-base-v1",
-      "packVersion": 14,
+      "packVersion": 16,
       "defaultActive": false,
       "skin": "zohre",
       "accessories": [],
-      "identityContract": "assets/characters/zohre/manifests/zohre_identity_contract.json"
+      "identityContract": "assets/characters/zohre/manifests/zohre_identity_contract_v16.json",
+      "assetManifest": "assets/characters/zohre/manifests/character_manifest_v4-v16.json"
     },
     {
       "slug": "kiana",
@@ -405,5 +406,5 @@
       "identityContract": "assets/characters/mahyar/manifests/mahyar_identity_contract.json"
     }
   ],
-  "sourceSha256": "be7aaa874d859ccc6eb068d122119335e49f7493a61be552d0f9abb8f4d306bc"
+  "sourceSha256": "1cb8947ca873a0513a5dd6a4388b33a686f89d73403974db64c0e6fb65257672"
 }

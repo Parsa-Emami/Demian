@@ -17,7 +17,8 @@ const readAtlas = (slug, variant) => JSON.parse(readFileSync(new URL(`${slug}/${
 test('detail packs retain every locomotion pose with bounded memory and exact image revisions', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const detail = readAtlas(slug, 'detail'), source = readAtlas(slug, 'desktop');
-        assert.equal(detail.meta.frameSize.w, spriteMotion.packs[characterPackVersion(slug)].detailFrameSize ?? 128);
+        const pack = spriteMotion.packs[characterPackVersion(slug)];
+        assert.equal(detail.meta.frameSize.w, pack.detailFrameSizeByCharacter?.[slug] ?? pack.detailFrameSize ?? 128);
         assert.ok(detail.meta.decodedBytes <= 34 * 1024 ** 2);
         assert.ok(Math.max(detail.meta.size.w, detail.meta.size.h) <= 4096);
         assert.deepEqual(detail.animations, source.animations);

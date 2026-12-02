@@ -166,6 +166,25 @@
     "16": {
       "logicalFrames": 789,
       "detailFrameSize": 108,
+      "logicalFramesByCharacter": { "zohre": 256 },
+      "detailFrameSizeByCharacter": { "zohre": 128 },
+      "clipsByCharacter": {
+        "zohre": {
+          "idle": {"frames": 1, "fps": 1, "loop": true},
+          "walk": {"frames": 8, "fps": 9.0, "loop": true},
+          "run": {"frames": 8, "fps": 9.6, "loop": true},
+          "sprint": {"frames": 8, "fps": 11.2, "loop": true},
+          "takeoff": {"frames": 4, "fps": 24.0, "loop": false},
+          "jump": {"frames": 4, "fps": 16.0, "loop": false},
+          "fall": {"frames": 4, "fps": 16.0, "loop": false},
+          "land": {"frames": 5, "fps": 31.25, "loop": false},
+          "slide": {"frames": 8, "fps": 10.0, "loop": true},
+          "crawl": {"frames": 4, "fps": 8, "loop": true},
+          "crouch": {"frames": 1, "fps": 1, "loop": false},
+          "crawl-idle": {"frames": 1, "fps": 1, "loop": false},
+          "dash": {"frames": 3, "fps": 14, "loop": false}
+        }
+      },
       "clips": {
         "idle": { "frames": 4, "fps": 4, "loop": true },
         "walk": { "frames": 16, "fps": 18, "loop": true },

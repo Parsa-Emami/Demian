@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS,
+    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS, RETAINED_ZOHRE_ASSETS,
 } from '../../../tools/release_asset_policy.mjs';
 import {
     BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
@@ -56,8 +56,17 @@ describe('Mobile-02 production asset selection', () => {
         assert.equal(assetDecision('reference/cafe/reference.png').keep, true);
     });
 
-    it('keeps the verified Zohre V16 candidate outside the active release', () => {
-        assert.equal(characterPackVersion('zohre'), 14);
+    it('keeps the canonical Zohre V16 pack active and retains the published V14 assets', () => {
+        assert.equal(characterPackVersion('zohre'), 16);
+        assert.equal(Object.keys(RETAINED_ZOHRE_ASSETS).length, 12);
+        const oldAtlas = 'characters/zohre/zohre-atlas-v14-lite.json';
+        assert.equal(assetDecision(oldAtlas).keep, false);
+        assert.equal(assetDecision(oldAtlas, { retained: true }).keep, true);
+        assert.deepEqual(dinoRunCharacterFiles('zohre'), {
+            atlas: 'assets/characters/zohre/dino-run-v16/atlas.json',
+            sprite: 'assets/characters/zohre/dino-run-v16/sprites.webp',
+        });
+        assert.equal(assetDecision('characters/zohre/manifests/character_manifest_v4-v16.json').keep, true);
         for (const name of ['candidate.json', 'runner/atlas.json', 'zohre-preview-v16.png']) {
             assert.equal(assetDecision('characters/zohre/candidate-v16/' + name).keep, false);
         }

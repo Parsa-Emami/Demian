@@ -7,7 +7,7 @@ import { BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion 
 import { BUILTIN_CHARACTER_LABELS as labels } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
-import { RETAINED_HELIA_ASSETS, shouldExportAsset } from './release_asset_policy.mjs';
+import { RETAINED_CHARACTER_ASSETS, shouldExportAsset } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
@@ -24,10 +24,10 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
-const retainedHelia = Object.entries(RETAINED_HELIA_ASSETS).map(([path, expected]) => {
+const retainedCharacters = Object.entries(RETAINED_CHARACTER_ASSETS).map(([path, expected]) => {
     const bytes = readFileSync(join(root, '../playable/assets', path));
     if (createHash('sha256').update(bytes).digest('hex') !== expected) {
-        throw new Error('Compatible Helia asset differs from its published revision: ' + path);
+        throw new Error('Compatible character asset differs from its published revision: ' + path);
     }
     return [path, bytes];
 });
@@ -89,7 +89,7 @@ const optimized = JSON.parse(execFileSync(process.env.DEMIAN_PYTHON_BIN || 'pyth
 ], { cwd: root, encoding: 'utf8', timeout: 240000, maxBuffer: 1024 * 1024 }));
 console.log('Phase 4 Step 18 pixel-exact sprites: ' + optimized.converted +
     '/' + optimized.candidates + ' WebP, ' + optimized.savedBytes + ' bytes saved.');
-for (const [path, bytes] of retainedHelia) {
+for (const [path, bytes] of retainedCharacters) {
     const destination = join(out, 'assets', path);
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, bytes);
@@ -132,9 +132,4 @@ const report = validateReleaseAssets({
 });
 console.log('Mobile-02 release: ' + report.output.fileCount + ' files, ' +
     report.output.totalBytes + ' bytes (' + report.removedAssetBytes + ' asset bytes pruned).');
-if (process.env.VITE_DEMIAN_ZOHRE_V16_PREVIEW === '1') {
-    execFileSync(process.env.DEMIAN_PYTHON_BIN || 'python3', ['tools/validate_zohre_v16.py'], { cwd: root, stdio: 'inherit' });
-    const relative = 'characters/zohre/candidate-v16';
-    cpSync(join(sourceAssets, relative), join(out, 'assets', relative), { recursive: true });
-}
 console.log(`Static release: ${out}`);

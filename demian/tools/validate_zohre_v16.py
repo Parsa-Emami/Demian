@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from build_zohre_v16 import CHARACTER, CANDIDATE, DIRECTIONS, PIVOT, SOURCE, VARIANTS, alpha_box, frame_ids, sha256
+from build_zohre_v16 import ROOT, CHARACTER, CANDIDATE, DIRECTIONS, PIVOT, SOURCE, VARIANTS, alpha_box, frame_ids, sha256
 
 FACE = ('e', 'w')
 WORLD = ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide', 'crawl', 'crawl-idle', 'dash')
@@ -52,6 +52,8 @@ def verify_atlas(root, variant, entry, origins):
             assert len(clip['framesLeft']) == len(clip['framesRight']) == len(clip['frames'])
             assert clip['framesLeft'] != clip['framesRight']
         for key in ('framesRight', 'framesLeft'):
+            slide_positions = {(frames[name]['x'], frames[name]['y']) for name in clips['slide'][key]}
+            assert len(slide_positions) == len(clips['slide'][key]) == 8
             assert set(clips['run'][key]).isdisjoint(clips['sprint'][key])
         slide = [measurements[name][0] for name in frame_ids(clips['slide'])]
         assert max(slide) <= round(cell * .42), slide
@@ -87,6 +89,42 @@ def before_after(root, output):
     contact.save(output, optimize=True)
 
 
+
+def verify_release(candidate, descriptor):
+    roster = read(ROOT / 'public/assets/characters/character-manifest-v4.json')['characters']
+    row = next(entry for entry in roster if entry['slug'] == 'zohre')
+    if row['pack_version'] == 14:
+        return
+    definition = next(entry for entry in read(ROOT / 'resources/game/character-motion.json')['characters']
+                      if entry['slug'] == 'zohre')
+    assert row['pack_version'] == definition['packVersion'] == 16
+    assert definition['assetManifest'] == 'assets/characters/' + row['manifest']
+    manifest_path = CHARACTER.parent / row['manifest']
+    manifest = read(manifest_path)
+    assert manifest['character_key'] == 'zohre' and manifest['pack_version'] == 16
+    assert manifest['activation']['enabled'] is True
+    fallback = read(manifest_path.parent / manifest['activation']['fallback'])
+    assert fallback['character_key'] == 'zohre' and fallback['pack_version'] == 14
+    runtime = manifest['runtime']
+    assert definition['identityContract'].endswith('/' + runtime['identity_manifest'])
+    assert set(runtime['atlas_targets']) == set(VARIANTS)
+    for variant, target in {**runtime['atlas_targets'], 'runner': runtime['runner']}.items():
+        original = descriptor['variants'][variant]
+        original_atlas = read(candidate / original['atlas'])
+        atlas_path, image_path = (manifest_path.parent / target[k] for k in ('atlas', 'image'))
+        atlas = read(atlas_path)
+        assert atlas['meta']['image'] == image_path.name
+        assert atlas['meta']['imageRevision'] == sha256(image_path)
+        original_atlas['meta'].update(image=image_path.name, imageRevision=atlas['meta']['imageRevision'])
+        assert original_atlas == atlas, variant
+        with Image.open(image_path) as image, Image.open(candidate / original['image']) as source:
+            assert image.mode == source.mode == 'RGBA' and image.size == source.size
+            assert image.tobytes() == source.tobytes(), variant
+    portrait = descriptor['portrait']
+    assert sha256(CHARACTER / portrait['image']) == portrait['sha256']
+    print('Verified active V16 manifest and exact raster promotion')
+
+
 def validate(root, comparison=None):
     descriptor = read(root / 'candidate.json')
     assert descriptor['active'] is False and descriptor['slug'] == descriptor['rollback']['characterKey'] == 'zohre'
@@ -108,6 +146,7 @@ def validate(root, comparison=None):
             shared = actual
         else:
             assert shared == actual, variant
+    verify_release(root, descriptor)
     if comparison:
         before_after(root, comparison)
     print('Validated 6 Open World variants, runner, portrait, provenance and V14 rollback assets')
