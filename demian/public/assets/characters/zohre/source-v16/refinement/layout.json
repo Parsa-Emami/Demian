@@ -1,0 +1,582 @@
+{
+  "character": "zohre",
+  "referenceSha256": "4b97ddc66fae59a56c1ec485d236288b1ce443549249027c85503115b80caf03",
+  "pixelProcessing": "Isolate alpha-connected subjects, retain the two-pixel edge zone at alpha >= 48, remove detached marks, repack without resizing.",
+  "boards": {
+    "runner": {
+      "inputSize": [
+        1448,
+        1086
+      ],
+      "inputSha256": "8dd8d3ae370fe6291afd7fae70fa6ff5aa64e8c5b0fec78463358cb9737d101e",
+      "sha256": "42e19baeb323b877836ea4745f8c9310f498415ca9aefb595b0e944eaae20c00",
+      "tool": "ChatGPT ImageGen",
+      "modelAndSeed": "not exposed",
+      "generated": "2026-12-02",
+      "prompt": "Use the supplied Demian ZOHRE model sheet as the character and art direction reference. Same original Zohre throughout: shoulder-length softly wavy espresso hair and bangs, brown eyes, warm skin, crimson ribbed V-neck knit over a clearly visible white collared shirt, charcoal straight wide trousers, black rounded platform loafers. Dark pixel clusters, same reference chibi anatomy, clean deliberate digital pixel-art color clusters and left-upper lighting. Same body scale, head shape, hair length, sleeve and hem length, shoe shape in every cell. Draw complete independent silhouettes for an engine sprite sequence. The final image is a raw sprite sheet on genuine transparent alpha. No text, grid lines, margins decorations, outlines around cells, floor, shadows, dust, effects or other figures. Facing side art is orthographic. Equal sized cells with generous empty separation. No clipping. Every cell contains a single connected complete figure with normal anatomy.\nDino Run asset, exactly four columns and four rows. All 16 poses face right in pure side profile, head looks right, body travels screen right. Each of the first two rows together is one eight-frame cyclical medium run, and the last two rows together are one eight-frame cyclical faster sprint. Frame IDs row-major run-0 to run-7 and sprint-0 to sprint-7. Chronological phase for each cycle: right foot forward contact, right leg compression, left leg swings forward at passing, right foot extends behind at toe-off with left knee driving forward, left foot forward contact, left leg compression, right leg swings forward at passing, left foot extends behind at toe-off with right knee driving. Alternate near-right and far-left legs and opposing arm swings. The sprint uses stronger forward lean, higher knee drive, longer flight and larger stride than medium run. Stable head and torso dimensions, clear knee and feet silhouettes. Shared ground and pelvis axis within each cell. Composition clean 4 by 4, square or landscape.",
+      "standingHeightPx": 250,
+      "grid": [
+        4,
+        4
+      ],
+      "cells": [
+        [
+          88,
+          71,
+          232,
+          319
+        ],
+        [
+          415,
+          72,
+          544,
+          319
+        ],
+        [
+          732,
+          71,
+          867,
+          319
+        ],
+        [
+          1042,
+          71,
+          1198,
+          319
+        ],
+        [
+          87,
+          389,
+          233,
+          639
+        ],
+        [
+          416,
+          392,
+          543,
+          639
+        ],
+        [
+          732,
+          389,
+          867,
+          639
+        ],
+        [
+          1039,
+          395,
+          1201,
+          639
+        ],
+        [
+          70,
+          711,
+          250,
+          959
+        ],
+        [
+          410,
+          718,
+          549,
+          959
+        ],
+        [
+          719,
+          711,
+          880,
+          959
+        ],
+        [
+          1022,
+          729,
+          1218,
+          959
+        ],
+        [
+          60,
+          1032,
+          259,
+          1279
+        ],
+        [
+          410,
+          1038,
+          549,
+          1279
+        ],
+        [
+          714,
+          1029,
+          885,
+          1279
+        ],
+        [
+          1014,
+          1045,
+          1225,
+          1279
+        ]
+      ]
+    },
+    "world": {
+      "inputSize": [
+        1448,
+        1086
+      ],
+      "inputSha256": "182a80b3e5416b4df692d43daf1dcb9b797694692b05ce2b4087fe86a0a2cdd2",
+      "sha256": "156a8741f4a88357ce7f8bdcca9fc3217861b6f3ba73e01c9ed2758ee4a69cfd",
+      "tool": "ChatGPT ImageGen",
+      "modelAndSeed": "not exposed",
+      "generated": "2026-12-02",
+      "prompt": "Use the supplied Demian ZOHRE model sheet as the character and art direction reference. Same original Zohre throughout: shoulder-length softly wavy espresso hair and bangs, brown eyes, warm skin, crimson ribbed V-neck knit over a clearly visible white collared shirt, charcoal straight wide trousers, black rounded platform loafers. Dark pixel clusters, same reference chibi anatomy, clean deliberate digital pixel-art color clusters and left-upper lighting. Same body scale, head shape, hair length, sleeve and hem length, shoe shape in every cell. Draw complete independent silhouettes for an engine sprite sequence. The final image is a raw sprite sheet on genuine transparent alpha. No text, grid lines, margins decorations, outlines around cells, floor, shadows, dust, effects or other figures. Facing side art is orthographic. Equal sized cells with generous empty separation. No clipping. Every cell contains a single connected complete figure with normal anatomy.\nOpen World asset, exactly four columns and four rows, slightly elevated orthographic three-quarter view matching the reference angle. All poses face toward the lower right of the screen except the rear three-quarter row facing the upper right, camera remains fixed. Row 1 (air-0..3): standing jump preparation with bent knees, forceful extension at toe-off, tucked knees in airborne apex, soft two-foot landing and hands forward. Row 2 (low-0..3): low squat into crawl with one knee and hand down, low crawl with opposite contacts, feet-forward very low slide with folded knees and hair behind, low slide braking with feet forward and one arm braced. Row 3 (social-0..3): resting closed eyes for a blink, hand raised in friendly greeting, friendly wave at the top of its arc, reach down for an item while keeping feet grounded. Row 4 (rear-0..3): back-right view of the same jump preparation, apex, landing, and very low feet-forward slide. Stable head and torso proportions. Composition clean 4 by 4, square or landscape.",
+      "standingHeightPx": 259,
+      "grid": [
+        4,
+        4
+      ],
+      "cells": [
+        [
+          83,
+          80,
+          236,
+          319
+        ],
+        [
+          399,
+          61,
+          561,
+          319
+        ],
+        [
+          724,
+          88,
+          876,
+          319
+        ],
+        [
+          1038,
+          82,
+          1202,
+          319
+        ],
+        [
+          77,
+          444,
+          242,
+          639
+        ],
+        [
+          375,
+          444,
+          585,
+          639
+        ],
+        [
+          689,
+          443,
+          910,
+          639
+        ],
+        [
+          1008,
+          441,
+          1232,
+          639
+        ],
+        [
+          97,
+          701,
+          223,
+          959
+        ],
+        [
+          406,
+          702,
+          553,
+          959
+        ],
+        [
+          719,
+          702,
+          880,
+          959
+        ],
+        [
+          1037,
+          736,
+          1202,
+          959
+        ],
+        [
+          92,
+          1051,
+          228,
+          1279
+        ],
+        [
+          403,
+          1028,
+          557,
+          1279
+        ],
+        [
+          723,
+          1063,
+          876,
+          1279
+        ],
+        [
+          1007,
+          1083,
+          1233,
+          1279
+        ]
+      ]
+    },
+    "runner-air": {
+      "inputSize": [
+        1261,
+        1247
+      ],
+      "inputSha256": "aa461a0555acc13739a877a19b57167f778ef8ea93f62648bd5db1a6894fc6b0",
+      "sha256": "905914e904bf16adb6f91b988e104b1a4fb10792006167495795d3f8a871a394",
+      "tool": "ChatGPT ImageGen",
+      "modelAndSeed": "not exposed",
+      "generated": "2026-12-02",
+      "prompt": "Create a sprite source board for the original Demian character Zohre represented in the reference. Lock face, chibi proportions, warm skin, brown eyes, dark brown softly wavy shoulder-length hair with bangs, red ribbed V-neck sweater over a white collar, charcoal wide trousers, and black platform loafers. Crisp 2D arcade pixel art with consistent upscale logical pixels, fixed lighting from upper left and the same anatomical scale throughout. Exactly 4 columns by 4 rows on TRUE TRANSPARENT background, isolated entire poses, generous invisible safe margin in all 16 cells and around all 4 image edges. No other character, labels, borders, dust, shadows, scenery, props, effects, or baked checkerboard. Order rows left to right and top to bottom. Dino Run, every sprite strict orthographic side profile and faces right. Row 1 IDs air-0..3: jump anticipation low bent knees, takeoff one foot pushing from ground, rising knees and arms, tucked apex. Row 2 air-4..7: untucking, descending foot reaches, fully planted compressed soft landing, forward running contact recovery. Row 3 slide-0..3: four very low feet-forward sliding poses transitioning from low tuck to full slide, back leaned nearly horizontal, head tucked forward down near waist height, hips within a few pixels of the ground, feet first; both arms and hands kept close to ribs or ground. Row 4 slide-4..7: four very low slide variations showing distinct foot and arm offsets, a slow rise near the end but head still no taller than the waist in her upright pose, about 40 percent of the character's upright height. No knees or arms raised above tucked head. Do not draw shadow. Preserve head proportions. Broad enough side pose for feet fully visible.",
+      "standingHeightPx": 256,
+      "grid": [
+        4,
+        4
+      ],
+      "cells": [
+        [
+          84,
+          88,
+          235,
+          319
+        ],
+        [
+          398,
+          72,
+          562,
+          319
+        ],
+        [
+          722,
+          75,
+          877,
+          319
+        ],
+        [
+          1044,
+          104,
+          1196,
+          319
+        ],
+        [
+          83,
+          406,
+          236,
+          639
+        ],
+        [
+          400,
+          388,
+          559,
+          639
+        ],
+        [
+          723,
+          407,
+          877,
+          639
+        ],
+        [
+          1039,
+          384,
+          1200,
+          639
+        ],
+        [
+          67,
+          770,
+          253,
+          959
+        ],
+        [
+          367,
+          784,
+          593,
+          959
+        ],
+        [
+          674,
+          796,
+          925,
+          959
+        ],
+        [
+          996,
+          815,
+          1244,
+          959
+        ],
+        [
+          47,
+          1131,
+          272,
+          1279
+        ],
+        [
+          368,
+          1129,
+          591,
+          1279
+        ],
+        [
+          689,
+          1120,
+          910,
+          1279
+        ],
+        [
+          1019,
+          1115,
+          1221,
+          1279
+        ]
+      ]
+    },
+    "world-cardinal": {
+      "inputSize": [
+        1086,
+        1448
+      ],
+      "inputSha256": "97cdf9cbff9a0b144879ade6dc7f1e16ed062820c97bcecaf094d6b40953a1a6",
+      "sha256": "fc05d0d13a59f3d2b7d9ee3e3e4173ec15b4b128f9a69dd5b95d79dfe990b46e",
+      "tool": "ChatGPT ImageGen",
+      "modelAndSeed": "not exposed",
+      "generated": "2026-12-02",
+      "prompt": "Create a sprite source board for the original Demian character Zohre represented in the reference. Lock face, chibi proportions, warm skin, brown eyes, dark brown softly wavy shoulder-length hair with bangs, red ribbed V-neck sweater over a white collar, charcoal wide trousers, and black platform loafers. Crisp 2D arcade pixel art with consistent upscale logical pixels, fixed lighting from upper left and the same anatomical scale throughout. Exactly 4 columns by 4 rows on TRUE TRANSPARENT background, isolated entire poses, generous invisible safe margin in all 16 cells and around all 4 image edges. No other character, labels, borders, dust, shadows, scenery, props, effects, or baked checkerboard. Order rows left to right and top to bottom. Open World, fixed slightly elevated camera. Row 1 IDs south-0..3 are full frontal face straight toward the camera: low squat anticipation, tucked jump apex, two-foot soft landing, then low seated feet-first slide. Row 2 north-0..3 is same sequence from directly behind showing back of hair, sweater and shoes, with face invisible. Row 3 east-0..3 is same sequence in east-facing profile (screen-right). Row 4 IDs social-0..3, all front-facing straight toward camera: relaxed neutral stand; blink with both eyes closed and same relaxed body pose; friendly raised hand wave with feet flat; cheerful celebration with two clenched hands one raised, feet flat. Do not add any particles.",
+      "standingHeightPx": 314,
+      "grid": [
+        4,
+        4
+      ],
+      "cells": [
+        [
+          79,
+          64,
+          241,
+          319
+        ],
+        [
+          397,
+          60,
+          563,
+          319
+        ],
+        [
+          717,
+          58,
+          882,
+          319
+        ],
+        [
+          1025,
+          79,
+          1214,
+          319
+        ],
+        [
+          78,
+          383,
+          242,
+          639
+        ],
+        [
+          396,
+          376,
+          563,
+          639
+        ],
+        [
+          714,
+          374,
+          885,
+          639
+        ],
+        [
+          1024,
+          409,
+          1216,
+          639
+        ],
+        [
+          86,
+          705,
+          234,
+          959
+        ],
+        [
+          402,
+          712,
+          557,
+          959
+        ],
+        [
+          727,
+          701,
+          872,
+          959
+        ],
+        [
+          1028,
+          733,
+          1212,
+          959
+        ],
+        [
+          86,
+          964,
+          234,
+          1279
+        ],
+        [
+          405,
+          965,
+          554,
+          1279
+        ],
+        [
+          720,
+          964,
+          880,
+          1279
+        ],
+        [
+          1038,
+          964,
+          1201,
+          1279
+        ]
+      ]
+    },
+    "world-sprint": {
+      "inputSize": [
+        1263,
+        1246
+      ],
+      "inputSha256": "f8ebd3dd1a3bbc334b3ced3fb25f393e0f0fa357a5fc95c5151899741f518f2b",
+      "sha256": "a623bdbab1e78e6df2a11a839d8aad692071bdd484e9f509415e6b95b332e208",
+      "tool": "ChatGPT ImageGen",
+      "modelAndSeed": "not exposed",
+      "generated": "2026-12-02",
+      "prompt": "Create a sprite source board for the original Demian character Zohre represented in the reference. Lock face, chibi proportions, warm skin, brown eyes, dark brown softly wavy shoulder-length hair with bangs, red ribbed V-neck sweater over a white collar, charcoal wide trousers, and black platform loafers. Crisp 2D arcade pixel art with consistent upscale logical pixels, fixed lighting from upper left and the same anatomical scale throughout. Exactly 4 columns by 4 rows on TRUE TRANSPARENT background, isolated entire poses, generous invisible safe margin in all 16 cells and around all 4 image edges. No other character, labels, borders, dust, shadows, scenery, props, effects, or baked checkerboard. Order rows left to right and top to bottom. Open World sprint gait, clear lean and longer stride than a jog. Ground-plane camera slightly elevated, same angle for all; row 1 sprint-s-0..3 moves toward the camera, row 2 sprint-n-0..3 away from camera (back of head), row 3 sprint-se-0..3 toward screen lower right, row 4 sprint-ne-0..3 toward screen upper right (back three-quarter). Four complementary phases in each row: near leg contacts in front with rear arm forward, near leg compresses while far knee drives forward, far leg contacts in front with near arm forward, far leg compresses while near knee drives forward. Opposite arms and legs. Loose hair trails behind body movement. Upper body lean directed toward travel, no raster rotation or resizing. No effect or shadow.",
+      "standingHeightPx": 276,
+      "grid": [
+        4,
+        4
+      ],
+      "cells": [
+        [
+          80,
+          46,
+          240,
+          319
+        ],
+        [
+          399,
+          54,
+          560,
+          319
+        ],
+        [
+          722,
+          46,
+          877,
+          319
+        ],
+        [
+          1042,
+          53,
+          1198,
+          319
+        ],
+        [
+          87,
+          369,
+          233,
+          639
+        ],
+        [
+          406,
+          372,
+          553,
+          639
+        ],
+        [
+          731,
+          365,
+          869,
+          639
+        ],
+        [
+          1049,
+          367,
+          1190,
+          639
+        ],
+        [
+          83,
+          685,
+          237,
+          959
+        ],
+        [
+          403,
+          708,
+          557,
+          959
+        ],
+        [
+          723,
+          692,
+          877,
+          959
+        ],
+        [
+          1040,
+          706,
+          1200,
+          959
+        ],
+        [
+          81,
+          1004,
+          238,
+          1279
+        ],
+        [
+          406,
+          1006,
+          553,
+          1279
+        ],
+        [
+          722,
+          1005,
+          878,
+          1279
+        ],
+        [
+          1044,
+          1004,
+          1195,
+          1279
+        ]
+      ]
+    }
+  }
+}

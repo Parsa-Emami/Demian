@@ -1,0 +1,160 @@
+{
+  "browser": "158.0.8127.0",
+  "rendering": "software",
+  "physicalDevice": false,
+  "release": "7f972227d3fb31f4",
+  "previousRelease": "24bd97e01f21d982",
+  "profiles": [
+    {
+      "width": 1440,
+      "height": 900,
+      "released": {
+        "open-world": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8",
+          "texture": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8",
+          "walkDirections": [
+            "e",
+            "n",
+            "ne",
+            "nw",
+            "s",
+            "se",
+            "sw",
+            "w"
+          ]
+        },
+        "dino-run": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "runner",
+          "revision": "6afda590178a8b064271315c439e36eb7d38fdfbb6fc99bcd3dd82b65dd16556",
+          "texture": "6afda590178a8b064271315c439e36eb7d38fdfbb6fc99bcd3dd82b65dd16556",
+          "inputs": "keyboard jump and slide"
+        },
+        "after-hours": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "detail",
+          "revision": "738a3d481c58dde4a2ebadd87568a653c7b0eca1104b17501a9fcb5b408e1add",
+          "texture": "738a3d481c58dde4a2ebadd87568a653c7b0eca1104b17501a9fcb5b408e1add"
+        },
+        "cafe-rush": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "detail",
+          "revision": "738a3d481c58dde4a2ebadd87568a653c7b0eca1104b17501a9fcb5b408e1add",
+          "texture": "738a3d481c58dde4a2ebadd87568a653c7b0eca1104b17501a9fcb5b408e1add"
+        },
+        "cafe-critters": {
+          "launched": true
+        },
+        "coffee-crash": {
+          "launched": true
+        },
+        "cafe-drift": {
+          "launched": true
+        }
+      },
+      "previous": {
+        "version": 16,
+        "slug": "zohre",
+        "variant": "lite",
+        "revision": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d",
+        "texture": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d"
+      },
+      "openSessionStayedOnPreviousRevision": true,
+      "legacyAssetsVerified": 12,
+      "updatedWorkerRelease": "7f972227d3fb31f4",
+      "rollbackWorkerRelease": "24bd97e01f21d982",
+      "rollback": {
+        "version": 16,
+        "slug": "zohre",
+        "variant": "lite",
+        "revision": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d",
+        "texture": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "released": {
+        "open-world": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8",
+          "texture": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8",
+          "walkDirections": [
+            "e",
+            "n",
+            "ne",
+            "nw",
+            "s",
+            "se",
+            "sw",
+            "w"
+          ]
+        },
+        "dino-run": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "runner",
+          "revision": "6afda590178a8b064271315c439e36eb7d38fdfbb6fc99bcd3dd82b65dd16556",
+          "texture": "6afda590178a8b064271315c439e36eb7d38fdfbb6fc99bcd3dd82b65dd16556",
+          "inputs": "touch jump and slide"
+        },
+        "after-hours": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8",
+          "texture": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8"
+        },
+        "cafe-rush": {
+          "version": 16,
+          "slug": "zohre",
+          "variant": "lite",
+          "revision": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8",
+          "texture": "712598881d711a9edab70093bd0a174c3f2d8c67f3a0629da5660b0f00a654f8"
+        },
+        "cafe-critters": {
+          "launched": true
+        },
+        "coffee-crash": {
+          "launched": true
+        },
+        "cafe-drift": {
+          "launched": true
+        }
+      },
+      "previous": {
+        "version": 16,
+        "slug": "zohre",
+        "variant": "lite",
+        "revision": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d",
+        "texture": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d"
+      },
+      "openSessionStayedOnPreviousRevision": true,
+      "legacyAssetsVerified": 12,
+      "updatedWorkerRelease": "7f972227d3fb31f4",
+      "rollbackWorkerRelease": "24bd97e01f21d982",
+      "rollback": {
+        "version": 16,
+        "slug": "zohre",
+        "variant": "lite",
+        "revision": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d",
+        "texture": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d"
+      },
+      "offline": {
+        "version": 16,
+        "slug": "zohre",
+        "variant": "runner",
+        "revision": "6afda590178a8b064271315c439e36eb7d38fdfbb6fc99bcd3dd82b65dd16556",
+        "texture": "6afda590178a8b064271315c439e36eb7d38fdfbb6fc99bcd3dd82b65dd16556"
+      }
+    }
+  ]
+}

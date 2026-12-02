@@ -14,7 +14,7 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def verify_atlas(root, variant, entry, origins):
+def verify_atlas(root, variant, entry, origins, *, slide_frames=8):
     atlas_path = root / entry['atlas']
     image_path = root / entry['image']
     atlas = read(atlas_path)
@@ -53,7 +53,7 @@ def verify_atlas(root, variant, entry, origins):
             assert clip['framesLeft'] != clip['framesRight']
         for key in ('framesRight', 'framesLeft'):
             slide_positions = {(frames[name]['x'], frames[name]['y']) for name in clips['slide'][key]}
-            assert len(slide_positions) == len(clips['slide'][key]) == 8
+            assert len(slide_positions) == len(clips['slide'][key]) == slide_frames
             assert set(clips['run'][key]).isdisjoint(clips['sprint'][key])
         slide = [measurements[name][0] for name in frame_ids(clips['slide'])]
         assert max(slide) <= round(cell * .42), slide
