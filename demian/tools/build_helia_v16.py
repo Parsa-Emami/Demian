@@ -41,8 +41,8 @@ def frame_rect(frame):
     return x, y, x + w, y + h
 
 
-def sheet(spec):
-    path = SOURCE / spec['file']
+def sheet(spec, source=SOURCE):
+    path = source / spec['file']
     cell = spec['cell']
     columns, rows = spec.get('grid', (4, 2))
     with Image.open(path) as image:
@@ -127,7 +127,8 @@ def used_frames(atlas):
                          for route in (clip['frames'], *clip['framesByDirection'].values()) for name in route)
 
 
-def save_atlas(atlas, artwork, path, new_size, budget, max_dimension=2048):
+def save_atlas(atlas, artwork, path, new_size, budget, max_dimension=2048, *, art_revision=ART_REVISION,
+               opaque_palette_core=False):
     images, keys, aliases = {}, {}, {}
     for name in used_frames(atlas):
         frame = artwork[name]
@@ -160,8 +161,12 @@ def save_atlas(atlas, artwork, path, new_size, budget, max_dimension=2048):
     options = {'lossless': True, 'exact': True, 'method': 4} if target.suffix == '.webp' else {'optimize': True}
     if target.suffix == '.png':
         texture = texture.quantize(colors=256, method=Image.Quantize.FASTOCTREE)
+        if opaque_palette_core:
+            palette = texture.getpalette('RGBA')
+            palette[3::4] = [255 if alpha >= 248 else alpha for alpha in palette[3::4]]
+            texture.putpalette(palette, rawmode='RGBA')
     texture.save(target, **options)
-    atlas['meta'].update(version=16, artRevision=ART_REVISION, image=image, imageRevision=digest(target),
+    atlas['meta'].update(version=16, artRevision=art_revision, image=image, imageRevision=digest(target),
                          size={'w': texture.width, 'h': texture.height}, frameSize={'w': cell, 'h': cell},
                          grid={'columns': columns, 'rows': rows}, decodedBytes=texture.width * texture.height * 4,
                          generatedFrameCount=len(frames), packedPhysicalFrameCount=len(images))

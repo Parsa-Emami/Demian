@@ -10,6 +10,7 @@ import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 const character = process.argv[2] ?? 'arsal';
 assert.ok(['arsal', 'darya', 'uzudi', 'helia'].includes(character));
 const packVersion = characterPackVersion(character);
+const candidateRevision = character === 'helia' ? process.env.DEMIAN_QA_HELIA_ART_REVISION : undefined;
 const checksLowSlide = character !== 'arsal';
 const checksAirAndSlideExtension = ['darya', 'helia'].includes(character);
 const project = resolve(import.meta.dirname, '..');
@@ -83,7 +84,7 @@ async function visibleBodyScale(page, mode) {
     }, { mode, runnerRatio });
 }
 async function watchAtlasDraws(page, gameId, states) {
-    await page.evaluate(({ gameId, states }) => {
+    await page.evaluate(({ gameId, states, candidateRevision }) => {
         const app = window.demianGameApplication;
         const game = app.activeGame;
         const avatar = gameId === 'open-world' ? game.characterManager.activeEntity : game.avatar ?? game.avatars.player;
@@ -91,8 +92,10 @@ async function watchAtlasDraws(page, gameId, states) {
         const draw = ctx.drawImage;
         const key = ({ x, y, w, h }) => [x, y, w, h].join(',');
         const seen = new Set();
+        const regions = new Set();
         const smoothing = new Set();
         const frames = new Map();
+        const names = new Set();
         let observedAtlas;
         ctx.drawImage = function (image, ...args) {
             draw.call(this, image, ...args);
@@ -100,31 +103,39 @@ async function watchAtlasDraws(page, gameId, states) {
             if (observedAtlas !== avatar.atlas) {
                 observedAtlas = avatar.atlas;
                 frames.clear();
+                names.clear();
                 for (const state of states) {
                     const clip = avatar.animator.animations[state];
                     for (const name of [...clip.frames, ...Object.values(clip.framesByDirection ?? {}).flat()]) {
+                        names.add(name);
                         frames.set(key(observedAtlas.frames[name]), name);
                     }
                 }
             }
-            const frame = frames.get(args.slice(0, 4).join(','));
+            const rect = args.slice(0, 4).join(',');
+            const currentFrame = avatar.animator.currentFrameName();
+            const frame = candidateRevision
+                ? names.has(currentFrame) && key(observedAtlas.frames[currentFrame]) === rect && currentFrame
+                : frames.get(rect);
             if (frame) {
                 seen.add(frame);
+                regions.add(rect);
                 smoothing.add(this.imageSmoothingEnabled);
             }
         };
         window.atlasDraws = {
             seen,
+            regions,
             stop() {
                 ctx.drawImage = draw;
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
                     artRevision: avatar.atlas.meta.artRevision, smoothing: [...smoothing],
                     revision: avatar.atlas.meta.imageRevision,
                     textureRevision: new URL(avatar.texture.image.src).searchParams.get('sprite_rev'),
-                    frames: [...seen] };
+                    frames: [...seen], ...(candidateRevision ? { distinctRegions: regions.size } : {}) };
             },
         };
-    }, { gameId, states });
+    }, { gameId, states, candidateRevision });
 }
 
 function assertDrawnAtlas(capture) {
@@ -133,7 +144,21 @@ function assertDrawnAtlas(capture) {
     assert.ok(capture.revision);
     assert.equal(capture.textureRevision, capture.revision);
     assert.ok(capture.frames.length > 0);
-    if (capture.artRevision === '16.1') assert.deepEqual(capture.smoothing, [false]);
+    if (capture.artRevision === '16.1' || candidateRevision) assert.deepEqual(capture.smoothing, [false]);
+    if (candidateRevision) assert.equal(capture.artRevision, candidateRevision);
+}
+
+async function waitForRunnerCycle(page, state, direction, expectedExposures) {
+    if (!candidateRevision) {
+        await page.waitForFunction(count => window.atlasDraws.seen.size === count, expectedExposures);
+        return;
+    }
+    const expectedRegions = await page.evaluate(({ state, direction }) => {
+        const { atlas, animator } = window.demianGameApplication.activeGame.avatar;
+        const route = animator.animations[state].framesByDirection[direction];
+        return new Set(route.map(name => JSON.stringify(atlas.frames[name]))).size;
+    }, { state, direction });
+    await page.waitForFunction(count => window.atlasDraws.regions.size === count, expectedRegions);
 }
 
 try {
@@ -178,8 +203,8 @@ try {
         if (character !== 'arsal') {
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.avatar.atlas.meta.variant), 'runner');
         }
-        const refinedHelia = character === 'helia' && await page.evaluate(() =>
-            window.demianGameApplication.activeGame.avatar.atlas.meta.artRevision === '16.1');
+        const refinedHelia = character === 'helia' && await page.evaluate(revision =>
+            window.demianGameApplication.activeGame.avatar.atlas.meta.artRevision === (revision ?? '16.1'), candidateRevision);
         const runnerGaits = await page.evaluate(() => {
             const { animations } = window.demianGameApplication.activeGame.avatar.animator;
             return Object.fromEntries(['run', 'sprint'].map(state => {
@@ -220,7 +245,7 @@ try {
                 await page.evaluate(x => { window.demianGameApplication.activeGame.actor.forward.x = x; }, x);
                 await page.waitForFunction(direction => window.demianGameApplication.activeGame.avatar.direction === direction, direction);
                 await watchAtlasDraws(page, 'dino-run', ['run']);
-                await page.waitForFunction(count => window.atlasDraws.seen.size === count, runnerGaits.run.frames);
+                await waitForRunnerCycle(page, 'run', direction, runnerGaits.run.frames);
                 const capture = await page.evaluate(() => window.atlasDraws.stop());
                 assertDrawnAtlas(capture);
                 assert.ok(capture.frames.every(name => name.startsWith(`side_run_${direction}_`)));
@@ -238,7 +263,7 @@ try {
                 return prior;
             });
             await watchAtlasDraws(page, 'dino-run', ['sprint']);
-            await page.waitForFunction(count => window.atlasDraws.seen.size === count, runnerGaits.sprint.frames);
+            await waitForRunnerCycle(page, 'sprint', 'e', runnerGaits.sprint.frames);
             runnerDraws.sprint = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(runnerDraws.sprint);
             assert.ok(runnerDraws.sprint.frames.every(name => name.startsWith('side_sprint_e_')));

@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { createReadStream, statSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
+
+const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
+const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
+const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
+assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css',
+    '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
+    '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+let site = base;
+const server = createServer((request, response) => {
+    try {
+        const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+        assert.ok(path.startsWith('/Demian/'));
+        const asset = resolve(site, path.slice('/Demian/'.length) + (path.endsWith('/') ? 'index.html' : ''));
+        assert.ok(asset.startsWith(site + sep) && statSync(asset).isFile());
+        response.setHeader('Content-Type', types[extname(asset)] ?? 'application/octet-stream');
+        response.setHeader('Cache-Control', 'no-store');
+        createReadStream(asset).on('error', () => response.destroy()).pipe(response);
+    } catch { response.writeHead(404); response.end(); }
+});
+await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+const browser = await chromium.launch({ headless: true, executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE,
+    args: ['--no-sandbox', '--disable-gpu'] });
+try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const report = { browser: browser.version(), physicalDeviceMeasured: false, updates: [] };
+    const menu = () => page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+    const status = () => requestWorkerFromPage(page, 'DEMIAN_PACK_STATUS');
+    async function runner(expected) {
+        await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 127 }));
+        await page.waitForFunction(() => window.demianGameApplication.activeGame?.avatar?.texture?.image.complete);
+        const result = await page.evaluate(() => {
+            const avatar = window.demianGameApplication.activeGame.avatar;
+            return { slug: avatar.slug, revision: avatar.atlas.meta.artRevision, imageSha256: avatar.atlas.meta.imageRevision,
+                spriteRevision: new URL(avatar.texture.image.src).searchParams.get('sprite_rev') };
+        });
+        assert.equal(result.slug, 'helia');
+        assert.equal(result.revision, expected);
+        assert.equal(result.imageSha256, result.spriteRevision);
+        return result;
+    }
+    await page.goto('http://127.0.0.1:' + server.address().port + '/Demian/');
+    await menu();
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await page.locator('.menu-character-button').tap();
+    await page.locator('[data-select-character="builtin-helia"]').tap();
+    await page.waitForFunction(() => window.demianGameApplication.characterVisuals.activeSlug === 'helia');
+    const start = await status();
+    const active = await runner('16.1');
+    assert.equal((await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run')).games['dino-run'], true);
+    report.updates.push({ stage: 'baseline', release: start.release, ...active });
+    await page.evaluate(() => window.demianGameApplication.showMenu());
+    await menu();
+    for (const [next, expected] of [[candidate, '16.2'], [base, '16.1']]) {
+        site = next;
+        const expectedRelease = JSON.parse(await readFile(resolve(next, 'offline-packs.json'), 'utf8')).release;
+        await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+        if (!(await page.locator('[data-screen="game-selection"]').isVisible())) {
+            await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').tap();
+        }
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+            page.locator('[data-pwa-update-host] button').tap(),
+        ]);
+        await menu();
+        await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+        const installed = await status();
+        assert.equal(installed.release, expectedRelease);
+        assert.equal(installed.games['dino-run'], false);
+        assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), 'helia');
+        const result = await runner(expected);
+        if (expected === '16.2') {
+            await page.locator('[data-runner-ultimate]').tap();
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.run?.mode === 'ultimate'
+                && !window.demianGameApplication.activeGame.starting);
+            await page.locator('.runner-ready [data-input-press="jump"]').tap();
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y > 8);
+            await page.locator('[data-control-surface="dino-run"] [data-input-press="jump"]').tap();
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.model.body.jumps === 2);
+            const facing = await page.evaluate(() => {
+                const { avatar } = window.demianGameApplication.activeGame;
+                return { direction: avatar.direction, facing: avatar.facing, artRevision: avatar.atlas.meta.artRevision };
+            });
+            assert.deepEqual(facing, { direction: 'e', facing: 1, artRevision: '16.2' });
+            report.ultimate = { ...facing, jumpCount: 2, input: 'touch emulation' };
+        }
+        report.updates.push({ stage: expected === '16.2' ? 'upgrade' : 'rollback', release: installed.release, ...result });
+        await page.evaluate(() => window.demianGameApplication.showMenu());
+        await menu();
+    }
+    assert.equal(report.updates[0].imageSha256, report.updates[2].imageSha256);
+    assert.notEqual(report.updates[0].imageSha256, report.updates[1].imageSha256);
+    assert.deepEqual(errors, []);
+    report.status = 'passed';
+    if (output) await writeFile(resolve(output), JSON.stringify(report, null, 2) + '\n');
+    console.log('Helia 16.1 to 16.2 and back: PWA update, selection, sprites and Ultimate double-jump validated.');
+} finally {
+    await browser.close();
+    await new Promise(done => server.close(done));
+}

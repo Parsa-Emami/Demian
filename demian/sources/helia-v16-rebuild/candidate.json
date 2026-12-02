@@ -1,0 +1,29 @@
+{
+  "character": "helia",
+  "version": 16,
+  "artRevision": "16.2",
+  "active": false,
+  "referenceSha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+  "layoutSha256": "fe4c671a9b3abbe879814eccf90e715378d828916126eca755ec93535e345b0b",
+  "files": {
+    "dino-run-v16/atlas.json": "258115589ae75a32af050d796736bf941489db861587d01eaccb0857eba5ec3d",
+    "dino-run-v16/sprites.webp": "58a7cd9b6948a0ed9d5c09f853c13d3629f515f0f2bf1522e714fae0b9dfea22",
+    "helia-atlas-v16-compact.json": "6f9650c5057bc75bb157fef92d4e36fe549894c0f89b17b935dbfccb11dd94a4",
+    "helia-atlas-v16-desktop.json": "4e515a16a9568cceeb2040bc3d44b374a6038f9dc3aee3bc8ac91611f80de2da",
+    "helia-atlas-v16-detail.json": "b29abdf30900f29d41ccca5ef8935ed0cd7fdd6577f89a5974549f60f782f31a",
+    "helia-atlas-v16-lite.json": "fa6d6b6c71ae93b0ef239784e1dccc845e1ae0e4f1adb9ee30574dc2ce3403e3",
+    "helia-atlas-v16-mobile.json": "92c71190f601484b7a3060caa91bd828451ff928f9b767b21a8b2ad8cb85393b",
+    "helia-atlas-v16-runtime.json": "673094122e8ec5b52fbe3b0de92108214e7ae15f0151f00e133bc97da828222d",
+    "helia-preview-v16.png": "1fa791c641720a336e52e838acfa32919dda3e9df6a1efd090d1b590cb03542d",
+    "helia-spritesheet-v16-compact.png": "8033ae80e3a71a62b3b6be6949b6a7ace2eeeee63a6856b8d80934ba01997e11",
+    "helia-spritesheet-v16-desktop.png": "5281a3ef81b37b575d68e59f21ee596225f70d5268210e2a413a798b2c21c52d",
+    "helia-spritesheet-v16-detail.png": "9b5b0290e2b42db5514eb2d259492cee2654b6a660d2365df53a212509d0d3a3",
+    "helia-spritesheet-v16-lite.png": "639ee8f326988e712f233da5aea5469349245a06098e286954725d607175db07",
+    "helia-spritesheet-v16-mobile.png": "b7cedd90e5c715c7def972d9f7ad0f0aeed99d2831a82ab08a6ae7a9768c2752",
+    "helia-spritesheet-v16-runtime.png": "34207501a508a71fd286b4652b32331e0cf614fac15b644217674ed2bec94e67",
+    "manifests/character_manifest_v4-v16.json": "0449b1e0cd2e620626cdfa2f582c1b1db556670e3f67e7a8a597908864629a5d",
+    "manifests/helia_animation_manifest_v16.json": "9c0726f981735d3c23662fe7be542def74cac87a875e6e6b3371ba51542bd7c2",
+    "manifests/helia_identity_contract_v16.json": "1089010bb4bfe11ab5f413ba3951d78c6371f1a482bd55279ab18278252f02c0",
+    "manifests/helia_qa_status_v16.json": "6f5f9126523b3354beb94b93620ce24547c2d3fb1d6413fa8355fb880024aeb4"
+  }
+}

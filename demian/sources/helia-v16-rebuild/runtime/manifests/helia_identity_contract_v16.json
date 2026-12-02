@@ -1,0 +1,26 @@
+{
+  "character_key": "helia",
+  "pack_version": 16,
+  "reference_sha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+  "turnaround_sha256": "4ee4ca0dad46ed3c362b109cca1ce34475fb907211c3391333741eb4cb1cf6c6",
+  "source": "demian/sources/helia-v16-rebuild/layout.json",
+  "archetype": "grounded humanoid",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "identity": [
+    "short asymmetric warm brown waves",
+    "warm skin and brown eyes",
+    "rolled long-sleeve black Henley",
+    "wide pleated black trousers",
+    "silver pendant and rectangular belt buckle",
+    "black platform shoes"
+  ],
+  "capabilities": [
+    "ground-locomotion",
+    "side-view-runner",
+    "social"
+  ],
+  "art_revision": "16.2"
+}

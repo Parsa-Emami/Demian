@@ -1,0 +1,38 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "updates": [
+    {
+      "stage": "baseline",
+      "release": "2bf6efd08ac9985c",
+      "slug": "helia",
+      "revision": "16.1",
+      "imageSha256": "72b8678ec95d199f6ace272f99129e2e208872b52d5e7466573efb15e1f3324b",
+      "spriteRevision": "72b8678ec95d199f6ace272f99129e2e208872b52d5e7466573efb15e1f3324b"
+    },
+    {
+      "stage": "upgrade",
+      "release": "d34abdd49b35aa42",
+      "slug": "helia",
+      "revision": "16.2",
+      "imageSha256": "58a7cd9b6948a0ed9d5c09f853c13d3629f515f0f2bf1522e714fae0b9dfea22",
+      "spriteRevision": "58a7cd9b6948a0ed9d5c09f853c13d3629f515f0f2bf1522e714fae0b9dfea22"
+    },
+    {
+      "stage": "rollback",
+      "release": "2bf6efd08ac9985c",
+      "slug": "helia",
+      "revision": "16.1",
+      "imageSha256": "72b8678ec95d199f6ace272f99129e2e208872b52d5e7466573efb15e1f3324b",
+      "spriteRevision": "72b8678ec95d199f6ace272f99129e2e208872b52d5e7466573efb15e1f3324b"
+    }
+  ],
+  "ultimate": {
+    "direction": "e",
+    "facing": 1,
+    "artRevision": "16.2",
+    "jumpCount": 2,
+    "input": "touch emulation"
+  },
+  "status": "passed"
+}
