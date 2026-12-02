@@ -4,11 +4,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
-import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
+import { requestWorkerFromPage, sendPwaMessage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const site = resolve(process.argv[2] ?? '_site');
 const evidence = resolve(process.argv[3] ?? 'storage/app/qa/zohre-v16');
 const previous = process.argv[4] ? resolve(process.argv[4]) : null;
+const previousVersion = Number(process.argv[5] ?? 14);
 let served = site;
 const inventory = JSON.parse(await readFile(new URL('../docs/release-v16-zohre/legacy-inventory.json', import.meta.url), 'utf8'));
 const versions = await Promise.all([site, previous].filter(Boolean).map(async root => {
@@ -56,6 +57,25 @@ async function launch(page, game) {
     }, game, { timeout: 45000 });
 }
 
+async function activateWaitingRelease(page, expected) {
+    await page.evaluate(async () => {
+        const app = window.demianGameApplication;
+        if (app.sessionState !== 'menu') await app.exitGame();
+        await (await navigator.serviceWorker.ready).update();
+    });
+    await page.waitForFunction(`(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        registration?.waiting?.postMessage({ type: 'DEMIAN_ACTIVATE_UPDATE' });
+        try {
+            const state = await (${sendPwaMessage})(navigator.serviceWorker.controller,
+                { type: 'DEMIAN_PACK_STATUS' }, { timeoutMs: 1500 });
+            return state.release === ${JSON.stringify(expected)};
+        } catch {
+            return false;
+        }
+    })()`, undefined, { timeout: 45000, polling: 250 });
+}
+
 async function avatarEvidence(page, game) {
     return page.evaluate(id => {
         const { activeGame, characterManager } = window.demianGameApplication;
@@ -83,19 +103,22 @@ try {
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         await select(page, mobile);
         if (previous) {
+            await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
             await launch(page, 'open-world');
             snapshot.previous = await avatarEvidence(page, 'open-world');
-            assert.equal(snapshot.previous.version, 14);
+            assert.equal(snapshot.previous.version, previousVersion);
             assert.equal(snapshot.previous.slug, 'zohre');
             served = site;
             assert.deepEqual(await avatarEvidence(page, 'open-world'), snapshot.previous);
-            snapshot.openSessionStayedOnV14 = true;
+            snapshot.openSessionStayedOnPreviousRevision = true;
             for (const [path, expected] of Object.entries(inventory.playableFiles)) {
                 const response = await page.request.get(origin + '/' + path.slice('playable/'.length));
                 assert.equal(response.status(), 200, path);
                 assert.equal(createHash('sha256').update(await response.body()).digest('hex'), expected, path);
             }
             snapshot.legacyAssetsVerified = Object.keys(inventory.playableFiles).length;
+            await activateWaitingRelease(page, versions[0]);
+            snapshot.updatedWorkerRelease = versions[0];
             await page.reload();
             await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
             assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), 'zohre');
@@ -112,6 +135,9 @@ try {
                 assert.equal(avatar.slug, 'zohre');
                 assert.equal(avatar.version, 16);
                 assert.equal(avatar.texture, avatar.revision);
+                if (game === 'open-world' && previous) {
+                    assert.notEqual(avatar.revision, snapshot.previous.revision);
+                }
                 snapshot.released[game] = avatar;
             } else {
                 snapshot.released[game] = { launched: true };
@@ -169,24 +195,10 @@ try {
                 await app.exitGame();
             });
         }
-        if (mobile) {
-            await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
-            const result = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run');
-            assert.equal(result.games['dino-run'], true);
-            await context.setOffline(true);
-            await page.reload();
-            await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
-            assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), 'zohre');
-            await launch(page, 'dino-run');
-            snapshot.offline = await avatarEvidence(page, 'dino-run');
-            assert.deepEqual(snapshot.offline, Object.fromEntries(Object.entries(snapshot.released['dino-run'])
-                .filter(([key]) => key !== 'inputs')));
-            await page.locator('.runner-ready:not(.runner-lesson) [data-input-press="jump"]').tap();
-            await page.waitForFunction(() => window.demianGameApplication.activeGame.model.status === 'running');
-            await context.setOffline(false);
-        }
         if (previous) {
             served = previous;
+            await activateWaitingRelease(page, versions[1]);
+            snapshot.rollbackWorkerRelease = versions[1];
             await page.goto(origin + '/');
             await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
             assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), 'zohre');
@@ -198,6 +210,29 @@ try {
         report.profiles.push(snapshot);
         await context.close();
     }
+    served = site;
+    const mobile = report.profiles.find(profile => profile.width === 390);
+    const context = await browser.newContext({ viewport: { width: mobile.width, height: mobile.height },
+        isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(origin + '/');
+    await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu'
+        && Boolean(navigator.serviceWorker?.controller));
+    await select(page, true);
+    const result = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run');
+    assert.equal(result.release, versions[0]);
+    assert.equal(result.games['dino-run'], true);
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+    assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), 'zohre');
+    await launch(page, 'dino-run');
+    mobile.offline = await avatarEvidence(page, 'dino-run');
+    assert.deepEqual(mobile.offline, Object.fromEntries(Object.entries(mobile.released['dino-run'])
+        .filter(([key]) => key !== 'inputs')));
+    await page.locator('.runner-ready:not(.runner-lesson) [data-input-press="jump"]').tap();
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.model.status === 'running');
+    await context.close();
     await writeFile(resolve(evidence, 'browser.json'), JSON.stringify(report, null, 2) + '\n');
 } finally {
     await browser.close();

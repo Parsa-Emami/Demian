@@ -1,0 +1,934 @@
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "characterId": "zohre",
+  "operation": "REDESIGN_EXISTING",
+  "artBaselineCommit": "e2ada6b76355877789850bfa031b12739e8c10ab",
+  "standardRevisionCommit": "b20ac93bf56927c5899531d59018ff0e166a38e7",
+  "standardSha256": "8898a34bf977ece1a505ec7a5250a879afddc522feb38decf3dbcd391bdb848c",
+  "sourceVersion": 16,
+  "targetVersion": 16,
+  "candidateRevision": "d8f19d51bdd86519b6ba3832562f976aa5e3620ae9fb5a8677644c65d2fbab02",
+  "referenceSha256": "4b97ddc66fae59a56c1ec485d236288b1ce443549249027c85503115b80caf03",
+  "productionStatus": "BLOCKED",
+  "requiredCasesComplete": false,
+  "tasks": [
+    {
+      "id": "identity",
+      "dependsOn": [],
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "layout",
+        "face-comparison"
+      ]
+    },
+    {
+      "id": "art",
+      "dependsOn": [
+        "identity"
+      ],
+      "status": "GENERATED",
+      "evidence": [
+        "layout",
+        "world-comparison",
+        "runner-comparison"
+      ]
+    },
+    {
+      "id": "atlas",
+      "dependsOn": [
+        "art"
+      ],
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "validation"
+      ]
+    },
+    {
+      "id": "preview",
+      "dependsOn": [
+        "atlas"
+      ],
+      "status": "TESTED",
+      "evidence": [
+        "browser"
+      ]
+    },
+    {
+      "id": "acceptance",
+      "dependsOn": [
+        "preview"
+      ],
+      "status": "BLOCKED",
+      "evidence": [
+        "browser",
+        "face-comparison"
+      ]
+    }
+  ],
+  "rubric": {
+    "assessedPoints": null,
+    "unassessedPoints": 100,
+    "finalScore": null
+  },
+  "evidence": [
+    {
+      "id": "artifact",
+      "path": "public/assets/characters/zohre/candidate-v16/refinement/candidate.json",
+      "sha256": "d8f19d51bdd86519b6ba3832562f976aa5e3620ae9fb5a8677644c65d2fbab02"
+    },
+    {
+      "id": "layout",
+      "path": "public/assets/characters/zohre/source-v16/refinement/layout.json",
+      "sha256": "1e0f656403b85936332e6b23cf71d38d835e9e3ac5046617158dc914cd680e64"
+    },
+    {
+      "id": "browser",
+      "path": "docs/release-v16-zohre/refinement/browser.json",
+      "sha256": "30da5366c468bdb43ac64a37abda04165fd62a546ba084b912a031d447e6eb75"
+    },
+    {
+      "id": "runner-comparison",
+      "path": "docs/release-v16-zohre/refinement/runner-comparison.webp",
+      "sha256": "d2064c95e49c53ae64316014bf627d8867e2c6baa28cdd4f30fd76b603cf1fac"
+    },
+    {
+      "id": "world-comparison",
+      "path": "docs/release-v16-zohre/refinement/world-poses.webp",
+      "sha256": "aa6ec3fadcdad5c8fae4cd8f377b4fc885fb9e87a3cd0d596e86c5c40610735c"
+    },
+    {
+      "id": "face-comparison",
+      "path": "docs/release-v16-zohre/refinement/face-detail-2x.webp",
+      "sha256": "52d57a601156c9b189582ffc9d2992edc2e231a3246f1c59386c735ee989c50a"
+    },
+    {
+      "id": "validation",
+      "command": "npm run validate:characters:v16",
+      "status": "passed",
+      "scope": "V16 Helia, active V16 Zohre, and the inactive Zohre refinement"
+    }
+  ],
+  "tests": [
+    {
+      "command": "npm run test:js",
+      "status": "environment-failures-matched-baseline",
+      "seen": 945,
+      "passed": 936,
+      "failed": 9,
+      "reason": "Missing local PHP and cPanel dependencies"
+    },
+    {
+      "command": "npm run validate:ui-layers",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:skills",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:motion",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:build",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:final",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:static-assets",
+      "status": "passed"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "ANI-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-07",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser",
+        "validation"
+      ],
+      "reason": "Keyboard, touch, eight walk directions and visual slide fit exercised; full motion, timing and parity measurements are pending."
+    },
+    {
+      "id": "ANI-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-09",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser",
+        "validation"
+      ],
+      "reason": "Keyboard, touch, eight walk directions and visual slide fit exercised; full motion, timing and parity measurements are pending."
+    },
+    {
+      "id": "ANI-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-01",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "validation"
+      ],
+      "reason": "Fixed 160 px canvas, standing floor pivot, nonclipping cells and selected export measurements."
+    },
+    {
+      "id": "ART-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "BODY-01",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "layout",
+        "world-comparison"
+      ],
+      "reason": "The chibi humanoid proportions are staged. Per-pose joint and contact acceptance remains open."
+    },
+    {
+      "id": "BODY-02",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-03",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-04",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-05",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-06",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "layout",
+        "world-comparison"
+      ],
+      "reason": "The chibi humanoid proportions are staged. Per-pose joint and contact acceptance remains open."
+    },
+    {
+      "id": "BODY-07",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-08",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-09",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-10",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-11",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-12",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-13",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-14",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "BODY-15",
+      "status": "N/A",
+      "reason": "The submitted form is one grounded chibi humanoid without alternate forms or attachments."
+    },
+    {
+      "id": "FACE-01",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-02",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-03",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-04",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-05",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-06",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-07",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "face-comparison",
+        "world-comparison",
+        "runner-comparison",
+        "browser"
+      ],
+      "reason": "Native atlas samples and browser evidence exist. Full matched frame and feature review is pending."
+    },
+    {
+      "id": "FACE-08",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-09",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-10",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "face-comparison",
+        "world-comparison",
+        "runner-comparison",
+        "browser"
+      ],
+      "reason": "Native atlas samples and browser evidence exist. Full matched frame and feature review is pending."
+    },
+    {
+      "id": "FACE-11",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FACE-12",
+      "status": "BLOCKED",
+      "reason": "Independent artistic acceptance, calibrated face floor, and physical Android/iPhone results are pending."
+    },
+    {
+      "id": "FACE-13",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "FACE-14",
+      "status": "BLOCKED",
+      "reason": "Independent artistic acceptance, calibrated face floor, and physical Android/iPhone results are pending."
+    },
+    {
+      "id": "FACE-15",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "face-comparison"
+      ],
+      "reason": "The calibrated face-detail floor and the all-frame independent feature and motion review are pending."
+    },
+    {
+      "id": "FGT-01",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-02",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-03",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-04",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-05",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-06",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-07",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-08",
+      "status": "N/A",
+      "reason": "No projectile, weapon equipment, or transformation is present in the approved scope."
+    },
+    {
+      "id": "FGT-09",
+      "status": "N/A",
+      "reason": "No projectile, weapon equipment, or transformation is present in the approved scope."
+    },
+    {
+      "id": "FGT-10",
+      "status": "N/A",
+      "reason": "No projectile, weapon equipment, or transformation is present in the approved scope."
+    },
+    {
+      "id": "FGT-11",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "FGT-12",
+      "status": "BLOCKED",
+      "reason": "The fighting asset pack is incomplete and the registered games have no fighting runtime."
+    },
+    {
+      "id": "GEN-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-02",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "layout"
+      ],
+      "reason": "Stored the actual prompts, inputs, cells and provenance. Generator version and seed were not exposed."
+    },
+    {
+      "id": "GEN-03",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "layout"
+      ],
+      "reason": "Stored the actual prompts, inputs, cells and provenance. Generator version and seed were not exposed."
+    },
+    {
+      "id": "GEN-04",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "layout"
+      ],
+      "reason": "Stored the actual prompts, inputs, cells and provenance. Generator version and seed were not exposed."
+    },
+    {
+      "id": "GEN-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-06",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "layout"
+      ],
+      "reason": "Stored the actual prompts, inputs, cells and provenance. Generator version and seed were not exposed."
+    },
+    {
+      "id": "GEN-07",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "GEN-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-11",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "layout"
+      ],
+      "reason": "Stored the actual prompts, inputs, cells and provenance. Generator version and seed were not exposed."
+    },
+    {
+      "id": "GEN-12",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "MIG-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-03",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "MIG-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-06",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "browser"
+      ],
+      "reason": "The local browser returned to the exact V16 revision with the same saved selection."
+    },
+    {
+      "id": "MIG-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-08",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "validation"
+      ],
+      "reason": "Fixed 160 px canvas, standing floor pivot, nonclipping cells and selected export measurements."
+    },
+    {
+      "id": "MIG-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-10",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "MIG-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-12",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Local service worker update and rollback passed. Dino Run offline passed after a fresh install. An offline download in the migrated session encountered an asset size mismatch."
+    },
+    {
+      "id": "MIG-13",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "MIG-14",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-15",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Chromium launched all seven games on two viewports. Physical devices and a broader browser matrix are pending."
+    },
+    {
+      "id": "MIG-16",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser",
+        "validation"
+      ],
+      "reason": "Keyboard, touch, eight walk directions and visual slide fit exercised; full motion, timing and parity measurements are pending."
+    },
+    {
+      "id": "MIG-17",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-18",
+      "status": "BLOCKED",
+      "reason": "Independent artistic acceptance, calibrated face floor, and physical Android/iPhone results are pending."
+    },
+    {
+      "id": "OPS-01",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-02",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-03",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-04",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-05",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-06",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "artifact"
+      ],
+      "reason": "Five completed authoring boards cover the refinement, with wider DCS animation coverage still pending."
+    },
+    {
+      "id": "OPS-07",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-08",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-09",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "OPS-10",
+      "status": "IMPLEMENTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "browser"
+      ]
+    },
+    {
+      "id": "QA-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-04",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "validation"
+      ],
+      "reason": "Fixed 160 px canvas, standing floor pivot, nonclipping cells and selected export measurements."
+    },
+    {
+      "id": "QA-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-13",
+      "status": "BLOCKED",
+      "reason": "Independent artistic acceptance, calibrated face floor, and physical Android/iPhone results are pending."
+    },
+    {
+      "id": "QA-14",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-15",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-01",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "validation"
+      ],
+      "reason": "Fixed 160 px canvas, standing floor pivot, nonclipping cells and selected export measurements."
+    },
+    {
+      "id": "TEX-02",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "TEX-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-07",
+      "status": "NOT_TESTED",
+      "reason": "Fixed untrimmed atlas cells have clear edges. A separate extrusion profile has not been accepted."
+    },
+    {
+      "id": "TEX-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-09",
+      "status": "TESTED",
+      "evidence": [
+        "artifact",
+        "layout",
+        "validation",
+        "browser"
+      ]
+    },
+    {
+      "id": "TEX-10",
+      "status": "NOT_TESTED"
+    }
+  ],
+  "checkpoint": "Inactive candidate built and verified in isolated static preview. Continue independent face and device QA before any production activation."
+}
