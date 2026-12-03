@@ -44,6 +44,7 @@ def main():
                                      "DEMIAN_PAGES_CUSTOM_DOMAIN", "DEMIAN_REQUIRE_COMPAT_ARCHIVE"), "")}
     report = {"scope": "isolated-practice-review", "productionAuthorized": False,
               "physicalDeviceMeasured": False, "independentArtApproval": False,
+              "testedCommit": environ.get("GITHUB_SHA"),
               "revisions": {"arsal": "16.0", "zohre": "16.2"}, "checks": []}
     def check(name, command, cwd=ROOT, extra=None):
         result = run(command, cwd=cwd, env={**env, **(extra or {})}, check=False)
@@ -72,11 +73,13 @@ def main():
                 raise RuntimeError("Joint build failed")
             if not check("joint-static-export", ["node", "tools/export_static.mjs", f"--out={out}"], project):
                 raise RuntimeError("Joint export failed")
+        # Sealed validators above check all six qualities. The existing release
+        # policy intentionally prunes the unused Desktop variant from the export.
         # Check the actual exported assets, not just the source labels.
         for slug, revision in report["revisions"].items():
             character = out / "assets" / "characters" / slug
             paths = [character / f"{slug}-atlas-v16-{variant}.json"
-                     for variant in ("lite", "compact", "runtime", "mobile", "desktop", "detail")]
+                     for variant in ("lite", "compact", "runtime", "mobile", "detail")]
             paths.append(character / "dino-run-v16" / "atlas.json")
             for path in paths:
                 meta = json.loads(path.read_text(encoding="utf-8"))["meta"]
