@@ -1,10 +1,11 @@
 {
   "character_key": "darya",
   "pack_version": 16,
-  "art_revision": "16.0",
-  "referenceName": "42555(20261128-155112).webp",
-  "turnaroundSha256": "8b170be992c85c3f329bed2a5e48812abb6974ad0e97d8524e5e856256352c4b",
-  "masterFaceSha256": "52a157a049e5e5313090e95d408346cd0f74e871b59fbafd79cc7f86a3601d2f",
+  "art_revision": "16.1",
+  "referenceName": "42555.webp",
+  "turnaroundSha256": "28f39d8f60b32a549b71f0f61df51300ff138d30e8d6c59fa58bc331d907abba",
+  "masterPortraitSha256": "d77d7a73f4c67097600ebf90dfd698ec7f78b4a35ab8be2bec08bc799b29836f",
+  "masterFaceSha256": "249a72aa4f63843b1fa1fc5a055dc1f0015f1214d54253a145f06bfbb2213927",
   "directions": [
     "s",
     "sw",

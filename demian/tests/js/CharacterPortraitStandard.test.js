@@ -57,4 +57,7 @@ test('renderer applies calibrated crops only to portrait cards, not regular prev
     await renderer.render(canvas, { ...record, slug: 'unknown', portrait: true });
     assert.equal(canvas.dataset.portraitStandard, 'uncalibrated');
     assert.deepEqual(calls[2].slice(1, 5), [0, 0, 224, 224]);
+    await renderer.render(canvas, { ...record, portrait: true, portraitFramed: true });
+    assert.equal(canvas.dataset.portraitStandard, 'v2');
+    assert.deepEqual(calls[3].slice(1, 5), [0, 0, 224, 224]);
 });

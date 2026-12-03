@@ -4,7 +4,7 @@ import zohreV14Inventory from '../docs/release-v16-zohre/legacy-inventory.json' 
 import heliaV15Inventory from '../docs/dcs-v16/helia/legacy-inventory.json' with { type: 'json' };
 import daryaV15Inventory from '../docs/dcs-v16/darya/legacy-inventory.json' with { type: 'json' };
 import {
-    BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion,
+    BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, DARYA_PREVIEW_MANIFEST, DARYA_SELECTION_PORTRAIT, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 
@@ -85,6 +85,15 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     }
     if (directory) return { keep: true, reason: 'runtime-directory' };
     const filename = basename(path);
+    if (path === 'characters/darya/manifests/character_manifest_v4-v16.json') {
+        return { keep: false, reason: 'archived-combat-reference' };
+    }
+    if (path === 'characters/' + DARYA_PREVIEW_MANIFEST && !daryaPreview) {
+        return { keep: false, reason: 'candidate-manifest' };
+    }
+    if (path === DARYA_SELECTION_PORTRAIT.slice('assets/'.length)) {
+        return daryaPreview ? { keep: true, reason: 'selection-portrait' } : { keep: false, reason: 'inactive-character-candidate' };
+    }
     const manifestVersion = segments[2] === 'manifests' ? /[-_]v(\d+)\.json$/.exec(filename) : null;
     if (manifestVersion && Number(manifestVersion[1]) > version) {
         return { keep: false, reason: 'candidate-manifest' };

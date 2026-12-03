@@ -3,7 +3,8 @@ import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-    BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
+    BUILTIN_CHARACTER_SLUGS, DARYA_SELECTION_PORTRAIT, DINO_RUN_CHARACTER_SLUGS,
+    characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
@@ -161,6 +162,7 @@ export function buildOfflinePackManifest({ release, entry, releaseId, viteManife
         if (hasPng === hasWebp) throw new Error('Missing or ambiguous offline lite atlas: ' + slug);
         corePaths.push(hasWebp ? webp : png);
     }
+    if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
     const smallTiles = [];

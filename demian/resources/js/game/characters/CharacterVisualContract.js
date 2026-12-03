@@ -47,10 +47,13 @@ export const CHARACTER_PACK_VERSION_OVERRIDES = Object.freeze({
     'taher-db': 14,
 });
 
-export const DARYA_ART_PREVIEW = '<meta name="demian-darya-preview" content="16.0">';
+export const DARYA_ART_REVISION = '16.1';
+export const DARYA_ART_PREVIEW = `<meta name="demian-darya-preview" content="${DARYA_ART_REVISION}">`;
+export const DARYA_PREVIEW_MANIFEST = `darya/manifests/character_manifest_v4-v${DARYA_ART_REVISION}.json`;
+export const DARYA_SELECTION_PORTRAIT = 'assets/characters/darya/darya-selection-v16.png';
 
 export function isDaryaArtPreview() {
-    return globalThis.document?.querySelector?.('meta[name="demian-darya-preview"]')?.content === '16.0';
+    return globalThis.document?.querySelector?.('meta[name="demian-darya-preview"]')?.content === DARYA_ART_REVISION;
 }
 
 export function pishiAssetPath(name, daryaPreview = isDaryaArtPreview()) {
@@ -162,7 +165,8 @@ export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview()) 
 }
 
 export function builtinCharacterPreviewUrl(slug, baseUrl = globalThis.document?.baseURI) {
-    return resolveCharacterAssetUrl(`assets/characters/${slug}/${slug}-preview-v${characterPackVersion(slug)}.png`, baseUrl);
+    const revision = slug === 'darya' && isDaryaArtPreview() ? `?art_rev=${DARYA_ART_REVISION}` : '';
+    return resolveCharacterAssetUrl(`assets/characters/${slug}/${slug}-preview-v${characterPackVersion(slug)}.png${revision}`, baseUrl);
 }
 
 /** Match a newly packed atlas to its exact image even when the PNG URL is cached. */

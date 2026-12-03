@@ -95,9 +95,9 @@ export default class CharacterPreviewRenderer {
                     const height = Number(image.naturalHeight || image.height);
                     if (!(width > 0 && height > 0)) throw new Error('Character poster has no decoded dimensions.');
                     this.prepareCanvas(canvas);
-                    const crop = character.portrait && resolvePortraitFrame(character.slug, width, height);
+                    const crop = character.portrait && !character.portraitFramed && resolvePortraitFrame(character.slug, width, height);
                     const frame = crop || { x: 0, y: 0, w: width, h: height };
-                    if (character.portrait) canvas.dataset.portraitStandard = crop ? 'v2' : 'uncalibrated';
+                    if (character.portrait) canvas.dataset.portraitStandard = crop || character.portraitFramed ? 'v2' : 'uncalibrated';
                     this.drawFrame(canvas, image, frame);
                     canvas.dataset.previewState = 'ready';
                     return;

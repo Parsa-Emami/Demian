@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
-import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
@@ -46,6 +46,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     const html = join(release, 'index.html');
     const daryaPreview = existsSync(html) && readFileSync(html, 'utf8').includes(DARYA_ART_PREVIEW);
     if (daryaPreview) {
+        check(DARYA_SELECTION_PORTRAIT);
         for (const asset of Object.values(dinoRunCharacterFiles('darya', true))) check(asset);
         for (const asset of ['atlas.json', 'pishi.webp', 'portrait.webp']) check(pishiAssetPath(asset, true));
     }

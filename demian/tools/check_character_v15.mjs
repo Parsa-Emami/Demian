@@ -4,7 +4,10 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { DARYA_ART_PREVIEW, characterPackVersion, characterReferenceBodyHeightRatio } from '../resources/js/game/characters/CharacterVisualContract.js';
+import {
+    DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
+    characterPackVersion, characterReferenceBodyHeightRatio,
+} from '../resources/js/game/characters/CharacterVisualContract.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'arsal';
@@ -18,12 +21,15 @@ const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const index = await readFile(resolve(playable, 'index.html'), 'utf8');
 const daryaCandidate = character === 'darya' && index.includes(DARYA_ART_PREVIEW);
+if (character === 'darya' && process.env.DEMIAN_QA_REQUIRE_DARYA_PREVIEW === 'true') {
+    assert.ok(daryaCandidate, 'Darya practice release must select the expected candidate revision');
+}
 const packVersion = arsalCandidate ? 16 : characterPackVersion(character, daryaCandidate);
 const pagesPreview = character === 'helia' ? index
     .match(/<meta name="demian-helia-preview" content="([\d.]+)">/)?.[1] : undefined;
 const candidateRevision = character === 'helia'
     ? process.env.DEMIAN_QA_HELIA_ART_REVISION ?? pagesPreview
-    : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0' : daryaCandidate ? '16.0' : undefined;
+    : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0' : daryaCandidate ? DARYA_ART_REVISION : undefined;
 const arsalGaitRefinement = arsalCandidate && candidateRevision === '16.1';
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
 const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), `demian-${character}-v${packVersion}`));
@@ -186,8 +192,14 @@ try {
         const page = await context.newPage();
         const press = locator => mobile ? locator.tap() : locator.click();
         const errors = [], failures = [];
+        let selectionPortraitLoaded = false;
         page.on('pageerror', error => errors.push(error.message));
-        page.on('response', response => { if (response.status() >= 400) failures.push(new URL(response.url()).pathname); });
+        page.on('response', response => {
+            const url = new URL(response.url());
+            if (response.status() >= 400) failures.push(url.pathname);
+            if (daryaCandidate && response.ok() && url.pathname === '/' + DARYA_SELECTION_PORTRAIT
+                && url.searchParams.get('art_rev') === DARYA_ART_REVISION) selectionPortraitLoaded = true;
+        });
         await page.goto(`http://127.0.0.1:${server.address().port}/`);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, {timeout:45000});
         const id = 'builtin-' + character;
@@ -211,6 +223,12 @@ try {
         }
         await page.locator(`[data-character-card="${id}"]`).scrollIntoViewIfNeeded();
         await page.waitForFunction(expected => document.querySelector(`[data-character-card="${expected}"] [data-character-preview]`)?.dataset.previewState === 'ready', id);
+        if (daryaCandidate) {
+            assert.ok(selectionPortraitLoaded, 'The Darya card must load its dedicated versioned portrait');
+            const card = page.locator(`[data-character-card="${id}"]`);
+            assert.equal(await card.locator('[data-character-preview]').getAttribute('data-portrait-standard'), 'v2');
+            await card.screenshot({path:resolve(screenshots, `darya-selection-${width}.png`)});
+        }
         await press(page.locator(`[data-select-character="${id}"]`));
         await page.waitForFunction(slug => window.demianGameApplication.characterVisuals.activeSlug === slug, character);
         if (!mobile) await page.keyboard.press('Escape');
@@ -234,7 +252,7 @@ try {
         for (const state of ['run', 'sprint']) {
             const { frames, frameCount, fps, cycleCount } = (heliaRunner ?? daryaRunner ?? zohreRunner ?? referenceRunner)[state];
             const referenceCount = frameCount ?? frames.length;
-            const expectedFrames = daryaCandidate || arsalGaitRefinement ? 24 : zohreRunner || arsalCandidate ? 32 : referenceCount;
+            const expectedFrames = arsalGaitRefinement ? 24 : daryaCandidate || zohreRunner || arsalCandidate ? 32 : referenceCount;
             assert.equal(runnerGaits[state].frames, expectedFrames);
             assert.equal(runnerGaits[state].cycleCount, cycleCount);
             assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - referenceCount / fps) < 1e-9);
@@ -369,7 +387,7 @@ try {
                 const atlas = window.demianGameApplication.characterManager.activeEntity?.atlas;
                 return atlas?.meta?.artRevision === revision && atlas.meta.variant === 'runtime'
                     && atlas.meta.frameSize.w >= minimum;
-            }, { revision: candidateRevision, minimum: daryaCandidate ? 80 : 88 });
+            }, { revision: candidateRevision, minimum: 88 });
         }
         const companion = await page.evaluate(() => {
             const game = window.demianGameApplication.activeGame;
