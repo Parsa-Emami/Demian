@@ -10,6 +10,7 @@ const site = resolve(process.argv[2] ?? '_site');
 const evidence = resolve(process.argv[3] ?? 'storage/app/qa/zohre-v16');
 const previous = process.argv[4] ? resolve(process.argv[4]) : null;
 const previousVersion = Number(process.argv[5] ?? 14);
+const expectedArtRevision = process.env.DEMIAN_QA_ZOHRE_ART_REVISION;
 let served = site;
 const inventory = JSON.parse(await readFile(new URL('../docs/release-v16-zohre/legacy-inventory.json', import.meta.url), 'utf8'));
 const versions = await Promise.all([site, previous].filter(Boolean).map(async root => {
@@ -81,7 +82,7 @@ async function avatarEvidence(page, game) {
         const { activeGame, characterManager } = window.demianGameApplication;
         const avatar = id === 'open-world' ? characterManager.activeEntity : activeGame.avatar ?? activeGame.avatars?.player;
         const { meta } = avatar.atlas;
-        return { version: meta.version, slug: meta.slug, variant: meta.variant,
+        return { version: meta.version, slug: meta.slug, variant: meta.variant, artRevision: meta.artRevision,
             revision: meta.imageRevision, texture: new URL(avatar.texture.image.src).searchParams.get('sprite_rev') };
     }, game);
 }
@@ -135,6 +136,7 @@ try {
                 assert.equal(avatar.slug, 'zohre');
                 assert.equal(avatar.version, 16);
                 assert.equal(avatar.texture, avatar.revision);
+                if (expectedArtRevision) assert.equal(avatar.artRevision, expectedArtRevision);
                 if (game === 'open-world' && previous) {
                     assert.notEqual(avatar.revision, snapshot.previous.revision);
                 }
@@ -152,7 +154,9 @@ try {
                         const actor = window.demianGameApplication.characterManager.activeEntity;
                         return { name: actor.animator.currentFrameName(), direction: actor.direction };
                     });
-                    assert.match(frame.name, new RegExp('^v16_walk_' + frame.direction + '_'));
+                    assert.match(frame.name, new RegExp(expectedArtRevision
+                        ? '^walk-' + frame.direction + '-'
+                        : '^v16_walk_' + frame.direction + '_'));
                     directions.add(frame.direction);
                     for (const key of keys) await page.keyboard.up(key);
                 }
@@ -181,8 +185,8 @@ try {
                     await page.keyboard.down('ArrowDown');
                     release = () => page.keyboard.up('ArrowDown');
                 }
-                await page.waitForFunction(() => window.demianGameApplication.activeGame.avatar.animator
-                    .currentFrameName().startsWith('v16_runner_slide_e'));
+                await page.waitForFunction(prefix => window.demianGameApplication.activeGame.avatar.animator
+                    .currentFrameName().startsWith(prefix), expectedArtRevision ? 'runner-slide-e-' : 'v16_runner_slide_e');
                 await page.screenshot({ path: resolve(evidence, 'runner-' + width + '.png') });
                 await release();
                 await page.waitForFunction(() => !window.demianGameApplication.activeGame.model.duck);

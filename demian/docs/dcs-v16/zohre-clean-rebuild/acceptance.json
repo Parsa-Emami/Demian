@@ -1,0 +1,872 @@
+{
+  "schemaVersion": 1,
+  "characterId": "zohre",
+  "operation": "REDESIGN_EXISTING",
+  "standard": "DCS-V16-U",
+  "standardSha256": "d593175ebce2fa9ae633ef3bf8679f9ff2b2f0bc37cc6d4695134db0af89496b",
+  "sourceVersion": 16,
+  "targetVersion": 16,
+  "artRevision": "16.2",
+  "baselineCommit": "be474b66c8802266d37d6ca075169f754a0d3986",
+  "candidateSha256": "c4c6a4f81a935e8768df45dfe6a1fdc75f576498f6e023632567f85ebc9422e4",
+  "referenceSha256": "4b97ddc66fae59a56c1ec485d236288b1ce443549249027c85503115b80caf03",
+  "date": "2026-12-03",
+  "productionStatus": "BLOCKED",
+  "requiredCasesComplete": false,
+  "coverage": {
+    "sourceBoards": 15,
+    "sourcePoses": 280,
+    "worldDirections": 8,
+    "worldUniqueGaitPosesPerDirection": 8,
+    "runnerRunAndSprintUniquePosesPerFacing": 24,
+    "runnerSlideUniquePosesPerFacing": 8,
+    "gamesExercised": [
+      "open-world",
+      "after-hours",
+      "cafe-rush",
+      "cafe-critters",
+      "coffee-crash",
+      "cafe-drift",
+      "dino-run"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "identity",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "sources",
+        "turnaround"
+      ]
+    },
+    {
+      "id": "source-art",
+      "status": "GENERATED",
+      "evidence": [
+        "sources",
+        "runner-poses"
+      ]
+    },
+    {
+      "id": "atlas",
+      "status": "TESTED",
+      "evidence": [
+        "atlas",
+        "candidate"
+      ]
+    },
+    {
+      "id": "preview",
+      "status": "TESTED",
+      "evidence": [
+        "browser",
+        "world-mobile",
+        "runner-mobile"
+      ]
+    },
+    {
+      "id": "activation",
+      "status": "BLOCKED",
+      "evidence": [
+        "candidate"
+      ]
+    }
+  ],
+  "rubric": {
+    "finalScore": null,
+    "unassessedPoints": 100
+  },
+  "tests": [
+    {
+      "command": "npm run validate:characters:v16",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:ui-layers",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:skills",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:motion",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:build",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:final",
+      "status": "passed"
+    },
+    {
+      "command": "npm run validate:static-assets",
+      "status": "passed",
+      "scope": "baseline portable build"
+    },
+    {
+      "command": "npm run test:js",
+      "status": "environment-failures",
+      "seen": 979,
+      "passed": 970,
+      "failed": 9,
+      "reason": "Missing local PHP and cPanel package/deployment dependencies."
+    },
+    {
+      "command": "node tools/check_zohre_v16.mjs",
+      "status": "passed",
+      "evidence": [
+        "browser"
+      ]
+    },
+    {
+      "command": "python3 tools/build_zohre_v16_rebuild.py",
+      "status": "passed",
+      "scope": "byte-identical repack from committed source boards"
+    },
+    {
+      "command": "tools/check_static_assets.mjs and validatePwaRelease",
+      "status": "passed",
+      "scope": "isolated review preview"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "candidate",
+      "path": "sources/zohre-v16-rebuild/runtime/candidate.json",
+      "sha256": "c4c6a4f81a935e8768df45dfe6a1fdc75f576498f6e023632567f85ebc9422e4"
+    },
+    {
+      "id": "sources",
+      "path": "sources/zohre-v16-rebuild/layout.json",
+      "sha256": "233aa757feab945835b4c8d64918b3b43c0de5f501c888f4a1925cc9953e3524"
+    },
+    {
+      "id": "atlas",
+      "path": "docs/dcs-v16/zohre-clean-rebuild/atlas.json",
+      "sha256": "b49b6719c574242914e9d4d4ef59b9104ea584024a9c497f2d0427185a8705d8"
+    },
+    {
+      "id": "browser",
+      "path": "docs/dcs-v16/zohre-clean-rebuild/browser.json",
+      "sha256": "4e5786548f8a3db733f58154bd224b5520d033a97cdf33458a1dfe4cb88ae86d"
+    },
+    {
+      "id": "turnaround",
+      "path": "docs/dcs-v16/zohre-clean-rebuild/turnaround-comparison.webp",
+      "sha256": "15fc803fb2eb2957e7ffa49eb1aa08b7c2ff5753373c021b85274835188e5d27"
+    },
+    {
+      "id": "runner-poses",
+      "path": "docs/dcs-v16/zohre-clean-rebuild/runner-poses.webp",
+      "sha256": "07a13984b4354ca001793b697675d8f3f523a6f04c54c998e0c2e20f219b1b7a"
+    },
+    {
+      "id": "world-mobile",
+      "path": "docs/dcs-v16/zohre-clean-rebuild/world-390.webp",
+      "sha256": "223abd38c18b823a70a45aa2590c972e31cc90440cf2b727f7c199325ed33b08"
+    },
+    {
+      "id": "runner-mobile",
+      "path": "docs/dcs-v16/zohre-clean-rebuild/runner-390.webp",
+      "sha256": "7197ad63a0090ead90f5db87d145a6fe34e840b1c1a79cdfa508af428b48c4ef"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "ANI-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ANI-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-01",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "atlas"
+      ],
+      "reason": "Logical 160 px source cell and original pivot were used. Production art acceptance pending."
+    },
+    {
+      "id": "ART-02",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "turnaround"
+      ],
+      "reason": "Matched directions are available for review. Mirrored east idle is recorded."
+    },
+    {
+      "id": "ART-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "ART-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "BODY-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "BODY-02",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-03",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-04",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-05",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "BODY-07",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-08",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-09",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-10",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-11",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-12",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-13",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-14",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "BODY-15",
+      "status": "N/A",
+      "reason": "Zohre is a single grounded humanoid form without optional anatomy or attachments."
+    },
+    {
+      "id": "FA-01",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "candidate"
+      ],
+      "reason": "Native front face crop and original reference hash recorded. Landmark masks, calibrated floors and independent approval are pending."
+    },
+    {
+      "id": "FA-02",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "turnaround"
+      ],
+      "reason": "Eight runtime views tested. The right-facing idle profile is mirrored from a generated left-facing pose. Independent asymmetry and landmark review are pending."
+    },
+    {
+      "id": "FA-03",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "atlas"
+      ],
+      "reason": "Eight decoded walk poses per direction, against the 12–16 meaningful pose target. Foot contact measurements are pending."
+    },
+    {
+      "id": "FA-04",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "runner-poses"
+      ],
+      "reason": "Runner run and sprint each have 24 decoded poses per facing. Left-facing motion is mirrored. World gaits have eight poses per direction, against a 16–24 target."
+    },
+    {
+      "id": "FA-05",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "atlas"
+      ],
+      "reason": "Eight-direction air and landing art plus runner jump inputs verified. Complete contact and event traces are pending."
+    },
+    {
+      "id": "FA-06",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "All eight directions exercised. Full ordered transition and gait-phase matrix pending."
+    },
+    {
+      "id": "FA-07",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Runner input, landing, slide, pause and resume tested. Full interruption graph pending."
+    },
+    {
+      "id": "FA-08",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "turnaround"
+      ],
+      "reason": "Matched V16 idle turnaround and exact local rollback recorded. Synchronized gameplay comparisons and independent review pending."
+    },
+    {
+      "id": "FA-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FA-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FA-11",
+      "status": "BLOCKED",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Both Chromium viewports were emulated. Physical Android and iPhone evidence is missing."
+    },
+    {
+      "id": "FA-12",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "atlas"
+      ],
+      "reason": "Six variants passed technical pixel, pivot and distinctness checks. Calibrated facial detail review pending."
+    },
+    {
+      "id": "FA-13",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "All seven games, selected character persistence, offline runner and exact rollback tested in Chromium. Physical QA and full gameplay matrix pending."
+    },
+    {
+      "id": "FA-14",
+      "status": "BLOCKED",
+      "evidence": [
+        "turnaround"
+      ],
+      "reason": "The author inspection used the matched turnaround. Independent approval is missing."
+    },
+    {
+      "id": "FA-15",
+      "status": "BLOCKED",
+      "evidence": [
+        "candidate"
+      ],
+      "reason": "Candidate stays inactive pending applicable V16 requirements and release review."
+    },
+    {
+      "id": "FACE-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-13",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FACE-14",
+      "status": "BLOCKED",
+      "evidence": [
+        "candidate"
+      ],
+      "reason": "Per-view face calibration and an independent reviewer decision are outstanding."
+    },
+    {
+      "id": "FACE-15",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "FGT-01",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-02",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-03",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-04",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-05",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-06",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-07",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-08",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-09",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-10",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-11",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "FGT-12",
+      "status": "N/A",
+      "reason": "Combat is outside this redesign and has a separate activation standard."
+    },
+    {
+      "id": "GEN-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "GEN-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-03",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "candidate"
+      ],
+      "reason": "The rollback descriptor pins the 18 files of the active V16 art and manifests."
+    },
+    {
+      "id": "MIG-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-06",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Same-origin browser update and exact restoration of observed Open World asset hash succeeded in both viewports."
+    },
+    {
+      "id": "MIG-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-12",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "Same-origin waiting-worker update and rollback and a fresh offline Dino Run install were tested. In-place offline pack migration is pending."
+    },
+    {
+      "id": "MIG-13",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-14",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-15",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "browser"
+      ],
+      "reason": "All seven games loaded on both Chromium viewports. Full physical and per-mode regression matrix is pending."
+    },
+    {
+      "id": "MIG-16",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-17",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "MIG-18",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "OPS-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-04",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-10",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-11",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-12",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-13",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-14",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "QA-15",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-01",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-02",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-03",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-04",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "atlas"
+      ],
+      "reason": "Decoded dimensions were measured in every candidate variant. Final per-profile qualification is pending."
+    },
+    {
+      "id": "TEX-05",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-06",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-07",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-08",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-09",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "TEX-10",
+      "status": "NOT_TESTED"
+    }
+  ]
+}
