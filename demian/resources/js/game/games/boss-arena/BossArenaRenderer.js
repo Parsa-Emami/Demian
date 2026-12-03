@@ -6,6 +6,7 @@ const IMPACT_COLORS = Object.freeze({
     'boss-hit': '#ffd08a', 'player-hit': '#ff978b', parry: '#a2f6d0', 'perfect-parry': '#fff3a7',
     block: '#c4e7fc', evade: '#84d9ed', 'guard-break': '#ffa773', stagger: '#ffcb81', phase: '#97e8ff',
 });
+const SKILL_COLORS = Object.freeze({ charged: '#ffcb81', special: '#a2f6d0', ultimate: '#ffe9a7' });
 const lerp = (a, b, t) => a + (b - a) * t;
 const FA_DIGITS = new Intl.NumberFormat('fa-IR');
 
@@ -123,6 +124,14 @@ export default class BossArenaRenderer {
             ctx.ellipse(facing * 12, -28, 17, 26, 0, facing > 0 ? -1.25 : 1.9, facing > 0 ? 1.25 : 4.4);
             ctx.stroke();
         }
+        if (model.player.charge) {
+            const progress = Math.min(1, (model.tick - model.player.charge.startedAt + 1) / model.rules.charge.minimumTicks);
+            ctx.strokeStyle = progress === 1 ? '#ffe9a7' : '#cbb074';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, -26, 34, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+            ctx.stroke();
+        }
         ctx.restore();
     }
 
@@ -183,8 +192,8 @@ export default class BossArenaRenderer {
             if (effect.type === 'slash') {
                 if (age > 8) continue;
                 ctx.globalAlpha = .9 * (1 - age / 10);
-                ctx.strokeStyle = '#f7dda4';
-                ctx.lineWidth = 3;
+                ctx.strokeStyle = SKILL_COLORS[effect.move] ?? '#f7dda4';
+                ctx.lineWidth = effect.move === 'ultimate' ? 5 : 3;
                 ctx.beginPath();
                 ctx.ellipse(effect.x + effect.direction * effect.reach * .45, -effect.y,
                     effect.reach * .42, 16, -effect.direction * .27, 0, Math.PI);

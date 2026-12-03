@@ -1,8 +1,9 @@
-import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, PLAYER } from './CombatRules.js';
+import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
     COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_DIRECTIONS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles,
 } from './CombatReferenceAssets.js';
 import { ATTACK_CLIPS, REFERENCE_CLIPS, REFERENCE_TRANSITIONS, frameDurations } from './CombatReferenceContract.js';
+import { combatSkillFrameTiming, combatSkillRules } from './CombatSkillRegistry.js';
 
 const transitions = new Map(REFERENCE_TRANSITIONS.filter(rule => rule.via).map(rule => [rule.from + '/' + rule.to, rule.via]));
 const eventsToReaction = {
@@ -11,6 +12,9 @@ const eventsToReaction = {
 const moves = new Set(['combat-walk', 'combat-run']);
 const tickCount = clip => clip.phaseTicks.reduce((sum, duration) => sum + duration, 0);
 const validHash = value => /^[a-f0-9]{64}$/.test(value);
+const advanced = combatSkillRules(COMBAT_RULES_VERSION);
+const skillTimings = Object.freeze(Object.fromEntries(Object.values(advanced.moves).filter(move => move.animation)
+    .map(move => [move.id, combatSkillFrameTiming(move, advanced.charge)])));
 const frameBox = (rect, width, height, canvas) => Array.isArray(rect) && rect.length === 6
     && rect.every(Number.isInteger) && rect[0] >= 0 && rect[1] >= 0 && rect[2] > 0 && rect[3] > 0
     && rect[0] + rect[2] <= width && rect[1] + rect[3] <= height && rect[4] >= 0 && rect[5] >= 0
@@ -39,7 +43,7 @@ async function loadImage(path, signal) {
 export function prepareCombatReference(character, profile, manifest, atlas, images) {
     const assetVersion = 'v16c-1';
     if (manifest.characterId !== character || manifest.standardVersion !== 'DCS-V16-C'
-        || manifest.assetVersion !== assetVersion || manifest.rulesVersion !== COMBAT_RULES_VERSION
+        || manifest.assetVersion !== assetVersion || manifest.rulesVersion !== LEGACY_COMBAT_RULES_VERSION
         || manifest.tickRate !== COMBAT_TICK_RATE || atlas.assetVersion !== assetVersion || atlas.characterId !== character
         || atlas.profile !== profile || !validHash(manifest.profiles?.[profile])
         || atlas.sourceHash !== manifest.sourceHash || !validHash(manifest.sourceHash)) {
@@ -113,7 +117,11 @@ function playerMotion(model, reaction, command) {
     const { player, status, tick, difficulty } = model;
     if (status === 'win') return { id: 'victory' };
     if (status === 'loss') return { id: 'defeat' };
-    if (player.attack) return { id: ATTACK_CLIPS[player.attack.move.id], started: player.attack.startedAt };
+    if (player.attack) {
+        const { move, startedAt } = player.attack;
+        return { id: move.animation?.clip ?? ATTACK_CLIPS[move.id], started: startedAt,
+            timing: move.animation ? skillTimings[move.id] : null };
+    }
     if (tick < player.dodgeUntil) return { id: 'dodge-roll', started: player.dodgeUntil - PLAYER.dodgeTicks };
     if (reaction && (player.y === 0 || tick < player.hurtUntil)
         && tick >= reaction.tick && tick - reaction.tick < tickCount(REFERENCE_CLIPS[reaction.id])) {
@@ -122,6 +130,11 @@ function playerMotion(model, reaction, command) {
     if (tick < player.hurtUntil) return { id: 'hit-reaction', started: player.hurtUntil - PLAYER.hurtTicks };
     if (player.y > 0) return { id: 'jump' };
     if (tick < player.landingUntil) return { id: 'landing', started: player.landingUntil - PLAYER.landTicks };
+    if (player.charge) {
+        const { minimumTicks, previewFrames } = model.rules.charge;
+        const held = tick - player.charge.startedAt;
+        return { id: 'charged', frame: Math.min(previewFrames - 1, Math.floor(held * previewFrames / minimumTicks)) };
+    }
     if (player.guard) {
         return tick - player.parryAt < difficulty.parryTicks
             ? { id: 'parry', started: player.parryAt } : { id: 'guard-idle' };
@@ -155,13 +168,15 @@ export default class CombatReferenceAnimation {
         this.bridge = null;
         this.direction = 'right';
         this.elapsed = 0;
+        this.frame = null;
+        this.timing = null;
     }
 
     sync(model, events, command) {
         const { player, tick } = model;
         const reaction = readReaction(events);
         if (reaction) this.reaction = reaction;
-        const { id, started } = playerMotion(model, this.reaction, command);
+        const { id, started, frame = null, timing = null } = playerMotion(model, this.reaction, command);
         const direction = (player.attack?.direction ?? player.facing) > 0 ? 'right' : 'left';
         if (id !== this.id) {
             const via = transitions.get(this.id + '/' + id);
@@ -174,6 +189,8 @@ export default class CombatReferenceAnimation {
         if (started !== undefined) this.started = started;
         this.direction = direction;
         this.elapsed = Math.max(0, tick - this.started);
+        this.frame = frame;
+        this.timing = timing;
         if (this.bridge && tick >= this.started) this.bridge = null;
         this.bridgeElapsed = this.bridge ? tick - this.bridge.tick : 0;
     }
@@ -181,7 +198,9 @@ export default class CombatReferenceAnimation {
     sample() {
         const id = this.bridge?.id ?? this.id;
         const clip = this.pack.clips[this.direction][id];
-        const frame = combatReferenceFrame(clip, this.bridge ? this.bridgeElapsed : this.elapsed);
+        const timing = this.timing ?? clip;
+        const frame = this.frame ?? ((timing.offset ?? 0)
+            + combatReferenceFrame(timing, this.bridge ? this.bridgeElapsed : this.elapsed));
         return {
             id, frame, direction: this.direction, image: this.pack.images[this.direction],
             rect: clip.frames[frame], pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight,

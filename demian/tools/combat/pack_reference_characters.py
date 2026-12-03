@@ -56,12 +56,12 @@ def contract():
     code = '''
         import { REFERENCE_CLIPS, REFERENCE_TRANSITIONS, REFERENCE_HURTBOX, frameDurations }
             from './resources/js/game/combat/CombatReferenceContract.js';
-        import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE } from './resources/js/game/combat/CombatRules.js';
+        import { LEGACY_COMBAT_RULES_VERSION, COMBAT_TICK_RATE } from './resources/js/game/combat/CombatRules.js';
         const clips = Object.fromEntries(Object.entries(REFERENCE_CLIPS).map(([id, clip]) => [
             id, { ...clip, frameDurations: frameDurations(clip) },
         ]));
         console.log(JSON.stringify({ clips, transitions: REFERENCE_TRANSITIONS,
-            hurtbox: REFERENCE_HURTBOX, rules: COMBAT_RULES_VERSION, tickRate: COMBAT_TICK_RATE }));
+            hurtbox: REFERENCE_HURTBOX, rules: LEGACY_COMBAT_RULES_VERSION, tickRate: COMBAT_TICK_RATE }));
     '''
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', code], cwd=ROOT, text=True))
 

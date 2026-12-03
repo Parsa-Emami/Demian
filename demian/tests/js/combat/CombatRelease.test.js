@@ -87,4 +87,15 @@ test('gamepad combat mapping preserves distinct attack buttons and one parry per
     assert.equal(source.action('guard', 'hold', true), false);
     assert.equal(INPUT_CONTEXTS.BOSS_ARENA.actions.guard.mode, 'hold');
     assert.equal(INPUT_CONTEXTS.BOSS_ARENA.actions.parry.mode, 'press');
+    source.poll(pad([6, 7]), 'BOSS_ARENA');
+    assert.equal(source.action('charge', 'hold', true), true);
+    assert.equal(source.action('ultimate', 'press', true), true);
+    assert.equal(source.action('chargeRelease', 'release', true), false);
+    source.poll(pad([7]), 'BOSS_ARENA');
+    assert.equal(source.action('charge', 'hold', true), false);
+    assert.equal(source.action('chargeRelease', 'release', true), true);
+    assert.equal(source.action('chargeRelease', 'release', true), false);
+    source.poll(pad([6]), 'BOSS_ARENA');
+    source.poll([], 'BOSS_ARENA');
+    assert.equal(source.action('chargeRelease', 'release', true), false);
 });

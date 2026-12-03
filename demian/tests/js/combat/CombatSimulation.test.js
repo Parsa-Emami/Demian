@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import CombatSimulation from '../../../resources/js/game/combat/CombatSimulation.js';
 import {
-    ARENA, COMBAT_MOVES, COMBAT_RULES_VERSION, COMBAT_TICK_RATE, DIFFICULTIES, INPUT,
+    ARENA, COMBAT_MOVES, LEGACY_COMBAT_RULES_VERSION, COMBAT_TICK_RATE, DIFFICULTIES, INPUT,
     MAX_COMBAT_TICKS, MAX_ENERGY, MAX_POSTURE, MAX_STAMINA, PLAYER, combatInput, isCombatInput,
 } from '../../../resources/js/game/combat/CombatRules.js';
 import { CLOCKWORK_GUARDIAN, selectGuardianPattern } from '../../../resources/js/game/combat/ClockworkGuardian.js';
@@ -16,7 +16,7 @@ const advance = (model, count, input = 0) => {
 };
 
 function nearGuardian(difficulty = 'standard') {
-    const model = new CombatSimulation({ seed: 42, difficulty });
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 42, difficulty });
     model.player.x = model.boss.x - 56;
     return model;
 }
@@ -52,7 +52,7 @@ function fight(model) {
 }
 
 function play({ seed = 42, difficulty = 'standard', input = fight } = {}) {
-    const model = new CombatSimulation({ seed, difficulty });
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed, difficulty });
     const trace = [];
     const runs = [];
     while (model.status === 'playing') {
@@ -61,7 +61,7 @@ function play({ seed = 42, difficulty = 'standard', input = fight } = {}) {
         trace.push(...model.step(command));
     }
     return { trace, result: model.result(), replay: {
-        seed, difficulty, ticks: model.tick, version: COMBAT_RULES_VERSION, runs,
+        seed, difficulty, ticks: model.tick, version: LEGACY_COMBAT_RULES_VERSION, runs,
     } };
 }
 
@@ -83,14 +83,14 @@ test('idle encounter ends in defeat and a terminal simulation ticks once only', 
     assert.equal(result.status, 'loss');
     assert.equal(result.playerHp, 0);
     assert.deepEqual(recomputeCombatResult(replay), result);
-    const model = new CombatSimulation({ seed: replay.seed, difficulty: replay.difficulty });
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: replay.seed, difficulty: replay.difficulty });
     advance(model, result.tick + 60);
     assert.deepEqual(model.result(), result);
     assert.deepEqual(model.step(INPUT.jump), []);
 });
 
 test('time limit is exact when a player never enters damage range', () => {
-    const model = new CombatSimulation({ seed: 90, difficulty: 'story' });
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 90, difficulty: 'story' });
     model.boss.readyAt = MAX_COMBAT_TICKS + 1;
     advance(model, MAX_COMBAT_TICKS - 1);
     assert.equal(model.status, 'playing');
@@ -106,7 +106,7 @@ test('directions quantize symmetrically and ambiguous commands are rejected', ()
     assert.equal(combatInput({ x: .35, jump: true, guard: true }), INPUT.right | INPUT.jump | INPUT.guard);
     assert.equal(isCombatInput(INPUT.left | INPUT.right), false);
     for (const invalid of [-1, 512, .1, Number.NaN, BigInt(1), '4']) {
-        assert.equal(isCombatInput(invalid), false);
+        assert.equal(isCombatInput(invalid, LEGACY_COMBAT_RULES_VERSION), false);
         assert.throws(() => nearGuardian().step(invalid), /Invalid combat input/);
     }
 });

@@ -1,5 +1,6 @@
 import CombatSimulation from './CombatSimulation.js';
-import { COMBAT_RULES_VERSION, DIFFICULTIES, isCombatInput, MAX_COMBAT_TICKS } from './CombatRules.js';
+import { DIFFICULTIES, isCombatInput, MAX_COMBAT_TICKS } from './CombatRules.js';
+import { combatSkillRules } from './CombatSkillRegistry.js';
 
 export function recordCombatInput(runs, mask) {
     const previous = runs.at(-1);
@@ -8,8 +9,8 @@ export function recordCombatInput(runs, mask) {
 }
 
 export function parseCombatReplay(value) {
-    if (!value || value.version !== COMBAT_RULES_VERSION) throw new Error('Unsupported combat rules');
-    const { seed, difficulty, ticks, runs } = value;
+    const { version, seed, difficulty, ticks, runs } = value ?? {};
+    combatSkillRules(version);
     if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !Object.hasOwn(DIFFICULTIES, difficulty)
         || !Number.isInteger(ticks) || ticks < 1 || ticks > MAX_COMBAT_TICKS
         || !Array.isArray(runs) || runs.length < 1 || runs.length > ticks) {
@@ -21,14 +22,14 @@ export function parseCombatReplay(value) {
     for (const run of runs) {
         if (!Array.isArray(run) || run.length !== 2) throw new Error('Invalid combat replay command');
         const [count, mask] = run;
-        if (!Number.isInteger(count) || count < 1 || count > ticks - duration || !isCombatInput(mask)
+        if (!Number.isInteger(count) || count < 1 || count > ticks - duration || !isCombatInput(mask, version)
             || mask === previousMask) throw new Error('Invalid combat replay command');
         commands.push([count, mask]);
         duration += count;
         previousMask = mask;
     }
     if (duration !== ticks) throw new Error('Combat replay duration mismatch');
-    return { version: COMBAT_RULES_VERSION, seed, difficulty, ticks, runs: commands };
+    return { version, seed, difficulty, ticks, runs: commands };
 }
 
 export function* replayCombatInputs(replay) {

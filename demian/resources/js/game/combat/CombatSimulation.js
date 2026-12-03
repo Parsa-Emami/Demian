@@ -1,12 +1,13 @@
 import seededRandom from '../shared/random/seededRandom.js';
 import {
-    ARENA, COMBAT_MOVES, COMBAT_TICK_RATE, DIFFICULTIES, INPUT, isCombatInput,
+    ARENA, COMBAT_RULES_VERSION, COMBAT_TICK_RATE, DIFFICULTIES, INPUT, isCombatInput,
     MAX_COMBAT_TICKS, MAX_ENERGY, MAX_POSTURE, MAX_STAMINA, PLAYER,
 } from './CombatRules.js';
 import { boundX, faceToward, intersectsStrike, separateFighters } from './CombatGeometry.js';
 import { CLOCKWORK_GUARDIAN, stepGuardian } from './ClockworkGuardian.js';
+import { combatPressedAction, combatSkillRules, moveTicks, skillAvailability } from './CombatSkillRegistry.js';
+import { applyStatusEffect, expireStatusEffects, exposedDamage, staminaRecovery } from './CombatStatusEffects.js';
 
-const COMBO = Object.freeze({ light: 'follow-up', 'follow-up': 'finisher' });
 const HIT_CHAIN_TICKS = 55;
 
 export function combatDifficulty(value) {
@@ -14,8 +15,10 @@ export function combatDifficulty(value) {
 }
 
 export default class CombatSimulation {
-    constructor({ seed, difficulty }) {
+    constructor({ seed, difficulty, version = COMBAT_RULES_VERSION }) {
         if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Invalid combat seed');
+        this.rules = combatSkillRules(version);
+        this.version = this.rules.version;
         this.seed = seed;
         this.difficultyId = combatDifficulty(difficulty);
         this.difficulty = DIFFICULTIES[this.difficultyId];
@@ -36,6 +39,13 @@ export default class CombatSimulation {
             phase: 1, posture: 0, staggerUntil: 0, phaseUntil: 0, readyAt: 45,
             lastPattern: null, cooldowns: Object.create(null), attack: null,
         };
+        if (this.rules.charge) {
+            this.player.charge = null;
+            this.player.chargeHeld = false;
+            this.player.skillCooldowns = Object.create(null);
+            this.player.effects = Object.create(null);
+            this.boss.effects = Object.create(null);
+        }
         this.stats = { hits: 0, damageTaken: 0, parries: 0, perfectParries: 0, dodges: 0, combo: 0, maxCombo: 0 };
         this.previous = { playerX: this.player.x, playerY: 0, bossX: this.boss.x };
         this.projectile = null;
@@ -48,12 +58,16 @@ export default class CombatSimulation {
     }
 
     step(mask) {
-        if (!isCombatInput(mask)) throw new RangeError('Invalid combat input');
+        if (!isCombatInput(mask, this.version)) throw new RangeError('Invalid combat input');
         this.events.length = 0;
         if (this.status !== 'playing') return this.events;
         const { player, boss } = this;
 
         this.tick += 1;
+        if (this.rules.charge) {
+            expireStatusEffects(player, this.tick);
+            expireStatusEffects(boss, this.tick);
+        }
         this.previous.playerX = player.x;
         this.previous.playerY = player.y;
         this.previous.bossX = boss.x;
@@ -86,22 +100,22 @@ export default class CombatSimulation {
     stepPlayer(mask) {
         const { player: p, boss, tick } = this;
         const horizontal = Number(Boolean(mask & INPUT.right)) - Number(Boolean(mask & INPUT.left));
-        if (p.attack && tick - p.attack.startedAt >= p.attack.move.windup + p.attack.move.active + p.attack.move.recovery) {
+        if (p.attack && tick - p.attack.startedAt >= moveTicks(p.attack.move)) {
             p.attack = null;
         }
-        const buffered = mask & INPUT.special ? 'special' : mask & INPUT.heavy ? 'heavy' : mask & INPUT.light ? 'light'
-            : mask & INPUT.dodge ? 'dodge' : mask & INPUT.jump ? 'jump' : null;
+        const buffered = combatPressedAction(mask);
         if (buffered) p.buffer = { action: buffered, expiresAt: tick + PLAYER.bufferTicks };
         if (p.buffer?.expiresAt < tick) p.buffer = null;
         if (tick - this.lastHitAt > HIT_CHAIN_TICKS) this.stats.combo = 0;
         const able = tick >= p.hurtUntil && tick >= p.dodgeUntil && tick >= p.landingUntil;
-        if (able && !p.attack) p.facing = horizontal || faceToward(p.x, boss.x, p.facing);
+        if (able && !p.attack && !p.charge) p.facing = horizontal || faceToward(p.x, boss.x, p.facing);
         p.guard = Boolean(mask & (INPUT.guard | INPUT.parry)) && able && !p.attack && p.y === 0;
         if ((mask & INPUT.parry) && p.guard && tick >= p.parryReadyAt) {
             p.parryAt = tick;
             p.parryReadyAt = tick + 25;
         }
-        if (able && p.buffer && !p.guard) this.consumeBufferedAction(horizontal);
+        if (this.rules.charge) this.stepCharge(mask, able);
+        if (able && p.buffer && !p.guard && !p.charge) this.consumeBufferedAction(horizontal);
 
         if (p.y > 0 || p.vy > 0) {
             p.y = Math.max(0, p.y + p.vy);
@@ -117,54 +131,96 @@ export default class CombatSimulation {
         if (tick < p.dodgeUntil) movement = p.dodgeDirection * PLAYER.dodgeSpeed;
         else if (p.attack && tick - p.attack.startedAt < p.attack.move.windup) {
             movement = p.attack.direction * p.attack.move.move;
-        } else if (able && !p.attack && !p.guard) {
+        } else if (able && !p.attack && !p.guard && !p.charge) {
             movement = horizontal * (p.y > 0 ? PLAYER.airSpeed : PLAYER.speed);
         }
         p.x = boundX(p.x + movement, p.halfWidth);
-        if (tick >= p.regenerateAt && !p.attack && !p.guard && tick >= p.dodgeUntil) {
-            p.stamina = Math.min(MAX_STAMINA, p.stamina + 1);
+        if (tick >= p.regenerateAt && !p.attack && !p.guard && !p.charge && tick >= p.dodgeUntil) {
+            p.stamina = Math.min(MAX_STAMINA, p.stamina + staminaRecovery(p, tick));
             if (tick % 2 === 0) p.posture = Math.max(0, p.posture - 1);
         }
         if (!boss.attack && tick % 8 === 0 && tick >= boss.staggerUntil) boss.posture = Math.max(0, boss.posture - 1);
+    }
+
+    stepCharge(mask, able) {
+        const { player: p, tick, rules } = this;
+        const held = Boolean(mask & INPUT.charge);
+        const starting = held && !p.chargeHeld;
+        p.chargeHeld = held;
+        const canCharge = able && !p.attack && !p.guard && p.y === 0 && p.vy === 0 && !p.buffer;
+        if (!p.charge) {
+            if (starting && canCharge && !skillAvailability(p, rules.moves.charged, tick).reason) {
+                p.charge = { startedAt: tick };
+                this.emit('charge-start', p.x);
+            }
+            return;
+        }
+        const elapsed = tick - p.charge.startedAt;
+        const { minimumTicks, maximumTicks } = rules.charge;
+        if (canCharge && (mask & INPUT.chargeRelease) && elapsed >= minimumTicks && elapsed <= maximumTicks) {
+            p.charge = null;
+            this.beginAttack(rules.moves.charged);
+            return;
+        }
+        if (!canCharge || !held || elapsed >= maximumTicks) {
+            p.charge = null;
+            this.emit('charge-cancel', p.x);
+        } else if (elapsed === minimumTicks - 1) {
+            this.emit('charge-ready', p.x);
+        }
     }
 
     consumeBufferedAction(horizontal) {
         const { player: p, tick } = this;
         const { action } = p.buffer;
         if (p.attack) {
-            const next = COMBO[p.attack.move.id];
-            if (action === 'light' && next && tick - p.attack.startedAt >= p.attack.move.cancel) {
-                this.beginAttack(COMBAT_MOVES[next]);
-            }
+            const age = tick - p.attack.startedAt;
+            const cancel = this.rules.cancels[p.attack.move.id]?.find(window =>
+                window.input === action && age >= window.from && age < window.until);
+            if (cancel?.next === 'dodge') this.beginDodge(horizontal);
+            else if (cancel) this.beginAttack(this.rules.moves[cancel.next]);
             return;
         }
         if (action === 'dodge' || action === 'jump') {
             if (p.y > 0 || p.vy > 0) return;
-            if (action === 'dodge') {
-                if (!this.spend(PLAYER.dodgeCost)) return;
-                p.dodgeDirection = horizontal || -p.facing;
-                p.dodgeUntil = tick + PLAYER.dodgeTicks;
-                p.invulnerableUntil = tick + PLAYER.dodgeInvulnerable;
-                this.emit('dodge', p.x);
-            } else {
+            if (action === 'dodge') this.beginDodge(horizontal);
+            else {
                 p.vy = PLAYER.jumpSpeed;
+                p.buffer = null;
                 this.emit('jump', p.x);
             }
-            p.buffer = null;
             return;
         }
         if (p.y > 0 && action !== 'light') return;
         const move = action === 'light'
             ? p.y > 0 ? 'air' : (p.counterUntil > 0 && tick <= p.counterUntil) ? 'counter' : 'light'
             : action;
-        this.beginAttack(COMBAT_MOVES[move]);
+        this.beginAttack(this.rules.moves[move]);
+    }
+
+    beginDodge(horizontal) {
+        const { player: p, tick } = this;
+        if (p.y > 0 || p.vy > 0 || !this.spend(PLAYER.dodgeCost)) return;
+        this.emitCancel(p.attack, 'dodge');
+        p.attack = null;
+        p.buffer = null;
+        p.dodgeDirection = horizontal || -p.facing;
+        p.dodgeUntil = tick + PLAYER.dodgeTicks;
+        p.invulnerableUntil = tick + PLAYER.dodgeInvulnerable;
+        this.emit('dodge', p.x);
+    }
+
+    emitCancel(previous, next) {
+        if (previous && this.rules.charge) this.emit('skill-cancel', this.player.x, { from: previous.move.id, next });
     }
 
     beginAttack(move) {
         const { player: p, tick } = this;
-        const energy = move.energy ?? 0;
-        if (p.energy < energy || !this.spend(move.stamina)) return;
-        p.energy -= energy;
+        if (skillAvailability(p, move, tick).reason) return;
+        this.spend(move.stamina);
+        p.energy -= move.energy ?? 0;
+        if (move.cooldownTicks) p.skillCooldowns[move.id] = tick + move.cooldownTicks;
+        this.emitCancel(p.attack, move.id);
         if (move.id === 'counter') p.counterUntil = 0;
         p.attack = { move, startedAt: tick, direction: p.facing, resolved: false };
         p.buffer = null;
@@ -178,20 +234,37 @@ export default class CombatSimulation {
         const age = tick - startedAt;
         if (age < move.windup || age >= move.windup + move.active) return;
         const low = move.id === 'air' ? Math.max(0, p.y - 62) : p.y + 7;
-        if (age === move.windup) this.emit('slash', p.x, { direction, y: low + move.height / 2, reach: move.reach });
+        if (age === move.windup) this.emit('slash', p.x, { direction, y: low + move.height / 2, reach: move.reach,
+            ...(this.rules.charge ? { move: move.id } : {}) });
         if (tick < boss.phaseUntil || !intersectsStrike(p.x, direction, move.reach, low, low + move.height, boss)) return;
 
         p.attack.resolved = true;
         const vulnerable = tick < boss.staggerUntil;
-        const damage = Math.min(boss.hp, move.damage + (vulnerable ? Math.floor(move.damage / 3) : 0));
+        const baseDamage = move.damage + (vulnerable ? Math.floor(move.damage / 3) : 0);
+        const damage = Math.min(this.phaseDamageLimit(), exposedDamage(boss, baseDamage, tick));
         boss.hp -= damage;
-        p.energy = Math.min(MAX_ENERGY, p.energy + (move.id === 'special' ? 0 : 11));
+        p.energy = Math.min(MAX_ENERGY, p.energy + (move.energyOnHit ?? (move.id === 'special' ? 0 : 11)));
         this.stats.hits++;
         this.lastHitAt = tick;
         this.stats.combo++;
         this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
         this.emit('boss-hit', boss.x, { damage });
         if (!vulnerable) this.damageBossPosture(move.posture);
+        if (move.effectOnHit && boss.hp > 0 && (this.rules.effects[move.effectOnHit].target === 'player'
+            || this.phaseDamageLimit() > 0)) this.grantEffect(move.effectOnHit);
+    }
+
+    phaseDamageLimit() {
+        const threshold = this.rules.charge ? (CLOCKWORK_GUARDIAN.thresholds[this.boss.phase - 1] ?? 0) : 0;
+        const floor = Math.floor(this.difficulty.bossHealth * threshold / 100);
+        return Math.max(0, this.boss.hp - floor);
+    }
+
+    grantEffect(id) {
+        const effect = this.rules.effects[id];
+        const target = this[effect.target];
+        const expiresAt = applyStatusEffect(target, effect, this.tick);
+        this.emit('status-applied', target.x, { target: effect.target, effect: id, expiresAt });
     }
 
     damageBossPosture(amount) {
@@ -224,6 +297,7 @@ export default class CombatSimulation {
         boss.phaseUntil = tick + 72;
         boss.readyAt = boss.phaseUntil;
         boss.staggerUntil = 0;
+        if (this.rules.charge) boss.effects = Object.create(null);
         this.emit('phase', boss.x, { phase: boss.phase });
     }
 
@@ -295,10 +369,15 @@ export default class CombatSimulation {
             p.regenerateAt = tick + 45;
             p.hurtUntil = tick + PLAYER.guardBreakTicks;
             this.emit('guard-break', p.x);
+            if (this.rules.guardBreakEffect) this.grantEffect(this.rules.guardBreakEffect);
         } else {
             p.hurtUntil = Math.max(p.hurtUntil, tick + PLAYER.hurtTicks);
         }
         p.guard = false;
+        if (this.rules.charge && (p.attack || p.charge)) {
+            this.emit('skill-interrupt', p.x, { move: p.attack?.move.id ?? 'charged' });
+            p.charge = null;
+        }
         p.attack = null;
         p.buffer = null;
         const damage = Math.min(p.hp, Math.ceil(pattern.damage * this.difficulty.damagePercent / 100));

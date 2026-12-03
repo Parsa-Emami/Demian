@@ -1,0 +1,125 @@
+{
+  "status": "passed",
+  "release": "a978089065f6f6dd",
+  "physicalDeviceMeasured": false,
+  "screens": [
+    {
+      "viewport": "1440×900",
+      "kind": "desktop/software Chromium",
+      "finish": {
+        "status": "win",
+        "tick": 851,
+        "seconds": 14.2,
+        "phase": 3,
+        "playerHp": 76,
+        "bossHp": 0,
+        "rating": "A",
+        "score": 4733,
+        "hits": 9,
+        "damageTaken": 24,
+        "parries": 1,
+        "perfectParries": 1,
+        "dodges": 0,
+        "combo": 1,
+        "maxCombo": 2
+      },
+      "characterArt": {
+        "character": "arsal",
+        "profile": "lite",
+        "direction": "right",
+        "clip": "ready"
+      },
+      "bothFacings": true,
+      "replayExact": true,
+      "closedNetworkPractice": true,
+      "pauseAndRetry": true,
+      "inputCharge": [
+        "keyboard",
+        "simulated standard gamepad"
+      ],
+      "advancedReplay": {
+        "result": {
+          "status": "win",
+          "tick": 895,
+          "seconds": 14.9,
+          "phase": 3,
+          "playerHp": 100,
+          "bossHp": 0,
+          "rating": "S",
+          "score": 4875,
+          "hits": 8,
+          "damageTaken": 0,
+          "parries": 4,
+          "perfectParries": 4,
+          "dodges": 0,
+          "combo": 1,
+          "maxCombo": 2
+        },
+        "version": "clockwork-practice-v2",
+        "skills": [
+          "heavy",
+          "charged",
+          "special",
+          "ultimate"
+        ],
+        "artwork": [
+          "heavy",
+          "charged",
+          "special",
+          "ultimate"
+        ],
+        "effects": [
+          "exposed",
+          "focus"
+        ]
+      },
+      "legacyReplay": {
+        "result": {
+          "status": "loss",
+          "tick": 690,
+          "seconds": 11.5,
+          "phase": 1,
+          "playerHp": 0,
+          "bossHp": 210,
+          "rating": "—",
+          "score": 0,
+          "hits": 0,
+          "damageTaken": 100,
+          "parries": 0,
+          "perfectParries": 0,
+          "dodges": 0,
+          "combo": 0,
+          "maxCombo": 0
+        },
+        "version": "clockwork-practice-v1",
+        "skills": [],
+        "artwork": [],
+        "effects": []
+      },
+      "worldReturn": {
+        "entranceZ": -8.120050827025391,
+        "restoration": -8.167296369435599
+      }
+    },
+    {
+      "viewport": "390×844 → 844×390",
+      "kind": "emulated Android-sized Chromium/software",
+      "characterArt": {
+        "character": "darya",
+        "profile": "runtime",
+        "direction": "right",
+        "clip": "ready"
+      },
+      "simultaneousTouch": true,
+      "touchCancellation": true,
+      "defeat": true,
+      "offlineReload": true,
+      "cancelledChargeSpentNothing": true,
+      "offlineCharge": true,
+      "offlineVariant": "lite"
+    }
+  ],
+  "optionalPackBytes": 1192703,
+  "previewOnly": true,
+  "browser": "151.0.7922.34"
+}
