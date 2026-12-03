@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { OFFLINE_GAME_IDS } from './offline_pack_manifest.mjs';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 
 export function validatePwaRelease(release) {
     const root = resolve(release);
@@ -33,11 +33,12 @@ export function validatePwaRelease(release) {
     if (!offline.includes('دمیان فعلاً آفلاین است')) failures.push('Offline explanation missing');
     try {
         const packs = JSON.parse(packJson);
+        const gameIds = offlineGameIds(JSON.parse(read('build/manifest.json')));
         const version = /const RELEASE_ID = '([a-f0-9]{16})'/.exec(sw)?.[1];
         if (!version || packs.release !== version || packs.schema !== 1 ||
             !Array.isArray(packs.core) || !Array.isArray(packs.games) ||
-            packs.games.length !== OFFLINE_GAME_IDS.length ||
-            new Set(packs.games.map(game => game?.id)).size !== OFFLINE_GAME_IDS.length ||
+            packs.games.length !== gameIds.length ||
+            new Set(packs.games.map(game => game?.id)).size !== gameIds.length ||
             packs.maxPackBytes > 96 * 1048576) {
             failures.push('Offline packs do not match the current bounded PWA release');
         } else {
@@ -57,7 +58,7 @@ export function validatePwaRelease(release) {
                 }
             }
             for (const game of packs.games) {
-                if (!OFFLINE_GAME_IDS.includes(game.id) ||
+                if (!gameIds.includes(game.id) ||
                     game.totalBytes !== packs.coreBytes + game.bytes ||
                     game.totalBytes > packs.maxPackBytes) {
                     failures.push('Invalid offline game budget: ' + game.id);

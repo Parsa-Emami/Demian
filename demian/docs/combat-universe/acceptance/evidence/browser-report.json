@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "release": "7ea13914b24aa6f0",
+  "physicalDeviceMeasured": false,
+  "screens": [
+    {
+      "viewport": "1440×900",
+      "kind": "desktop/software Chromium",
+      "finish": {
+        "status": "win",
+        "tick": 707,
+        "seconds": 11.8,
+        "phase": 3,
+        "playerHp": 88,
+        "bossHp": 0,
+        "rating": "A",
+        "score": 4955,
+        "hits": 7,
+        "damageTaken": 12,
+        "parries": 2,
+        "perfectParries": 2,
+        "dodges": 0,
+        "combo": 1,
+        "maxCombo": 1
+      },
+      "replayExact": true,
+      "closedNetworkPractice": true,
+      "pauseAndRetry": true,
+      "worldReturn": {
+        "entranceZ": -8.120050827025391,
+        "restoration": -8.167296369435599
+      }
+    },
+    {
+      "viewport": "390×844 → 844×390",
+      "kind": "emulated Android-sized Chromium/software",
+      "touchCancellation": true,
+      "defeat": true,
+      "offlineReload": true,
+      "avatar": "darya"
+    }
+  ],
+  "optionalPackBytes": 223058,
+  "previewOnly": true,
+  "browser": "158.0.8127.0"
+}

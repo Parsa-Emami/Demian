@@ -9,6 +9,7 @@ import { renderStaticTemplate } from './static_template.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
 import { RETAINED_CHARACTER_ASSETS, shouldExportAsset } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
+import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
 import { exportHeliaPagesPreview } from './export_helia_pages_preview.mjs';
@@ -38,7 +39,7 @@ rmSync(join(out, 'assets'), { recursive: true, force: true });
 // Keep source art and historical sprite packs in Git, never in the deploy artifact.
 const sourceAssets = join(root, 'public/assets');
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
-    filter: source => shouldExportAsset(sourceAssets, source) });
+    filter: source => shouldExportAsset(sourceAssets, source, { combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]) }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters', slug), { recursive: true, force: true });
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });

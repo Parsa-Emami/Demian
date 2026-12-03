@@ -18,12 +18,14 @@ export default class ResultsScreen extends BaseScreen {
         this.scoreLabel = this.element.querySelector('[data-results-score-label]');
         this.stats = this.element.querySelector('[data-results-stats]');
         this.replayButton = this.element.querySelector('[data-results-replay]');
+        this.returnToWorld = this.element.querySelector('[data-results-return-to-world]');
         this.payload = null;
         this.ranking = this.element.querySelector('[data-results-ranking]');
         this.retryRanking = this.element.querySelector('[data-results-ranking-retry]');
         this.learningTip = this.element.querySelector('[data-results-learning-tip]');
         this.recordNote = this.element.querySelector('[data-results-record-note]');
         this.rewardNote = this.element.querySelector('[data-results-reward-note]');
+        this.rankedLinks = this.element.querySelectorAll?.('[data-shell-action="leaderboard"], [data-shell-action="rewards"]') ?? [];
     }
 
     async beforeOpen(payload) {
@@ -31,6 +33,10 @@ export default class ResultsScreen extends BaseScreen {
         payload = this.payload;
         const current = this.payload;
         this.renderRanking({ status: payload.ranking ? 'pending' : 'unknown' });
+        const practice = payload.practiceOnly === true;
+        if (this.recordNote) this.recordNote.hidden = practice;
+        if (this.rewardNote) this.rewardNote.hidden = practice;
+        for (const link of this.rankedLinks) link.hidden = practice;
         // Pending verification is not a rejection. Say that a check is under
         // way until the exact response for this result has been resolved.
         if (payload.ranking && this.ranking) this.ranking.textContent = 'در حال بررسی رکورد…';
@@ -62,6 +68,7 @@ export default class ResultsScreen extends BaseScreen {
         if (this.score) this.score.textContent = record
             ? formatGameRecord(payload.gameId, record) : resultValue(payload.score, resultDigits);
         this.renderStats(payload.stats ?? {});
+        if (this.returnToWorld) this.returnToWorld.hidden = payload.returnToWorld !== true;
         if (this.replayButton) {
             this.replayButton.hidden = !payload.replay;
         }

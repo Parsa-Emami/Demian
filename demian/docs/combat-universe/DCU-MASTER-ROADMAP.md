@@ -1,0 +1,95 @@
+# نقشهٔ اجرایی Demian Combat Universe
+
+[ممیزی مبنا](DCU-REPOSITORY-READINESS-AUDIT.md) · [تحقیق](research/DCU-WORLD-CLASS-RD.md) · [معماری](architecture/DCU-ARCHITECTURE.md) · [استاندارد رزمی کاراکتر](../character-standards/DCS-V16-C-ULTIMATE-COMBAT-MASTER-PROMPT.md) · [شواهد و پذیرش](acceptance/DCU-PREVIEW-ACCEPTANCE.md)
+
+هر شماره وضعیت همان مرحله را ثبت می‌کند. TESTED یعنی شواهد آزمونِ پیاده‌سازی فعلی در دسترس است. علامت BLOCKED یعنی پذیرش مرحله به یک پیش‌نیاز مشخص وابسته است. هدف تمام ۱۵ بازی و ۱۰ باس حفظ شده است. مرحله‌های وابسته پس از پذیرش هنر، کنترل و قابلیت بازی Guardian وارد توسعهٔ گسترده می‌شوند.
+
+| مرحله | خروجی | پیش‌نیاز | وضعیت |
+| --- | --- | --- | --- |
+| DCU-01 | ممیزی مخزن، Git، جریان اجرا، بسته و عملیات | — | ACCEPTED |
+| DCU-02 | تحقیق ۲۰ مرجع و تصمیم‌های قابل انتقال | 01 | IMPLEMENTED |
+| DCU-03 | ADRها، طرح تجربه، مرز شبیه‌سازی، ماتریس شواهد | 01، 02 | IMPLEMENTED |
+| DCU-04 | فرمان، رویداد، وضعیت و نتیجهٔ دامنه | 03 | TESTED |
+| DCU-05 | شبیه‌سازی ثابت و seedدار در چرخهٔ اصلی | 04 | TESTED |
+| DCU-06 | جعبهٔ برخورد، جداسازی بدن، زمین و برخورد پرتابه | 05 | TESTED |
+| DCU-07 | حرکت، گارد، ضربه، بازیابی، وضعیت پایانی | 06 | TESTED |
+| DCU-08 | استاندارد تکمیلی DCS-V16-C با حفظ DCS-V16 | 01 | IMPLEMENTED |
+| DCU-09 | کلیپ‌های رزمی پذیرفته‌شدهٔ کاراکتر مرجع زن و مرد | 08 | BLOCKED |
+| DCU-10 | ضربهٔ سبک زنجیره‌ای، سنگین، هوایی، ویژه، ضدحمله | 04، 07 | TESTED |
+| DCU-11 | جاخالی، گارد و دفع دقیق و معمولی | 06، 07 | TESTED |
+| DCU-12 | جان، فشار، توان، انرژی و بازیابی | 04، 07 | TESTED |
+| DCU-13 | مهارت نسخه‌دار و سیستم عارضه و cooldown گسترده | 10، 12 | IN_PROGRESS |
+| DCU-14 | انتخاب وزن‌دار با مرحله، فاصله و تاریخچه | 04، 07 | TESTED |
+| DCU-15 | چهار الگوی Guardian با زمان‌بندی و پاسخ | 11، 14 | TESTED |
+| DCU-16 | بازخورد تصویری و صوتی، کاهش حرکت | 12، 15 | TESTED |
+| DCU-17 | Guardian سه‌مرحله‌ای، اطلس و میدان اختصاصی | 09، 10–16 | BLOCKED |
+| DCU-18 | Boss Arena، آموزش، انتخاب باس، Ranked و چالش‌ها | 17، 40 | BLOCKED |
+| DCU-19 | تولید و پذیرش ده باس دمیان | 17 | NOT_STARTED |
+| DCU-20 | Boss Rush و زنجیرهٔ باس‌ها | 18، 19 | NOT_STARTED |
+| DCU-21 | Perfect Blade و آزمون دفع زنجیره‌ای | 11، 17 | NOT_STARTED |
+| DCU-22 | موتور نوبتی واکنشی و ترتیب کنش‌ها | 04، 17 | NOT_STARTED |
+| DCU-23 | Echo Expedition، گروه، AP، شکست و قصد دشمن | 22 | NOT_STARTED |
+| DCU-24 | موتور پلتفرمر با سکو، اتاق و حرکت هوایی | 06، 17 | NOT_STARTED |
+| DCU-25 | Shadow Descent، سه محیط و پیوند اتاق‌ها | 24 | NOT_STARTED |
+| DCU-26 | Nightmare Arena، موج دشمن و ارتقای موقت | 18، 19 | NOT_STARTED |
+| DCU-27 | Crimson Duel، حالت مبارزه و چند دور | 17، 19 | NOT_STARTED |
+| DCU-28 | Titan Hunt، نقطهٔ ضعیف و پنجرهٔ حل | 19 | NOT_STARTED |
+| DCU-29 | Shadow Trials، زمان‌سنجی اتاق و Retry | 24 | NOT_STARTED |
+| DCU-30 | Last Stand، بقا و تعامل ارتقاها | 26 | NOT_STARTED |
+| DCU-31 | Dead Café، انتخاب رویه‌ای اتاق و ریسک | 26، 30 | NOT_STARTED |
+| DCU-32 | Bullet Abyss، آرایش پرتابه و بار پردازش | 15، 26 | NOT_STARTED |
+| DCU-33 | Soul Trials، نبرد توان‌محور و checkpoint | 17، 24 | NOT_STARTED |
+| DCU-34 | Phantom Tower، مسیر عمودی و باس طبقات | 24، 25 | NOT_STARTED |
+| DCU-35 | Colosseum، براکت برابر و قهرمان | 19، 27، 41 | NOT_STARTED |
+| DCU-36 | مهاجرت هنر رزمی همهٔ کاراکترهای فعال | 09، 17 | NOT_STARTED |
+| DCU-37 | هاب مبارزه، ناوبری، تنظیمات و آمار کامل | 18، 36 | IN_PROGRESS |
+| DCU-38 | ورود از Open World و بازگشت از طریق ذخیرهٔ امن | 37 | TESTED |
+| DCU-39 | بازپخش نسخهٔ تمرینی و لایهٔ سازگاری آینده | 05، 10 | TESTED |
+| DCU-40 | بازسازی Ranked در سرور و محدودیت منابع | 17، 39 | NOT_STARTED |
+| DCU-41 | رتبه‌بندی معتبر با Tie-Break و مهلت نشست | 40 | NOT_STARTED |
+| DCU-42 | ده گونهٔ رقابت هفتگی و چرخش | 41 | NOT_STARTED |
+| DCU-43 | جایزهٔ idempotent، تراکنشی و دارای مجوز | 42، #117 | NOT_STARTED |
+| DCU-44 | تنظیم موبایل، PWA و تست دستگاه | 17، 37 | IN_PROGRESS |
+| DCU-45 | دسترس‌پذیری بازی‌ها، کاهش حرکت و کنترل | 37، 44 | IN_PROGRESS |
+| DCU-46 | توازن و شاخص‌های Difficulty در پلی‌تست | 17–35 | NOT_STARTED |
+| DCU-47 | پذیرش امنیتی و کنترل مرز مالی | 40، 43 | NOT_STARTED |
+| DCU-48 | پذیرش عملکرد دستگاه‌ها و بار ۵۰ و ۱۰۰ نشست | 44، 46 | NOT_STARTED |
+| DCU-49 | رگرسیون تصویری و رفتاری همهٔ بازی‌ها | 36، 38، 45–48 | NOT_STARTED |
+| DCU-50 | ممیزی مستقل، شواهد استقرار و مجوز انتشار | 49 | BLOCKED |
+
+ردیف‌های TESTED نسبت به قرارداد میدان تمرینی‌اند. برای نمونه بخش فیزیک در DCU-06، هندسهٔ محلی میدان را دارد و پلتفرم‌های چندسطحی در DCU-24 دنبال می‌شوند. DCU-17 کد قابل بازی، باس و محیط اولیه دارد. پذیرش رسمی آن منتظر DCU-09 و شواهد تست واقعی است.
+
+## ۱۰ باس هدف
+
+| باس | مکانیک محوری | شمار مرحله و سختی هدف | وضعیت |
+| --- | --- | --- | --- |
+| The Hollow Barista | ضربهٔ نزدیک و موج | ۲ · ۴ | NOT_STARTED |
+| Clockwork Guardian | وزن، ریتم و دفع | ۳ · ۵ | TESTED · candidate |
+| Crimson Duchess | سرعت و تغییر فاصله | ۳ · ۶ | NOT_STARTED |
+| Glass Phantom | خطای دید و موقعیت | ۳ · ۶ | NOT_STARTED |
+| Iron Waiter | شکستن گارد | ۳ · ۷ | NOT_STARTED |
+| Frost Monarch | کنترل ناحیه | ۳ · ۷ | NOT_STARTED |
+| Dream Weaver | تغییر الگو | ۴ · ۸ | NOT_STARTED |
+| Twin Shadows | هماهنگی دو دشمن | ۳ · ۸٫۵ | NOT_STARTED |
+| Eclipse Dragon | پرواز و خطر محیطی | ۴ · ۹ | NOT_STARTED |
+| The Final Echo | ترکیب مکانیک‌ها | ۵ · ۱۰ | NOT_STARTED |
+
+## ۱۵ بازی هدف
+
+| بازی | قرارداد هسته | وضعیت |
+| --- | --- | --- |
+| Boss Arena | نبرد سه‌مرحله‌ای تمرینی، سه سختی، آواتار و بازپخش. گسترش به ده باس و Ranked | TESTED · preview |
+| Boss Rush | نبردهای دنباله‌دار، بازیابی محدود و قوانین ماراتن | NOT_STARTED |
+| Shadow Descent | سه محیط، شش دشمن، سه باس و اتاق‌های متصل | NOT_STARTED |
+| Echo Expedition | ترتیب نوبت، گروه، AP و دفاع واکنشی | NOT_STARTED |
+| Perfect Blade | حفظ زنجیرهٔ دفاع و ضدحمله | NOT_STARTED |
+| Nightmare Arena | موج عادی، Elite و باس، ارتقای موقت | NOT_STARTED |
+| Crimson Duel | دوئل چنددوره‌ای و انتخاب stance | NOT_STARTED |
+| Titan Hunt | الگوی نقطهٔ ضعیف و تعامل محیطی | NOT_STARTED |
+| Shadow Trials | اتاق کوتاه، زمان‌سنجی و Perfect Clear | NOT_STARTED |
+| Last Stand | بقای پیوسته، ارتقا و افزایش موج | NOT_STARTED |
+| Dead Café | مسیر روگ‌لایت، ریسک و جایزه و سلاح | NOT_STARTED |
+| Bullet Abyss | آرایش پرتابه، جاخالی و الگوی باس | NOT_STARTED |
+| Soul Trials | توان، بازیابی، درمان محدود و checkpoint | NOT_STARTED |
+| Phantom Tower | حرکت عمودی، خطر طبقات و باس | NOT_STARTED |
+| Demian Colosseum | براکت هوش مصنوعی، تیپ‌های رقیب و قهرمان | NOT_STARTED |

@@ -5,6 +5,7 @@ import CameraController from '../../core/CameraController.js';
 import CharacterRepository from '../../data/CharacterRepository.js';
 import CharacterManager from '../../managers/CharacterManager.js';
 import ArcadeWorld from '../../world/ArcadeWorld.js';
+import { BOSS_ARENA_ID } from '../../combat/CombatPreview.js';
 import { findGameCatalogEntry } from '../../catalog/GameCatalog.js';
 import InteractionPrompt from '../../shared/interaction/ui/InteractionPrompt.js';
 import { COLLISION_LAYERS } from '../../shared/collision/CollisionLayers.js';
@@ -88,7 +89,7 @@ export default class OpenWorldGame extends BaseGame {
         return this.manifest;
     }
 
-    async enter(context) {
+    async enter(context, params = {}) {
         this.context = context;
         // Begin remote roster discovery while creating collision, navigation
         // and the initial render. On GitHub Pages this is resolved locally.
@@ -152,6 +153,7 @@ export default class OpenWorldGame extends BaseGame {
             preferredSlug, rosterPromise, initialVariant: 'lite',
         });
         this.characterManager.setPosition(this.manifest.spawn);
+        if (params.source === 'combat-return') await this.restoreSession({ keepCharacter: true });
         this.registerWorldInteractions();
         this.mountUi();
         this.routeChallenge = new RankedRouteChallenge({
@@ -284,6 +286,12 @@ export default class OpenWorldGame extends BaseGame {
                         this.context.app.shell.toast('هم‌اکنون در Open World هستی.', 'success');
                         return true;
                     }
+                    if (game.id === BOSS_ARENA_ID) {
+                        if (this.worldChallengeLocked()) return false;
+                        this.savePoints.save({ reason: 'combat-entrance' });
+                        await this.context.app.launchGame(game.id, { source: 'combat-entrance', cabinetId: cabinet.id });
+                        return true;
+                    }
                     await this.context.app.launchGame(game.id, { source: 'arcade-cabinet', cabinetId: cabinet.id });
                     return true;
                 },
@@ -375,7 +383,7 @@ export default class OpenWorldGame extends BaseGame {
         };
     }
 
-    async restoreSession() {
+    async restoreSession({ keepCharacter = false } = {}) {
         if (this.sessionRestored) return;
         this.sessionRestored = true;
         const state = this.savePoints.restore();
@@ -384,7 +392,7 @@ export default class OpenWorldGame extends BaseGame {
             this.characterManager.setPosition(this.manifest.spawn);
             return;
         }
-        if (state.characterId && this.characterManager.characters.some((record) => String(record.id) === String(state.characterId))) {
+        if (!keepCharacter && state.characterId && this.characterManager.characters.some((record) => String(record.id) === String(state.characterId))) {
             await this.characterManager.select(state.characterId).catch(() => undefined);
         }
         const { legacyLayout, requested } = cafeRestorePlan(state, this.manifest);

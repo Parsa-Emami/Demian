@@ -11,6 +11,7 @@ export const CONTROL_LAYOUTS = Object.freeze({
     CAFE_DRIFT: Object.freeze({ id: 'none', joystick: false }),
     COFFEE_CRASH: Object.freeze({ id: 'none', joystick: false }),
     CAFE_CRITTERS: Object.freeze({ id: 'none', joystick: false }),
+    BOSS_ARENA: Object.freeze({ id: 'boss-arena', joystick: false }),
     DINO_RUN: Object.freeze({ id: 'dino-run', joystick: false }),
     TETRIS: Object.freeze({ id: 'tetris', joystick: false }),
 });

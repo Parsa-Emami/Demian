@@ -5,6 +5,9 @@ import { createHash } from 'node:crypto';
 import {
     BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
+import {
+    BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
+} from '../resources/js/game/combat/CombatPreview.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 
 export const OFFLINE_GAME_IDS = Object.freeze([
@@ -39,16 +42,28 @@ const GAME_STYLES = Object.freeze({
     'cafe-drift': [], // Already statically owned by the lazy CafeDriftGame chunk.
 });
 
+export function offlineGameIds(viteManifest) {
+    return viteManifest?.[BOSS_ARENA_MODULE]
+        ? [...OFFLINE_GAME_IDS, BOSS_ARENA_ID] : OFFLINE_GAME_IDS;
+}
+
 export function splitOfflineModules(viteManifest = {}) {
     const core = new Set();
-    const games = Object.fromEntries(OFFLINE_GAME_IDS.map(id => [id, new Set()]));
+    const ids = offlineGameIds(viteManifest);
+    const games = Object.fromEntries(ids.map(id => [id, new Set()]));
     const entryKey = 'resources/js/app.js';
     const entry = viteManifest[entryKey];
     if (!entry) return { core: [], games: Object.fromEntries(
         OFFLINE_GAME_IDS.map(id => [id, []])) };
-    const gameKeys = new Set(Object.values(GAME_MODULES).map(path =>
-        'resources/js/game/games/' + path));
-    const gameStyleKeys = new Set(Object.values(GAME_STYLES).flat());
+    const modules = Object.fromEntries(Object.entries(GAME_MODULES).map(([id, path]) =>
+        [id, 'resources/js/game/games/' + path]));
+    const styles = { ...GAME_STYLES };
+    if (viteManifest[BOSS_ARENA_MODULE]) {
+        modules[BOSS_ARENA_ID] = BOSS_ARENA_MODULE;
+        styles[BOSS_ARENA_ID] = ['resources/css/boss-arena.css'];
+    }
+    const gameKeys = new Set(Object.values(modules));
+    const gameStyleKeys = new Set(Object.values(styles).flat());
     const follow = (key, into, includeDynamic, seen = new Set()) => {
         if (seen.has(key)) return;
         seen.add(key);
@@ -74,19 +89,18 @@ export function splitOfflineModules(viteManifest = {}) {
             follow(dynamic, core, true);
         }
     }
-    for (const [id, module] of Object.entries(GAME_MODULES)) {
-        const key = 'resources/js/game/games/' + module;
+    for (const [id, key] of Object.entries(modules)) {
         if (!viteManifest[key]) throw new Error('Missing offline game chunk: ' + key);
         follow(key, games[id], true);
         // Traverse style dependencies only for this game. The build validator
         // separately enforces that every requested style exists in the release.
-        for (const style of GAME_STYLES[id] ?? []) {
+        for (const style of styles[id] ?? []) {
             if (viteManifest[style]) follow(style, games[id], true);
         }
         for (const path of core) games[id].delete(path);
     }
     return { core: [...core], games: Object.fromEntries(
-        OFFLINE_GAME_IDS.map(id => [id, [...games[id]]])) };
+        ids.map(id => [id, [...games[id]]])) };
 }
 
 export function buildOfflinePackManifest({ release, entry, releaseId, viteManifest = null } = {}) {
@@ -168,9 +182,10 @@ export function buildOfflinePackManifest({ release, entry, releaseId, viteManife
         'cafe-critters': [...smallTiles, 'assets/companions/pishi/portrait.webp'],
         'coffee-crash': ['assets/environments/demian-fbx/floorplan.webp'],
         'cafe-drift': [],
+        [BOSS_ARENA_ID]: Object.values(BOSS_ARENA_ART),
     };
     const coreBytes = core.reduce((sum, asset) => sum + asset.bytes, 0);
-    const games = OFFLINE_GAME_IDS.map(id => {
+    const games = Object.keys(chunks.games).map(id => {
         const files = unique([...extras[id], ...chunks.games[id]]);
         const bytes = files.reduce((sum, asset) => sum + asset.bytes, 0);
         if (coreBytes + bytes > OFFLINE_MAX_PACK_BYTES) {

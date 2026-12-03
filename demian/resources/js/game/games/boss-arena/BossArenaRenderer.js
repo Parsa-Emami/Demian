@@ -1,0 +1,205 @@
+import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
+import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
+import { ARENA } from '../../combat/CombatRules.js';
+
+const IMPACT_COLORS = Object.freeze({
+    'boss-hit': '#ffd08a', 'player-hit': '#ff978b', parry: '#a2f6d0', 'perfect-parry': '#fff3a7',
+    block: '#c4e7fc', evade: '#84d9ed', 'guard-break': '#ffa773', stagger: '#ffcb81', phase: '#97e8ff',
+});
+const lerp = (a, b, t) => a + (b - a) * t;
+const FA_DIGITS = new Intl.NumberFormat('fa-IR');
+
+export function guardianPose(model) {
+    const { boss, tick } = model;
+    if (boss.hp === 0) return 'defeat';
+    if (tick < boss.staggerUntil) return 'stagger';
+    if (tick < boss.phaseUntil) return 'slam-windup';
+    if (!boss.attack) return boss.x === model.previous.bossX ? 'idle' : 'travel';
+    const { pattern, windup, startedAt } = boss.attack;
+    const age = tick - startedAt;
+    if (age < windup) return pattern.pose + '-windup';
+    if (age < windup + pattern.active) return pattern.pose + '-active';
+    return 'recovery';
+}
+
+export default class BossArenaRenderer {
+    constructor(surface, art) {
+        this.surface = surface;
+        this.art = art;
+        this.effects = [];
+        this.shake = null;
+    }
+
+    resize() {
+        this.surface.resizeSmooth();
+    }
+
+    reset() {
+        this.effects.length = 0;
+        this.shake = null;
+    }
+
+    addEvents(events, reducedMotion) {
+        for (const event of events) {
+            if (event.type === 'slash' || Object.hasOwn(IMPACT_COLORS, event.type)) {
+                if (this.effects.length === 16) this.effects.shift();
+                this.effects.push(event);
+            }
+            if (!reducedMotion && ['boss-hit', 'player-hit', 'perfect-parry', 'guard-break'].includes(event.type)) {
+                this.shake = event;
+            }
+        }
+    }
+
+    render(model, avatar, alpha, reducedMotion) {
+        const { surface } = this;
+        const ctx = surface.beginFrame('#090e14');
+        const { width, height } = surface.logicalDimensions();
+        const scale = Math.min(width / ARENA.width, height / 304);
+        const stageWidth = ARENA.width * scale;
+        const portrait = width / height < .95;
+        const compact = surface.size.height <= 480;
+        const floor = height * (portrait ? .65 : compact ? .67 : .77);
+        const stageHeight = portrait ? height * .86 : stageWidth * 2 / 3;
+        const backdropWidth = stageHeight * 1.5;
+        const stageLeft = (width - stageWidth) / 2;
+        const backdropLeft = (width - backdropWidth) / 2;
+        ctx.drawImage(this.art.background, backdropLeft, floor - stageHeight * .755, backdropWidth, stageHeight);
+        const edge = ctx.createLinearGradient(0, floor - stageHeight * .75, 0, floor + 85 * scale);
+        edge.addColorStop(0, '#0a0f17a8');
+        edge.addColorStop(.4, '#0915200c');
+        edge.addColorStop(1, '#04080dd4');
+        ctx.fillStyle = edge;
+        ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
+
+        const clock = model.tick + alpha;
+        const shakeAge = this.shake ? clock - this.shake.tick : 100;
+        const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
+        const playerX = lerp(model.previous.playerX, model.player.x, alpha);
+        const playerY = lerp(model.previous.playerY, model.player.y, alpha);
+        const bossX = lerp(model.previous.bossX, model.boss.x, alpha);
+        ctx.save();
+        ctx.translate(stageLeft + shake * scale, floor);
+        ctx.scale(scale, scale);
+
+        this.drawTelegraph(ctx, model, clock, reducedMotion);
+        this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
+        this.drawShadow(ctx, bossX, 57);
+        this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha);
+        this.drawBoss(ctx, model, bossX);
+        this.drawProjectile(ctx, model);
+        this.drawEffects(ctx, clock, reducedMotion);
+        ctx.restore();
+        surface.present();
+    }
+
+    drawShadow(ctx, x, radius) {
+        ctx.fillStyle = '#01040b9a';
+        ctx.beginPath();
+        ctx.ellipse(x, 1, radius, radius / 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    drawPlayer(ctx, model, avatar, x, y, alpha) {
+        const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];
+        if (!frame) return;
+        const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .82 });
+        const size = model.player.bodyHeight / ratio;
+        const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
+        ctx.save();
+        ctx.translate(x, -y);
+        ctx.imageSmoothingEnabled = false;
+        drawCharacterFrame(ctx, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
+        if (model.player.guard) {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = model.tick - model.player.parryAt < model.difficulty.parryTicks ? '#f5e5ad' : '#92c8e1';
+            ctx.beginPath();
+            const facing = model.player.facing;
+            ctx.ellipse(facing * 12, -28, 17, 26, 0, facing > 0 ? -1.25 : 1.9, facing > 0 ? 1.25 : 4.4);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    drawBoss(ctx, model, x) {
+        const frame = this.art.atlas.frames[guardianPose(model)];
+        const [px, py] = this.art.atlas.anchor;
+        ctx.save();
+        ctx.translate(x, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.scale(model.boss.facing === 1 ? -1 : 1, 1);
+        ctx.drawImage(this.art.sprites, frame.x, frame.y, frame.w, frame.h, -px, -py, frame.w, frame.h);
+        ctx.restore();
+    }
+
+    drawTelegraph(ctx, model, clock, reducedMotion) {
+        const attack = model.boss.attack;
+        if (!attack) return;
+        const { pattern, origin, direction, windup, startedAt } = attack;
+        const age = clock - startedAt;
+        if (age >= windup + pattern.active || (age >= windup && attack.resolved)) return;
+        const end = pattern.projectileSpeed ? (direction > 0 ? ARENA.right : ARENA.left)
+            : origin + direction * (pattern.reach + (pattern.travel ?? 0));
+        const start = Math.max(ARENA.left, Math.min(origin, end));
+        const width = Math.min(ARENA.right, Math.max(origin, end)) - start;
+        if (width <= 0) return;
+        const progress = Math.max(0, Math.min(1, age / windup));
+        const color = pattern.blockable ? '#ffd092' : '#ff8d97';
+        ctx.save();
+        ctx.globalAlpha = age >= windup ? .65 : reducedMotion ? .33 : .20 + progress * .23;
+        ctx.fillStyle = color;
+        ctx.fillRect(start, -pattern.height, width, pattern.height);
+        ctx.globalAlpha = .93;
+        ctx.strokeStyle = color;
+        ctx.setLineDash(pattern.blockable ? [8, 6] : [3, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(start, -pattern.height, width, pattern.height);
+        ctx.setLineDash([]);
+        ctx.fillRect(direction > 0 ? start : start + width * (1 - progress), 2, width * progress, 3);
+        ctx.restore();
+    }
+
+    drawProjectile(ctx, model) {
+        if (!model.projectile) return;
+        const { x, direction } = model.projectile;
+        ctx.fillStyle = '#cf7d54';
+        ctx.fillRect(x - direction * 17 - 5, -31, 12, 9);
+        ctx.fillStyle = '#fff1b1';
+        ctx.fillRect(x - 9, -38, 18, 24);
+        ctx.strokeStyle = '#f69963';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x - 9, -38, 18, 24);
+    }
+
+    drawEffects(ctx, clock, reducedMotion) {
+        while (this.effects.length && clock - this.effects[0].tick > 30) this.effects.shift();
+        for (const effect of this.effects) {
+            const age = Math.max(0, clock - effect.tick);
+            if (effect.type === 'slash') {
+                if (age > 8) continue;
+                ctx.globalAlpha = .9 * (1 - age / 10);
+                ctx.strokeStyle = '#f7dda4';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(effect.x + effect.direction * effect.reach * .45, -effect.y,
+                    effect.reach * .42, 16, -effect.direction * .27, 0, Math.PI);
+                ctx.stroke();
+            } else {
+                ctx.globalAlpha = Math.min(1, (30 - age) / 8);
+                ctx.strokeStyle = IMPACT_COLORS[effect.type];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const radius = reducedMotion ? 13 : 7 + age * 1.35;
+                ctx.arc(effect.x, -36, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                if (effect.damage !== undefined) {
+                    ctx.fillStyle = IMPACT_COLORS[effect.type];
+                    ctx.font = 'bold 22px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(FA_DIGITS.format(effect.damage), effect.x, -68 - (reducedMotion ? 0 : age * 1.3));
+                }
+            }
+        }
+        ctx.globalAlpha = 1;
+    }
+}

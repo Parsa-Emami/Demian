@@ -4,6 +4,12 @@ export function radialStick(x = 0, z = 0, deadzone = .18) {
     return { x: length ? x / length * magnitude : 0, z: length ? z / length * magnitude : 0, magnitude };
 }
 const WORLD_BUTTONS = { 0: 'jump', 1: 'dodge', 2: 'dash', 3: 'interact', 4: 'ability', 5: 'run', 6: 'wave', 7: 'celebrate', 8: 'toggleMap', 10: 'slide', 11: 'speak' };
+const CONTEXT_BUTTONS = Object.freeze({
+    DINO_RUN: { 0: 'jump', 12: 'jump', 1: 'duck', 13: 'duck' },
+    CAFE_DRIFT: { 0: 'interact', 3: 'interact' },
+    BOSS_ARENA: { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'special' },
+});
+
 export default class GamepadSource {
     constructor() {
         this.held = new Set(); this.pressed = new Set(); this.buttons = new Set(); this.stick = radialStick();
@@ -29,12 +35,12 @@ export default class GamepadSource {
         const length = Math.hypot(this.stick.x, this.stick.z);
         if (length > 1) { this.stick.x /= length; this.stick.z /= length; }
         this.stick.magnitude = Math.min(1, length); this.held.clear();
-        const mapping = context === 'DINO_RUN' ? { 0: 'jump', 12: 'jump', 1: 'duck', 13: 'duck' }
-            : context === 'CAFE_DRIFT' ? { 0: 'interact', 3: 'interact' } : WORLD_BUTTONS;
+        const mapping = CONTEXT_BUTTONS[context] ?? WORLD_BUTTONS;
         for (const [index, action] of Object.entries(mapping)) {
             if (buttons.has(Number(index))) this.held.add(action === 'jump' ? 'jumpHeld' : action);
             if (rising.has(Number(index))) this.pressed.add(action);
         }
+        if (context === 'BOSS_ARENA' && rising.has(4)) this.pressed.add('parry');
         if (context === 'OPEN_WORLD' && buttons.has(4) && buttons.has(5)) {
             this.pressed.delete('ability');
             this.held.delete('run');

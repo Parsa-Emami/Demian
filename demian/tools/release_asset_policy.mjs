@@ -41,7 +41,7 @@ export const RETAINED_HELIA_ASSETS = Object.freeze(retainedAssets(heliaV15Invent
 export const RETAINED_ZOHRE_ASSETS = Object.freeze(retainedAssets(zohreV14Inventory, oldZohreRuntime));
 export const RETAINED_CHARACTER_ASSETS = Object.freeze({ ...RETAINED_HELIA_ASSETS, ...RETAINED_ZOHRE_ASSETS });
 
-export function assetDecision(relativeAssetPath, { directory = false, retained = false } = {}) {
+export function assetDecision(relativeAssetPath, { directory = false, retained = false, combatPreview = false } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
     const segments = path.split('/');
@@ -55,6 +55,7 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
         return { keep: true, reason: 'compatible-character-assets' };
     }
 
+    if (segments[0] === 'combat' && !combatPreview) return { keep: false, reason: 'inactive-combat-preview' };
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };
     if (retired.has(segments[1])) return { keep: false, reason: 'retired-character' };
@@ -99,11 +100,11 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     return { keep: true, reason: 'character-metadata' };
 }
 
-export function shouldExportAsset(sourceRoot, path) {
+export function shouldExportAsset(sourceRoot, path, options = {}) {
     const relativePath = relative(sourceRoot, path).split(sep).join('/');
     if (relativePath === '..' || relativePath.startsWith('../')) {
         throw new Error('Asset copy escaped source root: ' + path);
     }
     // Called for source root, directories and leaf files by fs.cpSync.
-    return assetDecision(relativePath, { directory: false }).keep;
+    return assetDecision(relativePath, options).keep;
 }

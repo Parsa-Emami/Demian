@@ -1,4 +1,5 @@
 import { CAFE_BOUNDS, CAFE_STATIC_COLLIDERS } from '../shared/cafe/CafeReferenceLayout.js';
+import { COMBAT_PREVIEW, BOSS_ARENA_ID } from '../combat/CombatPreview.js';
 
 /**
  * Data-only façade for the canonical café world.
@@ -23,6 +24,11 @@ export default class ArcadeWorld {
             { id: 'critters-window-table', gameId: 'cafe-critters', position: { x: .36, z: -17.3 },
                 interaction: { x: .36, z: -17.3, radius: 2.15 }, minimumFacing: -1,
                 userData: { gameId: 'cafe-critters' } },
+            ...(COMBAT_PREVIEW ? [{
+                id: 'combat-entrance', gameId: BOSS_ARENA_ID, position: { x: .36, z: -8.8 },
+                interaction: { x: .36, z: -8.8, radius: 1.4 }, minimumFacing: -1,
+                userData: { gameId: BOSS_ARENA_ID },
+            }] : []),
         ];
         this.elapsed = 0;
     }

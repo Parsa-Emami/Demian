@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "node tools/compile_master_motion.mjs && vite build",
+        "build": "node tools/compile_master_motion.mjs && vite build && node tools/combat/prune_inactive_build.mjs",
         "dev": "vite",
         "test:js": "node tools/run_js_tests.mjs",
         "test:ci": "node tools/run_js_tests.mjs",

@@ -145,6 +145,21 @@ export const INPUT_CONTEXTS = Object.freeze({
     COFFEE_CRASH: Object.freeze({ actions: Object.freeze({ pause: pressed('escape', 'pause') }) }),
     CAFE_CRITTERS: Object.freeze({ actions: Object.freeze({ pause: pressed('escape', 'pause') }) }),
 
+    BOSS_ARENA: Object.freeze({
+        axes: Object.freeze({ x: axis(['a', 'arrowleft', 'left'], ['d', 'arrowright', 'right']) }),
+        analog: Object.freeze({ xAxis: 'x' }),
+        actions: Object.freeze({
+            light: pressed('j', 'light'),
+            heavy: pressed('l', 'heavy'),
+            guard: held('k', 'guard'),
+            parry: pressed('k', 'parry'),
+            dodge: pressed('c', 'dodge'),
+            jump: pressed('space', 'jump'),
+            special: pressed('f', 'special'),
+            pause: pressed('escape', 'pause'),
+        }),
+    }),
+
     DINO_RUN: Object.freeze({
         actions: Object.freeze({
             jump: pressed('space', 'arrowup', 'jump'),
