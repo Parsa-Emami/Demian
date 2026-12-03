@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } fr
 import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS as labels } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
@@ -56,11 +56,11 @@ if (daryaPreview) {
     const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
     const row = roster.characters.find(character => character.slug === 'darya');
     row.pack_version = characterPackVersion('darya', true);
-    row.manifest = 'darya/manifests/character_manifest_v4-v16.json';
+    row.manifest = DARYA_PREVIEW_MANIFEST;
     const manifestPath = join(characters, row.manifest);
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     if (manifest.character_key !== row.slug || manifest.pack_version !== row.pack_version
-        || manifest.art_revision !== '16.0' || manifest.activation?.enabled !== false) {
+        || manifest.art_revision !== DARYA_ART_REVISION || manifest.activation?.enabled !== false) {
         throw new Error('Darya V16 source manifest does not match the candidate.');
     }
     manifest.activation = { ...manifest.activation, enabled: true, scope: 'unranked-static-art-preview' };
@@ -87,7 +87,8 @@ if (heliaPreviewRevision) {
 }
 if (daryaPreview) {
     html = html.replace('</head>', `    ${DARYA_ART_PREVIEW}\n</head>`)
-        .replaceAll('assets/characters/darya/darya-preview-v15.png', 'assets/characters/darya/darya-preview-v16.png');
+        .replaceAll('assets/characters/darya/darya-preview-v15.png',
+            `assets/characters/darya/darya-preview-v16.png?art_rev=${DARYA_ART_REVISION}`);
 }
 writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.

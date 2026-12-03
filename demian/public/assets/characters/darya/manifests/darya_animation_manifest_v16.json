@@ -1,9 +1,34 @@
 {
   "character_key": "darya",
   "pack_version": 16,
-  "art_revision": "16.0",
-  "method": "Articulated pose sampling from new directional cutouts",
+  "art_revision": "16.1",
+  "method": "Illustrated full-body keys with silhouette interpolation",
   "root_motion": "physics-authoritative",
+  "source_pose_counts": {
+    "turnaround": 8,
+    "world-walk": 30,
+    "world-run": 30,
+    "world-sprint": 30,
+    "world-air": 30,
+    "world-low": 30,
+    "runner-east": 32,
+    "pishi": 30
+  },
+  "mirrored_motion_directions": {
+    "world": [
+      "ne",
+      "e",
+      "se"
+    ],
+    "runner": [
+      "w"
+    ],
+    "pishi": [
+      "ne",
+      "e",
+      "se"
+    ]
+  },
   "world": "../darya-atlas-v16-mobile.json",
   "runner": "../dino-run-v16/atlas.json",
   "pivot": {

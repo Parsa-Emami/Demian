@@ -1,7 +1,10 @@
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
 import release from '../../../package.json' with { type: 'json' };
-import { BUILTIN_CHARACTER_SLUGS, builtinCharacterPreviewUrl } from '../game/characters/CharacterVisualContract.js';
+import {
+    BUILTIN_CHARACTER_SLUGS, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
+    builtinCharacterPreviewUrl, isDaryaArtPreview, resolveCharacterAssetUrl,
+} from '../game/characters/CharacterVisualContract.js';
 
 const DOCUMENT_TITLE = `Demian Game Platform · V${release.version}`;
 
@@ -224,8 +227,12 @@ export default class CharacterManagerUI {
             this.listElement.appendChild(card);
             const previewCanvas = card.querySelector('[data-character-preview]');
             if (previewCanvas) {
+                const portraitFramed = character.slug === 'darya' && isDaryaArtPreview();
+                const previewUrl = portraitFramed
+                    ? resolveCharacterAssetUrl(`${DARYA_SELECTION_PORTRAIT}?art_rev=${DARYA_ART_REVISION}`)
+                    : builtinCharacterPreviewUrl(character.slug);
                 const record = BUILTIN_CHARACTER_SLUGS.includes(character.slug)
-                    ? { ...character, preview_url: builtinCharacterPreviewUrl(character.slug), portrait: true }
+                    ? { ...character, preview_url: previewUrl, portrait: true, portraitFramed }
                     : character;
                 if (this.previewObserver) {
                     this.previewRows.set(previewCanvas, record);

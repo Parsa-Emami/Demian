@@ -13,8 +13,10 @@ const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
+    const html = await readFile(resolve(site, 'index.html'), 'utf8');
+    const selectedDaryaPreview = /<meta name="demian-darya-preview" content="16\.\d+">/.test(html);
     const relative = baseline && character === 'arsal' ? 'arsal-atlas-v15-lite.json'
-        : baseline && character === 'darya' ? 'dino-run-v15/atlas.json' : 'dino-run-v16/atlas.json';
+        : character === 'darya' && !selectedDaryaPreview ? 'dino-run-v15/atlas.json' : 'dino-run-v16/atlas.json';
     const { meta } = JSON.parse(await readFile(resolve(site, 'assets/characters', character, relative), 'utf8'));
     return meta.artRevision ?? String(meta.version);
 }

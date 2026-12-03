@@ -241,6 +241,13 @@ jobs:
         env:
           DEMIAN_QA_SITE: _site
           DEMIAN_QA_REPORT_DIR: storage/app/qa/helia-pages
+      - name: Darya portrait and animation in all seven practice games
+        if: github.event_name == 'pull_request' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true'
+        run: timeout --signal=TERM --kill-after=10s 180s npm run test:darya:browser
+        env:
+          DEMIAN_QA_SITE: _site
+          DEMIAN_QA_REQUIRE_DARYA_PREVIEW: 'true'
+          DEMIAN_QA_REPORT_DIR: storage/app/qa/darya-pages
       - name: Phase 5 Step 24 Open World exploration, streaming and lifecycle acceptance
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:open-world-step24:browser
       - name: Mobile Runtime sustained full-catalog FPS and memory soak

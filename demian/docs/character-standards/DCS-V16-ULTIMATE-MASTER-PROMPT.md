@@ -950,6 +950,21 @@ This is the terminal V16 specification revision: execute, measure, repair and re
 
 Project-local router, create-game-assets, threejs-scene-setup and game-feel skills apply; the inspected engine is Canvas 2D with three.js-backed simulation (three 0.185.1 at baseline), not Phaser. Re-read the lockfile on each execution. Preserve fixed-step simulation, canonical proportions, foot pivots, controls, collisions, and existing workflows. The technical references below are informative; use actual engine APIs, not generic example code.
 
+## 61. Helia V16.3 — Artistic & Animation Quality Baseline
+
+Use the [Helia V16.3 motion evidence](../dcs-v16/helia-motion/README.fa.md) and its executable atlases for comparison. Compare each character at its canonical in-game size and use its own approved identity sources. Apply these gates alongside sections 44, 59 and 60.
+
+| Requirement | Acceptance evidence |
+| --- | --- |
+| HAP-01 | Compare the character with Helia V16.3 at native desktop and mobile scale. Record equivalent or better readability and motion continuity in the applicable states. |
+| HAP-02 | Review the character card alongside other roster cards at desktop and mobile widths. Verify the eye line, safe crop, readable silhouette and source revision. |
+| HAP-03 | Use complete, coherent silhouettes for animated frames. Review in-betweens for detached limbs, visible segment rotation, double outlines and unnatural anatomy. |
+| HAP-04 | Archive distinct illustrated source poses for the main gaits and reachable actions. Label source poses, interpolation and holds in the animation manifest. |
+| HAP-05 | Play the exact deployed atlases through idle, gait changes, airborne phases and recovery at normal speed and frame by frame. Verify contact phase, ground pivot and transition endpoints. |
+| HAP-06 | Compare the eight directional face references and decoded game frames with the strongest accepted character-specific art. Verify identity, hair, head volume and facial features across gaits. |
+| HAP-07 | Record side-by-side motion, selection and gameplay captures with the exact asset revisions. Attach the independent visual review alongside the software evidence. |
+| HAP-08 | Promote the production pack after applicable HAP, FACE and FA gates pass and physical-device evidence is linked to the exact candidate. Keep the approved fallback active while a gate is pending or fails. |
+
 
 </div>
 

@@ -5,7 +5,7 @@ from statistics import median
 
 from PIL import Image, ImageDraw
 
-from build_darya_v16 import DARYA, PISHI, PIVOT, ROOT, SLIDE_EXITS, SOURCE, TRANSITIONS, VARIANTS, digest, legacy_atlas, read, read_source, require
+from build_darya_v16 import ART_REVISION, DARYA, MANIFEST, PISHI, PIVOT, ROOT, SLIDE_EXITS, SOURCE, TRANSITIONS, VARIANTS, digest, legacy_atlas, read, read_source, require
 from darya_v16_motion import DIRECTIONS, SIDE
 from validate_helia_v16 import face_direction
 
@@ -48,7 +48,7 @@ def validate_atlas(path, axis, budget):
     atlas = read(path)
     meta = atlas['meta']
     texture = path.with_name(meta['image'])
-    require(meta['version'] == 16 and meta['artRevision'] == '16.0' and meta['imageRevision'] == digest(texture), path.name)
+    require(meta['version'] == 16 and meta['artRevision'] == ART_REVISION and meta['imageRevision'] == digest(texture), path.name)
     with Image.open(texture) as source:
         image = source.convert('RGBA')
     require(image.size == (meta['size']['w'], meta['size']['h']) and
@@ -80,7 +80,8 @@ def validate_darya(path, variant, axis):
         require(atlas['render']['paceByTrackProfile'] is True, 'Runner sprint must be reachable in every track profile')
         require(image_bytes <= (DARYA / 'dino-run-v15' / baseline['meta']['image']).stat().st_size,
                 'V16 runner transfer exceeded the published V15 texture size')
-    floors = {'idle': 8, 'walk': 16 if runner else 12, 'run': 24 if runner else 16, 'sprint': 24 if runner else 16,
+    require(cell == VARIANTS[variant][0], f'{variant}: resolution differs from the release profile')
+    floors = {'idle': 8, 'walk': 16, 'run': 32 if runner else 16, 'sprint': 32 if runner else 16,
               'takeoff': 6, 'jump': 8, 'fall': 8, 'land': 8, 'slide': 8}
     if not runner:
         floors['crawl'] = 8
@@ -143,22 +144,36 @@ def main():
     args = parser.parse_args()
     layout = read(SOURCE / 'layout.json')
     descriptor = read(SOURCE / 'candidate.json')
-    require(descriptor['active'] is False and descriptor['layoutSha256'] == digest(SOURCE / 'layout.json'), 'Candidate seal')
-    for source in (*layout['sheets'].values(), layout['masterFace']):
+    require(descriptor['active'] is False and descriptor['artRevision'] == ART_REVISION
+            and descriptor['layoutSha256'] == digest(SOURCE / 'layout.json'), 'Candidate seal')
+    manifest = read(DARYA / MANIFEST)
+    require(manifest['art_revision'] == ART_REVISION and manifest['production_status'] == 'candidate'
+            and manifest['activation']['enabled'] is False and manifest['activation']['fallbackPackVersion'] == 15,
+            'Source candidate must preserve its production fallback')
+    require(tuple(layout['masterFace']['boxes']) == tuple(layout['directions']) == DIRECTIONS,
+            'Master face must cover all eight independent views')
+    require(layout['masterPortrait']['sha256'] != layout['sheets']['turnaround']['sha256'], 'Master portrait must be independent')
+    for source in (*layout['sheets'].values(), layout['masterFace'], layout['masterPortrait']):
         read_source(source)
     for group, base in (('world', DARYA), ('companion', PISHI)):
         for name, expected in descriptor['files'][group].items():
             require(digest(base / name) == expected, f'Unsealed runtime asset: {name}')
-    with Image.open(DARYA / 'darya-preview-v16.png') as portrait:
-        require(portrait.size == (224, 224) and portrait.getchannel('A').getextrema() == (0, 255),
-                'Darya portrait must fit the square mobile toolbar frame')
+    for filename in ('darya-preview-v16.png', 'darya-selection-v16.png'):
+        with Image.open(DARYA / filename) as portrait:
+            require(portrait.size == (224, 224) and portrait.getchannel('A').getextrema() == (0, 255),
+                    f'{filename}: square portrait with transparent background required')
     inventory = read(ROOT / 'docs/dcs-v16/darya/legacy-inventory.json')
     for name, expected in (inventory['sourceFiles'] | inventory['playableFiles']).items():
         require(digest(ROOT.parent / name) == expected, f'Legacy rollback file changed: {name}')
     report = {variant: validate_darya(DARYA / ('dino-run-v16/atlas.json' if variant == 'runner' else f'darya-atlas-v16-{variant}.json'),
                                      variant, cap) for variant, (_, cap) in VARIANTS.items()}
-    pet, _, _ = validate_atlas(PISHI / 'atlas.json', 1024, 1024 ** 2)
+    pet, pet_frames, _ = validate_atlas(PISHI / 'atlas.json', 1024, 1024 ** 2)
     require(pet['meta']['slug'] == 'pishi' and set(pet['animations']) == {'idle', 'walk', 'run'}, 'Pishi motion routes')
+    for state, clip in pet['animations'].items():
+        require(tuple(clip['framesByDirection']) == DIRECTIONS, f'Pishi {state}: all directions required')
+        for direction, route in clip['framesByDirection'].items():
+            require(len({pet_frames[name][0] for name in route}) >= (2 if state == 'idle' else 6),
+                    f'Pishi {direction}/{state}: too few distinct decoded poses')
     if args.report:
         from pathlib import Path
         from build_darya_v16 import write
