@@ -1,0 +1,38 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "updates": [
+    {
+      "stage": "baseline",
+      "release": "289c324a99d72047",
+      "slug": "arsal",
+      "revision": "15",
+      "imageSha256": "4ef25433a00a5b22f37296901a26652deef2e36da7033467a4314318c7019c03",
+      "spriteRevision": "4ef25433a00a5b22f37296901a26652deef2e36da7033467a4314318c7019c03"
+    },
+    {
+      "stage": "upgrade",
+      "release": "09d6e591333b2907",
+      "slug": "arsal",
+      "revision": "16.0",
+      "imageSha256": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+      "spriteRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa"
+    },
+    {
+      "stage": "rollback",
+      "release": "289c324a99d72047",
+      "slug": "arsal",
+      "revision": "15",
+      "imageSha256": "4ef25433a00a5b22f37296901a26652deef2e36da7033467a4314318c7019c03",
+      "spriteRevision": "4ef25433a00a5b22f37296901a26652deef2e36da7033467a4314318c7019c03"
+    }
+  ],
+  "ultimate": {
+    "direction": "e",
+    "facing": 1,
+    "artRevision": "16.0",
+    "jumpCount": 2,
+    "input": "touch emulation"
+  },
+  "status": "passed"
+}

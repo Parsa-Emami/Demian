@@ -1,0 +1,29 @@
+{
+  "character": "arsal",
+  "version": 16,
+  "artRevision": "16.0",
+  "active": false,
+  "layoutSha256": "99fe3efb7e6aa2ff187b798d99a5b930c35949d46fe2d1eaa9d847ae00a4fbbc",
+  "files": {
+    "arsal-atlas-v16-compact.json": "daac8341411e8a54fd7dd24234ce1038aa63a52e3ff5530c853cc3e1b1a1d2b8",
+    "arsal-atlas-v16-desktop.json": "c28ae24a561094012cf0b11e2f21d730e2d2f49fce8dc8fceed7bc86a6b1bf5c",
+    "arsal-atlas-v16-detail.json": "2466747debe64b1974d924cc6c421e132e2c91dcd262f19394ead692f79ec0b6",
+    "arsal-atlas-v16-lite.json": "45c7d48cb7a1a0dc54a4312c2861e580ec29fe697c5f67b1450ba17d9e565756",
+    "arsal-atlas-v16-mobile.json": "88b3ba02aca5b025bd4644e5876647643f35e9031c83a1c87d55afe1e4242ca8",
+    "arsal-atlas-v16-runtime.json": "a84f9e5685c22ce43ef5d4a90d14262570ea5fdd3dae68f006e38822ddc1b9c3",
+    "arsal-preview-v16.png": "70463b8879f5a28e2971840dfb8728396c0e6624cd7ba7670819409b6943e4be",
+    "arsal-spritesheet-v16-compact.png": "c9ef374d27e186043b7863ac2a546321dc5b6928d7bbad8958b0c6997ea47b59",
+    "arsal-spritesheet-v16-desktop.png": "00e333ea772e8b8425597209063e623e9bad98716f777331dd8e41feecb61385",
+    "arsal-spritesheet-v16-detail.png": "babba47241ec21a77736b93b6a68ccc63b5106f3c5477ab7c465a47063da3085",
+    "arsal-spritesheet-v16-lite.png": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+    "arsal-spritesheet-v16-mobile.png": "ea52eb1fde86b036009705adacfd4143870db3390499235c76e5c5a1fa21d983",
+    "arsal-spritesheet-v16-runtime.png": "58437e2fe938b4e98fce45d570884959e609c310038b37b90f67414c066b11cc",
+    "dino-run-v16/atlas.json": "332e342c9782f977d4df884d3f7bd38c5f72b995858c625b68fa46bb27d36d5c",
+    "dino-run-v16/sprites.webp": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+    "manifests/arsal_animation_manifest_v16.json": "0b459e796e91f951092626e5f599c6d4da54eaea2ddfbb5de8f023bd31858dea",
+    "manifests/arsal_identity_contract.json": "f239fa2aa03579cedfd4e0f46960c2272a7c18c93edc791b4085dddb514a568c",
+    "manifests/arsal_qa_status.json": "7e4cef42301a3febd66713dbd59674b4df569975717e72bfc60c33cb2e902f4a",
+    "manifests/arsal_reference_manifest.json": "a2fd79644aef387b6f6116bc0b7727b055debaa5585b7bf0bbcd7d47d2ddd521",
+    "manifests/character_manifest_v4.json": "c15b8e0f79bd37390b7814c41ec67c66aacb84c55f8686bccd3a4abd7ae3f871"
+  }
+}
