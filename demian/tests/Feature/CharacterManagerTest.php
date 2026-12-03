@@ -29,7 +29,8 @@ class CharacterManagerTest extends TestCase
         $this->withoutExceptionHandling();
         $this->get('/')
             ->assertOk()
-            ->assertSee('Character manager');
+            ->assertSee('data-character-list', false)
+            ->assertSee('data-selection-hero', false);
     }
 
     public function test_all_builtin_characters_can_be_seeded_and_listed(): void

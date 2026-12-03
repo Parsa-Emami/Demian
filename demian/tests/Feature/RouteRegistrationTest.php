@@ -32,7 +32,7 @@ class RouteRegistrationTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertViewIs('demian')
-            ->assertSee('Character manager')
+            ->assertSee('data-character-list', false)
             ->assertSee('data-character-manager', false)
             ->assertSee('data-demian-scene', false)
             ->assertSee('data-runtime-version="' . $version . '-mobile-runner"', false);

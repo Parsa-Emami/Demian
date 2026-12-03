@@ -202,7 +202,7 @@ final class ProductionSecurityPasswordLoginTest extends TestCase
         $super = $this->staff('super_admin');
         $this->asStaff($super)->get('/')->assertOk()
             ->assertHeader('Cache-Control', 'max-age=0, no-store, private')
-            ->assertSee('Character manager');
+            ->assertSee('data-character-form', false);
         $this->asStaff($super)->getJson('/characters')->assertOk();
         $this->asStaff($super)->postJson('/characters', [])->assertUnprocessable();
         DB::table('arcade_cashier_staff')->where('id', $super)->update(['is_active' => false]);
