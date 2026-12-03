@@ -622,9 +622,9 @@ try {
                 await press(entry);
                 const portrait = page.locator('.play-toolbar [data-player-character-portrait]');
                 await portrait.waitFor({ state: 'visible' });
-                await page.waitForFunction(candidate => {
+                await page.waitForFunction(checkSquare => {
                     const image = document.querySelector('[data-player-character-portrait]');
-                    return image.complete && (candidate ? image.naturalWidth > 0 : image.naturalWidth === 224);
+                    return image.complete && image.naturalWidth === 224 && (!checkSquare || image.naturalHeight === 224);
                 }, daryaCandidate);
                 const preview = await portrait.evaluate(image => ({ path: new URL(image.src).pathname, name: image.alt }));
                 assert.deepEqual(preview, { path: `/assets/characters/${character}/${character}-preview-v${packVersion}.png`,

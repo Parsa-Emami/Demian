@@ -149,6 +149,9 @@ def main():
     for group, base in (('world', DARYA), ('companion', PISHI)):
         for name, expected in descriptor['files'][group].items():
             require(digest(base / name) == expected, f'Unsealed runtime asset: {name}')
+    with Image.open(DARYA / 'darya-preview-v16.png') as portrait:
+        require(portrait.size == (224, 224) and portrait.getchannel('A').getextrema() == (0, 255),
+                'Darya portrait must fit the square mobile toolbar frame')
     inventory = read(ROOT / 'docs/dcs-v16/darya/legacy-inventory.json')
     for name, expected in (inventory['sourceFiles'] | inventory['playableFiles']).items():
         require(digest(ROOT.parent / name) == expected, f'Legacy rollback file changed: {name}')

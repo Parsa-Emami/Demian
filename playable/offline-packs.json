@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "d5832f56901aa4fe",
+  "release": "85cc5903cf753296",
   "maxPackBytes": 100663296,
-  "coreBytes": 16224264,
+  "coreBytes": 16140747,
   "core": [
     {
       "path": "assets/characters/ainaz/ainaz-atlas-v14-lite.json",
@@ -81,7 +81,7 @@
     },
     {
       "path": "assets/characters/darya/darya-preview-v16.png",
-      "bytes": 121623
+      "bytes": 38106
     },
     {
       "path": "assets/characters/darya/darya-spritesheet-v16-lite.webp",
@@ -513,7 +513,7 @@
     {
       "id": "open-world",
       "bytes": 1107837,
-      "totalBytes": 17332101,
+      "totalBytes": 17248584,
       "files": [
         {
           "path": "assets/companions/pishi-v16/atlas.json",
@@ -639,7 +639,7 @@
     {
       "id": "dino-run",
       "bytes": 2864084,
-      "totalBytes": 19088348,
+      "totalBytes": 19004831,
       "files": [
         {
           "path": "assets/characters/darya/dino-run-v16/atlas.json",
@@ -711,7 +711,7 @@
     {
       "id": "after-hours",
       "bytes": 496660,
-      "totalBytes": 16720924,
+      "totalBytes": 16637407,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -767,7 +767,7 @@
     {
       "id": "cafe-rush",
       "bytes": 502322,
-      "totalBytes": 16726586,
+      "totalBytes": 16643069,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -828,7 +828,7 @@
     {
       "id": "cafe-critters",
       "bytes": 305189,
-      "totalBytes": 16529453,
+      "totalBytes": 16445936,
       "files": [
         {
           "path": "assets/companions/pishi-v16/portrait.webp",
@@ -959,7 +959,7 @@
     {
       "id": "coffee-crash",
       "bytes": 185392,
-      "totalBytes": 16409656,
+      "totalBytes": 16326139,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -1005,7 +1005,7 @@
     {
       "id": "cafe-drift",
       "bytes": 22220,
-      "totalBytes": 16246484,
+      "totalBytes": 16162967,
       "files": [
         {
           "path": "build/assets/BaseGame-BoTgjigs.js",

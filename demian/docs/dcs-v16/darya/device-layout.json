@@ -1,0 +1,45 @@
+{
+  "release": "85cc5903cf753296",
+  "browser": "156.0.8078.79",
+  "physicalPhoneMeasured": false,
+  "status": "passed",
+  "profiles": [
+    {
+      "width": 320,
+      "height": 568,
+      "captureAndDownload": "passed",
+      "touchProxy": "passed",
+      "pauseExclusion": "passed",
+      "cleanup": "passed"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "captureAndDownload": "passed",
+      "touchProxy": "passed",
+      "pauseExclusion": "passed",
+      "cleanup": "passed"
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "captureAndDownload": "passed",
+      "touchProxy": "passed",
+      "pauseExclusion": "passed",
+      "cleanup": "passed"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "captureAndDownload": "passed",
+      "touchProxy": "excluded mouse",
+      "pauseExclusion": "passed",
+      "cleanup": "passed"
+    }
+  ],
+  "coffeeCrashLandscape": {
+    "beforeToolbarHeightCssPx": 104.125,
+    "afterToolbarHeightCssPx": 44,
+    "tapTarget": "coffee-cell-0"
+  }
+}

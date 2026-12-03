@@ -206,7 +206,11 @@ def pack_darya(sprites):
         path = DARYA / ('dino-run-v16/atlas.json' if runner else f'darya-atlas-v16-{variant}.json')
         filename = 'sprites.webp' if runner else f'darya-spritesheet-v16-{variant}.png'
         bake(path, filename, atlas, runner_art if runner else world_art, cell, cap, base['meta']['decodedBytes'])
-    sprites['s'].save(DARYA / 'darya-preview-v16.png', optimize=True)
+    subject = sprites['s'].copy()
+    subject.thumbnail((210, 210), Image.Resampling.LANCZOS)
+    portrait = Image.new('RGBA', (224, 224))
+    portrait.alpha_composite(subject, ((portrait.width - subject.width) // 2, (portrait.height - subject.height) // 2))
+    portrait.save(DARYA / 'darya-preview-v16.png', optimize=True)
 
 
 def cat_body(image, tick, count, direction, mode):
