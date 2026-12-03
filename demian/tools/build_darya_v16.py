@@ -188,6 +188,7 @@ def pack_darya(sprites):
         atlas['animations'] = compile_clips(runner_library if runner else world_library, base['animations'], runner=runner)
         atlas['motion'].update(timingVersion='darya-dcs-v16-rig', transitionClips={'run:sprint': 'run-to-sprint'} if runner else TRANSITIONS)
         if runner:
+            atlas['render']['paceByTrackProfile'] = True
             atlas['motion'].update(slideExitClips=SLIDE_EXITS, runHandoffClips=['run-start', 'land', 'hard-landing', 'slide-exit'])
         else:
             atlas['motion'].update(turnClip='turn', movingLandingClips={name: 'land-' + name for name in ('walk', 'run', 'sprint')})
@@ -242,19 +243,37 @@ def seal(layout):
     targets = {variant: {'atlas': f'../darya-atlas-v16-{variant}.json', 'image': f'../darya-spritesheet-v16-{variant}.png'}
                for variant in VARIANTS if variant != 'runner'}
     manifest = 'manifests/character_manifest_v4-v16.json'
+    identity = 'darya_identity_contract_v16.json'
+    animation = 'darya_animation_manifest_v16.json'
     mobile = read(DARYA / 'darya-atlas-v16-mobile.json')
+    write(DARYA / 'manifests' / identity, {
+        'character_key': 'darya', 'pack_version': 16, 'art_revision': '16.0',
+        'referenceName': layout['referenceName'], 'turnaroundSha256': layout['sheets']['turnaround']['sha256'],
+        'masterFaceSha256': layout['masterFace']['sha256'], 'directions': list(DIRECTIONS), 'mirroredDirections': [],
+        'invariants': ['layered shoulder-length chestnut hair', 'dark brown eyes', 'warm tan skin',
+                       'navy short-sleeve Demian tee', 'loose charcoal trousers', 'black shoes with ivory soles'],
+        'companion': {'slug': 'pishi', 'layering': 'separate-entity', 'collision': 'cosmetic'},
+    })
+    write(DARYA / 'manifests' / animation, {
+        'character_key': 'darya', 'pack_version': 16, 'art_revision': '16.0',
+        'method': 'Articulated pose sampling from new directional cutouts', 'root_motion': 'physics-authoritative',
+        'world': '../darya-atlas-v16-mobile.json', 'runner': '../dino-run-v16/atlas.json', 'pivot': PIVOT,
+        'world_aliases': WORLD_ALIASES, 'runner_aliases': RUNNER_ALIASES,
+    })
     write(DARYA / manifest, {
         'character_key': 'darya', 'display_name': 'DARYA / دریا', 'pack_version': 16, 'art_revision': '16.0',
         'production_status': 'candidate', 'activation': {'enabled': False, 'fallbackPackVersion': 15,
                                                         'fallback': 'character_manifest_v4.json'},
-        'source_of_truth': {'referenceName': layout['referenceName'], 'builder': 'tools/build_darya_v16.py',
-                            'nativeTurnaroundSha256': layout['sheets']['turnaround']['sha256'],
-                            'nativeMasterFaceSha256': layout['masterFace']['sha256'], 'mirroredDirections': []},
+        'source_of_truth': {'reference_manifest': identity}, 'identity_contract': identity,
         'animations': list(mobile['animations']),
-        'runtime': {'atlas_targets': targets, 'runner': '../dino-run-v16/atlas.json',
+        'runtime': {'identity_manifest': identity, 'asset_manifest': Path(manifest).name,
+                    'animation_manifest': animation, 'motion_profile': 'darya_motion_profile.json',
+                    'ability_profile': 'darya_ability_profile.json', 'atlas_targets': targets,
+                    'runner': {'atlas': '../dino-run-v16/atlas.json', 'image': '../dino-run-v16/sprites.webp'},
                     'pishi': '../../../companions/pishi-v16/atlas.json', 'preview': '../darya-preview-v16.png'},
     })
-    world = [manifest, 'darya-preview-v16.png', 'dino-run-v16/atlas.json', 'dino-run-v16/sprites.webp']
+    world = [manifest, f'manifests/{identity}', f'manifests/{animation}',
+             'darya-preview-v16.png', 'dino-run-v16/atlas.json', 'dino-run-v16/sprites.webp']
     world.extend(path[3:] for target in targets.values() for path in target.values())
     archive = {'world': {name: digest(DARYA / name) for name in world},
                'companion': {name: digest(PISHI / name) for name in ('atlas.json', 'pishi.webp', 'portrait.webp')}}

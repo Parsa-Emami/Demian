@@ -91,6 +91,7 @@ async function visibleBodyScale(page, mode) {
             ratios[state]=(heights[Math.floor((n-1)/2)]+heights[Math.floor(n/2)])/2/referenceRatio;
         }
         return {ratios,jumpRecoveryRatio:height(clips.land.frames.at(-1))/referenceRatio,
+            runHandoffRatio:height(clips.run.frames[0])/referenceRatio,
             airborneRatio:clips.jump.frames.map(height).sort((a,b)=>a-b)[Math.floor(clips.jump.frames.length/2)]/referenceRatio,
             frameWorldHeight:entity.baseHeight??null,
             currentWorldHeight:mode==='world'?height(entity.animator.currentFrameName())*entity.baseHeight:null,
@@ -237,8 +238,13 @@ try {
             assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - referenceCount / fps) < 1e-9);
         }
         const runnerBodyScale = await visibleBodyScale(page, 'runner');
-        assert.ok(runnerBodyScale.jumpRecoveryRatio >= .96 && runnerBodyScale.jumpRecoveryRatio <= 1.05,
-            `Runner landing recovery differs from standing scale: ${JSON.stringify(runnerBodyScale)}`);
+        if (daryaCandidate) {
+            assert.equal(runnerBodyScale.jumpRecoveryRatio, runnerBodyScale.runHandoffRatio,
+                'Runner landing must finish in the initial running contact pose');
+        } else {
+            assert.ok(runnerBodyScale.jumpRecoveryRatio >= .96 && runnerBodyScale.jumpRecoveryRatio <= 1.05,
+                `Runner landing recovery differs from standing scale: ${JSON.stringify(runnerBodyScale)}`);
+        }
         assert.ok(runnerBodyScale.airborneRatio >= .75 && runnerBodyScale.airborneRatio <= 1.05);
         for(const [state, ratio] of Object.entries(runnerBodyScale.ratios)) {
             const rounding = arsalCandidate || daryaCandidate ? runnerBodyScale.pixelRatio : 0;
@@ -377,7 +383,7 @@ try {
         if (daryaCandidate) {
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.pishi.avatar.atlas.meta.version), 16);
         }
-        const initialCompanionPosition = await page.evaluate(() => window.demianGameApplication.activeGame.pishi.position);
+        let initialCompanionPosition = await page.evaluate(() => window.demianGameApplication.activeGame.pishi.position);
         if (character === 'darya') {
             assert.ok(await page.evaluate(() => {
                 const game = window.demianGameApplication.activeGame;
@@ -455,6 +461,22 @@ try {
         assertDrawnAtlas(worldDraw);
 
         if (character === 'darya') {
+            if (daryaCandidate) {
+                initialCompanionPosition = await page.evaluate(() => {
+                    const game = window.demianGameApplication.activeGame;
+                    const player = game.characterManager.activeEntity.group.position;
+                    const origin = { ...game.pishi.position };
+                    const offsets = [[3.5, 0], [-3.5, 0], [0, 3.5], [0, -3.5], [2.5, 2.5], [-2.5, 2.5]];
+                    const target = offsets.map(([x, z]) => game.pishi.walkablePoint({ x: origin.x + x, z: origin.z + z }))
+                        .find(point => point && Math.hypot(point.x - origin.x, point.z - origin.z) > 2.35
+                            && Math.hypot(point.x - player.x, point.z - player.z) < 4.8
+                            && game.navigationGrid.lineWalkable(origin, point));
+                    if (!target) return null;
+                    game.characterManager.setPosition(target);
+                    return origin;
+                });
+                assert.ok(initialCompanionPosition, 'Pishi follow fixture must stay on the navigable cafe floor');
+            }
             await page.waitForFunction(origin => {
                 const game = window.demianGameApplication.activeGame;
                 const darya = game.characterManager.activeEntity.group.position;

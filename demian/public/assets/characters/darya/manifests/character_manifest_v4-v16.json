@@ -10,12 +10,9 @@
     "fallback": "character_manifest_v4.json"
   },
   "source_of_truth": {
-    "referenceName": "42555(20261128-155112).webp",
-    "builder": "tools/build_darya_v16.py",
-    "nativeTurnaroundSha256": "8b170be992c85c3f329bed2a5e48812abb6974ad0e97d8524e5e856256352c4b",
-    "nativeMasterFaceSha256": "52a157a049e5e5313090e95d408346cd0f74e871b59fbafd79cc7f86a3601d2f",
-    "mirroredDirections": []
+    "reference_manifest": "darya_identity_contract_v16.json"
   },
+  "identity_contract": "darya_identity_contract_v16.json",
   "animations": [
     "walk",
     "run",
@@ -64,6 +61,11 @@
     "dodge"
   ],
   "runtime": {
+    "identity_manifest": "darya_identity_contract_v16.json",
+    "asset_manifest": "character_manifest_v4-v16.json",
+    "animation_manifest": "darya_animation_manifest_v16.json",
+    "motion_profile": "darya_motion_profile.json",
+    "ability_profile": "darya_ability_profile.json",
     "atlas_targets": {
       "desktop": {
         "atlas": "../darya-atlas-v16-desktop.json",
@@ -90,7 +92,10 @@
         "image": "../darya-spritesheet-v16-detail.png"
       }
     },
-    "runner": "../dino-run-v16/atlas.json",
+    "runner": {
+      "atlas": "../dino-run-v16/atlas.json",
+      "image": "../dino-run-v16/sprites.webp"
+    },
     "pishi": "../../../companions/pishi-v16/atlas.json",
     "preview": "../darya-preview-v16.png"
   }

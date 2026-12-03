@@ -75,6 +75,8 @@ def validate_darya(path, variant, axis):
             atlas['motion']['locomotionProfile'] == baseline['motion']['locomotionProfile'] and
             atlas['render']['physicsOwnsJumpHeight'] and atlas['render']['lockBodyScale'], f'{variant}: motion or scale changed')
     require(baseline['animations'].keys() <= clips.keys(), f'{variant}: missing legacy motion')
+    if runner:
+        require(atlas['render']['paceByTrackProfile'] is True, 'Runner sprint must be reachable in every track profile')
     floors = {'idle': 8, 'walk': 16 if runner else 12, 'run': 24 if runner else 16, 'sprint': 24 if runner else 16,
               'takeoff': 6, 'jump': 8, 'fall': 8, 'land': 8, 'slide': 8}
     if not runner:

@@ -6,9 +6,11 @@
   "layoutSha256": "6d43ec800cdaa3c1d8ac7d4bb60a468db545e47ff496b2dfeafa9c7412b70af6",
   "files": {
     "world": {
-      "manifests/character_manifest_v4-v16.json": "a0ba9f16a6e2e579cbc3d70816d4fabef28c13e6659c1aaa653c3c4c9343c90e",
+      "manifests/character_manifest_v4-v16.json": "745403d7d4223bc9d12568e363775d600aa49198a7d6dc637729e28301b142d1",
+      "manifests/darya_identity_contract_v16.json": "2ce803167705280bca9de6ded0ac8b34d078797e36ba507433cad6c6e26a8ed8",
+      "manifests/darya_animation_manifest_v16.json": "8b0400461f6760d3d0d28fcf3ad4266743379c97cffcb017a3bc1a4893b6752d",
       "darya-preview-v16.png": "66aaf00117d307af8441daba66fb004d890d37fd260ea77ace5925559970e55d",
-      "dino-run-v16/atlas.json": "456dca2bd54d45000cc057a9cdbd44c3ce18ae0ddbd8b53697f9416206587562",
+      "dino-run-v16/atlas.json": "ddb18f4fbd1ddfb38edeafb3a0d4ec210843c8b929f30aee66e24a524d691685",
       "dino-run-v16/sprites.webp": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
       "darya-atlas-v16-desktop.json": "c203dfeeec6165c7f21cbf602ef4a8e918331d0e33ece8a3eb6a3f0fef33466c",
       "darya-spritesheet-v16-desktop.png": "0b0c60547a5a54ff30b13f6ea2115d76df36aecde351bf7a35709a9e6f9f901f",
