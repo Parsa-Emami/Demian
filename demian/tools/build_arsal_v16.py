@@ -15,6 +15,7 @@ ART = ROOT / 'sources/arsal-v16-rebuild'
 RUNTIME = ART / 'runtime'
 LEGACY = ROOT / 'public/assets/characters/arsal'
 REVISION = '16.0'
+REFINED_REVISION = '16.1'
 WORLD_GAMES = ('open-world', 'after-hours', 'cafe-rush')
 PORTRAIT_GAMES = ('cafe-critters', 'coffee-crash', 'cafe-drift')
 SIDE_DIRECTIONS = ('e', 'w')
@@ -96,7 +97,7 @@ def build_frames(layout, sheets):
     return world, side
 
 
-def populate(atlas, sprites, group, library, baseline, *, runner=False):
+def populate(atlas, sprites, group, library, baseline, *, runner=False, refined_gaits=False):
     dest = {}
     for state, old in baseline.items():
         clip = deepcopy(old)
@@ -111,7 +112,10 @@ def populate(atlas, sprites, group, library, baseline, *, runner=False):
         count = len(old['frames'])
         for direction in directions:
             count = max(count, len(library[direction][source]))
-        if runner and state in ('run', 'sprint'):
+        if refined_gaits and state in ('walk', 'run', 'sprint'):
+            count = len(library[directions[0]][source])
+            clip['contactFrames'] = [0, count // 2]
+        elif runner and state in ('run', 'sprint'):
             count = 32
             clip['contactFrames'] = [0, 16]
         elif state in ('walk', 'run', 'sprint'):
@@ -132,7 +136,7 @@ def populate(atlas, sprites, group, library, baseline, *, runner=False):
     atlas[group] = dest
 
 
-def create_atlas(layout, world, side, variant, target, cell, budget):
+def create_atlas(layout, world, side, variant, target, cell, budget, *, refined_gaits=False):
     legacy = read(LEGACY / world_path(15, 'mobile' if variant == 'runner' else variant))
     atlas = {name: deepcopy(legacy[name]) for name in ('meta', 'pivot', 'display', 'render', 'motion', 'movement')}
     atlas['render']['smoothSampling'] = False
@@ -148,21 +152,23 @@ def create_atlas(layout, world, side, variant, target, cell, budget):
             baseline[name] = {'frames': [None] * count, 'framesByDirection': dict.fromkeys(SIDE_DIRECTIONS),
                               'fps': fps, 'loop': False}
         atlas['meta']['directions'] = list(SIDE_DIRECTIONS)
-        populate(atlas, sprites, 'animations', side, baseline, runner=True)
+        populate(atlas, sprites, 'animations', side, baseline, runner=True, refined_gaits=refined_gaits)
     else:
         atlas.update(speech=legacy['speech'], fallbacks=legacy['fallbacks'])
-        populate(atlas, sprites, 'animations', world, legacy['animations'])
-        populate(atlas, sprites, 'sideViewAnimations', side, legacy['sideViewAnimations'])
+        populate(atlas, sprites, 'animations', world, legacy['animations'], refined_gaits=refined_gaits)
+        populate(atlas, sprites, 'sideViewAnimations', side, legacy['sideViewAnimations'], refined_gaits=refined_gaits)
     atlas['meta']['animationCount'] = len(atlas['animations'])
     target.parent.mkdir(parents=True, exist_ok=True)
     max_axis = 4096 if variant in ('desktop', 'detail') else 2048
-    save_trimmed(atlas, sprites, target, cell, budget, max_axis, art_revision=REVISION)
+    save_trimmed(atlas, sprites, target, cell, budget, max_axis,
+                 art_revision=REFINED_REVISION if refined_gaits else REVISION)
 
 
-def verify_atlas(layout, variant, target):
+def verify_atlas(layout, variant, target, *, refined_gaits=False):
     atlas = read(target)
     atlas_meta = atlas['meta']
-    assert (atlas_meta['slug'], atlas_meta['version'], atlas_meta['artRevision'], atlas_meta['variant']) == ('arsal', 16, REVISION, variant)
+    revision = REFINED_REVISION if refined_gaits else REVISION
+    assert (atlas_meta['slug'], atlas_meta['version'], atlas_meta['artRevision'], atlas_meta['variant']) == ('arsal', 16, revision, variant)
     assert atlas_meta['referenceSha256'] == layout['referenceSha256']
     image_path = target.with_name(atlas_meta['image'])
     assert atlas_meta['imageRevision'] == digest(image_path)
@@ -224,6 +230,9 @@ def verify_atlas(layout, variant, target):
             groups[group][state] = {'exposures': len(names), 'durationMs': round(1000 * len(names) / clip['fps'], 4),
                                     'decodedPoses': {direction: len({distinct[name] for name in route})
                                                      for direction, route in routes.items()}}
+            if refined_gaits and state in ('walk', 'run', 'sprint'):
+                target_key_count = (16 if variant == 'runner' else 12) if state == 'walk' else (24 if variant == 'runner' else 16)
+                assert len(names) == target_key_count == min(groups[group][state]['decodedPoses'].values()), (target, group, state)
     if variant == 'runner':
         clips = atlas['animations']
         rules = read(ROOT / 'resources/game/runner-rules.json')
@@ -232,7 +241,7 @@ def verify_atlas(layout, variant, target):
             pose_routes = {state: clip['framesByDirection'][direction] for state, clip in clips.items()}
             run = {distinct[n] for n in pose_routes['run']}
             sprint = {distinct[n] for n in pose_routes['sprint']}
-            assert len(run) == len(sprint) == 8 and run.isdisjoint(sprint), (target, direction)
+            assert len(run) == len(sprint) == (24 if refined_gaits else 8) and run.isdisjoint(sprint), (target, direction)
             visible_height = max((.94 - boxes[name][1] / cell) * rules['bodyHeight'] / atlas['render']['referenceBodyHeightRatio']
                                  for name in chain(pose_routes['slide'], pose_routes['slide-enter']))
             assert visible_height < ceiling, (direction, visible_height, ceiling)

@@ -1,0 +1,147 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import CombatSimulation from '../../../resources/js/game/combat/CombatSimulation.js';
+import { COMBAT_MOVES, INPUT, PLAYER } from '../../../resources/js/game/combat/CombatRules.js';
+import CombatReferenceAnimation, { combatReferenceFrame, prepareCombatReference } from '../../../resources/js/game/combat/CombatReferenceAnimation.js';
+import { ATTACK_CLIPS, REFERENCE_CLIPS, frameDurations } from '../../../resources/js/game/combat/CombatReferenceContract.js';
+import {
+    COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles,
+} from '../../../resources/js/game/combat/CombatReferenceAssets.js';
+
+const root = new URL('../../../public/', import.meta.url);
+const bytes = path => readFileSync(new URL(path, root));
+const sha = data => createHash('sha256').update(data).digest('hex');
+
+function load(character = 'darya', profile = 'lite') {
+    const paths = combatReferenceFiles(character, profile);
+    const manifest = JSON.parse(bytes(paths.manifest));
+    const atlasBytes = bytes(paths.atlas);
+    const atlas = JSON.parse(atlasBytes);
+    assert.equal(manifest.profiles[profile], sha(atlasBytes));
+    const images = Object.fromEntries(Object.entries(atlas.pages).map(([direction, page]) => {
+        assert.equal(page.sha256, sha(bytes(paths.pages[direction])));
+        return [direction, { naturalWidth: page.width, naturalHeight: page.height }];
+    }));
+    return { manifest, atlas, images, pack: prepareCombatReference(character, profile, manifest, atlas, images) };
+}
+
+test('DCS-V16-C publishes independent right and left clips for each character and quality', () => {
+    for (const character of COMBAT_REFERENCE_CHARACTERS) {
+        for (const profile of COMBAT_REFERENCE_PROFILES) {
+            const { manifest, pack } = load(character, profile);
+            assert.equal(manifest.reviewStatus, 'practice-candidate');
+            assert.equal(Object.keys(pack.clips.left).length, Object.keys(REFERENCE_CLIPS).length);
+            for (const [id, rules] of Object.entries(REFERENCE_CLIPS)) {
+                const right = manifest.clips.right[id];
+                const left = manifest.clips.left[id];
+                assert.notEqual(left.contentHash, right.contentHash, id);
+                assert.equal(right.frameCount, rules.phaseFrames.reduce((sum, count) => sum + count, 0), id);
+                assert.equal(new Set(right.poseHashes).size, right.frameCount, id);
+                if (rules.gameplay === 'art-only') {
+                    assert.deepEqual(right.hitboxTimeline, []);
+                    assert.deepEqual(right.hurtboxTimeline, []);
+                    assert.deepEqual(right.eventTimeline, []);
+                }
+            }
+        }
+    }
+});
+
+test('the combat reference loader rejects mixed geometry, source revisions and move timings', () => {
+    const { manifest, atlas, images } = load();
+    assert.throws(() => prepareCombatReference('arsal', 'lite', manifest, atlas, images), /revisions/);
+    const timing = structuredClone(manifest);
+    timing.clips.right['light-1'].frameDurations[0] += 1;
+    assert.throws(() => prepareCombatReference('darya', 'lite', timing, atlas, images), /light-1/);
+    const badAtlas = structuredClone(atlas);
+    badAtlas.frames.left['combat-idle'][0][0] = -1;
+    assert.throws(() => prepareCombatReference('darya', 'lite', manifest, badAtlas, images), /combat-idle/);
+});
+
+test('visual windup, contact, recovery and cancels match every simulation attack tick', () => {
+    const animation = new CombatReferenceAnimation(load('arsal').pack);
+    for (const [moveId, move] of Object.entries(COMBAT_MOVES)) {
+        const model = new CombatSimulation({ seed: 125 });
+        const clip = ATTACK_CLIPS[moveId];
+        const contract = REFERENCE_CLIPS[clip];
+        const [windup, active] = contract.phaseFrames;
+        const total = move.windup + move.active + move.recovery;
+        model.player.attack = { move, startedAt: 17, direction: -1 };
+        for (let age = 0; age < total; age++) {
+            model.tick = 17 + age;
+            animation.sync(model, [], 0);
+            const { id, frame, direction } = animation.sample();
+            assert.equal(id, clip);
+            assert.equal(direction, 'left');
+            if (age < move.windup) assert.ok(frame < windup);
+            else if (age < move.windup + move.active) assert.ok(frame >= windup && frame < windup + active);
+            else assert.ok(frame >= windup + active);
+        }
+        assert.equal(frameDurations(contract).reduce((a, b) => a + b, 0), total);
+        assert.equal(contract.cancelWindows[0]?.from, move.cancel);
+    }
+
+    const model = new CombatSimulation({ seed: 72 });
+    animation.reset();
+    let events = model.step(INPUT.light);
+    animation.sync(model, events, INPUT.light);
+    assert.equal(animation.sample().id, 'light-1');
+    while (model.tick < 13) {
+        events = model.step(0);
+        animation.sync(model, events, 0);
+    }
+    events = model.step(INPUT.light);
+    animation.sync(model, events, INPUT.light);
+    assert.equal(model.player.attack.move.id, 'follow-up');
+    assert.equal(animation.sample().id, 'light-2');
+    assert.equal(animation.sample().frame, 0);
+});
+
+test('locomotion, defense, dodge and landing follow the fighter without modifying the model', () => {
+    const model = new CombatSimulation({ seed: 82 });
+    const anim = new CombatReferenceAnimation(load().pack);
+    anim.sync(model, [], 0);
+    assert.equal(anim.sample().id, 'ready');
+
+    const update = command => {
+        const events = model.step(command);
+        const snapshot = structuredClone(model.player);
+        anim.sync(model, events, command);
+        assert.deepEqual(model.player, snapshot);
+        return anim.sample();
+    };
+    assert.deepEqual([update(INPUT.left).id, anim.sample().direction], ['combat-run', 'left']);
+    assert.equal(update(INPUT.parry).id, 'parry');
+    model.receiveStrike({ parryable: true }, model.player.x + model.player.facing * 12);
+    anim.sync(model, model.events, INPUT.guard);
+    assert.equal(anim.sample().id, 'perfect-parry');
+    assert.equal(update(INPUT.light).id, 'counter');
+
+    anim.reset();
+    const dodgeModel = new CombatSimulation({ seed: 93 });
+    const events = dodgeModel.step(INPUT.dodge);
+    anim.sync(dodgeModel, events, INPUT.dodge);
+    assert.equal(anim.sample().id, 'dodge-roll');
+    assert.equal(anim.sample().frame, 0);
+    assert.equal(REFERENCE_CLIPS['dodge-roll'].invulnerabilityWindows[0].until,
+        dodgeModel.player.invulnerableUntil - dodgeModel.tick);
+    dodgeModel.tick = dodgeModel.player.dodgeUntil - 1;
+    anim.sync(dodgeModel, [], 0);
+    assert.equal(anim.sample().frame, REFERENCE_CLIPS['dodge-roll'].phaseFrames[0] - 1);
+
+    dodgeModel.tick += 1;
+    dodgeModel.player.landingUntil = dodgeModel.tick + PLAYER.landTicks;
+    anim.sync(dodgeModel, [], 0);
+    assert.equal(anim.sample().id, 'landing');
+    assert.equal(anim.sample().frame, 0);
+});
+
+test('holds the last one-shot frame and preserves a whole-cycle loop boundary', () => {
+    const durations = [2, 1, 4];
+    assert.deepEqual([0, 1, 2, 3, 6, 7, 120].map(tick => combatReferenceFrame({ durations, ticks: 7 }, tick)),
+        [0, 0, 1, 2, 2, 2, 2]);
+    assert.deepEqual([0, 6, 7, 8, 9].map(tick => combatReferenceFrame({ durations, ticks: 7, loop: true }, tick)),
+        [0, 2, 0, 0, 1]);
+});

@@ -1,0 +1,493 @@
+{
+  "artRevision": "16.1",
+  "profiles": {
+    "desktop": {
+      "decodedBytes": 5491056,
+      "imageSha256": "731dccacd468fb3377a97e4ed278be6e859463c5d5a7bdd62d81a38572e3db6f",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "s": 12,
+              "sw": 12,
+              "w": 12,
+              "nw": 12,
+              "n": 12,
+              "ne": 12,
+              "e": 12,
+              "se": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 615.3846,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 533.3333,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          }
+        },
+        "sideViewAnimations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 12,
+              "w": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          }
+        }
+      }
+    },
+    "mobile": {
+      "decodedBytes": 6911600,
+      "imageSha256": "68af088019b0998426d20aac3de453d1605de1256b41c2f9111671de7463083c",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "s": 12,
+              "sw": 12,
+              "w": 12,
+              "nw": 12,
+              "n": 12,
+              "ne": 12,
+              "e": 12,
+              "se": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 615.3846,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 533.3333,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          }
+        },
+        "sideViewAnimations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 12,
+              "w": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          }
+        }
+      }
+    },
+    "compact": {
+      "decodedBytes": 1848420,
+      "imageSha256": "04fe854092d34ae09227e6a9368ccf1afa8f756183f9a9cce8f438b368a4e097",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "s": 12,
+              "sw": 12,
+              "w": 12,
+              "nw": 12,
+              "n": 12,
+              "ne": 12,
+              "e": 12,
+              "se": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 615.3846,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 533.3333,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          }
+        },
+        "sideViewAnimations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 12,
+              "w": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          }
+        }
+      }
+    },
+    "runtime": {
+      "decodedBytes": 4371704,
+      "imageSha256": "23f37186918b6261ebaaf72710b41c5f99d21db253489706358c5f6d6bc3c97e",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "s": 12,
+              "sw": 12,
+              "w": 12,
+              "nw": 12,
+              "n": 12,
+              "ne": 12,
+              "e": 12,
+              "se": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 615.3846,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 533.3333,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          }
+        },
+        "sideViewAnimations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 12,
+              "w": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          }
+        }
+      }
+    },
+    "lite": {
+      "decodedBytes": 1653216,
+      "imageSha256": "5e5f7c7b4de0dcfdfe7ae8fee564229acce59667946f0a4acf96a6d5e50837ca",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "s": 12,
+              "sw": 12,
+              "w": 12,
+              "nw": 12,
+              "n": 12,
+              "ne": 12,
+              "e": 12,
+              "se": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 615.3846,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 533.3333,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          }
+        },
+        "sideViewAnimations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 12,
+              "w": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "decodedBytes": 8788268,
+      "imageSha256": "ddb1aff60961bfe91f0563856c42e25a2bf854a674fa9d4c277de239c0c092a9",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "s": 12,
+              "sw": 12,
+              "w": 12,
+              "nw": 12,
+              "n": 12,
+              "ne": 12,
+              "e": 12,
+              "se": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 615.3846,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 533.3333,
+            "decodedPoses": {
+              "s": 16,
+              "sw": 16,
+              "w": 16,
+              "nw": 16,
+              "n": 16,
+              "ne": 16,
+              "e": 16,
+              "se": 16
+            }
+          }
+        },
+        "sideViewAnimations": {
+          "walk": {
+            "exposures": 12,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 12,
+              "w": 12
+            }
+          },
+          "run": {
+            "exposures": 16,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "sprint": {
+            "exposures": 16,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          }
+        }
+      }
+    },
+    "runner": {
+      "decodedBytes": 1721956,
+      "imageSha256": "418d6e183189fcd95913accade547c482f9956c7f9409fe1a7117e4100bd69e6",
+      "gaits": {
+        "animations": {
+          "walk": {
+            "exposures": 16,
+            "durationMs": 888.8889,
+            "decodedPoses": {
+              "e": 16,
+              "w": 16
+            }
+          },
+          "run": {
+            "exposures": 24,
+            "durationMs": 833.3333,
+            "decodedPoses": {
+              "e": 24,
+              "w": 24
+            }
+          },
+          "sprint": {
+            "exposures": 24,
+            "durationMs": 714.2857,
+            "decodedPoses": {
+              "e": 24,
+              "w": 24
+            }
+          }
+        }
+      }
+    }
+  }
+}

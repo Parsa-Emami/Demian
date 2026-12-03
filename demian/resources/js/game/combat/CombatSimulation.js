@@ -7,7 +7,6 @@ import { boundX, faceToward, intersectsStrike, separateFighters } from './Combat
 import { CLOCKWORK_GUARDIAN, stepGuardian } from './ClockworkGuardian.js';
 
 const COMBO = Object.freeze({ light: 'follow-up', 'follow-up': 'finisher' });
-const HURT_TICKS = 17;
 const HIT_CHAIN_TICKS = 55;
 
 export function combatDifficulty(value) {
@@ -109,7 +108,7 @@ export default class CombatSimulation {
             p.vy -= PLAYER.gravity;
             if (p.y === 0) {
                 p.vy = 0;
-                p.landingUntil = tick + 4;
+                p.landingUntil = tick + PLAYER.landTicks;
                 this.emit('land', p.x);
             }
         }
@@ -271,7 +270,7 @@ export default class CombatSimulation {
         const facing = faceToward(p.x, origin, p.facing) === p.facing;
         const parryAge = tick - p.parryAt;
         if (p.guard && facing && pattern.parryable && parryAge >= 0 && parryAge < this.difficulty.parryTicks) {
-            const perfect = parryAge <= 3;
+            const perfect = parryAge < PLAYER.perfectParryTicks;
             this.stats.parries++;
             if (perfect) this.stats.perfectParries++;
             p.stamina = Math.min(MAX_STAMINA, p.stamina + (perfect ? 14 : 8));
@@ -294,10 +293,10 @@ export default class CombatSimulation {
             p.posture = 0;
             p.stamina = 0;
             p.regenerateAt = tick + 45;
-            p.hurtUntil = tick + 43;
+            p.hurtUntil = tick + PLAYER.guardBreakTicks;
             this.emit('guard-break', p.x);
         } else {
-            p.hurtUntil = Math.max(p.hurtUntil, tick + HURT_TICKS);
+            p.hurtUntil = Math.max(p.hurtUntil, tick + PLAYER.hurtTicks);
         }
         p.guard = false;
         p.attack = null;

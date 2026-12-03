@@ -22,7 +22,9 @@ const packVersion = arsalCandidate ? 16 : characterPackVersion(character, daryaC
 const pagesPreview = character === 'helia' ? index
     .match(/<meta name="demian-helia-preview" content="([\d.]+)">/)?.[1] : undefined;
 const candidateRevision = character === 'helia'
-    ? process.env.DEMIAN_QA_HELIA_ART_REVISION ?? pagesPreview : arsalCandidate || daryaCandidate ? '16.0' : undefined;
+    ? process.env.DEMIAN_QA_HELIA_ART_REVISION ?? pagesPreview
+    : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0' : daryaCandidate ? '16.0' : undefined;
+const arsalGaitRefinement = arsalCandidate && candidateRevision === '16.1';
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
 const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), `demian-${character}-v${packVersion}`));
 const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
@@ -232,16 +234,17 @@ try {
         for (const state of ['run', 'sprint']) {
             const { frames, frameCount, fps, cycleCount } = (heliaRunner ?? daryaRunner ?? zohreRunner ?? referenceRunner)[state];
             const referenceCount = frameCount ?? frames.length;
-            const expectedFrames = daryaCandidate ? 24 : zohreRunner || arsalCandidate ? 32 : referenceCount;
+            const expectedFrames = daryaCandidate || arsalGaitRefinement ? 24 : zohreRunner || arsalCandidate ? 32 : referenceCount;
             assert.equal(runnerGaits[state].frames, expectedFrames);
             assert.equal(runnerGaits[state].cycleCount, cycleCount);
             assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - referenceCount / fps) < 1e-9);
         }
         const runnerBodyScale = await visibleBodyScale(page, 'runner');
-        if (daryaCandidate) {
+        if (daryaCandidate || arsalGaitRefinement) {
             assert.equal(runnerBodyScale.jumpRecoveryRatio, runnerBodyScale.runHandoffRatio,
                 'Runner landing must finish in the initial running contact pose');
-        } else {
+        }
+        if (!daryaCandidate) {
             assert.ok(runnerBodyScale.jumpRecoveryRatio >= .96 && runnerBodyScale.jumpRecoveryRatio <= 1.05,
                 `Runner landing recovery differs from standing scale: ${JSON.stringify(runnerBodyScale)}`);
         }
