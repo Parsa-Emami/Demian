@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import CombatSimulation from '../../../resources/js/game/combat/CombatSimulation.js';
-import { COMBAT_MOVES, INPUT, PLAYER } from '../../../resources/js/game/combat/CombatRules.js';
+import { COMBAT_MOVES, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from '../../../resources/js/game/combat/CombatRules.js';
 import CombatReferenceAnimation, { combatReferenceFrame, prepareCombatReference } from '../../../resources/js/game/combat/CombatReferenceAnimation.js';
 import { ATTACK_CLIPS, REFERENCE_CLIPS, frameDurations } from '../../../resources/js/game/combat/CombatReferenceContract.js';
 import {
@@ -63,7 +63,7 @@ test('the combat reference loader rejects mixed geometry, source revisions and m
 test('visual windup, contact, recovery and cancels match every simulation attack tick', () => {
     const animation = new CombatReferenceAnimation(load('arsal').pack);
     for (const [moveId, move] of Object.entries(COMBAT_MOVES)) {
-        const model = new CombatSimulation({ seed: 125 });
+        const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 125 });
         const clip = ATTACK_CLIPS[moveId];
         const contract = REFERENCE_CLIPS[clip];
         const [windup, active] = contract.phaseFrames;
@@ -83,7 +83,7 @@ test('visual windup, contact, recovery and cancels match every simulation attack
         assert.equal(contract.cancelWindows[0]?.from, move.cancel);
     }
 
-    const model = new CombatSimulation({ seed: 72 });
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 72 });
     animation.reset();
     let events = model.step(INPUT.light);
     animation.sync(model, events, INPUT.light);
@@ -100,7 +100,7 @@ test('visual windup, contact, recovery and cancels match every simulation attack
 });
 
 test('locomotion, defense, dodge and landing follow the fighter without modifying the model', () => {
-    const model = new CombatSimulation({ seed: 82 });
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 82 });
     const anim = new CombatReferenceAnimation(load().pack);
     anim.sync(model, [], 0);
     assert.equal(anim.sample().id, 'ready');
@@ -120,7 +120,7 @@ test('locomotion, defense, dodge and landing follow the fighter without modifyin
     assert.equal(update(INPUT.light).id, 'counter');
 
     anim.reset();
-    const dodgeModel = new CombatSimulation({ seed: 93 });
+    const dodgeModel = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 93 });
     const events = dodgeModel.step(INPUT.dodge);
     anim.sync(dodgeModel, events, INPUT.dodge);
     assert.equal(anim.sample().id, 'dodge-roll');
@@ -144,4 +144,40 @@ test('holds the last one-shot frame and preserves a whole-cycle loop boundary', 
         [0, 0, 1, 2, 2, 2, 2]);
     assert.deepEqual([0, 6, 7, 8, 9].map(tick => combatReferenceFrame({ durations, ticks: 7, loop: true }, tick)),
         [0, 2, 0, 0, 1]);
+});
+
+test('both reference packs align V2 charge, special and ultimate frames to the live contact ticks', () => {
+    for (const character of COMBAT_REFERENCE_CHARACTERS) {
+        const animation = new CombatReferenceAnimation(load(character).pack);
+        const model = new CombatSimulation({ seed: 125 });
+        model.player.charge = { startedAt: 5 };
+        for (let age = 0; age < model.rules.charge.minimumTicks; age++) {
+            model.tick = 5 + age;
+            animation.sync(model, [], INPUT.charge);
+            const sampled = animation.sample();
+            assert.equal(sampled.id, 'charged');
+            assert.ok(sampled.frame < model.rules.charge.previewFrames);
+        }
+        const releasePose = animation.sample().frame;
+        model.player.charge = null;
+        for (const id of ['charged', 'special', 'ultimate']) {
+            const move = model.rules.moves[id];
+            const [startupFrames, activeFrames] = move.animation.phaseFrames;
+            const duration = move.windup + move.active + move.recovery;
+            model.player.attack = { move, startedAt: 33, direction: -1 };
+            for (let age = 0; age < duration; age++) {
+                model.tick = 33 + age;
+                animation.sync(model, [], 0);
+                const frame = animation.sample();
+                assert.equal(frame.id, id);
+                assert.equal(frame.direction, 'left');
+                assert.ok(frame.rect);
+                if (id === 'charged' && age === 0) assert.equal(frame.frame, releasePose);
+                if (age < move.windup) assert.ok(frame.frame < startupFrames);
+                else if (age < move.windup + move.active) {
+                    assert.ok(frame.frame >= startupFrames && frame.frame < startupFrames + activeFrames);
+                } else assert.ok(frame.frame >= startupFrames + activeFrames);
+            }
+        }
+    }
 });

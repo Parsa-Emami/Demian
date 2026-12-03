@@ -3,7 +3,7 @@ import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import CafeCueAudio from '../../shared/cafe/CafeCueAudio.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulation.js';
-import { combatInput, COMBAT_RULES_VERSION, COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
+import { combatInput, COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
 import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
 import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
 import CombatReferenceAnimation, { loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
@@ -22,6 +22,9 @@ const CUES = Object.freeze({
     stagger: [320, 185, .2, .08, 'triangle'],
     phase: [490, 820, .34, .075, 'sine'],
     dodge: [160, 280, .08, .045, 'sine'],
+    'charge-ready': [520, 670, .14, .065, 'triangle'],
+    charged: [270, 125, .17, .095, 'triangle'],
+    ultimate: [412, 104, .28, .10, 'triangle'],
     win: [524, 1047, .45, .09, 'sine'],
     loss: [220, 110, .40, .07, 'sine'],
 });
@@ -157,7 +160,7 @@ export default class BossArenaGame extends BaseGame {
 
     startRound(seed, difficulty) {
         this.difficulty = difficulty;
-        this.model = new CombatSimulation({ seed, difficulty });
+        this.model = new CombatSimulation({ seed, difficulty, version: this.replay?.version });
         this.renderer.reset();
         this.referenceAnimation?.reset();
         this.syncAvatar(0);
@@ -177,7 +180,7 @@ export default class BossArenaGame extends BaseGame {
         if (status === 'win') motionState = 'celebrate';
         else if (p.y === 0 && tick < p.dodgeUntil) motionState = 'dodge';
         else if (p.y === 0 && tick < p.landingUntil) motionState = 'land';
-        else if (p.y === 0 && (p.attack || p.guard || tick < p.hurtUntil || status !== 'playing')) motionState = 'idle';
+        else if (p.y === 0 && (p.attack || p.charge || p.guard || tick < p.hurtUntil || status !== 'playing')) motionState = 'idle';
         this.avatar.sync({
             position: { x: p.x / 44, z: 0 }, forward: { x: p.facing, z: 0 },
             speed: p.speed * 1.15, grounded: p.y === 0, jumpVelocity: p.vy / 2.5,
@@ -193,7 +196,9 @@ export default class BossArenaGame extends BaseGame {
         this.syncAvatar(dt, events, command);
         this.renderer.addEvents(events, this.reducedMotion);
         if (!this.replay) {
-            for (const { type } of events) this.audio.play(type);
+            for (const { type, move } of events) {
+                this.audio.play(type === 'swing' && (move === 'charged' || move === 'ultimate') ? move : type);
+            }
         }
         if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) this.hud.update(this.model, this.replay);
 
@@ -208,7 +213,7 @@ export default class BossArenaGame extends BaseGame {
         const result = this.model.result();
         const won = result.status === 'win';
         const replay = this.replay ?? {
-            version: COMBAT_RULES_VERSION, seed: this.model.seed, difficulty: this.model.difficultyId,
+            version: this.model.version, seed: this.model.seed, difficulty: this.model.difficultyId,
             ticks: result.tick, runs: this.frames, character: this.avatar.slug,
         };
         this.context.app.completeGame({

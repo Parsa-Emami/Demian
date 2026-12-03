@@ -7,7 +7,7 @@ const WORLD_BUTTONS = { 0: 'jump', 1: 'dodge', 2: 'dash', 3: 'interact', 4: 'abi
 const CONTEXT_BUTTONS = Object.freeze({
     DINO_RUN: { 0: 'jump', 12: 'jump', 1: 'duck', 13: 'duck' },
     CAFE_DRIFT: { 0: 'interact', 3: 'interact' },
-    BOSS_ARENA: { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'special' },
+    BOSS_ARENA: { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'special', 6: 'charge', 7: 'ultimate' },
 });
 
 export default class GamepadSource {
@@ -29,6 +29,7 @@ export default class GamepadSource {
         const active = buttons.size > 0 || stick.magnitude > .05;
         if (this.gated) { if (!active) this.gated = false; return { active: false, ui: [] }; }
         const rising = new Set([...buttons].filter(button => !this.buttons.has(button)));
+        if (context === 'BOSS_ARENA' && this.buttons.has(6) && !buttons.has(6)) this.pressed.add('chargeRelease');
         this.buttons = buttons; this.stick = stick;
         if (buttons.has(14) || buttons.has(15)) this.stick.x = Number(buttons.has(15)) - Number(buttons.has(14));
         if (buttons.has(12) || buttons.has(13)) this.stick.z = Number(buttons.has(13)) - Number(buttons.has(12));

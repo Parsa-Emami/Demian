@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { recomputeCombatResult } from '../../resources/js/game/combat/CombatReplay.js';
+import { COMBAT_RULES_VERSION, LEGACY_COMBAT_RULES_VERSION } from '../../resources/js/game/combat/CombatRules.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../resources/js/game/combat/CombatPreview.js';
 import { combatReferencePaths } from '../../resources/js/game/combat/CombatReferenceAssets.js';
 import { requestWorkerFromPage } from '../../tests/js/helpers/PwaWorkerClient.js';
@@ -44,6 +45,14 @@ const combatArt = page => page.evaluate(() => {
     return animation ? { character: animation.pack.character, profile: animation.pack.profile,
         direction: animation.direction, clip: animation.sample().id } : null;
 });
+const chargeReady = page => page.waitForFunction(() => {
+    const model = window.demianGameApplication.activeGame?.model;
+    return model?.player.charge && model.tick - model.player.charge.startedAt + 1 >= model.rules.charge.minimumTicks;
+});
+const chargedAttack = page => page.waitForFunction(() => {
+    const game = window.demianGameApplication.activeGame;
+    return game?.model?.player.attack?.move.id === 'charged' && game.referenceAnimation?.sample().id === 'charged';
+});
 
 async function selectBossArena(page, gesture = 'click') {
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]')[gesture]();
@@ -56,6 +65,57 @@ async function start(page, difficulty, character, gesture = 'click') {
     if (character) await entry(page).locator('[name="character"]').selectOption(character);
     await entry(page).locator('[data-boss-start]')[gesture]();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.running === true);
+}
+
+async function touchCharge(page, session, end) {
+    const box = await page.locator('[data-input-hold="charge"]').boundingBox();
+    assert.ok(box?.width >= 44 && box.height >= 44);
+    await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 8 }],
+    });
+    await chargeReady(page);
+    await session.send('Input.dispatchTouchEvent', { type: end, touchPoints: [] });
+}
+
+async function checkPlayback(page, fixture, version, advanced) {
+    assert.equal(fixture.replay.version, version);
+    assert.deepEqual(recomputeCombatResult(fixture.replay), fixture.result);
+    const actual = await page.evaluate(async ({ replay, advanced }) => {
+        const app = window.demianGameApplication;
+        await app.launchGame('boss-arena', { replay });
+        const game = app.activeGame;
+        const skills = new Set();
+        const effects = new Set();
+        const artwork = new Set();
+        return new Promise((resolve, reject) => {
+            const end = performance.now() + 35000;
+            function frame() {
+                if (game.model.version !== replay.version) return reject(new Error('Replay used a different rules version'));
+                if (game.hud.skills.hidden === advanced) return reject(new Error('Replay displayed the wrong skill HUD'));
+                const id = game.model.player.attack?.move.id;
+                if (id) {
+                    skills.add(id);
+                    if (game.referenceAnimation?.sample().id === id) artwork.add(id);
+                }
+                for (const actor of [game.model.player, game.model.boss]) {
+                    for (const id of Object.keys(actor.effects ?? {})) effects.add(id);
+                }
+                if (app.sessionState === 'results') return resolve({ result: game.model.result(), version: game.model.version,
+                    skills: [...skills], artwork: [...artwork], effects: [...effects] });
+                if (performance.now() > end) return reject(new Error('Versioned playback did not reach its result'));
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        });
+    }, { replay: fixture.replay, advanced });
+    assert.deepEqual(actual.result, fixture.result);
+    if (advanced) {
+        for (const id of ['charged', 'special', 'ultimate']) {
+            assert.ok(actual.skills.includes(id) && actual.artwork.includes(id), 'Missing live V2 clip: ' + id);
+        }
+        assert.ok(actual.effects.includes('focus') && actual.effects.includes('exposed'));
+    }
+    return actual;
 }
 
 function driveUsingKeyboard() {
@@ -129,6 +189,14 @@ try {
         ...(videoDirectory ? { recordVideo: { dir: videoDirectory, size: { width: 864, height: 540 } } } : {}),
     });
     const page = await desktop.newPage();
+    await page.addInitScript(() => {
+        window.qaPadButtons = null;
+        const realGamepads = navigator.getGamepads.bind(navigator);
+        Object.defineProperty(navigator, 'getGamepads', { value: () => window.qaPadButtons === null ? realGamepads() : [{
+            connected: true, mapping: 'standard', index: 0, axes: [0, 0],
+            buttons: Array.from({ length: 16 }, (_, button) => ({ pressed: window.qaPadButtons.includes(button) })),
+        }] });
+    });
     const browserErrors = [];
     const network = [];
     page.on('pageerror', error => browserErrors.push(error.message));
@@ -142,6 +210,13 @@ try {
     await start(page, 'story', 'arsal');
     const desktopArt = await combatArt(page);
     assert.equal(desktopArt?.character, 'arsal');
+    await page.keyboard.down('g');
+    await chargeReady(page);
+    await page.locator('[data-skill="charged"]').filter({ hasText: 'رها کن' }).waitFor();
+    await screenshot(page, 'desktop-charge-ready');
+    await page.keyboard.up('g');
+    await chargedAttack(page);
+    await page.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.attack);
     await page.keyboard.down('a');
     await page.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation.direction === 'left');
     await page.keyboard.up('a');
@@ -169,6 +244,7 @@ try {
     await screenshot(page, 'desktop-victory');
     const replay = await page.evaluate(() => window.demianGameApplication.shell.resultsScreen.payload.replay);
     assert.equal(replay.character, 'arsal');
+    assert.equal(replay.version, COMBAT_RULES_VERSION);
     assert.deepEqual(recomputeCombatResult(replay), finish);
     await results.locator('[data-shell-action="replay"]').click();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.replay?.character === 'arsal');
@@ -178,7 +254,21 @@ try {
     await results.locator('[data-shell-action="restart"]').click();
     await entry(page).waitFor({ state: 'visible' });
     assert.equal(await tick(page), 0);
-    await entry(page).locator('[data-shell-action="exit-game"]').click();
+    await start(page, 'story', 'arsal');
+    await page.evaluate(() => { window.qaPadButtons = []; });
+    await page.waitForFunction(() => !window.demianGameApplication.input.gamepad.gated);
+    await page.evaluate(() => { window.qaPadButtons = [6]; });
+    await chargeReady(page);
+    await page.evaluate(() => { window.qaPadButtons = []; });
+    await chargedAttack(page);
+    await page.evaluate(() => { window.qaPadButtons = null; window.demianGameApplication.showMenu(); });
+    await menu(page);
+
+    const fixture = id => readFile(new URL('../../tests/js/combat/fixtures/' + id + '.json', import.meta.url), 'utf8').then(JSON.parse);
+    const advancedReplay = await checkPlayback(page, await fixture('clockwork-practice-v2'), COMBAT_RULES_VERSION, true);
+    const previous = await fixture('clockwork-practice-v1');
+    const legacyReplay = await checkPlayback(page, previous.samples.at(-1), LEGACY_COMBAT_RULES_VERSION, false);
+    await page.evaluate(() => window.demianGameApplication.showMenu());
     await menu(page);
 
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="continue"]').click();
@@ -201,6 +291,7 @@ try {
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '1440×900', kind: 'desktop/software Chromium', finish,
         characterArt: desktopArt, bothFacings: true, replayExact: true, closedNetworkPractice: true, pauseAndRetry: true,
+        inputCharge: ['keyboard', 'simulated standard gamepad'], advancedReplay, legacyReplay,
         worldReturn: { entranceZ, restoration } });
     const video = page.video();
     await desktop.close();
@@ -230,6 +321,9 @@ try {
     const light = await touch.locator('[data-input-press="light"]').boundingBox();
     assert.ok(right.width >= 44 && right.height >= 44);
     const session = await mobile.newCDPSession(phone);
+    await touchCharge(phone, session, 'touchCancel');
+    await phone.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.charge);
+    assert.equal(await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.skillCooldowns.charged), undefined);
     const initialX = await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
     await session.send('Input.dispatchTouchEvent', {
         type: 'touchStart', touchPoints: [{ x: right.x + right.width / 2, y: right.y + right.height / 2, id: 1 }],
@@ -258,6 +352,8 @@ try {
     const offlineArt = await combatArt(phone);
     assert.equal(offlineArt?.character, 'darya');
     assert.equal(offlineArt.profile, 'lite');
+    await touchCharge(phone, session, 'touchEnd');
+    await chargedAttack(phone);
     const uncachedReachable = await phone.evaluate(async () => {
         try {
             const response = await fetch(new URL('uncached-network-probe', document.baseURI), { cache: 'no-store' });
@@ -269,7 +365,7 @@ try {
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '390×844 → 844×390', kind: 'emulated Android-sized Chromium/software',
         characterArt: mobileArt, simultaneousTouch: true, touchCancellation: true, defeat: true, offlineReload: true,
-        offlineVariant: 'lite' });
+        cancelledChargeSpentNothing: true, offlineCharge: true, offlineVariant: 'lite' });
     await mobile.close();
     report.status = 'passed';
 } catch (error) {

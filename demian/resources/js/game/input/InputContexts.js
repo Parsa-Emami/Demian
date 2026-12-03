@@ -1,5 +1,6 @@
 const pressed = (...keys) => Object.freeze({ mode: 'press', keys: Object.freeze(keys) });
 const held = (...keys) => Object.freeze({ mode: 'hold', keys: Object.freeze(keys) });
+const released = (...keys) => Object.freeze({ mode: 'release', keys: Object.freeze(keys) });
 const axis = (negative, positive) => Object.freeze({
     negative: Object.freeze(negative),
     positive: Object.freeze(positive),
@@ -156,6 +157,9 @@ export const INPUT_CONTEXTS = Object.freeze({
             dodge: pressed('c', 'dodge'),
             jump: pressed('space', 'jump'),
             special: pressed('f', 'special'),
+            charge: held('g', 'charge'),
+            chargeRelease: released('g', 'chargeRelease'),
+            ultimate: pressed('u', 'ultimate'),
             pause: pressed('escape', 'pause'),
         }),
     }),

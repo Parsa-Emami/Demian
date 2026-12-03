@@ -1,5 +1,7 @@
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
+import { skillAvailability } from '../../combat/CombatSkillRegistry.js';
+import { activeStatusEffects } from '../../combat/CombatStatusEffects.js';
 
 const digits = new Intl.NumberFormat('fa-IR');
 const PATTERNS = Object.freeze({
@@ -8,6 +10,12 @@ const PATTERNS = Object.freeze({
     ratchet: 'یورش چرخ‌دنده · گارد یا دفع',
     governor: 'پرتابهٔ تنظیم‌گر · بپر یا دفع کن',
 });
+const SKILL_NAMES = Object.freeze({ charged: 'شارژی', special: 'ویژه', ultimate: 'نهایی' });
+const EFFECT_NAMES = Object.freeze({ focus: 'تمرکز', exposed: 'دفاع ضعیف نگهبان', exhausted: 'فرسودگی' });
+
+function secondsLeft(ticks) {
+    return digits.format(Math.ceil(ticks / (COMBAT_TICK_RATE / 10)) / 10) + ' ث';
+}
 
 function updateValue(element, text) {
     if (element.textContent !== text) element.textContent = text;
@@ -39,8 +47,9 @@ export default class BossArenaHud {
                 </div>
                 <details>
                     <summary>کنترل‌ها و روش دفاع</summary>
-                    <p>حرکت با جهت‌ها یا A / D. کلید J ضربهٔ سبک، L ضربهٔ سنگین، C جاخالی، Space پرش و F ضربهٔ ویژه است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بلافاصله J را برای ضدحمله فشار بده.</p>
-                    <p>روی دسته، با استیک یا جهت‌ها حرکت کن. A پرش، B جاخالی، X ضربهٔ سبک، Y ضربهٔ سنگین، LB گارد و RB ضربهٔ ویژه است.</p>
+                    <p>حرکت با جهت‌ها یا A / D. کلید J ضربهٔ سبک، L سنگین، C جاخالی، Space پرش، F ویژه و U ضربهٔ نهایی است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بعد با J ضدحمله کن.</p>
+                    <p>برای ضربهٔ شارژی G را نگه دار و وقتی «رها کن» را دیدی، کلید را رها کن. ضربهٔ نهایی به نوار انرژی کامل نیاز دارد.</p>
+                    <p>روی دسته، با استیک یا جهت‌ها حرکت کن. A پرش، B جاخالی، X سبک، Y سنگین، LB گارد، RB ویژه، LT شارژی و RT ضربهٔ نهایی است.</p>
                 </details>
                 <p role="status" data-boss-error hidden></p>
             </form>
@@ -55,9 +64,15 @@ export default class BossArenaHud {
                     <div><strong data-boss-player></strong><span data-boss-time></span></div>
                     <progress data-player-hp max="100" aria-label="جان بازیکن"></progress>
                     <progress data-player-stamina max="100" aria-label="توان بازیکن"></progress>
-                    <progress data-player-energy max="100" aria-label="انرژی ضربهٔ ویژه"></progress>
+                    <progress data-player-energy max="100" aria-label="انرژی مهارت‌ها"></progress>
                 </div>
                 <p data-boss-cue role="status" aria-live="polite"></p>
+                <div class="boss-arena__skills" data-boss-skills hidden aria-label="آمادگی مهارت‌ها">
+                    <span data-skill="charged"></span>
+                    <span data-skill="special"></span>
+                    <span data-skill="ultimate"></span>
+                    <span data-boss-effects hidden></span>
+                </div>
             </div>
             <div class="boss-arena__touch" data-boss-touch data-control-surface dir="ltr" hidden>
                 <div class="boss-arena__movement">
@@ -71,6 +86,8 @@ export default class BossArenaHud {
                     <button type="button" data-input-press="special">ویژه</button>
                     <button type="button" data-input-press="parry" data-input-hold="guard">گارد</button>
                     <button type="button" data-input-press="dodge">جاخالی</button>
+                    <button type="button" data-input-hold="charge" data-input-release="chargeRelease">شارژی</button>
+                    <button type="button" data-input-press="ultimate">نهایی</button>
                 </div>
             </div>`;
         this.form = this.root.querySelector('form');
@@ -87,6 +104,9 @@ export default class BossArenaHud {
         this.playerHealth = this.status.querySelector('[data-player-hp]');
         this.stamina = this.status.querySelector('[data-player-stamina]');
         this.energy = this.status.querySelector('[data-player-energy]');
+        this.skills = this.status.querySelector('[data-boss-skills]');
+        this.skillLabels = [...this.skills.querySelectorAll('[data-skill]')];
+        this.effects = this.skills.querySelector('[data-boss-effects]');
         this.character = this.form.elements.namedItem('character');
         this.difficulty = this.form.elements.namedItem('difficulty');
         for (const character of characters) {
@@ -134,6 +154,7 @@ export default class BossArenaHud {
         this.playerHealth.value = player.hp;
         this.stamina.value = player.stamina;
         this.energy.value = player.energy;
+        this.updateSkills(model);
         updateValue(this.phase, `مرحلهٔ ${digits.format(boss.phase)} از ۳`);
         updateValue(this.time, `${digits.format(Math.floor(tick / COMBAT_TICK_RATE))} ثانیه`);
         const attack = boss.attack;
@@ -143,6 +164,30 @@ export default class BossArenaHud {
         else if (attack && tick < attack.startedAt + attack.windup + attack.pattern.active) cue = PATTERNS[attack.pattern.id];
         else if (model.projectile) cue = PATTERNS.governor;
         updateValue(this.cue, replay ? ['بازپخش', cue].filter(Boolean).join(' · ') : cue);
+    }
+
+    updateSkills({ player, boss, rules, tick }) {
+        this.skills.hidden = !rules.charge;
+        if (!rules.charge) return;
+        for (const element of this.skillLabels) {
+            const id = element.dataset.skill;
+            const move = rules.moves[id];
+            const { reason, cooldown } = skillAvailability(player, move, tick);
+            let label = 'آماده';
+            if (id === 'charged' && player.charge) {
+                const remaining = rules.charge.minimumTicks - (tick - player.charge.startedAt + 1);
+                label = remaining > 0 ? secondsLeft(remaining) : 'رها کن';
+            } else if (reason === 'cooldown') label = secondsLeft(cooldown);
+            else if (reason === 'energy') label = digits.format(move.energy) + ' انرژی';
+            else if (reason === 'stamina') label = digits.format(move.stamina) + ' توان';
+            const state = reason ?? 'ready';
+            if (element.dataset.state !== state) element.dataset.state = state;
+            updateValue(element, SKILL_NAMES[id] + ' · ' + label);
+        }
+        const effects = [...activeStatusEffects(player, tick), ...activeStatusEffects(boss, tick)]
+            .map(({ effect, expiresAt }) => (EFFECT_NAMES[effect.id] ?? effect.id) + ' ' + secondsLeft(expiresAt - tick));
+        this.effects.hidden = effects.length === 0;
+        updateValue(this.effects, effects.join(' · '));
     }
 
     dispose() {

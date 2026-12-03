@@ -47,6 +47,7 @@ export default class InputRouter {
         this.keyboardCodes = new Map();
         this.held = new Set();
         this.pressed = new Set();
+        this.released = new Set();
         this.virtualHeld = new Set();
         this.virtualPressed = new Set();
         this.pointerHolds = new Map();
@@ -156,9 +157,15 @@ export default class InputRouter {
     }
 
     onKeyUp(event) {
-        const key = keyboardToken(event);
-        this.keyboardCodes.delete(event.code || event.key);
-        if (![...this.keyboardCodes.values()].includes(key)) this.held.delete(key);
+        const code = event.code || event.key;
+        const key = this.keyboardCodes.get(code);
+        if (!key) return;
+        this.keyboardCodes.delete(code);
+        if ([...this.keyboardCodes.values()].includes(key)) return;
+        this.held.delete(key);
+        if (Object.values(this.context?.actions ?? {}).some(action => action.mode === 'release' && action.keys.includes(key))) {
+            this.released.add(key);
+        }
     }
 
     controlKeys() {
@@ -217,6 +224,7 @@ export default class InputRouter {
         }
         const holdAction = button.dataset.inputHold;
         const pressAction = button.dataset.inputPress;
+        const releaseAction = button.dataset.inputRelease;
         const toggle = (holdAction === 'run' && this.touchControls.touchRunMode === 'toggle') ||
             (holdAction === 'duck' && this.touchControls.touchSlideMode === 'toggle');
         const action = toggle ? undefined : holdAction;
@@ -226,7 +234,7 @@ export default class InputRouter {
             .some(entry => entry.toggleAction === holdAction);
         const previousToggle = toggle ? this.latchedHolds.get(holdAction) ?? null : null;
         const toggleAction = toggle ? holdAction : null;
-        this.pointerHolds.set(event.pointerId, { action, button, pressAction,
+        this.pointerHolds.set(event.pointerId, { action, button, pressAction, releaseAction,
             toggleAction, toggleChanged: Boolean(toggle && !overlappingToggle),
             previousToggle });
         if (toggle && !overlappingToggle) this.toggleHold(holdAction, button);
@@ -253,7 +261,7 @@ export default class InputRouter {
         const binding = this.pointerHolds.get(event.pointerId);
         if (!binding) return;
         this.pointerHolds.delete(event.pointerId);
-        const { action, button, pressAction, toggleAction, toggleChanged, previousToggle } = binding;
+        const { action, button, pressAction, releaseAction, toggleAction, toggleChanged, previousToggle } = binding;
         const cancelled = ['pointercancel', 'lostpointercapture'].includes(event.type);
         // One cancelled contact must not erase an earlier, completed tap by a
         // different finger. Once a press is consumed, late cancellation is inert.
@@ -275,6 +283,7 @@ export default class InputRouter {
         if (action && !this.latchedHolds.has(action) &&
             ![...this.pointerHolds.values()].some(entry => entry.action === action)) {
             this.virtualHeld.delete(action);
+            if (!cancelled && releaseAction) this.virtualPressed.add(releaseAction);
         }
         if (![...this.latchedHolds.values()].includes(button) &&
             ![...this.pointerHolds.values()].some(entry => entry.button === button)) {
@@ -326,8 +335,8 @@ export default class InputRouter {
         return keys.some((key) => this.held.has(key) || this.virtualHeld.has(key));
     }
 
-    consumePressed(keys, consume) {
-        const matched = keys.find((key) => this.pressed.has(key) || this.virtualPressed.has(key));
+    consumePressed(keys, consume, keyboardEvents = this.pressed) {
+        const matched = keys.find((key) => keyboardEvents.has(key) || this.virtualPressed.has(key));
 
         if (!matched) {
             return false;
@@ -335,7 +344,7 @@ export default class InputRouter {
 
         if (consume) {
             keys.forEach((key) => {
-                this.pressed.delete(key);
+                keyboardEvents.delete(key);
                 this.virtualPressed.delete(key);
                 this.pendingPointerPresses?.delete(key);
                 this.accessibilityPressed?.delete(key);
@@ -363,7 +372,7 @@ export default class InputRouter {
         Object.entries(context.actions ?? {}).forEach(([name, definition]) => {
             const keyboard = definition.mode === 'hold'
                 ? this.isHeld(definition.keys)
-                : this.consumePressed(definition.keys, consumePresses);
+                : this.consumePressed(definition.keys, consumePresses, definition.mode === 'release' ? this.released : this.pressed);
             snapshot[name] = this.gamepad.action(name, definition.mode, consumePresses) || keyboard;
         });
 
@@ -420,7 +429,11 @@ export default class InputRouter {
             this.accessibilityPressed ??= new Set();
             this.accessibilityPressed.add(button.dataset.inputPress);
         }
-        if (button.dataset.inputHold && !button.dataset.inputPress) this.toggleHold(button.dataset.inputHold, button);
+        if (button.dataset.inputHold && !button.dataset.inputPress) {
+            const wasHeld = this.latchedHolds.has(button.dataset.inputHold);
+            this.toggleHold(button.dataset.inputHold, button);
+            if (wasHeld && button.dataset.inputRelease) this.virtualPressed.add(button.dataset.inputRelease);
+        }
     }
 
     onBlur() {
@@ -428,6 +441,7 @@ export default class InputRouter {
         this.gamepad.reset();
         this.held.clear();
         this.pressed.clear();
+        this.released?.clear();
         this.clearTouch();
     }
 

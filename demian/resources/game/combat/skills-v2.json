@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "rulesVersion": "clockwork-practice-v2",
+  "baseRulesVersion": "clockwork-practice-v1",
+  "tickRate": 60,
+  "charge": { "minimumTicks": 24, "maximumTicks": 90, "previewFrames": 6 },
+  "skills": {
+    "charged": {
+      "windup": 12, "active": 5, "recovery": 21, "reach": 102, "height": 56, "move": 2,
+      "damage": 34, "posture": 32, "stamina": 27, "energy": 0, "energyOnHit": 11,
+      "cooldownTicks": 150, "effectOnHit": "exposed",
+      "animation": { "clip": "charged", "phaseFrames": [10, 3, 3] }
+    },
+    "special": {
+      "windup": 10, "active": 6, "recovery": 25, "reach": 138, "height": 70, "move": 3,
+      "damage": 42, "posture": 34, "stamina": 14, "energy": 55, "energyOnHit": 0,
+      "cooldownTicks": 240, "effectOnHit": "focus",
+      "animation": { "clip": "special", "phaseFrames": [6, 4, 10] }
+    },
+    "ultimate": {
+      "windup": 18, "active": 7, "recovery": 32, "reach": 145, "height": 75, "move": 3,
+      "damage": 62, "posture": 45, "stamina": 34, "energy": 100, "energyOnHit": 0,
+      "cooldownTicks": 600,
+      "animation": { "clip": "ultimate", "phaseFrames": [11, 6, 7] }
+    }
+  },
+  "cancels": {
+    "light": [{ "input": "light", "next": "follow-up", "from": 13 }],
+    "follow-up": [{ "input": "light", "next": "finisher", "from": 13 }],
+    "finisher": [{ "input": "special", "next": "special", "from": 22 }],
+    "counter": [{ "input": "special", "next": "special", "from": 14 }],
+    "heavy": [{ "input": "dodge", "next": "dodge", "from": 30 }],
+    "charged": [{ "input": "dodge", "next": "dodge", "from": 29 }],
+    "special": [{ "input": "dodge", "next": "dodge", "from": 32 }]
+  },
+  "effects": {
+    "focus": { "target": "player", "durationTicks": 120, "additionalStamina": 1 },
+    "exposed": { "target": "boss", "durationTicks": 135, "additionalDamagePercent": 20 },
+    "exhausted": { "target": "player", "durationTicks": 60, "blocksStaminaRecovery": true }
+  },
+  "guardBreakEffect": "exhausted"
+}

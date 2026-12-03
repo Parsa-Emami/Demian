@@ -1,5 +1,6 @@
 export const COMBAT_TICK_RATE = 60;
-export const COMBAT_RULES_VERSION = 'clockwork-practice-v1';
+export const LEGACY_COMBAT_RULES_VERSION = 'clockwork-practice-v1';
+export const COMBAT_RULES_VERSION = 'clockwork-practice-v2';
 export const ARENA = Object.freeze({ width: 800, left: 36, right: 764, startX: 255, bossX: 545 });
 export const MAX_COMBAT_TICKS = COMBAT_TICK_RATE * 180;
 export const MAX_STAMINA = 100;
@@ -9,9 +10,11 @@ export const MAX_ENERGY = 100;
 export const INPUT = Object.freeze({
     left: 1, right: 2, light: 4, heavy: 8, guard: 16,
     parry: 32, dodge: 64, jump: 128, special: 256,
+    charge: 512, chargeRelease: 1024, ultimate: 2048,
 });
 
 export const INPUT_MASK = Object.values(INPUT).reduce((mask, flag) => mask | flag, 0);
+const LEGACY_INPUT_MASK = INPUT.charge - 1;
 
 export function combatInput(input) {
     return (input.x <= -.35 ? INPUT.left : input.x >= .35 ? INPUT.right : 0)
@@ -21,12 +24,17 @@ export function combatInput(input) {
         | (input.parry ? INPUT.parry : 0)
         | (input.dodge ? INPUT.dodge : 0)
         | (input.jump ? INPUT.jump : 0)
-        | (input.special ? INPUT.special : 0);
+        | (input.special ? INPUT.special : 0)
+        | (input.charge ? INPUT.charge : input.chargeRelease ? INPUT.chargeRelease : 0)
+        | (input.ultimate ? INPUT.ultimate : 0);
 }
 
-export function isCombatInput(mask) {
-    return Number.isInteger(mask) && mask >= 0 && mask <= INPUT_MASK
-        && (mask & (INPUT.left | INPUT.right)) !== (INPUT.left | INPUT.right);
+export function isCombatInput(mask, version = COMBAT_RULES_VERSION) {
+    const limit = version === COMBAT_RULES_VERSION ? INPUT_MASK
+        : version === LEGACY_COMBAT_RULES_VERSION ? LEGACY_INPUT_MASK : -1;
+    return Number.isInteger(mask) && mask >= 0 && mask <= limit
+        && (mask & (INPUT.left | INPUT.right)) !== (INPUT.left | INPUT.right)
+        && (mask & (INPUT.charge | INPUT.chargeRelease)) !== (INPUT.charge | INPUT.chargeRelease);
 }
 
 export const DIFFICULTIES = Object.freeze({
