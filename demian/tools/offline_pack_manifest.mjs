@@ -3,7 +3,7 @@ import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-    BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
+    BUILTIN_CHARACTER_SLUGS, DINO_RUN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
@@ -103,7 +103,7 @@ export function splitOfflineModules(viteManifest = {}) {
         ids.map(id => [id, [...games[id]]])) };
 }
 
-export function buildOfflinePackManifest({ release, entry, releaseId, viteManifest = null } = {}) {
+export function buildOfflinePackManifest({ release, entry, releaseId, viteManifest = null, daryaPreview = false } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
     }
@@ -146,7 +146,7 @@ export function buildOfflinePackManifest({ release, entry, releaseId, viteManife
     // Offline mode uses the small lite character variants for every NPC and
     // player. Never silently pull the much larger mobile/detail/desktop atlases.
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const version = characterPackVersion(slug);
+        const version = characterPackVersion(slug, daryaPreview);
         const base = 'assets/characters/' + slug + '/' + slug;
         corePaths.push(base + '-preview-v' + version + '.png');
         corePaths.push(base + '-atlas-v' + version + '-lite.json');
@@ -172,14 +172,14 @@ export function buildOfflinePackManifest({ release, entry, releaseId, viteManife
     // Game-specific packages are small additions to a shared core. The cafe
     // preview remains playable when optional high-resolution tiles are absent.
     const extras = {
-        'open-world': [...smallTiles, 'assets/companions/pishi/atlas.json', 'assets/companions/pishi/pishi.webp'],
+        'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
-            ...DINO_RUN_CHARACTER_SLUGS.flatMap(slug => Object.values(dinoRunCharacterFiles(slug))),
+            ...DINO_RUN_CHARACTER_SLUGS.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview))),
         ],
         'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],
-        'cafe-critters': [...smallTiles, 'assets/companions/pishi/portrait.webp'],
+        'cafe-critters': [...smallTiles, pishiAssetPath('portrait.webp', daryaPreview)],
         'coffee-crash': ['assets/environments/demian-fbx/floorplan.webp'],
         'cafe-drift': [],
         [BOSS_ARENA_ID]: Object.values(BOSS_ARENA_ART),

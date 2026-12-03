@@ -1,4 +1,4 @@
-import { builtinCharacterPreviewUrl } from '../../characters/CharacterVisualContract.js';
+import { builtinCharacterPreviewUrl, pishiAssetPath } from '../../characters/CharacterVisualContract.js';
 import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
 import { CRITTERS, CRITTER_RULES, TABLE_FIELDS, cluesFor, tableLabel } from './CafeCrittersData.js';
 import { TABLE_SCENE, guestDrawing, guestIcon, shelfStamps, tableIcon, tableObject } from './CafeCrittersArt.js';
@@ -17,7 +17,7 @@ const BRIEFING = `
 `;
 
 function pishiArt() {
-    return '<img class="critters-pishi" src="assets/companions/pishi/portrait.webp" alt="">';
+    return `<img class="critters-pishi" src="${pishiAssetPath('portrait.webp')}" alt="">`;
 }
 
 function choicesMarkup() {

@@ -1,0 +1,35 @@
+{
+  "character_key": "darya",
+  "pack_version": 16,
+  "art_revision": "16.0",
+  "method": "Articulated pose sampling from new directional cutouts",
+  "root_motion": "physics-authoritative",
+  "world": "../darya-atlas-v16-mobile.json",
+  "runner": "../dino-run-v16/atlas.json",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "world_aliases": {
+    "salute": "wave",
+    "celebrate": "win",
+    "skid": "sprint-stop",
+    "dash": "sprint",
+    "breathe": "idle",
+    "ready": "idle",
+    "tiptoe": "walk",
+    "hop": "jump",
+    "hover": "jump",
+    "dodge": "slide"
+  },
+  "runner_aliases": {
+    "breathe": "idle",
+    "ready": "idle",
+    "tiptoe": "walk",
+    "hop": "jump",
+    "hover": "jump",
+    "dodge": "slide",
+    "skid": "stumble",
+    "dash": "sprint"
+  }
+}

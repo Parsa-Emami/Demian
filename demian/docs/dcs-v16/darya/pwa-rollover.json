@@ -1,0 +1,38 @@
+{
+  "browser": "156.0.8078.79",
+  "physicalDeviceMeasured": false,
+  "updates": [
+    {
+      "stage": "baseline",
+      "release": "e2056daedc7abf7c",
+      "slug": "darya",
+      "revision": "15",
+      "imageSha256": "11ef329159f4bcc8e450da3a91e13feda76eb911d4fcfba60c7ed90c8e8aa815",
+      "spriteRevision": "11ef329159f4bcc8e450da3a91e13feda76eb911d4fcfba60c7ed90c8e8aa815"
+    },
+    {
+      "stage": "upgrade",
+      "release": "85cc5903cf753296",
+      "slug": "darya",
+      "revision": "16.0",
+      "imageSha256": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+      "spriteRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a"
+    },
+    {
+      "stage": "rollback",
+      "release": "e2056daedc7abf7c",
+      "slug": "darya",
+      "revision": "15",
+      "imageSha256": "11ef329159f4bcc8e450da3a91e13feda76eb911d4fcfba60c7ed90c8e8aa815",
+      "spriteRevision": "11ef329159f4bcc8e450da3a91e13feda76eb911d4fcfba60c7ed90c8e8aa815"
+    }
+  ],
+  "ultimate": {
+    "direction": "e",
+    "facing": 1,
+    "artRevision": "16.0",
+    "jumpCount": 2,
+    "input": "touch emulation"
+  },
+  "status": "passed"
+}

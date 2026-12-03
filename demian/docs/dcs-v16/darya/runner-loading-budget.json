@@ -1,0 +1,137 @@
+{
+  "budgetMs": 3000,
+  "physicalDeviceVerified": false,
+  "network": {
+    "downMbps": 8,
+    "latencyMs": 80,
+    "cpuSlowdown": 2
+  },
+  "status": "passed",
+  "release": "d5832f56901aa4fe",
+  "image": {
+    "before": {
+      "bytes": 844818,
+      "sha256": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7"
+    },
+    "after": {
+      "bytes": 395318,
+      "sha256": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a"
+    }
+  },
+  "baseline": [
+    {
+      "profile": "phone",
+      "sample": 0,
+      "menuMs": 1767.4,
+      "cold": {
+        "firstMs": 1769.3,
+        "environmentMs": 2357.1
+      },
+      "warm": {
+        "firstMs": 111.1,
+        "environmentMs": 432.9
+      },
+      "passed": true
+    },
+    {
+      "profile": "phone",
+      "sample": 1,
+      "menuMs": 1700.4,
+      "cold": {
+        "firstMs": 1715.7,
+        "environmentMs": 2468.7
+      },
+      "warm": {
+        "firstMs": 101.6,
+        "environmentMs": 383.3
+      },
+      "passed": true
+    },
+    {
+      "profile": "desktop",
+      "sample": 0,
+      "menuMs": 1676.6,
+      "cold": {
+        "firstMs": 2241.5,
+        "environmentMs": 2786.6
+      },
+      "warm": {
+        "firstMs": 66.7,
+        "environmentMs": 333.1
+      },
+      "passed": true
+    },
+    {
+      "profile": "desktop",
+      "sample": 1,
+      "menuMs": 1698.3,
+      "cold": {
+        "firstMs": 2108,
+        "environmentMs": 2711.1
+      },
+      "warm": {
+        "firstMs": 82,
+        "environmentMs": 331.2
+      },
+      "passed": true
+    }
+  ],
+  "candidate": [
+    {
+      "profile": "phone",
+      "sample": 0,
+      "menuMs": 1795.9,
+      "cold": {
+        "firstMs": 1165.2,
+        "environmentMs": 2127.4
+      },
+      "warm": {
+        "firstMs": 54.8,
+        "environmentMs": 338.7
+      },
+      "passed": true
+    },
+    {
+      "profile": "phone",
+      "sample": 1,
+      "menuMs": 1688.8,
+      "cold": {
+        "firstMs": 1199.8,
+        "environmentMs": 2014.8
+      },
+      "warm": {
+        "firstMs": 77.3,
+        "environmentMs": 360.5
+      },
+      "passed": true
+    },
+    {
+      "profile": "desktop",
+      "sample": 0,
+      "menuMs": 1696.3,
+      "cold": {
+        "firstMs": 1842.5,
+        "environmentMs": 2352.8
+      },
+      "warm": {
+        "firstMs": 95,
+        "environmentMs": 401.5
+      },
+      "passed": true
+    },
+    {
+      "profile": "desktop",
+      "sample": 1,
+      "menuMs": 1721.9,
+      "cold": {
+        "firstMs": 1805.7,
+        "environmentMs": 2344.9
+      },
+      "warm": {
+        "firstMs": 80.7,
+        "environmentMs": 350
+      },
+      "passed": true
+    }
+  ]
+}

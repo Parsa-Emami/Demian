@@ -1,4 +1,5 @@
 import CanvasCharacterAvatar from '../../../characters/CanvasCharacterAvatar.js';
+import { pishiAssetPath } from '../../../characters/CharacterVisualContract.js';
 
 const ROAM_OFFSETS = [[2.7, .8], [3, -2.6], [-2.3, -3.2], [-3.4, 1.5], [.4, 3.4]];
 const FOLLOW_OFFSETS = [[0, 1.65], [-1.65, 0], [1.65, 0], [0, -1.65]];
@@ -29,7 +30,7 @@ export default class PishiCompanion {
     }
 
     async load(signal) {
-        const url = new URL('assets/companions/pishi/atlas.json', document.baseURI);
+        const url = new URL(pishiAssetPath('atlas.json'), document.baseURI);
         const response = await fetch(url, { signal });
         if (!response.ok) throw new Error('Pishi atlas could not be loaded');
         const atlas = await response.json();

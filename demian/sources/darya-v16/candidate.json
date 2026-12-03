@@ -1,0 +1,34 @@
+{
+  "character": "darya",
+  "version": 16,
+  "artRevision": "16.0",
+  "active": false,
+  "layoutSha256": "6d43ec800cdaa3c1d8ac7d4bb60a468db545e47ff496b2dfeafa9c7412b70af6",
+  "files": {
+    "world": {
+      "manifests/character_manifest_v4-v16.json": "745403d7d4223bc9d12568e363775d600aa49198a7d6dc637729e28301b142d1",
+      "manifests/darya_identity_contract_v16.json": "2ce803167705280bca9de6ded0ac8b34d078797e36ba507433cad6c6e26a8ed8",
+      "manifests/darya_animation_manifest_v16.json": "8b0400461f6760d3d0d28fcf3ad4266743379c97cffcb017a3bc1a4893b6752d",
+      "darya-preview-v16.png": "f48265550d0a3c1741e1349a9c3bd6bd2e7db528921054945d4d27375936f9db",
+      "dino-run-v16/atlas.json": "e6b6d5a906b8612a768f03ed1e1e2aefc21f433394f5031e5bd10c3a9efd752a",
+      "dino-run-v16/sprites.webp": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+      "darya-atlas-v16-desktop.json": "c203dfeeec6165c7f21cbf602ef4a8e918331d0e33ece8a3eb6a3f0fef33466c",
+      "darya-spritesheet-v16-desktop.png": "0b0c60547a5a54ff30b13f6ea2115d76df36aecde351bf7a35709a9e6f9f901f",
+      "darya-atlas-v16-mobile.json": "63eedcb153fa3b6f7daff437e0eb3052244cfecdadd1c8abd6a79a31e377c6e9",
+      "darya-spritesheet-v16-mobile.png": "335784622026832785c660d6fa21440f7ccf0bb6504d8cb131ef7ce7eb1a1725",
+      "darya-atlas-v16-compact.json": "faed52e98f3b5c4422b1ea99e9325a82be5002ec3af249dc2d04e3af59809f7b",
+      "darya-spritesheet-v16-compact.png": "7a4ca57a100d68baca28303f2be4d6820843c81bf346954cbe28ce9ebb68380f",
+      "darya-atlas-v16-runtime.json": "620491fef9f50d397743578d1dadd9c0d1073fe3368fee77200548b1a247d10a",
+      "darya-spritesheet-v16-runtime.png": "e7db22a51414ba16efec2a1af975340924f7212bf330baf0d8cc4dd15fd714cf",
+      "darya-atlas-v16-lite.json": "a35462df0015bb3d2515c092bcc5a031ee13d3e9f020374ab2c5a077905d5692",
+      "darya-spritesheet-v16-lite.png": "57d9d8641304c8fca884fa0d55ea2154005110f6e7cab16fb9be4e67ed5b78c7",
+      "darya-atlas-v16-detail.json": "0c7c971dd5bb0abd47ef93b6b09ec14afc1342c858cf687be212ca8eb5b95548",
+      "darya-spritesheet-v16-detail.png": "86680397d84cc62e94b9ae00891de3bf89b625f888f0d6b7289e73723bac9294"
+    },
+    "companion": {
+      "atlas.json": "925c03614fc977bd2b4ce34cfe3ad976dc6b211b878f48766f171a4759409088",
+      "pishi.webp": "25a67445a4054d6e7ce3b0ef6f498ede1c14df70e4684788ebca8aa58e99b65b",
+      "portrait.webp": "7f11b1aede0ad3b06af33546bdf517d8aa6155ccdca7f98ca9f69d9adec087db"
+    }
+  }
+}

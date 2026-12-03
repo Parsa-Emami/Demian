@@ -7,14 +7,14 @@ import { chromium } from 'playwright';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'helia';
-assert.ok(['helia', 'arsal'].includes(character));
+assert.ok(['helia', 'arsal', 'darya'].includes(character));
 const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
-    const relative = character === 'arsal' && baseline
-        ? 'arsal-atlas-v15-lite.json' : 'dino-run-v16/atlas.json';
+    const relative = baseline && character === 'arsal' ? 'arsal-atlas-v15-lite.json'
+        : baseline && character === 'darya' ? 'dino-run-v15/atlas.json' : 'dino-run-v16/atlas.json';
     const { meta } = JSON.parse(await readFile(resolve(site, 'assets/characters', character, relative), 'utf8'));
     return meta.artRevision ?? String(meta.version);
 }

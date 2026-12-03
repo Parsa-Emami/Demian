@@ -2,10 +2,10 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
-import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
-import { assetDecision, RELEASE_SPRITE_VARIANTS, RETAINED_CHARACTER_ASSETS } from './release_asset_policy.mjs';
+import { assetDecision, RELEASE_SPRITE_VARIANTS, retainedCharacterAssets } from './release_asset_policy.mjs';
 
 function walkFiles(directory) {
     const files = [];
@@ -42,6 +42,12 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     check('assets/characters/master-motion-v1.json');
     check('assets/environments/demian-fbx/polished-v1/preview.webp');
     check('build/manifest.json');
+    const html = join(release, 'index.html');
+    const daryaPreview = existsSync(html) && readFileSync(html, 'utf8').includes(DARYA_ART_PREVIEW);
+    if (daryaPreview) {
+        for (const asset of Object.values(dinoRunCharacterFiles('darya', true))) check(asset);
+        for (const asset of ['atlas.json', 'pishi.webp', 'portrait.webp']) check(pishiAssetPath(asset, true));
+    }
     const buildManifest = join(release, 'build/manifest.json');
     const combatPreview = existsSync(buildManifest) && Boolean(readJson(buildManifest)[BOSS_ARENA_MODULE]);
     if (combatPreview) for (const path of Object.values(BOSS_ARENA_ART)) check(path);
@@ -59,7 +65,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const row of registry.characters) {
         const slug = row.slug;
-        const version = characterPackVersion(slug);
+        const version = characterPackVersion(slug, daryaPreview);
         const rootPath = 'assets/characters/' + slug + '/';
         check(rootPath + slug + '-preview-v' + version + '.png');
         const manifestPath = 'assets/characters/' + row.manifest;
@@ -126,7 +132,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
 
-    for (const [path, expected] of Object.entries(RETAINED_CHARACTER_ASSETS)) {
+    for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview))) {
         check('assets/' + path);
         const file = join(assetsRoot, path);
         if (existsSync(file) && createHash('sha256').update(readFileSync(file)).digest('hex') !== expected) {
@@ -135,7 +141,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
-        const decision = assetDecision(file, { retained: true, combatPreview });
+        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
     const released = inventoryRelease(release);
@@ -145,7 +151,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = assetDecision(name, { combatPreview });
+            const decision = assetDecision(name, { combatPreview, daryaPreview });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

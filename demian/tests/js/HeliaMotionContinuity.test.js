@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
+import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
 const candidateFile = name => new URL(`../../sources/helia-v16-rebuild/runtime/${name}`, import.meta.url);
 const world = JSON.parse(readFileSync(candidateFile('helia-atlas-v16-mobile.json')));
@@ -147,4 +149,37 @@ test('trimmed sprites draw with the original logical crop, scale and grounded pi
     drawCharacterFrame(ctx, image, { x: 100, y: 30, w: 100, h: 100 }, -50, -94, 100, 100);
     assert.deepEqual(draws, [[image, 100, 30, 42, 69, -15, -71, 42, 69],
         [image, 100, 30, 100, 100, -50, -94, 100, 100]]);
+});
+
+test('Darya V16 preserves foot phase in all 56 direction changes per gait', () => {
+    const atlas = JSON.parse(readFileSync(new URL('../../public/assets/characters/darya/darya-atlas-v16-runtime.json', import.meta.url)));
+    for (const gait of ['walk', 'run', 'sprint']) {
+        const routes = atlas.animations[gait].framesByDirection;
+        for (const from of Object.keys(routes)) for (const to of Object.keys(routes)) {
+            if (from === to) continue;
+            for (const phase of [0, .25, .5, .75]) {
+                const animator = start(atlas, gait);
+                animator.setDirection(from);
+                animator.locomotionPhase = phase;
+                advance(animator, gait, 0);
+                animator.setDirection(to);
+                advance(animator, gait, 0);
+                assert.equal(animator.locomotionPhase, phase, `${gait} ${from} to ${to}`);
+                assert.equal(animator.currentFrameName(), routes[to][Math.floor(phase * routes[to].length)]);
+            }
+        }
+    }
+});
+
+test('Darya V16 preview changes the runner and companion together and retains the published V15 runner', () => {
+    assert.equal(characterPackVersion('darya', false), 15);
+    assert.equal(characterPackVersion('darya', true), 16);
+    for (const path of [...Object.values(dinoRunCharacterFiles('darya', true)), pishiAssetPath('atlas.json', true)]) {
+        assert.equal(assetDecision(path.slice(7)).keep, false);
+        assert.equal(assetDecision(path.slice(7), { daryaPreview: true }).keep, true);
+    }
+    const legacy = dinoRunCharacterFiles('darya', false).atlas.slice(7);
+    assert.equal(assetDecision(legacy, { daryaPreview: true }).keep, false);
+    assert.equal(assetDecision(legacy, { daryaPreview: true, retained: true }).keep, true);
+    assert.match(retainedCharacterAssets(true)[legacy], /^[a-f0-9]{64}$/);
 });

@@ -4,7 +4,7 @@ import {
     BUILTIN_CHARACTER_SLUGS,
     DEFAULT_ACTIVE_SLUG,
     builtinCharacterAssetPair,
-    dinoRunCharacterFiles,
+    dinoRunCharacterFiles, isDaryaArtPreview,
     normalizeSpriteVariant,
     characterSpriteRevisionUrl,
     resolveCharacterAssetUrl,
@@ -108,6 +108,7 @@ export default class CharacterVisualService {
         if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3'].includes(preview)) {
             return 'runtime';
         }
+        if (player && slug === 'darya' && variants.active === 'lite' && isDaryaArtPreview()) return 'runtime';
         return player ? variants.active : variants.npc;
     }
 

@@ -3,11 +3,11 @@ import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } fr
 import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS as labels } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
-import { RETAINED_CHARACTER_ASSETS, shouldExportAsset } from './release_asset_policy.mjs';
+import { retainedCharacterAssets, shouldExportAsset } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
@@ -17,6 +17,8 @@ const root = resolve(import.meta.dirname, '..');
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
 const heliaPreview = !arcadeApi && process.argv.includes('--helia-preview');
+const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
+    && (heliaPreview || process.argv.includes('--darya-preview'));
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
 if (pagesCustomDomain && (pagesCustomDomain !== 'demiancafe.ir' || publicOrigin !== 'https://demiancafe.ir')) {
@@ -27,7 +29,7 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
-const retainedCharacters = Object.entries(RETAINED_CHARACTER_ASSETS).map(([path, expected]) => {
+const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview)).map(([path, expected]) => {
     const bytes = readFileSync(join(root, '../playable/assets', path));
     if (createHash('sha256').update(bytes).digest('hex') !== expected) {
         throw new Error('Compatible character asset differs from its published revision: ' + path);
@@ -39,7 +41,7 @@ rmSync(join(out, 'assets'), { recursive: true, force: true });
 // Keep source art and historical sprite packs in Git, never in the deploy artifact.
 const sourceAssets = join(root, 'public/assets');
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
-    filter: source => shouldExportAsset(sourceAssets, source, { combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]) }) });
+    filter: source => shouldExportAsset(sourceAssets, source, { combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters', slug), { recursive: true, force: true });
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });
@@ -48,6 +50,23 @@ for (const slug of BUILTIN_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });
 }
 const heliaPreviewRevision = heliaPreview ? exportHeliaPagesPreview(root, out) : null;
+if (daryaPreview) {
+    const characters = join(out, 'assets/characters');
+    const rosterPath = join(characters, 'character-manifest-v4.json');
+    const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
+    const row = roster.characters.find(character => character.slug === 'darya');
+    row.pack_version = characterPackVersion('darya', true);
+    row.manifest = 'darya/manifests/character_manifest_v4-v16.json';
+    const manifestPath = join(characters, row.manifest);
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    if (manifest.character_key !== row.slug || manifest.pack_version !== row.pack_version
+        || manifest.art_revision !== '16.0' || manifest.activation?.enabled !== false) {
+        throw new Error('Darya V16 source manifest does not match the candidate.');
+    }
+    manifest.activation = { ...manifest.activation, enabled: true, scope: 'unranked-static-art-preview' };
+    writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+}
 // Only this build owns the bundle directory. Do not remove unrelated user files.
 rmSync(join(out, 'build'), { recursive: true, force: true });
 cpSync(join(root, 'public/build'), join(out, 'build'), { recursive: true });
@@ -65,6 +84,10 @@ if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {
 }
 if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
+}
+if (daryaPreview) {
+    html = html.replace('</head>', `    ${DARYA_ART_PREVIEW}\n</head>`)
+        .replaceAll('assets/characters/darya/darya-preview-v15.png', 'assets/characters/darya/darya-preview-v16.png');
 }
 writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.
@@ -84,8 +107,8 @@ if (publicOrigin) {
 // avoids activating an incompatible cached shell during a live ranked run.
 writeFileSync(join(out, 'characters.json'), JSON.stringify({ data: BUILTIN_CHARACTER_SLUGS.map((slug) => ({
     id: `builtin-${slug}`, name: labels[slug], slug, is_builtin: true, is_active: slug === 'darya',
-    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug)}-mobile.png`,
-    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug)}-mobile.json`,
+    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug, daryaPreview)}-mobile.png`,
+    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug, daryaPreview)}-mobile.json`,
     settings: { scale: 1, walk_speed: 3.55, run_speed: 6.9, jump_force: 6.8 },
 })) }, null, 2));
 // Transform ONLY release copies of active runtime/detail PNGs. The Python
@@ -102,7 +125,7 @@ for (const [path, bytes] of retainedCharacters) {
     writeFileSync(destination, bytes);
 }
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
-    releaseId: '0000000000000000' });
+    releaseId: '0000000000000000', daryaPreview });
 // Hash the actual offline-critical assets as well as the atomic app bundle.
 // Art-only changes now force a new offline release instead of mixing packs.
 const resourcePaths = [...new Set([
