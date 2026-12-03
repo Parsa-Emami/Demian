@@ -1,0 +1,601 @@
+{
+  "character": "arsal",
+  "packVersion": 16,
+  "browser": "158.0.8127.0",
+  "physicalPhoneMeasured": false,
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "native-touch-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "runner",
+        "version": 16,
+        "actualRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "expectedRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 32,
+          "fps": 38.4,
+          "cycleCount": 2
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 44.800000000000004,
+          "cycleCount": 2
+        }
+      },
+      "runnerDraws": {
+        "e": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "frames": [
+            "side_run_e_000",
+            "side_run_e_001",
+            "side_run_e_002",
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_005",
+            "side_run_e_006",
+            "side_run_e_007"
+          ],
+          "distinctRegions": 8
+        },
+        "w": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "frames": [
+            "side_run_w_007",
+            "side_run_w_000",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
+            "side_run_w_004",
+            "side_run_w_005",
+            "side_run_w_006"
+          ],
+          "distinctRegions": 8
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9950479286369447,
+          "walk": 1.0098993902583917,
+          "run": 1.0098993902583917,
+          "sprint": 0.9504935437726041
+        },
+        "jumpRecoveryRatio": 1.0396023135012855,
+        "airborneRatio": 1.0247508518798387,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "runner",
+        "pixelRatio": 0.014851461621446937
+      },
+      "runnerAirDraw": {
+        "slug": "arsal",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "frames": [
+          "side_takeoff_e_000",
+          "side_jump_e_000",
+          "side_jump_e_001",
+          "side_fall_e_000",
+          "side_land_e_000"
+        ],
+        "distinctRegions": 4
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 1.0144690707572985,
+          "walk": 1.0144690707572985,
+          "run": 1.0555961952474593,
+          "sprint": 0.9870509877638579
+        },
+        "jumpRecoveryRatio": 1.0144690707572985,
+        "airborneRatio": 1.0418871537507388,
+        "frameWorldHeight": 5.346526183720897,
+        "currentWorldHeight": 3.804259015339869,
+        "bodyScale": 1,
+        "variant": "lite",
+        "pixelRatio": 0.0274180829934405
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 1.0144690707572985,
+          "walk": 1.0144690707572985,
+          "run": 1.0555961952474593,
+          "sprint": 0.9870509877638579
+        },
+        "jumpRecoveryRatio": 1.0144690707572985,
+        "airborneRatio": 1.0418871537507388,
+        "frameWorldHeight": 5.346526183720897,
+        "currentWorldHeight": 3.4958055816636633,
+        "bodyScale": 1,
+        "variant": "lite",
+        "pixelRatio": 0.0274180829934405
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+          "textureRevision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+          "frames": [
+            "world_e_walk-03",
+            "world_se_walk-03",
+            "world_se_walk-00",
+            "world_s_walk-00",
+            "world_sw_walk-00",
+            "world_sw_walk-01",
+            "world_w_walk-01",
+            "world_nw_walk-01",
+            "world_n_walk-01",
+            "world_n_walk-02",
+            "world_ne_walk-02"
+          ],
+          "distinctRegions": 11
+        },
+        "dino-run": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "frames": [
+            "side_slide_e_000",
+            "side_slide_e_001",
+            "side_slide_e_002",
+            "side_slide_e_003",
+            "side_slide_e_004",
+            "side_slide_e_005"
+          ],
+          "distinctRegions": 6
+        },
+        "after-hours": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+          "textureRevision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+          "frames": [
+            "world_n_idle-00",
+            "world_e_walk-00",
+            "world_e_walk-01"
+          ],
+          "distinctRegions": 3
+        },
+        "cafe-rush": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+          "textureRevision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+          "frames": [
+            "world_n_idle-00",
+            "world_e_walk-00",
+            "world_e_walk-01"
+          ],
+          "distinctRegions": 3
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "arsal",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+        "textureRevision": "0022177529a5193bac921f9bb8408d124dcf615e353d35114da84f169e11fbe6",
+        "frames": [
+          "world_e_crawl-02",
+          "world_se_crawl-02",
+          "world_s_crawl-02",
+          "world_sw_crawl-02",
+          "world_w_crawl-02",
+          "world_nw_crawl-02",
+          "world_n_crawl-02",
+          "world_ne_crawl-02"
+        ],
+        "distinctRegions": 8
+      },
+      "offlineRunner": {
+        "slug": "arsal",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "frames": [
+          "side_idle_e_000",
+          "side_run_e_000"
+        ],
+        "distinctRegions": 2
+      },
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/arsal/arsal-preview-v16.png",
+          "name": "ارسل"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/arsal/arsal-preview-v16.png",
+          "name": "ارسل"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/arsal/arsal-preview-v16.png",
+          "name": "ارسل"
+        }
+      },
+      "errors": [],
+      "failures": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "keyboard-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "runner",
+        "version": 16,
+        "actualRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "expectedRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 32,
+          "fps": 38.4,
+          "cycleCount": 2
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 44.800000000000004,
+          "cycleCount": 2
+        }
+      },
+      "runnerDraws": {
+        "e": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "frames": [
+            "side_run_e_000",
+            "side_run_e_001",
+            "side_run_e_002",
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_005",
+            "side_run_e_006",
+            "side_run_e_007"
+          ],
+          "distinctRegions": 8
+        },
+        "w": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "frames": [
+            "side_run_w_007",
+            "side_run_w_000",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
+            "side_run_w_004",
+            "side_run_w_005",
+            "side_run_w_006"
+          ],
+          "distinctRegions": 8
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9950479286369447,
+          "walk": 1.0098993902583917,
+          "run": 1.0098993902583917,
+          "sprint": 0.9504935437726041
+        },
+        "jumpRecoveryRatio": 1.0396023135012855,
+        "airborneRatio": 1.0247508518798387,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "runner",
+        "pixelRatio": 0.014851461621446937
+      },
+      "runnerAirDraw": {
+        "slug": "arsal",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+        "frames": [
+          "side_takeoff_e_000",
+          "side_jump_e_000",
+          "side_jump_e_001",
+          "side_fall_e_000",
+          "side_land_e_000"
+        ],
+        "distinctRegions": 4
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 0.991335063231583,
+          "walk": 1.0136122556637535,
+          "run": 1.035889448095924,
+          "sprint": 0.9690578707994126
+        },
+        "jumpRecoveryRatio": 0.991335063231583,
+        "airborneRatio": 1.0247508518798387,
+        "frameWorldHeight": 5.346526183720897,
+        "currentWorldHeight": 3.801045958739075,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011138596216085202
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 0.991335063231583,
+          "walk": 1.0136122556637535,
+          "run": 1.035889448095924,
+          "sprint": 0.9690578707994126
+        },
+        "jumpRecoveryRatio": 0.991335063231583,
+        "airborneRatio": 1.0247508518798387,
+        "frameWorldHeight": 5.346526183720897,
+        "currentWorldHeight": 3.801045958739075,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011138596216085202
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+          "textureRevision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+          "frames": [
+            "world_e_walk-00",
+            "world_se_walk-00",
+            "world_se_walk-01",
+            "world_s_walk-01",
+            "world_sw_walk-01",
+            "world_w_walk-01",
+            "world_w_walk-02",
+            "world_nw_walk-02",
+            "world_n_walk-02",
+            "world_n_walk-03",
+            "world_ne_walk-03"
+          ],
+          "distinctRegions": 11
+        },
+        "dino-run": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "textureRevision": "6a180dd36b96fa55ffe00dded2075244911d1f0e807811c036c756064d114caa",
+          "frames": [
+            "side_slide_e_000",
+            "side_slide_e_001",
+            "side_slide_e_002",
+            "side_slide_e_003",
+            "side_slide_e_004",
+            "side_slide_e_005"
+          ],
+          "distinctRegions": 6
+        },
+        "after-hours": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+          "textureRevision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+          "frames": [
+            "world_n_idle-00",
+            "world_e_walk-00",
+            "world_e_walk-01",
+            "world_e_idle-00"
+          ],
+          "distinctRegions": 4
+        },
+        "cafe-rush": {
+          "slug": "arsal",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+          "textureRevision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+          "frames": [
+            "world_n_idle-00",
+            "world_e_walk-00",
+            "world_e_walk-01"
+          ],
+          "distinctRegions": 3
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "arsal",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+        "textureRevision": "06dabc3c31dc7899635714da5b2421948a9e38d73e75ac8565990ea46f6286c4",
+        "frames": [
+          "world_e_crawl-00",
+          "world_se_crawl-00",
+          "world_s_crawl-00",
+          "world_sw_crawl-00",
+          "world_w_crawl-00",
+          "world_nw_crawl-00",
+          "world_n_crawl-00",
+          "world_ne_crawl-00"
+        ],
+        "distinctRegions": 8
+      },
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/arsal/arsal-preview-v16.png",
+          "name": "ارسل"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/arsal/arsal-preview-v16.png",
+          "name": "ارسل"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/arsal/arsal-preview-v16.png",
+          "name": "ارسل"
+        }
+      },
+      "errors": [],
+      "failures": []
+    }
+  ],
+  "status": "passed"
+}

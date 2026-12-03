@@ -1,0 +1,11 @@
+{
+  "character_key": "arsal",
+  "pack_version": 16,
+  "art_revision": "16.0",
+  "reference_sha256": "fb01be7477a01ac26881f93a41260dc88f4db3d633252a3c98a7fe43c7c90b67",
+  "master_sha256": {
+    "face-native.webp": "7e19d8247101e642b37c1af61a9b4fc921d93bee9a7ef692c133ea8c7c486b99",
+    "portrait-native.webp": "ad96c0824a5d992a309c23a0f9ba9dfad3c1881cf39be81de5fbb87325e0556f"
+  },
+  "provenance": "sources/arsal-v16-rebuild/layout.json"
+}

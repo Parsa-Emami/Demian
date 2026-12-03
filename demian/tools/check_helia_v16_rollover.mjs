@@ -6,15 +6,19 @@ import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
+const character = process.argv[2] ?? 'helia';
+assert.ok(['helia', 'arsal'].includes(character));
 const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
-async function revisionAt(site) {
-    const atlas = await readFile(resolve(site, 'assets/characters/helia/dino-run-v16/atlas.json'), 'utf8');
-    return JSON.parse(atlas).meta.artRevision;
+async function revisionAt(site, baseline) {
+    const relative = character === 'arsal' && baseline
+        ? 'arsal-atlas-v15-lite.json' : 'dino-run-v16/atlas.json';
+    const { meta } = JSON.parse(await readFile(resolve(site, 'assets/characters', character, relative), 'utf8'));
+    return meta.artRevision ?? String(meta.version);
 }
-const [baseRevision, candidateRevision] = await Promise.all([revisionAt(base), revisionAt(candidate)]);
+const [baseRevision, candidateRevision] = await Promise.all([revisionAt(base, true), revisionAt(candidate, false)]);
 assert.notEqual(baseRevision, candidateRevision);
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css',
     '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
@@ -47,10 +51,10 @@ try {
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.avatar?.texture?.image.complete);
         const result = await page.evaluate(() => {
             const avatar = window.demianGameApplication.activeGame.avatar;
-            return { slug: avatar.slug, revision: avatar.atlas.meta.artRevision, imageSha256: avatar.atlas.meta.imageRevision,
+            return { slug: avatar.slug, revision: avatar.atlas.meta.artRevision ?? String(avatar.atlas.meta.version), imageSha256: avatar.atlas.meta.imageRevision,
                 spriteRevision: new URL(avatar.texture.image.src).searchParams.get('sprite_rev') };
         });
-        assert.equal(result.slug, 'helia');
+        assert.equal(result.slug, character);
         assert.equal(result.revision, expected);
         assert.equal(result.imageSha256, result.spriteRevision);
         return result;
@@ -59,8 +63,8 @@ try {
     await menu();
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await page.locator('.menu-character-button').tap();
-    await page.locator('[data-select-character="builtin-helia"]').tap();
-    await page.waitForFunction(() => window.demianGameApplication.characterVisuals.activeSlug === 'helia');
+    await page.locator(`[data-select-character="builtin-${character}"]`).tap();
+    await page.waitForFunction(slug => window.demianGameApplication.characterVisuals.activeSlug === slug, character);
     const start = await status();
     const active = await runner(baseRevision);
     assert.equal((await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run')).games['dino-run'], true);
@@ -83,7 +87,7 @@ try {
         const installed = await status();
         assert.equal(installed.release, expectedRelease);
         assert.equal(installed.games['dino-run'], false);
-        assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), 'helia');
+        assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
         const result = await runner(expected);
         if (expected === candidateRevision) {
             await page.locator('[data-runner-ultimate]').tap();
@@ -109,7 +113,7 @@ try {
     assert.deepEqual(errors, []);
     report.status = 'passed';
     if (output) await writeFile(resolve(output), JSON.stringify(report, null, 2) + '\n');
-    console.log(`Helia ${baseRevision} → ${candidateRevision} → ${baseRevision}: PWA update, selection, sprites and Ultimate double-jump validated.`);
+    console.log(`${character} ${baseRevision} → ${candidateRevision} → ${baseRevision}: PWA update, selection, sprites and Ultimate double-jump validated.`);
 } finally {
     await browser.close();
     await new Promise(done => server.close(done));

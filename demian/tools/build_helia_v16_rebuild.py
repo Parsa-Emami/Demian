@@ -186,7 +186,7 @@ def pack_shelves(items, width, max_axis):
     return max(row[2] for row in shelves), height, positions
 
 
-def save_trimmed(atlas, artwork, path, target_cell, budget, max_axis):
+def save_trimmed(atlas, artwork, path, target_cell, budget, max_axis, *, art_revision=REVISION):
     unique, frames, signatures = {}, {}, {}
     for name in used_frames(atlas):
         image = artwork[name]
@@ -233,7 +233,7 @@ def save_trimmed(atlas, artwork, path, target_cell, budget, max_axis):
         raster.save(target, lossless=True, exact=True, method=4)
     atlas['frames'] = {name: positions[key] for name, key in frames.items()}
     atlas['meta'].pop('grid', None)
-    atlas['meta'].update(artRevision=REVISION, image=image_name, imageRevision=digest(target),
+    atlas['meta'].update(artRevision=art_revision, image=image_name, imageRevision=digest(target),
                          size={'w': w, 'h': h}, frameSize={'w': cell, 'h': cell}, decodedBytes=w * h * 4,
                          generatedFrameCount=len(frames), packedPhysicalFrameCount=len(unique))
     write(path, atlas, compact=True)

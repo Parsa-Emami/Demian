@@ -1,0 +1,17 @@
+{
+  "character_key": "arsal",
+  "pack_version": 16,
+  "art_revision": "16.0",
+  "source": "sources/arsal-v16-rebuild/layout.json",
+  "root_motion": "physics-authoritative",
+  "timing": "V15 clip duration, with held exposures where source poses are fewer than timing slots",
+  "atlases": {
+    "desktop": "arsal-atlas-v16-desktop.json",
+    "mobile": "arsal-atlas-v16-mobile.json",
+    "compact": "arsal-atlas-v16-compact.json",
+    "runtime": "arsal-atlas-v16-runtime.json",
+    "lite": "arsal-atlas-v16-lite.json",
+    "detail": "arsal-atlas-v16-detail.json",
+    "runner": "dino-run-v16/atlas.json"
+  }
+}

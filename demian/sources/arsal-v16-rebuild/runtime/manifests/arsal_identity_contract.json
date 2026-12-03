@@ -1,0 +1,26 @@
+{
+  "character_key": "arsal",
+  "reference": "../source-v14/reference.jpg",
+  "invariants": [
+    "slicked-back side-parted black hair",
+    "neat small black moustache",
+    "warm light-olive skin and large dark eyes",
+    "charcoal black collared long-sleeve shirt tucked into black trousers",
+    "black belt and polished black shoes",
+    "narrow burgundy gold and beige patterned necktie",
+    "cream retro arcade alien and RETRO MIND on the back"
+  ],
+  "pack_version": 14,
+  "version": 16,
+  "referenceSha256": "fb01be7477a01ac26881f93a41260dc88f4db3d633252a3c98a7fe43c7c90b67",
+  "master": {
+    "face-native.webp": "7e19d8247101e642b37c1af61a9b4fc921d93bee9a7ef692c133ea8c7c486b99",
+    "portrait-native.webp": "ad96c0824a5d992a309c23a0f9ba9dfad3c1881cf39be81de5fbb87325e0556f"
+  },
+  "identifiers": {
+    "hair": "swept-back black pompadour",
+    "face": "dark moustache and deadpan eyes",
+    "clothes": "charcoal shirt and trousers, patterned necktie, polished black shoes",
+    "rearMark": "RETRO MIND embroidery with arcade icon"
+  }
+}
