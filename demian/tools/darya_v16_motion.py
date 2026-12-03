@@ -175,7 +175,8 @@ class Darya:
             flank = (0, round(x)) if index == 0 else (round(x), CELL - 1)
             half = cloth if profile else region(cloth, flank[0], 130, flank[1], CELL)
             trousers = region(half, 0, 136, CELL, 181)
-            shoes = region(half, 0, 176, CELL, CELL)
+            shoe_source = self.sprite if profile else region(self.sprite, flank[0], 170, flank[1], CELL)
+            shoes = region(shoe_source, 0, 175, CELL, CELL)
             sleeve = region(self.sprite, 0, 106, CELL, 132)
             forearm = region(arms, 0, 120, CELL, 146)
             tone = .81 if index != self.near and self.heading else 1
@@ -287,10 +288,12 @@ def compact(direction, amount=1, *, mode='crouch', phase=0):
     if mode == 'crawl':
         facing = heading or .38 * depth
         swing = sin(2 * pi * phase)
-        return Pose((-8 * facing, 33 * amount, 1.14 * facing * amount),
+        support = cos(2 * pi * phase)
+        return Pose((-8 * facing + 2 * support, (33 + 1.4 * support) * amount, (1.14 + .04 * support) * facing * amount),
                     ((-facing * (20 + swing * 12), -8 - 7 * max(swing, 0), facing * .50),
                      (-facing * (20 - swing * 12), -8 - 7 * max(-swing, 0), facing * .50)),
-                    ((facing * (14 - swing * 15), -13), (facing * (14 + swing * 15), -13)))
+                    ((facing * (14 - swing * 15), -13 - 4 * max(-support, 0)),
+                     (facing * (14 + swing * 15), -13 - 4 * max(support, 0))))
     return Pose((0, (21 + phase * 2) * amount, .20 * heading * amount),
                 ((-6 * amount, -1, 0), (6 * amount, 0, 0)),
                 ((7 * heading * amount - 5, -12 * amount), (7 * heading * amount + 5, -13 * amount)))
@@ -365,7 +368,7 @@ def motions(direction, *, runner=False):
         clips.update({'start': sequence([NEUTRAL, soft, walk[0]], 6),
                       'sprint-start': sequence([NEUTRAL, prepare, sprint[0]], 6),
                       'slide': sequence([compact(direction, .36), compact(direction, .82, mode='slide'),
-                                         compact(direction, .87, mode='slide', phase=1), compact(direction, .36)], 6),
+                                         compact(direction, .87, mode='slide', phase=1), compact(direction, .36)], 9),
                       'crawl': sampled(8, lambda p: compact(direction, mode='crawl', phase=p), loop=True),
                       'crawl-idle': [compact(direction, mode='crawl')],
                       'wave': sampled(8, lambda p: social(direction, p)),

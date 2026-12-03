@@ -2,6 +2,7 @@
 import { basename, relative, sep } from 'node:path';
 import zohreV14Inventory from '../docs/release-v16-zohre/legacy-inventory.json' with { type: 'json' };
 import heliaV15Inventory from '../docs/dcs-v16/helia/legacy-inventory.json' with { type: 'json' };
+import daryaV15Inventory from '../docs/dcs-v16/darya/legacy-inventory.json' with { type: 'json' };
 import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
@@ -28,9 +29,10 @@ const packPattern = /^([a-z][a-z0-9-]*)-(spritesheet|atlas)-v(\d+)-([a-z]+)\.(pn
 const previewPattern = /^([a-z][a-z0-9-]*)-preview-v(\d+)\.png$/;
 const oldHeliaRuntime = /^playable\/assets\/characters\/helia\/(?:dino-run-v15\/(?:atlas\.json|sprites\.webp)|helia-atlas-v15-[a-z]+\.json|helia-spritesheet-v15-[a-z]+\.(?:png|webp)|helia-preview-v15\.png|manifests\/character_manifest_v4\.json)$/;
 const oldZohreRuntime = /^playable\/assets\/characters\/zohre\/(?:zohre-atlas-v14-[a-z]+\.json|zohre-spritesheet-v14-[a-z]+\.(?:png|webp)|zohre-preview-v14\.png|manifests\/character_manifest_v4\.json)$/;
+const oldDaryaRuntime = /^playable\/assets\/characters\/darya\//;
 
-function retainedAssets(inventory, matching) {
-    return characterPackVersion(inventory.character) > inventory.activeVersion
+function retainedAssets(inventory, matching, daryaPreview = false) {
+    return characterPackVersion(inventory.character, daryaPreview) > inventory.activeVersion
         ? Object.fromEntries(Object.entries(inventory.playableFiles)
             .filter(([path]) => matching.test(path))
             .map(([path, digest]) => [path.slice('playable/assets/'.length), digest]))
@@ -40,8 +42,15 @@ function retainedAssets(inventory, matching) {
 export const RETAINED_HELIA_ASSETS = Object.freeze(retainedAssets(heliaV15Inventory, oldHeliaRuntime));
 export const RETAINED_ZOHRE_ASSETS = Object.freeze(retainedAssets(zohreV14Inventory, oldZohreRuntime));
 export const RETAINED_CHARACTER_ASSETS = Object.freeze({ ...RETAINED_HELIA_ASSETS, ...RETAINED_ZOHRE_ASSETS });
+const PREVIEW_RETAINED_ASSETS = Object.freeze({
+    ...RETAINED_CHARACTER_ASSETS, ...retainedAssets(daryaV15Inventory, oldDaryaRuntime, true),
+});
 
-export function assetDecision(relativeAssetPath, { directory = false, retained = false, combatPreview = false } = {}) {
+export function retainedCharacterAssets(daryaPreview = false) {
+    return daryaPreview ? PREVIEW_RETAINED_ASSETS : RETAINED_CHARACTER_ASSETS;
+}
+
+export function assetDecision(relativeAssetPath, { directory = false, retained = false, combatPreview = false, daryaPreview = false } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
     const segments = path.split('/');
@@ -51,11 +60,14 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     if (segments.some(segment => segment.startsWith('.'))) return { keep: false, reason: 'hidden' };
     if (segments.some(segment => /\.work\.|\.tmp$/i.test(segment))) return { keep: false, reason: 'temporary' };
     if (/^environments\/demian-fbx\/cafe\.glb$/i.test(path)) return { keep: false, reason: 'unused-raw-3d' };
-    if (retained && Object.hasOwn(RETAINED_CHARACTER_ASSETS, path)) {
+    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview), path)) {
         return { keep: true, reason: 'compatible-character-assets' };
     }
 
     if (segments[0] === 'combat' && !combatPreview) return { keep: false, reason: 'inactive-combat-preview' };
+    if (segments[0] === 'companions' && segments[1] === 'pishi-v16' && !daryaPreview) {
+        return { keep: false, reason: 'inactive-companion-preview' };
+    }
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };
     if (retired.has(segments[1])) return { keep: false, reason: 'retired-character' };
@@ -63,8 +75,9 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
+    const version = characterPackVersion(segments[1], daryaPreview);
     const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
-    if (runner && Number(runner[1]) !== characterPackVersion(segments[1])) {
+    if (runner && Number(runner[1]) !== version) {
         return { keep: false, reason: 'inactive-runner-pack' };
     }
     if (segments[1] === 'zohre' && segments[2] === 'candidate-v16') {
@@ -73,7 +86,7 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     if (directory) return { keep: true, reason: 'runtime-directory' };
     const filename = basename(path);
     const manifestVersion = segments[2] === 'manifests' ? /[-_]v(\d+)\.json$/.exec(filename) : null;
-    if (manifestVersion && Number(manifestVersion[1]) > characterPackVersion(segments[1])) {
+    if (manifestVersion && Number(manifestVersion[1]) > version) {
         return { keep: false, reason: 'candidate-manifest' };
     }
     const pack = packPattern.exec(filename);
@@ -83,7 +96,7 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
         if (pack[5] === 'webp' && !['lite', 'runtime', 'detail'].includes(pack[4])) {
             return { keep: false, reason: 'unsupported-webp-variant' };
         }
-        if (Number(pack[3]) !== characterPackVersion(segments[1])) {
+        if (Number(pack[3]) !== version) {
             return { keep: false, reason: 'historical-pack' };
         }
         if (!variantSet.has(pack[4])) return { keep: false, reason: 'unused-pack-variant' };
@@ -91,7 +104,7 @@ export function assetDecision(relativeAssetPath, { directory = false, retained =
     }
     const preview = previewPattern.exec(filename);
     if (preview && preview[1] === segments[1]) {
-        return Number(preview[2]) === characterPackVersion(segments[1])
+        return Number(preview[2]) === version
             ? { keep: true, reason: 'character-preview' }
             : { keep: false, reason: 'historical-preview' };
     }

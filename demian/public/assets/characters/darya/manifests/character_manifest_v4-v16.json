@@ -1,0 +1,97 @@
+{
+  "character_key": "darya",
+  "display_name": "DARYA / دریا",
+  "pack_version": 16,
+  "art_revision": "16.0",
+  "production_status": "candidate",
+  "activation": {
+    "enabled": false,
+    "fallbackPackVersion": 15,
+    "fallback": "character_manifest_v4.json"
+  },
+  "source_of_truth": {
+    "referenceName": "42555(20261128-155112).webp",
+    "builder": "tools/build_darya_v16.py",
+    "nativeTurnaroundSha256": "8b170be992c85c3f329bed2a5e48812abb6974ad0e97d8524e5e856256352c4b",
+    "nativeMasterFaceSha256": "52a157a049e5e5313090e95d408346cd0f74e871b59fbafd79cc7f86a3601d2f",
+    "mirroredDirections": []
+  },
+  "animations": [
+    "walk",
+    "run",
+    "sprint",
+    "idle",
+    "takeoff",
+    "jump",
+    "fall",
+    "land",
+    "hard-landing",
+    "crouch",
+    "blink",
+    "run-start",
+    "turn",
+    "start",
+    "sprint-start",
+    "slide",
+    "crawl",
+    "crawl-idle",
+    "wave",
+    "win",
+    "land-walk",
+    "land-run",
+    "land-sprint",
+    "run-to-sprint",
+    "stop",
+    "run-stop",
+    "sprint-stop",
+    "walk-to-run",
+    "walk-to-sprint",
+    "run-to-sprint-b",
+    "stop-b",
+    "run-stop-b",
+    "sprint-stop-b",
+    "walk-to-run-b",
+    "walk-to-sprint-b",
+    "salute",
+    "celebrate",
+    "skid",
+    "dash",
+    "breathe",
+    "ready",
+    "tiptoe",
+    "hop",
+    "hover",
+    "dodge"
+  ],
+  "runtime": {
+    "atlas_targets": {
+      "desktop": {
+        "atlas": "../darya-atlas-v16-desktop.json",
+        "image": "../darya-spritesheet-v16-desktop.png"
+      },
+      "mobile": {
+        "atlas": "../darya-atlas-v16-mobile.json",
+        "image": "../darya-spritesheet-v16-mobile.png"
+      },
+      "compact": {
+        "atlas": "../darya-atlas-v16-compact.json",
+        "image": "../darya-spritesheet-v16-compact.png"
+      },
+      "runtime": {
+        "atlas": "../darya-atlas-v16-runtime.json",
+        "image": "../darya-spritesheet-v16-runtime.png"
+      },
+      "lite": {
+        "atlas": "../darya-atlas-v16-lite.json",
+        "image": "../darya-spritesheet-v16-lite.png"
+      },
+      "detail": {
+        "atlas": "../darya-atlas-v16-detail.json",
+        "image": "../darya-spritesheet-v16-detail.png"
+      }
+    },
+    "runner": "../dino-run-v16/atlas.json",
+    "pishi": "../../../companions/pishi-v16/atlas.json",
+    "preview": "../darya-preview-v16.png"
+  }
+}
