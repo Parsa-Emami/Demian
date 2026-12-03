@@ -1,8 +1,12 @@
 {
   "character_key": "hannaneh",
   "pack_version": 16,
-  "art_revision": "16.0",
-  "source": "AI-illustrated complete poses; selected and anchored at build time",
+  "art_revision": "16.1",
+  "source": "Hannaneh illustrated key poses with Helia optical-flow in-betweens",
+  "motionReference": {
+    "character": "helia",
+    "artRevision": "16.3"
+  },
   "physics": "shared-ground-v2",
   "groundPivot": {
     "x": 0.5,
@@ -11,8 +15,8 @@
   "coverage": {
     "mobile": {
       "idle": {
-        "frames": 1,
-        "fps": 1.1111,
+        "frames": 8,
+        "fps": 8.0,
         "loop": true,
         "directions": [
           "s",
@@ -25,19 +29,19 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 1,
-          "se": 1,
-          "e": 1,
-          "ne": 1,
-          "n": 1,
-          "nw": 1,
-          "w": 1,
-          "sw": 1
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
         }
       },
       "walk": {
-        "frames": 6,
-        "fps": 6.8182,
+        "frames": 16,
+        "fps": 18.0,
         "loop": true,
         "directions": [
           "s",
@@ -50,19 +54,19 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 6,
-          "se": 6,
-          "e": 6,
-          "ne": 6,
-          "n": 6,
-          "nw": 6,
-          "w": 6,
-          "sw": 6
+          "s": 16,
+          "se": 16,
+          "e": 16,
+          "ne": 16,
+          "n": 15,
+          "nw": 16,
+          "w": 16,
+          "sw": 16
         }
       },
       "run": {
-        "frames": 6,
-        "fps": 9.375,
+        "frames": 16,
+        "fps": 26.0,
         "loop": true,
         "directions": [
           "s",
@@ -75,20 +79,45 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 6,
-          "se": 6,
-          "e": 6,
-          "ne": 6,
-          "n": 6,
-          "nw": 6,
-          "w": 6,
-          "sw": 6
+          "s": 16,
+          "se": 16,
+          "e": 16,
+          "ne": 16,
+          "n": 16,
+          "nw": 16,
+          "w": 16,
+          "sw": 16
         }
       },
       "sprint": {
-        "frames": 6,
-        "fps": 11.1111,
+        "frames": 16,
+        "fps": 30.0,
         "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 16,
+          "se": 16,
+          "e": 16,
+          "ne": 16,
+          "n": 16,
+          "nw": 16,
+          "w": 16,
+          "sw": 16
+        }
+      },
+      "start": {
+        "frames": 6,
+        "fps": 37.5,
+        "loop": false,
         "directions": [
           "s",
           "se",
@@ -110,9 +139,9 @@
           "sw": 6
         }
       },
-      "takeoff": {
-        "frames": 2,
-        "fps": 14.2857,
+      "stop": {
+        "frames": 6,
+        "fps": 37.5,
         "loop": false,
         "directions": [
           "s",
@@ -125,94 +154,19 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
         }
       },
-      "jump": {
-        "frames": 2,
-        "fps": 8.6957,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "fall": {
-        "frames": 2,
-        "fps": 9.0909,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "land": {
-        "frames": 2,
-        "fps": 12.5,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "hard-landing": {
-        "frames": 3,
-        "fps": 13.0435,
+      "turn": {
+        "frames": 6,
+        "fps": 60.0,
         "loop": false,
         "directions": [
           "s",
@@ -235,9 +189,159 @@
           "sw": 3
         }
       },
+      "takeoff": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "jump": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "fall": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "land": {
+        "frames": 8,
+        "fps": 50.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 7
+        }
+      },
       "crouch": {
+        "frames": 4,
+        "fps": 4.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 4,
+          "se": 4,
+          "e": 4,
+          "ne": 4,
+          "n": 4,
+          "nw": 4,
+          "w": 4,
+          "sw": 4
+        }
+      },
+      "crawl": {
+        "frames": 4,
+        "fps": 8.0,
+        "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 4,
+          "se": 4,
+          "e": 4,
+          "ne": 4,
+          "n": 4,
+          "nw": 4,
+          "w": 4,
+          "sw": 4
+        }
+      },
+      "crawl-idle": {
         "frames": 1,
-        "fps": 5.5556,
+        "fps": 1.0,
         "loop": false,
         "directions": [
           "s",
@@ -261,8 +365,8 @@
         }
       },
       "slide": {
-        "frames": 3,
-        "fps": 12.0,
+        "frames": 4,
+        "fps": 9.0,
         "loop": false,
         "directions": [
           "s",
@@ -285,9 +389,9 @@
           "sw": 3
         }
       },
-      "crawl-idle": {
-        "frames": 1,
-        "fps": 5.5556,
+      "wave": {
+        "frames": 8,
+        "fps": 9.142857,
         "loop": false,
         "directions": [
           "s",
@@ -300,19 +404,19 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 1,
-          "se": 1,
-          "e": 1,
-          "ne": 1,
-          "n": 1,
-          "nw": 1,
-          "w": 1,
-          "sw": 1
+          "s": 4,
+          "se": 4,
+          "e": 4,
+          "ne": 4,
+          "n": 4,
+          "nw": 4,
+          "w": 4,
+          "sw": 4
         }
       },
-      "start": {
-        "frames": 2,
-        "fps": 11.1111,
+      "celebrate": {
+        "frames": 12,
+        "fps": 13.714286,
         "loop": false,
         "directions": [
           "s",
@@ -325,194 +429,19 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "run-start": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "stop": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "run-stop": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "run-to-sprint": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "land-walk": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "land-run": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
-        }
-      },
-      "land-sprint": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
-          "w",
-          "sw"
-        ],
-        "distinctFramesByDirection": {
-          "s": 2,
-          "se": 2,
-          "e": 2,
-          "ne": 2,
-          "n": 2,
-          "nw": 2,
-          "w": 2,
-          "sw": 2
+          "s": 11,
+          "se": 11,
+          "e": 11,
+          "ne": 11,
+          "n": 11,
+          "nw": 11,
+          "w": 11,
+          "sw": 11
         }
       },
       "win": {
-        "frames": 1,
-        "fps": 5.5556,
+        "frames": 12,
+        "fps": 14.4,
         "loop": false,
         "directions": [
           "s",
@@ -525,34 +454,917 @@
           "sw"
         ],
         "distinctFramesByDirection": {
-          "s": 1,
-          "se": 1,
-          "e": 1,
-          "ne": 1,
-          "n": 1,
-          "nw": 1,
-          "w": 1,
-          "sw": 1
+          "s": 11,
+          "se": 11,
+          "e": 11,
+          "ne": 11,
+          "n": 11,
+          "nw": 11,
+          "w": 11,
+          "sw": 11
+        }
+      },
+      "skid": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "dash": {
+        "frames": 16,
+        "fps": 38.0,
+        "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 16,
+          "se": 16,
+          "e": 16,
+          "ne": 16,
+          "n": 16,
+          "nw": 16,
+          "w": 16,
+          "sw": 16
+        }
+      },
+      "breathe": {
+        "frames": 8,
+        "fps": 8.0,
+        "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "blink": {
+        "frames": 8,
+        "fps": 8.0,
+        "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "ready": {
+        "frames": 8,
+        "fps": 8.0,
+        "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "tiptoe": {
+        "frames": 16,
+        "fps": 18.0,
+        "loop": true,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 16,
+          "se": 16,
+          "e": 16,
+          "ne": 16,
+          "n": 15,
+          "nw": 16,
+          "w": 16,
+          "sw": 16
+        }
+      },
+      "hop": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "hover": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "dodge": {
+        "frames": 4,
+        "fps": 9.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 3,
+          "se": 3,
+          "e": 3,
+          "ne": 3,
+          "n": 3,
+          "nw": 3,
+          "w": 3,
+          "sw": 3
+        }
+      },
+      "salute": {
+        "frames": 8,
+        "fps": 9.142857,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 4,
+          "se": 4,
+          "e": 4,
+          "ne": 4,
+          "n": 4,
+          "nw": 4,
+          "w": 4,
+          "sw": 4
+        }
+      },
+      "run-start": {
+        "frames": 6,
+        "fps": 37.5,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "sprint-start": {
+        "frames": 6,
+        "fps": 37.5,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "stop-b": {
+        "frames": 6,
+        "fps": 37.5,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "run-stop": {
+        "frames": 6,
+        "fps": 33.333333,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "run-stop-b": {
+        "frames": 6,
+        "fps": 33.333333,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "sprint-stop": {
+        "frames": 8,
+        "fps": 36.363636,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "sprint-stop-b": {
+        "frames": 8,
+        "fps": 36.363636,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
+        }
+      },
+      "walk-to-run": {
+        "frames": 6,
+        "fps": 46.153846,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "walk-to-run-b": {
+        "frames": 6,
+        "fps": 46.153846,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "walk-to-sprint": {
+        "frames": 6,
+        "fps": 40.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "walk-to-sprint-b": {
+        "frames": 6,
+        "fps": 40.0,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "run-to-sprint": {
+        "frames": 6,
+        "fps": 46.153846,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "run-to-sprint-b": {
+        "frames": 6,
+        "fps": 46.153846,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 6,
+          "se": 6,
+          "e": 6,
+          "ne": 6,
+          "n": 6,
+          "nw": 6,
+          "w": 6,
+          "sw": 6
+        }
+      },
+      "land-walk": {
+        "frames": 7,
+        "fps": 53.846154,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 5,
+          "se": 7,
+          "e": 7,
+          "ne": 7,
+          "n": 7,
+          "nw": 7,
+          "w": 7,
+          "sw": 5
+        }
+      },
+      "land-run": {
+        "frames": 7,
+        "fps": 53.846154,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 5,
+          "se": 7,
+          "e": 7,
+          "ne": 7,
+          "n": 7,
+          "nw": 7,
+          "w": 7,
+          "sw": 5
+        }
+      },
+      "land-sprint": {
+        "frames": 7,
+        "fps": 53.846154,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 5,
+          "se": 7,
+          "e": 7,
+          "ne": 7,
+          "n": 7,
+          "nw": 7,
+          "w": 7,
+          "sw": 5
+        }
+      },
+      "hard-landing": {
+        "frames": 8,
+        "fps": 34.782609,
+        "loop": false,
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "distinctFramesByDirection": {
+          "s": 8,
+          "se": 8,
+          "e": 8,
+          "ne": 8,
+          "n": 8,
+          "nw": 8,
+          "w": 8,
+          "sw": 8
         }
       }
     },
     "runner": {
       "idle": {
-        "frames": 1,
-        "fps": 1.1111,
+        "frames": 8,
+        "fps": 6.4,
         "loop": true,
         "directions": [
           "e",
           "w"
         ],
         "distinctFramesByDirection": {
-          "e": 1,
-          "w": 1
+          "e": 8,
+          "w": 8
         }
       },
       "walk": {
+        "frames": 16,
+        "fps": 20.0,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 16,
+          "w": 16
+        }
+      },
+      "run": {
+        "frames": 32,
+        "fps": 40.0,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 32,
+          "w": 32
+        }
+      },
+      "takeoff": {
         "frames": 6,
-        "fps": 6.8182,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "jump": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "fall": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "land": {
+        "frames": 8,
+        "fps": 50.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "slide": {
+        "frames": 8,
+        "fps": 10.0,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 4,
+          "w": 4
+        }
+      },
+      "crouch": {
+        "frames": 4,
+        "fps": 4.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 4,
+          "w": 4
+        }
+      },
+      "sprint": {
+        "frames": 32,
+        "fps": 46.0,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 32,
+          "w": 32
+        }
+      },
+      "breathe": {
+        "frames": 8,
+        "fps": 6.4,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "blink": {
+        "frames": 8,
+        "fps": 6.4,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "ready": {
+        "frames": 4,
+        "fps": 3.2,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 2,
+          "w": 2
+        }
+      },
+      "tiptoe": {
+        "frames": 16,
+        "fps": 20.0,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 16,
+          "w": 16
+        }
+      },
+      "hop": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "hover": {
+        "frames": 8,
+        "fps": 32.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
+        }
+      },
+      "dodge": {
+        "frames": 8,
+        "fps": 10.0,
+        "loop": true,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 4,
+          "w": 4
+        }
+      },
+      "skid": {
+        "frames": 6,
+        "fps": 7.5,
         "loop": true,
         "directions": [
           "e",
@@ -563,88 +1375,23 @@
           "w": 6
         }
       },
-      "run": {
-        "frames": 12,
-        "fps": 18.75,
+      "dash": {
+        "frames": 8,
+        "fps": 10.0,
         "loop": true,
         "directions": [
           "e",
           "w"
         ],
         "distinctFramesByDirection": {
-          "e": 12,
-          "w": 12
+          "e": 8,
+          "w": 8
         }
       },
-      "sprint": {
-        "frames": 12,
-        "fps": 22.2222,
+      "turn": {
+        "frames": 4,
+        "fps": 3.2,
         "loop": true,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 12,
-          "w": 12
-        }
-      },
-      "takeoff": {
-        "frames": 2,
-        "fps": 14.2857,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "jump": {
-        "frames": 2,
-        "fps": 8.6957,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "fall": {
-        "frames": 2,
-        "fps": 9.0909,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "land": {
-        "frames": 2,
-        "fps": 12.5,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "hard-landing": {
-        "frames": 3,
-        "fps": 13.0435,
-        "loop": false,
         "directions": [
           "e",
           "w"
@@ -654,48 +1401,22 @@
           "w": 3
         }
       },
-      "crouch": {
-        "frames": 1,
-        "fps": 5.5556,
+      "run-start": {
+        "frames": 6,
+        "fps": 28.8,
         "loop": false,
         "directions": [
           "e",
           "w"
         ],
         "distinctFramesByDirection": {
-          "e": 1,
-          "w": 1
+          "e": 6,
+          "w": 6
         }
       },
       "slide-enter": {
-        "frames": 2,
-        "fps": 16.6667,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "slide": {
-        "frames": 2,
-        "fps": 8.0,
-        "loop": true,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "slide-exit-0": {
         "frames": 4,
-        "fps": 26.6667,
+        "fps": 32.0,
         "loop": false,
         "directions": [
           "e",
@@ -707,8 +1428,34 @@
         }
       },
       "slide-exit": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "obstacle-hit": {
+        "frames": 6,
+        "fps": 24.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "stumble": {
         "frames": 4,
-        "fps": 26.6667,
+        "fps": 20.0,
         "loop": false,
         "directions": [
           "e",
@@ -719,61 +1466,35 @@
           "w": 4
         }
       },
-      "run-start": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "run-to-sprint": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "obstacle-hit": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
-      "stumble": {
-        "frames": 2,
-        "fps": 11.1111,
-        "loop": false,
-        "directions": [
-          "e",
-          "w"
-        ],
-        "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
-        }
-      },
       "recover": {
-        "frames": 3,
-        "fps": 16.6667,
+        "frames": 4,
+        "fps": 20.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 4,
+          "w": 4
+        }
+      },
+      "defeat": {
+        "frames": 4,
+        "fps": 12.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 4,
+          "w": 4
+        }
+      },
+      "record-break": {
+        "frames": 6,
+        "fps": 16.0,
         "loop": false,
         "directions": [
           "e",
@@ -784,46 +1505,167 @@
           "w": 3
         }
       },
-      "defeat": {
-        "frames": 2,
-        "fps": 11.1111,
+      "run-to-sprint": {
+        "frames": 6,
+        "fps": 46.153846,
         "loop": false,
         "directions": [
           "e",
           "w"
         ],
         "distinctFramesByDirection": {
-          "e": 2,
-          "w": 2
+          "e": 6,
+          "w": 6
         }
       },
-      "record-break": {
-        "frames": 1,
-        "fps": 5.5556,
+      "run-to-sprint-b": {
+        "frames": 6,
+        "fps": 46.153846,
         "loop": false,
         "directions": [
           "e",
           "w"
         ],
         "distinctFramesByDirection": {
-          "e": 1,
-          "w": 1
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-0": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-1": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-2": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-3": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-4": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-5": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "slide-exit-6": {
+        "frames": 6,
+        "fps": 36.0,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 6,
+          "w": 6
+        }
+      },
+      "hard-landing": {
+        "frames": 8,
+        "fps": 34.782609,
+        "loop": false,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "distinctFramesByDirection": {
+          "e": 8,
+          "w": 8
         }
       }
     }
   },
   "runnerSlideClearance": {
     "silhouetteHeightInGame": {
-      "e": 31.25,
-      "w": 31.25
+      "slide-enter": {
+        "e": 39.71,
+        "w": 38.87
+      },
+      "slide": {
+        "e": 32.98,
+        "w": 32.98
+      }
     },
     "lowestObstacleHeightInGame": 42
+  },
+  "sourceGaitKeys": {
+    "world": {
+      "walk": 6,
+      "run": 6,
+      "sprint": 6
+    },
+    "runner": {
+      "walk": 6,
+      "run": 12,
+      "sprint": 12
+    }
   },
   "reuse": {
     "world": [
       "idle used in grounded transitions",
-      "slide pose used for crawl-idle",
-      "one front-facing celebration is shared across directions"
+      "wave and win keys used in celebration"
     ],
     "runner": [
       "west recovery and impact reuse left-facing gait and low poses"

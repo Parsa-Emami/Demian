@@ -1948,5 +1948,81 @@
         ]
       ]
     }
-  }
+  },
+  "rebuildSources": {
+    "selection-master": {
+      "file": "selection-master.webp",
+      "sha256": "5e074757170aa68efead154f3d12f13ab1590b3de7e4b40f21c99d38cfc2f19b",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "turnaround-helia-layout": {
+      "file": "turnaround-helia-layout.webp",
+      "sha256": "403c9ce23e157131b7f759bfc81d649b6aed6aed29bab58f3f187cbd175bcd21",
+      "size": [
+        1774,
+        887
+      ],
+      "directionOrder": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "crawl-east": {
+      "file": "crawl-east.webp",
+      "sha256": "66b367833351aec3bb54f164a395367cc6398e08f0bb0113dd938022d8094a03",
+      "size": [
+        1254,
+        1254
+      ],
+      "directionOrder": [
+        "se",
+        "e",
+        "ne",
+        "s"
+      ]
+    },
+    "crawl-west": {
+      "file": "crawl-west.webp",
+      "sha256": "3754c79b26119a733760d645ef4353e996eb22b24229c9745fe88ae2068ba91c",
+      "size": [
+        1254,
+        1254
+      ],
+      "directionOrder": [
+        "sw",
+        "w",
+        "nw",
+        "n"
+      ]
+    },
+    "world-social": {
+      "file": "world-social.webp",
+      "sha256": "12c6596dad24d82e176308273b73115648371eeec2756326fd5483597d241c97",
+      "size": [
+        1254,
+        1254
+      ],
+      "directionOrder": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    }
+  },
+  "rebuildReferenceSha256": "2a96d148ce1b6f05ac302bee2bfb4cf77111be8da4849ad22033ef6011de65b9",
+  "motionReference": "Helia V16.3"
 }

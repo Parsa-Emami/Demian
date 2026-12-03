@@ -57,6 +57,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     if (hannanehPreview) {
         check(HANNANEH_PRACTICE.selectionPortrait);
+        check(HANNANEH_PRACTICE.selectionHero);
         for (const asset of Object.values(dinoRunCharacterFiles(HANNANEH_PRACTICE.slug, daryaPreview, true))) check(asset);
     }
     const buildManifest = join(release, 'build/manifest.json');

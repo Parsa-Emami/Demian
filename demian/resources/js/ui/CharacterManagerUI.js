@@ -33,6 +33,10 @@ export default class CharacterManagerUI {
         this.qualityLabels = [...document.querySelectorAll('[data-quality-label]')];
         this.npcLabels = [...document.querySelectorAll('[data-npc-label]')];
         this.selectedAnnouncement = root.querySelector('[data-character-selection-live]');
+        this.selectionHero = root.querySelector('[data-selection-hero]');
+        this.selectionArt = root.querySelector('[data-selection-art]');
+        this.selectionName = root.querySelector('[data-selection-name]');
+        this.selectionLatin = root.querySelector('[data-selection-latin]');
         this.activeNameElements = [
             ...document.querySelectorAll('[data-active-character-name]'),
         ];
@@ -220,7 +224,7 @@ export default class CharacterManagerUI {
                 card.innerHTML = `<button type="button" data-select-character="${this.escape(String(character.id))}"
                     aria-label="انتخاب ${this.escape(name)}" aria-pressed="${Boolean(character.is_active)}">
                     <span class="character-card__preview"><canvas class="character-card__preview-canvas"
-                        width="112" height="112" data-character-preview aria-hidden="true"></canvas></span>
+                        width="144" height="144" data-character-preview aria-hidden="true"></canvas></span>
                     <span class="character-card__name">${this.escape(name)}</span>
                 </button>`;
             }
@@ -470,6 +474,16 @@ export default class CharacterManagerUI {
         const lobbyName = lobby?.querySelector('[data-lobby-active-name]');
         const slug = String(record.slug ?? '').trim().toLowerCase();
         const builtin = BUILTIN_CHARACTER_SLUGS.includes(slug);
+        if (this.selectionHero) {
+            this.selectionHero.hidden = !builtin;
+            if (builtin) {
+                this.selectionName.textContent = localizedName;
+                this.selectionLatin.textContent = latinName === localizedName ? '' : latinName;
+                const hero = characterManifestEntry(slug)?.selectionHero;
+                const url = hero ? resolveCharacterAssetUrl(hero) : builtinCharacterPreviewUrl(slug);
+                if (this.selectionArt.src !== url) this.selectionArt.src = url;
+            }
+        }
         if (lobbyName) {
             lobbyName.textContent = builtin ? localizedName : 'شخصیتت را انتخاب کن';
         }

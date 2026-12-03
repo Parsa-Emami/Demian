@@ -76,7 +76,7 @@ if (hannanehPreview) {
     const rosterPath = join(out, 'assets/characters/character-manifest-v4.json');
     const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
     const { slug, displayName, packVersion, productionStatus, motionFamily, locomotionStyle,
-        assetManifest, rosterAfter } = HANNANEH_PRACTICE;
+        assetManifest, artRevision, rosterAfter } = HANNANEH_PRACTICE;
     const after = roster.characters.findIndex(row => row.slug === rosterAfter);
     if (after < 0 || roster.characters.some(row => row.slug === slug)) {
         throw new Error('Invalid Hannaneh practice roster position.');
@@ -84,7 +84,7 @@ if (hannanehPreview) {
     const manifestPath = join(out, assetManifest);
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     if (manifest.character_key !== slug || manifest.pack_version !== packVersion
-        || manifest.production_status !== productionStatus || manifest.activation?.enabled !== false) {
+        || manifest.art_revision !== artRevision || manifest.production_status !== productionStatus || manifest.activation?.enabled !== false) {
         throw new Error('Hannaneh V16 source manifest does not match the candidate.');
     }
     roster.characters.splice(after + 1, 0, {

@@ -245,37 +245,18 @@
 
                 <div class="sidebar-expanded-content">
                     <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن انتخاب کاراکتر">×</button>
-                    <section class="arcade-panel manager-brand rounded-[28px] p-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <p class="arcade-label">Demian mobile arcade engine</p>
-                                <h1 class="arcade-title mt-2 text-3xl font-black" data-active-character-name>
-                                    DARYA / دریا
-                                </h1>
-                                <p class="mt-1 text-xs text-zinc-400">
-                                    کاراکترت را انتخاب کن؛ ماجراجویی از همین‌جا شروع می‌شود.
-                                </p>
-                                <p data-character-selection-live class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-                            </div>
-
-                            <span class="arcade-badge">14</span>
-                        </div>
-
-                        <div class="mt-4 manager-brand__chip-row">
-                            <span class="manager-chip manager-chip--pink">دریا + پیشی</span>
-                            <span class="manager-chip manager-chip--cyan">حرکت دوبعدی</span>
-                            <span class="manager-chip manager-chip--yellow">مخصوص موبایل</span>
-                        </div>
-                    </section>
-
                     <section class="arcade-panel mt-4 rounded-[28px] p-4">
-                        <div class="character-selection__header">
-                            <div>
-                                <p class="arcade-label">Character manager</p>
-                                <h2 class="mt-1 text-lg font-black">انتخاب کاراکتر</h2>
+                        <h2 class="character-selection__title">انتخاب کاراکتر</h2>
+                        <p data-character-selection-live class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+                        <figure class="character-selection__hero" data-selection-hero hidden>
+                            <figcaption class="character-selection__caption">
+                                <strong data-selection-name></strong>
+                                <span data-selection-latin dir="ltr"></span>
+                            </figcaption>
+                            <div class="character-selection__stage" aria-hidden="true">
+                                <img data-selection-art alt="" loading="lazy" decoding="async">
                             </div>
-
-                        </div>
+                        </figure>
 
                         <div
                             data-character-list

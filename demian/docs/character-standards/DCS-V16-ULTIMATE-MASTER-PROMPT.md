@@ -966,6 +966,19 @@ Use the [Helia V16.3 motion evidence](../dcs-v16/helia-motion/README.fa.md) and 
 | HAP-08 | Promote the production pack after applicable HAP, FACE and FA gates pass and physical-device evidence is linked to the exact candidate. Keep the approved fallback active while a gate is pending or fails. |
 
 
+## 62. Character selection presentation
+
+Use [the selection presentation contract](CHARACTER_PORTRAIT_STANDARD_V1.md) for all built-in characters. Compare the chosen full-body art, grid crop and in-game preview side by side for identity, with Helia V16.3 as the scale and visual presentation reference.
+
+| Requirement | Acceptance evidence |
+| --- | --- |
+| SEL-01 | Show the selected character in a full-body hero with the top of the hair, hands and footwear visible. Verify contrast against the actual game UI and a balanced silhouette at desktop and mobile widths. |
+| SEL-02 | Compose a separate head-and-shoulders crop from the same approved art. Verify hair, eyes and distinguishing features at the displayed card size, including the narrowest supported roster. |
+| SEL-03 | Use the same localized names, roster order, selected state and accessible game controls on touch and keyboard. Record the saved selection across reload. |
+| SEL-04 | Ship the hero and card portrait under the same release as the gameplay atlas. Verify decoded art, replacement of any old cached portrait and loading in an offline roster. |
+| SEL-05 | For a Helia-based migration, record which Helia revision defines clip phases and durations and which sources define the target's anatomy, costume and asymmetric details. Count drawn key poses and sampled in-betweens independently. |
+
+
 </div>
 
 ---

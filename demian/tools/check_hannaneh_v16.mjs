@@ -9,7 +9,7 @@ import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 const project = resolve(import.meta.dirname, '..');
 const site = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const evidence = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'storage/app/qa/hannaneh'));
-const { slug, rosterAfter, selectionPortrait } = HANNANEH_PRACTICE;
+const { slug, rosterAfter, selectionPortrait, selectionHero, artRevision } = HANNANEH_PRACTICE;
 const contentTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
     '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp',
     '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -49,7 +49,7 @@ async function runnerReady(page) {
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.model?.status === 'ready');
     const avatar = await page.evaluate(() => {
         const { atlas, slug } = window.demianGameApplication.activeGame.avatar;
-        return { slug, version: atlas.meta.version, variant: atlas.meta.variant, revision: atlas.meta.imageRevision,
+        return { slug, version: atlas.meta.version, variant: atlas.meta.variant, artRevision: atlas.meta.artRevision, revision: atlas.meta.imageRevision,
             directions: Object.keys(atlas.animations.run.framesByDirection), frames: atlas.animations.run.frames.length };
     });
     assert.equal(avatar.slug, slug);
@@ -57,8 +57,22 @@ async function runnerReady(page) {
     assert.equal(avatar.variant, 'runner');
     assert.match(avatar.revision, /^[a-f0-9]{64}$/);
     assert.deepEqual(avatar.directions, ['e', 'w']);
-    assert.equal(avatar.frames, 12);
+    assert.equal(avatar.artRevision, artRevision);
+    assert.equal(avatar.frames, 32);
     return avatar;
+}
+
+async function checkHero(page) {
+    await page.waitForFunction(path => {
+        const image = document.querySelector('[data-selection-art]');
+        const name = document.querySelector('[data-selection-name]');
+        return image.complete && image.naturalHeight >= 600 && image.src.endsWith(path)
+            && name.textContent === 'حنانه';
+    }, selectionHero);
+    const hero = page.locator('[data-selection-hero]');
+    await hero.scrollIntoViewIfNeeded();
+    assert.equal(await hero.locator('img').evaluate(image => getComputedStyle(image).objectFit), 'contain');
+    return hero;
 }
 
 try {
@@ -107,6 +121,10 @@ try {
             if (!mobile) await page.keyboard.press('Escape');
             await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
 
+            await press(page.locator('.menu-character-button'));
+            const hero = await checkHero(page);
+            await hero.screenshot({ path: resolve(evidence, `hero-${width}.png`) });
+            await press(page.locator('.character-sheet-close'));
             await launch(page, 'dino-run');
             const runner = await runnerReady(page);
             await press(page.locator('.runner-ready:not(.runner-lesson) [data-input-press="jump"]'));
@@ -141,10 +159,13 @@ try {
                 const entity = window.demianGameApplication.characterManager.activeEntity;
                 const { atlas } = entity;
                 return { slug: atlas.meta.slug, version: atlas.meta.version, variant: atlas.meta.variant,
-                    directions: Object.keys(atlas.animations.walk.framesByDirection) };
+                    artRevision: atlas.meta.artRevision, directions: Object.keys(atlas.animations.walk.framesByDirection),
+                    gaitFrames: ['walk', 'run', 'sprint'].map(state => atlas.animations[state].frames.length) };
             });
             assert.equal(world.slug, slug);
             assert.equal(world.version, 16);
+            assert.equal(world.artRevision, artRevision);
+            assert.deepEqual(world.gaitFrames, [16, 16, 16]);
             assert.equal(world.directions.length, 8);
             const walked = new Set();
             const headings = { e: ['d'], se: ['d', 's'], s: ['s'], sw: ['a', 's'],
@@ -164,7 +185,25 @@ try {
                 for (const key of keys) await page.keyboard.up(key);
             }
             assert.deepEqual([...walked].sort(), [...world.directions].sort());
+            await page.keyboard.down('Shift');
+            await page.keyboard.down('d');
+            await page.waitForFunction(() => /^world_e_(run|sprint)-/.test(
+                window.demianGameApplication.characterManager.activeEntity.animator.currentFrameName()));
+            await page.keyboard.up('Shift');
+            await page.keyboard.down('z');
+            await page.waitForFunction(() => /^world_e_crawl-/.test(
+                window.demianGameApplication.characterManager.activeEntity.animator.currentFrameName()));
             await page.screenshot({ path: resolve(evidence, `world-${width}.png`) });
+            await page.keyboard.up('z');
+            await page.keyboard.up('d');
+            for (const [key, state] of [['v', 'wave'], ['o', 'celebrate']]) {
+                await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
+                await page.keyboard.press(key);
+                await page.waitForFunction(expected => {
+                    const { animator } = window.demianGameApplication.characterManager.activeEntity;
+                    return animator.currentFrameName()?.includes('_' + expected + '-');
+                }, state);
+            }
 
             const games = ['dino-run', 'open-world'];
             for (const id of ['after-hours', 'cafe-rush', 'cafe-critters', 'coffee-crash', 'cafe-drift']) {
@@ -174,8 +213,21 @@ try {
                 if (['after-hours', 'cafe-rush'].includes(id)) {
                     await page.waitForFunction(id => {
                         const game = window.demianGameApplication.activeGame;
-                        return (game.avatar ?? game.avatars?.player)?.atlas?.meta?.slug === id;
+                        const meta = (game.avatar ?? game.avatars?.player)?.atlas?.meta;
+                        return meta?.slug === id;
                     }, slug);
+                    await page.keyboard.down('d');
+                    await page.waitForFunction(() => {
+                        const game = window.demianGameApplication.activeGame;
+                        return /^world_..?_walk-/.test((game.avatar ?? game.avatars?.player)?.animator?.currentFrameName());
+                    });
+                    await page.keyboard.down('Shift');
+                    await page.waitForFunction(() => {
+                        const game = window.demianGameApplication.activeGame;
+                        return /^world_..?_sprint-/.test((game.avatar ?? game.avatars?.player)?.animator?.currentFrameName());
+                    });
+                    await page.keyboard.up('Shift');
+                    await page.keyboard.up('d');
                 } else {
                     await page.waitForFunction(id => {
                         const image = document.querySelector('.play-toolbar [data-player-character-portrait]');
@@ -197,13 +249,17 @@ try {
                 await context.setOffline(true);
                 await page.reload();
                 await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+                await press(page.locator('.menu-character-button'));
+                await checkHero(page);
+                await press(page.locator('.character-sheet-close'));
                 await launch(page, 'dino-run');
                 assert.equal((await runnerReady(page)).revision, runner.revision);
                 offlineRunner = true;
             }
             assert.deepEqual(errors, []);
             report.viewports.push({ width, height, games, selectionPersisted: true, rosterAfter,
-                runner: { ...runner, jump: true, slide: true }, world: { ...world, walked: [...walked] }, offlineRunner });
+                hero: true, runner: { ...runner, jump: true, slide: true },
+                world: { ...world, walked: [...walked], ran: true, crawled: true, social: true }, offlineRunner });
         } finally {
             await context.close();
         }

@@ -1,5 +1,5 @@
 {
-  "release": "b566c06a7341a279",
+  "release": "94787d8be9668006",
   "browser": "151.0.7922.34",
   "physicalDevice": false,
   "viewports": [
@@ -17,16 +17,18 @@
       ],
       "selectionPersisted": true,
       "rosterAfter": "mohana",
+      "hero": true,
       "runner": {
         "slug": "hannaneh",
         "version": 16,
         "variant": "runner",
-        "revision": "70634e3e2b636ce80e2f5c4b826fd72df06ce771332a393a328edb5dae99f161",
+        "artRevision": "16.1",
+        "revision": "a296c7c3049335e6c5383ea49b7b360d7735e601e388ca9dc2ae89bd4b16393e",
         "directions": [
           "e",
           "w"
         ],
-        "frames": 12,
+        "frames": 32,
         "jump": true,
         "slide": true
       },
@@ -34,6 +36,7 @@
         "slug": "hannaneh",
         "version": 16,
         "variant": "lite",
+        "artRevision": "16.1",
         "directions": [
           "s",
           "se",
@@ -44,6 +47,11 @@
           "w",
           "sw"
         ],
+        "gaitFrames": [
+          16,
+          16,
+          16
+        ],
         "walked": [
           "e",
           "se",
@@ -53,7 +61,10 @@
           "nw",
           "n",
           "ne"
-        ]
+        ],
+        "ran": true,
+        "crawled": true,
+        "social": true
       },
       "offlineRunner": true
     },
@@ -71,16 +82,18 @@
       ],
       "selectionPersisted": true,
       "rosterAfter": "mohana",
+      "hero": true,
       "runner": {
         "slug": "hannaneh",
         "version": 16,
         "variant": "runner",
-        "revision": "70634e3e2b636ce80e2f5c4b826fd72df06ce771332a393a328edb5dae99f161",
+        "artRevision": "16.1",
+        "revision": "a296c7c3049335e6c5383ea49b7b360d7735e601e388ca9dc2ae89bd4b16393e",
         "directions": [
           "e",
           "w"
         ],
-        "frames": 12,
+        "frames": 32,
         "jump": true,
         "slide": true
       },
@@ -88,6 +101,7 @@
         "slug": "hannaneh",
         "version": 16,
         "variant": "lite",
+        "artRevision": "16.1",
         "directions": [
           "s",
           "se",
@@ -98,6 +112,11 @@
           "w",
           "sw"
         ],
+        "gaitFrames": [
+          16,
+          16,
+          16
+        ],
         "walked": [
           "e",
           "se",
@@ -107,7 +126,10 @@
           "nw",
           "n",
           "ne"
-        ]
+        ],
+        "ran": true,
+        "crawled": true,
+        "social": true
       },
       "offlineRunner": false
     }

@@ -1,10 +1,31 @@
 {
   "character_key": "hannaneh",
   "pack_version": 16,
-  "art_revision": "16.0",
+  "art_revision": "16.1",
   "referenceSha256": "2a96d148ce1b6f05ac302bee2bfb4cf77111be8da4849ad22033ef6011de65b9",
-  "turnaroundSha256": "eb9101f23620fd83bc8cd8e5264af0c0190c5ed467137bb48a244423c1008f35",
-  "masterPortraitSha256": "30efdc789d2ca0db55964a2f33c4c773dbc1bbd0218e180536a9a2369696bd56",
+  "turnaroundSha256": "403c9ce23e157131b7f759bfc81d649b6aed6aed29bab58f3f187cbd175bcd21",
+  "masterPortraitSha256": "5e074757170aa68efead154f3d12f13ab1590b3de7e4b40f21c99d38cfc2f19b",
+  "portraitOutputs": {
+    "hannaneh-selection-hero-v16-1.webp": "30ba23470e642c9c9122e273a8d96ede88e11a3af6ef981763bd1d9063db07c2",
+    "hannaneh-selection-v16.png": "d286c2a64be590b57dd89fdaeceb23ac7338134af121a7bfc0f32cdedd863b15",
+    "hannaneh-preview-v16.png": "fdf5a8e0d8f684a5859f6a40db569dccc8eb5aebcd645aec502b659479bada48"
+  },
+  "sourceSheets": {
+    "turnaround": "eb9101f23620fd83bc8cd8e5264af0c0190c5ed467137bb48a244423c1008f35",
+    "world-motion": "2647d7cd348337736c58f64e75b4b8c4e563c009b9fc67bcf65fe6ec5a8683ed",
+    "world-diagonals": "ede79049033a3fee73ea058291333566cf3ccb919504af9eef3a9835d5ac62f2",
+    "world-sprint": "5499e2e7a0f1540b5b35aa2998af7c342b6bf56299814c5af64519c68c6239c5",
+    "world-air": "a7383aa81bc2960b9d97001d30bddfac47bd2050679253d002c2cab0b4585cbe",
+    "runner-east": "94d3a17d23f1d702566fa9a3c7f206eee52ffa8c308036b868e14be58d73e06f",
+    "left-motion": "6ec7e70a010a962a9e422af3081bc7330d70005e12cd27856d4bfd5075986eee",
+    "runner-fast": "bd8fcf35233da73d12f9927a9295cb9d4ed89c933c793185123876ff6322def3",
+    "runner-low": "7f1d105da531aa5a1fa1105f4122a3c283c5f2b42d9461177f450ffc1db53b25",
+    "selection-master": "5e074757170aa68efead154f3d12f13ab1590b3de7e4b40f21c99d38cfc2f19b",
+    "turnaround-helia-layout": "403c9ce23e157131b7f759bfc81d649b6aed6aed29bab58f3f187cbd175bcd21",
+    "crawl-east": "66b367833351aec3bb54f164a395367cc6398e08f0bb0113dd938022d8094a03",
+    "crawl-west": "3754c79b26119a733760d645ef4353e996eb22b24229c9745fe88ae2068ba91c",
+    "world-social": "12c6596dad24d82e176308273b73115648371eeec2756326fd5483597d241c97"
+  },
   "invariants": [
     "short wavy dark brown bob",
     "single blonde lock on anatomical left temple",

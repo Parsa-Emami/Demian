@@ -167,7 +167,7 @@ export function buildOfflinePackManifest({
         corePaths.push(hasWebp ? webp : png);
     }
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
-    if (hannanehPreview) corePaths.push(HANNANEH_PRACTICE.selectionPortrait);
+    if (hannanehPreview) corePaths.push(HANNANEH_PRACTICE.selectionPortrait, HANNANEH_PRACTICE.selectionHero);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
     const smallTiles = [];
