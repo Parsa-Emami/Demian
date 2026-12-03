@@ -8,6 +8,7 @@ import {
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
+import { combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 
 export const OFFLINE_GAME_IDS = Object.freeze([
@@ -182,7 +183,7 @@ export function buildOfflinePackManifest({ release, entry, releaseId, viteManife
         'cafe-critters': [...smallTiles, pishiAssetPath('portrait.webp', daryaPreview)],
         'coffee-crash': ['assets/environments/demian-fbx/floorplan.webp'],
         'cafe-drift': [],
-        [BOSS_ARENA_ID]: Object.values(BOSS_ARENA_ART),
+        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'])],
     };
     const coreBytes = core.reduce((sum, asset) => sum + asset.bytes, 0);
     const games = Object.keys(chunks.games).map(id => {

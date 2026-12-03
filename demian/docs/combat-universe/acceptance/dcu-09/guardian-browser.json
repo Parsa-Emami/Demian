@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "release": "506dec395d15656e",
+  "physicalDeviceMeasured": false,
+  "screens": [
+    {
+      "viewport": "1440×900",
+      "kind": "desktop/software Chromium",
+      "finish": {
+        "status": "win",
+        "tick": 695,
+        "seconds": 11.6,
+        "phase": 3,
+        "playerHp": 88,
+        "bossHp": 0,
+        "rating": "A",
+        "score": 4967,
+        "hits": 7,
+        "damageTaken": 12,
+        "parries": 2,
+        "perfectParries": 2,
+        "dodges": 0,
+        "combo": 1,
+        "maxCombo": 1
+      },
+      "characterArt": {
+        "character": "arsal",
+        "profile": "lite",
+        "direction": "right",
+        "clip": "ready"
+      },
+      "bothFacings": true,
+      "replayExact": true,
+      "closedNetworkPractice": true,
+      "pauseAndRetry": true,
+      "worldReturn": {
+        "entranceZ": -8.120050827025391,
+        "restoration": -8.167296369435599
+      }
+    },
+    {
+      "viewport": "390×844 → 844×390",
+      "kind": "emulated Android-sized Chromium/software",
+      "characterArt": {
+        "character": "darya",
+        "profile": "runtime",
+        "direction": "right",
+        "clip": "ready"
+      },
+      "simultaneousTouch": true,
+      "touchCancellation": true,
+      "defeat": true,
+      "offlineReload": true,
+      "offlineVariant": "lite"
+    }
+  ],
+  "optionalPackBytes": 1181060,
+  "previewOnly": true,
+  "browser": "151.0.7922.34"
+}

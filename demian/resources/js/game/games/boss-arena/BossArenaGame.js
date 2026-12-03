@@ -6,6 +6,7 @@ import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulatio
 import { combatInput, COMBAT_RULES_VERSION, COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
 import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
 import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
+import CombatReferenceAnimation, { loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
 import BossArenaHud from './BossArenaHud.js';
 import BossArenaRenderer from './BossArenaRenderer.js';
 
@@ -58,6 +59,17 @@ export default class BossArenaGame extends BaseGame {
         return new CanvasCharacterAvatar({ slug, image, atlas, player: true });
     }
 
+    async loadFighter(slug) {
+        const visuals = this.context.services.characterVisuals;
+        const current = slug === this.avatar.slug;
+        const [avatar, reference] = await Promise.all([
+            current ? this.avatar : this.loadAvatar(slug),
+            current && this.referenceAnimation ? this.referenceAnimation.pack
+                : loadCombatReference(slug, visuals.runtimeVariant({ player: true, slug }), this.abort.signal),
+        ]);
+        return { avatar, animation: reference ? new CombatReferenceAnimation(reference) : null };
+    }
+
     async preload(context) {
         const visuals = context.services.characterVisuals;
         const [background, atlas, sprites, avatar] = await Promise.all([
@@ -99,6 +111,7 @@ export default class BossArenaGame extends BaseGame {
         this.replay = null;
         this.playback = null;
         this.model = new CombatSimulation({ seed: 0, difficulty: this.difficulty });
+        this.referenceAnimation?.reset();
         this.syncAvatar(0);
         this.hud.showEntry();
         if (!params.replay) return;
@@ -109,7 +122,11 @@ export default class BossArenaGame extends BaseGame {
         }
         const data = parseCombatReplay(params.replay);
         recomputeCombatResult(data);
-        if (slug !== this.avatar.slug) this.avatar = await this.loadAvatar(slug);
+        const generation = this.generation;
+        const { avatar, animation } = await this.loadFighter(slug);
+        if (generation !== this.generation) return;
+        this.avatar = avatar;
+        this.referenceAnimation = animation;
         this.replay = { ...data, character: slug };
         this.playback = replayCombatInputs(this.replay);
         this.startRound(data.seed, data.difficulty);
@@ -123,9 +140,10 @@ export default class BossArenaGame extends BaseGame {
         this.hud.loading(true);
         let error = '';
         try {
-            const avatar = slug === this.avatar.slug ? this.avatar : await this.loadAvatar(slug);
+            const { avatar, animation } = await this.loadFighter(slug);
             if (generation !== this.generation || this.context.app.sessionState !== 'playing') return;
             this.avatar = avatar;
+            this.referenceAnimation = animation;
             this.startRound(seedForRound(this.roundSeed), combatDifficulty(choice));
         } catch {
             error = 'تصویر کاراکتر آماده نشد. دوباره تلاش کن یا کاراکتر دیگری را انتخاب کن.';
@@ -141,6 +159,7 @@ export default class BossArenaGame extends BaseGame {
         this.difficulty = difficulty;
         this.model = new CombatSimulation({ seed, difficulty });
         this.renderer.reset();
+        this.referenceAnimation?.reset();
         this.syncAvatar(0);
         this.running = true;
         this.context.input.onBlur();
@@ -148,7 +167,11 @@ export default class BossArenaGame extends BaseGame {
         this.hud.update(this.model, this.replay);
     }
 
-    syncAvatar(dt) {
+    syncAvatar(dt, events = [], command = 0) {
+        if (this.referenceAnimation) {
+            this.referenceAnimation.sync(this.model, events, command);
+            return;
+        }
         const { player: p, tick, status } = this.model;
         let motionState;
         if (status === 'win') motionState = 'celebrate';
@@ -167,7 +190,7 @@ export default class BossArenaGame extends BaseGame {
         const command = this.playback ? this.playback.next().value : combatInput(input);
         if (!this.playback) recordCombatInput(this.frames, command);
         const events = this.model.step(command);
-        this.syncAvatar(dt);
+        this.syncAvatar(dt, events, command);
         this.renderer.addEvents(events, this.reducedMotion);
         if (!this.replay) {
             for (const { type } of events) this.audio.play(type);
@@ -208,7 +231,9 @@ export default class BossArenaGame extends BaseGame {
     resize() { this.renderer?.resize(); }
 
     render(alpha) {
-        if (this.renderer && this.model) this.renderer.render(this.model, this.avatar, alpha, this.reducedMotion);
+        if (this.renderer && this.model) {
+            this.renderer.render(this.model, this.avatar, alpha, this.reducedMotion, this.referenceAnimation);
+        }
     }
 
     pause() { this.audio.stop(); }
@@ -220,6 +245,7 @@ export default class BossArenaGame extends BaseGame {
         this.audio.dispose();
         this.renderer = null;
         this.avatar = null;
+        this.referenceAnimation = null;
         this.art = null;
     }
 }

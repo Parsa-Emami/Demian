@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from build_arsal_v16 import ROOT, RUNTIME, read, write
 
 
-def prepare_project(workspace):
+def prepare_project(workspace, *, refine_gaits=False):
     project = workspace / 'demian'
     project.mkdir()
     for filename in ('package.json', 'vite.config.js'):
@@ -33,13 +33,18 @@ def prepare_project(workspace):
     if source.count(before) != 1:
         raise ValueError('Dino Run resolver changed since the Arsal preview was prepared')
     contract.write_text(source.replace(before, before + "    'arsal',\n"), encoding='utf-8')
-    copytree(RUNTIME, project / 'public/assets/characters/arsal', dirs_exist_ok=True)
+    character_assets = project / 'public/assets/characters/arsal'
+    copytree(RUNTIME, character_assets, dirs_exist_ok=True)
+    if refine_gaits:
+        from refine_arsal_v16_gaits import refine
+        refine(character_assets)
     return project
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--refine-gaits', action='store_true')
     args = parser.parse_args()
     output = args.out.resolve()
     repository = ROOT.parent
@@ -51,7 +56,7 @@ def main():
     env = {**environ, **dict.fromkeys(('DEMIAN_ARCADE_API_URL', 'DEMIAN_PUBLIC_ORIGIN',
                                      'DEMIAN_PAGES_CUSTOM_DOMAIN', 'DEMIAN_REQUIRE_COMPAT_ARCHIVE'), '')}
     with TemporaryDirectory(prefix='demian-arsal-art-') as path:
-        project = prepare_project(Path(path))
+        project = prepare_project(Path(path), refine_gaits=args.refine_gaits)
         run(['npm', 'run', 'build'], cwd=project, check=True, env=env)
         run(['node', 'tools/export_static.mjs', f'--out={output}'], cwd=project, check=True, env=env)
 

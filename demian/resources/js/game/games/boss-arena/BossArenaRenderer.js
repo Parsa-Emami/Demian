@@ -51,7 +51,7 @@ export default class BossArenaRenderer {
         }
     }
 
-    render(model, avatar, alpha, reducedMotion) {
+    render(model, avatar, alpha, reducedMotion, referenceAnimation) {
         const { surface } = this;
         const ctx = surface.beginFrame('#090e14');
         const { width, height } = surface.logicalDimensions();
@@ -85,7 +85,7 @@ export default class BossArenaRenderer {
         this.drawTelegraph(ctx, model, clock, reducedMotion);
         this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
         this.drawShadow(ctx, bossX, 57);
-        this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha);
+        this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation);
         this.drawBoss(ctx, model, bossX);
         this.drawProjectile(ctx, model);
         this.drawEffects(ctx, clock, reducedMotion);
@@ -100,16 +100,21 @@ export default class BossArenaRenderer {
         ctx.fill();
     }
 
-    drawPlayer(ctx, model, avatar, x, y, alpha) {
-        const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];
-        if (!frame) return;
-        const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .82 });
-        const size = model.player.bodyHeight / ratio;
-        const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
+    drawPlayer(ctx, model, avatar, x, y, alpha, referenceAnimation) {
         ctx.save();
         ctx.translate(x, -y);
         ctx.imageSmoothingEnabled = false;
-        drawCharacterFrame(ctx, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
+        if (referenceAnimation) {
+            const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight } = referenceAnimation.sample();
+            const scale = model.player.bodyHeight / bodyHeight;
+            ctx.drawImage(image, sx, sy, w, h, (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
+        } else {
+            const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];
+            const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .82 });
+            const size = model.player.bodyHeight / ratio;
+            const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
+            if (frame) drawCharacterFrame(ctx, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
+        }
         if (model.player.guard) {
             ctx.lineWidth = 2;
             ctx.strokeStyle = model.tick - model.player.parryAt < model.difficulty.parryTicks ? '#f5e5ad' : '#92c8e1';

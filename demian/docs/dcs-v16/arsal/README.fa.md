@@ -30,3 +30,12 @@ DEMIAN_QA_SITE=/tmp/demian-arsal-v16 node tools/check_helia_v16_rollover.mjs ars
 ```
 
 دستورها از پوشهٔ `demian` اجرا می‌شوند. آزمون بازگشت، خروجی V15 حاصل از `npm run build:static` را مبنا می‌گیرد. پیش‌نمایش در یک کپی موقت به رجیستری اعمال می‌شود و خروجی تولید عادی از همان ورودی‌های V15 استفاده می‌کند.
+
+## پیش‌نمایش اصلاح گام‌ها در V16.1
+
+گزینهٔ `--refine-gaits` پیش‌نمایش مستقلی از راه‌رفتن، دویدن و اسپرینت با ۱۲، ۱۶ و ۱۶ ژست در هر هشت جهت می‌سازد. اطلس Dino Run در هر جهت ۱۶، ۲۴ و ۲۴ ژست دارد. مدت چرخه از V15 می‌آید. انتخاب کاراکتر و هش اطلس V15 در آزمون به‌روزرسانی و بازگشت PWA کنترل شدند. نسخهٔ عادی بازی ارسل V15 را بارگذاری می‌کند. [شواهد DCU‑09](../../combat-universe/acceptance/DCU-09-REFERENCE-CHARACTERS.md)
+
+```bash
+python3 tools/preview_arsal_v16.py --refine-gaits --out=/tmp/demian-arsal-gaits
+DEMIAN_QA_ARSAL_V16=true DEMIAN_QA_ARSAL_ART_REVISION=16.1 DEMIAN_QA_SITE=/tmp/demian-arsal-gaits npm run test:arsal:browser
+```

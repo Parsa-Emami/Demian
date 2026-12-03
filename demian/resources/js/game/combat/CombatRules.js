@@ -49,4 +49,5 @@ export const PLAYER = Object.freeze({
     hp: 100, halfWidth: 17, bodyHeight: 60, speed: 5, airSpeed: 4,
     jumpSpeed: 16, gravity: 1, dodgeSpeed: 11, dodgeTicks: 19, dodgeCost: 19,
     dodgeInvulnerable: 10, bufferTicks: 7, counterTicks: 34,
+    landTicks: 4, hurtTicks: 17, guardBreakTicks: 43, perfectParryTicks: 4,
 });
