@@ -1,0 +1,42 @@
+name: Arsal and Zohre V16 isolated review
+on:
+  pull_request:
+    paths:
+      - 'demian/tools/review_arsal_zohre_v16.py'
+      - 'demian/sources/arsal-v16-rebuild/**'
+      - 'demian/sources/zohre-v16-rebuild/**'
+      - '.github/workflows/arsal-zohre-v16-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: demian
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: demian/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build unchanged portable baseline
+        run: npm run build:static
+      - name: Joint candidate export and browser review (not production)
+        run: python3 tools/review_arsal_zohre_v16.py --baseline _site --out "$RUNNER_TEMP/joint-v16" --evidence "$RUNNER_TEMP/joint-v16-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: joint-v16-review-evidence
+          path: ${{ runner.temp }}/joint-v16-evidence/
+          if-no-files-found: warn
+          retention-days: 14
