@@ -128,6 +128,18 @@
       "motion_accessories": []
     },
     {
+      "slug": "hannaneh",
+      "display_name": "HANNANEH / حنانه",
+      "pack_version": 16,
+      "production_status": "candidate",
+      "is_default_active": false,
+      "locomotion_style": "ground-runner",
+      "motion_family": "female-base-v1",
+      "motion_accessories": [],
+      "has_shipped_assets": true,
+      "manifest": "hannaneh/manifests/character_manifest_v4-v16.json"
+    },
+    {
       "slug": "zohre",
       "display_name": "ZOHRE / زهره",
       "production_status": "gold_standard_production",

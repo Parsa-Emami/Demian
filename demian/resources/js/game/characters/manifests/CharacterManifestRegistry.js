@@ -1,4 +1,5 @@
 import { MOTION_CHARACTERS } from '../motion/MasterMotionLibrary.js';
+import { HANNANEH_PRACTICE, isHannanehPractice } from './HannanehPractice.js';
 /**
  * Character Core V4 — manifest-driven roster registry.
  *
@@ -59,13 +60,21 @@ export const PRODUCTION_CHARACTER_SLUGS = slugsWithStatus(PRODUCTION_STATUS.GOLD
 export const LEGACY_CHARACTER_SLUGS = slugsWithStatus(PRODUCTION_STATUS.LEGACY_PENDING);
 
 /** All builtin character slugs known to the manifest, production first. */
-export const ALL_MANIFEST_SLUGS = Object.freeze([
+const PRODUCTION_ROSTER = Object.freeze([
     ...PRODUCTION_CHARACTER_SLUGS,
     ...LEGACY_CHARACTER_SLUGS,
 ]);
 
+export function characterRosterSlugs(hannanehPreview = isHannanehPractice()) {
+    if (!hannanehPreview) return PRODUCTION_ROSTER;
+    return Object.freeze(PRODUCTION_ROSTER.flatMap(slug => slug === HANNANEH_PRACTICE.rosterAfter
+        ? [slug, HANNANEH_PRACTICE.slug] : [slug]));
+}
+
+export const ALL_MANIFEST_SLUGS = characterRosterSlugs();
+
 export const BUILTIN_CHARACTER_LABELS = Object.freeze(Object.fromEntries(
-    EMBEDDED_ROSTER_SNAPSHOT.characters.map((entry) => [entry.slug, entry.displayName])
+    [...EMBEDDED_ROSTER_SNAPSHOT.characters, HANNANEH_PRACTICE].map(entry => [entry.slug, entry.displayName])
 ));
 
 /** The slug that should be treated as the default/active character absent any other signal. */
@@ -75,6 +84,7 @@ export const DEFAULT_ACTIVE_SLUG = EMBEDDED_ROSTER_SNAPSHOT.characters.find((c) 
 
 export function characterManifestEntry(slug) {
     const normalized = String(slug ?? '').trim().toLowerCase();
+    if (normalized === HANNANEH_PRACTICE.slug) return HANNANEH_PRACTICE;
     return EMBEDDED_ROSTER_SNAPSHOT.characters.find((entry) => entry.slug === normalized) ?? null;
 }
 
@@ -110,7 +120,8 @@ export async function loadRosterManifest(baseUrl = globalThis.document?.baseURI)
         if (!Array.isArray(json?.characters)) throw new Error('Character manifest is missing "characters".');
         return json;
     } catch {
-        return EMBEDDED_ROSTER_SNAPSHOT;
+        if (!isHannanehPractice()) return EMBEDDED_ROSTER_SNAPSHOT;
+        return { ...EMBEDDED_ROSTER_SNAPSHOT, characters: ALL_MANIFEST_SLUGS.map(characterManifestEntry) };
     } finally {
         globalThis.clearTimeout(timeout);
     }

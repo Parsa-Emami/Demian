@@ -6,11 +6,11 @@
     "runtime",
     "detail"
   ],
-  "candidates": 81,
-  "converted": 74,
-  "inputBytes": 126938369,
-  "outputBytes": 103727664,
-  "savedBytes": 23210705,
+  "candidates": 84,
+  "converted": 77,
+  "inputBytes": 127374025,
+  "outputBytes": 104133202,
+  "savedBytes": 23240823,
   "skippedBytes": 2144878,
   "entries": [
     {
@@ -180,6 +180,27 @@
       "format": "webp",
       "inputBytes": 1197265,
       "outputBytes": 1125020
+    },
+    {
+      "slug": "hannaneh",
+      "variant": "lite",
+      "format": "webp",
+      "inputBytes": 52630,
+      "outputBytes": 48488
+    },
+    {
+      "slug": "hannaneh",
+      "variant": "runtime",
+      "format": "webp",
+      "inputBytes": 151409,
+      "outputBytes": 140742
+    },
+    {
+      "slug": "hannaneh",
+      "variant": "detail",
+      "format": "webp",
+      "inputBytes": 231617,
+      "outputBytes": 216308
     },
     {
       "slug": "zohre",
@@ -581,5 +602,5 @@
       "outputBytes": 668300
     }
   ],
-  "savingsFraction": 0.18285
+  "savingsFraction": 0.18246
 }

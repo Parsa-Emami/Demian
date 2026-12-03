@@ -1,0 +1,28 @@
+{
+  "character_key": "hannaneh",
+  "pack_version": 16,
+  "art_revision": "16.0",
+  "referenceSha256": "2a96d148ce1b6f05ac302bee2bfb4cf77111be8da4849ad22033ef6011de65b9",
+  "turnaroundSha256": "eb9101f23620fd83bc8cd8e5264af0c0190c5ed467137bb48a244423c1008f35",
+  "masterPortraitSha256": "30efdc789d2ca0db55964a2f33c4c773dbc1bbd0218e180536a9a2369696bd56",
+  "invariants": [
+    "short wavy dark brown bob",
+    "single blonde lock on anatomical left temple",
+    "dark eyes",
+    "charcoal turtleneck",
+    "dark trousers",
+    "black lace-up boots"
+  ],
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "mirroredDirections": [],
+  "companions": []
+}

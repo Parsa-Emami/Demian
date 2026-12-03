@@ -9,6 +9,7 @@ import {
     characterManifestEntry,
 } from './manifests/CharacterManifestRegistry.js';
 import visualStandard from '../../../game/character-visual-standard-v2.json' with { type: 'json' };
+import { HANNANEH_PRACTICE, isHannanehPractice } from './manifests/HannanehPractice.js';
 
 // Character Core V4 re-exports. See manifests/CharacterManifestRegistry.js
 // for the single source of truth this data comes from. Re-exported here so
@@ -158,8 +159,8 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
     'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
 ]);
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview()) {
-    if (!DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
+export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPreview = isHannanehPractice()) {
+    if (!DINO_RUN_CHARACTER_SLUGS.includes(slug) && !(hannanehPreview && slug === HANNANEH_PRACTICE.slug)) return null;
     const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }

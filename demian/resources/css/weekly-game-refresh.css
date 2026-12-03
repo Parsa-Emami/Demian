@@ -97,3 +97,9 @@
 @media (max-width: 365px) {
     .manager-shell [data-character-list].character-portrait-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+@media (min-width: 366px) {
+    .manager-shell .character-portrait-grid [data-character-card="builtin-mohana"]:has(+ [data-character-card="builtin-hannaneh"]) {
+        grid-column-start: 1;
+    }
+}

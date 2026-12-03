@@ -1,0 +1,115 @@
+{
+  "release": "b566c06a7341a279",
+  "browser": "151.0.7922.34",
+  "physicalDevice": false,
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "games": [
+        "dino-run",
+        "open-world",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "selectionPersisted": true,
+      "rosterAfter": "mohana",
+      "runner": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "runner",
+        "revision": "70634e3e2b636ce80e2f5c4b826fd72df06ce771332a393a328edb5dae99f161",
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frames": 12,
+        "jump": true,
+        "slide": true
+      },
+      "world": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "lite",
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "walked": [
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne"
+        ]
+      },
+      "offlineRunner": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "games": [
+        "dino-run",
+        "open-world",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "selectionPersisted": true,
+      "rosterAfter": "mohana",
+      "runner": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "runner",
+        "revision": "70634e3e2b636ce80e2f5c4b826fd72df06ce771332a393a328edb5dae99f161",
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frames": 12,
+        "jump": true,
+        "slide": true
+      },
+      "world": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "lite",
+        "directions": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "walked": [
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne"
+        ]
+      },
+      "offlineRunner": false
+    }
+  ]
+}

@@ -5,7 +5,9 @@ import MenuCharacterRoster from '../../resources/js/game/characters/MenuCharacte
 import CharacterPreviewRenderer, {
     resolvePreviewFrameName,
 } from '../../resources/js/ui/CharacterPreviewRenderer.js';
-import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { characterRosterSlugs, isProductionReady } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { assetDecision } from '../../tools/release_asset_policy.mjs';
 
 test('all shipped roster portraits and paired atlases are present for phone and desktop presentation', () => {
     const base = new URL('../../public/assets/characters/', import.meta.url);
@@ -21,6 +23,19 @@ test('all shipped roster portraits and paired atlases are present for phone and 
             assert.ok(existsSync(new URL(path, base)), `Missing ${path}`);
         }
     }
+});
+
+test('Hannaneh follows Mohana in the practice roster and stays outside the production release', () => {
+    const practice = characterRosterSlugs(true);
+    const position = practice.indexOf('mohana');
+    assert.equal(practice[position + 1], 'hannaneh');
+    assert.deepEqual(practice.filter(slug => slug !== 'hannaneh'), characterRosterSlugs(false));
+    assert.equal(isProductionReady('hannaneh'), false);
+    assert.equal(characterPackVersion('hannaneh'), 16);
+    assert.equal(dinoRunCharacterFiles('hannaneh', false, false), null);
+    const runner = dinoRunCharacterFiles('hannaneh', false, true).atlas.slice('assets/'.length);
+    assert.equal(assetDecision(runner).keep, false);
+    assert.equal(assetDecision(runner, { hannanehPreview: true }).keep, true);
 });
 
 test('menu roster shows all characters and persists a valid selection without booting Open World', async () => {
