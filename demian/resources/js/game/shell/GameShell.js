@@ -284,10 +284,18 @@ export default class GameShell {
             case 'replay': {
                 const result = this.resultsScreen?.payload;
                 if (result?.replay && result?.gameId) {
-                    await this.app.launchGame(result.gameId, { replay: result.replay, forceReload: true }).catch(() => undefined);
+                    await this.app.launchGame(result.gameId, {
+                        replay: result.replay, forceReload: true,
+                        ...(result.returnToWorld ? { source: 'combat-entrance' } : {}),
+                    }).catch(() => undefined);
                 }
                 break;
             }
+            case 'return-to-world':
+                if (this.app.activeGame?.fromWorld === true && this.app.activeDefinition?.metadata.practiceOnly === true) {
+                    await this.app.launchGame('open-world', { source: 'combat-return' }).catch(() => undefined);
+                }
+                break;
             case 'exit-game':
                 await this.app.exitGame();
                 break;

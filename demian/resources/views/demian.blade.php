@@ -891,6 +891,7 @@
                         <div class="shell-modal__actions shell-modal__actions--row">
                             <button type="button" data-shell-action="restart" class="shell-button shell-button--primary">تلاش دوباره</button>
                             <button type="button" data-shell-action="replay" data-results-replay class="shell-button" hidden>بازپخش</button>
+                            <button type="button" data-shell-action="return-to-world" data-results-return-to-world class="shell-button" hidden>ادامه در دنیای کافه</button>
                             <button type="button" data-shell-action="exit-game" class="shell-button">بازگشت به کافه</button>
                             <button type="button" data-shell-action="leaderboard" class="shell-button">لیدربورد</button>
                             <button type="button" data-shell-action="rewards" class="shell-button">تخفیف‌های من</button>

@@ -1,4 +1,5 @@
 import { CAFE_ENVIRONMENT_ID, CAFE_REFERENCE_ASSET_ROOT } from '../shared/cafe/CafeEnvironmentContract.js';
+import { COMBAT_PREVIEW, BOSS_ARENA_ID } from '../combat/CombatPreview.js';
 
 /** Game styles are loaded only with the selected game's module. */
 async function withGameStyle(moduleLoader, styleLoader) {
@@ -8,6 +9,20 @@ async function withGameStyle(moduleLoader, styleLoader) {
 }
 
 export const GAME_DEFINITIONS = Object.freeze({
+    ...(COMBAT_PREVIEW ? {
+        [BOSS_ARENA_ID]: Object.freeze({
+            title: 'Boss Arena', inputContext: 'BOSS_ARENA', orientation: 'any',
+            loader: () => withGameStyle(
+                () => import('../games/boss-arena/BossArenaGame.js'),
+                () => import('../../../css/boss-arena.css'),
+            ),
+            metadata: Object.freeze({
+                status: 'preview', practiceOnly: true, supportsResults: true,
+                renderer: 'shared-canvas2d-pixel', deployment: 'versioned-chunks',
+                environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,
+            }),
+        }),
+    } : {}),
     'open-world': Object.freeze({
         title: 'Open World',
         inputContext: 'OPEN_WORLD',

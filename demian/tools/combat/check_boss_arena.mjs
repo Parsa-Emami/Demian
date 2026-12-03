@@ -1,0 +1,259 @@
+import assert from 'node:assert/strict';
+import { createReadStream, statSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+import { recomputeCombatResult } from '../../resources/js/game/combat/CombatReplay.js';
+import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../resources/js/game/combat/CombatPreview.js';
+import { requestWorkerFromPage } from '../../tests/js/helpers/PwaWorkerClient.js';
+
+const root = resolve(process.env.DEMIAN_QA_SITE ?? resolve(import.meta.dirname, '../../_site'));
+const output = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(import.meta.dirname, '../../storage/app/qa/combat'));
+const videoDirectory = process.env.DEMIAN_QA_VIDEO_DIR;
+const types = {
+    '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.css': 'text/css',
+    '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
+    '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
+};
+
+let networkAvailable = true;
+const server = createServer((request, response) => {
+    if (!networkAvailable) {
+        request.socket.destroy();
+        return;
+    }
+    try {
+        const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+        assert.ok(path.startsWith('/preview/'));
+        const asset = resolve(root, path.slice('/preview/'.length) + (path.endsWith('/') ? 'index.html' : ''));
+        assert.ok(asset.startsWith(root + sep) && statSync(asset).isFile());
+        response.setHeader('Content-Type', types[extname(asset)] ?? 'application/octet-stream');
+        createReadStream(asset).on('error', () => response.destroy()).pipe(response);
+    } catch { response.writeHead(404); response.end(); }
+});
+
+const menu = page => page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+const tick = page => page.evaluate(() => window.demianGameApplication.activeGame.model.tick);
+const entry = page => page.locator('[data-boss-entry]');
+const selection = page => page.locator('[data-screen="game-selection"]');
+const screenshot = (page, name) => page.screenshot({ path: resolve(output, name + '.jpg'), type: 'jpeg', quality: 83 });
+
+async function selectBossArena(page, gesture = 'click') {
+    await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]')[gesture]();
+    await selection(page).locator('[data-game-launch="boss-arena"]')[gesture]();
+    await entry(page).waitFor({ state: 'visible' });
+}
+
+async function start(page, difficulty, character, gesture = 'click') {
+    await entry(page).locator('[name="difficulty"]').selectOption(difficulty);
+    if (character) await entry(page).locator('[name="character"]').selectOption(character);
+    await entry(page).locator('[data-boss-start]')[gesture]();
+    await page.waitForFunction(() => window.demianGameApplication.activeGame?.running === true);
+}
+
+function driveUsingKeyboard() {
+    return new Promise((resolve, reject) => {
+        const game = window.demianGameApplication.activeGame;
+        const held = new Set();
+        const keys = { a: 'KeyA', d: 'KeyD', j: 'KeyJ', l: 'KeyL', k: 'KeyK', f: 'KeyF', Space: 'Space' };
+        const key = (name, down) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {
+            code: keys[name], key: name, bubbles: true, cancelable: true,
+        }));
+        let commandForTick = -1;
+        const began = performance.now();
+        function frame() {
+            if (game.model.status !== 'playing') {
+                for (const name of held) key(name, false);
+                resolve(game.model.result());
+                return;
+            }
+            if (performance.now() - began > 55000) {
+                for (const name of held) key(name, false);
+                reject(new Error('Combat browser fixture exceeded 55 seconds'));
+                return;
+            }
+            const { player, boss, tick } = game.model;
+            if (tick !== commandForTick) {
+                commandForTick = tick;
+                const target = new Set();
+                if (Math.abs(player.x - boss.x) > 61) target.add(player.x < boss.x ? 'd' : 'a');
+                const attack = boss.attack;
+                const impact = attack ? attack.startedAt + attack.windup : -Infinity;
+                if (attack?.pattern?.id === 'boiler-slam' && tick + 1 >= impact - 7 && tick + 1 < impact - 3) target.add('Space');
+                if (attack?.pattern?.parryable && tick + 1 >= impact - 2 && tick + 1 <= impact + 4) {
+                    target.clear();
+                    target.add('k');
+                }
+                if (!attack || tick > impact + attack.pattern.active) {
+                    if (tick % 12 === 0) target.add(player.energy >= 55 ? 'f' : 'l');
+                }
+                for (const name of held) if (!target.has(name)) { key(name, false); held.delete(name); }
+                for (const name of target) if (!held.has(name)) { key(name, true); held.add(name); }
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    });
+}
+
+const pack = JSON.parse(await readFile(resolve(root, 'offline-packs.json'), 'utf8'));
+const combatPack = pack.games.find(game => game.id === BOSS_ARENA_ID);
+assert.ok(combatPack, 'Build an opt-in combat preview before running browser QA');
+assert.ok(combatPack.bytes < 275 * 1024);
+for (const path of Object.values(BOSS_ARENA_ART)) {
+    assert.ok(combatPack.files.some(file => file.path === path));
+    assert.ok(!pack.core.some(file => file.path === path));
+}
+await mkdir(output, { recursive: true });
+const report = { status: 'pending', release: pack.release, physicalDeviceMeasured: false, screens: [],
+    optionalPackBytes: combatPack.bytes, previewOnly: true };
+let browser;
+try {
+    await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+    const url = 'http://127.0.0.1:' + server.address().port + '/preview/';
+    browser = await chromium.launch({
+        executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE,
+        args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'],
+    });
+    report.browser = browser.version();
+
+    const desktop = await browser.newContext({
+        viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce',
+        ...(videoDirectory ? { recordVideo: { dir: videoDirectory, size: { width: 864, height: 540 } } } : {}),
+    });
+    const page = await desktop.newPage();
+    const browserErrors = [];
+    const network = [];
+    page.on('pageerror', error => browserErrors.push(error.message));
+    page.on('request', request => network.push(new URL(request.url()).pathname));
+    await page.goto(url);
+    await menu(page);
+    assert.ok(await page.evaluate(() => window.demianGameApplication.registry.has('boss-arena')));
+    assert.ok(!network.some(path => path.includes('/assets/combat/') || path.includes('BossArenaGame-')));
+    await selectBossArena(page);
+    await screenshot(page, 'desktop-entry');
+    await start(page, 'story', 'arsal');
+    const before = await page.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
+    await page.keyboard.down('d');
+    await page.waitForFunction(x => window.demianGameApplication.activeGame.model.player.x > x + 20, before);
+    await page.keyboard.up('d');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.demianGameApplication.sessionState === 'paused');
+    const frozen = await tick(page);
+    await page.waitForTimeout(200);
+    assert.equal(await tick(page), frozen);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.demianGameApplication.sessionState === 'playing');
+
+    const terminal = page.evaluate(driveUsingKeyboard);
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.model.boss.phase === 2);
+    assert.equal(await page.locator('.play-toolbar').isVisible(), false);
+    await screenshot(page, 'desktop-phase-2');
+    const finish = await terminal;
+    assert.equal(finish.status, 'win');
+    assert.equal(finish.phase, 3);
+    const results = page.locator('[data-screen="results"]');
+    await results.waitFor({ state: 'visible' });
+    await screenshot(page, 'desktop-victory');
+    const replay = await page.evaluate(() => window.demianGameApplication.shell.resultsScreen.payload.replay);
+    assert.equal(replay.character, 'arsal');
+    assert.deepEqual(recomputeCombatResult(replay), finish);
+    await results.locator('[data-shell-action="replay"]').click();
+    await page.waitForFunction(() => window.demianGameApplication.activeGame?.replay?.character === 'arsal');
+    await page.waitForFunction(() => window.demianGameApplication.sessionState === 'results', null, { timeout: 35000 });
+    assert.deepEqual(await page.evaluate(() => window.demianGameApplication.activeGame.model.result()), finish);
+    await results.locator('[data-shell-action="restart"]').click();
+    await entry(page).waitFor({ state: 'visible' });
+    assert.equal(await tick(page), 0);
+    await entry(page).locator('[data-shell-action="exit-game"]').click();
+    await menu(page);
+
+    await page.locator('[data-screen="cafe-menu"] [data-shell-action="continue"]').click();
+    await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world'
+        && window.demianGameApplication.sessionState === 'playing');
+    await page.keyboard.down('w');
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.position().z < -8.1);
+    await page.keyboard.up('w');
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.context.services.interaction
+            .active(window.demianGameApplication.activeGame.interactionActorId)?.metadata?.cabinet?.id === 'combat-entrance');
+    const entranceZ = await page.evaluate(() => window.demianGameApplication.activeGame.characterManager.position().z);
+    await page.keyboard.press('Enter');
+    await entry(page).waitFor({ state: 'visible' });
+    await entry(page).locator('[data-shell-action="return-to-world"]').click();
+    await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world'
+        && window.demianGameApplication.sessionState === 'playing');
+    const restoration = await page.evaluate(() => window.demianGameApplication.activeGame.characterManager.position().z);
+    assert.ok(Math.abs(restoration - entranceZ) < 1.1, JSON.stringify({ restoration, entranceZ }));
+    assert.ok(!network.some(path => /\/api\/.*(?:combat|run)/.test(path)));
+    assert.deepEqual(browserErrors, []);
+    report.screens.push({ viewport: '1440×900', kind: 'desktop/software Chromium', finish,
+        replayExact: true, closedNetworkPractice: true, pauseAndRetry: true, worldReturn: { entranceZ, restoration } });
+    const video = page.video();
+    await desktop.close();
+    if (video) await video.saveAs(resolve(output, 'desktop-session.webm'));
+
+    const mobile = await browser.newContext({
+        viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
+        reducedMotion: 'reduce',
+    });
+    const phone = await mobile.newPage();
+    phone.on('pageerror', error => browserErrors.push(error.message));
+    await phone.goto(url);
+    await menu(phone);
+    await phone.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 25000 });
+    await selectBossArena(phone, 'tap');
+    const downloaded = await requestWorkerFromPage(phone, 'DEMIAN_PACK_DOWNLOAD', BOSS_ARENA_ID);
+    assert.equal(downloaded.games[BOSS_ARENA_ID], true);
+    await start(phone, 'expert', 'darya', 'tap');
+    const touch = phone.locator('[data-boss-touch]');
+    await touch.waitFor({ state: 'visible' });
+    assert.equal(await phone.locator('[data-character-manager]').getAttribute('data-touch-ui'), 'on');
+    assert.equal(await phone.locator('[data-control-surface="world"]').isVisible(), false);
+    await touch.locator('[data-input-press="parry"]').tap({ trial: true });
+    const right = await touch.locator('[data-input-hold="right"]').boundingBox();
+    assert.ok(right.width >= 44 && right.height >= 44);
+    const session = await mobile.newCDPSession(phone);
+    const initialX = await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
+    await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: right.x + right.width / 2, y: right.y + right.height / 2, id: 1 }],
+    });
+    await phone.waitForFunction(x => window.demianGameApplication.activeGame.model.player.x > x + 25, initialX);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    assert.equal(await phone.evaluate(() => window.demianGameApplication.input.virtualHeld.size), 0);
+    await screenshot(phone, 'mobile-portrait');
+    await phone.setViewportSize({ width: 844, height: 390 });
+    await phone.waitForFunction(() => window.innerWidth === 844);
+    await screenshot(phone, 'mobile-landscape');
+    const loss = phone.locator('[data-screen="results"]');
+    await loss.waitFor({ state: 'visible', timeout: 45000 });
+    assert.equal(await phone.evaluate(() => window.demianGameApplication.activeGame.model.status), 'loss');
+    networkAvailable = false;
+    await mobile.setOffline(true);
+    await phone.reload({ waitUntil: 'domcontentloaded' });
+    await menu(phone);
+    await selectBossArena(phone, 'tap');
+    await start(phone, 'story', 'darya', 'tap');
+    const uncachedReachable = await phone.evaluate(async () => {
+        try {
+            const response = await fetch(new URL('uncached-network-probe', document.baseURI), { cache: 'no-store' });
+            return response.ok;
+        } catch { return false; }
+    });
+    assert.equal(uncachedReachable, false);
+    await phone.waitForFunction(() => window.demianGameApplication.activeGame.model.tick > 10);
+    assert.deepEqual(browserErrors, []);
+    report.screens.push({ viewport: '390×844 → 844×390', kind: 'emulated Android-sized Chromium/software',
+        touchCancellation: true, defeat: true, offlineReload: true, avatar: 'darya' });
+    await mobile.close();
+    report.status = 'passed';
+} catch (error) {
+    report.status = 'failed';
+    report.error = error.message;
+    throw error;
+} finally {
+    await browser?.close();
+    await new Promise(done => server.close(done));
+    await writeFile(resolve(output, 'browser-report.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log(JSON.stringify(report, null, 2));
+}
