@@ -3,7 +3,7 @@ from hashlib import sha256
 from math import ceil, pi, sin, sqrt
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from darya_v16_motion import CELL, DIRECTIONS, GROUND, HEADING, SIDE, Darya, motions, normalize, translate
 
@@ -163,6 +163,14 @@ def bake(path, image_name, atlas, art, cell, cap, budget):
     image.parent.mkdir(parents=True, exist_ok=True)
     if image.suffix == '.png':
         page.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(image, optimize=True)
+    elif atlas['meta'].get('variant') == 'runner':
+        alpha = page.getchannel('A')
+        indexed = page.convert('RGB').quantize(colors=256, method=Image.Quantize.MEDIANCUT,
+                                               dither=Image.Dither.NONE).convert('RGBA')
+        indexed.putalpha(alpha)
+        indexed.paste((0, 0, 0, 0), mask=ImageChops.invert(alpha))
+        indexed.save(image, lossless=True, exact=True, method=6)
+        atlas['meta']['paletteColors'] = 256
     else:
         page.save(image, lossless=True, exact=True, method=5)
     atlas['meta'].update(image=image_name, imageRevision=digest(image), size={'w': w, 'h': h},

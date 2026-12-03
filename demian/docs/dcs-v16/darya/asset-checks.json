@@ -2,6 +2,7 @@
   "desktop": {
     "cellPixels": 106,
     "decodedBytes": 17121280,
+    "imageBytes": 1051264,
     "distinctDecodedFrames": {
       "idle": {
         "s": 8,
@@ -108,6 +109,7 @@
   "mobile": {
     "cellPixels": 91,
     "decodedBytes": 12887076,
+    "imageBytes": 809081,
     "distinctDecodedFrames": {
       "idle": {
         "s": 8,
@@ -214,6 +216,7 @@
   "compact": {
     "cellPixels": 65,
     "decodedBytes": 6944256,
+    "imageBytes": 438698,
     "distinctDecodedFrames": {
       "idle": {
         "s": 8,
@@ -320,6 +323,7 @@
   "runtime": {
     "cellPixels": 80,
     "decodedBytes": 10115744,
+    "imageBytes": 648137,
     "distinctDecodedFrames": {
       "idle": {
         "s": 8,
@@ -426,6 +430,7 @@
   "lite": {
     "cellPixels": 47,
     "decodedBytes": 3975264,
+    "imageBytes": 237655,
     "distinctDecodedFrames": {
       "idle": {
         "s": 8,
@@ -532,6 +537,7 @@
   "detail": {
     "cellPixels": 96,
     "decodedBytes": 14144032,
+    "imageBytes": 874145,
     "distinctDecodedFrames": {
       "idle": {
         "s": 8,
@@ -638,6 +644,7 @@
   "runner": {
     "cellPixels": 96,
     "decodedBytes": 3734640,
+    "imageBytes": 395318,
     "distinctDecodedFrames": {
       "idle": {
         "e": 8,
@@ -677,7 +684,7 @@
       }
     },
     "minimumForwardFaceOffset": {
-      "e": 0.036458333333333336,
+      "e": 0.041666666666666664,
       "w": 0.041666666666666664
     },
     "maximumSlidePixels": {

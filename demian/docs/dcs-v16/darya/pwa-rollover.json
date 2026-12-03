@@ -12,11 +12,11 @@
     },
     {
       "stage": "upgrade",
-      "release": "cc89f931aab65adb",
+      "release": "d5832f56901aa4fe",
       "slug": "darya",
       "revision": "16.0",
-      "imageSha256": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-      "spriteRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7"
+      "imageSha256": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+      "spriteRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a"
     },
     {
       "stage": "rollback",

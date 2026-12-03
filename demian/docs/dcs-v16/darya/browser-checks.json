@@ -15,8 +15,8 @@
       "pack": {
         "variant": "runner",
         "version": 16,
-        "actualRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-        "expectedRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7"
+        "actualRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+        "expectedRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a"
       },
       "cafeMovement": "passed",
       "cafeJump": "passed",
@@ -49,8 +49,8 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
             "side_run_e_000",
             "side_run_e_001",
@@ -86,8 +86,8 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
             "side_run_w_000",
             "side_run_w_001",
@@ -123,8 +123,8 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
             "side_sprint_e_000",
             "side_sprint_e_001",
@@ -177,8 +177,8 @@
         "smoothing": [
           false
         ],
-        "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-        "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+        "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+        "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
         "frames": [
           "side_takeoff_e_000",
           "side_takeoff_e_001",
@@ -279,22 +279,20 @@
           "revision": "20a739f0329de64e59921c97432a3999fb2df50600765548621a06283a9b9f58",
           "textureRevision": "20a739f0329de64e59921c97432a3999fb2df50600765548621a06283a9b9f58",
           "frames": [
-            "world_e_walk-00",
-            "world_se_walk-00",
-            "world_se_walk-01",
-            "world_s_walk-01",
-            "world_s_walk-02",
-            "world_sw_walk-03",
-            "world_w_walk-04",
-            "world_w_walk-05",
-            "world_nw_walk-05",
-            "world_nw_walk-06",
-            "world_n_walk-06",
-            "world_n_walk-07",
-            "world_ne_walk-08",
-            "world_ne_walk-09"
+            "world_s_walk-00",
+            "world_sw_walk-00",
+            "world_sw_walk-01",
+            "world_sw_walk-02",
+            "world_w_walk-02",
+            "world_w_walk-03",
+            "world_nw_walk-03",
+            "world_nw_walk-04",
+            "world_n_walk-04",
+            "world_n_walk-05",
+            "world_ne_walk-06",
+            "world_ne_walk-07"
           ],
-          "distinctRegions": 14
+          "distinctRegions": 12
         },
         "dino-run": {
           "slug": "darya",
@@ -303,8 +301,8 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
             "side_slide_e_003",
             "side_slide_e_004",
@@ -370,17 +368,18 @@
         "revision": "20a739f0329de64e59921c97432a3999fb2df50600765548621a06283a9b9f58",
         "textureRevision": "20a739f0329de64e59921c97432a3999fb2df50600765548621a06283a9b9f58",
         "frames": [
-          "world_e_crawl-00",
-          "world_se_crawl-00",
-          "world_s_crawl-00",
-          "world_sw_crawl-00",
-          "world_w_crawl-00",
+          "world_ne_crawl-idle-00",
+          "world_e_crawl-04",
+          "world_se_crawl-04",
+          "world_s_crawl-04",
+          "world_sw_crawl-04",
+          "world_w_crawl-04",
           "world_w_crawl-idle-00",
-          "world_nw_crawl-00",
-          "world_n_crawl-00",
-          "world_ne_crawl-00"
+          "world_nw_crawl-04",
+          "world_n_crawl-04",
+          "world_ne_crawl-04"
         ],
-        "distinctRegions": 8
+        "distinctRegions": 10
       },
       "worldSlideDraw": {
         "slug": "darya",
@@ -420,7 +419,9 @@
           "world_e_takeoff-04",
           "world_e_jump-00",
           "world_e_jump-01",
+          "world_e_jump-04",
           "world_e_jump-05",
+          "world_e_jump-06",
           "world_e_fall-00",
           "world_e_fall-01",
           "world_e_fall-02",
@@ -430,10 +431,11 @@
           "world_e_land-01",
           "world_e_land-02",
           "world_e_land-03",
+          "world_e_land-04",
           "world_e_land-05",
           "world_e_land-06"
         ],
-        "distinctRegions": 19
+        "distinctRegions": 22
       },
       "offlineRunner": {
         "slug": "darya",
@@ -442,13 +444,14 @@
         "smoothing": [
           false
         ],
-        "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-        "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+        "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+        "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
         "frames": [
           "side_idle_e_000",
+          "side_idle_e_001",
           "side_run_e_000"
         ],
-        "distinctRegions": 2
+        "distinctRegions": 3
       },
       "renderedPortraits": {
         "cafe-critters": {
@@ -484,8 +487,8 @@
       "pack": {
         "variant": "runner",
         "version": 16,
-        "actualRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-        "expectedRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7"
+        "actualRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+        "expectedRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a"
       },
       "cafeMovement": "passed",
       "cafeJump": "passed",
@@ -518,9 +521,13 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
+            "side_run_e_000",
+            "side_run_e_001",
+            "side_run_e_002",
+            "side_run_e_003",
             "side_run_e_004",
             "side_run_e_005",
             "side_run_e_006",
@@ -540,11 +547,7 @@
             "side_run_e_020",
             "side_run_e_021",
             "side_run_e_022",
-            "side_run_e_023",
-            "side_run_e_000",
-            "side_run_e_001",
-            "side_run_e_002",
-            "side_run_e_003"
+            "side_run_e_023"
           ],
           "distinctRegions": 24
         },
@@ -555,9 +558,14 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
+            "side_run_w_023",
+            "side_run_w_000",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
             "side_run_w_004",
             "side_run_w_005",
             "side_run_w_006",
@@ -576,12 +584,7 @@
             "side_run_w_019",
             "side_run_w_020",
             "side_run_w_021",
-            "side_run_w_022",
-            "side_run_w_023",
-            "side_run_w_000",
-            "side_run_w_001",
-            "side_run_w_002",
-            "side_run_w_003"
+            "side_run_w_022"
           ],
           "distinctRegions": 24
         },
@@ -592,8 +595,8 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
             "side_sprint_e_012",
             "side_sprint_e_013",
@@ -604,7 +607,6 @@
             "side_sprint_e_018",
             "side_sprint_e_019",
             "side_sprint_e_020",
-            "side_sprint_e_021",
             "side_sprint_e_022",
             "side_sprint_e_023",
             "side_sprint_e_000",
@@ -618,7 +620,8 @@
             "side_sprint_e_008",
             "side_sprint_e_009",
             "side_sprint_e_010",
-            "side_sprint_e_011"
+            "side_sprint_e_011",
+            "side_sprint_e_021"
           ],
           "distinctRegions": 24
         }
@@ -646,8 +649,8 @@
         "smoothing": [
           false
         ],
-        "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-        "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+        "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+        "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
         "frames": [
           "side_takeoff_e_000",
           "side_takeoff_e_001",
@@ -655,10 +658,9 @@
           "side_takeoff_e_003",
           "side_takeoff_e_004",
           "side_jump_e_000",
-          "side_jump_e_001",
+          "side_jump_e_003",
           "side_jump_e_004",
           "side_jump_e_005",
-          "side_jump_e_006",
           "side_fall_e_000",
           "side_fall_e_001",
           "side_fall_e_002",
@@ -666,7 +668,7 @@
           "side_fall_e_004",
           "side_land_e_000"
         ],
-        "distinctRegions": 16
+        "distinctRegions": 15
       },
       "walkScale": {
         "ratios": {
@@ -721,7 +723,6 @@
         "textureRevision": "5d2be7e8fc69b90e258311f4150318ae3f870c134a3c5eab53ba5ce8e0e10077",
         "frames": [
           "world_e_start-00",
-          "world_e_start-01",
           "world_e_start-02",
           "world_e_start-03",
           "world_e_start-04",
@@ -750,29 +751,21 @@
           "revision": "5d2be7e8fc69b90e258311f4150318ae3f870c134a3c5eab53ba5ce8e0e10077",
           "textureRevision": "5d2be7e8fc69b90e258311f4150318ae3f870c134a3c5eab53ba5ce8e0e10077",
           "frames": [
-            "world_e_walk-10",
-            "world_e_walk-11",
-            "world_se_walk-11",
-            "world_se_walk-00",
-            "world_s_walk-01",
-            "world_s_walk-02",
-            "world_w_walk-02",
+            "world_s_walk-00",
+            "world_sw_walk-01",
             "world_sw_walk-02",
-            "world_sw_walk-03",
-            "world_sw_walk-04",
-            "world_w_walk-04",
-            "world_w_walk-05",
+            "world_w_walk-02",
+            "world_w_walk-03",
+            "world_nw_walk-03",
+            "world_nw_walk-04",
             "world_nw_walk-05",
-            "world_nw_walk-06",
-            "world_nw_walk-07",
-            "world_n_walk-07",
-            "world_n_walk-08",
-            "world_ne_walk-08",
-            "world_ne_walk-09",
-            "world_ne_walk-10",
-            "world_n_walk-10"
+            "world_n_walk-05",
+            "world_n_walk-06",
+            "world_ne_walk-06",
+            "world_ne_walk-07",
+            "world_ne_walk-08"
           ],
-          "distinctRegions": 21
+          "distinctRegions": 13
         },
         "dino-run": {
           "slug": "darya",
@@ -781,8 +774,8 @@
           "smoothing": [
             false
           ],
-          "revision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
-          "textureRevision": "c179a362579a9f73c4940ee008c0837ef27cf42b92bcf0e3e3dc5f370d9cd9e7",
+          "revision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
+          "textureRevision": "ae57e34f5bbd6c3be3487c477ba4e011d5e833e1039296e031cb19c099f5ae2a",
           "frames": [
             "side_slide_e_003",
             "side_slide_e_004",
@@ -848,19 +841,14 @@
         "revision": "5d2be7e8fc69b90e258311f4150318ae3f870c134a3c5eab53ba5ce8e0e10077",
         "textureRevision": "5d2be7e8fc69b90e258311f4150318ae3f870c134a3c5eab53ba5ce8e0e10077",
         "frames": [
-          "world_n_crawl-idle-00",
-          "world_e_crawl-00",
-          "world_e_crawl-idle-00",
-          "world_se_crawl-00",
-          "world_se_crawl-idle-00",
-          "world_s_crawl-00",
-          "world_s_crawl-idle-00",
-          "world_w_crawl-00",
-          "world_sw_crawl-00",
-          "world_w_crawl-idle-00",
-          "world_nw_crawl-00",
-          "world_n_crawl-00",
-          "world_ne_crawl-00"
+          "world_e_crawl-04",
+          "world_se_crawl-04",
+          "world_s_crawl-04",
+          "world_sw_crawl-04",
+          "world_w_crawl-04",
+          "world_nw_crawl-04",
+          "world_n_crawl-04",
+          "world_ne_crawl-04"
         ],
         "distinctRegions": 8
       },
@@ -901,6 +889,9 @@
           "world_ne_takeoff-03",
           "world_ne_takeoff-04",
           "world_ne_jump-00",
+          "world_ne_jump-02",
+          "world_ne_jump-04",
+          "world_ne_jump-05",
           "world_ne_jump-06",
           "world_ne_fall-00",
           "world_ne_fall-01",
@@ -911,10 +902,11 @@
           "world_ne_land-01",
           "world_ne_land-02",
           "world_ne_land-03",
+          "world_ne_land-04",
           "world_ne_land-05",
           "world_ne_land-06"
         ],
-        "distinctRegions": 18
+        "distinctRegions": 22
       },
       "renderedPortraits": {
         "cafe-critters": {
@@ -941,5 +933,5 @@
     }
   ],
   "status": "passed",
-  "portableRelease": "cc89f931aab65adb"
+  "portableRelease": "d5832f56901aa4fe"
 }

@@ -75,8 +75,11 @@ def validate_darya(path, variant, axis):
             atlas['motion']['locomotionProfile'] == baseline['motion']['locomotionProfile'] and
             atlas['render']['physicsOwnsJumpHeight'] and atlas['render']['lockBodyScale'], f'{variant}: motion or scale changed')
     require(baseline['animations'].keys() <= clips.keys(), f'{variant}: missing legacy motion')
+    image_bytes = path.with_name(atlas['meta']['image']).stat().st_size
     if runner:
         require(atlas['render']['paceByTrackProfile'] is True, 'Runner sprint must be reachable in every track profile')
+        require(image_bytes <= (DARYA / 'dino-run-v15' / baseline['meta']['image']).stat().st_size,
+                'V16 runner transfer exceeded the published V15 texture size')
     floors = {'idle': 8, 'walk': 16 if runner else 12, 'run': 24 if runner else 16, 'sprint': 24 if runner else 16,
               'takeoff': 6, 'jump': 8, 'fall': 8, 'land': 8, 'slide': 8}
     if not runner:
@@ -130,7 +133,7 @@ def validate_darya(path, variant, axis):
             ceiling = min(row['y'] for row in rules['obstacleCatalog'] if row['y'] > 0)
             runner_clearance[direction] = max(PIVOT['y'] - box[1] / cell for _, box, _ in poses('slide')) * rules['bodyHeight'] / .70139
             require(runner_clearance[direction] < ceiling, f'Runner {direction}: slide clearance {runner_clearance[direction]}')
-    return {'cellPixels': cell, 'decodedBytes': atlas['meta']['decodedBytes'], 'distinctDecodedFrames': counts,
+    return {'cellPixels': cell, 'decodedBytes': atlas['meta']['decodedBytes'], 'imageBytes': image_bytes, 'distinctDecodedFrames': counts,
             **({'minimumForwardFaceOffset': runner_face, 'maximumSlidePixels': runner_clearance} if runner else {})}
 
 
