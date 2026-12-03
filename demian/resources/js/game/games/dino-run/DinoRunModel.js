@@ -1,12 +1,10 @@
+import seededRandom from '../../shared/random/seededRandom.js';
 import { CHARACTER_JUMP_TUNING, characterGravity } from '../../characters/CharacterLocomotionModel.js';
 import rules from '../../../../game/runner-rules.json' with { type: 'json' };
 import { arcadeDifficulty } from '../../difficulty/ArcadeDifficulty.js';
 import { beginnerDifficulty, isBeginnerProfile } from './RunnerPracticeProfile.js';
 export const RUNNER_CONFIG = Object.freeze(rules);
-export function seededRandom(seed = 1) {
-    let value = Number(seed) >>> 0;
-    return () => { value = (Math.imul(value, 1664525) + 1013904223) >>> 0; return value / 4294967296; };
-}
+export { seededRandom };
 export function overlaps(a, b) {
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
