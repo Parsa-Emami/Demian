@@ -2,9 +2,9 @@
 
 ## Universal Character Generation, Full Animation, Redesign, Runtime Integration & Production Acceptance Master Prompt
 
-**Standard:** DCS-V16-U | **Version:** V16 Ultimate — World-Class Final Acceptance Edition | **Target:** World-class production-grade 2D characters  
+**Standard:** DCS-V16-U | **Version:** V16 Ultimate — Helia Motion Foundation Edition | **Target:** World-class production-grade 2D characters  
 **Repository:** https://github.com/Parsa-Emami/Demian | **Target branch:** main  
-**Document scope:** reusable master prompt and production specification; not evidence of implemented V16 features or passed release gates. **Coverage:** sections 00–60, 128 advanced requirement IDs plus 18 migration IDs (146 tracked requirements); all applicable requirements are normative.
+**Document scope:** reusable master prompt and production specification; not evidence of implemented V16 features or passed release gates. **Coverage:** sections 00–63, 128 original advanced IDs + 18 migration IDs + 8 HAP + 5 SEL + 16 HMF (175 tracked requirements); all applicable requirements are normative.
 
 <div dir="rtl">
 
@@ -14,7 +14,7 @@
 
 **تصویر مرجع / Character Reference:** [تصویر پیوست‌شده]
 
-همین دو ورودی کافی‌اند. قبل از اقدام تمام بخش‌های 00–60، به‌ویژه قراردادهای تکمیلی 51–60 و مهاجرت 42 را بخوان. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
+همین دو ورودی کافی‌اند. قبل از اقدام تمام بخش‌های 00–63، به‌ویژه قراردادهای تکمیلی 51–63 و مهاجرت 42 را بخوان. این سند را به همراه تصویر به عامل دارای ابزار تولید و پردازش تصویر، محیط توسعه و دسترسی مجاز GitHub بده. از مخزن و تصویر، نام فارسی و انگلیسی، شناسه، slug، نسخه، ویژگی‌های ظاهری و قابلیت‌ها را استخراج کن. اگر شخصیت موجود است، نسخه فعال V14/V15/V16 را طبق بخش 42 تشخیص بده و Full Character Redesign & Upgrade؛ مهاجرت مستقیم V14→V16 بدون الزام V15 مجاز است؛ در غیر این صورت New Character Creation & Integration. شناسه و انتخاب ذخیره‌شده شخصیت موجود را حفظ کن. عبارت «بازطراحی فاندیشنال»، «بازطراحی بنیادی»، «از بیخ و بن»، «از نو»، یا Foundational/Full Character Redesign به‌طور الزامی اجرای بازسازی کامل بخش 63 از Master و تمام دارایی‌های اجرایی را فعال می‌کند، نه اصلاح سطحی اسپرایت، تغییر برچسب نسخه یا تعویض پرتره. اگر هویت بین چند شخصیت مبهم است، از تغییر مخرب خودداری کن؛ موارد نامشخص غیرحیاتی را با تصمیم مستند و قابل بازبینی تکمیل کن.
 
 ## 01. ROLE & PRIMARY MISSION
 
@@ -38,7 +38,7 @@ Premium high-detail 2D pixel art، retro arcade، silhouette خوانا، pixel 
 
 ## 06. OFFICIAL CHARACTER BASELINES
 
-Ersel / arsal V15 برای مردان؛ Darya V15 و مرجع اصلی دریا برای زنان؛ Helia به‌عنوان pilot پیشنهادی مبارزه؛ Darya & Pishi برای companion؛ اولین نمونه واقعاً پذیرفته‌شده برای Winged/Cape؛ Unified Sprite Motion و Shared Physics برای حرکت. از نسخه‌های معتبر واقعی استفاده کن، نه صرف شماره نسخه. مرجع صرفاً برای مقیاس، حرکت و سبک است؛ صورت و لباس دیگران را کپی نکن. نقص نسخه گذشته را منتقل نکن.
+**Helia V16.3 is the mandatory universal motion and pixel-quality foundation for every new or redesigned character, regardless of gender or legacy version (section 63).** هلیا مرجع اصلی Idle، Walk، Run، Sprint، انتقال‌ها، هشت جهت، Dino Run، مقیاس منطقی، تراکم پیکسل، کیفیت رندر و نمایش است. Ersel/arsal و Darya صرفاً مراجع تکمیلی آناتومی/هویت و نسبت‌های طبیعی بدن هستند، نه جایگزین استاندارد حرکت هلیا؛ Darya & Pishi برای companion و مراجع پذیرفته‌شده Winged/Cape برای افزونه‌ها. Unified Sprite Motion و Shared Physics مرجع رفتار گیم‌پلی‌اند. هلیا هنوز داوری مستقل/دستگاه واقعی را پاس نکرده؛ استفاده از او به‌عنوان حداقل فنی و بصری نسبی، گواه پذیرش تولید نیست. هیچ نقص شناخته‌شده، صورت، لباس یا بدن هلیا را کپی نکن. تفاوت‌های طبیعی قد، آناتومی، ژست اختصاصی پرش/اسلاید و قابلیت‌ها طبق بخش 63 مجازند.
 
 ## 07. MASTER IDENTITY SHEET
 
@@ -226,7 +226,7 @@ Character ID/slug/FA/EN/version/identity revision/capabilities، reference paths
 - character_game_compatibility_v16.json
 - character_qa_status_v16.json
 
-از ساختار مشترک موجود در صورت امکان استفاده کن. قراردادهای تکمیلی art/clip/texture/execution/acceptance sections 51–60 نیز لازم‌اند. JSON Schema، referential integrity، واحدها (px, normalized, ms, ticks) و coordinate origin صریح. SHA-256 از bytes واقعی. game-specific data authoritative از physics؛ اعداد حدسی فقط proposal، نه نتیجه QA.
+از ساختار مشترک موجود در صورت امکان استفاده کن. قراردادهای تکمیلی art/clip/texture/execution/acceptance sections 51–63 نیز لازم‌اند. JSON Schema، referential integrity، واحدها (px, normalized, ms, ticks) و coordinate origin صریح. SHA-256 از bytes واقعی. game-specific data authoritative از physics؛ اعداد حدسی فقط proposal، نه نتیجه QA.
 
 ## 31. DIRECTORY STRUCTURE
 
@@ -476,7 +476,7 @@ rubric تفصیلی و evidence طبق بخش 57 الزامی است؛ امتی�
 
 ## 44. RELEASE GATES
 
-Missing required frames/references/invalid regions/manifest errors/critical artistic, animation, gameplay defects/unauthorized identity or scale changes/known critical regressions = 0. Required coverage/schema/CI = 100%. True alpha valid؛ selection، required games، V14/V15/V16 compatibility (or justified N/A), applicable MIG-01 through MIG-18 and ART/ANI/BODY/GEN/TEX/FGT/QA/OPS/FACE/FA requirements accepted (sections 51–60)، artistic/runtime reviews، required physical devices و performance passed. تعریف required از coverage matrix قبل از تولید. هر gate دارای test command، evidence، SHA، تاریخ و status. شکست یا آزمون انجام‌نشده = no production activation. FACE-01..FACE-15 طبق بخش 59 و FA-01..FA-15 طبق بخش 60 نیز gate مستقل و الزامی‌اند؛ کیفیت چهره نسبت به بهترین مرجع پذیرفته‌شده نباید افت کند. امتیاز کلی یا بودجه فنی مجوز عبور از gate نیست.
+Missing required frames/references/invalid regions/manifest errors/critical artistic, animation, gameplay defects/unauthorized identity or scale changes/known critical regressions = 0. Required coverage/schema/CI = 100%. True alpha valid؛ selection، required games، V14/V15/V16 compatibility (or justified N/A), applicable MIG-01 through MIG-18 and ART/ANI/BODY/GEN/TEX/FGT/QA/OPS/FACE/FA/HAP/SEL/HMF requirements accepted (sections 51–63)، artistic/runtime reviews، required physical devices و performance passed. تعریف required از coverage matrix قبل از تولید. هر gate دارای test command، evidence، SHA، تاریخ و status. شکست یا آزمون انجام‌نشده = no production activation. FACE-01..FACE-15 طبق بخش 59 و FA-01..FA-15 طبق بخش 60 نیز gate مستقل و الزامی‌اند؛ کیفیت چهره نسبت به بهترین مرجع پذیرفته‌شده نباید افت کند. امتیاز کلی یا بودجه فنی مجوز عبور از gate نیست.
 
 ## 45. PRESENTATION BOARD
 
@@ -488,7 +488,7 @@ DEMIAN CHARACTER SYSTEM V16 ULTIMATE؛ نام FA/EN، portrait تمام‌قد،
 
 01 Original Reference Archive; 02 Identity Contract; 03 High-resolution Master Portrait; 04 Face Reference; 05 Hair Reference; 06 Clothing Reference; 07 Palette; 08 Eight-direction Identity Sheet; 09 Idle Pack; 10 Walk Pack; 11 Run Pack; 12 Sprint Pack; 13 Jump Pack; 14 Landing Pack; 15 Crouch; 16 Crawl; 17 Slide; 18 Dash/Dodge; 19 Open World; 20 Dino Run; 21 Fighting; 22 Platformer; 23 Game-specific; 24 Wings; 25 Cape; 26 Companion; 27 Accessories; 28 Equipment; 29 Social Emote; 30 Cafe Interaction; 31 UI Portrait; 32 Character Card; 33 Independent FX; 34 Audio Event Metadata; 35 Individual Transparent Master Frames; 36 Source Sheets; 37 Runtime Atlases; 38 Desktop; 39 Mobile; 40 Compact; 41 Runtime; 42 Lite; 43 Detail; 44 Capability Manifest; 45 Animation Manifest; 46 Motion Profile; 47 Combat Frame Data; 48 Collision Profile; 49 Attachment Profile; 50 Asset Integrity Manifest; 51 Game Compatibility Matrix; 52 Animated Previews; 53 Before/After; 54 Artistic QA; 55 Animation QA; 56 Technical QA; 57 Gameplay QA; 58 Performance Benchmark; 59 PWA Acceptance; 60 Device Acceptance; 61 Regression Report; 62 Presentation Board; 63 Production Readiness; 64 Commit Evidence; 65 CI Evidence.
 
-برای هر خروجی path، hash، status و evidence ثبت کن. قراردادهای تکمیلی sections 51–60 و execution plan/acceptance report الزامی هستند؛ دسته‌بندی 65 خروجی اصلی حفظ می‌شود. برای migration، مدارک تکمیلی بخش 42.13 و ledger هجده‌گانه الزامی‌اند؛ 65 دسته اصلی همچنان حفظ می‌شوند. خروجی تولیدنشده Pending/Blocked، نه Delivered.
+برای هر خروجی path، hash، status و evidence ثبت کن. قراردادهای تکمیلی sections 51–63 و execution plan/acceptance report الزامی هستند؛ دسته‌بندی 65 خروجی اصلی حفظ می‌شود. برای migration، مدارک تکمیلی بخش 42.13 و ledger هجده‌گانه الزامی‌اند؛ 65 دسته اصلی همچنان حفظ می‌شوند. خروجی تولیدنشده Pending/Blocked، نه Delivered.
 
 ## 47. DOCUMENTATION
 
@@ -509,7 +509,7 @@ main/SHA مبنا، branch کاری، حفظ legacy V14/V15/V16 و rollout/rollb
 
 ## 50. FINAL MASTER EXECUTION COMMAND
 
-اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن؛ ابتدا همه بخش‌ها تا 60 را بخوان و قراردادهای تکمیلی را اجرا کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. قبل از تولید انبوه Master Face و پروفایل حداقل جزئیات چهره را طبق بخش 59 تأیید کن؛ در صورت افت کیفیت یا شکست gate نسخه قبلی معتبر را حفظ کن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اجرای FA-01..FA-15 بخش 60 برای همه کاراکترهای جدید و مهاجرتی اجباری است؛ برای درخواست مهاجرت گروهی، رجیستری واقعی و wave plan را اجرا کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
+اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن؛ ابتدا همه بخش‌ها تا 63 را بخوان و قراردادهای تکمیلی را اجرا کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. قبل از تولید انبوه Master Face و پروفایل حداقل جزئیات چهره را طبق بخش 59 تأیید کن؛ در صورت افت کیفیت یا شکست gate نسخه قبلی معتبر را حفظ کن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اجرای FA-01..FA-15، HAP-01..08، SEL-01..05 و HMF-01..16 (بخش‌های 60–63) برای همه کاراکترهای جدید و مهاجرتی اجباری است؛ ابتدا مرجع هلیا را از اطلس و مانیفست واقعی پین کن و بازسازی بنیادی را طبق بخش 63 انجام بده؛ برای درخواست مهاجرت گروهی، رجیستری واقعی و wave plan را اجرا کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
 
 ## 51. ADVANCED ART DIRECTION, MASTER GEOMETRY & IDENTITY MEASUREMENT — ART-01..ART-12
 
@@ -857,7 +857,10 @@ All groups below are normative. Every ID appears in the actual plan and report e
 | Final Acceptance | FA-01..FA-15 | 15 |
 | Extended total | | 128 |
 | Legacy Migration | MIG-01..MIG-18 (section 42) | 18 |
-| Combined tracked requirements | | 146 |
+| Helia artistic parity | HAP-01..HAP-08 | 8 |
+| Selection presentation | SEL-01..SEL-05 | 5 |
+| Helia Motion Foundation | HMF-01..HMF-16 | 16 |
+| Combined tracked requirements | | 175 |
 
 Execution order: input + repo/tool discovery → version detection/legacy inventory → capability/body archetype → art contract/identity lock → approved Master/turnaround + FACE-01..03 baseline and Master Face + FACE-06 calibration → measured animation/transition/texture budget plan → independent generation batches → extraction and frame-level QA → targeted repair or blocked checkpoint → accepted Master animation library → deterministic packing and six variants + FACE-07 export checks → real all-game integration → migration/physics/regression/cache QA → performance and physical device QA → independent art review + FACE-10..15 facial acceptance + rubric + all release gates → disabled staging/commit as appropriate, accepted activation and main integration per 42 and 48 → SHA-specific CI and final acceptance evidence. Failure anywhere retains valid legacy or disables unaccepted new entry. No extra user input beyond name/reference unless essential ambiguity/permission prevents safe work.
 
@@ -901,7 +904,7 @@ Within feasible artistic solutions, prioritize in this order: (1) original chara
 
 Execute FACE-01..FACE-03 and FACE-06 pilot/calibration before bulk frame generation; enforce FACE-04/05/08/09/11 throughout generation and extraction; execute FACE-07/10/11/12/15 on exported variants and integrated runtime; enforce FACE-13/14 on every activation, migration, rollback and release. Store face evidence within the existing 65 deliverable groups (identity/face reference, before/after, artistic QA, technical QA, regression and production readiness), not as an invented completed artifact. The execution plan and acceptance report must enumerate all fifteen IDs exactly once and link each requirement to its own applicable scope, evidence and status. No face-quality claim or production certification based solely on this written prompt.
 
-**Final execution instruction:** Read sections 00–60 in full before acting. Execute section 50 together with all applicable ART, ANI, BODY, GEN, TEX, FGT, QA, OPS, FACE, FA and MIG contracts above. The final quality target is the highest evidence-backed art and gameplay quality possible, not the longest prompt, largest atlas or most nominal frames. No fabricated assets, tests, commits, or approval.
+**Final execution instruction:** Read sections 00–63 in full before acting. Execute section 50 together with all applicable ART, ANI, BODY, GEN, TEX, FGT, QA, OPS, FACE, FA, MIG, HAP, SEL and HMF contracts. The final quality target is the highest evidence-backed art and gameplay quality possible, not the longest prompt, largest atlas or most nominal frames. No fabricated assets, tests, commits, or approval.
 
 
 ## 60. DCS-V16-FA — WORLD-CLASS CHARACTER FINAL ACCEPTANCE (FA-01..FA-15)
@@ -926,13 +929,13 @@ Execute FACE-01..FACE-03 and FACE-06 pilot/calibration before bulk frame generat
 | FA-12 | Critical | Six quality variants: compare native decoded frames and actual display at Desktop/Mobile/Compact/Runtime/Lite/Detail; no unauthorized face, costume, pivot, scale, timing or physics change. Use FACE-06 floors per game/view/profile; inspect worst frames, edge stability, DPR and sampling. If a cell is too small, re-author/pack/stream or approve a measured larger cell, not a lower floor. |
 | FA-13 | Critical | All-game compatibility: derive registry from exact candidate, test every selectable game and character-specific renderer, lobby portrait, selection, pause/restart, PWA offline/rollover, control and input paths. Exercise actual supported states, hitboxes, scoring, fairness, performance and asset URL/manifest integrity. Future combat assets are not shipped combat gameplay; never restore retired mechanics solely for this standard. Validate refreshed playable bundle against source and exact deployed revision. |
 | FA-14 | Critical | Independent art review: a reviewer other than the creator evaluates every applicable direction/state/variant and matched clips against predeclared FACE/ART/ANI/QA criteria, at native and gameplay scale. Record reviewer identity/role, date, candidate hashes, defects, decision and evidence. An automated or self review is not independent human acceptance. Re-review changed artifacts after repair. |
-| FA-15 | Critical | Final production acceptance: 100% required coverage, all applicable 146 tracked requirements accepted, zero known critical/high visual or functional defects, all mandatory device/review and existing production-art gates passed, approved performance budgets, verified rollback, exact-SHA CI success. Target ≥95/100 per rubric; an aspirational 100/100 is never fabricated. Stage candidates disabled until acceptance; activate individually with stable slug and atomic source/playable/cache version. Verify main and deployed build separately; no unsupported claim of deployment. |
+| FA-15 | Critical | Final production acceptance: 100% required coverage, all applicable 175 tracked requirements accepted, zero known critical/high visual or functional defects, all mandatory device/review and existing production-art gates passed, approved performance budgets, verified rollback, exact-SHA CI success. Target ≥95/100 per rubric; an aspirational 100/100 is never fabricated. Stage candidates disabled until acceptance; activate individually with stable slug and atomic source/playable/cache version. Verify main and deployed build separately; no unsupported claim of deployment. |
 
 ### 60.2. Roster-wide migration and regression containment
 
 For a bulk redesign request, discover the entire live roster from the authoritative registry and cross-check runtime resolvers and manifests; do not rely on a hard-coded list or filename/version alone. The snapshot in [DCS-V16-FA-ROSTER-BASELINE.json](DCS-V16-FA-ROSTER-BASELINE.json) is an auditable starting inventory, not a live registry, proof of art approval or activation instruction. Reconcile roster additions/removals and active version changes against the exact base SHA on each run; regenerate the plan rather than silently dropping a character. Existing V16 characters must undergo FA review/repair too. New characters use the name/reference input in section 00; bulk migration uses existing approved sources, and missing or ambiguous sources block only the affected character.
 
-Wave A: Helia and Zohre (already declared V16) audit and repair; validate one direct V14→V16 pilot and the V15→V16 path using Darya/Arsal as motion and scale references while preserving each identity. Wave B: remaining V15 including Uzudi with wing/asymmetry checks; Darya companion and sleeve/hair stability; Arsal male motion quality. Wave C: remaining V14 in small independent waves grouped by actual anatomy/capability, prioritized by observed defects and usage; direct V14→V16 permitted, no interim V15 requirement. A pilot pass never certifies other characters. Existing approved V16 is not automatically regressed to V15. Pause a wave on shared regression; repair and rerun impacted candidates before proceeding.
+Wave A: Helia and Zohre (already declared V16) audit and repair; validate one direct V14→V16 pilot and the V15→V16 path using Helia V16.3 as the mandatory motion and pixel-quality reference and Darya/Arsal only as supplementary anatomy/identity references. Wave B: remaining V15 including Uzudi with wing/asymmetry checks; Darya companion and sleeve/hair stability; Arsal male motion quality. Wave C: remaining V14 in small independent waves grouped by actual anatomy/capability, prioritized by observed defects and usage; direct V14→V16 permitted, no interim V15 requirement. A pilot pass never certifies other characters. Existing approved V16 is not automatically regressed to V15. Pause a wave on shared regression; repair and rerun impacted candidates before proceeding.
 
 For each character: inventory source and runtime assets, select strongest accepted references, snapshot hashes and selection ID, lock identity, author native Master and eight-view pilot, calibrate face floors and measured budgets, approve key poses, produce directional clips, compare legacy, pack six variants, integrate all applicable games, run acceptance matrix, collect independent approval and physical-device evidence, commit candidate, validate exact SHA, activate only after gates, verify deployment and rollback. Retain accepted work at each checkpoint and keep unaccepted entries inactive. Never use another character's face or body as a replacement, nor batch-resize old sheets and relabel as V16.
 
@@ -946,7 +949,7 @@ Evidence gate requires exact candidate revision, source and output asset hashes,
 
 ### 60.4. Final execution and stopping rule
 
-This is the terminal V16 specification revision: execute, measure, repair and release rather than repeatedly expanding the prompt. Required design objective is the best achievable native clarity and natural responsive movement, not arbitrary maximum frame counts. No auto-activation on generation success; a failed check retains the last-known-good descriptor. A scope-limited standards update can be committed independently of asset production; state explicitly that no character is certified by that commit.
+Execute, measure, repair and release rather than repeatedly expanding the prompt; sections 61–63 are mandatory refinements to this acceptance contract. Required design objective is the best achievable native clarity and natural responsive movement, not arbitrary maximum frame counts. No auto-activation on generation success; a failed check retains the last-known-good descriptor. A scope-limited standards update can be committed independently of asset production; state explicitly that no character is certified by that commit.
 
 Project-local router, create-game-assets, threejs-scene-setup and game-feel skills apply; the inspected engine is Canvas 2D with three.js-backed simulation (three 0.185.1 at baseline), not Phaser. Re-read the lockfile on each execution. Preserve fixed-step simulation, canonical proportions, foot pivots, controls, collisions, and existing workflows. The technical references below are informative; use actual engine APIs, not generic example code.
 
@@ -977,6 +980,130 @@ Use [the selection presentation contract](CHARACTER_PORTRAIT_STANDARD_V1.md) for
 | SEL-03 | Use the same localized names, roster order, selected state and accessible game controls on touch and keyboard. Record the saved selection across reload. |
 | SEL-04 | Ship the hero and card portrait under the same release as the gameplay atlas. Verify decoded art, replacement of any old cached portrait and loading in an offline roster. |
 | SEL-05 | For a Helia-based migration, record which Helia revision defines clip phases and durations and which sources define the target's anatomy, costume and asymmetric details. Count drawn key poses and sampled in-betweens independently. |
+
+
+
+## 63. HELIA MOTION FOUNDATION — UNIVERSAL FOUNDATIONAL REDESIGN (HMF-01..HMF-16)
+
+### 63.1. Normative authority and pinned reference
+
+Helia V16.3 is the roster-wide mandatory reference for the quality and mechanics of visual locomotion, not a template for identity. This applies to every new character and every existing V14/V15/V16 character, male/female, with or without accessories. For non-humanoids, preserve equivalent gait/contact quality and document genuinely inapplicable states. Sections 04, 42, 44, 59–62, competitive rules and production gates remain binding; if a Helia example is weaker than an existing accepted target or stricter V16 requirement, use the stronger requirement. Do not copy its known deficiencies or claim it has passed independent art or real-device gates.
+
+Pinned source: [Helia V16.3 motion rebuild, 3f8e77b](https://github.com/Parsa-Emami/Demian/commit/3f8e77b7e5b85330c94068ab38cadb6dd0c3d729). Resolve these actual files from that revision or a later explicitly approved, measured non-regressing Helia revision:
+
+- [Motion report](../dcs-v16/helia-motion/README.fa.md)
+- [Source layout](../../sources/helia-v16-rebuild/layout.json)
+- [Candidate descriptor](../../sources/helia-v16-rebuild/candidate.json)
+- [Animation manifest](../../sources/helia-v16-rebuild/runtime/manifests/helia_animation_manifest_v16.json)
+- [Runtime atlas](../../sources/helia-v16-rebuild/runtime/helia-atlas-v16-runtime.json)
+- [Runner atlas](../../sources/helia-v16-rebuild/runtime/dino-run-v16/atlas.json)
+- [Motion generator](../../tools/helia_motion_art.py), [build pipeline](../../tools/build_helia_v16_rebuild.py), [continuity test](../../tests/js/HeliaMotionContinuity.test.js).
+
+Record actual reference commit, artRevision, atlas/manifest/image hashes and candidate scope before generation. The source candidate is inactive by default; practice export is not production certification. Do not automatically switch baseline by newest version number.
+
+### 63.2. Mandatory transfer vs. independent character design
+
+| Transfer from Helia for every applicable character | Preserve or author independently |
+|---|---|
+| Grounded natural stance, head/body stability, breathing cadence, readable silhouette and pixel-cluster clarity | Face, hair, body type, natural height, outfit, expression, accessories |
+| Eight-direction camera/view conventions, contact/passing phases, alternating arms/legs, ground anchoring, coherent Walk/Run/Sprint | Character-specific illustrated poses, stride expression within shared cadence, asymmetry and anatomy |
+| Runner right-facing full side view, dedicated run and sprint, phase-continuous acceleration, stop and direction transitions | Character-specific arm style and personality, without abnormal motion or altered physics |
+| Airborne phase mapping, landing and recovery continuity; slide enter/hold/exit and safe bounds | Individual jump pose, arm/leg configuration, tuck, slide posture, animation styling |
+| Logical pixel density, render aspect/pivot, six quality profiles, trim metadata, sampling and offline quality | Distinct natural proportions, extra canvas for wings/cape/companion; no squeezing body to fit |
+| Card/hero hierarchy, full-body visibility, face clarity, crop and version binding | Character-specific portrait from own approved Master, never Helia's artwork |
+| Shared physics, input response, scoring and collision fairness; SHA-pinned QA and rollout | Existing authorized gameplay capabilities only; no new competitive advantage from art |
+
+### 63.3. Reproducible numeric baseline (Helia V16.3 observed, not invented acceptance measurements)
+
+For normal grounded humanoids use these as default targets and minimum comparable visual quality; any deviation requires documented stronger art/performance evidence, approval and no regression of existing FACE/FA/TEX requirements. Frame counts are decoded distinct visual poses unless noted; distinguish authored keys, generated in-betweens, mirrored/reused poses and holds. No duplicate padding, fake FPS or interpolation artifacts.
+
+| Open World clip, per direction | Logical frames | Nominal duration (ms) |
+|---|---:|---:|
+| Idle / breathe | 8 | 1000 |
+| Walk | 16 | 888.8889 |
+| Run | 16 | 615.3846 |
+| Sprint | 16 | 533.3333 |
+| Start walk/run/sprint, stop walk | 6 | 160 |
+| Stop run | 6 | 180 |
+| Stop sprint | 8 | 220 |
+| Turn | 6 (3 decoded unique in Helia; improve if necessary) | 100 |
+| Walk-to-run / run-to-sprint | 6 | 130 |
+| Walk-to-sprint | 6 | 150 |
+| Takeoff | 6 | 166.6667 |
+| Jump / fall | 8 | 250 each |
+| Land | 8 | 160 |
+| Land-to-walk/run/sprint | 7 | 130 |
+| Hard landing | 8 | 230 |
+
+Every comparable ground gait has 16 distinct decoded poses per direction; Idle has 8. Provide both support-foot phase paths for transitions where needed. Helia's alternate run-to-sprint path and selected social/turn clips reuse poses; do not inherit weak holds as a goal. Remaining reachable clips and stricter targets in sections 11–14 apply; compare the complete real manifest, not just this summary.
+
+| Dino Run clip, per side | Logical frames | Nominal duration (ms) |
+|---|---:|---:|
+| Idle | 8 | 1250 |
+| Walk | 16 | 800 |
+| Run | 32 | 800 |
+| Sprint | 32 | 695.6522 |
+| Run start | 6 | 208.3333 |
+| Run-to-sprint (both support phases) | 6 | 130 |
+| Takeoff | 6 | 166.6667 |
+| Jump / fall | 8 | 250 each |
+| Land | 8 | 160 |
+| Slide enter | 4 | 125 |
+| Slide | 8 | 800 |
+| Slide exit | 6 | 166.6667 |
+| Hard landing | 8 | 230 |
+
+Run and sprint require 32 distinct decoded poses each per facing for comparable humanoids; right-facing is mandatory for normal player travel, left-facing for supported reverse/other actors. Provide eight phase-aware exit routes (including the normal exit) for the eight slide poses or a demonstrably equivalent continuous mapping. Different jump/slide artwork and timing curves are allowed when they meet or exceed continuity, clarity, legal bounds and existing physics event windows; the nominal durations above are visual clip metadata, not gameplay durations or input locks.
+
+Shared profile observed: natural-locomotion-v2 / shared-ground-v2; phaseDriver=travelled-distance, stride lengths walk=3.4, run=6, sprint=6.4, crawl=1.35, maxStrideHz=1.55, landingSeconds=0.16, jumpBufferSeconds=0.14, coyoteSeconds=0.11, heldApexGravity=0.65, releasedRiseGravity=1.65, recoveryInterruptible=true, jumpProgressDriver=vertical-velocity. Re-read shared engine defaults and match authoritative physics; do not override competition rules to match reference numbers. Preserve input responsiveness and phase through speed/direction changes.
+
+| Profile | Helia logical cell px | Decoded bytes (reference, not mandatory allocation) |
+|---|---:|---:|
+| Lite | 49 | 4027824 |
+| Compact | 55 | 5004720 |
+| Runtime | 88 | 11976704 |
+| Mobile | 104 | 16359424 |
+| Desktop | 100 | 15184800 |
+| Detail | 128 | 24245456 |
+| Dedicated runner | 96 | 4352760 |
+
+Master normalized source cell: 160 px; retain separate native-resolution Master Face and turnaround, do not treat 160 px as native detail ceiling. Common normalized untrimmed pivot (0.50, 0.94), directionDepthScale=0, northSouthScale=1, diagonalScale=1; preserveAspectRatio=true, frameBlend=false, lockBodyScale=true, singleSilhouette=true, physicsOwnsJumpHeight=true, dedicatedSlide=true, smoothSampling=false. Observed referenceBodyHeightRatio=0.7 and referenceBodyWidthRatio=0.35625 are comparison/calibration values for Helia only; never force another identity or body archetype into her silhouette. Maintain target's canonical world height and pixel density. No per-frame autosizing; transparent trim with offsets must reconstruct the same logical canvas. Actual hardware budgets and FACE-06 floor override cell defaults; if inadequate, improve packing/streaming or re-author and validate rather than silently reducing clarity.
+
+### 63.4. Foundational redesign execution protocol
+
+When the user says foundational redesign / بازطراحی بنیادی / از نو / از بیخ و بن, perform a complete independent rebuild, including existing V16 entries:
+
+1. Inventory the active target registry, selected ID, portrait/card, all game assets, manifests, source art, adapters, cache and exact SHA; capture baseline gameplay and preserve immutable rollback assets. Lock target identity from its own approved source, not a Helia recolor. Stop only the affected candidate when source is ambiguous.
+2. Before bulk generation, freeze Helia reference and target-specific art contract, comparable pixel-density/face floors, body scale/pivots, directional keys, gait phases, time budgets, game/state matrix and acceptance thresholds. Compare an eight-view pilot and right-facing runner pilot at native and in-game sizes.
+3. Re-author native Master Face, full-body Master, eight-view turnaround, ground gait keys, air/low/social keys, dedicated runner run/sprint/jump/slide/impact/recovery and applicable extension packs. Generate distinct target artwork in small batches; mirrored art only after side-specific identity proof. Old defective poses/atlases cannot silently survive as active fallbacks inside the candidate. Intentional retained approved identity sources and valid shared UI/engine code are allowed and logged.
+4. Build grounded transitions and support-foot continuity; use a validated single-silhouette in-between pipeline or superior authored/rig method. Compare generated frames at native scale and playback; repair rather than pad. Create all six variants plus dedicated runner, full-body selection hero and separate roster crop from target art. Hash and version assets and manifests as one candidate.
+5. Connect every actual game and reachable state via existing shared resolvers, without per-character physics overrides or special-case timing hacks; keep future mechanics asset-ready until explicitly authorized. Refresh source/playable/PWA caches and compare at real gameplay scale against Helia and strongest target baseline.
+6. Run HMF/HAP/SEL/FACE/FA and all applicable existing gates, exact candidate CI, mobile/desktop gameplay, real-device and independent visual review. Stage disabled if anything required is missing; preserve last-known-good active version. Commit only verified changes with actual results and report activation/deployment independently. Never certify the roster from one character.
+
+### 63.5. Mandatory requirement ledger
+
+| ID | Priority | Acceptance evidence |
+|---|---|---|
+| HMF-01 | Critical | Pin Helia V16.3 or explicitly approved successor and record actual SHA, atlas/manifest/image hashes and scope. No arbitrary alternative motion baseline by gender. |
+| HMF-02 | Critical | Complete identity-locked foundational rebuild for requested character; archive previous version and asset inventory, preserve slug, saved selection and rollback. Prove no unintended legacy asset appears in new candidate. |
+| HMF-03 | Critical | Own Master Face, Master body and eight-view turnaround with documented natural size and asymmetry; no copied Helia body/face, no blind mirrors. |
+| HMF-04 | Critical | Idle/breathing comparable to Helia, 8 distinct poses, stable head/body/ground and seamless handoff; prove on native atlas and rendered screen. |
+| HMF-05 | Critical | Eight-direction Walk/Run/Sprint each at least 16 distinct decoded poses for comparable grounded humanoids, clear contact, passing, weight transfer, extension, opposing limbs and seamless loops; independently review each direction. |
+| HMF-06 | Critical | Dedicated Dino Run side art; 32 distinct decoded poses per facing for Run and Sprint, right-facing player, clearly different gaits, no sideways/three-quarter substitution or anomalous stride. |
+| HMF-07 | Critical | Phase-preserving gait and direction transitions, both support-foot paths where needed, no reset/pop, no input delay; test all 56 ordered direction changes separately for walk/run/sprint and rapid input sequences. |
+| HMF-08 | Critical | Individually authored jump/slide style is allowed; phase-driven takeoff/apex/fall/landing, soft/hard/moving recovery and phase-aware slide exit must be continuous; verify silhouette bounds, actual obstacle clearance and no collision/scoring advantage. |
+| HMF-09 | Critical | Stable untrimmed pivot, canonical body proportions, projected head/torso scale, ground contact and trim reconstruction; record measured drift for every applicable clip and direction. No depth scaling, per-frame stretch or size pumping. |
+| HMF-10 | Critical | Six variants plus runner compare actual displayed pixels/DPR and FACE-06 detail floors against Helia and stronger target references; stable nearest sampling, true alpha, no blur or identity loss; record exact texture budgets and worst frames. |
+| HMF-11 | High | Record authored keys, interpolation, mirrors, reused and held exposures separately; inspect all decoded frames for detached limbs, double outlines, temporal face morph and warped anatomy; no filler or blind optical flow. |
+| HMF-12 | Critical | Preserve authoritative shared physics and input/scoring/collision rules. Test 30/60/120 Hz sampling, variable input, jump buffer, coyote/recovery and offline play; do not claim physical refresh tests from emulation. |
+| HMF-13 | Critical | Selection hero and card meet SEL, same identity/art revision as gameplay, full silhouette and readable face; compare at narrow mobile/desktop widths, persisted selection and offline cache. |
+| HMF-14 | Critical | Side-by-side Helia vs target evidence at matched game camera, pixel density, speed and profile, plus target vs own strongest prior version. Capture idle, every direction/gait, transition, jump, slide and relevant actions, normal-speed and frame-step; measurable pass thresholds frozen before production. |
+| HMF-15 | Critical | Every selectable game/renderer, portrait-only and animated use accurately classified and tested; verify exact source, playable export, PWA rollover/rollback and deployment revision independently. |
+| HMF-16 | Critical | No unconditional activation until all applicable HMF/HAP/SEL/FACE/FA and prior gates pass, independent art review and physical devices accepted, CI exact SHA green. Report blocked/not-tested evidence, preserve fallback, never weaken required checks. |
+
+### 63.6. Required evidence and final report
+
+For every character create a machine-readable foundation comparison record in the existing per-character QA/acceptance ledger (or extend the actual schema with tests when implementing). Include reference and target revisions/hashes; game, state, direction, variant and device; authored and unique decoded frame counts, holds, duration, phase, contact drift, head/body scale drift, actual display and face pixel floors, alpha/trim, collision/input results, memory/timing, comparison capture path/hash, reviewer, status and blocker. A row is not PASS without evidence. Report which traits were transferred, which independently styled jump/slide/other poses were retained, differences from Helia and reason, legacy assets replaced or intentionally retained, actual test commands/results, commit, main/preview/production status separately. Documentation-only changes do not reconstruct characters or change the release gate.
 
 
 </div>
