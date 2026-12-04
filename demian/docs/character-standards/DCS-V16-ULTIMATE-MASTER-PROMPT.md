@@ -1080,7 +1080,7 @@ When the user says foundational redesign / بازطراحی بنیادی / از 
 1. Inventory the active target registry, selected ID, portrait/card, all game assets, manifests, source art, adapters, cache and exact SHA; capture baseline gameplay and preserve immutable rollback assets. Lock target identity from its own approved source, not a Helia recolor. Stop only the affected candidate when source is ambiguous.
 2. Before bulk generation, freeze Helia reference and target-specific art contract, comparable pixel-density/face floors, body scale/pivots, directional keys, gait phases, time budgets, game/state matrix and acceptance thresholds. Compare an eight-view pilot with a target idle, gait handoff and moving landing at native and in-game sizes. Add a dedicated right-facing runner pilot wherever the target is selectable in Dino Run.
 3. Re-author native Master Face, full-body Master, eight-view turnaround, ground gait keys, air/low/social keys, dedicated runner run/sprint/jump/slide/impact/recovery and applicable extension packs. Generate distinct target artwork in small batches; mirrored art only after side-specific identity proof. Old defective poses/atlases cannot silently survive as active fallbacks inside the candidate. Intentional retained approved identity sources and valid shared UI/engine code are allowed and logged.
-4. Build grounded transitions and support-foot continuity using the route checks in section 63.8. Use a validated single-silhouette in-between pipeline or superior authored/rig method. Compare generated frames at native scale and playback; repair rather than pad. Create all six variants plus dedicated runner, full-body selection hero and separate roster crop from target art. Hash and version assets and manifests as one candidate.
+4. Build grounded transitions and support-foot continuity using the route checks in section 63.8. Review timed key poses and record the result with the format in section 63.10 before producing final in-betweens. Use a validated single-silhouette in-between pipeline or superior authored/rig method. Compare generated frames at native scale and playback; repair rather than pad. Create all six variants plus dedicated runner, full-body selection hero and separate roster crop from target art. Hash and version assets and manifests as one candidate.
 5. Connect every actual game and reachable state via existing shared resolvers, without per-character physics overrides or special-case timing hacks; keep future mechanics asset-ready until explicitly authorized. Refresh source/playable/PWA caches and compare at real gameplay scale against Helia and strongest target baseline.
 6. Run HMF/HAP/SEL/FACE/FA and all applicable existing gates, exact candidate CI, mobile/desktop gameplay, real-device and independent visual review. Stage disabled if anything required is missing; preserve last-known-good active version. Commit only verified changes with actual results and report activation/deployment independently. Never certify the roster from one character.
 
@@ -1152,8 +1152,27 @@ Use the following requirements in addition to HMF-01 through HMF-16. The target'
 هلیا V16.3 پین‌شده را مرجع کیفیت و مکانیک حرکت قرار بده و معیارهای آزموده‌شدهٔ V16.4 در HMF‑17 تا HMF‑32 را اجرا کن.
 ایستادن، تنفس، راه‌رفتن، دویدن، اسپرینت، تغییر جهت، توقف، پرش، فرود، اسلاید و بازیابی را برای همهٔ بازی‌ها و حالت‌های قابل‌اجرا از روی فاز حرکت و پای اتکا طراحی کن.
 چهره، فرم بدن، قد، مو، لباس، سیلوئت، شخصیت حرکتی و پرتره را فقط از مرجع تأییدشدهٔ خود این کاراکتر بساز. ژست‌های اختصاصی همین شخصیت را در تمام جهت‌ها و نماها حفظ کن.
+ژست‌های کلیدی و زمان‌بندی را در اندازهٔ واقعی بازی بازبینی کن، سپس میان‌فریم‌های ضروری را بساز و شواهد هر حرکت را با قالب بخش ۶۳٫۱۰ ثبت کن.
 اسپرایت‌ها، اطلس‌ها، مانیفست و دارایی‌های انتخاب کاراکتر را تولید و داخل بازی آزمایش کن. گزارش مقایسه، گیت‌های پذیرش و وضعیت دقیق Preview و Production را طبق بخش ۶۳ ثبت کن.
 ```
+
+### 63.10. Key-pose production and review format
+
+Use the tested V16.4 motion routes for handoffs, braking, jump interruption and slide exits. Establish timing and readable key poses before generating the frames between them. The production reference for this technique is [Thomas Vasseur’s account of animation and sprite export for Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-).
+
+1. **Build a timed key-pose preview.** Draw the target’s own contact, passing and push-off poses for each gait. Add the opening and closing pose for each transition and the critical takeoff, apex, landing and recovery poses wherever applicable. Check the sequence at gameplay scale and frame by frame. In Open World, prioritize readability of Walk, Run and Sprint in front and diagonal views before scaling production to the remaining directions. In Dino Run, review a dedicated right-facing pilot.
+2. **Tune timing before filling gaps.** Verify that transitions start at the target’s displayed pose and arrive at the correct contact on its existing gameplay events, using the V16.4 routes as behavioral examples. Adjust the placement or exposure of a key pose first. Add in-betweens where they clarify weight transfer, direction, landing or recovery, and preserve the readable pose at an impact or foot plant. Verify the approved frame coverage and separate counts for authored keys, in-betweens, mirrors and holds as required by HMF-25 and HMF-28.
+3. **Export and compare inside Demian.** Draw directly in 2D or use an original rig as an offline authoring aid. Export to the existing transparent 2D atlas format and inspect native pixel clusters, clean edges, stable pivots and silhouette continuity. Compare the candidate and the pinned baseline at matched camera, scale and inputs, playing each at its intended cadence in the actual renderer. For a Helia follow-on, record the clips that reused V16.4 frames and the clips that changed, with a matching playback capture for each claimed improvement.
+
+Record one entry per applicable game, motion and direction in the existing evidence ledger. Use shared evidence across equivalent renderers and identify each renderer actually covered. The applicable HMF, FACE, performance, real-device and independent-review criteria govern acceptance.
+
+| Field | What to record |
+|---|---|
+| Reference and route | Target identity source and art revision, pinned Helia baseline, V16.4 comparison clip and hash, game, renderer, direction and target motion or transition |
+| Key-pose timeline | Authored pose IDs, exposure in milliseconds, support foot or flight phase, key contact and outgoing and destination frame IDs |
+| Input and timing | Shared event or input, permitted visual interval, actual response at rapid changes or interruptions, and any retime with its reason |
+| Playback and export | Native-scale and in-game comparison, worst frame, decoded distinct pose count, atlas variant and hash, texture budget and applicable loading measurements |
+| Decision | Expected and observed result, reviewer and device when applicable, remaining blocker and current acceptance state |
 
 
 </div>
