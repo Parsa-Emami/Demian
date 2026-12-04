@@ -11,6 +11,7 @@ assert.ok(['helia', 'arsal', 'darya'].includes(character));
 const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
+const worldMotion = character === 'darya' && process.argv.includes('--world-motion');
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
     const html = await readFile(resolve(site, 'index.html'), 'utf8');
@@ -61,6 +62,28 @@ try {
         assert.equal(result.imageSha256, result.spriteRevision);
         return result;
     }
+    async function readWorldRevision(expected) {
+        await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
+        await page.waitForFunction(revision => {
+            const entity = window.demianGameApplication.activeGame?.characterManager?.activeEntity;
+            return entity?.atlas.meta.artRevision === revision && entity.texture.image.complete;
+        }, expected);
+        const snapshot = await page.evaluate(() => {
+            const { activeEntity: entity } = window.demianGameApplication.activeGame.characterManager;
+            const { artRevision, imageRevision, variant, slug } = entity.atlas.meta;
+            return { artRevision, imageRevision, variant, slug,
+                spriteRevision: new URL(entity.texture.image.src).searchParams.get('sprite_rev') };
+        });
+        assert.equal(snapshot.slug, character);
+        assert.equal(snapshot.imageRevision, snapshot.spriteRevision);
+        const file = `assets/characters/darya/darya-atlas-v16-${snapshot.variant}.json`;
+        const atlas = JSON.parse(await readFile(resolve(site, file), 'utf8'));
+        assert.equal(snapshot.imageRevision, atlas.meta.imageRevision);
+        assert.equal(snapshot.artRevision, expected);
+        await page.evaluate(() => window.demianGameApplication.showMenu());
+        await menu();
+        return { ...snapshot, file };
+    }
     await page.goto('http://127.0.0.1:' + server.address().port + '/Demian/');
     await menu();
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
@@ -70,9 +93,11 @@ try {
     const start = await status();
     const active = await runner(baseRevision);
     assert.equal((await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run')).games['dino-run'], true);
-    report.updates.push({ stage: 'baseline', release: start.release, ...active });
+    const baseline = { stage: 'baseline', release: start.release, ...active };
+    report.updates.push(baseline);
     await page.evaluate(() => window.demianGameApplication.showMenu());
     await menu();
+    if (worldMotion) baseline.world = await readWorldRevision(baseRevision);
     for (const [next, expected] of [[candidate, candidateRevision], [base, baseRevision]]) {
         site = next;
         const expectedRelease = JSON.parse(await readFile(resolve(next, 'offline-packs.json'), 'utf8')).release;
@@ -106,12 +131,21 @@ try {
             assert.deepEqual(facing, { direction: 'e', facing: 1, artRevision: candidateRevision });
             report.ultimate = { ...facing, jumpCount: 2, input: 'touch emulation' };
         }
-        report.updates.push({ stage: expected === candidateRevision ? 'upgrade' : 'rollback', release: installed.release, ...result });
+        const row = { stage: expected === candidateRevision ? 'upgrade' : 'rollback', release: installed.release, ...result };
+        report.updates.push(row);
         await page.evaluate(() => window.demianGameApplication.showMenu());
         await menu();
+        if (worldMotion) row.world = await readWorldRevision(expected);
     }
     assert.equal(report.updates[0].imageSha256, report.updates[2].imageSha256);
-    assert.notEqual(report.updates[0].imageSha256, report.updates[1].imageSha256);
+    if (worldMotion) {
+        const upgrade = report.updates[1];
+        const former = JSON.parse(await readFile(resolve(base, upgrade.world.file), 'utf8'));
+        assert.notEqual(former.meta.imageRevision, upgrade.world.imageRevision);
+        assert.equal(report.updates[0].imageSha256, upgrade.imageSha256);
+    } else {
+        assert.notEqual(report.updates[0].imageSha256, report.updates[1].imageSha256);
+    }
     assert.deepEqual(errors, []);
     report.status = 'passed';
     if (output) await writeFile(resolve(output), JSON.stringify(report, null, 2) + '\n');

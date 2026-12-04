@@ -8,31 +8,31 @@
   ],
   "candidates": 84,
   "converted": 77,
-  "inputBytes": 129481949,
-  "outputBytes": 106104306,
-  "savedBytes": 23377643,
+  "inputBytes": 129357047,
+  "outputBytes": 105980634,
+  "savedBytes": 23376413,
   "skippedBytes": 2144878,
   "entries": [
     {
       "slug": "darya",
       "variant": "lite",
       "format": "webp",
-      "inputBytes": 302237,
-      "outputBytes": 285438
+      "inputBytes": 287139,
+      "outputBytes": 269508
     },
     {
       "slug": "darya",
       "variant": "runtime",
       "format": "webp",
-      "inputBytes": 883268,
-      "outputBytes": 838448
+      "inputBytes": 834719,
+      "outputBytes": 791342
     },
     {
       "slug": "darya",
       "variant": "detail",
       "format": "webp",
-      "inputBytes": 1354479,
-      "outputBytes": 1290258
+      "inputBytes": 1293224,
+      "outputBytes": 1229622
     },
     {
       "slug": "tiam",
@@ -602,5 +602,5 @@
       "outputBytes": 668300
     }
   ],
-  "savingsFraction": 0.18055
+  "savingsFraction": 0.18071
 }

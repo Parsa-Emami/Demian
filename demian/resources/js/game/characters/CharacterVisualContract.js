@@ -48,7 +48,7 @@ export const CHARACTER_PACK_VERSION_OVERRIDES = Object.freeze({
     'taher-db': 14,
 });
 
-export const DARYA_ART_REVISION = '16.1';
+export const DARYA_ART_REVISION = '16.3';
 export const DARYA_ART_PREVIEW = `<meta name="demian-darya-preview" content="${DARYA_ART_REVISION}">`;
 export const DARYA_PREVIEW_MANIFEST = `darya/manifests/character_manifest_v4-v${DARYA_ART_REVISION}.json`;
 export const DARYA_SELECTION_PORTRAIT = 'assets/characters/darya/darya-selection-v16.png';

@@ -1,9 +1,14 @@
 {
   "character_key": "darya",
   "pack_version": 16,
-  "art_revision": "16.1",
+  "art_revision": "16.3",
   "method": "Illustrated full-body keys with silhouette interpolation",
   "root_motion": "physics-authoritative",
+  "world_transition_foundation": {
+    "character": "helia",
+    "art_revision": "16.3",
+    "commit": "3f8e77b7e5b85330c94068ab38cadb6dd0c3d729"
+  },
   "source_pose_counts": {
     "turnaround": 8,
     "world-walk": 30,

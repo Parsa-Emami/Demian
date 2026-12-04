@@ -590,8 +590,10 @@ export default class SpriteCharacter {
         }
 
         const movementRatio = THREE.MathUtils.clamp(this.speed() / Math.max(this.runSpeed, 0.01), 0, 1.5);
+        const braking = this.atlas.motion?.phaseAwareGroundStops && !hasMovement
+            && this.grounded && ['walk', 'run', 'sprint', 'skid'].includes(this.state);
         advanceCharacterAnimation(this.animator, {
-            state: this.state, movementRatio, deltaTime,
+            state: braking ? 'idle' : this.state, movementRatio, deltaTime,
             jumpVelocity: this.jumpVelocity, jumpForce: this.jumpForce,
             physicsOwnsJumpHeight: Boolean(this.atlas.render?.physicsOwnsJumpHeight),
             movementSpeed: deltaTime > 0 ? travelledDistance / deltaTime : 0,
@@ -815,10 +817,14 @@ export default class SpriteCharacter {
         this.stateTime = 0;
         this.actionDuration = 0;
         this.feedback?.emit(state, this);
-        this.animator.play(state, {
-            restart,
-            preservePhase: !restart && sharesLocomotionPhase(previousState, state),
-        });
+        const groundTransition = this.atlas.motion?.phaseAwareGroundStops
+            && ['idle', 'walk', 'run', 'sprint', 'skid'].includes(state);
+        if (!groundTransition) {
+            this.animator.play(state, {
+                restart,
+                preservePhase: !restart && sharesLocomotionPhase(previousState, state),
+            });
+        }
         this.effects.onStateChanged(state, this.facing);
     }
 

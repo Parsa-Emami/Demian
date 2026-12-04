@@ -183,3 +183,68 @@ test('Darya V16 preview changes the runner and companion together and retains th
     assert.equal(assetDecision(legacy, { daryaPreview: true, retained: true }).keep, true);
     assert.match(retainedCharacterAssets(true)[legacy], /^[a-f0-9]{64}$/);
 });
+
+const darya = JSON.parse(readFileSync(new URL('../../public/assets/characters/darya/darya-atlas-v16-runtime.json', import.meta.url)));
+
+test('Darya brakes from the visible pose at every stride phase and settles into her standing pose', () => {
+    const stopClips = { walk: 'stop', run: 'run-stop', sprint: 'sprint-stop' };
+    for (const [gait, stop] of Object.entries(stopClips)) {
+        const { framesByDirection } = darya.animations[gait];
+        for (const [direction, frames] of Object.entries(framesByDirection)) {
+            for (const [index, departingFrame] of frames.entries()) {
+                const animator = start(darya, gait);
+                animator.setDirection(direction);
+                animator.locomotionPhase = index / frames.length;
+                advance(animator, gait, 0);
+                assert.equal(animator.currentFrameName(), departingFrame);
+                advance(animator, 'idle', dt);
+                assert.deepEqual(darya.frames[animator.currentFrameName()], darya.frames[departingFrame],
+                    `${gait}/${direction}/${index} must keep the departure pose`);
+                const framesUntilContact = index <= 8 && index > 0 ? 8 - index : (16 - index) % 16;
+                for (let step = 1; step <= framesUntilContact; step++) {
+                    advance(animator, 'idle', dt);
+                    assert.deepEqual(darya.frames[animator.currentFrameName()], darya.frames[frames[(index + step) % frames.length]]);
+                }
+                const wanted = index > 0 && index <= 8 ? stop + '-b' : stop;
+                assert.equal(animator.animationName, wanted);
+                for (let tick = 0; animator.spriteMotionTransition && tick < 30; tick++) advance(animator, 'idle', dt);
+                assert.equal(animator.spriteMotionTransition, null);
+                assert.deepEqual(darya.frames[animator.currentFrameName()], darya.frames[darya.animations.idle.framesByDirection[direction][0]]);
+            }
+        }
+    }
+});
+
+test('Darya can resume from braking or jump immediately during either part of a braking transition', () => {
+    for (const brakeTicks of [2, 9]) {
+        const animator = start(darya, 'run');
+        animator.locomotionPhase = 3 / 16;
+        advance(animator, 'run', 0);
+        for (let tick = 0; tick < brakeTicks; tick++) advance(animator, 'idle', dt);
+        assert.ok(animator.spriteMotionTransition);
+        if (brakeTicks === 2) {
+            assert.equal(advance(animator, 'run', 0), 'run');
+            assert.equal(animator.frameIndex, 4);
+        } else {
+            const frame = darya.frames[animator.currentFrameName()];
+            advance(animator, 'run', 0);
+            assert.deepEqual(darya.frames[animator.currentFrameName()], frame);
+        }
+        assert.equal(advance(animator, 'takeoff', dt, { jumpVelocity: 6.5 }), 'takeoff');
+        assert.equal(animator.spriteMotionTransition, null);
+    }
+});
+
+test('Darya retains the braking approach when quality changes mid-stride', () => {
+    const animator = start(darya, 'run');
+    animator.locomotionPhase = 2 / 16;
+    advance(animator, 'run', 0);
+    advance(animator, 'idle');
+    const lite = JSON.parse(readFileSync(new URL('../../public/assets/characters/darya/darya-atlas-v16-lite.json', import.meta.url)));
+    const copy = new FrameAnimator(lite);
+    copy.adoptPlaybackFrom(animator);
+    advance(copy, 'idle');
+    advance(animator, 'idle');
+    assert.equal(copy.currentFrameName(), animator.currentFrameName());
+    assert.deepEqual(copy.spriteMotionTransition, animator.spriteMotionTransition);
+});
