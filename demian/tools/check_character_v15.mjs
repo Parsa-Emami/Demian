@@ -202,6 +202,7 @@ try {
         });
         await page.goto(`http://127.0.0.1:${server.address().port}/`);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, {timeout:45000});
+        assert.equal(await page.title(), 'Demian Games');
         const id = 'builtin-' + character;
         await press(page.locator('.menu-character-button'));
         const rosterPairWidths = [];
@@ -231,6 +232,7 @@ try {
         }
         await press(page.locator(`[data-select-character="${id}"]`));
         await page.waitForFunction(slug => window.demianGameApplication.characterVisuals.activeSlug === slug, character);
+        assert.equal(await page.title(), 'Demian Games');
         if (!mobile) await page.keyboard.press('Escape');
         await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', {seed:127}));
@@ -668,6 +670,7 @@ try {
             await context.setOffline(true);
             await page.reload();
             await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+            assert.equal(await page.title(), 'Demian Games');
             await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 127 }));
             await page.waitForFunction(() => window.demianGameApplication.activeGame?.model?.status === 'ready');
             await watchAtlasDraws(page, 'dino-run', ['idle', 'run']);

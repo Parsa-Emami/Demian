@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.3.0",
+  "version": "2.3.1",
   "major": 2,
   "minor": 3,
-  "patch": 0,
-  "sourceCommit": "575ac15eab1b655931f1cc3a58698029ec6d7122",
+  "patch": 1,
+  "sourceCommit": "9a410a8cde556344dd3d32cf86b4f73bfd662160",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -30,20 +30,37 @@
     },
     {
       "version": "2.3.0",
-      "sourceCommit": "575ac15eab1b655931f1cc3a58698029ec6d7122",
+      "sourceCommit": "0897058720520b6b120362a0e573fed177fda2c7",
       "bumpType": "minor",
-      "integratedAt": "2026-12-04T19:11:10+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-04T19:45:21+03:30",
+      "includedPRs": [
+        160
+      ],
       "features": [],
       "characterUpdates": [
+        "docs(release): record Helia V16.5 acceptance and refresh playable",
         "feat(character): ship Helia V16.5 motion in practice"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.3.1",
+      "sourceCommit": "9a410a8cde556344dd3d32cf86b4f73bfd662160",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-04T22:48:51+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(ui): keep Demian Games as the browser tab title"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "3c3eae4fe723bcb0",
+  "releaseId": "368b24d9432efcb2",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -51,5 +68,5 @@
     "helia": "16.5",
     "hannaneh": "16.1"
   },
-  "buildTimestamp": "2026-12-04T19:11:10+03:30"
+  "buildTimestamp": "2026-12-04T22:48:51+03:30"
 }
