@@ -25,7 +25,7 @@
 
     <link rel="preload" as="image" href="assets/environments/cafe-runner-v1/wordmark.png" fetchpriority="high">
 
-    <title>Demian Game Platform · Café Game Room</title>
+    <title>Demian Games</title>
     <meta name="author" content="Parsa Emami — پارسا امامی">
     <meta name="description" content="دمیان؛ مجموعه بازی‌های کافه‌ای در مرورگر، طراحی و توسعه توسط پارسا امامی، مهندس نرم‌افزار. Demian games by Parsa Emami.">
     <link rel="author" href="https://parsaaemm.dev/">

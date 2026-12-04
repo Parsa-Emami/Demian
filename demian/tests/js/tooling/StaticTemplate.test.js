@@ -8,6 +8,7 @@ const entry = { file: 'assets/app.js', css: ['assets/app.css'] };
 test('the real Blade template exports valid JSON-LD and portable asset/API paths', () => {
     const blade = readFileSync(new URL('../../../resources/views/demian.blade.php', import.meta.url), 'utf8');
     const html = renderStaticTemplate(blade, { entry });
+    assert.deepEqual(html.match(/<title>[^<]*<\/title>/g), ['<title>Demian Games</title>']);
     const schema = JSON.parse(html.match(/id="demian-project-schema">([\s\S]*?)<\/script>/)[1]);
     assert.equal(schema['@context'], 'https://schema.org');
     assert.equal(schema['@type'], 'VideoGame');

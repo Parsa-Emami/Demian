@@ -1,13 +1,10 @@
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
-import release from '../../../package.json' with { type: 'json' };
 import {
     BUILTIN_CHARACTER_SLUGS, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
     builtinCharacterPreviewUrl, isDaryaArtPreview, resolveCharacterAssetUrl,
 } from '../game/characters/CharacterVisualContract.js';
 import { characterManifestEntry } from '../game/characters/manifests/CharacterManifestRegistry.js';
-
-const DOCUMENT_TITLE = `Demian Game Platform · V${release.version}`;
 
 export default class CharacterManagerUI {
     constructor({ root, manager = null, managerProvider = null, eventBus }) {
@@ -50,7 +47,6 @@ export default class CharacterManagerUI {
     }
 
     boot() {
-        document.title = DOCUMENT_TITLE;
         this.bindForm();
         this.bindDropZone();
 
@@ -512,8 +508,6 @@ export default class CharacterManagerUI {
         if (this.selectedAnnouncement && this.selectedAnnouncement.textContent !== `کاراکتر فعال: ${localizedName}`) {
             this.selectedAnnouncement.textContent = `کاراکتر فعال: ${localizedName}`;
         }
-
-        document.title = `${DOCUMENT_TITLE} · ${latinName}`;
     }
 
     async guard(callback) {
