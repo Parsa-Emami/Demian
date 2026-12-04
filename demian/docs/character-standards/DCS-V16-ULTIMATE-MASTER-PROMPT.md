@@ -4,7 +4,7 @@
 
 **Standard:** DCS-V16-U | **Version:** V16 Ultimate — Helia Motion Foundation Edition | **Target:** World-class production-grade 2D characters  
 **Repository:** https://github.com/Parsa-Emami/Demian | **Target branch:** main  
-**Document scope:** reusable master prompt and production specification; not evidence of implemented V16 features or passed release gates. **Coverage:** sections 00–63, 128 original advanced IDs + 18 migration IDs + 8 HAP + 5 SEL + 16 HMF (175 tracked requirements); all applicable requirements are normative.
+**Document scope:** reusable master prompt and production specification. Acceptance requires the evidence specified in sections 59–63. **Coverage:** sections 00–63 include 128 original advanced IDs + 18 migration IDs + 8 HAP + 5 SEL + 32 HMF (191 tracked requirements). All applicable requirements are normative.
 
 <div dir="rtl">
 
@@ -509,7 +509,7 @@ main/SHA مبنا، branch کاری، حفظ legacy V14/V15/V16 و rollout/rollb
 
 ## 50. FINAL MASTER EXECUTION COMMAND
 
-اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن؛ ابتدا همه بخش‌ها تا 63 را بخوان و قراردادهای تکمیلی را اجرا کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. قبل از تولید انبوه Master Face و پروفایل حداقل جزئیات چهره را طبق بخش 59 تأیید کن؛ در صورت افت کیفیت یا شکست gate نسخه قبلی معتبر را حفظ کن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اجرای FA-01..FA-15، HAP-01..08، SEL-01..05 و HMF-01..16 (بخش‌های 60–63) برای همه کاراکترهای جدید و مهاجرتی اجباری است؛ ابتدا مرجع هلیا را از اطلس و مانیفست واقعی پین کن و بازسازی بنیادی را طبق بخش 63 انجام بده؛ برای درخواست مهاجرت گروهی، رجیستری واقعی و wave plan را اجرا کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
+اکنون فقط بر اساس نام و تصویر پیوست، شخصیت را ایجاد یا بازطراحی کن؛ ابتدا همه بخش‌ها تا 63 را بخوان و قراردادهای تکمیلی را اجرا کن. اول discovery/auto-detect V14/V15/V16 و inventory/rollback planning طبق بخش 42، سپس identity lock/master/turnaround؛ سپس همه packهای مرتبط، اولویت Open World و Dino Run و Fighting و Platformer، تمام بازی‌های واقعی و optional wings/cape/pet/equipment، social/UI/FX؛ سپس استخراج فریم شفاف، atlas/metadata/six variants، QA/preview، integration، regression/performance/PWA/device checks، اصلاح نقص و commit/merge پس از gate. کیفیت را قربانی تعداد فریم نکن. قبل از تولید انبوه Master Face و پروفایل حداقل جزئیات چهره را طبق بخش 59 تأیید کن؛ در صورت افت کیفیت یا شکست gate نسخه قبلی معتبر را حفظ کن. اگر فقط image generation داری، خروجی هنری واقعی و status فنی pending بده. اگر ابزار توسعه داری، از آن استفاده کن. اجرای FA-01..FA-15، HAP-01..08، SEL-01..05 و HMF-01..32 (بخش‌های 60–63) برای همه کاراکترهای جدید و مهاجرتی اجباری است؛ ابتدا مرجع هلیا را از اطلس و مانیفست واقعی پین کن و بازسازی بنیادی را طبق بخش 63 انجام بده؛ برای درخواست مهاجرت گروهی، رجیستری واقعی و wave plan را اجرا کن. اگر محدودیت وجود دارد checkpoint و blocker واقعی ثبت کن. هدف: the most complete, visually refined, identity-locked, modular, high-resolution, game-ready, cross-platform production-grade 2D pixel-art character possible for Demian.
 
 ## 51. ADVANCED ART DIRECTION, MASTER GEOMETRY & IDENTITY MEASUREMENT — ART-01..ART-12
 
@@ -859,8 +859,8 @@ All groups below are normative. Every ID appears in the actual plan and report e
 | Legacy Migration | MIG-01..MIG-18 (section 42) | 18 |
 | Helia artistic parity | HAP-01..HAP-08 | 8 |
 | Selection presentation | SEL-01..SEL-05 | 5 |
-| Helia Motion Foundation | HMF-01..HMF-16 | 16 |
-| Combined tracked requirements | | 175 |
+| Helia Motion Foundation | HMF-01..HMF-32 | 32 |
+| Combined tracked requirements | | 191 |
 
 Execution order: input + repo/tool discovery → version detection/legacy inventory → capability/body archetype → art contract/identity lock → approved Master/turnaround + FACE-01..03 baseline and Master Face + FACE-06 calibration → measured animation/transition/texture budget plan → independent generation batches → extraction and frame-level QA → targeted repair or blocked checkpoint → accepted Master animation library → deterministic packing and six variants + FACE-07 export checks → real all-game integration → migration/physics/regression/cache QA → performance and physical device QA → independent art review + FACE-10..15 facial acceptance + rubric + all release gates → disabled staging/commit as appropriate, accepted activation and main integration per 42 and 48 → SHA-specific CI and final acceptance evidence. Failure anywhere retains valid legacy or disables unaccepted new entry. No extra user input beyond name/reference unless essential ambiguity/permission prevents safe work.
 
@@ -929,7 +929,7 @@ Execute FACE-01..FACE-03 and FACE-06 pilot/calibration before bulk frame generat
 | FA-12 | Critical | Six quality variants: compare native decoded frames and actual display at Desktop/Mobile/Compact/Runtime/Lite/Detail; no unauthorized face, costume, pivot, scale, timing or physics change. Use FACE-06 floors per game/view/profile; inspect worst frames, edge stability, DPR and sampling. If a cell is too small, re-author/pack/stream or approve a measured larger cell, not a lower floor. |
 | FA-13 | Critical | All-game compatibility: derive registry from exact candidate, test every selectable game and character-specific renderer, lobby portrait, selection, pause/restart, PWA offline/rollover, control and input paths. Exercise actual supported states, hitboxes, scoring, fairness, performance and asset URL/manifest integrity. Future combat assets are not shipped combat gameplay; never restore retired mechanics solely for this standard. Validate refreshed playable bundle against source and exact deployed revision. |
 | FA-14 | Critical | Independent art review: a reviewer other than the creator evaluates every applicable direction/state/variant and matched clips against predeclared FACE/ART/ANI/QA criteria, at native and gameplay scale. Record reviewer identity/role, date, candidate hashes, defects, decision and evidence. An automated or self review is not independent human acceptance. Re-review changed artifacts after repair. |
-| FA-15 | Critical | Final production acceptance: 100% required coverage, all applicable 175 tracked requirements accepted, zero known critical/high visual or functional defects, all mandatory device/review and existing production-art gates passed, approved performance budgets, verified rollback, exact-SHA CI success. Target ≥95/100 per rubric; an aspirational 100/100 is never fabricated. Stage candidates disabled until acceptance; activate individually with stable slug and atomic source/playable/cache version. Verify main and deployed build separately; no unsupported claim of deployment. |
+| FA-15 | Critical | Final production acceptance: 100% required coverage, all applicable requirements in the 191-item ledger accepted, zero known critical/high visual or functional defects, all mandatory device/review and existing production-art gates passed, approved performance budgets, verified rollback, exact-SHA CI success. Target ≥95/100 per rubric; an aspirational 100/100 is never fabricated. Stage candidates disabled until acceptance; activate individually with stable slug and atomic source/playable/cache version. Verify main and deployed build separately; no unsupported claim of deployment. |
 
 ### 60.2. Roster-wide migration and regression containment
 
@@ -983,7 +983,9 @@ Use [the selection presentation contract](CHARACTER_PORTRAIT_STANDARD_V1.md) for
 
 
 
-## 63. HELIA MOTION FOUNDATION — UNIVERSAL FOUNDATIONAL REDESIGN (HMF-01..HMF-16)
+<a name="63-helia-motion-foundation--universal-foundational-redesign-hmf-01hmf-16"></a>
+
+## 63. HELIA MOTION FOUNDATION — UNIVERSAL FOUNDATIONAL REDESIGN (HMF-01..HMF-32)
 
 ### 63.1. Normative authority and pinned reference
 
@@ -1000,6 +1002,8 @@ Pinned source: [Helia V16.3 motion rebuild, 3f8e77b](https://github.com/Parsa-Em
 - [Motion generator](../../tools/helia_motion_art.py), [build pipeline](../../tools/build_helia_v16_rebuild.py), [continuity test](../../tests/js/HeliaMotionContinuity.test.js).
 
 Record actual reference commit, artRevision, atlas/manifest/image hashes and candidate scope before generation. The source candidate is inactive by default; practice export is not production certification. Do not automatically switch baseline by newest version number.
+
+Use the verified Helia V16.4 motion techniques in [section 63.8](#638-motion-techniques-from-helia-v164) as mandatory redesign criteria alongside the pinned V16.3 comparison. Treat the Helia materials as motion studies and the target character's approved materials as its sole identity source. The V16.4 practice candidate is eligible to become the pinned reference after independent artistic acceptance, real-device and performance acceptance, and completion of its remaining applicable animation coverage.
 
 ### 63.2. Mandatory transfer vs. independent character design
 
@@ -1074,9 +1078,9 @@ Master normalized source cell: 160 px; retain separate native-resolution Master 
 When the user says foundational redesign / بازطراحی بنیادی / از نو / از بیخ و بن, perform a complete independent rebuild, including existing V16 entries:
 
 1. Inventory the active target registry, selected ID, portrait/card, all game assets, manifests, source art, adapters, cache and exact SHA; capture baseline gameplay and preserve immutable rollback assets. Lock target identity from its own approved source, not a Helia recolor. Stop only the affected candidate when source is ambiguous.
-2. Before bulk generation, freeze Helia reference and target-specific art contract, comparable pixel-density/face floors, body scale/pivots, directional keys, gait phases, time budgets, game/state matrix and acceptance thresholds. Compare an eight-view pilot and right-facing runner pilot at native and in-game sizes.
+2. Before bulk generation, freeze Helia reference and target-specific art contract, comparable pixel-density/face floors, body scale/pivots, directional keys, gait phases, time budgets, game/state matrix and acceptance thresholds. Compare an eight-view pilot with a target idle, gait handoff and moving landing at native and in-game sizes. Add a dedicated right-facing runner pilot wherever the target is selectable in Dino Run.
 3. Re-author native Master Face, full-body Master, eight-view turnaround, ground gait keys, air/low/social keys, dedicated runner run/sprint/jump/slide/impact/recovery and applicable extension packs. Generate distinct target artwork in small batches; mirrored art only after side-specific identity proof. Old defective poses/atlases cannot silently survive as active fallbacks inside the candidate. Intentional retained approved identity sources and valid shared UI/engine code are allowed and logged.
-4. Build grounded transitions and support-foot continuity; use a validated single-silhouette in-between pipeline or superior authored/rig method. Compare generated frames at native scale and playback; repair rather than pad. Create all six variants plus dedicated runner, full-body selection hero and separate roster crop from target art. Hash and version assets and manifests as one candidate.
+4. Build grounded transitions and support-foot continuity using the route checks in section 63.8. Use a validated single-silhouette in-between pipeline or superior authored/rig method. Compare generated frames at native scale and playback; repair rather than pad. Create all six variants plus dedicated runner, full-body selection hero and separate roster crop from target art. Hash and version assets and manifests as one candidate.
 5. Connect every actual game and reachable state via existing shared resolvers, without per-character physics overrides or special-case timing hacks; keep future mechanics asset-ready until explicitly authorized. Refresh source/playable/PWA caches and compare at real gameplay scale against Helia and strongest target baseline.
 6. Run HMF/HAP/SEL/FACE/FA and all applicable existing gates, exact candidate CI, mobile/desktop gameplay, real-device and independent visual review. Stage disabled if anything required is missing; preserve last-known-good active version. Commit only verified changes with actual results and report activation/deployment independently. Never certify the roster from one character.
 
@@ -1113,6 +1117,43 @@ Use Helia’s actual Open World playback, directional art and frame routes at th
 ### 63.7. Required evidence and final report
 
 For every character create a machine-readable foundation comparison record in the existing per-character QA/acceptance ledger (or extend the actual schema with tests when implementing). Include reference and target revisions/hashes; game, state, direction, variant and device; authored and unique decoded frame counts, holds, duration, phase, contact drift, head/body scale drift, actual display and face pixel floors, alpha/trim, collision/input results, memory/timing, comparison capture path/hash, reviewer, status and blocker. A row is not PASS without evidence. Report which traits were transferred, which independently styled jump/slide/other poses were retained, differences from Helia and reason, legacy assets replaced or intentionally retained, actual test commands/results, commit, main/preview/production status separately. Documentation-only changes do not reconstruct characters or change the release gate.
+
+For each interaction route, record the outgoing rendered pose and support foot, triggering input or simulation event, first transition pose, destination pose and phase, interrupt or reversal result, and expected versus observed timing. Identify the actual renderer for every game. Open World, After Hours and Café Rush must show the expected directional motion wherever they animate the character. Dino Run uses the dedicated side atlas. Inspect the remaining registered games to verify every applicable avatar, portrait and result screen against the same target art revision. Record the reason when a state or representation is inapplicable.
+
+### 63.8. Motion techniques from Helia V16.4
+
+The [V16.4 practice descriptor](../../sources/helia-v16-rebuild/v16.4.json), [continuity tests](../../tests/js/HeliaMotionContinuity.test.js) and [acceptance evidence](../dcs-v16/helia-v164/acceptance-evidence.json) document phase-aware handoffs and braking from the displayed pose, immediate jump interruption, and slide recovery for every sampled pose. The runtime alternate Run-to-Sprint path grew from one decoded image to six per direction. The evidence records 2,688 direction/phase cases, 768 gait handoff starts, 384 braking starts and 16 runner slide exits. These counts describe the tested routes. Independent review, physical-device acceptance, some low and social clips, and the Dino Run loading budget remain open for the V16.4 candidate. Read the [candidate report](../dcs-v16/helia-v164/README.fa.md) before selecting any comparison clip.
+
+Use the following requirements in addition to HMF-01 through HMF-16. The target's own approved drawing supplies every frame and portrait. Use Helia's playback to study contacts, cadence and transfers of weight. If a generation tool uses image references, assign the target's Master artwork to the visual identity input and convey Helia's movement with pose guides, joint trajectories, contact markers or timing notes.
+
+| ID | Priority | Acceptance evidence |
+|---|---|---|
+| HMF-17 | Critical | Register the target's Idle, first passing pose and gait contacts on the same logical canvas per direction. Compare the projected head, torso, stance width, pivot and ground line through Idle-to-Walk, Idle-to-Run and Idle-to-Sprint. The first motion frame starts from the actual displayed Idle pose. |
+| HMF-18 | High | Author the preparation for each gait with readable support-foot loading, weight transfer and arm preparation. Capture opposite arm and leg timing at first contact. The visual anticipation fits the shared input response and movement event windows. |
+| HMF-19 | Critical | Lock facial landmarks, hairline and projected head volume to the target's own reference per direction. Check face crops through idle, gait, turning, jump, landing and recovery at native and rendered sizes. Record the worst frame and any measured drift under FACE-06. |
+| HMF-20 | Critical | Every intermediate frame retains one clear body silhouette per actor with connected limbs, stable costume details, clean pixel clusters and transparent edges. Check separately animated accessories and companions on their own tracks. Inspect at playback speed and frame by frame. Replace any failed generated in-between with corrected or newly drawn artwork. |
+| HMF-21 | High | Author a subtle breathing loop from the target's neutral pose. Preserve the pivot, contact foot and face readability. Verify the return to neutral, the loop seam and the handoff from every reachable idle phase. |
+| HMF-22 | Critical | Walk, Run and Sprint have distinct weight transfer, extension, stance or flight phase and posture. For both support-foot phases, check gait changes from the currently displayed pose and completion at the intended contact. Calibrate timing against the pinned Helia cycles and the target's shared stride profile. |
+| HMF-23 | Critical | Author preparation, takeoff, rise, apex, fall, contact, compression and recovery with the target's own pose language. Bind the art to shared vertical-velocity and contact events, including held and released jump and supported moving or hard landings. Verify immediate jump response during braking and the exact contact pose shared by fall and landing. |
+| HMF-24 | Critical | Protect the target's canonical silhouette, proportions, natural height, outfit, palette and accessory layout in each view. Establish the target's approved neutral and turnaround before drawing motion. Test asymmetry and accessory continuity, preserving any prior companion or equipment role authorized for that character. |
+| HMF-25 | High | Record authored keys at contacts, passing poses, push-off, takeoff, apex, landing, slide exit and return to neutral wherever applicable. Trace each transition's endpoints to the target's own art. Review the keys in a native-scale contact sheet before filling the intervals. |
+| HMF-26 | Critical | Declare acceptable limb, torso and head deformation for each motion family before production. Measure the target's silhouette and landmarks relative to its own comparable pose per heading. Preserve logical scale across profiles and record intentional crouch, compression and foreshortening. |
+| HMF-27 | Critical | Cover the full cycle of each ground gait. With eight directions and sixteen positions, verify at least 2,688 ordered direction/phase cases, 768 ordered gait handoff starts and 384 braking starts. Increase coverage when cycles have more positions. Include rapid input changes, interruption, resumption and quality changes. Record the displayed pose and completion state in each test. |
+| HMF-28 | High | Record authored keys, generated in-betweens, mirrored poses, holds, decoded images and semantically distinct poses separately. Check the bridge on both support feet, including the second Run-to-Sprint contact. Require the applicable clip coverage in section 63.3 and visual review of each meaningful posture. |
+| HMF-29 | Critical | On release, start the stop from the displayed stride and advance to the correct support contact. Resume or reverse from the visible pose on renewed input. On jump, hand control directly to the shared airborne state. For Dino Run, verify each slide pose can exit continuously to the requested legal gait, including early and late release. |
+| HMF-30 | High | Calibrate hair, costume and accessory follow-through, landing compression and settling around the target's own anatomy. Review start, stop, jump, landing, slide and relevant recovery at normal speed and reduced-motion settings. Preserve eye and mouth readability and the authoritative collision envelope. |
+| HMF-31 | Critical | Compare against the pinned Helia baseline and the target's strongest previously accepted revision when available. Match camera, timing, DPR and quality profile. Record old and new texture bytes, decoded memory and measured cold, warm and first-playable results. Cover the existing three-second loading budget under its defined conditions, including Dino Run for runner changes. Production activation requires the applicable performance, FACE, device and independent-review gates. |
+| HMF-32 | Critical | Verify the exact candidate revision across sources, manifests, six world variants, the runner when applicable, selection art, playable output and PWA assets. Verify upgrade, offline play and rollback preserve selection and the correct asset revision. Require exact-SHA CI and the existing production decision before activation or promotion of a new roster-wide reference. |
+
+### 63.9. Reusable foundational redesign request
+
+```text
+بازطراحی بنیادی [نام کاراکتر] ([slug]) در دمیان را طبق DCS‑V16 Ultimate و بخش ۶۳ اجرا کن.
+هلیا V16.3 پین‌شده را مرجع کیفیت و مکانیک حرکت قرار بده و معیارهای آزموده‌شدهٔ V16.4 در HMF‑17 تا HMF‑32 را اجرا کن.
+ایستادن، تنفس، راه‌رفتن، دویدن، اسپرینت، تغییر جهت، توقف، پرش، فرود، اسلاید و بازیابی را برای همهٔ بازی‌ها و حالت‌های قابل‌اجرا از روی فاز حرکت و پای اتکا طراحی کن.
+چهره، فرم بدن، قد، مو، لباس، سیلوئت، شخصیت حرکتی و پرتره را فقط از مرجع تأییدشدهٔ خود این کاراکتر بساز. ژست‌های اختصاصی همین شخصیت را در تمام جهت‌ها و نماها حفظ کن.
+اسپرایت‌ها، اطلس‌ها، مانیفست و دارایی‌های انتخاب کاراکتر را تولید و داخل بازی آزمایش کن. گزارش مقایسه، گیت‌های پذیرش و وضعیت دقیق Preview و Production را طبق بخش ۶۳ ثبت کن.
+```
 
 
 </div>
