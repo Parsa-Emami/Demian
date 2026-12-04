@@ -189,7 +189,7 @@ def repack(atlas, artwork, source, out):
     if path.suffix == '.png':
         indexed_image(raster, source).save(path, optimize=True)
     else:
-        raster.save(path, lossless=True, exact=True, method=4)
+        raster.save(path, lossless=True, exact=True, quality=100, method=6)
     atlas['meta'].update(artRevision='16.4', imageRevision=digest(path), size={'w': width, 'h': height},
                          decodedBytes=width * height * 4, generatedFrameCount=len(frames),
                          packedPhysicalFrameCount=len(unique))

@@ -1543,5 +1543,125 @@
       "status": "BLOCKED",
       "evidence": "README.fa.md"
     }
-  ]
+  ],
+  "runnerColdStart": {
+    "status": "FAIL",
+    "targetMs": 3000,
+    "network": {
+      "downMbps": 8,
+      "latencyMs": 80,
+      "cpuSlowdown": 2
+    },
+    "testEnvironment": "Chromium 151 headless Linux with HTTP test server and emulated mobile/desktop viewports",
+    "baseline16_3": [
+      {
+        "profile": "phone",
+        "sample": 0,
+        "firstPlayableMs": 2318.7,
+        "environmentMs": 3236,
+        "warmEnvironmentMs": 324.6,
+        "under3Seconds": false
+      },
+      {
+        "profile": "phone",
+        "sample": 1,
+        "firstPlayableMs": 2327,
+        "environmentMs": 3193.5,
+        "warmEnvironmentMs": 324.7,
+        "under3Seconds": false
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "firstPlayableMs": 2908.1,
+        "environmentMs": 3522.7,
+        "warmEnvironmentMs": 318.3,
+        "under3Seconds": false
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "firstPlayableMs": 3089.5,
+        "environmentMs": 3603.1,
+        "warmEnvironmentMs": 425.9,
+        "under3Seconds": false
+      }
+    ],
+    "candidateBeforeCompression": [
+      {
+        "profile": "phone",
+        "sample": 0,
+        "firstPlayableMs": 2597.1,
+        "environmentMs": 3324.3,
+        "warmEnvironmentMs": 302.7,
+        "under3Seconds": false
+      },
+      {
+        "profile": "phone",
+        "sample": 1,
+        "firstPlayableMs": 2554.4,
+        "environmentMs": 3310.9,
+        "warmEnvironmentMs": 301.9,
+        "under3Seconds": false
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "firstPlayableMs": 3130.7,
+        "environmentMs": 3759.1,
+        "warmEnvironmentMs": 288.1,
+        "under3Seconds": false
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "firstPlayableMs": 3107.8,
+        "environmentMs": 3696.3,
+        "warmEnvironmentMs": 309.9,
+        "under3Seconds": false
+      }
+    ],
+    "candidateAfterLosslessCompression": [
+      {
+        "profile": "phone",
+        "sample": 0,
+        "firstPlayableMs": 2403,
+        "environmentMs": 3048.8,
+        "warmEnvironmentMs": 346.8,
+        "under3Seconds": false
+      },
+      {
+        "profile": "phone",
+        "sample": 1,
+        "firstPlayableMs": 2319.3,
+        "environmentMs": 3007.5,
+        "warmEnvironmentMs": 381.7,
+        "under3Seconds": false
+      },
+      {
+        "profile": "desktop",
+        "sample": 0,
+        "firstPlayableMs": 2949.2,
+        "environmentMs": 3474.4,
+        "warmEnvironmentMs": 366.7,
+        "under3Seconds": false
+      },
+      {
+        "profile": "desktop",
+        "sample": 1,
+        "firstPlayableMs": 2903.8,
+        "environmentMs": 3466.1,
+        "warmEnvironmentMs": 340.3,
+        "under3Seconds": false
+      }
+    ],
+    "runnerWebpBytes": {
+      "baseline": 1364528,
+      "candidateBeforeCompression": 1542206,
+      "candidateAfterCompression": 1297664
+    },
+    "candidateAfterCompressionSha256": "d9e6649363b1044b7b7078b466b6a832bd3ac41b98b3bb57589565bf3e045b0c",
+    "pixelRoundTrip": "identical RGBA",
+    "decision": "Practice candidate only. Cold-start target and independent acceptance remain open."
+  }
 }
