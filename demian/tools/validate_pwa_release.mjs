@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { validatePublicRelease } from './release_version.mjs';
 import { offlineGameIds } from './offline_pack_manifest.mjs';
 
 export function validatePwaRelease(release) {
@@ -20,6 +21,17 @@ export function validatePwaRelease(release) {
     const manifest = read('manifest.webmanifest');
     const packJson = read('offline-packs.json');
     read('.htaccess');
+    try {
+        const releaseId = /const RELEASE_ID = '([a-f0-9]{16})'/.exec(sw)?.[1];
+        const publicRelease = JSON.parse(read('release-version.json'));
+        validatePublicRelease(publicRelease, { html, releaseId });
+        const helia = /<meta name="demian-helia-preview" content="([\d.]+)">/.exec(html)?.[1];
+        if (helia && publicRelease.characterRevisions?.helia !== helia) {
+            failures.push('Helia preview metadata differs from release HTML');
+        }
+    } catch (error) {
+        failures.push(error.message);
+    }
     if (!html.includes('name="demian-static-release" content="true"')) {
         failures.push('Static export PWA marker missing');
     }
@@ -106,6 +118,6 @@ export function validatePwaRelease(release) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
-    const root = resolve(import.meta.dirname, '..', '_site');
+    const root = resolve(process.env.DEMIAN_STATIC_RELEASE_DIR ?? resolve(import.meta.dirname, '..', '_site'));
     console.log('Mobile-07 PWA release validation', validatePwaRelease(root));
 }

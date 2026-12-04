@@ -1,9 +1,11 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { assetDecision } from './release_asset_policy.mjs';
 
-export function exportHeliaPagesPreview(project, output) {
+export function exportHeliaPagesPreview(project, output, refinement = false) {
     const source = join(project, 'sources/helia-v16-rebuild');
     const descriptor = JSON.parse(readFileSync(join(source, 'candidate.json'), 'utf8'));
     if (descriptor.character !== 'helia' || descriptor.version !== 16
@@ -28,10 +30,23 @@ export function exportHeliaPagesPreview(project, output) {
         return { name, bytes };
     });
 
+    let artRevision = descriptor.artRevision;
+    if (refinement) {
+        const candidate = mkdtempSync(join(tmpdir(), 'demian-helia-v164-'));
+        try {
+            execFileSync('python3', [join(project, 'tools/build_helia_v164.py'), '--out', candidate],
+                { cwd: project, stdio: 'inherit' });
+            for (const file of files) file.bytes = readFileSync(join(candidate, file.name));
+            artRevision = '16.4';
+        } finally {
+            rmSync(candidate, { recursive: true, force: true });
+        }
+    }
+
     const record = files.find(file => file.name === manifestPath);
     const manifest = JSON.parse(record?.bytes.toString('utf8') ?? 'null');
-    if (manifest?.art_revision !== descriptor.artRevision || manifest.activation?.enabled !== false) {
-        throw new Error(`Expected the inactive Helia ${descriptor.artRevision} source manifest.`);
+    if (manifest?.art_revision !== artRevision || manifest.activation?.enabled !== false) {
+        throw new Error(`Expected the inactive Helia ${artRevision} source manifest.`);
     }
     manifest.activation = { ...manifest.activation, enabled: true, scope: 'github-pages-preview',
         basis: 'explicit-release-request' };
@@ -42,5 +57,5 @@ export function exportHeliaPagesPreview(project, output) {
             writeFileSync(join(output, 'assets/characters/helia', name), bytes);
         }
     }
-    return descriptor.artRevision;
+    return artRevision;
 }

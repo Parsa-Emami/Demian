@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
 import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
-const candidateFile = name => new URL(`../../sources/helia-v16-rebuild/runtime/${name}`, import.meta.url);
+const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
+    ? resolve(process.env.DEMIAN_QA_HELIA_ASSETS, name) : new URL(`../../sources/helia-v16-rebuild/runtime/${name}`, import.meta.url);
 const world = JSON.parse(readFileSync(candidateFile('helia-atlas-v16-mobile.json')));
 const runner = JSON.parse(readFileSync(candidateFile('dino-run-v16/atlas.json')));
 const dt = 1 / 60;
@@ -48,6 +50,7 @@ test('Helia starts moving with a bridge and a second gait change waits for its e
 test('Helia selects the matching contact on gait changes and plays the same arc backward on deceleration', () => {
     const animator = start(world, 'run');
     animator.locomotionPhase = .5;
+    advance(animator, 'run', 0);
     assert.equal(advance(animator, 'sprint'), 'run-to-sprint-b');
     assert.equal(animator.frameIndex, 0);
     finishTransition(animator, 'sprint');
@@ -76,17 +79,21 @@ test('Helia keeps stride phase over all 56 directed changes for each ground gait
         let count = 0;
         for (const from of directions) for (const to of directions) {
             if (from === to) continue;
-            const animator = start(world, gait);
-            animator.setDirection(from);
-            animator.locomotionPhase = .3125;
-            advance(animator, gait, 0);
-            animator.setDirection(to);
-            advance(animator, gait, 0);
-            assert.equal(animator.locomotionPhase, .3125, `${gait} ${from} → ${to}`);
-            assert.equal(animator.currentFrameName(), world.animations[gait].framesByDirection[to][5]);
-            count++;
+            const frames = world.animations[gait].framesByDirection[to];
+            for (const [index, frame] of frames.entries()) {
+                const phase = index / frames.length;
+                const animator = start(world, gait);
+                animator.setDirection(from);
+                animator.locomotionPhase = phase;
+                advance(animator, gait, 0);
+                animator.setDirection(to);
+                advance(animator, gait, 0);
+                assert.equal(animator.locomotionPhase, phase, `${gait} ${from} → ${to} at ${index}`);
+                assert.equal(animator.currentFrameName(), frame);
+                count++;
+            }
         }
-        assert.equal(count, 56);
+        assert.equal(count, 56 * world.animations[gait].frames.length);
     }
 });
 
@@ -107,6 +114,7 @@ test('Helia stays on the right-facing runner atlas through slide, recovery and s
 test('Helia picks the same contact after a quality change during a bridge', () => {
     const before = start(world, 'run');
     before.locomotionPhase = .5;
+    advance(before, 'run', 0);
     advance(before, 'sprint');
     advance(before, 'sprint');
     const lite = JSON.parse(readFileSync(candidateFile('helia-atlas-v16-lite.json')));
@@ -247,4 +255,58 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
     advance(animator, 'idle');
     assert.equal(copy.currentFrameName(), animator.currentFrameName());
     assert.deepEqual(copy.spriteMotionTransition, animator.spriteMotionTransition);
+});
+
+if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia V16.4 braking starts on every actual gait frame and leaves the jump responsive', () => {
+    assert.equal(world.meta.artRevision, '16.4');
+    assert.equal(world.motion.phaseAwareGroundStops, true);
+    for (const gait of ['walk', 'run', 'sprint']) {
+        for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
+            for (const [index, name] of frames.entries()) {
+                const animator = start(world, gait);
+                animator.setDirection(direction);
+                animator.locomotionPhase = index / frames.length;
+                advance(animator, gait, 0);
+                advance(animator, 'idle');
+                assert.deepEqual(world.frames[animator.currentFrameName()], world.frames[name], `${gait}/${direction}/${index}`);
+                assert.equal(advance(animator, 'takeoff', dt, { jumpVelocity: 6 }), 'takeoff');
+                assert.equal(animator.spriteMotionTransition, null);
+            }
+        }
+    }
+});
+
+test('Helia has a slide exit from every visible slide pose in both runner directions', () => {
+    for (const [direction, frames] of Object.entries(runner.animations.slide.framesByDirection)) {
+        for (const [index, frame] of frames.entries()) {
+            const animator = start(runner, 'slide');
+            animator.setDirection(direction);
+            animator.seekLoop(index / frames.length);
+            assert.equal(animator.currentFrameName(), frame);
+            const clip = runner.motion.slideExitClips[index];
+            assert.equal(advance(animator, 'slide-exit', dt, { previousFrameIndex: index }), clip);
+            assert.deepEqual(runner.frames[animator.currentFrameName()], runner.frames[frame]);
+        }
+    }
+});
+
+if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia starts each gait handoff from the currently displayed stride pose', () => {
+    assert.equal(world.motion.phaseAwareGaitTransitions, true);
+    for (const before of ['walk', 'run', 'sprint']) {
+        for (const [direction, frames] of Object.entries(world.animations[before].framesByDirection)) {
+            for (const after of ['walk', 'run', 'sprint'].filter(state => state !== before)) {
+                for (const [index, frame] of frames.entries()) {
+                    const animator = start(world, before);
+                    animator.setDirection(direction);
+                    animator.locomotionPhase = index / frames.length;
+                    advance(animator, before, 0);
+                    advance(animator, after);
+                    assert.deepEqual(world.frames[animator.currentFrameName()], world.frames[frame],
+                        `${before} → ${after}/${direction}/${index}`);
+                    finishTransition(animator, after);
+                    assert.equal(animator.animationName, after);
+                }
+            }
+        }
+    }
 });

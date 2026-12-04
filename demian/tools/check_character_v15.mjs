@@ -65,7 +65,7 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ headless:true,
     ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE } : {}),
     args:process.env.DEMIAN_BROWSER_ARGS ? JSON.parse(process.env.DEMIAN_BROWSER_ARGS) : ['--no-sandbox','--disable-gpu'] });
-const report = { character, packVersion, browser:browser.version(), physicalPhoneMeasured:false, viewports:[], status:'running' };
+const report = { character, packVersion, candidateRevision, browser:browser.version(), physicalPhoneMeasured:false, viewports:[], status:'running' };
 async function visibleBodyScale(page, mode) {
     const { meta, render } = await page.evaluate(mode => {
         const app = window.demianGameApplication;
@@ -416,7 +416,7 @@ try {
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
         let worldMotionContinuity;
-        if (candidateRevision === '16.3' || daryaCandidate) {
+        if (['16.3', '16.4'].includes(candidateRevision) || daryaCandidate) {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
             await page.keyboard.down('d');

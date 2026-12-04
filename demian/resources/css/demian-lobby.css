@@ -238,6 +238,25 @@
     opacity: 1;
 }
 
+.manager-shell [data-game-shell] .lobby .demian-credit:has([data-public-game-version]:not([hidden])) {
+    position: relative;
+}
+
+.manager-shell [data-game-shell] .lobby .demian-credit:has([data-public-game-version]:not([hidden])) [data-creator-link] {
+    padding-block-end: .75rem;
+}
+
+.manager-shell [data-game-shell] .lobby [data-public-game-version]:not([hidden]) {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    color: var(--lobby-muted);
+    font-size: .6875rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
 .manager-shell [data-game-shell] .lobby__footer a {
     display: inline-flex;
     align-items: center;

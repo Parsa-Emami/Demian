@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "version": "2.2.0",
+  "major": 2,
+  "minor": 2,
+  "patch": 0,
+  "sourceCommit": "f31713fccb5304ca31fccfb2525f1ebc4c82025e",
+  "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
+  "baselineVersion": "2.1.0",
+  "bumpType": "minor",
+  "changelog": [
+    {
+      "version": "2.2.0",
+      "sourceCommit": "f31713fccb5304ca31fccfb2525f1ebc4c82025e",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-04T12:49:18Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(animation): preserve the visible pose through Helia gait handoffs",
+        "feat(demian): stage Helia V16.4 and automate public versions"
+      ],
+      "fixes": [
+        "Merge 86f67fc14781deaa0c922b12596e9f5076033f3b into 8af30fa7925314edb763dffda0c22000aaeda24c"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    }
+  ],
+  "releaseId": "b78eae574413baba",
+  "releaseStatus": "built",
+  "deploymentChannel": "practice",
+  "characterRevisions": {
+    "darya": "16.3",
+    "helia": "16.3",
+    "hannaneh": "16.1"
+  },
+  "buildTimestamp": "2026-12-04T12:49:18Z"
+}

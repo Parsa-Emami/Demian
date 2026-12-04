@@ -14,10 +14,17 @@ import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js'
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
 import { exportHeliaPagesPreview } from './export_helia_pages_preview.mjs';
+import { releaseCredit, resolvePublicRelease, validatePublicRelease } from './release_version.mjs';
 const root = resolve(import.meta.dirname, '..');
+const version = resolvePublicRelease(root);
+if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_SHA !== version.sourceCommit) {
+    throw new Error('Static export must use the exact checked-out Actions SHA.');
+}
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
-const heliaPreview = !arcadeApi && process.argv.includes('--helia-preview');
+const heliaRefinement = process.argv.includes('--helia-v16-4-preview');
+if (heliaRefinement && arcadeApi) throw new Error('Helia 16.4 is restricted to local or practice preview bundles.');
+const heliaPreview = !arcadeApi && (heliaRefinement || process.argv.includes('--helia-preview'));
 const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
 const hannanehPreview = !arcadeApi && (heliaPreview || process.argv.includes('--hannaneh-preview'));
@@ -54,7 +61,7 @@ for (const slug of RETIRED_CHARACTER_SLUGS) {
 for (const slug of BUILTIN_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });
 }
-const heliaPreviewRevision = heliaPreview ? exportHeliaPagesPreview(root, out) : null;
+const heliaPreviewRevision = heliaPreview ? exportHeliaPagesPreview(root, out, heliaRefinement) : null;
 if (daryaPreview) {
     const characters = join(out, 'assets/characters');
     const rosterPath = join(characters, 'character-manifest-v4.json');
@@ -120,6 +127,7 @@ if (daryaPreview) {
             `assets/characters/darya/darya-preview-v16.png?art_rev=${DARYA_ART_REVISION}`);
 }
 if (hannanehPreview) html = html.replace('</head>', `    ${HANNANEH_ART_PREVIEW}\n</head>`);
+html = releaseCredit(html, version.version);
 writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.
 buildLegalPages(out);
@@ -166,12 +174,28 @@ const resourcePaths = [...new Set([
 const fingerprint = createHash('sha256');
 const workerTemplate = readFileSync(join(root, 'tools/templates/service-worker.js'), 'utf8');
 fingerprint.update(workerTemplate);
+fingerprint.update(version.sourceCommit);
 for (const path of resourcePaths) {
     fingerprint.update(path);
     fingerprint.update(createHash('sha256').update(readFileSync(join(out, path))).digest());
 }
 const releaseId = fingerprint.digest('hex').slice(0, 16);
 const offlinePacks = { ...provisional, release: releaseId };
+const shippedRoster = JSON.parse(readFileSync(join(out, 'assets/characters/character-manifest-v4.json'), 'utf8'));
+const releaseMetadata = {
+    ...version, releaseId, releaseStatus: 'built',
+    deploymentChannel: process.env.GITHUB_EVENT_NAME === 'pull_request' ? 'pull-request'
+        : heliaPreview ? 'practice' : arcadeApi ? 'ranked-pages' : 'portable',
+    characterRevisions: Object.fromEntries(shippedRoster.characters.flatMap(({ slug, manifest }) => {
+        const path = join(out, 'assets/characters', manifest);
+        const revision = existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).art_revision;
+        return revision == null || revision === false ? [] : [[slug, String(revision)]];
+    })),
+    buildTimestamp: execFileSync('git', ['show', '-s', '--format=%cI', version.sourceCommit],
+        { cwd: root, encoding: 'utf8' }).trim(),
+};
+validatePublicRelease(releaseMetadata, { html, releaseId, sourceCommit: version.sourceCommit });
+writeFileSync(join(out, 'release-version.json'), JSON.stringify(releaseMetadata, null, 2) + '\n');
 const compat = mergeCompatibleAssets({
     release: out, releaseId,
     archive: join(root, '.release-asset-archive'),

@@ -1,0 +1,10 @@
+{
+  "character": "helia",
+  "artRevision": "16.4",
+  "active": false,
+  "baselineCommit": "3f8e77b7e5b85330c94068ab38cadb6dd0c3d729",
+  "baselineDescriptorSha256": "ecf506288c7f6a08e9cc5b4c550e6be0d23d99eb6742b8b84619e539463d9a9a",
+  "referenceAttachmentSha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+  "independentArtReview": "BLOCKED",
+  "physicalDeviceAcceptance": "NOT_TESTED"
+}

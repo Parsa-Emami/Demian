@@ -20,13 +20,15 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       welcome-release: ${{ steps.welcome_release.outputs.release }}
+      public-version: ${{ steps.welcome_release.outputs.version }}
     defaults:
       run:
         working-directory: demian
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -89,7 +91,17 @@ jobs:
           DEMIAN_ARCADE_API_URL: ${{ github.ref == 'refs/heads/main' && vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true' && vars.DEMIAN_ARCADE_API_URL || '' }}
       - name: Record exact static release for public verification
         id: welcome_release
-        run: node -e 'const r=require("./_site/offline-packs.json").release; if(!/^[a-f0-9]{16}$/.test(r)) process.exit(1); console.log("release="+r)' >> "$GITHUB_OUTPUT"
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { validatePublicRelease } from "./tools/release_version.mjs";
+            const read = name => readFileSync("./_site/" + name, "utf8");
+            const releaseId = JSON.parse(read("offline-packs.json")).release;
+            const result = validatePublicRelease(JSON.parse(read("release-version.json")),
+                { html: read("index.html"), releaseId, sourceCommit: process.env.GITHUB_SHA });
+            console.log("release=" + releaseId);
+            console.log("version=" + result.version);
+          ' >> "$GITHUB_OUTPUT"
       - name: Validate optimized production assets
         run: npm run validate:static-assets
       - name: Phase 11 exact-SHA immutable static release audit (CI evidence only)
@@ -241,6 +253,31 @@ jobs:
         env:
           DEMIAN_QA_SITE: _site
           DEMIAN_QA_REPORT_DIR: storage/app/qa/helia-pages
+      - name: Build and verify the Helia V16.4 practice candidate
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+          node tools/export_static.mjs --helia-v16-4-preview --out="$RUNNER_TEMP/helia-v164"
+          DEMIAN_STATIC_RELEASE_DIR="$RUNNER_TEMP/helia-v164" npm run validate:static-assets
+          DEMIAN_QA_HELIA_ASSETS="$RUNNER_TEMP/helia-v164/assets/characters/helia" node --test tests/js/HeliaMotionContinuity.test.js
+          DEMIAN_QA_SITE="$RUNNER_TEMP/helia-v164" DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-v164-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-v164-qa/screenshots" npm run test:helia:browser
+          tar -czf "$RUNNER_TEMP/demian-helia-v164-practice.tar.gz" -C "$RUNNER_TEMP/helia-v164" .
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: helia-v164-practice-${{ github.sha }}
+          path: ${{ runner.temp }}/demian-helia-v164-practice.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: helia-v164-practice-qa-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/helia-v164-qa/
+            ${{ runner.temp }}/helia-v164/assets/characters/helia/manifests/helia_qa_status_v16.json
+            ${{ runner.temp }}/helia-v164/release-version.json
+          if-no-files-found: warn
       - name: Darya portrait and animation in all seven practice games
         if: github.event_name == 'pull_request' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true'
         run: timeout --signal=TERM --kill-after=10s 180s npm run test:darya:browser
@@ -400,21 +437,41 @@ jobs:
     runs-on: ubuntu-latest
     needs: [release-qa, build]
     steps:
+      - name: Verify release still targets the current main SHA
+        id: current-main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$current" == "$GITHUB_SHA" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipped superseded main build $GITHUB_SHA"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish
+        if: steps.current-main.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Verify public Pages HTML and exact offline release
+        if: steps.current-main.outputs.publish == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_RELEASE: ${{ needs.build.outputs.welcome-release }}
+          EXPECTED_VERSION: ${{ needs.build.outputs.public-version }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$EXPECTED_RELEASE" =~ ^[a-f0-9]{16}$ ]]
+          [[ "$EXPECTED_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           base="${PAGE_URL%/}/"
           for attempt in $(seq 1 12); do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-public.html &&
                grep -Fq 'data-welcome-design="demian-game-room"' /tmp/demian-public.html &&
+               grep -Fq "<bdi data-public-game-version dir=\"ltr\">v${EXPECTED_VERSION}</bdi>" /tmp/demian-public.html &&
+               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}release-version.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-release.json &&
+               jq -e --arg sha "$GITHUB_SHA" --arg version "$EXPECTED_VERSION" --arg release "$EXPECTED_RELEASE" \
+                 '.sourceCommit == $sha and .version == $version and .releaseId == $release and .releaseStatus == "built"' /tmp/demian-release.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}offline-packs.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-packs.json &&
                jq -e --arg release "$EXPECTED_RELEASE" '.release == $release' /tmp/demian-packs.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}service-worker.js?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-worker.js &&

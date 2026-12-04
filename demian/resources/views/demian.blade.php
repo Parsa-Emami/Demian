@@ -493,6 +493,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
+                                <bdi data-public-game-version dir="ltr" hidden></bdi>
                             </div>
                         </footer>
                     </div>
