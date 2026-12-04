@@ -257,8 +257,8 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
     assert.deepEqual(copy.spriteMotionTransition, animator.spriteMotionTransition);
 });
 
-if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia V16.4 braking starts on every actual gait frame and leaves the jump responsive', () => {
-    assert.equal(world.meta.artRevision, '16.4');
+if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts on every actual gait frame and leaves the jump responsive', () => {
+    assert.ok(['16.4', '16.5'].includes(world.meta.artRevision));
     assert.equal(world.motion.phaseAwareGroundStops, true);
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
@@ -273,6 +273,28 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia V16.4 braking starts on ever
                 assert.equal(animator.spriteMotionTransition, null);
             }
         }
+    }
+});
+
+if (world.meta.artRevision === '16.5') test('V16.5 world sprint transitions share their exact source and target key poses', () => {
+    const poses = (clip, direction) => world.animations[clip].framesByDirection[direction].map(name => world.frames[name]);
+    for (const direction of Object.keys(world.animations.sprint.framesByDirection)) {
+        const sprint = poses('sprint', direction);
+        const idle = poses('idle', direction);
+        assert.equal(new Set(sprint.map(frame => JSON.stringify(frame))).size, 16, direction);
+        assert.equal(poses('crawl', direction).length, 8, direction);
+        for (const [suffix, index] of [['', 0], ['-b', 8]]) {
+            for (const state of ['walk', 'run']) {
+                const route = poses(state + '-to-sprint' + suffix, direction);
+                assert.deepEqual(route[0], poses(state, direction)[index]);
+                assert.deepEqual(route.at(-1), sprint[index]);
+            }
+            const stop = poses('sprint-stop' + suffix, direction);
+            assert.deepEqual(stop[0], sprint[index]);
+            assert.deepEqual(stop.at(-1), idle[0]);
+        }
+        assert.deepEqual(poses('sprint-start', direction).at(-1), sprint[0]);
+        assert.deepEqual(poses('land-sprint', direction).at(-1), sprint[0]);
     }
 });
 

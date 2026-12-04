@@ -152,7 +152,7 @@ def pack_skyline(items, width, max_axis):
     return right, int(heights.max()), positions
 
 
-def repack(atlas, artwork, source, out):
+def repack(atlas, artwork, source, out, *, revision):
     unique, frames, signatures = {}, {}, {}
     cell = atlas['meta']['frameSize']['w']
     for name in used_frames(atlas):
@@ -190,7 +190,7 @@ def repack(atlas, artwork, source, out):
         indexed_image(raster, source).save(path, optimize=True)
     else:
         raster.save(path, lossless=True, exact=True, quality=100, method=6)
-    atlas['meta'].update(artRevision='16.4', imageRevision=digest(path), size={'w': width, 'h': height},
+    atlas['meta'].update(artRevision=revision, imageRevision=digest(path), size={'w': width, 'h': height},
                          decodedBytes=width * height * 4, generatedFrameCount=len(frames),
                          packedPhysicalFrameCount=len(unique))
     write(out, atlas, compact=True)
@@ -226,8 +226,8 @@ def metrics(atlas, artwork, previous, baseline, modified):
     return {'preservedExposures': stable, 'clips': measure}
 
 
-def build(output):
-    spec = read(SPEC)
+def build(output, *, spec_path=SPEC, refine=revise_routes):
+    spec = read(spec_path)
     descriptor = read(ART / 'candidate.json')
     assert (spec['active'] is False and digest(ART / 'candidate.json') == spec['baselineDescriptorSha256']
             and descriptor['artRevision'] == '16.3')
@@ -256,8 +256,8 @@ def build(output):
             with Image.open(source.with_name(atlas['meta']['image'])) as original:
                 baseline = unpack(atlas, original.convert('RGBA'))
                 artwork = baseline.copy()
-                modified = revise_routes(atlas, artwork)
-                repack(atlas, artwork, original, target)
+                modified = refine(atlas, artwork)
+                repack(atlas, artwork, original, target, revision=spec['artRevision'])
             with Image.open(target.with_name(atlas['meta']['image'])) as raster:
                 decoded = unpack(atlas, raster.convert('RGBA'))
             for field in ('pivot', 'display', 'movement', 'render'):
@@ -280,7 +280,8 @@ def build(output):
             'decodedPoses': {direction: details['decodedPoses'] for direction, details
                              in profile_results['clips'][f'{group}:{state}'].items()},
         } for state, clip in atlas[group].items()}
-    data['provenance']['refinement'] = 'V16.3 decoded poses and deterministic single-silhouette in-betweens'
+    data['provenance']['refinement'] = spec.get(
+        'refinement', 'V16.3 decoded poses and deterministic single-silhouette in-betweens')
     write(animation, data, compact=True)
     qa = output / 'manifests/helia_qa_status_v16.json'
     data = read(qa)

@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { assetDecision } from './release_asset_policy.mjs';
 
-export function exportHeliaPagesPreview(project, output, refinement = false) {
+const refinementTools = { '16.4': 'build_helia_v164.py', '16.5': 'build_helia_v165.py' };
+
+export function exportHeliaPagesPreview(project, output, refinement) {
     const source = join(project, 'sources/helia-v16-rebuild');
     const descriptor = JSON.parse(readFileSync(join(source, 'candidate.json'), 'utf8'));
     if (descriptor.character !== 'helia' || descriptor.version !== 16
@@ -32,12 +34,13 @@ export function exportHeliaPagesPreview(project, output, refinement = false) {
 
     let artRevision = descriptor.artRevision;
     if (refinement) {
-        const candidate = mkdtempSync(join(tmpdir(), 'demian-helia-v164-'));
+        if (!Object.hasOwn(refinementTools, refinement)) throw new Error('Unsupported Helia preview revision.');
+        const candidate = mkdtempSync(join(tmpdir(), 'demian-helia-'));
         try {
-            execFileSync('python3', [join(project, 'tools/build_helia_v164.py'), '--out', candidate],
+            execFileSync('python3', [join(project, 'tools', refinementTools[refinement]), '--out', candidate],
                 { cwd: project, stdio: 'inherit' });
             for (const file of files) file.bytes = readFileSync(join(candidate, file.name));
-            artRevision = '16.4';
+            artRevision = refinement;
         } finally {
             rmSync(candidate, { recursive: true, force: true });
         }

@@ -1,0 +1,30 @@
+{
+  "character": "helia",
+  "artRevision": "16.5",
+  "active": false,
+  "baselineCommit": "3f8e77b7e5b85330c94068ab38cadb6dd0c3d729",
+  "baselineDescriptorSha256": "ecf506288c7f6a08e9cc5b4c550e6be0d23d99eb6742b8b84619e539463d9a9a",
+  "referenceAttachmentSha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+  "independentArtReview": "BLOCKED",
+  "physicalDeviceAcceptance": "NOT_TESTED",
+  "refinement": "V16.4 phase-aware routes, registered V16.3 artwork, and direction-specific sprint key geometry",
+  "sprint": {
+    "projection": {
+      "s": [0, 5],
+      "se": [6, 4],
+      "e": [0, 0],
+      "ne": [6, 2],
+      "n": [0, 3],
+      "nw": [-6, 2],
+      "w": [0, 0],
+      "sw": [-6, 4]
+    },
+    "halfCycle": [
+      {"exposure": 0, "pose": "contact", "pitch": 0.6, "compression": 0.2},
+      {"exposure": 2, "pose": "weight-acceptance", "pitch": 0.78, "compression": 1.0},
+      {"exposure": 4, "pose": "passing", "pitch": 0.92, "compression": 0.56},
+      {"exposure": 5, "pose": "push-off", "pitch": 1.0, "compression": 0.3},
+      {"exposure": 7, "pose": "reach", "pitch": 0.85, "compression": 0.0}
+    ]
+  }
+}

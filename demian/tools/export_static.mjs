@@ -22,9 +22,12 @@ if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_SHA !== version.
 }
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
-const heliaRefinement = process.argv.includes('--helia-v16-4-preview');
-if (heliaRefinement && arcadeApi) throw new Error('Helia 16.4 is restricted to local or practice preview bundles.');
-const heliaPreview = !arcadeApi && (heliaRefinement || process.argv.includes('--helia-preview'));
+const heliaRefinements = ['16.4', '16.5'].filter(revision =>
+    process.argv.includes(`--helia-v${revision.replace('.', '-')}-preview`));
+if (heliaRefinements.length > 1) throw new Error('Select one Helia practice revision.');
+const [heliaRefinement] = heliaRefinements;
+if (heliaRefinement && arcadeApi) throw new Error(`Helia ${heliaRefinement} requires a practice build without a ranked API.`);
+const heliaPreview = !arcadeApi && (Boolean(heliaRefinement) || process.argv.includes('--helia-preview'));
 const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
 const hannanehPreview = !arcadeApi && (heliaPreview || process.argv.includes('--hannaneh-preview'));
