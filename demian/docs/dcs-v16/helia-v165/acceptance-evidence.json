@@ -1,0 +1,141 @@
+{
+  "artRevision": "16.5",
+  "sourceCommit": "575ac15eab1b655931f1cc3a58698029ec6d7122",
+  "baselineCommit": "3f8e77b7e5b85330c94068ab38cadb6dd0c3d729",
+  "scope": "practice",
+  "nativeMasters": {
+    "turnaround-native.webp": "4ee4ca0dad46ed3c362b109cca1ce34475fb907211c3391333741eb4cb1cf6c6",
+    "face-native.webp": "ebf051ba04b296bb628e46aab6b7948b489ae5009154b4d17a3b1aeaa1c24f28"
+  },
+  "poseProvenance": {
+    "newAuthoredPoses": 0,
+    "baselineAuthoredPoses": 235,
+    "semanticPoseReview": "NOT_TESTED"
+  },
+  "runtimeContinuity": {
+    "testCases": 17,
+    "passed": 17,
+    "directionPhaseCases": 2688,
+    "gaitHandoffs": 768,
+    "brakingCases": 384,
+    "runnerSlideExits": 16
+  },
+  "fullRegression": {
+    "testCases": 1011,
+    "passed": 1011,
+    "runner": "npm run test:ci"
+  },
+  "preOptimizationAtlases": {
+    "runner": {
+      "cell": 96,
+      "decodedBytes": 4675528,
+      "v164DecodedBytes": 4675528,
+      "imageSha256": "d9e6649363b1044b7b7078b466b6a832bd3ac41b98b3bb57589565bf3e045b0c"
+    },
+    "compact": {
+      "cell": 55,
+      "decodedBytes": 4691440,
+      "v164DecodedBytes": 4577960,
+      "imageSha256": "0a4987f4f398670570126d8543a1090ec2547b73422cd0e8c7e5f52b1bfd6ece"
+    },
+    "desktop": {
+      "cell": 100,
+      "decodedBytes": 15415512,
+      "v164DecodedBytes": 15100404,
+      "imageSha256": "eb457b4df50e8ca440db15522ceced1e8143280e531a93a982b743bbaa08f994"
+    },
+    "detail": {
+      "cell": 128,
+      "decodedBytes": 24993056,
+      "v164DecodedBytes": 24453540,
+      "imageSha256": "f4f5ae9dba44152c689a88bd0f480c10cfabadd0d25f1d7e5ce122f736623424"
+    },
+    "lite": {
+      "cell": 49,
+      "decodedBytes": 3612280,
+      "v164DecodedBytes": 3512976,
+      "imageSha256": "d9381d389fa5463baa106a683d2f9069ebde9ce9dfa0967d683cb7d6590fdc2a"
+    },
+    "mobile": {
+      "cell": 104,
+      "decodedBytes": 16777216,
+      "v164DecodedBytes": 16359424,
+      "imageSha256": "bd08684654bd565836474e7059df94aac324754a963b0092ce223852dc3fb3ab"
+    },
+    "runtime": {
+      "cell": 88,
+      "decodedBytes": 12051928,
+      "v164DecodedBytes": 11768720,
+      "imageSha256": "90ce81ec8a6277b59e6c8f385df1382d6b9ea7045e55fb6a166a3cc22c9cae88"
+    }
+  },
+  "sprintRuntimeBoundsComparison": {
+    "previousRevision": "16.4",
+    "cell": 88,
+    "comparedExposures": 128,
+    "changedExposures": 90,
+    "maxGroundLineDeltaPx": 0,
+    "maxTopDeltaPx": 3
+  },
+  "dinoRunnerImageMatchesV164": true,
+  "browser": {
+    "version": "151.0.7922.34",
+    "physicalPhoneMeasured": false,
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 390,
+        "height": 844,
+        "selectedViaUi": true,
+        "selectionSurvivesReload": true,
+        "games": [
+          "open-world",
+          "dino-run",
+          "after-hours",
+          "cafe-rush",
+          "cafe-critters",
+          "coffee-crash",
+          "cafe-drift"
+        ],
+        "errors": [],
+        "failures": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "selectedViaUi": true,
+        "selectionSurvivesReload": true,
+        "games": [
+          "open-world",
+          "dino-run",
+          "after-hours",
+          "cafe-rush",
+          "cafe-critters",
+          "coffee-crash",
+          "cafe-drift"
+        ],
+        "errors": [],
+        "failures": []
+      }
+    ]
+  },
+  "pwa": {
+    "status": "passed",
+    "updates": [
+      {
+        "stage": "baseline",
+        "revision": "16.4"
+      },
+      {
+        "stage": "upgrade",
+        "revision": "16.5"
+      },
+      {
+        "stage": "rollback",
+        "revision": "16.4"
+      }
+    ]
+  },
+  "independentArtReview": "BLOCKED",
+  "physicalDeviceAcceptance": "NOT_TESTED"
+}
