@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 const project = resolve(import.meta.dirname, '..');
 const release = resolve(process.env.DEMIAN_QA_RELEASE_DIR ?? resolve(project, '_site'));
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/project-identity/browser'));
-const { chromium, webkit } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
+const { chromium, firefox, webkit } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const prefix = '/relocated/demian/';
 await mkdir(out, { recursive: true });
@@ -25,12 +25,14 @@ const server = createServer(async (request, response) => {
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 let browser;
 const engine = process.env.DEMIAN_QA_ENGINE ?? 'chromium';
-assert.ok(['chromium', 'webkit'].includes(engine));
+const browsers = { chromium, firefox, webkit };
+assert.ok(Object.hasOwn(browsers, engine));
 const report = { physicalPhoneMeasured: false, mode: `Headless ${engine}; emulated phone dimensions; software rendering`, engine, profiles: [] };
 try {
-    browser = await (engine === 'webkit' ? webkit : chromium).launch({ headless: true, ...(engine === 'chromium' ? { ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {}), args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] } : {}) });
+    browser = await browsers[engine].launch({ headless: true, ...(engine === 'chromium' ? { ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {}), args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] } : {}) });
     report.browser = browser.version();
     const base = `http://127.0.0.1:${server.address().port}${prefix}`;
+    const publicRelease = await (await fetch(`${base}release-version.json`)).json();
     const infoResponse = await fetch(`${base}game-info.json`);
     assert.equal(infoResponse.status, 200);
     const info = await infoResponse.json();
@@ -43,8 +45,8 @@ try {
     const text = await (await fetch(`${base}llms.txt`)).text();
     assert.ok(text.includes('Parsa Emami') && text.includes('https://www.linkedin.com/in/parsaaemm/'));
     assert.equal(/cost|estimate|5,000|10,000/i.test(text), false);
-    for (const [width, height] of [[320, 480], [320, 568], [360, 640], [360, 740], [375, 667], [390, 844], [393, 873], [430, 932], [667, 375], [844, 390], [768, 1024], [1440, 900]]) {
-        const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 1000, hasTouch: width < 1000 });
+    for (const [width, height] of [[320, 480], [320, 568], [360, 640], [360, 740], [375, 667], [390, 844], [393, 873], [430, 932], [667, 375], [844, 390], [768, 1024], [360, 800], [1280, 720], [1440, 900], [1920, 1080]]) {
+        const context = await browser.newContext({ viewport: { width, height }, isMobile: engine !== 'firefox' && width < 1000, hasTouch: width < 1000 });
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -57,7 +59,10 @@ try {
         assert.equal(/cost|estimate|5,000|10,000/i.test(JSON.stringify(schema)), false);
         assert.ok(schema.creator.sameAs.includes(info.creator.profiles.linkedin));
         assert.equal(Object.hasOwn(schema, 'offers'), false);
-        assert.equal(await page.locator('[data-creator-link]').innerText(), 'parsaaemm');
+        assert.equal(await page.locator('[data-creator-link]').innerText(), info.creator.displayName);
+        const version = page.locator('[data-public-game-version]');
+        assert.equal(await version.innerText(), 'v' + publicRelease.version);
+        assert.equal(await version.getAttribute('dir'), 'ltr');
         assert.equal(await page.locator('[data-project-about]').count(), 0);
         const menu = page.locator('[data-screen="cafe-menu"]');
         assert.equal(await menu.locator('.cafe-menu__eyebrow, .cafe-menu__lead').count(), 0);
@@ -87,8 +92,13 @@ try {
         assert.equal(await menu.locator('[data-lobby-active-avatar]').evaluate(el => getComputedStyle(el).animationName), 'none');
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         const geometry = await page.evaluate(() => {
-            const link = document.querySelector('[data-creator-link]').getBoundingClientRect();
+            const name = document.querySelector('[data-creator-link]');
+            const link = name.getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(name);
+            const creditText = text.getBoundingClientRect();
             const parent = document.querySelector('[data-project-credit]').getBoundingClientRect();
+            const version = document.querySelector('[data-public-game-version]').getBoundingClientRect();
             const screen = document.querySelector('[data-screen="cafe-menu"]');
             const frame = screen.getBoundingClientRect();
             const viewport = window.visualViewport;
@@ -110,14 +120,15 @@ try {
                 const hit = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
                 return hit !== element && !element.contains(hit);
             }).map(element => element.textContent.trim());
-            return { blocked, clipped, paired: Math.abs(reward.top - character.top) < 2 && (reward.right <= character.left + 1 || character.right <= reward.left + 1), creditFullyVisible: parent.bottom <= viewportBottom + 1, verticalOverflow: screen.scrollHeight > screen.clientHeight + 1,
+            return { blocked, clipped, paired: Math.abs(reward.top - character.top) < 2 && (reward.right <= character.left + 1 || character.right <= reward.left + 1), creditFullyVisible: parent.bottom <= viewportBottom + 1, versionBelowCredit: version.top >= creditText.bottom - 1 && version.bottom <= parent.bottom + 1 && version.height > 0, verticalOverflow: screen.scrollHeight > screen.clientHeight + 1,
                 centered: Math.abs(link.x + link.width / 2 - parent.x - parent.width / 2) < 2,
                 horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1 };
         });
         assert.deepEqual(geometry.clipped, [], 'Every menu control must be visible and at least 44px high at ' + width + 'x' + height);
         assert.deepEqual(geometry.blocked, [], 'Every welcome target must receive pointer input');
-        assert.equal(geometry.verticalOverflow, false, 'The welcome screen must fit without scrolling');
+        assert.equal(geometry.verticalOverflow, false, 'The welcome screen must fit without scrolling at ' + width + '×' + height);
         assert.equal(geometry.centered, true);
+        assert.equal(geometry.versionBelowCredit, true);
         assert.equal(geometry.paired, true, 'Rewards and character selection must share a row');
         assert.equal(geometry.creditFullyVisible, true, 'Creator credit must fit in visual viewport');
         assert.equal(geometry.horizontalOverflow, false);

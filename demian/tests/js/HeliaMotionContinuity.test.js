@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
 import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
-const candidateFile = name => new URL(`../../sources/helia-v16-rebuild/runtime/${name}`, import.meta.url);
+const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
+    ? resolve(process.env.DEMIAN_QA_HELIA_ASSETS, name) : new URL(`../../sources/helia-v16-rebuild/runtime/${name}`, import.meta.url);
 const world = JSON.parse(readFileSync(candidateFile('helia-atlas-v16-mobile.json')));
 const runner = JSON.parse(readFileSync(candidateFile('dino-run-v16/atlas.json')));
 const dt = 1 / 60;
@@ -76,17 +78,21 @@ test('Helia keeps stride phase over all 56 directed changes for each ground gait
         let count = 0;
         for (const from of directions) for (const to of directions) {
             if (from === to) continue;
-            const animator = start(world, gait);
-            animator.setDirection(from);
-            animator.locomotionPhase = .3125;
-            advance(animator, gait, 0);
-            animator.setDirection(to);
-            advance(animator, gait, 0);
-            assert.equal(animator.locomotionPhase, .3125, `${gait} ${from} → ${to}`);
-            assert.equal(animator.currentFrameName(), world.animations[gait].framesByDirection[to][5]);
-            count++;
+            const frames = world.animations[gait].framesByDirection[to];
+            for (const [index, frame] of frames.entries()) {
+                const phase = index / frames.length;
+                const animator = start(world, gait);
+                animator.setDirection(from);
+                animator.locomotionPhase = phase;
+                advance(animator, gait, 0);
+                animator.setDirection(to);
+                advance(animator, gait, 0);
+                assert.equal(animator.locomotionPhase, phase, `${gait} ${from} → ${to} at ${index}`);
+                assert.equal(animator.currentFrameName(), frame);
+                count++;
+            }
         }
-        assert.equal(count, 56);
+        assert.equal(count, 56 * world.animations[gait].frames.length);
     }
 });
 
@@ -247,4 +253,37 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
     advance(animator, 'idle');
     assert.equal(copy.currentFrameName(), animator.currentFrameName());
     assert.deepEqual(copy.spriteMotionTransition, animator.spriteMotionTransition);
+});
+
+if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia V16.4 braking starts on every actual gait frame and leaves the jump responsive', () => {
+    assert.equal(world.meta.artRevision, '16.4');
+    assert.equal(world.motion.phaseAwareGroundStops, true);
+    for (const gait of ['walk', 'run', 'sprint']) {
+        for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
+            for (const [index, name] of frames.entries()) {
+                const animator = start(world, gait);
+                animator.setDirection(direction);
+                animator.locomotionPhase = index / frames.length;
+                advance(animator, gait, 0);
+                advance(animator, 'idle');
+                assert.deepEqual(world.frames[animator.currentFrameName()], world.frames[name], `${gait}/${direction}/${index}`);
+                assert.equal(advance(animator, 'takeoff', dt, { jumpVelocity: 6 }), 'takeoff');
+                assert.equal(animator.spriteMotionTransition, null);
+            }
+        }
+    }
+});
+
+test('Helia has a slide exit from every visible slide pose in both runner directions', () => {
+    for (const [direction, frames] of Object.entries(runner.animations.slide.framesByDirection)) {
+        for (const [index, frame] of frames.entries()) {
+            const animator = start(runner, 'slide');
+            animator.setDirection(direction);
+            animator.seekLoop(index / frames.length);
+            assert.equal(animator.currentFrameName(), frame);
+            const clip = runner.motion.slideExitClips[index];
+            assert.equal(advance(animator, 'slide-exit', dt, { previousFrameIndex: index }), clip);
+            assert.deepEqual(runner.frames[animator.currentFrameName()], runner.frames[frame]);
+        }
+    }
 });

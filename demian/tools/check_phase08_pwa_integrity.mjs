@@ -15,6 +15,7 @@ const output=resolve(import.meta.dirname,'../docs/phase08-mobile/qa');
 mkdirSync(output,{recursive:true});
 const prefix='/relocated/demian/';
 const manifest=JSON.parse(await (await import('node:fs/promises')).readFile(resolve(root,'offline-packs.json'),'utf8'));
+const publicRelease=JSON.parse(await (await import('node:fs/promises')).readFile(resolve(root,'release-version.json'),'utf8'));
 const target=manifest.core.find(x=>x.sha256 && /assets\/characters\/.*-atlas-.*-lite\.json$/.test(x.path));
 assert.ok(target,'release did not contain a small hashed atlas manifest');
 let sabotage=false;
@@ -82,10 +83,14 @@ try{
     });
     assert.equal(afterGood.coreReady,true);
     assert.equal(afterGood.gameReady,true);
+    const lobbyVersion=await page.locator('[data-public-game-version]').textContent();
+    assert.equal(lobbyVersion,'v'+publicRelease.version);
     await context.setOffline(true);
     await page.reload({waitUntil:'domcontentloaded',timeout:60000});
     await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu',
         null,{timeout:90000});
+    assert.equal(await page.locator('[data-public-game-version]').textContent(),lobbyVersion);
+    report.offlinePublicVersion=lobbyVersion;
     await page.evaluate(()=>window.demianGameApplication.launchGame('dino-run',{seed:127}));
     await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='playing',
         null,{timeout:60000});
