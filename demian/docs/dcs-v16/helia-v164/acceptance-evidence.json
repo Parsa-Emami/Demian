@@ -1,0 +1,1547 @@
+{
+  "artRevision": "16.4",
+  "sourceCommit": "86f67fc14781deaa0c922b12596e9f5076033f3b",
+  "baselineCommit": "3f8e77b7e5b85330c94068ab38cadb6dd0c3d729",
+  "baselineArtRevision": "16.3",
+  "runtimeEnvironment": "Linux, Chromium 151 headless and phone emulation; atlas QA Python 3.12",
+  "reviewer": "Automated validation and implementation review. Independent human review pending.",
+  "status": "CANDIDATE",
+  "sourcePoseCounts": {
+    "newAuthoredPoses": 0,
+    "baselineAuthoredPoses": 235,
+    "semanticPoseReview": "NOT_TESTED"
+  },
+  "nativeMasterSha256": {
+    "turnaround-native.webp": "4ee4ca0dad46ed3c362b109cca1ce34475fb907211c3391333741eb4cb1cf6c6",
+    "face-native.webp": "ebf051ba04b296bb628e46aab6b7948b489ae5009154b4d17a3b1aeaa1c24f28"
+  },
+  "measurement": {
+    "runner": {
+      "cell": 96,
+      "decodedBytes": 4675528,
+      "baselineDecodedBytes": 4352760,
+      "imageSha256": "4e7625e14649dca92a87fa7bf640f885aa8c2ae798ad7daf6e9969ef4cdb53d7",
+      "preservedExposures": 567
+    },
+    "compact": {
+      "cell": 55,
+      "decodedBytes": 4577960,
+      "baselineDecodedBytes": 5004720,
+      "imageSha256": "4542c98651a7eb076b86a71410f37aead4b85ceec1ce8b19cac4f5fc7f63d8a2",
+      "preservedExposures": 3120
+    },
+    "desktop": {
+      "cell": 100,
+      "decodedBytes": 15100404,
+      "baselineDecodedBytes": 15184800,
+      "imageSha256": "ca784d9a92a1c7ace3866f1745704d05a3329cb49b30c6f4b2b4d70f21d8b6ad",
+      "preservedExposures": 3096
+    },
+    "detail": {
+      "cell": 128,
+      "decodedBytes": 24453540,
+      "baselineDecodedBytes": 24245456,
+      "imageSha256": "6e1cb1a4b609a018ed3ecb58a4018f2413ad79075069ff37b686495ed724570a",
+      "preservedExposures": 3096
+    },
+    "lite": {
+      "cell": 49,
+      "decodedBytes": 3512976,
+      "baselineDecodedBytes": 4027824,
+      "imageSha256": "d991c5b98d7f70181f9ab841da52919442853d635caa6971467bc5c14dfebaf5",
+      "preservedExposures": 3117
+    },
+    "mobile": {
+      "cell": 104,
+      "decodedBytes": 16359424,
+      "baselineDecodedBytes": 16359424,
+      "imageSha256": "33d14593e26265e96cadcc92eb859d743fde4ed2d1f05e8eebd39bba664aa006",
+      "preservedExposures": 3096
+    },
+    "runtime": {
+      "cell": 88,
+      "decodedBytes": 11768720,
+      "baselineDecodedBytes": 11976704,
+      "imageSha256": "1e75b55cffeca7b4acf8e581c709ce6bd66bb60f62eed64b8eda84e0a402949b",
+      "preservedExposures": 3096
+    }
+  },
+  "decodedPosesByClip": {
+    "worldTransitions": {
+      "run-to-sprint-b": {
+        "s": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 63.0
+        },
+        "sw": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 60.0
+        },
+        "w": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 59.0
+        },
+        "nw": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 61.5
+        },
+        "n": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 60.0
+        },
+        "ne": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 60.0
+        },
+        "e": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 60.0
+        },
+        "se": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 60.0
+        }
+      },
+      "walk-to-sprint-b": {
+        "s": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 63.0
+        },
+        "sw": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 61.0
+        },
+        "w": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 60.0
+        },
+        "nw": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.5
+        },
+        "n": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 60.0
+        },
+        "ne": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 59.5
+        },
+        "e": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 60.0
+        },
+        "se": {
+          "exposures": 6,
+          "decodedPoses": 6,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 61.5
+        }
+      },
+      "sprint-stop-b": {
+        "s": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 63.0
+        },
+        "sw": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 61.5
+        },
+        "w": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 60.0
+        },
+        "nw": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 62.0
+        },
+        "n": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 61.5
+        },
+        "ne": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 60.5
+        },
+        "e": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 60.5
+        },
+        "se": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 5,
+          "medianBodyHeightPx": 62.0
+        }
+      },
+      "turn": {
+        "s": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 64.0
+        },
+        "sw": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 62.0
+        },
+        "w": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 63.0
+        },
+        "nw": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 62.0
+        },
+        "n": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 62.0
+        },
+        "ne": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 62.0
+        },
+        "e": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 63.0
+        },
+        "se": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 63.5
+        }
+      },
+      "crawl": {
+        "s": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 38.0
+        },
+        "sw": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 37.5
+        },
+        "w": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 38.0
+        },
+        "nw": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 40.0
+        },
+        "n": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 42.0
+        },
+        "ne": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 41.5
+        },
+        "e": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 38.0
+        },
+        "se": {
+          "exposures": 4,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 37.5
+        }
+      },
+      "crawl-idle": {
+        "s": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 51
+        },
+        "sw": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 50
+        },
+        "w": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 50
+        },
+        "nw": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 49
+        },
+        "n": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 48
+        },
+        "ne": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 49
+        },
+        "e": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 50
+        },
+        "se": {
+          "exposures": 1,
+          "decodedPoses": 1,
+          "baselineDecodedPoses": 1,
+          "medianBodyHeightPx": 50
+        }
+      },
+      "slide": {
+        "s": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 54.5
+        },
+        "sw": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        },
+        "w": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        },
+        "nw": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 51.0
+        },
+        "n": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 48.5
+        },
+        "ne": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 51.0
+        },
+        "e": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        },
+        "se": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        }
+      },
+      "dodge": {
+        "s": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 54.5
+        },
+        "sw": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        },
+        "w": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        },
+        "nw": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 51.0
+        },
+        "n": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 48.5
+        },
+        "ne": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 51.0
+        },
+        "e": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        },
+        "se": {
+          "exposures": 4,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        }
+      },
+      "wave": {
+        "s": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 66.0
+        },
+        "sw": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 64.0
+        },
+        "w": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 63.0
+        },
+        "nw": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 62.0
+        },
+        "n": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 58.0
+        },
+        "ne": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 62.0
+        },
+        "e": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 63.0
+        },
+        "se": {
+          "exposures": 8,
+          "decodedPoses": 3,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 64.0
+        }
+      },
+      "celebrate": {
+        "s": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 65.0
+        },
+        "sw": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 63.0
+        },
+        "w": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "nw": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "n": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 57.5
+        },
+        "ne": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "e": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "se": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 63.0
+        }
+      },
+      "win": {
+        "s": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 65.0
+        },
+        "sw": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 63.0
+        },
+        "w": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "nw": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "n": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 57.5
+        },
+        "ne": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "e": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 62.0
+        },
+        "se": {
+          "exposures": 12,
+          "decodedPoses": 4,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 63.0
+        }
+      }
+    },
+    "runnerTransitions": {
+      "turn": {
+        "e": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 67.5
+        },
+        "w": {
+          "exposures": 6,
+          "decodedPoses": 5,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 66.5
+        }
+      },
+      "stumble": {
+        "e": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 60.0
+        },
+        "w": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 56.0
+        }
+      },
+      "recover": {
+        "e": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 57.0
+        },
+        "w": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 54.5
+        }
+      },
+      "obstacle-hit": {
+        "e": {
+          "exposures": 8,
+          "decodedPoses": 8,
+          "baselineDecodedPoses": 6,
+          "medianBodyHeightPx": 58.0
+        },
+        "w": {
+          "exposures": 8,
+          "decodedPoses": 7,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 53.0
+        }
+      },
+      "defeat": {
+        "e": {
+          "exposures": 12,
+          "decodedPoses": 12,
+          "baselineDecodedPoses": 4,
+          "medianBodyHeightPx": 57.0
+        },
+        "w": {
+          "exposures": 12,
+          "decodedPoses": 10,
+          "baselineDecodedPoses": 2,
+          "medianBodyHeightPx": 53.0
+        }
+      },
+      "record-break": {
+        "e": {
+          "exposures": 16,
+          "decodedPoses": 11,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 67.0
+        },
+        "w": {
+          "exposures": 16,
+          "decodedPoses": 11,
+          "baselineDecodedPoses": 3,
+          "medianBodyHeightPx": 67.0
+        }
+      }
+    }
+  },
+  "visualEvidence": "motion-comparison.webp",
+  "motionTests": {
+    "directionPhaseCombinations": 2688,
+    "gaitHandoffStarts": 768,
+    "brakingStarts": 384,
+    "runnerSlideExits": 16,
+    "fixedStepRenderRatesHz": [
+      30,
+      60,
+      120
+    ]
+  },
+  "requirements": [
+    {
+      "id": "MIG-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Auto-detect V14/V15/V16",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Direct V14→V16",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-03",
+      "applicability": "candidate scope requires review",
+      "expected": "Preserve original V14 assets",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Dedicated V14 legacy adapter",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-05",
+      "applicability": "candidate scope requires review",
+      "expected": "Three-version resolver",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Exact per-character rollback",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Manifest conversion",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Pivot and body-scale alignment",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-09",
+      "applicability": "candidate scope requires review",
+      "expected": "Frames/states/phase conversion",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Preserve ID and saved selection",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Simultaneous V14/V15/V16",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Cache and Service Worker migration",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-13",
+      "applicability": "candidate scope requires review",
+      "expected": "Six independent quality tests",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-14",
+      "applicability": "candidate scope requires review",
+      "expected": "V14/V15/V16 visual comparison",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-15",
+      "applicability": "candidate scope requires review",
+      "expected": "All-game regression",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-16",
+      "applicability": "candidate scope requires review",
+      "expected": "Competitive fairness",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-17",
+      "applicability": "candidate scope requires review",
+      "expected": "Gradual roster migration",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "MIG-18",
+      "applicability": "candidate scope requires review",
+      "expected": "Independent migration acceptance report",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Master Sprite dimensions: برای هر archetype/pack یک canvas source مشترک با width/height، logical pixel grid، body height، widest/extreme pose envelope، anchor و safe margin تعریف کن. ابتدا envelope همه ژست‌های لازم را اندازه بگیر. از profile بخش 55 استفاده کن؛ برای بال/شنل canvas را بزرگ کن نه بدن را کوچک. تمام frame source sizes و bounds با schema و contact sheet تایید شوند.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Pixel density: ثبت logical pixels per body-height و per world-unit، native artwork scale، export scale و DPR policy. پیکسل‌های منطقی در شیت ثابت، pixel clusters خوانا، بدون upscale مولد یا resampling متوالی. در کاهش اندازه، یک تبدیل از master و بازبینی face/detail در 1× و 2×. فریم‌های یک pack/variant از یک grid واحد؛ evidence از نمونه render واقعی.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-03",
+      "applicability": "candidate scope requires review",
+      "expected": "Outline: مرجع contour خارجی/داخلی را به‌صورت palette role و logical stroke width ثبت کن. برای سبک pixel art معمولی 1 logical px در contour ظریف، 2 در وزن‌های انتخابی نقطه شروع است نه الزام همه شخصیت‌ها. سایه و occlusion نباید contour مضاعف یا fringe ایجاد کند. در جهت‌ها و motion نمونه‌ها اندازه‌گیری و visual review کن.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Palette: color-role swatches در sRGB RGBA برای skin/hair/clothing/equipment/light/shadow/outline؛ تعداد رنگ واقعی و نسخه palette ثبت شود. بودجه اولیه پیشنهادی 24–64 رنگ opaque برای base body معمولی، بدون تحمیل به art تأییدشده؛ لایه‌های FX/companion جدا. رنگ قفل‌شده در ناحیه هم‌نور باید همان swatch یا shade مجاز باشد. تغییر palette نیازمند review. Quantization نباید هویت را حذف کند.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-05",
+      "applicability": "candidate scope requires review",
+      "expected": "Lighting: جهت نور در فضای scene/camera، ambient level، shadow/highlight ramps و قواعد mirror ثبت شوند. Default نور نرم بالا-چپ در view-space فقط اگر با مرجع و renderer سازگار است. Mirror نباید نور نامعتبر یا تجهیزات وارونه بسازد؛ روز/شب از scene lighting، نه تغییر هویت. مقایسه تمام نماها در زمینه روشن/تیره.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Face stability: ناحیه قابل مشاهده صورت با landmarks (eyes/eyebrow/nose/mouth/chin یا معادل anatomy) و palette، pose-matched reference و approved expression variants؛ فاصله landmark نرمال‌شده و تطابق swatch طبق QA-01. پلک زدن/بیان چهره یا occlusion طبیعی استثنا با evidence؛ تغییر ناخواسته شکل چهره صفر.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Hair stability: ثبت silhouette در هشت جهت، طول واقعی نسبت به head/neck/shoulder anchors، hairline/part، حجم، رنگ و motion envelope. برای secondary motion از طول مسیر strand/cluster و pose-aware mask استفاده کن، نه فقط bounding box. کوتاه/بلند شدن ناخواسته ممنوع؛ مقایسه overlay و review در run/jump/slide.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Clothing stability: garment ID، cut، neckline، sleeve hem نسبت به shoulder/elbow/wrist، pant hem، shoes، details، accessory sides و palette. در pose مشابه اندازه‌گیری و mask comparison؛ چین/occlusion مجاز، تغییر طول آستین یا تبدیل لباس ممنوع. نمونه‌های side/diagonal و high motion الزام‌آور.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-09",
+      "applicability": "candidate scope requires review",
+      "expected": "Head/body ratio: standing body height بدون بال/شنل/FX، head height/width، نسبت head/body و segment length را از reference معتبر archetype و identity خود شخصیت استخراج کن. برای انسان‌نما از canonicalRig واقعی V2 به عنوان reference نه anatomy اجباری استفاده کن. یک نسبت برای تمام جنسیت‌ها/تیپ‌ها تحمیل نشود؛ scale world طبق قرارداد رقابتی.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Body Landmark Tracking: stable root/pelvis/chest/head، joints/hand/foot، attachment points، confidence، visible/occluded flags، view و frame ID. Coordinates در untrimmed logical pixels و normalized space با origin مشخص. برای بدن غیرانسان‌نما landmark graph اختصاصی بخش 53. در occlusion مقدار نامعلوم ثبت کن، نه تخمین قطعی؛ کنترل طول segment و ground contact.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Identity regions: mask جداگانه face, hair, garment, skin, footwear, accessory و optional wing/cape/companion؛ label و anchor، allowed motion/deformation، palette roles، side asymmetry و visibility. Immutable Master + reference hashes؛ تغییر خارج از mask تاییدشده یا تغییر ناحیه قفل‌شده بدون review ممنوع.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ART-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Local defect repair: frame ID + defect mask + previous/next approved poses + master identity crop را ورودی repair قرار بده. فقط ناحیه لازم یا کل فریم در صورت ضرورت بازتولید شود؛ برای local repair پیکسل‌های opaque خارج mask و feather boundary تاییدشده باید unchanged باشند. Hash قبل/بعد و overlay، بازبینی دو همسایه و loop/transition؛ فریم پذیرفته‌شده دیگر بی‌دلیل بازتولید نشود.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Animation Duration: total durationMs = sum(frameDurationMs) برای یک cycle/one-shot؛ repeat/hold policy و simulation duration/ticks جدا. زمان physics موجود مبنا؛ clipهای آینده provisional تا تست. اندازه‌گیری playback و event timing.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Per-frame Duration: sequence of frame IDs + positive finite durationMs (یا rational/tick timebase)، total و cumulative boundaries؛ intentional hold explicit، بدون تکرار صوری تصویر. در render با delta time و event crossing درست، نه یک advance به ازای render frame؛ تست variable FPS و long-frame behavior.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-03",
+      "applicability": "candidate scope requires review",
+      "expected": "FPS Profile: nominal visual fps = 1000 × frame count / durationMs؛ variable frame duration allowed. Render 30/60/120 Hz یا refresh واقعی مستقل؛ effective presentation FPS و dropped visual frames ثبت شوند. نرخ V14/V15 را بدون کپی blind استخراج کن؛ QA timing parity.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Keyframes & breakdown: pose plan با contact, passing, compression, extension, flight, anticipation, impact, settle و سایر semantic events؛ key pose approval قبل از in-between. فریم‌ها بر مبنای action arcs و silhouette و anatomy. Storyboard و keyframe IDs ثبت شوند.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-05",
+      "applicability": "candidate scope requires review",
+      "expected": "In-between quality: review هر فریم و همسایه، no ghost limbs/face morph/disconnected limbs/texture shimmer. Motion continuity در playback و frame-step؛ interpolation provenance، repair یا redraw در صورت failure؛ authored poses را با generated count اشتباه نگیر.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Timing curves: normalized time 0..1، phase/position/easing curve و units؛ acceleration/deceleration و secondary motion متناسب. Physics path مستقل و authoritative؛ monotonic elapsed time، discontinuity فقط intentional impact/hold. curve samples در سرعت‌های مختلف تست شوند.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Transition matrix: from/to، trigger، guard، priority، source exit phase، target entry phase، min/max blend/transition duration، allowed cancel، event behavior، fallback. تمام edgeهای runtime و reachability/unknown-state tests؛ transition art در صورت نیاز تولید شود.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Loop Boundary: آخر→اول همان cycle phase و سرعت پیوسته؛ تکرار endpoint غیرضروری ممنوع. wrap displacement/contact/landmark/palette metrics طبق QA-06؛ سه تکرار playback حداقل برای review، بدون مکث/پرش ناخواسته.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-09",
+      "applicability": "candidate scope requires review",
+      "expected": "Directional phase synchronization: جهت‌های هم‌گام contact event و cycle phase مشترک؛ هنگام تغییر جهت progress و foot support حفظ شود، direction view صحیح و mirror مجاز. تست هشت جهت، تغییر سریع و جهت قطری.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Interrupt matrix: state priority و allowed interruption برای jump, slide, hit, knockdown, recovery, victory/defeat, pause/restart و سایر states واقعی؛ event idempotency، safe queue، no input lock/deadlock؛ interrupted one-shot به state معتبر بازگردد.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Motion retargeting: semantic poses و phase از rig/reference، بازتنظیم طول اندام/limb topology و attachments به identity مقصد؛ انتقال حرکت نه ظاهر یا texture شخصیت دیگر. برای بدن متفاوت re-author؛ comparison of contact, balance, silhouette.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "ANI-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Playback speed ranges: ثبت min/nominal/max multipliers، source speed units و gait distance، limits و fallback برای توقف یا سرعت خارج range؛ one-shot physics-synced جدا. تست کم/اسمی/زیاد و تغییر ناگهانی، بدون تغییر قوانین گیم‌پلی یا تغییر اندازه.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Face: mean visible landmark error / W ≤0.05 as initial screen; locked palette region matching ≥95% for comparable fully visible opaque pixels with permitted shade roles, report sample coverage. Review silhouette/eye/hairline/expression; zero unauthorized identity changes even if metric passes. No automated face recognition of real photo required; use sprite geometry and visual reference.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Body proportions: absolute relative difference of comparable segment lengths/head-to-body ratio ≤5% initial for pose-matched neutral/grounded frames, per landmark graph and confidence. Occluded landmarks N/A per frame with reason; review all required poses; intentional form change separate.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-03",
+      "applicability": "candidate scope requires review",
+      "expected": "Scale drift: abs(measured approved landmark scale / reference scale − 1) ≤0.03 initial for comparable pose; use robust multiple landmarks/median, no auto-resize masking. For animated perspective, calibrated expected scale per direction. Zero unauthorized body resizing; log max/p95 and worst frame IDs.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Pivot drift: distance between expected ground/root anchor and observed registered anchor / H ≤0.02 initial for grounded pose; also exact metadata pivot within one logical px rounding tolerance where conversion applies. Airborne state uses physics projected ground/root not moving foot; test trim/atlas transforms.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-05",
+      "applicability": "candidate scope requires review",
+      "expected": "Foot sliding: max cumulative planted-foot world displacement relative to intended stationary ground during contact divided by H ≤0.035 initial V2-derived target; measure root + local foot and direction/speed, exclude swing and deliberate skid/slide. Quadruped per contact, floating equivalent root/shadow stability.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Loop boundary: last→first transition compares expected next phase, normalized landmark displacement and velocity, palette and contact. Initial boundary displacement/velocity jump no greater than calibrated typical adjacent-frame maximum (also screen with V2 center/height ratio .12 where applicable); test repeated playback, no repeated endpoint or visible pop.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Transition: source exit/target entry expected root, body scale, facing, contact/phase and physics event alignment; initial unintentional root jump ≤0.02H and phase mismatch ≤0.10 cycle for same gait, timing error ≤1 simulation tick where physics-bound. Natural direction/pose change not rejected solely by silhouette. Review all required transition edges.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Limb integrity: expected topology/visible limb count, zero extra/missing visible limbs, disconnected joints or unintended ghosting. Use segmentation/connected components as hints only (occlusion can merge components); manual visual review and archetype graph mandatory.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-09",
+      "applicability": "candidate scope requires review",
+      "expected": "Identity drift: compare ART-06/07/08/11 regions, palette, garment topology, hair/hem length and side-specific features. Initial comparable landmark/hem length difference ≤5% after approved pose projection; zero unapproved changes, all flagged frames reviewed; no pixel similarity metric alone can accept.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Golden suite: approved reference hashes and golden frames/clips for each archetype/direction, base locomotion, run/jump/slide/land, combat if applicable, layers/variants and UI. Positive plus deliberate defects (face/hair/sleeve change, scale, missing limb/frame, pivot, broken alpha, stale atlas); ensure validator rejects critical defects.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Defect classification: frame/clip/game/variant/revision ID, type, severity, expected/actual, metrics, visual evidence, reproduction steps, cause, fix status and reviewer. Critical identity/anatomy/physics/runtime/required coverage/data integrity; high obvious visual/transition degradation; medium/minor cosmetic; severity may escalate based on impact.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Repair pipeline: quarantine defective frame/batch, reproduce, select local repair/regenerate/re-author, re-extract, revalidate same and dependent clips/variants/atlases, compare previous accepted hashes; retry budget GEN-09, no silent metric relaxation.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-13",
+      "applicability": "candidate scope requires review",
+      "expected": "Independent artistic review: separate reviewer or independent review pass with contact sheets and motion playback, reference/variant comparison, reviewer ID/date and evidence; self-review alone not an independent human approval. If required reviewer unavailable, record pending; integrate existing PRODUCTION_ART_GATE.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-14",
+      "applicability": "candidate scope requires review",
+      "expected": "Mandatory evidence: for each gate/requirement record command/tool/version, scope, input/output hashes, test fixture, threshold profile, actual measured value, status, reviewer/date, evidence path and exact release SHA. Missing evidence = NOT_TESTED/BLOCKED, not pass.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "QA-15",
+      "applicability": "candidate scope requires review",
+      "expected": "Acceptance rubric: weighted scoring per section 43 with explicit subcriteria below, zero critical defects, no missing required tests, 100% required coverage and actual art gate. ≥95/100 target only after all required categories assessed and gates passed. No fabricated score or exemption based on average.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Zero facial visual regression: inventory the original and all available approved V14/V15/V16 face assets, portraits, directions, runtime variants and clips. Select the strongest applicable accepted baseline per view/pose/variant with evidence and approval before generation; never use a known defective or merely newer face as the baseline. Candidate must be no worse in identity, readable detail, pixel craft, edge quality, temporal stability and intended expression at comparable render conditions. For new characters compare against the approved source/Master and accepted style exemplar; exemplar is not a substitute face. Missing legacy evidence is a blocker for a claim of legacy parity, not permission to invent it.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Create an immutable native-resolution Master Face with neutral close-up, full-head crop, approved expression set, face/hair masks, landmark coordinates, shade roles and provenance. Preserve source reference bytes and highest-quality accepted art, including editable layers where possible. Do not count AI enlargement, interpolation, sharpening or synthetic pixels as native detail. Master Face and full-body Master share identity revision and hashes; verify that both agree before animation.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-03",
+      "applicability": "candidate scope requires review",
+      "expected": "Author/approve all eight head directions with matched perspective, scale, light, asymmetry and expression; include dedicated runner/fighting side references if camera or pose differs. Preserve side-specific traits; no blind mirroring, flat face pasted on rotated heads, or invented facial details on the back view. Store visible feature flags, expected projection and approved anchor/pose references.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Preserve each visible identity feature separately: eye shape/spacing/iris where resolvable, brows, nose, mouth/lips, chin/jaw, cheek and skin shade structure, hairline and facial hair. Respect expression and occlusion, character-specific stylization and actual pixel grid. Compare equivalent poses using crop overlays and native-resolution contact sheets; zero unauthorized feature removal, malformed eyes/mouth or loss of a previously readable identity feature. Do not force detail that cannot exist at the approved logical grid; choose a compliant profile or block activation.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-05",
+      "applicability": "candidate scope requires review",
+      "expected": "Temporal identity lock: use approved face/head assets or pose-aware reference conditioning, anchor registration and local authoring/repair; keep head shape and scale consistent, respecting intended perspective and animation. Review every required visible frame and adjacent pairs, including loop endpoints and state/direction changes. Zero unintended face morph, wandering eyes, shifting mouth, hairstyle changes or texture swaps. No indiscriminate static face copy across incompatible poses or frozen expression where animation requires movement.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Define a measured face-detail floor for each applicable game × camera × direction × quality variant (Desktop, Mobile, Compact, Runtime, Lite, Detail), including logical native face width/height, independently resolvable feature clusters, feature visibility, effective displayed physical pixels/DPR and approved sampling. Freeze floors from the best comparable accepted runtime reference and Master-derived pilot renders before bulk generation; floors may not be weakened to pass a failing export. Cell dimensions alone are insufficient. Record minimum values, worst frame and render evidence.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Downsample once from approved Master or a deliberately authored variant derived from it, using calibrated pixel-grid sampling and approved palette/alpha. Inspect actual decoded atlases, trim offsets, filtering, DPR, zoom and screenshots; preserve readable identity clusters and avoid blur, halo, ringing, alias shimmer and aggressive quantization. A variant-specific hand-authored pixel correction is allowed only if identity, scale, pivot, motion mapping and provenance remain unchanged and review passes; no independent generative redesign. No runtime automatic per-frame resizing.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Use GEN-06 batches only when face cell detail passes; begin with small pilot batches, reduce to 1–4 cells or individual native-resolution poses as necessary. Increase native canvas/pixel budget or use local authoring when detail fails; split 24–32-frame cycles rather than sacrificing face pixels. Record chosen batch sizes and rejections; no duplicated filler frames or generation of an entire low-resolution mega-sheet to satisfy nominal counts.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-09",
+      "applicability": "candidate scope requires review",
+      "expected": "Prefer localized face/head repair with approved Master crop, pose reference, previous/next frame, defect mask and correct anchors. Preserve accepted opaque pixels outside the approved mask/boundary (ART-12); verify before/after pixel diff, mask, hashes and edge continuity. Revalidate neighboring frames, loops, every dependent export and relevant games. Never redraw a good body or another accepted face unnecessarily.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Produce matched before/after evidence for migration and repair: original, chosen accepted legacy/reference, candidate native crop, aligned equivalent view/pose, actual prior/candidate in-game renders at equal display conditions and synchronized playback. Include neutral, walk, run, jump, fall/land, slide/crouch, combat and other required states as applicable. Record exact asset and build hashes, device, variant, scale and comparison outcome. Do not compare a large candidate portrait with a tiny legacy gameplay sprite or treat unsupported old states as comparable.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Zero unintended blur, edge flicker, ghosting, pixel-cluster shimmer, palette pulsation, face jitter and texture bleeding. Measure on registered visible facial regions and actual rendered sequences, separating intended expression, head motion, camera movement, foreshortening and occlusion. Inspect native 1×/2× pixel-grid crops plus real gameplay display at target DPR and frame rates; record worst transitions and frame IDs.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Independent artistic review covers all applicable game renderers, directions, required states, six enabled variants, UI portraits, and desktop/physical mobile target profiles; review actual playback and frames, not just presentation art. Capture review scope, reviewer/date, per-feature fidelity judgments and issue evidence. An independent pass is not proof of independent human approval; where required approval/device unavailable, record BLOCKED/NOT_TESTED. Existing production art gate remains mandatory.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-13",
+      "applicability": "candidate scope requires review",
+      "expected": "Preserve immutable accepted legacy/source assets and last-known-good descriptors. Failed redesign, export, runtime test or unavailable evidence leaves the accepted active version untouched (or uses verified rollback); new unaccepted characters remain disabled. Never mix arbitrary incompatible face/body revisions, change competitive scale, or silently fall back to a visibly inferior pack. Any fallback must pass applicable compatibility and art gates.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-14",
+      "applicability": "candidate scope requires review",
+      "expected": "Non-waivable facial release gate: all applicable FACE IDs accepted, zero known facial defects/regressions, calibrated detail floors met, all required comparisons and approvals present, performance/physics/coverage and existing production gates passed. A 95/100 or 100/100 overall score, faster startup or larger frame count cannot override a face failure. Staging is allowed only inactive; activate or publish only after verified acceptance and SHA-specific CI under existing branch rules.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FACE-15",
+      "applicability": "candidate scope requires review",
+      "expected": "Dedicated regression suite and evidence in the existing execution plan/report (or versioned equivalent): test per-feature visibility/detail, registered landmarks, palette/alpha, local repair boundaries, sampling, effective face resolution, temporal motion, before/after legacy comparison, all applicable runtime variants and game paths. Use approved positive golden references and deliberately defective fixtures (blur, missing eye, malformed mouth, shifted feature, face shrink, incorrect mirror, color/texture flicker, lossy/low-res export, stale atlas). Demonstrate rejection of critical defects; store commands, profile/version, counts, measurements, evidence hashes, reviewer and exact candidate/release SHA. Automated checks complement, never replace, artistic review.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Master Face: preserve original and best comparable approved assets; author native detail, masks, expression references and per-view feature floors under FACE-01..06. Approve at native and actual gameplay scale before bulk generation. Record source/Master hashes, calibrated face dimensions and smallest readable feature clusters. Enlargement alone fails.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Eight-view turnaround N, NE, E, SE, S, SW, W, NW plus dedicated side views when needed. Author and approve matched orthographic views, landmark registration, light and asymmetry; all eight views required for eight-direction actors. Reject incorrect back/diagonal views, unauthorized mirror and identity drift. Store contact sheets and native crops.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-03",
+      "applicability": "candidate scope requires review",
+      "expected": "Walk: author contact, compression, passing, extension, push-off and both step halves in every required direction; target 12–16 meaningful poses per cycle, explicit timing and any deliberate holds. Validate gait-distance synchronization, limb integrity and planted-foot stability at min/nominal/max supported walking speeds. Retain frame provenance and measured QA-03..06 results for every direction.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Run/Sprint: distinct gait mechanics and authored progression; target 16–24 world poses and 24–32 runner poses per cycle. Do not pad with repeated images, reverse playback, or frame interpolation artifacts. Dedicated forward-facing runner side art: face and torso orientation agree with actual travel and side-view camera, including left/right where supported. Distinct sprint posture/stride, flight and contacts; log semantic and decoded-image distinctness separately.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-05",
+      "applicability": "candidate scope requires review",
+      "expected": "Jump/land: author anticipation, takeoff, rise, apex, fall, contact, compression and recovery for all eight supported world directions. Physics owns height, air time and landing; maintain native identity and world scale, no baked displacement or teleport. Test standing/running jumps, midair direction changes, early/late contact and low/high landing profiles where supported. Capture per-direction contact and event timing traces.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Direction changes: test all 56 ordered non-self direction transitions for each eight-direction locomotion state at representative phase bins (contact, passing, swing, opposite contact) plus rapid diagonal reversals and neutral/restart. Preserve normalized gait phase, intended foot support, root/anchor and facing. For airborne states exercise permitted transitions; document physically unsupported routes, not missing assets. Capture worst cases and QA-07 metrics.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Transition graph: execute idle→walk→run→sprint→jump→fall→land→run→stop→idle, run→slide→run, hit/recovery and actual game-specific interruption routes. Enumerate every reachable edge from runtime graph, test at phase boundaries and under repeated inputs; no skipped required event, deadlock, abrupt scale jump, pop or extra root motion. Validate held and rapid input, pause/resume and restart.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Matched comparison: original, strongest approved V14/V15/V16 reference and candidate at identical camera, world scale, pose, DPR, backdrop, sampling and playback rate. Capture before/after crops, contact sheets and synchronized clips; regressions in any visible identity feature, motion, or renderer block activation. New characters use approved Master and style exemplars. Archive legacy assets and tested rollback descriptor.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-09",
+      "applicability": "candidate scope requires review",
+      "expected": "External benchmark: use legally accessible footage or own captures for visual criteria only, not copyrighted sprite extraction or character copying. Compare Metal Slug (pixel clusters/readability), Street Fighter III: 3rd Strike or KOF XIII (pose/weight/impact), Dead Cells (transitions), Celeste (control/jump responsiveness), Hyper Light Drifter (directional readability). Record actual source URL, access date, comparison conditions, observable criterion, candidate result, reviewer and gap. Differences in art style or mechanics are not defects by themselves. No assertion of parity without comparative evidence.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Refresh-rate matrix: run actual fixed-step gameplay and render timing at 30/60/120 Hz or measured supported refresh, plus jittered frame intervals and a throttled/long-frame case. Record actual vs requested refresh, visual frame cadence, p50/p95/p99, dropped frames, simulation ticks and input-to-visible-response timing; compare against frozen device budgets. Emulated timing is not a physical 120 Hz result. No animation speed or gameplay outcome drift across rates.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Physical devices: Android Chrome and iPhone Safari/PWA on real hardware; record model, OS/browser, DPR, measured refresh, build SHA, graphics profile and thermal/network conditions. Exercise touch movement, direction, run, jump, land, slide, game switching, offline/cold/warm startup and cache update; capture actual screen recording and measurements. Browser emulation complements but never substitutes real hardware; unavailable physical tests remain BLOCKED/NOT_TESTED.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Six quality variants: compare native decoded frames and actual display at Desktop/Mobile/Compact/Runtime/Lite/Detail; no unauthorized face, costume, pivot, scale, timing or physics change. Use FACE-06 floors per game/view/profile; inspect worst frames, edge stability, DPR and sampling. If a cell is too small, re-author/pack/stream or approve a measured larger cell, not a lower floor.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-13",
+      "applicability": "candidate scope requires review",
+      "expected": "All-game compatibility: derive registry from exact candidate, test every selectable game and character-specific renderer, lobby portrait, selection, pause/restart, PWA offline/rollover, control and input paths. Exercise actual supported states, hitboxes, scoring, fairness, performance and asset URL/manifest integrity. Future combat assets are not shipped combat gameplay; never restore retired mechanics solely for this standard. Validate refreshed playable bundle against source and exact deployed revision.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-14",
+      "applicability": "candidate scope requires review",
+      "expected": "Independent art review: a reviewer other than the creator evaluates every applicable direction/state/variant and matched clips against predeclared FACE/ART/ANI/QA criteria, at native and gameplay scale. Record reviewer identity/role, date, candidate hashes, defects, decision and evidence. An automated or self review is not independent human acceptance. Re-review changed artifacts after repair.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "FA-15",
+      "applicability": "candidate scope requires review",
+      "expected": "Final production acceptance: 100% required coverage, all applicable 175 tracked requirements accepted, zero known critical/high visual or functional defects, all mandatory device/review and existing production-art gates passed, approved performance budgets, verified rollback, exact-SHA CI success. Target ≥95/100 per rubric; an aspirational 100/100 is never fabricated. Stage candidates disabled until acceptance; activate individually with stable slug and atomic source/playable/cache version. Verify main and deployed build separately; no unsupported claim of deployment.",
+      "actual": "Full independent production acceptance is pending.",
+      "status": "BLOCKED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-01",
+      "applicability": "candidate scope requires review",
+      "expected": "Pin Helia V16.3 or explicitly approved successor and record actual SHA, atlas/manifest/image hashes and scope. No arbitrary alternative motion baseline by gender.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-02",
+      "applicability": "candidate scope requires review",
+      "expected": "Complete identity-locked foundational rebuild for requested character; archive previous version and asset inventory, preserve slug, saved selection and rollback. Prove no unintended legacy asset appears in new candidate.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-03",
+      "applicability": "candidate scope requires review",
+      "expected": "Own Master Face, Master body and eight-view turnaround with documented natural size and asymmetry; no copied Helia body/face, no blind mirrors.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-04",
+      "applicability": "candidate scope requires review",
+      "expected": "Idle/breathing comparable to Helia, 8 distinct poses, stable head/body/ground and seamless handoff; prove on native atlas and rendered screen.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-05",
+      "applicability": "candidate scope requires review",
+      "expected": "Eight-direction Walk/Run/Sprint each at least 16 distinct decoded poses for comparable grounded humanoids, clear contact, passing, weight transfer, extension, opposing limbs and seamless loops; independently review each direction.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-06",
+      "applicability": "candidate scope requires review",
+      "expected": "Dedicated Dino Run side art; 32 distinct decoded poses per facing for Run and Sprint, right-facing player, clearly different gaits, no sideways/three-quarter substitution or anomalous stride.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-07",
+      "applicability": "candidate scope requires review",
+      "expected": "Phase-preserving gait and direction transitions, both support-foot paths where needed, no reset/pop, no input delay; test all 56 ordered direction changes separately for walk/run/sprint and rapid input sequences.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-08",
+      "applicability": "candidate scope requires review",
+      "expected": "Individually authored jump/slide style is allowed; phase-driven takeoff/apex/fall/landing, soft/hard/moving recovery and phase-aware slide exit must be continuous; verify silhouette bounds, actual obstacle clearance and no collision/scoring advantage.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-09",
+      "applicability": "candidate scope requires review",
+      "expected": "Stable untrimmed pivot, canonical body proportions, projected head/torso scale, ground contact and trim reconstruction; record measured drift for every applicable clip and direction. No depth scaling, per-frame stretch or size pumping.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-10",
+      "applicability": "candidate scope requires review",
+      "expected": "Six variants plus runner compare actual displayed pixels/DPR and FACE-06 detail floors against Helia and stronger target references; stable nearest sampling, true alpha, no blur or identity loss; record exact texture budgets and worst frames.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-11",
+      "applicability": "candidate scope requires review",
+      "expected": "Record authored keys, interpolation, mirrors, reused and held exposures separately; inspect all decoded frames for detached limbs, double outlines, temporal face morph and warped anatomy; no filler or blind optical flow.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-12",
+      "applicability": "candidate scope requires review",
+      "expected": "Preserve authoritative shared physics and input/scoring/collision rules. Test 30/60/120 Hz sampling, variable input, jump buffer, coyote/recovery and offline play; do not claim physical refresh tests from emulation.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-13",
+      "applicability": "candidate scope requires review",
+      "expected": "Selection hero and card meet SEL, same identity/art revision as gameplay, full silhouette and readable face; compare at narrow mobile/desktop widths, persisted selection and offline cache.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-14",
+      "applicability": "candidate scope requires review",
+      "expected": "Side-by-side Helia vs target evidence at matched game camera, pixel density, speed and profile, plus target vs own strongest prior version. Capture idle, every direction/gait, transition, jump, slide and relevant actions, normal-speed and frame-step; measurable pass thresholds frozen before production.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-15",
+      "applicability": "candidate scope requires review",
+      "expected": "Every selectable game/renderer, portrait-only and animated use accurately classified and tested; verify exact source, playable export, PWA rollover/rollback and deployment revision independently.",
+      "actual": "Partial software evidence may be present. The complete requirement has not been verified.",
+      "status": "NOT_TESTED",
+      "evidence": "README.fa.md"
+    },
+    {
+      "id": "HMF-16",
+      "applicability": "candidate scope requires review",
+      "expected": "No unconditional activation until all applicable HMF/HAP/SEL/FACE/FA and prior gates pass, independent art review and physical devices accepted, CI exact SHA green. Report blocked/not-tested evidence, preserve fallback, never weaken required checks.",
+      "actual": "Full independent production acceptance is pending.",
+      "status": "BLOCKED",
+      "evidence": "README.fa.md"
+    }
+  ]
+}
