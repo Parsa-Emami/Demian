@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'sources/darya-v16-1'
 DARYA = ROOT / 'public/assets/characters/darya'
 PISHI = ROOT / 'public/assets/companions/pishi-v16'
-ART_REVISION = '16.1'
-MANIFEST = 'manifests/character_manifest_v4-v16.1.json'
+ART_REVISION = '16.3'
+MANIFEST = f'manifests/character_manifest_v4-v{ART_REVISION}.json'
 VARIANTS = {'desktop': (110, 4096), 'mobile': (104, 2048), 'compact': (65, 2048),
             'runtime': (88, 2048), 'lite': (49, 2048), 'detail': (112, 4096), 'runner': (96, 2048)}
 PIVOT = {'x': .5, 'y': GROUND / CELL}
@@ -198,12 +198,12 @@ def pack_darya(world, side, master_portrait, pose_count):
         atlas['pivot'] = PIVOT
         atlas['render']['smoothSampling'] = False
         atlas['animations'] = compile_clips(runner_library if runner else world_library, base['animations'], runner=runner)
-        atlas['motion'].update(timingVersion='darya-dcs-v16.1', transitionClips={'run:sprint': 'run-to-sprint'} if runner else TRANSITIONS)
+        atlas['motion'].update(timingVersion=f'darya-dcs-v{ART_REVISION}', transitionClips={'run:sprint': 'run-to-sprint'} if runner else TRANSITIONS)
         if runner:
             atlas['render']['paceByTrackProfile'] = True
             atlas['motion'].update(slideExitClips=SLIDE_EXITS, runHandoffClips=['run-start', 'land', 'hard-landing', 'slide-exit'])
         else:
-            atlas['motion'].update(turnClip='turn', movingLandingClips={name: 'land-' + name for name in ('walk', 'run', 'sprint')})
+            atlas['motion'].update(phaseAwareGroundStops=True, turnClip='turn', movingLandingClips={name: 'land-' + name for name in ('walk', 'run', 'sprint')})
             atlas['sideViewAnimations'] = {name: {**atlas['animations'][name], 'framesByDirection': {
                 direction: atlas['animations'][name]['framesByDirection'][direction] for direction in SIDE}}
                 for name in base['sideViewAnimations']}
@@ -259,6 +259,8 @@ def seal(layout):
     write(DARYA / 'manifests' / animation, {
         'character_key': 'darya', 'pack_version': 16, 'art_revision': ART_REVISION,
         'method': 'Illustrated full-body keys with silhouette interpolation', 'root_motion': 'physics-authoritative',
+        'world_transition_foundation': {'character': 'helia', 'art_revision': '16.3',
+                                        'commit': '3f8e77b7e5b85330c94068ab38cadb6dd0c3d729'},
         'source_pose_counts': {name: len(sheet['boxes']) for name, sheet in layout['sheets'].items()},
         'mirrored_motion_directions': {'world': ['ne', 'e', 'se'], 'runner': ['w'], 'pishi': ['ne', 'e', 'se']},
         'world': '../darya-atlas-v16-mobile.json', 'runner': '../dino-run-v16/atlas.json', 'pivot': PIVOT,

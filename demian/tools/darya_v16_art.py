@@ -4,7 +4,7 @@ from statistics import median
 from PIL import Image, ImageOps
 
 from darya_v16_motion import CELL, DIRECTIONS, GROUND, HEIGHT, SIDE
-from helia_motion_art import PoseSpan, box, breathe, compress, grounded
+from helia_motion_art import PoseSpan, align_standing, box, breathe, compress, grounded, grounded_bridge, release_pose
 
 
 MIRRORS = {'se': 'sw', 'e': 'w', 'ne': 'nw'}
@@ -109,18 +109,23 @@ def runner_poses(poses, standing, walk, victory):
     return clips
 
 
-def world_transitions(idle, ready, gaits):
-    prepare = sample([idle, ready], 4)
-    starts = {'walk': 'start', 'run': 'run-start', 'sprint': 'sprint-start'}
-    stops = {'walk': 'stop', 'run': 'run-stop', 'sprint': 'sprint-stop'}
-    transitions = {starts[state]: [*prepare[:-1], *sample([ready, poses[0]], 3)]
-                   for state, poses in gaits.items()}
+def world_transitions(idle, walk, run, sprint):
+    ready = release_pose(idle, walk[3])
+    preparation = sample([idle, ready], 4)
+    clips = {}
+    for start, poses in (('start', walk), ('run-start', run), ('sprint-start', sprint)):
+        clips[start] = [*preparation[:-1], *sample([ready, poses[0]], 3)]
     for suffix, contact in (('', 0), ('-b', 8)):
-        for state, poses in gaits.items():
-            transitions[stops[state] + suffix] = [*sample([poses[contact], ready], 3), *prepare[-2::-1]]
-        for first, last in (('walk', 'run'), ('walk', 'sprint'), ('run', 'sprint')):
-            transitions[f'{first}-to-{last}{suffix}'] = sample([gaits[first][contact], gaits[last][contact]], 4)
-    return transitions
+        for stop, poses in (('stop', walk), ('run-stop', run)):
+            clips[stop + suffix] = [*sample([poses[contact], ready], 3), *preparation[-2::-1]]
+        run_stop = clips['run-stop' + suffix]
+        sprint_to_run = grounded_bridge(sprint[contact], run[contact], 4)
+        clips['sprint-stop' + suffix] = [sprint_to_run[0], sprint_to_run[2], *run_stop]
+        walk_to_run = grounded_bridge(walk[contact], run[contact], 4)
+        clips['walk-to-run' + suffix] = walk_to_run
+        clips['run-to-sprint' + suffix] = list(reversed(sprint_to_run))
+        clips['walk-to-sprint' + suffix] = [walk_to_run[0], walk_to_run[2], sprint_to_run[2], sprint_to_run[0]]
+    return clips
 
 
 def locomotion(sheets, layout):
@@ -139,13 +144,15 @@ def locomotion(sheets, layout):
         if direction in SIDE:
             local = running if direction == 'e' else [ImageOps.mirror(pose) for pose in running]
             runners[direction] = runner_poses(local, idle, walk, victory)
+        idle = align_standing(idle, walk[3])
         air = in_direction(rows['world-air'], direction)
-        clips = flight(normalize_row(air, reference=[air[0], air[1], air[4]], height=HEIGHT - 4), idle)
-        gaits = {'walk': walk, 'run': run, 'sprint': sprint}
-        clips.update(world_transitions(idle, ready, gaits))
-        landing = sample([clips['land'][0], crouch], 4)
-        for state, frames in gaits.items():
-            clips['land-' + state] = [*landing[:-1], *sample([crouch, frames[0]], 4)]
+        air_keys = normalize_row(air, reference=[air[0], air[1], air[4]], height=HEIGHT - 4)
+        air_keys[0] = grounded_bridge(idle, air_keys[0], 3)[1]
+        clips = flight(air_keys, idle)
+        clips.update(world_transitions(idle, walk, run, sprint))
+        landing = clips['land'][:4]
+        for state, frames in (('walk', walk), ('run', run), ('sprint', sprint)):
+            clips['land-' + state] = [*landing[:-1], *grounded_bridge(landing[-1], frames[0], 4)]
         greeting = sample([idle, ready, victory, idle], 8)
         clips.update({
             'idle': breathe(idle), 'walk': walk, 'run': run, 'sprint': sprint,

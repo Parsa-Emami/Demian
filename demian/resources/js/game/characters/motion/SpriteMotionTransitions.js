@@ -20,12 +20,33 @@ function turnSize(from, to) {
     return Math.min(steps, HEADINGS.length - steps);
 }
 
+function stoppingLead(animator, gait) {
+    if (animator.animationName !== gait) return null;
+    const count = animator.currentFrames().length;
+    const contacts = animator.animation.contactFrames;
+    if (contacts?.length !== 2 || contacts[0] !== 0 || contacts[1] !== count / 2) return null;
+    const start = animator.frameIndex;
+    const contact = start === 0 || start > contacts[1] ? 0 : contacts[1];
+    const distance = (contact - start + count) % count;
+    return { start, count, phase: contact / count, duration: distance / 60, elapsed: 0 };
+}
+
+function advanceStoppingLead(animator, gait, lead, deltaTime) {
+    const frame = lead.start + Math.floor(lead.elapsed * 60 + 1e-8);
+    animator.play(gait);
+    const phase = (frame % lead.count) / lead.count;
+    animator.seekLoop(phase);
+    animator.locomotionPhase = phase;
+    lead.elapsed = Math.min(lead.duration, lead.elapsed + deltaTime);
+}
+
 function startTransition(animator, from, to, previousHeading, movementSpeed, previousFrameIndex) {
     const motion = animator.atlas?.motion;
     const routes = motion.transitionClips;
     const previousGait = GAITS.has(from);
     const nextGait = GAITS.has(to);
-    const phase = previousGait ? contactPhase(animator.locomotionPhase) : 0;
+    const lead = motion.phaseAwareGroundStops && previousGait && to === 'idle' ? stoppingLead(animator, from) : null;
+    const phase = lead?.phase ?? (previousGait ? contactPhase(animator.locomotionPhase) : 0);
     const forward = routes[`${from}:${to}`];
     const reverse = !forward && previousGait && nextGait && routes[`${to}:${from}`];
     let clip = forward || reverse;
@@ -44,7 +65,8 @@ function startTransition(animator, from, to, previousHeading, movementSpeed, pre
         targetPhase = null;
     }
     if (!clip || !animator.animations[clip]) return null;
-    return { from, to, clip, reverse: Boolean(reverse), phase, targetPhase, elapsed: 0, duration: animator.duration(clip) };
+    return { from, to, clip, reverse: Boolean(reverse), phase, targetPhase, elapsed: 0,
+        duration: animator.duration(clip), ...(lead ? { lead } : {}) };
 }
 
 export function advanceSpriteMotionTransition(animator, state, deltaTime, movementSpeed, previousFrameIndex) {
@@ -58,9 +80,16 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
     let active = animator.spriteMotionTransition;
     const nextGait = GAITS.has(to);
     if (active && to !== active.to) {
-        if (to === active.from && (nextGait || to === 'idle')) {
+        if (active.lead && active.lead.elapsed < active.lead.duration - 1e-8) {
+            if (to === active.from) {
+                animator.spriteMotionTransition = null;
+                return true;
+            }
+            active = null;
+        } else if (to === active.from && (nextGait || to === 'idle')) {
+            const elapsed = active.sampledElapsed ?? active.elapsed;
             active = { ...active, from: active.to, to, reverse: !active.reverse,
-                elapsed: active.duration - active.elapsed, targetPhase: nextGait ? active.phase : null };
+                elapsed: active.duration - elapsed, targetPhase: nextGait ? active.phase : null };
         } else if (!(nextGait && (active.from === 'idle' || active.to === 'slide-exit'))) {
             active = null;
         }
@@ -81,9 +110,16 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
         return false;
     }
 
+    const dt = Math.max(0, Math.min(.25, deltaTime));
+    if (active.lead && active.lead.elapsed < active.lead.duration - 1e-8) {
+        advanceStoppingLead(animator, active.from, active.lead, dt);
+        return true;
+    }
+
     if (animator.requestedAnimationName !== active.clip) animator.play(active.clip);
     animator.setPlaybackRate(1);
     animator.seek(active.reverse ? 1 - active.elapsed / active.duration : active.elapsed / active.duration);
+    if (motion.phaseAwareGroundStops) active.sampledElapsed = active.elapsed;
     if (active.elapsed >= active.duration) {
         if (active.targetPhase !== null) {
             animator.locomotionPhase = Math.floor(animator.locomotionPhase) + active.targetPhase;
@@ -91,7 +127,7 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
         animator.presentedMotionState = active.to;
         animator.spriteMotionTransition = null;
     } else {
-        active.elapsed = Math.min(active.duration, active.elapsed + Math.max(0, Math.min(.25, deltaTime)));
+        active.elapsed = Math.min(active.duration, active.elapsed + dt);
     }
     return true;
 }

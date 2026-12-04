@@ -94,8 +94,9 @@ export function assetDecision(relativeAssetPath, {
     if (path === 'characters/darya/manifests/character_manifest_v4-v16.json') {
         return { keep: false, reason: 'archived-combat-reference' };
     }
-    if (path === 'characters/' + DARYA_PREVIEW_MANIFEST && !daryaPreview) {
-        return { keep: false, reason: 'candidate-manifest' };
+    if (/^characters\/darya\/manifests\/character_manifest_v4-v16\.\d+\.json$/.test(path)
+        && (!daryaPreview || path !== 'characters/' + DARYA_PREVIEW_MANIFEST)) {
+        return { keep: false, reason: 'inactive-character-candidate' };
     }
     if (path === DARYA_SELECTION_PORTRAIT.slice('assets/'.length)) {
         return daryaPreview ? { keep: true, reason: 'selection-portrait' } : { keep: false, reason: 'inactive-character-candidate' };

@@ -220,7 +220,10 @@ export default class FrameAnimator {
             this.presentedMotionState = previous.presentedMotionState;
             this.motionHeading = previous.motionHeading;
             const transition = previous.spriteMotionTransition;
-            if (transition && this.animations[transition.clip]) this.spriteMotionTransition = { ...transition };
+            if (transition && this.animations[transition.clip]) {
+                const { lead } = transition;
+                this.spriteMotionTransition = { ...transition, ...(lead ? { lead: { ...lead } } : {}) };
+            }
         }
         if (this.masterMotion && previous.masterMotion?.definition.slug === this.masterMotion.definition.slug) {
             this.masterMotion.adoptFrom(previous.masterMotion);
