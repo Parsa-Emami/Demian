@@ -50,6 +50,7 @@ test('Helia starts moving with a bridge and a second gait change waits for its e
 test('Helia selects the matching contact on gait changes and plays the same arc backward on deceleration', () => {
     const animator = start(world, 'run');
     animator.locomotionPhase = .5;
+    advance(animator, 'run', 0);
     assert.equal(advance(animator, 'sprint'), 'run-to-sprint-b');
     assert.equal(animator.frameIndex, 0);
     finishTransition(animator, 'sprint');
@@ -113,6 +114,7 @@ test('Helia stays on the right-facing runner atlas through slide, recovery and s
 test('Helia picks the same contact after a quality change during a bridge', () => {
     const before = start(world, 'run');
     before.locomotionPhase = .5;
+    advance(before, 'run', 0);
     advance(before, 'sprint');
     advance(before, 'sprint');
     const lite = JSON.parse(readFileSync(candidateFile('helia-atlas-v16-lite.json')));
@@ -284,6 +286,27 @@ test('Helia has a slide exit from every visible slide pose in both runner direct
             const clip = runner.motion.slideExitClips[index];
             assert.equal(advance(animator, 'slide-exit', dt, { previousFrameIndex: index }), clip);
             assert.deepEqual(runner.frames[animator.currentFrameName()], runner.frames[frame]);
+        }
+    }
+});
+
+if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia starts each gait handoff from the currently displayed stride pose', () => {
+    assert.equal(world.motion.phaseAwareGaitTransitions, true);
+    for (const before of ['walk', 'run', 'sprint']) {
+        for (const [direction, frames] of Object.entries(world.animations[before].framesByDirection)) {
+            for (const after of ['walk', 'run', 'sprint'].filter(state => state !== before)) {
+                for (const [index, frame] of frames.entries()) {
+                    const animator = start(world, before);
+                    animator.setDirection(direction);
+                    animator.locomotionPhase = index / frames.length;
+                    advance(animator, before, 0);
+                    advance(animator, after);
+                    assert.deepEqual(world.frames[animator.currentFrameName()], world.frames[frame],
+                        `${before} → ${after}/${direction}/${index}`);
+                    finishTransition(animator, after);
+                    assert.equal(animator.animationName, after);
+                }
+            }
         }
     }
 });

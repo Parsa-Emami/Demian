@@ -77,6 +77,7 @@ def revise_routes(atlas, artwork):
         return modified
 
     atlas['motion']['phaseAwareGroundStops'] = True
+    atlas['motion']['phaseAwareGaitTransitions'] = True
     lower = {state: {} for state in ('run-to-sprint-b', 'walk-to-sprint-b', 'sprint-stop-b',
                                     'turn')}
     for direction in directions:
@@ -268,10 +269,17 @@ def build(output):
             target.write_bytes(source.read_bytes())
     animation = output / 'manifests/helia_animation_manifest_v16.json'
     data = read(animation)
-    data['clips'] = {variant: {name: rows for name, rows in results[profile]['clips'].items()
-                             if name.startswith(prefix)} for variant, profile, prefix in (
-        ('world', 'mobile', 'animations:'), ('sideView', 'mobile', 'sideViewAnimations:'),
-        ('runner', 'runner', 'animations:'))}
+    for variant, profile, group in (('world', 'mobile', 'animations'),
+                                    ('sideView', 'mobile', 'sideViewAnimations'),
+                                    ('runner', 'runner', 'animations')):
+        profile_results = results[profile]
+        atlas = read(output / profile_results['atlas'])
+        data['clips'][variant] = {state: {
+            'exposures': len(clip['frames']),
+            'durationMs': round(1000 * len(clip['frames']) / clip['fps'], 4),
+            'decodedPoses': {direction: details['decodedPoses'] for direction, details
+                             in profile_results['clips'][f'{group}:{state}'].items()},
+        } for state, clip in atlas[group].items()}
     data['provenance']['refinement'] = 'V16.3 decoded poses and deterministic single-silhouette in-betweens'
     write(animation, data, compact=True)
     qa = output / 'manifests/helia_qa_status_v16.json'

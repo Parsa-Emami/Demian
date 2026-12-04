@@ -261,6 +261,14 @@ jobs:
           DEMIAN_STATIC_RELEASE_DIR="$RUNNER_TEMP/helia-v164" npm run validate:static-assets
           DEMIAN_QA_HELIA_ASSETS="$RUNNER_TEMP/helia-v164/assets/characters/helia" node --test tests/js/HeliaMotionContinuity.test.js
           DEMIAN_QA_SITE="$RUNNER_TEMP/helia-v164" DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-v164-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-v164-qa/screenshots" npm run test:helia:browser
+          tar -czf "$RUNNER_TEMP/demian-helia-v164-practice.tar.gz" -C "$RUNNER_TEMP/helia-v164" .
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: helia-v164-practice-${{ github.sha }}
+          path: ${{ runner.temp }}/demian-helia-v164-practice.tar.gz
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'
         with:

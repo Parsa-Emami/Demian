@@ -45,7 +45,9 @@ function startTransition(animator, from, to, previousHeading, movementSpeed, pre
     const routes = motion.transitionClips;
     const previousGait = GAITS.has(from);
     const nextGait = GAITS.has(to);
-    const lead = motion.phaseAwareGroundStops && previousGait && to === 'idle' ? stoppingLead(animator, from) : null;
+    const followDisplayedStride = previousGait && (to === 'idle' ? motion.phaseAwareGroundStops
+        : nextGait && from !== to && motion.phaseAwareGaitTransitions);
+    const lead = followDisplayedStride ? stoppingLead(animator, from) : null;
     const phase = lead?.phase ?? (previousGait ? contactPhase(animator.locomotionPhase) : 0);
     const forward = routes[`${from}:${to}`];
     const reverse = !forward && previousGait && nextGait && routes[`${to}:${from}`];
