@@ -11,7 +11,7 @@ assert.ok(['helia', 'arsal', 'darya'].includes(character));
 const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
-const worldMotion = character === 'darya' && process.argv.includes('--world-motion');
+const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
     const html = await readFile(resolve(site, 'index.html'), 'utf8');
@@ -76,7 +76,7 @@ try {
         });
         assert.equal(snapshot.slug, character);
         assert.equal(snapshot.imageRevision, snapshot.spriteRevision);
-        const file = `assets/characters/darya/darya-atlas-v16-${snapshot.variant}.json`;
+        const file = `assets/characters/${character}/${character}-atlas-v16-${snapshot.variant}.json`;
         const atlas = JSON.parse(await readFile(resolve(site, file), 'utf8'));
         assert.equal(snapshot.imageRevision, atlas.meta.imageRevision);
         assert.equal(snapshot.artRevision, expected);

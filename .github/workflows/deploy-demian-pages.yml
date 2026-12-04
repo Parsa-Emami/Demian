@@ -21,6 +21,7 @@ jobs:
     outputs:
       welcome-release: ${{ steps.welcome_release.outputs.release }}
       public-version: ${{ steps.welcome_release.outputs.version }}
+      helia-art-revision: ${{ steps.welcome_release.outputs.helia }}
     defaults:
       run:
         working-directory: demian
@@ -37,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow
+      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
       - run: npm ci
       - run: npm run validate:skills
       - run: npm run validate:motion
@@ -83,7 +84,7 @@ jobs:
           jq -e '.jobs | any(.name == "protected-review" and .conclusion == "success")' <<< "$jobs" >/dev/null
           echo "Phase 11 protected same-SHA review verified; ranked frontend build authorized by repository owner."
       - name: Build static release (API opt-in only after provisioning)
-        run: npm run build:static -- --helia-preview
+        run: npm run build:static -- ${{ (github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true') && '--helia-v16-5-preview' || '' }}
         env:
           DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
           # Set only after domain DNS and GitHub Pages verification.
@@ -101,6 +102,7 @@ jobs:
                 { html: read("index.html"), releaseId, sourceCommit: process.env.GITHUB_SHA });
             console.log("release=" + releaseId);
             console.log("version=" + result.version);
+            console.log("helia=" + result.characterRevisions.helia);
           ' >> "$GITHUB_OUTPUT"
       - name: Validate optimized production assets
         run: npm run validate:static-assets
@@ -253,14 +255,21 @@ jobs:
         env:
           DEMIAN_QA_SITE: _site
           DEMIAN_QA_REPORT_DIR: storage/app/qa/helia-pages
+      - name: Helia V16.5 phase-aware motion in the exact Pages build
+        if: github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true'
+        run: |
+          test "${EXPECTED_HELIA}" = 16.5
+          DEMIAN_QA_HELIA_ASSETS=_site/assets/characters/helia node --test tests/js/HeliaMotionContinuity.test.js
+        env:
+          EXPECTED_HELIA: ${{ steps.welcome_release.outputs.helia }}
       - name: Build and verify the Helia V16.4 practice candidate
         if: github.event_name == 'pull_request'
         run: |
-          pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
           node tools/export_static.mjs --helia-v16-4-preview --out="$RUNNER_TEMP/helia-v164"
           DEMIAN_STATIC_RELEASE_DIR="$RUNNER_TEMP/helia-v164" npm run validate:static-assets
           DEMIAN_QA_HELIA_ASSETS="$RUNNER_TEMP/helia-v164/assets/characters/helia" node --test tests/js/HeliaMotionContinuity.test.js
           DEMIAN_QA_SITE="$RUNNER_TEMP/helia-v164" DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-v164-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-v164-qa/screenshots" npm run test:helia:browser
+          DEMIAN_QA_BASE_SITE="$RUNNER_TEMP/helia-v164" DEMIAN_QA_SITE=_site DEMIAN_QA_ROLLOVER_REPORT="$RUNNER_TEMP/helia-v164-qa/rollover-v165.json" node tools/check_helia_v16_rollover.mjs helia --world-motion
           tar -czf "$RUNNER_TEMP/demian-helia-v164-practice.tar.gz" -C "$RUNNER_TEMP/helia-v164" .
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
@@ -459,19 +468,23 @@ jobs:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_RELEASE: ${{ needs.build.outputs.welcome-release }}
           EXPECTED_VERSION: ${{ needs.build.outputs.public-version }}
+          EXPECTED_HELIA: ${{ needs.build.outputs.helia-art-revision }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$EXPECTED_RELEASE" =~ ^[a-f0-9]{16}$ ]]
           [[ "$EXPECTED_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$EXPECTED_HELIA" =~ ^16\.[0-9]+$ ]]
           base="${PAGE_URL%/}/"
           for attempt in $(seq 1 12); do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-public.html &&
                grep -Fq 'data-welcome-design="demian-game-room"' /tmp/demian-public.html &&
                grep -Fq "<bdi data-public-game-version dir=\"ltr\">v${EXPECTED_VERSION}</bdi>" /tmp/demian-public.html &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}release-version.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-release.json &&
-               jq -e --arg sha "$GITHUB_SHA" --arg version "$EXPECTED_VERSION" --arg release "$EXPECTED_RELEASE" \
-                 '.sourceCommit == $sha and .version == $version and .releaseId == $release and .releaseStatus == "built"' /tmp/demian-release.json >/dev/null &&
+               jq -e --arg sha "$GITHUB_SHA" --arg version "$EXPECTED_VERSION" --arg release "$EXPECTED_RELEASE" --arg helia "$EXPECTED_HELIA" \
+                 '.sourceCommit == $sha and .version == $version and .releaseId == $release and .releaseStatus == "built" and .characterRevisions.helia == $helia' /tmp/demian-release.json >/dev/null &&
+               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}assets/characters/helia/helia-atlas-v16-runtime.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/helia-atlas.json &&
+               jq -e --arg helia "$EXPECTED_HELIA" '.meta.artRevision == $helia' /tmp/helia-atlas.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}offline-packs.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-packs.json &&
                jq -e --arg release "$EXPECTED_RELEASE" '.release == $release' /tmp/demian-packs.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}service-worker.js?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-worker.js &&

@@ -416,7 +416,7 @@ try {
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
         let worldMotionContinuity;
-        if (['16.3', '16.4'].includes(candidateRevision) || daryaCandidate) {
+        if (['16.3', '16.4', '16.5'].includes(candidateRevision) || daryaCandidate) {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
             await page.keyboard.down('d');
