@@ -1,0 +1,103 @@
+{
+  "character": "helia",
+  "proposedLabel": "Helia V16.6 Final",
+  "stage": "pilot-studies",
+  "baselineRevision": "16.6",
+  "artRevision": null,
+  "runtimePackBuilt": false,
+  "source": "ImageGen using the checked-in Helia native turnaround as identity input",
+  "turnaroundSha256": "4ee4ca0dad46ed3c362b109cca1ce34475fb907211c3391333741eb4cb1cf6c6",
+  "faceSha256": "ebf051ba04b296bb628e46aab6b7948b489ae5009154b4d17a3b1aeaa1c24f28",
+  "rasterExport": "One nearest-neighbor factor of 1/3 for each complete grid. Lossless RGBA WebP. No per-frame registration.",
+  "studies": {
+    "open-world-front-diagonal": {
+      "path": "open-world-front-diagonal.webp",
+      "sha256": "e21e60fba0f2d3c488f7799493c5102cb86026ec8df525b46f5540b1c3f657d7",
+      "sourcePngSha256": "d7aa22152a65db98d397c76a88c13914c87e20c3288a85355b51096a0f9bf820",
+      "sourceSize": [
+        1774,
+        887
+      ],
+      "storedSize": [
+        591,
+        295
+      ],
+      "grid": [
+        5,
+        2
+      ],
+      "directions": [
+        "s",
+        "se"
+      ],
+      "poses": [
+        "idle",
+        "walk-contact",
+        "run-weight-transfer",
+        "sprint-push-off",
+        "brake"
+      ],
+      "stage": "unregistered-draft"
+    },
+    "runner-right": {
+      "path": "runner-right.webp",
+      "sha256": "4e1a5daa097d405bc7c945a2f5b4433a3ca507c1a5f1e428e05642ca0c180475",
+      "sourcePngSha256": "94eb0b2cfcb34a4dfabadde9c46f0d2b71eeb842c32f454951eb61e32fd76429",
+      "sourceSize": [
+        1774,
+        887
+      ],
+      "storedSize": [
+        591,
+        295
+      ],
+      "grid": [
+        4,
+        2
+      ],
+      "directions": [
+        "e"
+      ],
+      "poses": [
+        "run-contact",
+        "run-pass",
+        "jump-push-off",
+        "jump-apex",
+        "fall",
+        "land",
+        "slide",
+        "recover"
+      ],
+      "stage": "unregistered-draft"
+    },
+    "open-world-rear-diagonal": {
+      "path": "open-world-rear-diagonal.webp",
+      "sha256": "63e2c041b3cd208061987f5045d8972b14740e700e6af9a080e2dbcee3e1e5a5",
+      "sourcePngSha256": "4146bc08c0d53be684b6082c0248c7f6fe7bb51db89fdfd80f20f480dee86b86",
+      "sourceSize": [
+        2172,
+        724
+      ],
+      "storedSize": [
+        724,
+        241
+      ],
+      "grid": [
+        4,
+        1
+      ],
+      "directions": [
+        "ne"
+      ],
+      "poses": [
+        "turn",
+        "dodge-load",
+        "dodge-extension",
+        "brake-recovery"
+      ],
+      "stage": "unregistered-draft"
+    }
+  },
+  "artReview": "BLOCKED",
+  "physicalDeviceAcceptance": "NOT_TESTED"
+}

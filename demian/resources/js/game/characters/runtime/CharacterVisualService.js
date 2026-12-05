@@ -2,6 +2,7 @@ import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
 import {
     BUILTIN_CHARACTER_SLUGS,
+    assertPlayableHumanAtlas,
     DEFAULT_ACTIVE_SLUG,
     builtinCharacterAssetPair,
     dinoRunCharacterFiles, isDaryaArtPreview,
@@ -9,6 +10,7 @@ import {
     characterSpriteRevisionUrl,
     resolveCharacterAssetUrl,
 } from '../CharacterVisualContract.js';
+import { characterManifestEntry } from '../manifests/CharacterManifestRegistry.js';
 import { orderedSpriteVariants, characterRuntimeVariants, CHARACTER_ASSET_TIMEOUT_MS } from './CharacterRuntimePolicy.js';
 import {
     SpriteLoadGate, spriteCacheBudgetBytes, cachedSpriteBytes, trimSpriteCache,
@@ -129,8 +131,10 @@ export default class CharacterVisualService {
         // variants: the explicit game launch retains the normal fallback chain.
         const candidates = orderedSpriteVariants(economicalNetwork
             ? 'lite' : normalizeSpriteVariant(preferredVariant));
-        if (sideView && dinoRunCharacterFiles(normalizedSlug)) candidates.unshift('runner');
-        const variants = speculative ? candidates.slice(0, 1) : candidates;
+        const dedicatedRunner = sideView && dinoRunCharacterFiles(normalizedSlug);
+        if (dedicatedRunner) candidates.unshift('runner');
+        const requiresRunner = sideView && characterManifestEntry(normalizedSlug)?.animationContract;
+        const variants = speculative || requiresRunner ? candidates.slice(0, 1) : candidates;
         let lastError = null;
 
         for (const variant of variants) {
@@ -287,6 +291,7 @@ export default class CharacterVisualService {
             }
             const atlas = await response.json();
             if (controller.signal.aborted || this.disposed) throw abortedError();
+            assertPlayableHumanAtlas(atlas, slug, variant, characterManifestEntry(slug));
             if (atlas?.meta?.artIntegrity === 'invalid') {
                 throw new Error(`Character art integrity rejected for ${slug}/${variant}.`);
             }
