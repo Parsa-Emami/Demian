@@ -1,0 +1,3069 @@
+{
+  "baselineSourceCommit": "0b064d077637940a05a8be0f9fb058e38a2d9904",
+  "releaseId": "87b77feebffdd717",
+  "gameVersion": "2.4.0",
+  "channel": "practice",
+  "artRevision": "16.6",
+  "contract": "playable-human-animation-v1",
+  "nativeMasters": {
+    "turnaround-native.webp": "4ee4ca0dad46ed3c362b109cca1ce34475fb907211c3391333741eb4cb1cf6c6",
+    "face-native.webp": "ebf051ba04b296bb628e46aab6b7948b489ae5009154b4d17a3b1aeaa1c24f28"
+  },
+  "poseProvenance": {
+    "newAuthoredPoses": 0,
+    "baselineAuthoredPoses": 235,
+    "semanticPoseReview": "NOT_TESTED",
+    "generatedRegisteredSourceKeys": 22,
+    "mirroredRegisteredSourceKeys": 15,
+    "reusedRegisteredSourceKeys": 3
+  },
+  "sourceDescriptorSha256": "1788fd71e68a2929934a67a5ce101b9511bbebbea63cb31b80f20d5e45674504",
+  "physicsAndRosterSourceSha256": {
+    "resources/game/runner-rules.json": "f9c0bfff1debb6cd29ab98e98366bd19b4fdf248b9fec6b6caff262e00cbfe54",
+    "resources/game/character-motion.json": "1cb8947ca873a0513a5dd6a4388b33a686f89d73403974db64c0e6fb65257672",
+    "resources/game/character-visual-standard-v2.json": "27a627eca9a40eca41b4597415ccfb43ae43ab3b803a4ba97ce9024e0fbfc997"
+  },
+  "profiles": {
+    "lite": {
+      "status": "FAIL",
+      "cellPx": 49,
+      "atlasSha256": "978d39203183f3f028c6bff3c2d4d498b1c7a0a99e9b63315eea286d56fa4c36",
+      "imageSha256": "2075de425a879bb24e873061346e514936159722a8a215ec3f6fee9bff3d9787",
+      "decodedBytes": 4360200,
+      "neutralSilhouettes": {
+        "s": {
+          "frame": "world_s_idle",
+          "silhouetteBoundsPx": [
+            15,
+            11,
+            33,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "sw": {
+          "frame": "world_sw_idle",
+          "silhouetteBoundsPx": [
+            15,
+            11,
+            34,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "world_w_idle",
+          "silhouetteBoundsPx": [
+            16,
+            11,
+            34,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "nw": {
+          "frame": "world_nw_idle",
+          "silhouetteBoundsPx": [
+            16,
+            11,
+            33,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "n": {
+          "frame": "world_n_idle",
+          "silhouetteBoundsPx": [
+            16,
+            11,
+            33,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "ne": {
+          "frame": "world_ne_idle",
+          "silhouetteBoundsPx": [
+            15,
+            11,
+            33,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "e": {
+          "frame": "world_e_idle",
+          "silhouetteBoundsPx": [
+            14,
+            11,
+            32,
+            46
+          ],
+          "groundDeltaPx": 0
+        },
+        "se": {
+          "frame": "world_se_idle",
+          "silhouetteBoundsPx": [
+            15,
+            11,
+            34,
+            46
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "sprint-stop-b",
+          "direction": "s",
+          "expected": 8,
+          "actual": 7
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "sprint-stop-b",
+          "direction": "w",
+          "expected": 8,
+          "actual": 7
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "sprint-stop-b",
+          "direction": "n",
+          "expected": 8,
+          "actual": 7
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "sprint-stop-b",
+          "direction": "e",
+          "expected": 8,
+          "actual": 7
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "walk-to-sprint-b",
+          "direction": "s",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "walk-to-sprint-b",
+          "direction": "w",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "walk-to-sprint-b",
+          "direction": "n",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "walk-to-sprint-b",
+          "direction": "e",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "s",
+          "expected": 6,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "sw",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "nw",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "n",
+          "expected": 6,
+          "actual": 4
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "ne",
+          "expected": 6,
+          "actual": 4
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "e",
+          "expected": 6,
+          "actual": 4
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "se",
+          "expected": 6,
+          "actual": 4
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "s",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "sw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "w",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "nw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "n",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "ne",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "e",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "se",
+          "expected": 8,
+          "actual": 3
+        }
+      ],
+      "unchangedV165Exposures": 2904,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "sprint": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "slide": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "s": {
+            "exposures": 6,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 6,
+            "distinct": 5
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "nw": {
+            "exposures": 6,
+            "distinct": 5
+          },
+          "n": {
+            "exposures": 6,
+            "distinct": 4
+          },
+          "ne": {
+            "exposures": 6,
+            "distinct": 4
+          },
+          "e": {
+            "exposures": 6,
+            "distinct": 4
+          },
+          "se": {
+            "exposures": 6,
+            "distinct": 4
+          }
+        },
+        "salute": {
+          "s": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 3
+          }
+        },
+        "ready": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        }
+      }
+    },
+    "compact": {
+      "status": "FAIL",
+      "cellPx": 55,
+      "atlasSha256": "7b5f744e921b124fd667caceb9dd0c1e4aecf5ccc1f89e461993ff12953a1e86",
+      "imageSha256": "d3d3b312506e85fc58ec5cc8da4963227b67838071b402268d81d41427b37117",
+      "decodedBytes": 5658120,
+      "neutralSilhouettes": {
+        "s": {
+          "frame": "world_s_idle",
+          "silhouetteBoundsPx": [
+            17,
+            13,
+            37,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "sw": {
+          "frame": "world_sw_idle",
+          "silhouetteBoundsPx": [
+            17,
+            12,
+            38,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "world_w_idle",
+          "silhouetteBoundsPx": [
+            18,
+            13,
+            38,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "nw": {
+          "frame": "world_nw_idle",
+          "silhouetteBoundsPx": [
+            18,
+            13,
+            38,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "n": {
+          "frame": "world_n_idle",
+          "silhouetteBoundsPx": [
+            18,
+            13,
+            38,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "ne": {
+          "frame": "world_ne_idle",
+          "silhouetteBoundsPx": [
+            17,
+            13,
+            36,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "e": {
+          "frame": "world_e_idle",
+          "silhouetteBoundsPx": [
+            16,
+            13,
+            36,
+            52
+          ],
+          "groundDeltaPx": 0
+        },
+        "se": {
+          "frame": "world_se_idle",
+          "silhouetteBoundsPx": [
+            17,
+            13,
+            38,
+            52
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "sprint-stop-b",
+          "direction": "n",
+          "expected": 8,
+          "actual": 7
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "walk-to-sprint-b",
+          "direction": "n",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "s",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "n",
+          "expected": 6,
+          "actual": 4
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "se",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "s",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "sw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "w",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "nw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "n",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "ne",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "e",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "se",
+          "expected": 8,
+          "actual": 3
+        }
+      ],
+      "unchangedV165Exposures": 2904,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "sprint": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "slide": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "s": {
+            "exposures": 6,
+            "distinct": 5
+          },
+          "sw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "nw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "n": {
+            "exposures": 6,
+            "distinct": 4
+          },
+          "ne": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "e": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "se": {
+            "exposures": 6,
+            "distinct": 5
+          }
+        },
+        "salute": {
+          "s": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 3
+          }
+        },
+        "ready": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        }
+      }
+    },
+    "runtime": {
+      "status": "FAIL",
+      "cellPx": 88,
+      "atlasSha256": "d105ae881c9f7058aef6ce31063a82f60e160c008974d22ef29ba88be8f68936",
+      "imageSha256": "9684d446f16453fae7ad5ab94164bb03b6e289aad689831689ac78c6181ed813",
+      "decodedBytes": 14522368,
+      "neutralSilhouettes": {
+        "s": {
+          "frame": "world_s_idle",
+          "silhouetteBoundsPx": [
+            28,
+            20,
+            59,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "sw": {
+          "frame": "world_sw_idle",
+          "silhouetteBoundsPx": [
+            28,
+            20,
+            61,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "world_w_idle",
+          "silhouetteBoundsPx": [
+            29,
+            20,
+            60,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "nw": {
+          "frame": "world_nw_idle",
+          "silhouetteBoundsPx": [
+            30,
+            20,
+            60,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "n": {
+          "frame": "world_n_idle",
+          "silhouetteBoundsPx": [
+            29,
+            20,
+            60,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "ne": {
+          "frame": "world_ne_idle",
+          "silhouetteBoundsPx": [
+            28,
+            20,
+            58,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "e": {
+          "frame": "world_e_idle",
+          "silhouetteBoundsPx": [
+            26,
+            20,
+            57,
+            83
+          ],
+          "groundDeltaPx": 0
+        },
+        "se": {
+          "frame": "world_se_idle",
+          "silhouetteBoundsPx": [
+            28,
+            20,
+            60,
+            83
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "s",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "sw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "w",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "nw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "n",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "ne",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "e",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "se",
+          "expected": 8,
+          "actual": 3
+        }
+      ],
+      "unchangedV165Exposures": 2904,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "sprint": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "slide": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "s": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "sw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "nw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "n": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "ne": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "e": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "se": {
+            "exposures": 6,
+            "distinct": 6
+          }
+        },
+        "salute": {
+          "s": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 3
+          }
+        },
+        "ready": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        }
+      }
+    },
+    "mobile": {
+      "status": "FAIL",
+      "cellPx": 104,
+      "atlasSha256": "d576ee3f31a354baa691b29c32ffadc9df60003c347b5495e8cbd8503edad35c",
+      "imageSha256": "9dc33d27ce6a90a6da373ebdd8331c4551cdb1a396dd2d767c58c813f62f059c",
+      "decodedBytes": 20204736,
+      "neutralSilhouettes": {
+        "s": {
+          "frame": "world_s_idle",
+          "silhouetteBoundsPx": [
+            33,
+            24,
+            70,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "sw": {
+          "frame": "world_sw_idle",
+          "silhouetteBoundsPx": [
+            33,
+            24,
+            72,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "world_w_idle",
+          "silhouetteBoundsPx": [
+            35,
+            24,
+            71,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "nw": {
+          "frame": "world_nw_idle",
+          "silhouetteBoundsPx": [
+            35,
+            24,
+            71,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "n": {
+          "frame": "world_n_idle",
+          "silhouetteBoundsPx": [
+            34,
+            24,
+            71,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "ne": {
+          "frame": "world_ne_idle",
+          "silhouetteBoundsPx": [
+            33,
+            24,
+            69,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "e": {
+          "frame": "world_e_idle",
+          "silhouetteBoundsPx": [
+            31,
+            24,
+            67,
+            98
+          ],
+          "groundDeltaPx": 0
+        },
+        "se": {
+          "frame": "world_se_idle",
+          "silhouetteBoundsPx": [
+            33,
+            24,
+            71,
+            98
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "n",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "s",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "sw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "w",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "nw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "n",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "ne",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "e",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "se",
+          "expected": 8,
+          "actual": 3
+        }
+      ],
+      "unchangedV165Exposures": 2904,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "sprint": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "slide": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "s": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "sw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "nw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "n": {
+            "exposures": 6,
+            "distinct": 5
+          },
+          "ne": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "e": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "se": {
+            "exposures": 6,
+            "distinct": 6
+          }
+        },
+        "salute": {
+          "s": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 3
+          }
+        },
+        "ready": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        }
+      }
+    },
+    "desktop": {
+      "status": "FAIL",
+      "cellPx": 100,
+      "atlasSha256": "4e5d039000685bf56b77a0ccd48efb5192ebc9cfa1fb1604cda80f1349da6015",
+      "imageSha256": "ceeefa8a609cdf98f92b80d440b3353fa86c078a05b543f396f8ad591b8e589b",
+      "decodedBytes": 18471000,
+      "neutralSilhouettes": {
+        "s": {
+          "frame": "world_s_idle",
+          "silhouetteBoundsPx": [
+            32,
+            23,
+            67,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "sw": {
+          "frame": "world_sw_idle",
+          "silhouetteBoundsPx": [
+            31,
+            23,
+            69,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "world_w_idle",
+          "silhouetteBoundsPx": [
+            33,
+            23,
+            68,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "nw": {
+          "frame": "world_nw_idle",
+          "silhouetteBoundsPx": [
+            34,
+            23,
+            68,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "n": {
+          "frame": "world_n_idle",
+          "silhouetteBoundsPx": [
+            33,
+            23,
+            68,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "ne": {
+          "frame": "world_ne_idle",
+          "silhouetteBoundsPx": [
+            32,
+            23,
+            66,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "e": {
+          "frame": "world_e_idle",
+          "silhouetteBoundsPx": [
+            30,
+            23,
+            64,
+            94
+          ],
+          "groundDeltaPx": 0
+        },
+        "se": {
+          "frame": "world_se_idle",
+          "silhouetteBoundsPx": [
+            31,
+            23,
+            68,
+            94
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "s",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "sw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "w",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "nw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "n",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "ne",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "e",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "se",
+          "expected": 8,
+          "actual": 3
+        }
+      ],
+      "unchangedV165Exposures": 2904,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "sprint": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "slide": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "s": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "sw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "nw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "n": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "ne": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "e": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "se": {
+            "exposures": 6,
+            "distinct": 6
+          }
+        },
+        "salute": {
+          "s": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 3
+          }
+        },
+        "ready": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        }
+      }
+    },
+    "detail": {
+      "status": "FAIL",
+      "cellPx": 128,
+      "atlasSha256": "f4fa3fc2141bdefdaea69cc37562fe3ebdef2d3644949acf21c21e0e6090f478",
+      "imageSha256": "30a764b198d28930807132a7425eb7442452fdad8686b223d40e9ef4d98b274e",
+      "decodedBytes": 29896032,
+      "neutralSilhouettes": {
+        "s": {
+          "frame": "world_s_idle",
+          "silhouetteBoundsPx": [
+            41,
+            30,
+            86,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "sw": {
+          "frame": "world_sw_idle",
+          "silhouetteBoundsPx": [
+            40,
+            29,
+            88,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "world_w_idle",
+          "silhouetteBoundsPx": [
+            43,
+            30,
+            87,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "nw": {
+          "frame": "world_nw_idle",
+          "silhouetteBoundsPx": [
+            44,
+            30,
+            87,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "n": {
+          "frame": "world_n_idle",
+          "silhouetteBoundsPx": [
+            42,
+            30,
+            87,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "ne": {
+          "frame": "world_ne_idle",
+          "silhouetteBoundsPx": [
+            41,
+            30,
+            84,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "e": {
+          "frame": "world_e_idle",
+          "silhouetteBoundsPx": [
+            38,
+            30,
+            82,
+            120
+          ],
+          "groundDeltaPx": 0
+        },
+        "se": {
+          "frame": "world_se_idle",
+          "silhouetteBoundsPx": [
+            40,
+            30,
+            87,
+            120
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "run-to-sprint-b",
+          "direction": "n",
+          "expected": 6,
+          "actual": 5
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "s",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "sw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "w",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "nw",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "n",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "ne",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "e",
+          "expected": 8,
+          "actual": 3
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "salute",
+          "direction": "se",
+          "expected": 8,
+          "actual": 3
+        }
+      ],
+      "unchangedV165Exposures": 2904,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "sprint": {
+          "s": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "sw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "nw": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "n": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "ne": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "se": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "slide": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "s": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "sw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "nw": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "n": {
+            "exposures": 6,
+            "distinct": 5
+          },
+          "ne": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "e": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "se": {
+            "exposures": 6,
+            "distinct": 6
+          }
+        },
+        "salute": {
+          "s": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 3
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 3
+          }
+        },
+        "ready": {
+          "s": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "sw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "nw": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "n": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "ne": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "se": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        }
+      }
+    },
+    "runner": {
+      "status": "FAIL",
+      "cellPx": 96,
+      "atlasSha256": "418e97a142e9196ae12339deb280d22954a61fa2ec1dcccf80a514354588c9e6",
+      "imageSha256": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+      "decodedBytes": 4655820,
+      "neutralSilhouettes": {
+        "e": {
+          "frame": "side_idle_e_000",
+          "silhouetteBoundsPx": [
+            28,
+            22,
+            62,
+            90
+          ],
+          "groundDeltaPx": 0
+        },
+        "w": {
+          "frame": "side_idle_w_000",
+          "silhouetteBoundsPx": [
+            33,
+            22,
+            66,
+            90
+          ],
+          "groundDeltaPx": 0
+        }
+      },
+      "issues": [
+        {
+          "criterion": "distinct frames",
+          "clip": "ready",
+          "direction": "e",
+          "expected": 4,
+          "actual": 2
+        },
+        {
+          "criterion": "distinct frames",
+          "clip": "ready",
+          "direction": "w",
+          "expected": 4,
+          "actual": 2
+        }
+      ],
+      "unchangedV165Exposures": 600,
+      "changedActionsMaxGroundErrorPx": 0,
+      "keyClipMeasurements": {
+        "idle": {
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "breathe": {
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "walk": {
+          "e": {
+            "exposures": 16,
+            "distinct": 16
+          },
+          "w": {
+            "exposures": 16,
+            "distinct": 16
+          }
+        },
+        "run": {
+          "e": {
+            "exposures": 32,
+            "distinct": 32
+          },
+          "w": {
+            "exposures": 32,
+            "distinct": 32
+          }
+        },
+        "sprint": {
+          "e": {
+            "exposures": 32,
+            "distinct": 32
+          },
+          "w": {
+            "exposures": 32,
+            "distinct": 32
+          }
+        },
+        "slide": {
+          "e": {
+            "exposures": 8,
+            "distinct": 8
+          },
+          "w": {
+            "exposures": 8,
+            "distinct": 8
+          }
+        },
+        "run-to-sprint-b": {
+          "e": {
+            "exposures": 6,
+            "distinct": 6
+          },
+          "w": {
+            "exposures": 6,
+            "distinct": 6
+          }
+        },
+        "ready": {
+          "e": {
+            "exposures": 4,
+            "distinct": 2
+          },
+          "w": {
+            "exposures": 4,
+            "distinct": 2
+          }
+        }
+      }
+    }
+  },
+  "runtimeScaleObservation": {
+    "liteHeightRatio": 0.73170732,
+    "standardHeightRatio": 0.7,
+    "liteFrameWorldHeight": 5.1249999795,
+    "standardFrameWorldHeight": 5.357142857142858,
+    "absoluteFrameSizeDifferenceWorldUnits": 0.23214287764285757
+  },
+  "candidate": {
+    "artRevision": null,
+    "runtimePack": "BLOCKED",
+    "artistReview": "BLOCKED",
+    "physicalDeviceAcceptance": "NOT_TESTED",
+    "plantWorldDrift": "NOT_TESTED",
+    "coldWarmPerformance": "NOT_TESTED",
+    "rankedActivation": "BLOCKED"
+  }
+}

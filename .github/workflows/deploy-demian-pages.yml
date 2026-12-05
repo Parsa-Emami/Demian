@@ -41,6 +41,7 @@ jobs:
       - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
       - run: npm ci
       - run: npm run validate:skills
+      - run: python tests/test_playable_human_animation.py
       - run: npm run validate:motion
       - run: npm run validate:cafe-presentation
       - run: npm run test:ci

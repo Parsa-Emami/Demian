@@ -1194,6 +1194,21 @@ The V16.6 pack supplies examples for the practice build. Apply the existing inde
 
 ---
 
+### 63.12. Proposed common dimensions for playable humans
+
+Helia V16.6 Final is a candidate name. The reference for this proposal is the V16.6 practice build at `0b064d077637940a05a8be0f9fb058e38a2d9904`. The [machine-readable proposal](../../resources/game/playable-human-animation-v1.json) fixes the logical cell per quality profile, the ground pivot, the single display transform and the shared motion calibration. For a character registered under this contract, this section governs neutral height, width and renderer scale; the identity and archetype clauses continue to govern the character's own face, hair, hands, costume, coloring and accessories. Companions and non-human or non-peer NPCs use their own contracts. Current playable packs continue under their published references until they individually pass migration.
+
+| Requirements | Validation and acceptance evidence |
+|---|---|
+| HMF-07/09/24/26/27 and BODY | Use a constant logical canvas per profile, a common pivot at (0.50, 0.94), a world display height of 3.75 and a single uniform renderer scale derived from the canonical height ratio of 0.70. Ground-foot error is measured in world coordinates after camera motion and physics offsets are accounted for. A trimmed frame must reconstruct its approved logical canvas. An in-bounds trim change invalidates the reviewed atlas hash. Record per-direction neutral anatomy and intentional pose silhouettes separately. |
+| HAP and HMF-04/05/06/08/12/22/28/29 | Apply the applicable clip and direction floors from §63.3, the machine-readable contract and the stricter requirements in earlier sections. Compare actual decoded exposures with authored poses, in-betweens, mirrors and holds. Use the shared speed, timing and physics events. Record the source pose, support foot and compatible target pose for every handoff. |
+| FACE, SEL and HMF-03/10/13/19 | Freeze the native Master Face and turnaround hashes and trace portraits, selection cards, hero art and all animated profiles to the same character and revision. Inspect the smallest playable profile at its actual display size. |
+| FA and HMF-14/15/16/31/32 | Seal atlas JSON and image hashes for all seven profiles; record exact revision and SHA against the game matrix, independent review, physical device results, PWA updates and rollback, and same-SHA release CI. Keep this proposal pending until those gates pass. |
+
+Build a neutral master and movement pilots with the registered character's own identity. Establish side-by-side acceptance thresholds before producing the remaining clips. Use `tools/audit_playable_human_animation.py` with a reviewed seal to verify image hashes, packed alpha and trim bounds, exact scale metadata, clip coverage and support-foot mappings. The runtime resolves the contract and expected art revision from a character's entry in `resources/game/character-motion.json`; a registered runner must load a dedicated, matching runner pack. The asset audit reports decoded poses and neutral silhouette bounds. Landmarks and planted-foot world drift require scene evidence and a reviewed per-clip pose record.
+
+For a new character or foundational redesign, approve identity, neutral dimensions and visibility first, then author the required animation packs and portraits, validate regular game entry and fallback paths, and seal and publish through the existing approval process. See the [Helia candidate evidence](../dcs-v16/helia-v166-final/README.fa.md) for the current outcome.
+
 ## Technical references (informative)
 
 Project-specific frame counts, thresholds and scoring above are Demian targets, not mandatory rules of these external tools. Use the actual engine and installed versions discovered in the repository.

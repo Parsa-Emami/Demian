@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import playableHumanAnimation from '../resources/game/playable-human-animation-v1.json' with { type: 'json' };
 import { MASTER_MOTION, MOTION_CHARACTERS, motionFamily } from '../resources/js/game/characters/motion/MasterMotionLibrary.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -21,6 +22,15 @@ for (const definition of MOTION_CHARACTERS) {
     entry.pack_version = definition.packVersion;
     entry.motion_family = definition.family;
     entry.motion_accessories = definition.accessories;
+    if (definition.animationContract !== undefined) {
+        assert.equal(definition.animationContract, playableHumanAnimation.id);
+        assert.match(definition.artRevision, /^[0-9]+(?:\.[0-9]+)*(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$/);
+        entry.animation_contract = definition.animationContract;
+        entry.art_revision = definition.artRevision;
+    } else if (entry.animation_contract !== undefined) {
+        delete entry.animation_contract;
+        delete entry.art_revision;
+    }
     const path = `public/assets/characters/${definition.slug}/manifests/${definition.slug}_motion_profile.json`;
     const profile = JSON.parse(readFileSync(resolve(root, path), 'utf8'));
     profile.master_motion = { version: MASTER_MOTION.version, rig_version: MASTER_MOTION.rigVersion,

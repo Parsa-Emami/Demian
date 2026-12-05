@@ -1,0 +1,70 @@
+{
+  "id": "playable-human-animation-v1",
+  "status": "proposed",
+  "reference": {
+    "commit": "0b064d077637940a05a8be0f9fb058e38a2d9904",
+    "artRevision": "16.6",
+    "channel": "practice",
+    "sourceCell": 160
+  },
+  "geometry": {
+    "pivot": { "x": 0.5, "y": 0.94 },
+    "display": { "worldWidth": 3.75, "worldHeight": 3.75 },
+    "render": {
+      "referenceBodyWidthRatio": 0.35625,
+      "referenceBodyHeightRatio": 0.7,
+      "preserveAspectRatio": true,
+      "frameBlend": false,
+      "lockBodyScale": true,
+      "singleSilhouette": true,
+      "physicsOwnsJumpHeight": true,
+      "smoothSampling": false
+    },
+    "motion": { "directionDepthScale": 0, "northSouthScale": 1, "diagonalScale": 1 },
+    "sharedLocomotion": {
+      "timingVersion": "natural-locomotion-v2",
+      "jumpProgressDriver": "vertical-velocity",
+      "locomotionProfile": {
+        "id": "shared-ground-v2",
+        "referenceCharacter": null,
+        "phaseDriver": "travelled-distance",
+        "strideLengths": { "walk": 3.4, "run": 6, "sprint": 6.4, "crawl": 1.35 },
+        "maxStrideHz": 1.55,
+        "landingSeconds": 0.16,
+        "jumpBufferSeconds": 0.14,
+        "coyoteSeconds": 0.11,
+        "heldApexGravity": 0.65,
+        "releasedRiseGravity": 1.65,
+        "recoveryInterruptible": true
+      }
+    },
+    "profileCells": { "lite": 49, "compact": 55, "runtime": 88, "mobile": 104, "desktop": 100, "detail": 128, "runner": 96 }
+  },
+  "world": {
+    "directions": ["s", "sw", "w", "nw", "n", "ne", "e", "se"],
+    "phaseMappedGaits": ["walk", "run", "sprint"],
+    "minimumDistinctFrames": {
+      "idle": 8, "breathe": 8, "walk": 16, "run": 16, "sprint": 16,
+      "start": 6, "run-start": 6, "sprint-start": 6,
+      "stop": 6, "stop-b": 6, "run-stop": 6, "run-stop-b": 6, "sprint-stop": 8, "sprint-stop-b": 8,
+      "turn": 6, "walk-to-run": 6, "walk-to-run-b": 6, "walk-to-sprint": 6, "walk-to-sprint-b": 6,
+      "run-to-sprint": 6, "run-to-sprint-b": 6, "takeoff": 6, "jump": 8, "fall": 8, "land": 8,
+      "hard-landing": 8, "land-walk": 7, "land-run": 7, "land-sprint": 7,
+      "crouch": 6, "crawl": 8, "crawl-idle": 4, "slide": 8, "dodge": 8, "wave": 8, "celebrate": 12, "win": 12,
+      "blink": 8, "ready": 8, "tiptoe": 16, "hop": 8, "hover": 8, "skid": 8, "dash": 16, "salute": 8
+    }
+  },
+  "runner": {
+    "directions": ["e", "w"],
+    "phaseMappedGaits": ["run", "sprint"],
+    "minimumDistinctFrames": {
+      "idle": 8, "walk": 16, "run": 32, "sprint": 32, "run-start": 6, "run-to-sprint": 6, "run-to-sprint-b": 6,
+      "takeoff": 6, "jump": 8, "fall": 8, "land": 8, "hard-landing": 8,
+      "slide-enter": 4, "slide": 8, "turn": 6, "obstacle-hit": 8, "stumble": 8, "recover": 8,
+      "defeat": 12, "record-break": 16,
+      "slide-exit-0": 6, "slide-exit-1": 6, "slide-exit-2": 6, "slide-exit-3": 6,
+      "slide-exit-4": 6, "slide-exit-5": 6, "slide-exit-6": 6, "slide-exit": 6,
+      "crouch": 4, "breathe": 8, "blink": 8, "ready": 4, "tiptoe": 16, "hop": 8, "hover": 8, "dodge": 8, "skid": 8, "dash": 8
+    }
+  }
+}
