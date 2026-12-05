@@ -2,6 +2,7 @@ import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
 import {
     BUILTIN_CHARACTER_SLUGS,
+    assertPlayableHumanAtlas,
     DEFAULT_ACTIVE_SLUG,
     builtinCharacterAssetPair,
     dinoRunCharacterFiles, isDaryaArtPreview,
@@ -9,6 +10,7 @@ import {
     characterSpriteRevisionUrl,
     resolveCharacterAssetUrl,
 } from '../CharacterVisualContract.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 import { orderedSpriteVariants, characterRuntimeVariants, CHARACTER_ASSET_TIMEOUT_MS } from './CharacterRuntimePolicy.js';
 import {
     SpriteLoadGate, spriteCacheBudgetBytes, cachedSpriteBytes, trimSpriteCache,
@@ -105,7 +107,7 @@ export default class CharacterVisualService {
     runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
-        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6'].includes(preview)) {
+        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW].includes(preview)) {
             return 'runtime';
         }
         if (player && slug === 'darya' && variants.active === 'lite' && isDaryaArtPreview()) return 'runtime';
@@ -129,8 +131,10 @@ export default class CharacterVisualService {
         // variants: the explicit game launch retains the normal fallback chain.
         const candidates = orderedSpriteVariants(economicalNetwork
             ? 'lite' : normalizeSpriteVariant(preferredVariant));
-        if (sideView && dinoRunCharacterFiles(normalizedSlug)) candidates.unshift('runner');
-        const variants = speculative ? candidates.slice(0, 1) : candidates;
+        const dedicatedRunner = sideView && dinoRunCharacterFiles(normalizedSlug);
+        if (dedicatedRunner) candidates.unshift('runner');
+        const requiresRunner = sideView && characterManifestEntry(normalizedSlug)?.animationContract;
+        const variants = speculative || requiresRunner ? candidates.slice(0, 1) : candidates;
         let lastError = null;
 
         for (const variant of variants) {
@@ -287,6 +291,14 @@ export default class CharacterVisualService {
             }
             const atlas = await response.json();
             if (controller.signal.aborted || this.disposed) throw abortedError();
+            const registration = characterManifestEntry(slug);
+            if (slug === 'helia' && atlas?.meta?.artRevision === HELIA_FINAL_PREVIEW
+                && registration.artRevision !== HELIA_FINAL_PREVIEW) {
+                const error = new Error('Helia Final atlas received outside its review build.');
+                error.code = 'ASSET_INTEGRITY';
+                throw error;
+            }
+            assertPlayableHumanAtlas(atlas, slug, variant, registration);
             if (atlas?.meta?.artIntegrity === 'invalid') {
                 throw new Error(`Character art integrity rejected for ${slug}/${variant}.`);
             }

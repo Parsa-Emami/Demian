@@ -48,6 +48,8 @@ def optimize_release(release: Path) -> dict:
                 raise ValueError(f"Expected exactly one {slug}/{variant} atlas, found {len(atlases)}")
             atlas_path = atlases[0]
             atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
+            if atlas.get("meta", {}).get("animationContract"):
+                continue
             image_name = f"{atlas_path.name.removesuffix('.json').replace('-atlas-', '-spritesheet-')}.png"
             if atlas.get("meta", {}).get("image") != image_name:
                 raise ValueError(f"Unexpected original atlas image for {slug}/{variant}")

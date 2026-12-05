@@ -9,6 +9,7 @@ import {
     characterManifestEntry,
 } from './manifests/CharacterManifestRegistry.js';
 import visualStandard from '../../../game/character-visual-standard-v2.json' with { type: 'json' };
+import playableHumanAnimation from '../../../game/playable-human-animation-v1.json' with { type: 'json' };
 import { HANNANEH_PRACTICE, isHannanehPractice } from './manifests/HannanehPractice.js';
 
 // Character Core V4 re-exports. See manifests/CharacterManifestRegistry.js
@@ -160,7 +161,9 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
 ]);
 
 export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPreview = isHannanehPractice()) {
-    if (!DINO_RUN_CHARACTER_SLUGS.includes(slug) && !(hannanehPreview && slug === HANNANEH_PRACTICE.slug)) return null;
+    const contracted = characterManifestEntry(slug)?.animationContract === playableHumanAnimation.id;
+    if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)
+        && !(hannanehPreview && slug === HANNANEH_PRACTICE.slug)) return null;
     const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
@@ -184,13 +187,45 @@ export function characterSpriteRevisionUrl(url, atlas) {
     return `${path}?${query.toString()}${fragment}`;
 }
 
+function matchesContract(actual, expected) {
+    if (expected === null || typeof expected !== 'object') return actual === expected;
+    return actual != null && Object.keys(actual).length === Object.keys(expected).length
+        && Object.entries(expected).every(([key, value]) => matchesContract(actual[key], value));
+}
+
 function clamp(value, min, max, fallback) {
     const number = Number(value);
     if (!Number.isFinite(number)) return fallback;
     return Math.min(max, Math.max(min, number));
 }
 
+export function assertPlayableHumanAtlas(atlas, slug, variant, registration) {
+    const expectedContract = registration?.animationContract;
+    const declared = atlas?.meta?.animationContract;
+    if (expectedContract === undefined && declared === undefined) return;
+    const { id, geometry } = playableHumanAnimation;
+    const cell = geometry.profileCells[variant];
+    const required = { slug, variant, animationContract: id };
+    const valid = (expectedContract === undefined
+        || (expectedContract === id && atlas?.meta?.artRevision === registration.artRevision))
+        && Number.isInteger(cell)
+        && typeof atlas?.meta?.artRevision === 'string'
+        && /^[a-f0-9]{64}$/.test(atlas?.meta?.imageRevision ?? '')
+        && atlas.meta.frameSize?.w === cell && atlas.meta.frameSize?.h === cell
+        && Object.entries(required).every(([key, value]) => atlas.meta[key] === value)
+        && ['pivot', 'display', 'render', 'motion'].every(section =>
+            Object.entries(geometry[section]).every(([key, value]) => matchesContract(atlas[section]?.[key], value)))
+        && Object.entries(geometry.sharedLocomotion).every(([key, value]) => matchesContract(atlas.motion?.[key], value));
+    if (valid) return;
+    const error = new Error(`Invalid playable human atlas contract for ${slug}/${variant}.`);
+    error.code = 'ASSET_INTEGRITY';
+    throw error;
+}
+
 export function characterReferenceBodyHeightRatio(atlas, { sideView = false, fallback = 0.86 } = {}) {
+    if (atlas?.meta?.animationContract === playableHumanAnimation.id) {
+        return playableHumanAnimation.geometry.render.referenceBodyHeightRatio;
+    }
     const { slug, version, variant } = atlas?.meta ?? {};
     const standing = Object.hasOwn(visualStandard.characters, slug)
         && version === characterPackVersion(slug)
@@ -207,6 +242,19 @@ export function characterReferenceBodyHeightRatio(atlas, { sideView = false, fal
 }
 
 export function characterFrameWorldSize(atlas, display = CHARACTER_CANONICAL_BODY) {
+    if (atlas?.meta?.animationContract === playableHumanAnimation.id) {
+        const { display: canonical, render } = playableHumanAnimation.geometry;
+        const frameSize = canonical.worldHeight / render.referenceBodyHeightRatio;
+        return Object.freeze({
+            bodyWidth: frameSize * render.referenceBodyWidthRatio,
+            bodyHeight: canonical.worldHeight,
+            canonicalBodyWidth: canonical.worldWidth,
+            referenceWidthRatio: render.referenceBodyWidthRatio,
+            referenceHeightRatio: render.referenceBodyHeightRatio,
+            frameWidth: frameSize,
+            frameHeight: frameSize,
+        });
+    }
     const canonicalBodyWidth = Math.max(0.1, Number(display?.worldWidth) || CHARACTER_CANONICAL_BODY.worldWidth);
     const canonicalBodyHeight = Math.max(0.1, Number(display?.worldHeight) || CHARACTER_CANONICAL_BODY.worldHeight);
 

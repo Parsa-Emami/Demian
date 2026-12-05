@@ -4,7 +4,7 @@ import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { BUILTIN_CHARACTER_LABELS as labels, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { BUILTIN_CHARACTER_LABELS as labels, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { HANNANEH_ART_PREVIEW, HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
@@ -24,6 +24,7 @@ const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slic
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
 const heliaRefinements = ['16.4', '16.5', '16.6'].filter(revision =>
     process.argv.includes(`--helia-v${revision.replace('.', '-')}-preview`));
+if (process.argv.includes('--helia-v16-6-final-preview')) heliaRefinements.push(HELIA_FINAL_PREVIEW);
 if (heliaRefinements.length > 1) throw new Error('Select one Helia practice revision.');
 const [heliaRefinement] = heliaRefinements;
 if (heliaRefinement && arcadeApi) throw new Error(`Helia ${heliaRefinement} requires a practice build without a ranked API.`);
@@ -188,7 +189,8 @@ const shippedRoster = JSON.parse(readFileSync(join(out, 'assets/characters/chara
 const releaseMetadata = {
     ...version, releaseId, releaseStatus: 'built',
     deploymentChannel: process.env.GITHUB_EVENT_NAME === 'pull_request' ? 'pull-request'
-        : heliaPreview ? 'practice' : arcadeApi ? 'ranked-pages' : 'portable',
+        : heliaRefinement === HELIA_FINAL_PREVIEW ? 'final-review'
+            : heliaPreview ? 'practice' : arcadeApi ? 'ranked-pages' : 'portable',
     characterRevisions: Object.fromEntries(shippedRoster.characters.flatMap(({ slug, manifest }) => {
         const path = join(out, 'assets/characters', manifest);
         const revision = existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).art_revision;
@@ -199,6 +201,31 @@ const releaseMetadata = {
 };
 validatePublicRelease(releaseMetadata, { html, releaseId, sourceCommit: version.sourceCommit });
 writeFileSync(join(out, 'release-version.json'), JSON.stringify(releaseMetadata, null, 2) + '\n');
+const heliaReviewFile = join(out, 'helia-final-review.json');
+if (heliaRefinement === HELIA_FINAL_PREVIEW) {
+    const assets = join(out, 'assets/characters/helia');
+    const { atlases, nativeMasters, sourceStudies } = JSON.parse(readFileSync(
+        join(assets, 'manifests/helia_qa_status_v16.json'), 'utf8'));
+    const shippedAtlases = Object.fromEntries(Object.entries(atlases).flatMap(([profile, report]) => {
+        const path = profile === 'runner' ? 'dino-run-v16/atlas.json' : `helia-atlas-v16-${profile}.json`;
+        if (!existsSync(join(assets, path))) return [];
+        const bytes = readFileSync(join(assets, path));
+        const atlas = JSON.parse(bytes);
+        const sha256 = data => createHash('sha256').update(data).digest('hex');
+        const image = join(dirname(path), atlas.meta.image);
+        if (atlas.meta.artRevision !== HELIA_FINAL_PREVIEW || sha256(bytes) !== report.atlasSha256
+            || sha256(readFileSync(join(assets, image))) !== report.imageSha256) {
+            throw new Error(`Helia Final export differs from the packed candidate: ${profile}`);
+        }
+        return [[profile, { path, image, atlasSha256: report.atlasSha256, imageSha256: report.imageSha256 }]];
+    }));
+    writeFileSync(heliaReviewFile, JSON.stringify({
+        sourceCommit: version.sourceCommit, releaseId, artRevision: HELIA_FINAL_PREVIEW,
+        status: 'preview', nativeMasters, sourceStudies, shippedAtlases,
+    }, null, 2) + '\n');
+} else {
+    rmSync(heliaReviewFile, { force: true });
+}
 const compat = mergeCompatibleAssets({
     release: out, releaseId,
     archive: join(root, '.release-asset-archive'),

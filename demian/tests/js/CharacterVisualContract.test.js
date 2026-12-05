@@ -56,3 +56,36 @@ test('active roster art uses measured standing height for both world and side vi
         meta: { slug: 'darya', version: 14 }, render: { referenceBodyHeightRatio: .73 },
     }), .73);
 });
+
+test('contracted human art has exactly one renderer scale across quality and view changes', async () => {
+    const { default: contract } = await import('../../resources/game/playable-human-animation-v1.json', { with: { type: 'json' } });
+    const { assertPlayableHumanAtlas } = await import('../../resources/js/game/characters/CharacterVisualContract.js');
+    const { geometry } = contract;
+    const { profileCells, sharedLocomotion, ...fields } = geometry;
+    const artRevision = '16.6-final';
+    const registration = { animationContract: contract.id, artRevision };
+    for (const [variant, cell] of Object.entries(profileCells)) {
+        const atlas = {
+            ...structuredClone(fields),
+            motion: structuredClone({ ...fields.motion, ...sharedLocomotion }),
+            meta: { slug: 'helia', version: 16, variant, artRevision, animationContract: contract.id,
+                imageRevision: 'a'.repeat(64), frameSize: { w: cell, h: cell } },
+        };
+        assert.doesNotThrow(() => assertPlayableHumanAtlas(atlas, 'helia', variant, registration));
+        const metrics = characterFrameWorldSize(atlas, { worldWidth: 4, worldHeight: 7 });
+        assert.equal(metrics.frameWidth, geometry.display.worldHeight / geometry.render.referenceBodyHeightRatio);
+        assert.equal(metrics.frameHeight, metrics.frameWidth);
+        assert.equal(metrics.bodyWidth, metrics.frameWidth * geometry.render.referenceBodyWidthRatio);
+        assert.equal(characterReferenceBodyHeightRatio(atlas, { sideView: variant === 'runner' }), .7);
+
+        for (const [section, key, invalid] of [
+            ['pivot', 'y', .9], ['display', 'worldWidth', 4], ['motion', 'diagonalScale', 1.05],
+            ['motion', 'locomotionProfile', { ...sharedLocomotion.locomotionProfile, maxStrideHz: 1.7 }],
+            ['render', 'referenceBodyHeightRatio', .74], ['render', 'lockBodyScale', false],
+            ['meta', 'artRevision', '16.6'], ['meta', 'animationContract', undefined],
+        ]) {
+            const bad = { ...atlas, [section]: { ...atlas[section], [key]: invalid } };
+            assert.throws(() => assertPlayableHumanAtlas(bad, 'helia', variant, registration), { code: 'ASSET_INTEGRITY' });
+        }
+    }
+});

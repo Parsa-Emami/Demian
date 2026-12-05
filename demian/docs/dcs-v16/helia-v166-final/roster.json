@@ -1,0 +1,480 @@
+{
+  "baselineCommit": "0b064d077637940a05a8be0f9fb058e38a2d9904",
+  "releaseId": "87b77feebffdd717",
+  "games": [
+    "open-world",
+    "dino-run",
+    "after-hours",
+    "cafe-rush",
+    "cafe-critters",
+    "coffee-crash",
+    "cafe-drift"
+  ],
+  "roster": [
+    {
+      "slug": "darya",
+      "installedPack": 15,
+      "installedArtRevision": "15",
+      "existingChannel": "builtin",
+      "practiceRevision": "16.3",
+      "proposedContractStatus": "FAIL",
+      "migrated": false
+    },
+    {
+      "slug": "tiam",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "helia",
+      "installedPack": 16,
+      "installedArtRevision": "16.1",
+      "existingChannel": "builtin",
+      "practiceRevision": "16.6",
+      "proposedContractStatus": "FAIL",
+      "migrated": false
+    },
+    {
+      "slug": "setayesh",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "uzudi",
+      "installedPack": 15,
+      "installedArtRevision": "15",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "elaheh",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "marjan",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "mohana",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "hannaneh",
+      "installedPack": 16,
+      "installedArtRevision": "16.1",
+      "existingChannel": "practice",
+      "practiceRevision": "16.1",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "zohre",
+      "installedPack": 16,
+      "installedArtRevision": "16",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "kiana",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "amirreza",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "hanna",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "ainaz",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "arsal",
+      "installedPack": 15,
+      "installedArtRevision": "15",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "sadro",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "mojtaba",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "mobina",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "negar",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "dandelox",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "iman",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "amin",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "hossein",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "taher-db",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "sorkhi",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "yalda",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "mori",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    },
+    {
+      "slug": "mahyar",
+      "installedPack": 14,
+      "installedArtRevision": "14",
+      "existingChannel": "builtin",
+      "proposedContractStatus": "NOT_TESTED",
+      "migrated": false
+    }
+  ],
+  "secondCharacterVerification": {
+    "slug": "darya",
+    "revision": "16.3",
+    "status": "FAIL",
+    "profiles": {
+      "lite": {
+        "status": "FAIL",
+        "imageSha256": "cf366e185d72c243cf1a43796e6b2e57215d11a167846114b27aa48fc3a79dec",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "s",
+            "expected": 6,
+            "actual": 3
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "sw",
+            "expected": 6,
+            "actual": 3
+          }
+        ]
+      },
+      "compact": {
+        "status": "FAIL",
+        "imageSha256": "c101cbf5541ee70252eacb815b84b09a1ec8e7edece1152b4ac0943d5775b9cc",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "meta.frameSize",
+            "expected": {
+              "w": 55,
+              "h": 55
+            },
+            "actual": {
+              "w": 65,
+              "h": 65
+            }
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "s",
+            "expected": 6,
+            "actual": 3
+          }
+        ]
+      },
+      "runtime": {
+        "status": "FAIL",
+        "imageSha256": "ea03daa11ea165d6ed57647143cb0413e49d4a7939e8d8914845109a872d2240",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "s",
+            "expected": 6,
+            "actual": 3
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "sw",
+            "expected": 6,
+            "actual": 3
+          }
+        ]
+      },
+      "mobile": {
+        "status": "FAIL",
+        "imageSha256": "624435933927c1e69d21783ee76b53a53b9c948be3b00e85071dd96f2e5e15fc",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "s",
+            "expected": 6,
+            "actual": 3
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "sw",
+            "expected": 6,
+            "actual": 3
+          }
+        ]
+      },
+      "desktop": {
+        "status": "FAIL",
+        "imageSha256": "a3404ded54f8f2ff2014eefbc2a50c1c2b24b87c8fb15108d605056171aedf4c",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "meta.frameSize",
+            "expected": {
+              "w": 100,
+              "h": 100
+            },
+            "actual": {
+              "w": 110,
+              "h": 110
+            }
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "s",
+            "expected": 6,
+            "actual": 3
+          }
+        ]
+      },
+      "detail": {
+        "status": "FAIL",
+        "imageSha256": "5c0f635925d22d4c936fe2adbbdffbb9937f86fd76a8656fb391821c6424c42e",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "meta.frameSize",
+            "expected": {
+              "w": 128,
+              "h": 128
+            },
+            "actual": {
+              "w": 112,
+              "h": 112
+            }
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "s",
+            "expected": 6,
+            "actual": 3
+          }
+        ]
+      },
+      "runner": {
+        "status": "FAIL",
+        "imageSha256": "d28898089b4f30b22a384489452fa980e0f94224e85bbdddbe4aaa93f0aaa506",
+        "criteria": [
+          {
+            "criterion": "render.referenceBodyWidthRatio",
+            "expected": 0.35625,
+            "actual": 0.78
+          },
+          {
+            "criterion": "motion.timingVersion",
+            "expected": "natural-locomotion-v2",
+            "actual": "darya-dcs-v16.3"
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "e",
+            "expected": 6,
+            "actual": 5
+          },
+          {
+            "criterion": "distinct frames",
+            "clip": "turn",
+            "direction": "w",
+            "expected": 6,
+            "actual": 5
+          }
+        ]
+      }
+    }
+  },
+  "newRegistrationFixture": {
+    "slug": "helia-registration-fixture",
+    "runtimeRegistered": true,
+    "compiledReleaseRegistered": true,
+    "dedicatedRunner": true,
+    "legacyRevisionRejected": true,
+    "noWorldFallback": true,
+    "artwork": "fixture-metadata-only"
+  }
+}

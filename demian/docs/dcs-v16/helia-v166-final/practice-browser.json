@@ -1,0 +1,186 @@
+{
+  "character": "helia",
+  "packVersion": 16,
+  "candidateRevision": "16.6",
+  "browser": "151.0.7922.34",
+  "physicalPhoneMeasured": false,
+  "status": "passed",
+  "baselineCommit": "0b064d077637940a05a8be0f9fb058e38a2d9904",
+  "releaseId": "87b77feebffdd717",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "selectedViaUi": true,
+      "runnerJump": "passed",
+      "slide": "native-touch-passed",
+      "selectionSurvivesReload": true,
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/helia/helia-preview-v16.png",
+          "name": "\u0647\u0644\u06cc\u0627"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/helia/helia-preview-v16.png",
+          "name": "\u0647\u0644\u06cc\u0627"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/helia/helia-preview-v16.png",
+          "name": "\u0647\u0644\u06cc\u0627"
+        }
+      },
+      "runnerSlideTransitions": [
+        "slide-enter",
+        "slide",
+        "slide-exit"
+      ],
+      "errors": [],
+      "failures": [],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+          "textureRevision": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+          "distinctRegions": 14
+        },
+        "dino-run": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+          "textureRevision": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+          "distinctRegions": 8
+        },
+        "after-hours": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+          "textureRevision": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+          "distinctRegions": 5
+        },
+        "cafe-rush": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+          "textureRevision": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+          "distinctRegions": 4
+        }
+      },
+      "offlineRunner": {
+        "slug": "helia",
+        "artRevision": "16.6",
+        "revision": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+        "textureRevision": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+        "distinctRegions": 3
+      },
+      "runtimeScale": {
+        "variant": "runtime",
+        "frameWorldHeight": 5.357142857142858,
+        "bodyScale": 1
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "selectedViaUi": true,
+      "runnerJump": "passed",
+      "slide": "keyboard-passed",
+      "selectionSurvivesReload": true,
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/helia/helia-preview-v16.png",
+          "name": "\u0647\u0644\u06cc\u0627"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/helia/helia-preview-v16.png",
+          "name": "\u0647\u0644\u06cc\u0627"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/helia/helia-preview-v16.png",
+          "name": "\u0647\u0644\u06cc\u0627"
+        }
+      },
+      "runnerSlideTransitions": [
+        "slide-enter",
+        "slide",
+        "slide-exit"
+      ],
+      "errors": [],
+      "failures": [],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+          "textureRevision": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+          "distinctRegions": 13
+        },
+        "dino-run": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+          "textureRevision": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+          "distinctRegions": 8
+        },
+        "after-hours": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+          "textureRevision": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+          "distinctRegions": 5
+        },
+        "cafe-rush": {
+          "slug": "helia",
+          "artRevision": "16.6",
+          "revision": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+          "textureRevision": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+          "distinctRegions": 3
+        }
+      },
+      "offlineRunner": {},
+      "runtimeScale": {
+        "variant": "detail",
+        "frameWorldHeight": 5.357142857142858,
+        "bodyScale": 1
+      }
+    }
+  ]
+}

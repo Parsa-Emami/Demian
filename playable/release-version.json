@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.5.0",
+  "version": "2.6.0",
   "major": 2,
-  "minor": 5,
+  "minor": 6,
   "patch": 0,
-  "sourceCommit": "499d86c25c9b061034a9b8f23535132c81d17253",
+  "sourceCommit": "067fedc671e77f70e943c5b9680f95709e44abab",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -82,20 +82,38 @@
     },
     {
       "version": "2.5.0",
-      "sourceCommit": "499d86c25c9b061034a9b8f23535132c81d17253",
+      "sourceCommit": "c07afcaf89aec85b1bacef8a615a3e3f647a9858",
       "bumpType": "minor",
-      "integratedAt": "2026-12-05T07:36:08+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-05T08:07:18+03:30",
+      "includedPRs": [
+        163
+      ],
       "features": [
         "feat(combat): complete Clockwork Guardian practice presentation"
       ],
       "characterUpdates": [],
+      "fixes": [
+        "chore(release): refresh portable export and record DCU-17 evidence"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.6.0",
+      "sourceCommit": "067fedc671e77f70e943c5b9680f95709e44abab",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-05T08:08:33+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): stage Helia Final studies and common animation checks"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "5db700942ebc42f3",
+  "releaseId": "1306d87bd14160f4",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -103,5 +121,5 @@
     "helia": "16.6",
     "hannaneh": "16.1"
   },
-  "buildTimestamp": "2026-12-05T07:36:08+03:30"
+  "buildTimestamp": "2026-12-05T08:08:33+03:30"
 }

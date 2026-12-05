@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -8,6 +9,7 @@ import {
     DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
     characterPackVersion, characterReferenceBodyHeightRatio,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'arsal';
@@ -26,10 +28,25 @@ if (character === 'darya' && process.env.DEMIAN_QA_REQUIRE_DARYA_PREVIEW === 'tr
 }
 const packVersion = arsalCandidate ? 16 : characterPackVersion(character, daryaCandidate);
 const pagesPreview = character === 'helia' ? index
-    .match(/<meta name="demian-helia-preview" content="([\d.]+)">/)?.[1] : undefined;
+    .match(/<meta name="demian-helia-preview" content="([a-z0-9.-]+)">/)?.[1] : undefined;
 const candidateRevision = character === 'helia'
     ? process.env.DEMIAN_QA_HELIA_ART_REVISION ?? pagesPreview
     : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0' : daryaCandidate ? DARYA_ART_REVISION : undefined;
+const heliaV166Actions = ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
+const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
+    ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
+if (finalReview) {
+    const release = JSON.parse(await readFile(resolve(playable, 'release-version.json'), 'utf8'));
+    assert.equal(finalReview.artRevision, candidateRevision);
+    assert.equal(finalReview.releaseId, release.releaseId);
+    assert.equal(finalReview.sourceCommit, release.sourceCommit);
+    for (const row of Object.values(finalReview.shippedAtlases)) {
+        const sha = async path => createHash('sha256').update(await readFile(
+            resolve(playable, 'assets/characters/helia', path))).digest('hex');
+        assert.equal(await sha(row.path), row.atlasSha256);
+        assert.equal(await sha(row.image), row.imageSha256);
+    }
+}
 const arsalGaitRefinement = arsalCandidate && candidateRevision === '16.1';
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
 const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), `demian-${character}-v${packVersion}`));
@@ -65,7 +82,8 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ headless:true,
     ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE } : {}),
     args:process.env.DEMIAN_BROWSER_ARGS ? JSON.parse(process.env.DEMIAN_BROWSER_ARGS) : ['--no-sandbox','--disable-gpu'] });
-const report = { character, packVersion, candidateRevision, browser:browser.version(), physicalPhoneMeasured:false, viewports:[], status:'running' };
+const report = { character, packVersion, candidateRevision, browser:browser.version(), physicalPhoneMeasured:false, ...(finalReview && { releaseId: finalReview.releaseId,
+    sourceCommit: finalReview.sourceCommit }), viewports:[], status:'running' };
 async function visibleBodyScale(page, mode) {
     const { meta, render } = await page.evaluate(mode => {
         const app = window.demianGameApplication;
@@ -169,6 +187,8 @@ function assertDrawnAtlas(capture) {
     assert.ok(capture.frames.length > 0);
     if (capture.artRevision === '16.1' || candidateRevision) assert.deepEqual(capture.smoothing, [false]);
     if (candidateRevision) assert.equal(capture.artRevision, candidateRevision);
+    if (finalReview) assert.ok(Object.values(finalReview.shippedAtlases)
+        .some(row => row.imageSha256 === capture.revision), 'Rendered image must belong to the stamped review build');
 }
 
 async function waitForRunnerCycle(page, state, direction, expectedExposures) {
@@ -418,7 +438,7 @@ try {
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
         let worldMotionContinuity;
-        if (['16.3', '16.4', '16.5', '16.6'].includes(candidateRevision) || daryaCandidate) {
+        if ((['16.3', '16.4', '16.5'].includes(candidateRevision) || heliaV166Actions) || daryaCandidate) {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
             await page.keyboard.down('d');
@@ -565,11 +585,11 @@ try {
                 await press(button);
             } else await page.keyboard.press('g');
             await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                candidateRevision === '16.6' ? '_slide-v166-04'
+                heliaV166Actions ? '_slide-v166-04'
                     : daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide');
             if (checksAirAndSlideExtension) {
                 await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                    candidateRevision === '16.6' ? '_slide-v166-06'
+                    heliaV166Actions ? '_slide-v166-06'
                         : daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend');
                 await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
             }
@@ -579,7 +599,7 @@ try {
         }
 
         const worldActionDraws = {};
-        if (candidateRevision === '16.6') {
+        if (heliaV166Actions) {
             for (const [state, key] of [['dodge', 'c'], ['wave', 'v']]) {
                 await watchAtlasDraws(page, 'open-world', [state]);
                 if (mobile && state === 'dodge') {
@@ -588,7 +608,7 @@ try {
                     await press(button);
                 } else await page.keyboard.press(key);
                 await page.waitForFunction(state => [...window.atlasDraws.seen]
-                    .some(frame => frame.endsWith(`_${state}-v166-04`)), state);
+                    .some(frame => new RegExp(`_${state}-v166-04(?:-final)?$`).test(frame)), state);
                 const draw = await page.evaluate(() => window.atlasDraws.stop());
                 assertDrawnAtlas(draw);
                 assert.ok(draw.frames.length >= 3, state);
@@ -634,7 +654,7 @@ try {
         await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'celebrate');
         if (character === 'helia') {
             await page.waitForFunction(name => window.atlasDraws.seen.has(name),
-                candidateRevision === '16.6' ? 'world_s_celebrate-v166-08' : refinedHelia ? 'world_s_win' : 'world_s_victory');
+                heliaV166Actions ? 'world_s_celebrate-v166-08' : refinedHelia ? 'world_s_win' : 'world_s_victory');
             heliaReferenceDraw = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(heliaReferenceDraw);
         }
