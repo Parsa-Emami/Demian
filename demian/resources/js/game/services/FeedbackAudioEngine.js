@@ -23,9 +23,12 @@ function disconnect(node) {
 }
 
 export default class FeedbackAudioEngine {
-    constructor({ createContext = audioFactory, now = () => globalThis.performance?.now?.() ?? Date.now() } = {}) {
+    constructor({ createContext = audioFactory, now = () => globalThis.performance?.now?.() ?? Date.now(),
+        cues = FEEDBACK_TONES, soundtrack = (id, step) => Object.hasOwn(CAFE_SOUNDTRACKS, id) ? cafeMusicFrame(id, step) : null } = {}) {
         this.createContext = createContext;
         this.now = now;
+        this.cues = cues;
+        this.soundtrack = soundtrack;
         this.context = null;
         this.master = null;
         this.sfxBus = null;
@@ -83,7 +86,7 @@ export default class FeedbackAudioEngine {
     setGame(gameId, { paused = false } = {}) {
         if (this.disposed) return;
         const changed = gameId !== this.gameId;
-        this.gameId = gameId && Object.hasOwn(CAFE_SOUNDTRACKS, gameId) ? gameId : null;
+        this.gameId = gameId && this.soundtrack(gameId, 0) ? gameId : null;
         this.paused = Boolean(paused);
         if (changed) this.stopMusic();
         this.syncMusic();
@@ -104,7 +107,7 @@ export default class FeedbackAudioEngine {
     }
 
     play(kind) {
-        const cue = FEEDBACK_TONES[kind];
+        const cue = Object.hasOwn(this.cues, kind) ? this.cues[kind] : null;
         if (!cue || this.disposed || this.hidden || !this.soundEnabled
             || this.context?.state !== 'running' || this.voices.size >= 4) return false;
         const [start, end, duration, level, waveform, cooldown] = cue;
@@ -157,7 +160,7 @@ export default class FeedbackAudioEngine {
         }
         if (this.musicNodes.length) return;
         try {
-            const frame = cafeMusicFrame(this.gameId, 0);
+            const frame = this.soundtrack(this.gameId, 0);
             if (!frame) return;
             for (const [frequency, wave] of [[frame.leadHz, frame.leadWave], [frame.bassHz, 'sine']]) {
                 const osc = this.context.createOscillator();
@@ -184,7 +187,7 @@ export default class FeedbackAudioEngine {
     advanceMusic() {
         if (this.disposed || this.hidden || this.paused || !this.musicEnabled
             || this.musicNodes.length !== 2 || this.context?.state !== 'running') return;
-        const frame = cafeMusicFrame(this.gameId, this.musicStep);
+        const frame = this.soundtrack(this.gameId, this.musicStep);
         if (!frame) return;
         const now = this.context.currentTime;
         if (!Number.isFinite(now)) return;

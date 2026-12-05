@@ -1,6 +1,5 @@
 import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
-import CafeCueAudio from '../../shared/cafe/CafeCueAudio.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulation.js';
 import { combatInput, COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
@@ -9,25 +8,8 @@ import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
 import CombatReferenceAnimation, { loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
 import BossArenaHud from './BossArenaHud.js';
 import BossArenaRenderer from './BossArenaRenderer.js';
-
-const CUES = Object.freeze({
-    telegraph: [445, 330, .13, .08, 'triangle'],
-    swing: [310, 165, .11, .065, 'triangle'],
-    'boss-hit': [195, 91, .13, .115, 'triangle'],
-    'player-hit': [122, 64, .21, .11, 'triangle'],
-    'perfect-parry': [820, 1530, .22, .09, 'sine'],
-    parry: [560, 1030, .16, .08, 'triangle'],
-    block: [355, 270, .10, .09, 'triangle'],
-    'guard-break': [270, 95, .19, .10, 'triangle'],
-    stagger: [320, 185, .2, .08, 'triangle'],
-    phase: [490, 820, .34, .075, 'sine'],
-    dodge: [160, 280, .08, .045, 'sine'],
-    'charge-ready': [520, 670, .14, .065, 'triangle'],
-    charged: [270, 125, .17, .095, 'triangle'],
-    ultimate: [412, 104, .28, .10, 'triangle'],
-    win: [524, 1047, .45, .09, 'sine'],
-    loss: [220, 110, .40, .07, 'sine'],
-});
+import GuardianAudio from './GuardianAudio.js';
+import { GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
 
 async function loadImage(path) {
     const source = new Image();
@@ -36,10 +18,19 @@ async function loadImage(path) {
     return source;
 }
 
-async function loadAtlas() {
-    const response = await fetch(new URL(BOSS_ARENA_ART.atlas, document.baseURI));
+async function loadAtlas(path) {
+    const response = await fetch(new URL(path, document.baseURI));
     if (!response.ok) throw new Error('Clockwork Guardian atlas is unavailable');
     return response.json();
+}
+
+async function loadGuardian(atlasPath, spritePath, direction) {
+    const [atlas, sprites] = await Promise.all([loadAtlas(atlasPath), loadImage(spritePath)]);
+    if (atlas.direction !== direction || atlas.atlasSize[0] !== sprites.naturalWidth
+        || atlas.atlasSize[1] !== sprites.naturalHeight) {
+        throw new Error('Clockwork Guardian atlas and image have different revisions');
+    }
+    return { atlas, sprites };
 }
 
 function seedForRound(candidate) {
@@ -51,7 +42,7 @@ export default class BossArenaGame extends BaseGame {
     constructor() {
         super();
         this.supportsInPlaceRestart = true;
-        this.audio = new CafeCueAudio(CUES);
+        this.audio = new GuardianAudio();
         this.uiBudget = new UiFrameBudget({ refreshHz: 15 });
         this.abort = new AbortController();
         this.generation = 0;
@@ -75,15 +66,14 @@ export default class BossArenaGame extends BaseGame {
 
     async preload(context) {
         const visuals = context.services.characterVisuals;
-        const [background, atlas, sprites, avatar] = await Promise.all([
-            loadImage(BOSS_ARENA_ART.background), loadAtlas(), loadImage(BOSS_ARENA_ART.sprites),
+        const [background, left, right, avatar] = await Promise.all([
+            loadImage(BOSS_ARENA_ART.background),
+            loadGuardian(BOSS_ARENA_ART.atlas, BOSS_ARENA_ART.sprites, 'left'),
+            loadGuardian(BOSS_ARENA_ART.rightAtlas, BOSS_ARENA_ART.rightSprites, 'right'),
             this.loadAvatar(visuals.activeSlug, visuals),
         ]);
-        if (atlas.atlasSize[0] !== sprites.naturalWidth || atlas.atlasSize[1] !== sprites.naturalHeight) {
-            throw new Error('Clockwork Guardian atlas and image have different revisions');
-        }
         this.avatar = avatar;
-        this.art = { background, atlas, sprites };
+        this.art = { background, left, right };
     }
 
     enter(context, params) {
@@ -99,15 +89,18 @@ export default class BossArenaGame extends BaseGame {
             fromWorld: this.fromWorld,
         });
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden) this.audio.stop();
+            this.audio.setHidden(document.hidden);
         }, { signal: this.abort.signal });
+        this.audio.setHidden(document.hidden);
     }
 
     async startSession(params = {}) {
         this.generation++;
         this.renderer.reset();
         this.uiBudget.reset();
+        this.audio.setGame(null, { paused: true });
         this.running = false;
+        this.outro = null;
         this.pending = false;
         this.roundSeed = params.seed;
         this.frames = [];
@@ -165,6 +158,7 @@ export default class BossArenaGame extends BaseGame {
         this.referenceAnimation?.reset();
         this.syncAvatar(0);
         this.running = true;
+        this.audio.start(Boolean(this.replay));
         this.context.input.onBlur();
         this.hud.showBattle(this.avatar.slug, Boolean(this.replay));
         this.hud.update(this.model, this.replay);
@@ -190,23 +184,29 @@ export default class BossArenaGame extends BaseGame {
 
     fixedUpdate(dt, input) {
         if (!this.running) return;
+        if (this.outro !== null) {
+            this.outro++;
+            if (this.outro >= GUARDIAN_OUTRO_TICKS) this.finishRound();
+            return;
+        }
         const command = this.playback ? this.playback.next().value : combatInput(input);
         if (!this.playback) recordCombatInput(this.frames, command);
         const events = this.model.step(command);
         this.syncAvatar(dt, events, command);
         this.renderer.addEvents(events, this.reducedMotion);
-        if (!this.replay) {
-            for (const { type, move } of events) {
-                this.audio.play(type === 'swing' && (move === 'charged' || move === 'ultimate') ? move : type);
-            }
-        }
+        if (!this.replay) this.audio.react(events, this.model);
         if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) this.hud.update(this.model, this.replay);
 
-        if (this.model.status !== 'playing') {
-            this.running = false;
-            this.render(1);
-            this.complete();
-        }
+        if (this.model.status === 'win') {
+            this.outro = 0;
+            this.audio.setGame(null);
+        } else if (this.model.status !== 'playing') this.finishRound();
+    }
+
+    finishRound() {
+        this.running = false;
+        this.render(1);
+        this.complete();
     }
 
     complete() {
@@ -230,18 +230,21 @@ export default class BossArenaGame extends BaseGame {
 
     applySettings(settings) {
         this.reducedMotion = this.context.settings.resolvedReducedMotion();
-        this.audio.setEnabled(settings.soundEnabled);
+        this.audio.configure(settings);
+        if (this.running && !this.replay) this.audio.unlock();
     }
 
     resize() { this.renderer?.resize(); }
 
     render(alpha) {
         if (this.renderer && this.model) {
-            this.renderer.render(this.model, this.avatar, alpha, this.reducedMotion, this.referenceAnimation);
+            this.renderer.render(this.model, this.avatar, alpha, this.reducedMotion, this.referenceAnimation, this.outro ?? 0);
         }
     }
 
-    pause() { this.audio.stop(); }
+    pause() { this.audio.setPaused(true); }
+
+    resume() { if (this.running) this.audio.setPaused(false); }
 
     dispose() {
         this.generation++;

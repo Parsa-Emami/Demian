@@ -4,7 +4,7 @@ import {
     MAX_COMBAT_TICKS, MAX_ENERGY, MAX_POSTURE, MAX_STAMINA, PLAYER,
 } from './CombatRules.js';
 import { boundX, faceToward, intersectsStrike, separateFighters } from './CombatGeometry.js';
-import { CLOCKWORK_GUARDIAN, stepGuardian } from './ClockworkGuardian.js';
+import { CLOCKWORK_GUARDIAN, GUARDIAN_TIMING, stepGuardian } from './ClockworkGuardian.js';
 import { combatPressedAction, combatSkillRules, moveTicks, skillAvailability } from './CombatSkillRegistry.js';
 import { applyStatusEffect, expireStatusEffects, exposedDamage, staminaRecovery } from './CombatStatusEffects.js';
 
@@ -36,7 +36,7 @@ export default class CombatSimulation {
         this.boss = {
             x: ARENA.bossX, y: 0, facing: -1, hp: this.difficulty.bossHealth,
             halfWidth: CLOCKWORK_GUARDIAN.halfWidth, bodyHeight: CLOCKWORK_GUARDIAN.bodyHeight,
-            phase: 1, posture: 0, staggerUntil: 0, phaseUntil: 0, readyAt: 45,
+            phase: 1, posture: 0, staggerUntil: 0, phaseUntil: 0, readyAt: GUARDIAN_TIMING.opening,
             lastPattern: null, cooldowns: Object.create(null), attack: null,
         };
         if (this.rules.charge) {
@@ -273,7 +273,7 @@ export default class CombatSimulation {
         if (boss.posture < MAX_POSTURE) return;
         boss.posture = 0;
         this.endBossAttack();
-        boss.staggerUntil = tick + 83;
+        boss.staggerUntil = tick + GUARDIAN_TIMING.stagger;
         this.emit('stagger', boss.x);
     }
 
@@ -294,7 +294,7 @@ export default class CombatSimulation {
         this.projectile = null;
         boss.phase++;
         boss.posture = 0;
-        boss.phaseUntil = tick + 72;
+        boss.phaseUntil = tick + GUARDIAN_TIMING.phaseChange;
         boss.readyAt = boss.phaseUntil;
         boss.staggerUntil = 0;
         if (this.rules.charge) boss.effects = Object.create(null);
