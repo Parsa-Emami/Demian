@@ -152,7 +152,7 @@ def pack_skyline(items, width, max_axis):
     return right, int(heights.max()), positions
 
 
-def repack(atlas, artwork, source, out, *, revision):
+def repack(atlas, artwork, source, out, *, revision, profile_limits=None):
     unique, frames, signatures = {}, {}, {}
     cell = atlas['meta']['frameSize']['w']
     for name in used_frames(atlas):
@@ -170,6 +170,8 @@ def repack(atlas, artwork, source, out, *, revision):
     variant = atlas['meta']['variant']
     axis = 4096 if variant in ('desktop', 'detail') else 2048
     budget = RUNNER_BUDGET if variant == 'runner' else BUDGETS[variant]
+    if profile_limits and variant in profile_limits:
+        axis, budget = profile_limits[variant]
     layouts = [layout for width in sorted({*range(axis // 3, axis + 1, 24), axis})
                if (layout := pack_skyline(items, width, axis))]
     if not layouts:
@@ -257,7 +259,8 @@ def build(output, *, spec_path=SPEC, refine=revise_routes):
                 baseline = unpack(atlas, original.convert('RGBA'))
                 artwork = baseline.copy()
                 modified = refine(atlas, artwork)
-                repack(atlas, artwork, original, target, revision=spec['artRevision'])
+                repack(atlas, artwork, original, target, revision=spec['artRevision'],
+                       profile_limits=spec.get('profileLimits'))
             with Image.open(target.with_name(atlas['meta']['image'])) as raster:
                 decoded = unpack(atlas, raster.convert('RGBA'))
             for field in ('pivot', 'display', 'movement', 'render'):
@@ -282,6 +285,8 @@ def build(output, *, spec_path=SPEC, refine=revise_routes):
         } for state, clip in atlas[group].items()}
     data['provenance']['refinement'] = spec.get(
         'refinement', 'V16.3 decoded poses and deterministic single-silhouette in-betweens')
+    if 'additionalSource' in spec:
+        data['provenance']['additionalSource'] = spec['additionalSource']
     write(animation, data, compact=True)
     qa = output / 'manifests/helia_qa_status_v16.json'
     data = read(qa)
@@ -289,7 +294,7 @@ def build(output, *, spec_path=SPEC, refine=revise_routes):
                 physical_device_acceptance=spec['physicalDeviceAcceptance'], atlases=results,
                 nativeMasters=layout['master'], poseProvenance={'newAuthoredPoses': 0,
                     'baselineAuthoredPoses': sum(row['sourcePoseCount'] for row in layout['sheets'].values()),
-                    'semanticPoseReview': 'NOT_TESTED'})
+                    'semanticPoseReview': 'NOT_TESTED', **spec.get('additionalPoseProvenance', {})})
     write(qa, data, compact=True)
     print(f'Helia {spec["artRevision"]}: {len(results)} atlases verified at their original logical scale.')
 

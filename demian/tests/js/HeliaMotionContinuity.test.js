@@ -258,7 +258,7 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
 });
 
 if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts on every actual gait frame and leaves the jump responsive', () => {
-    assert.ok(['16.4', '16.5'].includes(world.meta.artRevision));
+    assert.ok(['16.4', '16.5', '16.6'].includes(world.meta.artRevision));
     assert.equal(world.motion.phaseAwareGroundStops, true);
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
@@ -276,7 +276,7 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts o
     }
 });
 
-if (world.meta.artRevision === '16.5') test('V16.5 world sprint transitions share their exact source and target key poses', () => {
+if (['16.5', '16.6'].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
     const poses = (clip, direction) => world.animations[clip].framesByDirection[direction].map(name => world.frames[name]);
     for (const direction of Object.keys(world.animations.sprint.framesByDirection)) {
         const sprint = poses('sprint', direction);
@@ -295,6 +295,36 @@ if (world.meta.artRevision === '16.5') test('V16.5 world sprint transitions shar
         }
         assert.deepEqual(poses('sprint-start', direction).at(-1), sprint[0]);
         assert.deepEqual(poses('land-sprint', direction).at(-1), sprint[0]);
+    }
+});
+
+if (world.meta.artRevision === '16.6') test('V16.6 action routes are distinct across the shipped quality profiles', () => {
+    const targets = { turn: 6, crouch: 6, 'crawl-idle': 4, slide: 8, dodge: 8, wave: 8, celebrate: 12, win: 12 };
+    for (const profile of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
+        const atlas = JSON.parse(readFileSync(candidateFile(`helia-atlas-v16-${profile}.json`)));
+        assert.equal(atlas.meta.artRevision, '16.6');
+        for (const [state, expected] of Object.entries(targets)) {
+            const routes = Object.entries(atlas.animations[state].framesByDirection);
+            assert.equal(routes.length, 8);
+            for (const [direction, frames] of routes) {
+                assert.equal(frames.length, expected, `${profile}/${direction}/${state}`);
+                assert.equal(new Set(frames.map(name => JSON.stringify(atlas.frames[name]))).size, expected);
+            }
+        }
+        for (const direction of Object.keys(atlas.animations.slide.framesByDirection)) {
+            assert.notDeepEqual(atlas.animations.slide.framesByDirection[direction].map(name => atlas.frames[name]),
+                atlas.animations.dodge.framesByDirection[direction].map(name => atlas.frames[name]));
+            assert.notDeepEqual(atlas.animations.celebrate.framesByDirection[direction].map(name => atlas.frames[name]),
+                atlas.animations.win.framesByDirection[direction].map(name => atlas.frames[name]));
+        }
+    }
+    for (const [state, expected] of Object.entries({ turn: 6, 'obstacle-hit': 8, defeat: 12, 'record-break': 16 })) {
+        const routes = Object.values(runner.animations[state].framesByDirection);
+        assert.equal(routes.length, 2);
+        for (const frames of routes) {
+            assert.equal(frames.length, expected, state);
+            assert.equal(new Set(frames.map(name => JSON.stringify(runner.frames[name]))).size, expected, state);
+        }
     }
 });
 

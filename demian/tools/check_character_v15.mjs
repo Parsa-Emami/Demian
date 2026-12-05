@@ -418,7 +418,7 @@ try {
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
         let worldMotionContinuity;
-        if (['16.3', '16.4', '16.5'].includes(candidateRevision) || daryaCandidate) {
+        if (['16.3', '16.4', '16.5', '16.6'].includes(candidateRevision) || daryaCandidate) {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
             await page.keyboard.down('d');
@@ -565,15 +565,36 @@ try {
                 await press(button);
             } else await page.keyboard.press('g');
             await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide');
+                candidateRevision === '16.6' ? '_slide-v166-04'
+                    : daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide');
             if (checksAirAndSlideExtension) {
                 await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                    daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend');
+                    candidateRevision === '16.6' ? '_slide-v166-06'
+                        : daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend');
                 await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
             }
             worldSlideDraw = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(worldSlideDraw);
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
+        }
+
+        const worldActionDraws = {};
+        if (candidateRevision === '16.6') {
+            for (const [state, key] of [['dodge', 'c'], ['wave', 'v']]) {
+                await watchAtlasDraws(page, 'open-world', [state]);
+                if (mobile) {
+                    const button = page.locator(`[data-control-surface="world"] [data-input-press="${state}"]`);
+                    if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
+                    await press(button);
+                } else await page.keyboard.press(key);
+                await page.waitForFunction(state => [...window.atlasDraws.seen]
+                    .some(frame => frame.endsWith(`_${state}-v166-04`)), state);
+                const draw = await page.evaluate(() => window.atlasDraws.stop());
+                assertDrawnAtlas(draw);
+                assert.ok(draw.frames.length >= 3, state);
+                worldActionDraws[state] = draw;
+                await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
+            }
         }
 
         let worldAirDraw;
@@ -611,7 +632,8 @@ try {
         await page.keyboard.press('o');
         await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'celebrate');
         if (character === 'helia') {
-            await page.waitForFunction(name => window.atlasDraws.seen.has(name), refinedHelia ? 'world_s_win' : 'world_s_victory');
+            await page.waitForFunction(name => window.atlasDraws.seen.has(name),
+                candidateRevision === '16.6' ? 'world_s_celebrate-v166-08' : refinedHelia ? 'world_s_win' : 'world_s_victory');
             heliaReferenceDraw = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(heliaReferenceDraw);
         }
@@ -686,7 +708,7 @@ try {
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
             worldMotionContinuity,
-            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldAirDraw,offlineRunner,heliaReferenceDraw,
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),
             ...(runnerTransitions ? { nativeForwardFacing: 'e', runnerSlideTransitions: ['slide-enter', 'slide', 'slide-exit'] } : {}),

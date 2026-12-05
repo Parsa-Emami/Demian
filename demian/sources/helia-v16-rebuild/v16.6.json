@@ -1,0 +1,54 @@
+{
+  "character": "helia",
+  "artRevision": "16.6",
+  "active": false,
+  "baselineCommit": "3f8e77b7e5b85330c94068ab38cadb6dd0c3d729",
+  "baselineDescriptorSha256": "ecf506288c7f6a08e9cc5b4c550e6be0d23d99eb6742b8b84619e539463d9a9a",
+  "referenceAttachmentSha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+  "independentArtReview": "BLOCKED",
+  "physicalDeviceAcceptance": "NOT_TESTED",
+  "refinement": "Helia V16.5 locomotion, registered action keys, and grounded directional gesture arcs",
+  "additionalSource": {
+    "path": "action-keys-v166.webp",
+    "sha256": "9ea9dda5e31620adddecaef3b6a43f7e027e991992be338194c47afc20a7931a",
+    "kind": "generated-body-keyframes-with-registered-Helia-head",
+    "grid": [
+      5,
+      8
+    ],
+    "directions": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "rawSha256": [
+      "16a1f5596150f088780d17f2e55d7273bab715c1482cc0aef22eb665027e1d07",
+      "d2f18437a5382ef26f32c634df84a6c5e2d53f6d1081d1df5cc2c304e56858e9",
+      "f24718084d2bef5f88ac3fff536f1c7d479485255f358944a1c8162debfd5f32"
+    ]
+  },
+  "additionalPoseProvenance": {
+    "generatedRegisteredSourceKeys": 22,
+    "mirroredRegisteredSourceKeys": 15,
+    "reusedRegisteredSourceKeys": 3
+  },
+  "profileLimits": {
+    "lite": [
+      2048,
+      5
+    ],
+    "runtime": [
+      2048,
+      15
+    ],
+    "mobile": [
+      2304,
+      24
+    ]
+  }
+}
