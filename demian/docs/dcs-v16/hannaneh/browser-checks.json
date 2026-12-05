@@ -1,5 +1,5 @@
 {
-  "release": "94787d8be9668006",
+  "release": "7b1959bf5f5e0e69",
   "browser": "151.0.7922.34",
   "physicalDevice": false,
   "viewports": [
@@ -22,8 +22,14 @@
         "slug": "hannaneh",
         "version": 16,
         "variant": "runner",
-        "artRevision": "16.1",
-        "revision": "a296c7c3049335e6c5383ea49b7b360d7735e601e388ca9dc2ae89bd4b16393e",
+        "artRevision": "16.6",
+        "animationContract": "playable-human-animation-v1",
+        "revision": "ba77761f50f8d1be1c619e481f96d70b971705d7a456974f2cabf76ca7c8faec",
+        "contacts": [
+          0,
+          16
+        ],
+        "slideExitClips": 8,
         "directions": [
           "e",
           "w"
@@ -36,16 +42,31 @@
         "slug": "hannaneh",
         "version": 16,
         "variant": "lite",
-        "artRevision": "16.1",
+        "artRevision": "16.6",
+        "animationContract": "playable-human-animation-v1",
         "directions": [
           "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
+          "sw",
           "w",
-          "sw"
+          "nw",
+          "n",
+          "ne",
+          "e",
+          "se"
+        ],
+        "gaitContacts": [
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ]
         ],
         "gaitFrames": [
           16,
@@ -87,8 +108,14 @@
         "slug": "hannaneh",
         "version": 16,
         "variant": "runner",
-        "artRevision": "16.1",
-        "revision": "a296c7c3049335e6c5383ea49b7b360d7735e601e388ca9dc2ae89bd4b16393e",
+        "artRevision": "16.6",
+        "animationContract": "playable-human-animation-v1",
+        "revision": "ba77761f50f8d1be1c619e481f96d70b971705d7a456974f2cabf76ca7c8faec",
+        "contacts": [
+          0,
+          16
+        ],
+        "slideExitClips": 8,
         "directions": [
           "e",
           "w"
@@ -101,16 +128,31 @@
         "slug": "hannaneh",
         "version": 16,
         "variant": "lite",
-        "artRevision": "16.1",
+        "artRevision": "16.6",
+        "animationContract": "playable-human-animation-v1",
         "directions": [
           "s",
-          "se",
-          "e",
-          "ne",
-          "n",
-          "nw",
+          "sw",
           "w",
-          "sw"
+          "nw",
+          "n",
+          "ne",
+          "e",
+          "se"
+        ],
+        "gaitContacts": [
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ]
         ],
         "gaitFrames": [
           16,

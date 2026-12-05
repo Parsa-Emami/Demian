@@ -87,7 +87,7 @@ if (hannanehPreview) {
     const rosterPath = join(out, 'assets/characters/character-manifest-v4.json');
     const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
     const { slug, displayName, packVersion, productionStatus, motionFamily, locomotionStyle,
-        assetManifest, artRevision, rosterAfter } = HANNANEH_PRACTICE;
+        assetManifest, artRevision, animationContract, rosterAfter } = HANNANEH_PRACTICE;
     const after = roster.characters.findIndex(row => row.slug === rosterAfter);
     if (after < 0 || roster.characters.some(row => row.slug === slug)) {
         throw new Error('Invalid Hannaneh practice roster position.');
@@ -95,13 +95,15 @@ if (hannanehPreview) {
     const manifestPath = join(out, assetManifest);
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     if (manifest.character_key !== slug || manifest.pack_version !== packVersion
-        || manifest.art_revision !== artRevision || manifest.production_status !== productionStatus || manifest.activation?.enabled !== false) {
+        || manifest.art_revision !== artRevision || manifest.animation_contract !== animationContract
+        || manifest.production_status !== productionStatus || manifest.activation?.enabled !== false) {
         throw new Error('Hannaneh V16 source manifest does not match the candidate.');
     }
     roster.characters.splice(after + 1, 0, {
         slug, display_name: displayName, pack_version: packVersion, production_status: productionStatus,
         is_default_active: false, locomotion_style: locomotionStyle, motion_family: motionFamily,
-        motion_accessories: [], has_shipped_assets: true, manifest: assetManifest.slice('assets/characters/'.length),
+        motion_accessories: [], has_shipped_assets: true, animation_contract: animationContract, art_revision: artRevision,
+        manifest: assetManifest.slice('assets/characters/'.length),
     });
     manifest.activation = { enabled: true, scope: 'unranked-static-art-preview' };
     writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
