@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { assetDecision } from './release_asset_policy.mjs';
 
-const refinementTools = { '16.4': 'build_helia_v164.py', '16.5': 'build_helia_v165.py' };
+const refinementTools = { '16.4': 'build_helia_v164.py', '16.5': 'build_helia_v165.py', '16.6': 'build_helia_v166.py' };
 
 export function exportHeliaPagesPreview(project, output, refinement) {
     const source = join(project, 'sources/helia-v16-rebuild');

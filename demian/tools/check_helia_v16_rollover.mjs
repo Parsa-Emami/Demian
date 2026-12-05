@@ -12,6 +12,7 @@ const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirn
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
+const runnerMotion = process.argv.includes('--runner-motion');
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
     const html = await readFile(resolve(site, 'index.html'), 'utf8');
@@ -142,7 +143,7 @@ try {
         const upgrade = report.updates[1];
         const former = JSON.parse(await readFile(resolve(base, upgrade.world.file), 'utf8'));
         assert.notEqual(former.meta.imageRevision, upgrade.world.imageRevision);
-        assert.equal(report.updates[0].imageSha256, upgrade.imageSha256);
+        assert.equal(report.updates[0].imageSha256 !== upgrade.imageSha256, runnerMotion);
     } else {
         assert.notEqual(report.updates[0].imageSha256, report.updates[1].imageSha256);
     }

@@ -22,7 +22,7 @@ if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_SHA !== version.
 }
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
-const heliaRefinements = ['16.4', '16.5'].filter(revision =>
+const heliaRefinements = ['16.4', '16.5', '16.6'].filter(revision =>
     process.argv.includes(`--helia-v${revision.replace('.', '-')}-preview`));
 if (heliaRefinements.length > 1) throw new Error('Select one Helia practice revision.');
 const [heliaRefinement] = heliaRefinements;

@@ -105,7 +105,7 @@ export default class CharacterVisualService {
     runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
-        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5'].includes(preview)) {
+        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6'].includes(preview)) {
             return 'runtime';
         }
         if (player && slug === 'darya' && variants.active === 'lite' && isDaryaArtPreview()) return 'runtime';

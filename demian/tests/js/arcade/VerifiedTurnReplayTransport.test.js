@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import ArcadeLeaderboardService from '../../../resources/js/game/leaderboard/ArcadeLeaderboardService.js';
 import CafeCrittersModel from '../../../resources/js/game/games/cafe-critters/CafeCrittersModel.js';
 import { CRITTERS } from '../../../resources/js/game/games/cafe-critters/CafeCrittersData.js';
-import { weeklyVersion, weeklyIndex, WEEKLY_VERSIONS } from '../../../resources/js/game/content/WeeklyContent.js';
+import { COFFEE_SCORE_ATTACK, weeklyVersion, weeklyIndex, WEEKLY_VERSIONS } from '../../../resources/js/game/content/WeeklyContent.js';
 
 function memoryStorage() {
     const entries = new Map();
@@ -19,8 +19,9 @@ function memoryStorage() {
 // issues, without weakening the production response validation.
 function currentRunVersion(gameId, legacy) {
     const version = weeklyVersion(gameId, legacy);
+    const weekly = version === WEEKLY_VERSIONS[gameId] || (gameId === 'coffee-crash' && version === COFFEE_SCORE_ATTACK.version);
     return { rules_version: version,
-        ...(version === WEEKLY_VERSIONS[gameId] ? { content_week: weeklyIndex() } : {}) };
+        ...(weekly ? { content_week: weeklyIndex() } : {}) };
 }
 
 const auth = { player_id: '10000000-0000-4000-a000-000000000001',

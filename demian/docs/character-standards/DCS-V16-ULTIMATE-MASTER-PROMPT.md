@@ -1174,6 +1174,21 @@ Record one entry per applicable game, motion and direction in the existing evide
 | Playback and export | Native-scale and in-game comparison, worst frame, decoded distinct pose count, atlas variant and hash, texture budget and applicable loading measurements |
 | Decision | Expected and observed result, reviewer and device when applicable, remaining blocker and current acceptance state |
 
+### 63.11. Short actions from the Helia V16.6 practice build
+
+Use the [V16.6 action pack](../dcs-v16/helia-v166/README.fa.md) as the motion reference for short actions in foundational redesigns. Use the character's own approved turnaround, landmarks, proportions and palette to draw each pose. Keep the approved locomotion baseline in §63.1 and record the revision and hashes of each additional motion reference.
+
+| Action | Motion to transfer |
+|---|---|
+| Turn and low idle | Shift weight to the support foot during the turn. Use a short breath and settle while keeping the low stance supported. |
+| Slide | Stage the crouch, first ground contact, compression, glide and braced recovery. Align the low pose and recovery to the existing action window. |
+| Dodge | Begin with a weight shift, pass through a distinct braced evasive pose, and replant into the grounded stance. Give it its own timeline. |
+| Wave | Raise the arm, swing the open hand out and back, and lower it into the target's neutral pose. Preserve the face and the planted feet throughout. |
+| Celebrate and victory | Give the celebration a preparation and an upbeat recovery. Let the victory fist reach a readable apex and settle. Verify the two routes have different poses or timing. |
+
+Review the directional keys at native size, then check transitions in playback. Track source keys, mirrors, reused contacts, generated in-betweens and distinct decoded frames in the existing evidence ledger. Compare the body regions most likely to drift, especially the face, joint connections and ground contact. Record atlas dimensions and decoded bytes for every quality profile alongside the existing performance checks.
+
+The V16.6 pack supplies examples for the practice build. Apply the existing independent art review and physical-device gates before using it as a production acceptance baseline.
 
 </div>
 
