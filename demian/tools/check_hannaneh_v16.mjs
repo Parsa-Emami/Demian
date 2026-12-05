@@ -9,7 +9,7 @@ import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 const project = resolve(import.meta.dirname, '..');
 const site = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const evidence = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'storage/app/qa/hannaneh'));
-const { slug, rosterAfter, selectionPortrait, selectionHero, artRevision } = HANNANEH_PRACTICE;
+const { slug, rosterAfter, selectionPortrait, selectionHero, artRevision, animationContract } = HANNANEH_PRACTICE;
 const contentTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
     '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp',
     '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -49,7 +49,9 @@ async function runnerReady(page) {
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.model?.status === 'ready');
     const avatar = await page.evaluate(() => {
         const { atlas, slug } = window.demianGameApplication.activeGame.avatar;
-        return { slug, version: atlas.meta.version, variant: atlas.meta.variant, artRevision: atlas.meta.artRevision, revision: atlas.meta.imageRevision,
+        return { slug, version: atlas.meta.version, variant: atlas.meta.variant, artRevision: atlas.meta.artRevision,
+            animationContract: atlas.meta.animationContract, revision: atlas.meta.imageRevision,
+            contacts: atlas.animations.run.contactFrames, slideExitClips: atlas.motion.slideExitClips.length,
             directions: Object.keys(atlas.animations.run.framesByDirection), frames: atlas.animations.run.frames.length };
     });
     assert.equal(avatar.slug, slug);
@@ -59,6 +61,9 @@ async function runnerReady(page) {
     assert.deepEqual(avatar.directions, ['e', 'w']);
     assert.equal(avatar.artRevision, artRevision);
     assert.equal(avatar.frames, 32);
+    assert.equal(avatar.animationContract, animationContract);
+    assert.deepEqual(avatar.contacts, [0, 16]);
+    assert.equal(avatar.slideExitClips, 8);
     return avatar;
 }
 
@@ -159,12 +164,16 @@ try {
                 const entity = window.demianGameApplication.characterManager.activeEntity;
                 const { atlas } = entity;
                 return { slug: atlas.meta.slug, version: atlas.meta.version, variant: atlas.meta.variant,
-                    artRevision: atlas.meta.artRevision, directions: Object.keys(atlas.animations.walk.framesByDirection),
+                    artRevision: atlas.meta.artRevision, animationContract: atlas.meta.animationContract,
+                    directions: Object.keys(atlas.animations.walk.framesByDirection),
+                    gaitContacts: ['walk', 'run', 'sprint'].map(state => atlas.animations[state].contactFrames),
                     gaitFrames: ['walk', 'run', 'sprint'].map(state => atlas.animations[state].frames.length) };
             });
             assert.equal(world.slug, slug);
             assert.equal(world.version, 16);
             assert.equal(world.artRevision, artRevision);
+            assert.equal(world.animationContract, animationContract);
+            assert.deepEqual(world.gaitContacts, [[0, 8], [0, 8], [0, 8]]);
             assert.deepEqual(world.gaitFrames, [16, 16, 16]);
             assert.equal(world.directions.length, 8);
             const walked = new Set();

@@ -4,12 +4,13 @@ export const HANNANEH_PRACTICE = Object.freeze({
     productionStatus: 'candidate',
     isDefaultActive: false,
     packVersion: 16,
-    artRevision: '16.1',
+    artRevision: '16.6',
+    animationContract: 'playable-human-animation-v1',
     motionFamily: 'female-base-v1',
     locomotionStyle: 'ground-runner',
     assetManifest: 'assets/characters/hannaneh/manifests/character_manifest_v4-v16.json',
     selectionPortrait: 'assets/characters/hannaneh/hannaneh-selection-v16.png',
-    selectionHero: 'assets/characters/hannaneh/hannaneh-selection-hero-v16-1.webp',
+    selectionHero: 'assets/characters/hannaneh/hannaneh-selection-hero-v16-6.webp',
     rosterAfter: 'mohana',
 });
 
