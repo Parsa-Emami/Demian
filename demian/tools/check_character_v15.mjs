@@ -582,7 +582,7 @@ try {
         if (candidateRevision === '16.6') {
             for (const [state, key] of [['dodge', 'c'], ['wave', 'v']]) {
                 await watchAtlasDraws(page, 'open-world', [state]);
-                if (mobile) {
+                if (mobile && state === 'dodge') {
                     const button = page.locator(`[data-control-surface="world"] [data-input-press="${state}"]`);
                     if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
                     await press(button);
@@ -595,6 +595,7 @@ try {
                 worldActionDraws[state] = draw;
                 await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
             }
+            if (mobile) await page.evaluate(() => window.demianGameApplication.input.setDevice('touch'));
         }
 
         let worldAirDraw;
