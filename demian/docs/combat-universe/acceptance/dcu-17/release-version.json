@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "version": "2.5.0",
+  "major": 2,
+  "minor": 5,
+  "patch": 0,
+  "sourceCommit": "499d86c25c9b061034a9b8f23535132c81d17253",
+  "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
+  "baselineVersion": "2.1.0",
+  "bumpType": "minor",
+  "changelog": [
+    {
+      "version": "2.2.0",
+      "sourceCommit": "e305c3b475dbddd4fe30f2413afddcb77fc35987",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-04T17:28:20+03:30",
+      "includedPRs": [
+        157
+      ],
+      "features": [],
+      "characterUpdates": [
+        "perf(character): compress Helia runner art without pixel changes",
+        "docs(release): record Helia acceptance and refresh the playable snapshot",
+        "fix(animation): preserve the visible pose through Helia gait handoffs",
+        "feat(demian): stage Helia V16.4 and automate public versions"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.3.0",
+      "sourceCommit": "0897058720520b6b120362a0e573fed177fda2c7",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-04T19:45:21+03:30",
+      "includedPRs": [
+        160
+      ],
+      "features": [],
+      "characterUpdates": [
+        "docs(release): record Helia V16.5 acceptance and refresh playable",
+        "feat(character): ship Helia V16.5 motion in practice"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.3.1",
+      "sourceCommit": "9c4d02b6eda3bd3c098a92891223d1cf192a1e77",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-04T23:16:46+03:30",
+      "includedPRs": [
+        161
+      ],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "chore(playable): refresh the Demian Games browser title",
+        "fix(ui): keep Demian Games as the browser tab title"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.4.0",
+      "sourceCommit": "0b064d077637940a05a8be0f9fb058e38a2d9904",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-05T06:52:42+03:30",
+      "includedPRs": [
+        162
+      ],
+      "features": [],
+      "characterUpdates": [
+        "test(character): exercise Helia actions through available inputs",
+        "chore(playable): refresh Helia V16.6 practice release",
+        "feat(character): complete Helia V16.6 action motion pack"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.5.0",
+      "sourceCommit": "499d86c25c9b061034a9b8f23535132c81d17253",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-05T07:36:08+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(combat): complete Clockwork Guardian practice presentation"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    }
+  ],
+  "releaseId": "c7f060597f528b29",
+  "releaseStatus": "built",
+  "deploymentChannel": "practice",
+  "characterRevisions": {
+    "darya": "16.3",
+    "helia": "16.6",
+    "hannaneh": "16.1"
+  },
+  "buildTimestamp": "2026-12-05T07:36:08+03:30"
+}
