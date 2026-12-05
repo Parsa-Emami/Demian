@@ -16,6 +16,49 @@ concurrency:
 jobs:
   backend:
     uses: ./.github/workflows/arcade-backend.yml
+  helia-final-review:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'helia-v166-final-candidate' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: demian
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: demian/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+      - run: npm ci
+      - name: Build Helia Final review package
+        run: npm run build:static -- --helia-v16-6-final-preview
+      - run: npm run validate:static-assets
+      - run: DEMIAN_QA_HELIA_ASSETS=_site/assets/characters/helia node --test tests/js/HeliaMotionContinuity.test.js
+      - name: Archive the exact review build
+        run: tar -czf "$RUNNER_TEMP/helia-final-review.tar.gz" -C _site .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helia-final-playable-${{ github.sha }}
+          path: ${{ runner.temp }}/helia-final-review.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+      - run: npx playwright install chromium --only-shell
+      - name: Render candidate through the seven game entry points
+        run: |
+          DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-final-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-final-qa/screenshots" npm run test:helia:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: helia-final-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/helia-final-qa/
+          if-no-files-found: warn
   build:
     runs-on: ubuntu-24.04
     outputs:

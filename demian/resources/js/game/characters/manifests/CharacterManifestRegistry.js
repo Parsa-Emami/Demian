@@ -1,4 +1,5 @@
 import { MOTION_CHARACTERS } from '../motion/MasterMotionLibrary.js';
+import playableHumanAnimation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
 import { HANNANEH_PRACTICE, isHannanehPractice } from './HannanehPractice.js';
 /**
  * Character Core V4 — manifest-driven roster registry.
@@ -20,6 +21,11 @@ import { HANNANEH_PRACTICE, isHannanehPractice } from './HannanehPractice.js';
 
 const MANIFEST_URL_PATH = 'assets/characters/character-manifest-v4.json';
 const FETCH_TIMEOUT_MS = 5000;
+export const HELIA_FINAL_PREVIEW = '16.6-final-rc1';
+
+export function isHeliaFinalPreview() {
+    return globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content === HELIA_FINAL_PREVIEW;
+}
 
 /**
  * Embedded snapshot of character-manifest-v4.json, kept in sync manually.
@@ -86,7 +92,11 @@ export const DEFAULT_ACTIVE_SLUG = EMBEDDED_ROSTER_SNAPSHOT.characters.find((c) 
 export function characterManifestEntry(slug) {
     const normalized = String(slug ?? '').trim().toLowerCase();
     if (normalized === HANNANEH_PRACTICE.slug) return HANNANEH_PRACTICE;
-    return EMBEDDED_ROSTER_SNAPSHOT.characters.find((entry) => entry.slug === normalized) ?? null;
+    const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
+    if (normalized === 'helia' && isHeliaFinalPreview()) {
+        return { ...entry, animationContract: playableHumanAnimation.id, artRevision: HELIA_FINAL_PREVIEW };
+    }
+    return entry ?? null;
 }
 
 export function characterProductionStatus(slug) {

@@ -3,9 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision } from './release_asset_policy.mjs';
 
-const refinementTools = { '16.4': 'build_helia_v164.py', '16.5': 'build_helia_v165.py', '16.6': 'build_helia_v166.py' };
+const refinementTools = {
+    '16.4': 'build_helia_v164.py', '16.5': 'build_helia_v165.py', '16.6': 'build_helia_v166.py',
+    [HELIA_FINAL_PREVIEW]: 'build_helia_v166_final.py',
+};
 
 export function exportHeliaPagesPreview(project, output, refinement) {
     const source = join(project, 'sources/helia-v16-rebuild');
@@ -51,7 +55,8 @@ export function exportHeliaPagesPreview(project, output, refinement) {
     if (manifest?.art_revision !== artRevision || manifest.activation?.enabled !== false) {
         throw new Error(`Expected the inactive Helia ${artRevision} source manifest.`);
     }
-    manifest.activation = { ...manifest.activation, enabled: true, scope: 'github-pages-preview',
+    manifest.activation = { ...manifest.activation, enabled: true,
+        scope: artRevision === HELIA_FINAL_PREVIEW ? 'unranked-art-review' : 'github-pages-preview',
         basis: 'explicit-release-request' };
     record.bytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
 
