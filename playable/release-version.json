@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.3.1",
+  "version": "2.4.0",
   "major": 2,
-  "minor": 3,
-  "patch": 1,
-  "sourceCommit": "9a410a8cde556344dd3d32cf86b4f73bfd662160",
+  "minor": 4,
+  "patch": 0,
+  "sourceCommit": "d1e379140ed4c4d9d4f6951c939223c6350fa8a3",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -47,26 +47,43 @@
     },
     {
       "version": "2.3.1",
-      "sourceCommit": "9a410a8cde556344dd3d32cf86b4f73bfd662160",
+      "sourceCommit": "9c4d02b6eda3bd3c098a92891223d1cf192a1e77",
       "bumpType": "patch",
-      "integratedAt": "2026-12-04T22:48:51+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-04T23:16:46+03:30",
+      "includedPRs": [
+        161
+      ],
       "features": [],
       "characterUpdates": [],
       "fixes": [
+        "chore(playable): refresh the Demian Games browser title",
         "fix(ui): keep Demian Games as the browser tab title"
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.4.0",
+      "sourceCommit": "d1e379140ed4c4d9d4f6951c939223c6350fa8a3",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-05T06:24:29+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): complete Helia V16.6 action motion pack"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "368b24d9432efcb2",
+  "releaseId": "f82fb25fbf7de86d",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.5",
+    "helia": "16.6",
     "hannaneh": "16.1"
   },
-  "buildTimestamp": "2026-12-04T22:48:51+03:30"
+  "buildTimestamp": "2026-12-05T06:24:29+03:30"
 }
