@@ -1,27 +1,21 @@
 import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { ARENA } from '../../combat/CombatRules.js';
+import { guardianPresentation } from './GuardianPresentation.js';
 
 const IMPACT_COLORS = Object.freeze({
     'boss-hit': '#ffd08a', 'player-hit': '#ff978b', parry: '#a2f6d0', 'perfect-parry': '#fff3a7',
     block: '#c4e7fc', evade: '#84d9ed', 'guard-break': '#ffa773', stagger: '#ffcb81', phase: '#97e8ff',
 });
 const SKILL_COLORS = Object.freeze({ charged: '#ffcb81', special: '#a2f6d0', ultimate: '#ffe9a7' });
+const ATTACK_MARKS = Object.freeze({
+    escapement: { color: '#ffd092', dash: [8, 6] },
+    'boiler-slam': { color: '#ff8d97', dash: [3, 5] },
+    ratchet: { color: '#ffd092', dash: [13, 4, 3, 4] },
+    governor: { color: '#a5eaff', dash: [2, 5] },
+});
 const lerp = (a, b, t) => a + (b - a) * t;
 const FA_DIGITS = new Intl.NumberFormat('fa-IR');
-
-export function guardianPose(model) {
-    const { boss, tick } = model;
-    if (boss.hp === 0) return 'defeat';
-    if (tick < boss.staggerUntil) return 'stagger';
-    if (tick < boss.phaseUntil) return 'slam-windup';
-    if (!boss.attack) return boss.x === model.previous.bossX ? 'idle' : 'travel';
-    const { pattern, windup, startedAt } = boss.attack;
-    const age = tick - startedAt;
-    if (age < windup) return pattern.pose + '-windup';
-    if (age < windup + pattern.active) return pattern.pose + '-active';
-    return 'recovery';
-}
 
 export default class BossArenaRenderer {
     constructor(surface, art) {
@@ -52,7 +46,7 @@ export default class BossArenaRenderer {
         }
     }
 
-    render(model, avatar, alpha, reducedMotion, referenceAnimation) {
+    render(model, avatar, alpha, reducedMotion, referenceAnimation, outro = 0) {
         const { surface } = this;
         const ctx = surface.beginFrame('#090e14');
         const { width, height } = surface.logicalDimensions();
@@ -86,8 +80,10 @@ export default class BossArenaRenderer {
         this.drawTelegraph(ctx, model, clock, reducedMotion);
         this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
         this.drawShadow(ctx, bossX, 57);
+        const presentation = guardianPresentation(model, clock, outro, reducedMotion);
+        this.drawGuardianLight(ctx, model, presentation.clip, bossX);
         this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation);
-        this.drawBoss(ctx, model, bossX);
+        this.drawBoss(ctx, presentation, bossX);
         this.drawProjectile(ctx, model);
         this.drawEffects(ctx, clock, reducedMotion);
         ctx.restore();
@@ -99,6 +95,15 @@ export default class BossArenaRenderer {
         ctx.beginPath();
         ctx.ellipse(x, 1, radius, radius / 5, 0, 0, Math.PI * 2);
         ctx.fill();
+    }
+
+    drawGuardianLight(ctx, model, clip, x) {
+        if (clip !== 'opening' && clip !== 'phase-change' && clip !== 'shutdown') return;
+        const glow = ctx.createRadialGradient(x, -44, 8, x, -44, 77);
+        glow.addColorStop(0, clip === 'shutdown' ? '#e1a47b31' : model.boss.phase === 3 ? '#ff9d5b5c' : '#8ce6dd4d');
+        glow.addColorStop(1, '#00000000');
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - 77, -121, 154, 154);
     }
 
     drawPlayer(ctx, model, avatar, x, y, alpha, referenceAnimation) {
@@ -135,14 +140,16 @@ export default class BossArenaRenderer {
         ctx.restore();
     }
 
-    drawBoss(ctx, model, x) {
-        const frame = this.art.atlas.frames[guardianPose(model)];
-        const [px, py] = this.art.atlas.anchor;
+    drawBoss(ctx, presentation, x) {
+        const { frame: name, facing, lean, scaleY } = presentation;
+        const { atlas, sprites } = facing > 0 ? this.art.right : this.art.left;
+        const frame = atlas.frames[name];
+        const [px, py] = atlas.anchor;
         ctx.save();
         ctx.translate(x, 0);
+        ctx.transform(1, 0, lean, scaleY, 0, 0);
         ctx.imageSmoothingEnabled = false;
-        ctx.scale(model.boss.facing === 1 ? -1 : 1, 1);
-        ctx.drawImage(this.art.sprites, frame.x, frame.y, frame.w, frame.h, -px, -py, frame.w, frame.h);
+        ctx.drawImage(sprites, frame.x, frame.y, frame.w, frame.h, -px, -py, frame.w, frame.h);
         ctx.restore();
     }
 
@@ -158,18 +165,38 @@ export default class BossArenaRenderer {
         const width = Math.min(ARENA.right, Math.max(origin, end)) - start;
         if (width <= 0) return;
         const progress = Math.max(0, Math.min(1, age / windup));
-        const color = pattern.blockable ? '#ffd092' : '#ff8d97';
+        const { color, dash } = ATTACK_MARKS[pattern.id];
+        const low = pattern.projectileSpeed ? 14 : 0;
+        const height = pattern.height - low;
         ctx.save();
         ctx.globalAlpha = age >= windup ? .65 : reducedMotion ? .33 : .20 + progress * .23;
         ctx.fillStyle = color;
-        ctx.fillRect(start, -pattern.height, width, pattern.height);
+        ctx.fillRect(start, -pattern.height, width, height);
         ctx.globalAlpha = .93;
         ctx.strokeStyle = color;
-        ctx.setLineDash(pattern.blockable ? [8, 6] : [3, 5]);
+        ctx.setLineDash(dash);
         ctx.lineWidth = 2;
-        ctx.strokeRect(start, -pattern.height, width, pattern.height);
+        ctx.strokeRect(start, -pattern.height, width, height);
         ctx.setLineDash([]);
         ctx.fillRect(direction > 0 ? start : start + width * (1 - progress), 2, width * progress, 3);
+        if (pattern.id === 'boiler-slam') {
+            for (let x = start + 16; x < start + width - 8; x += 28) {
+                ctx.beginPath();
+                ctx.moveTo(x - 5, -pattern.height + 13);
+                ctx.lineTo(x, -pattern.height + 7);
+                ctx.lineTo(x + 5, -pattern.height + 13);
+                ctx.stroke();
+            }
+        } else if (pattern.travel || pattern.projectileSpeed) {
+            for (let x = start + 20; x < start + width - 12; x += 36) {
+                const y = -low - height * .5;
+                ctx.beginPath();
+                ctx.moveTo(x - direction * 5, y - 5);
+                ctx.lineTo(x, y);
+                ctx.lineTo(x - direction * 5, y + 5);
+                ctx.stroke();
+            }
+        }
         ctx.restore();
     }
 

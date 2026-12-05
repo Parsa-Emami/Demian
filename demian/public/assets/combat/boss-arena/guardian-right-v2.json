@@ -1,0 +1,131 @@
+{
+  "id": "clockwork-guardian",
+  "version": "2",
+  "direction": "right",
+  "reviewStatus": "practice-candidate",
+  "image": "guardian-right-v2.webp",
+  "imageSha256": "e477775fefcc6f1da28d8fc5335d235b1262d6c9f9b410161959fac6158ec90e",
+  "sourceSha256": "7d6be3e3e49b4ea04344d53edc99c42568d8916907ec38641f87c72c222663ff",
+  "atlasSize": [
+    624,
+    456
+  ],
+  "anchor": [
+    78,
+    109
+  ],
+  "frames": {
+    "idle": {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "be2aa304628000dc00bb5c9e2c15d06816829cb81983724a9a774465677f9d0b"
+    },
+    "travel": {
+      "x": 156,
+      "y": 0,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "788b806a8d7dbfc7e703a55a627e68376a939baec855fdd262932795f896405e"
+    },
+    "power-up": {
+      "x": 312,
+      "y": 0,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "631f7120384fba5dfd39a27704119883dd8b44c39ddddca7a1f80a9ef5ded322"
+    },
+    "ready": {
+      "x": 468,
+      "y": 0,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "bdd1d4a2961b0863c1efce79231db1c84192c5c167845f19d9d80be7e1986a5d"
+    },
+    "punch-windup": {
+      "x": 0,
+      "y": 114,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "70c740ecf54b499c8d224e550efcec5996af8beb936e11066b05a0e3f0798cc2"
+    },
+    "punch-active": {
+      "x": 156,
+      "y": 114,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "8ff198753d6436ac1217e30b5bcad48bf804a047cf4ed6ad13183c700835ab02"
+    },
+    "slam-windup": {
+      "x": 312,
+      "y": 114,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "8747e25de4e84caac7ed146aee0738621d58e9c1648d2c9d7842ccaa02f5020a"
+    },
+    "slam-active": {
+      "x": 468,
+      "y": 114,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "818e8aac7371eafe459edeb37ecd351b8621ef09d48c6bb6e06980f28493d068"
+    },
+    "ratchet-windup": {
+      "x": 0,
+      "y": 228,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "e089cadd71934f42cefa3abd168fec3f3153664fb9a2fff06320addb7af46161"
+    },
+    "ratchet-active": {
+      "x": 156,
+      "y": 228,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "9de3f0029ac0fac92383073e44238095f8d013d2b3410af46bdc535320e2e04e"
+    },
+    "governor-windup": {
+      "x": 312,
+      "y": 228,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "ea1f4bd7866b963dcd3c8742b29a5bb2d0dd1431d7c4ff1dc2bd039c14d791ce"
+    },
+    "governor-active": {
+      "x": 468,
+      "y": 228,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "3686a40a02ea3647a632962e9a0db7db415557a89ed502df039bc0c77bcda245"
+    },
+    "recovery": {
+      "x": 0,
+      "y": 342,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "4f355ffe64df4695eb896d32a5ba0ae749a21c83fd9ef5fdad4bab87181d20d3"
+    },
+    "stagger": {
+      "x": 156,
+      "y": 342,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "57e0ead98131d9312ead29e9138ed0f2df360af4b9beb3b55bfd7b372b0fe984"
+    },
+    "collapse": {
+      "x": 312,
+      "y": 342,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "3a529eb0904056e11c3a4b150455fce917009c6348d863ce8c3fb86f9ce83012"
+    },
+    "defeat": {
+      "x": 468,
+      "y": 342,
+      "w": 156,
+      "h": 114,
+      "poseSha256": "3ae6008ec96045a3606969b8b2583e45d17667ce1580eaac5ee2daa4600c755e"
+    }
+  }
+}

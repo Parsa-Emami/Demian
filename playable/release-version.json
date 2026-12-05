@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "major": 2,
-  "minor": 4,
+  "minor": 5,
   "patch": 0,
-  "sourceCommit": "d1e379140ed4c4d9d4f6951c939223c6350fa8a3",
+  "sourceCommit": "499d86c25c9b061034a9b8f23535132c81d17253",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -64,20 +64,38 @@
     },
     {
       "version": "2.4.0",
-      "sourceCommit": "d1e379140ed4c4d9d4f6951c939223c6350fa8a3",
+      "sourceCommit": "0b064d077637940a05a8be0f9fb058e38a2d9904",
       "bumpType": "minor",
-      "integratedAt": "2026-12-05T06:24:29+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-05T06:52:42+03:30",
+      "includedPRs": [
+        162
+      ],
       "features": [],
       "characterUpdates": [
+        "test(character): exercise Helia actions through available inputs",
+        "chore(playable): refresh Helia V16.6 practice release",
         "feat(character): complete Helia V16.6 action motion pack"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.5.0",
+      "sourceCommit": "499d86c25c9b061034a9b8f23535132c81d17253",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-05T07:36:08+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(combat): complete Clockwork Guardian practice presentation"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "f82fb25fbf7de86d",
+  "releaseId": "5db700942ebc42f3",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -85,5 +103,5 @@
     "helia": "16.6",
     "hannaneh": "16.1"
   },
-  "buildTimestamp": "2026-12-05T06:24:29+03:30"
+  "buildTimestamp": "2026-12-05T07:36:08+03:30"
 }

@@ -5,6 +5,8 @@ export const BOSS_ARENA_MODULE = 'resources/js/game/games/boss-arena/BossArenaGa
 const root = 'assets/combat/boss-arena/';
 export const BOSS_ARENA_ART = Object.freeze({
     background: root + 'foundry-v1.webp',
-    atlas: root + 'guardian-v1.json',
-    sprites: root + 'guardian-v1.webp',
+    atlas: root + 'guardian-left-v2.json',
+    sprites: root + 'guardian-left-v2.webp',
+    rightAtlas: root + 'guardian-right-v2.json',
+    rightSprites: root + 'guardian-right-v2.webp',
 });

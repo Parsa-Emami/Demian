@@ -47,24 +47,34 @@ test('preview chunk and style are exclusive to the optional combat offline packa
     assert.equal(graph.games['dino-run'].length, 1);
 });
 
-test('active Guardian atlas has unique anchored cells matching its source and runtime hashes', () => {
-    const raw = bytes('public/' + BOSS_ARENA_ART.atlas);
-    const atlas = JSON.parse(raw);
-    assert.equal(atlas.reviewStatus, 'practice-candidate');
-    assert.deepEqual(atlas.atlasSize, [498, 342]);
-    assert.deepEqual(atlas.anchor, [84, 109]);
-    const poses = Object.values(atlas.frames);
-    assert.equal(poses.length, 9);
-    assert.equal(new Set(poses.map(pose => pose.poseSha256)).size, poses.length);
-    assert.equal(new Set(poses.map(({ x, y }) => x + ',' + y)).size, poses.length);
-    assert.ok(poses.every(({ x, y, w, h }) => x >= 0 && y >= 0
-        && x + w <= atlas.atlasSize[0] && y + h <= atlas.atlasSize[1]));
-    const image = bytes('public/' + BOSS_ARENA_ART.sprites);
-    const background = bytes('public/' + BOSS_ARENA_ART.background);
-    assert.equal(sha(image), atlas.imageSha256);
-    assert.equal(sha(background), atlas.backgroundSha256);
-    assert.equal(sha(bytes('sources/combat/clockwork-guardian-v1.png')), atlas.sourceSha256);
-    assert.ok(image.length + background.length + raw.length <= 256 * 1024);
+test('Guardian has two distinct directional atlases with anchored source-verified poses', () => {
+    const directions = [
+        ['left', BOSS_ARENA_ART.atlas, BOSS_ARENA_ART.sprites],
+        ['right', BOSS_ARENA_ART.rightAtlas, BOSS_ARENA_ART.rightSprites],
+    ];
+    let packedBytes = bytes('public/' + BOSS_ARENA_ART.background).length;
+    const hashes = new Set();
+    for (const [direction, atlasPath, spritePath] of directions) {
+        const raw = bytes('public/' + atlasPath);
+        const atlas = JSON.parse(raw);
+        assert.equal(atlas.direction, direction);
+        assert.equal(atlas.reviewStatus, 'practice-candidate');
+        assert.deepEqual(atlas.atlasSize, [624, 456]);
+        assert.deepEqual(atlas.anchor, [78, 109]);
+        const poses = Object.values(atlas.frames);
+        assert.equal(poses.length, 16);
+        assert.equal(new Set(poses.map(({ x, y }) => x + ',' + y)).size, poses.length);
+        assert.ok(poses.every(({ x, y, w, h }) => x >= 0 && y >= 0
+            && x + w <= atlas.atlasSize[0] && y + h <= atlas.atlasSize[1]));
+        for (const pose of poses) hashes.add(pose.poseSha256);
+        const image = bytes('public/' + spritePath);
+        const source = bytes('sources/combat/clockwork-guardian-' + direction + '-v2.webp');
+        assert.equal(sha(image), atlas.imageSha256);
+        assert.equal(sha(source), atlas.sourceSha256);
+        packedBytes += image.length + raw.length;
+    }
+    assert.equal(hashes.size, 32);
+    assert.ok(packedBytes <= 448 * 1024);
 });
 
 test('gamepad combat mapping preserves distinct attack buttons and one parry per guard edge', () => {

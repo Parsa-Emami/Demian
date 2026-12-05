@@ -4,6 +4,8 @@ const definePattern = (id, phases, data) => Object.freeze({
     id, phases: Object.freeze(phases), ...data,
 });
 
+export const GUARDIAN_TIMING = Object.freeze({ opening: 45, phaseChange: 72, stagger: 83 });
+
 export const CLOCKWORK_GUARDIAN = Object.freeze({
     id: 'clockwork-guardian', halfWidth: 33, bodyHeight: 78,
     thresholds: Object.freeze([69, 34]),

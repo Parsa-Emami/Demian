@@ -185,7 +185,7 @@ try {
     report.browser = browser.version();
 
     const desktop = await browser.newContext({
-        viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce',
+        viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference',
         ...(videoDirectory ? { recordVideo: { dir: videoDirectory, size: { width: 864, height: 540 } } } : {}),
     });
     const page = await desktop.newPage();
@@ -208,6 +208,11 @@ try {
     await selectBossArena(page);
     await screenshot(page, 'desktop-entry');
     await start(page, 'story', 'arsal');
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.audio.musicNodes.length === 2);
+    assert.deepEqual(await page.evaluate(() => {
+        const { left, right } = window.demianGameApplication.activeGame.art;
+        return [left.atlas.direction, right.atlas.direction, left.sprites.complete, right.sprites.complete];
+    }), ['left', 'right', true, true]);
     const desktopArt = await combatArt(page);
     assert.equal(desktopArt?.character, 'arsal');
     await page.keyboard.down('g');
@@ -227,10 +232,12 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.demianGameApplication.sessionState === 'paused');
     const frozen = await tick(page);
+    assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.audio.musicNodes.length), 0);
     await page.waitForTimeout(200);
     assert.equal(await tick(page), frozen);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.demianGameApplication.sessionState === 'playing');
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.audio.musicNodes.length === 2);
 
     const terminal = page.evaluate(driveUsingKeyboard);
     await page.waitForFunction(() => window.demianGameApplication.activeGame.model.boss.phase === 2);
@@ -239,6 +246,7 @@ try {
     const finish = await terminal;
     assert.equal(finish.status, 'win');
     assert.equal(finish.phase, 3);
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.outro >= 6);
     const results = page.locator('[data-screen="results"]');
     await results.waitFor({ state: 'visible' });
     await screenshot(page, 'desktop-victory');
@@ -246,6 +254,7 @@ try {
     assert.equal(replay.character, 'arsal');
     assert.equal(replay.version, COMBAT_RULES_VERSION);
     assert.deepEqual(recomputeCombatResult(replay), finish);
+    assert.equal(replay.ticks, finish.tick, 'The cinematic must not be recorded as combat input');
     await results.locator('[data-shell-action="replay"]').click();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.replay?.character === 'arsal');
     assert.equal((await combatArt(page))?.character, 'arsal');
@@ -291,6 +300,7 @@ try {
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '1440×900', kind: 'desktop/software Chromium', finish,
         characterArt: desktopArt, bothFacings: true, replayExact: true, closedNetworkPractice: true, pauseAndRetry: true,
+        guardianAtlases: ['left', 'right'], adaptiveMusicPauseAndResume: true, victoryPresentationWithoutReplayTicks: true,
         inputCharge: ['keyboard', 'simulated standard gamepad'], advancedReplay, legacyReplay,
         worldReturn: { entranceZ, restoration } });
     const video = page.video();
@@ -352,6 +362,10 @@ try {
     const offlineArt = await combatArt(phone);
     assert.equal(offlineArt?.character, 'darya');
     assert.equal(offlineArt.profile, 'lite');
+    assert.deepEqual(await phone.evaluate(() => {
+        const { art, reducedMotion } = window.demianGameApplication.activeGame;
+        return [art.left.sprites.complete, art.right.sprites.complete, reducedMotion];
+    }), [true, true, true]);
     await touchCharge(phone, session, 'touchEnd');
     await chargedAttack(phone);
     const uncachedReachable = await phone.evaluate(async () => {
@@ -365,7 +379,8 @@ try {
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '390×844 → 844×390', kind: 'emulated Android-sized Chromium/software',
         characterArt: mobileArt, simultaneousTouch: true, touchCancellation: true, defeat: true, offlineReload: true,
-        cancelledChargeSpentNothing: true, offlineCharge: true, offlineVariant: 'lite' });
+        cancelledChargeSpentNothing: true, offlineCharge: true, offlineVariant: 'lite',
+        cachedDirectionalGuardianArt: true, reducedMotion: true });
     await mobile.close();
     report.status = 'passed';
 } catch (error) {
