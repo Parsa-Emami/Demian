@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.6.0",
+  "version": "2.7.0",
   "major": 2,
-  "minor": 6,
+  "minor": 7,
   "patch": 0,
-  "sourceCommit": "067fedc671e77f70e943c5b9680f95709e44abab",
+  "sourceCommit": "9975094fcdcad3a4800fc85f80e12be07d63e30d",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -100,26 +100,45 @@
     },
     {
       "version": "2.6.0",
-      "sourceCommit": "067fedc671e77f70e943c5b9680f95709e44abab",
+      "sourceCommit": "1866f9eb70ed51f41440217c51baefd7ea81f9c3",
       "bumpType": "minor",
-      "integratedAt": "2026-12-05T08:08:33+03:30",
+      "integratedAt": "2026-12-05T12:21:51+03:30",
+      "includedPRs": [
+        164
+      ],
+      "features": [],
+      "characterUpdates": [
+        "fix(ci): require the release build gate before Helia Final preview",
+        "feat(character): build playable Helia V16.6 Final RC1",
+        "chore(playable): refresh the Helia contract review build",
+        "feat(character): stage Helia Final studies and common animation checks"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.7.0",
+      "sourceCommit": "9975094fcdcad3a4800fc85f80e12be07d63e30d",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-05T12:42:01+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(character): stage Helia Final studies and common animation checks"
+        "feat(character): rebuild Hannaneh for V16.6 practice"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "1306d87bd14160f4",
+  "releaseId": "7b1959bf5f5e0e69",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6",
-    "hannaneh": "16.1"
+    "hannaneh": "16.6"
   },
-  "buildTimestamp": "2026-12-05T08:08:33+03:30"
+  "buildTimestamp": "2026-12-05T12:42:01+03:30"
 }

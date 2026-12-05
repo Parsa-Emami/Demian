@@ -13,6 +13,8 @@
 
 [مانیفست حرکت](../../../public/assets/characters/hannaneh/manifests/hannaneh_animation_manifest_v16.json) هش تصویر و اطلس، ابعاد و بایت رمزگشایی‌شدهٔ هفت پروفایل، تعداد فریم‌های متمایز، تکیه‌گاه ژست خنثی و فاصلهٔ اسلاید از مانع Runner را ثبت می‌کند. تعداد فریم‌های متمایز شامل فریم‌های میانی است. بازبینی مستقل هنری، سنجش لغزش کف پا در مختصات صحنه و پذیرش روی گوشی‌های فیزیکی برای انتشار تولید بازند.
 
+بیلد تمرینی `7b1959bf5f5e0e69` هر هفت بازی را روی Chromium در اندازه‌های دسکتاپ و موبایل شبیه‌سازی‌شده اجرا کرد. انتخاب حنانه پس از بارگذاری حفظ شد و Dino Run آفلاین اجرا شد. آزمون ارتقا و بازگشت V16.1 ← V16.6 ← V16.1 هش هر دو اطلس Open World و Dino Run، انتخاب ذخیره‌شده و پرش دوبل لمسی را بررسی کرد. [گزارش مرورگر](browser-checks.json) · [گزارش PWA](pwa-rollover.json) · [کارت حنانه بعد از مهنا](mobile-roster.png) · [پرترهٔ انتخاب](selection-hero-mobile.webp)
+
 ```sh
 python3 tools/build_hannaneh_v16.py --verify
 python3 tools/build_hannaneh_v16.py --rebuild-verify
