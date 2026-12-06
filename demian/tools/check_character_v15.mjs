@@ -49,6 +49,7 @@ if (finalReview) {
 }
 const arsalGaitRefinement = arsalCandidate && candidateRevision === '16.1';
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(project, 'docs/dcs-v15'));
+const renderTraces = [];
 const screenshots = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), `demian-${character}-v${packVersion}`));
 const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -125,7 +126,7 @@ async function visibleBodyScale(page, mode) {
     }, { mode, runnerRatio });
 }
 async function watchAtlasDraws(page, gameId, states) {
-    await page.evaluate(({ gameId, states, candidateRevision }) => {
+    await page.evaluate(({ gameId, states, candidateRevision, traceEnabled }) => {
         const app = window.demianGameApplication;
         const game = app.activeGame;
         const avatar = gameId === 'open-world' ? game.characterManager.activeEntity : game.avatar ?? game.avatars.player;
@@ -138,6 +139,14 @@ async function watchAtlasDraws(page, gameId, states) {
         const frames = new Map();
         const names = new Set();
         let observedAtlas;
+        const trace = [];
+        let renderAlpha = 1;
+        const render = game.render;
+        const capture = traceEnabled && ['open-world', 'dino-run'].includes(gameId);
+        if (capture) game.render = function (alpha, ...rest) {
+            renderAlpha = Number.isFinite(alpha) ? alpha : 1;
+            return render.call(this, alpha, ...rest);
+        };
         ctx.drawImage = function (image, ...args) {
             draw.call(this, image, ...args);
             if (image !== avatar.texture.image || args.length !== 8) return;
@@ -162,6 +171,37 @@ async function watchAtlasDraws(page, gameId, states) {
                 seen.add(frame);
                 regions.add(rect);
                 smoothing.add(this.imageSmoothingEnabled);
+                if (capture && trace.length < 4096) {
+                    const atlas = observedAtlas;
+                    const packed = atlas.frames[frame];
+                    const cell = atlas.meta.frameSize.w;
+                    const trim = packed.trim ?? { x: 0, y: 0, w: cell, h: cell };
+                    const [,, sw, sh, dx, dy, dw, dh] = args;
+                    const m = this.getTransform();
+                    // Recover the logical canvas, not the trimmed crop.
+                    const sx = dw / sw, sy = dh / sh;
+                    const originX = dx - trim.x * sx, originY = dy - trim.y * sy;
+                    const canvas = [m.a*sx, m.b*sx, m.c*sy, m.d*sy,
+                        m.a*originX+m.c*originY+m.e, m.b*originX+m.d*originY+m.f];
+                    const camera = gameId === 'open-world' ? game.pixelRenderer.camera : null;
+                    const runner = camera ? null : game.model.snapshot(renderAlpha);
+                    const units = camera ? camera.pixelsPerUnit : game.scale;
+                    const worldOrigin = camera
+                        ? [camera.position.x-camera.viewportWidth/(2*units),
+                            camera.position.z-camera.playfieldCenterY/units]
+                        : [runner.distance, -game.ground/units];
+                    const world = [canvas[0]/units, canvas[1]/units, canvas[2]/units,
+                        canvas[3]/units, canvas[4]/units+worldOrigin[0], canvas[5]/units+worldOrigin[1]];
+                    trace.push({ index:trace.length, frame, clip:avatar.animator.animationName,
+                        direction:avatar.direction, frameIndex:avatar.animator.frameIndex,
+                        phase:avatar.animator.locomotionPhase, variant:atlas.meta.variant,
+                        imageSha256:atlas.meta.imageRevision, cell, timeMs:performance.now(),
+                        unitsPerCanvasPixel:1/units, canvas, world,
+                        logicalCanvasPixels:[sx*cell,sy*cell],
+                        cameraPixelSnap:camera?.pixelSnap ?? false,
+                        grounded:camera ? avatar.grounded === true : game.model.grounded ?? game.model.y === 0,
+                        runnerDistance:runner?.distance ?? null, runnerY:runner?.y ?? null });
+                }
             }
         };
         window.atlasDraws = {
@@ -169,6 +209,11 @@ async function watchAtlasDraws(page, gameId, states) {
             regions,
             stop() {
                 ctx.drawImage = draw;
+                if (capture) game.render = render;
+                if (capture) {
+                    // The exposed binding lives in the test process across reloads.
+                    window.recordHeliaRenderTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
+                }
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
                     artRevision: avatar.atlas.meta.artRevision, smoothing: [...smoothing],
                     revision: avatar.atlas.meta.imageRevision,
@@ -176,7 +221,7 @@ async function watchAtlasDraws(page, gameId, states) {
                     frames: [...seen], ...(candidateRevision ? { distinctRegions: regions.size } : {}) };
             },
         };
-    }, { gameId, states, candidateRevision });
+    }, { gameId, states, candidateRevision, traceEnabled:Boolean(finalReview) });
 }
 
 function assertDrawnAtlas(capture) {
@@ -210,6 +255,7 @@ try {
         const context = await browser.newContext({ viewport:{width,height}, isMobile:mobile, hasTouch:mobile,
             deviceScaleFactor: mobile && (pagesPreview || daryaCandidate) ? 2 : 1 });
         const page = await context.newPage();
+        if (finalReview) await page.exposeFunction('recordHeliaRenderTrace', batch => renderTraces.push({width,height,...batch}));
         const press = locator => mobile ? locator.tap() : locator.click();
         const errors = [], failures = [];
         let selectionPortraitLoaded = false;
@@ -746,5 +792,10 @@ try {
     throw error;
 } finally {
     await writeFile(resolve(out,character + '-browser-checks.json'), JSON.stringify(report,null,2)+'\n');
+    if (finalReview) await writeFile(resolve(out,'helia-render-trace.json'), JSON.stringify({
+        schema:1, sourceCommit:finalReview.sourceCommit, releaseId:finalReview.releaseId,
+        artRevision:finalReview.artRevision, coordinateSpace:'camera-compensated-world',
+        physicalDeviceMeasured:false, batches:renderTraces,
+    })+'\n');
     await browser.close(); await new Promise(done=>server.close(done));
 }

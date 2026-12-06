@@ -26,3 +26,11 @@ DEMIAN_QA_SITE=_site npm run test:helia:browser
 ```
 
 گزارش اطلس در `assets/characters/helia/manifests/helia_qa_status_v16.json` و شناسه‌های تحویل در `helia-final-review.json` هستند. برای بازگشت از RC1، نسخهٔ Practice قبلی با گزینهٔ `--helia-v16-6-preview` ساخته می‌شود.
+
+## مرحله Acceptance Closure — شواهد هندسی و ثبت رندر
+
+Job بازبینی RC1 در شاخه dcs-v166-acceptance-closure به‌صورت مستقل اجرا می‌شود. ابزار check_helia_rc1_geometry.mjs از همان هفت اطلس تولیدشده (حتی Desktop غیرمنتشرشده) و تابع واقعی spriteDrawMetrics و drawCharacterFrame برای ممیزی تمام exposureهای قرارداد در شش zoom و دو حالت snapping استفاده می‌کند. این آزمون بازپخش هندسه است، نه حرکت زنده یا تأیید آرت. اصلاح رندر: اندازهٔ مربع منطقی برای قرارداد مشترک یک بار از مقیاس ثابت محاسبه می‌شود تا trim هر فریم موجب تفاوت گردکردن نشود.
+
+در تست مرورگر، helia-render-trace.json ماتریس Canvas، مبدأ منطقی، تبدیل به مختصات صحنه با حذف دوربین، مسافت و ارتفاع Runner و فریم واقعاً رسم‌شده را ثبت می‌کند. scene-trace-summary.json تطابق هش اطلس و یکنواختی محورهای تبدیل را بررسی می‌کند. این داده‌ها از ورودی واقعی مرورگر به دست می‌آیند اما همهٔ مسیرها/پروفایل‌ها را در صحنه پوشش نمی‌دهند. برای اندازه‌گیری پای کاشته‌شده، بازبین باید مختصات پای چپ/راست در فریم‌های منطقی واقعی را مشخص کند. ابزار analyze_helia_render_trace.py --annotations <file> بخش‌های پیوسته را اندازه می‌گیرد؛ بدون annotation معتبر وضعیت BLOCKED_LANDMARK_REVIEW باقی می‌ماند و هرگز fullSceneAcceptance=true گزارش نمی‌شود. Runner در مختصات طول مسیر و ارتفاع نمایش محاسبه می‌شود، نه مختصات صفحهٔ ثابت.
+
+قالب annotation: sourceCommit، releaseId، artRevision، reviewer و landmarks؛ کلید هر landmark برابر variant/frameName، مقدار شامل imageSha256، foot (left/right) و point [x,y] بر حسب پیکسل منطقی. فقط فریم‌های تماس واقعی برچسب‌گذاری شوند. گزارش نهایی پذیرش جدا از این گزارش آزمایشگاهی است؛ داوری انتقال وزن، مفاصل، هویت، اجرای فیزیکی Android/iOS، FPS، حافظه و تأیید تولید همچنان بازند. هیچ تغییری در فعال‌سازی Production/Ranked انجام نشده است.

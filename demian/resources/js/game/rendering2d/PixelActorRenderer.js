@@ -35,8 +35,13 @@ export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderP
         * (Number(visual.width) || 1);
     const scaleY = (worldMetrics.frameHeight * camera.pixelsPerUnit / Math.max(1, frame.h))
         * (Number(visual.height) || 1);
-    const frameWidth = Math.max(1, snap(frame.w * scaleX));
-    const frameHeight = Math.max(1, snap(frame.h * scaleY));
+    // A packed crop must not change the canonical logical display size.
+    // Compute the locked square once, rather than multiplying/dividing by
+    // each frame's changing trim width and height before pixel snapping.
+    const contractLocked = atlas.meta?.animationContract === 'playable-human-animation-v1';
+    const lockedSize = Math.max(1, snap(worldMetrics.frameHeight * camera.pixelsPerUnit));
+    const frameWidth = contractLocked ? lockedSize : Math.max(1, snap(frame.w * scaleX));
+    const frameHeight = contractLocked ? lockedSize : Math.max(1, snap(frame.h * scaleY));
     const worldOffsetX = (Number(visual.x) || 0) * camera.pixelsPerUnit;
     const jumpHeight = pose.jumpHeight;
     const worldOffsetY = (
