@@ -294,7 +294,7 @@ export default class GameApplication {
                 void this.characterVisuals.loadPack(
                     criticalSlug,
                     criticalSpriteVariant(gameId, this.characterVisuals),
-                    { background: false },
+                    { background: false, sideView: gameId === 'dino-run' },
                 ).catch(() => {
                     // Game.preload() still owns surfaced failures and fallbacks.
                 });
