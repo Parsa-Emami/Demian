@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.7.0",
+  "version": "2.8.0",
   "major": 2,
-  "minor": 7,
+  "minor": 8,
   "patch": 0,
-  "sourceCommit": "9975094fcdcad3a4800fc85f80e12be07d63e30d",
+  "sourceCommit": "c6a8151c972059ab1e2da81b2e9f928429bb71a2",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -119,26 +119,44 @@
     },
     {
       "version": "2.7.0",
-      "sourceCommit": "9975094fcdcad3a4800fc85f80e12be07d63e30d",
+      "sourceCommit": "1a27bba9f9495ccb3366f4e18d73fc0efeb4de26",
       "bumpType": "minor",
-      "integratedAt": "2026-12-05T12:42:01+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-05T12:50:18+03:30",
+      "includedPRs": [
+        165
+      ],
       "features": [],
       "characterUpdates": [
         "feat(character): rebuild Hannaneh for V16.6 practice"
+      ],
+      "fixes": [
+        "chore(playable): publish the verified Hannaneh V16.6 snapshot"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.8.0",
+      "sourceCommit": "c6a8151c972059ab1e2da81b2e9f928429bb71a2",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-06T08:15:19+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): redraw Hannaneh V16.7 for practice"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "7b1959bf5f5e0e69",
+  "releaseId": "e151b5d6f41696b4",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6",
-    "hannaneh": "16.6"
+    "hannaneh": "16.7"
   },
-  "buildTimestamp": "2026-12-05T12:42:01+03:30"
+  "buildTimestamp": "2026-12-06T08:15:19+03:30"
 }

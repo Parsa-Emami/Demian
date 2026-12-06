@@ -650,6 +650,17 @@ Run `python tools/enforce_character_generation.py --base <trusted-base-sha>` fro
 
 **Canonical reusable request:** Rebuild [slug] with its own identity, using Helia V16.6 Final RC1 as the mandatory structural floor, the exact machine-readable contract and all earlier stricter gates. Deliver every applicable world/Runner clip, six world quality profiles plus Runner, source keys and provenance, real renderer evidence, comparison against the strongest previous version and a sealed acceptance record. Report PASS/FAIL/BLOCKED/NOT_TESTED per criterion; do not activate Production or Ranked until the required external evidence and release decision exist.
 
+### 63.14. Applying the Helia Practice reference to the next character
+
+Use the pinned Helia Practice timing, transition endpoints, ground pivot and playback checks for each remaining playable character. Compare the old target, the rebuilt target and Helia side by side at the same logical cell, facing, action phase and game background. Check the smallest shipped gameplay profile for silhouette, face landmarks and costume readability. Record neutral width and height separately by direction. Follow the target's identity and proportions when interpreting the comparison.
+
+Create a matched turnaround and selection portrait before drawing directional keys. Author dedicated walk, run and sprint source keys for the target, including both side directions in Dino Run when applicable. Keep near and far limbs distinguishable, align handoffs to the recorded alternating contacts, and review directional slides, dodges and social actions as complete silhouettes. Record authored keys, mirrored keys and generated in-betweens separately. Compare decoded memory and the final packed sprite at its rendered size. The [Hannaneh Practice revision](../dcs-v16/hannaneh/README.fa.md) shows the comparison format and source registration.
+
+### 63.15. Technical reference evidence and roster migration
+
+The [merged Helia RC1 technical review](../dcs-v16/helia-v166-final/TECHNICAL-ACCEPTANCE.md) records the seven audited profiles, the logical draw checks, observed Canvas transforms and motion continuity. The reference remains mandatory for structural authoring. Final reference acceptance still requires complete scene motion, independent art review and exact-build device evidence. The [migration inventory](RC1-MIGRATION-ROSTER.json) records the current 27 installed legacy entries and the separately sealed Hannaneh Practice candidate. Regenerate it from `demian` with `python tools/audit_character_migration_roster.py` when a character reaches another stage. DCS-V16-C certification has its own motion and art checks.
+
+
 ## Technical references (informative)
 
 Project-specific frame counts, thresholds and scoring above are Demian targets, not mandatory rules of these external tools. Use the actual engine and installed versions discovered in the repository.

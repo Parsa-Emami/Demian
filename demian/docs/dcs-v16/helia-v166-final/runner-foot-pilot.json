@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
+  "releaseId": "81cf0693cd345f7a",
+  "artRevision": "16.6-final-rc1",
+  "actualDrawSamples": 944,
+  "maxWorldBasisAspectError": 2.220446049250313e-16,
+  "maxCanvasScaleErrorPx": 2.842170943040401e-14,
+  "transformStatus": "PASS",
+  "footSlidingStatus": "MEASURED_PARTIAL",
+  "footSegments": [
+    {
+      "batch": 0,
+      "variant": "runner",
+      "clip": "run",
+      "direction": "e",
+      "foot": "right",
+      "samples": 9,
+      "normalizedFootDrift": 0.5572370738916267,
+      "withinProposedTolerance": false
+    },
+    {
+      "batch": 14,
+      "variant": "runner",
+      "clip": "run",
+      "direction": "e",
+      "foot": "right",
+      "samples": 10,
+      "normalizedFootDrift": 0.6316641832019715,
+      "withinProposedTolerance": false
+    }
+  ],
+  "batches": [
+    {
+      "batch": 0,
+      "game": "dino-run",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 49,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 1,
+      "game": "dino-run",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 47,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 2,
+      "game": "dino-run",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 32,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 3,
+      "game": "dino-run",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 21,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 4,
+      "game": "dino-run",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 42,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 5,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 9,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 6,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 31,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 7,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 55,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 8,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 28,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 9,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 21,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 10,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 25,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 11,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 33,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 12,
+      "game": "open-world",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 35,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 13,
+      "game": "dino-run",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 6,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 14,
+      "game": "dino-run",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 59,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 15,
+      "game": "dino-run",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 55,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 16,
+      "game": "dino-run",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 50,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 17,
+      "game": "dino-run",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 31,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 18,
+      "game": "dino-run",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 42,
+      "variants": [
+        "runner"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 19,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 11,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 20,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 40,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 21,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 56,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 22,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 35,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 23,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 23,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 24,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 27,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 25,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 42,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    },
+    {
+      "batch": 26,
+      "game": "open-world",
+      "viewport": [
+        1440,
+        900
+      ],
+      "samples": 39,
+      "variants": [
+        "runtime"
+      ],
+      "truncated": false
+    }
+  ],
+  "fullSceneAcceptance": false,
+  "reason": "Live input samples are not exhaustive; independent anatomical labels and full scene coverage required.",
+  "annotation": {
+    "artRevision": "16.6-final-rc1",
+    "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
+    "releaseId": "81cf0693cd345f7a",
+    "reviewer": "Codex technical pilot",
+    "landmarks": {
+      "runner/side_run_e_002": {
+        "foot": "right",
+        "point": [
+          42.5,
+          89.5
+        ],
+        "imageSha256": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4"
+      },
+      "runner/side_run_e_003": {
+        "foot": "right",
+        "point": [
+          42.5,
+          89.5
+        ],
+        "imageSha256": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4"
+      },
+      "runner/side_run_e_004": {
+        "foot": "right",
+        "point": [
+          41.5,
+          89.5
+        ],
+        "imageSha256": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4"
+      },
+      "runner/side_run_e_005": {
+        "foot": "right",
+        "point": [
+          39.5,
+          89.5
+        ],
+        "imageSha256": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4"
+      },
+      "runner/side_run_e_006": {
+        "foot": "right",
+        "point": [
+          39.5,
+          89.5
+        ],
+        "imageSha256": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4"
+      }
+    },
+    "scope": "Provisional right-facing runner stance; visible foreground boot heel on frames 002–006. Independent anatomy review pending."
+  },
+  "workflowRun": 47629600325,
+  "traceArtifact": 15978803074,
+  "traceSha256": "0052124fdc490fcf41adbdd9b260454986442b3fb3d40efffd77b37ba8ef9584"
+}
