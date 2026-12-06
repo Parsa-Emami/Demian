@@ -6,6 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 from audit_playable_human_animation import audit_atlas, atlas_path, digest, read_json
+from validate_character_scene_evidence import validate_scene_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = ROOT / 'resources/game/character-generation-policy-v1.json'
@@ -122,14 +123,18 @@ def validate(root, slug, row, policy, contract):
     profiles = record.get('profiles', {})
     if set(profiles) != set(policy['requiredProfiles']):
         raise ValueError('exact seven-profile seal required')
+    audited = {}
     for profile, seal in profiles.items():
         if set(seal) != {'atlasSha256', 'imageSha256'} or not all(HASH.fullmatch(v) for v in seal.values()):
             raise ValueError(f'{profile}: invalid seal')
         result = audit_atlas(atlas_path(pack, slug, 16, profile), contract, slug, revision, profile, seal)
+        audited[profile] = result
         if result['status'] != 'PASS':
             raise ValueError(f'{profile}: {result["issues"][:5]}')
     if row or manifest.get('activation', {}).get('enabled') is True:
         check_acceptance(root, record, policy, profiles)
+        scene_path = checked_path(root, record['gates']['sceneMotion']['evidence'])
+        validate_scene_evidence(read_json(scene_path), record['sourceCommit'], record['releaseId'], audited)
     elif manifest.get('activation', {}).get('enabled') is not False:
         raise ValueError('inactive review manifest must explicitly disable activation')
     print(f'{slug}: verified seven-profile structural gate; active={bool(row)}')

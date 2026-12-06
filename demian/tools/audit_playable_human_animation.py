@@ -140,6 +140,11 @@ def audit_atlas(path, contract, character, art_revision, profile, expected=None)
             x1, y1, x2, y2 = bounds[frames[0]]
             neutral[direction] = {'frame': frames[0], 'silhouetteBoundsPx': [x1, y1, x2, y2],
                                   'groundDeltaPx': y2 - round(actual_cell * geometry['pivot']['y'])}
+    if expected is not None:
+        for direction in mode['directions']:
+            if direction not in neutral or neutral[direction]['groundDeltaPx'] != 0:
+                issues.append({'criterion': 'sealed neutral ground contact', 'direction': direction,
+                               'actual': neutral.get(direction)})
     return {'status': 'FAIL' if issues else 'PASS', 'cellPx': actual_cell, 'atlasSha256': atlas_hash,
             'imageSha256': image_hash, 'decodedBytes': sheet.width * sheet.height * 4,
             'neutralSilhouettes': neutral, 'frames': counted, 'issues': issues}

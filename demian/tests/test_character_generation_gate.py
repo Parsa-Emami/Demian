@@ -38,5 +38,47 @@ class CharacterGenerationGateTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'physical device'):
                 check_acceptance(Path(tmp),record,self.policy,{})
 
+
+class SceneEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        audit = {'runtime': {'atlasSha256': 'a'*64, 'imageSha256': 'b'*64,
+                             'frames': {'walk': {'s': {'exposures': 4}}}}}
+        samples = [{'frameIndex': i, 'normalizedRenderScale': [1, 1],
+                    'contact': {'foot': 'left' if i < 2 else 'right',
+                                'segment': 'first' if i < 2 else 'second',
+                                'world': [1 if i < 2 else 2, 0]}} for i in range(4)]
+        report = {'sourceCommit': 'c'*40, 'releaseId': 'd'*16,
+                  'coordinateSpace': 'camera-compensated-world', 'maxNormalizedFootDrift': .01,
+                  'profiles': {'runtime': {'atlasSha256': 'a'*64, 'imageSha256': 'b'*64,
+                                           'neutralBodyHeightWorld': 1,
+                                           'routes': {'walk': {'s': samples}}}}}
+        return audit, report, samples
+    def check(self, audit, report):
+        from validate_character_scene_evidence import validate_scene_evidence
+        validate_scene_evidence(report, 'c'*40, 'd'*16, audit)
+    def test_complete_stationary_contact(self):
+        audit, report, _ = self.fixture()
+        self.check(audit, report)
+    def test_scale_drift(self):
+        audit, report, samples = self.fixture()
+        samples[1]['normalizedRenderScale'][0] = 1.01
+        with self.assertRaisesRegex(ValueError, 'body scale'):
+            self.check(audit, report)
+    def test_planted_foot_drift(self):
+        audit, report, samples = self.fixture()
+        samples[1]['contact']['world'][0] += .02
+        with self.assertRaisesRegex(ValueError, 'planted-foot drift'):
+            self.check(audit, report)
+    def test_missing_exposure(self):
+        audit, report, samples = self.fixture()
+        samples.pop()
+        with self.assertRaisesRegex(ValueError, 'every displayed frame'):
+            self.check(audit, report)
+    def test_missing_support_foot(self):
+        audit, report, samples = self.fixture()
+        samples[2]['contact'] = None
+        with self.assertRaisesRegex(ValueError, 'both support feet'):
+            self.check(audit, report)
+
 if __name__ == '__main__':
     unittest.main()
