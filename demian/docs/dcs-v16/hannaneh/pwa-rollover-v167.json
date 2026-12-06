@@ -1,0 +1,62 @@
+{
+  "browser": "159.0.8154.6",
+  "physicalDeviceMeasured": false,
+  "updates": [
+    {
+      "stage": "baseline",
+      "release": "7b1959bf5f5e0e69",
+      "slug": "hannaneh",
+      "revision": "16.6",
+      "imageSha256": "ba77761f50f8d1be1c619e481f96d70b971705d7a456974f2cabf76ca7c8faec",
+      "spriteRevision": "ba77761f50f8d1be1c619e481f96d70b971705d7a456974f2cabf76ca7c8faec",
+      "world": {
+        "artRevision": "16.6",
+        "imageRevision": "316ed9c4be5bea440e7202bbd85ad46442633cf9a2ad70bae299db6322e41fa4",
+        "variant": "lite",
+        "slug": "hannaneh",
+        "spriteRevision": "316ed9c4be5bea440e7202bbd85ad46442633cf9a2ad70bae299db6322e41fa4",
+        "file": "assets/characters/hannaneh/hannaneh-atlas-v16-lite.json"
+      }
+    },
+    {
+      "stage": "upgrade",
+      "release": "e151b5d6f41696b4",
+      "slug": "hannaneh",
+      "revision": "16.7",
+      "imageSha256": "58e0d74011bbc270edaf7a301d72bcb14d7c69917233da77966946e4f46224ab",
+      "spriteRevision": "58e0d74011bbc270edaf7a301d72bcb14d7c69917233da77966946e4f46224ab",
+      "world": {
+        "artRevision": "16.7",
+        "imageRevision": "24393c88c1db29ed13ee79bbc8eac13eb456a1364a1cfba0a5af0a86397698f6",
+        "variant": "lite",
+        "slug": "hannaneh",
+        "spriteRevision": "24393c88c1db29ed13ee79bbc8eac13eb456a1364a1cfba0a5af0a86397698f6",
+        "file": "assets/characters/hannaneh/hannaneh-atlas-v16-lite.json"
+      }
+    },
+    {
+      "stage": "rollback",
+      "release": "7b1959bf5f5e0e69",
+      "slug": "hannaneh",
+      "revision": "16.6",
+      "imageSha256": "ba77761f50f8d1be1c619e481f96d70b971705d7a456974f2cabf76ca7c8faec",
+      "spriteRevision": "ba77761f50f8d1be1c619e481f96d70b971705d7a456974f2cabf76ca7c8faec",
+      "world": {
+        "artRevision": "16.6",
+        "imageRevision": "316ed9c4be5bea440e7202bbd85ad46442633cf9a2ad70bae299db6322e41fa4",
+        "variant": "lite",
+        "slug": "hannaneh",
+        "spriteRevision": "316ed9c4be5bea440e7202bbd85ad46442633cf9a2ad70bae299db6322e41fa4",
+        "file": "assets/characters/hannaneh/hannaneh-atlas-v16-lite.json"
+      }
+    }
+  ],
+  "ultimate": {
+    "direction": "e",
+    "facing": 1,
+    "artRevision": "16.7",
+    "jumpCount": 2,
+    "input": "touch emulation"
+  },
+  "status": "passed"
+}

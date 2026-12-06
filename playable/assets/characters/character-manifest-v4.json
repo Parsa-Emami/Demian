@@ -138,7 +138,7 @@
       "motion_accessories": [],
       "has_shipped_assets": true,
       "animation_contract": "playable-human-animation-v1",
-      "art_revision": "16.6",
+      "art_revision": "16.7",
       "manifest": "hannaneh/manifests/character_manifest_v4-v16.json"
     },
     {

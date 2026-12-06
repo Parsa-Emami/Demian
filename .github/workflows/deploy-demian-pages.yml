@@ -295,6 +295,18 @@ jobs:
           DEMIAN_QA_SITE: _site
           DEMIAN_QA_REQUIRE_DARYA_PREVIEW: 'true'
           DEMIAN_QA_REPORT_DIR: storage/app/qa/darya-pages
+      - name: Hannaneh portrait, motion and offline play in the exact Pages practice build
+        if: github.event_name == 'pull_request' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true'
+        run: timeout --signal=TERM --kill-after=10s 180s npm run test:hannaneh:browser
+        env:
+          DEMIAN_QA_SITE: _site
+          DEMIAN_QA_REPORT_DIR: storage/app/qa/hannaneh-pages
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.event_name == 'pull_request' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true')
+        with:
+          name: hannaneh-practice-qa-${{ github.sha }}
+          path: demian/storage/app/qa/hannaneh-pages/
+          if-no-files-found: warn
       - name: Phase 5 Step 24 Open World exploration, streaming and lifecycle acceptance
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:open-world-step24:browser
       - name: Mobile Runtime sustained full-catalog FPS and memory soak
