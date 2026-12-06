@@ -628,6 +628,12 @@ The [Helia Final RC1 review build](../dcs-v16/helia-v166-final/RC1.fa.md) exerci
 
 For a new character or foundational redesign, approve identity, neutral dimensions and visibility first, then author the required animation packs and portraits, validate regular game entry and fallback paths, and seal and publish through the existing approval process. See the [Helia candidate evidence](../dcs-v16/helia-v166-final/README.fa.md) for the current outcome.
 
+### 63.13. Applying the Helia Practice reference to the next character
+
+Use the pinned Helia Practice timing, transition endpoints, ground pivot and playback checks for each remaining playable character. Compare the old target, the rebuilt target and Helia side by side at the same logical cell, facing, action phase and game background. Check the smallest shipped gameplay profile for silhouette, face landmarks and costume readability. Record neutral width and height separately by direction. Follow the target's identity and proportions when interpreting the comparison.
+
+Create a matched turnaround and selection portrait before drawing directional keys. Author dedicated walk, run and sprint source keys for the target, including both side directions in Dino Run when applicable. Keep near and far limbs distinguishable, align handoffs to the recorded alternating contacts, and review directional slides, dodges and social actions as complete silhouettes. Record authored keys, mirrored keys and generated in-betweens separately. Compare decoded memory and the final packed sprite at its rendered size. The [Hannaneh Practice revision](../dcs-v16/hannaneh/README.fa.md) shows the comparison format and source registration.
+
 ## Technical references (informative)
 
 Project-specific frame counts, thresholds and scoring above are Demian targets, not mandatory rules of these external tools. Use the actual engine and installed versions discovered in the repository.
