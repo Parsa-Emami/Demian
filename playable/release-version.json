@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.8.0",
+  "version": "2.10.0",
   "major": 2,
-  "minor": 8,
+  "minor": 10,
   "patch": 0,
-  "sourceCommit": "c6a8151c972059ab1e2da81b2e9f928429bb71a2",
+  "sourceCommit": "e632fea7c1688e599619da5d0aebc229ef4a4ce6",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -137,20 +137,66 @@
     },
     {
       "version": "2.8.0",
-      "sourceCommit": "c6a8151c972059ab1e2da81b2e9f928429bb71a2",
+      "sourceCommit": "4e1e09ce2b50e48efadf67a14bbd1100128a5589",
       "bumpType": "minor",
-      "integratedAt": "2026-12-06T08:15:19+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-06T11:56:57+03:30",
+      "includedPRs": [
+        167
+      ],
       "features": [],
       "characterUpdates": [
-        "feat(character): redraw Hannaneh V16.7 for practice"
+        "feat: merge verified Helia RC1 enforcement and fast Practice Pages (#167)",
+        "feat: require measured scene scale and planted-foot evidence for character acceptance",
+        "feat: enforce Helia RC1 character authoring and isolate fast Practice Pages"
+      ],
+      "fixes": [
+        "test: enforce both full release and opt-in Practice-only deployment gates",
+        "test: validate fast Practice build in PR and measure public latency"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.9.0",
+      "sourceCommit": "e65a56648a85bd312413ad5c5ce580ffdf6a7414",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-06T12:44:39+03:30",
+      "includedPRs": [
+        168
+      ],
+      "features": [],
+      "characterUpdates": [
+        "docs: seal Helia RC1 technical acceptance evidence without premature promotion",
+        "feat: seal Helia art-review contact sheets and validate observed canonical scale",
+        "feat: capture Helia RC1 renderer geometry and exact-build scene evidence"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.10.0",
+      "sourceCommit": "e632fea7c1688e599619da5d0aebc229ef4a4ce6",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-06T18:31:10+03:30",
+      "includedPRs": [],
+      "features": [
+        "Merge RC1 technical review and seal Hannaneh V16.7 Practice art"
+      ],
+      "characterUpdates": [
+        "perf(character): prewarm the dedicated Dino Run atlas",
+        "feat(character): redraw Hannaneh V16.7 for practice"
+      ],
+      "fixes": [
+        "Merge the Hannaneh Practice candidate with verified sealed WebP assets",
+        "Merge the Hannaneh Practice candidate with a sealed lossless Lite atlas",
+        "chore(playable): publish verified Hannaneh V16.7 snapshot"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "e151b5d6f41696b4",
+  "releaseId": "35ffeaa3861089fa",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -158,5 +204,5 @@
     "helia": "16.6",
     "hannaneh": "16.7"
   },
-  "buildTimestamp": "2026-12-06T08:15:19+03:30"
+  "buildTimestamp": "2026-12-06T18:31:10+03:30"
 }

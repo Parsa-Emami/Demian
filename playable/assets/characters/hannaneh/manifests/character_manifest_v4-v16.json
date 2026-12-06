@@ -16,39 +16,39 @@
     "atlas_targets": {
       "lite": {
         "atlas": "../hannaneh-atlas-v16-lite.json",
-        "image": "../hannaneh-spritesheet-v16-lite.png",
-        "width": 1714,
-        "height": 605
+        "image": "../hannaneh-spritesheet-v16-lite.webp",
+        "width": 1858,
+        "height": 574
       },
       "compact": {
         "atlas": "../hannaneh-atlas-v16-compact.json",
         "image": "../hannaneh-spritesheet-v16-compact.png",
-        "width": 2026,
-        "height": 651
+        "width": 1786,
+        "height": 760
       },
       "runtime": {
         "atlas": "../hannaneh-atlas-v16-runtime.json",
         "image": "../hannaneh-spritesheet-v16-runtime.png",
-        "width": 1906,
-        "height": 1754
+        "width": 2026,
+        "height": 1699
       },
       "mobile": {
         "atlas": "../hannaneh-atlas-v16-mobile.json",
         "image": "../hannaneh-spritesheet-v16-mobile.png",
-        "width": 2208,
-        "height": 2134
+        "width": 2184,
+        "height": 2214
       },
       "desktop": {
         "atlas": "../hannaneh-atlas-v16-desktop.json",
         "image": "../hannaneh-spritesheet-v16-desktop.png",
-        "width": 3525,
-        "height": 1236
+        "width": 4053,
+        "height": 1107
       },
       "detail": {
         "atlas": "../hannaneh-atlas-v16-detail.json",
         "image": "../hannaneh-spritesheet-v16-detail.png",
-        "width": 3957,
-        "height": 1829
+        "width": 3573,
+        "height": 2086
       }
     },
     "runner": {
