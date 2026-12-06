@@ -38,10 +38,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+          cache: pip
+          cache-dependency-path: demian/tools/requirements-ci-art.txt
+      - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - run: npm run validate:skills
       - run: python tests/test_playable_human_animation.py
+      - run: python tests/test_character_generation_gate.py
+      - name: Enforce RC1-derived design for new and rebuilt installed characters
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: python tools/enforce_character_generation.py --base "$BASE_SHA"
       - run: npm run validate:motion
       - run: npm run validate:cafe-presentation
       - run: npm run test:ci
@@ -405,8 +412,7 @@ jobs:
         with:
           path: demian/_site
   helia-final-review:
-    needs: build
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'helia-v166-final-candidate' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'helia-v166-final-candidate' || startsWith(github.event.pull_request.head.ref, 'dcs-v166-')) && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -424,7 +430,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+          cache: pip
+          cache-dependency-path: demian/tools/requirements-ci-art.txt
+      - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - name: Build Helia Final review package
         run: npm run build:static -- --helia-v16-6-final-preview
@@ -484,7 +492,10 @@ jobs:
           DEMIAN_PR07_BUILD_RESULT: ${{ needs.build.result }}
           DEMIAN_PR07_BACKEND_RESULT: ${{ needs.backend.result }}
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (vars.DEMIAN_FAST_PRACTICE_PAGES != 'true' || vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true')
+    concurrency:
+      group: demian-pages-publication
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

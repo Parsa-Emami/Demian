@@ -1,0 +1,84 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from enforce_character_generation import affected, signature, check_acceptance, checked_path
+
+class CharacterGenerationGateTest(unittest.TestCase):
+    def setUp(self):
+        self.old = {'slug': 'legacy', 'packVersion': 14}
+        self.policy = {'legacyRegistry': {'legacy': signature(self.old)}, 'reference': {},
+                       'requiredAcceptance': ['androidPhysical']}
+    def test_unchanged_legacy_is_not_certified(self):
+        self.assertEqual(affected({'legacy': self.old}, {'legacy': self.old}, ['README.md'], self.policy), set())
+    def test_new_and_rebuilt_registrations(self):
+        new = {'slug': 'new', 'packVersion': 16}
+        self.assertEqual(affected({'legacy': self.old, 'new': new}, {'legacy': self.old}, [], self.policy), {'new'})
+        changed = {**self.old, 'packVersion': 16}
+        self.assertEqual(affected({'legacy': changed}, {'legacy': self.old}, [], self.policy), {'legacy'})
+    def test_asset_change_requires_migration(self):
+        self.assertEqual(affected({'legacy': self.old}, {'legacy': self.old},
+            ['demian/public/assets/characters/legacy/legacy-atlas-v14-mobile.json'], self.policy), {'legacy'})
+    def test_no_approval_without_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                check_acceptance(Path(tmp), {'status': 'accepted', 'reference': {}}, self.policy, {})
+            with self.assertRaises(ValueError):
+                checked_path(Path(tmp), '../outside')
+    def test_emulation_cannot_be_physical_acceptance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import hashlib
+            p=Path(tmp)/'evidence.json'; p.write_text('{}')
+            row={'status':'PASS','reviewer':'reviewer','sourceCommit':'a'*40,'releaseId':'b'*16,
+                 'evidence':'evidence.json','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+                 'physical':False,'model':'emulator','os':'Android','browser':'Chromium'}
+            record={'status':'accepted','reference':{},'sourceCommit':'a'*40,'releaseId':'b'*16,
+                    'profiles':{},'gates':{'androidPhysical':row}}
+            with self.assertRaisesRegex(ValueError, 'physical device'):
+                check_acceptance(Path(tmp),record,self.policy,{})
+
+
+class SceneEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        audit = {'runtime': {'atlasSha256': 'a'*64, 'imageSha256': 'b'*64,
+                             'frames': {'walk': {'s': {'exposures': 4}}}}}
+        samples = [{'frameIndex': i, 'normalizedRenderScale': [1, 1],
+                    'contact': {'foot': 'left' if i < 2 else 'right',
+                                'segment': 'first' if i < 2 else 'second',
+                                'world': [1 if i < 2 else 2, 0]}} for i in range(4)]
+        report = {'sourceCommit': 'c'*40, 'releaseId': 'd'*16,
+                  'coordinateSpace': 'camera-compensated-world', 'maxNormalizedFootDrift': .01,
+                  'profiles': {'runtime': {'atlasSha256': 'a'*64, 'imageSha256': 'b'*64,
+                                           'neutralBodyHeightWorld': 1,
+                                           'routes': {'walk': {'s': samples}}}}}
+        return audit, report, samples
+    def check(self, audit, report):
+        from validate_character_scene_evidence import validate_scene_evidence
+        validate_scene_evidence(report, 'c'*40, 'd'*16, audit)
+    def test_complete_stationary_contact(self):
+        audit, report, _ = self.fixture()
+        self.check(audit, report)
+    def test_scale_drift(self):
+        audit, report, samples = self.fixture()
+        samples[1]['normalizedRenderScale'][0] = 1.01
+        with self.assertRaisesRegex(ValueError, 'body scale'):
+            self.check(audit, report)
+    def test_planted_foot_drift(self):
+        audit, report, samples = self.fixture()
+        samples[1]['contact']['world'][0] += .02
+        with self.assertRaisesRegex(ValueError, 'planted-foot drift'):
+            self.check(audit, report)
+    def test_missing_exposure(self):
+        audit, report, samples = self.fixture()
+        samples.pop()
+        with self.assertRaisesRegex(ValueError, 'every displayed frame'):
+            self.check(audit, report)
+    def test_missing_support_foot(self):
+        audit, report, samples = self.fixture()
+        samples[2]['contact'] = None
+        with self.assertRaisesRegex(ValueError, 'both support feet'):
+            self.check(audit, report)
+
+if __name__ == '__main__':
+    unittest.main()
