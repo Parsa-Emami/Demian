@@ -86,11 +86,13 @@ test('Phase 0: opt-in fast Pages is Practice-only and preserves exact-build gate
     for (const check of ['python tests/test_character_generation_gate.py', 'python tools/enforce_character_generation.py',
         'npm run test:ci', 'npm run validate:motion', 'npm run build:static -- --helia-v16-6-preview',
         'npm run validate:static-assets', 'npm run validate:build', 'check_lazy_pwa_manifest.mjs',
-        'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser']) {
+        'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser',
+        'npm run test:hannaneh:browser']) {
         assert.ok(fast.includes(check), 'Missing Practice gate: ' + check);
     }
     for (const gate of ['Verify release still targets the current main SHA', 'actions/deploy-pages@v4',
         'release-version.json?verify=', 'offline-packs.json?verify=', 'service-worker.js?verify=',
+        'assets/characters/hannaneh/dino-run-v16/atlas.json?verify=',
         'Record real commit-to-public latency']) assert.ok(deploy.includes(gate), 'Missing exact publication gate: ' + gate);
     for (const flow of [fast, workflow]) assert.match(flow, /group: demian-pages-publication/);
     assert.doesNotMatch(deploy, /continue-on-error:\s*true|if:\s*\$\{\{\s*always\(\)/);

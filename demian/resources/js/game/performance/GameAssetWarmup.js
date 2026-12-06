@@ -22,6 +22,8 @@ export function prewarmCriticalGameSprite(gameId, visuals, { networkPolicy = opt
     const variant = criticalSpriteVariant(gameId, visuals);
     // A failed background warmup must never change normal game startup.
     return Promise.resolve()
-        .then(() => visuals.loadPack(slug, variant, { background: true, speculative: true }))
+        .then(() => visuals.loadPack(slug, variant, {
+            background: true, speculative: true, sideView: gameId === 'dino-run',
+        }))
         .then(() => true, () => false);
 }

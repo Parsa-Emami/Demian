@@ -12,14 +12,16 @@ from audit_playable_human_animation import CONTRACT, atlas_path, audit_atlas
 from build_helia_v16 import ROOT, digest, read, write
 from build_helia_v164 import repack
 from build_helia_v166 import SPEC
+from enforce_character_generation import POLICY_PATH
 from helia_motion_art import (PoseSpan, airborne, box, compress, forward_lean, grounded,
-                              grounded_bridge, head_anchor, offset, sample_keys, world_transitions)
+                              grounded_bridge, offset, sample_keys, world_transitions)
 
-SOURCE = ROOT / 'sources/hannaneh-v166'
+SOURCE = ROOT / 'sources/hannaneh-v167'
 TARGET = ROOT / 'public/assets/characters/hannaneh'
+SEAL = ROOT / 'docs/character-standards/acceptance/hannaneh.json'
 NAME = 'HANNANEH / حنانه'
-REVISION = '16.6'
-HERO = 'hannaneh-selection-hero-v16-6.webp'
+REVISION = '16.7'
+HERO = 'hannaneh-selection-hero-v16-7.webp'
 PORTRAITS = (HERO, 'hannaneh-selection-v16.png', 'hannaneh-preview-v16.png')
 CELL, FLOOR, BODY = 160, 150, 112
 TURNAROUND = ('s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw')
@@ -27,7 +29,6 @@ CARDINALS = ('s', 'n', 'e', 'w')
 DIAGONALS = ('se', 'ne', 'nw', 'sw')
 GAITS = ('walk', 'run', 'sprint')
 BEARING = dict(zip(TURNAROUND, (0, .7, 1, .7, 0, -.7, -1, -.7), strict=True))
-NEAREST = Image.Resampling.NEAREST
 OPAQUE = [0] * 144 + [255] * 112
 
 
@@ -63,48 +64,39 @@ def read_art(layout):
     return tiles
 
 
-def register(sprite, scale, *, lift=0):
+def gait_root(sprite):
+    alpha = np.asarray(sprite.getchannel('A'))
+    hip = alpha[round(sprite.height * .51):round(sprite.height * .66)]
+    return float(np.median(np.nonzero(hip)[1])) + .5
+
+
+def register(sprite, scale, *, lift=0, gait=False):
     size = tuple(round(axis * scale) for axis in sprite.size)
     sprite = sprite.resize(size, Image.Resampling.BOX)
     sprite.putalpha(sprite.getchannel('A').point(OPAQUE))
     frame = Image.new('RGBA', (CELL, CELL))
-    x = (CELL - sprite.width) // 2
+    x = round(CELL / 2 - (gait_root(sprite) if gait else sprite.width / 2))
     y = FLOOR - sprite.height - lift
     require(x > 0 and x + sprite.width < CELL and y > 0, 'Invalid source registration')
     frame.paste(sprite, (x, y))
     return grounded(frame, lift)
 
 
-def register_row(samples, standing=None):
+def register_row(samples, standing=None, *, gait=False):
     standing = standing or median(sprite.height for sprite in samples)
-    return [register(sprite, BODY / standing) for sprite in samples]
-
-
-def with_view(frame, idle):
-    center, top = head_anchor(frame)
-    source_center, source_top = head_anchor(idle)
-    top, source_top = round(top), round(source_top)
-    source_left, _, source_right, _ = box(idle)
-    height = 37
-    head = idle.crop((source_left, source_top, source_right, source_top + height + 3))
-    width = head.width
-    x = round(center - (source_center - source_left))
-    result = frame.copy()
-    result.paste((0, 0, 0, 0), (max(0, x - 4), top, min(CELL, x + width + 4), top + height))
-    result.alpha_composite(head, (x, top))
-    return grounded(result)
-
-
-def walk_for_diagonal(run):
-    return [grounded(compress(pose, .03)) for pose in
-            (run[0], PoseSpan(run[0], run[1]).sample(.62), run[2], PoseSpan(run[2], run[3]).sample(.28))]
+    return [register(sprite, BODY / standing, gait=gait) for sprite in samples]
 
 
 def leg_drive(keys, direction, *, sprint=False, runner=False):
-    reach = (3 if sprint else 1) * BEARING[direction]
+    if runner:
+        lean = (1, .7, .5, .8) * 2
+        clearance = (0, 0, 1, 4 if sprint else 3) * 2
+    else:
+        lean = (1, .6, 1, .8)
+        clearance = (0, 0, 0, 3)
+    reach = (2 if sprint else 1) * BEARING[direction]
     return [grounded(forward_lean(pose, reach * phase), lift)
-            for pose, phase, lift in zip(keys, (1, .6, 1, .8),
-                                        (0, 1, 0, 4 if sprint else 2) if runner else (0, 0, 0, 3), strict=True)]
+            for pose, phase, lift in zip(keys, lean, clearance, strict=True)]
 
 
 def grounded_loop(frame, count):
@@ -121,56 +113,55 @@ def jump_exposures(air, direction):
     return air
 
 
+def action_views(rows, southeast):
+    south, north, east, northeast = rows
+    return {'s': south, 'se': southeast, 'e': east, 'ne': northeast, 'n': north,
+            'nw': [ImageOps.mirror(key) for key in northeast],
+            'w': [ImageOps.mirror(key) for key in east],
+            'sw': [ImageOps.mirror(key) for key in southeast]}
+
+
 def world_poses(art):
     neutral = dict(zip(TURNAROUND, sum(art['turnaround'], []), strict=True))
-    walk = dict(zip(CARDINALS, art['walk'], strict=True))
-    diagonal = dict(zip(DIAGONALS, art['diagonal'], strict=True))
-    utility = dict(zip(CARDINALS, art['utility'], strict=True))
+    walk = dict(zip(CARDINALS + DIAGONALS, art['walk'] + art['diagonal-walk'], strict=True))
+    diagonal_run = dict(zip(DIAGONALS, art['diagonal'], strict=True))
+    diagonal_sprint = dict(zip(DIAGONALS, art['diagonal-sprint'], strict=True))
+    utility = dict(zip(CARDINALS + DIAGONALS, art['utility'] + art['diagonal-utility'], strict=True))
     air_sources = dict(zip(('s', 'n', 'se', 'ne'), art['world-air'], strict=True))
+    runner_actions = dict(zip(('e', 'w'), (art['runner-actions'][:2], art['runner-actions'][2:]), strict=True))
     slide_right, dodge_left, wave_front, celebration = art['actions']
+    slides = action_views(art['slides'], slide_right)
+    dodges = action_views(art['dodges'], [ImageOps.mirror(key) for key in dodge_left])
+    dodges['sw'] = dodge_left
+    salutes = dict(zip(TURNAROUND, art['salute-east'] + art['salute-west'], strict=True))
 
     for direction in TURNAROUND:
         idle = register_row([neutral[direction]])[0]
+        walk_keys = register_row(walk[direction], gait=True)
         if direction in ('s', 'n'):
-            walk_row = walk[direction]
-            if direction == 's':
-                walk_row = walk_row[:2] + [ImageOps.mirror(key) for key in walk_row[:2]]
-            walk_keys = register_row(walk_row)
             row = 0 if direction == 's' else 1
-            run_keys = leg_drive(register_row(art['cardinal-gaits'][row]), direction)
+            run_keys = leg_drive(register_row(art['cardinal-gaits'][row], gait=True), direction)
             sprint_row = art['cardinal-gaits'][row + 2]
-            sprint_keys = leg_drive(register_row(sprint_row, max(key.height for key in sprint_row)),
+            sprint_keys = leg_drive(register_row(sprint_row, max(key.height for key in sprint_row), gait=True),
                                     direction, sprint=True)
         elif direction in ('e', 'w'):
-            walk_keys = register_row(walk[direction])
-            side = 0 if direction == 'e' else 1
-            run_row = art['runner-east'][side]
-            sprint_row = art['runner-west'][side]
-            run_keys = leg_drive(register_row(run_row), direction)
-            sprint_keys = leg_drive(register_row(sprint_row), direction, sprint=True)
+            run_art, sprint_art = side_gaits(art, direction)
+            run_keys = leg_drive(run_art, direction, runner=True)
+            sprint_keys = leg_drive(sprint_art, direction, sprint=True, runner=True)
         else:
-            row = diagonal[direction]
-            run_base = register_row(row, median(key.height for key in row[:3]))
-            walk_keys = walk_for_diagonal(run_base)
-            run_keys = leg_drive(run_base, direction)
-            sprint_keys = leg_drive(run_base, direction, sprint=True)
+            run_keys = leg_drive(register_row(diagonal_run[direction], gait=True), direction)
+            sprint_keys = leg_drive(register_row(diagonal_sprint[direction], gait=True), direction, sprint=True)
         sprint_keys[0] = grounded(forward_lean(compress(sprint_keys[0], .035), 2 * BEARING[direction]))
-        sprint_keys[2] = grounded(forward_lean(compress(sprint_keys[2], .035), 2 * BEARING[direction]))
+        opposite = len(sprint_keys) // 2
+        sprint_keys[opposite] = grounded(forward_lean(compress(sprint_keys[opposite], .035), 2 * BEARING[direction]))
         walks, runs, sprints = (sample_keys(keys, 16, loop=True) for keys in (walk_keys, run_keys, sprint_keys))
 
-        utility_direction = direction if direction in utility else ('e' if BEARING[direction] > 0 else 'w')
-        crouch, crawl, hand, fist = register_row(utility[utility_direction],
-                                                median(key.height for key in utility[utility_direction][2:]))
-        if direction not in utility:
-            crouch, crawl, hand, fist = [with_view(pose, idle) for pose in (crouch, crawl, hand, fist)]
+        utility_row = utility[direction]
+        crouch, crawl, hand, fist = register_row(utility_row, median(key.height for key in utility_row[2:]))
         right = BEARING[direction] >= 0
-        slide_raw = slide_right if right else [ImageOps.mirror(pose) for pose in slide_right]
-        dodge_raw = dodge_left if not right else [ImageOps.mirror(pose) for pose in dodge_left]
-        slide = register_row(slide_raw, median(key.height for key in (slide_raw[0], slide_raw[3])))
-        dodge = register_row(dodge_raw, median(key.height for key in (dodge_raw[0], dodge_raw[3])))
-        if direction not in ('se', 'sw'):
-            slide = [with_view(key, idle) for key in slide]
-            dodge = [with_view(key, idle) for key in dodge]
+        slide_raw, dodge_raw = slides[direction], dodges[direction]
+        slide = register_row(slide_raw, max(key.height for key in (slide_raw[0], slide_raw[3])))
+        dodge = register_row(dodge_raw, max(key.height for key in (dodge_raw[0], dodge_raw[3])))
         if direction == 's':
             _, raise_hand, hand, lower_hand = register_row(wave_front)
             prepare_win, fist, both_arms, settle_win = register_row(celebration)
@@ -180,7 +171,7 @@ def world_poses(art):
             prepare_win, both_arms, settle_win = walk_keys[1], forward_lean(fist, 4 if right else -4), dodge[3]
 
         if direction in ('e', 'w'):
-            air_row = art['runner-east'][2] if right else art['runner-west'][2]
+            air_row = runner_actions[direction][0]
             _, launch, apex, impact = register_row(air_row, max(key.height for key in air_row))
             descend = PoseSpan(apex, impact).sample(.65)
         else:
@@ -198,12 +189,13 @@ def world_poses(art):
             transitions['sprint-stop' + suffix] = grounded_bridge(sprints[contact], idle, 8, dodge[0])
             transitions['run-to-sprint' + suffix] = grounded_bridge(runs[contact], sprints[contact], 6, compress(runs[contact + 1], .09))
         rest = [.018, .035, .055, .036, .02, .008, .028]
-        idle_frames = [idle, *[grounded(offset(compress(idle, amount), index % 3 - 1, 0))
-                               for index, amount in enumerate(rest)]]
+        idle_frames = [idle, *[grounded(forward_lean(compress(idle, amount), lean))
+                               for amount, lean in zip(rest, (0, -2, -2, 1, 3, 2, 1), strict=True)]]
         low_idle = grounded_loop(crawl, 4)
         crawl_steps = [low_idle[0], forward_lean(compress(crawl, .04), 3 * BEARING[direction]),
                        offset(compress(crawl, .08), 1 + 3 * BEARING[direction], 0), low_idle[2]]
         wave = sample_keys([idle, raise_hand, hand, lower_hand, offset(idle, 1, 0)], 8)
+        salute = sample_keys([idle, *register_row(salutes[direction])], 8)
         victory = sample_keys([idle, prepare_win, fist, settle_win, offset(idle, -1, 0)], 12)
         celebrate = sample_keys([idle, prepare_win, both_arms, fist, settle_win], 12)
         yield direction, {
@@ -213,35 +205,33 @@ def world_poses(art):
             'crouch': grounded_loop(crouch, 6), 'crawl-idle': low_idle,
             'crawl': sample_keys(crawl_steps, 8, loop=True),
             'slide': sample_keys([slide[0], slide[1], slide[2], compress(slide[2], .08), slide[3]], 8),
-            'dodge': sample_keys(dodge, 8), 'wave': wave, 'salute': wave, 'win': victory, 'celebrate': celebrate,
+            'dodge': sample_keys(dodge, 8), 'wave': wave, 'salute': salute, 'win': victory, 'celebrate': celebrate,
             **transitions, **air, 'hop': air['jump'], 'hover': air['jump'],
             **{f'land-{gait}': grounded_bridge(impact, frames[0], 7, crouch)
                for gait, frames in zip(GAITS, (walks, runs, sprints), strict=True)},
         }
 
 
+def side_gaits(art, direction):
+    sheet = art['runner-east' if direction == 'e' else 'runner-west']
+    run, sprint = sheet[0] + sheet[1], sheet[2] + sheet[3]
+    standing = median(key.height for key in run)
+    return tuple(register_row(keys, standing, gait=True) for keys in (run, sprint))
+
+
 def runner_poses(art, world):
-    for direction, sheet, row in (('e', art['runner-east'], 0), ('w', art['runner-west'], 1)):
+    for direction, actions in (('e', art['runner-actions'][:2]), ('w', art['runner-actions'][2:])):
         idle = world[direction]['idle'][0]
-        basic = register_row(sheet[row], median(key.height for key in sheet[row]))
+        basic, sprint_art = side_gaits(art, direction)
         run_keys = leg_drive(basic, direction, runner=True)
-        sprint_keys = leg_drive(basic, direction, sprint=True, runner=True)
-        for index in (0, 2):
+        sprint_keys = leg_drive(sprint_art, direction, sprint=True, runner=True)
+        for index in (0, 4):
             sprint_keys[index] = grounded(compress(sprint_keys[index], .05))
         run, sprint = (sample_keys(keys, 32, loop=True) for keys in (run_keys, sprint_keys))
         sign = BEARING[direction]
-        sprint[9] = grounded(forward_lean(sprint[9], 4 * sign), 1)
-        sprint[15] = grounded(forward_lean(compress(sprint[15], .045), -3 * sign), 2)
-        normal = max(key.height for key in sheet[2])
-        air_keys = register_row(sheet[2], normal)
-        low_keys = register_row(sheet[3], normal)
-        if direction == 'e':
-            prepare, launch, apex, impact = air_keys
-            duck, skid, hit, recover = low_keys
-        else:
-            prepare, launch, apex, impact = air_keys
-            duck, _, skid, recover = low_keys
-            hit = grounded(forward_lean(recover, 8))
+        normal = max(key.height for key in actions[0])
+        prepare, launch, apex, impact = register_row(actions[0], normal)
+        duck, skid, hit, recover = register_row(actions[1], normal)
         crouch = compress(duck, .23)
         low_slide = compress(skid, .26)
         slides = sample_keys([low_slide, forward_lean(compress(low_slide, .08), sign * 7),
@@ -273,7 +263,8 @@ def runner_poses(art, world):
 
 
 def palette_for(art):
-    samples = [pose for name, rows in art.items() if name != 'portrait' for row in rows for pose in row]
+    samples = [pose for name, rows in art.items() if name not in ('portrait', 'salute-east', 'salute-west')
+               for row in rows for pose in row]
     strip = Image.new('RGB', (64, 64 * len(samples)))
     for index, sample in enumerate(samples):
         strip.paste(ImageOps.pad(sample, (64, 64)), (0, 64 * index))
@@ -287,7 +278,8 @@ def palette_for(art):
 
 def frame_for_cell(frame, cell, colors):
     lift = FLOOR - box(frame)[3]
-    frame = frame.resize((cell, cell), NEAREST)
+    frame = frame.resize((cell, cell), Image.Resampling.BOX)
+    frame.putalpha(frame.getchannel('A').point(OPAQUE))
     frame = offset(frame, 0, round(cell * .94 - lift * cell / CELL) - box(frame)[3])
     alpha = np.asarray(frame.getchannel('A'))
     count, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8))
@@ -325,11 +317,13 @@ def assemble(model, contract, profile, poses, colors, palette, path):
         clip = {key: value for key, value in timing.items() if key != 'exposures'}
         animations[state] = {**clip, 'frames': routes[default], 'framesByDirection': routes}
     geometry = contract['geometry']
+    image_extension = 'webp' if profile == 'lite' else 'png'
+    image = 'sprites.webp' if is_runner else f'hannaneh-spritesheet-v16-{profile}.{image_extension}'
     atlas = {
         'meta': {'slug': 'hannaneh', 'name': NAME, 'version': 16, 'artRevision': REVISION,
                  'animationContract': contract['id'], 'variant': profile, 'directions': mode['directions'],
                  'frameSize': {'w': cell, 'h': cell}, 'animationCount': len(animations), 'artIntegrity': 'valid',
-                 'image': 'sprites.webp' if is_runner else f'hannaneh-spritesheet-v16-{profile}.png'},
+                 'image': image},
         'pivot': geometry['pivot'], 'display': geometry['display'], 'render': geometry['render'],
         'motion': {**model['motion'], **geometry['motion'], **geometry['sharedLocomotion']},
         'movement': model['movement'], 'fallbacks': model['fallbacks'], 'animations': animations,
@@ -391,7 +385,13 @@ def audit(output, layout):
         require(all(pose['groundDeltaPx'] == 0 for pose in result['neutralSilhouettes'].values()),
                 f'{profile}: neutral foot pivot drift')
         require(result['decodedBytes'] == sealed['decodedBytes'], f'{profile}: decoded byte count changed')
-        require(read(path)['meta']['size'] == sealed['textureSize'], f'{profile}: texture size changed')
+        atlas = read(path)
+        require(atlas['meta']['size'] == sealed['textureSize'], f'{profile}: texture size changed')
+        if profile != 'runner':
+            for direction in TURNAROUND:
+                frames = [atlas['animations'][state]['framesByDirection'][direction] for state in ('wave', 'salute')]
+                wave, salute = ([atlas['frames'][frame] for frame in clip] for clip in frames)
+                require(wave != salute, f'{profile}/{direction}: salute must have its own art')
     require(slide_clearance(read(atlas_path(output, 'hannaneh', 16, 'runner'))) == report['runnerSlideClearance'],
             'Stale runner clearance')
     for filename, expected in identity['portraitOutputs'].items():
@@ -399,6 +399,22 @@ def audit(output, layout):
         with Image.open(path) as image:
             require(image.convert('RGBA').getchannel('A').getextrema() == (0, 255), f'Invalid alpha: {filename}')
         require(digest(path) == expected, f'Invalid portrait hash: {filename}')
+
+
+def practice_seal(output):
+    report = read(output / 'manifests/hannaneh_animation_manifest_v16.json')
+    provenance = SOURCE / 'layout.json'
+    layout = read(provenance)
+    master_face = SOURCE / 'master-face.webp'
+    require(digest(master_face) == layout['masterFaceSha256'], 'Master Face differs from source provenance')
+    identity = {'masterFace': master_face, 'turnaround': SOURCE / layout['sheets']['turnaround']['file'],
+                'poseProvenance': provenance}
+    return {'character': 'hannaneh', 'artRevision': REVISION, 'contract': report['contract'],
+            'reference': read(POLICY_PATH)['reference'], 'status': 'practice-candidate',
+            'identity': {key: {'path': path.relative_to(ROOT).as_posix(), 'sha256': digest(path)}
+                         for key, path in identity.items()},
+            'profiles': {profile: {key: entry[key] for key in ('atlasSha256', 'imageSha256')}
+                         for profile, entry in report['profiles'].items()}}
 
 
 def build(output, layout, art):
@@ -436,9 +452,9 @@ def build(output, layout, art):
         'portraitOutputs': {name: digest(output / name) for name in PORTRAITS},
         'invariants': ['wavy brown-black bob', 'two blonde face-framing locks', 'dark eyes',
                        'ribbed charcoal turtleneck', 'dark trousers', 'black lace-up boots'],
-        'directions': list(TURNAROUND), 'mirroredDirections': ['se turnaround source key', 'second contact and pass of the south walk',
-                                                              'sw and nw airborne source keys',
-                                                              'sw slide and se dodge keys before registration'],
+        'directions': list(TURNAROUND),
+        'mirroredDirections': ['sw and nw airborne source keys', 'w, nw and sw slide source keys',
+                               'w, nw and se dodge source keys'],
     })
     write(manifests / 'hannaneh_animation_manifest_v16.json', {
         'character_key': 'hannaneh', 'pack_version': 16, 'art_revision': REVISION,
@@ -484,6 +500,9 @@ def main():
                             f'Stale Hannaneh asset: {path.relative_to(candidate)}')
     else:
         build(TARGET, layout, art)
+        SEAL.parent.mkdir(parents=True, exist_ok=True)
+        write(SEAL, practice_seal(TARGET))
+    require(read(SEAL) == practice_seal(TARGET), 'Stale Hannaneh Practice seal')
     print(f'Hannaneh {REVISION}: all seven decoded sprite profiles, hashes and foot pivots verified')
 
 

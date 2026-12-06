@@ -1,0 +1,179 @@
+{
+  "release": "e151b5d6f41696b4",
+  "browser": "159.0.8154.6",
+  "physicalDevice": false,
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "games": [
+        "dino-run",
+        "open-world",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "selectionPersisted": true,
+      "rosterAfter": "mohana",
+      "hero": true,
+      "runner": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "runner",
+        "artRevision": "16.7",
+        "animationContract": "playable-human-animation-v1",
+        "revision": "58e0d74011bbc270edaf7a301d72bcb14d7c69917233da77966946e4f46224ab",
+        "contacts": [
+          0,
+          16
+        ],
+        "slideExitClips": 8,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frames": 32,
+        "jump": true,
+        "slide": true
+      },
+      "world": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "lite",
+        "artRevision": "16.7",
+        "animationContract": "playable-human-animation-v1",
+        "directions": [
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne",
+          "e",
+          "se"
+        ],
+        "gaitContacts": [
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ]
+        ],
+        "gaitFrames": [
+          16,
+          16,
+          16
+        ],
+        "walked": [
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne"
+        ],
+        "ran": true,
+        "crawled": true,
+        "social": true
+      },
+      "offlineRunner": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "games": [
+        "dino-run",
+        "open-world",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift"
+      ],
+      "selectionPersisted": true,
+      "rosterAfter": "mohana",
+      "hero": true,
+      "runner": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "runner",
+        "artRevision": "16.7",
+        "animationContract": "playable-human-animation-v1",
+        "revision": "58e0d74011bbc270edaf7a301d72bcb14d7c69917233da77966946e4f46224ab",
+        "contacts": [
+          0,
+          16
+        ],
+        "slideExitClips": 8,
+        "directions": [
+          "e",
+          "w"
+        ],
+        "frames": 32,
+        "jump": true,
+        "slide": true
+      },
+      "world": {
+        "slug": "hannaneh",
+        "version": 16,
+        "variant": "lite",
+        "artRevision": "16.7",
+        "animationContract": "playable-human-animation-v1",
+        "directions": [
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne",
+          "e",
+          "se"
+        ],
+        "gaitContacts": [
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            8
+          ]
+        ],
+        "gaitFrames": [
+          16,
+          16,
+          16
+        ],
+        "walked": [
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw",
+          "n",
+          "ne"
+        ],
+        "ran": true,
+        "crawled": true,
+        "social": true
+      },
+      "offlineRunner": false
+    }
+  ]
+}
