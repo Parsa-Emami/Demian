@@ -58,7 +58,8 @@ test('Phase 0: GitHub Pages is gated on backend, frontend, release QA and an exa
     assert.ok(dependencyList, 'Deployment must declare its upstream gates');
     assert.deepEqual(new Set(dependencyList[1].split(',').map(value => value.trim())),
         new Set(['release-qa', 'build']));
-    assert.match(deploy, /^\s{4}if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'\s*$/m);
+    assert.ok(deploy.includes("    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (vars.DEMIAN_FAST_PRACTICE_PAGES != 'true' || vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true')"),
+        'Full release remains mandatory unless the owner explicitly enables unranked Practice-only publication.');
     assert.doesNotMatch(deploy, /continue-on-error:\s*true|if:\s*\$\{\{\s*always\(\)/);
     assert.match(workflow, /welcome-release: \$\{\{ steps\.welcome_release\.outputs\.release \}\}/);
     assert.match(deploy, /EXPECTED_RELEASE: \$\{\{ needs\.build\.outputs\.welcome-release \}\}/);
@@ -72,4 +73,28 @@ test('Phase 0: GitHub Pages is gated on backend, frontend, release QA and an exa
     assert.match(workflow, /step31-qa-\$\{\{ github\.sha \}\}/);
     assert.ok(workflow.indexOf('run: npm run test:ci') < workflow.indexOf('run: npm run build:static'),
         'Build must not precede the failing-unit-test gate.');
+});
+
+test('Phase 0: opt-in fast Pages is Practice-only and preserves exact-build gates', () => {
+    const fast = read('../../../.github/workflows/deploy-demian-fast-practice.yml');
+    const deploy = fast.split(/\n  deploy:\s*\n/)[1];
+    assert.ok(deploy, 'Missing independent Practice deployment');
+    assert.ok(deploy.includes("    if: github.event_name != 'pull_request' && vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main'"));
+    assert.match(deploy, /^\s{4}needs: \[build\]\s*$/m);
+    assert.match(fast, /DEMIAN_ARCADE_API_URL: ''/);
+    assert.match(fast, /DEMIAN_REQUIRE_COMPAT_ARCHIVE: 'true'/);
+    for (const check of ['python tests/test_character_generation_gate.py', 'python tools/enforce_character_generation.py',
+        'npm run test:ci', 'npm run validate:motion', 'npm run build:static -- --helia-v16-6-preview',
+        'npm run validate:static-assets', 'npm run validate:build', 'check_lazy_pwa_manifest.mjs',
+        'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser']) {
+        assert.ok(fast.includes(check), 'Missing Practice gate: ' + check);
+    }
+    for (const gate of ['Verify release still targets the current main SHA', 'actions/deploy-pages@v4',
+        'release-version.json?verify=', 'offline-packs.json?verify=', 'service-worker.js?verify=',
+        'Record real commit-to-public latency']) assert.ok(deploy.includes(gate), 'Missing exact publication gate: ' + gate);
+    for (const flow of [fast, workflow]) assert.match(flow, /group: demian-pages-publication/);
+    assert.doesNotMatch(deploy, /continue-on-error:\s*true|if:\s*\$\{\{\s*always\(\)/);
+    assert.match(workflow, /needs: \[release-qa, build\]/);
+    const restore = read('../../tools/restore_previous_build.mjs');
+    assert.ok(restore.includes("step.name === 'Publish' && step.conclusion === 'success'"));
 });
