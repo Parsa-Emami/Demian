@@ -42,6 +42,11 @@ jobs:
       - run: npm ci
       - run: npm run validate:skills
       - run: python tests/test_playable_human_animation.py
+      - run: python tests/test_character_generation_gate.py
+      - name: Enforce RC1-derived design for new and rebuilt installed characters
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: python tools/enforce_character_generation.py --base "$BASE_SHA"
       - run: npm run validate:motion
       - run: npm run validate:cafe-presentation
       - run: npm run test:ci
@@ -484,7 +489,10 @@ jobs:
           DEMIAN_PR07_BUILD_RESULT: ${{ needs.build.result }}
           DEMIAN_PR07_BACKEND_RESULT: ${{ needs.backend.result }}
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (vars.DEMIAN_FAST_PRACTICE_PAGES != 'true' || vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true')
+    concurrency:
+      group: demian-pages-publication
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

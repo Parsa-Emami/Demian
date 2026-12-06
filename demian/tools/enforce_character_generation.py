@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Fail closed on new or rebuilt installed playable-human packs; no synthetic approvals."""
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+from audit_playable_human_animation import audit_atlas, atlas_path, digest, read_json
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY_PATH = ROOT / 'resources/game/character-generation-policy-v1.json'
+MOTION_PATH = ROOT / 'resources/game/character-motion.json'
+CONTRACT_PATH = ROOT / 'resources/game/playable-human-animation-v1.json'
+ASSETS = 'demian/public/assets/characters/'
+FIELDS = ('packVersion', 'assetManifest', 'artRevision', 'animationContract', 'identityContract')
+SHA = re.compile(r'[a-f0-9]{40}')
+HASH = re.compile(r'[a-f0-9]{64}')
+RELEASE = re.compile(r'[a-f0-9]{16}')
+SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+
+
+def git(*args):
+    return subprocess.check_output(['git', '-C', str(ROOT.parent), *args])
+
+
+def registrations(motion):
+    return {row['slug']: row for row in motion['characters']}
+
+
+def signature(row):
+    return {field: row.get(field) for field in FIELDS}
+
+
+def affected(current, previous, paths, policy):
+    targets = {slug for slug, row in current.items()
+               if slug not in previous or signature(row) != signature(previous[slug])
+               or signature(row) != policy['legacyRegistry'].get(slug)}
+    for path in paths:
+        if not path.startswith(ASSETS):
+            continue
+        parts = path[len(ASSETS):].split('/')
+        slug = parts[0]
+        if len(parts) < 2 or not SLUG.fullmatch(slug):
+            continue
+        # Archived source files are not activated runtime assets.
+        name = parts[-1]
+        if (re.search(r'(?:atlas|spritesheet|selection|preview|portrait|face)[-_.]', name)
+                or parts[1].startswith('dino-run-v')
+                or re.fullmatch(r'character_manifest_v4(?:-v[0-9.]+)?\.json', name)):
+            targets.add(slug)
+    return targets
+
+
+def checked_path(root, relative):
+    if not isinstance(relative, str) or not relative or Path(relative).is_absolute():
+        raise ValueError('expected a relative path')
+    result = (root / relative).resolve()
+    if not result.is_relative_to(root.resolve()) or not result.is_file():
+        raise ValueError(f'missing or unsafe evidence path: {relative}')
+    return result
+
+
+def check_acceptance(root, record, policy, profiles):
+    if record.get('status') != 'accepted' or record.get('reference') != policy['reference']:
+        raise ValueError('production acceptance or pinned reference missing')
+    if not SHA.fullmatch(record.get('sourceCommit', '')) or not RELEASE.fullmatch(record.get('releaseId', '')):
+        raise ValueError('exact reviewed sourceCommit and releaseId required')
+    if record.get('profiles') != profiles:
+        raise ValueError('acceptance hashes differ from the reviewed seal')
+    gates = record.get('gates', {})
+    for gate in policy['requiredAcceptance']:
+        item = gates.get(gate, {})
+        if item.get('status') != 'PASS' or not isinstance(item.get('reviewer'), str) or not item['reviewer'].strip():
+            raise ValueError(f'{gate}: named reviewer and PASS evidence required')
+        if item.get('releaseId') != record['releaseId'] or item.get('sourceCommit') != record['sourceCommit']:
+            raise ValueError(f'{gate}: exact build mismatch')
+        evidence = checked_path(root, item.get('evidence'))
+        if not HASH.fullmatch(item.get('sha256', '')) or digest(evidence) != item['sha256']:
+            raise ValueError(f'{gate}: evidence digest mismatch')
+        if gate in ('androidPhysical', 'iosPhysical'):
+            if item.get('physical') is not True or not all(isinstance(item.get(key), str) and item[key].strip()
+                                                          for key in ('model', 'os', 'browser')):
+                raise ValueError(f'{gate}: physical device model, OS and browser required')
+
+
+def validate(root, slug, row, policy, contract):
+    pack = root / 'public/assets/characters' / slug
+    manifests = pack / 'manifests'
+    manifest_path = manifests / 'character_manifest_v4-v16.json'
+    if row:
+        if row.get('animationContract') != contract['id'] or row.get('packVersion') != 16:
+            raise ValueError('new/rebuilt active registration must declare the RC1-derived V16 contract')
+        if not isinstance(row.get('assetManifest'), str):
+            raise ValueError('active registration must specify its asset manifest')
+        manifest_path = checked_path(root / 'public', row['assetManifest'])
+        if not manifest_path.is_relative_to(manifests.resolve()):
+            raise ValueError('asset manifest must belong to this character')
+    manifest = read_json(manifest_path)
+    revision = manifest.get('art_revision')
+    if (manifest.get('character_key') != slug or manifest.get('pack_version') != 16
+            or manifest.get('animation_contract') != contract['id']
+            or not isinstance(revision, str) or not re.fullmatch(r'16\.[0-9]+(?:-[a-z0-9.-]+)?', revision)
+            or (row and row.get('artRevision') != revision)):
+        raise ValueError('character manifest, revision, contract or active registry mismatch')
+    record = read_json(root / policy['acceptanceDirectory'] / f'{slug}.json')
+    if (record.get('character') != slug or record.get('artRevision') != revision
+            or record.get('contract') != contract['id'] or record.get('reference') != policy['reference']):
+        raise ValueError('missing or mismatched RC1-derived review seal')
+    profiles = record.get('profiles', {})
+    if set(profiles) != set(policy['requiredProfiles']):
+        raise ValueError('exact seven-profile seal required')
+    for profile, seal in profiles.items():
+        if set(seal) != {'atlasSha256', 'imageSha256'} or not all(HASH.fullmatch(v) for v in seal.values()):
+            raise ValueError(f'{profile}: invalid seal')
+        result = audit_atlas(atlas_path(pack, slug, 16, profile), contract, slug, revision, profile, seal)
+        if result['status'] != 'PASS':
+            raise ValueError(f'{profile}: {result["issues"][:5]}')
+    if row or manifest.get('activation', {}).get('enabled') is True:
+        check_acceptance(root, record, policy, profiles)
+    elif manifest.get('activation', {}).get('enabled') is not False:
+        raise ValueError('inactive review manifest must explicitly disable activation')
+    print(f'{slug}: verified seven-profile structural gate; active={bool(row)}')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--base', required=True)
+    args = parser.parse_args()
+    if not SHA.fullmatch(args.base):
+        parser.error('trusted full base SHA required')
+    policy, contract = read_json(POLICY_PATH), read_json(CONTRACT_PATH)
+    if policy['reference']['contract'] != contract['id'] or set(policy['requiredProfiles']) != set(contract['geometry']['profileCells']):
+        raise ValueError('policy and contract mismatch')
+    current = registrations(read_json(MOTION_PATH))
+    previous = registrations(json.loads(git('show', f'{args.base}:demian/resources/game/character-motion.json')))
+    paths = git('diff', '--name-only', '-z', args.base, 'HEAD', '--').decode().split('\0')
+    targets = affected(current, previous, paths, policy)
+    for slug in sorted(targets):
+        validate(ROOT, slug, current.get(slug), policy, contract)
+    print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
+
+
+if __name__ == '__main__':
+    main()

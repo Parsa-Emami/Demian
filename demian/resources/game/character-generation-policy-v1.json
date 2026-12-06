@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "reference": {
+    "character": "helia",
+    "revision": "16.6-final-rc1",
+    "commit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+    "contract": "playable-human-animation-v1"
+  },
+  "legacyRegistry": {
+    "darya": {
+      "packVersion": 15,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/darya/manifests/darya_identity_contract.json"
+    },
+    "tiam": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/tiam/manifests/tiam_identity_contract.json"
+    },
+    "helia": {
+      "packVersion": 16,
+      "assetManifest": "assets/characters/helia/manifests/character_manifest_v4-v16.json",
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/helia/manifests/helia_identity_contract_v16.json"
+    },
+    "setayesh": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/setayesh/manifests/setayesh_identity_contract.json"
+    },
+    "uzudi": {
+      "packVersion": 15,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/uzudi/manifests/uzudi_identity_contract.json"
+    },
+    "elaheh": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/elaheh/manifests/elaheh_identity_contract.json"
+    },
+    "marjan": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/marjan/manifests/marjan_identity_contract.json"
+    },
+    "mohana": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/mohana/manifests/mohana_identity_contract.json"
+    },
+    "zohre": {
+      "packVersion": 16,
+      "assetManifest": "assets/characters/zohre/manifests/character_manifest_v4-v16.json",
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/zohre/manifests/zohre_identity_contract_v16.json"
+    },
+    "kiana": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/kiana/manifests/kiana_identity_contract.json"
+    },
+    "amirreza": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/amirreza/manifests/amirreza_identity_contract.json"
+    },
+    "hanna": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/hanna/manifests/hanna_identity_contract.json"
+    },
+    "ainaz": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/ainaz/manifests/ainaz_identity_contract.json"
+    },
+    "arsal": {
+      "packVersion": 15,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/arsal/manifests/arsal_identity_contract.json"
+    },
+    "sadro": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/sadro/manifests/sadro_identity_contract.json"
+    },
+    "mojtaba": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/mojtaba/manifests/mojtaba_identity_contract.json"
+    },
+    "mobina": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/mobina/manifests/mobina_identity_contract.json"
+    },
+    "negar": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/negar/manifests/negar_identity_contract.json"
+    },
+    "dandelox": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/dandelox/manifests/dandelox_identity_contract.json"
+    },
+    "iman": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/iman/manifests/iman_identity_contract.json"
+    },
+    "amin": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/amin/manifests/amin_identity_contract.json"
+    },
+    "hossein": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/hossein/manifests/hossein_identity_contract.json"
+    },
+    "taher-db": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/taher-db/manifests/taher-db_identity_contract.json"
+    },
+    "sorkhi": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/sorkhi/manifests/sorkhi_identity_contract.json"
+    },
+    "yalda": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/yalda/manifests/yalda_identity_contract.json"
+    },
+    "mori": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/mori/manifests/mori_identity_contract.json"
+    },
+    "mahyar": {
+      "packVersion": 14,
+      "assetManifest": null,
+      "artRevision": null,
+      "animationContract": null,
+      "identityContract": "assets/characters/mahyar/manifests/mahyar_identity_contract.json"
+    }
+  },
+  "practiceCandidates": [
+    "hannaneh"
+  ],
+  "requiredProfiles": [
+    "lite",
+    "compact",
+    "runtime",
+    "mobile",
+    "desktop",
+    "detail",
+    "runner"
+  ],
+  "requiredAcceptance": [
+    "independentArt",
+    "sceneMotion",
+    "androidPhysical",
+    "iosPhysical",
+    "performance",
+    "pwa",
+    "gameMatrix"
+  ],
+  "acceptanceDirectory": "docs/character-standards/acceptance",
+  "status": "mandatory-authoring-floor-not-production-approval"
+}

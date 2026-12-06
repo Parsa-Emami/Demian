@@ -566,7 +566,7 @@ Use the following requirements in addition to HMF-01 through HMF-16. The target'
 
 ```text
 بازطراحی بنیادی [نام کاراکتر] ([slug]) در دمیان را طبق DCS‑V16 Ultimate و بخش ۶۳ اجرا کن.
-هلیا V16.3 پین‌شده را مرجع کیفیت و مکانیک حرکت قرار بده و معیارهای آزموده‌شدهٔ V16.4 در HMF‑17 تا HMF‑32 را اجرا کن.
+هلیا V16.6 Final RC1 را طبق بخش ۶۳٫۱۳ کف الزامی معماری حرکت قرار بده؛ معیارهای سخت‌گیرانه‌تر FACE/BODY/HMF و گیت‌های پذیرش مستقل همچنان برقرارند.
 ایستادن، تنفس، راه‌رفتن، دویدن، اسپرینت، تغییر جهت، توقف، پرش، فرود، اسلاید و بازیابی را برای همهٔ بازی‌ها و حالت‌های قابل‌اجرا از روی فاز حرکت و پای اتکا طراحی کن.
 چهره، فرم بدن، قد، مو، لباس، سیلوئت، شخصیت حرکتی و پرتره را فقط از مرجع تأییدشدهٔ خود این کاراکتر بساز. ژست‌های اختصاصی همین شخصیت را در تمام جهت‌ها و نماها حفظ کن.
 ژست‌های کلیدی و زمان‌بندی را در اندازهٔ واقعی بازی بازبینی کن، سپس میان‌فریم‌های ضروری را بساز و شواهد هر حرکت را با قالب بخش ۶۳٫۱۰ ثبت کن.
@@ -627,6 +627,28 @@ Build a neutral master and movement pilots with the registered character's own i
 The [Helia Final RC1 review build](../dcs-v16/helia-v166-final/RC1.fa.md) exercises the registration on the playable Helia profile through an explicit unranked export. Its release ID and the hashes for the atlases present in the export are in `helia-final-review.json`. Independent art acceptance and physical-device evidence must identify that exact build before this candidate becomes the shared reference.
 
 For a new character or foundational redesign, approve identity, neutral dimensions and visibility first, then author the required animation packs and portraits, validate regular game entry and fallback paths, and seal and publish through the existing approval process. See the [Helia candidate evidence](../dcs-v16/helia-v166-final/README.fa.md) for the current outcome.
+
+### 63.13. Mandatory Helia V16.6 RC1-derived design and migration gate
+
+This section supersedes older reusable instructions that select V16.3/V16.4 alone. The **structural authoring floor** for every newly registered or foundationally rebuilt playable human is Helia `16.6-final-rc1` (PR #164, reviewed source head `0beeb0a0d665c87870144b3b5eeff028cdd8d433`) and the machine-readable `playable-human-animation-v1` contract. This is a mandatory engineering floor, NOT independent acceptance of RC1 art. Preserve the stronger prior FACE, BODY, SEL, HMF, FA, performance and release gates. No lower generation, silent fallback or automatic production promotion is allowed for a new activation.
+
+**Identity and motion are separate.** Use only the target character's own approved face, turnaround, anatomy, clothing, colors, accessories and portraits. Transfer the Helia gait phase, timing, pivot, geometry, event routes, independent directional Runner pack, clip minima and QA structure, not Helia's pixels or body identity. Preserve legitimate anatomy and action silhouette differences; never stretch a body to pass a bounding-box test. Author meaningful contacts, passing, compression, push-off, apex, landing, recovery, weight shifts and action-specific keys before generating in-betweens. Count authored keys, generated intermediates, mirrored keys, intentionally held exposures and reused contacts separately. A distinct pixel hash is not a semantic pose. Reusing Wave as Salute is an RC1 technical limitation, not a mandate to reuse that art in new characters. Do not fabricate extra poses by noise, color changes or trim offsets.
+
+**Mandatory evidence and release gates:**
+
+| Gate | Required evidence |
+|---|---|
+| DCS-RC1-01 | Target-owned reference and master hashes, Helia pinned structural reference, key provenance, native and gameplay-scale comparisons. |
+| DCS-RC1-02 | All 45 world clips × eight directions and all 38 Runner clips × two directions at the contract floors (436 clip-direction combinations, 3,636 minimum distinct exposures per world/runner profile pairing). Seven sealed atlas/image pairs; actual decoded pack and phase audit. |
+| DCS-RC1-03 | Per-direction neutral proportions and anatomical landmark tracking across every applicable clip, quality, direction and transition. Measure renderer transform, planted-foot position in world coordinates after camera and physics offsets, loop seam and worst case drift. Distinguish intentional pose compression from unintended scale changes. Document thresholds and units before measurement. |
+| DCS-RC1-04 | Independent named art reviewer, exact build and evidence: face and joint connections, hands/feet, weight transfer, arcs, timing, silhouette and natural playback. Review each applicable clip/direction; generated intermediates require inspection. |
+| DCS-RC1-05 | Physical low-memory Android Chrome and iPhone Safari/PWA on the exact reviewed build: model, OS, browser, release ID, source SHA, atlas hashes, cold/warm first-playable, memory/FPS, touch, orientation, install/offline/update/rollback. Emulation is not physical acceptance. |
+| DCS-RC1-06 | Exact candidate browser game matrix, selection art, PWA, asset and regression evidence. Preserve authoritative game physics and collision. Three portrait-only games do not count as full animation coverage. |
+| DCS-RC1-07 | Independently accepted production activation, exact-SHA release CI and existing protected Ranked gates; Combat V16-C is separate. No declaration of PASS without evidence. |
+
+Run `python tools/enforce_character_generation.py --base <trusted-base-sha>` from demian in CI. The gate grandfathered only existing registry entries and existing installed legacy assets; it does not bless those packs. New or changed playable registry registrations and rebuilt installed atlas/portrait assets must supply a matching contract, revision, manifest and reviewed seven-profile seal; production entries additionally require explicit art, scene and physical acceptance records bound to those hashes. Keep candidates inactive until their production gates pass. Do not delete or downgrade existing accepted artwork to satisfy this rule. Source-only experimental work may remain in an inactive review branch.
+
+**Canonical reusable request:** Rebuild [slug] with its own identity, using Helia V16.6 Final RC1 as the mandatory structural floor, the exact machine-readable contract and all earlier stricter gates. Deliver every applicable world/Runner clip, six world quality profiles plus Runner, source keys and provenance, real renderer evidence, comparison against the strongest previous version and a sealed acceptance record. Report PASS/FAIL/BLOCKED/NOT_TESTED per criterion; do not activate Production or Ranked until the required external evidence and release decision exist.
 
 ## Technical references (informative)
 

@@ -26,10 +26,16 @@ async function latestSuccessfulArtifact(name) {
         .sort((a, b) => b.id - a.id);
     for (const row of rows) {
         const run = await api('/repos/' + repo + '/actions/runs/' + row.workflow_run.id);
-        if (run.status === 'completed' && run.conclusion === 'success'
-            && run.head_branch === 'main' && run.name === 'Deploy Demian mobile release') {
-            return row;
-        }
+        if (run.head_branch !== 'main' || !['Deploy Demian mobile release', 'Deploy Demian fast Practice Pages'].includes(run.name)) continue;
+        // Full QA and a public Practice deployment are different attestations.
+        // A run that uploaded an artifact but never published must not replace
+        // the compatibility history. A successful Publish step is the boundary,
+        // even if the subsequent CDN verification reports a failure.
+        const jobs = await api('/repos/' + repo + '/actions/runs/' + row.workflow_run.id + '/jobs?per_page=100');
+        const published = (jobs.jobs ?? []).some(job =>
+            job.name === 'deploy' && (job.steps ?? []).some(step =>
+                step.name === 'Publish' && step.conclusion === 'success'));
+        if (published) return row;
     }
     return null;
 }
