@@ -38,7 +38,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+          cache: pip
+          cache-dependency-path: demian/tools/requirements-ci-art.txt
+      - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - run: npm run validate:skills
       - run: python tests/test_playable_human_animation.py
@@ -429,7 +431,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+          cache: pip
+          cache-dependency-path: demian/tools/requirements-ci-art.txt
+      - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - name: Build Helia Final review package
         run: npm run build:static -- --helia-v16-6-final-preview

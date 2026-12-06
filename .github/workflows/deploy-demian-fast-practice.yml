@@ -2,6 +2,15 @@ name: Deploy Demian fast Practice Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-demian-fast-practice.yml'
+      - '.github/workflows/deploy-demian-pages.yml'
+      - 'demian/tools/restore_previous_build.mjs'
+      - 'demian/tools/enforce_character_generation.py'
+      - 'demian/tools/requirements-ci-art.txt'
+      - 'demian/resources/game/character-generation-policy-v1.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,11 +18,11 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: demian-fast-practice-main
+  group: demian-fast-practice-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   build:
-    if: vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     outputs:
       welcome-release: ${{ steps.welcome_release.outputs.release }}
@@ -35,7 +44,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow==13.0.0 numpy==2.3.5 opencv-python-headless==5.1.0.95
+          cache: pip
+          cache-dependency-path: demian/tools/requirements-ci-art.txt
+      - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - run: python tests/test_playable_human_animation.py
       - run: python tests/test_character_generation_gate.py
@@ -44,6 +55,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
         run: python tools/enforce_character_generation.py --base "$BASE_SHA"
       - run: npm run validate:motion
+      - run: npm run test:ci
       - name: Restore published hashed module history
         run: node tools/restore_previous_build.mjs
         env:
@@ -80,7 +92,18 @@ jobs:
           EXPECTED_HELIA: ${{ steps.welcome_release.outputs.helia }}
       - name: Exact-SHA static audit (not production approval)
         run: node tools/qa/phase11_release_audit.mjs --site=_site --source=. --sha="$GITHUB_SHA" --output=docs/phase11/ci/bundle-audit.json
+      - name: Chromium smoke gate for all seven Practice games and offline Runner
+        run: |
+          npx playwright install chromium --only-shell
+          DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/fast-practice-browser" npm run test:helia:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-practice-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fast-practice-browser/
+          if-no-files-found: warn
       - name: Archive compatible hashed chunks
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: demian-build-compat
@@ -90,11 +113,13 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           path: demian/_site
   deploy:
-    if: vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main'
     concurrency:
       group: demian-pages-publication
       cancel-in-progress: false
@@ -155,3 +180,22 @@ jobs:
           echo 'Public Pages has not converged to the expected release' >&2
           exit 1
 
+      - name: Record real commit-to-public latency
+        if: steps.current-main.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          committed="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}" --jq .commit.committer.date)"
+          created="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .created_at)"
+          now="$(date +%s)"
+          commit_seconds="$((now - $(date -u -d "$committed" +%s)))"
+          run_seconds="$((now - $(date -u -d "$created" +%s)))"
+          {
+            echo '### Verified Practice Pages latency'
+            echo "- Commit to verified public content: ${commit_seconds}s"
+            echo "- Workflow creation to verified public content: ${run_seconds}s"
+            echo '- Goal: 300s; stretch goal: 120s. No production or Ranked certification.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if (( commit_seconds > 300 )); then echo "::warning::Practice Pages exceeded the 300-second target"; fi

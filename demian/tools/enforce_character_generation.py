@@ -106,6 +106,19 @@ def validate(root, slug, row, policy, contract):
     if (record.get('character') != slug or record.get('artRevision') != revision
             or record.get('contract') != contract['id'] or record.get('reference') != policy['reference']):
         raise ValueError('missing or mismatched RC1-derived review seal')
+    identity = record.get('identity', {})
+    if not isinstance(identity, dict) or set(identity) != {'masterFace', 'turnaround', 'poseProvenance'}:
+        raise ValueError('target-owned Master Face, turnaround and pose provenance evidence required')
+    for name, item in identity.items():
+        if not isinstance(item, dict) or set(item) != {'path', 'sha256'}:
+            raise ValueError(f'{name}: path and sha256 required')
+        file = checked_path(root, item['path'])
+        if not HASH.fullmatch(item['sha256']) or digest(file) != item['sha256']:
+            raise ValueError(f'{name}: identity or provenance hash mismatch')
+        if slug not in file.relative_to(root.resolve()).as_posix().split('/') and slug not in file.name:
+            # Source directories such as hannaneh-v166 may encode the slug with a suffix.
+            if not any(part.startswith(slug + '-') for part in file.relative_to(root.resolve()).parts):
+                raise ValueError(f'{name}: evidence must belong to the target character')
     profiles = record.get('profiles', {})
     if set(profiles) != set(policy['requiredProfiles']):
         raise ValueError('exact seven-profile seal required')
