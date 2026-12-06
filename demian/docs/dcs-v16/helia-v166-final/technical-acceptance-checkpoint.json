@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "character": "helia",
+  "artRevision": "16.6-final-rc1",
+  "status": "TECHNICAL_REVIEW_PASSED_EXTERNAL_ACCEPTANCE_PENDING",
+  "recordedOn": "2026-12-06",
+  "reviewedPr": 168,
+  "reviewedHead": "80d8fc4301b144a7c4e1741236609df20dfce514",
+  "reviewedBuildSourceCommit": "7d1249d77ff3623f77a93ce25af198646960e6d1",
+  "evidence": {
+    "workflowRun": 47628989043,
+    "reviewJob": 146016975040,
+    "playableArtifact": 15979286183,
+    "browserArtifact": 15979097666,
+    "fastPracticeRun": 47628989047
+  },
+  "technical": {
+    "decodedProfiles": {
+      "status": "PASS",
+      "count": 7
+    },
+    "logicalDrawGeometry": {
+      "status": "PASS",
+      "drawCases": 220752,
+      "scope": "deterministic exhaustive logical transform replay, not exhaustive scene capture"
+    },
+    "motionContinuity": {
+      "status": "PASS",
+      "passed": 18,
+      "total": 18
+    },
+    "browser": {
+      "status": "PASS",
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "physical": false
+    },
+    "actualCanvas": {
+      "status": "PASS",
+      "drawSamples": 943,
+      "scope": "sampled actual draws, not all clip exposures"
+    },
+    "pythonTraceTests": {
+      "status": "PASS",
+      "passed": 4,
+      "total": 4
+    },
+    "reviewPacket": {
+      "status": "GENERATED",
+      "worldSheets": 45,
+      "runnerSheets": 38
+    }
+  },
+  "openGates": {
+    "footSliding": "BLOCKED_LANDMARK_REVIEW",
+    "fullSceneCoverage": "NOT_VERIFIED",
+    "independentArt": "NOT_TESTED",
+    "weightTransfer": "NOT_TESTED",
+    "jointQuality": "NOT_TESTED",
+    "androidPhysical": "NOT_TESTED",
+    "iosPhysical": "NOT_TESTED",
+    "physicalPerformance": "NOT_TESTED",
+    "production": "NOT_AUTHORIZED",
+    "ranked": "NOT_AUTHORIZED"
+  },
+  "releaseDecision": {
+    "promoteReference": false,
+    "activateFinal": false,
+    "retainExistingPractice": true
+  },
+  "notes": [
+    "Evidence identifies the tested PR merge SHA, not the subsequent documentation commit.",
+    "CI success is not independent artistic or physical acceptance.",
+    "Full release composite CI was still running at evidence collection; this record does not certify it."
+  ]
+}
