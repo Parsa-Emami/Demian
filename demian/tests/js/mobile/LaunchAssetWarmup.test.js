@@ -20,11 +20,13 @@ test('prewarm only the required player art, never staff, map tiles or score APIs
     assert.equal(criticalSpriteSlug('cafe-rush', visuals), 'negar');
     assert.equal(criticalSpriteSlug('coffee-crash', visuals), null);
     assert.equal(await prewarmCriticalGameSprite('open-world', visuals, { networkPolicy: normal }), true);
+    assert.equal(await prewarmCriticalGameSprite('dino-run', visuals, { networkPolicy: normal }), true);
     visuals.activeSlug = 'taher-db';
     assert.equal(await prewarmCriticalGameSprite('cafe-rush', visuals, { networkPolicy: normal }), true);
     assert.deepEqual(calls, [
-        ['negar', 'lite', { background: true, speculative: true }],
-        ['taher-db', 'lite', { background: true, speculative: true }],
+        ['negar', 'lite', { background: true, speculative: true, sideView: false }],
+        ['negar', 'lite', { background: true, speculative: true, sideView: true }],
+        ['taher-db', 'lite', { background: true, speculative: true, sideView: false }],
     ]);
 });
 
@@ -143,5 +145,5 @@ test('high-end game launches prewarm the same lite pack as first play', async ()
     assert.equal(criticalSpriteVariant('open-world', visuals), 'lite');
     assert.equal(criticalSpriteVariant('dino-run', visuals), 'lite');
     assert.equal(await prewarmCriticalGameSprite('open-world', visuals, { networkPolicy: normal }), true);
-    assert.deepEqual(calls, [['negar', 'lite', { background: true, speculative: true }]]);
+    assert.deepEqual(calls, [['negar', 'lite', { background: true, speculative: true, sideView: false }]]);
 });

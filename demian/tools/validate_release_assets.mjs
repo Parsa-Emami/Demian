@@ -28,6 +28,7 @@ function readJson(path) { return JSON.parse(readFileSync(path, 'utf8')); }
 export function validateReleaseAssets({ root, sourceAssets = null, reportPath = null } = {}) {
     const release = resolve(root);
     const assetsRoot = join(release, 'assets');
+    const src = sourceAssets ? resolve(sourceAssets) : null;
     const errors = [];
     const required = new Set();
     const transformedPngs = new Set();
@@ -104,7 +105,19 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                     if (existsSync(join(release, unused))) {
                         errors.push('Duplicate PNG/WebP atlas variant in release: ' + unused);
                     }
-                    if (webp) {
+                    const sealed = row.animation_contract && data.meta.animationContract === row.animation_contract
+                        && data.meta.artRevision === row.art_revision;
+                    if (webp && sealed) {
+                        const exported = join(release, rootPath + declared);
+                        const original = src && join(src, 'characters', slug, declared);
+                        const digest = path => existsSync(path)
+                            && createHash('sha256').update(readFileSync(path)).digest('hex');
+                        if (!/^[a-f0-9]{64}$/.test(data.meta.imageRevision ?? '')
+                            || digest(exported) !== data.meta.imageRevision
+                            || (original && digest(original) !== data.meta.imageRevision)) {
+                            errors.push('Sealed WebP differs from its atlas or source: ' + rootPath + declared);
+                        }
+                    } else if (webp) {
                         transformedPngs.add('characters/' + slug + '/' + expectedPng);
                     }
                     const target = targets?.[variant];
@@ -157,7 +170,6 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
     const released = inventoryRelease(release);
-    const src = sourceAssets ? resolve(sourceAssets) : null;
     const source = src ? inventoryRelease(src) : null;
     const omissions = {};
     if (src) {
