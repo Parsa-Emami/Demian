@@ -25,3 +25,9 @@
 The technical report is a checkpoint, not a final acceptance record. It intentionally does not create an accepted character-generation seal. The previous RC1 structural floor and Practice rollout remain unchanged. Independent reviewers must identify anatomical support contacts in the exact sealed pack, review movement quality and supply exact-build physical evidence before final reference promotion. The full release composite workflow was still running when this evidence was collected. The following documentation commit must not be confused with the reviewed test build.
 
 Machine-readable record: `technical-acceptance-checkpoint.json`.
+
+## Verification of the merged review
+
+All six workflows passed on the documentation head `277dd99250100ced4a282050558e584b2cd59cef`. The [latest RC1 review artifact](https://github.com/Parsa-Emami/Demian/actions/runs/47629600325/artifacts/15978803074) reports 220,752 logical draw cases and 944 observed Canvas draws on release `81cf0693cd345f7a`, built from PR test merge `2b64e66074829b47c87002a6389b59c1a5499491`. Maximum recorded Canvas scale error was `2.84e-14` pixels. The PR merged as `e65a56648a85bd312413ad5c5ce580ffdf6a7414`.
+
+The [runner foot pilot](runner-foot-pilot.json) replays the same recorded draws with provisional landmarks for five right-facing running exposures. Two sampled stance segments exceeded the 1% drift threshold, with a worst observed displacement of 63.2% of the runner body height. This covers a single projected contact, so anatomical confirmation, correction and expanded footage remain open. Keep the final scene-motion gate at `BLOCKED_LANDMARK_REVIEW`.

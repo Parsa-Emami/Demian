@@ -28,6 +28,7 @@ jobs:
       welcome-release: ${{ steps.welcome_release.outputs.release }}
       public-version: ${{ steps.welcome_release.outputs.version }}
       helia-art-revision: ${{ steps.welcome_release.outputs.helia }}
+      hannaneh-art-revision: ${{ steps.welcome_release.outputs.hannaneh }}
     defaults:
       run:
         working-directory: demian
@@ -80,6 +81,7 @@ jobs:
             console.log("release=" + releaseId);
             console.log("version=" + result.version);
             console.log("helia=" + result.characterRevisions.helia);
+            console.log("hannaneh=" + result.characterRevisions.hannaneh);
           ' >> "$GITHUB_OUTPUT"
       - run: npm run validate:static-assets
       - run: npm run validate:build
@@ -96,6 +98,7 @@ jobs:
         run: |
           npx playwright install chromium --only-shell
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/fast-practice-browser" npm run test:helia:browser
+          DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/fast-practice-browser/hannaneh" npm run test:hannaneh:browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -152,22 +155,26 @@ jobs:
           EXPECTED_RELEASE: ${{ needs.build.outputs.welcome-release }}
           EXPECTED_VERSION: ${{ needs.build.outputs.public-version }}
           EXPECTED_HELIA: ${{ needs.build.outputs.helia-art-revision }}
+          EXPECTED_HANNANEH: ${{ needs.build.outputs.hannaneh-art-revision }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$EXPECTED_RELEASE" =~ ^[a-f0-9]{16}$ ]]
           [[ "$EXPECTED_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           [[ "$EXPECTED_HELIA" =~ ^16\.[0-9]+$ ]]
+          [[ "$EXPECTED_HANNANEH" =~ ^16\.[0-9]+$ ]]
           base="${PAGE_URL%/}/"
           for attempt in $(seq 1 12); do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-public.html &&
                grep -Fq 'data-welcome-design="demian-game-room"' /tmp/demian-public.html &&
                grep -Fq "<bdi data-public-game-version dir=\"ltr\">v${EXPECTED_VERSION}</bdi>" /tmp/demian-public.html &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}release-version.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-release.json &&
-               jq -e --arg sha "$GITHUB_SHA" --arg version "$EXPECTED_VERSION" --arg release "$EXPECTED_RELEASE" --arg helia "$EXPECTED_HELIA" \
-                 '.sourceCommit == $sha and .version == $version and .releaseId == $release and .releaseStatus == "built" and .characterRevisions.helia == $helia' /tmp/demian-release.json >/dev/null &&
+               jq -e --arg sha "$GITHUB_SHA" --arg version "$EXPECTED_VERSION" --arg release "$EXPECTED_RELEASE" --arg helia "$EXPECTED_HELIA" --arg hannaneh "$EXPECTED_HANNANEH" \
+                 '.sourceCommit == $sha and .version == $version and .releaseId == $release and .releaseStatus == "built" and .characterRevisions.helia == $helia and .characterRevisions.hannaneh == $hannaneh' /tmp/demian-release.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}assets/characters/helia/helia-atlas-v16-runtime.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/helia-atlas.json &&
                jq -e --arg helia "$EXPECTED_HELIA" '.meta.artRevision == $helia' /tmp/helia-atlas.json >/dev/null &&
+               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}assets/characters/hannaneh/dino-run-v16/atlas.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/hannaneh-runner-atlas.json &&
+               jq -e --arg hannaneh "$EXPECTED_HANNANEH" '.meta.artRevision == $hannaneh and .meta.slug == "hannaneh" and .meta.variant == "runner"' /tmp/hannaneh-runner-atlas.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}offline-packs.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-packs.json &&
                jq -e --arg release "$EXPECTED_RELEASE" '.release == $release' /tmp/demian-packs.json >/dev/null &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}service-worker.js?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-worker.js &&

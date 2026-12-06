@@ -164,6 +164,7 @@ function driveUsingKeyboard() {
 }
 
 const pack = JSON.parse(await readFile(resolve(root, 'offline-packs.json'), 'utf8'));
+const { characterRevisions } = JSON.parse(await readFile(resolve(root, 'release-version.json'), 'utf8'));
 const combatPack = pack.games.find(game => game.id === BOSS_ARENA_ID);
 assert.ok(combatPack, 'Build an opt-in combat preview before running browser QA');
 assert.ok(combatPack.bytes < 2 * 1024 * 1024);
@@ -303,6 +304,23 @@ try {
         guardianAtlases: ['left', 'right'], adaptiveMusicPauseAndResume: true, victoryPresentationWithoutReplayTicks: true,
         inputCharge: ['keyboard', 'simulated standard gamepad'], advancedReplay, legacyReplay,
         worldReturn: { entranceZ, restoration } });
+    if (characterRevisions.hannaneh) {
+        await page.evaluate(() => window.demianGameApplication.showMenu());
+        await menu(page);
+        await selectBossArena(page);
+        await start(page, 'story', 'hannaneh');
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.model.tick > 10);
+        const fighter = await page.evaluate(() => {
+            const game = window.demianGameApplication.activeGame;
+            return { slug: game.avatar.slug, revision: game.avatar.atlas.meta.artRevision,
+                artwork: game.referenceAnimation ? 'combat-reference' : 'world-avatar' };
+        });
+        assert.equal(fighter.slug, 'hannaneh');
+        assert.equal(fighter.revision, characterRevisions.hannaneh);
+        assert.ok(!network.some(path => /\/api\/.*(?:combat|run)/.test(path)));
+        assert.deepEqual(browserErrors, []);
+        report.hannanehPractice = fighter;
+    }
     const video = page.video();
     await desktop.close();
     if (video) await video.saveAs(resolve(output, 'desktop-session.webm'));

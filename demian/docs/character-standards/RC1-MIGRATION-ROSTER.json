@@ -1,0 +1,206 @@
+{
+  "reference": {
+    "character": "helia",
+    "revision": "16.6-final-rc1",
+    "commit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+    "contract": "playable-human-animation-v1"
+  },
+  "roster": [
+    {
+      "slug": "darya",
+      "installedPack": 15,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/darya/manifests/darya_identity_contract.json",
+      "identitySha256": "4e99f59342c4109c633cc6c3a317accc720987b40294f7afbce1b83140620c3f"
+    },
+    {
+      "slug": "tiam",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/tiam/manifests/tiam_identity_contract.json",
+      "identitySha256": "1d13c3a1b7130ffcbdd1b61fbe3dfe650c9d546ce08db6d2c68980a563f71605"
+    },
+    {
+      "slug": "helia",
+      "installedPack": 16,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/helia/manifests/helia_identity_contract_v16.json",
+      "identitySha256": "42cbb00231915130f066352e111a4698263d898997811a4eff7fca5c4cd07b62"
+    },
+    {
+      "slug": "setayesh",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/setayesh/manifests/setayesh_identity_contract.json",
+      "identitySha256": "6bce37b7949b8637072aa97b54170f946279bd737afba59f81519ae2413960ab"
+    },
+    {
+      "slug": "uzudi",
+      "installedPack": 15,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/uzudi/manifests/uzudi_identity_contract.json",
+      "identitySha256": "6bde23a094e1fee4545e8bf22abc8bbca75385222a921a0c2bf47ddbd8b75bfd"
+    },
+    {
+      "slug": "elaheh",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/elaheh/manifests/elaheh_identity_contract.json",
+      "identitySha256": "050018c01e1e4dae0798cf72f73b35b4f7952d889973fc9aa584f3b3a9b6cece"
+    },
+    {
+      "slug": "marjan",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/marjan/manifests/marjan_identity_contract.json",
+      "identitySha256": "963873782370dc56f5eab56b4c1c36c36af2e6cddcf8289b3d1665ef1b65ace9"
+    },
+    {
+      "slug": "mohana",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/mohana/manifests/mohana_identity_contract.json",
+      "identitySha256": "053d863915ac8526117d747ba870000b476741e513ca26cd6e97fbb8995943a4"
+    },
+    {
+      "slug": "zohre",
+      "installedPack": 16,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/zohre/manifests/zohre_identity_contract_v16.json",
+      "identitySha256": "0ab5f99987c042b0b6f9d56f4e7ff1fe116b6ea4e6ad0b0df690036b59978727"
+    },
+    {
+      "slug": "kiana",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/kiana/manifests/kiana_identity_contract.json",
+      "identitySha256": "afc403ca61bfc133de37ab1e9ec5360a9c92f19b824a7010c8985b0d6d85a534"
+    },
+    {
+      "slug": "amirreza",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/amirreza/manifests/amirreza_identity_contract.json",
+      "identitySha256": "c2b23e0899c37399e8cebd7934ae0555ea4d534e41dd276149d7ca0f4f049239"
+    },
+    {
+      "slug": "hanna",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/hanna/manifests/hanna_identity_contract.json",
+      "identitySha256": "7cecbdd2a51dc27a93a68fa58b38d022211f2f2b48f18f1f7cdb14bc24a7772c"
+    },
+    {
+      "slug": "ainaz",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/ainaz/manifests/ainaz_identity_contract.json",
+      "identitySha256": "ad7d5c2910ecd4b1212000c531908e7b20a1b0f7b4c649e8e51c3865c954b234"
+    },
+    {
+      "slug": "arsal",
+      "installedPack": 15,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/arsal/manifests/arsal_identity_contract.json",
+      "identitySha256": "0c48230920285a09db9b19de77faf7958005251460667c7184398d5fc3bf018a"
+    },
+    {
+      "slug": "sadro",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/sadro/manifests/sadro_identity_contract.json",
+      "identitySha256": "c76a4bde3a35e1b693f5586f1577f5eda45a7b03c42537ce1353a95224125ff2"
+    },
+    {
+      "slug": "mojtaba",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/mojtaba/manifests/mojtaba_identity_contract.json",
+      "identitySha256": "6b62be17d9d18067884f44052b736626a8bf9f6bfbaa237b2e583a2ad24a90e0"
+    },
+    {
+      "slug": "mobina",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/mobina/manifests/mobina_identity_contract.json",
+      "identitySha256": "db6af6118ceed4248ffdb8bbac7c67b2f3aaaf223caf866fb0fcadb358afe10c"
+    },
+    {
+      "slug": "negar",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/negar/manifests/negar_identity_contract.json",
+      "identitySha256": "2d4b74e7e32dec8e64e0e35d7ee4ce329990579576a23e4a40bf3e2f664f60f6"
+    },
+    {
+      "slug": "dandelox",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/dandelox/manifests/dandelox_identity_contract.json",
+      "identitySha256": "b454df557ba9a8b3db264f53dc24b8e5bb7616b753f7c83da836e0c71930a60d"
+    },
+    {
+      "slug": "iman",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/iman/manifests/iman_identity_contract.json",
+      "identitySha256": "01d1949e8570dfbf3789127002ec148c2b775de5b67c6a76b070f210460af060"
+    },
+    {
+      "slug": "amin",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/amin/manifests/amin_identity_contract.json",
+      "identitySha256": "c9a325075db684a129f7bd5b3297ae53bc80fbad420ea8727400564cab12b185"
+    },
+    {
+      "slug": "hossein",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/hossein/manifests/hossein_identity_contract.json",
+      "identitySha256": "faf01664049558b8ae0e70f1b416ec997e87e8a69221ff2973ecf83cdb685558"
+    },
+    {
+      "slug": "taher-db",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/taher-db/manifests/taher-db_identity_contract.json",
+      "identitySha256": "afcae0b5202e05e9b169990c3457f093582b289149be8efde9b8615661091822"
+    },
+    {
+      "slug": "sorkhi",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/sorkhi/manifests/sorkhi_identity_contract.json",
+      "identitySha256": "1d0892c9b826b6689176fed57228a97f5f45ea52ce0cb6d1bbd4778d1e024535"
+    },
+    {
+      "slug": "yalda",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/yalda/manifests/yalda_identity_contract.json",
+      "identitySha256": "3f4728f14e772d0ee474f101eda078b6df800e4d1c3bf446c32e71e75ace77c4"
+    },
+    {
+      "slug": "mori",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/mori/manifests/mori_identity_contract.json",
+      "identitySha256": "1feabca1b78a8b6f64fe5662a3baffd1360000f8395fcc696f912be2239a4420"
+    },
+    {
+      "slug": "mahyar",
+      "installedPack": 14,
+      "status": "legacy-installed",
+      "identity": "public/assets/characters/mahyar/manifests/mahyar_identity_contract.json",
+      "identitySha256": "c2061c298e8e745de9f1b78c3a111be8d8d1b1d685991c219f29ab244a2ccefb"
+    },
+    {
+      "slug": "hannaneh",
+      "revision": "16.7",
+      "status": "practice-structural-pass",
+      "reviewSeal": "docs/character-standards/acceptance/hannaneh.json",
+      "reviewSealSha256": "54d6472e3699ba11a01ca3baa94dc5447655c2b57361b7d8108b30f15c4222fb"
+    }
+  ]
+}
