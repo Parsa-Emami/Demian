@@ -5,6 +5,7 @@ import { resolve, dirname } from 'node:path';
 import { spriteDrawMetrics } from '../resources/js/game/rendering2d/PixelActorRenderer.js';
 import { drawCharacterFrame } from '../resources/js/game/characters/CharacterFrame.js';
 import { characterReferenceBodyHeightRatio } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { RUNNER_CONFIG } from '../resources/js/game/games/dino-run/DinoRunModel.js';
 import contract from '../resources/game/playable-human-animation-v1.json' with {type:'json'};
 
 const [packArg, siteArg, outArg] = process.argv.slice(2);
@@ -45,7 +46,7 @@ for(const [profile,cell] of Object.entries(contract.geometry.profileCells)){
                         const entity={atlas,visual:{width:1.2,height:.8,bob:2,tilt:.2},bodyRoot:{position:{y:1.5}}};
                         // For Runner the actual render method uses the same
                         // canonical ratio; test the trim transform separately.
-                        const ideal=profile==='runner'?70/characterReferenceBodyHeightRatio(atlas,{sideView:true})*units:3.75/.70*units;
+                        const ideal=profile==='runner'?RUNNER_CONFIG.bodyHeight/characterReferenceBodyHeightRatio(atlas,{sideView:true})*units:3.75/.70*units;
                         const expected=profile==='runner'?ideal:Math.max(1,pixelSnap?Math.round(ideal):ideal);
                         const metrics=profile==='runner'?{frameWidth:ideal,frameHeight:ideal,pivotX:atlas.pivot.x,pivotY:atlas.pivot.y,rotation:0}:spriteDrawMetrics(camera,entity,frame);
                         const calls=[];

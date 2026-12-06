@@ -207,12 +207,12 @@ async function watchAtlasDraws(page, gameId, states) {
         window.atlasDraws = {
             seen,
             regions,
-            stop() {
+            async stop() {
                 ctx.drawImage = draw;
                 if (capture) game.render = render;
                 if (capture) {
                     // The exposed binding lives in the test process across reloads.
-                    window.recordHeliaRenderTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
+                    await window.recordHeliaRenderTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
                 }
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
                     artRevision: avatar.atlas.meta.artRevision, smoothing: [...smoothing],

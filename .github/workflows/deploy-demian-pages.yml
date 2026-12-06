@@ -456,6 +456,10 @@ jobs:
       - name: Render candidate through the seven game entry points
         run: |
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-final-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-final-qa/screenshots" npm run test:helia:browser
+      - name: Generate exact-build art and physical review packet
+        run: |
+          python tests/test_helia_render_trace.py
+          python tools/generate_helia_review_packet.py --pack "$RUNNER_TEMP/helia-final-all-profiles" --site _site --out "$RUNNER_TEMP/helia-final-qa/art-review"
       - name: Analyse actual Canvas trace and report open landmark gates
         run: python tools/analyze_helia_render_trace.py --trace "$RUNNER_TEMP/helia-final-qa/helia-render-trace.json" --site _site --pack "$RUNNER_TEMP/helia-final-all-profiles" --out "$RUNNER_TEMP/helia-final-qa/scene-trace-summary.json"
       - uses: actions/upload-artifact@v4

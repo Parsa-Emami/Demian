@@ -7,6 +7,10 @@ from pathlib import Path
 from audit_playable_human_animation import read_json, digest, logical_frame
 from PIL import Image
 
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER_HEIGHT = read_json(ROOT/'resources/game/runner-rules.json')['bodyHeight']
+CONTRACT = read_json(ROOT/'resources/game/playable-human-animation-v1.json')
+
 
 def transform(matrix, point):
     a,b,c,d,e,f = matrix
@@ -32,6 +36,7 @@ def analyze(trace, stamp, pack, annotations=None):
     results=[]
     all_samples=0
     max_aspect=0.0
+    max_scale_error=0.0
     measured=[]
     for index,batch in enumerate(trace['batches']):
         segments={}
@@ -59,6 +64,18 @@ def analyze(trace, stamp, pack, annotations=None):
             max_aspect=max(max_aspect,aspect)
             if aspect>1e-7 or abs(a*c+b*d)>1e-7:
                 raise ValueError('non-uniform or sheared actual Canvas transform')
+            units=1/sample['unitsPerCanvasPixel']
+            if not math.isfinite(units) or units<=0:
+                raise ValueError('invalid camera scale')
+            height=RUNNER_HEIGHT if variant=='runner' else CONTRACT['geometry']['display']['worldHeight']
+            ideal=height/CONTRACT['geometry']['render']['referenceBodyHeightRatio']*units
+            expected=max(1,math.floor(ideal+.5)) if sample['cameraPixelSnap'] else ideal
+            # Actual Canvas basis, including the actual draw crop transform.
+            error=max(abs(math.hypot(a,b)*sample['cell']*units-expected),
+                      abs(math.hypot(c,d)*sample['cell']*units-expected))
+            max_scale_error=max(max_scale_error,error)
+            if error>1e-6:
+                raise ValueError(f'actual Canvas scale differs from canonical size: {variant}/{sample["frame"]}: {error}')
             all_samples+=1
             frame=atlas['frames'][sample['frame']]
             key=f"{variant}/{sample['frame']}"
@@ -90,7 +107,7 @@ def analyze(trace, stamp, pack, annotations=None):
         for (group,start),points in segments.items():
             if len(points)<2:
                 continue
-            height=3.75 if group[0]!='runner' else 70
+            height=CONTRACT['geometry']['display']['worldHeight'] if group[0]!='runner' else RUNNER_HEIGHT
             drift=max(math.dist(a[1],b[1]) for a in points for b in points)/height
             measured.append({'batch':index,'variant':group[0],'clip':group[1],'direction':group[2],'foot':group[3],
                              'samples':len(points),'normalizedFootDrift':drift,'withinProposedTolerance':drift<=.01})
@@ -100,7 +117,7 @@ def analyze(trace, stamp, pack, annotations=None):
         raise ValueError('missing actual renderer trace for world or runner')
     return {'schema':1,'sourceCommit':stamp['sourceCommit'],'releaseId':stamp['releaseId'],
             'artRevision':stamp['artRevision'],'actualDrawSamples':all_samples,'maxWorldBasisAspectError':max_aspect,
-            'transformStatus':'PASS','footSlidingStatus':'MEASURED_PARTIAL' if measured else 'BLOCKED_LANDMARK_REVIEW',
+            'maxCanvasScaleErrorPx':max_scale_error,'transformStatus':'PASS','footSlidingStatus':'MEASURED_PARTIAL' if measured else 'BLOCKED_LANDMARK_REVIEW',
             'footSegments':measured,'batches':results,'fullSceneAcceptance':False,
             'reason':'Live input samples are not exhaustive; independent anatomical labels and full scene coverage required.'}
 
