@@ -436,8 +436,14 @@ jobs:
       - run: npm ci
       - name: Build Helia Final review package
         run: npm run build:static -- --helia-v16-6-final-preview
+        env:
+          DEMIAN_HELIA_REVIEW_PACK_DIR: ${{ runner.temp }}/helia-final-all-profiles
       - run: npm run validate:static-assets
       - run: DEMIAN_QA_HELIA_ASSETS=_site/assets/characters/helia node --test tests/js/HeliaMotionContinuity.test.js
+      - name: Exhaustive seven-profile logical draw geometry
+        run: |
+          mkdir -p "$RUNNER_TEMP/helia-final-qa"
+          node tools/check_helia_rc1_geometry.mjs "$RUNNER_TEMP/helia-final-all-profiles" _site "$RUNNER_TEMP/helia-final-qa/geometry-all-profiles.json"
       - name: Archive the exact review build
         run: tar -czf "$RUNNER_TEMP/helia-final-review.tar.gz" -C _site .
       - uses: actions/upload-artifact@v4
@@ -450,6 +456,12 @@ jobs:
       - name: Render candidate through the seven game entry points
         run: |
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-final-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-final-qa/screenshots" npm run test:helia:browser
+      - name: Generate exact-build art and physical review packet
+        run: |
+          python tests/test_helia_render_trace.py
+          python tools/generate_helia_review_packet.py --pack "$RUNNER_TEMP/helia-final-all-profiles" --site _site --out "$RUNNER_TEMP/helia-final-qa/art-review"
+      - name: Analyse actual Canvas trace and report open landmark gates
+        run: python tools/analyze_helia_render_trace.py --trace "$RUNNER_TEMP/helia-final-qa/helia-render-trace.json" --site _site --pack "$RUNNER_TEMP/helia-final-all-profiles" --out "$RUNNER_TEMP/helia-final-qa/scene-trace-summary.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

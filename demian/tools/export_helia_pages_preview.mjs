@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -43,6 +43,14 @@ export function exportHeliaPagesPreview(project, output, refinement) {
         try {
             execFileSync('python3', [join(project, 'tools', refinementTools[refinement]), '--out', candidate],
                 { cwd: project, stdio: 'inherit' });
+            // The actual public export intentionally omits unused desktop art.
+            // In review CI only, retain the complete generated pack separately
+            // for all-seven-profile measurements, without shipping extra assets.
+            if (refinement === HELIA_FINAL_PREVIEW && process.env.DEMIAN_HELIA_REVIEW_PACK_DIR) {
+                const destination = process.env.DEMIAN_HELIA_REVIEW_PACK_DIR;
+                mkdirSync(destination, { recursive: true });
+                cpSync(candidate, destination, { recursive: true });
+            }
             for (const file of files) file.bytes = readFileSync(join(candidate, file.name));
             artRevision = refinement;
         } finally {
