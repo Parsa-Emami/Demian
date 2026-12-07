@@ -124,6 +124,50 @@
           "required": true
         }
       }
+    },
+    "tenancy.tenant.registered.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Events\\V1\\TenantRegistered",
+      "status": "defined",
+      "fields": {
+        "tenant_id": {
+          "type": "string",
+          "required": true
+        },
+        "state": {
+          "type": "string",
+          "required": true
+        },
+        "revision": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "tenancy.tenant.state-changed.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Events\\V1\\TenantStateChanged",
+      "status": "defined",
+      "fields": {
+        "tenant_id": {
+          "type": "string",
+          "required": true
+        },
+        "from": {
+          "type": "string",
+          "required": true
+        },
+        "to": {
+          "type": "string",
+          "required": true
+        },
+        "revision": {
+          "type": "integer",
+          "required": true
+        }
+      }
     }
   },
   "errorCodes": [

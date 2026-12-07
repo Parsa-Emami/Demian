@@ -1,0 +1,5 @@
+# DEA-07 — Tenant Domain
+
+Implements pure immutable tenant aggregate, canonical IDs, organization identity, explicit scope, four-state lifecycle, snapshots, optimistic revision repository port, two versioned domain events and six PHPUnit test methods with negative state, ID, scope, restore and repository fixtures. Adds only tenancy to protected domain module registration; no cross-context allowlist expansion.
+
+Acceptance: existing full architecture fitness, PHP 8.3 SQLite/MySQL and PHP 8.4 SQLite CI, all new unit tests, independent review, full prerequisite acceptance. No actual tenant persistence, context resolution, authentication, membership, onboarding, migrations, gameplay or production activation. Rollback compatible additive code and registry entries only before publication; after acceptance retain versioned contract history. No data rollback.

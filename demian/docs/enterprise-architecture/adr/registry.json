@@ -270,6 +270,15 @@
       "status": "proposed",
       "phase": "DEA-06",
       "supersedes": []
+    },
+    {
+      "id": "ADR-031",
+      "title": "Tenant aggregate and explicit scope",
+      "decision": "Organization is the tenant boundary. Canonical UUID v4/v7 identifiers; immutable aggregate and snapshots; pending/active/suspended/archived state machine, platform-only lifecycle changes, explicit scope checks and versioned events. Scope represents an already authorized intent, not authentication.",
+      "consequence": "No active default or implicit platform bypass. DEA-08 defines hierarchy; DEA-09 implements persistence with atomic compare-and-swap, DEA-10 through DEA-12 establish trusted context/authentication/authorization. Archival never means deletion of financial history.",
+      "status": "proposed",
+      "phase": "DEA-07",
+      "supersedes": []
     }
   ]
 }

@@ -9,7 +9,7 @@ use SplFileInfo;
 
 final class BoundaryInspector
 {
-    private const DOMAIN_MODULES = ['arcade', 'economy', 'gameengine', 'shared', 'usermanagement'];
+    private const DOMAIN_MODULES = ['arcade', 'economy', 'gameengine', 'shared', 'usermanagement', 'tenancy'];
     private const APPLICATION_MODULES = ['analytics', 'contracts'];
     private const APPLICATION_DOMAIN_PORTS = ['analytics' => ['arcade', 'shared'], 'contracts' => ['shared']];
     private const FORBIDDEN_CALLS = ['app', 'resolve', 'config', 'env', 'request', 'response', 'auth', 'session', 'cache', 'logger', 'dispatch', 'event', 'now', 'today', 'storage_path', 'base_path', 'public_path', 'database_path', 'file_get_contents', 'file_put_contents', 'fopen', 'curl_init', 'fsockopen', 'shell_exec', 'exec', 'system', 'passthru', 'getenv'];
