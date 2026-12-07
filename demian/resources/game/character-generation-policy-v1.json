@@ -210,5 +210,45 @@
       }
     ],
     "technicalEnforcementUnchanged": true
+  },
+  "redesignPolicy": {
+    "normativeSection": "DCS-V16-U 63.17",
+    "trigger": "any explicit character redesign including unqualified redesign",
+    "mode": "clean-sheet-new-character-equivalent",
+    "preserve": [
+      "approved identity",
+      "stable slug",
+      "legitimate capabilities",
+      "saved selection",
+      "immutable rollback",
+      "shared engine infrastructure"
+    ],
+    "requireFreshApplicableRuntimeArt": true,
+    "legacyFallbackIsNotRedesign": true,
+    "maintenanceOnlyException": "explicit maintenance-only request, not a redesign",
+    "ownerApprovalTransfer": false,
+    "enforcementStatus": "normative policy; existing structural verifier unchanged; dedicated provenance validation pending"
+  },
+  "futureDcuPolicy": {
+    "effectiveFrom": "DCU-19",
+    "gates": [
+      "DCU-NEXT-01",
+      "DCU-NEXT-02",
+      "DCU-NEXT-03",
+      "DCU-NEXT-04",
+      "DCU-NEXT-05",
+      "DCU-NEXT-06",
+      "DCU-NEXT-07"
+    ],
+    "pilot": "Boss Arena Practice",
+    "joystickRequiredForRealTimeMovement": true,
+    "keyboardParity": true,
+    "gamepadStick": true,
+    "modeSpecificAxes": true,
+    "turnBasedNavigationException": true,
+    "versionedReplayRequiredForNewSemantics": true,
+    "cleanSheetCombatArt": true,
+    "implementationStatus": "planned",
+    "securityAndRankedControlsUnchanged": true
   }
 }

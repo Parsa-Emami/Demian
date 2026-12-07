@@ -121,6 +121,7 @@ final readonly class DatabaseTenantProvisioning
             if ($s->state===$next && $s->revision===$expectedRevision+1 && DB::table('dea_provisioning_audit')->where('tenant_id',$plan->tenantId->value)->where('revision',$s->revision)->where('action',$action)->exists()) return $tenant;
             if ($s->revision!==$expectedRevision || !in_array($s->state,[TenantState::Active,TenantState::Suspended],true) || !$s->state->allows($next)) $this->conflict();
             if ($next===TenantState::Active) {
+                if (DB::table('dea_legacy_migrations')->where('tenant_id',$plan->tenantId->value)->lockForUpdate()->first()) $this->conflict();
                 $mapping=DB::table('dea_verified_hosts')->where('host',$plan->host->value)->where('tenant_id',$plan->tenantId->value)->lockForUpdate()->first();
                 if (!$mapping || $mapping->revoked_at!==null || TenantRows::parseTimestamp($mapping->verified_at)>$this->clock->now()) $this->conflict();
                 $owners=DB::table('dea_staff_memberships')->where('tenant_id',$plan->tenantId->value)->where('role','organization_owner')->where('state','active')->whereNull('branch_id')->lockForUpdate()->get();

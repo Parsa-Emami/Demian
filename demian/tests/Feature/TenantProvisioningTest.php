@@ -6,6 +6,9 @@ namespace Tests\Feature;
 
 use App\Application\Tenancy\ContextDenied;
 use App\Application\Tenancy\HostName;
+use App\Application\Tenancy\LegacyMigrationApproval;
+use App\Infrastructure\Tenancy\DatabaseLegacyMigration;
+use App\Infrastructure\Tenancy\LegacySourceInventory;
 use App\Application\Tenancy\ProvisioningApproval;
 use App\Application\Tenancy\ProvisioningPlan;
 use App\Application\Tenancy\StaffSessionService;
@@ -146,6 +149,25 @@ final class TenantProvisioningTest extends TestCase
         DB::table('dea_identities')->where('id',$p->ownerId->value)->update(['enabled'=>false]);
         $this->rejects(fn()=>$r->changeState($s,$p,TenantState::Active,3));
         self::assertSame('suspended',DB::table('dea_tenants')->value('state'));
+        self::assertSame(3,DB::table('dea_provisioning_audit')->count());
+    }
+
+    public function test_legacy_migration_blocks_resume_even_after_reconciliation(): void
+    {
+        $p=$this->plan();$this->setupOwner($p);$r=app(DatabaseTenantProvisioning::class);$s=Scope::platform();$r->prepare($s,$p);$r->activate($s,$p,$this->approval($p));
+        $r->changeState($s,$p,TenantState::Suspended,2);
+        $migration=app(DatabaseLegacyMigration::class);$key=str_repeat('fixture-key-',4);
+        $snapshot=$migration->dryRun($s,$key);
+        $approval=new LegacyMigrationApproval($p->tenantId,3,$snapshot['digest'],str_repeat('a',64),str_repeat('b',64),$this->at());
+        $migration->prepare($s,$approval,$key);
+        $this->rejects(fn()=>$r->changeState($s,$p,TenantState::Active,3));
+        foreach (LegacySourceInventory::TABLES as $table) {
+            while (!$migration->batch($s,$approval,$table,250,$key)) {}
+        }
+        $migration->reconcile($s,$approval,$key);
+        $this->rejects(fn()=>$r->changeState($s,$p,TenantState::Active,3));
+        self::assertSame('suspended',DB::table('dea_tenants')->where('id',$p->tenantId->value)->value('state'));
+        self::assertSame('reconciled',DB::table('dea_legacy_migrations')->value('state'));
         self::assertSame(3,DB::table('dea_provisioning_audit')->count());
     }
 }

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "integration-candidate",
+  "baseline": "a0aa053fbca654fa9de7f820d9906f3e8dfda98f",
+  "sourceDEA": "7111a1c9481d53afa24b29eea5b42be496777888",
+  "mobileSource": "c790e3eb11200ee2a873932a1519b60a98428d0a",
+  "sourceRuns": {
+    "dea16": 47775192839,
+    "mobile": 47774577899
+  },
+  "upstreamPaths": [
+    "demian/docs/character-standards/DCS-V16-C-ULTIMATE-COMBAT-MASTER-PROMPT.md",
+    "demian/docs/character-standards/DCS-V16-ULTIMATE-MASTER-PROMPT.md",
+    "demian/docs/combat-universe/DCU-MASTER-ROADMAP.md",
+    "demian/docs/combat-universe/architecture/DCU-ARCHITECTURE.md",
+    "demian/resources/game/character-generation-policy-v1.json"
+  ],
+  "mobilePaths": [
+    "demian/resources/css/demian-lobby.css",
+    "demian/tests/js/mobile/Pr07LabPolicy.test.js",
+    "demian/tests/js/mobile/Step31QualityGate.test.js",
+    "demian/tools/check_experience_loading.mjs",
+    "demian/tools/check_lobby_layout.mjs",
+    "demian/tools/check_phase4_step20_loading.mjs",
+    "demian/tools/check_phase6_step30_startup.mjs",
+    "demian/tools/check_phase6_step31_compatibility.mjs",
+    "demian/tools/qa/pr07_collect.mjs",
+    "demian/tools/qa/pr07_lab_policy.mjs",
+    "demian/tools/qa/pr07_verify_ci.mjs",
+    "demian/tools/qa/step31_collect.mjs",
+    "demian/tools/qa/step31_quality_policy.mjs",
+    "demian/tools/qa/step31_verify.mjs",
+    "demian/docs/lobby-layout/DEA-REMEDIATION-01.md"
+  ],
+  "overlappingPaths": [
+    "demian/resources/css/demian-lobby.css",
+    "demian/tools/check_lobby_layout.mjs",
+    "demian/docs/lobby-layout/DEA-REMEDIATION-01.md"
+  ],
+  "reviewStatus": "author follow-up: resume guard implemented; independent review pending",
+  "fullCombinedCI": "requires rerun after snapshot and review fix",
+  "trackedPlayableRefresh": {
+    "source": "cf046269c53597001b7eb7676821a6828e400e3f",
+    "commit": "df765ffa5f877fbdf469547672036f887a6f93ed",
+    "run": 47780612388,
+    "files": 33,
+    "version": "2.24.1",
+    "release": "b24886bf62f0d65a",
+    "games": 8,
+    "helia": "16.6",
+    "status": "passed"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "merged": false
+}
