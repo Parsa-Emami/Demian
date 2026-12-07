@@ -21,7 +21,7 @@ final class InvoiceTotalsTest extends TestCase
     public function test_invalid_terms_fail_closed(): void
     {
         foreach ([['ZZZ',0,[1]],['EUR',-1,[1]],['EUR',10001,[1]],['EUR',0,[]],['EUR',0,[0]],['EUR',0,[1.5]],['EUR',0,[1000000000001]],['EUR',0,array_fill(0,101,1)]] as $args) {
-            try {new InvoiceTotals(...$args);self::fail('Invalid invoice accepted.');} catch (DomainException) {}
+            try {new InvoiceTotals(...$args);self::fail('Invalid invoice accepted.');} catch (DomainException $e) {self::assertContains($e->getMessage(),['Invalid commercial plan terms.','Invalid invoice terms.','Invalid invoice amount.']);}
         }
     }
 }
