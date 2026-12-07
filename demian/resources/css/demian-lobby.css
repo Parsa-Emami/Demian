@@ -550,3 +550,38 @@
     .manager-shell [data-game-shell] .lobby .lobby-tile { min-height: 55px; padding-block: 4px; }
     .demian-library__grid { --tile-art-height: 66px; }
 }
+
+@media (max-width: 619px) {
+    .demian-library__grid:has(> .demian-game:nth-child(8)) {
+        --tile-art-height: clamp(40px, 13vw, 56px);
+        --tile-gap: 7px;
+    }
+
+    .demian-library__grid:has(> .demian-game:nth-child(8)) .demian-game--featured {
+        --tile-art: clamp(76px, 14dvh, 118px);
+    }
+}
+
+@media (max-width: 619px) and (max-height: 620px) {
+    .demian-library__grid:has(> .demian-game:nth-child(8)) {
+        --tile-art-height: 40px;
+        --tile-gap: 6px;
+    }
+}
+
+@media (min-width: 620px) and (max-width: 919px) and (max-height: 510px) {
+    .demian-library__grid:has(> .demian-game:nth-child(8)) {
+        --tile-art-height: 46px;
+        --tile-gap: 7px;
+    }
+
+    .demian-library__grid:has(> .demian-game:nth-child(8)) .demian-game--featured {
+        --tile-art: 76px;
+    }
+}
+
+@media (min-width: 920px) {
+    .demian-library__grid:has(> .demian-game:nth-child(8)) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
