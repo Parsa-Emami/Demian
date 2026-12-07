@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Application\Tenancy\ContextDenied;
 use App\Application\Tenancy\ReportId;
 use App\Application\Tenancy\TenantReportNamespace;
+use App\Infrastructure\Tenancy\CompletedTenantReportReader;
 use App\Infrastructure\Tenancy\TenantReportCache;
 use App\Infrastructure\Tenancy\TenantReportFiles;
 use App\Infrastructure\Tenancy\TenantReportRunner;
@@ -170,5 +171,26 @@ final class TenantInfrastructureIsolationTest extends TestCase
         $this->denies(fn()=>app(TenantReportRunner::class)->run($id,$report),RuntimeException::class);
         self::assertSame('pending',DB::table('dea_report_jobs')->where('tenant_id',$id->value)->value('state'));
         self::assertNull(app(TenantReportCache::class)->get($scope,$id,2,$report));
+    }
+
+    public function test_completed_report_reader_ignores_poisoned_cache_and_rejects_orphans_or_tampering(): void
+    {
+        $a=$this->tenant(1)->snapshot()->id;$b=$this->tenant(2)->snapshot()->id;$scope=Scope::tenant($a);$report=$this->report();
+        $reader=app(CompletedTenantReportReader::class);
+        $this->denies(fn()=>$reader->read($scope,$a,2,$report),ContextDenied::class);
+        app(TenantReportScheduler::class)->enqueue($scope,$a,2,$report);
+        $this->denies(fn()=>$reader->read($scope,$a,2,$report),ContextDenied::class);
+        app(TenantReportRunner::class)->run($a,$report);
+        $content=$reader->read($scope,$a,2,$report);
+        app(TenantReportCache::class)->put($scope,$a,2,$report,str_repeat('b',64),strlen($content));
+        self::assertSame($content,$reader->read($scope,$a,2,$report));
+        $this->denies(fn()=>$reader->read(Scope::tenant($b),$b,2,$report),ContextDenied::class);
+        $path=$this->root.'/'.TenantReportNamespace::path($a,2,$report);
+        file_put_contents($path,str_repeat('x',strlen($content)));
+        $this->denies(fn()=>$reader->read($scope,$a,2,$report),ContextDenied::class);
+        $orphan=$this->report(2);
+        app(TenantReportScheduler::class)->enqueue($scope,$a,2,$orphan);
+        app(TenantReportFiles::class)->write($scope,$a,2,$orphan,'{}');
+        $this->denies(fn()=>$reader->read($scope,$a,2,$orphan),ContextDenied::class);
     }
 }

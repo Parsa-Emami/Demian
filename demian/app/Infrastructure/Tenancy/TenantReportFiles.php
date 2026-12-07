@@ -22,7 +22,7 @@ final readonly class TenantReportFiles
         clearstatcache(true,$path);
         if (is_link($path) || (!is_dir($path) && !@mkdir($path,0700) && !is_dir($path))) throw new RuntimeException('Unsafe report directory.');
         clearstatcache(true,$path);
-        if (is_link($path) || realpath($path)!==$path || (fileperms($path)&0022)!==0) throw new RuntimeException('Unsafe report directory.');
+        if (is_link($path) || realpath($path)!==$path || (fileperms($path)&0077)!==0) throw new RuntimeException('Unsafe report directory.');
     }
 
     private function path(TenantId $id,int $revision,ReportId $report): string
@@ -43,7 +43,7 @@ final readonly class TenantReportFiles
         clearstatcache(true,$path);
         if (is_link($path)) throw new RuntimeException('Unsafe report file.');
         if (!file_exists($path)) return null;
-        if (!is_file($path) || filesize($path)>self::MAX_BYTES) throw new RuntimeException('Unsafe report file.');
+        if (!is_file($path) || (fileperms($path)&0077)!==0 || filesize($path)>self::MAX_BYTES) throw new RuntimeException('Unsafe report file.');
         $content=file_get_contents($path,false,null,0,self::MAX_BYTES+1);
         if ($content===false || strlen($content)<1 || strlen($content)>self::MAX_BYTES) throw new RuntimeException('Invalid report file.');
         return $content;

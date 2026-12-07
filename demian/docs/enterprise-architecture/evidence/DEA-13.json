@@ -5,12 +5,13 @@
   "observed": {
     "newTables": 1,
     "tableRegistryEntries": 83,
-    "newIntegrationTests": 6,
+    "newIntegrationTests": 7,
     "adrProposals": 37,
     "queue": "dea-tenant-reports",
     "cacheTtlSeconds": 300,
     "maxReportBytes": 1048576,
-    "dea12BackendRun": 47770645332
+    "dea12BackendRun": 47770645332,
+    "completedArtifactIntegrity": true
   },
   "tests": {
     "repositoryCI": "pending",
