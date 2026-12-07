@@ -98,6 +98,15 @@ final readonly class DatabaseUsageMetering
         });
     }
 
+    /** Fixed trusted report operation with one unit and accounting in the same transaction. */
+    public function meteredReport(string $host,#[SensitiveParameter] string $token,string $event): array
+    {
+        return DB::transaction(function () use ($host,$token,$event): array {
+            $receipt=$this->record($host,$token,FeatureEntitlement::ReportsRead,$event,1);
+            return ['usage'=>$receipt,'report'=>$this->entitlements->reportSummary($host,$token)];
+        },3);
+    }
+
     private function receipt(array $row): array
     {
         return ['tenant_id'=>$row['tenant_id'],'event_id'=>$row['event_id'],'assignment_revision'=>(int)$row['assignment_revision'],'subscription_revision'=>(int)$row['subscription_revision'],'period_index'=>(int)$row['period_index'],'feature'=>$row['feature'],'units'=>(int)$row['units'],'occurred_at'=>$row['occurred_at']];
