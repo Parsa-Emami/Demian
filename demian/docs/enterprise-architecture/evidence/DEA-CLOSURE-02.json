@@ -3,7 +3,7 @@
   "baseSha": "38bef0b82c485658633b9100d3f25264de825a2a",
   "status": "PARTIAL_IMPLEMENTATION_PENDING_CI",
   "newTables": 3,
-  "featureTests": 4,
+  "featureTests": 7,
   "independentMysqlRaceGate": true,
   "fixtureOnly": true,
   "productionAuthorized": false,
@@ -18,6 +18,30 @@
     "ISO-10 actual ownership and financial reconciliation",
     "ISO-12 full legacy route cutover and tenant-owned gameplay mutations",
     "Live operator identity, rate limiting, delivery and retention",
-    "Independent review, dependency merge and main-target acceptance"
+    "Independent review, dependency merge and main-target acceptance",
+    "Native gameplay start/complete and reward issuance/redemption cutover; legacy shared-write access must be eliminated",
+    "Self-service player identity proof, delivery and recovery; owner-assisted fixture only"
+  ],
+  "additionalCandidate": {
+    "ownerReauthenticatedRegistration": true,
+    "ownerAssistedRecovery": true,
+    "verifiedRunClaim": true,
+    "leaderboardSourceValidation": true,
+    "legacyLinkDiagnostics": true,
+    "actualDataScanned": false
+  },
+  "historicalPredecessorCI": [
+    {
+      "phase": "DEA-25",
+      "sha": "fb4694bb5492b245d6c5ce85c5b9496deb09609b",
+      "run": 47805983426,
+      "conclusion": "success"
+    },
+    {
+      "phase": "DEA-28",
+      "sha": "e57f1e9204a6bb668c0b69f2efb104e768b3025b",
+      "run": 47806369875,
+      "conclusion": "success"
+    }
   ]
 }
