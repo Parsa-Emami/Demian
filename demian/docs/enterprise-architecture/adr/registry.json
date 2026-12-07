@@ -306,6 +306,15 @@
       "status": "proposed",
       "phase": "DEA-10",
       "supersedes": []
+    },
+    {
+      "id": "ADR-035",
+      "title": "Tenant-bound staff sessions and explicit identity membership",
+      "decision": "Separate global staff and player identities from tenant membership. Staff credential bcrypt cost 12; opaque 256-bit token stored as domain-separated SHA-256 digest, exact verified host, membership/tenant/branch revisions and absolute eight-hour expiry. Rotate by atomic digest replacement and revoke by current scoped token. Provisioning is trusted internal only.",
+      "consequence": "No public authentication routes or automatic linking of legacy accounts. Before activation require reviewed authentication throttling, credential recovery, consent, staff revocation operations, real concurrency and RBAC. Player membership is identity linkage, not player authentication.",
+      "status": "proposed",
+      "phase": "DEA-11",
+      "supersedes": []
     }
   ]
 }

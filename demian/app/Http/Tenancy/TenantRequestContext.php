@@ -16,6 +16,11 @@ final readonly class TenantRequestContext
 
     public function forRequest(Request $request,?AuthenticatedStaff $actor): ResolvedTenant
     {
+        return $this->resolver->establish($this->validatedHost($request),$actor);
+    }
+
+    public function validatedHost(Request $request): string
+    {
         $hosts=$request->headers->all('host');
         if (count($hosts)!==1 || !is_string($hosts[0])) throw new ContextDenied();
         foreach (['forwarded','x-forwarded-host','x-original-host','x-tenant-id','x-branch-id','x-organization-id'] as $header) {
@@ -24,6 +29,6 @@ final readonly class TenantRequestContext
         foreach (['tenant','tenant_id','tenantId','organization','organization_id','organizationId','branch','branch_id','branchId'] as $key) {
             if ($request->query->has($key) || $request->request->has($key) || $request->route($key)!==null || ($request->isJson() && $request->json()->has($key))) throw new ContextDenied();
         }
-        return $this->resolver->establish($hosts[0],$actor);
+        return $hosts[0];
     }
 }
