@@ -44,14 +44,14 @@ try {
     proxy=createServer((incoming,outgoing)=>{
         let url;
         try {url=new URL(incoming.url);} catch {outgoing.writeHead(400).end();return;}
-        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard','/_dea21-fixture/cashier'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
+        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || !(['GET','POST'].includes(incoming.method)) || (incoming.method==='POST' && !['/_dea22-fixture/staff','/_dea24-fixture/configuration'].includes(url.pathname)) || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard','/_dea21-fixture/cashier','/_dea22-fixture/staff','/_dea24-fixture/configuration'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
         const headers={...incoming.headers,host:url.hostname};
         delete headers['proxy-authorization'];delete headers['proxy-connection'];
-        const upstream=request({hostname:'127.0.0.1',port,path:url.pathname+url.search,method:'GET',headers},response=>{
+        const upstream=request({hostname:'127.0.0.1',port,path:url.pathname+url.search,method:incoming.method,headers},response=>{
             outgoing.writeHead(response.statusCode,response.headers);response.pipe(outgoing);
         });
         upstream.on('error',()=>{if(!outgoing.headersSent) outgoing.writeHead(502);outgoing.end();});
-        upstream.end();
+        incoming.pipe(upstream);
     });
     const proxyPort=await listen(proxy);
     browser=await chromium.launch({headless:true,proxy:{server:'http://127.0.0.1:'+proxyPort},args:['--disable-features=HttpsUpgrades']});
@@ -133,6 +133,41 @@ try {
     await cashVisit('cashier-after-denial',ca.host,ca.token,200);
     assert.equal(await page.locator('h1').innerText(),'Checkout 1');
     const cashierChecks=checks.splice(0);
+    async function post(label,host,path,token,body,expected) {
+        const url='http://'+host+path;
+        await page.setExtraHTTPHeaders({});
+        const handler=route=>route.continue({method:'POST',postData:JSON.stringify(body),headers:{...route.request().headers(),'content-type':'application/json','accept':'application/json',...(token?{Authorization:'Bearer '+token}:{})}});
+        await page.route(url,handler,{times:1});
+        try {
+            const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:15000});
+            assert.equal(response.status(),expected,label);
+            assert.ok(response.headers()['cache-control']?.includes('no-store'));
+            assert.equal(response.headers()['x-frame-options'],'DENY');
+            assert.ok(!response.headers()['set-cookie']);
+            checks.push({label,expected,actual:response.status()});
+            return await response.json();
+        } finally { await page.unroute(url,handler); }
+    }
+    const staffPath='/_dea22-fixture/staff', inv=a.invitation;
+    const issue={action:'invite',membership_id:inv.member,role:'cashier',staff_id:inv.staff,target_branch:ca.branch};
+    await post('staff-foreign-owner',ca.host,staffPath,cb.owner,issue,403);
+    const grant=await post('staff-issue',ca.host,staffPath,ca.owner,issue,201);
+    const acceptance={action:'accept',membership_id:inv.member,secret:grant.secret,login:inv.login,password:inv.password};
+    await post('staff-cross-host',cb.host,staffPath,null,acceptance,403);
+    await post('staff-recipient-accept',ca.host,staffPath,null,acceptance,200);
+    await post('staff-replay-denial',ca.host,staffPath,null,acceptance,403);
+    const staffChecks=checks.splice(0);
+    const configPath='/_dea24-fixture/configuration';
+    const flags={staff_invitation_preview:false,competition_preview:false,report_preview:false};
+    const update={action:'update',locale:'en',timezone:'Europe/London',revision:1,flags};
+    await visit('config-owner',ca.host,ca.owner,200,'',configPath);
+    await visit('config-foreign-owner',ca.host,cb.owner,403,'',configPath);
+    await post('config-cashier-denied',ca.host,configPath,ca.token,update,403);
+    await post('config-update',ca.host,configPath,ca.owner,update,200);
+    await post('config-stale-revision',ca.host,configPath,ca.owner,update,403);
+    await post('config-rollback',ca.host,configPath,ca.owner,{action:'rollback',revision:2,target_revision:1},200);
+    const configChecks=checks.splice(0);
+
     checks.push(...ownerChecks);
     await context.close();
     mkdirSync('docs/acceptance-lab',{recursive:true});
@@ -144,6 +179,9 @@ try {
     console.log('DEA-20 browser fixture: '+managerChecks.length+' access checks passed.');
     writeFileSync('docs/acceptance-lab/dea21-browser.json',JSON.stringify({schema:1,phase:'DEA-21',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium mobile emulation, disposable SQLite, loopback Laravel',checks:cashierChecks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
     console.log('DEA-21 browser fixture: '+cashierChecks.length+' access checks passed.');
+    for (const [phase,entries] of [['22',staffChecks],['24',configChecks]]) {
+        writeFileSync('docs/acceptance-lab/dea'+phase+'-browser.json',JSON.stringify({schema:1,phase:'DEA-'+phase,sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium mobile emulation, disposable SQLite, loopback Laravel',checks:entries,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
+    }
 } finally {
     if (browser) await browser.close();
     await close(proxy);
