@@ -92,10 +92,11 @@ final class NativeSettlementTest extends TestCase
     {
         $clock=N::enable();[$p,$owner]=F::tenant(1);
         $data=$clock->seed($p,$owner);$clock->at=$data['end'];
-        config(['demian-subscriptions.entitlements_fixture_enabled'=>true]);
+        config(['demian-subscriptions.entitlements_fixture_enabled'=>true,'demian-subscriptions.fixture_enabled'=>true,'demian-subscriptions.plans_fixture_enabled'=>true]);
         $this->deny(fn()=>app(NativeSettlement::class)->finalize($p->host->value,$owner,$data['calendar'],$p->branchId->value));
         self::assertSame(0,DB::table('dea_native_seals')->count());
         self::assertSame(0,DB::table('dea_native_coupons')->count());
         self::assertSame('open',DB::table('dea_competitions')->where('id',$data['calendar'])->value('state'));
+        self::assertSame('subscription_missing',DB::table('dea_entitlement_decisions')->where('feature','competition_manage')->value('reason'));
     }
 }
