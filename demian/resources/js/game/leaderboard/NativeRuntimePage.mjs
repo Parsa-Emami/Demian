@@ -1,6 +1,6 @@
 import { NativeRuntimeClient } from './client.mjs';
 // Older or unexpected workers must not mediate the native authenticated lab.
-const controlled = Boolean(navigator.serviceWorker?.controller);
+const controlled = () => Boolean(navigator.serviceWorker?.controller);
 const player = new NativeRuntimeClient();
 const staff = new NativeRuntimeClient({audience:'staff'});
 const el = id => document.getElementById(id);
@@ -15,7 +15,7 @@ function render(value) {
     result.textContent = JSON.stringify(visible, null, 2);
 }
 async function perform(action) {
-    if (busy || controlled) {if(controlled)status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
+    if (busy || controlled()) {if(controlled())status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
     busy = true; status.textContent = 'در حال بررسی'; result.textContent = ''; issued.value = '';
     try { render(await action() ?? {}); status.textContent = 'عملیات آزمایشی موفق'; }
     catch { status.textContent = 'عملیات رد شد یا ارتباط برقرار نشد.'; }
@@ -49,7 +49,7 @@ el('clear-issued').addEventListener('click',()=>{issued.value='';});
 window.addEventListener('pagehide',()=>{player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
 el('redeem').elements.request.value=crypto.randomUUID();
 el('load-runner').addEventListener('click',async()=>{
-    if(controlled){status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
+    if(controlled()){status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
     const button=el('load-runner');button.disabled=true;
     try {
         const {mountNativeRunner}=await import('/_dea-native/runner.mjs');
@@ -69,7 +69,7 @@ el('stop-qr').addEventListener('click',stopScan);
 window.addEventListener('pagehide',stopScan);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan();});
 el('scan-qr').addEventListener('click',async()=>{
-    if(controlled||qrStream||!player.connected)return;
+    if(controlled()||qrStream||!player.connected)return;
     if(!globalThis.BarcodeDetector||!navigator.mediaDevices?.getUserMedia){status.textContent='اسکن دوربین در این مرورگر در دسترس نیست؛ کد را دستی وارد کنید.';return;}
     const generation=++qrGeneration;el('scan-qr').disabled=true;el('stop-qr').hidden=false;
     try{
