@@ -1,0 +1,161 @@
+<?php
+declare(strict_types=1);
+namespace App\Infrastructure\Tenancy;
+
+use App\Application\Tenancy\ContextDenied;
+use App\Application\Tenancy\ResolvedTenant;
+use App\Application\Tenancy\StaffSessionService;
+use App\Services\Arcade\RunnerReplayVerifier;
+use App\Services\Arcade\ReplayTimeGuard;
+use Domain\Arcade\WeeklyContent;
+use Domain\Shared\Clock;
+use Domain\Tenancy\Staff\StaffRole;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use SensitiveParameter;
+
+final readonly class NativeSettlement
+{
+    public function __construct(private Clock $clock,private StaffSessionService $sessions,private NativeGameRuns $runs,private RunnerReplayVerifier $verifier) {}
+    private function gate(): void
+    {
+        if (!app()->environment('testing') || config('dea-native-plane.fixture_enabled')!==true || config('dea-native-settlement.fixture_enabled')!==true || !LegacyHostBoundary::enabled()) throw new ContextDenied();
+    }
+    private function hash(array $v): string {ksort($v);return hash('sha256',json_encode($v,JSON_THROW_ON_ERROR));}
+    private function uuid(string $v): void {if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$v)) throw new ContextDenied();}
+    private function staff(string $host,#[SensitiveParameter] string $token,StaffRole $role,callable $fn): mixed
+    {
+        $this->gate();
+        return DB::transaction(function() use ($host,$token,$role,$fn) {
+            $a=$this->sessions->authenticate($host,$token);
+            if ($a->role!==$role) throw new ContextDenied();
+            $t=DB::table('dea_tenants')->where('id',$a->tenantId->value)->where('state','active')->lockForUpdate()->first();
+            if (!$t || (int)$t->revision!==$a->tenantRevision || DB::table('dea_legacy_migrations')->where('tenant_id',$t->id)->exists()) throw new ContextDenied();
+            LegacyHostBoundary::permitProvisioning($a->host);
+            return $fn($a);
+        },3);
+    }
+    private function audit(ResolvedTenant $a,string $permission,string $id,int $revision): void
+    {
+        DB::table('dea_authorization_audit')->insert(['tenant_id'=>$a->tenantId->value,'actor_staff_id'=>$a->staffId->value,'actor_membership_id'=>$a->membershipId->value,'actor_role'=>$a->role->value,'permission'=>$permission,'resource_id'=>$id,'resource_revision'=>$revision,'occurred_at'=>TenantRows::stamp($this->clock->now())]);
+    }
+    private function calendar(string $tenant,string $id,int $revision): object
+    {
+        $key=['tenant_id'=>$tenant,'id'=>$id];
+        $c=DB::table('dea_competitions')->where($key)->lockForUpdate()->first();
+        $scope=['tenant_id'=>$tenant,'competition_id'=>$id];
+        if (!$c || (int)$c->tenant_revision!==$revision || $c->game_id!=='dino-run' || !DB::table('dea_native_calendars')->where($scope)->exists() || DB::table('dea_competition_scores')->where($scope)->exists() || DB::table('dea_competition_reservations')->where($scope)->exists() || (int)$c->reserved_minor!==0) throw new ContextDenied();
+        return $c;
+    }
+    /** Recompute every proof, including non-winning runs. Expired starts remain in source digest. */
+    private function ranking(object $c,bool $closing): array
+    {
+        $key=['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id];
+        $rows=DB::table('dea_native_runs')->where($key)->orderBy('id')->limit(101)->lockForUpdate()->get();
+        if ($rows->count()>100) throw new ContextDenied();
+        $sources=[];$best=[];$verified=0;$at=$this->clock->now();
+        foreach ($rows as $r) {
+            if (!hash_equals($r->start_digest,$this->runs->startDigest($r)) || !hash_equals($r->rules_digest,$this->runs->rulesDigest()) || (int)$r->tenant_revision!==(int)$c->tenant_revision || $r->rules_version!==$c->rules_version || $r->started_at<$c->starts_at || $r->started_at>=$c->ends_at || $r->expires_at>$c->ends_at) throw new ContextDenied();
+            $p=DB::table('dea_native_replays')->where(['tenant_id'=>$c->tenant_id,'run_id'=>$r->id])->first();
+            if ($r->state==='started') {
+                if ($p || $r->score!==null || $r->ticks!==null || $r->passed!==null || $r->replay_digest!==null || $r->completed_at!==null || ($closing && TenantRows::parseTimestamp($r->expires_at)>$at)) throw new ContextDenied();
+                $sources[]=[$r->id,$r->start_digest,'started'];continue;
+            }
+            if ($r->state!=='verified' || !$p || !$r->completed_at || $r->completed_at<$r->started_at || $r->completed_at>=$r->expires_at || TenantRows::parseTimestamp($r->completed_at)>$at) throw new ContextDenied();
+            $start=TenantRows::parseTimestamp($r->started_at);
+            if ($this->verifier->versionAt($start)!==$r->rules_version) throw new ContextDenied();
+            $raw=json_decode($p->transitions,true,16,JSON_THROW_ON_ERROR);$transitions=[];
+            if (!is_array($raw) || !array_is_list($raw)) throw new ContextDenied();
+            foreach ($raw as $v) {
+                if (!is_array($v) || count($v)!==2 || !isset($v['tick'],$v['mask']) || !is_int($v['tick']) || !is_int($v['mask'])) throw new ContextDenied();
+                $transitions[]=['tick'=>$v['tick'],'mask'=>$v['mask']];
+            }
+            $digest=hash('sha256',json_encode([$r->start_digest,(int)$r->ticks,$transitions],JSON_THROW_ON_ERROR));
+            if (!hash_equals($digest,$p->digest) || !hash_equals($digest,$r->replay_digest)) throw new ContextDenied();
+            ReplayTimeGuard::assertAllowed((int)$r->ticks,$start,TenantRows::parseTimestamp($r->completed_at));
+            $week=$r->rules_version===WeeklyContent::version('dino-run')?WeeklyContent::index($start):null;
+            $actual=$this->verifier->verify((int)$r->seed,(int)$r->width,(int)$r->ticks,$transitions,$week,$r->character);
+            if ((int)$r->score!==$actual['score'] || (int)$r->passed!==$actual['passed']) throw new ContextDenied();
+            $member=DB::table('dea_player_memberships as m')->join('dea_identities as i','i.id','=','m.identity_id')->where('m.tenant_id',$c->tenant_id)->where('m.id',$r->membership_id)->first(['m.state','i.enabled','i.kind','i.revision']);
+            if (!$member || DB::table('dea_competition_player_links')->where(['tenant_id'=>$c->tenant_id,'membership_id'=>$r->membership_id])->exists()) throw new ContextDenied();
+            $eligible=$member->state==='active' && (bool)$member->enabled && $member->kind==='player' && (int)$member->revision===(int)$r->identity_revision;
+            $sources[]=[$r->id,$r->start_digest,$digest,(int)$r->score,(int)$r->ticks,(int)$r->passed,$r->completed_at];
+            $verified++;
+            if ($eligible) $best[]=['membership_id'=>$r->membership_id,'run_id'=>$r->id,'score'=>(int)$r->score,'completed_at'=>$r->completed_at];
+        }
+        usort($best,fn($a,$b)=>($b['score']<=>$a['score'])?:strcmp($a['completed_at'],$b['completed_at'])?:strcmp($a['run_id'],$b['run_id']));
+        $rank=[];$seen=[];
+        foreach ($best as $v) if (!isset($seen[$v['membership_id']])) {$seen[$v['membership_id']]=true;unset($v['completed_at']);$rank[]=$v+['rank'=>count($rank)+1];}
+        return ['rank'=>$rank,'run_count'=>$rows->count(),'verified'=>$verified,'source_digest'=>$this->hash([$c->tenant_id,$c->id,$c->rules_version,$c->starts_at,$c->ends_at,$sources])];
+    }
+    private function couponHash(array $r): string
+    {
+        return $this->hash(array_intersect_key($r,array_flip(['tenant_id','id','competition_id','membership_id','branch_id','branch_revision','amount_minor','currency','issued_at','expires_at'])));
+    }
+    private function coupon(object $r): array
+    {
+        $v=(array)$r;foreach (['branch_revision','amount_minor'] as $k) $v[$k]=(int)$v[$k];
+        if (!hash_equals($r->terms_digest,$this->couponHash($v))) throw new ContextDenied();
+        return $v;
+    }
+    public function finalize(string $host,#[SensitiveParameter] string $token,string $competition,string $branch): array
+    {
+        $this->uuid($competition);$this->uuid($branch);
+        return $this->staff($host,$token,StaffRole::OrganizationOwner,function(ResolvedTenant $a) use ($competition,$branch): array {
+            $tenant=$a->tenantId->value;$key=['tenant_id'=>$tenant,'competition_id'=>$competition];
+            $c=$this->calendar($tenant,$competition,$a->tenantRevision);
+            $old=DB::table('dea_native_seals')->where($key)->first();
+            if ($old) {if ($old->branch_id!==$branch) throw new ContextDenied();return $this->checkSeal($c,$old);}
+            $at=TenantRows::stamp($this->clock->now());
+            $b=DB::table('dea_branches')->where(['tenant_id'=>$tenant,'id'=>$branch,'state'=>'active'])->lockForUpdate()->first();
+            if (!$b || $c->state!=='open' || $at<$c->ends_at || (int)$c->reward_minor<1 || (int)$c->budget_minor<(int)$c->reward_minor || (int)$c->budget_minor>1000000000000 || !preg_match('/\A[A-Z]{3}\z/D',$c->currency)) throw new ContextDenied();
+            $ranking=$this->ranking($c,true);
+            $winners=array_slice($ranking['rank'],0,intdiv((int)$c->budget_minor,(int)$c->reward_minor));
+            $seal=$key+['branch_id'=>$branch,'branch_revision'=>(int)$b->revision,'tenant_revision'=>$a->tenantRevision,'budget_minor'=>(int)$c->budget_minor,'reward_minor'=>(int)$c->reward_minor,'currency'=>$c->currency,'run_count'=>$ranking['run_count'],'winner_count'=>count($winners),'issued_minor'=>count($winners)*(int)$c->reward_minor,'source_digest'=>$ranking['source_digest'],'sealed_at'=>$at];
+            $seal['seal_digest']=$this->hash([$seal,$winners]);
+            DB::table('dea_native_seals')->insert($seal);
+            foreach ($winners as $w) {
+                DB::table('dea_native_winners')->insert($key+$w+['amount_minor'=>(int)$c->reward_minor]);
+                $coupon=$key+['id'=>(string)Str::uuid(),'membership_id'=>$w['membership_id'],'branch_id'=>$branch,'branch_revision'=>(int)$b->revision,'amount_minor'=>(int)$c->reward_minor,'currency'=>$c->currency,'issued_at'=>$at,'expires_at'=>TenantRows::stamp($this->clock->now()->modify('+7 days'))];
+                $coupon['terms_digest']=$this->couponHash($coupon);
+                DB::table('dea_native_coupons')->insert($coupon);
+            }
+            if (DB::table('dea_competitions')->where(['tenant_id'=>$tenant,'id'=>$competition,'state'=>'open'])->update(['state'=>'sealed','sealed_at'=>$at,'seal_digest'=>$seal['seal_digest']])!==1) throw new ContextDenied();
+            $this->audit($a,'native.competition.finalize',$competition,$a->tenantRevision);
+            $c->state='sealed';$c->sealed_at=$at;$c->seal_digest=$seal['seal_digest'];
+            return $this->checkSeal($c,(object)$seal);
+        });
+    }
+    private function checkSeal(object $c,object $s): array
+    {
+        $key=['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id];$row=(array)$s;
+        foreach (['branch_revision','tenant_revision','budget_minor','reward_minor','run_count','winner_count','issued_minor'] as $k) $row[$k]=(int)$row[$k];
+        $digest=$row['seal_digest'];unset($row['seal_digest']);
+        $ranking=$this->ranking($c,true);
+        if ($c->state!=='sealed' || $c->sealed_at!==$s->sealed_at || $c->seal_digest!==$digest || $ranking['source_digest']!==$s->source_digest || $ranking['run_count']!==$row['run_count'] || $row['tenant_revision']!==(int)$c->tenant_revision || $row['budget_minor']!==(int)$c->budget_minor || $row['reward_minor']!==(int)$c->reward_minor || $row['currency']!==$c->currency || $row['reward_minor']<1 || $row['issued_minor']>$row['budget_minor']) throw new ContextDenied();
+        $w=DB::table('dea_native_winners')->where($key)->orderBy('rank')->limit(101)->get();$winners=[];
+        if ($w->count()!==$row['winner_count'] || $w->count()>100 || $row['issued_minor']!==$w->count()*$row['reward_minor']) throw new ContextDenied();
+        foreach ($w as $i=>$winner) {
+            if ((int)$winner->rank!==$i+1 || (int)$winner->amount_minor!==$row['reward_minor']) throw new ContextDenied();
+            $winners[]=['membership_id'=>$winner->membership_id,'run_id'=>$winner->run_id,'score'=>(int)$winner->score,'rank'=>(int)$winner->rank];
+            $coupon=DB::table('dea_native_coupons')->where($key+['membership_id'=>$winner->membership_id])->first();
+            if (!$coupon) throw new ContextDenied();
+            $this->coupon($coupon);
+            if ($coupon->branch_id!==$row['branch_id'] || (int)$coupon->branch_revision!==$row['branch_revision'] || (int)$coupon->amount_minor!==$row['reward_minor'] || $coupon->currency!==$row['currency'] || $coupon->issued_at!==$row['sealed_at'] || $coupon->expires_at!==TenantRows::stamp(TenantRows::parseTimestamp($row['sealed_at'])->modify('+7 days'))) throw new ContextDenied();
+        }
+        if (!hash_equals($digest,$this->hash([$row,$winners])) || DB::table('dea_native_coupons')->where($key)->count()!==count($winners)) throw new ContextDenied();
+        return ['competition_id'=>$c->id,'currency'=>$row['currency'],'issued_minor'=>$row['issued_minor'],'winner_count'=>$row['winner_count'],'seal_digest'=>$digest];
+    }
+    /** Player receives only an own scoped coupon reference, never a globally redeemable bearer. */
+    public function ownCoupons(array $context): array
+    {
+        $this->gate();
+        if (DB::transactionLevel()<1) throw new ContextDenied();
+        $rows=DB::table('dea_native_coupons')->where(['tenant_id'=>$context['tenant_id'],'membership_id'=>$context['membership_id']])->orderBy('id')->limit(101)->get();
+        if ($rows->count()>100) throw new ContextDenied();
+        return $rows->map(function($r) {
+            $v=$this->coupon($r);
+            return array_intersect_key($v,array_flip(['id','competition_id','branch_id','currency','amount_minor','expires_at']));
+        })->all();
+    }
+}
