@@ -93,7 +93,7 @@
       ],
       "deliverable": "Organization equals tenant boundary; branch belongs to exactly one tenant; staff memberships",
       "acceptance": "Reject cross-tenant branch and membership references",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-08.json"
     },

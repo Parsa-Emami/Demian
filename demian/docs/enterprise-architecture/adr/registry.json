@@ -279,6 +279,15 @@
       "status": "proposed",
       "phase": "DEA-07",
       "supersedes": []
+    },
+    {
+      "id": "ADR-032",
+      "title": "Tenant-owned branches and explicit staff membership relationships",
+      "decision": "Branch belongs immutably to exactly one tenant. Model branch and staff membership separately, distinguish organization owner/admin from branch manager/cashier, require current matching active tenant and explicit branch where required.",
+      "consequence": "Scope remains intent not authentication. No implicit cross-tenant or cross-branch access, no automatic role grants. Repository implementations must use composite scope and optimistic revisions; cross-tenant DB constraints and real RBAC are future phases.",
+      "status": "proposed",
+      "phase": "DEA-08",
+      "supersedes": []
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "phase": "DEA-08",
+  "baseline": "a7845e879ef10aeda35e91419b2bd3b9720af76a",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newDomainFiles": 15,
+    "branchEvents": 2,
+    "newTestMethods": 7,
+    "adrProposals": 32,
+    "repositoryPorts": 2
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "No real DB adapter or authorization",
+    "No actual staff accounts or legacy mapping",
+    "Prerequisite and mobile acceptance pending"
+  ],
+  "productionAuthorized": false
+}
