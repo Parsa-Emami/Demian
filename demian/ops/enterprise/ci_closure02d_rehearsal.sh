@@ -70,9 +70,19 @@ printf 'tamper' >> "$tmp/corrupt.enc"
 [[ "$(sha256sum "$tmp/corrupt.enc" | cut -d ' ' -f 1)" != "$DEA_BACKUP_EVIDENCE" ]]
 [[ "$(sha256sum "$tmp/snapshot.enc" | cut -d ' ' -f 1)" == "$DEA_BACKUP_EVIDENCE" ]]
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass "file:$tmp/key" -in "$tmp/snapshot.enc" | root_mysql dea02d_restore_test
-dump --no-data dea02d_source_test > "$tmp/source-schema"
-dump --no-data dea02d_restore_test > "$tmp/restore-schema"
-cmp "$tmp/source-schema" "$tmp/restore-schema"
+# Compare actual server DDL rather than client-specific dump preambles.
+root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dea02d_source_test' ORDER BY TABLE_NAME;" > "$tmp/source-tables"
+root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dea02d_restore_test' ORDER BY TABLE_NAME;" > "$tmp/restore-tables"
+cmp "$tmp/source-tables" "$tmp/restore-tables"
+while IFS= read -r table; do
+    [[ "$table" =~ ^[a-zA-Z0-9_]+$ ]] || exit 2
+    root_mysql -N -B dea02d_source_test -e "SHOW CREATE TABLE $table;" > "$tmp/source-schema"
+    root_mysql -N -B dea02d_restore_test -e "SHOW CREATE TABLE $table;" > "$tmp/restore-schema"
+    if ! cmp -s "$tmp/source-schema" "$tmp/restore-schema"; then
+        printf 'Restored DDL differs for %s\n' "$table" >&2
+        exit 1
+    fi
+done < "$tmp/source-tables"
 DB_DATABASE=dea02d_restore_test php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/restored.json"
 cmp "$tmp/source.json" "$tmp/restored.json"
 mkdir -p docs/acceptance-lab
