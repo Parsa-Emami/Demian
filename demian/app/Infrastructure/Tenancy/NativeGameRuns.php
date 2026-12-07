@@ -51,6 +51,7 @@ final readonly class NativeGameRuns
             if ($old->competition_id!==$competition || $old->character!==$character || (int)$old->width!==$width || (int)$old->tenant_revision!==$c['tenant_revision'] || (int)$old->identity_revision!==$c['identity_revision'] || $old->state!=='started' || $old->expires_at<=$at || !hash_equals($old->start_digest,$this->startDigest($old)) || !hash_equals($old->rules_digest,$this->rulesDigest())) throw new ContextDenied();
             return $this->startResult($old);
         }
+        if (DB::table('dea_native_runs')->where($key)->count()>=100) throw new ContextDenied();
         if ((clone $q)->where('started_at','>=',TenantRows::stamp($now->modify('-10 minutes')))->count()>=10 || (clone $q)->where('state','started')->where('expires_at','>',$at)->exists()) throw new ContextDenied();
         $expiry=$now->modify('+'.(int)ceil($rules['maxTicks']/$rules['tickRate']+300).' seconds');
         $end=TenantRows::parseTimestamp($calendar->ends_at);
