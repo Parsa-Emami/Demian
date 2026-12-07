@@ -3,7 +3,7 @@
   "baseline": "a7b4c13f53ece93e501223019e0911e9e0a470da",
   "status": "PARTIAL_RUNTIME_CANDIDATE_PENDING_CI",
   "featureTests": 3,
-  "nodeTests": 5,
+  "nodeTests": 6,
   "browserFixtureViewports": 2,
   "fixtureOnly": true,
   "productionAuthorized": false,
@@ -30,12 +30,23 @@
       "run": 47827721795,
       "fix": "e14291236f2106833bcc798324a138b623f3b3a1",
       "note": "DDL mismatch at arcade_anticheat_holds; canonical order and diagnostics; result pending"
+    },
+    {
+      "pr": 206,
+      "run": 47829368382,
+      "fix": "8ad174e0fdac7d1339e9c4715120fb4babd92e2f",
+      "note": "Observed redundant explicit charset after restore; compare effective metadata before normalization."
+    },
+    {
+      "pr": 206,
+      "fix": "eb3090e5761eb0833b99d563fce545eb853f0ce1",
+      "note": "Expanded disposable privilege acceptance only."
     }
   ],
   "tests": {
     "local": "not executed",
     "exactHeadCI": "pending",
-    "browser": "intercepted smoke and real Laravel/SQLite browser harness written; latest exact-head pending",
+    "browser": "previous exact-head passed; continuation needs rerun",
     "independentReview": "pending",
     "physicalDevice": "not performed"
   },
@@ -58,5 +69,25 @@
     "serviceWorkerSourceBypass": true,
     "generatedWorkerUpdated": false,
     "liveBrowserHarnessWritten": true
+  },
+  "lastCompletedHead": {
+    "sha": "909dd83691875b85d50ced9fab65ae024bb46e62",
+    "prRun": 47830065555,
+    "phpTests": 597,
+    "assertions": 15450,
+    "sqlite": "success",
+    "php84": "success",
+    "liveBrowser": "success (Chromium local Laravel/SQLite fixture)",
+    "mysql": "failure in 02D restore DDL comparison"
+  },
+  "remediation": {
+    "mysqlDdl": "Effective charset/collation comparison for every column; normalize only redundant explicit utf8mb4 for char/varchar with matching collation",
+    "nativeSessionGenerationBinding": true,
+    "clearRunnerQrOnAccountChange": true,
+    "legacyBestStorageDisabled": true,
+    "legacyWorkerRegistrationDisabled": true,
+    "sourceReaderDeniedDmlChecksPlanned": 192,
+    "nativeWriterDeniedLegacyDmlChecksPlanned": 192,
+    "productionGrantsChanged": false
   }
 }
