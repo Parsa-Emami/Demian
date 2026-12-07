@@ -1,0 +1,24 @@
+{
+  "phase": "DEA-23",
+  "baseline": "bb162b735885750dcb07de05445e012320d2a6aa",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "newTables": 4,
+    "featureTestsAdded": 2,
+    "contentionScenariosAdded": 1,
+    "realRewardIssuance": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "Explicit fixture import, not complete live settlement",
+    "No actual reward issuance, public registration or legacy cutover",
+    "Prior acceptance not complete"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
