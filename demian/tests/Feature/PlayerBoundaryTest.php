@@ -183,4 +183,16 @@ final class PlayerBoundaryTest extends TestCase
         self::assertSame(0,DB::table('dea_competition_reservations')->count());
         self::assertSame(0,DB::table('arcade_coupons')->count());
     }
+
+    public function test_corrupt_session_timestamp_returns_generic_denial_without_secret(): void
+    {
+        [$a]=F::tenant(1);$m=$this->player($a,1);$this->enable();
+        $s=app(DatabasePlayerBoundary::class);$h=$a->host->value;
+        $token=$s->exchange($h,$s->enroll(Scope::platform(),$a->tenantId,$h,$m));
+        DB::table('dea_player_sessions')->where('token_digest',hash('sha256',$token))->update(['expires_at'=>'invalid-stored-timestamp']);
+        $response=$this->post($this->url($a,'revoke'),[],$this->headers($token));
+        $response->assertForbidden()->assertExactJson(['message'=>'Player resource unavailable.'])->assertHeader('X-Content-Type-Options','nosniff');
+        self::assertStringNotContainsString($token,$response->getContent());
+        self::assertNull(DB::table('dea_player_sessions')->where('token_digest',hash('sha256',$token))->value('closed_at'));
+    }
 }
