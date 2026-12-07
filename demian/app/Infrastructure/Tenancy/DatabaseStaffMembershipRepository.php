@@ -64,7 +64,7 @@ final class DatabaseStaffMembershipRepository implements StaffMembershipReposito
             TenantRows::nextRevision($old->revision,$expectedRevision,$s->revision);
             if (!$old->state->allows($s->state) || !$old->staffId->equals($s->staffId) || $old->role!==$s->role || $old->branchId?->value!==$s->branchId?->value || $old->createdAt!=$s->createdAt || $s->changedAt<$old->changedAt || $s->changedAt<$current->snapshot()->changedAt || ($branch!==null && $s->changedAt<$branch->snapshot()->changedAt)) throw new TenantConcurrencyConflict('Invalid membership replacement.');
             if ($old->role===StaffRole::OrganizationOwner && $old->state===MembershipState::Active && $s->state!==MembershipState::Active) {
-                $other=DB::table('dea_staff_memberships')->where('tenant_id',$scope->tenantId()->value)->where('role',StaffRole::OrganizationOwner->value)->where('state',MembershipState::Active->value)->where('staff_id','<>',$old->staffId->value)->get();
+                $other=DB::table('dea_staff_memberships')->where('tenant_id',$scope->tenantId()->value)->where('role',StaffRole::OrganizationOwner->value)->where('state',MembershipState::Active->value)->where('staff_id','<>',$old->staffId->value)->lockForUpdate()->get();
                 $usable=false;
                 foreach ($other as $candidate) {
                     if (DB::table('dea_identities')->where('id',$candidate->staff_id)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first()) { $usable=true;break; }

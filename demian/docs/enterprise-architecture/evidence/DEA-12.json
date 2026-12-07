@@ -9,7 +9,9 @@
     "tableRegistryEntries": 82,
     "newIntegrationTests": 6,
     "adrProposals": 36,
-    "dea11BackendRun": 47769066704
+    "dea11BackendRun": 47769066704,
+    "newUnitTestMethods": 1,
+    "permissionMatrixExhaustiveFixture": true
   },
   "tests": {
     "repositoryCI": "pending",
