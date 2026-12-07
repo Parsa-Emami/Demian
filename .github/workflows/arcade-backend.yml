@@ -5,6 +5,9 @@ on:
     branches-ignore: [main]
     paths:
       - 'demian/app/**'
+      - 'demian/bootstrap/**'
+      - 'demian/ops/**'
+      - 'demian/phpunit.xml*'
       - 'demian/src/Domain/**'
       - 'demian/tools/architecture/**'
       - 'demian/docs/enterprise-architecture/**'
@@ -24,9 +27,15 @@ on:
       - '.github/workflows/arcade-backend.yml'
 permissions:
   contents: read
+# Supersede stale candidate runs only within the same workflow/event/ref.
+# Keep PR, push and reusable callers separate; never cancel main acceptance.
+concurrency:
+  group: dea-backend-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
 jobs:
   replay-and-api:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -79,6 +88,12 @@ jobs:
           name: dea-fitness-${{ github.run_id }}-${{ github.job }}
           path: ${{ runner.temp }}/dea-fitness/
           if-no-files-found: warn
+      - name: DEA source and acceptance shell syntax preflight
+        if: matrix.database == 'sqlite'
+        run: |
+          set -euo pipefail
+          find app src/Domain database/migrations config bootstrap routes tests tools/architecture -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l > "$RUNNER_TEMP/dea-php-lint.log" 2>&1 || { tail -n 50 "$RUNNER_TEMP/dea-php-lint.log"; exit 1; }
+          find ops/enterprise -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
@@ -313,6 +328,7 @@ jobs:
 
   fitness-php84:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: demian
