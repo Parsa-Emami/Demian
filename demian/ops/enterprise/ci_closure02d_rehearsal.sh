@@ -31,6 +31,13 @@ INSERT INTO arcade_runs (id,player_id,request_id,game_id,rules_version,character
 VALUES ('72345678-1234-4abc-8def-123456789ab1','62345678-1234-4abc-8def-123456789ab1','82345678-1234-4abc-8def-123456789ab1','dino-run','fixture','darya',1,420,100,'verified','2026-11-15 10:00:00','2026-11-15 11:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00');
 INSERT INTO arcade_leaderboard_entries (player_id,run_id,game_id,rules_version,period_key,score,achieved_at)
 VALUES ('62345678-1234-4abc-8def-123456789ab1','72345678-1234-4abc-8def-123456789ab1','dino-run','fixture','weekly:tehran:2026-11-14',100,'2026-11-15 10:00:00');
+INSERT INTO arcade_replays (run_id,transitions,created_at)
+VALUES ('72345678-1234-4abc-8def-123456789ab1','[{"tick":0,"mask":1}]','2026-11-15 10:00:00');
+INSERT INTO arcade_coupons (player_id,winner_id,code_hash,code_ciphertext,policy_version,discount_percent,currency,min_order_minor,max_discount_minor,status,issued_at,expires_at,redeemed_at,created_at,updated_at)
+VALUES ('62345678-1234-4abc-8def-123456789ab1',NULL,SHA2('fixture-irr',256),'fixture','fixture',10,'IRR',100,10000,'redeemed','2026-11-15 10:00:00','2026-12-01 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00'),
+('62345678-1234-4abc-8def-123456789ab1',NULL,SHA2('fixture-usd',256),'fixture','fixture',10,'USD',100,10000,'redeemed','2026-11-15 10:00:00','2026-12-01 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00');
+INSERT INTO arcade_coupon_redemptions (coupon_id,reservation_id,order_hash,currency,channel,subtotal_minor,discount_minor,redeemed_at)
+SELECT id,NULL,SHA2(CONCAT('fixture-order-',currency),256),currency,'in_cafe',IF(currency='IRR',10000,100),IF(currency='IRR',1000,10),'2026-11-15 10:00:00' FROM arcade_coupons;
 SQL
 reader_password="$(openssl rand -hex 32)"
 root_mysql -e "CREATE USER 'dea02d_reader'@'%' IDENTIFIED BY '$reader_password';"
