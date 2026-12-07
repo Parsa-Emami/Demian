@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->whereIn('operation',['exchange','revoke','rewards','check-in','leaderboard','submit-run']);
             \Illuminate\Support\Facades\Route::post('/_dea-closure02b/player/{operation}',\App\Http\Tenancy\NativePlayerController::class)
                 ->whereIn('operation',['profile','start','complete','recovery-code','recover','coupons']);
+            \Illuminate\Support\Facades\Route::post('/api/v1/native/{audience}/{operation}',\App\Http\Tenancy\NativeRuntimeGateway::class)
+                ->whereIn('audience',['player','staff'])->where('operation','[a-z-]{1,32}');
+            \Illuminate\Support\Facades\Route::get('/_dea-native/{asset?}',\App\Http\Tenancy\NativeRuntimePage::class)
+                ->whereIn('asset',['client.mjs','page.mjs','page.css']);
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
