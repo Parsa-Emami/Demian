@@ -158,4 +158,81 @@ final readonly class NativeSettlement
             return array_intersect_key($v,array_flip(['id','competition_id','branch_id','currency','amount_minor','expires_at']));
         })->all();
     }
+
+    private function receipt(object $r,object $coupon): array
+    {
+        $row=(array)$r;
+        foreach (['subtotal_minor','discount_minor'] as $k) $row[$k]=(int)$row[$k];
+        $digest=$row['receipt_digest'];unset($row['receipt_digest']);
+        if (!hash_equals($digest,$this->hash($row)) || $r->tenant_id!==$coupon->tenant_id || $r->coupon_id!==$coupon->id || $r->branch_id!==$coupon->branch_id || $r->currency!==$coupon->currency || $row['subtotal_minor']<(int)$coupon->amount_minor || $row['discount_minor']!==(int)$coupon->amount_minor || $r->redeemed_at<$coupon->issued_at || $r->redeemed_at>=$coupon->expires_at) throw new ContextDenied();
+        return $row+['receipt_digest'=>$digest];
+    }
+
+    /** Fixed-value fixture coupon: no partial redemption, currency conversion, cash or payment. */
+    public function redeem(string $host,#[SensitiveParameter] string $token,#[SensitiveParameter] string $couponId,string $request,int $subtotal,string $currency): array
+    {
+        $this->uuid($couponId);$this->uuid($request);
+        if ($subtotal<1 || $subtotal>1000000000000) throw new ContextDenied();
+        return $this->staff($host,$token,StaffRole::Cashier,function(ResolvedTenant $a) use ($couponId,$request,$subtotal,$currency): array {
+            if (!$a->branchId || !$a->branchRevision) throw new ContextDenied();
+            $tenant=$a->tenantId->value;
+            $q=DB::table('dea_native_coupons')->where('tenant_id',$tenant)->where('id',$couponId);
+            $coupon=$q->lockForUpdate()->first();
+            if (!$coupon || $coupon->branch_id!==$a->branchId->value || (int)$coupon->branch_revision!==$a->branchRevision || $coupon->currency!==$currency || $subtotal<(int)$coupon->amount_minor) throw new ContextDenied();
+            $this->coupon($coupon);
+            $c=$this->calendar($tenant,$coupon->competition_id,$a->tenantRevision);
+            $seal=DB::table('dea_native_seals')->where(['tenant_id'=>$tenant,'competition_id'=>$c->id])->first();
+            if (!$seal) throw new ContextDenied();
+            $this->checkSeal($c,$seal);
+            $receipts=DB::table('dea_native_receipts')->where('tenant_id',$tenant);
+            $old=(clone $receipts)->where('request_id',$request)->first();
+            if ($old) {
+                if ($old->coupon_id!==$couponId || $old->cashier_membership_id!==$a->membershipId->value || (int)$old->subtotal_minor!==$subtotal || $old->currency!==$currency) throw new ContextDenied();
+                return $this->receipt($old,$coupon)+['replay'=>true];
+            }
+            $now=TenantRows::stamp($this->clock->now());
+            if ($now<$coupon->issued_at || $now>=$coupon->expires_at || (clone $receipts)->where('coupon_id',$couponId)->exists()) throw new ContextDenied();
+            $row=['tenant_id'=>$tenant,'id'=>(string)Str::uuid(),'coupon_id'=>$couponId,'branch_id'=>$a->branchId->value,'cashier_membership_id'=>$a->membershipId->value,'request_id'=>$request,'subtotal_minor'=>$subtotal,'discount_minor'=>(int)$coupon->amount_minor,'currency'=>$currency,'redeemed_at'=>$now];
+            $row['receipt_digest']=$this->hash($row);
+            DB::table('dea_native_receipts')->insert($row);
+            $this->audit($a,'native.coupon.redeem',$couponId,$a->branchRevision);
+            return $this->receipt((object)$row,$coupon)+['replay'=>false];
+        });
+    }
+    public function reconcile(string $host,#[SensitiveParameter] string $token,string $competition): array
+    {
+        $this->uuid($competition);
+        return $this->staff($host,$token,StaffRole::OrganizationOwner,function(ResolvedTenant $a) use ($competition): array {
+            $c=$this->calendar($a->tenantId->value,$competition,$a->tenantRevision);
+            $key=['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id];
+            $seal=DB::table('dea_native_seals')->where($key)->first();
+            if (!$seal) throw new ContextDenied();
+            $out=$this->checkSeal($c,$seal);$redeemed=0;$expired=0;$outstanding=0;$count=0;
+            $at=TenantRows::stamp($this->clock->now());
+            foreach (DB::table('dea_native_coupons')->where($key)->get() as $coupon) {
+                $receipt=DB::table('dea_native_receipts')->where(['tenant_id'=>$c->tenant_id,'coupon_id'=>$coupon->id])->first();
+                if ($receipt) {
+                    $v=$this->receipt($receipt,$coupon);
+                    $redeemed+=$v['discount_minor'];$count++;
+                } elseif ($coupon->expires_at<=$at) $expired+=(int)$coupon->amount_minor;
+                else $outstanding+=(int)$coupon->amount_minor;
+            }
+            if ($redeemed+$expired+$outstanding!==$out['issued_minor']) throw new ContextDenied();
+            return $out+['budget_minor'=>(int)$seal->budget_minor,'redeemed_minor'=>$redeemed,'expired_minor'=>$expired,'outstanding_minor'=>$outstanding,'receipt_count'=>$count,'production_authorized'=>false];
+        });
+    }
+    public function leaderboard(string $host,#[SensitiveParameter] string $token,string $competition): array
+    {
+        $this->uuid($competition);
+        return $this->staff($host,$token,StaffRole::OrganizationOwner,function(ResolvedTenant $a) use ($competition): array {
+            $c=$this->calendar($a->tenantId->value,$competition,$a->tenantRevision);
+            if ($c->state==='sealed') {
+                $s=DB::table('dea_native_seals')->where(['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id])->first();
+                if (!$s) throw new ContextDenied();
+                $this->checkSeal($c,$s);
+                return DB::table('dea_native_winners')->where(['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id])->orderBy('rank')->get()->map(fn($w)=>['rank'=>(int)$w->rank,'score'=>(int)$w->score])->all();
+            }
+            return array_map(fn($v)=>['rank'=>$v['rank'],'score'=>$v['score']],$this->ranking($c,false)['rank']);
+        });
+    }
 }
