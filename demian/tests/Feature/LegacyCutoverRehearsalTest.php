@@ -84,4 +84,19 @@ final class LegacyCutoverRehearsalTest extends TestCase
         $this->deny(fn()=>$s->batch($p,$m,'arcade_referral_costs',1,$key));
         self::assertSame(201,(int)DB::table('arcade_referral_costs')->where('month','2026-11')->value('spend_irr'));
     }
+
+    public function test_partial_abort_preserves_checkpoint_and_blocks_other_tenant_claim(): void
+    {
+        $this->seed();$t=$this->target();$other=$this->target(2);$p=Scope::platform();$key=$this->key();
+        config(['dea-cutover.rehearsal_enabled'=>true]);$s=app(LegacyCutoverRehearsal::class);$m=$this->manifest($t);
+        $s->prepare($p,$m,$key);
+        $this->deny(fn()=>$s->prepare($p,$this->manifest($other),$key));
+        self::assertFalse($s->batch($p,$m,'arcade_referral_costs',1,$key));
+        $s->abort($p,$m,$key);
+        $this->deny(fn()=>$s->batch($p,$m,'arcade_referral_costs',1,$key));
+        $this->deny(fn()=>$s->reconcile($p,$m,$key));
+        self::assertSame('aborted',DB::table('dea_cutover_rehearsals')->value('state'));
+        self::assertSame(1,DB::table('dea_legacy_row_ownership')->where('source_table','arcade_referral_costs')->count());
+        self::assertSame(300,(int)DB::table('arcade_referral_costs')->sum('spend_irr'));
+    }
 }
