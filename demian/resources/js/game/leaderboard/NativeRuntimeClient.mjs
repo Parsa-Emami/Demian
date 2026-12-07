@@ -15,6 +15,7 @@ export class NativeRuntimeClient {
         this.#audience = audience; this.#fetch = transport;
     }
     get connected() { return this.#token !== null; }
+    get sessionGeneration() { return this.#generation; }
     useToken(token) {
         if (typeof token !== 'string' || !bearer.test(token)) throw new Error('Invalid credential.');
         this.#token = token; this.#generation++;
@@ -51,16 +52,21 @@ export class NativeRuntimeClient {
 export class NativeRunnerSessionAdapter {
     #client;
     #competition;
+    #generation;
     #pending = null;
     #startRequest = null;
     #active = null;
     #busy = false;
     constructor(client, competition) {
         if (!uuid.test(competition)) throw new Error('Invalid competition.');
-        this.#client = client; this.#competition = competition;
+        if (!client.connected) throw new Error('Native player session required.');
+        this.#client = client; this.#competition = competition; this.#generation = client.sessionGeneration;
     }
-    get connected() { return this.#client.connected; }
+    get connected() { return this.#client.connected && this.#generation === this.#client.sessionGeneration; }
+    get pending() { return this.connected && Boolean(this.#pending); }
+    assertSession() { if (!this.connected) throw new Error('Native session changed.'); }
     async start({width, character, seed, practice = false} = {}) {
+        this.assertSession();
         if (practice || seed !== undefined) return {mode:'practice', seed:seed ?? Date.now(), track_width:width};
         if (!this.connected || this.#pending || this.#active || this.#busy) throw new Error('Native ranked start unavailable.');
         if (this.#startRequest && (this.#startRequest.character !== character || this.#startRequest.width !== width)) throw new Error('Conflicting native start retry.');
@@ -75,6 +81,7 @@ export class NativeRunnerSessionAdapter {
         } finally { this.#busy = false; }
     }
     async finish(run, model, replay) {
+        this.assertSession();
         if (run?.mode !== 'ranked') return {status:'practice',score:model?.score};
         if (!replay?.valid || run.run_id !== this.#active || this.#busy || this.#pending) throw new Error('Native replay unavailable.');
         const proof = replay.payload();
@@ -82,6 +89,7 @@ export class NativeRunnerSessionAdapter {
         return this.retry();
     }
     async retry() {
+        this.assertSession();
         if (!this.#pending || this.#busy) throw new Error('No available pending replay.');
         this.#busy = true;
         try {
