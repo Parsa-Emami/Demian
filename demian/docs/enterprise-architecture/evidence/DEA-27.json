@@ -17,7 +17,7 @@
     "financialEffects": false
   },
   "tests": {
-    "repositoryCI": "pending",
+    "repositoryCI": "Original exact head failed; bodyless GET regression correction committed, rerun required",
     "independentReview": "pending",
     "operationalAcceptance": "pending"
   },
@@ -28,5 +28,15 @@
     "Prior acceptance and merge pending"
   ],
   "productionAuthorized": false,
-  "tenantOnboardingAuthorized": false
+  "tenantOnboardingAuthorized": false,
+  "observedFailure": {
+    "sourceSha": "60d07f2615f0b40bdaa248a074003de7bad70442",
+    "workflowRun": 47800991749,
+    "workflowUrl": "https://github.com/Parsa-Emami/Demian/actions/runs/47800991749",
+    "conclusion": "failure",
+    "failedTest": "TenantFeatureEntitlementsTest::test_fresh_assignment_role_and_integrity_checks",
+    "expected": 200,
+    "actual": 403,
+    "correction": "Use bodyless GET with Accept JSON; retain explicit JSON-body rejection test. Diagnosis and correction pending exact-head verification."
+  }
 }
