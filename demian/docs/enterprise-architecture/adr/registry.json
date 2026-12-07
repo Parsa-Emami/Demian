@@ -468,6 +468,15 @@
       "status": "proposed",
       "phase": "DEA-28",
       "supersedes": []
+    },
+    {
+      "id": "ADR-053",
+      "title": "Immutable balanced usage ledger and compensating reversals",
+      "decision": "Rate a reconciled immutable usage event with a separate version-pinned fixture rate. Round integer rational minor units once per event, half up; post equal debit/credit lines atomically under tenant lock; deduplicate source and request; reverse via opposite immutable journal.",
+      "consequence": "No FX, taxes, invoicing, payments or live revenue recognition; segregated currency reconciliation. Fixture rates and trial accounting not approved commercial policy; preserve ledger on rollback.",
+      "status": "proposed",
+      "phase": "DEA-29",
+      "supersedes": []
     }
   ]
 }
