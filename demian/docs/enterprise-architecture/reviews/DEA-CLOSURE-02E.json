@@ -1,0 +1,37 @@
+{
+  "phase": "DEA-CLOSURE-02E",
+  "status": "OPEN",
+  "findings": [
+    {
+      "id": "02E-R01",
+      "status": "open",
+      "description": "02D acceptance and ancestry reconciliation"
+    },
+    {
+      "id": "02E-R02",
+      "status": "open",
+      "description": "Native adapter not injected into live game shell"
+    },
+    {
+      "id": "02E-R03",
+      "status": "open",
+      "description": "Other games and Open World"
+    },
+    {
+      "id": "02E-R04",
+      "status": "open",
+      "description": "Actual delivery and QR scan"
+    },
+    {
+      "id": "02E-R05",
+      "status": "open",
+      "description": "Native history conversion and database-wide write fence"
+    },
+    {
+      "id": "02E-R06",
+      "status": "open",
+      "description": "Production/mobile/PWA and independent review"
+    }
+  ],
+  "productionAuthorized": false
+}
