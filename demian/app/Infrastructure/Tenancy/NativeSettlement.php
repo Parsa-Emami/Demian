@@ -21,7 +21,14 @@ final readonly class NativeSettlement
     {
         if (!app()->environment('testing') || config('dea-native-plane.fixture_enabled')!==true || config('dea-native-settlement.fixture_enabled')!==true || !LegacyHostBoundary::enabled()) throw new ContextDenied();
     }
-    private function hash(array $v): string {ksort($v);return hash('sha256',json_encode($v,JSON_THROW_ON_ERROR));}
+    private function canonical(array $v): array
+    {
+        if (!array_is_list($v)) ksort($v);
+        foreach ($v as &$item) if (is_array($item)) $item=$this->canonical($item);
+        unset($item);
+        return $v;
+    }
+    private function hash(array $v): string {return hash('sha256',json_encode($this->canonical($v),JSON_THROW_ON_ERROR));}
     private function uuid(string $v): void {if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$v)) throw new ContextDenied();}
     private function staff(string $host,#[SensitiveParameter] string $token,StaffRole $role,callable $fn): mixed
     {
@@ -155,7 +162,9 @@ final readonly class NativeSettlement
         if ($rows->count()>100) throw new ContextDenied();
         return $rows->map(function($r) {
             $v=$this->coupon($r);
-            return array_intersect_key($v,array_flip(['id','competition_id','branch_id','currency','amount_minor','expires_at']));
+            $receipt=DB::table('dea_native_receipts')->where(['tenant_id'=>$r->tenant_id,'coupon_id'=>$r->id])->first();
+            if ($receipt) $this->receipt($receipt,$r);
+            return array_intersect_key($v,array_flip(['id','competition_id','branch_id','currency','amount_minor','expires_at']))+['status'=>$receipt?'redeemed':($r->expires_at<=TenantRows::stamp($this->clock->now())?'expired':'issued')];
         })->all();
     }
 
