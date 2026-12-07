@@ -91,4 +91,43 @@ final class NativeTurnRunsTest extends TestCase
         self::assertSame(2,DB::table('dea_native_turn_runs')->where('state','verified')->count());
         $this->noLegacyOrFinancialWrites();
     }
+
+    public function test_coffee_and_two_route_variants_use_real_generated_replay_proofs(): void
+    {
+        $clock=$this->enableGames();[$a,$owner]=F::tenant(1);$token=$this->session($a,$owner);
+        foreach (['coffee-crash','after-hours','cafe-rush'] as $game) {
+            $run=$this->command($a,$token,'turn-start',['game'=>$game,'gameplay'=>false,'request'=>(string)Str::uuid()])->assertOk()->json();
+            $args=$game==='coffee-crash'?['node',base_path('tools/generate_coffee_replay_fixtures.mjs'),(string)$run['seed']]:['node',base_path('tools/generate_route_replay_fixtures.mjs'),$game,(string)$run['seed']];
+            $p=new Process($args);$p->setTimeout(45);$p->mustRun();
+            $case=json_decode($p->getOutput(),true,512,JSON_THROW_ON_ERROR)[0];
+            $clock->at=$clock->at->modify('+'.(int)(ceil($case['ticks']/60)+2).' seconds');
+            $result=$this->command($a,$token,'turn-complete',['run'=>$run['run_id'],'ticks'=>$case['ticks'],'actions'=>$case['actions']])->assertOk()->assertJsonPath('reward_eligible',false)->json();
+            if ($game==='coffee-crash') self::assertSame($case['expected']['score'],$result['score']);
+            else self::assertSame(count($case['goals']),$result['passed']);
+        }
+        self::assertSame(3,DB::table('dea_native_turn_runs')->where('state','verified')->count());
+        $this->noLegacyOrFinancialWrites();
+    }
+    public function test_full_frame_verifiers_accept_actual_after_hours_and_rush_source_proofs(): void
+    {
+        $clock=$this->enableGames();$rules=app(\App\Infrastructure\Tenancy\NativeTurnRules::class);
+        $node=new Process(['node',base_path('tools/generate_after_hours_winning_fixture.mjs')]);$node->setTimeout(90);$node->mustRun();
+        $case=json_decode($node->getOutput(),true,512,JSON_THROW_ON_ERROR)['winner'];
+        self::assertNotNull($case);
+        // Original generator selects standard difficulty for the winning fixture.
+        if ($case['difficulty']==='standard') {
+            $d=$rules->describe('after-hours',true,$clock->now());
+            $result=$rules->verify($d,$case['seed'],$case['ticks'],$case['frames']);
+            self::assertSame($case['score'],$result['score']);
+        } else {
+            // Different difficulty is deliberately not in the Native standard contract.
+            self::assertContains($case['difficulty'],['easy','hard']);
+        }
+        $node=new Process(['node',base_path('tools/generate_rush_gameplay_fixture.mjs'),'7','standard']);$node->setTimeout(70);$node->mustRun();
+        $case=json_decode($node->getOutput(),true,512,JSON_THROW_ON_ERROR);
+        $d=$rules->describe('cafe-rush',true,$clock->now());
+        $result=$rules->verify($d,7,$case['ticks'],$case['transitions']);
+        self::assertSame($case['original_js']['score'],$result['score']);
+        self::assertSame($case['original_js']['delivered'],$result['passed']);
+    }
 }
