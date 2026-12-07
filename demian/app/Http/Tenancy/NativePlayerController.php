@@ -19,12 +19,13 @@ final readonly class NativePlayerController
             $auth=$request->headers->all('authorization');
             if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$m)) throw new ContextDenied();
             $token=$m[1];
-            if (in_array($operation,['recovery-code','recover','coupons'],true)) {
+            if (in_array($operation,['recovery-code','recover','coupons','catalog'],true)) {
                 if ($request->getContent()!=='') throw new ContextDenied();
                 $result=match($operation) {
                     'recover'=>['token'=>$this->players->nativeRecover($host,$token)],
                     'recovery-code'=>['recovery_code'=>$this->players->nativeRecoveryCode($host,$token)],
                     'coupons'=>['coupons'=>$this->players->nativeCoupons($host,$token)],
+                    'catalog'=>$this->players->nativeCatalog($host,$token),
                 };
             } else {
                 if (!$request->isJson()) throw new ContextDenied();
@@ -34,6 +35,8 @@ final readonly class NativePlayerController
                 $result=match($operation) {
                     'profile'=>$keys===['accepted','display_name','policy'] && is_bool($body['accepted']) && is_string($body['display_name']) && is_string($body['policy'])
                         ?$this->players->nativeProfile($host,$token,$body['display_name'],$body['policy'],$body['accepted']):throw new ContextDenied(),
+                    'ranking'=>$keys===['competition'] && is_string($body['competition'])
+                        ?$this->players->nativeRanking($host,$token,$body['competition']):throw new ContextDenied(),
                     'start'=>$keys===['character','competition','request','width'] && is_string($body['character']) && is_string($body['competition']) && is_string($body['request']) && is_int($body['width'])
                         ?$this->players->nativeStart($host,$token,$body['competition'],$body['request'],$body['character'],$body['width']):throw new ContextDenied(),
                     'complete'=>$keys===['run','ticks','transitions'] && is_string($body['run']) && is_int($body['ticks']) && is_array($body['transitions'])
