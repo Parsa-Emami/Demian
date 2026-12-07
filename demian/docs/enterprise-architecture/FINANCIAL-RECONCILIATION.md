@@ -1,0 +1,2 @@
+# Financial reconciliation
+Compare exact source fingerprints, table counts and monetary fields by currency; use decimal integer addition. Do not aggregate different currencies or infer liabilities from coupon face values. Reject nonzero unclassified fields. Finance must separately approve issued, reserved, redeemed, expired and disputed obligations, receipt links, refund/adjustment history and opening balances. Current rehearsal compares source and index, not native financial balances. No real reward reissue or payment.
