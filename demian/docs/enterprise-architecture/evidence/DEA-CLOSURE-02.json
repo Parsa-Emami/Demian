@@ -3,13 +3,13 @@
   "baseSha": "38bef0b82c485658633b9100d3f25264de825a2a",
   "status": "PARTIAL_IMPLEMENTATION_PENDING_CI",
   "newTables": 3,
-  "featureTests": 7,
+  "featureTests": 8,
   "independentMysqlRaceGate": true,
   "fixtureOnly": true,
   "productionAuthorized": false,
   "tenantOnboardingAuthorized": false,
   "tests": {
-    "exactHeadCI": "pending",
+    "exactHeadCI": "pending; evidence-only commit also requires fresh CI",
     "independentReview": "pending",
     "actualLegacyCutover": "not implemented"
   },
@@ -38,10 +38,23 @@
       "conclusion": "success"
     },
     {
+      "phase": "DEA-26",
+      "sha": "5dd54e7cfe5b07744c1b3ebe6b34f2d9698ddf9a",
+      "run": 47806212190,
+      "conclusion": "success"
+    },
+    {
       "phase": "DEA-28",
       "sha": "e57f1e9204a6bb668c0b69f2efb104e768b3025b",
       "run": 47806369875,
       "conclusion": "success"
     }
-  ]
+  ],
+  "latestReview": {
+    "sourceSha": "f4be3f9198ff585d9c0d8411e32f74204ab26f80",
+    "run": 47815094274,
+    "status": "pending",
+    "finding": "TenantConcurrencyConflict extends RuntimeException and was not handled by player HTTP adapter; generic denial and regression added",
+    "independent": false
+  }
 }
