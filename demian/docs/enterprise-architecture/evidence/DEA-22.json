@@ -23,5 +23,11 @@
     "Prior phase acceptance and merge"
   ],
   "productionAuthorized": false,
-  "tenantOnboardingAuthorized": false
+  "tenantOnboardingAuthorized": false,
+  "cumulativeFollowup": {
+    "branch": "dea-24-organization-configuration",
+    "invitationAttemptLimit": "5 per pending invitation per 60 seconds",
+    "browserCasesAdded": 5,
+    "status": "CI pending on cumulative candidate only; original DEA-22 exact head unchanged"
+  }
 }
