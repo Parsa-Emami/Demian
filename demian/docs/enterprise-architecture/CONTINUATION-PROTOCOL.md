@@ -23,3 +23,5 @@ DEA-19 candidate on explicit owner request; DEA-18 exact-head run 47783302007 co
 DEA-20 candidate on explicit owner request. DEA-19 exact-head CI 47785212078 passed all three jobs and seven admin browser cases. PR #188 full combined mobile 47781862357 passed all five workflows; no independent or main merge receipt yet. Branch manager scope is internal only and does not touch legacy CafeAccess or redemption. DEA-21 must preserve old receipts and prove exactly-once concurrent redemption with actual tenant/branch validation.
 
 DEA-21 candidate on explicit owner request. Testing-only legacy bridge, no public registration or operational activation. Verify latest DEA-20 CI, DEA-21 exact-head tests and contention, then complete browser and predecessor/independent acceptance. Do not infer real coupon or staff ownership.
+
+DEA-22 candidate on explicit owner request. Managed invitations require recipient confirmation; session revocation is membership-scoped. Exact-head CI, browser, concurrent acceptance and prior phase merge remain required. No real delivery or production activation.
