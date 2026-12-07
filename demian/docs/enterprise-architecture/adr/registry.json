@@ -450,6 +450,15 @@
       "status": "proposed",
       "phase": "DEA-26",
       "supersedes": []
+    },
+    {
+      "id": "ADR-051",
+      "title": "Fail-closed feature policy and uncached authorization",
+      "decision": "Attach immutable allowlisted feature policy to exact commercial terms version; authenticate server-side and check current tenant, subscription and assignment under tenant transaction, intersect role and state, audit each authenticated decision. Never cache allow grants.",
+      "consequence": "Trial and grace permit granted report read only; suspended/cancelled deny. Fixture-only report, competition and managed invitation issuance integration; no public activation or financial authority.",
+      "status": "proposed",
+      "phase": "DEA-27",
+      "supersedes": []
     }
   ]
 }
