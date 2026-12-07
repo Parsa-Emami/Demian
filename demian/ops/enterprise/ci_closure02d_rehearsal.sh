@@ -134,7 +134,29 @@ PY
     fi
 done < "$tmp/source-tables"
 DB_DATABASE=dea02d_restore_test php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/restored.json"
-cmp "$tmp/source.json" "$tmp/restored.json"
+# Decode and validate both inventories before comparing. Diagnostics identify
+# only the fixed table and aggregate field, never row hashes or data.
+python3 - "$tmp/source.json" "$tmp/restored.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+def read(path, label):
+    try:
+        v=json.loads(Path(path).read_text())
+    except (ValueError, UnicodeError):
+        raise SystemExit(f"{label} inventory is not valid JSON")
+    if not isinstance(v,dict) or len(v)!=64 or any(not isinstance(e,dict) or set(e)!={"primary","count","chain","money"} for e in v.values()):
+        raise SystemExit(f"{label} inventory shape invalid")
+    return v
+source=read(sys.argv[1],"Source")
+restored=read(sys.argv[2],"Restored")
+if set(source)!=set(restored):
+    raise SystemExit("Inventory table sets differ")
+for table in sorted(source):
+    for field in ("primary","count","chain","money"):
+        if source[table][field]!=restored[table][field]:
+            raise SystemExit(f"Restored inventory differs: {table}/{field}")
+PY
 # Separate disposable Native data-plane identity. The test proves its grant
 # boundary, not that deployed Laravel uses this identity or that every writer
 # has been globally fenced.
