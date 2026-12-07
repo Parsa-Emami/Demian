@@ -37,6 +37,18 @@ final readonly class DatabaseSubscriptions
         return hash('sha256',json_encode($data,JSON_THROW_ON_ERROR));
     }
 
+    /** The current projection must match the latest revision-producing command receipt. */
+    private function validatedCurrent(object $row): Subscription
+    {
+        $state=$this->restore($row);
+        $receipt=DB::table('dea_subscription_commands')->where('tenant_id',$row->tenant_id)
+            ->orderByDesc('result_revision')->orderBy('expected_revision')->orderBy('request_id')->first();
+        if (!$receipt || (int)$receipt->result_revision!==$state->revision || (int)$receipt->expected_revision!==$state->revision-1) throw new ContextDenied();
+        $saved=json_decode($receipt->result_snapshot,true,32,JSON_THROW_ON_ERROR);
+        if (!is_array($saved) || !hash_equals($receipt->result_digest,$this->digest($saved)) || !hash_equals($receipt->result_digest,$this->digest($this->snapshot($state)))) throw new ContextDenied();
+        return $state;
+    }
+
     public function read(Scope $scope,TenantId $tenant): ?array
     {
         $scope->requireTenant($tenant);
@@ -46,7 +58,7 @@ final readonly class DatabaseSubscriptions
             if (!$parent) throw new ContextDenied();
             $r=DB::table('dea_subscriptions')->where('tenant_id',$tenant->value)->first();
             if (!$r) return null;
-            $s=$this->restore($r);
+            $s=$this->validatedCurrent($r);
             return $this->snapshot($s)+['effective_state'=>$s->effectiveState($this->clock->now())->value];
         });
     }
@@ -62,6 +74,7 @@ final readonly class DatabaseSubscriptions
             if (!$parent) throw new ContextDenied();
             $q=DB::table('dea_subscriptions')->where('tenant_id',$tenant->value);
             $row=(clone $q)->lockForUpdate()->first();
+            $current=$row?$this->validatedCurrent($row):null;
             $receipt=DB::table('dea_subscription_commands')->where('tenant_id',$tenant->value)->where('request_id',$request)->first();
             if ($receipt) {
                 if (!$row || !hash_equals($receipt->request_digest,$fingerprint) || $receipt->action!==$action || (int)$receipt->expected_revision!==$expected || (int)$receipt->result_revision>(int)$row->revision) throw new ContextDenied();
@@ -78,7 +91,7 @@ final readonly class DatabaseSubscriptions
                 $result=$this->snapshot($s);
                 DB::table('dea_subscriptions')->insert($result);
             } else {
-                $old=$this->restore($row);
+                $old=$current;
                 if ($old->revision!==$expected || $action==='start_trial') throw new ContextDenied();
                 $s=match($action) {
                     'activate'=>$old->activate($scope,$at,$periodEnd),
