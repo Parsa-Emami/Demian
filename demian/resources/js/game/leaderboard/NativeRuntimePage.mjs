@@ -57,3 +57,41 @@ el('load-runner').addEventListener('click',async()=>{
         el('native-runner').hidden=false;button.hidden=true;
     } catch {button.disabled=false;status.textContent='موتور آزمایشی بازی آماده نیست.';}
 });
+
+let qrStream=null,qrFrame=0,qrGeneration=0;
+const video=el('qr-video');
+function stopScan(){
+    qrGeneration++;cancelAnimationFrame(qrFrame);
+    qrStream?.getTracks().forEach(track=>track.stop());qrStream=null;
+    video.srcObject=null;video.hidden=true;el('stop-qr').hidden=true;el('scan-qr').disabled=false;
+}
+el('stop-qr').addEventListener('click',stopScan);
+window.addEventListener('pagehide',stopScan);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan();});
+el('scan-qr').addEventListener('click',async()=>{
+    if(controlled||qrStream||!player.connected)return;
+    if(!globalThis.BarcodeDetector||!navigator.mediaDevices?.getUserMedia){status.textContent='اسکن دوربین در این مرورگر در دسترس نیست؛ کد را دستی وارد کنید.';return;}
+    const generation=++qrGeneration;el('scan-qr').disabled=true;el('stop-qr').hidden=false;
+    try{
+        if(!(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))throw Error('QR unavailable');
+        const detector=new BarcodeDetector({formats:['qr_code']});
+        const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        if(generation!==qrGeneration){stream.getTracks().forEach(track=>track.stop());return;}
+        qrStream=stream;video.srcObject=stream;video.hidden=false;await video.play();
+        let previous=0;
+        const scan=async time=>{
+            if(generation!==qrGeneration)return;
+            if(time-previous>=150&&video.readyState>=2){
+                previous=time;
+                try{
+                    const codes=await detector.detect(video);
+                    if(generation!==qrGeneration)return;
+                    const code=codes.find(v=>typeof v.rawValue==='string'&&/^[a-f0-9]{64}$/.test(v.rawValue));
+                    if(code){el('check-in').elements.qr.value=code.rawValue;stopScan();status.textContent='کد خوانده شد؛ برای تأیید، ورود به شعبه را بزنید.';return;}
+                }catch{stopScan();status.textContent='اسکن ناموفق؛ کد را دستی وارد کنید.';return;}
+            }
+            qrFrame=requestAnimationFrame(scan);
+        };
+        qrFrame=requestAnimationFrame(scan);
+    }catch{if(generation===qrGeneration){stopScan();status.textContent='دسترسی دوربین برقرار نشد؛ کد را دستی وارد کنید.';}}
+});
