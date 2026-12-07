@@ -22,6 +22,7 @@ import ControlLayoutService from '../controls/ControlLayoutService';
 import GameShell from '../shell/GameShell';
 import SessionStateMachine, { SESSION_STATES } from './SessionStateMachine';
 import ArcadeLeaderboardService from '../leaderboard/ArcadeLeaderboardService.js';
+import { NativeRunnerSessionAdapter } from '../leaderboard/NativeRuntimeClient.mjs';
 import DeviceQaController from '../performance/DeviceQaController.js';
 import AnonymousGameTelemetry from '../performance/AnonymousGameTelemetry.js';
 import GameMetrics from '../performance/GameMetrics.js';
@@ -45,7 +46,12 @@ export default class GameApplication {
 
         this.container = container;
         this.root = container.closest('[data-character-manager]') ?? document.body;
-        this.options = options;
+        const { nativeRunnerAdapter = null, ...runtimeOptions } = options;
+        if (nativeRunnerAdapter !== null && !(nativeRunnerAdapter instanceof NativeRunnerSessionAdapter)) {
+            throw new Error('Invalid native runner composition.');
+        }
+        this.nativeRunner = nativeRunnerAdapter;
+        this.options = this.nativeRunner ? { ...runtimeOptions, apiBase: '', eventApiBase: '', csrfToken: undefined } : runtimeOptions;
         this.eventBus = new EventBus();
         // Opt-in only: real-device startup timing stays local, never sent to an API.
         this.startupDiagnostics = new URLSearchParams(window.location.search).get('startupQa') === '1'
@@ -79,8 +85,11 @@ export default class GameApplication {
             visualService: this.characterVisuals,
         });
         this.settings = new SettingsStore();
-        this.leaderboards = new ArcadeLeaderboardService();
-        this.opsTelemetry = new AnonymousGameTelemetry();
+        // A native composition must not load a legacy account, durable proof or transport.
+        this.leaderboards = this.nativeRunner
+            ? new ArcadeLeaderboardService({ baseUrl: '', storage: null, identityStorage: null, fetcher: null })
+            : new ArcadeLeaderboardService();
+        this.opsTelemetry = new AnonymousGameTelemetry(this.nativeRunner ? { enabled: false, baseUrl: '' } : undefined);
         this.opsMetrics = new GameMetrics({ eventBus: this.eventBus, telemetry: this.opsTelemetry });
         // QA only, local memory only: never record player identifiers, raw input, scores or bearer tokens.
         this.gameplayQuality = new URLSearchParams(window.location.search).get('gameplayQa') === '1'
@@ -278,6 +287,9 @@ export default class GameApplication {
             if (this.disposed) {
                 throw new Error('Disposed GameApplication cannot launch a game.');
             }
+            if (this.nativeRunner && gameId !== 'dino-run') {
+                throw new Error('Game is not certified for the native runner composition.');
+            }
             if (!this.registry.has(gameId)) {
                 throw new Error(`Game "${gameId}" is not available in this phase.`);
             }
@@ -473,7 +485,7 @@ export default class GameApplication {
                 navigation: this.navigation,
                 storyJournal: this.storyJournal,
                 characterVisuals: this.characterVisuals,
-                leaderboards: this.leaderboards,
+                leaderboards: this.nativeRunner && definition.id === 'dino-run' ? this.nativeRunner : this.leaderboards,
             }),
         });
     }
