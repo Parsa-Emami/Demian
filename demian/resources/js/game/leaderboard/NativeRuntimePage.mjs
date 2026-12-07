@@ -1,4 +1,6 @@
 import { NativeRuntimeClient } from './client.mjs';
+// Older or unexpected workers must not mediate the native authenticated lab.
+const controlled = Boolean(navigator.serviceWorker?.controller);
 const player = new NativeRuntimeClient();
 const staff = new NativeRuntimeClient({audience:'staff'});
 const el = id => document.getElementById(id);
@@ -13,7 +15,7 @@ function render(value) {
     result.textContent = JSON.stringify(visible, null, 2);
 }
 async function perform(action) {
-    if (busy) return;
+    if (busy || controlled) {if(controlled)status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
     busy = true; status.textContent = 'در حال بررسی'; result.textContent = ''; issued.value = '';
     try { render(await action() ?? {}); status.textContent = 'عملیات آزمایشی موفق'; }
     catch { status.textContent = 'عملیات رد شد یا ارتباط برقرار نشد.'; }
@@ -47,6 +49,7 @@ el('clear-issued').addEventListener('click',()=>{issued.value='';});
 window.addEventListener('pagehide',()=>{player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
 el('redeem').elements.request.value=crypto.randomUUID();
 el('load-runner').addEventListener('click',async()=>{
+    if(controlled){status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
     const button=el('load-runner');button.disabled=true;
     try {
         const {mountNativeRunner}=await import('/_dea-native/runner.mjs');
