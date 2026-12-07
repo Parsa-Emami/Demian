@@ -1,0 +1,31 @@
+{
+  "phase": "DEA-29",
+  "baseline": "ef58f8cd3ffff4cceceb74a9705afcc3e398c86b",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 3,
+    "unitTestsAdded": 2,
+    "featureTestsAdded": 2,
+    "contentionGate": true,
+    "balancedPosting": true,
+    "sourceDeduplication": true,
+    "immutableReversal": true,
+    "currencySegregation": true,
+    "integerRounding": true,
+    "usageReconciliation": true,
+    "fixtureOnly": true,
+    "liveFinancialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "Provisional rate and rounding policy; no real billing",
+    "No invoicing, FX, tax or payment",
+    "Prior acceptance and main merge pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
