@@ -39,7 +39,7 @@ final readonly class StaffLifecycleController
                 return response()->json(['membership_id'=>$id->value,'state'=>$s->state->value,'revision'=>$s->revision],200,$headers);
             }
             throw new ContextDenied();
-        } catch (\DomainException|\InvalidArgumentException|\ValueError) {
+        } catch (\DomainException|\InvalidArgumentException|\ValueError|\Domain\Tenancy\TenantConcurrencyConflict) {
             return response()->json(['message'=>'Staff operation unavailable.'],403,$headers);
         }
     }
