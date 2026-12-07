@@ -37,9 +37,19 @@
     "demian/tools/check_lobby_layout.mjs",
     "demian/docs/lobby-layout/DEA-REMEDIATION-01.md"
   ],
-  "reviewStatus": "pending independent review",
-  "fullCombinedCI": "pending",
-  "trackedPlayableRefresh": "pending",
+  "reviewStatus": "author follow-up: resume guard implemented; independent review pending",
+  "fullCombinedCI": "requires rerun after snapshot and review fix",
+  "trackedPlayableRefresh": {
+    "source": "cf046269c53597001b7eb7676821a6828e400e3f",
+    "commit": "df765ffa5f877fbdf469547672036f887a6f93ed",
+    "run": 47780612388,
+    "files": 33,
+    "version": "2.24.1",
+    "release": "b24886bf62f0d65a",
+    "games": 8,
+    "helia": "16.6",
+    "status": "passed"
+  },
   "productionAuthorized": false,
   "tenantOnboardingAuthorized": false,
   "merged": false
