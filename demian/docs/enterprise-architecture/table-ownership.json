@@ -403,6 +403,26 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_invoice_lines": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_invoice_profiles": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_invoice_sequences": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_invoices": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_ledger_journals": {
       "owner": "tenancy",
       "scope": "tenant-owned",
