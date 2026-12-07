@@ -118,7 +118,8 @@ def canonical(path):
         entry = line.rstrip().removesuffix(',')
         # MySQL restore can spell out the charset already implied by collation.
         # Effective column charsets/collations were independently compared above.
-        if re.match(r'^\s+`[^`]+`\s+(?:char|varchar)\(\d+\)\s+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci\b', entry):
+        # Include every character-column family, not only CHAR/VARCHAR.
+        if re.match(r'^\s+`[^`]+`\s+(?:(?:char|varchar)\(\d+\)|(?:tiny|medium|long)?text|(?:enum|set)\(.*\))\s+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci\b', entry):
             entry = entry.replace(' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', ' COLLATE utf8mb4_unicode_ci', 1)
         (constraints if key.match(line) else columns).append(entry)
     return [lines[0], *columns, *sorted(constraints), *lines[end:]]
