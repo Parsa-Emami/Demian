@@ -231,12 +231,14 @@ final readonly class DatabasePlayerBoundary
             $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->lockForUpdate()->first();
             if (!$calendar || $calendar->state!=='open') throw new ContextDenied();
             $rows=DB::table('dea_competition_scores as s')->join('dea_player_memberships as m',function($j){$j->on('m.tenant_id','=','s.tenant_id')->on('m.id','=','s.membership_id');})
-                ->join('dea_identities as i','i.id','=','m.identity_id')->where('s.tenant_id',$c['tenant_id'])->where('s.competition_id',$competition)
-                ->where('m.state','active')->where('i.kind','player')->where('i.enabled',true)->where('s.rules_version',$calendar->rules_version)
-                ->orderByDesc('s.score')->orderBy('s.achieved_at')->orderBy('s.membership_id')->orderBy('s.run_id')->limit(10001)->lockForUpdate()->get(['s.membership_id','s.score']);
+                ->join('dea_identities as i','i.id','=','m.identity_id')->leftJoin('dea_competition_player_links as l',function($j){$j->on('l.tenant_id','=','s.tenant_id')->on('l.membership_id','=','s.membership_id');})
+                ->leftJoin('arcade_runs as r','r.id','=','s.run_id')->leftJoin('arcade_replays as replay','replay.run_id','=','s.run_id')->where('s.tenant_id',$c['tenant_id'])->where('s.competition_id',$competition)
+                ->where('m.state','active')->where('i.kind','player')->where('i.enabled',true)
+                ->orderByDesc('s.score')->orderBy('s.achieved_at')->orderBy('s.membership_id')->orderBy('s.run_id')->limit(10001)->lockForUpdate()->get(['s.membership_id','s.score','s.rules_version','s.replay_hash','s.achieved_at','l.legacy_player_id','l.evidence_digest','r.player_id','r.status as run_status','r.game_id','r.rules_version as run_rules','r.score as run_score','r.replay_hash as run_hash','r.started_at','r.completed_at','replay.run_id as replay_id']);
             if ($rows->count()>10000) throw new ContextDenied();
             $seen=[];$top=[];$mine=null;
             foreach ($rows as $row) {
+                if (!$row->legacy_player_id || !$row->player_id || $row->legacy_player_id!==$row->player_id || !is_string($row->evidence_digest) || !preg_match('/\A[0-9a-f]{64}\z/D',$row->evidence_digest) || $row->run_status!=='verified' || !$row->replay_id || !$row->completed_at || $row->game_id!==$calendar->game_id || $row->rules_version!==$calendar->rules_version || $row->run_rules!==$row->rules_version || (int)$row->run_score!==(int)$row->score || !is_string($row->replay_hash) || !preg_match('/\A[0-9a-f]{64}\z/D',$row->replay_hash) || $row->run_hash!==$row->replay_hash || TenantRows::stamp(\Carbon\CarbonImmutable::parse($row->started_at,'UTC'))!==$row->achieved_at || $row->achieved_at<$calendar->starts_at || $row->achieved_at>=$calendar->ends_at) throw new ContextDenied();
                 if (isset($seen[$row->membership_id])) continue;
                 $seen[$row->membership_id]=true;$rank=['rank'=>count($seen),'score'=>(int)$row->score];
                 if ($row->membership_id===$c['membership_id']) $mine=$rank;
