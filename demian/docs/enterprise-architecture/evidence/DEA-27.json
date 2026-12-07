@@ -1,0 +1,32 @@
+{
+  "phase": "DEA-27",
+  "baseline": "fcbd820a39b69eee75c7debcec1ddf431093bb89",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 2,
+    "unitTestsAdded": 1,
+    "featureTestsAdded": 3,
+    "immutablePolicy": true,
+    "positiveCache": false,
+    "protectedFixtureSurfaces": [
+      "report read",
+      "competition operations",
+      "managed staff invitation issuance"
+    ],
+    "fixtureOnly": true,
+    "financialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "No public routes or production enforcement",
+    "Legacy fixture mode preserved when entitlement fixture mode off",
+    "Provisional trial/grace policy; no commercial approval",
+    "Prior acceptance and merge pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
