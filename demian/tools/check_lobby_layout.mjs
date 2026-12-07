@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
-import { createReadStream, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createReadStream, statSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 
 const root = resolve(import.meta.dirname, '../_site');
+const buildManifest = JSON.parse(readFileSync(resolve(root, 'build/manifest.json'), 'utf8'));
+const expectedIds = offlineGameIds(buildManifest);
+const baseIds = GAME_CATALOG.filter(game => game.available).map(game => game.id);
+assert.deepEqual([...expectedIds].sort(), [...baseIds, ...(expectedIds.includes('boss-arena') ? ['boss-arena'] : [])].sort());
+if (['0','1'].includes(process.env.VITE_DEMIAN_COMBAT_PREVIEW)) {
+    assert.equal(expectedIds.includes('boss-arena'), process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1');
+}
+
 const output = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(import.meta.dirname, '../docs/lobby-layout'));
 mkdirSync(output, {recursive:true});
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
@@ -93,15 +102,24 @@ try {
             assert.ok(geometry.featuredWidth>geometry.regularWidth*1.9,JSON.stringify(geometry));
             assert.ok(geometry.scrollHeight-geometry.height<260,JSON.stringify(geometry));
             if (height>=768) assert.ok(geometry.scrollHeight<=geometry.height+1,JSON.stringify(geometry));
+            const launchIds=await screen.locator('[data-game-launch]:not([aria-disabled="true"])').evaluateAll(nodes=>nodes.map(node=>node.dataset.gameLaunch));
+            assert.deepEqual([...launchIds].sort(), [...expectedIds].sort());
             const games=[];
-            for (const game of GAME_CATALOG.filter(g=>g.available)) {
-                const action=screen.locator('[data-game-launch="'+game.id+'"]');
+            for (const gameId of expectedIds) {
+                const action=screen.locator('[data-game-launch="'+gameId+'"]');
                 assert.equal(await action.count(),1);
                 // Playwright trial runs full scroll, visibility, stability and
                 // hit testing, never force-clicks or dispatches fake DOM events.
                 await action.click({trial:true,timeout:10000});
                 assert.equal(await action.locator('img').evaluate(image=>image.decode().then(()=>image.naturalWidth>0)),true);
-                games.push(game.id);
+                const target=await action.boundingBox();
+                assert.ok(target && target.width>=44 && target.height>=44, gameId+' launch target is too small');
+                const guideTarget=screen.locator('[data-game-design-guide="'+gameId+'"] summary');
+                if (await guideTarget.count()) {
+                    const box=await guideTarget.boundingBox();
+                    assert.ok(box && box.width>=44 && box.height>=44, gameId+' guide target is too small');
+                }
+                games.push(gameId);
             }
             const guide=screen.locator('[data-game-design-guide="coffee-crash"] details');
             await guide.locator('summary').click({timeout:10000});

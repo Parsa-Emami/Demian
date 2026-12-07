@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "policy": "DCS-V16-U-63.16-owner-product-acceptance",
+  "character": "helia",
+  "artRevision": "16.6-final-rc1",
+  "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
+  "releaseId": "81cf0693cd345f7a",
+  "recordedOn": "2026-12-07",
+  "approval": {
+    "authority": "project-owner",
+    "attribution": "Parsa Emami (explicit instruction in project conversation)",
+    "basis": "owner approval and acceptance of listed residual risks; not a test attestation"
+  },
+  "status": "PASS",
+  "scope": "product acceptance only, exact reviewed RC1 build",
+  "criteria": {
+    "salute": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "WAVE_REUSE",
+      "notes": "Owner accepts the existing Wave reuse."
+    },
+    "footSliding": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "BLOCKED_LANDMARK_REVIEW",
+      "notes": "Owner accepts the known provisional drift; worst observed 63.2% versus 1% target."
+    },
+    "weightTransfer": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "NOT_TESTED",
+      "notes": "Owner accepts current movement quality."
+    },
+    "jointQuality": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "NOT_TESTED",
+      "notes": "Owner accepts current joint quality."
+    },
+    "artisticQuality": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "INDEPENDENT_REVIEW_NOT_TESTED",
+      "notes": "Owner accepts current art; not an independent reviewer."
+    },
+    "physicalMobileAcceptance": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "EXACT_BUILD_PHYSICAL_NOT_TESTED",
+      "notes": "Owner accepts mobile product readiness; device model, OS and exact-build test evidence absent."
+    },
+    "finalPerformance": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "PHYSICAL_PERFORMANCE_NOT_TESTED",
+      "notes": "Owner accepts product performance risk; no new FPS, memory or load measurements."
+    },
+    "productionAcceptance": {
+      "status": "PASS",
+      "basis": "OWNER_APPROVAL",
+      "technicalEvidenceStatus": "TECHNICAL_RELEASE_NOT_AUTHORIZED",
+      "notes": "Owner approves product acceptance; this does not authorize actual protected deployment or Ranked."
+    }
+  },
+  "technicalEvidence": "technical-acceptance-checkpoint.json",
+  "technicalReport": "TECHNICAL-ACCEPTANCE.md",
+  "activation": {
+    "productionDeploymentAuthorized": false,
+    "rankedAuthorized": false,
+    "changesRuntime": false
+  },
+  "appliesToOtherCharacters": false
+}
