@@ -333,6 +333,15 @@
       "status": "proposed",
       "phase": "DEA-13",
       "supersedes": []
+    },
+    {
+      "id": "ADR-038",
+      "title": "Operator-approved atomic tenant provisioning and lifecycle",
+      "decision": "Separate idempotent pending reservation from approval-bound atomic activation; initialize owner, branch, host and versioned nonfinancial defaults in shared DB transaction. Require platform intent, fresh evidence assertion, and revision-bound suspend/resume. Keep all external effects outside transaction; no worker or onboarding activation.",
+      "consequence": "Approval assertion is trusted internal evidence input, not independent DNS verification or authenticated operator proof. Future DEA-17/37 must provide real authorization and domain verification. Logical infrastructure initialized lazily by DEA-13. No destructive compensation, legacy migration or financial enablement.",
+      "status": "proposed",
+      "phase": "DEA-14",
+      "supersedes": []
     }
   ]
 }

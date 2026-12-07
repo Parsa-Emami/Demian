@@ -348,6 +348,16 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_provisioning": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_provisioning_audit": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "dea_report_jobs": {
       "owner": "tenancy",
       "scope": "tenant-owned",

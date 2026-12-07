@@ -1,0 +1,25 @@
+{
+  "phase": "DEA-14",
+  "baseline": "915b6cab2ce2ae9229571b5484ec9186a98e4059",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 2,
+    "tableRegistryEntries": 85,
+    "newIntegrationTests": 6,
+    "adrProposals": 38,
+    "dea13BackendRun": 47771681992,
+    "financialEnabled": false,
+    "routeActivation": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Trusted approval input is not DNS ownership or operator authentication proof",
+    "Lazy local infrastructure only; no external effects",
+    "Sequential retry/rollback tests, not real concurrent connections",
+    "Predecessor and mobile acceptance pending"
+  ],
+  "productionAuthorized": false
+}
