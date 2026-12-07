@@ -1,0 +1,21 @@
+# DEA-CLOSURE-02E — Native runtime integration candidate
+
+Base a7b4c13f53ece93e501223019e0911e9e0a470da; prerequisite 02D test correction independently mirrored, ancestry reconciliation required.
+
+## Implemented scope
+- Testing-only, default-off /api/v1/native/{audience}/{operation} gateway outside legacy groups. Explicit player/staff command allowlists, verified host via underlying services, no tenant selectors, no cookies, same-origin browser Origin, bounded body, IP/host/audience fixture rate limit, no-store response. No production proxy/TLS, distributed rate-limiter or CORS certification. Existing fixture endpoints remain testing-only and are not replaced.
+- Player exchange, profile, catalog, QR check-in, Dino-Run start/complete, anonymous native leaderboard, own coupons, recovery/revoke. Calendar discovery accepts compatible scoped Dino-Run calendars and no legacy scores/reservations; no cross-tenant fallback. Rules version and weekly content pinned by server. Staff owner registration/recovery require password reauthentication, finalize/reconcile require owner role, redemption requires current branch cashier role; response strips staff/tenant IDs. No public staff sign-in; preexisting fixture session is supplied manually.
+- NativeRuntimeClient uses fixed same-origin relative URLs, memory-only bearer, no cookies, cache or redirect. NativeRunnerSessionAdapter matches start/finish contract of existing DinoRunGame; immutable replay body and request identity retained in memory for retry. It is not yet injected into live DemianStudio or bundled into main game shell. No offline persistence or background queue. Other games deliberately unsupported by this adapter.
+- Isolated responsive Persian lab page and assets available only to known active verified fixture hosts; strict CSP; no secret in URLs or JSON result panel, no local/session storage writes. Credentials may be manually handed off in the lab, not via a real delivery provider. QR check-in accepts challenge text only; no QR scanner, native table launch or coupon proof-of-possession UI. Cashier view is a fixture command form, not production dashboard. No PWA service-worker changes or physical-device certification.
+
+## Acceptance
+3 HTTP feature scenarios: owner registration/profile, ranking/settlement/redemption, actual server replay through versioned gateway; cross-tenant and role denial, no legacy writes. 4 Node contract tests: transport, retry, invalid responses and lost start response. Chromium smoke uses intercepted fixture transport at phone/desktop viewports and blocks service workers; not full browser-to-DB or physical-device acceptance. All new tests pending CI. No weakening of previous gates.
+
+## Contract status
+01 gateway candidate; 02 partial Dino-Run adapter + gateway only; 03 open; 04 partial Dino-Run only; 05 owner-assisted registration/profile UI; 06 partial manual challenge; 07 anonymous ranking UI; 08 partial cashier form; 09 own coupon view; 10 partial manual one-time credential handoff only; 11 open native historical conversion; 12 partial separate routes, existing 02D read-only rehearsal, no global DB fence; 13 partial responsive lab and Chromium test, no PWA switch; 14 existing legacy behavior unchanged, no live cutover; 15 HTTP and browser fixture tests written, CI/independent acceptance open.
+
+## Predecessor correction
+02D run 47823615376 failed because test seed() overrode Laravel TestCase::seed with private visibility. Corrected to seedLegacyCosts in a7b4c13. Run 47824272031 failed on deliberate premature reconciliation because TenantConcurrencyConflict is RuntimeException, not DomainException. Test now asserts that exact exception at that call and specific denial types elsewhere (332456f on 02D and 37b8367 on 02E). Neither correction removes a gate. Latest 02D CI pending; no merge or operational approval.
+
+## Remaining required work
+Native conversion and custody of actual legacy data, complete database write fence, secure credential delivery/identity proof, runtime integration across Open World and other games with distinct replay semantics, PWA/offline and actual mobile/browser acceptance, native QR issuance/scan and coupon proof-of-possession, independent review, dependency-order merges and main acceptance. Do not deploy, activate tenants, or start DEA-31 before gates close.
