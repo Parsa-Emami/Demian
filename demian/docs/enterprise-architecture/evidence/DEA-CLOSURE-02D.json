@@ -95,6 +95,21 @@
       "conclusion": "failure",
       "completionP95Ms": 3076,
       "retry": "requested"
+    },
+    {
+      "pr": 204,
+      "sha": "5478c37ba5b819be3ee7e60de2cdbdde01fa84cb",
+      "run": 47819718615,
+      "conclusion": "success",
+      "note": "Failed jobs rerun succeeded without changing threshold; historical p95 failure retained."
+    },
+    {
+      "pr": 205,
+      "sha": "bc1952efd3739bcabeffeca9a3ea7d1d2d4c9e00",
+      "run": 47821217570,
+      "conclusion": "success",
+      "mysqlContention": "success",
+      "httpLoad": "success"
     }
   ],
   "tests": {
@@ -104,5 +119,6 @@
     "actualMigration": "not performed"
   },
   "productionAuthorized": false,
-  "tenantOnboardingAuthorized": false
+  "tenantOnboardingAuthorized": false,
+  "predecessorTechnicalStatus": "DEA-01–30 and CLOSURE-02/02B/02C exact-head reported PR CI success; not independent approval, integration or production certification."
 }
