@@ -65,6 +65,12 @@ final readonly class DatabaseBillingLedger
         $this->usage->reconcile($scope,$tenant,(int)$e->assignment_revision,(int)$e->period_index,$feature);
         $assignment=$this->plans->read($scope,$tenant,(int)$e->assignment_revision);
         if (!$assignment) throw new ContextDenied();
+        return $this->rateEvent($e,$assignment);
+    }
+
+    private function rateEvent(object $e,array $assignment): array
+    {
+        $feature=FeatureEntitlement::from($e->feature);
         $terms=$assignment['terms'];
         $p=DB::table('dea_usage_rating_policies')->where('code',$terms['code'])->where('version',$terms['version'])->where('feature',$feature->value)->first();
         if (!$p || $p->code!==$terms['code'] || $p->currency!==$terms['currency'] || !hash_equals($p->terms_digest,$terms['terms_digest']) || !hash_equals($p->policy_digest,$this->policyHash((array)$p)) || TenantRows::parseTimestamp($p->published_at)>TenantRows::parseTimestamp($e->occurred_at) || TenantRows::parseTimestamp($e->occurred_at)>$this->clock->now()) throw new ContextDenied();
@@ -88,6 +94,7 @@ final readonly class DatabaseBillingLedger
             if ($actual!==$expected[$i]) throw new ContextDenied();
         }
         $row['amount_minor']=(int)$row['amount_minor'];
+        ksort($row);
         return $row+['lines'=>$expected];
     }
 
@@ -162,7 +169,7 @@ final readonly class DatabaseBillingLedger
             foreach ($events as $e) {
                 $j=DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('source_event_id',$e->event_id)->where('kind','usage_charge')->first();
                 if (!$j) {$unposted++;continue;}
-                $record=$this->checked($j);$expected=$this->source($tenant,$e->event_id);
+                $record=$this->checked($j);$expected=$this->rateEvent($e,$a);
                 foreach ($expected as $k=>$v) if ($record[$k]!==$v) throw new ContextDenied();
                 if ($record['currency']!==$currency) throw new ContextDenied();
                 $gross+=$record['amount_minor'];$posted++;
