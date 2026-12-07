@@ -14,6 +14,7 @@ return new class extends Migration {
             $table->string('login',64)->nullable()->unique();
             $table->string('password_hash',255)->nullable();
             $table->boolean('enabled')->default(true);
+            $table->unsignedBigInteger('revision');
         });
         Schema::create('dea_player_memberships',function (Blueprint $table) {
             $table->uuid('tenant_id');
@@ -32,6 +33,8 @@ return new class extends Migration {
             $table->uuid('membership_id');
             $table->string('host',253);
             $table->unsignedBigInteger('membership_revision');
+            $table->unsignedBigInteger('identity_revision');
+            $table->string('host_verified_at',27);
             $table->unsignedBigInteger('tenant_revision');
             $table->unsignedBigInteger('branch_revision')->nullable();
             $table->string('issued_at',27);

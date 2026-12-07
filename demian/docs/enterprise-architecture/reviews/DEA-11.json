@@ -5,7 +5,7 @@
     {
       "id": "DEA11-R01",
       "status": "open",
-      "description": "Review credential provisioning/recovery, login rate limits, identity disable and host re-verification session invalidation before public activation."
+      "description": "Review public credential provisioning/recovery, rate limits, identity re-enable and monotonic verified host provisioning before activation. Internal disable and session binding to identity revision/host verification timestamp are implemented."
     },
     {
       "id": "DEA11-R02",

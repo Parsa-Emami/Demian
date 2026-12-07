@@ -5,10 +5,11 @@
   "observed": {
     "newTables": 3,
     "tableRegistryEntries": 81,
-    "newIntegrationTests": 6,
+    "newIntegrationTests": 8,
     "adrProposals": 35,
     "routeActivation": false,
-    "dea10BackendRun": 47767639523
+    "dea10BackendRun": 47767639523,
+    "playerValueObjects": 2
   },
   "tests": {
     "repositoryCI": "pending",
@@ -17,7 +18,7 @@
   "limitations": [
     "Player membership only; no player login or legacy mapping",
     "Staff service internal, no public endpoint or login throttling",
-    "Host reactivation, real concurrent rotation and credential lifecycle review required",
+    "Monotonic host provisioning, real concurrent rotation and credential lifecycle review required",
     "Predecessor and mobile acceptance pending"
   ],
   "productionAuthorized": false

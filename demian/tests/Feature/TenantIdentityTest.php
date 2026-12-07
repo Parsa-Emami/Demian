@@ -11,6 +11,8 @@ use App\Infrastructure\Tenancy\DatabaseIdentityProvisioner;
 use DateTimeImmutable;
 use Domain\Shared\Clock;
 use Domain\Tenancy\OrganizationName;
+use Domain\Tenancy\Player\PlayerIdentityId;
+use Domain\Tenancy\Player\PlayerMembershipId;
 use Domain\Tenancy\Scope;
 use Domain\Tenancy\Staff\MembershipId;
 use Domain\Tenancy\Staff\MembershipState;
@@ -142,13 +144,13 @@ final class TenantIdentityTest extends TestCase
     public function test_player_membership_is_explicit_scoped_and_not_staff_authentication(): void
     {
         [$a,$b]=$this->fixture();$p=app(DatabaseIdentityProvisioner::class);
-        $id=new StaffId('32345678-1234-4abc-8def-123456789ab2');$membership=new TenantId('52345678-1234-4abc-8def-123456789ab1');
+        $id=new PlayerIdentityId('32345678-1234-4abc-8def-123456789ab2');$membership=new PlayerMembershipId('52345678-1234-4abc-8def-123456789ab1');
         $p->createPlayer(Scope::platform(),$id);
         $p->linkPlayer(Scope::platform(),$a,$membership,$id);
-        self::assertSame($id->value,$p->findPlayer($a,Scope::tenant($a->snapshot()->id),$membership));
+        self::assertTrue($id->equals($p->findPlayer($a,Scope::tenant($a->snapshot()->id),$membership)));
         self::assertNull($p->findPlayer($b,Scope::tenant($b->snapshot()->id),$membership));
         $this->denies(fn()=>$p->findPlayer($a,Scope::tenant($b->snapshot()->id),$membership),DomainException::class);
-        $this->denies(fn()=>$p->linkPlayer(Scope::platform(),$b,$membership,$this->staffId()),TenantConcurrencyConflict::class);
+        $this->denies(fn()=>$p->linkPlayer(Scope::platform(),$b,$membership,new PlayerIdentityId($this->staffId()->value)),TenantConcurrencyConflict::class);
         $this->denies(fn()=>$p->linkPlayer(Scope::tenant($a->snapshot()->id),$a,$membership,$id),DomainException::class);
         $p->linkPlayer(Scope::platform(),$b,$membership,$id);
         self::assertSame(2,DB::table('dea_player_memberships')->count());
@@ -165,5 +167,27 @@ final class TenantIdentityTest extends TestCase
         $q->headers->set('Authorization',['Bearer '.$grant->token(),'Bearer '.$grant->token()]);$this->denies(fn()=>$adapter->authenticate($q));
         $q->headers->remove('Authorization');$q->setLaravelSession(app('session.store'));$q->session()->put('token',$grant->token());$this->denies(fn()=>$adapter->authenticate($q));
         $q=Request::create('https://cafe2.example.test/');$q->headers->set('Authorization','Bearer '.$grant->token());$this->denies(fn()=>$adapter->authenticate($q));
+    }
+
+    public function test_identity_disable_and_host_reverification_invalidate_existing_grants(): void
+    {
+        [,,,$s]=$this->fixture();
+        $grant=$s->signIn('cafe1.example.test','staff.fixture',self::PASSWORD,$this->memberId());
+        DB::table('dea_verified_hosts')->where('host','cafe1.example.test')->update(['verified_at'=>'2026-12-07T11:30:00.000000Z']);
+        $this->denies(fn()=>$s->authenticate('cafe1.example.test',$grant->token()));
+        $fresh=$s->signIn('cafe1.example.test','staff.fixture',self::PASSWORD,$this->memberId());
+        app(DatabaseIdentityProvisioner::class)->disableStaff(Scope::platform(),$this->staffId());
+        $this->denies(fn()=>$s->authenticate('cafe1.example.test',$fresh->token()));
+        $this->denies(fn()=>$s->signIn('cafe1.example.test','staff.fixture',self::PASSWORD,$this->memberId()));
+        DB::table('dea_identities')->where('id',$this->staffId()->value)->update(['enabled'=>true]);
+        $this->denies(fn()=>$s->authenticate('cafe1.example.test',$fresh->token()));
+    }
+
+    public function test_grant_refuses_serialization(): void
+    {
+        [,,,$s]=$this->fixture();
+        $grant=$s->signIn('cafe1.example.test','staff.fixture',self::PASSWORD,$this->memberId());
+        $this->expectException(\LogicException::class);
+        serialize($grant);
     }
 }

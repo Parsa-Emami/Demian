@@ -53,7 +53,7 @@ final readonly class DatabaseStaffSessionService implements StaffSessionService
             $actor=new AuthenticatedStaff($tenantId,new StaffId($identity->id),$membershipId,(int)$row->revision,$expires);
             $context=$this->resolver->establish($h->value,$actor);
             $token=bin2hex(random_bytes(32));
-            DB::table('dea_staff_sessions')->insert(['token_digest'=>$this->digest($token),'tenant_id'=>$context->tenantId->value,'staff_id'=>$context->staffId->value,'membership_id'=>$context->membershipId->value,'host'=>$h->value,'membership_revision'=>$context->membershipRevision,'tenant_revision'=>$context->tenantRevision,'branch_revision'=>$context->branchRevision,'issued_at'=>TenantRows::stamp($now),'expires_at'=>TenantRows::stamp($expires),'revoked_at'=>null]);
+            DB::table('dea_staff_sessions')->insert(['token_digest'=>$this->digest($token),'tenant_id'=>$context->tenantId->value,'staff_id'=>$context->staffId->value,'membership_id'=>$context->membershipId->value,'host'=>$h->value,'membership_revision'=>$context->membershipRevision,'identity_revision'=>(int)$identity->revision,'host_verified_at'=>$mapping->verified_at,'tenant_revision'=>$context->tenantRevision,'branch_revision'=>$context->branchRevision,'issued_at'=>TenantRows::stamp($now),'expires_at'=>TenantRows::stamp($expires),'revoked_at'=>null]);
             return new StaffSessionGrant($token,$expires);
         });
     }
@@ -67,7 +67,9 @@ final readonly class DatabaseStaffSessionService implements StaffSessionService
         $now=$this->clock->now();
         if ($expires<=$now || $issued>$now || $expires<=$issued) throw new ContextDenied();
         $identity=DB::table('dea_identities')->where('id',$row->staff_id)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first();
-        if (!$identity) throw new ContextDenied();
+        if (!$identity || (int)$identity->revision!==(int)$row->identity_revision) throw new ContextDenied();
+        $mapping=DB::table('dea_verified_hosts')->where('host',$host->value)->where('tenant_id',$row->tenant_id)->lockForUpdate()->first();
+        if (!$mapping || $mapping->revoked_at!==null || $mapping->verified_at!==$row->host_verified_at) throw new ContextDenied();
         $actor=new AuthenticatedStaff(new TenantId($row->tenant_id),new StaffId($row->staff_id),new MembershipId($row->membership_id),(int)$row->membership_revision,$expires);
         $context=$this->resolver->establish($host->value,$actor);
         if ($context->tenantRevision!==(int)$row->tenant_revision || $context->branchRevision!==($row->branch_revision===null?null:(int)$row->branch_revision)) throw new ContextDenied();

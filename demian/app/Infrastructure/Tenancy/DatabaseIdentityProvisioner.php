@@ -8,7 +8,8 @@ use Domain\Tenancy\Scope;
 use Domain\Tenancy\Staff\StaffId;
 use Domain\Tenancy\Tenant;
 use Domain\Tenancy\TenantConcurrencyConflict;
-use Domain\Tenancy\TenantId;
+use Domain\Tenancy\Player\PlayerIdentityId;
+use Domain\Tenancy\Player\PlayerMembershipId;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -32,19 +33,19 @@ final class DatabaseIdentityProvisioner
         if (!self::validLogin($login) || !self::validPassword($password)) throw new InvalidArgumentException('Invalid staff credential.');
         $hash=password_hash($password,PASSWORD_BCRYPT,['cost'=>12]);
         try {
-            DB::table('dea_identities')->insert(['id'=>$id->value,'kind'=>'staff','login'=>$login,'password_hash'=>$hash,'enabled'=>true]);
+            DB::table('dea_identities')->insert(['id'=>$id->value,'kind'=>'staff','login'=>$login,'password_hash'=>$hash,'enabled'=>true,'revision'=>1]);
         } catch (UniqueConstraintViolationException) { throw new TenantConcurrencyConflict('Identity already exists.'); }
     }
 
-    public function createPlayer(Scope $scope,StaffId $id): void
+    public function createPlayer(Scope $scope,PlayerIdentityId $id): void
     {
         $scope->requirePlatform();
         try {
-            DB::table('dea_identities')->insert(['id'=>$id->value,'kind'=>'player','login'=>null,'password_hash'=>null,'enabled'=>true]);
+            DB::table('dea_identities')->insert(['id'=>$id->value,'kind'=>'player','login'=>null,'password_hash'=>null,'enabled'=>true,'revision'=>1]);
         } catch (UniqueConstraintViolationException) { throw new TenantConcurrencyConflict('Identity already exists.'); }
     }
 
-    public function linkPlayer(Scope $platform,Tenant $tenant,TenantId $membershipId,StaffId $identityId): void
+    public function linkPlayer(Scope $platform,Tenant $tenant,PlayerMembershipId $membershipId,PlayerIdentityId $identityId): void
     {
         $platform->requirePlatform();
         DB::transaction(function () use ($tenant,$membershipId,$identityId): void {
@@ -57,14 +58,24 @@ final class DatabaseIdentityProvisioner
         });
     }
 
-    public function findPlayer(Tenant $tenant,Scope $scope,TenantId $membershipId): ?string
+    public function findPlayer(Tenant $tenant,Scope $scope,PlayerMembershipId $membershipId): ?PlayerIdentityId
     {
-        return DB::transaction(function () use ($tenant,$scope,$membershipId): ?string {
+        return DB::transaction(function () use ($tenant,$scope,$membershipId): ?PlayerIdentityId {
             TenantRows::activeParent($tenant,$scope);
             $row=DB::table('dea_player_memberships')->where('tenant_id',$scope->tenantId()->value)->where('id',$membershipId->value)->where('state','active')->first();
             if (!$row) return null;
             $identity=DB::table('dea_identities')->where('id',$row->identity_id)->where('kind','player')->where('enabled',true)->first();
-            return $identity? $identity->id:null;
+            return $identity?new PlayerIdentityId($identity->id):null;
+        });
+    }
+
+    public function disableStaff(Scope $scope,StaffId $id): void
+    {
+        $scope->requirePlatform();
+        DB::transaction(function () use ($id): void {
+            $row=DB::table('dea_identities')->where('id',$id->value)->where('kind','staff')->lockForUpdate()->first();
+            if (!$row || !$row->enabled || (int)$row->revision>=PHP_INT_MAX) throw new TenantConcurrencyConflict('Identity unavailable.');
+            if (DB::table('dea_identities')->where('id',$id->value)->where('revision',$row->revision)->update(['enabled'=>false,'revision'=>(int)$row->revision+1])!==1) throw new TenantConcurrencyConflict('Identity changed.');
         });
     }
 }
