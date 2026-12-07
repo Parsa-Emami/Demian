@@ -29,3 +29,5 @@ DEA-22 candidate on explicit owner request. Managed invitations require recipien
 DEA-23 stacked candidate on explicit owner request. Isolated competition calendar, imported verified replay ranking and accounting-only reservation; no real awards, public registration, legacy cutover or production authorization. Exact-head CI and prior acceptance required.
 
 DEA-24 stacked candidate: owner settings compatibility, immutable revision history and owner-only rollback; non-authorizing preview flags default off. Prior DEA-22/23 exact-head CI and independent acceptance still required. No public/financial activation.
+
+DEA-25 stacked candidate on explicit owner request. Pure subscription lifecycle, scoped immutable request receipts, UTC trial/grace expiry and contention gate. DEA-23 exact-head backend run 47794298049 succeeded; DEA-24 and prior independent acceptance still pending. No plans, billing, entitlements, public subscription API or production activation.
