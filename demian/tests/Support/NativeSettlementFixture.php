@@ -28,7 +28,9 @@ final class NativeSettlementFixture implements Clock
         $service->nativeProfile($host,$token,'Native player','native-fixture-v1',true);
         $verifier=app(RunnerReplayVerifier::class);$version=$verifier->versionAt($this->at);
         $end=$this->at->modify('+1 hour');$calendar??=(string)Str::uuid();
-        app(DatabaseTenantCompetitions::class)->create($host,$owner,$calendar,'dino-run',$version,$this->at->modify('-1 hour'),$end,'IRR',$budget,1000);
+        $existing=\Illuminate\Support\Facades\DB::table('dea_competitions')->where(['tenant_id'=>$p->tenantId->value,'id'=>$calendar])->first();
+        if ($existing) $end=\App\Infrastructure\Tenancy\TenantRows::parseTimestamp($existing->ends_at);
+        else app(DatabaseTenantCompetitions::class)->create($host,$owner,$calendar,'dino-run',$version,$this->at->modify('-1 hour'),$end,'IRR',$budget,1000);
         $run=$service->nativeStart($host,$token,$calendar,(string)Str::uuid(),'darya',420);
         $transitions=[['tick'=>0,'mask'=>1]];
         $week=$version===WeeklyContent::version('dino-run')?WeeklyContent::index($this->at):null;
