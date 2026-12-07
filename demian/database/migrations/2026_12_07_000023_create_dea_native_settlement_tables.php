@@ -19,7 +19,7 @@ return new class extends Migration {
             $t->unsignedBigInteger('branch_revision');$t->unsignedBigInteger('tenant_revision');
             $t->unsignedBigInteger('budget_minor');$t->unsignedBigInteger('reward_minor');$t->string('currency',3);
             $t->unsignedInteger('run_count');$t->unsignedInteger('winner_count');$t->unsignedBigInteger('issued_minor');
-            $t->string('source_digest',64);$t->string('seal_digest',64);$t->string('sealed_at',27);
+            $t->text('rank_snapshot');$t->string('source_digest',64);$t->string('seal_digest',64);$t->string('sealed_at',27);
             $t->primary(['tenant_id','competition_id']);
             $t->foreign(['tenant_id','competition_id'],'dea_native_seal_calendar_fk')->references(['tenant_id','id'])->on('dea_competitions')->restrictOnDelete();
             $t->foreign(['tenant_id','branch_id'],'dea_native_seal_branch_fk')->references(['tenant_id','id'])->on('dea_branches')->restrictOnDelete();
@@ -50,6 +50,7 @@ return new class extends Migration {
             $t->unique(['tenant_id','request_id'],'dea_native_receipt_request_uq');
             $t->foreign(['tenant_id','coupon_id'],'dea_native_receipt_coupon_fk')->references(['tenant_id','id'])->on('dea_native_coupons')->restrictOnDelete();
             $t->foreign(['tenant_id','branch_id'],'dea_native_receipt_branch_fk')->references(['tenant_id','id'])->on('dea_branches')->restrictOnDelete();
+            $t->foreign(['tenant_id','cashier_membership_id'],'dea_native_receipt_cashier_fk')->references(['tenant_id','id'])->on('dea_staff_memberships')->restrictOnDelete();
         });
     }
     public function down(): void
