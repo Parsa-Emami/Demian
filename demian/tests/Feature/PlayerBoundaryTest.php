@@ -135,4 +135,51 @@ final class PlayerBoundaryTest extends TestCase
         $clock->at=$clock->at->modify('+30 minutes');
         $this->post($this->url($a,'revoke'),[],$this->headers($fresh))->assertForbidden();
     }
+
+    public function test_owner_registration_and_recovery_require_current_scope_and_password(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);[, $cashier]=F::cashier($a,$oa,3,'checkout-1');
+        $this->enable();$s=app(DatabasePlayerBoundary::class);$h=$a->host->value;
+        $deny=function(callable $fn): void {
+            try {$fn();self::fail('Unauthorized player operation.');} catch (\App\Application\Tenancy\ContextDenied $e) {self::assertSame('Tenant context unavailable.',$e->getMessage());}
+        };
+        $deny(fn()=>$s->registerPlayer($h,$oa,'incorrect-password'));
+        $deny(fn()=>$s->registerPlayer($h,$ob,F::PASSWORD));
+        $deny(fn()=>$s->registerPlayer($h,$cashier,F::PASSWORD));
+        $aPlayer=$s->registerPlayer($h,$oa,F::PASSWORD);
+        $bPlayer=$s->registerPlayer($b->host->value,$ob,F::PASSWORD);
+        $token=$s->exchange($h,$aPlayer['enrollment']);
+        $deny(fn()=>$s->recoverPlayer($h,$oa,F::PASSWORD,$bPlayer['membership_id']));
+        $deny(fn()=>$s->recoverPlayer($h,$cashier,F::PASSWORD,$aPlayer['membership_id']));
+        $new=$s->recoverPlayer($h,$oa,F::PASSWORD,$aPlayer['membership_id']);
+        $deny(fn()=>$s->revoke($h,$token));
+        $next=$s->exchange($h,$new);
+        $s->revoke($h,$next);
+        self::assertSame(2,DB::table('dea_player_memberships')->count());
+        self::assertSame(2,DB::table('dea_authorization_audit')->where('tenant_id',$a->tenantId->value)->whereIn('permission',['player.fixture.register','player.fixture.recover'])->count());
+        self::assertSame(0,DB::table('arcade_players')->count());
+    }
+
+    public function test_verified_run_claim_is_scoped_and_idempotent_without_client_scores(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        [$ma,$la]=\Tests\Support\Dea23Fixture::player($a,1);[$mb,$lb]=\Tests\Support\Dea23Fixture::player($b,2);
+        $ca=\Tests\Support\Dea23Fixture::calendar($a,$oa);$cb=\Tests\Support\Dea23Fixture::calendar($b,$ob);
+        $ra=\Tests\Support\Dea23Fixture::run($la,123);$rb=\Tests\Support\Dea23Fixture::run($lb,999);
+        $bad=\Tests\Support\Dea23Fixture::run($la,456,'fixture-v1','started');
+        $this->enable();$s=app(DatabasePlayerBoundary::class);$p=Scope::platform();
+        $ta=$s->exchange($a->host->value,$s->enroll($p,$a->tenantId,$a->host->value,$ma));
+        $tb=$s->exchange($b->host->value,$s->enroll($p,$b->tenantId,$b->host->value,$mb));
+        $url=$this->url($a,'submit-run');$headers=$this->headers($ta);
+        foreach ([['competition'=>$ca,'run'=>$rb],['competition'=>$cb,'run'=>$ra],['competition'=>$ca,'run'=>$bad],['competition'=>$ca,'run'=>$ra,'score'=>1000000]] as $body) $this->postJson($url,$body,$headers)->assertForbidden();
+        $this->postJson($url,['competition'=>$ca,'run'=>$ra],$this->headers($tb))->assertForbidden();
+        $this->postJson($url,['competition'=>$ca,'run'=>$ra],$headers)->assertOk()->assertExactJson(['run_id'=>$ra,'score'=>123,'replay'=>false]);
+        $this->postJson($url,['competition'=>$ca,'run'=>$ra],$headers)->assertOk()->assertExactJson(['run_id'=>$ra,'score'=>123,'replay'=>true]);
+        self::assertSame(1,DB::table('dea_competition_scores')->count());
+        DB::table('arcade_runs')->where('id',$ra)->update(['score'=>124]);
+        $this->postJson($url,['competition'=>$ca,'run'=>$ra],$headers)->assertForbidden();
+        self::assertSame(123,(int)DB::table('dea_competition_scores')->where('run_id',$ra)->value('score'));
+        self::assertSame(0,DB::table('dea_competition_reservations')->count());
+        self::assertSame(0,DB::table('arcade_coupons')->count());
+    }
 }
