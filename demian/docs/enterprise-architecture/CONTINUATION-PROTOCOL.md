@@ -27,3 +27,5 @@ DEA-21 candidate on explicit owner request. Testing-only legacy bridge, no publi
 DEA-22 candidate on explicit owner request. Managed invitations require recipient confirmation; session revocation is membership-scoped. Exact-head CI, browser, concurrent acceptance and prior phase merge remain required. No real delivery or production activation.
 
 DEA-23 stacked candidate on explicit owner request. Isolated competition calendar, imported verified replay ranking and accounting-only reservation; no real awards, public registration, legacy cutover or production authorization. Exact-head CI and prior acceptance required.
+
+DEA-24 stacked candidate: owner settings compatibility, immutable revision history and owner-only rollback; non-authorizing preview flags default off. Prior DEA-22/23 exact-head CI and independent acceptance still required. No public/financial activation.
