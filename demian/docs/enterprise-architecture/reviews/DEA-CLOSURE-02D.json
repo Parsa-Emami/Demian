@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-CLOSURE-02D",
+  "status": "OPEN",
+  "findings": [
+    {
+      "id": "02D-R01",
+      "status": "open",
+      "description": "Verify exact-head new tests and MySQL restore and privilege gate."
+    },
+    {
+      "id": "02D-R02",
+      "status": "open",
+      "description": "Opaque evidence digests do not certify ownership, finance or actual freeze; multi-tenant row conversion and native archive open."
+    },
+    {
+      "id": "02D-R03",
+      "status": "open",
+      "description": "Production credential delivery, global write isolation, actual rollback and independent approval open."
+    },
+    {
+      "id": "02D-R04",
+      "status": "open",
+      "description": "All predecessor main merges and runtime acceptance open."
+    }
+  ],
+  "productionAuthorized": false
+}
