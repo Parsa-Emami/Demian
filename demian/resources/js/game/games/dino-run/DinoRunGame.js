@@ -257,6 +257,10 @@ export default class DinoRunGame extends BaseGame {
                     ? await context.services.leaderboards.start({ width, character: this.avatar.slug, seed, practice: !ranked })
                     : { mode: 'practice', seed: seed ?? Date.now(), track_width: width };
                 if (this.disposed || this.context !== context) return;
+                if (ranked && run.mode === 'ranked' && (run.rules_version !== RUNNER_CONFIG.version
+                    && (run.rules_version !== WEEKLY_VERSIONS['dino-run'] || !Number.isSafeInteger(run.content_week) || run.content_week < 0))) {
+                    throw new Error('Unsupported ranked runner rules.');
+                }
                 this.run = ranked && run.mode === 'ranked' ? run
                     : { mode: 'practice', seed: run.seed ?? seed ?? Date.now(), track_width: width, reason: run.reason };
             } catch {
