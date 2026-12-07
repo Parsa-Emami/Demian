@@ -60,4 +60,19 @@ final class TenantCompetitionTest extends TestCase
         self::assertSame(1,DB::table('dea_authorization_audit')->where('permission','competition.reward.reserve')->count());
         self::assertSame(0,DB::table('arcade_coupons')->count());
     }
+
+    public function test_seal_rejects_missing_verified_run_and_detects_snapshot_drift(): void
+    {
+        [$a,$oa]=F::tenant(1);[$member,$player]=C::player($a,1);
+        $id=C::calendar($a,$oa);$h=$a->host->value;$s=app(DatabaseTenantCompetitions::class);
+        $run=C::run($player,150);
+        $this->denied(fn()=>$s->seal($h,$oa,$id));
+        $s->importVerifiedRun($h,$oa,$id,$run);
+        $s->seal($h,$oa,$id);
+        self::assertMatchesRegularExpression('/\A[0-9a-f]{64}\z/D',DB::table('dea_competitions')->where('id',$id)->value('seal_digest'));
+        DB::table('dea_competition_scores')->where('run_id',$run)->update(['score'=>151]);
+        $this->denied(fn()=>$s->leaderboard($h,$oa,$id));
+        $this->denied(fn()=>$s->reserve($h,$oa,$id,$member,(string)Str::uuid()));
+        self::assertSame(0,DB::table('dea_competition_reservations')->count());
+    }
 }
