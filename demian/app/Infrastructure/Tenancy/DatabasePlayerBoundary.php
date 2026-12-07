@@ -198,6 +198,31 @@ final readonly class DatabasePlayerBoundary
             })->all();
         });
     }
+    /** Accept only a previously server-verified, explicitly mapped source run; never a client score. */
+    public function submitVerifiedRun(string $host,#[SensitiveParameter] string $session,string $competition,string $run): array
+    {
+        $this->uuid($competition);$this->uuid($run);
+        return $this->authorized($host,$session,function(array $c) use ($competition,$run): array {
+            $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->lockForUpdate()->first();
+            if (!$calendar || $calendar->state!=='open') throw new ContextDenied();
+            $link=DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->lockForUpdate()->first();
+            if (!$link || !preg_match('/\A[0-9a-f]{64}\z/D',$link->evidence_digest)) throw new ContextDenied();
+            $r=DB::table('arcade_runs')->where('id',$run)->where('player_id',$link->legacy_player_id)->where('status','verified')->lockForUpdate()->first();
+            if (!$r || $r->game_id!==$calendar->game_id || $r->rules_version!==$calendar->rules_version || !$r->completed_at || !is_string($r->replay_hash) || !preg_match('/\A[0-9a-f]{64}\z/D',$r->replay_hash) || !DB::table('arcade_replays')->where('run_id',$run)->lockForUpdate()->first()) throw new ContextDenied();
+            $start=\Carbon\CarbonImmutable::parse($r->started_at,'UTC');
+            $end=\Carbon\CarbonImmutable::parse($r->completed_at,'UTC');
+            $achieved=TenantRows::stamp($start);
+            if ($achieved<$calendar->starts_at || $achieved>=$calendar->ends_at || $end<$start || $end>$this->clock->now() || (int)$r->score<0 || (int)$r->score>4294967295) throw new ContextDenied();
+            $record=['tenant_id'=>$c['tenant_id'],'competition_id'=>$competition,'membership_id'=>$c['membership_id'],'run_id'=>$run,'score'=>(int)$r->score,'replay_hash'=>$r->replay_hash,'rules_version'=>$r->rules_version,'achieved_at'=>$achieved];
+            $old=DB::table('dea_competition_scores')->where('run_id',$run)->lockForUpdate()->first();
+            if ($old) {
+                foreach ($record as $key=>$value) if ((string)$old->$key!==(string)$value) throw new ContextDenied();
+                return ['run_id'=>$run,'score'=>$record['score'],'replay'=>true];
+            }
+            DB::table('dea_competition_scores')->insert($record);
+            return ['run_id'=>$run,'score'=>$record['score'],'replay'=>false];
+        });
+    }
     /** Only own best score and anonymous ranks from the exact tenant calendar. */
     public function leaderboard(string $host,#[SensitiveParameter] string $session,string $competition): array
     {
