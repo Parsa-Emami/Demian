@@ -22,7 +22,7 @@ if ($sha!==null) {
         return $out;
     };
     $sources=[];
-    $tree=$git(['ls-tree','-r','--name-only','-z',$sha,'--','demian/app','demian/src/Domain','demian/routes','demian/database/migrations','demian/database/seeders','demian/database/factories','demian/config','demian/bootstrap']);
+    $tree=$git(['ls-tree','--full-tree','-r','--name-only','-z',$sha,'--','demian/app','demian/src/Domain','demian/routes','demian/database/migrations','demian/database/seeders','demian/database/factories','demian/config','demian/bootstrap']);
     foreach (explode("\0",$tree) as $path) if (str_ends_with($path,'.php')) $sources[substr($path,7)]=$git(['show',$sha.':'.$path]);
     if (!$sources) throw new RuntimeException('Empty baseline source inventory');
     $previous=DependencyCycleGate::graph(ContextInventory::inspect($sources,$registry));

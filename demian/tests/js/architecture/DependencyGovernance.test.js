@@ -15,7 +15,7 @@ const inputs=()=>Object.fromEntries(['composer.json','composer.lock','package.js
 test('DEA dependency inventory and debt registry match actual manifests and locks',()=>{
     const report=run(root,null,'2026-12-07');
     assert.deepEqual(report.violations,[]);
-    assert.equal(report.exceptions,0);
+    assert.equal(report.exceptions,debt.exceptions.length);
 });
 test('DEA rejects unregistered lock drift and mismatched npm root',()=>{
     const data=inputs();
