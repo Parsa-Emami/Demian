@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.10.1",
+  "version": "2.11.0",
   "major": 2,
-  "minor": 10,
-  "patch": 1,
-  "sourceCommit": "50ae38ccddf41033804cddc208349ddc1e2cfe92",
+  "minor": 11,
+  "patch": 0,
+  "sourceCommit": "8daa57aacfc9406c9269579954c2ef8d6bc730f5",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -188,25 +188,44 @@
     },
     {
       "version": "2.10.1",
-      "sourceCommit": "50ae38ccddf41033804cddc208349ddc1e2cfe92",
+      "sourceCommit": "a730783d7048e13a366c77390c114626a108733b",
       "bumpType": "patch",
-      "integratedAt": "2026-12-07T08:06:01+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-07T08:20:40+03:30",
+      "includedPRs": [
+        169
+      ],
       "features": [],
       "characterUpdates": [
+        "fix(ci): distinguish removed packs from active character art changes",
         "fix(character): retire four characters and remove their assets and evidence"
       ],
+      "fixes": [
+        "chore(playable): refresh the static game with the remaining roster"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.11.0",
+      "sourceCommit": "8daa57aacfc9406c9269579954c2ef8d6bc730f5",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T08:35:33+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(combat): publish Boss Arena Practice and add DCU-18 modes"
+      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "be138ad2783b0989",
+  "releaseId": "d360256ec33f7a2d",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6"
   },
-  "buildTimestamp": "2026-12-07T08:06:01+03:30"
+  "buildTimestamp": "2026-12-07T08:35:33+03:30"
 }

@@ -1,0 +1,82 @@
+{
+  "id": "clockwork-guardian",
+  "version": "1",
+  "reviewStatus": "practice-candidate",
+  "image": "guardian-v1.webp",
+  "imageSha256": "e64f67612cd9c0d020910e786d9895f8082f64c4d639732ab9038437526cd7d4",
+  "sourceSha256": "4eb11ce5aa64dee0aada23450df39f77dbe7769bb1d0d708d6ca049642220ec2",
+  "backgroundSha256": "e8dd7523c50efd8274fb98ad19c446e03f88b7d1e31b404ea9aabfb775f8d11c",
+  "atlasSize": [
+    498,
+    342
+  ],
+  "anchor": [
+    84,
+    109
+  ],
+  "frames": {
+    "idle": {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "bdf2500487011d62df757817a41909cde077f08f47cb1fd27356fe210494e205"
+    },
+    "punch-windup": {
+      "x": 166,
+      "y": 0,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "3c9882ffa161ea569fe019f13601d71182c54bb65f6bf24052884195f99aaf14"
+    },
+    "punch-active": {
+      "x": 332,
+      "y": 0,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "8e8b2f964e8a18b169b691c40ef1cff3dac6e01f1cb35e895fd24f4dec4c506a"
+    },
+    "recovery": {
+      "x": 0,
+      "y": 114,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "ca8ac9e62df4b9f7324817906b98abfefea5bfba59c439a61f62c8d79a527878"
+    },
+    "slam-windup": {
+      "x": 166,
+      "y": 114,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "8bdd10dac90983105971226baa47f8754691e5bdcca0ac0b9d1319b135682467"
+    },
+    "slam-active": {
+      "x": 332,
+      "y": 114,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "9c6678e81cdcf86bc892be3df52f6e4959341affbb537c2c654175af096e6b98"
+    },
+    "travel": {
+      "x": 0,
+      "y": 228,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "90069bd5358fb300b2e1ba7acad755753c87cbf331134ea1883f942d99fb9434"
+    },
+    "stagger": {
+      "x": 166,
+      "y": 228,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "a460fdf38e1ee4a370cc8ddc05679e83777a2ee9b87e611ae6252b5f3fb6b453"
+    },
+    "defeat": {
+      "x": 332,
+      "y": 228,
+      "w": 166,
+      "h": 114,
+      "poseSha256": "3548897eb29eb3a12e6e746470c783efc70b2d2487edddad4afa1f4e86d8256f"
+    }
+  }
+}

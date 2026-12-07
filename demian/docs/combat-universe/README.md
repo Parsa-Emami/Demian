@@ -2,11 +2,12 @@
 
 [نقشهٔ ۵۰ مرحله](DCU-MASTER-ROADMAP.md) · [بررسی مخزن](DCU-REPOSITORY-READINESS-AUDIT.md) · [نگهبان کوکی](boss-design/clockwork-guardian.md) · [نسخهٔ تمرینی Boss Arena](game-design/boss-arena.md) · [پذیرش](acceptance/DCU-PREVIEW-ACCEPTANCE.md)
 
-نسخهٔ بازبینی با متغیر ساخت فعال می‌شود. از دایرکتوری `demian/` اجرا کنید.
+انتشار Pages Practice حالت تمرینی Boss Arena را در فهرست بازی‌ها عرضه می‌کند. برای ساخت محلی همان حالت، متغیر ساخت را فعال کنید. از دایرکتوری `demian/` اجرا کنید.
 
 ```bash
 npm ci
-VITE_DEMIAN_COMBAT_PREVIEW=1 npm run build:static -- --helia-preview
+python3 -m pip install -r tools/requirements-ci-art.txt
+VITE_DEMIAN_COMBAT_PREVIEW=1 npm run build:static -- --helia-v16-6-preview
 python3 -m http.server 8080 --directory _site
 ```
 
@@ -14,8 +15,8 @@ python3 -m http.server 8080 --directory _site
 
 ```bash
 npm run test:js
-python3 tools/combat/pack_guardian.py --verify
+python3 tools/combat/pack_guardian_v2.py --verify
 node tools/combat/check_boss_arena.mjs
 ```
 
-اسکریپت مرورگر یک build پیش‌نمایش می‌خواهد و مرورگر Chromium Playwright را اجرا می‌کند. مسیر مرورگر و پوشهٔ نتیجه با `DEMIAN_BROWSER_EXECUTABLE` و `DEMIAN_QA_REPORT_DIR` قابل تنظیم‌اند. ساخت عادی و CI انتشار با پرچم خاموش فقط هفت بازی فعلی را عرضه می‌کنند. خروجی پیش‌فرض قابل بازی از همین ساخت عادی به‌روز می‌شود.
+اسکریپت مرورگر یک build پیش‌نمایش می‌خواهد و مرورگر Chromium Playwright را اجرا می‌کند. مسیر مرورگر و پوشهٔ نتیجه با `DEMIAN_BROWSER_EXECUTABLE` و `DEMIAN_QA_REPORT_DIR` قابل تنظیم‌اند. ساخت با پرچم خاموش بسته و ورودی Boss Arena را حذف می‌کند. [دامنه و شواهد DCU-18](acceptance/DCU-18-BOSS-ARENA.md).
