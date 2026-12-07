@@ -118,7 +118,7 @@ final readonly class NativeSettlement
             if (!$b || $c->state!=='open' || $at<$c->ends_at || (int)$c->reward_minor<1 || (int)$c->budget_minor<(int)$c->reward_minor || (int)$c->budget_minor>1000000000000 || !preg_match('/\A[A-Z]{3}\z/D',$c->currency)) throw new ContextDenied();
             $ranking=$this->ranking($c,true);
             $winners=array_slice($ranking['rank'],0,intdiv((int)$c->budget_minor,(int)$c->reward_minor));
-            $seal=$key+['branch_id'=>$branch,'branch_revision'=>(int)$b->revision,'tenant_revision'=>$a->tenantRevision,'budget_minor'=>(int)$c->budget_minor,'reward_minor'=>(int)$c->reward_minor,'currency'=>$c->currency,'run_count'=>$ranking['run_count'],'winner_count'=>count($winners),'issued_minor'=>count($winners)*(int)$c->reward_minor,'source_digest'=>$ranking['source_digest'],'sealed_at'=>$at];
+            $seal=$key+['branch_id'=>$branch,'branch_revision'=>(int)$b->revision,'tenant_revision'=>$a->tenantRevision,'budget_minor'=>(int)$c->budget_minor,'reward_minor'=>(int)$c->reward_minor,'currency'=>$c->currency,'run_count'=>$ranking['run_count'],'winner_count'=>count($winners),'issued_minor'=>count($winners)*(int)$c->reward_minor,'rank_snapshot'=>json_encode($ranking['rank'],JSON_THROW_ON_ERROR),'source_digest'=>$ranking['source_digest'],'sealed_at'=>$at];
             $seal['seal_digest']=$this->hash([$seal,$winners]);
             DB::table('dea_native_seals')->insert($seal);
             foreach ($winners as $w) {
@@ -140,6 +140,15 @@ final readonly class NativeSettlement
         $digest=$row['seal_digest'];unset($row['seal_digest']);
         $ranking=$this->ranking($c,true);
         if ($c->state!=='sealed' || $c->sealed_at!==$s->sealed_at || $c->seal_digest!==$digest || $ranking['source_digest']!==$s->source_digest || $ranking['run_count']!==$row['run_count'] || $row['tenant_revision']!==(int)$c->tenant_revision || $row['budget_minor']!==(int)$c->budget_minor || $row['reward_minor']!==(int)$c->reward_minor || $row['currency']!==$c->currency || $row['reward_minor']<1 || $row['issued_minor']>$row['budget_minor']) throw new ContextDenied();
+        $snapshot=json_decode($row['rank_snapshot'],true,16,JSON_THROW_ON_ERROR);
+        if (!is_array($snapshot) || !array_is_list($snapshot) || count($snapshot)>100 || $row['winner_count']!==min(count($snapshot),intdiv($row['budget_minor'],$row['reward_minor']))) throw new ContextDenied();
+        $seen=[];
+        foreach ($snapshot as $i=>$rank) {
+            if (!is_array($rank) || count($rank)!==4 || !isset($rank['membership_id'],$rank['run_id'],$rank['score'],$rank['rank']) || $rank['rank']!==$i+1 || !is_int($rank['score']) || isset($seen[$rank['membership_id']])) throw new ContextDenied();
+            $run=DB::table('dea_native_runs')->where($key+['id'=>$rank['run_id'],'membership_id'=>$rank['membership_id'],'state'=>'verified'])->first();
+            if (!$run || (int)$run->score!==$rank['score']) throw new ContextDenied();
+            $seen[$rank['membership_id']]=true;
+        }
         $w=DB::table('dea_native_winners')->where($key)->orderBy('rank')->limit(101)->get();$winners=[];
         if ($w->count()!==$row['winner_count'] || $w->count()>100 || $row['issued_minor']!==$w->count()*$row['reward_minor']) throw new ContextDenied();
         foreach ($w as $i=>$winner) {
@@ -150,7 +159,7 @@ final readonly class NativeSettlement
             $this->coupon($coupon);
             if ($coupon->branch_id!==$row['branch_id'] || (int)$coupon->branch_revision!==$row['branch_revision'] || (int)$coupon->amount_minor!==$row['reward_minor'] || $coupon->currency!==$row['currency'] || $coupon->issued_at!==$row['sealed_at'] || $coupon->expires_at!==TenantRows::stamp(TenantRows::parseTimestamp($row['sealed_at'])->modify('+7 days'))) throw new ContextDenied();
         }
-        if (!hash_equals($digest,$this->hash([$row,$winners])) || DB::table('dea_native_coupons')->where($key)->count()!==count($winners)) throw new ContextDenied();
+        if ($winners!==array_slice($snapshot,0,$row['winner_count']) || !hash_equals($digest,$this->hash([$row,$winners])) || DB::table('dea_native_coupons')->where($key)->count()!==count($winners)) throw new ContextDenied();
         return ['competition_id'=>$c->id,'currency'=>$row['currency'],'issued_minor'=>$row['issued_minor'],'winner_count'=>$row['winner_count'],'seal_digest'=>$digest];
     }
     /** Player receives only an own scoped coupon reference, never a globally redeemable bearer. */
@@ -160,8 +169,12 @@ final readonly class NativeSettlement
         if (DB::transactionLevel()<1) throw new ContextDenied();
         $rows=DB::table('dea_native_coupons')->where(['tenant_id'=>$context['tenant_id'],'membership_id'=>$context['membership_id']])->orderBy('id')->limit(101)->get();
         if ($rows->count()>100) throw new ContextDenied();
-        return $rows->map(function($r) {
+        return $rows->map(function($r) use ($context) {
             $v=$this->coupon($r);
+            $c=$this->calendar($r->tenant_id,$r->competition_id,$context['tenant_revision']);
+            $seal=DB::table('dea_native_seals')->where(['tenant_id'=>$r->tenant_id,'competition_id'=>$r->competition_id])->first();
+            if (!$seal) throw new ContextDenied();
+            $this->checkSeal($c,$seal);
             $receipt=DB::table('dea_native_receipts')->where(['tenant_id'=>$r->tenant_id,'coupon_id'=>$r->id])->first();
             if ($receipt) $this->receipt($receipt,$r);
             return array_intersect_key($v,array_flip(['id','competition_id','branch_id','currency','amount_minor','expires_at']))+['status'=>$receipt?'redeemed':($r->expires_at<=TenantRows::stamp($this->clock->now())?'expired':'issued')];
@@ -239,7 +252,7 @@ final readonly class NativeSettlement
                 $s=DB::table('dea_native_seals')->where(['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id])->first();
                 if (!$s) throw new ContextDenied();
                 $this->checkSeal($c,$s);
-                return DB::table('dea_native_winners')->where(['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id])->orderBy('rank')->get()->map(fn($w)=>['rank'=>(int)$w->rank,'score'=>(int)$w->score])->all();
+                return array_map(fn($v)=>['rank'=>$v['rank'],'score'=>$v['score']],json_decode($s->rank_snapshot,true,16,JSON_THROW_ON_ERROR));
             }
             return array_map(fn($v)=>['rank'=>$v['rank'],'score'=>$v['score']],$this->ranking($c,false)['rank']);
         });
