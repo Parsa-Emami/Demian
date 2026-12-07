@@ -5,7 +5,13 @@ const player = new NativeRuntimeClient();
 const staff = new NativeRuntimeClient({audience:'staff'});
 const el = id => document.getElementById(id);
 const status = el('status'), result = el('result'), issued = el('issued');
-let busy = false;
+let busy = false, runner = null;
+function resetPlayerView(){
+    runner?.reset();stopScan();
+    el('check-in').elements.qr.value='';
+    el('ranking').elements.competition.value='';
+    el('native-runner').querySelector('form').elements.competition.value='';
+}
 function render(value) {
     const visible = {...value};
     for (const key of ['enrollment','recovery_code','token']) {
@@ -31,13 +37,13 @@ function form(id, fn) {
     });
 }
 function button(id,fn){el(id).addEventListener('click',()=>void perform(fn));}
-form('exchange',async d=>{await player.exchange(d.credential);return {session:'active'};});
-form('recover',async d=>{await player.recover(d.credential);return {session:'active'};});
+form('exchange',async d=>{resetPlayerView();await player.exchange(d.credential);return {session:'active'};});
+form('recover',async d=>{resetPlayerView();await player.recover(d.credential);return {session:'active'};});
 form('profile',d=>player.command('profile',{display_name:d.display_name,policy:'native-fixture-v1',accepted:d.accepted==='on'}));
 form('check-in',d=>player.command('check-in',{qr:d.qr}));
 form('ranking',d=>player.command('ranking',{competition:d.competition}));
 for (const id of ['catalog','coupons','recovery-code']) button(id,()=>player.command(id));
-button('revoke',async()=>{await player.revoke();return {session:'closed'};});
+button('revoke',async()=>{resetPlayerView();await player.revoke();return {session:'closed'};});
 form('staff-token',d=>{staff.useToken(d.credential);return {staff_session:'loaded'};});
 form('register',d=>staff.command('register',{password:d.password}));
 form('recover-player',d=>staff.command('recover-player',{membership:d.membership,password:d.password}));
@@ -46,14 +52,14 @@ form('reconcile',d=>staff.command('reconcile',{competition:d.competition}));
 form('redeem',d=>staff.command('redeem',{coupon:d.coupon,request:d.request,subtotal:Number(d.subtotal),currency:d.currency}));
 button('staff-clear',()=>{staff.clear();return {};});
 el('clear-issued').addEventListener('click',()=>{issued.value='';});
-window.addEventListener('pagehide',()=>{player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
+window.addEventListener('pagehide',()=>{resetPlayerView();player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
 el('redeem').elements.request.value=crypto.randomUUID();
 el('load-runner').addEventListener('click',async()=>{
     if(controlled()){status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
     const button=el('load-runner');button.disabled=true;
     try {
         const {mountNativeRunner}=await import('/_dea-native/runner.mjs');
-        mountNativeRunner({client:player,root:el('native-runner')});
+        runner=mountNativeRunner({client:player,root:el('native-runner')});
         el('native-runner').hidden=false;button.hidden=true;
     } catch {button.disabled=false;status.textContent='موتور آزمایشی بازی آماده نیست.';}
 });
