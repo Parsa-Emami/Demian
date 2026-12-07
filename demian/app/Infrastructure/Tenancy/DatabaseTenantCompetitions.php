@@ -96,10 +96,45 @@ final readonly class DatabaseTenantCompetitions
         return $rank;
     }
 
+    private function snapshotDigest(object $c): string
+    {
+        $rows=DB::table('dea_competition_scores')->where('tenant_id',$c->tenant_id)->where('competition_id',$c->id)->orderBy('run_id')->limit(10001)->get();
+        if ($rows->count()>10000) throw new ContextDenied();
+        $scores=$rows->map(fn($r)=>[$r->run_id,$r->membership_id,(int)$r->score,$r->replay_hash,$r->rules_version,$r->achieved_at])->all();
+        return hash('sha256',json_encode([$c->tenant_id,$c->id,$c->game_id,$c->rules_version,$c->starts_at,$c->ends_at,$c->currency,(int)$c->budget_minor,(int)$c->reward_minor,(int)$c->tenant_revision,$scores],JSON_THROW_ON_ERROR));
+    }
+
+    private function assertSealed(object $c): void
+    {
+        if ($c->state!=='sealed' || !is_string($c->seal_digest) || !hash_equals($c->seal_digest,$this->snapshotDigest($c))) throw new ContextDenied();
+    }
+
+    private function reconcile(object $c): void
+    {
+        // Bounded reconciliation of explicitly mapped synthetic source runs; never infer ownership.
+        $from=TenantRows::parseTimestamp($c->starts_at);$until=TenantRows::parseTimestamp($c->ends_at);
+        $rows=DB::table('arcade_runs as r')->join('dea_competition_player_links as l','l.legacy_player_id','=','r.player_id')->where('l.tenant_id',$c->tenant_id)->where('r.game_id',$c->game_id)->where('r.rules_version',$c->rules_version)->where('r.started_at','>=',$from->modify('-1 second')->format('Y-m-d H:i:s'))->where('r.started_at','<=',$until->modify('+1 second')->format('Y-m-d H:i:s'))->whereIn('r.status',['started','verified'])->orderBy('r.id')->limit(10001)->get(['r.id','r.status','r.started_at','r.expires_at','r.completed_at','r.score','r.replay_hash','l.membership_id']);
+        if ($rows->count()>10000) throw new ContextDenied();
+        $expected=0;
+        foreach ($rows as $r) {
+            $start=CarbonImmutable::parse($r->started_at,'UTC');
+            if ($start<$from || $start>=$until) continue;
+            if ($r->status==='started') {
+                if (CarbonImmutable::parse($r->expires_at,'UTC')>$this->clock->now()) throw new ContextDenied();
+                continue;
+            }
+            $score=DB::table('dea_competition_scores')->where('tenant_id',$c->tenant_id)->where('competition_id',$c->id)->where('run_id',$r->id)->first();
+            if (!$score || !$r->completed_at || !is_string($r->replay_hash) || $score->membership_id!==$r->membership_id || (int)$score->score!==(int)$r->score || $score->replay_hash!==$r->replay_hash || $score->rules_version!==$c->rules_version || $score->achieved_at!==TenantRows::stamp($start) || !DB::table('arcade_replays')->where('run_id',$r->id)->exists()) throw new ContextDenied();
+            $expected++;
+        }
+        if (DB::table('dea_competition_scores')->where('tenant_id',$c->tenant_id)->where('competition_id',$c->id)->count()!==$expected) throw new ContextDenied();
+    }
+
     public function leaderboard(string $host,#[SensitiveParameter] string $token,string $id): array
     {
         return $this->authorized($host,$token,function (ResolvedTenant $a) use ($id): array {
             $c=$this->calendar($a,$id);
+            if ($c->state==='sealed') $this->assertSealed($c);
             return array_slice($this->rankings($c),0,100);
         });
     }
@@ -108,11 +143,12 @@ final readonly class DatabaseTenantCompetitions
     {
         $this->authorized($host,$token,function (ResolvedTenant $a) use ($id): void {
             $c=$this->calendar($a,$id);
-            if ($c->state==='sealed') return;
+            if ($c->state==='sealed') { $this->assertSealed($c);return; }
             $now=TenantRows::stamp($this->clock->now());
             if ($now<$c->ends_at) throw new ContextDenied();
-            $this->rankings($c);
-            if (DB::table('dea_competitions')->where('tenant_id',$a->tenantId->value)->where('id',$id)->where('state','open')->update(['state'=>'sealed','sealed_at'=>$now])!==1) throw new ContextDenied();
+            $this->reconcile($c);
+            $digest=$this->snapshotDigest($c);
+            if (DB::table('dea_competitions')->where('tenant_id',$a->tenantId->value)->where('id',$id)->where('state','open')->update(['state'=>'sealed','sealed_at'=>$now,'seal_digest'=>$digest])!==1) throw new ContextDenied();
             $this->audit($a,'competition.calendar.seal',$id);
         });
     }
@@ -123,8 +159,11 @@ final readonly class DatabaseTenantCompetitions
         $this->uuid($member);$this->uuid($request);
         return $this->authorized($host,$token,function (ResolvedTenant $a) use ($id,$member,$request): array {
             $c=$this->calendar($a,$id);
-            if ($a->role!==StaffRole::OrganizationOwner || $c->state!=='sealed') throw new ContextDenied();
+            if ($a->role!==StaffRole::OrganizationOwner) throw new ContextDenied();
+            $this->assertSealed($c);
             $q=DB::table('dea_competition_reservations')->where('tenant_id',$a->tenantId->value)->where('competition_id',$id);
+            $amount=(int)$c->reward_minor;$used=(int)$c->reserved_minor;$budget=(int)$c->budget_minor;
+            if ($amount<1 || $used<0 || $used>$budget || (int)(clone $q)->sum('amount_minor')!==$used) throw new ContextDenied();
             $old=(clone $q)->where('request_id',$request)->first();
             if ($old) {
                 if ($old->membership_id!==$member) throw new ContextDenied();
@@ -133,7 +172,6 @@ final readonly class DatabaseTenantCompetitions
             if ((clone $q)->where('membership_id',$member)->exists()) throw new ContextDenied();
             $eligible=false;$slots=intdiv((int)$c->budget_minor,(int)$c->reward_minor);
             foreach ($this->rankings($c) as $rank) if ($rank['membership_id']===$member && $rank['rank']<=$slots) { $eligible=true;break; }
-            $amount=(int)$c->reward_minor;$used=(int)$c->reserved_minor;$budget=(int)$c->budget_minor;
             if (!$eligible || $amount<1 || $used>$budget-$amount || (int)(clone $q)->sum('amount_minor')!==$used) throw new ContextDenied();
             if (DB::table('dea_competitions')->where('tenant_id',$a->tenantId->value)->where('id',$id)->where('reserved_minor',$used)->update(['reserved_minor'=>$used+$amount])!==1) throw new ContextDenied();
             DB::table('dea_competition_reservations')->insert(['tenant_id'=>$a->tenantId->value,'competition_id'=>$id,'membership_id'=>$member,'request_id'=>$request,'amount_minor'=>$amount,'currency'=>$c->currency,'created_at'=>TenantRows::stamp($this->clock->now())]);
