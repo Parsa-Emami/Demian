@@ -22,6 +22,7 @@ on:
       - 'demian/resources/js/game/application/GameApplication.js'
       - 'demian/resources/js/game/shell/GameShell.js'
       - 'demian/resources/js/game/games/dino-run/DinoRunGame.js'
+      - 'demian/resources/js/game/performance/PwaUpdateController.js'
       - 'demian/tools/templates/service-worker.js'
       - 'demian/resources/css/native-runtime.css'
       - 'demian/tests/**'
@@ -111,6 +112,7 @@ jobs:
           node --check resources/js/game/games/dino-run/DinoRunGame.js
           node --check tools/templates/service-worker.js
           node --test tools/architecture/native_runtime_client.test.mjs
+          node --test tools/architecture/closure02f_acceptance.test.mjs
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
@@ -414,3 +416,33 @@ jobs:
           DB_DATABASE: ':memory:'
           CACHE_STORE: array
           SESSION_DRIVER: array
+
+  isolation-evidence:
+    name: CLOSURE-02F same-source laboratory evidence
+    needs: [replay-and-api, fitness-php84]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: dea18-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure02f-sqlite
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-acceptance-${{ github.run_id }}-replay-and-api
+          path: ${{ runner.temp }}/closure02f-mysql
+      - name: Validate exact-source fixture results; operational acceptance remains blocked
+        working-directory: demian
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tools/architecture/closure02f_acceptance.mjs "${{ runner.temp }}/closure02f-sqlite" "${{ runner.temp }}/closure02f-mysql" "${{ runner.temp }}/closure02f-report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closure02f-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure02f-report/
+          if-no-files-found: warn
