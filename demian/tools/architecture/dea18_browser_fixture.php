@@ -11,6 +11,8 @@ use App\Http\Tenancy\OwnerDashboardController;
 use App\Http\Tenancy\AdminDashboardController;
 use App\Http\Tenancy\BranchManagerDashboardController;
 use App\Http\Tenancy\TenantCashierController;
+use App\Http\Tenancy\StaffLifecycleController;
+use App\Http\Tenancy\TenantConfigurationController;
 use Tests\Support\Dea21Fixture as F;
 use App\Infrastructure\Tenancy\DatabaseOrganizationOwner;
 use Domain\Tenancy\Branch\BranchState;
@@ -36,7 +38,7 @@ if (getenv('CI')!=='true' || getenv('APP_ENV')!=='testing' || getenv('DB_CONNECT
 require __DIR__.'/../../vendor/autoload.php';
 $app=require __DIR__.'/../../bootstrap/app.php';
 if (PHP_SAPI==='cli-server') {
-    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || !in_array(parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard','/_dea21-fixture/cashier'],true)) { http_response_code(404);return; }
+    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || !in_array(parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard','/_dea21-fixture/cashier','/_dea22-fixture/staff','/_dea24-fixture/configuration'],true)) { http_response_code(404);return; }
     $app->make(HttpKernel::class)->bootstrap();
     if (DB::connection()->getDatabaseName()!==$database) exit(2);
     Route::get('/_dea18-fixture/dashboard',OwnerDashboardController::class);
@@ -44,6 +46,9 @@ if (PHP_SAPI==='cli-server') {
     Route::get('/_dea20-fixture/dashboard',BranchManagerDashboardController::class);
     F::enable();
     Route::match(['GET','POST'],'/_dea21-fixture/cashier',TenantCashierController::class);
+    config(['demian-coupons.dea22_fixture_enabled'=>true,'demian-coupons.dea24_fixture_enabled'=>true]);
+    Route::post('/_dea22-fixture/staff',StaffLifecycleController::class);
+    Route::match(['GET','POST'],'/_dea24-fixture/configuration',TenantConfigurationController::class);
     $app->handleRequest(Request::capture());
     return;
 }
@@ -97,6 +102,9 @@ foreach ([1,2] as $n) {
     [$p,$owner]=F::tenant($n);
     [, $cashier]=F::cashier($p,$owner,$n+10,'checkout-'.$n);
     [, $code]=F::coupon($p,$n+10);
+    $staff=new StaffId(F::id(3,$n+20));$member=new MembershipId(F::id(4,$n+20));$login='fixture.browser.invitation'.$n;
+    app(DatabaseIdentityProvisioner::class)->createStaff(Scope::platform(),$staff,$login,F::PASSWORD);
+    $rows[$n]['invitation']=['staff'=>$staff->value,'member'=>$member->value,'login'=>$login,'password'=>F::PASSWORD];
     $rows[$n]['checkout']=['host'=>$p->host->value,'owner'=>$owner,'token'=>$cashier,'code'=>$code,'branch'=>$p->branchId->value];
 }
 echo json_encode(array_values($rows),JSON_THROW_ON_ERROR);
