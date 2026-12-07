@@ -73,4 +73,57 @@ final class NativeRuntimeGatewayTest extends TestCase
         self::assertSame(1,DB::table('dea_native_receipts')->count());
         self::assertSame(0,DB::table('arcade_coupon_redemptions')->count());
     }
+
+    private function postNative($p,string $operation,string $token,array $body): \Illuminate\Testing\TestResponse
+    {
+        return $this->postJson($this->endpoint($p,'player',$operation),$body,$this->auth($token));
+    }
+    public function test_gateway_native_run_requires_profile_and_verified_terminal_replay(): void
+    {
+        $clock=$this->enableRuntime();
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        $players=app(DatabasePlayerBoundary::class);
+        $ta=$players->exchange($a->host->value,$players->registerPlayer($a->host->value,$oa,F::PASSWORD)['enrollment']);
+        $tb=$players->exchange($b->host->value,$players->registerPlayer($b->host->value,$ob,F::PASSWORD)['enrollment']);
+        $verifier=app(\App\Services\Arcade\RunnerReplayVerifier::class);$version=$verifier->versionAt($clock->now());
+        $calendar=(string)Str::uuid();
+        foreach ([[$a,$oa],[$b,$ob]] as [$p,$owner]) app(\App\Infrastructure\Tenancy\DatabaseTenantCompetitions::class)->create($p->host->value,$owner,$calendar,'dino-run',$version,$clock->at->modify('-1 hour'),$clock->at->modify('+1 day'),'IRR',1000,1000);
+        $request=['competition'=>$calendar,'request'=>(string)Str::uuid(),'character'=>'darya','width'=>420];
+        $this->postNative($a,'start',$ta,$request)->assertForbidden();
+        $profile=['display_name'=>'Native player','policy'=>'native-fixture-v1','accepted'=>true];
+        $this->postNative($a,'profile',$ta,$profile)->assertOk();
+        $this->postNative($b,'profile',$tb,$profile)->assertOk();
+        $this->postNative($a,'start',$tb,$request)->assertForbidden();
+        $start=$this->postNative($a,'start',$ta,$request)->assertOk()->json();
+        $this->postNative($a,'start',$ta,$request)->assertOk()->assertExactJson($start);
+        $this->postNative($a,'start',$ta,array_replace($request,['width'=>500]))->assertForbidden();
+        $foreign=$this->postNative($b,'start',$tb,$request)->assertOk()->json();
+        self::assertNotSame($start['run_id'],$foreign['run_id']);
+        $transitions=[['tick'=>0,'mask'=>1]];
+        $this->postNative($b,'complete',$tb,['run'=>$start['run_id'],'ticks'=>1,'transitions'=>$transitions])->assertForbidden();
+        $this->postNative($a,'complete',$ta,['run'=>$start['run_id'],'ticks'=>1,'transitions'=>$transitions,'score'=>99999])->assertForbidden();
+        // Locate the exact terminal tick using the existing verifier, not a mock score.
+        $low=1;$high=$verifier->rules()['maxTicks'];$result=null;$ticks=0;
+        $week=$version===\Domain\Arcade\WeeklyContent::version('dino-run')?\Domain\Arcade\WeeklyContent::index($clock->at):null;
+        while ($low<=$high) {
+            $ticks=intdiv($low+$high,2);
+            try {$result=$verifier->verify($start['seed'],420,$ticks,$transitions,$week,'darya');break;}
+            catch (\Illuminate\Validation\ValidationException $e) {
+                $message=$e->errors()['replay'][0]??'';
+                if ($message==='Replay ends before game over.') $low=$ticks+1;
+                elseif ($message==='Replay continues after game over.') $high=$ticks-1;
+                else throw $e;
+            }
+        }
+        self::assertNotNull($result);
+        $clock->at=$clock->at->modify('+'.(int)ceil($ticks/60).' seconds');
+        $complete=['run'=>$start['run_id'],'ticks'=>$ticks,'transitions'=>$transitions];
+        $expected=['run_id'=>$start['run_id'],'status'=>'verified','score'=>$result['score'],'ticks'=>$ticks,'passed'=>$result['passed']];
+        $this->postNative($a,'complete',$ta,$complete)->assertOk()->assertExactJson($expected);
+        $this->postNative($a,'complete',$ta,$complete)->assertOk()->assertExactJson($expected);
+        self::assertSame(1,DB::table('dea_native_replays')->count());
+        DB::table('dea_native_runs')->where('tenant_id',$a->tenantId->value)->where('id',$start['run_id'])->increment('score');
+        $this->postNative($a,'complete',$ta,$complete)->assertForbidden();
+        foreach (['arcade_players','arcade_runs','arcade_replays','arcade_coupons','dea_competition_scores','dea_competition_reservations'] as $table) self::assertSame(0,DB::table($table)->count(),$table);
+    }
 }
