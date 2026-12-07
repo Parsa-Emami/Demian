@@ -54,6 +54,11 @@ const chargedAttack = page => page.waitForFunction(() => {
     return game?.model?.player.attack?.move.id === 'charged' && game.referenceAnimation?.sample().id === 'charged';
 });
 
+async function driveTutorial(page) {
+    await page.evaluate(driveUsingKeyboard);
+    assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.objectives.tutorialComplete), true);
+}
+
 async function selectBossArena(page, gesture = 'click') {
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]')[gesture]();
     await selection(page).locator('[data-game-launch="boss-arena"]')[gesture]();
@@ -129,7 +134,7 @@ function driveUsingKeyboard() {
         let commandForTick = -1;
         const began = performance.now();
         function frame() {
-            if (game.model.status !== 'playing') {
+            if (!game.running || game.model.status !== 'playing') {
                 for (const name of held) key(name, false);
                 resolve(game.model.result());
                 return;
@@ -174,7 +179,7 @@ for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['
 }
 await mkdir(output, { recursive: true });
 const report = { status: 'pending', release: pack.release, physicalDeviceMeasured: false, screens: [],
-    optionalPackBytes: combatPack.bytes, previewOnly: true };
+    optionalPackBytes: combatPack.bytes, practiceOnly: true };
 let browser;
 try {
     await new Promise(ready => server.listen(0, '127.0.0.1', ready));
@@ -208,7 +213,21 @@ try {
     assert.ok(!network.some(path => path.includes('/assets/combat/') || path.includes('BossArenaGame-')));
     await selectBossArena(page);
     await screenshot(page, 'desktop-entry');
+    assert.equal(await entry(page).locator('[name="boss"]').inputValue(), 'clockwork-guardian');
+    const results = page.locator('[data-screen="results"]');
+    await entry(page).locator('[name="mode"]').selectOption('tutorial');
+    assert.equal(await entry(page).locator('[name="difficulty"]').isDisabled(), true);
+    await entry(page).locator('[data-boss-start]').click();
+    await page.locator('[data-boss-objective]').filter({ hasText: 'حرکت کن' }).waitFor();
+    await driveTutorial(page);
+    await results.waitFor({ state: 'visible' });
+    assert.match(await results.locator('[data-results-title]').textContent(), /آموزش مبارزه کامل شد/);
+    assert.equal(await results.locator('[data-results-replay]').isVisible(), false);
+    await results.locator('[data-shell-action="restart"]').click();
+    await entry(page).waitFor({ state: 'visible' });
+    await entry(page).locator('[name="mode"]').selectOption('speed');
     await start(page, 'story', 'arsal');
+    await page.locator('[data-boss-objective]').filter({ hasText: 'زمان تا پایان چالش' }).waitFor();
     await page.waitForFunction(() => window.demianGameApplication.activeGame.audio.musicNodes.length === 2);
     assert.deepEqual(await page.evaluate(() => {
         const { left, right } = window.demianGameApplication.activeGame.art;
@@ -248,8 +267,8 @@ try {
     assert.equal(finish.status, 'win');
     assert.equal(finish.phase, 3);
     await page.waitForFunction(() => window.demianGameApplication.activeGame.outro >= 6);
-    const results = page.locator('[data-screen="results"]');
     await results.waitFor({ state: 'visible' });
+    assert.match(await results.locator('[data-results-title]').textContent(), /چالش کامل شد/);
     await screenshot(page, 'desktop-victory');
     const replay = await page.evaluate(() => window.demianGameApplication.shell.resultsScreen.payload.replay);
     assert.equal(replay.character, 'arsal');
@@ -320,6 +339,7 @@ try {
     await selectBossArena(phone, 'tap');
     const downloaded = await requestWorkerFromPage(phone, 'DEMIAN_PACK_DOWNLOAD', BOSS_ARENA_ID);
     assert.equal(downloaded.games[BOSS_ARENA_ID], true);
+    await entry(phone).locator('[name="mode"]').selectOption('flawless');
     await start(phone, 'expert', 'darya', 'tap');
     const mobileArt = await combatArt(phone);
     assert.equal(mobileArt?.character, 'darya');
@@ -354,6 +374,7 @@ try {
     const loss = phone.locator('[data-screen="results"]');
     await loss.waitFor({ state: 'visible', timeout: 45000 });
     assert.equal(await phone.evaluate(() => window.demianGameApplication.activeGame.model.status), 'loss');
+    assert.match(await loss.locator('[data-results-title]').textContent(), /هدف چالش کامل نشد/);
     networkAvailable = false;
     await mobile.setOffline(true);
     await phone.reload({ waitUntil: 'domcontentloaded' });

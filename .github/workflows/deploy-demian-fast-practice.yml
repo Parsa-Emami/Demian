@@ -22,6 +22,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    env:
+      VITE_DEMIAN_COMBAT_PREVIEW: '1'
     if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     outputs:
@@ -96,6 +98,8 @@ jobs:
         run: |
           npx playwright install chromium --only-shell
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/fast-practice-browser" npm run test:helia:browser
+      - name: Boss Arena Practice browser gate
+        run: DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/boss-arena" node tools/combat/check_boss_arena.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

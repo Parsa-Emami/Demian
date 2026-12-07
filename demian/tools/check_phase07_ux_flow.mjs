@@ -4,7 +4,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { offlineGameIds } from './offline_pack_manifest.mjs';
+
 const release=resolve(process.env.DEMIAN_QA_RELEASE_DIR ?? resolve(import.meta.dirname,'../_site'));
+const gameCount=offlineGameIds(JSON.parse(await readFile(resolve(release,'build/manifest.json'),'utf8'))).length;
 const out=resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(import.meta.dirname,'../docs/phase07-ux/qa'));
 const { chromium }=await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -44,9 +47,9 @@ try{
         assert.equal(await menu.isVisible(),true);
         await menu.locator('[data-shell-action="play"]').click();
         await page.waitForFunction(()=>document.querySelector('[data-screen="game-selection"]')?.hidden===false);
-        assert.equal(await page.locator('[data-game-grid] [data-game-card]').count(),7);
-        assert.equal(await page.locator('[data-game-grid] .game-card__scene-preview img').count(),7);
-        assert.equal(await page.locator('[data-game-grid] [data-game-design-guide]').count(),7);
+        assert.equal(await page.locator('[data-game-grid] [data-game-card]').count(),gameCount);
+        assert.equal(await page.locator('[data-game-grid] .game-card__scene-preview img').count(),gameCount);
+        assert.equal(await page.locator('[data-game-grid] [data-game-design-guide]').count(),gameCount);
         assert.equal(await page.locator('[data-game-grid] [aria-disabled="true"]').count(),0);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
         await page.screenshot({path:resolve(out,`phase07-${size.width}-selection.png`),animations:'disabled'});

@@ -3,6 +3,8 @@ import briefing from '../../../game/game-design-briefing-v1.json' with { type: '
 
 // Shared read-only game-design contract. This module describes the existing
 // games; it never changes ranked physics, API requests or financial settings.
+import { BOSS_ARENA_ID, COMBAT_PREVIEW } from '../combat/CombatPreview.js';
+
 const designById = new Map(design.games.map(game => [game.id, game]));
 const guides = new Map(briefing.games.map(entry => {
     const original = designById.get(entry.id);
@@ -14,6 +16,16 @@ const guides = new Map(briefing.games.map(entry => {
         skill: original.skill,
         competitive: original.competitive,
     })];
+}));
+
+if (COMBAT_PREVIEW) guides.set(BOSS_ARENA_ID, Object.freeze({
+    goalFa: 'نگهبان کوکی را در سه مرحله از کار بینداز.',
+    tutorialFa: Object.freeze(['آموزش هدایت‌شده را انتخاب کن.', 'نشانهٔ حمله را بخوان و دفاع کن.', 'در فرصت بازیابی ضربه بزن.']),
+    controls: Object.freeze({ touchFa: 'از فلش‌ها، دکمهٔ گارد و ضربه استفاده کن.', keyboardFa: 'جهت‌ها حرکت، J ضربه و K دفاع است.' }),
+    difficultyFa: Object.freeze({ intro: 'آموزش / آسان', practice: 'استاندارد', mastery: 'حرفه‌ای' }),
+    modes: Object.freeze({ practiceFa: 'مبارزهٔ آزاد، آموزش، سرعت و بدون آسیب.', rankedFa: 'در دسترس نیست.' }),
+    retryTipFa: 'چالش سرعت یا نبرد بدون آسیب را امتحان کن.',
+    failureTipFa: 'با آموزش یا سختی آسان زمان‌بندی دفاع را تمرین کن.',
 }));
 
 export const GAME_EXPERIENCE_IDS = Object.freeze([...guides.keys()]);

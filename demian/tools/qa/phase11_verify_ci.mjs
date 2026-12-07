@@ -1,21 +1,22 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { OFFLINE_GAME_IDS } from '../offline_pack_manifest.mjs';
+import { releaseGameIds } from '../offline_pack_manifest.mjs';
 const HASH=/^[a-f0-9]{64}$/, SHA=/^[a-f0-9]{40}$/;
 const critical=['.htaccess','index.html','manifest.webmanifest','service-worker.js','offline-packs.json','offline.html'];
 /** F11-12/13: build and backend must both pass; never authorize production. */
-export function verifyPhase11Composite(report, {headSha,buildResult,backendResult}={}) {
+export function verifyPhase11Composite(report, {headSha,buildResult,backendResult,includeBossArena=false}={}) {
     if (!SHA.test(headSha ?? '') || buildResult !== 'success' || backendResult !== 'success') {
         throw Error('Exact source SHA and two GitHub job successes are required.');
     }
+    const expectedGames = releaseGameIds(includeBossArena);
     if (report?.schema !== 1 || report.phase !== 11 || report.status !== 'passed'
         || report.commitSha !== headSha
         || !/^[a-f0-9]{16}$/.test(report.pwaReleaseId ?? '')
         || !HASH.test(report.bundleFingerprintSha256 ?? '')
         || typeof report.runnerRulesVersion !== 'string' || !report.runnerRulesVersion
         || !Array.isArray(report.checkedGames)
-        || report.checkedGames.length !== OFFLINE_GAME_IDS.length
-        || !OFFLINE_GAME_IDS.every(id=>report.checkedGames.includes(id))
+        || report.checkedGames.length !== expectedGames.length
+        || !expectedGames.every(id=>report.checkedGames.includes(id))
         || report.physicalDevicesVerified !== false || report.productionHostVerified !== false
         || report.realRewardCycleVerified !== false || report.productionGoAuthorized !== false
         || report.artifactOrigin !== 'local-immutable-CI-export'
@@ -33,6 +34,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     try {
         const report=JSON.parse(readFileSync(process.argv[2], 'utf8'));
         const out=verifyPhase11Composite(report,{
+            includeBossArena:process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1',
             headSha:process.env.GITHUB_SHA,
             buildResult:process.env.DEMIAN_PHASE11_BUILD_RESULT,
             backendResult:process.env.DEMIAN_PHASE11_BACKEND_RESULT,

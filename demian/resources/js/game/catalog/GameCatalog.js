@@ -62,7 +62,7 @@ export const GAME_CATALOG = Object.freeze([
     ...(COMBAT_PREVIEW ? [Object.freeze({
         id: BOSS_ARENA_ID, title: 'BOSS ARENA', subtitle: 'نگهبان کوکی',
         cover: BOSS_ARENA_ART.background,
-        description: 'با خواندن نشانهٔ ضربه‌ها و زمان‌بندی دفاع، نگهبان سه‌مرحله‌ای کارگاه قهوه را شکست بده.',
+        description: 'مبارزه با نگهبان کوکی را یاد بگیر و چالش‌های سرعت و بدون آسیب را امتحان کن.',
         icon: '◈', status: 'preview', available: true, orientation: 'any', accent: 'copper',
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,
     })] : []),
