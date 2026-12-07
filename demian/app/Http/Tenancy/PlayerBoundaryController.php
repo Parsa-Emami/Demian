@@ -38,7 +38,7 @@ final readonly class PlayerBoundaryController
                 $result=match($operation){'check-in'=>$this->players->checkIn($host,$token,$body[$key]),'leaderboard'=>$this->players->leaderboard($host,$token,$body[$key])};
             }
             return response()->json($result,200,$headers);
-        } catch (\DomainException|\InvalidArgumentException|\ValueError|\JsonException|\Illuminate\Database\QueryException) {
+        } catch (\DomainException|\InvalidArgumentException|\ValueError|\JsonException|\Illuminate\Database\QueryException|\Domain\Tenancy\TenantConcurrencyConflict) {
             return response()->json(['message'=>'Player resource unavailable.'],403,$headers);
         }
     }
