@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-return ['fixture_enabled'=>false,'plans_fixture_enabled'=>false];
+return ['fixture_enabled'=>false,'plans_fixture_enabled'=>false,'entitlements_fixture_enabled'=>false];
