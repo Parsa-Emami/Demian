@@ -32,16 +32,17 @@ def signature(row):
     return {field: row.get(field) for field in FIELDS}
 
 
-def affected(current, previous, paths, policy):
+def affected(current, previous, paths, policy, installed_directories):
     targets = {slug for slug, row in current.items()
                if slug not in previous or signature(row) != signature(previous[slug])
                or signature(row) != policy['legacyRegistry'].get(slug)}
+    installed = current.keys() | set(policy.get('practiceCandidates', ())) | installed_directories
     for path in paths:
         if not path.startswith(ASSETS):
             continue
         parts = path[len(ASSETS):].split('/')
         slug = parts[0]
-        if len(parts) < 2 or not SLUG.fullmatch(slug):
+        if len(parts) < 2 or not SLUG.fullmatch(slug) or slug not in installed:
             continue
         # Archived source files are not activated runtime assets.
         name = parts[-1]
@@ -152,7 +153,8 @@ def main():
     current = registrations(read_json(MOTION_PATH))
     previous = registrations(json.loads(git('show', f'{args.base}:demian/resources/game/character-motion.json')))
     paths = git('diff', '--name-only', '-z', args.base, 'HEAD', '--').decode().split('\0')
-    targets = affected(current, previous, paths, policy)
+    installed_directories = {path.name for path in (ROOT.parent / ASSETS).iterdir() if path.is_dir()}
+    targets = affected(current, previous, paths, policy, installed_directories)
     for slug in sorted(targets):
         validate(ROOT, slug, current.get(slug), policy, contract)
     print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
