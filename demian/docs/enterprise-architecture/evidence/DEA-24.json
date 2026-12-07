@@ -14,7 +14,7 @@
     "cumulativeDea22AttemptWindow": true
   },
   "tests": {
-    "repositoryCI": "pending",
+    "repositoryCI": "PASS on 9fa2b0f9f9e00846882376dc4d8a6ec69d0132c5",
     "independentReview": "pending",
     "operationalAcceptance": "pending",
     "browserAcceptance": "CI pending",
@@ -26,5 +26,19 @@
     "Earlier phases not accepted or merged"
   ],
   "productionAuthorized": false,
-  "tenantOnboardingAuthorized": false
+  "tenantOnboardingAuthorized": false,
+  "exactHeadTechnicalAcceptance": {
+    "sourceSha": "9fa2b0f9f9e00846882376dc4d8a6ec69d0132c5",
+    "workflowRun": 47795926395,
+    "workflowUrl": "https://github.com/Parsa-Emami/Demian/actions/runs/47795926395",
+    "conclusion": "success",
+    "jobs": {
+      "sqlite": "success",
+      "mysql": "success",
+      "php84": "success"
+    },
+    "chromium": "success",
+    "configurationContention": "success",
+    "scope": "stacked exact-head backend acceptance only; independent review and main merge not inferred"
+  }
 }
