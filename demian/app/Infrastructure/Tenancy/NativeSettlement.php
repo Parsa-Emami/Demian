@@ -30,17 +30,18 @@ final readonly class NativeSettlement
     }
     private function hash(array $v): string {return hash('sha256',json_encode($this->canonical($v),JSON_THROW_ON_ERROR));}
     private function uuid(string $v): void {if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$v)) throw new ContextDenied();}
-    private function staff(string $host,#[SensitiveParameter] string $token,StaffRole $role,callable $fn): mixed
+    private function staff(string $host,#[SensitiveParameter] string $token,StaffRole $role,callable $fn,bool $competitionMutation=false): mixed
     {
         $this->gate();
-        return DB::transaction(function() use ($host,$token,$role,$fn) {
-            $a=$this->sessions->authenticate($host,$token);
+        $guarded=function(ResolvedTenant $a) use ($role,$fn) {
             if ($a->role!==$role) throw new ContextDenied();
             $t=DB::table('dea_tenants')->where('id',$a->tenantId->value)->where('state','active')->lockForUpdate()->first();
             if (!$t || (int)$t->revision!==$a->tenantRevision || DB::table('dea_legacy_migrations')->where('tenant_id',$t->id)->exists()) throw new ContextDenied();
             LegacyHostBoundary::permitProvisioning($a->host);
             return $fn($a);
-        },3);
+        };
+        if ($competitionMutation && config('demian-subscriptions.entitlements_fixture_enabled')===true) return app(DatabaseFeatureEntitlements::class)->protect($host,$token,\Domain\Tenancy\Subscription\FeatureEntitlement::CompetitionManage,$guarded);
+        return DB::transaction(fn()=>$guarded($this->sessions->authenticate($host,$token)),3);
     }
     private function audit(ResolvedTenant $a,string $permission,string $id,int $revision): void
     {
@@ -131,7 +132,7 @@ final readonly class NativeSettlement
             $this->audit($a,'native.competition.finalize',$competition,$a->tenantRevision);
             $c->state='sealed';$c->sealed_at=$at;$c->seal_digest=$seal['seal_digest'];
             return $this->checkSeal($c,(object)$seal);
-        });
+        },true);
     }
     private function checkSeal(object $c,object $s): array
     {
