@@ -24,13 +24,14 @@ final readonly class DatabaseTenantCompetitions
     private function authorized(string $host,#[SensitiveParameter] string $token,callable $operation): mixed
     {
         if (!app()->environment('testing') || config('demian-coupons.dea23_fixture_enabled')!==true) throw new ContextDenied();
-        return DB::transaction(function () use ($host,$token,$operation): mixed {
-            $actor=$this->sessions->authenticate($host,$token);
+        $guarded=function (ResolvedTenant $actor) use ($operation): mixed {
             if ($actor->branchId!==null || !in_array($actor->role,[StaffRole::OrganizationOwner,StaffRole::OrganizationAdmin],true)) throw new ContextDenied();
             $tenant=DB::table('dea_tenants')->where('id',$actor->tenantId->value)->where('state','active')->lockForUpdate()->first();
             if (!$tenant || (int)$tenant->revision!==$actor->tenantRevision || DB::table('dea_legacy_migrations')->where('tenant_id',$actor->tenantId->value)->exists()) throw new ContextDenied();
             return $operation($actor);
-        },3);
+        };
+        if (config('demian-subscriptions.entitlements_fixture_enabled')===true) return app(DatabaseFeatureEntitlements::class)->protect($host,$token,\Domain\Tenancy\Subscription\FeatureEntitlement::CompetitionManage,$guarded);
+        return DB::transaction(fn()=>$guarded($this->sessions->authenticate($host,$token)),3);
     }
 
     private function audit(ResolvedTenant $actor,string $action,string $id): void
