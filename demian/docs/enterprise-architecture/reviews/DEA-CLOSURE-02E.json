@@ -5,12 +5,12 @@
     {
       "id": "02E-R01",
       "status": "open",
-      "description": "02D acceptance and ancestry reconciliation"
+      "description": "02D restore acceptance and ancestry reconciliation"
     },
     {
       "id": "02E-R02",
       "status": "open",
-      "description": "Native adapter not injected into live game shell"
+      "description": "Native visual shell bootstrap and full gameplay UI acceptance"
     },
     {
       "id": "02E-R03",
@@ -20,7 +20,7 @@
     {
       "id": "02E-R04",
       "status": "open",
-      "description": "Actual delivery and QR scan"
+      "description": "Actual credential delivery, QR issuance/table launch and physical scan"
     },
     {
       "id": "02E-R05",
@@ -31,6 +31,11 @@
       "id": "02E-R06",
       "status": "open",
       "description": "Production/mobile/PWA and independent review"
+    },
+    {
+      "id": "02E-R07",
+      "status": "open",
+      "description": "Run exact-head new browser-to-database and client tests; inspect adapter injection and QR camera behavior independently."
     }
   ],
   "productionAuthorized": false
