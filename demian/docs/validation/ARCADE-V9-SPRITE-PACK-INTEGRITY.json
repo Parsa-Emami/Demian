@@ -9,8 +9,6 @@
     "mojtaba",
     "parsa",
     "setayesh",
-    "sorkhi",
-    "taher-db",
     "uzudi"
   ],
   "required_variants": [
@@ -399,102 +397,6 @@
           "frame_count": 448,
           "atlas_meta_image": "setayesh-spritesheet-v9-mobile.png",
           "expected_image": "setayesh-spritesheet-v9-mobile.png",
-          "valid": true
-        }
-      },
-      "valid": true
-    },
-    {
-      "slug": "sorkhi",
-      "runtime_pack_version": 9,
-      "reference": {
-        "path": "public/assets/characters/sorkhi/sorkhi-character-sheet-reference-v9.jpg",
-        "exists": true,
-        "bytes": 359658
-      },
-      "variants": {
-        "compact": {
-          "spritesheet": "public/assets/characters/sorkhi/sorkhi-spritesheet-v9-compact.png",
-          "spritesheet_exists": true,
-          "spritesheet_bytes": 2076471,
-          "atlas": "public/assets/characters/sorkhi/sorkhi-atlas-v9-compact.json",
-          "atlas_exists": true,
-          "atlas_parsed": true,
-          "frame_count": 448,
-          "atlas_meta_image": "sorkhi-spritesheet-v9-compact.png",
-          "expected_image": "sorkhi-spritesheet-v9-compact.png",
-          "valid": true
-        },
-        "desktop": {
-          "spritesheet": "public/assets/characters/sorkhi/sorkhi-spritesheet-v9-desktop.png",
-          "spritesheet_exists": true,
-          "spritesheet_bytes": 6773020,
-          "atlas": "public/assets/characters/sorkhi/sorkhi-atlas-v9-desktop.json",
-          "atlas_exists": true,
-          "atlas_parsed": true,
-          "frame_count": 448,
-          "atlas_meta_image": "sorkhi-spritesheet-v9-desktop.png",
-          "expected_image": "sorkhi-spritesheet-v9-desktop.png",
-          "valid": true
-        },
-        "mobile": {
-          "spritesheet": "public/assets/characters/sorkhi/sorkhi-spritesheet-v9-mobile.png",
-          "spritesheet_exists": true,
-          "spritesheet_bytes": 4293705,
-          "atlas": "public/assets/characters/sorkhi/sorkhi-atlas-v9-mobile.json",
-          "atlas_exists": true,
-          "atlas_parsed": true,
-          "frame_count": 448,
-          "atlas_meta_image": "sorkhi-spritesheet-v9-mobile.png",
-          "expected_image": "sorkhi-spritesheet-v9-mobile.png",
-          "valid": true
-        }
-      },
-      "valid": true
-    },
-    {
-      "slug": "taher-db",
-      "runtime_pack_version": 9,
-      "reference": {
-        "path": "public/assets/characters/taher-db/taher-db-character-sheet-reference-v9.jpg",
-        "exists": true,
-        "bytes": 429667
-      },
-      "variants": {
-        "compact": {
-          "spritesheet": "public/assets/characters/taher-db/taher-db-spritesheet-v9-compact.png",
-          "spritesheet_exists": true,
-          "spritesheet_bytes": 2357509,
-          "atlas": "public/assets/characters/taher-db/taher-db-atlas-v9-compact.json",
-          "atlas_exists": true,
-          "atlas_parsed": true,
-          "frame_count": 448,
-          "atlas_meta_image": "taher-db-spritesheet-v9-compact.png",
-          "expected_image": "taher-db-spritesheet-v9-compact.png",
-          "valid": true
-        },
-        "desktop": {
-          "spritesheet": "public/assets/characters/taher-db/taher-db-spritesheet-v9-desktop.png",
-          "spritesheet_exists": true,
-          "spritesheet_bytes": 8124200,
-          "atlas": "public/assets/characters/taher-db/taher-db-atlas-v9-desktop.json",
-          "atlas_exists": true,
-          "atlas_parsed": true,
-          "frame_count": 448,
-          "atlas_meta_image": "taher-db-spritesheet-v9-desktop.png",
-          "expected_image": "taher-db-spritesheet-v9-desktop.png",
-          "valid": true
-        },
-        "mobile": {
-          "spritesheet": "public/assets/characters/taher-db/taher-db-spritesheet-v9-mobile.png",
-          "spritesheet_exists": true,
-          "spritesheet_bytes": 5002202,
-          "atlas": "public/assets/characters/taher-db/taher-db-atlas-v9-mobile.json",
-          "atlas_exists": true,
-          "atlas_parsed": true,
-          "frame_count": 448,
-          "atlas_meta_image": "taher-db-spritesheet-v9-mobile.png",
-          "expected_image": "taher-db-spritesheet-v9-mobile.png",
           "valid": true
         }
       },

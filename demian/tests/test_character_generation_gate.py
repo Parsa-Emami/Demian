@@ -11,15 +11,20 @@ class CharacterGenerationGateTest(unittest.TestCase):
         self.policy = {'legacyRegistry': {'legacy': signature(self.old)}, 'reference': {},
                        'requiredAcceptance': ['androidPhysical']}
     def test_unchanged_legacy_is_not_certified(self):
-        self.assertEqual(affected({'legacy': self.old}, {'legacy': self.old}, ['README.md'], self.policy), set())
+        self.assertEqual(affected({'legacy': self.old}, {'legacy': self.old}, ['README.md'], self.policy, set()), set())
     def test_new_and_rebuilt_registrations(self):
         new = {'slug': 'new', 'packVersion': 16}
-        self.assertEqual(affected({'legacy': self.old, 'new': new}, {'legacy': self.old}, [], self.policy), {'new'})
+        self.assertEqual(affected({'legacy': self.old, 'new': new}, {'legacy': self.old}, [], self.policy, set()), {'new'})
         changed = {**self.old, 'packVersion': 16}
-        self.assertEqual(affected({'legacy': changed}, {'legacy': self.old}, [], self.policy), {'legacy'})
+        self.assertEqual(affected({'legacy': changed}, {'legacy': self.old}, [], self.policy, set()), {'legacy'})
     def test_asset_change_requires_migration(self):
         self.assertEqual(affected({'legacy': self.old}, {'legacy': self.old},
-            ['demian/public/assets/characters/legacy/legacy-atlas-v14-mobile.json'], self.policy), {'legacy'})
+            ['demian/public/assets/characters/legacy/legacy-atlas-v14-mobile.json'], self.policy, set()), {'legacy'})
+    def test_fully_removed_packs_do_not_require_a_live_seal(self):
+        path = 'demian/public/assets/characters/legacy/legacy-atlas-v14-mobile.json'
+        self.assertEqual(affected({}, {'legacy': self.old}, [path], self.policy, set()), set())
+        self.assertEqual(affected({}, {'legacy': self.old}, [path], self.policy, {'legacy'}), {'legacy'})
+
     def test_no_approval_without_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):

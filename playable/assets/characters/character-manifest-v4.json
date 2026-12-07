@@ -128,20 +128,6 @@
       "motion_accessories": []
     },
     {
-      "slug": "hannaneh",
-      "display_name": "HANNANEH / حنانه",
-      "pack_version": 16,
-      "production_status": "candidate",
-      "is_default_active": false,
-      "locomotion_style": "ground-runner",
-      "motion_family": "female-base-v1",
-      "motion_accessories": [],
-      "has_shipped_assets": true,
-      "animation_contract": "playable-human-animation-v1",
-      "art_revision": "16.7",
-      "manifest": "hannaneh/manifests/character_manifest_v4-v16.json"
-    },
-    {
       "slug": "zohre",
       "display_name": "ZOHRE / زهره",
       "production_status": "gold_standard_production",
@@ -328,30 +314,6 @@
       "motion_accessories": []
     },
     {
-      "slug": "taher-db",
-      "display_name": "TAHER DB / طاهر DB",
-      "production_status": "gold_standard_production",
-      "is_default_active": false,
-      "pack_version": 14,
-      "locomotion_style": "ground-runner",
-      "manifest": "taher-db/manifests/character_manifest_v4.json",
-      "has_shipped_assets": true,
-      "motion_family": "male-base-v1",
-      "motion_accessories": []
-    },
-    {
-      "slug": "sorkhi",
-      "display_name": "SORKHI / سرخی",
-      "production_status": "gold_standard_production",
-      "is_default_active": false,
-      "pack_version": 14,
-      "locomotion_style": "ground-runner",
-      "manifest": "sorkhi/manifests/character_manifest_v4.json",
-      "has_shipped_assets": true,
-      "motion_family": "male-base-v1",
-      "motion_accessories": []
-    },
-    {
       "slug": "yalda",
       "display_name": "YALDA / یلدا",
       "production_status": "gold_standard_production",
@@ -374,23 +336,11 @@
       "has_shipped_assets": true,
       "motion_family": "male-base-v1",
       "motion_accessories": []
-    },
-    {
-      "slug": "mahyar",
-      "display_name": "MAHYAR / مهیار",
-      "production_status": "gold_standard_production",
-      "is_default_active": false,
-      "pack_version": 14,
-      "locomotion_style": "ground-runner",
-      "manifest": "mahyar/manifests/character_manifest_v4.json",
-      "has_shipped_assets": true,
-      "motion_family": "male-base-v1",
-      "motion_accessories": []
     }
   ],
   "master_motion": {
     "version": "master-motion-v1",
-    "source_sha256": "1cb8947ca873a0513a5dd6a4388b33a686f89d73403974db64c0e6fb65257672",
+    "source_sha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04",
     "url": "assets/characters/master-motion-v1.json"
   }
 }

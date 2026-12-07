@@ -115,6 +115,21 @@ test('retained hashes allow an old game to load and reject a corrupt archive', t
         release: third, archive, releaseId: 'cccccccccccccccc',
     }), /corrupt previous-release chunk/);
 });
+test('a new compatibility epoch does not publish outdated chunks', t => {
+    const folder = mkdtempSync(join(tmpdir(), 'demian-compat-epoch-'));
+    t.after(() => rmSync(folder, { recursive: true, force: true }));
+    const oldRelease = join(folder, 'old');
+    const release = join(folder, 'new');
+    for (const path of [oldRelease, release]) mkdirSync(join(path, 'build/assets'), { recursive: true });
+    writeFileSync(join(oldRelease, 'build/assets/old.js'), 'export const old = true;');
+    mergeCompatibleAssets({ release: oldRelease, releaseId: 'aaaaaaaaaaaaaaaa' });
+    writeFileSync(join(release, 'build/assets/new.js'), 'export const fresh = true;');
+    mergeCompatibleAssets({ release, archive: join(oldRelease, 'build'),
+        releaseId: 'bbbbbbbbbbbbbbbb', requireArchive: true, epoch: 1 });
+    assert.equal(validateCompatibleAssets(release).generations, 1);
+    assert.equal(existsSync(join(release, 'build/assets/old.js')), false);
+});
+
 test('only the six most recent code generations are carried to the next release', t => {
     const folder = mkdtempSync(join(tmpdir(), 'demian-compat-window-'));
     t.after(() => rmSync(folder, { recursive: true, force: true }));

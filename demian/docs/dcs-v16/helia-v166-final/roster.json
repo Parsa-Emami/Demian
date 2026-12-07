@@ -78,15 +78,6 @@
       "migrated": false
     },
     {
-      "slug": "hannaneh",
-      "installedPack": 16,
-      "installedArtRevision": "16.1",
-      "existingChannel": "practice",
-      "practiceRevision": "16.1",
-      "proposedContractStatus": "NOT_TESTED",
-      "migrated": false
-    },
-    {
       "slug": "zohre",
       "installedPack": 16,
       "installedArtRevision": "16",
@@ -199,22 +190,6 @@
       "migrated": false
     },
     {
-      "slug": "taher-db",
-      "installedPack": 14,
-      "installedArtRevision": "14",
-      "existingChannel": "builtin",
-      "proposedContractStatus": "NOT_TESTED",
-      "migrated": false
-    },
-    {
-      "slug": "sorkhi",
-      "installedPack": 14,
-      "installedArtRevision": "14",
-      "existingChannel": "builtin",
-      "proposedContractStatus": "NOT_TESTED",
-      "migrated": false
-    },
-    {
       "slug": "yalda",
       "installedPack": 14,
       "installedArtRevision": "14",
@@ -224,14 +199,6 @@
     },
     {
       "slug": "mori",
-      "installedPack": 14,
-      "installedArtRevision": "14",
-      "existingChannel": "builtin",
-      "proposedContractStatus": "NOT_TESTED",
-      "migrated": false
-    },
-    {
-      "slug": "mahyar",
       "installedPack": 14,
       "installedArtRevision": "14",
       "existingChannel": "builtin",

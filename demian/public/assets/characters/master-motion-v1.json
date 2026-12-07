@@ -356,26 +356,6 @@
       "identityContract": "assets/characters/hossein/manifests/hossein_identity_contract.json"
     },
     {
-      "slug": "taher-db",
-      "displayName": "TAHER DB / طاهر DB",
-      "family": "male-base-v1",
-      "packVersion": 14,
-      "defaultActive": false,
-      "skin": "taher-db",
-      "accessories": [],
-      "identityContract": "assets/characters/taher-db/manifests/taher-db_identity_contract.json"
-    },
-    {
-      "slug": "sorkhi",
-      "displayName": "SORKHI / سرخی",
-      "family": "male-base-v1",
-      "packVersion": 14,
-      "defaultActive": false,
-      "skin": "sorkhi",
-      "accessories": [],
-      "identityContract": "assets/characters/sorkhi/manifests/sorkhi_identity_contract.json"
-    },
-    {
       "slug": "yalda",
       "displayName": "YALDA / یلدا",
       "family": "female-base-v1",
@@ -394,17 +374,7 @@
       "skin": "mori",
       "accessories": [],
       "identityContract": "assets/characters/mori/manifests/mori_identity_contract.json"
-    },
-    {
-      "slug": "mahyar",
-      "displayName": "MAHYAR / مهیار",
-      "family": "male-base-v1",
-      "packVersion": 14,
-      "defaultActive": false,
-      "skin": "mahyar",
-      "accessories": [],
-      "identityContract": "assets/characters/mahyar/manifests/mahyar_identity_contract.json"
     }
   ],
-  "sourceSha256": "1cb8947ca873a0513a5dd6a4388b33a686f89d73403974db64c0e6fb65257672"
+  "sourceSha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04"
 }

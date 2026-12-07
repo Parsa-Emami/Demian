@@ -29,7 +29,7 @@
 
 ۱۱ تصویری که برای کاراکترها ارسال شده‌اند، با SHA-256 با فایل‌های `*-character-sheet-reference-v9.jpg` موجود داخل پروژه **byte-for-byte یکسان** هستند. بنابراین برای حفظ دقیق جزئیات، تصویرها دوباره تولید یا بازطراحی نشده‌اند؛ Runtime برای این ۱۱ شخصیت مستقیماً روی Pack v9 تنظیم شده است:
 
-`amirreza`, `arsal`, `darya`, `hossein`, `iman`, `mojtaba`, `parsa`, `setayesh`, `sorkhi`, `taher-db`, `uzudi`.
+`amirreza`, `arsal`, `darya`, `hossein`, `iman`, `mojtaba`, `parsa`, `setayesh`, `uzudi`.
 
 دو کاراکتر Built-in دیگر (`tiam`, `ronak`) همچنان از Pack استاندارد v6 پروژه استفاده می‌کنند. در نتیجه ۱۳ کاراکتر Built-in در Roster قابل انتخاب‌اند و ۱۱ شخصیت ارسال‌شده با همان Asset Pack v9 اجرا می‌شوند.
 

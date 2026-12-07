@@ -105,6 +105,7 @@ class CharacterAssetService
             : 'mobile';
 
         $character = Character::findOrFail($characterId);
+        abort_if($character->is_builtin && $this->identity->characterEntry($character->slug) === null, 404);
         $packVersion = $character->is_builtin ? $this->packVersion($character) : 0;
 
         // Include the shipped pack version so a reference rebuild cannot reuse
@@ -184,9 +185,7 @@ class CharacterAssetService
             'hossein',
             'iman',
             'mojtaba',
-            'parsa',
-            'sorkhi',
-            'taher-db' => 9,
+            'parsa' => 9,
             default => null,
         };
 

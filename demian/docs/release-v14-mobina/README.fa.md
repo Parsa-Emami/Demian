@@ -28,4 +28,4 @@ npm run build:static
 
 اندازه‌های موبایل با Chromium بدون رابط و رندر نرم‌افزاری شبیه‌سازی شدند. پذیرش Android و iPhone فیزیکی در [Issue #117](https://github.com/Parsa-Emami/Demian/issues/117) دنبال می‌شود.
 
-[چیدمان انتخاب کاراکتر روی موبایل](selection-390.webp) · [حالت میو در Open World](meow-390.webp)
+[حالت میو در Open World](meow-390.webp)

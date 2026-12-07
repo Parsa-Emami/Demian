@@ -1,5 +1,5 @@
 {
-  "description": "Integrity proof that the 11 supplied character-sheet JPGs are byte-for-byte identical to the project v9 reference assets used by the arcade roster.",
+  "description": "Integrity proof that the 9 supplied character-sheet JPGs are byte-for-byte identical to the project v9 reference assets used by the arcade roster.",
   "algorithm": "SHA-256",
   "all_exact_matches": true,
   "characters": [
@@ -48,22 +48,6 @@
       "project_reference": "public/assets/characters/iman/iman-character-sheet-reference-v9.jpg",
       "uploaded_sha256": "ef6be87a0ddb96b29ea5872244dcab7cb619876e6560354ea2622b9ecf816c91",
       "project_sha256": "ef6be87a0ddb96b29ea5872244dcab7cb619876e6560354ea2622b9ecf816c91",
-      "exact_match": true,
-      "runtime_pack_version": 9
-    },
-    {
-      "slug": "taher-db",
-      "project_reference": "public/assets/characters/taher-db/taher-db-character-sheet-reference-v9.jpg",
-      "uploaded_sha256": "e424480ff9e09fe130e8e75650ea700385204397b7a31127bd6f1ed108bdd69a",
-      "project_sha256": "e424480ff9e09fe130e8e75650ea700385204397b7a31127bd6f1ed108bdd69a",
-      "exact_match": true,
-      "runtime_pack_version": 9
-    },
-    {
-      "slug": "sorkhi",
-      "project_reference": "public/assets/characters/sorkhi/sorkhi-character-sheet-reference-v9.jpg",
-      "uploaded_sha256": "771d08215f30a5cbf32b4cce4b6a2176019fcd9641820566865fe85bc3674310",
-      "project_sha256": "771d08215f30a5cbf32b4cce4b6a2176019fcd9641820566865fe85bc3674310",
       "exact_match": true,
       "runtime_pack_version": 9
     },

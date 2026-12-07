@@ -1,6 +1,5 @@
 import { MOTION_CHARACTERS } from '../motion/MasterMotionLibrary.js';
 import playableHumanAnimation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
-import { HANNANEH_PRACTICE, isHannanehPractice } from './HannanehPractice.js';
 /**
  * Character Core V4 — manifest-driven roster registry.
  *
@@ -72,16 +71,14 @@ const PRODUCTION_ROSTER = Object.freeze([
     ...LEGACY_CHARACTER_SLUGS,
 ]);
 
-export function characterRosterSlugs(hannanehPreview = isHannanehPractice()) {
-    if (!hannanehPreview) return PRODUCTION_ROSTER;
-    return Object.freeze(PRODUCTION_ROSTER.flatMap(slug => slug === HANNANEH_PRACTICE.rosterAfter
-        ? [slug, HANNANEH_PRACTICE.slug] : [slug]));
+export function characterRosterSlugs() {
+    return PRODUCTION_ROSTER;
 }
 
-export const ALL_MANIFEST_SLUGS = characterRosterSlugs();
+export const ALL_MANIFEST_SLUGS = PRODUCTION_ROSTER;
 
 export const BUILTIN_CHARACTER_LABELS = Object.freeze(Object.fromEntries(
-    [...EMBEDDED_ROSTER_SNAPSHOT.characters, HANNANEH_PRACTICE].map(entry => [entry.slug, entry.displayName])
+    EMBEDDED_ROSTER_SNAPSHOT.characters.map(entry => [entry.slug, entry.displayName])
 ));
 
 /** The slug that should be treated as the default/active character absent any other signal. */
@@ -91,7 +88,6 @@ export const DEFAULT_ACTIVE_SLUG = EMBEDDED_ROSTER_SNAPSHOT.characters.find((c) 
 
 export function characterManifestEntry(slug) {
     const normalized = String(slug ?? '').trim().toLowerCase();
-    if (normalized === HANNANEH_PRACTICE.slug) return HANNANEH_PRACTICE;
     const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
     if (normalized === 'helia' && isHeliaFinalPreview()) {
         return { ...entry, animationContract: playableHumanAnimation.id, artRevision: HELIA_FINAL_PREVIEW };
@@ -129,10 +125,9 @@ export async function loadRosterManifest(baseUrl = globalThis.document?.baseURI)
         if (!response.ok) throw new Error(`Character manifest request failed (${response.status}).`);
         const json = await response.json();
         if (!Array.isArray(json?.characters)) throw new Error('Character manifest is missing "characters".');
-        return json;
+        return { ...json, characters: json.characters.filter(entry => PRODUCTION_ROSTER.includes(entry?.slug)) };
     } catch {
-        if (!isHannanehPractice()) return EMBEDDED_ROSTER_SNAPSHOT;
-        return { ...EMBEDDED_ROSTER_SNAPSHOT, characters: ALL_MANIFEST_SLUGS.map(characterManifestEntry) };
+        return EMBEDDED_ROSTER_SNAPSHOT;
     } finally {
         globalThis.clearTimeout(timeout);
     }

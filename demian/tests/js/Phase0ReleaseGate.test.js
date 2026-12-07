@@ -24,7 +24,7 @@ test('Phase 0: the seven published games are unique, playable and reflected by t
     assert.deepEqual(new Set(Object.keys(GAME_DEFINITIONS)), new Set(GAME_CATALOG.map(game => game.id)));
     assert.deepEqual(characterManifest.characters.map(item => item.slug), BUILTIN_CHARACTER_SLUGS);
     assert.deepEqual(motionContract.characters.map(item => item.slug), BUILTIN_CHARACTER_SLUGS);
-    assert.equal(BUILTIN_CHARACTER_SLUGS.length, 27, 'Roster changes require art/source review.');
+    assert.equal(BUILTIN_CHARACTER_SLUGS.length, 24, 'Roster changes require art/source review.');
     assert.match(readmeFa, /۷ بازی/);
     assert.match(readmeEn, /seven games/);
     for (const game of GAME_CATALOG) assert.ok(readmeEn.toLocaleLowerCase('en-US').includes(game.title.toLocaleLowerCase('en-US')), `README missing ${game.title}`);
@@ -86,13 +86,11 @@ test('Phase 0: opt-in fast Pages is Practice-only and preserves exact-build gate
     for (const check of ['python tests/test_character_generation_gate.py', 'python tools/enforce_character_generation.py',
         'npm run test:ci', 'npm run validate:motion', 'npm run build:static -- --helia-v16-6-preview',
         'npm run validate:static-assets', 'npm run validate:build', 'check_lazy_pwa_manifest.mjs',
-        'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser',
-        'npm run test:hannaneh:browser']) {
+        'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser']) {
         assert.ok(fast.includes(check), 'Missing Practice gate: ' + check);
     }
     for (const gate of ['Verify release still targets the current main SHA', 'actions/deploy-pages@v4',
         'release-version.json?verify=', 'offline-packs.json?verify=', 'service-worker.js?verify=',
-        'assets/characters/hannaneh/dino-run-v16/atlas.json?verify=',
         'Record real commit-to-public latency']) assert.ok(deploy.includes(gate), 'Missing exact publication gate: ' + gate);
     for (const flow of [fast, workflow]) assert.match(flow, /group: demian-pages-publication/);
     assert.doesNotMatch(deploy, /continue-on-error:\s*true|if:\s*\$\{\{\s*always\(\)/);

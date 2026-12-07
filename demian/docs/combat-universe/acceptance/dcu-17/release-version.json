@@ -100,8 +100,7 @@
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6",
-    "hannaneh": "16.1"
+    "helia": "16.6"
   },
   "buildTimestamp": "2026-12-05T07:36:08+03:30"
 }

@@ -50,7 +50,8 @@ function validateGeneration(generation) {
 }
 function readArchive(path) {
     const data = JSON.parse(readFileSync(path, 'utf8'));
-    if (data.schema !== 1 || !Array.isArray(data.generations)
+    if (data.schema !== 1 || !Number.isSafeInteger(data.epoch ?? 0) || (data.epoch ?? 0) < 0
+        || !Array.isArray(data.generations)
         || data.generations.length > MAX_COMPAT_GENERATIONS) {
         throw Error('Invalid compatibility archive schema');
     }
@@ -65,7 +66,7 @@ function readArchive(path) {
     return data;
 }
 
-export function mergeCompatibleAssets({ release, archive = null, releaseId, requireArchive = false } = {}) {
+export function mergeCompatibleAssets({ release, archive = null, releaseId, requireArchive = false, epoch = 0 } = {}) {
     if (!ID.test(releaseId ?? '')) throw Error('Invalid release ID');
     const build = resolve(release, 'build');
     const current = { id: releaseId, assets: inventory(build) };
@@ -73,7 +74,8 @@ export function mergeCompatibleAssets({ release, archive = null, releaseId, requ
     const hasArchive = archiveRoot && existsSync(join(archiveRoot, 'compat.json'));
     if (requireArchive && !hasArchive) throw Error('Previous hashed chunks are required for this release');
     const previous = hasArchive ? readArchive(join(archiveRoot, 'compat.json')) : { generations: [] };
-    const generations = [current, ...previous.generations.filter(g => g.id !== releaseId)
+    const compatible = (previous.epoch ?? 0) === epoch ? previous.generations : [];
+    const generations = [current, ...compatible.filter(g => g.id !== releaseId)
         .slice(0, MAX_COMPAT_GENERATIONS - 1)];
     if (generations.reduce((sum, g) => sum + validateGeneration(g), 0) > MAX_COMPAT_BYTES) {
         throw Error('Compatibility history exceeds 64 MiB, aborting publish');
@@ -96,7 +98,7 @@ export function mergeCompatibleAssets({ release, archive = null, releaseId, requ
             }
         }
     }
-    const result = { schema: 1, generations };
+    const result = { schema: 1, epoch, generations };
     writeFileSync(join(build, 'compat.json'), JSON.stringify(result, null, 2) + '\n');
     return { generations: generations.length, currentAssets: current.assets.length,
         retainedAssets: [...new Set(generations.slice(1).flatMap(g => g.assets.map(a => a.path)))].length };

@@ -440,38 +440,6 @@
         "sideView": 0.70139
       }
     },
-    "taher-db": {
-      "family": "male-base-v1",
-      "landmarks": [
-        111,
-        99,
-        124,
-        79,
-        53,
-        151
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70139,
-        "sideView": 0.69444
-      }
-    },
-    "sorkhi": {
-      "family": "male-base-v1",
-      "landmarks": [
-        113,
-        93,
-        116,
-        79,
-        45,
-        148
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.73264,
-        "sideView": 0.69444
-      }
-    },
     "yalda": {
       "family": "female-base-v1",
       "landmarks": [
@@ -502,22 +470,6 @@
       "standingHeightRatios": {
         "world": 0.70833,
         "sideView": 0.70833
-      }
-    },
-    "mahyar": {
-      "family": "male-base-v1",
-      "landmarks": [
-        111,
-        90,
-        111,
-        85,
-        53,
-        139
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70833,
-        "sideView": 0.70486
       }
     }
   },
