@@ -132,4 +132,17 @@ final readonly class DatabaseTenantAdministration implements TenantAdministratio
             $s=$replacement->snapshot();$this->audit($actor,Permission::MembershipTransition,$s->id->value,$s->revision);return $s;
         });
     }
+
+    /** Revoke existing grants for one manageable active membership, without disabling sign-in. */
+    public function revokeMembershipSessions(string $host,#[SensitiveParameter] string $token,MembershipId $id,int $expectedRevision): int
+    {
+        return $this->authorized($host,$token,function (ResolvedTenant $actor,Tenant $tenant) use ($id,$expectedRevision): int {
+            $s=$this->scopedMember($actor,$tenant,$id)->snapshot();
+            $this->policy->membership($actor,$s,Permission::MembershipTransition);
+            if ($s->role===StaffRole::OrganizationOwner || $s->state!==MembershipState::Active || $s->revision!==$expectedRevision) throw new ContextDenied();
+            $count=DB::table('dea_staff_sessions')->where('tenant_id',$s->tenantId->value)->where('membership_id',$s->id->value)->where('staff_id',$s->staffId->value)->whereNull('revoked_at')->update(['revoked_at'=>TenantRows::stamp($this->clock->now())]);
+            DB::table('dea_authorization_audit')->insert(['tenant_id'=>$actor->tenantId->value,'actor_staff_id'=>$actor->staffId->value,'actor_membership_id'=>$actor->membershipId->value,'actor_role'=>$actor->role->value,'permission'=>'staff.sessions.revoke','resource_id'=>$id->value,'resource_revision'=>$s->revision,'occurred_at'=>TenantRows::stamp($this->clock->now())]);
+            return $count;
+        });
+    }
 }
