@@ -358,6 +358,21 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_commercial_plan_audit": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_commercial_plan_versions": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_commercial_plans": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "dea_competition_player_links": {
       "owner": "competition",
       "scope": "tenant-owned",
@@ -479,6 +494,11 @@
       "source": "migration"
     },
     "dea_subscriptions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_tenant_plan_assignments": {
       "owner": "tenancy",
       "scope": "tenant-owned",
       "source": "migration"
