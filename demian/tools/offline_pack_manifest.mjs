@@ -45,9 +45,13 @@ const GAME_STYLES = Object.freeze({
     'cafe-drift': [], // Already statically owned by the lazy CafeDriftGame chunk.
 });
 
-export function offlineGameIds(viteManifest) {
-    return viteManifest?.[BOSS_ARENA_MODULE]
+export function releaseGameIds(includeBossArena = false) {
+    return includeBossArena
         ? [...OFFLINE_GAME_IDS, BOSS_ARENA_ID] : OFFLINE_GAME_IDS;
+}
+
+export function offlineGameIds(viteManifest) {
+    return releaseGameIds(Boolean(viteManifest?.[BOSS_ARENA_MODULE]));
 }
 
 export function splitOfflineModules(viteManifest = {}) {

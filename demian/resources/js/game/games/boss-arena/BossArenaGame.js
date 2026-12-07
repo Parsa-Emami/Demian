@@ -2,10 +2,11 @@ import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulation.js';
-import { combatInput, COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
+import { combatInput, COMBAT_TICK_RATE, INPUT } from '../../combat/CombatRules.js';
 import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
 import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
 import CombatReferenceAnimation, { loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
+import { BOSS_ARENA_BOSSES, BOSS_ARENA_MODES, BossArenaObjectives } from './BossArenaModes.js';
 import BossArenaHud from './BossArenaHud.js';
 import BossArenaRenderer from './BossArenaRenderer.js';
 import GuardianAudio from './GuardianAudio.js';
@@ -85,7 +86,7 @@ export default class BossArenaGame extends BaseGame {
             characters: context.app.menuCharacterRoster.characters,
             slug: this.avatar.slug,
             difficulty: this.difficulty,
-            onStart: (slug, difficulty) => { void this.begin(slug, difficulty); },
+            onStart: choices => { void this.begin(choices); },
             fromWorld: this.fromWorld,
         });
         document.addEventListener('visibilitychange', () => {
@@ -102,6 +103,7 @@ export default class BossArenaGame extends BaseGame {
         this.running = false;
         this.outro = null;
         this.pending = false;
+        this.objectives = new BossArenaObjectives('practice');
         this.roundSeed = params.seed;
         this.frames = [];
         this.replay = null;
@@ -128,7 +130,8 @@ export default class BossArenaGame extends BaseGame {
         this.startRound(data.seed, data.difficulty);
     }
 
-    async begin(slug, choice) {
+    async begin({ slug, choice, mode, bossId }) {
+        if (!BOSS_ARENA_BOSSES.some(boss => boss.id === bossId)) return;
         if (this.running || this.pending || this.context.app.sessionState !== 'playing') return;
         this.audio.unlock();
         const generation = this.generation;
@@ -140,7 +143,9 @@ export default class BossArenaGame extends BaseGame {
             if (generation !== this.generation || this.context.app.sessionState !== 'playing') return;
             this.avatar = avatar;
             this.referenceAnimation = animation;
-            this.startRound(seedForRound(this.roundSeed), combatDifficulty(choice));
+            this.objectives = new BossArenaObjectives(mode);
+            const difficulty = this.objectives.mode === 'tutorial' ? 'story' : combatDifficulty(choice);
+            this.startRound(seedForRound(this.roundSeed), difficulty);
         } catch {
             error = 'تصویر کاراکتر آماده نشد. دوباره تلاش کن یا کاراکتر دیگری را انتخاب کن.';
         } finally {
@@ -161,7 +166,7 @@ export default class BossArenaGame extends BaseGame {
         this.audio.start(Boolean(this.replay));
         this.context.input.onBlur();
         this.hud.showBattle(this.avatar.slug, Boolean(this.replay));
-        this.hud.update(this.model, this.replay);
+        this.hud.update(this.model, this.replay, this.objectives);
     }
 
     syncAvatar(dt, events = [], command = 0) {
@@ -190,14 +195,22 @@ export default class BossArenaGame extends BaseGame {
             return;
         }
         const command = this.playback ? this.playback.next().value : combatInput(input);
-        if (!this.playback) recordCombatInput(this.frames, command);
+        if (!this.playback && this.objectives.mode !== 'tutorial') recordCombatInput(this.frames, command);
+        const previousX = this.model.player.x;
         const events = this.model.step(command);
+        if (this.objectives.mode === 'tutorial') {
+            const moved = Boolean(command & (INPUT.left | INPUT.right)) && this.model.player.x !== previousX;
+            this.objectives.observe({ moved, events });
+        }
         this.syncAvatar(dt, events, command);
         this.renderer.addEvents(events, this.reducedMotion);
         if (!this.replay) this.audio.react(events, this.model);
-        if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) this.hud.update(this.model, this.replay);
+        if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) {
+            this.hud.update(this.model, this.replay, this.objectives);
+        }
 
-        if (this.model.status === 'win') {
+        if (this.objectives.tutorialComplete) this.finishRound();
+        else if (this.model.status === 'win') {
             this.outro = 0;
             this.audio.setGame(null);
         } else if (this.model.status !== 'playing') this.finishRound();
@@ -211,14 +224,25 @@ export default class BossArenaGame extends BaseGame {
 
     complete() {
         const result = this.model.result();
-        const won = result.status === 'win';
+        const { mode } = this.objectives;
+        const won = this.objectives.outcome(result);
+        if (mode === 'tutorial') {
+            this.context.app.completeGame({
+                title: won ? 'آموزش مبارزه کامل شد' : 'آموزش را دوباره تمرین کن',
+                subtitle: BOSS_ARENA_MODES.tutorial.label,
+                won, failed: !won, score: this.objectives.lesson, resultMetricLabel: 'گام‌های کامل‌شده', returnToWorld: this.fromWorld, practiceOnly: true,
+            });
+            return;
+        }
         const replay = this.replay ?? {
             version: this.model.version, seed: this.model.seed, difficulty: this.model.difficultyId,
             ticks: result.tick, runs: this.frames, character: this.avatar.slug,
         };
         this.context.app.completeGame({
-            title: won ? 'نگهبان کوکی از کار افتاد' : result.status === 'timeout' ? 'زمان تمرین تمام شد' : 'نگهبان میدان را حفظ کرد',
-            subtitle: 'نتیجهٔ تمرینی',
+            title: mode === 'practice'
+                ? (won ? 'نگهبان کوکی از کار افتاد' : result.status === 'timeout' ? 'زمان تمرین تمام شد' : 'نگهبان میدان را حفظ کرد')
+                : (won ? 'چالش کامل شد' : 'هدف چالش کامل نشد'),
+            subtitle: BOSS_ARENA_MODES[mode].label,
             won, failed: !won, score: result.score, replay, returnToWorld: this.fromWorld, practiceOnly: true,
             stats: {
                 'درجه': result.rating, 'زمان (ثانیه)': result.seconds, 'مرحله': result.phase,

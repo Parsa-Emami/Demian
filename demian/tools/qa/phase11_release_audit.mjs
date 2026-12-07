@@ -8,7 +8,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'n
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { validatePwaRelease } from '../validate_pwa_release.mjs';
-import { OFFLINE_GAME_IDS } from '../offline_pack_manifest.mjs';
+import { releaseGameIds } from '../offline_pack_manifest.mjs';
 
 const essential = Object.freeze([
     '.htaccess', 'index.html', 'manifest.webmanifest', 'service-worker.js',
@@ -17,7 +17,7 @@ const essential = Object.freeze([
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
 export function auditPhase11StaticRelease({
-    siteRoot, sourceRoot, commitSha, validate = validatePwaRelease,
+    siteRoot, sourceRoot, commitSha, validate = validatePwaRelease, includeBossArena = false,
 } = {}) {
     if (!/^[a-f0-9]{40}$/.test(commitSha ?? '')) {
         throw Error('F11-13 requires exact 40-character checked-out source SHA.');
@@ -43,11 +43,12 @@ export function auditPhase11StaticRelease({
     // local font URLs and the service worker versioned release contract.
     const validated = validate(site);
     if (validated?.status !== 'passed') throw Error('Static PWA policy did not pass.');
+    const expectedGames = releaseGameIds(includeBossArena);
     const pack = JSON.parse(readFileSync(join(site, 'offline-packs.json'), 'utf8'));
     if (pack?.schema !== 1 || !/^[a-f0-9]{16}$/.test(pack.release ?? '')
         || !Array.isArray(pack.games)
-        || pack.games.length !== OFFLINE_GAME_IDS.length
-        || !OFFLINE_GAME_IDS.every(id => pack.games.some(game => game.id === id))) {
+        || pack.games.length !== expectedGames.length
+        || !expectedGames.every(id => pack.games.some(game => game.id === id))) {
         throw Error('Offline game catalog does not exactly match the release rules.');
     }
     const sw = readFileSync(join(site, 'service-worker.js'), 'utf8');
@@ -74,7 +75,7 @@ export function auditPhase11StaticRelease({
         schema: 1, phase: 11, status: 'passed', commitSha,
         pwaReleaseId: pack.release, runnerRulesVersion: runnerRules.version,
         bundleFingerprintSha256: contentFingerprint, criticalFileSha256: files,
-        checkedGames: OFFLINE_GAME_IDS,
+        checkedGames: expectedGames,
         artifactOrigin: 'local-immutable-CI-export',
         physicalDevicesVerified: false, productionHostVerified: false,
         realRewardCycleVerified: false, productionGoAuthorized: false,
@@ -90,6 +91,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         const out = auditPhase11StaticRelease({
             siteRoot: pairs['--site'] ?? resolve(import.meta.dirname, '../../_site'),
             sourceRoot: pairs['--source'] ?? resolve(import.meta.dirname, '../..'),
+            includeBossArena: process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1',
             commitSha: pairs['--sha'] ?? process.env.GITHUB_SHA,
         });
         if (pairs['--output']) {

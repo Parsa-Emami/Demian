@@ -17,6 +17,8 @@ jobs:
   backend:
     uses: ./.github/workflows/arcade-backend.yml
   build:
+    env:
+      VITE_DEMIAN_COMBAT_PREVIEW: ${{ (github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true') && '1' || '0' }}
     runs-on: ubuntu-24.04
     outputs:
       welcome-release: ${{ steps.welcome_release.outputs.release }}
@@ -153,6 +155,9 @@ jobs:
       - name: Startup/PWA selective chunk and offline CSS release gate
         run: node tools/check_lazy_pwa_manifest.mjs
       - run: npx playwright install chromium --only-shell
+      - name: Boss Arena Practice browser gate
+        if: env.VITE_DEMIAN_COMBAT_PREVIEW == '1'
+        run: DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/boss-arena" node tools/combat/check_boss_arena.mjs
       - name: Install Firefox and WebKit for Phase 6 Step 31 engine compatibility
         run: npx playwright install --with-deps firefox webkit
       - name: Retrieve prior-main artifact for paired loading comparison
@@ -469,6 +474,8 @@ jobs:
           path: ${{ runner.temp }}/helia-final-qa/
           if-no-files-found: warn
   release-qa:
+    env:
+      VITE_DEMIAN_COMBAT_PREVIEW: ${{ (github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true') && '1' || '0' }}
     runs-on: ubuntu-24.04
     needs: [build, backend]
     steps:

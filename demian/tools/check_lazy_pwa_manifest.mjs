@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { splitOfflineModules, OFFLINE_GAME_IDS } from './offline_pack_manifest.mjs';
+import { splitOfflineModules, offlineGameIds } from './offline_pack_manifest.mjs';
 const root = resolve(import.meta.dirname, '..');
 const vite = JSON.parse(readFileSync(resolve(root, '_site/build/manifest.json'), 'utf8'));
 const offline = JSON.parse(readFileSync(resolve(root, '_site/offline-packs.json'), 'utf8'));
@@ -24,6 +24,7 @@ const pwa = vite['resources/js/game/performance/PwaUpdateController.js'];
 assert.ok(pwa?.isDynamicEntry, 'PWA controller must load after hydration');
 assert.ok(!eager.has('build/' + pwa.file), 'PWA controller included in startup');
 assert.ok(graph.core.includes('build/' + pwa.file), 'PWA absent from offline core');
+const expectedIds = offlineGameIds(vite);
 const games = {
     'open-world': 'open-world/OpenWorldGame.js',
     'dino-run': 'dino-run/DinoRunGame.js',
@@ -33,7 +34,9 @@ const games = {
     'coffee-crash': 'coffee-crash/CoffeeCrashGame.js',
     'cafe-drift': 'cafe-drift/CafeDriftGame.js',
 };
+if (expectedIds.includes('boss-arena')) games['boss-arena'] = 'boss-arena/BossArenaGame.js';
 const styles = {
+    'boss-arena': ['boss-arena'],
     'open-world': [],
     'dino-run': ['phase5-step23-dino-run'],
     'after-hours': ['after-hours'],
@@ -42,7 +45,7 @@ const styles = {
     'coffee-crash': ['coffee-crash'],
     'cafe-drift': [],
 };
-assert.deepEqual(offline.games.map(x => x.id), OFFLINE_GAME_IDS);
+assert.deepEqual(offline.games.map(x => x.id), expectedIds);
 for (const [id, name] of Object.entries(games)) {
     const row = vite['resources/js/game/games/' + name];
     assert.ok(row?.isDynamicEntry, 'Missing game chunk: ' + id);
@@ -80,4 +83,4 @@ for (const [id, name] of Object.entries(games)) {
             'Offline release misses game stylesheet: ' + id + '/' + name);
     }
 }
-console.log('PASS: Seven selective game chunks, deferred PWA, and isolated offline game styles.');
+console.log('PASS: Selective game chunks, deferred PWA, and isolated offline game styles.');
