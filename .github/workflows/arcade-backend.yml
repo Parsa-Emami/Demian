@@ -118,7 +118,10 @@ jobs:
           php artisan view:cache
           find storage/framework/views -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php artisan view:clear
-      - run: vendor/bin/phpunit
+      - name: Full backend suite with certification evidence
+        run: |
+          vendor/bin/phpunit --log-junit "$RUNNER_TEMP/closure03-junit.xml"
+          php tools/architecture/closure03_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/closure03-report/closure03-${{ matrix.database }}.json"
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -130,6 +133,11 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: array
           SESSION_DRIVER: array
+      - uses: actions/upload-artifact@v4
+        with:
+          name: closure03-${{ matrix.database }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-report/
+          if-no-files-found: error
       - name: DEA-18–24 tenant dashboard and lifecycle Chromium fixtures
         if: matrix.database == 'sqlite'
         run: |
