@@ -106,4 +106,20 @@ final class TenantCashierAdministrationTest extends TestCase
         $this->assertDatabaseCount('arcade_coupon_redemptions',1);
         $this->assertDatabaseCount('dea_cashier_receipt_links',1);
     }
+
+    public function test_scoped_receipt_foreign_keys_reject_cross_tenant_reassignment(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        [, $ta]=F::cashier($a,$oa,3,'checkout-1');[$mb,]=F::cashier($b,$ob,4,'checkout-2');
+        [, $code]=F::coupon($a,1);
+        $result=$this->postJson($this->url($a),$this->sale($code),['Authorization'=>'Bearer '.$ta])->assertOk()->json();
+        $before=(array)DB::table('dea_cashier_receipt_links')->where('receipt_id',$result['receipt_id'])->first();
+        try {
+            DB::transaction(fn()=>DB::table('dea_cashier_receipt_links')->where('receipt_id',$result['receipt_id'])->update(['tenant_id'=>$b->tenantId->value,'branch_id'=>$b->branchId->value,'membership_id'=>$mb->value]));
+            self::fail('Foreign receipt reassignment accepted.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            self::assertSame('23',substr((string)$e->getCode(),0,2));
+        }
+        self::assertSame($before,(array)DB::table('dea_cashier_receipt_links')->where('receipt_id',$result['receipt_id'])->first());
+    }
 }

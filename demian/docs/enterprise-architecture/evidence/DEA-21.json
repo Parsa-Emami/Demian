@@ -6,11 +6,12 @@
     "newTables": 4,
     "tableRegistryEntries": 99,
     "adrProposals": 45,
-    "newIntegrationTests": 5,
+    "newIntegrationTests": 6,
     "contentionScenarios": 1,
     "fixtureOnly": true,
     "browserCases": 8,
-    "dea20BackendRun": 47787398745
+    "dea20BackendRun": 47787398745,
+    "compositeReceiptScope": true
   },
   "tests": {
     "repositoryCI": "pending",

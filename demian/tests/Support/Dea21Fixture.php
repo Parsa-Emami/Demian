@@ -35,10 +35,10 @@ final class Dea21Fixture
     {
         $p=new ProvisioningPlan(new TenantId(self::id(1,$n)),new OrganizationName('Cashier lab '.$n),new StaffId(self::id(3,$n)),new MembershipId(self::id(4,1)),new BranchId(self::id(2,1)),new OrganizationName('Checkout '.$n),new HostName('checkout'.$n.'.example.test'));
         $platform=Scope::platform();$r=app(DatabaseTenantProvisioning::class);
-        app(DatabaseIdentityProvisioner::class)->createStaff($platform,$p->ownerId,'fixture.owner'.$n,self::PASSWORD);
+        app(DatabaseIdentityProvisioner::class)->createStaff($platform,$p->ownerId,'fixture.dea21.owner'.$n,self::PASSWORD);
         $r->prepare($platform,$p);$r->activate($platform,$p,new ProvisioningApproval($p->tenantId,$p->host,$p->fingerprint(),str_repeat('a',64),app(Clock::class)->now()));
         DB::table('dea_cashier_branch_links')->insert(['tenant_id'=>$p->tenantId->value,'branch_id'=>$p->branchId->value,'legacy_branch'=>'checkout-'.$n,'evidence_digest'=>str_repeat('b',64)]);
-        return [$p,app(StaffSessionService::class)->signIn($p->host->value,'fixture.owner'.$n,self::PASSWORD,$p->ownerMembershipId)->token()];
+        return [$p,app(StaffSessionService::class)->signIn($p->host->value,'fixture.dea21.owner'.$n,self::PASSWORD,$p->ownerMembershipId)->token()];
     }
     public static function cashier(ProvisioningPlan $p,string $owner,int $n,string $legacyBranch): array
     {
