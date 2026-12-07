@@ -19,7 +19,7 @@ final readonly class NativeRuntimeGateway
     {
         try {
             if (!app()->environment('testing') || config('dea-native-runtime.fixture_enabled')!==true || config('dea-native-plane.fixture_enabled')!==true || !LegacyHostBoundary::enabled()) throw new ContextDenied();
-            if (!$request->isMethod('POST') || $request->query->count()!==0 || strlen($request->getContent())>65536 || $request->headers->has('cookie')) throw new ContextDenied();
+            if (!$request->isMethod('POST') || $request->query->count()!==0 || strlen($request->getContent())>($audience==='player'&&$operation==='turn-complete'?262144:65536) || $request->headers->has('cookie')) throw new ContextDenied();
             $host=(new HostName($this->context->validatedHost($request)))->value;
             LegacyHostBoundary::permitProvisioning(new HostName($host));
             $origin=$request->headers->all('origin');
@@ -33,7 +33,7 @@ final readonly class NativeRuntimeGateway
             RateLimiter::hit($limit,60);
             if ($audience==='player') {
                 if (in_array($operation,['exchange','revoke','check-in'],true)) return ($this->boundary)($request,$operation);
-                if (in_array($operation,['profile','catalog','start','complete','ranking','coupons','recovery-code','recover'],true)) return ($this->native)($request,$operation);
+                if (in_array($operation,['profile','catalog','start','complete','ranking','coupons','recovery-code','recover','turn-catalog','turn-start','turn-complete'],true)) return ($this->native)($request,$operation);
                 throw new ContextDenied();
             }
             if ($audience!=='staff' || !$request->isJson()) throw new ContextDenied();
