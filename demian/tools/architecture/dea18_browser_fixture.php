@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Application\Tenancy\HostName;
+use App\Application\Tenancy\ProvisioningApproval;
+use App\Application\Tenancy\ProvisioningPlan;
+use App\Application\Tenancy\StaffSessionService;
+use App\Application\Tenancy\TenantAdministration;
+use App\Http\Tenancy\OwnerDashboardController;
+use App\Infrastructure\Tenancy\DatabaseIdentityProvisioner;
+use App\Infrastructure\Tenancy\DatabaseTenantProvisioning;
+use Domain\Shared\Clock;
+use Domain\Tenancy\Branch\BranchId;
+use Domain\Tenancy\OrganizationName;
+use Domain\Tenancy\Scope;
+use Domain\Tenancy\Staff\MembershipId;
+use Domain\Tenancy\Staff\MembershipState;
+use Domain\Tenancy\Staff\StaffId;
+use Domain\Tenancy\Staff\StaffRole;
+use Domain\Tenancy\TenantId;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+
+$database=getenv('DB_DATABASE');
+if (getenv('CI')!=='true' || getenv('APP_ENV')!=='testing' || getenv('DB_CONNECTION')!=='sqlite' || getenv('DB_URL') || !is_string($database) || !is_file($database) || realpath($database)!==$database || dirname(dirname($database))!==realpath(sys_get_temp_dir()) || !str_starts_with(basename(dirname($database)),'dea18-browser-') || basename($database)!=='database.sqlite') exit(2);
+require __DIR__.'/../../vendor/autoload.php';
+$app=require __DIR__.'/../../bootstrap/app.php';
+if (PHP_SAPI==='cli-server') {
+    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH)!=='/_dea18-fixture/dashboard') { http_response_code(404);return; }
+    $app->make(HttpKernel::class)->bootstrap();
+    if (DB::connection()->getDatabaseName()!==$database) exit(2);
+    Route::get('/_dea18-fixture/dashboard',OwnerDashboardController::class);
+    $app->handleRequest(Request::capture());
+    return;
+}
+if (PHP_SAPI!=='cli' || ($argv[1]??'')!=='seed') exit(2);
+$app->make(ConsoleKernel::class)->bootstrap();
+if (DB::connection()->getDatabaseName()!==$database) exit(2);
+function uid(int $kind,int $n): string { return $kind.'2345678-1234-4abc-8def-123456789ab'.$n; }
+$platform=Scope::platform();$password='Fixture-only-dea18-browser-2026';$rows=[];
+foreach ([1,2] as $n) {
+    $name=$n===1?'Cafe A <img src=x onerror=alert(1)>':'Cafe B';
+    $p=new ProvisioningPlan(new TenantId(uid(1,$n)),new OrganizationName($name),new StaffId(uid(3,$n)),new MembershipId(uid(4,1)),new BranchId(uid(2,1)),new OrganizationName('Branch'),new HostName('cafe'.$n.'.example.test'));
+    app(DatabaseIdentityProvisioner::class)->createStaff($platform,$p->ownerId,'fixture.owner'.$n,$password);
+    $provision=app(DatabaseTenantProvisioning::class);
+    $provision->prepare($platform,$p);
+    $provision->activate($platform,$p,new ProvisioningApproval($p->tenantId,$p->host,$p->fingerprint(),str_repeat('a',64),app(Clock::class)->now()));
+    $token=app(StaffSessionService::class)->signIn($p->host->value,'fixture.owner'.$n,$password,$p->ownerMembershipId)->token();
+    $rows[$n]=['host'=>$p->host->value,'tenant'=>$p->tenantId->value,'name'=>$name,'token'=>$token];
+    if ($n===1) {
+        $staff=new StaffId(uid(3,3));$membership=new MembershipId(uid(4,3));
+        app(DatabaseIdentityProvisioner::class)->createStaff($platform,$staff,'fixture.admin',$password);
+        $admin=app(TenantAdministration::class);
+        $admin->invite($p->host->value,$token,$membership,$staff,StaffRole::OrganizationAdmin,null);
+        $admin->changeMembership($p->host->value,$token,$membership,MembershipState::Active,1);
+        $rows[$n]['admin']=app(StaffSessionService::class)->signIn($p->host->value,'fixture.admin',$password,$membership)->token();
+    }
+}
+echo json_encode(array_values($rows),JSON_THROW_ON_ERROR);

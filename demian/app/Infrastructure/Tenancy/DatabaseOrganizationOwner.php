@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
-use App\Application\Tenancy\ReportId;
+use App\Application\Tenancy\OwnerTransferId;
 use App\Application\Tenancy\ResolvedTenant;
 use App\Application\Tenancy\StaffSessionService;
 use App\Application\Tenancy\TenantAdministration;
@@ -158,7 +158,7 @@ final readonly class DatabaseOrganizationOwner
         return $s;
     }
 
-    public function requestTransfer(string $host,#[SensitiveParameter] string $token,#[SensitiveParameter] string $password,ReportId $transfer,MembershipId $recipient): void
+    public function requestTransfer(string $host,#[SensitiveParameter] string $token,#[SensitiveParameter] string $password,OwnerTransferId $transfer,MembershipId $recipient): void
     {
         $this->owner($host,$token,function (ResolvedTenant $actor,Tenant $tenant) use ($password,$transfer,$recipient): void {
             $this->confirmPassword($actor,$password);
@@ -172,7 +172,7 @@ final readonly class DatabaseOrganizationOwner
         });
     }
 
-    public function acceptTransfer(string $host,#[SensitiveParameter] string $token,#[SensitiveParameter] string $password,ReportId $transfer): void
+    public function acceptTransfer(string $host,#[SensitiveParameter] string $token,#[SensitiveParameter] string $password,OwnerTransferId $transfer): void
     {
         $this->owner($host,$token,function (ResolvedTenant $actor,Tenant $tenant) use ($host,$token,$password,$transfer): void {
             $this->confirmPassword($actor,$password);
@@ -189,7 +189,7 @@ final readonly class DatabaseOrganizationOwner
         });
     }
 
-    public function cancelTransfer(string $host,#[SensitiveParameter] string $token,ReportId $transfer): void
+    public function cancelTransfer(string $host,#[SensitiveParameter] string $token,OwnerTransferId $transfer): void
     {
         $this->owner($host,$token,function (ResolvedTenant $actor,Tenant $tenant) use ($transfer): void {
             $query=DB::table('dea_owner_transfers')->where('tenant_id',$actor->tenantId->value)->where('id',$transfer->value)->where('source_membership_id',$actor->membershipId->value)->where('source_revision',$actor->membershipRevision)->where('tenant_revision',$actor->tenantRevision)->where('state','pending');

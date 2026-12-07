@@ -8,7 +8,7 @@ use App\Application\Tenancy\ContextDenied;
 use App\Application\Tenancy\HostName;
 use App\Application\Tenancy\ProvisioningApproval;
 use App\Application\Tenancy\ProvisioningPlan;
-use App\Application\Tenancy\ReportId;
+use App\Application\Tenancy\OwnerTransferId;
 use App\Application\Tenancy\StaffSessionService;
 use App\Application\Tenancy\TenantAdministration;
 use App\Http\Tenancy\OwnerDashboardController;
@@ -124,7 +124,7 @@ final class OrganizationOwnerAdministrationTest extends TestCase
     public function test_transfer_requires_distinct_current_recipient_and_password_and_revokes_old_owner(): void
     {
         [$a,$ta]=$this->provision(1);[$b,$tb]=$this->provision(2);[$m,$recipient]=$this->staff($a,$ta,3,StaffRole::OrganizationOwner);
-        $r=app(DatabaseOrganizationOwner::class);$h=$a->host->value;$transfer=new ReportId($this->uuid(5,1));
+        $r=app(DatabaseOrganizationOwner::class);$h=$a->host->value;$transfer=new OwnerTransferId($this->uuid(5,1));
         $this->denies(fn()=>$r->requestTransfer($h,$ta,'incorrect-password',$transfer,$m));
         $this->denies(fn()=>$r->requestTransfer($h,$ta,self::PASSWORD,$transfer,$a->ownerMembershipId));
         $r->requestTransfer($h,$ta,self::PASSWORD,$transfer,$m);
@@ -143,7 +143,7 @@ final class OrganizationOwnerAdministrationTest extends TestCase
     {
         [$a,$ta]=$this->provision(1);[$m,$recipient]=$this->staff($a,$ta,3,StaffRole::OrganizationOwner);
         $r=app(DatabaseOrganizationOwner::class);$h=$a->host->value;$clock=app(Clock::class);
-        $one=new ReportId($this->uuid(5,1));$two=new ReportId($this->uuid(5,2));$three=new ReportId($this->uuid(5,3));
+        $one=new OwnerTransferId($this->uuid(5,1));$two=new OwnerTransferId($this->uuid(5,2));$three=new OwnerTransferId($this->uuid(5,3));
         $r->requestTransfer($h,$ta,self::PASSWORD,$one,$m);$r->cancelTransfer($h,$ta,$one);
         $this->denies(fn()=>$r->acceptTransfer($h,$recipient,self::PASSWORD,$one));
         $r->requestTransfer($h,$ta,self::PASSWORD,$two,$m);$clock->at=$clock->at->modify('+15 minutes');

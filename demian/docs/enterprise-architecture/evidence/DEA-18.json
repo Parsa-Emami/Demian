@@ -9,11 +9,13 @@
     "adrProposals": 42,
     "transferMinutes": 15,
     "previousIntegrationFix": "a55a29b996c4cafa7f70444cfb9fe61e9edf935d",
-    "playableRefresh": "df765ffa5f877fbdf469547672036f887a6f93ed"
+    "playableRefresh": "df765ffa5f877fbdf469547672036f887a6f93ed",
+    "browserCases": 8,
+    "dedicatedTransferId": true
   },
   "tests": {
     "repositoryCI": "pending",
-    "browserAcceptance": "pending",
+    "browserAcceptance": "CI pending",
     "independentReview": "pending"
   },
   "limitations": [
