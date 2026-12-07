@@ -27,9 +27,12 @@ final readonly class NativeRuntimePage
                 'client.mjs'=>['js/game/leaderboard/NativeRuntimeClient.mjs','text/javascript; charset=utf-8'],
                 'page.mjs'=>['js/game/leaderboard/NativeRuntimePage.mjs','text/javascript; charset=utf-8'],
                 'page.css'=>['css/native-runtime.css','text/css; charset=utf-8'],
+                'runner.mjs'=>[null,'text/javascript; charset=utf-8'],
                 default=>throw new ContextDenied(),
             };
-            return response(file_get_contents(resource_path($path)),200,array_replace(NativeRuntimeGateway::HEADERS,['Content-Type'=>$type,'Content-Security-Policy'=>"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"]));
+            $file=$path===null?storage_path('app/native-runtime/runner.mjs'):resource_path($path);
+            if (!is_file($file)) throw new ContextDenied();
+            return response(file_get_contents($file),200,array_replace(NativeRuntimeGateway::HEADERS,['Content-Type'=>$type,'Content-Security-Policy'=>"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"]));
         } catch (\DomainException|\InvalidArgumentException) {
             return response('Not found.',404,NativeRuntimeGateway::HEADERS);
         }
