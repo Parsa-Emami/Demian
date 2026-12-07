@@ -1,0 +1,3 @@
+# DEA-09 — Tenant Persistence Isolation
+
+Baseline 0708523256c0176b087b8567f697a6505c565000. Three additive tables, scoped foreign keys and unique constraints, three repository adapters, shared row hydration, current parent/branch checks and compare-and-swap updates, ownership registry, six integration tests. No old table modifications or data migration. Acceptance: full strict fitness, PHP 8.3 SQLite/MySQL and PHP 8.4 SQLite migrations and negative integration fixtures, backup/restore compatibility, full main-target CI, independent review and predecessor acceptance. No production migration or tenant activation. Do not roll back populated tables.

@@ -288,6 +288,15 @@
       "status": "proposed",
       "phase": "DEA-08",
       "supersedes": []
+    },
+    {
+      "id": "ADR-033",
+      "title": "Additive isolated tenancy persistence and atomic revisions",
+      "decision": "Add dedicated tenant, branch and staff membership tables with composite scoped keys, restrictive foreign keys and generated non-null uniqueness scope for membership. Lock and re-read parent state in transactions, validate immutable identity and use conditional revision updates. No legacy backfill or route activation.",
+      "consequence": "Repository scope is not trusted authentication. Database FK protects branch relationship, not arbitrary SQL reads. Role/state invariants remain in domain and adapters; actual staff identity and runtime isolation are future phases. Refuse rollback of populated tables.",
+      "status": "proposed",
+      "phase": "DEA-09",
+      "supersedes": []
     }
   ]
 }

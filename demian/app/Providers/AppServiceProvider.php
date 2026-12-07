@@ -14,6 +14,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(\Domain\Shared\Clock::class, \App\Infrastructure\UtcClock::class);
         $this->app->singleton(\Domain\Shared\TransactionRunner::class, \App\Infrastructure\DatabaseTransaction::class);
         $this->app->bind(\App\Application\Analytics\RetentionReader::class, \App\Infrastructure\Analytics\DatabaseRetentionReader::class);
+        $this->app->bind(\Domain\Tenancy\TenantRepository::class, \App\Infrastructure\Tenancy\DatabaseTenantRepository::class);
+        $this->app->bind(\Domain\Tenancy\Branch\BranchRepository::class, \App\Infrastructure\Tenancy\DatabaseBranchRepository::class);
+        $this->app->bind(\Domain\Tenancy\Staff\StaffMembershipRepository::class, \App\Infrastructure\Tenancy\DatabaseStaffMembershipRepository::class);
     }
 
     /**

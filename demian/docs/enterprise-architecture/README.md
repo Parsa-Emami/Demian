@@ -7,3 +7,5 @@ Next phase DEA-02 after exact-head CI and review. No runtime, DB, payment, stati
 [Baseline reconciliation](BASELINE-RECONCILIATION.md) records concurrent DCU-18 changes and supersedes historical descriptions of the Practice catalog.
 
 [Unified architecture fitness](ARCHITECTURE-FITNESS.md) defines DEA-06 strict and local execution. Prior acceptance policy and release gates remain normative.
+
+[Continuation protocol](CONTINUATION-PROTOCOL.md) and [70-phase execution checklist](EXECUTION-CHECKLIST.md) are the restart reference; live evidence overrides historical status.

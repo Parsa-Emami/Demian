@@ -328,6 +328,21 @@
       "scope": "shared-catalog-review",
       "source": "migration"
     },
+    "dea_branches": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_staff_memberships": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_tenants": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "event_reward_claims": {
       "owner": "legacy-events",
       "scope": "tenant-migration-review",
