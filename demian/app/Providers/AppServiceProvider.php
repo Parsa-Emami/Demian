@@ -13,6 +13,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(\Domain\Shared\Clock::class, \App\Infrastructure\UtcClock::class);
         $this->app->singleton(\Domain\Shared\TransactionRunner::class, \App\Infrastructure\DatabaseTransaction::class);
+        $this->app->bind(\App\Application\Analytics\RetentionReader::class, \App\Infrastructure\Analytics\DatabaseRetentionReader::class);
     }
 
     /**
