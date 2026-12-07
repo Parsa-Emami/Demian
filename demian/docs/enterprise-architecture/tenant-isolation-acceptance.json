@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "phase": "DEA-16",
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "status": "BLOCKED_PENDING_ACCEPTANCE",
+  "checks": [
+    {
+      "id": "ISO-01",
+      "surface": "Tenant domain and scoped SQL",
+      "evidence": "TenantPersistenceIsolationTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-02",
+      "surface": "Host and identity context",
+      "evidence": "TenantContextResolutionTest; TenantIdentityTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-03",
+      "surface": "Role/resource permission matrix",
+      "evidence": "TenantAuthorizationTest; TenantPermissionMatrixTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-04",
+      "surface": "Cache/private files/queued job",
+      "evidence": "TenantInfrastructureIsolationTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-05",
+      "surface": "Provisioning and lifecycle",
+      "evidence": "TenantProvisioningTest; TenantIsolationAcceptanceTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-06",
+      "surface": "Authenticated report schedule/read",
+      "evidence": "TenantIsolationAcceptanceTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-07",
+      "surface": "Independent MySQL processes rotate and remove owners",
+      "evidence": "ops/enterprise/ci_dea16_contention.sh",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-08",
+      "surface": "Frozen legacy ownership and monetary diagnostics",
+      "evidence": "LegacyMigrationTest",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-09",
+      "surface": "Disposable linked-record backup restore",
+      "evidence": "ops/mobile-11/ci_mysql_restore.sh",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-10",
+      "surface": "Actual legacy owner/branch/identity mapping and financial reconciliation",
+      "evidence": "owner and finance signed review, restored source and frozen dataset",
+      "status": "EXTERNAL_REQUIRED"
+    },
+    {
+      "id": "ISO-11",
+      "surface": "Real queue broker/multi-worker retry and recovery",
+      "evidence": "operational test on isolated environment",
+      "status": "EXTERNAL_REQUIRED"
+    },
+    {
+      "id": "ISO-12",
+      "surface": "Tenant-aware legacy QR/reward/leaderboard and player authentication surfaces",
+      "evidence": "not yet tenant-aware; no public activation",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ISO-13",
+      "surface": "Independent review and predecessor merge",
+      "evidence": "exact SHA review and merge receipts DEA-01–15",
+      "status": "EXTERNAL_REQUIRED"
+    },
+    {
+      "id": "ISO-14",
+      "surface": "Exact main-target mobile and backend acceptance",
+      "evidence": "PR175 and all phase heads; physical gates unchanged",
+      "status": "CI_REQUIRED"
+    },
+    {
+      "id": "ISO-15",
+      "surface": "Production backup/restore and actual host/operator authentication",
+      "evidence": "real restoration and independently reviewed access",
+      "status": "EXTERNAL_REQUIRED"
+    }
+  ]
+}

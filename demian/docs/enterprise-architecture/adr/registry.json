@@ -351,6 +351,15 @@
       "status": "proposed",
       "phase": "DEA-15",
       "supersedes": []
+    },
+    {
+      "id": "ADR-040",
+      "title": "Tenant isolation acceptance separates internal lab from operational authorization",
+      "decision": "Integrate provisioned two-tenant session/RBAC/report fixtures and independent MySQL process contention checks. Keep explicit blocked surface matrix; authenticate report schedule/read in one transaction with organization role and actual tenant scope.",
+      "consequence": "Candidate evidence cannot certify legacy QR/reward routes, player login, actual mapping or financial reconciliation, external brokers, physical devices or independent review. No tenant onboarding or production activation.",
+      "status": "proposed",
+      "phase": "DEA-16",
+      "supersedes": []
     }
   ]
 }

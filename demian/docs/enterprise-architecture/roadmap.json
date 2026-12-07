@@ -196,7 +196,7 @@
       ],
       "deliverable": "Exercise all read/write/export/job/QR/reward surfaces using two tenant fixtures",
       "acceptance": "Zero cross-tenant disclosure or mutation; migration and legacy regressions",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-16.json"
     },
