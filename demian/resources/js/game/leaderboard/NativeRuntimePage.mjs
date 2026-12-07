@@ -46,3 +46,11 @@ button('staff-clear',()=>{staff.clear();return {};});
 el('clear-issued').addEventListener('click',()=>{issued.value='';});
 window.addEventListener('pagehide',()=>{player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
 el('redeem').elements.request.value=crypto.randomUUID();
+el('load-runner').addEventListener('click',async()=>{
+    const button=el('load-runner');button.disabled=true;
+    try {
+        const {mountNativeRunner}=await import('/_dea-native/runner.mjs');
+        mountNativeRunner({client:player,root:el('native-runner')});
+        el('native-runner').hidden=false;button.hidden=true;
+    } catch {button.disabled=false;status.textContent='موتور آزمایشی بازی آماده نیست.';}
+});
