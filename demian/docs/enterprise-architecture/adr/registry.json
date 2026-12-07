@@ -324,6 +324,15 @@
       "status": "proposed",
       "phase": "DEA-12",
       "supersedes": []
+    },
+    {
+      "id": "ADR-037",
+      "title": "Explicit tenant infrastructure namespaces and bounded report work",
+      "decision": "Use canonical tenant and revision namespace for fixed report keys and private paths; validate current tenant state per operation. Persist scoped report intent before after-commit dispatch, resolve only fixed job type, use immutable idempotent report publication and no ambient context.",
+      "consequence": "Internal system report only, not a user authorization or general-purpose queue. Dedicated queue must be operated with trusted producers; file root must be private and owned by worker. Cross-system atomicity, multi-process contention, cleanup and production deployment require further acceptance.",
+      "status": "proposed",
+      "phase": "DEA-13",
+      "supersedes": []
     }
   ]
 }

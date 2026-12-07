@@ -1,0 +1,3 @@
+# DEA-13 — Cache, queue and storage isolation
+
+Baseline 56054a4ea63239214d6648db086af15a8eb50a56. Typed report IDs, tenant/revision namespaces, current state guard, bounded metadata cache, private immutable file store, one durable scoped report job table, after-commit dedicated queue dispatch and idempotent runner. Six real database/cache/filesystem integration methods with fake dispatch and serialized job handle execution. Acceptance: strict fitness, PHP 8.3 MySQL/SQLite and PHP 8.4 SQLite, sequential two-tenant/stale and traversal negatives, independent review, predecessor and full main-target CI. No general-purpose cache or queue, public report downloads, live worker, legacy migration, actual broker or production storage certification. No production activation.

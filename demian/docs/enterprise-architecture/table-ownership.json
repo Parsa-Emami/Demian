@@ -348,6 +348,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_report_jobs": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_staff_memberships": {
       "owner": "tenancy",
       "scope": "tenant-owned",
