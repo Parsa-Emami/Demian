@@ -332,7 +332,7 @@
       ],
       "deliverable": "Server-side entitlement decisions; fail closed with explicit grace policy",
       "acceptance": "Plan bypass and stale cache tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-27.json"
     },
