@@ -278,7 +278,7 @@ export default class DinoRunGame extends BaseGame {
             this.replay = new RunnerReplay();
             this.hydrateAttackers(this.context, profile.attackers);
         }
-        this.best = readBest(this.bestKey);
+        this.best = context.app.nativeRunner ? 0 : readBest(this.bestKey);
         this.ultimateHud.hidden = !ultimate;
         this.replayBadge.hidden = !this.playback;
         this.actor.speed = 0; this.actor.airborne = false; this.actor.grounded = true; this.actor.motionState = 'idle';
@@ -423,7 +423,7 @@ export default class DinoRunGame extends BaseGame {
         const previousBest = this.best;
         if (!this.playback) {
             this.best = Math.max(this.best, model.score);
-            saveBest(this.best, this.bestKey);
+            if (!this.context.app.nativeRunner) saveBest(this.best, this.bestKey);
         }
         this.updateHud();
         const ultimate = Boolean(model.scoring);
