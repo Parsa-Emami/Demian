@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {NativeRuntimeClient,NativeRunnerSessionAdapter} from '../../resources/js/game/leaderboard/NativeRuntimeClient.mjs';
+import {NativeRuntimeClient,NativeRunnerSessionAdapter,NativeTurnRehearsalAdapter} from '../../resources/js/game/leaderboard/NativeRuntimeClient.mjs';
 const token='a'.repeat(64), enrollment='b'.repeat(64);
 const id='12345678-1234-4abc-8def-123456789ab1', run='22345678-1234-4abc-8def-123456789ab1';
 const ok=v=>new Response(JSON.stringify(v),{status:200,headers:{'Content-Type':'application/json'}});
@@ -95,4 +95,23 @@ test('old adapter cannot submit or retry a replay under a replacement player ses
     await assert.rejects(()=>adapter.retry(),/session changed/);
     await assert.rejects(()=>adapter.start({width:420,character:'darya'}),/session changed/);
     assert.equal(calls.length,2);
+});
+
+test('native turn rehearsal never represents a ranked prize run and retains game-specific proof',async()=>{
+    const calls=[];let fail=true;
+    const client=new NativeRuntimeClient({transport:async(url,options)=>{
+        const body=JSON.parse(options.body??'null');calls.push({url,body});
+        if(url.endsWith('/turn-start'))return ok({run_id:run,game_id:'cafe-drift',seed:4096,rules_version:'cafe-drift-replay-v1',proof_kind:'frames',expires_at:'2026-12-07T12:30:00Z',reward_eligible:false,production_authorized:false});
+        if(fail){fail=false;throw Error('lost response');}
+        return ok({run_id:run,game_id:'cafe-drift',rules_version:'cafe-drift-replay-v1',status:'verified',verification:'server-replay',score:40,ticks:300,reward_eligible:false,production_authorized:false});
+    }});
+    client.useToken(token);const adapter=new NativeTurnRehearsalAdapter(client);
+    const started=await adapter.start('cafe-drift');assert.equal(started.mode,'verified-practice');assert.equal(started.reward_eligible,false);
+    await assert.rejects(()=>adapter.finish(started,300,[[0,0],[300,0]],'actions'));
+    const proof=[[0,0],[300,0]];
+    await assert.rejects(()=>adapter.finish(started,300,proof,'frames'));
+    proof[0][1]=99;
+    assert.equal((await adapter.retry()).score,40);
+    assert.deepEqual(calls[1],calls[2]);assert.equal(calls[2].body.frames[0][1],0);
+    client.clear();await assert.rejects(()=>adapter.start('coffee-crash'));
 });
