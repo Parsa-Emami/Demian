@@ -1,0 +1,112 @@
+name: DEA isolated tracked playable refresh
+on:
+  push:
+    branches: [dea-playable-refresh-builder]
+    paths: ['.github/workflows/dea-playable-refresh-candidate.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dea-isolated-playable-refresh
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'Parsa-Emami/Demian' && github.ref == 'refs/heads/dea-playable-refresh-builder'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: cf046269c53597001b7eb7676821a6828e400e3f
+      VITE_DEMIAN_COMBAT_PREVIEW: '1'
+      DEMIAN_ARCADE_API_URL: ''
+      DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
+      DEMIAN_PAGES_CUSTOM_DOMAIN: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cf046269c53597001b7eb7676821a6828e400e3f
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: demian/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: demian/tools/requirements-ci-art.txt
+      - run: pip install -r demian/tools/requirements-ci-art.txt
+      - name: Build and validate exact source practice preview
+        working-directory: demian
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          npm ci
+          GITHUB_SHA="$SOURCE_SHA" npm run build:static -- --out=../playable --helia-v16-6-preview
+          npm run validate:build
+          DEMIAN_STATIC_RELEASE_DIR="$PWD/../playable" npm run validate:static-assets
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            import {validatePublicRelease} from "./tools/release_version.mjs";
+            const read=n=>readFileSync("../playable/"+n,"utf8");
+            const packs=JSON.parse(read("offline-packs.json"));
+            const meta=JSON.parse(read("release-version.json"));
+            validatePublicRelease(meta,{html:read("index.html"),releaseId:packs.release,sourceCommit:process.env.SOURCE_SHA});
+            if(packs.games.length!==8 || !packs.games.some(g=>g.id==="boss-arena") || meta.characterRevisions.helia!=="16.6") throw Error("Unexpected Practice release");
+          '
+      - name: Archive tracked output candidate
+        run: |
+          set -Eeuo pipefail
+          test -z "$(find playable -type l -print -quit)"
+          tar -czf "$RUNNER_TEMP/playable.tar.gz" -C playable .
+          cd "$RUNNER_TEMP"
+          sha256sum playable.tar.gz > playable.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dea-tracked-playable-candidate
+          path: |
+            ${{ runner.temp }}/playable.tar.gz
+            ${{ runner.temp }}/playable.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
+  record:
+    if: github.repository == 'Parsa-Emami/Demian' && github.ref == 'refs/heads/dea-playable-refresh-builder'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      SOURCE_SHA: cf046269c53597001b7eb7676821a6828e400e3f
+      TARGET_BRANCH: dea-01-16-playable-refresh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dea-01-16-playable-refresh
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: dea-tracked-playable-candidate
+          path: ${{ runner.temp }}/candidate
+      - name: Commit only validated playable files to dedicated non-main branch
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git symbolic-ref --short HEAD)" = "$TARGET_BRANCH"
+          test "$TARGET_BRANCH" = dea-01-16-playable-refresh
+          cd "$RUNNER_TEMP/candidate"
+          sha256sum -c playable.tar.gz.sha256
+          mkdir unpacked
+          tar --no-same-owner --no-same-permissions -xzf playable.tar.gz -C unpacked
+          test -z "$(find unpacked -type l -print -quit)"
+          jq -e --arg sha "$SOURCE_SHA" '.sourceCommit==$sha and .releaseStatus=="built" and .characterRevisions.helia=="16.6"' unpacked/release-version.json
+          cd "$GITHUB_WORKSPACE"
+          rsync -a --delete "$RUNNER_TEMP/candidate/unpacked/" playable/
+          git add -A -- playable
+          git diff --cached --quiet && { echo "Expected a refreshed source-specific snapshot"; exit 1; }
+          if git diff --cached --name-only | grep -v '^playable/'; then exit 1; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(playable): refresh exact DEA integration Practice snapshot' -m "Source: $SOURCE_SHA" -m 'No deployment authorization.'
+          git push origin HEAD:refs/heads/dea-01-16-playable-refresh
+          git rev-parse HEAD
