@@ -15,7 +15,7 @@ use Tests\TestCase;
 final class NativeTurnRunsTest extends TestCase
 {
     use RefreshDatabase;
-    private function session($p,string $owner): string
+    private function nativePlayerSession($p,string $owner): string
     {
         $s=app(DatabasePlayerBoundary::class);$host=$p->host->value;
         $token=$s->exchange($host,$s->registerPlayer($host,$owner,F::PASSWORD)['enrollment']);
@@ -41,7 +41,7 @@ final class NativeTurnRunsTest extends TestCase
     public function test_catalog_and_drift_proof_are_scoped_nonfinancial_and_fail_closed(): void
     {
         $clock=$this->enableGames();[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
-        $ta=$this->session($a,$oa);$tb=$this->session($b,$ob);
+        $ta=$this->nativePlayerSession($a,$oa);$tb=$this->nativePlayerSession($b,$ob);
         config(['dea-native-turn.fixture_enabled'=>false]);
         $this->command($a,$ta,'turn-catalog')->assertForbidden();
         config(['dea-native-turn.fixture_enabled'=>true]);
@@ -72,7 +72,7 @@ final class NativeTurnRunsTest extends TestCase
     }
     public function test_actual_critters_actions_and_open_world_route_use_distinct_verifiers(): void
     {
-        $clock=$this->enableGames();[$a,$owner]=F::tenant(1);$token=$this->session($a,$owner);
+        $clock=$this->enableGames();[$a,$owner]=F::tenant(1);$token=$this->nativePlayerSession($a,$owner);
         $run=$this->command($a,$token,'turn-start',['game'=>'cafe-critters','gameplay'=>false,'request'=>(string)Str::uuid()])->assertOk()->json();
         $events=[];$start=0;$map=collect(CafeCrittersReplayVerifier::GUESTS)->keyBy('id');
         foreach (app(CafeCrittersReplayVerifier::class)->targetIds($run['seed']) as $id) {
@@ -94,7 +94,7 @@ final class NativeTurnRunsTest extends TestCase
 
     public function test_coffee_and_two_route_variants_use_real_generated_replay_proofs(): void
     {
-        $clock=$this->enableGames();[$a,$owner]=F::tenant(1);$token=$this->session($a,$owner);
+        $clock=$this->enableGames();[$a,$owner]=F::tenant(1);$token=$this->nativePlayerSession($a,$owner);
         foreach (['coffee-crash','after-hours','cafe-rush'] as $game) {
             $run=$this->command($a,$token,'turn-start',['game'=>$game,'gameplay'=>false,'request'=>(string)Str::uuid()])->assertOk()->json();
             $args=$game==='coffee-crash'?['node',base_path('tools/generate_coffee_replay_fixtures.mjs'),(string)$run['seed']]:['node',base_path('tools/generate_route_replay_fixtures.mjs'),$game,(string)$run['seed']];
