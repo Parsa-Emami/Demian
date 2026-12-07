@@ -454,3 +454,33 @@ jobs:
           name: closure02f-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure02f-report/
           if-no-files-found: warn
+
+  certification-evidence:
+    name: CLOSURE-03 same-source financial laboratory evidence
+    needs: [replay-and-api, fitness-php84]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: closure03-sqlite-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-sqlite
+      - uses: actions/download-artifact@v4
+        with:
+          name: closure03-mysql-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-mysql
+      - name: Validate actual test evidence
+        working-directory: demian
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tools/architecture/closure03_acceptance.mjs "${{ runner.temp }}/closure03-sqlite/closure03-sqlite.json" "${{ runner.temp }}/closure03-mysql/closure03-mysql.json" "${{ runner.temp }}/closure03-final/closure03-acceptance.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closure03-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-final/
+          if-no-files-found: warn
