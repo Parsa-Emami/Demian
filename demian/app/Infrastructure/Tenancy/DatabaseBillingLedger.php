@@ -86,6 +86,8 @@ final readonly class DatabaseBillingLedger
     {
         $row=(array)$j;
         if (!hash_equals($j->journal_digest,$this->journalHash($row)) || !in_array($j->kind,['usage_charge','reversal'],true) || (($j->kind==='reversal')!==($j->reverses_id!==null))) throw new ContextDenied();
+        $target=$j->kind==='reversal'?$j->reverses_id:$j->source_event_id;
+        if ($j->id!==$j->request_id || !hash_equals($j->request_digest,$this->hash([$j->tenant_id,$j->kind,$j->request_id,$target]))) throw new ContextDenied();
         $expected=(new LedgerPosting($j->currency,(int)$j->amount_minor,$j->kind==='reversal'))->lines();
         $lines=DB::table('dea_ledger_lines')->where('tenant_id',$j->tenant_id)->where('journal_id',$j->id)->orderBy('line_no')->limit(3)->get();
         if ($lines->count()!==2) throw new ContextDenied();
@@ -95,6 +97,11 @@ final readonly class DatabaseBillingLedger
         }
         $row['amount_minor']=(int)$row['amount_minor'];
         ksort($row);
+        if ($j->kind==='reversal') {
+            $original=DB::table('dea_ledger_journals')->where('tenant_id',$j->tenant_id)->where('id',$j->reverses_id)->first();
+            if (!$original || $original->kind!=='usage_charge' || $original->source_event_id!==$j->source_event_id || $original->currency!==$j->currency || (int)$original->amount_minor!==(int)$j->amount_minor || $original->rating_digest!==$j->rating_digest || $original->source_digest!==$j->source_digest || $original->posted_at>$j->posted_at) throw new ContextDenied();
+            $this->checked($original);
+        }
         return $row+['lines'=>$expected];
     }
 
