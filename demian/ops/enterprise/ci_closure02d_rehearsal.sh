@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Disposable CI only. Never use on a live or operator-supplied database.
+set -Eeuo pipefail
+[[ "$CI" == true && "$APP_ENV" == testing && "$DB_CONNECTION" == mysql && "$DB_DATABASE" == demian_test && "$DB_HOST" == 127.0.0.1 && "$DB_USERNAME" == root ]] || exit 2
+export MYSQL_PWD="$DB_PASSWORD"
+tmp="$(mktemp -d)"
+chmod 700 "$tmp"
+source_created=0
+restore_created=0
+reader_created=0
+root_mysql() { mysql -h "$DB_HOST" -P "$DB_PORT" -u root "$@"; }
+cleanup() {
+    if [[ "$reader_created" == 1 ]]; then root_mysql -e "DROP USER 'dea02d_reader'@'%';" || true; fi
+    if [[ "$restore_created" == 1 ]]; then root_mysql -e 'DROP DATABASE dea02d_restore_test;' || true; fi
+    if [[ "$source_created" == 1 ]]; then root_mysql -e 'DROP DATABASE dea02d_source_test;' || true; fi
+    rm -rf -- "$tmp"
+}
+trap cleanup EXIT
+root_mysql -e 'CREATE DATABASE dea02d_source_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;'
+source_created=1
+root_mysql -e 'CREATE DATABASE dea02d_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;'
+restore_created=1
+export DB_DATABASE=dea02d_source_test
+php artisan migrate --force --no-interaction
+root_mysql "$DB_DATABASE" <<'SQL'
+INSERT INTO arcade_referral_costs (month, spend_irr, updated_at)
+VALUES ('2026-10',100,'2026-12-07 10:00:00'),('2026-11',200,'2026-12-07 10:00:00');
+INSERT INTO arcade_players (id,display_name,token_hash,created_at,updated_at)
+VALUES ('62345678-1234-4abc-8def-123456789ab1','Fixture player',REPEAT('a',64),'2026-11-15 10:00:00','2026-11-15 10:00:00');
+INSERT INTO arcade_runs (id,player_id,request_id,game_id,rules_version,character_slug,seed,track_width,score,status,started_at,expires_at,completed_at,created_at,updated_at)
+VALUES ('72345678-1234-4abc-8def-123456789ab1','62345678-1234-4abc-8def-123456789ab1','82345678-1234-4abc-8def-123456789ab1','dino-run','fixture','darya',1,420,100,'verified','2026-11-15 10:00:00','2026-11-15 11:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00');
+INSERT INTO arcade_leaderboard_entries (player_id,run_id,game_id,rules_version,period_key,score,achieved_at)
+VALUES ('62345678-1234-4abc-8def-123456789ab1','72345678-1234-4abc-8def-123456789ab1','dino-run','fixture','weekly:tehran:2026-11-14',100,'2026-11-15 10:00:00');
+SQL
+reader_password="$(openssl rand -hex 32)"
+root_mysql -e "CREATE USER 'dea02d_reader'@'%' IDENTIFIED BY '$reader_password';"
+reader_created=1
+root_mysql -e "GRANT SELECT ON dea02d_source_test.* TO 'dea02d_reader'@'%';"
+reader_mysql() { MYSQL_PWD="$reader_password" mysql -h "$DB_HOST" -P "$DB_PORT" -u dea02d_reader dea02d_source_test "$@"; }
+reader_mysql -N -B -e 'SHOW GRANTS FOR CURRENT_USER;' > "$tmp/grants"
+[[ "$(wc -l < "$tmp/grants")" == 2 ]]
+grep -F 'GRANT SELECT ON' "$tmp/grants" >/dev/null
+root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dea02d_source_test' AND (LEFT(TABLE_NAME,7)='arcade_' OR LEFT(TABLE_NAME,6)='event_') ORDER BY TABLE_NAME;" > "$tmp/tables"
+[[ "$(wc -l < "$tmp/tables")" == 64 ]]
+while IFS= read -r table; do
+    [[ "$table" =~ ^(arcade|event)_[a-z0-9_]+$ ]] || exit 2
+    if reader_mysql -e "DELETE FROM $table WHERE 1=0;" > /dev/null 2>"$tmp/denied"; then exit 1; fi
+    grep -Eq 'ERROR 1142' "$tmp/denied" || exit 1
+done < "$tmp/tables"
+export DEA_FENCE_EVIDENCE="$(sha256sum "$tmp/grants" | cut -d ' ' -f 1)"
+export DEA_REHEARSAL_KEY="$(openssl rand -hex 32)"
+DB_USERNAME=dea02d_reader DB_PASSWORD="$reader_password" php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/source.json"
+dump() { mysqldump -h "$DB_HOST" -P "$DB_PORT" -u root --single-transaction --quick --set-gtid-purged=OFF --no-tablespaces --skip-comments --skip-dump-date "$@"; }
+dump dea02d_source_test > "$tmp/snapshot.sql"
+test -s "$tmp/snapshot.sql"
+openssl rand -base64 32 > "$tmp/key"
+chmod 600 "$tmp/key"
+openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass "file:$tmp/key" -in "$tmp/snapshot.sql" -out "$tmp/snapshot.enc"
+rm -f "$tmp/snapshot.sql"
+export DEA_BACKUP_EVIDENCE="$(sha256sum "$tmp/snapshot.enc" | cut -d ' ' -f 1)"
+cp "$tmp/snapshot.enc" "$tmp/corrupt.enc"
+printf 'tamper' >> "$tmp/corrupt.enc"
+[[ "$(sha256sum "$tmp/corrupt.enc" | cut -d ' ' -f 1)" != "$DEA_BACKUP_EVIDENCE" ]]
+[[ "$(sha256sum "$tmp/snapshot.enc" | cut -d ' ' -f 1)" == "$DEA_BACKUP_EVIDENCE" ]]
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass "file:$tmp/key" -in "$tmp/snapshot.enc" | root_mysql dea02d_restore_test
+dump --no-data dea02d_source_test > "$tmp/source-schema"
+dump --no-data dea02d_restore_test > "$tmp/restore-schema"
+cmp "$tmp/source-schema" "$tmp/restore-schema"
+DB_DATABASE=dea02d_restore_test php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/restored.json"
+cmp "$tmp/source.json" "$tmp/restored.json"
+mkdir -p docs/acceptance-lab
+DB_DATABASE=dea02d_restore_test php tools/architecture/closure02d_rehearsal.php map < "$tmp/source.json" > "$tmp/mapping.json"
+DB_USERNAME=dea02d_reader DB_PASSWORD="$reader_password" php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/after.json"
+cmp "$tmp/source.json" "$tmp/after.json"
+# Publish only redacted aggregate fixture results, never dump/key/row identifiers.
+php -r '$v=json_decode(file_get_contents($argv[1]),true,512,JSON_THROW_ON_ERROR);$v["readOnlyDeleteDeniedTables"]=64;$v["restoredSchemaEqual"]=true;$v["restoredInventoryEqual"]=true;$v["encryptedBackup"]=true;$v["backupTamperDetected"]=true;$v["globalWriteFreezeVerified"]=false;echo json_encode($v,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;' "$tmp/mapping.json" > docs/acceptance-lab/closure02d-rehearsal.json
+cat docs/acceptance-lab/closure02d-rehearsal.json
