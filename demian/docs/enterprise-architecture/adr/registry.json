@@ -432,6 +432,15 @@
       "status": "proposed",
       "phase": "DEA-24",
       "supersedes": []
+    },
+    {
+      "id": "ADR-049",
+      "title": "Isolated tenant subscription lifecycle",
+      "decision": "Pure tenancy subscription aggregate; trusted fixture platform commands serialized by tenant; UTC half-open boundaries; immutable scoped request receipts and revision checks. Trial 14 days and grace 7 days are provisional fixture policy.",
+      "consequence": "No payment, plan price, live entitlements or coupon changes. Fail closed on unprocessed expiry; grace anchored at original expiry. No production activation.",
+      "status": "proposed",
+      "phase": "DEA-25",
+      "supersedes": []
     }
   ]
 }
