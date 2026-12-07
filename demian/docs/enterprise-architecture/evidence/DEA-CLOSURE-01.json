@@ -1,0 +1,86 @@
+{
+  "phase": "DEA-CLOSURE-01",
+  "status": "PARTIALLY_VERIFIED",
+  "observedAt": "2026-12-07",
+  "scope": "Observed exact source-head PR workflows; this evidence is recorded on a stacked candidate, not main",
+  "mainTarget": {
+    "pr": 188,
+    "sha": "dd66ec0f1ab6491201e2a1810e7431621c33fbf0",
+    "status": "queued",
+    "runs": [
+      47809757693,
+      47809757778,
+      47809757923,
+      47809757813,
+      47809757718
+    ]
+  },
+  "phases": [
+    {
+      "phase": "DEA-25",
+      "pr": 197,
+      "sha": "fb4694bb5492b245d6c5ce85c5b9496deb09609b",
+      "run": 47805983426,
+      "status": "success",
+      "mysql": "success",
+      "sqlite": "success",
+      "php84": "success",
+      "contention": "success"
+    },
+    {
+      "phase": "DEA-26",
+      "pr": 198,
+      "sha": "5dd54e7cfe5b07744c1b3ebe6b34f2d9698ddf9a",
+      "run": 47806212190,
+      "status": "success",
+      "mysql": "success",
+      "sqlite": "success",
+      "php84": "success",
+      "contention": "success"
+    },
+    {
+      "phase": "DEA-27",
+      "pr": 199,
+      "sha": "afd07daa667a64c134f817063be368c687ccb1a5",
+      "run": 47806360530,
+      "status": "in_progress"
+    },
+    {
+      "phase": "DEA-28",
+      "pr": 200,
+      "sha": "e57f1e9204a6bb668c0b69f2efb104e768b3025b",
+      "run": 47806369875,
+      "status": "success",
+      "mysql": "success",
+      "sqlite": "success",
+      "php84": "success",
+      "contention": "success"
+    },
+    {
+      "phase": "DEA-29",
+      "pr": 201,
+      "sha": "e3a7cfdf65176b8a6f3ca6acf7ff0aeccd34a723",
+      "run": 47806375684,
+      "status": "in_progress",
+      "mysql": "success",
+      "sqlite": "in_progress",
+      "php84": "success",
+      "contention": "success"
+    },
+    {
+      "phase": "DEA-30",
+      "pr": 202,
+      "sha": "38bef0b82c485658633b9100d3f25264de825a2a",
+      "run": 47809765523,
+      "status": "queued"
+    }
+  ],
+  "checks": {
+    "allRequiredCI": "pending",
+    "latestCumulativeCandidate": "pending",
+    "mainIntegration": "not merged",
+    "independentApproval": "not established"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
