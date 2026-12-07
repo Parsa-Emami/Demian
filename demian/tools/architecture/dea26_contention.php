@@ -54,7 +54,7 @@ if (($argv[1]??'')==='worker') {
             usleep(10000);
             clearstatcache();
         }
-        config(['demian-subscriptions.plans_fixture_enabled'=>true]);
+        config(['demian-subscriptions.fixture_enabled'=>true,'demian-subscriptions.plans_fixture_enabled'=>true]);
         $result=app(DatabaseCommercialPlans::class)->assign(Scope::platform(),new TenantId($input['tenant']),$input['request'],'starter',1,0,1);
         echo json_encode(['result'=>'accepted','revision'=>$result['revision']],JSON_THROW_ON_ERROR);
     } catch (ContextDenied|TenantConcurrencyConflict) {
