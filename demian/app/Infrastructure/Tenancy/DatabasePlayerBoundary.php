@@ -62,7 +62,7 @@ final readonly class DatabasePlayerBoundary
         if (!$row || $row->closed_at!==null) throw new ContextDenied();
         foreach ($context as $key=>$value) if ((string)$row->$key!==(string)$value) throw new ContextDenied();
         $now=$this->clock->now();$issued=TenantRows::parseTimestamp($row->issued_at);$expires=TenantRows::parseTimestamp($row->expires_at);
-        if ($issued>$now || $expires<=$now || $expires>$issued->modify($table==='dea_player_sessions'?'+30 minutes':'+5 minutes')) throw new ContextDenied();
+        if ($issued>$now || $expires<=$now || $expires>$issued->modify(match($table){'dea_player_sessions'=>'+30 minutes','dea_native_recovery'=>'+20 minutes',default=>'+5 minutes'})) throw new ContextDenied();
         return $context+['token_digest'=>$digest];
     }
     private function mint(string $table,array $context,int $minutes): string
@@ -143,6 +143,71 @@ final readonly class DatabasePlayerBoundary
     {
         $this->gate();$digest=$this->digest($token);
         return DB::transaction(fn()=>$fn($this->tokenRecord('dea_player_sessions',$digest,$host)),3);
+    }
+    private function nativeGate(): void
+    {
+        $this->gate();
+        if (config('dea-native-plane.fixture_enabled')!==true) throw new ContextDenied();
+    }
+
+    public function nativeProfile(string $host,#[SensitiveParameter] string $session,string $name,string $policy,bool $accepted): array
+    {
+        $this->nativeGate();
+        if (!$accepted || $policy!=='native-fixture-v1' || trim($name)!==$name || !preg_match('/\A[\pL\pN _-]{2,32}\z/uD',$name)) throw new ContextDenied();
+        return $this->authorized($host,$session,function(array $c) use ($name,$policy): array {
+            if (DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->exists()) throw new ContextDenied();
+            $key=['tenant_id'=>$c['tenant_id'],'membership_id'=>$c['membership_id']];
+            $old=DB::table('dea_native_players')->where($key)->lockForUpdate()->first();
+            if ($old) {
+                if ($old->display_name!==$name || $old->policy_version!==$policy) throw new ContextDenied();
+            } else DB::table('dea_native_players')->insert($key+['display_name'=>$name,'policy_version'=>$policy,'accepted_at'=>TenantRows::stamp($this->clock->now())]);
+            return ['display_name'=>$name,'policy_version'=>$policy];
+        });
+    }
+    private function requireNative(array $c): void
+    {
+        if (!DB::table('dea_native_players')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->lockForUpdate()->first() || DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->exists()) throw new ContextDenied();
+    }
+    /** Return a high-entropy recovery capability once; no email/SMS delivery or account discovery. */
+    public function nativeRecoveryCode(string $host,#[SensitiveParameter] string $session): string
+    {
+        $this->nativeGate();
+        return $this->authorized($host,$session,function(array $c): string {
+            $this->requireNative($c);
+            $q=DB::table('dea_native_recovery')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id']);
+            if ((clone $q)->where('issued_at','>=',TenantRows::stamp($this->clock->now()->modify('-1 hour')))->count()>=3) throw new ContextDenied();
+            $q->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())]);
+            unset($c['token_digest']);
+            return $this->mint('dea_native_recovery',$c,20);
+        });
+    }
+    public function nativeRecover(string $host,#[SensitiveParameter] string $code): string
+    {
+        $this->nativeGate();$digest=$this->digest($code);
+        return DB::transaction(function() use ($host,$digest): string {
+            $c=$this->tokenRecord('dea_native_recovery',$digest,$host);$this->requireNative($c);
+            $at=TenantRows::stamp($this->clock->now());
+            if (DB::table('dea_native_recovery')->where('token_digest',$digest)->whereNull('closed_at')->update(['closed_at'=>$at])!==1) throw new ContextDenied();
+            foreach (['dea_player_sessions','dea_player_enrollments','dea_native_recovery'] as $table) DB::table($table)->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->whereNull('closed_at')->update(['closed_at'=>$at]);
+            unset($c['token_digest']);
+            return $this->mint('dea_player_sessions',$c,30);
+        },3);
+    }
+    public function nativeStart(string $host,#[SensitiveParameter] string $session,string $competition,string $request,string $character,int $width): array
+    {
+        $this->nativeGate();$this->uuid($competition);$this->uuid($request);
+        return $this->authorized($host,$session,function(array $c) use ($competition,$request,$character,$width): array {
+            $this->requireNative($c);
+            return app(NativeGameRuns::class)->start($c,$competition,$request,$character,$width);
+        });
+    }
+    public function nativeComplete(string $host,#[SensitiveParameter] string $session,string $run,int $ticks,array $transitions): array
+    {
+        $this->nativeGate();$this->uuid($run);
+        return $this->authorized($host,$session,function(array $c) use ($run,$ticks,$transitions): array {
+            $this->requireNative($c);
+            return app(NativeGameRuns::class)->complete($c,$run,$ticks,$transitions);
+        });
     }
     public function revoke(string $host,#[SensitiveParameter] string $token): void
     {
