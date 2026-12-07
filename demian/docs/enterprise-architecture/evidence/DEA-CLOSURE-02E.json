@@ -1,0 +1,39 @@
+{
+  "phase": "DEA-CLOSURE-02E",
+  "baseline": "a7b4c13f53ece93e501223019e0911e9e0a470da",
+  "status": "PARTIAL_RUNTIME_CANDIDATE_PENDING_CI",
+  "featureTests": 3,
+  "nodeTests": 4,
+  "browserFixtureViewports": 2,
+  "fixtureOnly": true,
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "predecessorFixes": [
+    {
+      "pr": 206,
+      "run": 47823615376,
+      "fix": "a7b4c13f53ece93e501223019e0911e9e0a470da"
+    },
+    {
+      "pr": 206,
+      "run": 47824272031,
+      "fix": "332456faba8488515f57fac78587f6e46d4f1cb9",
+      "mirrored": "37b83675abbf6018e24c998475af5b6b92db55e6"
+    }
+  ],
+  "tests": {
+    "local": "not executed",
+    "exactHeadCI": "pending",
+    "browser": "fixture test written; not executed",
+    "independentReview": "pending",
+    "physicalDevice": "not performed"
+  },
+  "blockers": [
+    "02D acceptance and ancestry reconciliation",
+    "Native adapter not injected into live game shell",
+    "Other games and Open World",
+    "Actual delivery and QR scan",
+    "Native history conversion and database-wide write fence",
+    "Production/mobile/PWA and independent review"
+  ]
+}
