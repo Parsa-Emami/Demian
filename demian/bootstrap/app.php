@@ -11,6 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            // Separate tenant fixture routes; never mount on the legacy web/API groups.
+            if (!app()->environment('testing')) return;
+            \Illuminate\Support\Facades\Route::match(['GET','POST'],'/_dea-closure02/player/{operation}',\App\Http\Tenancy\PlayerBoundaryController::class)
+                ->whereIn('operation',['exchange','revoke','rewards','check-in','leaderboard']);
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Laravel applies the default web and API middleware groups to the
