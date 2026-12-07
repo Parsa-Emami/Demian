@@ -17,6 +17,8 @@ on:
       - 'demian/resources/game/**'
       - 'demian/resources/legal/**'
       - 'demian/resources/views/**'
+      - 'demian/resources/js/game/leaderboard/NativeRuntime*.mjs'
+      - 'demian/resources/css/native-runtime.css'
       - 'demian/tests/**'
       - 'demian/composer.*'
       - 'demian/package*.json'
@@ -94,6 +96,11 @@ jobs:
           set -euo pipefail
           find app src/Domain database/migrations config bootstrap routes tests tools/architecture -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l > "$RUNNER_TEMP/dea-php-lint.log" 2>&1 || { tail -n 50 "$RUNNER_TEMP/dea-php-lint.log"; exit 1; }
           find ops/enterprise -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - name: CLOSURE-02E native runtime client contract
+        if: matrix.database == 'sqlite'
+        run: |
+          node --check resources/js/game/leaderboard/NativeRuntimePage.mjs
+          node --test tools/architecture/native_runtime_client.test.mjs
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
