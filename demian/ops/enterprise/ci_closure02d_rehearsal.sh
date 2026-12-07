@@ -8,8 +8,10 @@ chmod 700 "$tmp"
 source_created=0
 restore_created=0
 reader_created=0
+writer_created=0
 root_mysql() { mysql -h "$DB_HOST" -P "$DB_PORT" -u root "$@"; }
 cleanup() {
+    if [[ "$writer_created" == 1 ]]; then root_mysql -e "DROP USER 'dea02d_native_writer'@'%';" || true; fi
     if [[ "$reader_created" == 1 ]]; then root_mysql -e "DROP USER 'dea02d_reader'@'%';" || true; fi
     if [[ "$restore_created" == 1 ]]; then root_mysql -e 'DROP DATABASE dea02d_restore_test;' || true; fi
     if [[ "$source_created" == 1 ]]; then root_mysql -e 'DROP DATABASE dea02d_source_test;' || true; fi
@@ -49,11 +51,22 @@ reader_mysql -N -B -e 'SHOW GRANTS FOR CURRENT_USER;' > "$tmp/grants"
 grep -F 'GRANT SELECT ON' "$tmp/grants" >/dev/null
 root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dea02d_source_test' AND (LEFT(TABLE_NAME,7)='arcade_' OR LEFT(TABLE_NAME,6)='event_') ORDER BY TABLE_NAME;" > "$tmp/tables"
 [[ "$(wc -l < "$tmp/tables")" == 64 ]]
-while IFS= read -r table; do
-    [[ "$table" =~ ^(arcade|event)_[a-z0-9_]+$ ]] || exit 2
-    if reader_mysql -e "DELETE FROM $table WHERE 1=0;" > /dev/null 2>"$tmp/denied"; then exit 1; fi
-    grep -Eq 'ERROR 1142' "$tmp/denied" || exit 1
-done < "$tmp/tables"
+verify_legacy_write_denials() {
+    local command="$1" schema="$2" table column sql
+    while IFS= read -r table; do
+        [[ "$table" =~ ^(arcade|event)_[a-z0-9_]+$ ]] || exit 2
+        column="$(root_mysql -N -B -e "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='$schema' AND TABLE_NAME='$table' ORDER BY ORDINAL_POSITION LIMIT 1;")"
+        [[ "$column" =~ ^[a-zA-Z0-9_]+$ ]] || exit 2
+        for sql in "DELETE FROM $table WHERE 1=0" "UPDATE $table SET $column=$column WHERE 1=0" "INSERT INTO $table ($column) SELECT $column FROM $table WHERE 1=0"; do
+            if "$command" -e "$sql;" > /dev/null 2>"$tmp/denied"; then
+                printf 'Unexpected legacy write grant for %s\n' "$table" >&2
+                exit 1
+            fi
+            grep -Eq 'ERROR 1142' "$tmp/denied" || exit 1
+        done
+    done < "$tmp/tables"
+}
+verify_legacy_write_denials reader_mysql dea02d_source_test
 export DEA_FENCE_EVIDENCE="$(sha256sum "$tmp/grants" | cut -d ' ' -f 1)"
 export DEA_REHEARSAL_KEY="$(openssl rand -hex 32)"
 DB_USERNAME=dea02d_reader DB_PASSWORD="$reader_password" php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/source.json"
@@ -121,10 +134,29 @@ PY
 done < "$tmp/source-tables"
 DB_DATABASE=dea02d_restore_test php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/restored.json"
 cmp "$tmp/source.json" "$tmp/restored.json"
+# Separate disposable Native data-plane identity. The test proves its grant
+# boundary, not that deployed Laravel uses this identity or that every writer
+# has been globally fenced.
+writer_password="$(openssl rand -hex 32)"
+root_mysql -e "CREATE USER 'dea02d_native_writer'@'%' IDENTIFIED BY '$writer_password';"
+writer_created=1
+root_mysql -e "GRANT SELECT ON dea02d_restore_test.* TO 'dea02d_native_writer'@'%';"
+for table in dea_native_players dea_native_runs dea_native_replays dea_native_recovery dea_native_calendars dea_native_seals dea_native_winners dea_native_coupons dea_native_receipts; do
+    root_mysql -e "GRANT INSERT ON dea02d_restore_test.$table TO 'dea02d_native_writer'@'%';"
+done
+for table in dea_native_players dea_native_runs dea_native_recovery; do
+    root_mysql -e "GRANT UPDATE ON dea02d_restore_test.$table TO 'dea02d_native_writer'@'%';"
+done
+writer_mysql() { MYSQL_PWD="$writer_password" mysql -h "$DB_HOST" -P "$DB_PORT" -u dea02d_native_writer dea02d_restore_test "$@"; }
+verify_legacy_write_denials writer_mysql dea02d_restore_test
+writer_mysql -e 'UPDATE dea_native_runs SET score=score WHERE 1=0;'
+writer_mysql -e 'INSERT INTO dea_native_replays (tenant_id,run_id,transitions,digest) SELECT tenant_id,run_id,transitions,digest FROM dea_native_replays WHERE 1=0;'
+if writer_mysql -e 'DELETE FROM dea_native_receipts WHERE 1=0;' >/dev/null 2>"$tmp/denied"; then exit 1; fi
+grep -Eq 'ERROR 1142' "$tmp/denied"
 mkdir -p docs/acceptance-lab
 DB_DATABASE=dea02d_restore_test php tools/architecture/closure02d_rehearsal.php map < "$tmp/source.json" > "$tmp/mapping.json"
 DB_USERNAME=dea02d_reader DB_PASSWORD="$reader_password" php tools/architecture/closure02d_rehearsal.php inventory > "$tmp/after.json"
 cmp "$tmp/source.json" "$tmp/after.json"
 # Publish only redacted aggregate fixture results, never dump/key/row identifiers.
-php -r '$v=json_decode(file_get_contents($argv[1]),true,512,JSON_THROW_ON_ERROR);$v["readOnlyDeleteDeniedTables"]=64;$v["restoredSchemaEqual"]=true;$v["restoredInventoryEqual"]=true;$v["encryptedBackup"]=true;$v["backupTamperDetected"]=true;$v["globalWriteFreezeVerified"]=false;echo json_encode($v,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;' "$tmp/mapping.json" > docs/acceptance-lab/closure02d-rehearsal.json
+php -r '$v=json_decode(file_get_contents($argv[1]),true,512,JSON_THROW_ON_ERROR);$v["readOnlyDeleteDeniedTables"]=64;$v["sourceReaderDeniedDmlChecks"]=192;$v["nativeWriterDeniedLegacyDmlChecks"]=192;$v["nativeReceiptDeleteDenied"]=true;$v["nativeWriterGrantProbePassed"]=true;$v["restoredSchemaEqual"]=true;$v["restoredInventoryEqual"]=true;$v["encryptedBackup"]=true;$v["backupTamperDetected"]=true;$v["globalWriteFreezeVerified"]=false;echo json_encode($v,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;' "$tmp/mapping.json" > docs/acceptance-lab/closure02d-rehearsal.json
 cat docs/acceptance-lab/closure02d-rehearsal.json
