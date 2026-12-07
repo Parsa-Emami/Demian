@@ -5,13 +5,14 @@
   "observed": {
     "newTables": 0,
     "adrProposals": 44,
-    "newIntegrationTests": 4,
+    "newIntegrationTests": 5,
     "newUnitTests": 1,
     "policyDecisions": 1584,
     "browserCases": 10,
     "delegatedPermissions": 7,
     "dea19BackendRun": 47785212078,
-    "integrationMobileRun": 47781862357
+    "integrationMobileRun": 47781862357,
+    "multiroleAndOverlappingIdsFixture": true
   },
   "tests": {
     "repositoryCI": "pending",

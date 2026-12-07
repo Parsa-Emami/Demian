@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use App\Application\Tenancy\ContextDenied;
 use App\Application\Tenancy\HostName;
-use App\Application\Tenancy\OwnerTransferId;
 use App\Application\Tenancy\ProvisioningApproval;
 use App\Application\Tenancy\ProvisioningPlan;
 use App\Application\Tenancy\StaffSessionService;
@@ -16,7 +15,6 @@ use App\Http\Tenancy\BranchManagerDashboardController;
 use App\Infrastructure\Tenancy\DatabaseBranchManager;
 use App\Http\Tenancy\OwnerDashboardController;
 use App\Infrastructure\Tenancy\DatabaseIdentityProvisioner;
-use App\Infrastructure\Tenancy\DatabaseOrganizationAdmin;
 use App\Infrastructure\Tenancy\DatabaseOrganizationOwner;
 use App\Infrastructure\Tenancy\DatabaseTenantProvisioning;
 use DateTimeImmutable;
@@ -186,5 +184,29 @@ final class BranchManagerAdministrationTest extends TestCase
         $this->denies(fn()=>$r->listCashiers($h,$fresh));
         $this->denies(fn()=>$r->inviteCashier($h,$fresh,new MembershipId($this->uuid(4,8)),$this->identity(8)));
         self::assertSame($sibling->value,$r->dashboard($h,$ts)['branch']['id']);
+    }
+
+    public function test_multirole_identity_and_overlapping_foreign_membership_ids_are_isolated(): void
+    {
+        [$a,$oa]=$this->provision(1);[$b,$ob]=$this->provision(2);
+        [, $ta]=$this->staff($a,$oa,3,StaffRole::BranchManager);
+        [, $tb]=$this->staff($b,$ob,4,StaffRole::BranchManager);
+        $r=app(DatabaseBranchManager::class);$admin=app(TenantAdministration::class);
+        $h=$a->host->value;$otherHost=$b->host->value;
+        $self=new MembershipId($this->uuid(4,5));
+        $admin->invite($h,$oa,$self,new StaffId($this->uuid(3,3)),StaffRole::Cashier,$a->branchId);
+        $admin->changeMembership($h,$oa,$self,MembershipState::Active,1);
+        $this->denies(fn()=>$r->readCashier($h,$ta,$self));
+        $this->denies(fn()=>$r->changeCashier($h,$ta,$self,MembershipState::Suspended,2));
+        self::assertSame([],$r->listCashiers($h,$ta));
+        self::assertSame(0,$r->report($h,$ta)['total']);
+        $sameId=new MembershipId($this->uuid(4,6));
+        $r->inviteCashier($h,$ta,$sameId,$this->identity(6));
+        $r->inviteCashier($otherHost,$tb,$sameId,$this->identity(7));
+        $r->changeCashier($h,$ta,$sameId,MembershipState::Active,1);
+        self::assertSame('active',$r->readCashier($h,$ta,$sameId)['state']);
+        self::assertSame('invited',$r->readCashier($otherHost,$tb,$sameId)['state']);
+        $this->denies(fn()=>$r->readCashier($otherHost,$ta,$sameId));
+        self::assertSame('active',DB::table('dea_staff_memberships')->where('tenant_id',$a->tenantId->value)->where('id',$self->value)->value('state'));
     }
 }

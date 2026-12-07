@@ -20,6 +20,7 @@ use Domain\Tenancy\Staff\StaffId;
 use Domain\Tenancy\Staff\StaffMembershipRepository;
 use Domain\Tenancy\Staff\StaffRole;
 use Domain\Tenancy\Tenant;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
 
@@ -56,7 +57,7 @@ final readonly class DatabaseBranchManager
         DB::table('dea_authorization_audit')->insert(['tenant_id'=>$actor->tenantId->value,'actor_staff_id'=>$actor->staffId->value,'actor_membership_id'=>$actor->membershipId->value,'actor_role'=>$actor->role->value,'permission'=>$permission->value,'resource_id'=>$resource,'resource_revision'=>$revision,'occurred_at'=>TenantRows::stamp($this->clock->now())]);
     }
 
-    private function cashierQuery(ResolvedTenant $actor)
+    private function cashierQuery(ResolvedTenant $actor): Builder
     {
         return DB::table('dea_staff_memberships')->where('tenant_id',$actor->tenantId->value)->where('branch_id',$actor->branchId->value)->where('role',StaffRole::Cashier->value)->where('staff_id','<>',$actor->staffId->value);
     }
@@ -74,7 +75,7 @@ final readonly class DatabaseBranchManager
     private function reportData(ResolvedTenant $actor,BranchSnapshot $branch): array
     {
         $counts=$this->counts($actor);
-        return ['kind'=>'branch-cashier-membership-counts','tenant_id'=>$actor->tenantId->value,'tenant_revision'=>$actor->tenantRevision,
+        return ['kind'=>'branch-manageable-cashier-membership-counts','tenant_id'=>$actor->tenantId->value,'tenant_revision'=>$actor->tenantRevision,
             'branch_id'=>$branch->id->value,'branch_revision'=>$branch->revision,'cashiers'=>$counts,'total'=>array_sum($counts)];
     }
 
