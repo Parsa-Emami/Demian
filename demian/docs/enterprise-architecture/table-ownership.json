@@ -448,6 +448,26 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_native_players": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_recovery": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_replays": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_runs": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_organization_config_versions": {
       "owner": "tenancy",
       "scope": "tenant-owned",
