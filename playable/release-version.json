@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.10.0",
+  "version": "2.10.1",
   "major": 2,
   "minor": 10,
-  "patch": 0,
-  "sourceCommit": "e632fea7c1688e599619da5d0aebc229ef4a4ce6",
+  "patch": 1,
+  "sourceCommit": "50ae38ccddf41033804cddc208349ddc1e2cfe92",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -126,12 +126,8 @@
         165
       ],
       "features": [],
-      "characterUpdates": [
-        "feat(character): rebuild Hannaneh for V16.6 practice"
-      ],
-      "fixes": [
-        "chore(playable): publish the verified Hannaneh V16.6 snapshot"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -176,33 +172,41 @@
     },
     {
       "version": "2.10.0",
-      "sourceCommit": "e632fea7c1688e599619da5d0aebc229ef4a4ce6",
+      "sourceCommit": "98ce8fbf183f4a742a1ea663adde36916ccb72e0",
       "bumpType": "minor",
-      "integratedAt": "2026-12-06T18:31:10+03:30",
-      "includedPRs": [],
-      "features": [
-        "Merge RC1 technical review and seal Hannaneh V16.7 Practice art"
+      "integratedAt": "2026-12-06T19:01:03+03:30",
+      "includedPRs": [
+        166
       ],
+      "features": [],
       "characterUpdates": [
-        "perf(character): prewarm the dedicated Dino Run atlas",
-        "feat(character): redraw Hannaneh V16.7 for practice"
+        "perf(character): prewarm the dedicated Dino Run atlas"
       ],
-      "fixes": [
-        "Merge the Hannaneh Practice candidate with verified sealed WebP assets",
-        "Merge the Hannaneh Practice candidate with a sealed lossless Lite atlas",
-        "chore(playable): publish verified Hannaneh V16.7 snapshot"
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.10.1",
+      "sourceCommit": "50ae38ccddf41033804cddc208349ddc1e2cfe92",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T08:06:01+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(character): retire four characters and remove their assets and evidence"
       ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "35ffeaa3861089fa",
+  "releaseId": "be138ad2783b0989",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6",
-    "hannaneh": "16.7"
+    "helia": "16.6"
   },
-  "buildTimestamp": "2026-12-06T18:31:10+03:30"
+  "buildTimestamp": "2026-12-07T08:06:01+03:30"
 }
