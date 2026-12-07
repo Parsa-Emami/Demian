@@ -96,7 +96,7 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: array
           SESSION_DRIVER: array
-      - name: DEA-18–21 tenant and branch dashboard Chromium fixtures
+      - name: DEA-18–24 tenant dashboard and lifecycle Chromium fixtures
         if: matrix.database == 'sqlite'
         run: |
           npm ci
@@ -113,6 +113,8 @@ jobs:
             demian/docs/acceptance-lab/dea19-browser.json
             demian/docs/acceptance-lab/dea20-browser.json
             demian/docs/acceptance-lab/dea21-browser.json
+            demian/docs/acceptance-lab/dea22-browser.json
+            demian/docs/acceptance-lab/dea24-browser.json
           if-no-files-found: warn
       - name: Mobile-11 MySQL disposable backup/restore integrity drill
         if: matrix.database == 'mysql'
