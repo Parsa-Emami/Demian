@@ -88,4 +88,22 @@ final class TenantCashierAdministrationTest extends TestCase
         $this->postJson($url,$this->sale($code),$h)->assertForbidden();
         $this->assertDatabaseCount('arcade_coupon_redemptions',0);
     }
+
+    public function test_sibling_branch_cannot_access_coupon_even_with_same_tenant(): void
+    {
+        [$p,$owner]=F::tenant(1);[, $token]=F::cashier($p,$owner,3,'checkout-1');[$id,$code]=F::coupon($p,1);
+        $branch=new \Domain\Tenancy\Branch\BranchId(F::id(2,2));
+        $owners=app(\App\Infrastructure\Tenancy\DatabaseOrganizationOwner::class);
+        $owners->registerBranch($p->host->value,$owner,$branch,new \Domain\Tenancy\OrganizationName('Sibling checkout'));
+        $owners->changeBranch($p->host->value,$owner,$branch,\Domain\Tenancy\Branch\BranchState::Active,1);
+        DB::table('dea_cashier_branch_links')->insert(['tenant_id'=>$p->tenantId->value,'branch_id'=>$branch->value,'legacy_branch'=>'checkout-sibling','evidence_digest'=>str_repeat('b',64)]);
+        DB::table('dea_cashier_coupon_links')->where('coupon_id',$id)->update(['branch_id'=>$branch->value]);
+        $h=['Authorization'=>'Bearer '.$token];$url=$this->url($p);
+        $this->postJson($url,['action'=>'inspect','code'=>$code],$h)->assertForbidden();
+        $this->postJson($url,$this->sale($code),$h)->assertForbidden();
+        DB::table('dea_cashier_coupon_links')->where('coupon_id',$id)->update(['branch_id'=>$p->branchId->value]);
+        $this->postJson($url,$this->sale($code),$h)->assertOk();
+        $this->assertDatabaseCount('arcade_coupon_redemptions',1);
+        $this->assertDatabaseCount('dea_cashier_receipt_links',1);
+    }
 }

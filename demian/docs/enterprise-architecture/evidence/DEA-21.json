@@ -6,13 +6,15 @@
     "newTables": 4,
     "tableRegistryEntries": 99,
     "adrProposals": 45,
-    "newIntegrationTests": 4,
+    "newIntegrationTests": 5,
     "contentionScenarios": 1,
-    "fixtureOnly": true
+    "fixtureOnly": true,
+    "browserCases": 8,
+    "dea20BackendRun": 47787398745
   },
   "tests": {
     "repositoryCI": "pending",
-    "browserAcceptance": "pending",
+    "browserAcceptance": "CI pending",
     "independentReview": "pending"
   },
   "limitations": [

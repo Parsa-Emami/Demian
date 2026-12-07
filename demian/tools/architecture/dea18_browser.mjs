@@ -40,11 +40,11 @@ try {
         await delay(250);
     }
     assert.ok(ready,'Fixture HTTP server failed readiness.');
-    const hosts=new Set([a.host,b.host]);
+    const hosts=new Set([a.host,b.host,a.checkout.host,b.checkout.host]);
     proxy=createServer((incoming,outgoing)=>{
         let url;
         try {url=new URL(incoming.url);} catch {outgoing.writeHead(400).end();return;}
-        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
+        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard','/_dea21-fixture/cashier'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
         const headers={...incoming.headers,host:url.hostname};
         delete headers['proxy-authorization'];delete headers['proxy-connection'];
         const upstream=request({hostname:'127.0.0.1',port,path:url.pathname+url.search,method:'GET',headers},response=>{
@@ -117,6 +117,22 @@ try {
     await managerVisit('manager-after-denial',a.host,a.manager,200);
     assert.equal(await page.locator('h1').innerText(),'Branch');
     const managerChecks=checks.splice(0);
+    const cashierPath='/_dea21-fixture/cashier';
+    const ca=a.checkout,cb=b.checkout;
+    const cashVisit=(label,host,token,expected,query='')=>visit(label,host,token,expected,query,cashierPath);
+    await cashVisit('cashier-A',ca.host,ca.token,200);
+    assert.equal(await page.locator('h1').innerText(),'Checkout 1');
+    assert.ok(!(await page.content()).includes(ca.token));
+    await cashVisit('cashier-B',cb.host,cb.token,200);
+    assert.equal(await page.locator('h1').innerText(),'Checkout 2');
+    await cashVisit('foreign-cashier',ca.host,cb.token,403);
+    await cashVisit('owner-not-cashier',ca.host,ca.owner,403);
+    await cashVisit('manager-not-cashier',ca.host,a.manager,403);
+    await cashVisit('selector',ca.host,ca.token,403,'?branch_id='+cb.branch);
+    await cashVisit('missing-token',ca.host,null,403);
+    await cashVisit('cashier-after-denial',ca.host,ca.token,200);
+    assert.equal(await page.locator('h1').innerText(),'Checkout 1');
+    const cashierChecks=checks.splice(0);
     checks.push(...ownerChecks);
     await context.close();
     mkdirSync('docs/acceptance-lab',{recursive:true});
@@ -126,6 +142,8 @@ try {
     console.log('DEA-19 browser fixture: '+adminChecks.length+' access checks passed.');
     writeFileSync('docs/acceptance-lab/dea20-browser.json',JSON.stringify({schema:1,phase:'DEA-20',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium mobile emulation, disposable SQLite, loopback Laravel',checks:managerChecks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
     console.log('DEA-20 browser fixture: '+managerChecks.length+' access checks passed.');
+    writeFileSync('docs/acceptance-lab/dea21-browser.json',JSON.stringify({schema:1,phase:'DEA-21',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium mobile emulation, disposable SQLite, loopback Laravel',checks:cashierChecks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
+    console.log('DEA-21 browser fixture: '+cashierChecks.length+' access checks passed.');
 } finally {
     if (browser) await browser.close();
     await close(proxy);

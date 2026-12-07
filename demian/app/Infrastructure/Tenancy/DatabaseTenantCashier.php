@@ -73,7 +73,7 @@ final readonly class DatabaseTenantCashier
             if ($coupon->currency!==$currency) throw new ContextDenied();
             $result=$this->coupons->redeem((int)$legacy->id,$code,$ticket,$subtotal,$requestKey);
             $receipt=DB::table('arcade_coupon_redemptions')->where('id',$result['receipt_id'])->lockForUpdate()->first();
-            if (!$receipt || (int)$receipt->coupon_id!==(int)$coupon->id || (int)$receipt->cashier_id!==(int)$legacy->id || $receipt->branch_id!==$branch->legacy_branch || $receipt->currency!==$currency || $receipt->channel!=='in_cafe') throw new ContextDenied();
+            if (!$receipt || (int)$receipt->coupon_id!==(int)$coupon->id || (int)$receipt->cashier_id!==(int)$legacy->id || $receipt->branch_id!==$branch->legacy_branch || $receipt->currency!==$currency || $receipt->channel!=='in_cafe' || (int)$receipt->subtotal_minor!==$subtotal || (int)$receipt->discount_minor!==(int)$result['discount_minor'] || (int)$receipt->discount_minor<1 || (int)$receipt->discount_minor>$subtotal) throw new ContextDenied();
             $record=['receipt_id'=>(int)$receipt->id,'tenant_id'=>$actor->tenantId->value,'branch_id'=>$actor->branchId->value,'membership_id'=>$actor->membershipId->value,'request_key'=>$requestKey,'coupon_id'=>(int)$coupon->id];
             if ($result['idempotent_replay']) {
                 $query=DB::table('dea_cashier_receipt_links');

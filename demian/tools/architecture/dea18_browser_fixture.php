@@ -10,6 +10,8 @@ use App\Application\Tenancy\TenantAdministration;
 use App\Http\Tenancy\OwnerDashboardController;
 use App\Http\Tenancy\AdminDashboardController;
 use App\Http\Tenancy\BranchManagerDashboardController;
+use App\Http\Tenancy\TenantCashierController;
+use Tests\Support\Dea21Fixture as F;
 use App\Infrastructure\Tenancy\DatabaseOrganizationOwner;
 use Domain\Tenancy\Branch\BranchState;
 use App\Infrastructure\Tenancy\DatabaseIdentityProvisioner;
@@ -34,12 +36,14 @@ if (getenv('CI')!=='true' || getenv('APP_ENV')!=='testing' || getenv('DB_CONNECT
 require __DIR__.'/../../vendor/autoload.php';
 $app=require __DIR__.'/../../bootstrap/app.php';
 if (PHP_SAPI==='cli-server') {
-    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || !in_array(parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard'],true)) { http_response_code(404);return; }
+    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || !in_array(parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard','/_dea21-fixture/cashier'],true)) { http_response_code(404);return; }
     $app->make(HttpKernel::class)->bootstrap();
     if (DB::connection()->getDatabaseName()!==$database) exit(2);
     Route::get('/_dea18-fixture/dashboard',OwnerDashboardController::class);
     Route::get('/_dea19-fixture/dashboard',AdminDashboardController::class);
     Route::get('/_dea20-fixture/dashboard',BranchManagerDashboardController::class);
+    F::enable();
+    Route::match(['GET','POST'],'/_dea21-fixture/cashier',TenantCashierController::class);
     $app->handleRequest(Request::capture());
     return;
 }
@@ -87,5 +91,12 @@ foreach ([1,2] as $n) {
         $admin->changeMembership($p->host->value,$token,$membership,MembershipState::Active,1);
         $rows[$n]['cashier']=app(StaffSessionService::class)->signIn($p->host->value,'fixture.cashier',$password,$membership)->token();
     }
+}
+F::enable();
+foreach ([1,2] as $n) {
+    [$p,$owner]=F::tenant($n);
+    [, $cashier]=F::cashier($p,$owner,$n+10,'checkout-'.$n);
+    [, $code]=F::coupon($p,$n+10);
+    $rows[$n]['checkout']=['host'=>$p->host->value,'owner'=>$owner,'token'=>$cashier,'code'=>$code,'branch'=>$p->branchId->value];
 }
 echo json_encode(array_values($rows),JSON_THROW_ON_ERROR);
