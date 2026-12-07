@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-26",
+  "baseline": "6f3336b1ce9f228901c854e33147ca02b1d0ce63",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 4,
+    "unitTestsAdded": 2,
+    "featureTestsAdded": 2,
+    "contentionGate": true,
+    "immutableTerms": true,
+    "tenantAssignmentHistory": true,
+    "fixtureOnly": true,
+    "financialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "Limited fixture currency allowlist and provisional policy",
+    "No invoice, payment, proration or entitlement authority",
+    "Predecessor acceptance and main merge pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
