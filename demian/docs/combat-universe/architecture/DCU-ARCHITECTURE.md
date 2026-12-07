@@ -48,3 +48,10 @@ Export استاتیک از حضور chunk در Vite manifest برای بستهٔ
 | مرحلهٔ نوبتی | قرارداد بر مبنای کنش و پنجرهٔ واکنش. ساعت مبارزهٔ نوبتی باید مستقل طراحی شود |
 | پلتفرمر | هندسه و رویداد از هسته قابل استفاده است. اتاق، سکو، نقطهٔ ذخیره و کنترل هوایی به موتور مکان مجزا نیاز دارند |
 | بقا و Bullet Hell | تعداد زیاد موجودیت به تست‌ هزینه و ظرفیت ثابت مستقل نیاز دارد |
+
+
+## ADR-04 - Future joystick and character presentation contract (planned)
+
+Status: accepted design direction; implementation and validation pending from the DCU-19 foundation pilot. Use the existing InputRouter and input contexts as the only device adapter boundary. Touch joystick owns one pointer ID, supports simultaneous independent action buttons and resets on cancellation, lifecycle interruption and disconnect. Physical gamepad stick and keyboard map into the same semantic direction/action representation. Apply radial deadzone and vector normalization before simulation sampling; project onto the legal horizontal axis for the existing Boss Arena. Do not silently change the existing binary movement mask or old replay outcomes. Analog speed or 2D vector semantics that affect simulation require an explicit new version, bounded quantized values, deterministic fixtures and compatibility validation.
+
+Use existing fixed-step GameRuntime and CombatSimulation as the sole authority; the presentation resolves phase-aware character clips from state/events with stable logical canvas and identity. Separate bounded effects, interpolation and camera feedback from collision, damage, scoring and input windows. New combat packs must conform to DCS-V16-U 63.17 and DCS-V16-C DCU-NEXT-01..07. No new framework, engine upgrade, backend or Ranked activation is implied by this ADR.
