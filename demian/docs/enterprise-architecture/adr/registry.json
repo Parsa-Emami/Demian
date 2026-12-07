@@ -405,6 +405,15 @@
       "status": "proposed",
       "phase": "DEA-21",
       "supersedes": []
+    },
+    {
+      "id": "ADR-046",
+      "title": "Recipient-confirmed staff lifecycle",
+      "decision": "Reuse scoped membership and RBAC; issue expiring single-use invitation bound to host and revisions, verify recipient credential, revoke scoped sessions atomically.",
+      "consequence": "Fixture only; no public activation, actual invitation delivery or independent acceptance.",
+      "status": "proposed",
+      "phase": "DEA-22",
+      "supersedes": []
     }
   ]
 }
