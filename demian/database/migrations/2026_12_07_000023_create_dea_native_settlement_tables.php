@@ -8,6 +8,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        Schema::create('dea_native_calendars',function(Blueprint $t){
+            $t->uuid('tenant_id');$t->uuid('competition_id');
+            $t->string('claimed_at',27);
+            $t->primary(['tenant_id','competition_id']);
+            $t->foreign(['tenant_id','competition_id'],'dea_native_calendar_owner_fk')->references(['tenant_id','id'])->on('dea_competitions')->restrictOnDelete();
+        });
         Schema::create('dea_native_seals',function(Blueprint $t){
             $t->uuid('tenant_id');$t->uuid('competition_id');$t->uuid('branch_id');
             $t->unsignedBigInteger('branch_revision');$t->unsignedBigInteger('tenant_revision');
@@ -48,7 +54,7 @@ return new class extends Migration {
     }
     public function down(): void
     {
-        foreach (['dea_native_receipts','dea_native_coupons','dea_native_winners','dea_native_seals'] as $t) if (DB::table($t)->exists()) throw new RuntimeException('Preserve native settlement history.');
-        foreach (['dea_native_receipts','dea_native_coupons','dea_native_winners','dea_native_seals'] as $t) Schema::dropIfExists($t);
+        foreach (['dea_native_receipts','dea_native_coupons','dea_native_winners','dea_native_seals','dea_native_calendars'] as $t) if (DB::table($t)->exists()) throw new RuntimeException('Preserve native settlement history.');
+        foreach (['dea_native_receipts','dea_native_coupons','dea_native_winners','dea_native_seals','dea_native_calendars'] as $t) Schema::dropIfExists($t);
     }
 };
