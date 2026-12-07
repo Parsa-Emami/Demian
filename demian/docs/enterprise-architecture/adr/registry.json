@@ -369,6 +369,15 @@
       "status": "proposed",
       "phase": "DEA-17",
       "supersedes": []
+    },
+    {
+      "id": "ADR-042",
+      "title": "Owner-only organization administration and explicit co-owner relinquishment",
+      "decision": "Authenticate fresh host-bound owner session in same transaction; derive tenant from session, never caller selectors. Expose bounded foundation counts, nonfinancial revisioned settings, branch/staff commands and scoped audit. Two-party transfer requires password confirmation from distinct existing active owners, revision-bound expiring intent and atomic suspension of outgoing owner.",
+      "consequence": "Internal HTTP adapter and Blade view not registered in production routes. Subscription/financial information unavailable until later phases; no promotion of new owners via this service, no replacement of earlier trusted administration paths, no public onboarding or production activation.",
+      "status": "proposed",
+      "phase": "DEA-18",
+      "supersedes": []
     }
   ]
 }

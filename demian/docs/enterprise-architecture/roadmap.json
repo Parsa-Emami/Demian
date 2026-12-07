@@ -220,7 +220,7 @@
       ],
       "deliverable": "Tenant scoped summary and settings with approval boundaries",
       "acceptance": "Two-tenant browser and HTTP access matrix",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-18.json"
     },

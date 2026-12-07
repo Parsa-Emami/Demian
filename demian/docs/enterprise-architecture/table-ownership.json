@@ -358,6 +358,16 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_owner_settings": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_owner_transfers": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_platform_audit": {
       "owner": "tenancy",
       "scope": "platform-control",

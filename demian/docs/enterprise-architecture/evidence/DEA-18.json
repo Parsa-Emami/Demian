@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-18",
+  "baseline": "a846ab629750088a0edec40b9f2848c474a666e3",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 2,
+    "tableRegistryEntries": 95,
+    "newIntegrationTests": 5,
+    "adrProposals": 42,
+    "transferMinutes": 15,
+    "previousIntegrationFix": "a55a29b996c4cafa7f70444cfb9fe61e9edf935d",
+    "playableRefresh": "df765ffa5f877fbdf469547672036f887a6f93ed"
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "browserAcceptance": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Fixture HTTP/Blade only; no public route or write UI",
+    "Only existing active co-owner relinquishment; no new owner promotion",
+    "Subscription and financial analytics unavailable",
+    "No real concurrent transfer test; predecessor acceptance pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
