@@ -414,6 +414,15 @@
       "status": "proposed",
       "phase": "DEA-22",
       "supersedes": []
+    },
+    {
+      "id": "ADR-047",
+      "title": "Tenant competition and non-financial budget reservation",
+      "decision": "Explicit fixture ownership, immutable game/rules/window, import verified legacy run only, deterministic personal best, seal before bounded idempotent reservation under tenant and calendar lock.",
+      "consequence": "No real reward issuance or legacy ranking mutation; no public routes or automatic tenant mapping, independent acceptance and production migration still required.",
+      "status": "proposed",
+      "phase": "DEA-23",
+      "supersedes": []
     }
   ]
 }
