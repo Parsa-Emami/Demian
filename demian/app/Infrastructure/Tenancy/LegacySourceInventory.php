@@ -169,7 +169,10 @@ final class LegacySourceInventory
     {
         if (strlen($secret)<32) throw new RuntimeException('Migration fingerprint key too short.');
         $discovered=[];
-        foreach (Schema::getTables() as $entry) {
+        // In a multi-schema MySQL restore lab the root account can see both
+        // source and restored copies. Inventory only the active connection's schema.
+        $schema=DB::connection()->getDriverName()==='mysql'?DB::connection()->getDatabaseName():null;
+        foreach (Schema::getTables($schema) as $entry) {
             $name=$entry['name'];
             if (str_starts_with($name,'arcade_') || str_starts_with($name,'event_')) $discovered[]=$name;
         }
