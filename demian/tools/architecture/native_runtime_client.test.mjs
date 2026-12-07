@@ -65,3 +65,14 @@ test('ambiguous start retries reuse identical request identity',async()=>{
     assert.equal((await adapter.start({width:420,character:'darya'})).run_id,run);
     assert.deepEqual(bodies[0],bodies[1]);
 });
+
+test('late response after clearing session is discarded',async()=>{
+    let respond;
+    const client=new NativeRuntimeClient({transport:()=>new Promise(resolve=>{respond=resolve;})});
+    client.useToken(token);
+    const pending=client.command('catalog');
+    client.clear();
+    respond(ok({games:['dino-run']}));
+    await assert.rejects(()=>pending,/session changed/);
+    assert.equal(client.connected,false);
+});
