@@ -6,9 +6,12 @@
     "legacySourceTables": 64,
     "newTables": 3,
     "tableRegistryEntries": 88,
-    "newIntegrationTests": 5,
+    "newIntegrationTests": 7,
     "adrProposals": 39,
-    "dea14BackendRun": 47772503072
+    "dea14BackendRun": 47772503072,
+    "keyCommitment": true,
+    "singleDatasetUniqueSlot": true,
+    "actualCouponAndLeaderboardFixtures": true
   },
   "tests": {
     "repositoryCI": "pending",

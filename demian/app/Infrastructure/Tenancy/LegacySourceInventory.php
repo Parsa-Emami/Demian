@@ -168,6 +168,13 @@ final class LegacySourceInventory
     public function scan(#[SensitiveParameter] string $secret): array
     {
         if (strlen($secret)<32) throw new RuntimeException('Migration fingerprint key too short.');
+        $discovered=[];
+        foreach (Schema::getTables() as $entry) {
+            $name=$entry['name'];
+            if (str_starts_with($name,'arcade_') || str_starts_with($name,'event_')) $discovered[]=$name;
+        }
+        sort($discovered);
+        if ($discovered!==self::TABLES) throw new RuntimeException('Legacy table inventory differs from approved registry.');
         $tables=[];
         foreach (self::TABLES as $table) {
             $keys=self::primary($table);$cursor=null;$count=0;$chain=str_repeat('0',64);$money=[];

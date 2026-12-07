@@ -10,6 +10,7 @@ use Domain\Tenancy\Scope;
 use Domain\Tenancy\TenantConcurrencyConflict;
 use Domain\Tenancy\TenantState;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\UniqueConstraintViolationException;
 use SensitiveParameter;
 
 final readonly class DatabaseLegacyMigration
@@ -34,27 +35,28 @@ final readonly class DatabaseLegacyMigration
         if (!$row || TenantRows::tenant($row)->snapshot()->state!==TenantState::Suspended || (int)$row->revision!==$approval->tenantRevision) $this->conflict();
     }
 
-    private function run(LegacyMigrationApproval $approval): ?object
+    private function run(LegacyMigrationApproval $approval,#[SensitiveParameter] string $secret): ?object
     {
+        if (strlen($secret)<32) $this->conflict();
         $row=DB::table('dea_legacy_migrations')->where('tenant_id',$approval->tenantId->value)->lockForUpdate()->first();
-        if ($row && ((int)$row->tenant_revision!==$approval->tenantRevision || !hash_equals($row->snapshot_digest,$approval->snapshotDigest) || !hash_equals($row->ownership_evidence,$approval->ownershipEvidence) || !hash_equals($row->restore_evidence,$approval->restoreEvidence) || $row->checked_at!==TenantRows::stamp($approval->checkedAt))) $this->conflict();
+        if ($row && (!hash_equals($row->key_commitment,hash_hmac('sha256','dea-legacy-migration-key-v1',$secret)) || (int)$row->dataset_slot!==1 || (int)$row->tenant_revision!==$approval->tenantRevision || !hash_equals($row->snapshot_digest,$approval->snapshotDigest) || !hash_equals($row->ownership_evidence,$approval->ownershipEvidence) || !hash_equals($row->restore_evidence,$approval->restoreEvidence) || $row->checked_at!==TenantRows::stamp($approval->checkedAt))) $this->conflict();
         return $row;
     }
 
     public function prepare(Scope $platform,LegacyMigrationApproval $approval,#[SensitiveParameter] string $secret): void
     {
         $platform->requirePlatform();
-        DB::transaction(function () use ($platform,$approval,$secret): void {
+        try { DB::transaction(function () use ($platform,$approval,$secret): void {
             $this->lockTarget($approval);
-            if ($this->run($approval)) return;
+            if ($this->run($approval,$secret)) return;
             $at=$this->clock->now();
             if ($approval->checkedAt>$at || $approval->checkedAt<$at->modify('-24 hours')) $this->conflict();
             if (DB::table('dea_legacy_migrations')->lockForUpdate()->first()) $this->conflict();
             $snapshot=$this->dryRun($platform,$secret);
             if (!hash_equals($approval->snapshotDigest,$snapshot['digest'])) $this->conflict();
-            DB::table('dea_legacy_migrations')->insert(['tenant_id'=>$approval->tenantId->value,'tenant_revision'=>$approval->tenantRevision,'snapshot_digest'=>$approval->snapshotDigest,'ownership_evidence'=>$approval->ownershipEvidence,'restore_evidence'=>$approval->restoreEvidence,'checked_at'=>TenantRows::stamp($approval->checkedAt),'manifest'=>LegacySourceInventory::encode($snapshot['tables']),'state'=>'pending','reconciled_at'=>null]);
+            DB::table('dea_legacy_migrations')->insert(['tenant_id'=>$approval->tenantId->value,'dataset_slot'=>1,'key_commitment'=>hash_hmac('sha256','dea-legacy-migration-key-v1',$secret),'tenant_revision'=>$approval->tenantRevision,'snapshot_digest'=>$approval->snapshotDigest,'ownership_evidence'=>$approval->ownershipEvidence,'restore_evidence'=>$approval->restoreEvidence,'checked_at'=>TenantRows::stamp($approval->checkedAt),'manifest'=>LegacySourceInventory::encode($snapshot['tables']),'state'=>'pending','reconciled_at'=>null]);
             foreach (LegacySourceInventory::TABLES as $table) DB::table('dea_legacy_checkpoints')->insert(['tenant_id'=>$approval->tenantId->value,'source_table'=>$table,'cursor_json'=>null,'mapped_count'=>0,'chain_digest'=>str_repeat('0',64),'finished'=>false]);
-        });
+        }); } catch (UniqueConstraintViolationException) { $this->conflict(); }
     }
 
     private function manifest(object $run): array
@@ -70,7 +72,7 @@ final readonly class DatabaseLegacyMigration
         if (!in_array($table,LegacySourceInventory::TABLES,true) || $limit<1 || $limit>500 || strlen($secret)<32) $this->conflict();
         return DB::transaction(function () use ($approval,$table,$limit,$secret): bool {
             $this->lockTarget($approval);
-            $run=$this->run($approval);
+            $run=$this->run($approval,$secret);
             if (!$run) $this->conflict();
             $expected=$this->manifest($run)[$table];
             $query=DB::table('dea_legacy_checkpoints')->where('tenant_id',$approval->tenantId->value)->where('source_table',$table);
@@ -98,7 +100,7 @@ final readonly class DatabaseLegacyMigration
         $platform->requirePlatform();
         return DB::transaction(function () use ($platform,$approval,$secret): array {
             $this->lockTarget($approval);
-            $run=$this->run($approval);
+            $run=$this->run($approval,$secret);
             if (!$run) $this->conflict();
             $manifest=$this->manifest($run);
             $snapshot=$this->dryRun($platform,$secret);

@@ -10,6 +10,8 @@ return new class extends Migration {
     {
         Schema::create('dea_legacy_migrations',function (Blueprint $table) {
             $table->uuid('tenant_id')->primary();
+            $table->unsignedTinyInteger('dataset_slot')->unique();
+            $table->string('key_commitment',64);
             $table->unsignedBigInteger('tenant_revision');
             $table->string('snapshot_digest',64);
             $table->string('ownership_evidence',64);
