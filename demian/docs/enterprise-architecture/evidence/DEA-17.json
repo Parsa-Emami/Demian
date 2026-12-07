@@ -1,0 +1,28 @@
+{
+  "phase": "DEA-17",
+  "baseline": "7111a1c9481d53afa24b29eea5b42be496777888",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 5,
+    "tableRegistryEntries": 93,
+    "newIntegrationTests": 5,
+    "adrProposals": 41,
+    "sessionMinutes": 15,
+    "challengeMinutes": 2,
+    "supportMinutes": 5,
+    "dea16BackendRun": 47775192839,
+    "integrationCandidate": "cf046269c53597001b7eb7676821a6828e400e3f"
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Read-only internal support, no public UI or control-plane writes",
+    "No actual operator enrollment or independent security review",
+    "No origin-bound phishing-resistant authenticator, public login rate limits or recovery",
+    "Predecessor acceptance and main-target integration pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

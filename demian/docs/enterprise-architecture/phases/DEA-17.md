@@ -1,0 +1,3 @@
+# DEA-17 — Platform Super Admin candidate
+
+Baseline 7111a1c9481d53afa24b29eea5b42be496777888. Separate operator credential bootstrap, password session, signed one-use scoped support challenge, five-minute grants and audited minimal tenant metadata read. Five integration methods for credential/token separation, wrong signer and replay, expiry, revision/logout/disable, invalid bootstrap and serialization. No public control panel, write operations or production activation. Exact-head three-engine CI, predecessor acceptance and independent security review required. Main-target integration PR #188 separate. Do not treat platform intent as authenticated permission.

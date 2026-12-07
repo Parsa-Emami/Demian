@@ -208,7 +208,7 @@
       ],
       "deliverable": "Separate control-plane authorization, audited scoped support sessions and step-up",
       "acceptance": "Tenant admin cannot enter control plane; support expiry tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-17.json"
     },

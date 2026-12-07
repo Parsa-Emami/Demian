@@ -360,6 +360,15 @@
       "status": "proposed",
       "phase": "DEA-16",
       "supersedes": []
+    },
+    {
+      "id": "ADR-041",
+      "title": "Separate platform control-plane identity and signed scoped support grants",
+      "decision": "Independent operator credentials and token namespace; password-authenticated 15-minute internal session cannot read tenant metadata until an operator-held P-256 key signs a one-time two-minute purpose, tenant, revision and reason-bound challenge. Five-minute support grants bound to exact session and tenant, no impersonation; audit all successful actions.",
+      "consequence": "Only internal read-only metadata support is enabled in service code, no HTTP, default operator, global tenant access, production activation or tenant onboarding. Actual operator enrollment, private-key custody, origin-bound WebAuthn, throttling, recovery, multi-party authorization and independent review required before exposure.",
+      "status": "proposed",
+      "phase": "DEA-17",
+      "supersedes": []
     }
   ]
 }

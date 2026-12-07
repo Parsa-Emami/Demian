@@ -358,6 +358,31 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_platform_audit": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_platform_challenges": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_platform_operators": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_platform_sessions": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_platform_support_grants": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "dea_player_memberships": {
       "owner": "tenancy",
       "scope": "tenant-owned",
