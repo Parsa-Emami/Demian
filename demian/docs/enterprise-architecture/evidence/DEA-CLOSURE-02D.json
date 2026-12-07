@@ -1,0 +1,108 @@
+{
+  "phase": "DEA-CLOSURE-02D",
+  "baseline": "bc1952efd3739bcabeffeca9a3ea7d1d2d4c9e00",
+  "status": "PARTIAL_REHEARSAL_IMPLEMENTED_PENDING_CI",
+  "predecessorExactHeadRuns": [
+    {
+      "pr": 188,
+      "runs": [
+        47809757778,
+        47809757923,
+        47809757693,
+        47809757813,
+        47809757718
+      ],
+      "conclusion": "success"
+    },
+    {
+      "pr": 189,
+      "run": 47782034730,
+      "conclusion": "success"
+    },
+    {
+      "pr": 190,
+      "run": 47783302007,
+      "conclusion": "success"
+    },
+    {
+      "pr": 191,
+      "run": 47785212078,
+      "conclusion": "success"
+    },
+    {
+      "pr": 192,
+      "run": 47787398745,
+      "conclusion": "success"
+    },
+    {
+      "pr": 193,
+      "run": 47789232653,
+      "conclusion": "success"
+    },
+    {
+      "pr": 194,
+      "run": 47793190026,
+      "conclusion": "success"
+    },
+    {
+      "pr": 195,
+      "run": 47794298049,
+      "conclusion": "success"
+    },
+    {
+      "pr": 196,
+      "run": 47795926395,
+      "conclusion": "success"
+    },
+    {
+      "pr": 197,
+      "run": 47805983426,
+      "conclusion": "success"
+    },
+    {
+      "pr": 198,
+      "run": 47806212190,
+      "conclusion": "success"
+    },
+    {
+      "pr": 199,
+      "run": 47806360530,
+      "conclusion": "success"
+    },
+    {
+      "pr": 200,
+      "run": 47806369875,
+      "conclusion": "success"
+    },
+    {
+      "pr": 201,
+      "run": 47806375684,
+      "conclusion": "success"
+    },
+    {
+      "pr": 202,
+      "run": 47809765523,
+      "conclusion": "success"
+    },
+    {
+      "pr": 203,
+      "run": 47819713982,
+      "conclusion": "success"
+    },
+    {
+      "pr": 204,
+      "run": 47819718615,
+      "conclusion": "failure",
+      "completionP95Ms": 3076,
+      "retry": "requested"
+    }
+  ],
+  "tests": {
+    "local": "not run",
+    "exactHeadCI": "pending",
+    "independentReview": "pending",
+    "actualMigration": "not performed"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
