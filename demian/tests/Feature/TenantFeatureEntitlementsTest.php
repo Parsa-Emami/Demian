@@ -49,29 +49,30 @@ final class TenantFeatureEntitlementsTest extends TestCase
     {
         [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);[, $cashier]=F::cashier($a,$oa,3,'checkout-1');
         $s=app(DatabaseFeatureEntitlements::class);$p=Scope::platform();$h=$a->host->value;$url='https://'.$h.'/_dea27-fixture/reports';
-        $headers=fn($token)=>['Authorization'=>'Bearer '.$token];
-        $this->getJson($url,$headers($oa))->assertForbidden();
+        $headers=fn($token)=>['Authorization'=>'Bearer '.$token,'Accept'=>'application/json'];
+        $this->get($url,$headers($oa))->assertForbidden();
         $this->fixture($a);
-        $this->getJson($url,$headers($oa))->assertOk()->assertJsonPath('report_count',0)->assertHeader('X-Frame-Options','DENY')->assertHeaderMissing('Set-Cookie');
-        $this->getJson($url,$headers($ob))->assertForbidden();
-        $this->getJson($url,$headers($cashier))->assertForbidden();
-        $this->getJson($url.'?tenant_id='.$b->tenantId->value,$headers($oa))->assertForbidden();
-        $this->getJson($url.'?feature=competition.manage',$headers($oa))->assertForbidden();
+        $this->getJson($url,$headers($oa))->assertForbidden(); // JSON GET helper emits a body; production GET must not.
+        $this->get($url,$headers($oa))->assertOk()->assertJsonPath('report_count',0)->assertHeader('X-Frame-Options','DENY')->assertHeaderMissing('Set-Cookie');
+        $this->get($url,$headers($ob))->assertForbidden();
+        $this->get($url,$headers($cashier))->assertForbidden();
+        $this->get($url.'?tenant_id='.$b->tenantId->value,$headers($oa))->assertForbidden();
+        $this->get($url.'?feature=competition.manage',$headers($oa))->assertForbidden();
         $this->deny(fn()=>$s->publishPolicy($p,'starter',1,self::NONE));
         $this->deny(fn()=>$s->publishPolicy(Scope::tenant($a->tenantId),'starter',1,self::ALL));
         $this->deny(fn()=>$s->protect($h,$oa,Feature::CompetitionManage,fn()=>self::fail('Trial mutation executed.')));
         $plans=app(DatabaseCommercialPlans::class);
         $plans->publish($p,'starter',1,'EUR',2000,'month');
         $s->publishPolicy($p,'starter',2,self::NONE);
-        $this->getJson($url,$headers($oa))->assertOk();
+        $this->get($url,$headers($oa))->assertOk();
         $plans->assign($p,$a->tenantId,(string)Str::uuid(),'starter',2,1,1);
-        $this->getJson($url,$headers($oa))->assertForbidden();
+        $this->get($url,$headers($oa))->assertForbidden();
         DB::table('dea_plan_feature_policies')->where('code','starter')->where('version',2)->update(['reports_read'=>true]);
-        $this->getJson($url,$headers($oa))->assertForbidden();
+        $this->get($url,$headers($oa))->assertForbidden();
         self::assertSame('policy_invalid',DB::table('dea_entitlement_decisions')->where('tenant_id',$a->tenantId->value)->orderByDesc('id')->value('reason'));
         self::assertSame(0,DB::table('dea_entitlement_decisions')->where('tenant_id',$b->tenantId->value)->count());
         config(['demian-subscriptions.entitlements_fixture_enabled'=>false]);
-        $this->getJson($url,$headers($oa))->assertForbidden();
+        $this->get($url,$headers($oa))->assertForbidden();
     }
 
     public function test_expiry_grace_suspension_and_cancellation_recheck_without_cache(): void
