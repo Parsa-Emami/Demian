@@ -7,6 +7,7 @@ use Domain\Shared\Clock;
 use Domain\Tenancy\Scope;
 use Domain\Tenancy\TenantId;
 use Domain\Tenancy\Subscription\InvoiceTotals;
+use Domain\Tenancy\Subscription\FeatureEntitlement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -127,11 +128,12 @@ final readonly class DatabaseInvoices
         $seq=DB::table('dea_invoice_sequences')->where('tenant_id',$tenant->value);
         $last=(clone $seq)->lockForUpdate()->first();
         $previous=$last?(int)$last->last_number:0;
-        $max=(int)$this->invoiceQuery($tenant)->max('number');
-        if ($previous!==$max || $previous===PHP_INT_MAX) throw new ContextDenied();
+        $latest=$this->invoiceQuery($tenant)->orderByDesc('number')->first();
+        $max=$latest?(int)$latest->number:0;
+        if ($previous!==$max || $previous!==$this->invoiceQuery($tenant)->count() || $previous===PHP_INT_MAX) throw new ContextDenied();
         $number=$previous+1;
         $at=TenantRows::stamp($this->clock->now());
-        if ($at<$profile['published_at']) throw new ContextDenied();
+        if ($at<$profile['published_at'] || ($latest && $at<$latest->finalized_at)) throw new ContextDenied();
         $totals=(new InvoiceTotals($profile['currency'],$profile['tax_basis_points'],array_column($journals,'amount_minor')))->snapshot();
         $lines=[];
         foreach ($journals as $i=>$j) {
@@ -164,10 +166,17 @@ final readonly class DatabaseInvoices
             }
             $p=DB::table('dea_invoice_profiles')->where('tenant_id',$tenant->value)->orderByDesc('revision')->first();
             if (!$p || (int)$p->revision!==$profileRevision) throw new ContextDenied();
-            $profile=$this->profile((array)$p);$journals=[];
+            $profile=$this->profile((array)$p);$journals=[];$reconciled=[];
             foreach ($journalIds as $jid) {
                 $j=$this->journal($tenant,$jid);
                 if ($j['kind']!=='usage_charge' || DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('reverses_id',$jid)->exists() || DB::table('dea_invoice_lines')->where('tenant_id',$tenant->value)->where('journal_id',$jid)->exists()) throw new ContextDenied();
+                $event=DB::table('dea_usage_events')->where('tenant_id',$tenant->value)->where('event_id',$j['source_event_id'])->first();
+                if (!$event || !hash_equals($j['source_digest'],$event->event_digest)) throw new ContextDenied();
+                $key=$event->assignment_revision.'|'.$event->period_index.'|'.$event->feature;
+                if (!isset($reconciled[$key])) {
+                    $this->ledger->reconcile(Scope::tenant($tenant),$tenant,(int)$event->assignment_revision,(int)$event->period_index,FeatureEntitlement::from($event->feature));
+                    $reconciled[$key]=true;
+                }
                 $journals[]=$j;
             }
             return $this->write($tenant,$id,'invoice',null,$profile,$journals,$fp);
