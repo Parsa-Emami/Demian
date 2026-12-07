@@ -5,9 +5,11 @@
   "observed": {
     "fixtureOnly": true,
     "newTables": 4,
-    "featureTestsAdded": 2,
+    "featureTestsAdded": 3,
     "contentionScenariosAdded": 1,
-    "realRewardIssuance": false
+    "realRewardIssuance": false,
+    "sealDigest": true,
+    "mappedReplayReconciliation": true
   },
   "tests": {
     "repositoryCI": "pending",
