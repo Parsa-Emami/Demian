@@ -202,6 +202,32 @@ final readonly class DatabasePlayerBoundary
             return app(NativeGameRuns::class)->start($c,$competition,$request,$character,$width);
         });
     }
+    public function nativeRanking(string $host,#[SensitiveParameter] string $session,string $competition): array
+    {
+        $this->nativeGate();$this->uuid($competition);
+        return $this->authorized($host,$session,function(array $c) use ($competition): array {
+            $this->requireNative($c);
+            return app(NativeSettlement::class)->playerRanking($c,$competition);
+        });
+    }
+    public function nativeCatalog(string $host,#[SensitiveParameter] string $session): array
+    {
+        $this->nativeGate();
+        return $this->authorized($host,$session,function(array $c): array {
+            $this->requireNative($c);
+            $at=TenantRows::stamp($this->clock->now());
+            $version=app(\App\Services\Arcade\RunnerReplayVerifier::class)->versionAt($this->clock->now());
+            $rows=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('tenant_revision',$c['tenant_revision'])->where('game_id','dino-run')->where('state','open')->where('rules_version',$version)->where('starts_at','<=',$at)->where('ends_at','>',$at)->where('reserved_minor',0)->orderBy('id')->limit(101)->get(['id','game_id','rules_version','starts_at','ends_at','currency']);
+            if ($rows->count()>100) throw new ContextDenied();
+            $out=[];
+            foreach ($rows as $row) {
+                $key=['tenant_id'=>$c['tenant_id'],'competition_id'=>$row->id];
+                if (DB::table('dea_competition_scores')->where($key)->exists() || DB::table('dea_competition_reservations')->where($key)->exists()) continue;
+                $out[]=(array)$row;
+            }
+            return ['games'=>['dino-run'],'competitions'=>$out,'production_authorized'=>false];
+        });
+    }
     public function nativeCoupons(string $host,#[SensitiveParameter] string $session): array
     {
         $this->nativeGate();
