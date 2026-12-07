@@ -60,6 +60,11 @@ if ($phase==='seed') {
     check($reserved!==null && (clone $q)->where('id',$reserved->id)->update(['attempts'=>1,'reserved_at'=>time()-120])===1);
     exit(0);
 }
+if ($phase==='after-two') {
+    check(DB::table('jobs')->where('queue',TenantReportScheduler::QUEUE)->count()===3);
+    check(DB::table('failed_jobs')->count()===0);
+    exit(0);
+}
 if ($phase!=='verify') exit(2);
 check(DB::table('jobs')->where('queue',TenantReportScheduler::QUEUE)->count()===0);
 check(DB::table('failed_jobs')->count()===0);
@@ -70,4 +75,4 @@ $token=$sessions->signIn($b->host->value,'fixture.queue2',$password,$b->ownerMem
 $body=json_decode($reports->read($b->host->value,$token,$b->tenantId,$report),true,32,JSON_THROW_ON_ERROR);
 check($body['tenant_id']===$b->tenantId->value && $body['report_id']===$report->value);
 try {$reports->read($b->host->value,$token,$a->tenantId,$report);throw new RuntimeException('Foreign report accepted.');} catch (ContextDenied) {}
-echo json_encode(['schema'=>1,'phase'=>'DEA-16','sourceSha'=>getenv('GITHUB_SHA')?:null,'environment'=>'disposable MySQL database queue','status'=>'passed','completed'=>1,'staleRejected'=>2,'failedJobs'=>0,'queueRemaining'=>0,'productionAuthorized'=>false],JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;
+echo json_encode(['schema'=>1,'phase'=>'DEA-16','sourceSha'=>getenv('GITHUB_SHA')?:null,'environment'=>'disposable MySQL database queue','status'=>'passed','independentOnceWorkers'=>2,'completed'=>1,'staleRejected'=>2,'failedJobs'=>0,'queueRemaining'=>0,'productionAuthorized'=>false],JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;
