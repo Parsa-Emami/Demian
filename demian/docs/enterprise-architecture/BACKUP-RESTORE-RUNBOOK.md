@@ -1,0 +1,2 @@
+# Backup and restore
+Use only authorized isolated copies. CI uses fixed disposable schemas, encrypted logical dump, digest comparison, schema and row fingerprint comparison, source-only SELECT account and redacted aggregate evidence. Do not upload plaintext dumps, keys, PII, hashes or credentials. Production requires controlled backup key custody, authenticated integrity verification, point-in-time consistency, offsite restore, tested RPO/RTO and access controls. A digest match in a fixture is not a production backup receipt.
