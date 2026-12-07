@@ -5,3 +5,5 @@ DEA-01 is a design and governance foundation, not a deployed SaaS. Baseline: `a7
 Next phase DEA-02 after exact-head CI and review. No runtime, DB, payment, static playable or deployment policy changes in DEA-01. Run `node --test tests/js/architecture/EnterpriseArchitectureContract.test.js` from demian. All future phases require evidence linked to exact reviewed SHA; no fabricated acceptance.
 
 [Baseline reconciliation](BASELINE-RECONCILIATION.md) records concurrent DCU-18 changes and supersedes historical descriptions of the Practice catalog.
+
+[Unified architecture fitness](ARCHITECTURE-FITNESS.md) defines DEA-06 strict and local execution. Prior acceptance policy and release gates remain normative.

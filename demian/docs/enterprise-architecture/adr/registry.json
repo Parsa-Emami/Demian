@@ -261,6 +261,15 @@
       "status": "proposed",
       "phase": "DEA-05",
       "supersedes": []
+    },
+    {
+      "id": "ADR-030",
+      "title": "Unified architecture fitness and pinned comparison baseline",
+      "decision": "Run existing architecture checks through a single fail-closed report, preserve historical baselines, compare lexical cycle regressions against both fixed anchor and actual base; run a separate PHP 8.4 SQLite compatibility job.",
+      "consequence": "Passing architecture fitness is not production, financial, independent review or tenant authorization. Missing required source history blocks strict mode.",
+      "status": "proposed",
+      "phase": "DEA-06",
+      "supersedes": []
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "phase": "DEA-06",
+  "status": "pending independent review",
+  "findings": [
+    {
+      "id": "DEA06-R01",
+      "status": "open",
+      "description": "Inspect actual generated context/graph evidence and confirm risk/debt owners; lexical analysis is not full semantic proof."
+    },
+    {
+      "id": "DEA06-R02",
+      "status": "open",
+      "description": "Full strict and PHP 8.4 CI, earlier PR acceptance and separate mobile release recovery pending."
+    }
+  ],
+  "productionAuthorized": false
+}
