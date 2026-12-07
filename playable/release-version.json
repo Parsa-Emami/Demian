@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.11.0",
+  "version": "2.24.1",
   "major": 2,
-  "minor": 11,
-  "patch": 0,
-  "sourceCommit": "8daa57aacfc9406c9269579954c2ef8d6bc730f5",
+  "minor": 24,
+  "patch": 1,
+  "sourceCommit": "cf046269c53597001b7eb7676821a6828e400e3f",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -207,25 +207,349 @@
     },
     {
       "version": "2.11.0",
-      "sourceCommit": "8daa57aacfc9406c9269579954c2ef8d6bc730f5",
+      "sourceCommit": "fe8d8188668e32f43d0df171b11ee39ddf153c08",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T08:35:33+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-07T08:45:42+03:30",
+      "includedPRs": [
+        170
+      ],
       "features": [
         "feat(combat): publish Boss Arena Practice and add DCU-18 modes"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "Merge current main and reconcile DEA-01 with DCU-18 Practice catalog",
+        "build(combat): refresh playable Boss Arena Practice and record acceptance"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.11.1",
+      "sourceCommit": "301c2f6e35520a61f9e63d5968f099444e2b24d7",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T08:51:57+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "refactor(architecture): establish DEA-02 domain boundaries and retention port"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.12.0",
+      "sourceCommit": "916912b7519b2a7e3b61eee49139c1878d013dfd",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T09:02:58+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(architecture): add DEA-03 context inventory and table ownership gates"
       ],
       "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.13.0",
+      "sourceCommit": "20c56b12f8ef1350113c868df50dfaa6931fe6d9",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T09:08:53+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(architecture): establish DEA-04 versioned application contracts and ADR governance"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.13.1",
+      "sourceCommit": "49bb168701a0181e9ab9e2d242a08dcdabfb90af",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T09:26:28+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "docs(dcs): accept Helia RC1 product criteria by owner decision"
+      ],
+      "fixes": [
+        "merge(architecture): synchronize DEA-04 with reconciled predecessor",
+        "merge(architecture): synchronize DEA-03 with reconciled predecessor",
+        "merge(architecture): synchronize DEA-02 with reconciled predecessor",
+        "merge(architecture): reconcile DEA-01 with current main and lobby recovery candidate",
+        "fix(lobby): recover responsive eight-game Practice layout and strengthen browser gate"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.14.0",
+      "sourceCommit": "06a058b4420b3786d2509509ff9fb2ac3782d956",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T09:38:22+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(architecture): implement DEA-05 debt and dependency governance"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.14.1",
+      "sourceCommit": "9e8359992f5ce6200b62475643c88fd2c038cea8",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T09:39:01+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(architecture): resolve baseline source paths from repository root"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.15.0",
+      "sourceCommit": "9d16106738d2bee389565af0b2e4c1ac86bb57af",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T09:45:59+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(architecture): unify DEA-06 fitness baseline and PHP 8.4 compatibility"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.16.0",
+      "sourceCommit": "3396555c4c9a43b7cf71acaf02836de36e1f4454",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T09:50:41+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): establish DEA-07 immutable tenant domain and lifecycle contracts"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.16.1",
+      "sourceCommit": "a7845e879ef10aeda35e91419b2bd3b9720af76a",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T09:57:18+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(tenancy): restore PHP 8.3 test compatibility and lexical cycle precision"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.17.0",
+      "sourceCommit": "5b228516b5d1f99061a637d716c7ee0abd78e48c",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T10:17:16+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): implement DEA-09 scoped persistence and restart protocol"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.18.0",
+      "sourceCommit": "38e8227d9ed1fca213d75895d176f8be09854ad6",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T10:25:08+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): implement DEA-10 verified host and fresh membership resolution"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.19.0",
+      "sourceCommit": "b331ed19cc3ff3d832d8b20e520b785ce68572cb",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T10:34:32+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(identity): implement DEA-11 tenant-bound staff sessions and player membership"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.19.1",
+      "sourceCommit": "40ab120ad7e2e481265e181bc72799b4e77ae673",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T10:35:35+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(identity): bind grants to identity and host revisions; type player identifiers"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.20.0",
+      "sourceCommit": "070537beb59a5e6e7240112d4a42560fae155a6f",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T10:46:18+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(authz): implement DEA-12 scoped staff RBAC and owner protection"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.20.1",
+      "sourceCommit": "56054a4ea63239214d6648db086af15a8eb50a56",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T10:47:22+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "test(authz): exhaust role and resource permission matrix; lock owner alternatives"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.21.0",
+      "sourceCommit": "e099b7444ad979a6ea2b9edb2c211315748a15be",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T10:54:22+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): implement DEA-13 scoped report cache, queue and private storage"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.21.1",
+      "sourceCommit": "915b6cab2ce2ae9229571b5484ec9186a98e4059",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T10:55:29+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(tenancy): verify completed report integrity and enforce private filesystem mode"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.22.0",
+      "sourceCommit": "1230a236dba4a58d049e78e7c15439b99c33634c",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T11:01:11+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): implement DEA-14 transactional tenant provisioning and lifecycle"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.23.0",
+      "sourceCommit": "9724ae789069a7dacd06ed2f433ca677af5e146d",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T11:09:12+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): implement DEA-15 frozen legacy inventory and resumable ownership backfill"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.23.1",
+      "sourceCommit": "3c99f1ad1e5eb04e3e36714034aa6d20873b8093",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T11:11:04+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(migration): bind checkpoint key and enforce unique dataset; expand legacy preservation fixtures"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.24.0",
+      "sourceCommit": "7111a1c9481d53afa24b29eea5b42be496777888",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-07T11:20:39+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(tenancy): implement DEA-16 isolation acceptance candidate and MySQL contention gate"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.24.1",
+      "sourceCommit": "cf046269c53597001b7eb7676821a6828e400e3f",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T11:49:34+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "merge(integration): reconcile DEA-01–16 with verified mobile remediation and current main",
+        "fix(qa): bind PR07 offline evidence to configured release catalog",
+        "fix(qa): bind cross-engine release evidence to configured Practice catalog",
+        "fix(qa): validate built catalog in remaining startup and loader browser checks",
+        "fix(lobby): validate actual built eight-game catalog in startup acceptance",
+        "docs(dcs,dcu): mandate clean-sheet redesign and joystick-first combat uplift"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "d360256ec33f7a2d",
+  "releaseId": "b24886bf62f0d65a",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6"
   },
-  "buildTimestamp": "2026-12-07T08:35:33+03:30"
+  "buildTimestamp": "2026-12-07T11:49:34+03:30"
 }
