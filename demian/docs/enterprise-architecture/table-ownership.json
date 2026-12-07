@@ -493,7 +493,22 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_player_enrollments": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_player_memberships": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_player_qr_challenges": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_player_sessions": {
       "owner": "tenancy",
       "scope": "tenant-owned",
       "source": "migration"
