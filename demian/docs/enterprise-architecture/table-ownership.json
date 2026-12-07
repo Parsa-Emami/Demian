@@ -448,7 +448,22 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_native_calendars": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_coupons": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_native_players": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_receipts": {
       "owner": "tenancy",
       "scope": "tenant-owned",
       "source": "migration"
@@ -464,6 +479,16 @@
       "source": "migration"
     },
     "dea_native_runs": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_seals": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_native_winners": {
       "owner": "tenancy",
       "scope": "tenant-owned",
       "source": "migration"
