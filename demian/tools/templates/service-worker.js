@@ -278,6 +278,9 @@ self.addEventListener('fetch', event => {
     // Browsers often use credentials:'include' even for ordinary <img> and
     // font requests. Public, allowlisted static assets may be served offline,
     // but private JSON/fetch GETs and all authenticated/API calls are bypassed.
+    // Native tenant pages and modules are network-only, even for navigation.
+    // Never substitute the legacy offline shell for a private tenant surface.
+    if (/(^|\/)_(?:dea-native|dea-closure02(?:b)?)(\/|$)/.test(url.pathname)) return;
     const publicStatic = ['image', 'font', 'style', 'script'].includes(request.destination);
     if (/(^|\/)api(\/|$)/.test(url.pathname) ||
         request.headers.has('Authorization') ||
