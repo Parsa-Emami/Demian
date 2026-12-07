@@ -18,6 +18,7 @@ on:
       - 'demian/resources/legal/**'
       - 'demian/resources/views/**'
       - 'demian/resources/js/game/leaderboard/NativeRuntime*.mjs'
+      - 'demian/resources/js/game/leaderboard/NativeRunnerLab.js'
       - 'demian/resources/css/native-runtime.css'
       - 'demian/tests/**'
       - 'demian/composer.*'
@@ -125,6 +126,8 @@ jobs:
           npx playwright install chromium --with-deps
           node tools/architecture/dea18_browser.mjs
           node tools/architecture/native_runtime_browser.mjs
+          node tools/architecture/build_native_runner.mjs
+          node tools/architecture/native_runtime_live_browser.mjs
         env:
           APP_ENV: testing
       - uses: actions/upload-artifact@v4
@@ -139,6 +142,7 @@ jobs:
             demian/docs/acceptance-lab/dea22-browser.json
             demian/docs/acceptance-lab/dea24-browser.json
             demian/docs/acceptance-lab/closure02e-browser.json
+            demian/docs/acceptance-lab/closure02e-live-browser.json
           if-no-files-found: warn
       - name: Mobile-11 MySQL disposable backup/restore integrity drill
         if: matrix.database == 'mysql'
