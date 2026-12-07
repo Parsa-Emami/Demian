@@ -88,4 +88,51 @@ final class PlayerBoundaryTest extends TestCase
         $this->get($this->url($b,'rewards'),$this->headers($tb))->assertForbidden();
         self::assertSame(3,DB::table('arcade_coupons')->count());
     }
+
+    public function test_rankings_are_anonymous_and_filtered_to_tenant_and_active_membership(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        [$ma,$la]=\Tests\Support\Dea23Fixture::player($a,1);
+        [$mb,$lb]=\Tests\Support\Dea23Fixture::player($b,2);
+        [$ma2,$la2]=\Tests\Support\Dea23Fixture::player($a,3);
+        $ca=\Tests\Support\Dea23Fixture::calendar($a,$oa);
+        $cb=\Tests\Support\Dea23Fixture::calendar($b,$ob);
+        $competitions=app(\App\Infrastructure\Tenancy\DatabaseTenantCompetitions::class);
+        foreach ([[$a,$oa,$ca,$la,100],[$a,$oa,$ca,$la,200],[$a,$oa,$ca,$la2,300],[$b,$ob,$cb,$lb,999]] as [$p,$owner,$calendar,$legacy,$score]) {
+            $competitions->importVerifiedRun($p->host->value,$owner,$calendar,\Tests\Support\Dea23Fixture::run($legacy,$score));
+        }
+        $this->enable();$s=app(DatabasePlayerBoundary::class);$p=Scope::platform();
+        $ta=$s->exchange($a->host->value,$s->enroll($p,$a->tenantId,$a->host->value,$ma));
+        $tb=$s->exchange($b->host->value,$s->enroll($p,$b->tenantId,$b->host->value,$mb));
+        self::assertSame(['top'=>[['rank'=>1,'score'=>300],['rank'=>2,'score'=>200]],'mine'=>['rank'=>2,'score'=>200]],$s->leaderboard($a->host->value,$ta,$ca));
+        self::assertSame(['top'=>[['rank'=>1,'score'=>999]],'mine'=>['rank'=>1,'score'=>999]],$s->leaderboard($b->host->value,$tb,$cb));
+        DB::table('dea_player_memberships')->where('tenant_id',$a->tenantId->value)->where('id',$ma2)->update(['state'=>'revoked']);
+        self::assertSame(['top'=>[['rank'=>1,'score'=>200]],'mine'=>['rank'=>1,'score'=>200]],$s->leaderboard($a->host->value,$ta,$ca));
+    }
+
+    public function test_expiry_rotation_and_identity_revision_invalidate_credentials(): void
+    {
+        $clock=new class implements Clock {
+            public \DateTimeImmutable $at;
+            public function __construct(){ $this->at=new \DateTimeImmutable('2026-12-07T12:00:00Z'); }
+            public function now(): \DateTimeImmutable{return $this->at;}
+        };
+        $this->app->instance(Clock::class,$clock);
+        [$a]=F::tenant(1);$m=$this->player($a,1);$this->enable();
+        $s=app(DatabasePlayerBoundary::class);$p=Scope::platform();$h=$a->host->value;
+        $expired=$s->enroll($p,$a->tenantId,$h,$m);
+        $clock->at=$clock->at->modify('+5 minutes');
+        $this->post($this->url($a,'exchange'),[],$this->headers($expired))->assertForbidden();
+        $t=$s->exchange($h,$s->enroll($p,$a->tenantId,$h,$m));
+        $q=$s->issueQr($p,$a->tenantId,$h,$t,$a->branchId->value);
+        $clock->at=$clock->at->modify('+2 minutes');
+        $this->postJson($this->url($a,'check-in'),['qr'=>$q],$this->headers($t))->assertForbidden();
+        $new=$s->exchange($h,$s->enroll($p,$a->tenantId,$h,$m));
+        $this->post($this->url($a,'revoke'),[],$this->headers($t))->assertForbidden();
+        DB::table('dea_identities')->where('id',F::id(7,1))->increment('revision');
+        $this->post($this->url($a,'revoke'),[],$this->headers($new))->assertForbidden();
+        $fresh=$s->exchange($h,$s->enroll($p,$a->tenantId,$h,$m));
+        $clock->at=$clock->at->modify('+30 minutes');
+        $this->post($this->url($a,'revoke'),[],$this->headers($fresh))->assertForbidden();
+    }
 }
