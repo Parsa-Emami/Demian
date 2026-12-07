@@ -97,6 +97,6 @@ final class NativeSettlementTest extends TestCase
         self::assertSame(0,DB::table('dea_native_seals')->count());
         self::assertSame(0,DB::table('dea_native_coupons')->count());
         self::assertSame('open',DB::table('dea_competitions')->where('id',$data['calendar'])->value('state'));
-        self::assertSame('subscription_missing',DB::table('dea_entitlement_decisions')->where('feature','competition_manage')->value('reason'));
+        self::assertSame('subscription_missing',DB::table('dea_entitlement_decisions')->where('feature',\Domain\Tenancy\Subscription\FeatureEntitlement::CompetitionManage->value)->value('reason'));
     }
 }
