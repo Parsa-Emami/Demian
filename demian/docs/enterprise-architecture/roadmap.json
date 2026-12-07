@@ -256,7 +256,7 @@
       ],
       "deliverable": "Reuse current one-use redemption with tenant/branch context",
       "acceptance": "Concurrent two-cashier redemption exactly once; old receipts preserved",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-21.json"
     },

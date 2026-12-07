@@ -1,0 +1,25 @@
+{
+  "phase": "DEA-21",
+  "baseline": "7b8accd7a5df817223aff56052e73204c2105639",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 4,
+    "tableRegistryEntries": 99,
+    "adrProposals": 45,
+    "newIntegrationTests": 4,
+    "contentionScenarios": 1,
+    "fixtureOnly": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "browserAcceptance": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Synthetic mapping only; legacy paths still global",
+    "No camera decoder, real POS or operational financial acceptance",
+    "Actual owner mapping and cutover review outstanding"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

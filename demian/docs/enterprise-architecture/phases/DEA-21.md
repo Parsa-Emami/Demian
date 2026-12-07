@@ -1,0 +1,2 @@
+# DEA-21 — Cashier administration candidate
+Baseline 7b8accd7a5df817223aff56052e73204c2105639. Four additive mapping/provenance tables, fixture-only authenticated bridge to existing redemption engine, strict raw QR and JSON validation, scoped receipt replay, audit, HTTP/Blade and four integration methods; independent MySQL two-cashier race. Browser and real operational mapping/cutover remain pending. No production routes or changes to existing legacy engine.

@@ -396,6 +396,15 @@
       "status": "proposed",
       "phase": "DEA-20",
       "supersedes": []
+    },
+    {
+      "id": "ADR-045",
+      "title": "Fixture-only scoped cashier bridge to authoritative redemption ledger",
+      "decision": "Use fresh tenant/branch cashier session, explicit unique legacy branch/staff/coupon links and single existing InCafeCouponService transaction; bind exact new receipt to actor and request, deny legacy replay without scoped provenance. Only testing environment with explicit flag.",
+      "consequence": "No second financial ledger, legacy mutation outside actual existing redemption, inferred ownership, public route or production cutover. Real mapping, legacy-path isolation, receipt key custody, issuance and campaign acceptance still required.",
+      "status": "proposed",
+      "phase": "DEA-21",
+      "supersedes": []
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "phase": "DEA-21",
+  "status": "pending independent review",
+  "findings": [
+    {
+      "id": "DEA21-R01",
+      "status": "open",
+      "description": "Real mapping and legacy route isolation/cutover required before any operational bridge."
+    },
+    {
+      "id": "DEA21-R02",
+      "status": "open",
+      "description": "Exact-head CI, real browser/device, finance and independent review outstanding."
+    }
+  ],
+  "productionAuthorized": false
+}
