@@ -196,5 +196,19 @@
     "gameMatrix"
   ],
   "acceptanceDirectory": "docs/character-standards/acceptance",
-  "status": "mandatory-authoring-floor-not-production-approval"
+  "status": "mandatory-authoring-floor-not-production-approval",
+  "ownerProductAcceptance": {
+    "policy": "DCS-V16-U-63.16-owner-product-acceptance",
+    "scope": "exact-build product decision, not technical verification",
+    "records": [
+      {
+        "character": "helia",
+        "artRevision": "16.6-final-rc1",
+        "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
+        "releaseId": "81cf0693cd345f7a",
+        "record": "docs/dcs-v16/helia-v166-final/owner-product-acceptance.json"
+      }
+    ],
+    "technicalEnforcementUnchanged": true
+  }
 }

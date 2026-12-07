@@ -672,3 +672,12 @@ Project-specific frame counts, thresholds and scoring above are Demian targets, 
 - [MDN — Crisp pixel art](https://developer.mozilla.org/en-US/docs/Games/Techniques/Crisp_pixel_art_look): rendering without unwanted blur.
 
 **DCS-V16-U — Official reusable master prompt. Documentation does not certify any character, runtime implementation or production release.**
+
+
+### 63.16. Helia RC1 owner product acceptance policy (2026-12-07)
+
+For Helia `16.6-final-rc1` only, reviewed build `81cf0693cd345f7a`, source commit `2b64e66074829b47c87002a6389b59c1a5499491`, explicit project-owner approval is an alternative acceptance basis for the eight **product decision** criteria listed in [the owner acceptance record](../dcs-v16/helia-v166-final/owner-product-acceptance.json). Each is reported as green **PASS (OWNER_APPROVAL)** in the product acceptance matrix: Salute, Foot Sliding, Weight Transfer, Joint Quality, Artistic Quality, Physical Mobile Acceptance, Final Performance and Production Acceptance. This overrides the earlier owner-product decision stopping rule for these eight items on this exact build only.
+
+Maintain a separate technical evidence ledger. PASS (OWNER_APPROVAL) means the owner accepts the current result or residual risk; it never means a missing measurement was performed, a failed measurement was corrected, or an independent review occurred. Preserve the Wave reuse, provisional foot drift (63.2% against 1%), absent independent review and absent exact-build physical/performance evidence as recorded. Do not create a synthetic evidence seal or mark the technical release verifier PASS on this basis. Actual deployment, Ranked, security, integrity, PWA/game matrix, exact-SHA CI and existing technical release controls are unchanged. No new art revision, other character, or future build inherits this exception. Revoke or reapprove explicitly when the reviewed build changes.
+
+The structural reference remains the mandatory RC1 engineering floor. Product owner acceptance is now PASS for these eight criteria; full evidence-based certification remains distinct.
