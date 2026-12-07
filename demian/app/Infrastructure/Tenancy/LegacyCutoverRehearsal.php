@@ -39,7 +39,7 @@ final readonly class LegacyCutoverRehearsal
     private function record(LegacyCutoverManifest $m,#[SensitiveParameter] string $secret): ?object
     {
         $row=$this->query($m)->lockForUpdate()->first();
-        if ($row && ((int)$row->tenant_revision!==$m->tenantRevision || !hash_equals($row->manifest_digest,$m->digest()) || !hash_equals($row->key_commitment,$this->commitment($m,$secret)) || $row->manifest!==LegacySourceInventory::encode($m->snapshot()) || (int)$row->revision<1 || !in_array($row->state,['dry_run_passed','mapping','reconciled','aborted'],true) || (($row->state==='reconciled')!==($row->reconciliation_digest!==null)))) throw new ContextDenied();
+        if ($row && ((int)$row->dataset_slot!==1 || (int)$row->tenant_revision!==$m->tenantRevision || !hash_equals($row->manifest_digest,$m->digest()) || !hash_equals($row->key_commitment,$this->commitment($m,$secret)) || $row->manifest!==LegacySourceInventory::encode($m->snapshot()) || (int)$row->revision<1 || !in_array($row->state,['dry_run_passed','mapping','reconciled','aborted'],true) || (($row->state==='reconciled')!==($row->reconciliation_digest!==null)))) throw new ContextDenied();
         return $row;
     }
 
@@ -83,10 +83,10 @@ final readonly class LegacyCutoverRehearsal
                 $this->validateSource($platform,$m,$secret);
                 return;
             }
-            if (DB::table('dea_legacy_migrations')->exists()) throw new ContextDenied();
+            if (DB::table('dea_legacy_migrations')->exists() || DB::table('dea_cutover_rehearsals')->exists()) throw new ContextDenied();
             $this->validateSource($platform,$m,$secret);
             $at=TenantRows::stamp($this->clock->now());
-            DB::table('dea_cutover_rehearsals')->insert(['tenant_id'=>$m->tenant->value,'tenant_revision'=>$m->tenantRevision,'manifest_digest'=>$m->digest(),'manifest'=>LegacySourceInventory::encode($m->snapshot()),'key_commitment'=>$this->commitment($m,$secret),'state'=>'dry_run_passed','revision'=>1,'created_at'=>$at,'changed_at'=>$at,'reconciliation_digest'=>null]);
+            DB::table('dea_cutover_rehearsals')->insert(['tenant_id'=>$m->tenant->value,'dataset_slot'=>1,'tenant_revision'=>$m->tenantRevision,'manifest_digest'=>$m->digest(),'manifest'=>LegacySourceInventory::encode($m->snapshot()),'key_commitment'=>$this->commitment($m,$secret),'state'=>'dry_run_passed','revision'=>1,'created_at'=>$at,'changed_at'=>$at,'reconciliation_digest'=>null]);
         },3);
     }
 
