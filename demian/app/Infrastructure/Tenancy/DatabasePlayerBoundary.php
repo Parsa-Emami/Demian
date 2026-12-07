@@ -4,6 +4,12 @@ namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
 use App\Application\Tenancy\HostName;
+use App\Application\Tenancy\StaffSessionService;
+use App\Application\Tenancy\ResolvedTenant;
+use Domain\Tenancy\Staff\StaffRole;
+use Domain\Tenancy\Player\PlayerIdentityId;
+use Domain\Tenancy\Player\PlayerMembershipId;
+use Illuminate\Support\Str;
 use Domain\Shared\Clock;
 use Domain\Tenancy\Scope;
 use Domain\Tenancy\TenantId;
@@ -12,7 +18,7 @@ use SensitiveParameter;
 
 final readonly class DatabasePlayerBoundary
 {
-    public function __construct(private Clock $clock) {}
+    public function __construct(private Clock $clock,private StaffSessionService $staff,private DatabaseIdentityProvisioner $identities) {}
 
     private function gate(): void
     {
@@ -75,6 +81,50 @@ final readonly class DatabasePlayerBoundary
             if ($c['tenant_id']!==$tenant->value) throw new ContextDenied();
             DB::table('dea_player_enrollments')->where('tenant_id',$c['tenant_id'])->where('membership_id',$membership)->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())]);
             return $this->mint('dea_player_enrollments',$c,5);
+        },3);
+    }
+    /** Operator-assisted fixture enrollment/recovery, not self-service identity proof. */
+    private function owner(string $host,#[SensitiveParameter] string $token,#[SensitiveParameter] string $password): ResolvedTenant
+    {
+        $this->gate();
+        $actor=$this->staff->authenticate($host,$token);
+        if ($actor->role!==StaffRole::OrganizationOwner || $actor->branchId!==null || !DatabaseIdentityProvisioner::validPassword($password)) throw new ContextDenied();
+        $identity=DB::table('dea_identities')->where('id',$actor->staffId->value)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first();
+        if (!$identity || !is_string($identity->password_hash) || !password_verify($password,$identity->password_hash)) throw new ContextDenied();
+        $tenant=DB::table('dea_tenants')->where('id',$actor->tenantId->value)->where('state','active')->lockForUpdate()->first();
+        if (!$tenant || (int)$tenant->revision!==$actor->tenantRevision || DB::table('dea_legacy_migrations')->where('tenant_id',$tenant->id)->lockForUpdate()->first()) throw new ContextDenied();
+        LegacyHostBoundary::permitProvisioning($actor->host);
+        return $actor;
+    }
+    private function auditOwner(ResolvedTenant $actor,string $action,string $membership): void
+    {
+        DB::table('dea_authorization_audit')->insert(['tenant_id'=>$actor->tenantId->value,'actor_staff_id'=>$actor->staffId->value,'actor_membership_id'=>$actor->membershipId->value,'actor_role'=>$actor->role->value,'permission'=>$action,'resource_id'=>$membership,'resource_revision'=>$actor->tenantRevision,'occurred_at'=>TenantRows::stamp($this->clock->now())]);
+    }
+    public function registerPlayer(string $host,#[SensitiveParameter] string $staffToken,#[SensitiveParameter] string $password): array
+    {
+        return DB::transaction(function () use ($host,$staffToken,$password): array {
+            $a=$this->owner($host,$staffToken,$password);
+            $identity=new PlayerIdentityId((string)Str::uuid());
+            $member=new PlayerMembershipId((string)Str::uuid());
+            $tenant=TenantRows::tenant(DB::table('dea_tenants')->where('id',$a->tenantId->value)->lockForUpdate()->first());
+            $this->identities->createPlayer(Scope::platform(),$identity);
+            $this->identities->linkPlayer(Scope::platform(),$tenant,$member,$identity);
+            $secret=$this->enroll(Scope::platform(),$a->tenantId,$host,$member->value);
+            $this->auditOwner($a,'player.fixture.register',$member->value);
+            return ['membership_id'=>$member->value,'enrollment'=>$secret];
+        },3);
+    }
+    public function recoverPlayer(string $host,#[SensitiveParameter] string $staffToken,#[SensitiveParameter] string $password,string $membership): string
+    {
+        return DB::transaction(function () use ($host,$staffToken,$password,$membership): string {
+            $a=$this->owner($host,$staffToken,$password);
+            $c=$this->context($host,$membership);
+            if ($c['tenant_id']!==$a->tenantId->value) throw new ContextDenied();
+            // Recovery immediately invalidates previous sessions, even if the recipient never exchanges the new secret.
+            DB::table('dea_player_sessions')->where('tenant_id',$c['tenant_id'])->where('membership_id',$membership)->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())]);
+            $secret=$this->enroll(Scope::platform(),$a->tenantId,$host,$membership);
+            $this->auditOwner($a,'player.fixture.recover',$membership);
+            return $secret;
         },3);
     }
     public function exchange(string $host,#[SensitiveParameter] string $enrollment): string
