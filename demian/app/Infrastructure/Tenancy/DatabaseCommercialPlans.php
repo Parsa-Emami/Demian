@@ -103,7 +103,7 @@ final readonly class DatabaseCommercialPlans
         return DB::transaction(function () use ($tenant,$request,$code,$version,$expected,$subscriptionRevision,$fingerprint): array {
             $parent=DB::table('dea_tenants')->where('id',$tenant->value)->where('state','active')->lockForUpdate()->first();
             if (!$parent) throw new ContextDenied();
-            $sub=DB::table('dea_subscriptions')->where('tenant_id',$tenant->value)->lockForUpdate()->first();
+            $sub=app(DatabaseSubscriptions::class)->read(Scope::tenant($tenant),$tenant);
             if (!$sub) throw new ContextDenied();
             $q=DB::table('dea_tenant_plan_assignments')->where('tenant_id',$tenant->value);
             $receipt=(clone $q)->where('request_id',$request)->first();
@@ -112,8 +112,8 @@ final readonly class DatabaseCommercialPlans
                 return $this->assignment($receipt);
             }
             $at=TenantRows::stamp($this->clock->now());
-            $expiry=$sub->state==='trial'?$sub->trial_ends_at:$sub->period_ends_at;
-            if ((int)$sub->revision!==$subscriptionRevision || !in_array($sub->state,['trial','active'],true) || !is_string($expiry) || TenantRows::parseTimestamp($expiry)<=$this->clock->now() || $at<$sub->changed_at) throw new ContextDenied();
+            $expiry=$sub['state']==='trial'?$sub['trial_ends_at']:$sub['period_ends_at'];
+            if ($sub['revision']!==$subscriptionRevision || !in_array($sub['effective_state'],['trial','active'],true) || !is_string($expiry) || TenantRows::parseTimestamp($expiry)<=$this->clock->now() || $at<$sub['changed_at']) throw new ContextDenied();
             $last=(clone $q)->orderByDesc('revision')->lockForUpdate()->first();
             if (($last?(int)$last->revision:0)!==$expected || ($last && $at<$last->assigned_at)) throw new ContextDenied();
             if ($last) $this->assignment($last);
