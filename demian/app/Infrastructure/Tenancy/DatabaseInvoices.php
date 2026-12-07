@@ -74,6 +74,18 @@ final readonly class DatabaseInvoices
         return $j;
     }
 
+    /** Validate each source bucket once before a financial mutation. */
+    private function reconcileJournalSource(TenantId $tenant,array $journal,array &$seen): void
+    {
+        $event=DB::table('dea_usage_events')->where('tenant_id',$tenant->value)->where('event_id',$journal['source_event_id'])->first();
+        if (!$event || !hash_equals($journal['source_digest'],$event->event_digest)) throw new ContextDenied();
+        $key=$event->assignment_revision.'|'.$event->period_index.'|'.$event->feature;
+        if (!isset($seen[$key])) {
+            $this->ledger->reconcile(Scope::tenant($tenant),$tenant,(int)$event->assignment_revision,(int)$event->period_index,FeatureEntitlement::from($event->feature));
+            $seen[$key]=true;
+        }
+    }
+
     private function invoiceQuery(TenantId $tenant): \Illuminate\Database\Query\Builder
     {
         return DB::table('dea_invoices')->where('tenant_id',$tenant->value);
@@ -170,13 +182,7 @@ final readonly class DatabaseInvoices
             foreach ($journalIds as $jid) {
                 $j=$this->journal($tenant,$jid);
                 if ($j['kind']!=='usage_charge' || DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('reverses_id',$jid)->exists() || DB::table('dea_invoice_lines')->where('tenant_id',$tenant->value)->where('journal_id',$jid)->exists()) throw new ContextDenied();
-                $event=DB::table('dea_usage_events')->where('tenant_id',$tenant->value)->where('event_id',$j['source_event_id'])->first();
-                if (!$event || !hash_equals($j['source_digest'],$event->event_digest)) throw new ContextDenied();
-                $key=$event->assignment_revision.'|'.$event->period_index.'|'.$event->feature;
-                if (!isset($reconciled[$key])) {
-                    $this->ledger->reconcile(Scope::tenant($tenant),$tenant,(int)$event->assignment_revision,(int)$event->period_index,FeatureEntitlement::from($event->feature));
-                    $reconciled[$key]=true;
-                }
+                $this->reconcileJournalSource($tenant,$j,$reconciled);
                 $journals[]=$j;
             }
             return $this->write($tenant,$id,'invoice',null,$profile,$journals,$fp);
@@ -198,8 +204,9 @@ final readonly class DatabaseInvoices
                 return $this->checked($tenant,$old);
             }
             if ($this->invoiceQuery($tenant)->where('corrects_id',$original)->exists()) throw new ContextDenied();
-            $journals=[];
+            $journals=[];$reconciled=[];
             foreach ($prior['lines'] as $line) {
+                $this->reconcileJournalSource($tenant,$this->journal($tenant,$line['journal_id']),$reconciled);
                 $rev=DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('reverses_id',$line['journal_id'])->first();
                 $j=$rev?$this->journal($tenant,$rev->id):$this->ledger->reverse($platform,$tenant,(string)Str::uuid(),$line['journal_id']);
                 if (DB::table('dea_invoice_lines')->where('tenant_id',$tenant->value)->where('journal_id',$j['id'])->exists()) throw new ContextDenied();
@@ -230,7 +237,14 @@ final readonly class DatabaseInvoices
             $note=$this->invoiceQuery($tenant)->where('corrects_id',$id)->first();
             $credited=$note?$this->checked($tenant,$note)['total_minor']:0;
             $uncredited=0;
-            if (!$note) foreach ($doc['lines'] as $line) if (DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('reverses_id',$line['journal_id'])->exists()) $uncredited++;
+            if (!$note) foreach ($doc['lines'] as $line) {
+                $rev=DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('reverses_id',$line['journal_id'])->first();
+                if ($rev) {
+                    $checked=$this->journal($tenant,$rev->id);
+                    if ($checked['kind']!=='reversal' || $checked['reverses_id']!==$line['journal_id']) throw new ContextDenied();
+                    $uncredited++;
+                }
+            }
             return ['currency'=>$doc['currency'],'invoice_minor'=>$doc['total_minor'],'credited_minor'=>$credited,'net_minor'=>$doc['total_minor']-$credited,'uncredited_reversals'=>$uncredited,'status'=>$note?'credited':($uncredited?'correction_required':'finalized')];
         },3);
     }
