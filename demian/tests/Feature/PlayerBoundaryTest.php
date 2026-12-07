@@ -179,6 +179,7 @@ final class PlayerBoundaryTest extends TestCase
         DB::table('arcade_runs')->where('id',$ra)->update(['score'=>124]);
         $this->postJson($url,['competition'=>$ca,'run'=>$ra],$headers)->assertForbidden();
         self::assertSame(123,(int)DB::table('dea_competition_scores')->where('run_id',$ra)->value('score'));
+        $this->postJson($this->url($a,'leaderboard'),['competition'=>$ca],$headers)->assertForbidden();
         self::assertSame(0,DB::table('dea_competition_reservations')->count());
         self::assertSame(0,DB::table('arcade_coupons')->count());
     }
