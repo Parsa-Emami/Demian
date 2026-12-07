@@ -70,4 +70,17 @@ final class StaffInvitationLifecycleTest extends TestCase
         config(['demian-coupons.dea22_fixture_enabled'=>false]);
         $this->postJson($this->url($p),$this->acceptance($next,8))->assertForbidden();
     }
+
+    public function test_attempt_window_is_persisted_and_expires(): void
+    {
+        [$p,$owner]=F::tenant(1);$grant=$this->issue($p,$owner,7);
+        $url=$this->url($p);$body=$this->acceptance($grant,7);
+        for ($n=0;$n<5;$n++) $this->postJson($url,array_replace($body,['password'=>'wrong-password-123']))->assertForbidden();
+        $this->postJson($url,$body)->assertForbidden();
+        $this->assertDatabaseHas('dea_staff_invitations',['tenant_id'=>$p->tenantId->value,'membership_id'=>$grant['membership_id'],'attempt_count'=>5,'state'=>'pending']);
+        $old=\App\Infrastructure\Tenancy\TenantRows::stamp(app(\Domain\Shared\Clock::class)->now()->modify('-61 seconds'));
+        DB::table('dea_staff_invitations')->where('tenant_id',$p->tenantId->value)->where('membership_id',$grant['membership_id'])->update(['attempt_window_at'=>$old]);
+        $this->postJson($url,$body)->assertOk();
+        $this->assertDatabaseHas('dea_staff_invitations',['tenant_id'=>$p->tenantId->value,'membership_id'=>$grant['membership_id'],'attempt_count'=>1,'state'=>'accepted']);
+    }
 }
