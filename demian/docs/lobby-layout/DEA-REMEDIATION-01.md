@@ -16,3 +16,6 @@ Once accepted into main, update DEA-01 against new main and run full required CI
 
 ## Follow-up startup regression
 Runs 47759199342 and 47759917257 passed the lobby viewport step but failed Step 20 at 8 !== 7. Startup test now derives expected IDs from the built Vite manifest, verifies configured preview, launches every expected game and validates exact guide IDs, count and goals; all prior timing, focus, and error checks remain. Latest main a0aa053fbca654fa9de7f820d9906f3e8dfda98f reconciled without modifying its DCS/DCU source blobs. New full mobile CI and independent acceptance required.
+
+## Step 30 and loader follow-up
+Run 47764001214 passed Step 20, then Step 30 failed at line 78 (8 !== 7). Both Step 30 and loader experience check now compare the built manifest's exact card IDs, verify preview flag and base catalog; Step 30 launches every expected game under existing 4G/CPU constraints. No performance threshold relaxed. The separate Phase 11 seven-ranked-game policy is not changed. Full rerun required.
