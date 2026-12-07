@@ -194,6 +194,30 @@ final readonly class DatabasePlayerBoundary
             return $this->mint('dea_player_sessions',$c,30);
         },3);
     }
+    public function nativeTurnCatalog(string $host,#[SensitiveParameter] string $session): array
+    {
+        $this->nativeGate();
+        return $this->authorized($host,$session,function(array $c): array {
+            $this->requireNative($c);
+            return app(NativeTurnRuns::class)->catalog();
+        });
+    }
+    public function nativeTurnStart(string $host,#[SensitiveParameter] string $session,string $game,bool $gameplay,string $request): array
+    {
+        $this->nativeGate();$this->uuid($request);
+        return $this->authorized($host,$session,function(array $c) use ($game,$gameplay,$request): array {
+            $this->requireNative($c);
+            return app(NativeTurnRuns::class)->start($c,$game,$gameplay,$request);
+        });
+    }
+    public function nativeTurnComplete(string $host,#[SensitiveParameter] string $session,string $run,int $ticks,string $kind,array $proof): array
+    {
+        $this->nativeGate();$this->uuid($run);
+        return $this->authorized($host,$session,function(array $c) use ($run,$ticks,$kind,$proof): array {
+            $this->requireNative($c);
+            return app(NativeTurnRuns::class)->complete($c,$run,$ticks,$kind,$proof);
+        });
+    }
     public function nativeStart(string $host,#[SensitiveParameter] string $session,string $competition,string $request,string $character,int $width): array
     {
         $this->nativeGate();$this->uuid($competition);$this->uuid($request);
