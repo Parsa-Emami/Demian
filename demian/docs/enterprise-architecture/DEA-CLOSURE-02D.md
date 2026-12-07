@@ -1,0 +1,14 @@
+# DEA-CLOSURE-02D — Legacy cutover rehearsal
+
+Candidate only. Baseline bc1952efd3739bcabeffeca9a3ea7d1d2d4c9e00. No production writes or approval.
+
+The existing LegacySourceInventory scans 64 registered legacy tables, primary keys, schema, HMAC row chains and per-field/currency decimal totals. LegacyCutoverManifest requires an explicit table declaration for every table (including empty ones), exact source snapshot, one suspended target tenant and revision, ownership, backup, fence and financial evidence digests. The service checks the actual inventory against the declarations; opaque evidence digests are references, not proof of independent approval. Only one dataset slot can be claimed. No automatic multi-tenant partition or inferred ownership.
+
+LegacyCutoverRehearsal allows dryRun (read-only), prepare, batch, reconcile, abort. Persisted lifecycle: dry_run_passed -> mapping -> reconciled, or terminal aborted from the first two. Batches use existing transactional ownership index and checkpoints. Reconciliation repeats the full inventory and verifies every stored row fingerprint; rejects nonzero unclassified monetary fields. Source is preserved; abort retains evidence, never deletes historical records. No native row conversion, credential transfer, global freeze, traffic switching or production authorization. A restored copy is the only planned execution environment.
+
+The MySQL lab creates two disposable databases, inserts fixture records, grants a temporary SELECT-only account on source, tests DELETE denial on 64 tables, compares encrypted dump restoration schema and data fingerprints, performs mapping on the restored copy and checks unchanged source. This is a limited privilege test, not a global write fence. Existing backup/restore drill remains required. New tests written, exact-head CI pending.
+
+C02D-01 inventory existing + manifest checks; 02 explicit whole-dataset declarations only; 03 manifest and schema; 04 dry run; 05 per-field/currency fingerprint reconciliation (not accounting certification); 06 read-only lab account only; 07 open (no credential delivery); 08 retained source plus fingerprint index, native archive conversion open; 09 resumable idempotent index only; 10 index and source reconciliation; 11 disposable restore test written; 12 abort and preservation, live cutover/rollback open; 13 tests pending. Full lifecycle in original contract is not implemented; backup_verified, write_frozen, cutover_ready and completed are deliberately not emitted.
+
+Do not activate a tenant or deploy. Do not treat matching digests as approval or copy legacy tokens/passwords. CLOSURE-02B replay p95 3076 ms failed MySQL load run 47819718615; failed jobs rerun requested without relaxing threshold. CLOSURE-02C remains dependent on latest CI. All dependency merges and independent operational review remain open.
+
