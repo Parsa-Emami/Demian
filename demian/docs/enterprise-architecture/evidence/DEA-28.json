@@ -1,0 +1,31 @@
+{
+  "phase": "DEA-28",
+  "baseline": "60d07f2615f0b40bdaa248a074003de7bad70442",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 2,
+    "unitTestsAdded": 1,
+    "featureTestsAdded": 3,
+    "contentionGate": true,
+    "duplicateRace": true,
+    "quotaRace": true,
+    "immutableEvents": true,
+    "readOnlyReconciliation": true,
+    "fixedMeteredReport": true,
+    "fixtureOnly": true,
+    "financialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "No live ingestion, billing or external exactly-once delivery",
+    "Provisional per-assignment quota; reassignment opens separate bucket",
+    "No automatic reconciliation repair",
+    "Prior acceptance and main merge pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
