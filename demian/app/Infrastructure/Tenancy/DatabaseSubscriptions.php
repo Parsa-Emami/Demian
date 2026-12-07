@@ -33,6 +33,7 @@ final readonly class DatabaseSubscriptions
 
     private function digest(array $data): string
     {
+        ksort($data);
         return hash('sha256',json_encode($data,JSON_THROW_ON_ERROR));
     }
 
@@ -66,7 +67,9 @@ final readonly class DatabaseSubscriptions
                 if (!$row || !hash_equals($receipt->request_digest,$fingerprint) || $receipt->action!==$action || (int)$receipt->expected_revision!==$expected || (int)$receipt->result_revision>(int)$row->revision) throw new ContextDenied();
                 $result=json_decode($receipt->result_snapshot,true,32,JSON_THROW_ON_ERROR);
                 if (!is_array($result) || ($result['tenant_id']??null)!==$tenant->value || ($result['revision']??null)!==(int)$receipt->result_revision || !hash_equals($receipt->result_digest,$this->digest($result))) throw new ContextDenied();
-                return $result;
+                $canonical=$this->snapshot($this->restore((object)$result));
+                if (!hash_equals($receipt->result_digest,$this->digest($canonical))) throw new ContextDenied();
+                return $canonical;
             }
             $scope=Scope::tenant($tenant);$at=$this->clock->now();
             if (!$row) {
