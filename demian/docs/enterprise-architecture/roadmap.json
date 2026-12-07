@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "baseline": "a730783d7048e13a366c77390c114626a108733b",
+  "phases": [
+    {
+      "id": "DEA-01",
+      "title": "Comprehensive Enterprise Architecture Audit & Migration Blueprint",
+      "dependencies": [],
+      "deliverable": "Baseline inventory, target design, migration, risk register and 70 phase contracts",
+      "acceptance": "Validate contract graph, baseline source references and additive-only diff",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+      "rollback": "Revert additive documentation and validation commit.",
+      "evidence": "evidence/DEA-01.json"
+    },
+    {
+      "id": "DEA-02",
+      "title": "Domain-Driven Design Foundation & Modular Boundary Enforcement",
+      "dependencies": [
+        "DEA-01"
+      ],
+      "deliverable": "Map existing Domain namespaces; establish explicit ports and composition root without moving all code",
+      "acceptance": "Dependency rules reject framework imports in new pure domain code and cyclic module imports",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-02.json"
+    },
+    {
+      "id": "DEA-03",
+      "title": "Context and dependency map",
+      "dependencies": [
+        "DEA-02"
+      ],
+      "deliverable": "Inventory imports, calls, tables and owners; publish directed context graph and baseline violations",
+      "acceptance": "Detect cycles and unowned tables; allow only reviewed expiring exceptions",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-03.json"
+    },
+    {
+      "id": "DEA-04",
+      "title": "Application contracts and ADR governance",
+      "dependencies": [
+        "DEA-03"
+      ],
+      "deliverable": "Define commands, queries, versioned DTOs, error vocabulary and ADR review rules",
+      "acceptance": "Contract compatibility fixtures and invalid dependency tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-04.json"
+    },
+    {
+      "id": "DEA-05",
+      "title": "Technical debt and dependency governance",
+      "dependencies": [
+        "DEA-03"
+      ],
+      "deliverable": "Catalog severity, owners, expiry and remediation; reconcile Composer and npm locks",
+      "acceptance": "Reject new unapproved dependency cycles and expired exceptions",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-05.json"
+    },
+    {
+      "id": "DEA-06",
+      "title": "Architecture fitness baseline",
+      "dependencies": [
+        "DEA-04",
+        "DEA-05"
+      ],
+      "deliverable": "Executable dependency and layering checks, scoped baselines and CI report",
+      "acceptance": "Positive and negative fixtures; existing tests remain enabled",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-06.json"
+    },
+    {
+      "id": "DEA-07",
+      "title": "Tenant domain",
+      "dependencies": [
+        "DEA-06"
+      ],
+      "deliverable": "Tenant IDs, lifecycle and explicit platform vs tenant scope",
+      "acceptance": "Reject invalid IDs and invalid state transitions",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-07.json"
+    },
+    {
+      "id": "DEA-08",
+      "title": "Organization and branch hierarchy",
+      "dependencies": [
+        "DEA-07"
+      ],
+      "deliverable": "Organization equals tenant boundary; branch belongs to exactly one tenant; staff memberships",
+      "acceptance": "Reject cross-tenant branch and membership references",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-08.json"
+    },
+    {
+      "id": "DEA-09",
+      "title": "Tenant persistence isolation",
+      "dependencies": [
+        "DEA-08"
+      ],
+      "deliverable": "Additive tenant keys, composite constraints, repository scope and table ownership matrix",
+      "acceptance": "SQLite and MySQL negative cross-tenant FK/read/write tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-09.json"
+    },
+    {
+      "id": "DEA-10",
+      "title": "Tenant context resolution",
+      "dependencies": [
+        "DEA-09"
+      ],
+      "deliverable": "Trusted host mapping plus authenticated membership; fail closed on missing or mismatched context",
+      "acceptance": "Spoofed host, header, path, cache and session tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-10.json"
+    },
+    {
+      "id": "DEA-11",
+      "title": "Tenant-aware identity",
+      "dependencies": [
+        "DEA-10"
+      ],
+      "deliverable": "Explicit player membership, tenant-bound staff sessions and token rotation",
+      "acceptance": "Replay token across tenants fails; legacy account recovery preserved",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-11.json"
+    },
+    {
+      "id": "DEA-12",
+      "title": "Tenant-aware RBAC",
+      "dependencies": [
+        "DEA-11"
+      ],
+      "deliverable": "Platform and tenant roles; explicit branch scope and deny by default",
+      "acceptance": "Permission matrix; IDOR and privilege escalation negatives",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-12.json"
+    },
+    {
+      "id": "DEA-13",
+      "title": "Cache, queue and storage isolation",
+      "dependencies": [
+        "DEA-10",
+        "DEA-12"
+      ],
+      "deliverable": "Tenant-keyed cache, jobs and paths; bounded worker context reset",
+      "acceptance": "Sequential cross-tenant job and stale cache tests; path traversal negatives",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-13.json"
+    },
+    {
+      "id": "DEA-14",
+      "title": "Tenant provisioning",
+      "dependencies": [
+        "DEA-09",
+        "DEA-12",
+        "DEA-13"
+      ],
+      "deliverable": "Idempotent operator-approved creation and suspend/resume; no automatic financial enablement",
+      "acceptance": "Retry/concurrency, partial failure and suspension tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-14.json"
+    },
+    {
+      "id": "DEA-15",
+      "title": "Legacy migration",
+      "dependencies": [
+        "DEA-09",
+        "DEA-11",
+        "DEA-14"
+      ],
+      "deliverable": "Map existing records to owner-approved legacy tenant; batch resumable backfill and reconciliation",
+      "acceptance": "Restore rehearsal; exact row counts and financial ledger reconciliation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-15.json"
+    },
+    {
+      "id": "DEA-16",
+      "title": "Tenant isolation acceptance",
+      "dependencies": [
+        "DEA-12",
+        "DEA-13",
+        "DEA-15"
+      ],
+      "deliverable": "Exercise all read/write/export/job/QR/reward surfaces using two tenant fixtures",
+      "acceptance": "Zero cross-tenant disclosure or mutation; migration and legacy regressions",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-16.json"
+    },
+    {
+      "id": "DEA-17",
+      "title": "Platform super-admin",
+      "dependencies": [
+        "DEA-16"
+      ],
+      "deliverable": "Separate control-plane authorization, audited scoped support sessions and step-up",
+      "acceptance": "Tenant admin cannot enter control plane; support expiry tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-17.json"
+    },
+    {
+      "id": "DEA-18",
+      "title": "Organization owner dashboard",
+      "dependencies": [
+        "DEA-17"
+      ],
+      "deliverable": "Tenant scoped summary and settings with approval boundaries",
+      "acceptance": "Two-tenant browser and HTTP access matrix",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-18.json"
+    },
+    {
+      "id": "DEA-19",
+      "title": "Organization admin dashboard",
+      "dependencies": [
+        "DEA-18"
+      ],
+      "deliverable": "Tenant scoped campaigns, players and permissions; no platform privileges",
+      "acceptance": "IDOR and role-specific UI/API tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-19.json"
+    },
+    {
+      "id": "DEA-20",
+      "title": "Branch manager dashboard",
+      "dependencies": [
+        "DEA-19"
+      ],
+      "deliverable": "Branch-restricted operations and reporting; preserve current CafeAccess semantics",
+      "acceptance": "Cross-branch denial and branch report reconciliation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-20.json"
+    },
+    {
+      "id": "DEA-21",
+      "title": "Cashier dashboard",
+      "dependencies": [
+        "DEA-20"
+      ],
+      "deliverable": "Reuse current one-use redemption with tenant/branch context",
+      "acceptance": "Concurrent two-cashier redemption exactly once; old receipts preserved",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-21.json"
+    },
+    {
+      "id": "DEA-22",
+      "title": "Staff administration",
+      "dependencies": [
+        "DEA-19",
+        "DEA-20"
+      ],
+      "deliverable": "Tenant memberships, invitations and session revocation",
+      "acceptance": "Last-owner safeguards, revocation and audit tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-22.json"
+    },
+    {
+      "id": "DEA-23",
+      "title": "Competition and campaigns",
+      "dependencies": [
+        "DEA-16",
+        "DEA-21"
+      ],
+      "deliverable": "Tenant competition calendars, ranking and reward budgets; retain rules/replay versions",
+      "acceptance": "Tenant score separation, reward idempotency and budget race tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-23.json"
+    },
+    {
+      "id": "DEA-24",
+      "title": "Organization configuration",
+      "dependencies": [
+        "DEA-22",
+        "DEA-23"
+      ],
+      "deliverable": "Versioned tenant configuration with safe defaults and feature gates",
+      "acceptance": "Invalid settings rejected; rollback and legacy behavior tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-24.json"
+    },
+    {
+      "id": "DEA-25",
+      "title": "Subscription domain",
+      "dependencies": [
+        "DEA-16",
+        "DEA-24"
+      ],
+      "deliverable": "Subscription states independent from coupons; trial/grace/suspend policy",
+      "acceptance": "Transition matrix, clock boundary and retry tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-25.json"
+    },
+    {
+      "id": "DEA-26",
+      "title": "Commercial plans",
+      "dependencies": [
+        "DEA-25"
+      ],
+      "deliverable": "Versioned immutable plan terms; currency and period semantics",
+      "acceptance": "Historical plan price unchanged; invalid currency rejection",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-26.json"
+    },
+    {
+      "id": "DEA-27",
+      "title": "Feature entitlements",
+      "dependencies": [
+        "DEA-26"
+      ],
+      "deliverable": "Server-side entitlement decisions; fail closed with explicit grace policy",
+      "acceptance": "Plan bypass and stale cache tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-27.json"
+    },
+    {
+      "id": "DEA-28",
+      "title": "Usage metering",
+      "dependencies": [
+        "DEA-27"
+      ],
+      "deliverable": "Tenant-scoped deduplicated usage with bounded cardinality",
+      "acceptance": "Duplicate events, period boundaries and reconciliation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-28.json"
+    },
+    {
+      "id": "DEA-29",
+      "title": "Billing ledger",
+      "dependencies": [
+        "DEA-28"
+      ],
+      "deliverable": "Immutable balanced entries or equivalent auditable accounting, integer minor units",
+      "acceptance": "Concurrency, reversal, rounding and currency segregation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-29.json"
+    },
+    {
+      "id": "DEA-30",
+      "title": "Invoices",
+      "dependencies": [
+        "DEA-29"
+      ],
+      "deliverable": "Immutable finalized invoice snapshots and legal configuration",
+      "acceptance": "Totals, duplicate numbering and correction fixtures",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-30.json"
+    },
+    {
+      "id": "DEA-31",
+      "title": "Payment provider ports",
+      "dependencies": [
+        "DEA-30"
+      ],
+      "deliverable": "Sandbox adapter and deterministic fake; credentials external; no live activation",
+      "acceptance": "Timeout, retry, provider mismatch and no-secret tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-31.json"
+    },
+    {
+      "id": "DEA-32",
+      "title": "Payment webhook security",
+      "dependencies": [
+        "DEA-31"
+      ],
+      "deliverable": "Verify raw payload signature, timestamp and event identity; outbox deduplication",
+      "acceptance": "Forged, replayed, delayed and out-of-order events",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-32.json"
+    },
+    {
+      "id": "DEA-33",
+      "title": "Subscription lifecycle",
+      "dependencies": [
+        "DEA-27",
+        "DEA-32"
+      ],
+      "deliverable": "Renewal, cancellation, change, dunning and grace; explicit proration policy",
+      "acceptance": "Clock, retry and concurrent subscription state tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-33.json"
+    },
+    {
+      "id": "DEA-34",
+      "title": "Financial acceptance",
+      "dependencies": [
+        "DEA-29",
+        "DEA-30",
+        "DEA-33"
+      ],
+      "deliverable": "Reconcile provider sandbox, invoices and ledger; separate operator live approval",
+      "acceptance": "Exact balance, refund reversal and signed webhook negatives",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-34.json"
+    },
+    {
+      "id": "DEA-35",
+      "title": "Tenant branding engine",
+      "dependencies": [
+        "DEA-16",
+        "DEA-24"
+      ],
+      "deliverable": "Versioned typed brand tokens with allowlisted assets and default fallback",
+      "acceptance": "Invalid tokens, cross-tenant asset and accessibility tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-35.json"
+    },
+    {
+      "id": "DEA-36",
+      "title": "Brand media and typography",
+      "dependencies": [
+        "DEA-35"
+      ],
+      "deliverable": "Rights-checked asset uploads and safe rendering, size and type limits",
+      "acceptance": "Malicious SVG/file, contrast and fallback tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-36.json"
+    },
+    {
+      "id": "DEA-37",
+      "title": "Custom domain management",
+      "dependencies": [
+        "DEA-35"
+      ],
+      "deliverable": "Verified domain ownership, unique host map, TLS external approval",
+      "acceptance": "Host spoofing, takeover and stale mapping tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-37.json"
+    },
+    {
+      "id": "DEA-38",
+      "title": "Environment customization",
+      "dependencies": [
+        "DEA-36"
+      ],
+      "deliverable": "Data-driven cafe environment configuration without collision or game rule changes",
+      "acceptance": "Deterministic collision/replay and mobile performance regression",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-38.json"
+    },
+    {
+      "id": "DEA-39",
+      "title": "Tenant character catalogs",
+      "dependencies": [
+        "DEA-36",
+        "DEA-38"
+      ],
+      "deliverable": "Rights and DCS art gate per asset; tenant-scoped manifests",
+      "acceptance": "Character identity, pivot and asset isolation checks; human art approval external",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-39.json"
+    },
+    {
+      "id": "DEA-40",
+      "title": "Game catalog customization",
+      "dependencies": [
+        "DEA-27",
+        "DEA-38",
+        "DEA-39"
+      ],
+      "deliverable": "Tenant game availability only; versioned rules and no unauthorized ranked activation",
+      "acceptance": "Catalog/rules compatibility and entitlement tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-40.json"
+    },
+    {
+      "id": "DEA-41",
+      "title": "Tenant PWA",
+      "dependencies": [
+        "DEA-37",
+        "DEA-40"
+      ],
+      "deliverable": "Origin-bound manifest, cache and SW release identities; safe upgrade and rollback",
+      "acceptance": "Offline, logout, cache isolation and update tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-41.json"
+    },
+    {
+      "id": "DEA-42",
+      "title": "Localization and timezone",
+      "dependencies": [
+        "DEA-24",
+        "DEA-41"
+      ],
+      "deliverable": "Tenant locale/timezone presentation and explicit competition clock version",
+      "acceptance": "DST and Tehran legacy fixtures; integer currency formatting",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-42.json"
+    },
+    {
+      "id": "DEA-43",
+      "title": "Tenant analytics",
+      "dependencies": [
+        "DEA-16",
+        "DEA-23"
+      ],
+      "deliverable": "Scope current BI queries/exports; platform rollups separately authorized",
+      "acceptance": "Cross-tenant export and totals reconciliation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-43.json"
+    },
+    {
+      "id": "DEA-44",
+      "title": "Event analytics contracts",
+      "dependencies": [
+        "DEA-43"
+      ],
+      "deliverable": "Versioned minimized events, dedupe, retention and tenant context",
+      "acceptance": "Schema, duplicate event and privacy tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-44.json"
+    },
+    {
+      "id": "DEA-45",
+      "title": "Retention analytics",
+      "dependencies": [
+        "DEA-44"
+      ],
+      "deliverable": "Defined active/repeat cohorts and coverage metadata",
+      "acceptance": "Known fixture denominators; missing data stays null",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-45.json"
+    },
+    {
+      "id": "DEA-46",
+      "title": "Cohort analytics",
+      "dependencies": [
+        "DEA-45"
+      ],
+      "deliverable": "Cohorts by explicitly observed activity with privacy suppression",
+      "acceptance": "Small cohort suppression, window boundaries and replay tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-46.json"
+    },
+    {
+      "id": "DEA-47",
+      "title": "Customer lifetime value",
+      "dependencies": [
+        "DEA-46"
+      ],
+      "deliverable": "Only observed receipts and documented costs; model assumptions explicit",
+      "acceptance": "Absent POS/cost data returns unknown; currency and erasure tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-47.json"
+    },
+    {
+      "id": "DEA-48",
+      "title": "Campaign performance",
+      "dependencies": [
+        "DEA-43",
+        "DEA-47"
+      ],
+      "deliverable": "Reuse Phase 19/20 metrics, separate descriptive uplift from causal ROI",
+      "acceptance": "Matched window and missing evidence tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-48.json"
+    },
+    {
+      "id": "DEA-49",
+      "title": "POS integration port",
+      "dependencies": [
+        "DEA-48"
+      ],
+      "deliverable": "Authenticated import adapter, provenance and idempotent receipt ingest",
+      "acceptance": "Duplicate, malformed and foreign-tenant receipts rejected",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-49.json"
+    },
+    {
+      "id": "DEA-50",
+      "title": "SaaS revenue analytics",
+      "dependencies": [
+        "DEA-34",
+        "DEA-43",
+        "DEA-49"
+      ],
+      "deliverable": "MRR/ARR, churn and invoices from billing ledger only",
+      "acceptance": "Reconcile currencies, credits and trial exclusion",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-50.json"
+    },
+    {
+      "id": "DEA-51",
+      "title": "Zero-trust authorization review",
+      "dependencies": [
+        "DEA-16",
+        "DEA-34",
+        "DEA-42",
+        "DEA-50"
+      ],
+      "deliverable": "Inventory all externally reachable operations and object scope",
+      "acceptance": "Deny by default, token replay and tenant privilege tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-51.json"
+    },
+    {
+      "id": "DEA-52",
+      "title": "Threat model refresh",
+      "dependencies": [
+        "DEA-51"
+      ],
+      "deliverable": "STRIDE by data flow, misuse cases, mitigations and risk owners",
+      "acceptance": "Trace threats to negative tests or explicit release blockers",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-52.json"
+    },
+    {
+      "id": "DEA-53",
+      "title": "Audit integrity",
+      "dependencies": [
+        "DEA-51"
+      ],
+      "deliverable": "Append-only scoped records, redaction and tamper detection; no absolute immutability claim",
+      "acceptance": "Mutation detection, access isolation and no-secret checks",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-53.json"
+    },
+    {
+      "id": "DEA-54",
+      "title": "Privacy and governance",
+      "dependencies": [
+        "DEA-52",
+        "DEA-53"
+      ],
+      "deliverable": "Data classification, retention, export/erasure, lawful retention and operator review",
+      "acceptance": "Export/erasure cross-tenant tests and financial preservation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-54.json"
+    },
+    {
+      "id": "DEA-55",
+      "title": "Backup and disaster recovery",
+      "dependencies": [
+        "DEA-15",
+        "DEA-54"
+      ],
+      "deliverable": "Extend existing cPanel runbooks with tenant recovery and offsite receipt",
+      "acceptance": "Disposable restore, reconcile ledger, independent real restore gate",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-55.json"
+    },
+    {
+      "id": "DEA-56",
+      "title": "Supply chain security",
+      "dependencies": [
+        "DEA-06",
+        "DEA-52"
+      ],
+      "deliverable": "Pin dependencies/actions by reviewed immutable refs and least-privilege CI",
+      "acceptance": "Dependency review and workflow privilege checks",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-56.json"
+    },
+    {
+      "id": "DEA-57",
+      "title": "SBOM and vulnerability triage",
+      "dependencies": [
+        "DEA-56"
+      ],
+      "deliverable": "Generate reproducible component inventory, license review and exception expiry",
+      "acceptance": "Validate SBOM completeness and failure policy",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-57.json"
+    },
+    {
+      "id": "DEA-58",
+      "title": "Observability",
+      "dependencies": [
+        "DEA-50",
+        "DEA-53"
+      ],
+      "deliverable": "Structured metrics/traces, low cardinality and tenant-safe redaction; OTel optional",
+      "acceptance": "No PII/secrets, context reset and alert tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-58.json"
+    },
+    {
+      "id": "DEA-59",
+      "title": "SLI/SLO and error budget",
+      "dependencies": [
+        "DEA-58"
+      ],
+      "deliverable": "Define measured availability, latency and error targets; no SLA claim",
+      "acceptance": "Synthetic alert and missing-data behavior tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-59.json"
+    },
+    {
+      "id": "DEA-60",
+      "title": "Performance and load",
+      "dependencies": [
+        "DEA-16",
+        "DEA-42",
+        "DEA-59"
+      ],
+      "deliverable": "Disposable MySQL and authorized staging scenarios, 50 then 100 clients",
+      "acceptance": "Report exact environment and p95/p99; resource limits and no data loss",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-60.json"
+    },
+    {
+      "id": "DEA-61",
+      "title": "Release gates",
+      "dependencies": [
+        "DEA-34",
+        "DEA-42",
+        "DEA-54",
+        "DEA-57",
+        "DEA-60"
+      ],
+      "deliverable": "Extend existing Phase 11 fail-closed policy with DEA evidence",
+      "acceptance": "Reject stale SHA, missing reviewer and mismatched evidence",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-61.json"
+    },
+    {
+      "id": "DEA-62",
+      "title": "Migration safety",
+      "dependencies": [
+        "DEA-15",
+        "DEA-55",
+        "DEA-61"
+      ],
+      "deliverable": "Preflight, expand/contract, compatibility and resumable cutover",
+      "acceptance": "Backfill interruption, rollback and reconciliation fixtures",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-62.json"
+    },
+    {
+      "id": "DEA-63",
+      "title": "Rollback architecture",
+      "dependencies": [
+        "DEA-62"
+      ],
+      "deliverable": "Code rollback while preserving committed data; forward repair for irreversible changes",
+      "acceptance": "Restore drill and old/new compatibility tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-63.json"
+    },
+    {
+      "id": "DEA-64",
+      "title": "Feature flags",
+      "dependencies": [
+        "DEA-27",
+        "DEA-61",
+        "DEA-63"
+      ],
+      "deliverable": "Scoped defaults off, audited changes and separate financial gates",
+      "acceptance": "Unknown flags deny, rollback and tenant scope tests",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-64.json"
+    },
+    {
+      "id": "DEA-65",
+      "title": "Resilience testing",
+      "dependencies": [
+        "DEA-58",
+        "DEA-63",
+        "DEA-64"
+      ],
+      "deliverable": "Controlled disposable failure injection for DB/cache/queue/providers",
+      "acceptance": "No duplicate rewards/billing; bounded retry and recovery",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-65.json"
+    },
+    {
+      "id": "DEA-66",
+      "title": "End-to-end regression",
+      "dependencies": [
+        "DEA-42",
+        "DEA-50",
+        "DEA-65"
+      ],
+      "deliverable": "Seven games, practice, optional combat, PWA, legacy and multi-tenant API/browser flows",
+      "acceptance": "Existing and new full suites pass on exact candidate",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-66.json"
+    },
+    {
+      "id": "DEA-67",
+      "title": "Independent security acceptance",
+      "dependencies": [
+        "DEA-52",
+        "DEA-54",
+        "DEA-66"
+      ],
+      "deliverable": "External authorized review, physical and financial security evidence",
+      "acceptance": "No unresolved critical/high release blockers; reviewer receipts",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-67.json"
+    },
+    {
+      "id": "DEA-68",
+      "title": "Enterprise documentation",
+      "dependencies": [
+        "DEA-55",
+        "DEA-59",
+        "DEA-66"
+      ],
+      "deliverable": "Operator/developer/admin docs, support and incident runbooks",
+      "acceptance": "Clean install rehearsal and runbook evidence",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-68.json"
+    },
+    {
+      "id": "DEA-69",
+      "title": "Evidence-based release audit",
+      "dependencies": [
+        "DEA-61",
+        "DEA-67",
+        "DEA-68"
+      ],
+      "deliverable": "Reconcile phase evidence, exact release SHA and human gates",
+      "acceptance": "Reject missing/stale evidence; no automatic activation",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-69.json"
+    },
+    {
+      "id": "DEA-70",
+      "title": "Enterprise V1 publication",
+      "dependencies": [
+        "DEA-69"
+      ],
+      "deliverable": "Owner-approved release, versioned package and explicit rollout/rollback",
+      "acceptance": "Existing Phase 11 plus DEA approval; real infrastructure/payment gates",
+      "status": "PLANNED",
+      "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
+      "evidence": "evidence/DEA-70.json"
+    }
+  ]
+}
