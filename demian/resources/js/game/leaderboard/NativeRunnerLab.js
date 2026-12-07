@@ -7,6 +7,7 @@ export function mountNativeRunner({client,root}) {
     const form=root.querySelector('form'), canvas=root.querySelector('canvas'), status=root.querySelector('[role=status]');
     const retry=root.querySelector('[data-retry]'), start=form.querySelector('button'), context=canvas.getContext('2d');
     let adapter=null, run=null, model=null, replay=null, frame=0, busy=false, jump=false, held=false, duck=false, prior=0, debt=0;
+    let generation=0;
     const dt=1/RUNNER_CONFIG.tickRate;
     const tell=s=>{status.textContent=s;};
     function draw() {
@@ -21,17 +22,25 @@ export function mountNativeRunner({client,root}) {
         context.fillStyle='#17202b';context.font='16px system-ui';context.fillText(String(model.score),8,20);
     }
     function stop() {cancelAnimationFrame(frame);frame=0;held=duck=jump=false;prior=debt=0;}
+    function reset() {
+        generation++;stop();adapter=null;run=null;model=null;replay=null;busy=false;
+        start.disabled=false;retry.disabled=true;delete status.dataset.verified;
+        context.clearRect(0,0,canvas.width,canvas.height);tell('آماده');
+    }
     async function finish() {
+        const version=generation;
         stop();busy=true;retry.disabled=true;tell('در حال اعتبارسنجی سرور');
         try {
             const result=await adapter.finish(run,model,replay);
+            if(version!==generation)return;
             tell('امتیاز تأییدشده: '+result.score);status.dataset.verified=String(result.score);
             start.disabled=false;adapter=null;
-        } catch {tell('نتیجه تأیید نشده؛ ارسال مجدد همان Replay');retry.disabled=false;}
-        finally {busy=false;}
+        } catch {if(version===generation){tell('نتیجه تأیید نشده؛ ارسال مجدد همان Replay');retry.disabled=false;}}
+        finally {if(version===generation)busy=false;}
     }
     function tick(at) {
         if(!model || busy)return;
+        if(!adapter?.connected){reset();return;}
         if(prior)debt+=Math.min(100,Math.max(0,at-prior))/1000;
         prior=at;
         while(debt>=dt) {
@@ -45,11 +54,13 @@ export function mountNativeRunner({client,root}) {
     }
     form.addEventListener('submit',async event=>{
         event.preventDefault();if(busy||frame||adapter)return;
-        const data=new FormData(form);
+        const version=generation,data=new FormData(form);
         busy=true;start.disabled=true;retry.disabled=true;delete status.dataset.verified;
         try {
             adapter=new NativeRunnerSessionAdapter(client,String(data.get('competition')));
-            run=await adapter.start({width:420,character:'darya'});
+            const started=await adapter.start({width:420,character:'darya'});
+            if(version!==generation)return;
+            run=started;
             if(run.rules_version!==RUNNER_CONFIG.version && run.rules_version!==WEEKLY_VERSIONS['dino-run'])throw Error('Unsupported runner version.');
             const profile=run.rules_version===WEEKLY_VERSIONS['dino-run']?runnerWeek(RUNNER_CONFIG,run.content_week,'darya'):RUNNER_CONFIG;
             if(run.rules_version===WEEKLY_VERSIONS['dino-run']&&!Number.isSafeInteger(run.content_week))throw Error('Missing weekly content.');
@@ -57,14 +68,14 @@ export function mountNativeRunner({client,root}) {
             model.reset({seed:run.seed,width:run.track_width,profile});
             replay=new RunnerReplay();draw();tell('برای شروع بپر؛ نتیجه فقط توسط سرور تأیید می‌شود.');
             frame=requestAnimationFrame(tick);
-        } catch {tell('شروع تأیید نشد؛ برای جلوگیری از تداخل دورها صفحه را دوباره باز کنید.');}
-        finally {busy=false;}
+        } catch {if(version===generation){tell('شروع تأیید نشد؛ برای جلوگیری از تداخل دورها صفحه را دوباره باز کنید.');}}
+        finally {if(version===generation)busy=false;}
     });
     retry.addEventListener('click',async()=>{
-        if(busy||!adapter)return;busy=true;retry.disabled=true;
-        try {const result=await adapter.retry();tell('امتیاز تأییدشده: '+result.score);status.dataset.verified=String(result.score);adapter=null;start.disabled=false;}
-        catch {tell('نتیجه هنوز تأیید نشده است.');retry.disabled=false;}
-        finally {busy=false;}
+        if(busy||!adapter)return;const version=generation;busy=true;retry.disabled=true;
+        try {const result=await adapter.retry();if(version!==generation)return;tell('امتیاز تأییدشده: '+result.score);status.dataset.verified=String(result.score);adapter=null;start.disabled=false;}
+        catch {if(version===generation){tell('نتیجه هنوز تأیید نشده است.');retry.disabled=false;}}
+        finally {if(version===generation)busy=false;}
     });
     for(const [name,down,up] of [['jump',()=>{jump=true;held=true;},()=>{held=false;}],['duck',()=>{duck=true;},()=>{duck=false;}]]) {
         const button=root.querySelector('[data-input='+name+']');
@@ -73,6 +84,7 @@ export function mountNativeRunner({client,root}) {
         button.addEventListener('keydown',e=>{if(!e.repeat && (e.key===' '||e.key==='Enter')&&frame){e.preventDefault();down();}});
         button.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();up();}});
     }
-    window.addEventListener('pagehide',stop);
+    window.addEventListener('pagehide',reset);
     document.addEventListener('visibilitychange',()=>{held=duck=jump=false;prior=debt=0;});
+    return Object.freeze({reset});
 }
