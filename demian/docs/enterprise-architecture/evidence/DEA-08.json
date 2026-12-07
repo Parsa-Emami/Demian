@@ -3,9 +3,9 @@
   "baseline": "a7845e879ef10aeda35e91419b2bd3b9720af76a",
   "status": "IMPLEMENTED_PENDING_CI_REVIEW",
   "observed": {
-    "newDomainFiles": 15,
+    "newDomainFiles": 14,
     "branchEvents": 2,
-    "newTestMethods": 7,
+    "newTestMethods": 8,
     "adrProposals": 32,
     "repositoryPorts": 2
   },

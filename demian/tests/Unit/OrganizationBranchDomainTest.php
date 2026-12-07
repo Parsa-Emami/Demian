@@ -140,4 +140,17 @@ final class OrganizationBranchDomainTest extends TestCase
         $allowed=['invited'=>['active','revoked'],'active'=>['suspended','revoked'],'suspended'=>['active','revoked'],'revoked'=>[]];
         foreach (MembershipState::cases() as $from) foreach (MembershipState::cases() as $to) self::assertSame(in_array($to->value,$allowed[$from->value],true),$from->allows($to));
     }
+
+    public function test_overlapping_branch_ids_do_not_cross_tenant_boundaries(): void
+    {
+        $a=$this->tenant();$b=$this->tenant(2);
+        $branchA=$this->branch($a);$branchB=$this->branch($b);
+        self::assertTrue($branchA->snapshot()->id->equals($branchB->snapshot()->id));
+        self::assertFalse($branchA->snapshot()->tenantId->equals($branchB->snapshot()->tenantId));
+        $member=$this->membership($a,StaffRole::Cashier,$branchA)->transition($a,$this->scope($a),$branchA,MembershipState::Active,$this->time());
+        $member->requireUsable($a,$this->scope($a),$this->staff(),$branchA);
+        $this->rejects(fn()=>$member->requireUsable($a,$this->scope($a),$this->staff(),$branchB));
+        $this->rejects(fn()=>$member->requireUsable($b,$this->scope($b),$this->staff(),$branchB));
+        $this->rejects(fn()=>$member->transition($a,$this->scope($a),$branchB,MembershipState::Revoked,$this->time()));
+    }
 }
