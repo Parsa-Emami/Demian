@@ -101,4 +101,23 @@ final class TenantInvoicesTest extends TestCase
         $this->deny(fn()=>$s->reconcile($scope,$t,$id));
         self::assertSame(2,DB::table('dea_invoices')->count());
     }
+
+    public function test_credit_adoption_rejects_source_drift_and_invalid_reversal(): void
+    {
+        [$a,$owner]=F::tenant(1);$this->enable();$this->fixture($a,'starter','EUR');
+        $p=Scope::platform();$t=$a->tenantId;$scope=Scope::tenant($t);
+        $s=app(DatabaseInvoices::class);$ledger=app(DatabaseBillingLedger::class);
+        $j=$this->charge($a,$owner,3);$id=(string)Str::uuid();
+        $original=$s->finalize($p,$t,$id,1,[$j]);
+        $rev=(string)Str::uuid();$ledger->reverse($p,$t,$rev,$j);
+        DB::table('dea_usage_buckets')->where('tenant_id',$t->value)->update(['units'=>4]);
+        $this->deny(fn()=>$s->credit($p,$t,(string)Str::uuid(),$id));
+        self::assertSame($original,$s->read($scope,$t,$id));
+        DB::table('dea_usage_buckets')->where('tenant_id',$t->value)->update(['units'=>3]);
+        DB::table('dea_ledger_lines')->where('tenant_id',$t->value)->where('journal_id',$rev)->where('line_no',2)->update(['amount_minor'=>4]);
+        $this->deny(fn()=>$s->reconcile($scope,$t,$id));
+        $this->deny(fn()=>$s->credit($p,$t,(string)Str::uuid(),$id));
+        self::assertSame(1,DB::table('dea_invoices')->where('tenant_id',$t->value)->count());
+        self::assertSame(1,(int)DB::table('dea_invoice_sequences')->where('tenant_id',$t->value)->value('last_number'));
+    }
 }
