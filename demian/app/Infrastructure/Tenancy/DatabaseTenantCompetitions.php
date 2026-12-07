@@ -44,6 +44,7 @@ final readonly class DatabaseTenantCompetitions
         $this->uuid($id);
         $row=DB::table('dea_competitions')->where('tenant_id',$actor->tenantId->value)->where('id',$id)->lockForUpdate()->first();
         if (!$row || (int)$row->tenant_revision!==$actor->tenantRevision) throw new ContextDenied();
+        if (DB::table('dea_native_calendars')->where(['tenant_id'=>$row->tenant_id,'competition_id'=>$row->id])->exists()) throw new ContextDenied();
         return $row;
     }
 
