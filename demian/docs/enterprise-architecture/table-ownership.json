@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "baseline": "301c2f6e35520a61f9e63d5968f099444e2b24d7",
+  "policy": "Proposed single logical owner per table; not a change to runtime permissions or tenancy. Tenant scope requires DEA-09 review.",
+  "tables": {
+    "arcade_anticheat_holds": {
+      "owner": "fraud",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_anticheat_observations": {
+      "owner": "fraud",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cafe_tables": {
+      "owner": "cafe-branch",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cashier_admin_events": {
+      "owner": "staff-access",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cashier_requests": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cashier_staff": {
+      "owner": "staff-access",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cheat_appeals": {
+      "owner": "fraud",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cheat_reports": {
+      "owner": "fraud",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_cheat_review_events": {
+      "owner": "fraud",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_commercial_pilots": {
+      "owner": "commercial-analytics",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_delivery_receipts": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_dispute_events": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_disputes": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_events": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_gifts": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_redemptions": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_reservations": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupon_shop_requests": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_coupons": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_leaderboard_entries": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_loyalty_xp": {
+      "owner": "loyalty",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_mission_weeks": {
+      "owner": "loyalty",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_personal_progress": {
+      "owner": "loyalty",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_pilot_actions": {
+      "owner": "commercial-analytics",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_pilot_daily": {
+      "owner": "commercial-analytics",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_pilot_events": {
+      "owner": "commercial-analytics",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_pilot_lock": {
+      "owner": "commercial-analytics",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_player_phone_challenges": {
+      "owner": "player-identity",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_players": {
+      "owner": "player-identity",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_push_deliveries": {
+      "owner": "notification",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_push_notices": {
+      "owner": "notification",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_push_subscriptions": {
+      "owner": "notification",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_quiet_claims": {
+      "owner": "campaign",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_quiet_hours_lock": {
+      "owner": "campaign",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_quiet_offers": {
+      "owner": "campaign",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_referral_awards": {
+      "owner": "referral",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_referral_codes": {
+      "owner": "referral",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_referral_costs": {
+      "owner": "referral",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_referral_lock": {
+      "owner": "referral",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_referrals": {
+      "owner": "referral",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_replays": {
+      "owner": "game-replay",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_reward_campaign_events": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_reward_campaigns": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_reward_import_batches": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_reward_inventory": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_runs": {
+      "owner": "game-replay",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_skill_seasons": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_skill_standings": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_table_daily_launches": {
+      "owner": "cafe-branch",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_table_inventory_lock": {
+      "owner": "cafe-branch",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_table_launch_nonces": {
+      "owner": "cafe-branch",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_award_coordinator": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_award_finalizations": {
+      "owner": "reward-coupon",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_fair_game_scores": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_fair_policies": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_fair_standings": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_lifecycle_events": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_periods": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_results": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_rule_locks": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_settlement_events": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "arcade_weekly_winners": {
+      "owner": "competition",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "cache": {
+      "owner": "platform-operations",
+      "scope": "platform",
+      "source": "migration"
+    },
+    "cache_locks": {
+      "owner": "platform-operations",
+      "scope": "platform",
+      "source": "migration"
+    },
+    "characters": {
+      "owner": "character-assets",
+      "scope": "shared-catalog-review",
+      "source": "migration"
+    },
+    "event_reward_claims": {
+      "owner": "legacy-events",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "event_sessions": {
+      "owner": "legacy-events",
+      "scope": "tenant-migration-review",
+      "source": "migration"
+    },
+    "failed_jobs": {
+      "owner": "platform-operations",
+      "scope": "platform",
+      "source": "migration"
+    },
+    "job_batches": {
+      "owner": "platform-operations",
+      "scope": "platform",
+      "source": "migration"
+    },
+    "jobs": {
+      "owner": "platform-operations",
+      "scope": "platform",
+      "source": "migration"
+    },
+    "migrations": {
+      "owner": "platform-operations",
+      "scope": "platform",
+      "source": "framework"
+    },
+    "password_reset_tokens": {
+      "owner": "platform-identity",
+      "scope": "platform-review",
+      "source": "migration"
+    },
+    "sessions": {
+      "owner": "platform-identity",
+      "scope": "platform-review",
+      "source": "migration"
+    },
+    "users": {
+      "owner": "platform-identity",
+      "scope": "platform-review",
+      "source": "migration"
+    }
+  },
+  "models": {
+    "App\\Models\\ArcadePlayer": "arcade_players",
+    "App\\Models\\ArcadeRun": "arcade_runs",
+    "App\\Models\\Character": "characters",
+    "App\\Models\\EventRewardClaim": "event_reward_claims",
+    "App\\Models\\EventSession": "event_sessions",
+    "App\\Models\\User": "users"
+  }
+}

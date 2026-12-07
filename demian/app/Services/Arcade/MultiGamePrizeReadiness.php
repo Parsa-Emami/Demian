@@ -64,6 +64,7 @@ final class MultiGamePrizeReadiness
             'resources/js/game/leaderboard/RankedGameplayChallenge.js',
             'resources/js/game/core/InputController.js',
             'src/Domain/Arcade/WeeklyContent.php',
+            'src/Domain/Arcade/WeeklyContentCatalog.php',
             'src/Domain/Arcade/VerifiedReplay.php',
             'app/Services/Arcade/'.self::GAMES[$game]['verifier'].'.php',
         ];

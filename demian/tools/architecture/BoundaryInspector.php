@@ -12,8 +12,6 @@ final class BoundaryInspector
     private const DOMAIN_MODULES = ['arcade', 'economy', 'gameengine', 'shared', 'usermanagement'];
     private const APPLICATION_MODULES = ['analytics'];
     private const APPLICATION_DOMAIN_PORTS = ['analytics' => ['arcade', 'shared']];
-    private const LEGACY_READ = 'src/Domain/Arcade/WeeklyContent.php';
-    private const LEGACY_BLOB = '04ccfe533fae1add8300c8d3d72b78a122adfbbe';
     private const FORBIDDEN_CALLS = ['app', 'resolve', 'config', 'env', 'request', 'response', 'auth', 'session', 'cache', 'logger', 'dispatch', 'event', 'now', 'today', 'storage_path', 'base_path', 'public_path', 'database_path', 'file_get_contents', 'file_put_contents', 'fopen', 'curl_init', 'fsockopen', 'shell_exec', 'exec', 'system', 'passthru', 'getenv'];
     private const FORBIDDEN_SHORT = ['db', 'cache', 'log', 'http', 'redis', 'storage', 'config', 'auth', 'app', 'route', 'carbon', 'carbonimmutable', 'illuminate', 'symfony', 'pdo', 'mysqli', 'eloquent'];
 
@@ -66,7 +64,6 @@ final class BoundaryInspector
             $expected = ($domain ? 'Domain' : 'App\\Application').'\\'.implode('\\', array_slice($parts, 0, -1));
             $tokens = array_values(array_filter(token_get_all($source, TOKEN_PARSE), static fn ($t) => !is_array($t) || !in_array($t[0], [T_WHITESPACE,T_COMMENT,T_DOC_COMMENT], true)));
             $namespaceCount = 0;
-            $legacy = $path === self::LEGACY_READ && sha1('blob '.strlen($source)."\0".$source) === self::LEGACY_BLOB;
             foreach ($tokens as $i => $token) {
                 if (!is_array($token)) continue;
                 [$kind, $value, $line] = $token;
@@ -109,11 +106,7 @@ final class BoundaryInspector
                     $violations[] = $location.': forbidden framework/infrastructure reference '.$value;
                 }
                 if ($next === '(' && in_array($name, self::FORBIDDEN_CALLS, true) && !in_array($prevKind, [T_FUNCTION,T_OBJECT_OPERATOR,T_NULLSAFE_OBJECT_OPERATOR,T_DOUBLE_COLON], true)) {
-                    if ($legacy && $name === 'file_get_contents') {
-                        $exceptions[] = $location.': pinned legacy weekly content read; remove in DEA-03/04';
-                    } else {
-                        $violations[] = $location.': forbidden infrastructure call '.$value;
-                    }
+                    $violations[] = $location.': forbidden infrastructure call '.$value;
                 }
             }
             if ($namespaceCount !== 1) $violations[] = $path.': exactly one namespace is required';

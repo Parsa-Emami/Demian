@@ -5,6 +5,9 @@ on:
     branches-ignore: [main]
     paths:
       - 'demian/app/**'
+      - 'demian/src/Domain/**'
+      - 'demian/tools/architecture/**'
+      - 'demian/docs/enterprise-architecture/**'
       - 'demian/config/**'
       - 'demian/database/**'
       - 'demian/routes/**'
@@ -54,6 +57,18 @@ jobs:
           extensions: curl, openssl, mbstring, dom, xml, sqlite3, pdo_sqlite, pdo_mysql, opcache
           coverage: none
       - run: composer install --no-interaction --prefer-dist
+      - name: DEA context map and weekly catalog integrity
+        if: matrix.database == 'sqlite'
+        run: |
+          php tools/architecture/weekly_catalog.php --check
+          php tools/architecture/check.php
+          php tools/architecture/context_map.php > "$RUNNER_TEMP/dea-context-map.json"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea-context-map-${{ github.run_id }}-${{ github.job }}
+          path: ${{ runner.temp }}/dea-context-map.json
+          if-no-files-found: warn
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
