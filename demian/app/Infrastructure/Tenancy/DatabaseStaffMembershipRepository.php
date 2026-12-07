@@ -7,6 +7,7 @@ namespace App\Infrastructure\Tenancy;
 use Domain\Tenancy\Scope;
 use Domain\Tenancy\Staff\MembershipId;
 use Domain\Tenancy\Staff\MembershipState;
+use Domain\Tenancy\Staff\StaffRole;
 use Domain\Tenancy\Staff\StaffMembership;
 use Domain\Tenancy\Staff\StaffMembershipRepository;
 use Domain\Tenancy\Tenant;
@@ -47,8 +48,13 @@ final class DatabaseStaffMembershipRepository implements StaffMembershipReposito
     public function replace(Tenant $tenant,Scope $scope,StaffMembership $membership,int $expectedRevision): void
     {
         DB::transaction(function () use ($tenant,$scope,$membership,$expectedRevision): void {
-            $current=TenantRows::activeParent($tenant,$scope);
             $s=$membership->snapshot();
+            $scope->requireTenant($s->tenantId);
+            if ($s->role===StaffRole::OrganizationOwner && $s->state===MembershipState::Active) {
+                $identity=DB::table('dea_identities')->where('id',$s->staffId->value)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first();
+                if (!$identity) throw new TenantConcurrencyConflict('Owner identity unavailable.');
+            }
+            $current=TenantRows::activeParent($tenant,$scope);
             $scope->requireTenant($s->tenantId);
             $branch=TenantRows::relatedBranch($current,$scope,$s->branchId,$s->state===MembershipState::Active);
             $query=DB::table('dea_staff_memberships')->where('tenant_id',$scope->tenantId()->value)->where('id',$s->id->value);
@@ -57,6 +63,14 @@ final class DatabaseStaffMembershipRepository implements StaffMembershipReposito
             $old=TenantRows::membership($row)->snapshot();
             TenantRows::nextRevision($old->revision,$expectedRevision,$s->revision);
             if (!$old->state->allows($s->state) || !$old->staffId->equals($s->staffId) || $old->role!==$s->role || $old->branchId?->value!==$s->branchId?->value || $old->createdAt!=$s->createdAt || $s->changedAt<$old->changedAt || $s->changedAt<$current->snapshot()->changedAt || ($branch!==null && $s->changedAt<$branch->snapshot()->changedAt)) throw new TenantConcurrencyConflict('Invalid membership replacement.');
+            if ($old->role===StaffRole::OrganizationOwner && $old->state===MembershipState::Active && $s->state!==MembershipState::Active) {
+                $other=DB::table('dea_staff_memberships')->where('tenant_id',$scope->tenantId()->value)->where('role',StaffRole::OrganizationOwner->value)->where('state',MembershipState::Active->value)->where('staff_id','<>',$old->staffId->value)->get();
+                $usable=false;
+                foreach ($other as $candidate) {
+                    if (DB::table('dea_identities')->where('id',$candidate->staff_id)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first()) { $usable=true;break; }
+                }
+                if (!$usable) throw new TenantConcurrencyConflict('Cannot remove last active owner.');
+            }
             if ($query->where('revision',$expectedRevision)->update(['state'=>$s->state->value,'revision'=>$s->revision,'changed_at'=>TenantRows::stamp($s->changedAt)])!==1) throw new TenantConcurrencyConflict('Concurrent membership write.');
         });
     }

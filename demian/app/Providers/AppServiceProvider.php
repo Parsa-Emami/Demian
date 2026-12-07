@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\Domain\Tenancy\Staff\StaffMembershipRepository::class, \App\Infrastructure\Tenancy\DatabaseStaffMembershipRepository::class);
         $this->app->bind(\App\Application\Tenancy\TenantContextReader::class, \App\Infrastructure\Tenancy\DatabaseTenantContextReader::class);
         $this->app->bind(\App\Application\Tenancy\StaffSessionService::class, \App\Infrastructure\Tenancy\DatabaseStaffSessionService::class);
+        $this->app->bind(\App\Application\Tenancy\TenantAdministration::class, \App\Infrastructure\Tenancy\DatabaseTenantAdministration::class);
     }
 
     /**

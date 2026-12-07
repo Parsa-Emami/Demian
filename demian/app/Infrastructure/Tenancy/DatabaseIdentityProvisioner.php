@@ -75,6 +75,7 @@ final class DatabaseIdentityProvisioner
         DB::transaction(function () use ($id): void {
             $row=DB::table('dea_identities')->where('id',$id->value)->where('kind','staff')->lockForUpdate()->first();
             if (!$row || !$row->enabled || (int)$row->revision>=PHP_INT_MAX) throw new TenantConcurrencyConflict('Identity unavailable.');
+            if (DB::table('dea_staff_memberships')->where('staff_id',$id->value)->where('role','organization_owner')->where('state','active')->lockForUpdate()->first()) throw new TenantConcurrencyConflict('Transfer active ownership before disabling identity.');
             if (DB::table('dea_identities')->where('id',$id->value)->where('revision',$row->revision)->update(['enabled'=>false,'revision'=>(int)$row->revision+1])!==1) throw new TenantConcurrencyConflict('Identity changed.');
         });
     }

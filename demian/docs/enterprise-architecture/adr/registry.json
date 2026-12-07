@@ -315,6 +315,15 @@
       "status": "proposed",
       "phase": "DEA-11",
       "supersedes": []
+    },
+    {
+      "id": "ADR-036",
+      "title": "Explicit tenant permission matrix and transactional resource authorization",
+      "decision": "Authorize actual scoped branch and membership records after fresh host-bound staff authentication, deny unknown actions and platform access, prohibit self-targeted membership writes and restrict subordinate grants. Preserve one distinct active enabled owner on owner removal and require ownership transfer before global identity disable. Record permitted operations in same transaction.",
+      "consequence": "No authenticated platform admin yet; platform scope remains internal intent. No public endpoints, legacy role mapping, player authorization, or production activation. Denial telemetry and tamper-resistant audit are separate later gates.",
+      "status": "proposed",
+      "phase": "DEA-12",
+      "supersedes": []
     }
   ]
 }
