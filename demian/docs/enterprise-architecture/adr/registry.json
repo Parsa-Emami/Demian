@@ -477,6 +477,15 @@
       "status": "proposed",
       "phase": "DEA-29",
       "supersedes": []
+    },
+    {
+      "id": "ADR-054",
+      "title": "Immutable finalized invoices and full credit notes",
+      "decision": "Issue finalized tenant-scoped invoice snapshots from unique reconciled ledger journals; allocate monotonic numbers under tenant lock; pin versioned legal profile and integer per-line tax; correct with one full credit note and linked ledger reversals atomically.",
+      "consequence": "Fixture legal profile and tax configuration only, no jurisdictional certification or tax journal, external invoice delivery, payment, partial credit or production activation. Preserve document and numbering history.",
+      "status": "proposed",
+      "phase": "DEA-30",
+      "supersedes": []
     }
   ]
 }
