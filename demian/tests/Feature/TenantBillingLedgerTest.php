@@ -93,4 +93,20 @@ final class TenantBillingLedgerTest extends TestCase
         self::assertSame(1,DB::table('dea_ledger_journals')->count());
         self::assertSame(2,DB::table('dea_ledger_lines')->count());
     }
+
+    public function test_source_drift_blocks_replay_and_reversal_without_destroying_history(): void
+    {
+        [$a,$owner]=F::tenant(1);$this->enable();$this->fixture($a,'starter','EUR');
+        $p=Scope::platform();$t=$a->tenantId;$scope=Scope::tenant($t);$feature=Feature::ReportsRead;
+        $ledger=app(DatabaseBillingLedger::class);$event=(string)Str::uuid();$id=(string)Str::uuid();
+        app(DatabaseUsageMetering::class)->record($a->host->value,$owner,$feature,$event,3);
+        $original=$ledger->postUsage($p,$t,$id,$event);
+        DB::table('dea_usage_buckets')->where('tenant_id',$t->value)->update(['units'=>4]);
+        $this->deny(fn()=>$ledger->postUsage($p,$t,$id,$event));
+        $this->deny(fn()=>$ledger->reverse($p,$t,(string)Str::uuid(),$id));
+        $this->deny(fn()=>$ledger->reconcile($scope,$t,1,1,$feature));
+        self::assertSame($original,$ledger->read($scope,$t,$id));
+        self::assertSame(1,DB::table('dea_ledger_journals')->where('tenant_id',$t->value)->count());
+        self::assertSame(2,DB::table('dea_ledger_lines')->where('tenant_id',$t->value)->count());
+    }
 }
