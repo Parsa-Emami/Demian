@@ -12,9 +12,9 @@
     "httpAdapter": true
   },
   "tests": {
-    "repositoryCI": "pending exact head",
+    "repositoryCI": "PASS on bb162b735885750dcb07de05445e012320d2a6aa",
     "browserAcceptance": "pending",
-    "concurrentManagement": "pending",
+    "concurrentManagement": "PASS on original DEA-22 independent MySQL invitation race",
     "independentReview": "pending"
   },
   "remaining": [
@@ -29,5 +29,18 @@
     "invitationAttemptLimit": "5 per pending invitation per 60 seconds",
     "browserCasesAdded": 5,
     "status": "CI pending on cumulative candidate only; original DEA-22 exact head unchanged"
+  },
+  "exactHeadTechnicalAcceptance": {
+    "sourceSha": "bb162b735885750dcb07de05445e012320d2a6aa",
+    "workflowRun": 47793190026,
+    "workflowUrl": "https://github.com/Parsa-Emami/Demian/actions/runs/47793190026",
+    "conclusion": "success",
+    "jobs": {
+      "sqlite": "success",
+      "mysql": "success",
+      "php84": "success"
+    },
+    "invitationContention": "success",
+    "scope": "original stacked DEA-22 head only; no independent reviewer, production acceptance or merge inferred"
   }
 }
