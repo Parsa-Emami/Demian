@@ -393,6 +393,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_cutover_rehearsals": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_entitlement_decisions": {
       "owner": "tenancy",
       "scope": "tenant-owned",
