@@ -441,6 +441,15 @@
       "status": "proposed",
       "phase": "DEA-25",
       "supersedes": []
+    },
+    {
+      "id": "ADR-050",
+      "title": "Immutable commercial plan terms and explicit tenant assignments",
+      "decision": "Append-only integer minor-unit price versions; explicit fixture currency allowlist; stable currency and interval per code; UTC anchored calendar periods; immutable tenant assignments bound to subscription revision and exact terms digest.",
+      "consequence": "No invoicing, proration, payments or entitlement authorization. Retired plans block new assignment but preserve existing history. Fixture prices and currencies not commercial approval.",
+      "status": "proposed",
+      "phase": "DEA-26",
+      "supersedes": []
     }
   ]
 }
