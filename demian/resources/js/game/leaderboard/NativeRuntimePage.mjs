@@ -1,0 +1,48 @@
+import { NativeRuntimeClient } from './client.mjs';
+const player = new NativeRuntimeClient();
+const staff = new NativeRuntimeClient({audience:'staff'});
+const el = id => document.getElementById(id);
+const status = el('status'), result = el('result'), issued = el('issued');
+let busy = false;
+function render(value) {
+    const visible = {...value};
+    for (const key of ['enrollment','recovery_code','token']) {
+        if (typeof visible[key] === 'string') issued.value = visible[key];
+        delete visible[key];
+    }
+    result.textContent = JSON.stringify(visible, null, 2);
+}
+async function perform(action) {
+    if (busy) return;
+    busy = true; status.textContent = 'در حال بررسی'; result.textContent = ''; issued.value = '';
+    try { render(await action() ?? {}); status.textContent = 'عملیات آزمایشی موفق'; }
+    catch { status.textContent = 'عملیات رد شد یا ارتباط برقرار نشد.'; }
+    finally { busy = false; }
+}
+function form(id, fn) {
+    el(id).addEventListener('submit', event => {
+        event.preventDefault();
+        if (busy) return;
+        const data = Object.fromEntries(new FormData(event.currentTarget));
+        for (const input of event.currentTarget.querySelectorAll('input[type=password]')) input.value = '';
+        void perform(() => fn(data));
+    });
+}
+function button(id,fn){el(id).addEventListener('click',()=>void perform(fn));}
+form('exchange',async d=>{await player.exchange(d.credential);return {session:'active'};});
+form('recover',async d=>{await player.recover(d.credential);return {session:'active'};});
+form('profile',d=>player.command('profile',{display_name:d.display_name,policy:'native-fixture-v1',accepted:d.accepted==='on'}));
+form('check-in',d=>player.command('check-in',{qr:d.qr}));
+form('ranking',d=>player.command('ranking',{competition:d.competition}));
+for (const id of ['catalog','coupons','recovery-code']) button(id,()=>player.command(id));
+button('revoke',async()=>{await player.revoke();return {session:'closed'};});
+form('staff-token',d=>{staff.useToken(d.credential);return {staff_session:'loaded'};});
+form('register',d=>staff.command('register',{password:d.password}));
+form('recover-player',d=>staff.command('recover-player',{membership:d.membership,password:d.password}));
+form('finalize',d=>staff.command('finalize',{competition:d.competition,branch_ref:d.branch_ref}));
+form('reconcile',d=>staff.command('reconcile',{competition:d.competition}));
+form('redeem',d=>staff.command('redeem',{coupon:d.coupon,request:d.request,subtotal:Number(d.subtotal),currency:d.currency}));
+button('staff-clear',()=>{staff.clear();return {};});
+el('clear-issued').addEventListener('click',()=>{issued.value='';});
+window.addEventListener('pagehide',()=>{player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
+el('redeem').elements.request.value=crypto.randomUUID();
