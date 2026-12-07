@@ -22,6 +22,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('tenant_revision');
             $table->enum('state',['open','sealed']);
             $table->string('sealed_at',27)->nullable();
+            $table->string('seal_digest',64)->nullable();
             $table->primary(['tenant_id','id']);
             $table->index(['tenant_id','game_id','starts_at'],'dea_comp_calendar_idx');
             $table->foreign('tenant_id','dea_comp_tenant_fk')->references('id')->on('dea_tenants')->restrictOnDelete()->restrictOnUpdate();
