@@ -54,4 +54,30 @@ final class StaffLifecycleSessionRevocationTest extends TestCase
         $sessions->authenticate($b->host->value,$foreign);
         $sessions->authenticate($a->host->value,$peerRole);
     }
+
+    public function test_administrative_revocation_is_scoped_audited_and_rejects_stale_revision(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        [$member,$first]=F::cashier($a,$oa,3,'checkout-1');
+        [$other,$foreign]=F::cashier($b,$ob,4,'checkout-2');
+        $admin=app(\App\Infrastructure\Tenancy\DatabaseTenantAdministration::class);
+        $sessions=app(StaffSessionService::class);
+        foreach ([[$a->host->value,$oa,$member,1],[$b->host->value,$ob,$member,2],[$a->host->value,$first,$a->ownerMembershipId,1]] as [$host,$token,$target,$revision]) {
+            try {
+                $admin->revokeMembershipSessions($host,$token,$target,$revision);
+                self::fail('Unauthorized revocation succeeded.');
+            } catch (ContextDenied) {}
+        }
+        self::assertSame(1,$admin->revokeMembershipSessions($a->host->value,$oa,$member,2));
+        self::assertSame(0,$admin->revokeMembershipSessions($a->host->value,$oa,$member,2));
+        try {
+            $sessions->authenticate($a->host->value,$first);
+            self::fail('Revoked grant remained usable.');
+        } catch (ContextDenied) {}
+        $sessions->authenticate($b->host->value,$foreign);
+        $sessions->authenticate($a->host->value,$oa);
+        $fresh=$sessions->signIn($a->host->value,'fixture.cashier3',F::PASSWORD,$member)->token();
+        $sessions->authenticate($a->host->value,$fresh);
+        self::assertSame(2,DB::table('dea_authorization_audit')->where('tenant_id',$a->tenantId->value)->where('permission','staff.sessions.revoke')->where('resource_id',$member->value)->count());
+    }
 }
