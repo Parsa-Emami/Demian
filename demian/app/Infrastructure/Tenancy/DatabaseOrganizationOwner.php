@@ -9,7 +9,6 @@ use App\Application\Tenancy\OwnerTransferId;
 use App\Application\Tenancy\ResolvedTenant;
 use App\Application\Tenancy\StaffSessionService;
 use App\Application\Tenancy\TenantAdministration;
-use DateTimeZone;
 use Domain\Shared\Clock;
 use Domain\Tenancy\Branch\Branch;
 use Domain\Tenancy\Branch\BranchId;
@@ -95,17 +94,8 @@ final readonly class DatabaseOrganizationOwner
 
     public function updateSettings(string $host,#[SensitiveParameter] string $token,string $locale,string $timezone,int $expectedRevision): array
     {
-        if (!in_array($locale,['fa','en'],true) || !in_array($timezone,DateTimeZone::listIdentifiers(DateTimeZone::ALL),true) || strlen($timezone)>64 || $expectedRevision<1 || $expectedRevision===PHP_INT_MAX) throw new ContextDenied();
-        return $this->owner($host,$token,function (ResolvedTenant $actor,Tenant $tenant) use ($locale,$timezone,$expectedRevision): array {
-            $old=$this->settings($actor);
-            if ($old['revision']!==$expectedRevision) throw new ContextDenied();
-            $id=$actor->tenantId->value;
-            $next=['locale'=>$locale,'timezone'=>$timezone,'revision'=>$expectedRevision+1];
-            $query=DB::table('dea_owner_settings')->where('tenant_id',$id);
-            if ($expectedRevision===1 && !$query->exists()) DB::table('dea_owner_settings')->insert(['tenant_id'=>$id]+$next);
-            elseif ($query->where('revision',$expectedRevision)->update($next)!==1) throw new ContextDenied();
-            $this->audit($actor,'owner.settings.update',$id,$next['revision']);return $next;
-        });
+        $s=app(DatabaseTenantConfiguration::class)->updatePresentation($host,$token,$locale,$timezone,$expectedRevision);
+        return ['locale'=>$s['locale'],'timezone'=>$s['timezone'],'revision'=>$s['revision']];
     }
 
     public function registerBranch(string $host,#[SensitiveParameter] string $token,BranchId $id,OrganizationName $name): BranchSnapshot
