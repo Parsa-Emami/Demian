@@ -10,6 +10,7 @@ return new class extends Migration {
     {
         Schema::create('dea_cutover_rehearsals',function(Blueprint $t){
             $t->uuid('tenant_id')->primary();
+            $t->unsignedTinyInteger('dataset_slot')->unique();
             $t->unsignedBigInteger('tenant_revision');
             $t->string('manifest_digest',64)->unique();
             $t->longText('manifest');
