@@ -20,7 +20,7 @@ final readonly class DatabasePlayerBoundary
     }
     private function uuid(string $id): void
     {
-        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$id)) throw new ContextDenied();
+        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$id)) throw new ContextDenied();
     }
     private function digest(#[SensitiveParameter] string $token): string
     {
@@ -36,7 +36,7 @@ final readonly class DatabasePlayerBoundary
         $hint=DB::table('dea_verified_hosts')->where('host',$host)->first();
         if (!$hint) throw new ContextDenied();
         $t=DB::table('dea_tenants')->where('id',$hint->tenant_id)->where('state','active')->lockForUpdate()->first();
-        if (!$t || DB::table('dea_legacy_migrations')->where('tenant_id',$hint->tenant_id)->exists()) throw new ContextDenied();
+        if (!$t || DB::table('dea_legacy_migrations')->where('tenant_id',$hint->tenant_id)->lockForUpdate()->first()) throw new ContextDenied();
         $h=DB::table('dea_verified_hosts')->where('host',$host)->where('tenant_id',$t->id)->lockForUpdate()->first();
         if (!$h || $h->host!==$host || $h->revoked_at!==null || TenantRows::parseTimestamp($h->verified_at)>$at) throw new ContextDenied();
         // A configured legacy origin must never also serve tenant endpoints.
@@ -135,12 +135,12 @@ final readonly class DatabasePlayerBoundary
     public function rewards(string $host,#[SensitiveParameter] string $session): array
     {
         return $this->authorized($host,$session,function(array $c): array {
-            $link=DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->first();
+            $link=DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->lockForUpdate()->first();
             if (!$link || !preg_match('/\A[0-9a-f]{64}\z/D',$link->evidence_digest)) throw new ContextDenied();
             $rows=DB::table('arcade_coupons as coupon')->join('dea_cashier_coupon_links as own','own.coupon_id','=','coupon.id')
                 ->join('dea_branches as branch',function($join){$join->on('branch.tenant_id','=','own.tenant_id')->on('branch.id','=','own.branch_id');})
                 ->where('own.tenant_id',$c['tenant_id'])->where('coupon.player_id',$link->legacy_player_id)->where('branch.state','active')
-                ->orderBy('coupon.id')->limit(101)->get(['coupon.id','coupon.status','coupon.currency','coupon.discount_percent','coupon.expires_at','own.evidence_digest']);
+                ->orderBy('coupon.id')->limit(101)->lockForUpdate()->get(['coupon.id','coupon.status','coupon.currency','coupon.discount_percent','coupon.expires_at','own.evidence_digest']);
             if ($rows->count()>100) throw new ContextDenied();
             return $rows->map(function($row){
                 if (!preg_match('/\A[0-9a-f]{64}\z/D',$row->evidence_digest)) throw new ContextDenied();
@@ -153,12 +153,12 @@ final readonly class DatabasePlayerBoundary
     {
         $this->uuid($competition);
         return $this->authorized($host,$session,function(array $c) use ($competition): array {
-            $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->first();
+            $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->lockForUpdate()->first();
             if (!$calendar || $calendar->state!=='open') throw new ContextDenied();
             $rows=DB::table('dea_competition_scores as s')->join('dea_player_memberships as m',function($j){$j->on('m.tenant_id','=','s.tenant_id')->on('m.id','=','s.membership_id');})
                 ->join('dea_identities as i','i.id','=','m.identity_id')->where('s.tenant_id',$c['tenant_id'])->where('s.competition_id',$competition)
                 ->where('m.state','active')->where('i.kind','player')->where('i.enabled',true)->where('s.rules_version',$calendar->rules_version)
-                ->orderByDesc('s.score')->orderBy('s.achieved_at')->orderBy('s.membership_id')->orderBy('s.run_id')->limit(10001)->get(['s.membership_id','s.score']);
+                ->orderByDesc('s.score')->orderBy('s.achieved_at')->orderBy('s.membership_id')->orderBy('s.run_id')->limit(10001)->lockForUpdate()->get(['s.membership_id','s.score']);
             if ($rows->count()>10000) throw new ContextDenied();
             $seen=[];$top=[];$mine=null;
             foreach ($rows as $row) {
