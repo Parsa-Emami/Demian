@@ -9,3 +9,5 @@ DEA-10 candidate prepared on explicit owner request; DEA-09 exact-head Backend r
 DEA-13 candidate prepared on explicit owner request. DEA-12 exact-head backend run 47770645332 passed all three jobs. Recheck live main and all open PRs; no new phase acceptance inferred from stacked CI. DEA-14 requires prior acceptance or separately authorized candidate; no live tenant onboarding before DEA-16.
 
 DEA-14 candidate prepared on explicit owner request. DEA-13 exact-head run 47771681992 passed. Recheck live CI and all prior acceptance; no live onboarding before DEA-16 and no authenticated platform administration until DEA-17. DEA-15 requires owner-approved legacy mapping, never infer real customer ownership.
+
+DEA-15 candidate on explicit owner request. DEA-14 exact-head backend run 47772503072 succeeded. Legacy source sidecar is not a cutover or evidence of owner-approved real migration. Restore, ownership, identity/branch mapping and finance evidence remain required. No live migration or onboarding. Recheck PR #175 PR07 laboratory failure and earlier acceptance before DEA-16.

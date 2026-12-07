@@ -182,7 +182,7 @@
       ],
       "deliverable": "Map existing records to owner-approved legacy tenant; batch resumable backfill and reconciliation",
       "acceptance": "Restore rehearsal; exact row counts and financial ledger reconciliation",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-15.json"
     },

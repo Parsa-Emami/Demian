@@ -342,6 +342,15 @@
       "status": "proposed",
       "phase": "DEA-14",
       "supersedes": []
+    },
+    {
+      "id": "ADR-039",
+      "title": "Frozen single-legacy-tenant ownership sidecar and resumable reconciliation",
+      "decision": "Explicit allowlist of 64 legacy source tables; primary-key keyset scans, HMAC row/key digests, approved snapshot and restore evidence, bounded atomic checkpointed ownership backfill to a suspended target. Never mutate legacy data or infer ownership; no cutover.",
+      "consequence": "Only a verified single-tenant frozen dataset is supported. Multi-owner mapping, identity linking, currency attribution for unclassified values, restore rehearsal and production cutover require explicit reviewed evidence. Sidecar cannot authorize any legacy read.",
+      "status": "proposed",
+      "phase": "DEA-15",
+      "supersedes": []
     }
   ]
 }

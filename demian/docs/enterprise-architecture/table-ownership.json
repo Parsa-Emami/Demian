@@ -343,6 +343,21 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_legacy_checkpoints": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_legacy_migrations": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_legacy_row_ownership": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "dea_player_memberships": {
       "owner": "tenancy",
       "scope": "tenant-owned",
