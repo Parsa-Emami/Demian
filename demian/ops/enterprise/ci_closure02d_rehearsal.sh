@@ -74,6 +74,11 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass "file:$tmp/key" -in "$tmp
 root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dea02d_source_test' ORDER BY TABLE_NAME;" > "$tmp/source-tables"
 root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dea02d_restore_test' ORDER BY TABLE_NAME;" > "$tmp/restore-tables"
 cmp "$tmp/source-tables" "$tmp/restore-tables"
+# Compare effective charset/collation for every column independently of DDL spelling.
+for schema in dea02d_source_test dea02d_restore_test; do
+    root_mysql -N -B -e "SELECT TABLE_NAME, ORDINAL_POSITION, COLUMN_NAME, CHARACTER_SET_NAME, COLLATION_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='$schema' ORDER BY TABLE_NAME, ORDINAL_POSITION;" > "$tmp/$schema-column-charsets"
+done
+cmp "$tmp/dea02d_source_test-column-charsets" "$tmp/dea02d_restore_test-column-charsets"
 while IFS= read -r table; do
     [[ "$table" =~ ^[a-zA-Z0-9_]+$ ]] || exit 2
     root_mysql -N -B --raw dea02d_source_test -e "SHOW CREATE TABLE $table;" > "$tmp/source-schema"
@@ -98,6 +103,10 @@ def canonical(path):
     for line in lines[1:end]:
         # A trailing comma is a declaration separator, not a key property.
         entry = line.rstrip().removesuffix(',')
+        # MySQL restore can spell out the charset already implied by collation.
+        # Effective column charsets/collations were independently compared above.
+        if re.match(r'^\s+`[^`]+`\s+(?:char|varchar)\(\d+\)\s+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci\b', entry):
+            entry = entry.replace(' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', ' COLLATE utf8mb4_unicode_ci', 1)
         (constraints if key.match(line) else columns).append(entry)
     return [lines[0], *columns, *sorted(constraints), *lines[end:]]
 a,b=map(canonical,sys.argv[1:])
