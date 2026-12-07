@@ -196,5 +196,59 @@
     "gameMatrix"
   ],
   "acceptanceDirectory": "docs/character-standards/acceptance",
-  "status": "mandatory-authoring-floor-not-production-approval"
+  "status": "mandatory-authoring-floor-not-production-approval",
+  "ownerProductAcceptance": {
+    "policy": "DCS-V16-U-63.16-owner-product-acceptance",
+    "scope": "exact-build product decision, not technical verification",
+    "records": [
+      {
+        "character": "helia",
+        "artRevision": "16.6-final-rc1",
+        "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
+        "releaseId": "81cf0693cd345f7a",
+        "record": "docs/dcs-v16/helia-v166-final/owner-product-acceptance.json"
+      }
+    ],
+    "technicalEnforcementUnchanged": true
+  },
+  "redesignPolicy": {
+    "normativeSection": "DCS-V16-U 63.17",
+    "trigger": "any explicit character redesign including unqualified redesign",
+    "mode": "clean-sheet-new-character-equivalent",
+    "preserve": [
+      "approved identity",
+      "stable slug",
+      "legitimate capabilities",
+      "saved selection",
+      "immutable rollback",
+      "shared engine infrastructure"
+    ],
+    "requireFreshApplicableRuntimeArt": true,
+    "legacyFallbackIsNotRedesign": true,
+    "maintenanceOnlyException": "explicit maintenance-only request, not a redesign",
+    "ownerApprovalTransfer": false,
+    "enforcementStatus": "normative policy; existing structural verifier unchanged; dedicated provenance validation pending"
+  },
+  "futureDcuPolicy": {
+    "effectiveFrom": "DCU-19",
+    "gates": [
+      "DCU-NEXT-01",
+      "DCU-NEXT-02",
+      "DCU-NEXT-03",
+      "DCU-NEXT-04",
+      "DCU-NEXT-05",
+      "DCU-NEXT-06",
+      "DCU-NEXT-07"
+    ],
+    "pilot": "Boss Arena Practice",
+    "joystickRequiredForRealTimeMovement": true,
+    "keyboardParity": true,
+    "gamepadStick": true,
+    "modeSpecificAxes": true,
+    "turnBasedNavigationException": true,
+    "versionedReplayRequiredForNewSemantics": true,
+    "cleanSheetCombatArt": true,
+    "implementationStatus": "planned",
+    "securityAndRankedControlsUnchanged": true
+  }
 }

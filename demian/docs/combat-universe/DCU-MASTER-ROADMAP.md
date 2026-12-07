@@ -93,3 +93,16 @@
 | Soul Trials | توان، بازیابی، درمان محدود و checkpoint | NOT_STARTED |
 | Phantom Tower | حرکت عمودی، خطر طبقات و باس | NOT_STARTED |
 | Demian Colosseum | براکت هوش مصنوعی، تیپ‌های رقیب و قهرمان | NOT_STARTED |
+
+
+## Mandatory foundation uplift before DCU-19 expansion
+
+Owner directive 2026-12-07: apply [DCS-V16-U section 63.17](../character-standards/DCS-V16-ULTIMATE-MASTER-PROMPT.md#6317-mandatory-clean-sheet-redesign-and-future-dcu-quality-uplift-2026-12-07) and [DCU-NEXT-01..07](../character-standards/DCS-V16-C-ULTIMATE-COMBAT-MASTER-PROMPT.md#mandatory-dcu-clean-sheet-art-and-joystick-foundation-dcu-19-onward) to every subsequent phase. This is a new prerequisite, not an implementation or acceptance result.
+
+| Work package | Scope | Required by | Status |
+| --- | --- | --- | --- |
+| DCU-19 foundation A | Retrofit Boss Arena Practice: virtual joystick, physical gamepad stick, semantic movement, action-button concurrency, input cancellation, responsive HUD, replay parity | Before new real-time game expansion | NOT_STARTED |
+| DCU-19 foundation B | Clean-sheet combat character/boss art pipeline, original directional key poses, Helia structural floor for humans, phase-aware transitions and matched art/motion captures | Before scaling ten-boss production; carried into DCU-36 | NOT_STARTED |
+| DCU-19 foundation C | Real-render and input evidence, measurable performance baseline, regression and device review; protect existing Practice and Ranked boundaries | Before foundation acceptance | NOT_STARTED |
+
+DCU-19 retains its ten-boss objective and DCU-17 prerequisites; add foundation A/B/C acceptance before expansion. DCU-20 through DCU-35 inherit applicable controls and art/motion gates; DCU-22/23 use appropriate turn-based navigation. DCU-36 applies clean-sheet redesign to every character actually selected for migration. DCU-37/44/45 inherit shared joystick/HUD accessibility and device acceptance. DCU-39/40 retain replay compatibility and authoritative trust boundaries; DCU-46/48/49/50 validate gameplay, physical-device budgets, regression and release. Preserve all existing phase numbers, statuses, dependencies and evidence. No existing phase is newly marked complete by this policy.
