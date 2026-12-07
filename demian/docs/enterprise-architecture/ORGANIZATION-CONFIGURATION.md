@@ -1,3 +1,5 @@
 # DEA-24 — Organization configuration
 
 The existing owner settings projection remains authoritative for locale and timezone. Every supported owner write now appends a typed, digest-checked configuration revision in the same tenant-locked transaction; existing dashboard response and revision semantics remain compatible. Initial history is the first observed current snapshot, not invented earlier history. Rollback creates a new monotonic revision and retains the source revision. Owner writes; organization admin reads; branch roles and foreign hosts denied. Allowlisted boolean preview flags default off and are effective only inside the explicitly enabled test environment, additionally requiring the corresponding fixture gate. Flags are not financial entitlements or permission grants. No public configuration routes, production activation or financial enablement. Keep populated history on rollback. Independent review, exact-head CI and predecessor acceptance remain required.
+
+Independent disposable MySQL worker race and six Chromium HTTP cases are wired to backend CI; execution results remain pending.
