@@ -19,6 +19,10 @@ on:
       - 'demian/resources/views/**'
       - 'demian/resources/js/game/leaderboard/NativeRuntime*.mjs'
       - 'demian/resources/js/game/leaderboard/NativeRunnerLab.js'
+      - 'demian/resources/js/game/application/GameApplication.js'
+      - 'demian/resources/js/game/shell/GameShell.js'
+      - 'demian/resources/js/game/games/dino-run/DinoRunGame.js'
+      - 'demian/tools/templates/service-worker.js'
       - 'demian/resources/css/native-runtime.css'
       - 'demian/tests/**'
       - 'demian/composer.*'
@@ -101,6 +105,11 @@ jobs:
         if: matrix.database == 'sqlite'
         run: |
           node --check resources/js/game/leaderboard/NativeRuntimePage.mjs
+          node --check resources/js/game/leaderboard/NativeRunnerLab.js
+          node --check resources/js/game/application/GameApplication.js
+          node --check resources/js/game/shell/GameShell.js
+          node --check resources/js/game/games/dino-run/DinoRunGame.js
+          node --check tools/templates/service-worker.js
           node --test tools/architecture/native_runtime_client.test.mjs
       - name: Compile and lint Blade views
         run: |
