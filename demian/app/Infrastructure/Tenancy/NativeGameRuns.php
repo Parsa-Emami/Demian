@@ -34,7 +34,7 @@ final readonly class NativeGameRuns
     }
     private function startResult(object $row): array
     {
-        return ['run_id'=>$row->id,'seed'=>(int)$row->seed,'track_width'=>(int)$row->width,'rules_version'=>$row->rules_version,'expires_at'=>$row->expires_at];
+        return ['run_id'=>$row->id,'seed'=>(int)$row->seed,'track_width'=>(int)$row->width,'rules_version'=>$row->rules_version,'content_week'=>$row->rules_version===WeeklyContent::version('dino-run')?WeeklyContent::index(TenantRows::parseTimestamp($row->started_at)):null,'expires_at'=>$row->expires_at];
     }
     /** Internal only: caller must hold the authenticated tenant transaction. */
     public function start(array $c,string $competition,string $request,string $character,int $width): array
