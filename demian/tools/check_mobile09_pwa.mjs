@@ -2,11 +2,13 @@
  * Physical Android and iOS acceptance remains the Mobile-12 hardware gate.
  */
 import assert from 'node:assert/strict';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve, sep, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
+
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 
 const root = resolve(import.meta.dirname, '../_site');
 if (!existsSync(resolve(root, 'offline-packs.json'))) throw new Error('Build the static PWA first.');
@@ -53,7 +55,8 @@ try {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller),
         null, { timeout: 25000 });
     const manifest = await (await page.request.get(base + 'offline-packs.json')).json();
-    assert.equal(manifest.games.length, 7);
+    const viteManifest = JSON.parse(readFileSync(resolve(root, 'build/manifest.json'), 'utf8'));
+    assert.deepEqual(manifest.games.map(game => game.id), offlineGameIds(viteManifest));
     assert.ok(manifest.coreBytes > 0 && manifest.maxPackBytes <= 96 * 1048576);
     assert.ok(manifest.games.every(game => game.totalBytes <= manifest.maxPackBytes));
     for (const game of manifest.games) {

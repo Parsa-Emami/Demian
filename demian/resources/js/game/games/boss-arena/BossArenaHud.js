@@ -3,6 +3,8 @@ import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
 import { skillAvailability } from '../../combat/CombatSkillRegistry.js';
 import { activeStatusEffects } from '../../combat/CombatStatusEffects.js';
 
+import { BOSS_ARENA_BOSSES, BOSS_ARENA_MODES } from './BossArenaModes.js';
+
 const digits = new Intl.NumberFormat('fa-IR');
 const PATTERNS = Object.freeze({
     escapement: 'ضربهٔ اول · گارد یا دفع',
@@ -29,10 +31,11 @@ export default class BossArenaHud {
         this.root.setAttribute('aria-label', 'میدان تمرینی دمیان');
         this.root.innerHTML = `
             <form class="boss-arena__entry" data-boss-entry>
-                <span class="boss-arena__mode">تمرین مبارزه</span>
-                <h2>نگهبان کوکی</h2>
-                <p>نشانهٔ هر ضربه را بخوان، به‌موقع دفاع کن و در فرصت بازیابی حمله کن.</p>
+                <h2>میدان مبارزه</h2>
+                <p id="boss-arena-description" data-boss-description></p>
                 <div class="boss-arena__choices">
+                    <label>باس <select name="boss" aria-describedby="boss-arena-description"></select></label>
+                    <label>حالت <select name="mode" aria-describedby="boss-arena-mode-help"></select></label>
                     <label>کاراکتر <select name="character"></select></label>
                     <label>سختی <select name="difficulty">
                         <option value="story">آسان</option>
@@ -40,6 +43,7 @@ export default class BossArenaHud {
                         <option value="expert">حرفه‌ای</option>
                     </select></label>
                 </div>
+                <p id="boss-arena-mode-help" data-boss-mode-help></p>
                 <div class="boss-arena__actions">
                     <button class="boss-arena__primary" type="submit" data-boss-start>شروع مبارزه</button>
                     <button class="boss-arena__secondary" type="button" data-shell-action="exit-game">لابی</button>
@@ -67,6 +71,7 @@ export default class BossArenaHud {
                     <progress data-player-energy max="100" aria-label="انرژی مهارت‌ها"></progress>
                 </div>
                 <p data-boss-cue role="status" aria-live="polite"></p>
+                <p data-boss-objective hidden></p>
                 <div class="boss-arena__skills" data-boss-skills hidden aria-label="آمادگی مهارت‌ها">
                     <span data-skill="charged"></span>
                     <span data-skill="special"></span>
@@ -96,6 +101,19 @@ export default class BossArenaHud {
         this.status = this.root.querySelector('[data-boss-status]');
         this.touch = this.root.querySelector('[data-boss-touch]');
         this.cue = this.status.querySelector('[data-boss-cue]');
+        this.objective = this.status.querySelector('[data-boss-objective]');
+        this.boss = this.form.elements.namedItem('boss');
+        this.mode = this.form.elements.namedItem('mode');
+        const description = this.form.querySelector('[data-boss-description]');
+        for (const boss of BOSS_ARENA_BOSSES) this.boss.add(new Option(boss.title, boss.id));
+        const updateBoss = () => {
+            description.textContent = BOSS_ARENA_BOSSES.find(boss => boss.id === this.boss.value)?.description ?? '';
+        };
+        this.boss.addEventListener('change', updateBoss);
+        updateBoss();
+        this.modeHelp = this.form.querySelector('[data-boss-mode-help]');
+        for (const [id, mode] of Object.entries(BOSS_ARENA_MODES)) this.mode.add(new Option(mode.label, id));
+        this.mode.addEventListener('change', () => this.updateMode());
         this.player = this.status.querySelector('[data-boss-player]');
         this.phase = this.status.querySelector('[data-boss-phase]');
         this.time = this.status.querySelector('[data-boss-time]');
@@ -116,7 +134,9 @@ export default class BossArenaHud {
         this.form.querySelector('[data-boss-world]').hidden = !fromWorld;
         this.form.addEventListener('submit', event => {
             event.preventDefault();
-            onStart(this.character.value, this.difficulty.value);
+            onStart({
+                slug: this.character.value, choice: this.difficulty.value, mode: this.mode.value, bossId: this.boss.value,
+            });
         });
         host.append(this.root);
         this.showEntry();
@@ -130,10 +150,19 @@ export default class BossArenaHud {
         this.loading(false);
     }
 
+    updateMode(active = false) {
+        const mode = this.mode.value;
+        this.difficulty.disabled = active || mode === 'tutorial';
+        this.modeHelp.textContent = (BOSS_ARENA_MODES[mode] ?? BOSS_ARENA_MODES.practice).help;
+        this.start.textContent = mode === 'tutorial' ? 'شروع آموزش' : 'شروع مبارزه';
+    }
+
     loading(active, error = '') {
         this.start.disabled = active;
         this.character.disabled = active;
-        this.difficulty.disabled = active;
+        this.boss.disabled = active;
+        this.mode.disabled = active;
+        this.updateMode(active);
         this.error.hidden = !error;
         this.error.textContent = error;
     }
@@ -146,7 +175,15 @@ export default class BossArenaHud {
         this.player.textContent = [...this.character.options].find(option => option.value === slug)?.text ?? slug;
     }
 
-    update(model, replay) {
+    update(model, replay, objectives) {
+        const objective = objectives.cue(model) ?? '';
+        const tutorial = objectives.mode === 'tutorial';
+        this.objective.hidden = !objective;
+        if (this.objective.hasAttribute('aria-live') !== tutorial) {
+            if (tutorial) this.objective.setAttribute('aria-live', 'polite');
+            else this.objective.removeAttribute('aria-live');
+        }
+        updateValue(this.objective, objective);
         const { player, boss, difficulty, tick } = model;
         this.bossHealth.max = difficulty.bossHealth;
         this.bossHealth.value = boss.hp;

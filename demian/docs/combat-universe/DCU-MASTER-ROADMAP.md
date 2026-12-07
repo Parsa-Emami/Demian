@@ -14,7 +14,7 @@
 | DCU-06 | جعبهٔ برخورد، جداسازی بدن، زمین و برخورد پرتابه | 05 | TESTED |
 | DCU-07 | حرکت، گارد، ضربه، بازیابی، وضعیت پایانی | 06 | TESTED |
 | DCU-08 | استاندارد تکمیلی DCS-V16-C با حفظ DCS-V16 | 01 | IMPLEMENTED |
-| DCU-09 | [بستهٔ رزمی مرجع دریا و ارسل](acceptance/DCU-09-REFERENCE-CHARACTERS.md) در پیش‌نمایش آزموده شد. پذیرش هنری و دستگاه فیزیکی باقی است | 08 | BLOCKED |
+| DCU-09 | [بستهٔ رزمی مرجع دریا و ارسل](acceptance/DCU-09-REFERENCE-CHARACTERS.md) در پیش‌نمایش آزموده شد. مالک پروژه پذیرش این فاز را اعلام کرد | 08 | OWNER_ACCEPTED |
 | DCU-10 | ضربهٔ سبک زنجیره‌ای، سنگین، هوایی، ویژه، ضدحمله | 04، 07 | TESTED |
 | DCU-11 | جاخالی، گارد و دفع دقیق و معمولی | 06، 07 | TESTED |
 | DCU-12 | جان، فشار، توان، انرژی و بازیابی | 04، 07 | TESTED |
@@ -23,7 +23,7 @@
 | DCU-15 | چهار الگوی Guardian با زمان‌بندی و پاسخ | 11، 14 | TESTED |
 | DCU-16 | بازخورد تصویری و صوتی، کاهش حرکت | 12، 15 | TESTED |
 | DCU-17 | [Guardian سه‌مرحله‌ای، کلیپ‌های جهت‌دار، موسیقی تطبیقی و میدان اختصاصی](acceptance/DCU-17-CLOCKWORK-GUARDIAN.md) | 09، 10–16 | BLOCKED |
-| DCU-18 | Boss Arena، آموزش، انتخاب باس، Ranked و چالش‌ها | 17، 40 | BLOCKED |
+| DCU-18 | [فهرست بازی‌های Practice، انتخاب Guardian، آموزش و چالش‌ها](acceptance/DCU-18-BOSS-ARENA.md). Ranked در انتظار 40 | 17، 40 | PRACTICE_IMPLEMENTED |
 | DCU-19 | تولید و پذیرش ده باس دمیان | 17 | NOT_STARTED |
 | DCU-20 | Boss Rush و زنجیرهٔ باس‌ها | 18، 19 | NOT_STARTED |
 | DCU-21 | Perfect Blade و آزمون دفع زنجیره‌ای | 11، 17 | NOT_STARTED |
@@ -78,7 +78,7 @@
 
 | بازی | قرارداد هسته | وضعیت |
 | --- | --- | --- |
-| Boss Arena | نبرد سه‌مرحله‌ای تمرینی، سه سختی، آواتار و بازپخش. گسترش به ده باس و Ranked | TESTED · preview |
+| Boss Arena | نبرد سه‌مرحله‌ای تمرینی، سه سختی، آواتار و بازپخش. آموزش و دو چالش Practice. گسترش به ده باس و Ranked در فازهای بعدی | PRACTICE_IMPLEMENTED |
 | Boss Rush | نبردهای دنباله‌دار، بازیابی محدود و قوانین ماراتن | NOT_STARTED |
 | Shadow Descent | سه محیط، شش دشمن، سه باس و اتاق‌های متصل | NOT_STARTED |
 | Echo Expedition | ترتیب نوبت، گروه، AP و دفاع واکنشی | NOT_STARTED |
