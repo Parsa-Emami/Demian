@@ -79,9 +79,16 @@ final class NativeTurnRules
         foreach ($proof as $entry) {
             if (!is_array($entry)) throw new ContextDenied();
             if ($d['proof_kind']==='frames') {
-                // All existing frame verifiers enforce their own exact shape and bounds.
-                if (!array_is_list($entry) || count($entry)<2 || count($entry)>16) throw new ContextDenied();
-                foreach ($entry as $v) if (!is_int($v)) throw new ContextDenied();
+                // Match actual per-game recorder formats; movement axes may be floats.
+                if (!array_is_list($entry)) throw new ContextDenied();
+                if ($d['game_id']==='cafe-drift') {
+                    if (count($entry)!==2 || !is_int($entry[0]) || !is_int($entry[1])) throw new ContextDenied();
+                } else {
+                    $after=$d['game_id']==='after-hours';
+                    if (count($entry)!==($after?6:5) || !is_int($entry[0]) || !in_array($entry[3],[0,1],true) || !in_array($entry[4],[0,1],true)) throw new ContextDenied();
+                    foreach ([1,2] as $i) if ((!is_int($entry[$i])&&!is_float($entry[$i])) || !is_finite((float)$entry[$i]) || abs($entry[$i])>1) throw new ContextDenied();
+                    if ($after && $entry[5]!==null && !in_array($entry[5],['exit','counter','storage'],true)) throw new ContextDenied();
+                }
             } else {
                 $keys=match($d['game_id']) {
                     'cafe-critters'=>match($entry['kind']??null){'select'=>['field','kind','option','tick'],'invite','next'=>['kind','tick'],default=>throw new ContextDenied()},
