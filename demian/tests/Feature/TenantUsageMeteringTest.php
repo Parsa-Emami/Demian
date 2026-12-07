@@ -97,4 +97,16 @@ final class TenantUsageMeteringTest extends TestCase
         self::assertSame(2,$m->reconcile($scope,$t,1,2,$f)['units']);
         self::assertSame(3,$m->reconcile($scope,$t,2,1,$f)['units']);
     }
+
+    public function test_fixed_report_metering_charges_one_unit_only_once(): void
+    {
+        [$a,$owner]=F::tenant(1);$this->enable();$this->fixture($a,'starter');
+        $m=app(DatabaseUsageMetering::class);$id=(string)Str::uuid();
+        $first=$m->meteredReport($a->host->value,$owner,$id);
+        self::assertSame(['report_count'=>0],$first['report']);
+        self::assertSame(1,$first['usage']['units']);
+        self::assertSame($first,$m->meteredReport($a->host->value,$owner,$id));
+        self::assertSame(1,DB::table('dea_usage_events')->count());
+        self::assertSame(1,$m->reconcile(Scope::tenant($a->tenantId),$a->tenantId,1,1,Feature::ReportsRead)['units']);
+    }
 }
