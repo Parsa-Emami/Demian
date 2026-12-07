@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "Modular monolith",
+      "decision": "Microservices and full rewrite rejected initially; retain existing Laravel and PSR-4 domains; extract only on measured need.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-002",
+      "title": "Bounded contexts",
+      "decision": "Reuse existing contexts and services; explicit owned tables and ports before moves.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-003",
+      "title": "Tenancy",
+      "decision": "Shared schema first, organization tenant and branch child; dedicated DB option only after requirement.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-004",
+      "title": "Isolation",
+      "decision": "Scoped repositories plus composite constraints; no global scope alone.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-005",
+      "title": "Identity",
+      "decision": "Explicit tenant membership; preserve legacy login and recovery pending migration.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-006",
+      "title": "Authorization",
+      "decision": "Separate platform and tenant roles; deny by default, support step-up.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-007",
+      "title": "Events",
+      "decision": "Versioned domain contracts; no synchronous network dependency.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-008",
+      "title": "Outbox",
+      "decision": "Transactional outbox only when durable cross-boundary delivery is needed; idempotent consumer.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-009",
+      "title": "Migration",
+      "decision": "Expand/backfill/validate/switch/contract, no destructive live rollback.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-010",
+      "title": "API versioning",
+      "decision": "Keep existing v1; additive contracts and explicit breaking version.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-011",
+      "title": "Cache",
+      "decision": "Scope keys and invalidation by tenant; database cache supported.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-012",
+      "title": "Queue",
+      "decision": "Bounded database queue/cron supported; clear context; retry safely.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-013",
+      "title": "Asset storage",
+      "decision": "Scoped paths and safe media; local storage first, adapter for object storage.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-014",
+      "title": "Subscription",
+      "decision": "Separate billing from cafe vouchers; no live payment in design phase.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-015",
+      "title": "Financial integrity",
+      "decision": "Integer minor units, currency segregation, unique receipts, compensating entries.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-016",
+      "title": "White label",
+      "decision": "Versioned branding, verified host mapping, existing PWA release gates.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-017",
+      "title": "Observability",
+      "decision": "Redacted structured events and low-cardinality metrics; OTel only if justified.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-018",
+      "title": "Recovery",
+      "decision": "Offsite encrypted backups and actual restore evidence; owner-approved RPO/RTO.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-019",
+      "title": "Release",
+      "decision": "Existing Phase 11 remains authoritative; exact SHA evidence and default-off features.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-020",
+      "title": "Game isolation",
+      "decision": "Keep browser fixed-step simulation; server verified results are untrusted until validated.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-021",
+      "title": "Character compatibility",
+      "decision": "DCS/Helia acceptance and fixed proportions unchanged.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-022",
+      "title": "Combat integration",
+      "decision": "Preview stays opt-in; independent DCU release gates.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-023",
+      "title": "Trust boundaries",
+      "decision": "Never trust browser score, host or tenant identity; validate at server.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-024",
+      "title": "Privacy",
+      "decision": "Minimize, scope, export and erase subject to legal retention; no public evidence PII.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-025",
+      "title": "Infrastructure evolution",
+      "decision": "cPanel-compatible DB/cron first; measured capacity determines upgrades.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-026",
+      "title": "Explicit versioned application contracts",
+      "decision": "Use immutable typed query DTOs and explicit result contracts; commands are separate mutation intent contracts; preserve legacy facade and existing authorization.",
+      "consequence": "No generic bus or framework dependency; validate payloads at adapter and use case boundaries, no exception-to-success conversion.",
+      "status": "proposed",
+      "phase": "DEA-04",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-027",
+      "title": "Versioned event envelope",
+      "decision": "Define immutable domain event payloads and explicit event identity, UTC timestamp and correlation metadata; no transport or event publication in DEA-04.",
+      "consequence": "Outbox and consumer idempotency remain separate implementation phases; do not include player/contact identifiers in new reward event.",
+      "status": "proposed",
+      "phase": "DEA-04",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-028",
+      "title": "Append-only contract and ADR governance",
+      "decision": "Keep published version descriptors and prior ADRs immutable; use new version or superseding ADR for incompatible decisions; check base revision in CI.",
+      "consequence": "Proposed decisions are not human approval; acceptance must be recorded separately with evidence.",
+      "status": "proposed",
+      "phase": "DEA-04",
+      "supersedes": []
+    }
+  ]
+}

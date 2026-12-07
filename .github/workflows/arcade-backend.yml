@@ -59,9 +59,22 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - name: DEA context map and weekly catalog integrity
         if: matrix.database == 'sqlite'
+        env:
+          DEA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           php tools/architecture/weekly_catalog.php --check
           php tools/architecture/check.php
+          php tools/architecture/contracts.php
+          if [ -n "$DEA_BASE_SHA" ] && [ "$DEA_BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags --depth=1 origin "$DEA_BASE_SHA"
+            if git cat-file -e "$DEA_BASE_SHA:demian/docs/enterprise-architecture/contracts/registry.json" 2>/dev/null; then
+              mkdir -p "$RUNNER_TEMP/dea-prior"
+              git show "$DEA_BASE_SHA:demian/docs/enterprise-architecture/contracts/registry.json" > "$RUNNER_TEMP/dea-prior/contracts.json"
+              git show "$DEA_BASE_SHA:demian/docs/enterprise-architecture/contracts/v1-baseline.json" > "$RUNNER_TEMP/dea-prior/baseline.json"
+              git show "$DEA_BASE_SHA:demian/docs/enterprise-architecture/adr/registry.json" > "$RUNNER_TEMP/dea-prior/adr.json"
+              php tools/architecture/contracts.php "$RUNNER_TEMP/dea-prior/contracts.json" "$RUNNER_TEMP/dea-prior/baseline.json" "$RUNNER_TEMP/dea-prior/adr.json"
+            fi
+          fi
           php tools/architecture/context_map.php > "$RUNNER_TEMP/dea-context-map.json"
       - uses: actions/upload-artifact@v4
         if: always() && matrix.database == 'sqlite'

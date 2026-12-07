@@ -44,7 +44,7 @@
       ],
       "deliverable": "Define commands, queries, versioned DTOs, error vocabulary and ADR review rules",
       "acceptance": "Contract compatibility fixtures and invalid dependency tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-04.json"
     },

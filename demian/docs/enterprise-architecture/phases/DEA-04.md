@@ -1,0 +1,5 @@
+# DEA-04 — Application Contracts & ADR Governance
+
+Baseline 916912b7519b2a7e3b61eee49139c1878d013dfd; stacked on DEA-03 #173, DEA-02 #172, DEA-01 #171. Implements typed query and DTO on retention use case; stable error/result and command marker, versioned domain event and envelope, contract registry plus frozen v1 baseline, 28 ADR proposals and base-aware CI governance. Six new PHPUnit test methods exercise version mutation, ADR rewrite, typed query compatibility, errors and event serialization. No new command mutation or event dispatch, no API shape changes, no DB migration, assets or Production activation.
+
+Acceptance: boundary and context inventory checks, contract governance with prior-registry comparison when available, existing retention feature tests, full MySQL and SQLite backend CI and full frontend CI after retargeting. Independent review and previous phase acceptance required. Scope is incremental; does not verify all external API or event consumers. Rollback compatible code only; no data migration involved.

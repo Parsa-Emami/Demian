@@ -10,8 +10,8 @@ use SplFileInfo;
 final class BoundaryInspector
 {
     private const DOMAIN_MODULES = ['arcade', 'economy', 'gameengine', 'shared', 'usermanagement'];
-    private const APPLICATION_MODULES = ['analytics'];
-    private const APPLICATION_DOMAIN_PORTS = ['analytics' => ['arcade', 'shared']];
+    private const APPLICATION_MODULES = ['analytics', 'contracts'];
+    private const APPLICATION_DOMAIN_PORTS = ['analytics' => ['arcade', 'shared'], 'contracts' => ['shared']];
     private const FORBIDDEN_CALLS = ['app', 'resolve', 'config', 'env', 'request', 'response', 'auth', 'session', 'cache', 'logger', 'dispatch', 'event', 'now', 'today', 'storage_path', 'base_path', 'public_path', 'database_path', 'file_get_contents', 'file_put_contents', 'fopen', 'curl_init', 'fsockopen', 'shell_exec', 'exec', 'system', 'passthru', 'getenv'];
     private const FORBIDDEN_SHORT = ['db', 'cache', 'log', 'http', 'redis', 'storage', 'config', 'auth', 'app', 'route', 'carbon', 'carbonimmutable', 'illuminate', 'symfony', 'pdo', 'mysqli', 'eloquent'];
 
@@ -94,7 +94,7 @@ final class BoundaryInspector
                         $allowed = $domain ? ($segments[1] === $module || $segments[1] === 'shared') : in_array($segments[1], self::APPLICATION_DOMAIN_PORTS[$module] ?? [], true);
                     } elseif (count($segments) >= 3 && $segments[0] === 'app' && $segments[1] === 'application' && in_array($segments[2], self::APPLICATION_MODULES, true)) {
                         $target = 'application:'.$segments[2];
-                        $allowed = !$domain && $segments[2] === $module;
+                        $allowed = !$domain && ($segments[2] === $module || $segments[2] === 'contracts');
                     } else {
                         $allowed = false;
                     }
