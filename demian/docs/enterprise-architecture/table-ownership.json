@@ -518,6 +518,16 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_usage_buckets": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_usage_events": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_verified_hosts": {
       "owner": "tenancy",
       "scope": "platform-control",
