@@ -7,12 +7,18 @@
     "featureTestsAdded": 3,
     "versionedOwnerSettings": true,
     "previewFlagsOnly": true,
-    "rollbackAppendOnly": true
+    "rollbackAppendOnly": true,
+    "configurationContentionGate": true,
+    "browserCasesAdded": 6,
+    "cumulativeDea22BrowserCases": 5,
+    "cumulativeDea22AttemptWindow": true
   },
   "tests": {
     "repositoryCI": "pending",
     "independentReview": "pending",
-    "operationalAcceptance": "pending"
+    "operationalAcceptance": "pending",
+    "browserAcceptance": "CI pending",
+    "concurrentConfiguration": "CI pending"
   },
   "limitations": [
     "No live preview activation or financial entitlements",
