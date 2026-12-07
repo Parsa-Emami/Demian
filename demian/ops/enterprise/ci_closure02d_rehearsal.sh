@@ -76,9 +76,36 @@ root_mysql -N -B -e "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABL
 cmp "$tmp/source-tables" "$tmp/restore-tables"
 while IFS= read -r table; do
     [[ "$table" =~ ^[a-zA-Z0-9_]+$ ]] || exit 2
-    root_mysql -N -B dea02d_source_test -e "SHOW CREATE TABLE $table;" > "$tmp/source-schema"
-    root_mysql -N -B dea02d_restore_test -e "SHOW CREATE TABLE $table;" > "$tmp/restore-schema"
-    if ! cmp -s "$tmp/source-schema" "$tmp/restore-schema"; then
+    root_mysql -N -B --raw dea02d_source_test -e "SHOW CREATE TABLE $table;" > "$tmp/source-schema"
+    root_mysql -N -B --raw dea02d_restore_test -e "SHOW CREATE TABLE $table;" > "$tmp/restore-schema"
+    # Independent key/constraint declaration order does not change semantics.
+    # Preserve column order, every key definition (including composite order),
+    # table options, comments and AUTO_INCREMENT exactly; no schema exclusions.
+    if ! python3 - "$tmp/source-schema" "$tmp/restore-schema" <<'PY'
+import difflib
+import re
+import sys
+from pathlib import Path
+def canonical(path):
+    lines = Path(path).read_text().splitlines()
+    if len(lines) < 3 or not re.search(r'\bCREATE TABLE\b', lines[0]):
+        raise ValueError("Unexpected SHOW CREATE TABLE format")
+    key = re.compile(r'^\s+(?:PRIMARY KEY|UNIQUE KEY|KEY|FULLTEXT KEY|SPATIAL KEY|CONSTRAINT|CHECK)\b')
+    columns, constraints = [], []
+    end = next((i for i,line in enumerate(lines[1:],1) if line.startswith(')')), None)
+    if end is None:
+        raise ValueError("Missing table options")
+    for line in lines[1:end]:
+        # A trailing comma is a declaration separator, not a key property.
+        entry = line.rstrip().removesuffix(',')
+        (constraints if key.match(line) else columns).append(entry)
+    return [lines[0], *columns, *sorted(constraints), *lines[end:]]
+a,b=map(canonical,sys.argv[1:])
+if a!=b:
+    print('\n'.join(difflib.unified_diff(a,b,fromfile='source fixture DDL',tofile='restored fixture DDL',lineterm='')),file=sys.stderr)
+    sys.exit(1)
+PY
+    then
         printf 'Restored DDL differs for %s\n' "$table" >&2
         exit 1
     fi
