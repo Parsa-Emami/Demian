@@ -1,0 +1,173 @@
+<?php
+declare(strict_types=1);
+namespace App\Infrastructure\Tenancy;
+
+use App\Application\Tenancy\ContextDenied;
+use App\Application\Tenancy\HostName;
+use Domain\Shared\Clock;
+use Domain\Tenancy\Scope;
+use Domain\Tenancy\TenantId;
+use Illuminate\Support\Facades\DB;
+use SensitiveParameter;
+
+final readonly class DatabasePlayerBoundary
+{
+    public function __construct(private Clock $clock) {}
+
+    private function gate(): void
+    {
+        if (!app()->environment('testing') || config('dea-player-boundary.fixture_enabled')!==true || !LegacyHostBoundary::enabled()) throw new ContextDenied();
+    }
+    private function uuid(string $id): void
+    {
+        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D',$id)) throw new ContextDenied();
+    }
+    private function digest(#[SensitiveParameter] string $token): string
+    {
+        if (!preg_match('/\A[0-9a-f]{64}\z/D',$token)) throw new ContextDenied();
+        return hash('sha256',$token);
+    }
+    /** Every access rechecks the host, tenant and identity; lock the tenant before dependent rows. */
+    private function context(string $raw,string $member): array
+    {
+        $this->gate();$this->uuid($member);
+        $host=(new HostName($raw))->value;
+        $at=$this->clock->now();
+        $hint=DB::table('dea_verified_hosts')->where('host',$host)->first();
+        if (!$hint) throw new ContextDenied();
+        $t=DB::table('dea_tenants')->where('id',$hint->tenant_id)->where('state','active')->lockForUpdate()->first();
+        if (!$t || DB::table('dea_legacy_migrations')->where('tenant_id',$hint->tenant_id)->exists()) throw new ContextDenied();
+        $h=DB::table('dea_verified_hosts')->where('host',$host)->where('tenant_id',$t->id)->lockForUpdate()->first();
+        if (!$h || $h->host!==$host || $h->revoked_at!==null || TenantRows::parseTimestamp($h->verified_at)>$at) throw new ContextDenied();
+        // A configured legacy origin must never also serve tenant endpoints.
+        LegacyHostBoundary::permitProvisioning(new HostName($host));
+        $m=DB::table('dea_player_memberships')->where('tenant_id',$t->id)->where('id',$member)->where('state','active')->lockForUpdate()->first();
+        if (!$m) throw new ContextDenied();
+        $i=DB::table('dea_identities')->where('id',$m->identity_id)->where('kind','player')->where('enabled',true)->lockForUpdate()->first();
+        if (!$i) throw new ContextDenied();
+        return ['tenant_id'=>$t->id,'membership_id'=>$m->id,'identity_id'=>$i->id,'host'=>$host,'host_verified_at'=>$h->verified_at,'tenant_revision'=>(int)$t->revision,'identity_revision'=>(int)$i->revision];
+    }
+    private function tokenRecord(string $table,string $digest,string $host): array
+    {
+        $hint=DB::table($table)->where('token_digest',$digest)->first();
+        if (!$hint || $hint->host!==(new HostName($host))->value) throw new ContextDenied();
+        $context=$this->context($host,$hint->membership_id);
+        $row=DB::table($table)->where('token_digest',$digest)->where('tenant_id',$context['tenant_id'])->lockForUpdate()->first();
+        if (!$row || $row->closed_at!==null) throw new ContextDenied();
+        foreach ($context as $key=>$value) if ((string)$row->$key!==(string)$value) throw new ContextDenied();
+        $now=$this->clock->now();$issued=TenantRows::parseTimestamp($row->issued_at);$expires=TenantRows::parseTimestamp($row->expires_at);
+        if ($issued>$now || $expires<=$now || $expires>$issued->modify($table==='dea_player_sessions'?'+30 minutes':'+5 minutes')) throw new ContextDenied();
+        return $context+['token_digest'=>$digest];
+    }
+    private function mint(string $table,array $context,int $minutes): string
+    {
+        $secret=bin2hex(random_bytes(32));$now=$this->clock->now();
+        DB::table($table)->insert($context+['token_digest'=>$this->digest($secret),'issued_at'=>TenantRows::stamp($now),'expires_at'=>TenantRows::stamp($now->modify('+'.$minutes.' minutes')),'closed_at'=>null]);
+        return $secret;
+    }
+
+    /** Trusted platform fixture enrollment; no legacy password/token reuse. */
+    public function enroll(Scope $platform,TenantId $tenant,string $host,string $membership): string
+    {
+        $platform->requirePlatform();$this->gate();
+        return DB::transaction(function () use ($tenant,$host,$membership): string {
+            $c=$this->context($host,$membership);
+            if ($c['tenant_id']!==$tenant->value) throw new ContextDenied();
+            DB::table('dea_player_enrollments')->where('tenant_id',$c['tenant_id'])->where('membership_id',$membership)->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())]);
+            return $this->mint('dea_player_enrollments',$c,5);
+        },3);
+    }
+    public function exchange(string $host,#[SensitiveParameter] string $enrollment): string
+    {
+        $this->gate();$digest=$this->digest($enrollment);
+        return DB::transaction(function () use ($host,$digest): string {
+            $c=$this->tokenRecord('dea_player_enrollments',$digest,$host);
+            $at=TenantRows::stamp($this->clock->now());
+            if (DB::table('dea_player_enrollments')->where('token_digest',$digest)->whereNull('closed_at')->update(['closed_at'=>$at])!==1) throw new ContextDenied();
+            DB::table('dea_player_sessions')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->whereNull('closed_at')->update(['closed_at'=>$at]);
+            unset($c['token_digest']);
+            return $this->mint('dea_player_sessions',$c,30);
+        },3);
+    }
+    private function authorized(string $host,#[SensitiveParameter] string $token,callable $fn): mixed
+    {
+        $this->gate();$digest=$this->digest($token);
+        return DB::transaction(fn()=>$fn($this->tokenRecord('dea_player_sessions',$digest,$host)),3);
+    }
+    public function revoke(string $host,#[SensitiveParameter] string $token): void
+    {
+        $this->authorized($host,$token,function(array $c): void {
+            if (DB::table('dea_player_sessions')->where('token_digest',$c['token_digest'])->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())])!==1) throw new ContextDenied();
+        });
+    }
+    private function branch(array $c,string $id): object
+    {
+        $this->uuid($id);
+        $b=DB::table('dea_branches')->where('tenant_id',$c['tenant_id'])->where('id',$id)->where('state','active')->lockForUpdate()->first();
+        if (!$b) throw new ContextDenied();
+        return $b;
+    }
+    /** A trusted fixture issuer creates a one-time QR challenge for this exact session and branch. */
+    public function issueQr(Scope $platform,TenantId $tenant,string $host,#[SensitiveParameter] string $session,string $branch): string
+    {
+        $platform->requirePlatform();
+        return $this->authorized($host,$session,function(array $c) use ($tenant,$branch): string {
+            if ($c['tenant_id']!==$tenant->value) throw new ContextDenied();
+            $b=$this->branch($c,$branch);$secret=bin2hex(random_bytes(32));$at=$this->clock->now();
+            DB::table('dea_player_qr_challenges')->where('session_digest',$c['token_digest'])->whereNull('consumed_at')->update(['consumed_at'=>TenantRows::stamp($at)]);
+            DB::table('dea_player_qr_challenges')->insert(['token_digest'=>$this->digest($secret),'tenant_id'=>$c['tenant_id'],'membership_id'=>$c['membership_id'],'branch_id'=>$b->id,'tenant_revision'=>$c['tenant_revision'],'branch_revision'=>(int)$b->revision,'session_digest'=>$c['token_digest'],'issued_at'=>TenantRows::stamp($at),'expires_at'=>TenantRows::stamp($at->modify('+2 minutes')),'consumed_at'=>null]);
+            return $secret;
+        });
+    }
+    public function checkIn(string $host,#[SensitiveParameter] string $session,#[SensitiveParameter] string $qr): array
+    {
+        $digest=$this->digest($qr);
+        return $this->authorized($host,$session,function(array $c) use ($digest): array {
+            $q=DB::table('dea_player_qr_challenges')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->where('session_digest',$c['token_digest'])->where('token_digest',$digest)->lockForUpdate()->first();
+            if (!$q || $q->consumed_at!==null || (int)$q->tenant_revision!==$c['tenant_revision']) throw new ContextDenied();
+            $b=$this->branch($c,$q->branch_id);$now=$this->clock->now();$issued=TenantRows::parseTimestamp($q->issued_at);$expires=TenantRows::parseTimestamp($q->expires_at);
+            if ((int)$b->revision!==(int)$q->branch_revision || $issued>$now || $expires<=$now || $expires>$issued->modify('+2 minutes')) throw new ContextDenied();
+            if (DB::table('dea_player_qr_challenges')->where('token_digest',$digest)->whereNull('consumed_at')->update(['consumed_at'=>TenantRows::stamp($now)])!==1) throw new ContextDenied();
+            return ['branch_id'=>$b->id,'checked_in'=>true];
+        });
+    }
+    /** A mapped legacy player sees only their own explicitly linked rewards; no coupon secret. */
+    public function rewards(string $host,#[SensitiveParameter] string $session): array
+    {
+        return $this->authorized($host,$session,function(array $c): array {
+            $link=DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->first();
+            if (!$link || !preg_match('/\A[0-9a-f]{64}\z/D',$link->evidence_digest)) throw new ContextDenied();
+            $rows=DB::table('arcade_coupons as coupon')->join('dea_cashier_coupon_links as own','own.coupon_id','=','coupon.id')
+                ->join('dea_branches as branch',function($join){$join->on('branch.tenant_id','=','own.tenant_id')->on('branch.id','=','own.branch_id');})
+                ->where('own.tenant_id',$c['tenant_id'])->where('coupon.player_id',$link->legacy_player_id)->where('branch.state','active')
+                ->orderBy('coupon.id')->limit(101)->get(['coupon.id','coupon.status','coupon.currency','coupon.discount_percent','coupon.expires_at','own.evidence_digest']);
+            if ($rows->count()>100) throw new ContextDenied();
+            return $rows->map(function($row){
+                if (!preg_match('/\A[0-9a-f]{64}\z/D',$row->evidence_digest)) throw new ContextDenied();
+                return ['id'=>(int)$row->id,'status'=>$row->status,'currency'=>$row->currency,'discount_percent'=>(int)$row->discount_percent,'expires_at'=>$row->expires_at];
+            })->all();
+        });
+    }
+    /** Only own best score and anonymous ranks from the exact tenant calendar. */
+    public function leaderboard(string $host,#[SensitiveParameter] string $session,string $competition): array
+    {
+        $this->uuid($competition);
+        return $this->authorized($host,$session,function(array $c) use ($competition): array {
+            $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->first();
+            if (!$calendar || $calendar->state!=='open') throw new ContextDenied();
+            $rows=DB::table('dea_competition_scores as s')->join('dea_player_memberships as m',function($j){$j->on('m.tenant_id','=','s.tenant_id')->on('m.id','=','s.membership_id');})
+                ->join('dea_identities as i','i.id','=','m.identity_id')->where('s.tenant_id',$c['tenant_id'])->where('s.competition_id',$competition)
+                ->where('m.state','active')->where('i.kind','player')->where('i.enabled',true)->where('s.rules_version',$calendar->rules_version)
+                ->orderByDesc('s.score')->orderBy('s.achieved_at')->orderBy('s.membership_id')->orderBy('s.run_id')->limit(10001)->get(['s.membership_id','s.score']);
+            if ($rows->count()>10000) throw new ContextDenied();
+            $seen=[];$top=[];$mine=null;
+            foreach ($rows as $row) {
+                if (isset($seen[$row->membership_id])) continue;
+                $seen[$row->membership_id]=true;$rank=['rank'=>count($seen),'score'=>(int)$row->score];
+                if ($row->membership_id===$c['membership_id']) $mine=$rank;
+                if (count($top)<100) $top[]=$rank;
+            }
+            return ['top'=>$top,'mine'=>$mine];
+        });
+    }
+}
