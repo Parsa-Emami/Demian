@@ -32,7 +32,7 @@ final class TenantRows
         return $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z');
     }
 
-    private static function date(string $value): DateTimeImmutable
+    public static function parseTimestamp(string $value): DateTimeImmutable
     {
         $date=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s.u\Z',$value,new DateTimeZone('UTC'));
         if (!$date || self::stamp($date)!==$value) throw new TenantConcurrencyConflict('Invalid stored timestamp.');
@@ -41,17 +41,17 @@ final class TenantRows
 
     public static function tenant(object $row): Tenant
     {
-        return Tenant::restore(new TenantSnapshot(new TenantId($row->id),new OrganizationName($row->name),TenantState::from($row->state),(int)$row->revision,self::date($row->created_at),self::date($row->changed_at)));
+        return Tenant::restore(new TenantSnapshot(new TenantId($row->id),new OrganizationName($row->name),TenantState::from($row->state),(int)$row->revision,self::parseTimestamp($row->created_at),self::parseTimestamp($row->changed_at)));
     }
 
     public static function branch(object $row): Branch
     {
-        return Branch::restore(new BranchSnapshot(new TenantId($row->tenant_id),new BranchId($row->id),new OrganizationName($row->name),BranchState::from($row->state),(int)$row->revision,self::date($row->created_at),self::date($row->changed_at)));
+        return Branch::restore(new BranchSnapshot(new TenantId($row->tenant_id),new BranchId($row->id),new OrganizationName($row->name),BranchState::from($row->state),(int)$row->revision,self::parseTimestamp($row->created_at),self::parseTimestamp($row->changed_at)));
     }
 
     public static function membership(object $row): StaffMembership
     {
-        return StaffMembership::restore(new MembershipSnapshot(new TenantId($row->tenant_id),new MembershipId($row->id),new StaffId($row->staff_id),StaffRole::from($row->role),$row->branch_id===null?null:new BranchId($row->branch_id),MembershipState::from($row->state),(int)$row->revision,self::date($row->created_at),self::date($row->changed_at)));
+        return StaffMembership::restore(new MembershipSnapshot(new TenantId($row->tenant_id),new MembershipId($row->id),new StaffId($row->staff_id),StaffRole::from($row->role),$row->branch_id===null?null:new BranchId($row->branch_id),MembershipState::from($row->state),(int)$row->revision,self::parseTimestamp($row->created_at),self::parseTimestamp($row->changed_at)));
     }
 
     public static function activeParent(Tenant $supplied,Scope $scope): Tenant

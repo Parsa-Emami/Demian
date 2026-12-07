@@ -117,7 +117,7 @@
       ],
       "deliverable": "Trusted host mapping plus authenticated membership; fail closed on missing or mismatched context",
       "acceptance": "Spoofed host, header, path, cache and session tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-10.json"
     },

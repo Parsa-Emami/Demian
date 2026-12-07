@@ -343,6 +343,11 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_verified_hosts": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "event_reward_claims": {
       "owner": "legacy-events",
       "scope": "tenant-migration-review",

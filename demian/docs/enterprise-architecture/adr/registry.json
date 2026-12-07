@@ -297,6 +297,15 @@
       "status": "proposed",
       "phase": "DEA-09",
       "supersedes": []
+    },
+    {
+      "id": "ADR-034",
+      "title": "Verified host and fresh authenticated membership intersection",
+      "decision": "Resolve exact canonical DNS host against provisioned verified mapping and an already authenticated tenant-bound staff principal with exact membership revision and expiry. Revalidate current tenant, membership and branch. Reject explicit request scope selectors and forwarded host headers. Never cache or register global mutable context.",
+      "consequence": "The resolver is not an authentication mechanism or role authorization policy. No route/middleware activation, verified host writer or legacy mapping in DEA-10. Future identity, proxy policy, domain verification and scoped resource access must be accepted separately.",
+      "status": "proposed",
+      "phase": "DEA-10",
+      "supersedes": []
     }
   ]
 }
