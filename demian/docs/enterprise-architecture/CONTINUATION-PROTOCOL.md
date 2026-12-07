@@ -35,3 +35,5 @@ DEA-25 stacked candidate on explicit owner request. Pure subscription lifecycle,
 DEA-26 stacked candidate on explicit owner request: immutable commercial plan terms, explicit currency/period validation, historical tenant assignment and contention acceptance. No real billing, public catalog, financial activation or entitlement authority. DEA-25 exact-head acceptance and predecessor merge remain required.
 
 DEA-27 stacked candidate on explicit owner request. Exact version feature policy, fresh server-side decision with transaction-scoped operation, audit and default-off fixture-only enforcement. Trial/grace report-only. No public or financial activation, no cached allow grants. DEA-26 CI and prior independent acceptance required before merge.
+
+DEA-28 stacked candidate on explicit owner request. Tenant-scoped immutable usage events and atomic aggregate, bounded calendar windows, fresh entitlement, duplicate/quota contention and read-only reconciliation. No live billing, public ingestion or production activation. Exact-head CI and prior independent acceptance required before merge.
