@@ -53,3 +53,15 @@ test('unverified or invalid responses are not accepted',async()=>{
     await assert.rejects(()=>bad.exchange(enrollment));
     assert.equal(bad.connected,false);
 });
+
+test('ambiguous start retries reuse identical request identity',async()=>{
+    const bodies=[];const client=new NativeRuntimeClient({transport:async(url,options)=>{
+        bodies.push(JSON.parse(options.body));if(bodies.length===1)throw new Error('lost response');
+        return ok({run_id:run,seed:123,track_width:420,rules_version:'fixture',content_week:null,expires_at:'2026-12-07T12:30:00Z'});
+    }});
+    client.useToken(token);const adapter=new NativeRunnerSessionAdapter(client,id);
+    await assert.rejects(()=>adapter.start({width:420,character:'darya'}));
+    await assert.rejects(()=>adapter.start({width:500,character:'darya'}));
+    assert.equal((await adapter.start({width:420,character:'darya'})).run_id,run);
+    assert.deepEqual(bodies[0],bodies[1]);
+});
