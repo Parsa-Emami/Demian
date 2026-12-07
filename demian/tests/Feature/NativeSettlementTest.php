@@ -70,4 +70,21 @@ final class NativeSettlementTest extends TestCase
         self::assertSame(0,DB::table('dea_native_coupons')->count());
         self::assertSame('open',DB::table('dea_competitions')->where('id',$data['calendar'])->value('state'));
     }
+
+    public function test_budget_limits_winners_and_preserves_nonwinning_ranks(): void
+    {
+        $clock=N::enable();[$p,$owner]=F::tenant(1);
+        $first=$clock->seed($p,$owner);$second=$clock->seed($p,$owner,1000,$first['calendar']);
+        $s=app(NativeSettlement::class);$h=$p->host->value;
+        $before=$s->leaderboard($h,$owner,$first['calendar']);
+        self::assertCount(2,$before);
+        self::assertSame(max($first['score'],$second['score']),$before[0]['score']);
+        $clock->at=$first['end'];
+        $seal=$s->finalize($h,$owner,$first['calendar'],$p->branchId->value);
+        self::assertSame(1,$seal['winner_count']);
+        self::assertSame(1000,$seal['issued_minor']);
+        self::assertSame($before,$s->leaderboard($h,$owner,$first['calendar']));
+        self::assertSame(1,DB::table('dea_native_coupons')->count());
+        self::assertSame(2,DB::table('dea_native_runs')->where('state','verified')->count());
+    }
 }
