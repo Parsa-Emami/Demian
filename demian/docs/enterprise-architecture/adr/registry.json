@@ -387,6 +387,15 @@
       "status": "proposed",
       "phase": "DEA-19",
       "supersedes": []
+    },
+    {
+      "id": "ADR-044",
+      "title": "Branch-bound manager administration and local reporting",
+      "decision": "Derive exact tenant and branch from fresh branch-manager session in one transaction; pin active branch and tenant revisions. Explicit seven-action allowlist, manage only other staff's local cashier memberships, bounded local list and actor-specific audit, exact membership-state counts.",
+      "consequence": "No organization, peer-manager, billing, global identity or legacy CafeAccess mutation; no public routes or financial/redemption reporting. External review and actual operational acceptance remain required.",
+      "status": "proposed",
+      "phase": "DEA-20",
+      "supersedes": []
     }
   ]
 }

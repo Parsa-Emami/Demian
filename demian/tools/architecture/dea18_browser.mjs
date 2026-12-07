@@ -44,7 +44,7 @@ try {
     proxy=createServer((incoming,outgoing)=>{
         let url;
         try {url=new URL(incoming.url);} catch {outgoing.writeHead(400).end();return;}
-        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
+        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
         const headers={...incoming.headers,host:url.hostname};
         delete headers['proxy-authorization'];delete headers['proxy-connection'];
         const upstream=request({hostname:'127.0.0.1',port,path:url.pathname+url.search,method:'GET',headers},response=>{
@@ -98,6 +98,25 @@ try {
     await adminVisit('admin-A-after-denial',a.host,a.admin,200);
     assert.equal(await page.locator('h1').innerText(),a.name);
     const adminChecks=checks.splice(0);
+    const managerPath='/_dea20-fixture/dashboard';
+    const managerVisit=(label,host,token,expected,query='')=>visit(label,host,token,expected,query,managerPath);
+    await managerVisit('manager-A',a.host,a.manager,200);
+    assert.equal(await page.locator('h1').innerText(),'Branch');
+    assert.ok(!(await page.content()).includes(a.manager));
+    await managerVisit('sibling-manager',a.host,a.sibling,200);
+    assert.equal(await page.locator('h1').innerText(),'Sibling <img src=x onerror=alert(1)>');
+    assert.equal(await page.locator('img').count(),0);
+    await managerVisit('manager-B',b.host,b.manager,200);
+    assert.equal(await page.locator('h1').innerText(),'Branch');
+    await managerVisit('foreign-manager',a.host,b.manager,403);
+    await managerVisit('owner-not-manager',a.host,a.token,403);
+    await managerVisit('admin-not-manager',a.host,a.admin,403);
+    await managerVisit('cashier-not-manager',a.host,a.cashier,403);
+    await managerVisit('sibling-selector',a.host,a.manager,403,'?branch_id='+a.siblingBranch);
+    await managerVisit('missing-token',a.host,null,403);
+    await managerVisit('manager-after-denial',a.host,a.manager,200);
+    assert.equal(await page.locator('h1').innerText(),'Branch');
+    const managerChecks=checks.splice(0);
     checks.push(...ownerChecks);
     await context.close();
     mkdirSync('docs/acceptance-lab',{recursive:true});
@@ -105,6 +124,8 @@ try {
     writeFileSync('docs/acceptance-lab/dea19-browser.json',JSON.stringify({schema:1,phase:'DEA-19',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium emulated mobile, disposable SQLite and loopback Laravel fixture',checks:adminChecks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
     console.log('DEA-18 browser fixture: '+checks.length+' access checks passed.');
     console.log('DEA-19 browser fixture: '+adminChecks.length+' access checks passed.');
+    writeFileSync('docs/acceptance-lab/dea20-browser.json',JSON.stringify({schema:1,phase:'DEA-20',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium mobile emulation, disposable SQLite, loopback Laravel',checks:managerChecks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
+    console.log('DEA-20 browser fixture: '+managerChecks.length+' access checks passed.');
 } finally {
     if (browser) await browser.close();
     await close(proxy);

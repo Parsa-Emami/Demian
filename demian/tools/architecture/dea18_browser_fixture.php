@@ -9,6 +9,9 @@ use App\Application\Tenancy\StaffSessionService;
 use App\Application\Tenancy\TenantAdministration;
 use App\Http\Tenancy\OwnerDashboardController;
 use App\Http\Tenancy\AdminDashboardController;
+use App\Http\Tenancy\BranchManagerDashboardController;
+use App\Infrastructure\Tenancy\DatabaseOrganizationOwner;
+use Domain\Tenancy\Branch\BranchState;
 use App\Infrastructure\Tenancy\DatabaseIdentityProvisioner;
 use App\Infrastructure\Tenancy\DatabaseTenantProvisioning;
 use Domain\Shared\Clock;
@@ -31,11 +34,12 @@ if (getenv('CI')!=='true' || getenv('APP_ENV')!=='testing' || getenv('DB_CONNECT
 require __DIR__.'/../../vendor/autoload.php';
 $app=require __DIR__.'/../../bootstrap/app.php';
 if (PHP_SAPI==='cli-server') {
-    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || !in_array(parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard'],true)) { http_response_code(404);return; }
+    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1' || !in_array(parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard','/_dea20-fixture/dashboard'],true)) { http_response_code(404);return; }
     $app->make(HttpKernel::class)->bootstrap();
     if (DB::connection()->getDatabaseName()!==$database) exit(2);
     Route::get('/_dea18-fixture/dashboard',OwnerDashboardController::class);
     Route::get('/_dea19-fixture/dashboard',AdminDashboardController::class);
+    Route::get('/_dea20-fixture/dashboard',BranchManagerDashboardController::class);
     $app->handleRequest(Request::capture());
     return;
 }
@@ -60,6 +64,28 @@ foreach ([1,2] as $n) {
         $admin->invite($p->host->value,$token,$membership,$staff,StaffRole::OrganizationAdmin,null);
         $admin->changeMembership($p->host->value,$token,$membership,MembershipState::Active,1);
         $rows[$n]['admin']=app(StaffSessionService::class)->signIn($p->host->value,'fixture.admin'.$n,$password,$membership)->token();
+    }
+    $staff=new StaffId(uid(3,$n+4));$membership=new MembershipId(uid(4,5));
+    $admin=app(TenantAdministration::class);
+    app(DatabaseIdentityProvisioner::class)->createStaff($platform,$staff,'fixture.manager'.$n,$password);
+    $admin->invite($p->host->value,$token,$membership,$staff,StaffRole::BranchManager,$p->branchId);
+    $admin->changeMembership($p->host->value,$token,$membership,MembershipState::Active,1);
+    $rows[$n]['manager']=app(StaffSessionService::class)->signIn($p->host->value,'fixture.manager'.$n,$password,$membership)->token();
+    if ($n===1) {
+        $branch=new BranchId(uid(2,2));$owner=app(DatabaseOrganizationOwner::class);
+        $owner->registerBranch($p->host->value,$token,$branch,new OrganizationName('Sibling <img src=x onerror=alert(1)>'));
+        $owner->changeBranch($p->host->value,$token,$branch,BranchState::Active,1);
+        $staff=new StaffId(uid(3,7));$membership=new MembershipId(uid(4,7));
+        app(DatabaseIdentityProvisioner::class)->createStaff($platform,$staff,'fixture.sibling',$password);
+        $admin->invite($p->host->value,$token,$membership,$staff,StaffRole::BranchManager,$branch);
+        $admin->changeMembership($p->host->value,$token,$membership,MembershipState::Active,1);
+        $rows[$n]['sibling']=app(StaffSessionService::class)->signIn($p->host->value,'fixture.sibling',$password,$membership)->token();
+        $rows[$n]['siblingBranch']=$branch->value;
+        $staff=new StaffId(uid(3,8));$membership=new MembershipId(uid(4,8));
+        app(DatabaseIdentityProvisioner::class)->createStaff($platform,$staff,'fixture.cashier',$password);
+        $admin->invite($p->host->value,$token,$membership,$staff,StaffRole::Cashier,$p->branchId);
+        $admin->changeMembership($p->host->value,$token,$membership,MembershipState::Active,1);
+        $rows[$n]['cashier']=app(StaffSessionService::class)->signIn($p->host->value,'fixture.cashier',$password,$membership)->token();
     }
 }
 echo json_encode(array_values($rows),JSON_THROW_ON_ERROR);
