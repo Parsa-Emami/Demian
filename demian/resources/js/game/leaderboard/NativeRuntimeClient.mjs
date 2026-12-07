@@ -2,7 +2,7 @@ const prefix = '/api/v1/native';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const bearer = /^[0-9a-f]{64}$/;
 const commands = Object.freeze({
-    player: new Set(['exchange','revoke','check-in','profile','catalog','start','complete','ranking','coupons','recovery-code','recover']),
+    player: new Set(['exchange','revoke','check-in','profile','catalog','start','complete','ranking','coupons','recovery-code','recover','turn-catalog','turn-start','turn-complete']),
     staff: new Set(['register','recover-player','finalize','reconcile','redeem']),
 });
 export class NativeRuntimeClient {
@@ -98,5 +98,58 @@ export class NativeRunnerSessionAdapter {
             this.#pending = null; this.#active = null;
             return result;
         } finally { this.#busy = false; }
+    }
+}
+
+
+/** Nonfinancial adapter. Do not mount as a ranked/prize service in the legacy shell. */
+export class NativeTurnRehearsalAdapter {
+    #client;
+    #generation;
+    #start = null;
+    #run = null;
+    #proof = null;
+    #busy = false;
+    constructor(client) {
+        if (!client.connected) throw Error('Native player session required.');
+        this.#client=client;this.#generation=client.sessionGeneration;
+    }
+    get connected(){return this.#client.connected&&this.#client.sessionGeneration===this.#generation;}
+    get pending(){return this.connected&&Boolean(this.#proof);}
+    #guard(){if(!this.connected||this.#busy)throw Error('Native rehearsal unavailable.');}
+    async catalog(){
+        this.#guard();
+        const result=await this.#client.command('turn-catalog');
+        if(result.reward_eligible!==false||result.production_authorized!==false||!Array.isArray(result.contracts))throw Error('Invalid rehearsal catalog.');
+        return result.contracts;
+    }
+    async start(game,gameplay=false){
+        this.#guard();
+        if(this.#run||this.#proof||typeof gameplay!=='boolean'||!['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash','open-world'].includes(game))throw Error('Invalid rehearsal game.');
+        if(this.#start&&(this.#start.game!==game||this.#start.gameplay!==gameplay))throw Error('Conflicting start retry.');
+        this.#start??={game,gameplay,request:crypto.randomUUID()};
+        this.#busy=true;
+        try{
+            const r=await this.#client.command('turn-start',this.#start);
+            const kind=game==='cafe-drift'||gameplay?'frames':'actions';
+            if(r.game_id!==game||!uuid.test(r.run_id)||!Number.isSafeInteger(r.seed)||r.seed<1||r.seed>2147483647||r.proof_kind!==kind||typeof r.rules_version!=='string'||!Number.isFinite(Date.parse(r.expires_at))||r.reward_eligible!==false||r.production_authorized!==false)throw Error('Invalid nonfinancial rehearsal run.');
+            this.#run=Object.freeze({...r,mode:'verified-practice'});this.#start=null;
+            return this.#run;
+        }finally{this.#busy=false;}
+    }
+    async finish(run,ticks,proof,kind){
+        this.#guard();
+        if(!this.#run||run?.run_id!==this.#run.run_id||kind!==this.#run.proof_kind||!Number.isSafeInteger(ticks)||ticks<1||!Array.isArray(proof)||this.#proof)throw Error('Invalid rehearsal proof.');
+        this.#proof=structuredClone({run:run.run_id,ticks,[kind]:proof});
+        return this.retry();
+    }
+    async retry(){
+        this.#guard();if(!this.#run||!this.#proof)throw Error('No pending rehearsal proof.');
+        this.#busy=true;
+        try{
+            const r=await this.#client.command('turn-complete',this.#proof);
+            if(r.run_id!==this.#run.run_id||r.game_id!==this.#run.game_id||r.rules_version!==this.#run.rules_version||r.status!=='verified'||r.verification!=='server-replay'||!Number.isSafeInteger(r.score)||r.score<0||r.ticks!==this.#proof.ticks||r.reward_eligible!==false||r.production_authorized!==false)throw Error('Unverified rehearsal result.');
+            this.#proof=null;this.#run=null;return r;
+        }finally{this.#busy=false;}
     }
 }
