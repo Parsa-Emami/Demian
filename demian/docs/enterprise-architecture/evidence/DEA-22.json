@@ -1,23 +1,25 @@
 {
   "phase": "DEA-22",
   "baseline": "cdce47c565eb5f733ba081e2470830647e106e8d",
-  "status": "PARTIAL_IMPLEMENTATION_PENDING_CI",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
   "observed": {
     "dea21BackendRun": 47789232653,
     "automaticScopedSessionRevocation": true,
     "administrativeScopedSessionRevocation": true,
-    "featureTestsAdded": 2
+    "featureTestsAdded": 4,
+    "invitationLifecycle": true,
+    "fixtureOnly": true,
+    "httpAdapter": true
   },
   "tests": {
-    "repositoryCI": "pending",
-    "browserAcceptance": "not implemented",
-    "concurrentManagement": "not verified",
+    "repositoryCI": "pending exact head",
+    "browserAcceptance": "pending",
+    "concurrentManagement": "pending",
     "independentReview": "pending"
   },
   "remaining": [
-    "Recipient-confirmed expiring invitation lifecycle and delivery",
-    "HTTP/browser adapter and acceptance",
-    "Independent process race tests",
+    "Real invitation delivery and operational rate limiting",
+    "Browser and independent process race acceptance",
     "Prior phase acceptance and merge"
   ],
   "productionAuthorized": false,
