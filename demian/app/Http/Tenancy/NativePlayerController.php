@@ -19,9 +19,13 @@ final readonly class NativePlayerController
             $auth=$request->headers->all('authorization');
             if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$m)) throw new ContextDenied();
             $token=$m[1];
-            if (in_array($operation,['recovery-code','recover'],true)) {
+            if (in_array($operation,['recovery-code','recover','coupons'],true)) {
                 if ($request->getContent()!=='') throw new ContextDenied();
-                $result=$operation==='recover'?['token'=>$this->players->nativeRecover($host,$token)]:['recovery_code'=>$this->players->nativeRecoveryCode($host,$token)];
+                $result=match($operation) {
+                    'recover'=>['token'=>$this->players->nativeRecover($host,$token)],
+                    'recovery-code'=>['recovery_code'=>$this->players->nativeRecoveryCode($host,$token)],
+                    'coupons'=>['coupons'=>$this->players->nativeCoupons($host,$token)],
+                };
             } else {
                 if (!$request->isJson()) throw new ContextDenied();
                 $body=json_decode($request->getContent(),true,16,JSON_THROW_ON_ERROR);
