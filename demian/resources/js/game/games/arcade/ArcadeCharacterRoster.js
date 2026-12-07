@@ -12,8 +12,6 @@ export const ARCADE_CHARACTER_LABELS = Object.freeze({
     mojtaba: 'MOJTABA / مجتبی',
     hossein: 'HOSSEIN / حسین',
     arsal: 'ARSAL / ارسل',
-    sorkhi: 'SORKHI / سرخی',
-    'taher-db': 'TAHER DB / طاهر DB',
 });
 
 const REFERENCE_CARD_SLUGS = new Set([

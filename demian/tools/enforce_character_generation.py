@@ -117,7 +117,7 @@ def validate(root, slug, row, policy, contract):
         if not HASH.fullmatch(item['sha256']) or digest(file) != item['sha256']:
             raise ValueError(f'{name}: identity or provenance hash mismatch')
         if slug not in file.relative_to(root.resolve()).as_posix().split('/') and slug not in file.name:
-            # Source directories such as hannaneh-v166 may encode the slug with a suffix.
+            # Source directories may encode the slug with a revision suffix.
             if not any(part.startswith(slug + '-') for part in file.relative_to(root.resolve()).parts):
                 raise ValueError(f'{name}: evidence must belong to the target character')
     profiles = record.get('profiles', {})

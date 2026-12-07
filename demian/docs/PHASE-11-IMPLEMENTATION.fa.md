@@ -2,9 +2,9 @@
 
 این فاز، معماری Character Core V4 را بر اساس Demian Full Game Rebuild
 Master Pack پیاده‌سازی می‌کند: **دریا** به‌عنوان تنها کاراکتر
-`gold_standard_production` و کاراکتر فعال پیش‌فرض بازی تعیین شد، و ۱۲
+`gold_standard_production` و کاراکتر فعال پیش‌فرض بازی تعیین شد، و ۱۰
 کاراکتر builtin دیگر (Tiam, Ronak, AmirReza, Parsa, Iman, Uzudi, Setayesh,
-Mojtaba, Hossein, Arsal, Sorkhi, Taher-DB) با وضعیت
+Mojtaba, Hossein, Arsal) با وضعیت
 `legacy_pending_reference_rebuild` علامت‌گذاری شدند — بدون حذف کد یا
 Assetهای موجودشان.
 

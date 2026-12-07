@@ -3,14 +3,12 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeF
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_ART_PREVIEW, HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 const index = resolve(root, 'index.html');
 if (!existsSync(index)) throw Error('Build the static release before Step 31 QA');
-const hannanehPreview = readFileSync(index, 'utf8').includes(HANNANEH_ART_PREVIEW);
-const expectedCards = characterRosterSlugs(hannanehPreview).map(slug => `builtin-${slug}`);
+const expectedCards = characterRosterSlugs().map(slug => `builtin-${slug}`);
 mkdirSync(output, { recursive: true });
 const mime = {
     '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -229,20 +227,7 @@ try {
             assert.equal(portraitGrid.portraitCount, expectedCards.length);
             assert.equal(portraitGrid.columns, view.width <= 365 ? 3 : 4);
             const { columns } = portraitGrid;
-            let usedSlots = expectedCards.length;
-            if (hannanehPreview) {
-                const mohanaIndex = expectedCards.indexOf(`builtin-${HANNANEH_PRACTICE.rosterAfter}`);
-                const sameRow = await cards.nth(mohanaIndex).evaluate((card, nextId) => {
-                    const next = card.nextElementSibling;
-                    return next?.dataset.characterCard === nextId && next.offsetTop === card.offsetTop;
-                }, `builtin-${HANNANEH_PRACTICE.slug}`);
-                assert.equal(sameRow, true, `${view.name}: Hannaneh and Mohana must share a row`);
-                if (columns === 4) {
-                    const mohanaRowStart = Math.ceil(mohanaIndex / columns) * columns;
-                    usedSlots += mohanaRowStart - mohanaIndex;
-                }
-            }
-            assert.equal(portraitGrid.rows, Math.ceil(usedSlots / columns), `${view.name}: unexpected grid packing`);
+            assert.equal(portraitGrid.rows, Math.ceil(expectedCards.length / columns), `${view.name}: unexpected grid packing`);
             assert.ok(portraitGrid.scrollWidth <= portraitGrid.width + 2, `${view.name}: ${JSON.stringify(portraitGrid)}`);
             assert.ok(portraitGrid.framesFit, `${view.name}: portrait frames must fit within their cards`);
             const limit = expectedCards.length;

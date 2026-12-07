@@ -31,7 +31,7 @@ Before writing any code, the actual Demian repository was inventoried:
   richer starting point than the Master Pack's own template assumed.
 - `tiam` and `ronak` ship real (older, v6) art.
 - `amirreza`, `parsa`, `iman`, `uzudi`, `setayesh`, `mojtaba`, `hossein`,
-  `arsal`, `sorkhi`, `taher-db` are seeded in the database with gameplay
+  `arsal` are seeded in the database with gameplay
   settings but **have no art on disk at all** — `BuiltinCharacterSeeder`
   points `sprite_sheet_path`/`atlas_path` at files that don't exist.
 - `tiam` was the seeded `is_active = true` (default) character.

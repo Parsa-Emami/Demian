@@ -32,9 +32,9 @@ test('V14 characters have the same bounded clock-based stride cadence, including
     assert.ok(characterPlaybackRate('run', 1, run) < .55);
 });
 
-test('Mori and Mahyar use Arsal’s movement sampling with their own atlas artwork', () => {
+test('Mori uses Arsal’s movement sampling with independent atlas artwork', () => {
     const reference = atlas('arsal');
-    for (const slug of ['mori', 'mahyar']) {
+    for (const slug of ['mori']) {
         const character = atlas(slug);
         assert.deepEqual(character.motion.locomotionProfile, reference.motion.locomotionProfile);
         for (const state of ['walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land']) {

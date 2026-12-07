@@ -7,11 +7,11 @@ import { chromium } from 'playwright';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'helia';
-assert.ok(['helia', 'arsal', 'darya', 'hannaneh'].includes(character));
+assert.ok(['helia', 'arsal', 'darya'].includes(character));
 const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
-const worldMotion = ['darya', 'helia', 'hannaneh'].includes(character) && process.argv.includes('--world-motion');
+const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
 const runnerMotion = process.argv.includes('--runner-motion');
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {

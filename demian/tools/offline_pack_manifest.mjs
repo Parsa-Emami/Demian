@@ -7,7 +7,6 @@ import {
     characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
@@ -108,7 +107,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false, hannanehPreview = false,
+    release, entry, releaseId, viteManifest = null, daryaPreview = false,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -151,7 +150,7 @@ export function buildOfflinePackManifest({
     ];
     // Offline mode uses the small lite character variants for every NPC and
     // player. Never silently pull the much larger mobile/detail/desktop atlases.
-    for (const slug of characterRosterSlugs(hannanehPreview)) {
+    for (const slug of characterRosterSlugs()) {
         const version = characterPackVersion(slug, daryaPreview);
         const base = 'assets/characters/' + slug + '/' + slug;
         corePaths.push(base + '-preview-v' + version + '.png');
@@ -167,7 +166,6 @@ export function buildOfflinePackManifest({
         corePaths.push(hasWebp ? webp : png);
     }
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
-    if (hannanehPreview) corePaths.push(HANNANEH_PRACTICE.selectionPortrait, HANNANEH_PRACTICE.selectionHero);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
     const smallTiles = [];
@@ -183,8 +181,8 @@ export function buildOfflinePackManifest({
         'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
-            ...[...DINO_RUN_CHARACTER_SLUGS, ...(hannanehPreview ? [HANNANEH_PRACTICE.slug] : [])]
-                .flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, hannanehPreview))),
+            ...DINO_RUN_CHARACTER_SLUGS
+                .flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview))),
         ],
         'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],

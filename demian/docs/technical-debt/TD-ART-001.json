@@ -33,11 +33,8 @@
       "iman",
       "amin",
       "hossein",
-      "taher-db",
-      "sorkhi",
       "yalda",
       "mori",
-      "mahyar",
       "helia"
     ],
     "releaseEvidenceRequired": "F11-02 on the final candidate"
@@ -474,46 +471,6 @@
       "identityManifestExists": true
     },
     {
-      "slug": "taher-db",
-      "name": "TAHER DB / طاهر DB",
-      "family": "male-base-v1",
-      "phase": 4,
-      "motionReference": "arsal",
-      "accessories": [],
-      "status": "owner-accepted",
-      "referenceStatus": "existing-source-requires-owner-confirmation",
-      "sources": [
-        "demian/public/assets/characters/taher-db/source-v14/layout.json",
-        "demian/public/assets/characters/taher-db/source-v14/master.png",
-        "demian/public/assets/characters/taher-db/source-v14/reference.jpg",
-        "demian/public/assets/characters/taher-db/source-v14/runner-motion.png",
-        "demian/public/assets/characters/taher-db/source-v14/sheet-map.json",
-        "demian/public/assets/characters/taher-db/source-v14/slides.png"
-      ],
-      "identityManifest": "demian/public/assets/characters/taher-db/manifests/taher-db_identity_contract.json",
-      "identityManifestExists": true
-    },
-    {
-      "slug": "sorkhi",
-      "name": "SORKHI / سرخی",
-      "family": "male-base-v1",
-      "phase": 4,
-      "motionReference": "arsal",
-      "accessories": [],
-      "status": "owner-accepted",
-      "referenceStatus": "existing-source-requires-owner-confirmation",
-      "sources": [
-        "demian/public/assets/characters/sorkhi/source-v14/layout.json",
-        "demian/public/assets/characters/sorkhi/source-v14/master.png",
-        "demian/public/assets/characters/sorkhi/source-v14/reference.jpg",
-        "demian/public/assets/characters/sorkhi/source-v14/runner-motion.png",
-        "demian/public/assets/characters/sorkhi/source-v14/sheet-map.json",
-        "demian/public/assets/characters/sorkhi/source-v14/slides.png"
-      ],
-      "identityManifest": "demian/public/assets/characters/sorkhi/manifests/sorkhi_identity_contract.json",
-      "identityManifestExists": true
-    },
-    {
       "slug": "yalda",
       "name": "YALDA / یلدا",
       "family": "female-base-v1",
@@ -549,25 +506,6 @@
         "demian/public/assets/characters/mori/source-v14/slides.png"
       ],
       "identityManifest": "demian/public/assets/characters/mori/manifests/mori_identity_contract.json",
-      "identityManifestExists": true
-    },
-    {
-      "slug": "mahyar",
-      "name": "MAHYAR / مهیار",
-      "family": "male-base-v1",
-      "phase": 4,
-      "motionReference": "arsal",
-      "accessories": [],
-      "status": "owner-accepted",
-      "referenceStatus": "existing-source-requires-owner-confirmation",
-      "sources": [
-        "demian/public/assets/characters/mahyar/source-v14/layout.json",
-        "demian/public/assets/characters/mahyar/source-v14/master.png",
-        "demian/public/assets/characters/mahyar/source-v14/reference.jpg",
-        "demian/public/assets/characters/mahyar/source-v14/runner-motion.png",
-        "demian/public/assets/characters/mahyar/source-v14/slides.png"
-      ],
-      "identityManifest": "demian/public/assets/characters/mahyar/manifests/mahyar_identity_contract.json",
       "identityManifestExists": true
     },
     {

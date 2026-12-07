@@ -161,20 +161,6 @@
       "animationContract": null,
       "identityContract": "assets/characters/hossein/manifests/hossein_identity_contract.json"
     },
-    "taher-db": {
-      "packVersion": 14,
-      "assetManifest": null,
-      "artRevision": null,
-      "animationContract": null,
-      "identityContract": "assets/characters/taher-db/manifests/taher-db_identity_contract.json"
-    },
-    "sorkhi": {
-      "packVersion": 14,
-      "assetManifest": null,
-      "artRevision": null,
-      "animationContract": null,
-      "identityContract": "assets/characters/sorkhi/manifests/sorkhi_identity_contract.json"
-    },
     "yalda": {
       "packVersion": 14,
       "assetManifest": null,
@@ -188,18 +174,9 @@
       "artRevision": null,
       "animationContract": null,
       "identityContract": "assets/characters/mori/manifests/mori_identity_contract.json"
-    },
-    "mahyar": {
-      "packVersion": 14,
-      "assetManifest": null,
-      "artRevision": null,
-      "animationContract": null,
-      "identityContract": "assets/characters/mahyar/manifests/mahyar_identity_contract.json"
     }
   },
-  "practiceCandidates": [
-    "hannaneh"
-  ],
+  "practiceCandidates": [],
   "requiredProfiles": [
     "lite",
     "compact",
