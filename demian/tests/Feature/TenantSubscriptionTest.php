@@ -84,4 +84,17 @@ final class TenantSubscriptionTest extends TestCase
         self::assertSame(1,DB::table('dea_subscription_commands')->count());
         self::assertSame(1,(int)DB::table('dea_subscriptions')->value('revision'));
     }
+
+    public function test_valid_shape_but_divergent_projection_is_rejected(): void
+    {
+        [$a,$owner]=F::tenant(1);config(['demian-subscriptions.fixture_enabled'=>true]);
+        $s=app(DatabaseSubscriptions::class);$p=Scope::platform();$t=$a->tenantId;$scope=Scope::tenant($t);
+        $id=(string)Str::uuid();$trial=$s->execute($p,$t,$id,'start_trial',0);
+        $until=\App\Infrastructure\Tenancy\TenantRows::stamp(app(Clock::class)->now()->modify('+30 days'));
+        DB::table('dea_subscriptions')->where('tenant_id',$t->value)->update(['state'=>'active','revision'=>2,'period_ends_at'=>$until]);
+        $this->denied(fn()=>$s->read($scope,$t));
+        $this->denied(fn()=>$s->execute($p,$t,$id,'start_trial',0));
+        $this->denied(fn()=>$s->execute($p,$t,(string)Str::uuid(),'cancel',2));
+        self::assertSame(1,DB::table('dea_subscription_commands')->where('tenant_id',$t->value)->count());
+    }
 }
