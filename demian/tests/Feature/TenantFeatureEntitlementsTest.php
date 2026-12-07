@@ -1,0 +1,104 @@
+<?php
+declare(strict_types=1);
+namespace Tests\Feature;
+
+use App\Application\Tenancy\ContextDenied;
+use App\Application\Tenancy\StaffSessionService;
+use App\Http\Tenancy\EntitlementReportController;
+use App\Infrastructure\Tenancy\DatabaseCommercialPlans;
+use App\Infrastructure\Tenancy\DatabaseFeatureEntitlements;
+use App\Infrastructure\Tenancy\DatabaseSubscriptions;
+use DateTimeImmutable;
+use Domain\Shared\Clock;
+use Domain\Tenancy\Scope;
+use Domain\Tenancy\Subscription\FeatureEntitlement as Feature;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Tests\Support\Dea21Fixture as F;
+use Tests\TestCase;
+
+final class TenantFeatureEntitlementsTest extends TestCase
+{
+    use RefreshDatabase;
+    private const ALL=['reports_read'=>true,'competition_manage'=>true,'staff_invite'=>true];
+    private const NONE=['reports_read'=>false,'competition_manage'=>false,'staff_invite'=>false];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['demian-subscriptions.fixture_enabled'=>true,'demian-subscriptions.plans_fixture_enabled'=>true,'demian-subscriptions.entitlements_fixture_enabled'=>true]);
+        Route::get('/_dea27-fixture/reports',EntitlementReportController::class);
+    }
+
+    private function deny(callable $fn): void
+    {
+        try {$fn();self::fail('Unauthorized feature operation succeeded.');} catch (ContextDenied) {}
+    }
+    private function fixture($p,string $code='starter',array $flags=self::ALL): void
+    {
+        $platform=Scope::platform();
+        app(DatabaseSubscriptions::class)->execute($platform,$p->tenantId,(string)Str::uuid(),'start_trial',0);
+        app(DatabaseCommercialPlans::class)->publish($platform,$code,0,'EUR',1000,'month');
+        app(DatabaseFeatureEntitlements::class)->publishPolicy($platform,$code,1,$flags);
+        app(DatabaseCommercialPlans::class)->assign($platform,$p->tenantId,(string)Str::uuid(),$code,1,0,1);
+    }
+
+    public function test_fresh_assignment_role_and_integrity_checks(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);[, $cashier]=F::cashier($a,$oa,3,'checkout-1');
+        $s=app(DatabaseFeatureEntitlements::class);$p=Scope::platform();$h=$a->host->value;$url='https://'.$h.'/_dea27-fixture/reports';
+        $headers=fn($token)=>['Authorization'=>'Bearer '.$token];
+        $this->getJson($url,$headers($oa))->assertForbidden();
+        $this->fixture($a);
+        $this->getJson($url,$headers($oa))->assertOk()->assertJsonPath('report_count',0)->assertHeader('X-Frame-Options','DENY')->assertHeaderMissing('Set-Cookie');
+        $this->getJson($url,$headers($ob))->assertForbidden();
+        $this->getJson($url,$headers($cashier))->assertForbidden();
+        $this->getJson($url.'?tenant_id='.$b->tenantId->value,$headers($oa))->assertForbidden();
+        $this->getJson($url.'?feature=competition.manage',$headers($oa))->assertForbidden();
+        $this->deny(fn()=>$s->publishPolicy($p,'starter',1,self::NONE));
+        $this->deny(fn()=>$s->publishPolicy(Scope::tenant($a->tenantId),'starter',1,self::ALL));
+        $this->deny(fn()=>$s->protect($h,$oa,Feature::CompetitionManage,fn()=>self::fail('Trial mutation executed.')));
+        $plans=app(DatabaseCommercialPlans::class);
+        $plans->publish($p,'starter',1,'EUR',2000,'month');
+        $s->publishPolicy($p,'starter',2,self::NONE);
+        $this->getJson($url,$headers($oa))->assertOk();
+        $plans->assign($p,$a->tenantId,(string)Str::uuid(),'starter',2,1,1);
+        $this->getJson($url,$headers($oa))->assertForbidden();
+        DB::table('dea_plan_feature_policies')->where('code','starter')->where('version',2)->update(['reports_read'=>true]);
+        $this->getJson($url,$headers($oa))->assertForbidden();
+        self::assertSame('policy_invalid',DB::table('dea_entitlement_decisions')->where('tenant_id',$a->tenantId->value)->orderByDesc('id')->value('reason'));
+        self::assertSame(0,DB::table('dea_entitlement_decisions')->where('tenant_id',$b->tenantId->value)->count());
+        config(['demian-subscriptions.entitlements_fixture_enabled'=>false]);
+        $this->getJson($url,$headers($oa))->assertForbidden();
+    }
+
+    public function test_expiry_grace_suspension_and_cancellation_recheck_without_cache(): void
+    {
+        $clock=new class implements Clock {
+            public DateTimeImmutable $at;
+            public function __construct(){ $this->at=new DateTimeImmutable('2026-12-07T12:00:00Z'); }
+            public function now(): DateTimeImmutable {return $this->at;}
+        };
+        $this->app->instance(Clock::class,$clock);
+        [$a,$owner]=F::tenant(1);$this->fixture($a);
+        $p=Scope::platform();$t=$a->tenantId;$h=$a->host->value;$s=app(DatabaseFeatureEntitlements::class);$sub=app(DatabaseSubscriptions::class);
+        $login=fn()=>app(StaffSessionService::class)->signIn($h,'fixture.dea21.owner1',F::PASSWORD,$a->ownerMembershipId)->token();
+        $clock->at=$clock->at->modify('+14 days');$owner=$login();
+        $this->deny(fn()=>$s->reportSummary($h,$owner));
+        $sub->execute($p,$t,(string)Str::uuid(),'reconcile',1);
+        self::assertSame(['report_count'=>0],$s->reportSummary($h,$owner));
+        $this->deny(fn()=>$s->protect($h,$owner,Feature::StaffInvite,fn()=>self::fail('Grace mutation executed.')));
+        $clock->at=$clock->at->modify('+7 days');$owner=$login();
+        $this->deny(fn()=>$s->reportSummary($h,$owner));
+        $sub->execute($p,$t,(string)Str::uuid(),'reconcile',2);
+        $this->deny(fn()=>$s->reportSummary($h,$owner));
+        $sub->execute($p,$t,(string)Str::uuid(),'activate',3,$clock->at->modify('+30 days'));
+        self::assertSame('ok',$s->protect($h,$owner,Feature::StaffInvite,fn()=> 'ok'));
+        $sub->execute($p,$t,(string)Str::uuid(),'cancel',4);
+        $this->deny(fn()=>$s->reportSummary($h,$owner));
+        self::assertSame(0,DB::table('arcade_coupons')->count());
+        self::assertSame(0,DB::table('dea_competition_reservations')->count());
+    }
+}
