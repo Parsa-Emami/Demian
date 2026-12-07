@@ -7,6 +7,7 @@ const commands = Object.freeze({
 });
 export class NativeRuntimeClient {
     #token = null;
+    #generation = 0;
     #audience;
     #fetch;
     constructor({ audience = 'player', transport = globalThis.fetch.bind(globalThis) } = {}) {
@@ -16,17 +17,20 @@ export class NativeRuntimeClient {
     get connected() { return this.#token !== null; }
     useToken(token) {
         if (typeof token !== 'string' || !bearer.test(token)) throw new Error('Invalid credential.');
-        this.#token = token;
+        this.#token = token; this.#generation++;
     }
-    clear() { this.#token = null; }
+    clear() { this.#token = null; this.#generation++; }
     async command(operation, body, credential = this.#token) {
         if (!commands[this.#audience].has(operation) || typeof credential !== 'string' || !bearer.test(credential)) throw new Error('Native operation unavailable.');
+        if (globalThis.navigator?.serviceWorker?.controller) throw new Error('Native runtime requires an uncontrolled page.');
+        const generation=this.#generation;
         const headers = { Accept: 'application/json', Authorization: 'Bearer ' + credential };
-        const options = { method: 'POST', headers, credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' };
+        const options = { method: 'POST', headers, credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) };
         if (body !== undefined) { headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
         const response = await this.#fetch(prefix + '/' + this.#audience + '/' + operation, options);
         if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Native request rejected.');
         const result = await response.json();
+        if (generation!==this.#generation || globalThis.navigator?.serviceWorker?.controller) throw new Error('Native session changed.');
         if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid native response.');
         return result;
     }
