@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
     GAME_IDS, REQUIRED_ARTIFACTS, EXTERNAL_RELEASE_GATES,
-    evaluateStep31Evidence, verifyCompositeStep31Gate,
+    evaluateStep31Evidence, verifyCompositeStep31Gate, expectedReleaseGames,
 } from '../../../tools/qa/step31_quality_policy.mjs';
 import { collectStep31 } from '../../../tools/qa/step31_collect.mjs';
 
@@ -103,4 +103,20 @@ test('Collector fails closed when any generated report missing and cannot mint a
         assert.equal(result.status,'passed',JSON.stringify(result.failures));
         assert.equal(result.productionRelease.ready,false);
     } finally { rmSync(root,{recursive:true,force:true}); }
+});
+
+test('Practice release requires Boss Arena in startup and all three engines without redefining the base laboratory cohort',()=>{
+    const ids=expectedReleaseGames(true);
+    const records=validEvidence();
+    assert.equal(evaluateStep31Evidence(records,{commitSha:SHA,expectedGameIds:ids}).status,'failed');
+    records['cold-start'].games.push({game:'boss-arena',firstPlayMs:500});
+    for(const row of records['browser-compatibility'].browsers) row.games.push({game:'boss-arena',elapsedMs:320,status:'passed'});
+    const report=evaluateStep31Evidence(records,{commitSha:SHA,expectedGameIds:ids});
+    assert.equal(report.status,'passed',JSON.stringify(report.failures));
+    assert.deepEqual(report.testedGameIds,ids);
+    assert.deepEqual(report.laboratoryBaseGameIds,GAME_IDS);
+    assert.equal(verifyCompositeStep31Gate(report,{headSha:SHA,backendResult:'success',buildResult:'success',expectedGameIds:ids}).ciReady,true);
+    assert.throws(()=>verifyCompositeStep31Gate(report,{headSha:SHA,backendResult:'success',buildResult:'success'}),/Step 31/);
+    records['browser-compatibility'].browsers[0].games.pop();
+    assert.equal(evaluateStep31Evidence(records,{commitSha:SHA,expectedGameIds:ids}).status,'failed');
 });

@@ -1,13 +1,14 @@
 /** Job-level Step 31 gate: both PHP DB modes and browser/build must succeed. */
 import { readFileSync, appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { verifyCompositeStep31Gate } from './step31_quality_policy.mjs';
+import { verifyCompositeStep31Gate, expectedReleaseGames } from './step31_quality_policy.mjs';
 
 const file = resolve(process.argv[2] ?? 'qa-evidence.json');
 try {
     const report = JSON.parse(readFileSync(file, 'utf8'));
     const outcome = verifyCompositeStep31Gate(report, {
         headSha: process.env.GITHUB_SHA,
+        expectedGameIds: expectedReleaseGames(process.env.VITE_DEMIAN_COMBAT_PREVIEW==='1'),
         backendResult: process.env.DEMIAN_QA_BACKEND_RESULT,
         buildResult: process.env.DEMIAN_QA_BUILD_RESULT,
     });

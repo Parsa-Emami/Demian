@@ -19,3 +19,6 @@ Runs 47759199342 and 47759917257 passed the lobby viewport step but failed Step 
 
 ## Step 30 and loader follow-up
 Run 47764001214 passed Step 20, then Step 30 failed at line 78 (8 !== 7). Both Step 30 and loader experience check now compare the built manifest's exact card IDs, verify preview flag and base catalog; Step 30 launches every expected game under existing 4G/CPU constraints. No performance threshold relaxed. The separate Phase 11 seven-ranked-game policy is not changed. Full rerun required.
+
+## Step 31 cross-engine follow-up
+Run 47766722471 passed Step 30, then Step 31 failed Chromium at 8 !== 7. Cross-engine browser suite now checks exact built IDs and launches every game including Boss Arena when enabled. Evidence collector requires the built manifest's exact IDs for startup and all three engines; final SHA-bound gate checks configured preview. Existing seven-game laboratory benchmark cohort, ranked/Phase 11 policy and thresholds remain unchanged; Boss Arena is exercised by the separate Practice gate and expanded startup/cross-engine suite. New negative evidence fixture rejects absent Boss Arena and mismatched preview. Full CI required; not a production approval.
