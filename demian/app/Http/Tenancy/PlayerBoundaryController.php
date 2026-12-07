@@ -29,12 +29,16 @@ final readonly class PlayerBoundaryController
             } else {
                 if (!$request->isMethod('POST') || !$request->isJson()) throw new ContextDenied();
                 $body=json_decode($request->getContent(),true,8,JSON_THROW_ON_ERROR);
+                if ($operation==='submit-run') {
+                    if (!is_array($body) || count($body)!==2 || !isset($body['competition'],$body['run']) || !is_string($body['competition']) || !is_string($body['run'])) throw new ContextDenied();
+                    return response()->json($this->players->submitVerifiedRun($host,$token,$body['competition'],$body['run']),200,$headers);
+                }
                 $key=match($operation){'check-in'=>'qr','leaderboard'=>'competition',default=>throw new ContextDenied()};
                 if (!is_array($body) || array_keys($body)!==[$key] || !is_string($body[$key])) throw new ContextDenied();
                 $result=match($operation){'check-in'=>$this->players->checkIn($host,$token,$body[$key]),'leaderboard'=>$this->players->leaderboard($host,$token,$body[$key])};
             }
             return response()->json($result,200,$headers);
-        } catch (\DomainException|\InvalidArgumentException|\ValueError|\JsonException) {
+        } catch (\DomainException|\InvalidArgumentException|\ValueError|\JsonException|\Illuminate\Database\QueryException) {
             return response()->json(['message'=>'Player resource unavailable.'],403,$headers);
         }
     }
