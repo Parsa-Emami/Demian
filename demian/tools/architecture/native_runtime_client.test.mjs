@@ -76,3 +76,23 @@ test('late response after clearing session is discarded',async()=>{
     await assert.rejects(()=>pending,/session changed/);
     assert.equal(client.connected,false);
 });
+
+test('old adapter cannot submit or retry a replay under a replacement player session',async()=>{
+    const calls=[];
+    const client=new NativeRuntimeClient({transport:async(url,options)=>{
+        calls.push(url);
+        if(url.endsWith('/start'))return ok({run_id:run,seed:123,track_width:420,rules_version:'fixture',content_week:null,expires_at:'2026-12-07T12:30:00Z'});
+        throw new Error('offline');
+    }});
+    client.useToken(token);
+    const adapter=new NativeRunnerSessionAdapter(client,id);
+    const started=await adapter.start({width:420,character:'darya'});
+    await assert.rejects(()=>adapter.finish(started,{}, {valid:true,payload:()=>({ticks:1,transitions:[{tick:0,mask:1}]})}));
+    assert.equal(adapter.pending,true);
+    client.useToken(enrollment);
+    assert.equal(adapter.connected,false);
+    assert.equal(adapter.pending,false);
+    await assert.rejects(()=>adapter.retry(),/session changed/);
+    await assert.rejects(()=>adapter.start({width:420,character:'darya'}),/session changed/);
+    assert.equal(calls.length,2);
+});
