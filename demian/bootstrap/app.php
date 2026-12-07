@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Laravel applies the default web and API middleware groups to the
         // route files registered above.
+        // All currently registered web/API routes are legacy. Tenant routes must
+        // use a separate explicitly authorized middleware group.
+        $middleware->prependToGroup('web', \App\Http\Middleware\RequireLegacyOrigin::class);
+        $middleware->prependToGroup('api', \App\Http\Middleware\RequireLegacyOrigin::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
