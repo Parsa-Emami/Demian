@@ -48,6 +48,7 @@ export class NativeRunnerSessionAdapter {
     #client;
     #competition;
     #pending = null;
+    #startRequest = null;
     #active = null;
     #busy = false;
     constructor(client, competition) {
@@ -58,12 +59,14 @@ export class NativeRunnerSessionAdapter {
     async start({width, character, seed, practice = false} = {}) {
         if (practice || seed !== undefined) return {mode:'practice', seed:seed ?? Date.now(), track_width:width};
         if (!this.connected || this.#pending || this.#active || this.#busy) throw new Error('Native ranked start unavailable.');
+        if (this.#startRequest && (this.#startRequest.character !== character || this.#startRequest.width !== width)) throw new Error('Conflicting native start retry.');
+        this.#startRequest ??= {competition:this.#competition,request:crypto.randomUUID(),character,width};
         this.#busy = true;
         try {
-            const result = await this.#client.command('start', {competition:this.#competition,request:crypto.randomUUID(),character,width});
+            const result = await this.#client.command('start', this.#startRequest);
             if (!uuid.test(result.run_id) || !Number.isSafeInteger(result.seed) || result.seed < 1 || result.seed > 4294967295 || result.track_width !== width || typeof result.rules_version !== 'string' || !Number.isFinite(Date.parse(result.expires_at))) throw new Error('Invalid native run.');
             if (result.content_week !== null && (!Number.isSafeInteger(result.content_week) || result.content_week < 0)) throw new Error('Invalid content week.');
-            this.#active = result.run_id;
+            this.#active = result.run_id; this.#startRequest = null;
             return {...result, mode:'ranked'};
         } finally { this.#busy = false; }
     }
@@ -71,7 +74,7 @@ export class NativeRunnerSessionAdapter {
         if (run?.mode !== 'ranked') return {status:'practice',score:model?.score};
         if (!replay?.valid || run.run_id !== this.#active || this.#busy || this.#pending) throw new Error('Native replay unavailable.');
         const proof = replay.payload();
-        this.#pending = {run:run.run_id,ticks:proof.ticks,transitions:proof.transitions};
+        this.#pending = structuredClone({run:run.run_id,ticks:proof.ticks,transitions:proof.transitions});
         return this.retry();
     }
     async retry() {
