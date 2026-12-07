@@ -1,0 +1,93 @@
+{
+  "phase": "DEA-CLOSURE-02F",
+  "status": "IMPLEMENTED_CANDIDATE",
+  "phaseAccepted": false,
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "prior": {
+    "closure02d": {
+      "sha": "59d100d705eb0e4403abcc359854fe507c5cd2aa",
+      "run": 47842430404,
+      "conclusion": "success",
+      "fixture": {
+        "mappedRows": 15,
+        "legacyTables": 64,
+        "sourceReaderDeniedDmlChecks": 192,
+        "nativeWriterDeniedLegacyDmlChecks": 192,
+        "restoredSchemaEqual": true,
+        "restoredInventoryEqual": true,
+        "twoCurrencyTotalsVerified": true,
+        "globalWriteFreezeVerified": false
+      }
+    },
+    "closure02e": {
+      "sha": "cdae409c1590ab65db76fb5fe13ad8b39ddc05ab",
+      "run": 47844352055,
+      "statusAtRecording": "in_progress"
+    }
+  },
+  "candidate": {
+    "sameRunEvidenceGate": "implemented",
+    "artifactCount": 6,
+    "nonfinancialTurnGames": [
+      "after-hours",
+      "cafe-rush",
+      "cafe-critters",
+      "cafe-drift",
+      "coffee-crash",
+      "open-world"
+    ],
+    "ciConclusion": null,
+    "visualRuntimeIntegrated": false
+  },
+  "operationalGates": [
+    {
+      "id": "F-01",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-02",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-03",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-04",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-05",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-06",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-07",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-08",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-09",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-10",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-11",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-12",
+      "status": "OPEN"
+    }
+  ]
+}
