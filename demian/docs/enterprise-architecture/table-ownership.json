@@ -433,6 +433,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_staff_invitations": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_staff_memberships": {
       "owner": "tenancy",
       "scope": "tenant-owned",
