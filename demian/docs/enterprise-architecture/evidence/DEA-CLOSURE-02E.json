@@ -3,7 +3,7 @@
   "baseline": "a7b4c13f53ece93e501223019e0911e9e0a470da",
   "status": "PARTIAL_RUNTIME_CANDIDATE_PENDING_CI",
   "featureTests": 3,
-  "nodeTests": 4,
+  "nodeTests": 5,
   "browserFixtureViewports": 2,
   "fixtureOnly": true,
   "productionAuthorized": false,
@@ -19,21 +19,44 @@
       "run": 47824272031,
       "fix": "332456faba8488515f57fac78587f6e46d4f1cb9",
       "mirrored": "37b83675abbf6018e24c998475af5b6b92db55e6"
+    },
+    {
+      "pr": 206,
+      "run": 47825886049,
+      "fix": "a189a486100557f6053c8204e208bb7d0eba99cd"
+    },
+    {
+      "pr": 206,
+      "run": 47827721795,
+      "fix": "e14291236f2106833bcc798324a138b623f3b3a1",
+      "note": "DDL mismatch at arcade_anticheat_holds; canonical order and diagnostics; result pending"
     }
   ],
   "tests": {
     "local": "not executed",
     "exactHeadCI": "pending",
-    "browser": "fixture test written; not executed",
+    "browser": "intercepted smoke and real Laravel/SQLite browser harness written; latest exact-head pending",
     "independentReview": "pending",
     "physicalDevice": "not performed"
   },
   "blockers": [
-    "02D acceptance and ancestry reconciliation",
-    "Native adapter not injected into live game shell",
+    "02D restore acceptance and ancestry reconciliation",
+    "Native visual shell bootstrap and full gameplay UI acceptance",
     "Other games and Open World",
-    "Actual delivery and QR scan",
+    "Actual credential delivery, QR issuance/table launch and physical scan",
     "Native history conversion and database-wide write fence",
     "Production/mobile/PWA and independent review"
-  ]
+  ],
+  "liveBrowserViewports": 2,
+  "continuation": {
+    "compositionSeam": true,
+    "publicBootstrap": false,
+    "actualDinoRunModelLab": true,
+    "productionArtRenderer": false,
+    "localQRScanner": true,
+    "physicalQRTest": false,
+    "serviceWorkerSourceBypass": true,
+    "generatedWorkerUpdated": false,
+    "liveBrowserHarnessWritten": true
+  }
 }
