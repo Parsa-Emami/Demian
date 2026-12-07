@@ -59,10 +59,31 @@ final readonly class DatabaseStaffInvitations
         },3);
     }
 
+    /** Count attempts outside the acceptance transaction so denials cannot roll back the window. */
+    private function consumeAttempt(HostName $host,MembershipId $id): void
+    {
+        DB::transaction(function () use ($host,$id): void {
+            $mapping=DB::table('dea_verified_hosts')->where('host',$host->value)->whereNull('revoked_at')->lockForUpdate()->first();
+            if (!$mapping || $mapping->host!==$host->value) throw new ContextDenied();
+            $tenant=DB::table('dea_tenants')->where('id',$mapping->tenant_id)->where('state','active')->lockForUpdate()->first();
+            if (!$tenant) throw new ContextDenied();
+            $q=DB::table('dea_staff_invitations')->where('tenant_id',$mapping->tenant_id)->where('membership_id',$id->value)->where('host',$host->value)->where('state','pending');
+            $row=(clone $q)->lockForUpdate()->first();$now=$this->clock->now();
+            if (!$row || $row->host_verified_at!==$mapping->verified_at || TenantRows::parseTimestamp($row->expires_at)<=$now) throw new ContextDenied();
+            $window=$row->attempt_window_at===null?null:TenantRows::parseTimestamp($row->attempt_window_at);
+            if ($window!==null && $window>$now) throw new ContextDenied();
+            $reset=$window===null || $now>=$window->modify('+60 seconds');
+            $count=$reset?0:(int)$row->attempt_count;
+            if ($count<0 || $count>=5) throw new ContextDenied();
+            if ($q->update(['attempt_window_at'=>$reset?TenantRows::stamp($now):$row->attempt_window_at,'attempt_count'=>$count+1])!==1) throw new ContextDenied();
+        },3);
+    }
+
     public function accept(string $host,MembershipId $id,#[SensitiveParameter] string $secret,string $login,#[SensitiveParameter] string $password): array
     {
         $this->guard();$digest=$this->digest($secret);$host=new HostName($host);
         if (!DatabaseIdentityProvisioner::validLogin($login) || !DatabaseIdentityProvisioner::validPassword($password)) throw new ContextDenied();
+        $this->consumeAttempt($host,$id);
         return DB::transaction(function () use ($host,$id,$digest,$login,$password): array {
             $identity=DB::table('dea_identities')->where('login',$login)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first();
             if (!$identity || $identity->login!==$login || !is_string($identity->password_hash) || !password_verify($password,$identity->password_hash)) throw new ContextDenied();
