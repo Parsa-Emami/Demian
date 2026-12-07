@@ -122,6 +122,7 @@ final readonly class DatabasePlayerBoundary
             if ($c['tenant_id']!==$a->tenantId->value) throw new ContextDenied();
             // Recovery immediately invalidates previous sessions, even if the recipient never exchanges the new secret.
             DB::table('dea_player_sessions')->where('tenant_id',$c['tenant_id'])->where('membership_id',$membership)->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())]);
+            DB::table('dea_native_recovery')->where('tenant_id',$c['tenant_id'])->where('membership_id',$membership)->whereNull('closed_at')->update(['closed_at'=>TenantRows::stamp($this->clock->now())]);
             $secret=$this->enroll(Scope::platform(),$a->tenantId,$host,$membership);
             $this->auditOwner($a,'player.fixture.recover',$membership);
             return $secret;
