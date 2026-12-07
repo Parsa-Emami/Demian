@@ -1,0 +1,32 @@
+{
+  "phase": "DEA-CLOSURE-02B",
+  "baseline": "efdf736b26317596ee3dcd0bfa0e23e1b60346b0",
+  "status": "PARTIAL_IMPLEMENTATION_PENDING_CI",
+  "implemented": [
+    "C02B-01",
+    "C02B-02",
+    "C02B-03"
+  ],
+  "partial": [
+    "C02B-06",
+    "C02B-07",
+    "C02B-08",
+    "C02B-10"
+  ],
+  "open": [
+    "C02B-04",
+    "C02B-05",
+    "C02B-09"
+  ],
+  "newTables": 4,
+  "featureTestsAdded": 2,
+  "fixtureOnly": true,
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "tests": {
+    "local": "not executed",
+    "exactHeadCI": "pending",
+    "independentReview": "pending",
+    "actualMigration": "not performed"
+  }
+}
