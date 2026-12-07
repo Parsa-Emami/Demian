@@ -1,0 +1,91 @@
+<?php
+declare(strict_types=1);
+namespace Tests\Feature;
+
+use App\Infrastructure\Tenancy\DatabaseIdentityProvisioner;
+use App\Infrastructure\Tenancy\DatabasePlayerBoundary;
+use App\Infrastructure\Tenancy\DatabaseTenantProvisioning;
+use App\Infrastructure\Tenancy\TenantRows;
+use Domain\Shared\Clock;
+use Domain\Tenancy\Player\PlayerIdentityId;
+use Domain\Tenancy\Player\PlayerMembershipId;
+use Domain\Tenancy\Scope;
+use Domain\Tenancy\TenantState;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\Dea21Fixture as F;
+use Tests\TestCase;
+
+final class PlayerBoundaryTest extends TestCase
+{
+    use RefreshDatabase;
+    private function player($p,int $n): string
+    {
+        $identity=new PlayerIdentityId(F::id(7,$n));$member=new PlayerMembershipId(F::id(8,1));
+        $service=app(DatabaseIdentityProvisioner::class);$scope=Scope::platform();
+        $service->createPlayer($scope,$identity);
+        $tenant=TenantRows::tenant(DB::table('dea_tenants')->where('id',$p->tenantId->value)->first());
+        $service->linkPlayer($scope,$tenant,$member,$identity);
+        return $member->value;
+    }
+    private function url($p,string $op): string {return 'https://'.$p->host->value.'/_dea-closure02/player/'.$op;}
+    private function headers(string $token): array {return ['Authorization'=>'Bearer '.$token,'Accept'=>'application/json'];}
+    private function enable(): void
+    {
+        config(['dea-player-boundary.fixture_enabled'=>true,'dea-legacy-boundary.enabled'=>true,'dea-legacy-boundary.hosts'=>['legacy.example.test']]);
+    }
+    public function test_enrollment_session_and_qr_are_bound_to_exact_host_membership_and_revision(): void
+    {
+        [$a]=F::tenant(1);[$b]=F::tenant(2);$ma=$this->player($a,1);$mb=$this->player($b,2);
+        self::assertSame($ma,$mb); // deliberately colliding scoped IDs
+        $this->enable();$s=app(DatabasePlayerBoundary::class);$platform=Scope::platform();
+        $ea=$s->enroll($platform,$a->tenantId,$a->host->value,$ma);
+        $eb=$s->enroll($platform,$b->tenantId,$b->host->value,$mb);
+        $this->post($this->url($b,'exchange'),[],$this->headers($ea))->assertForbidden();
+        $ta=$this->post($this->url($a,'exchange'),[],$this->headers($ea))->assertOk()->assertHeaderMissing('Set-Cookie')->json('token');
+        $tb=$this->post($this->url($b,'exchange'),[],$this->headers($eb))->assertOk()->json('token');
+        $this->post($this->url($a,'exchange'),[],$this->headers($ea))->assertForbidden();
+        self::assertSame(0,DB::table('dea_player_sessions')->where('token_digest',$ta)->count());
+        self::assertSame(1,DB::table('dea_player_sessions')->where('token_digest',hash('sha256',$ta))->count());
+        $qr=$s->issueQr($platform,$a->tenantId,$a->host->value,$ta,$a->branchId->value);
+        $this->postJson($this->url($b,'check-in'),['qr'=>$qr],$this->headers($tb))->assertForbidden();
+        $this->postJson($this->url($a,'check-in'),['qr'=>$qr],$this->headers($tb))->assertForbidden();
+        $this->postJson($this->url($a,'check-in'),['qr'=>$qr,'tenant_id'=>$b->tenantId->value],$this->headers($ta))->assertForbidden();
+        $this->postJson($this->url($a,'check-in'),['qr'=>$qr],$this->headers($ta))->assertOk()->assertExactJson(['branch_id'=>$a->branchId->value,'checked_in'=>true]);
+        $this->postJson($this->url($a,'check-in'),['qr'=>$qr],$this->headers($ta))->assertForbidden();
+        $qr2=$s->issueQr($platform,$a->tenantId,$a->host->value,$ta,$a->branchId->value);
+        DB::table('dea_branches')->where('tenant_id',$a->tenantId->value)->where('id',$a->branchId->value)->increment('revision');
+        $this->postJson($this->url($a,'check-in'),['qr'=>$qr2],$this->headers($ta))->assertForbidden();
+        $this->post($this->url($a,'revoke'),[],$this->headers($ta))->assertOk();
+        $this->post($this->url($a,'revoke'),[],$this->headers($ta))->assertForbidden();
+        $this->get('https://'.$a->host->value.'/api/v1/arcade/competition/leaderboard')->assertNotFound();
+        self::assertSame(0,DB::table('arcade_coupons')->count());
+    }
+    public function test_reward_projection_and_calendar_never_fall_back_to_shared_legacy_data(): void
+    {
+        [$a]=F::tenant(1);[$b]=F::tenant(2);$ma=$this->player($a,1);$mb=$this->player($b,2);
+        [$ca]=F::coupon($a,1);[$cb]=F::coupon($b,2);[$unmapped]=F::coupon($a,3,false);
+        foreach ([[$a,$ma,$ca],[$b,$mb,$cb]] as [$p,$m,$coupon]) {
+            DB::table('dea_competition_player_links')->insert(['tenant_id'=>$p->tenantId->value,'membership_id'=>$m,'legacy_player_id'=>DB::table('arcade_coupons')->where('id',$coupon)->value('player_id'),'evidence_digest'=>str_repeat('a',64)]);
+        }
+        $this->enable();$s=app(DatabasePlayerBoundary::class);$p=Scope::platform();
+        $ta=$s->exchange($a->host->value,$s->enroll($p,$a->tenantId,$a->host->value,$ma));
+        $tb=$s->exchange($b->host->value,$s->enroll($p,$b->tenantId,$b->host->value,$mb));
+        $body=$this->get($this->url($a,'rewards'),$this->headers($ta))->assertOk()->json('rewards');
+        self::assertSame([$ca],array_column($body,'id'));
+        self::assertArrayNotHasKey('code_hash',$body[0]);self::assertArrayNotHasKey('code_ciphertext',$body[0]);
+        self::assertSame([$cb],array_column($this->get($this->url($b,'rewards'),$this->headers($tb))->assertOk()->json('rewards'),'id'));
+        $this->get($this->url($b,'rewards'),$this->headers($ta))->assertForbidden();
+        $this->get($this->url($a,'rewards').'?tenant_id='.$b->tenantId->value,$this->headers($ta))->assertForbidden();
+        $this->get($this->url($a,'rewards'),$this->headers($ta)+['X-Forwarded-Host'=>$b->host->value])->assertForbidden();
+        $id=F::id(9,1);$now=app(Clock::class)->now();
+        DB::table('dea_competitions')->insert(['tenant_id'=>$a->tenantId->value,'id'=>$id,'game_id'=>'dino-run','rules_version'=>'fixture','starts_at'=>TenantRows::stamp($now),'ends_at'=>TenantRows::stamp($now->modify('+1 day')),'currency'=>'IRR','budget_minor'=>1000,'reward_minor'=>100,'reserved_minor'=>0,'tenant_revision'=>2,'state'=>'open']);
+        $this->postJson($this->url($a,'leaderboard'),['competition'=>$id],$this->headers($ta))->assertOk()->assertExactJson(['top'=>[],'mine'=>null]);
+        $this->postJson($this->url($b,'leaderboard'),['competition'=>$id],$this->headers($tb))->assertForbidden();
+        app(DatabaseTenantProvisioning::class)->changeState($p,$a,TenantState::Suspended,2);
+        $this->get($this->url($a,'rewards'),$this->headers($ta))->assertForbidden();
+        config(['dea-player-boundary.fixture_enabled'=>false]);
+        $this->get($this->url($b,'rewards'),$this->headers($tb))->assertForbidden();
+        self::assertSame(3,DB::table('arcade_coupons')->count());
+    }
+}
