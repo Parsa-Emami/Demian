@@ -80,4 +80,17 @@ final class TenantCommercialPlansTest extends TestCase
         $this->denied(fn()=>$s->historicalTerms($p,'starter',1));
         self::assertSame(1,DB::table('dea_tenant_plan_assignments')->count());
     }
+
+    public function test_assignment_denies_subscription_projection_without_receipt(): void
+    {
+        [$a,$owner]=F::tenant(1);$p=Scope::platform();$t=$a->tenantId;
+        config(['demian-subscriptions.fixture_enabled'=>true,'demian-subscriptions.plans_fixture_enabled'=>true]);
+        $s=app(DatabaseCommercialPlans::class);
+        app(DatabaseSubscriptions::class)->execute($p,$t,(string)Str::uuid(),'start_trial',0);
+        $s->publish($p,'starter',0,'EUR',1000,'month');
+        $until=\App\Infrastructure\Tenancy\TenantRows::stamp(app(\Domain\Shared\Clock::class)->now()->modify('+30 days'));
+        DB::table('dea_subscriptions')->where('tenant_id',$t->value)->update(['state'=>'active','revision'=>2,'period_ends_at'=>$until]);
+        $this->denied(fn()=>$s->assign($p,$t,(string)Str::uuid(),'starter',1,0,2));
+        self::assertSame(0,DB::table('dea_tenant_plan_assignments')->where('tenant_id',$t->value)->count());
+    }
 }
