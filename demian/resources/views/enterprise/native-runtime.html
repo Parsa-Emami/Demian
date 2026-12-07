@@ -7,7 +7,7 @@
 <section><h2>بازیکن</h2><form id="exchange"><label>کد ورود یک‌بارمصرف<input name="credential" type="password" autocomplete="off" required></label><button>ورود</button></form>
 <form id="recover"><label>کد بازیابی<input name="credential" type="password" autocomplete="off" required></label><button>بازیابی</button></form>
 <form id="profile"><label>نام نمایشی<input name="display_name" maxlength="32" required></label><label><input name="accepted" type="checkbox" required>شرایط آزمایشی را می‌پذیرم</label><button>ثبت پروفایل</button></form>
-<form id="check-in"><label>کد چالش QR<input name="qr" type="password" autocomplete="off" required></label><button>ورود به شعبه</button></form>
+<form id="check-in"><label>کد چالش QR<input name="qr" type="password" autocomplete="off" required></label><button>ورود به شعبه</button></form><button id="scan-qr" type="button">اسکن QR آزمایشی</button><button id="stop-qr" type="button" hidden>توقف دوربین</button><video id="qr-video" playsinline muted hidden aria-label="دوربین اسکن QR"></video>
 <button id="catalog" type="button">مسابقات موجود</button>
 <form id="ranking"><label>شناسه مسابقه<input name="competition" required></label><button>رتبه‌بندی</button></form>
 <button id="coupons" type="button">کوپن‌های من</button><button id="recovery-code" type="button">صدور کد بازیابی</button><button id="revoke" type="button">خروج</button>
