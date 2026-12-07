@@ -269,7 +269,7 @@
       ],
       "deliverable": "Tenant memberships, invitations and session revocation",
       "acceptance": "Last-owner safeguards, revocation and audit tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-22.json"
     },
