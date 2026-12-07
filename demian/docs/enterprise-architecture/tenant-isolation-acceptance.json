@@ -68,14 +68,16 @@
     {
       "id": "ISO-11",
       "surface": "Real queue broker/multi-worker retry and recovery",
-      "evidence": "operational test on isolated environment",
-      "status": "EXTERNAL_REQUIRED"
+      "evidence": "ops/enterprise/ci_dea16_queue_recovery.sh; disposable MySQL database queue with independent workers, stale revision denial and expired reservation retry; actual production broker/operator evidence still required",
+      "status": "EXTERNAL_REQUIRED",
+      "candidateStatus": "IMPLEMENTED_PENDING_CI"
     },
     {
       "id": "ISO-12",
       "surface": "Tenant-aware legacy QR/reward/leaderboard and player authentication surfaces",
-      "evidence": "not yet tenant-aware; no public activation",
-      "status": "NOT_IMPLEMENTED"
+      "evidence": "LegacyHostBoundary + RequireLegacyOrigin + LegacyHostBoundaryTest; explicit enabled legacy-only ingress, not tenant-aware implementations of public QR/reward/leaderboard/player auth",
+      "status": "NOT_IMPLEMENTED",
+      "candidateStatus": "CONTAINMENT_IMPLEMENTED_PENDING_CI; FULL_SURFACE_NOT_IMPLEMENTED"
     },
     {
       "id": "ISO-13",
@@ -87,7 +89,18 @@
       "id": "ISO-14",
       "surface": "Exact main-target mobile and backend acceptance",
       "evidence": "PR175 and all phase heads; physical gates unchanged",
-      "status": "CI_REQUIRED"
+      "status": "CI_REQUIRED",
+      "historicalEvidence": {
+        "sourceSha": "a55a29b996c4cafa7f70444cfb9fe61e9edf935d",
+        "runs": [
+          47781862357,
+          47781862296,
+          47781862458,
+          47781862284,
+          47781862270
+        ],
+        "conclusion": "success; lab not physical; superseded by new code"
+      }
     },
     {
       "id": "ISO-15",
