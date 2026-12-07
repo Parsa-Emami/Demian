@@ -31,7 +31,7 @@ final class LegacyCutoverRehearsalTest extends TestCase
         $r->insert($p,$t);$a=$t->transition($p,TenantState::Active,$at);$r->replace($p,$a,1);
         $s=$a->transition($p,TenantState::Suspended,$at);$r->replace($p,$s,2);return $s;
     }
-    private function seed(): void
+    private function seedLegacyCosts(): void
     {
         DB::table('arcade_referral_costs')->insert([['month'=>'2026-10','spend_irr'=>100,'updated_at'=>'2026-12-07 10:00:00'],['month'=>'2026-11','spend_irr'=>200,'updated_at'=>'2026-12-07 10:00:00']]);
     }
@@ -48,7 +48,7 @@ final class LegacyCutoverRehearsalTest extends TestCase
     }
     public function test_dry_run_and_resumable_index_reconciliation_preserve_source(): void
     {
-        $this->seed();$t=$this->target();$p=Scope::platform();$m=$this->manifest($t);$s=app(LegacyCutoverRehearsal::class);$key=$this->key();
+        $this->seedLegacyCosts();$t=$this->target();$p=Scope::platform();$m=$this->manifest($t);$s=app(LegacyCutoverRehearsal::class);$key=$this->key();
         $this->deny(fn()=>$s->dryRun($p,$m,$key));
         config(['dea-cutover.rehearsal_enabled'=>true]);
         $dry=$s->dryRun($p,$m,$key);
@@ -69,7 +69,7 @@ final class LegacyCutoverRehearsalTest extends TestCase
     }
     public function test_missing_foreign_and_changed_declarations_fail_before_mapping(): void
     {
-        $this->seed();$t=$this->target();$p=Scope::platform();$key=$this->key();config(['dea-cutover.rehearsal_enabled'=>true]);$s=app(LegacyCutoverRehearsal::class);
+        $this->seedLegacyCosts();$t=$this->target();$p=Scope::platform();$key=$this->key();config(['dea-cutover.rehearsal_enabled'=>true]);$s=app(LegacyCutoverRehearsal::class);
         $bad=$this->manifest($t,function($d){unset($d['arcade_players']);return $d;});
         $this->deny(fn()=>$s->prepare($p,$bad,$key));
         $this->deny(fn()=>$this->manifest($t,function($d){$d['arcade_players']['tenant_id']='12345678-1234-4abc-8def-123456789ab2';return $d;}));
@@ -87,7 +87,7 @@ final class LegacyCutoverRehearsalTest extends TestCase
 
     public function test_partial_abort_preserves_checkpoint_and_blocks_other_tenant_claim(): void
     {
-        $this->seed();$t=$this->target();$other=$this->target(2);$p=Scope::platform();$key=$this->key();
+        $this->seedLegacyCosts();$t=$this->target();$other=$this->target(2);$p=Scope::platform();$key=$this->key();
         config(['dea-cutover.rehearsal_enabled'=>true]);$s=app(LegacyCutoverRehearsal::class);$m=$this->manifest($t);
         $s->prepare($p,$m,$key);
         $this->deny(fn()=>$s->prepare($p,$this->manifest($other),$key));
