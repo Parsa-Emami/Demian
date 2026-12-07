@@ -252,6 +252,15 @@
       "status": "proposed",
       "phase": "DEA-04",
       "supersedes": []
+    },
+    {
+      "id": "ADR-029",
+      "title": "Explicit dependency and technical debt governance",
+      "decision": "Pin dependency inventory to exact manifest and lock blobs; append new revisions on intentional updates; do not treat unused candidates as removal evidence. Reject new lexical cyclic edges against prior source; keep protected domain boundary checks strict.",
+      "consequence": "Require independent review of registry updates and exceptions; existing debt does not authorize production. Run package-manager validation and record platform constraints. No package upgrade or removal in DEA-05.",
+      "status": "proposed",
+      "phase": "DEA-05",
+      "supersedes": []
     }
   ]
 }

@@ -56,7 +56,7 @@
       ],
       "deliverable": "Catalog severity, owners, expiry and remediation; reconcile Composer and npm locks",
       "acceptance": "Reject new unapproved dependency cycles and expired exceptions",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-05.json"
     },

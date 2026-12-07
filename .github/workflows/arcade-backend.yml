@@ -16,6 +16,7 @@ on:
       - 'demian/resources/views/**'
       - 'demian/tests/**'
       - 'demian/composer.*'
+      - 'demian/package*.json'
       - '.github/workflows/arcade-backend.yml'
   pull_request:
     paths:
@@ -76,11 +77,28 @@ jobs:
             fi
           fi
           php tools/architecture/context_map.php > "$RUNNER_TEMP/dea-context-map.json"
+          composer validate --no-check-publish
+          node --test tests/js/architecture/DependencyGovernance.test.js
+          node tools/architecture/dependency_governance.mjs > "$RUNNER_TEMP/dea-dependency-governance.json"
+          if [ -n "$DEA_BASE_SHA" ] && [ "$DEA_BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            php tools/architecture/cycle_gate.php "$DEA_BASE_SHA" > "$RUNNER_TEMP/dea-cycle-gate.json"
+            if git cat-file -e "$DEA_BASE_SHA:demian/docs/enterprise-architecture/dependencies/registry.json" 2>/dev/null; then
+              mkdir -p "$RUNNER_TEMP/dea-prior"
+              git show "$DEA_BASE_SHA:demian/docs/enterprise-architecture/dependencies/registry.json" > "$RUNNER_TEMP/dea-prior/dependencies.json"
+              git show "$DEA_BASE_SHA:demian/docs/enterprise-architecture/technical-debt.json" > "$RUNNER_TEMP/dea-prior/debt.json"
+              node tools/architecture/dependency_governance.mjs "$RUNNER_TEMP/dea-prior" > "$RUNNER_TEMP/dea-dependency-governance.json"
+            fi
+          else
+            php tools/architecture/cycle_gate.php > "$RUNNER_TEMP/dea-cycle-gate.json"
+          fi
       - uses: actions/upload-artifact@v4
         if: always() && matrix.database == 'sqlite'
         with:
           name: dea-context-map-${{ github.run_id }}-${{ github.job }}
-          path: ${{ runner.temp }}/dea-context-map.json
+          path: |
+            ${{ runner.temp }}/dea-context-map.json
+            ${{ runner.temp }}/dea-dependency-governance.json
+            ${{ runner.temp }}/dea-cycle-gate.json
           if-no-files-found: warn
       - name: Compile and lint Blade views
         run: |
