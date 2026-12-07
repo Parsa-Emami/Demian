@@ -101,4 +101,21 @@ final class TenantFeatureEntitlementsTest extends TestCase
         self::assertSame(0,DB::table('arcade_coupons')->count());
         self::assertSame(0,DB::table('dea_competition_reservations')->count());
     }
+
+    public function test_competition_fixture_requires_fresh_plan_permission(): void
+    {
+        [$a,$owner]=F::tenant(1);$this->fixture($a);
+        $p=Scope::platform();$t=$a->tenantId;$h=$a->host->value;
+        $s=app(DatabaseFeatureEntitlements::class);$sub=app(DatabaseSubscriptions::class);$plans=app(DatabaseCommercialPlans::class);
+        $this->deny(fn()=>\Tests\Support\Dea23Fixture::calendar($a,$owner));
+        $sub->execute($p,$t,(string)Str::uuid(),'activate',1,app(Clock::class)->now()->modify('+30 days'));
+        $calendar=\Tests\Support\Dea23Fixture::calendar($a,$owner);
+        $competitions=app(\App\Infrastructure\Tenancy\DatabaseTenantCompetitions::class);
+        self::assertSame([],$competitions->leaderboard($h,$owner,$calendar));
+        $plans->publish($p,'starter',1,'EUR',2000,'month');
+        $s->publishPolicy($p,'starter',2,self::NONE);
+        $plans->assign($p,$t,(string)Str::uuid(),'starter',2,1,2);
+        $this->deny(fn()=>$competitions->leaderboard($h,$owner,$calendar));
+        self::assertSame(1,DB::table('dea_competitions')->where('tenant_id',$t->value)->count());
+    }
 }
