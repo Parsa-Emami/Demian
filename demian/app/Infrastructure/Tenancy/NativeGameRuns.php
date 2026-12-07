@@ -17,11 +17,11 @@ final readonly class NativeGameRuns
     {
         return hash('sha256',json_encode($value,JSON_THROW_ON_ERROR));
     }
-    private function rulesDigest(): string
+    public function rulesDigest(): string
     {
         return $this->hash([$this->verifier->rules(),config('demian-arcade.weekly_content_at')]);
     }
-    private function startDigest(object $r): string
+    public function startDigest(object $r): string
     {
         return $this->hash([$r->tenant_id,$r->id,$r->membership_id,$r->competition_id,$r->request_id,(int)$r->tenant_revision,(int)$r->identity_revision,$r->rules_version,$r->rules_digest,$r->character,(int)$r->seed,(int)$r->width,$r->started_at,$r->expires_at]);
     }
@@ -42,6 +42,9 @@ final readonly class NativeGameRuns
         $calendar=$this->current($c,$competition);
         $now=$this->clock->now();$at=TenantRows::stamp($now);$rules=$this->verifier->rules();
         if ($width<420 || $width>2560 || !in_array($character,config('demian-arcade.characters',[]),true) || $at<$calendar->starts_at || $at>=$calendar->ends_at || $calendar->rules_version!==$this->verifier->versionAt($now)) throw new ContextDenied();
+        $key=['tenant_id'=>$c['tenant_id'],'competition_id'=>$competition];
+        if (DB::table('dea_competition_scores')->where($key)->exists() || DB::table('dea_competition_reservations')->where($key)->exists() || (int)$calendar->reserved_minor!==0) throw new ContextDenied();
+        if (!DB::table('dea_native_calendars')->where($key)->exists()) DB::table('dea_native_calendars')->insert($key+['claimed_at'=>$at]);
         $q=DB::table('dea_native_runs')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id']);
         $old=(clone $q)->where('request_id',$request)->lockForUpdate()->first();
         if ($old) {
