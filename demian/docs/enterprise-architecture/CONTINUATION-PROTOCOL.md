@@ -33,3 +33,5 @@ DEA-24 stacked candidate: owner settings compatibility, immutable revision histo
 DEA-25 stacked candidate on explicit owner request. Pure subscription lifecycle, scoped immutable request receipts, UTC trial/grace expiry and contention gate. DEA-23 exact-head backend run 47794298049 succeeded; DEA-24 and prior independent acceptance still pending. No plans, billing, entitlements, public subscription API or production activation.
 
 DEA-26 stacked candidate on explicit owner request: immutable commercial plan terms, explicit currency/period validation, historical tenant assignment and contention acceptance. No real billing, public catalog, financial activation or entitlement authority. DEA-25 exact-head acceptance and predecessor merge remain required.
+
+DEA-27 stacked candidate on explicit owner request. Exact version feature policy, fresh server-side decision with transaction-scoped operation, audit and default-off fixture-only enforcement. Trial/grace report-only. No public or financial activation, no cached allow grants. DEA-26 CI and prior independent acceptance required before merge.
