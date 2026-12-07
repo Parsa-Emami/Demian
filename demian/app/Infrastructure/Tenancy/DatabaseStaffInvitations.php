@@ -45,8 +45,7 @@ final readonly class DatabaseStaffInvitations
     {
         $this->guard();
         if ($role===StaffRole::OrganizationOwner) throw new ContextDenied();
-        return DB::transaction(function () use ($host,$token,$id,$staff,$role,$branch): array {
-            $actor=$this->sessions->authenticate($host,$token);
+        $guarded=function (ResolvedTenant $actor) use ($host,$token,$id,$staff,$role,$branch): array {
             $member=$this->admin->invite($host,$token,$id,$staff,$role,$branch);
             $identity=DB::table('dea_identities')->where('id',$staff->value)->where('kind','staff')->where('enabled',true)->lockForUpdate()->first();
             $mapping=DB::table('dea_verified_hosts')->where('host',$actor->host->value)->where('tenant_id',$actor->tenantId->value)->whereNull('revoked_at')->lockForUpdate()->first();
@@ -56,7 +55,9 @@ final readonly class DatabaseStaffInvitations
             DB::table('dea_staff_invitations')->insert(['tenant_id'=>$actor->tenantId->value,'membership_id'=>$id->value,'issuer_membership_id'=>$actor->membershipId->value,'issuer_revision'=>$actor->membershipRevision,'membership_revision'=>$member->revision,'tenant_revision'=>$actor->tenantRevision,'identity_revision'=>(int)$identity->revision,'branch_revision'=>$branchRow===null?null:(int)$branchRow->revision,'host'=>$actor->host->value,'host_verified_at'=>$mapping->verified_at,'secret_digest'=>$this->digest($secret),'state'=>'pending','issued_at'=>TenantRows::stamp($now),'expires_at'=>TenantRows::stamp($expires),'finished_at'=>null]);
             $this->audit($actor,'staff.invitation.issue',$id,$member->revision);
             return ['membership_id'=>$id->value,'secret'=>$secret,'expires_at'=>TenantRows::stamp($expires)];
-        },3);
+        };
+        if (config('demian-subscriptions.entitlements_fixture_enabled')===true) return app(DatabaseFeatureEntitlements::class)->protect($host,$token,\Domain\Tenancy\Subscription\FeatureEntitlement::StaffInvite,$guarded);
+        return DB::transaction(fn()=>$guarded($this->sessions->authenticate($host,$token)),3);
     }
 
     /** Count attempts outside the acceptance transaction so denials cannot roll back the window. */
