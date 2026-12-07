@@ -65,6 +65,7 @@ final readonly class DatabaseTenantProvisioning
     public function prepare(Scope $platform,ProvisioningPlan $plan): Tenant
     {
         $platform->requirePlatform();
+        LegacyHostBoundary::permitProvisioning($plan->host);
         try {
             return DB::transaction(function () use ($platform,$plan): Tenant {
                 $this->requireOwner($plan);
@@ -82,6 +83,7 @@ final readonly class DatabaseTenantProvisioning
     public function activate(Scope $platform,ProvisioningPlan $plan,ProvisioningApproval $approval): Tenant
     {
         $platform->requirePlatform();
+        LegacyHostBoundary::permitProvisioning($plan->host);
         if (!$approval->tenantId->equals($plan->tenantId) || $approval->host->value!==$plan->host->value || !hash_equals($plan->fingerprint(),$approval->planDigest)) $this->conflict();
         try {
             return DB::transaction(function () use ($platform,$plan,$approval): Tenant {
