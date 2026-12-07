@@ -55,8 +55,9 @@ if ($phase==='seed') {
     check((clone $q)->count()===5);
     // Simulate a worker reservation abandoned past retry_after. The real
     // database queue must recover it without duplicating the report.
-    $first=(clone $q)->orderBy('id')->first();
-    check((clone $q)->where('id',$first->id)->update(['attempts'=>1,'reserved_at'=>time()-120])===1);
+    // The fourth queued job is tenant B's first report (still active).
+    $reserved=(clone $q)->orderBy('id')->offset(3)->first();
+    check($reserved!==null && (clone $q)->where('id',$reserved->id)->update(['attempts'=>1,'reserved_at'=>time()-120])===1);
     exit(0);
 }
 if ($phase!=='verify') exit(2);
