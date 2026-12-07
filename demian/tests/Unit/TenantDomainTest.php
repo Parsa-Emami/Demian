@@ -60,7 +60,7 @@ final class TenantDomainTest extends TestCase
         foreach (['',' ',' padded','name ', "\x00a", "a\nb",str_repeat('a',161),"a\u{202E}b"] as $bad) {
             $this->rejects(fn()=>new OrganizationName($bad), InvalidArgumentException::class);
         }
-        self::assertSame('کافه دمیان',new OrganizationName('کافه دمیان')->value);
+        self::assertSame('کافه دمیان',(new OrganizationName('کافه دمیان'))->value);
     }
 
     public function test_state_machine_exhaustively_accepts_only_defined_edges(): void

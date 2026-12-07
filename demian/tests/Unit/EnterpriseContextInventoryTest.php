@@ -49,4 +49,17 @@ final class EnterpriseContextInventoryTest extends TestCase
         $result=ContextInventory::inspect(['app/Services/X.php'=>'<?php namespace App\Services; class X { function run() { DB::table("not_owned")->get(); } }'],['tables'=>['missing'=>['owner'=>'x','source'=>'migration']],'models'=>[]]);
         self::assertCount(2,$result['violations']);
     }
+
+    public function test_method_and_enum_case_names_do_not_create_false_class_edges(): void
+    {
+        $sources=[
+            'src/Domain/Tenancy/Tenant.php'=>'<?php namespace Domain\Tenancy; class Tenant { function scope(Scope $scope): Scope { return $scope; } }',
+            'src/Domain/Tenancy/Scope.php'=>'<?php namespace Domain\Tenancy; class Scope { static function tenant(): Scope { return new Scope(); } function kind(): ScopeKind { return ScopeKind::Tenant; } }',
+            'src/Domain/Tenancy/ScopeKind.php'=>'<?php namespace Domain\Tenancy; enum ScopeKind { case Tenant; }',
+        ];
+        $report=ContextInventory::inspect($sources,['tables'=>[],'models'=>[]]);
+        self::assertSame(['src/Domain/Tenancy/Scope.php'],$report['source_dependencies']['src/Domain/Tenancy/Tenant.php']['dependencies']);
+        self::assertSame(['src/Domain/Tenancy/ScopeKind.php'],$report['source_dependencies']['src/Domain/Tenancy/Scope.php']['dependencies']);
+        self::assertSame([],$report['source_dependencies']['src/Domain/Tenancy/ScopeKind.php']['dependencies']);
+    }
 }

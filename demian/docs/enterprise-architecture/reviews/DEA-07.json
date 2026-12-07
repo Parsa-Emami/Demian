@@ -16,6 +16,11 @@
       "id": "DEA07-R03",
       "status": "open",
       "description": "Exact-head CI and earlier phase acceptance outstanding."
+    },
+    {
+      "id": "DEA07-R04",
+      "status": "implemented_pending_ci",
+      "description": "Run 47763049109 failed PHP 8.3 parser at TenantDomainTest:63 and FIT-08/09 lexical false cyclic edges. Parenthesize new expression; exclude member/method/case/named argument tokens from short class matching, add regression fixture. Re-run strict fitness and both PHP versions."
     }
   ],
   "productionAuthorized": false

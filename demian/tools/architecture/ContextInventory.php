@@ -114,7 +114,7 @@ final class ContextInventory
                     }
                     if (preg_match('/^(App|Domain)\\\\/i',$name)) $references[$name]=true;
                 }
-                if ($kind===T_STRING && $namespace!=='') {
+                if ($kind===T_STRING && $namespace!=='' && !in_array(strtolower($prev), ['function','case','->','?->','::'], true) && $next!==':') {
                     $candidate=$aliases[$lower]??($namespace.'\\'.$value);
                     if (isset($classFiles[strtolower($candidate)]) && $classFiles[strtolower($candidate)]!==$path) $references[$candidate]=true;
                 }
