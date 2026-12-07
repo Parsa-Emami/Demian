@@ -1,0 +1,24 @@
+{
+  "phase": "DEA-24",
+  "baseline": "93923862a01c2a30f0931e1cc2f290da9d6ebdce",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 1,
+    "featureTestsAdded": 3,
+    "versionedOwnerSettings": true,
+    "previewFlagsOnly": true,
+    "rollbackAppendOnly": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "No live preview activation or financial entitlements",
+    "History starts at first observed current snapshot",
+    "Earlier phases not accepted or merged"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
