@@ -378,6 +378,15 @@
       "status": "proposed",
       "phase": "DEA-18",
       "supersedes": []
+    },
+    {
+      "id": "ADR-043",
+      "title": "Explicit role-delegated organization administration",
+      "decision": "Use an explicit deny-by-default admin permission allowlist and fresh host-bound organization admin session in each transaction. Derive tenant from session; delegate branch lifecycle and subordinate staff writes to existing scoped repositories and RBAC. Limit admin audit reads to own operational actions, dashboard to foundation counts, and protect owner settings, transfer and platform control.",
+      "consequence": "No dynamic grant editor, public dashboard route, campaigns, player records, subscription, financial data or production activation; legacy and predecessor acceptance remain outstanding.",
+      "status": "proposed",
+      "phase": "DEA-19",
+      "supersedes": []
     }
   ]
 }

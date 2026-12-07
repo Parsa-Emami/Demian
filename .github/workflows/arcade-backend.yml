@@ -96,7 +96,7 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: array
           SESSION_DRIVER: array
-      - name: DEA-18 two-tenant owner dashboard Chromium fixture
+      - name: DEA-18 and DEA-19 two-tenant dashboard Chromium fixtures
         if: matrix.database == 'sqlite'
         run: |
           npm ci
@@ -108,7 +108,9 @@ jobs:
         if: always() && matrix.database == 'sqlite'
         with:
           name: dea18-browser-${{ github.run_id }}
-          path: demian/docs/acceptance-lab/dea18-browser.json
+          path: |
+            demian/docs/acceptance-lab/dea18-browser.json
+            demian/docs/acceptance-lab/dea19-browser.json
           if-no-files-found: warn
       - name: Mobile-11 MySQL disposable backup/restore integrity drill
         if: matrix.database == 'mysql'

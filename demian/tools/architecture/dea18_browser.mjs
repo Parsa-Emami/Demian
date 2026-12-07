@@ -44,7 +44,7 @@ try {
     proxy=createServer((incoming,outgoing)=>{
         let url;
         try {url=new URL(incoming.url);} catch {outgoing.writeHead(400).end();return;}
-        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || url.pathname!=='/_dea18-fixture/dashboard') {outgoing.writeHead(403).end();return;}
+        if (url.protocol!=='http:' || !hosts.has(url.hostname) || url.port || url.username || url.password || incoming.method!=='GET' || !['/_dea18-fixture/dashboard','/_dea19-fixture/dashboard'].includes(url.pathname)) {outgoing.writeHead(403).end();return;}
         const headers={...incoming.headers,host:url.hostname};
         delete headers['proxy-authorization'];delete headers['proxy-connection'];
         const upstream=request({hostname:'127.0.0.1',port,path:url.pathname+url.search,method:'GET',headers},response=>{
@@ -57,9 +57,9 @@ try {
     browser=await chromium.launch({headless:true,proxy:{server:'http://127.0.0.1:'+proxyPort},args:['--disable-features=HttpsUpgrades']});
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
     const page=await context.newPage();
-    async function visit(label,host,token,expected,query='') {
+    async function visit(label,host,token,expected,query='',path='/_dea18-fixture/dashboard') {
         await page.setExtraHTTPHeaders(token?{Authorization:'Bearer '+token}:{});
-        const response=await page.goto('http://'+host+'/_dea18-fixture/dashboard'+query,{waitUntil:'domcontentloaded',timeout:15000});
+        const response=await page.goto('http://'+host+path+query,{waitUntil:'domcontentloaded',timeout:15000});
         assert.equal(response.status(),expected,label);
         const headers=response.headers();
         assert.ok(headers['cache-control']?.includes('no-store'),label+' cache');
@@ -82,10 +82,29 @@ try {
     await visit('missing-bearer',a.host,null,403);
     await visit('no-cache-after-denial',a.host,a.token,200);
     assert.equal(await page.locator('h1').innerText(),a.name);
+    const ownerChecks=checks.splice(0);
+    const adminPath='/_dea19-fixture/dashboard';
+    const adminVisit=(label,host,token,expected,query='')=>visit(label,host,token,expected,query,adminPath);
+    await adminVisit('admin-A',a.host,a.admin,200);
+    assert.equal(await page.locator('h1').innerText(),a.name);
+    assert.equal(await page.locator('img').count(),0);
+    assert.ok(!(await page.content()).includes(a.admin));
+    await adminVisit('admin-B',b.host,b.admin,200);
+    assert.equal(await page.locator('h1').innerText(),b.name);
+    await adminVisit('foreign-admin',a.host,b.admin,403);
+    await adminVisit('owner-not-admin',a.host,a.token,403);
+    await adminVisit('foreign-selector',a.host,a.admin,403,'?tenant_id='+b.tenant);
+    await adminVisit('missing-token',a.host,null,403);
+    await adminVisit('admin-A-after-denial',a.host,a.admin,200);
+    assert.equal(await page.locator('h1').innerText(),a.name);
+    const adminChecks=checks.splice(0);
+    checks.push(...ownerChecks);
     await context.close();
     mkdirSync('docs/acceptance-lab',{recursive:true});
     writeFileSync('docs/acceptance-lab/dea18-browser.json',JSON.stringify({schema:1,phase:'DEA-18',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium emulated mobile viewport, loopback HTTP proxy to actual Laravel fixture controller, disposable SQLite',checks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
+    writeFileSync('docs/acceptance-lab/dea19-browser.json',JSON.stringify({schema:1,phase:'DEA-19',sourceSha:process.env.GITHUB_SHA,status:'passed',environment:'Chromium emulated mobile, disposable SQLite and loopback Laravel fixture',checks:adminChecks,productionAuthorized:false,physicalDeviceVerified:false},null,2)+'\n');
     console.log('DEA-18 browser fixture: '+checks.length+' access checks passed.');
+    console.log('DEA-19 browser fixture: '+adminChecks.length+' access checks passed.');
 } finally {
     if (browser) await browser.close();
     await close(proxy);
