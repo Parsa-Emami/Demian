@@ -257,4 +257,26 @@ final readonly class NativeSettlement
             return array_map(fn($v)=>['rank'=>$v['rank'],'score'=>$v['score']],$this->ranking($c,false)['rank']);
         });
     }
+
+    /** Internal authenticated player transaction, no owner-only identifiers in response. */
+    public function playerRanking(array $context,string $competition): array
+    {
+        $this->gate();$this->uuid($competition);
+        if (DB::transactionLevel()<1) throw new ContextDenied();
+        $c=$this->calendar($context['tenant_id'],$competition,$context['tenant_revision']);
+        if ($c->state==='sealed') {
+            $s=DB::table('dea_native_seals')->where(['tenant_id'=>$c->tenant_id,'competition_id'=>$c->id])->first();
+            if (!$s) throw new ContextDenied();
+            $this->checkSeal($c,$s);
+            $rank=json_decode($s->rank_snapshot,true,16,JSON_THROW_ON_ERROR);
+        } elseif ($c->state==='open') $rank=$this->ranking($c,false)['rank'];
+        else throw new ContextDenied();
+        $top=[];$mine=null;
+        foreach ($rank as $row) {
+            $entry=['rank'=>$row['rank'],'score'=>$row['score']];
+            $top[]=$entry;
+            if ($row['membership_id']===$context['membership_id']) $mine=$entry;
+        }
+        return ['state'=>$c->state,'top'=>$top,'mine'=>$mine];
+    }
 }
