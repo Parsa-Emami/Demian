@@ -91,7 +91,7 @@ final readonly class DatabaseCommercialPlans
     private function assignment(object $row): array
     {
         $terms=$this->terms($row->code,(int)$row->version);
-        if (!hash_equals($row->terms_digest,$terms['terms_digest'])) throw new ContextDenied();
+        if ((int)$row->revision<1 || (int)$row->subscription_revision<1 || $row->assigned_at<$terms['published_at'] || !hash_equals($row->terms_digest,$terms['terms_digest']) || !hash_equals($row->request_digest,$this->digest([$row->tenant_id,$row->request_id,$row->code,(int)$row->version,(int)$row->revision-1,(int)$row->subscription_revision]))) throw new ContextDenied();
         return ['tenant_id'=>$row->tenant_id,'revision'=>(int)$row->revision,'subscription_revision'=>(int)$row->subscription_revision,'request_id'=>$row->request_id,'assigned_at'=>$row->assigned_at,'terms'=>$terms];
     }
 
@@ -112,7 +112,8 @@ final readonly class DatabaseCommercialPlans
                 return $this->assignment($receipt);
             }
             $at=TenantRows::stamp($this->clock->now());
-            if ((int)$sub->revision!==$subscriptionRevision || !in_array($sub->state,['trial','active'],true) || $at<$sub->changed_at || $at>=($sub->state==='trial'?$sub->trial_ends_at:$sub->period_ends_at)) throw new ContextDenied();
+            $expiry=$sub->state==='trial'?$sub->trial_ends_at:$sub->period_ends_at;
+            if ((int)$sub->revision!==$subscriptionRevision || !in_array($sub->state,['trial','active'],true) || !is_string($expiry) || TenantRows::parseTimestamp($expiry)<=$this->clock->now() || $at<$sub->changed_at) throw new ContextDenied();
             $last=(clone $q)->orderByDesc('revision')->lockForUpdate()->first();
             if (($last?(int)$last->revision:0)!==$expected || ($last && $at<$last->assigned_at)) throw new ContextDenied();
             if ($last) $this->assignment($last);
