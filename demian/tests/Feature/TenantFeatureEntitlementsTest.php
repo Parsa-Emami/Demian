@@ -59,7 +59,12 @@ final class TenantFeatureEntitlementsTest extends TestCase
         $this->get($url.'?tenant_id='.$b->tenantId->value,$headers($oa))->assertForbidden();
         $this->get($url.'?feature=competition.manage',$headers($oa))->assertForbidden();
         $this->deny(fn()=>$s->publishPolicy($p,'starter',1,self::NONE));
-        $this->deny(fn()=>$s->publishPolicy(Scope::tenant($a->tenantId),'starter',1,self::ALL));
+        try {
+            $s->publishPolicy(Scope::tenant($a->tenantId),'starter',1,self::ALL);
+            self::fail('Tenant scope published platform policy.');
+        } catch (\DomainException $e) {
+            self::assertSame('Tenant scope cannot perform platform operation.',$e->getMessage());
+        }
         $this->deny(fn()=>$s->protect($h,$oa,Feature::CompetitionManage,fn()=>self::fail('Trial mutation executed.')));
         $plans=app(DatabaseCommercialPlans::class);
         $plans->publish($p,'starter',1,'EUR',2000,'month');
