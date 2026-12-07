@@ -1,0 +1,28 @@
+{
+  "phase": "DEA-25",
+  "baseline": "9fa2b0f9f9e00846882376dc4d8a6ec69d0132c5",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 2,
+    "unitTestsAdded": 2,
+    "featureTestsAdded": 2,
+    "contentionGate": true,
+    "trialDays": 14,
+    "graceDays": 7,
+    "fixtureOnly": true,
+    "commercialPolicyApproved": false,
+    "financialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "No live billing, plans or entitlements",
+    "Trusted fixture commands only; no public API or scheduled operational reconciliation",
+    "Predecessor acceptance and main merge pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
