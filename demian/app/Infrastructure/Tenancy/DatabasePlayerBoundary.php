@@ -270,7 +270,7 @@ final readonly class DatabasePlayerBoundary
         $this->uuid($competition);$this->uuid($run);
         return $this->authorized($host,$session,function(array $c) use ($competition,$run): array {
             $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->lockForUpdate()->first();
-            if (!$calendar || $calendar->state!=='open') throw new ContextDenied();
+            if (!$calendar || $calendar->state!=='open' || DB::table('dea_native_calendars')->where(['tenant_id'=>$c['tenant_id'],'competition_id'=>$competition])->exists()) throw new ContextDenied();
             $link=DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->lockForUpdate()->first();
             if (!$link || !preg_match('/\A[0-9a-f]{64}\z/D',$link->evidence_digest)) throw new ContextDenied();
             $r=DB::table('arcade_runs')->where('id',$run)->where('player_id',$link->legacy_player_id)->where('status','verified')->lockForUpdate()->first();
@@ -295,7 +295,7 @@ final readonly class DatabasePlayerBoundary
         $this->uuid($competition);
         return $this->authorized($host,$session,function(array $c) use ($competition): array {
             $calendar=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->lockForUpdate()->first();
-            if (!$calendar || $calendar->state!=='open') throw new ContextDenied();
+            if (!$calendar || $calendar->state!=='open' || DB::table('dea_native_calendars')->where(['tenant_id'=>$c['tenant_id'],'competition_id'=>$competition])->exists()) throw new ContextDenied();
             $rows=DB::table('dea_competition_scores as s')->join('dea_player_memberships as m',function($j){$j->on('m.tenant_id','=','s.tenant_id')->on('m.id','=','s.membership_id');})
                 ->join('dea_identities as i','i.id','=','m.identity_id')->leftJoin('dea_competition_player_links as l',function($j){$j->on('l.tenant_id','=','s.tenant_id')->on('l.membership_id','=','s.membership_id');})
                 ->leftJoin('arcade_runs as r','r.id','=','s.run_id')->leftJoin('arcade_replays as replay','replay.run_id','=','s.run_id')->where('s.tenant_id',$c['tenant_id'])->where('s.competition_id',$competition)
