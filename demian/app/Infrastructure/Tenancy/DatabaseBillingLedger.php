@@ -114,12 +114,20 @@ final readonly class DatabaseBillingLedger
         return $this->checked((object)$row);
     }
 
+    private function verifyRatedSource(TenantId $tenant,array $journal): void
+    {
+        $expected=$this->source($tenant,$journal['source_event_id']);
+        foreach ($expected as $key=>$value) if ($journal[$key]!==$value) throw new ContextDenied();
+    }
+
     private function replay(TenantId $tenant,string $request,string $fingerprint): ?array
     {
         $old=DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('request_id',$request)->first();
         if (!$old) return null;
         if (!hash_equals($old->request_digest,$fingerprint)) throw new ContextDenied();
-        return $this->checked($old);
+        $record=$this->checked($old);
+        $this->verifyRatedSource($tenant,$record);
+        return $record;
     }
 
     public function postUsage(Scope $platform,TenantId $tenant,string $request,string $event): array
@@ -145,7 +153,7 @@ final readonly class DatabaseBillingLedger
             if ($old) return $old;
             $j=DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('id',$original)->first();
             if (!$j || $j->kind!=='usage_charge' || TenantRows::parseTimestamp($j->posted_at)>$this->clock->now() || DB::table('dea_ledger_journals')->where('tenant_id',$tenant->value)->where('reverses_id',$original)->exists()) throw new ContextDenied();
-            $this->checked($j);
+            $this->verifyRatedSource($tenant,$this->checked($j));
             $terms=['currency'=>$j->currency,'amount_minor'=>(int)$j->amount_minor,'rating_digest'=>$j->rating_digest,'source_digest'=>$j->source_digest];
             return $this->write($tenant,$request,'reversal',$j->source_event_id,$original,$terms,$fingerprint);
         },3);
