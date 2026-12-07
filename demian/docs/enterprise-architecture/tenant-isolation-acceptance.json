@@ -75,9 +75,9 @@
     {
       "id": "ISO-12",
       "surface": "Tenant-aware legacy QR/reward/leaderboard and player authentication surfaces",
-      "evidence": "LegacyHostBoundary + RequireLegacyOrigin + LegacyHostBoundaryTest; explicit enabled legacy-only ingress, not tenant-aware implementations of public QR/reward/leaderboard/player auth",
+      "evidence": "LegacyHostBoundary + RequireLegacyOrigin + LegacyHostBoundaryTest; explicit enabled legacy-only ingress, not tenant-aware implementations of public QR/reward/leaderboard/player auth; DatabasePlayerBoundary + PlayerBoundaryController + PlayerBoundaryTest + ci_closure02_contention.sh; fixture-only enrollment, QR and read projections.",
       "status": "NOT_IMPLEMENTED",
-      "candidateStatus": "CONTAINMENT_IMPLEMENTED_PENDING_CI; FULL_SURFACE_NOT_IMPLEMENTED"
+      "candidateStatus": "ISOLATED_PLAYER_SURFACES_IMPLEMENTED_PENDING_CI; LEGACY_CUTOVER_NOT_IMPLEMENTED"
     },
     {
       "id": "ISO-13",
