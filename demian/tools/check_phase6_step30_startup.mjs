@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
@@ -9,6 +10,9 @@ const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step30');
 mkdirSync(output, { recursive: true });
 const manifest = JSON.parse(readFileSync(resolve(root, 'build/manifest.json'), 'utf8'));
+const expectedIds = offlineGameIds(manifest);
+assert.deepEqual(expectedIds.filter(id=>id!=='boss-arena'),GAME_CATALOG.filter(g=>g.available).map(g=>g.id));
+if (['0','1'].includes(process.env.VITE_DEMIAN_COMBAT_PREVIEW)) assert.equal(expectedIds.includes('boss-arena'),process.env.VITE_DEMIAN_COMBAT_PREVIEW==='1');
 const entry = manifest['resources/js/app.js'];
 if (!entry?.file) throw Error('Run npm run build:static before performance QA');
 const compressedJsBytes = gzipSync(readFileSync(resolve(root, 'build', entry.file))).byteLength;
@@ -75,14 +79,14 @@ try {
             await wait(page, () => window.demianGameApplication?.sessionState === 'menu'
                 && document.querySelector('[data-screen="game-selection"]')?.hidden === false, 20000);
             const readyMs = Date.now() - started;
-            assert.equal(await page.locator('[data-game-card]').count(), GAME_CATALOG.length);
+            assert.deepEqual((await page.locator('[data-game-card]').evaluateAll(nodes=>nodes.map(node=>node.dataset.gameCard))).sort(),[...expectedIds].sort());
             assert.equal(await page.evaluate(() =>
                 document.querySelector('[data-character-manager]').dataset.pendingMenuAction ?? null), null);
             assert.equal(await page.evaluate(() =>
                 document.querySelector('[data-character-manager]').dataset.instantMenu ?? null), null);
             assert.equal(await page.locator('[data-instant-menu-status]').count(), 0);
             report.prepaint = { visibleMs, deferredScriptMs: 2400, earlyClickReplayed: true,
-                menuVisibleBeforeEngine: true, sixCards: true, fullHydrationMs: readyMs };
+                menuVisibleBeforeEngine: true, gameCards: expectedIds.length, fullHydrationMs: readyMs };
             assert.deepEqual(report.errors, []);
         } finally { await context.close(); }
     }
@@ -112,7 +116,7 @@ try {
             report.firstReadyMs = bootMs;
             await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
             await wait(page, () => !document.querySelector('[data-screen="game-selection"]')?.hidden);
-            for (const game of ['coffee-crash', ...GAME_CATALOG.map(game => game.id).filter(id => id !== 'coffee-crash')]) {
+            for (const game of ['coffee-crash', ...expectedIds.filter(id => id !== 'coffee-crash')]) {
                 const start = Date.now();
                 const previousSequence = await page.evaluate(() => window.demianGameApplication.firstPlayableFrame.sequence);
                 await page.locator(`[data-game-card="${game}"] [data-game-launch]`).tap();

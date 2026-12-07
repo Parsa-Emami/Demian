@@ -2,13 +2,13 @@
  * PR07: exact-commit, fail-closed synthesis of EXISTING real browser CI labs.
  * These are software browser measurements, not real Android/iPhone evidence.
  */
-import { GAME_IDS, REQUIRED_ARTIFACTS } from './step31_quality_policy.mjs';
+import { GAME_IDS, REQUIRED_ARTIFACTS, expectedReleaseGames } from './step31_quality_policy.mjs';
 
 const SHA = /^[a-f0-9]{40}$/;
-const sameGames = (values, key) =>
-    Array.isArray(values) && values.length === GAME_IDS.length
-    && new Set(values.map(row => typeof row === 'string' ? row : row?.[key])).size === GAME_IDS.length
-    && GAME_IDS.every(id => values.some(row => (typeof row === 'string' ? row : row?.[key]) === id));
+const sameGames = (values, key, ids = GAME_IDS) =>
+    Array.isArray(values) && values.length === ids.length
+    && new Set(values.map(row => typeof row === 'string' ? row : row?.[key])).size === ids.length
+    && ids.every(id => values.some(row => (typeof row === 'string' ? row : row?.[key]) === id));
 const object = x => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
 const passed = x => object(x) && x.status === 'passed' && (!Array.isArray(x.errors) || x.errors.length === 0);
 const noHardwareClaim = x => x === false;
@@ -21,11 +21,15 @@ export const PR07_LAB_INPUTS = Object.freeze([
     ['integrity','docs/phase08-mobile/qa/phase08-pwa-integrity-recovery.json'],
 ]);
 
-export function evaluatePr07Lab(input, { headSha } = {}) {
+export function evaluatePr07Lab(input, { headSha, preview = false } = {}) {
     const failures = [];
+    const releaseIds = expectedReleaseGames(preview === true);
+    if (typeof preview !== 'boolean') failures.push('invalid_preview_configuration');
     if (!SHA.test(headSha ?? '')) failures.push('invalid_source_sha');
     const { step31, soak, device, touch, offline, integrity } = input ?? {};
     if (!object(step31) || step31.schema !== 1 || step31.step !== 31
+        || !sameGames(step31.testedGameIds, 'id', releaseIds)
+        || !sameGames(step31.laboratoryBaseGameIds, 'id')
         || step31.commitSha !== headSha || !passed(step31)
         || step31.productionRelease?.ready !== false
         || step31.productionRelease?.status !== 'blocked-pending-external-verification'
@@ -61,7 +65,7 @@ export function evaluatePr07Lab(input, { headSha } = {}) {
         failures.push('touch_multitouch_rotation_regression_missing');
     }
     if (!passed(offline) || !noHardwareClaim(offline?.physicalDeviceVerified)
-        || !sameGames(offline?.playableOfflineModes, 'id')
+        || !sameGames(offline?.playableOfflineModes, 'id', releaseIds)
         || offline.offlineGameplay !== 'passed'
         || offline.offlineFallbackAfterDelete !== 'passed') {
         failures.push('offline_full_catalog_and_cache_cleanup_missing');
@@ -75,7 +79,8 @@ export function evaluatePr07Lab(input, { headSha } = {}) {
         schema: 1, phase: 'PR07', kind: 'lab-only-browser-quality',
         releaseSha: SHA.test(headSha ?? '') ? headSha : null,
         status: failures.length ? 'failed' : 'passed',
-        catalog: [...GAME_IDS],
+        catalog: [...releaseIds],
+        laboratoryBaseCatalog: [...GAME_IDS],
         evidenceFiles: PR07_LAB_INPUTS.map(([id, path]) => ({id, path,
             status: failures.length === 0 ? 'validated' : 'review-required'})),
         browserProfiles: viewports.map(([width,height]) => ({width,height,physical:false})),
@@ -99,12 +104,13 @@ export function evaluatePr07Lab(input, { headSha } = {}) {
     };
 }
 
-export function verifyPr07LabReport(report, {headSha, buildResult, backendResult}={}) {
-    if (!object(report) || report.schema !== 1 || report.phase !== 'PR07'
+export function verifyPr07LabReport(report, {headSha, buildResult, backendResult, preview=false}={}) {
+    const releaseIds=expectedReleaseGames(preview === true);
+    if (typeof preview !== 'boolean' || !object(report) || report.schema !== 1 || report.phase !== 'PR07'
         || !SHA.test(headSha ?? '') || report.releaseSha !== headSha
         || report.status !== 'passed' || report.failures?.length !== 0
-        || report.catalog?.length !== GAME_IDS.length
-        || !GAME_IDS.every(x=>report.catalog.includes(x))
+        || !sameGames(report.catalog, 'id', releaseIds)
+        || !sameGames(report.laboratoryBaseCatalog, 'id')
         || report.evidenceFiles?.length !== PR07_LAB_INPUTS.length
         || report.evidenceFiles.some(x=>x.status !== 'validated')
         || report.browserProfiles?.length !== 4

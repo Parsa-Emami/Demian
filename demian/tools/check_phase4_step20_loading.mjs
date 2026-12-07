@@ -8,13 +8,19 @@
  */
 import assert from 'node:assert/strict';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 import { gameExperience } from '../resources/js/game/design/GameExperience.js';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = resolve(import.meta.dirname, '../_site');
+const manifest = JSON.parse(readFileSync(resolve(root,'build/manifest.json'),'utf8'));
+const expectedIds = offlineGameIds(manifest);
+const expectedBase = GAME_CATALOG.filter(g=>g.available).map(g=>g.id);
+assert.deepEqual(expectedIds.filter(id=>id!=='boss-arena'),expectedBase);
+if (['0','1'].includes(process.env.VITE_DEMIAN_COMBAT_PREVIEW)) assert.equal(expectedIds.includes('boss-arena'),process.env.VITE_DEMIAN_COMBAT_PREVIEW==='1');
 const output = resolve(import.meta.dirname, '../docs/phase4-step20');
 if (!existsSync(resolve(root, 'index.html'))) throw Error('Build the static release first');
 mkdirSync(output, { recursive: true });
@@ -76,7 +82,7 @@ try {
     assert.equal(await page.evaluate(() => window.demianGameApplication?.activeGameId), null,
         'A full Open World instance must not be created as a menu backdrop.');
 
-    const games = ['coffee-crash', ...GAME_CATALOG.map(game => game.id).filter(id => id !== 'coffee-crash')];
+    const games = ['coffee-crash', ...expectedIds.filter(id => id !== 'coffee-crash')];
     // The image loader's optional café preview takes up to 12s on failure.
     // Delay it in the first game to verify gameplay does not await that art.
     await page.route(/\/assets\/environments\/demian-fbx\/polished-v1\/preview\.webp/, async route => {
@@ -104,21 +110,24 @@ try {
     // navigation, game catalog, focus trapping and nested pause/settings.
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
     await page.locator('[data-screen="game-selection"]').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('[data-game-card]').count(), GAME_CATALOG.length,
+    assert.equal(await page.locator('[data-game-card]').count(), expectedIds.length,
         'The shared game selection must present the full current catalog.');
     assert.match(await page.locator('[data-game-library-count]').innerText(),
-        new RegExp(new Intl.NumberFormat('fa-IR').format(GAME_CATALOG.length)),
+        new RegExp(new Intl.NumberFormat('fa-IR').format(expectedIds.length)),
         'The visible game count must reflect the catalog, not stale placeholder copy.');
     // Phase 1: authored onboarding is discoverable and keyboard-operable for
     // all seven games without launching ranked sessions or loading extra art.
-    assert.equal(await page.locator('[data-game-design-guide]').count(), GAME_CATALOG.length);
+    assert.equal(await page.locator('[data-game-design-guide]').count(), expectedIds.length);
     assert.equal(await page.locator('[data-game-design-guide] .game-card__learning-steps li').count(),
-        GAME_CATALOG.length * 3);
-    for (const game of GAME_CATALOG) {
-        const guide = page.locator(`[data-game-design-guide="${game.id}"]`);
+        expectedIds.length * 3);
+    const guideIds=await page.locator('[data-game-design-guide]').evaluateAll(nodes=>nodes.map(node=>node.dataset.gameDesignGuide));
+    assert.deepEqual([...guideIds].sort(),[...expectedIds].sort());
+    for (const id of expectedIds) {
+        const guide = page.locator(`[data-game-design-guide="${id}"]`);
         const goalText = await guide.locator('.game-card__goal').evaluate(node => node.textContent ?? '');
-        assert.ok(goalText.includes(gameExperience(game.id).goalFa),
-            `Game ${game.id}: goal text mismatched DOM: ${JSON.stringify(goalText)}`);
+        const expectedGoal = id==='boss-arena' ? 'نگهبان کوکی را در سه مرحله از کار بینداز.' : gameExperience(id).goalFa;
+        assert.ok(goalText.includes(expectedGoal),
+            `Game ${id}: goal text mismatched DOM: ${JSON.stringify(goalText)}`);
     }
     const guideToggle = page.locator('[data-game-design-guide="coffee-crash"] summary');
     await guideToggle.focus();
@@ -188,7 +197,7 @@ try {
     await wait(page, () => window.demianGameApplication?.sessionState === 'playing', 10000);
     await page.evaluate(() => window.demianGameApplication.showMenu());
     await wait(page, () => window.demianGameApplication?.sessionState === 'menu');
-    report.ux = { gameCards: GAME_CATALOG.length, phase1Guides: GAME_CATALOG.length,
+    report.ux = { gameCards: expectedIds.length, phase1Guides: expectedIds.length,
         keyboardTrap: true, focusReturn: true, nestedPauseSettings: true };
 
     assert.deepEqual(report.errors, [], 'No uncaught errors in full boot/game/menu cycle.');

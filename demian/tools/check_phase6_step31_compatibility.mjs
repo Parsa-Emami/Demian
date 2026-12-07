@@ -4,12 +4,16 @@
  * Android/iOS devices, thermal soak or production CDN latency.
  */
 import assert from 'node:assert/strict';
-import { createReadStream, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 import { GAME_IDS } from './qa/step31_quality_policy.mjs';
 
 const root = resolve(import.meta.dirname, '../_site');
+const expectedIds=offlineGameIds(JSON.parse(readFileSync(resolve(root,'build/manifest.json'),'utf8')));
+assert.deepEqual(expectedIds.filter(id=>id!=='boss-arena'),GAME_IDS);
+if (['0','1'].includes(process.env.VITE_DEMIAN_COMBAT_PREVIEW)) assert.equal(expectedIds.includes('boss-arena'),process.env.VITE_DEMIAN_COMBAT_PREVIEW==='1');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 mkdirSync(output, { recursive: true });
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
@@ -130,9 +134,9 @@ try {
             await first.focus();
             await page.keyboard.press('Enter');
             await page.locator('[data-screen="game-selection"]').waitFor({ state: 'visible' });
-            assert.equal(await page.locator('[data-game-card]').count(), GAME_IDS.length);
+            assert.deepEqual((await page.locator('[data-game-card]').evaluateAll(nodes=>nodes.map(node=>node.dataset.gameCard))).sort(),[...expectedIds].sort());
             browserReport.keyboardAccessible = true;
-            for (const game of GAME_IDS) {
+            for (const game of expectedIds) {
                 const beginning = Date.now();
                 await launchFromLibrary(page, engine, game);
                 const elapsedMs = Date.now() - beginning;

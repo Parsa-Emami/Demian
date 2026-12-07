@@ -44,12 +44,18 @@ export function nearestRank(values, fraction) {
     return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)];
 }
 
-const exactGames = games => Array.isArray(games)
-    && games.length === GAME_IDS.length
-    && GAME_IDS.every(id => games.some(row => (row.game ?? row.gameId) === id));
+const exactGames = (games, ids=GAME_IDS) => Array.isArray(games)
+    && games.length === ids.length
+    && ids.every(id => games.some(row => (row.game ?? row.gameId) === id));
 
-export function evaluateStep31Evidence(records, { commitSha = null } = {}) {
+export const expectedReleaseGames = preview => preview ? [...GAME_IDS,'boss-arena'] : [...GAME_IDS];
+const validReleaseGames = ids => Array.isArray(ids)
+    && [expectedReleaseGames(false),expectedReleaseGames(true)].some(expected => expected.length===ids.length && expected.every(id=>ids.includes(id)));
+
+export function evaluateStep31Evidence(records, { commitSha = null, expectedGameIds = GAME_IDS } = {}) {
     const failures = [], checked = [];
+    const releaseIds=validReleaseGames(expectedGameIds)?expectedGameIds:GAME_IDS;
+    if (!validReleaseGames(expectedGameIds)) failures.push('Invalid expected release catalog.');
     for (const item of REQUIRED_ARTIFACTS) {
         const report = records?.[item.id];
         if (!report || typeof report !== 'object' || report.status !== 'passed'
@@ -68,7 +74,7 @@ export function evaluateStep31Evidence(records, { commitSha = null } = {}) {
         failures.push('Cold-start evidence must explicitly identify emulation and non-physical limits.');
     }
     if (!Number.isFinite(boot) || boot < 0 || boot >= 5000) failures.push('4G cold menu does not meet <5s lab budget.');
-    if (!exactGames(games)) failures.push('Distinct playable timings for the full catalog are required.');
+    if (!exactGames(games,releaseIds)) failures.push('Distinct playable timings for the full catalog are required.');
     else if (games.some(row => !Number.isFinite(row.firstPlayMs)
         || row.firstPlayMs < 0 || row.firstPlayMs >= 7000)) {
         failures.push('At least one first-play time violates <7s lab budget.');
@@ -81,7 +87,7 @@ export function evaluateStep31Evidence(records, { commitSha = null } = {}) {
     if (compatibility?.physicalDeviceVerified !== false || compatibility?.emulatedDevices !== true
         || !Array.isArray(compatibility?.browsers)
         || !['chromium', 'firefox', 'webkit'].every(engine => compatibility.browsers.some(row =>
-            row.engine === engine && row.status === 'passed' && exactGames(row.games)))) {
+            row.engine === engine && row.status === 'passed' && exactGames(row.games,releaseIds)))) {
         failures.push('Three-engine full-catalog browser acceptance is missing or incomplete.');
     }
     const profiles = ['mid-tier-laboratory', 'low-tier-laboratory'];
@@ -100,11 +106,13 @@ export function evaluateStep31Evidence(records, { commitSha = null } = {}) {
         ? commitSha : null;
     return {
         schema: 1, step: 31,
+        testedGameIds: [...releaseIds],
+        laboratoryBaseGameIds: [...GAME_IDS],
         commitSha: validatedSha,
         status: failures.length === 0 ? 'passed' : 'failed',
         metrics: {
             labColdMenuMs: Number.isFinite(boot) ? boot : null,
-            labFirstGameP95Ms: exactGames(games)
+            labFirstGameP95Ms: exactGames(games,releaseIds)
                 ? nearestRank(games.map(row => row.firstPlayMs), 0.95) : null,
             labInitialJsGzipBytes: Number.isFinite(transferred) ? transferred : null,
             basis: 'Chromium emulated cold 4G only; not production field data',
@@ -126,7 +134,7 @@ export function evaluateStep31Evidence(records, { commitSha = null } = {}) {
  * correctly BLOCKED.
  */
 export function verifyCompositeStep31Gate(report, {
-    headSha, backendResult, buildResult,
+    headSha, backendResult, buildResult, expectedGameIds=GAME_IDS,
 } = {}) {
     if (!report || report.schema !== 1 || report.step !== 31 || report.status !== 'passed'
         || report.productionRelease?.ready !== false
@@ -134,6 +142,8 @@ export function verifyCompositeStep31Gate(report, {
         || !Array.isArray(report.productionRelease?.outstanding)
         || report.productionRelease.outstanding.length !== EXTERNAL_RELEASE_GATES.length
         || !headSha || !/^[a-f0-9]{40}$/i.test(headSha)
+        || !validReleaseGames(expectedGameIds)
+        || !Array.isArray(report.testedGameIds) || report.testedGameIds.length!==expectedGameIds.length || !expectedGameIds.every(id=>report.testedGameIds.includes(id))
         || report.commitSha !== headSha
         || backendResult !== 'success' || buildResult !== 'success'
         || report.failures?.length !== 0
