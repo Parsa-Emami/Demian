@@ -202,6 +202,14 @@ final readonly class DatabasePlayerBoundary
             return app(NativeGameRuns::class)->start($c,$competition,$request,$character,$width);
         });
     }
+    public function nativeCoupons(string $host,#[SensitiveParameter] string $session): array
+    {
+        $this->nativeGate();
+        return $this->authorized($host,$session,function(array $c): array {
+            $this->requireNative($c);
+            return app(NativeSettlement::class)->ownCoupons($c);
+        });
+    }
     public function nativeComplete(string $host,#[SensitiveParameter] string $session,string $run,int $ticks,array $transitions): array
     {
         $this->nativeGate();$this->uuid($run);
