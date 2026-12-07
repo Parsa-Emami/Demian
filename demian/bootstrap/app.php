@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Support\Facades\Route::match(['GET','POST'],'/_dea-closure02/player/{operation}',\App\Http\Tenancy\PlayerBoundaryController::class)
                 ->whereIn('operation',['exchange','revoke','rewards','check-in','leaderboard','submit-run']);
             \Illuminate\Support\Facades\Route::post('/_dea-closure02b/player/{operation}',\App\Http\Tenancy\NativePlayerController::class)
-                ->whereIn('operation',['profile','start','complete','recovery-code','recover']);
+                ->whereIn('operation',['profile','start','complete','recovery-code','recover','coupons']);
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
