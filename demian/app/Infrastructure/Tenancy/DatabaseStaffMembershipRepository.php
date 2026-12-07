@@ -72,6 +72,8 @@ final class DatabaseStaffMembershipRepository implements StaffMembershipReposito
                 if (!$usable) throw new TenantConcurrencyConflict('Cannot remove last active owner.');
             }
             if ($query->where('revision',$expectedRevision)->update(['state'=>$s->state->value,'revision'=>$s->revision,'changed_at'=>TenantRows::stamp($s->changedAt)])!==1) throw new TenantConcurrencyConflict('Concurrent membership write.');
+            // Invalidate only the changed membership, preserving other roles and tenants.
+            DB::table('dea_staff_sessions')->where('tenant_id',$s->tenantId->value)->where('membership_id',$s->id->value)->where('staff_id',$s->staffId->value)->whereNull('revoked_at')->update(['revoked_at'=>TenantRows::stamp($s->changedAt)]);
         });
     }
 }
