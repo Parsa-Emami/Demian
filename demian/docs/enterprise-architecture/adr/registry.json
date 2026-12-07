@@ -423,6 +423,15 @@
       "status": "proposed",
       "phase": "DEA-23",
       "supersedes": []
+    },
+    {
+      "id": "ADR-048",
+      "title": "Versioned organization configuration and non-authorizing preview flags",
+      "decision": "Keep owner settings projection and append-only typed revision snapshots under one locked tenant transaction. Preserve legacy update contract; restore historical values as a new revision. Preview flags default off and require global fixture enablement.",
+      "consequence": "No financial, entitlement or public activation controls; history starts at first observed snapshot, not inferred historical values. Independent acceptance and exact-head CI required.",
+      "status": "proposed",
+      "phase": "DEA-24",
+      "supersedes": []
     }
   ]
 }
