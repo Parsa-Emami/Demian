@@ -393,6 +393,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_entitlement_decisions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_identities": {
       "owner": "tenancy",
       "scope": "platform-control",
@@ -426,6 +431,11 @@
     "dea_owner_transfers": {
       "owner": "tenancy",
       "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_plan_feature_policies": {
+      "owner": "tenancy",
+      "scope": "platform-control",
       "source": "migration"
     },
     "dea_platform_audit": {
