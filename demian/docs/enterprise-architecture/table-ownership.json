@@ -358,6 +358,26 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_competition_player_links": {
+      "owner": "competition",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_competition_reservations": {
+      "owner": "competition",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_competition_scores": {
+      "owner": "competition",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_competitions": {
+      "owner": "competition",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_identities": {
       "owner": "tenancy",
       "scope": "platform-control",
