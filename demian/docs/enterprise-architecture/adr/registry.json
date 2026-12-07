@@ -459,6 +459,15 @@
       "status": "proposed",
       "phase": "DEA-27",
       "supersedes": []
+    },
+    {
+      "id": "ADR-052",
+      "title": "Tenant-scoped immutable usage and bounded reconciliation",
+      "decision": "Authenticate and authorize fresh entitlement within locked tenant transaction; append immutable UUID-keyed usage event and update bounded aggregate atomically. Use exact assigned plan calendar anchor and half-open UTC windows; reject conflicting retries and drift.",
+      "consequence": "Per-assignment fixture quotas, no invoice or monetary effect; usage windows are not approved billing periods. Only trusted internal event source and fixed metered report fixture; no public ingestion or production activation.",
+      "status": "proposed",
+      "phase": "DEA-28",
+      "supersedes": []
     }
   ]
 }
