@@ -398,6 +398,11 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_organization_config_versions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_owner_settings": {
       "owner": "tenancy",
       "scope": "tenant-owned",
