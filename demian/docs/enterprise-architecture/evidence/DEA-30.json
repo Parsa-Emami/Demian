@@ -1,0 +1,32 @@
+{
+  "phase": "DEA-30",
+  "baseline": "1010b19ba2146a2f9ea08396179b1bb6940aab6b",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 4,
+    "unitTestsAdded": 2,
+    "featureTestsAdded": 2,
+    "contentionGate": true,
+    "immutableFinalizedSnapshots": true,
+    "uniqueNumbering": true,
+    "ledgerReconciliation": true,
+    "fullCreditNote": true,
+    "versionedLegalProfile": true,
+    "integerTax": true,
+    "fixtureOnly": true,
+    "liveFinancialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "No real legal compliance certification, invoicing or delivery",
+    "Tax calculation only; no tax journal or remittance",
+    "Full credits only; no mutable drafts or partial credits",
+    "Prior acceptance and main merge pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
