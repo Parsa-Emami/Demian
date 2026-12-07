@@ -15,12 +15,18 @@ trap cleanup EXIT
 export DB_DATABASE=dea16_queue_test QUEUE_CONNECTION=database DB_QUEUE_CONNECTION=mysql DB_QUEUE_TABLE=jobs DB_QUEUE_RETRY_AFTER=90 CACHE_STORE=database SESSION_DRIVER=array
 php artisan migrate --force --no-interaction
 php tools/architecture/dea16_queue_recovery.php seed
-for n in 1 2; do
-    timeout 75 php artisan queue:work database --queue=dea-tenant-reports --tries=3 --timeout=30 --sleep=1 --stop-when-empty --max-time=60 --no-interaction > "$workdir/worker-$n.log" 2>&1 &
-    pids+=("$!")
-done
-for pid in "${pids[@]}"; do wait "$pid"; done
-pids=()
+run_workers() {
+    local mode="$1"
+    for n in 1 2; do
+        timeout 75 php artisan queue:work database --queue=dea-tenant-reports --tries=3 --timeout=30 --sleep=1 --no-interaction "$mode" > "$workdir/worker-$n.log" 2>&1 &
+        pids+=("$!")
+    done
+    for pid in "${pids[@]}"; do wait "$pid"; done
+    pids=()
+}
+run_workers --once
+php tools/architecture/dea16_queue_recovery.php after-two
+run_workers --stop-when-empty
 mkdir -p docs/acceptance-lab
 php tools/architecture/dea16_queue_recovery.php verify > docs/acceptance-lab/dea16-queue-recovery.json
 cat docs/acceptance-lab/dea16-queue-recovery.json
