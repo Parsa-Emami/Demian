@@ -149,6 +149,20 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: array
           SESSION_DRIVER: array
+      - name: DEA-16 database queue worker recovery gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea16_queue_recovery.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
       - name: DEA-21 independent process MySQL contention gate
         if: matrix.database == 'mysql'
         run: bash ops/enterprise/ci_dea21_contention.sh
