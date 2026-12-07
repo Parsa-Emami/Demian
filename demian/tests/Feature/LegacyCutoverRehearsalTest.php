@@ -42,9 +42,9 @@ final class LegacyCutoverRehearsalTest extends TestCase
         if ($change) $d=$change($d);
         return new LegacyCutoverManifest($t->snapshot()->id,$t->snapshot()->revision,$snapshot['digest'],str_repeat('a',64),str_repeat('b',64),str_repeat('c',64),str_repeat('d',64),$d);
     }
-    private function deny(callable $fn): void
+    private function deny(callable $fn,string $expected=\App\Application\Tenancy\ContextDenied::class): void
     {
-        try {$fn();self::fail('Unsafe cutover accepted.');} catch (\DomainException|\InvalidArgumentException $e) {self::assertInstanceOf(\Throwable::class,$e);}
+        try {$fn();self::fail('Unsafe cutover accepted.');} catch (\DomainException|\InvalidArgumentException|\Domain\Tenancy\TenantConcurrencyConflict $e) {self::assertInstanceOf($expected,$e);}
     }
     public function test_dry_run_and_resumable_index_reconciliation_preserve_source(): void
     {
@@ -56,7 +56,7 @@ final class LegacyCutoverRehearsalTest extends TestCase
         self::assertSame(0,DB::table('dea_cutover_rehearsals')->count());
         $s->prepare($p,$m,$key);$s->prepare($p,$m,$key);
         self::assertFalse($s->batch($p,$m,'arcade_referral_costs',1,$key));
-        $this->deny(fn()=>$s->reconcile($p,$m,$key));
+        $this->deny(fn()=>$s->reconcile($p,$m,$key),\Domain\Tenancy\TenantConcurrencyConflict::class);
         self::assertSame(1,DB::table('dea_legacy_row_ownership')->where('source_table','arcade_referral_costs')->count());
         $s=app(LegacyCutoverRehearsal::class);
         foreach (LegacySourceInventory::TABLES as $table) while (!$s->batch($p,$m,$table,2,$key)) {}
@@ -72,7 +72,7 @@ final class LegacyCutoverRehearsalTest extends TestCase
         $this->seedLegacyCosts();$t=$this->target();$p=Scope::platform();$key=$this->key();config(['dea-cutover.rehearsal_enabled'=>true]);$s=app(LegacyCutoverRehearsal::class);
         $bad=$this->manifest($t,function($d){unset($d['arcade_players']);return $d;});
         $this->deny(fn()=>$s->prepare($p,$bad,$key));
-        $this->deny(fn()=>$this->manifest($t,function($d){$d['arcade_players']['tenant_id']='12345678-1234-4abc-8def-123456789ab2';return $d;}));
+        $this->deny(fn()=>$this->manifest($t,function($d){$d['arcade_players']['tenant_id']='12345678-1234-4abc-8def-123456789ab2';return $d;}),\InvalidArgumentException::class);
         $m=$this->manifest($t);$s->prepare($p,$m,$key);
         $this->deny(fn()=>$s->batch($p,$m,'arcade_referral_costs',1,str_repeat('wrong-key',4)));
         DB::table('arcade_referral_costs')->where('month','2026-11')->update(['spend_irr'=>201]);
