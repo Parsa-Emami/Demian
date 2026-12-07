@@ -30,6 +30,13 @@ function comparable(array $tables): array {
     unset($table);
     return $tables;
 }
+// Laravel's console exception renderer can otherwise contaminate an inventory
+// stdout stream. Explicitly exit nonzero and emit only safe diagnostic metadata.
+set_exception_handler(static function(\Throwable $e): void {
+    fwrite(STDERR,'Cutover lab failed: '.get_class($e).PHP_EOL);
+    if ($e instanceof \RuntimeException && in_array($e->getMessage(),['Legacy table inventory differs from approved registry.','Cutover rehearsal invariant failed.','Noninteger monetary value.','Invalid legacy currency.'],true)) fwrite(STDERR,$e->getMessage().PHP_EOL);
+    exit(3);
+});
 $platform=Scope::platform();$migration=app(DatabaseLegacyMigration::class);
 $phase=$argv[1]??'';
 if ($phase==='inventory') {
