@@ -106,4 +106,18 @@ final class TenantSubscriptionLifecycleTest extends TestCase
         $this->deny(fn()=>$s->execute($p,$a,$id,'activate',0,1,1));
         self::assertSame(1,DB::table('dea_subscription_lifecycle_commands')->count());
     }
+
+    public function test_last_day_failure_has_no_retry_and_does_not_extend_original_grace(): void
+    {
+        [$clock,$a,$b,$s]=$this->fixture();$p=Scope::platform();
+        $first=$s->execute($p,$a,$this->uid(),'activate',0,1,1);
+        $clock->at=(new DateTimeImmutable($first['period_end']))->modify('+6 days +12 hours');
+        $failed=$s->execute($p,$a,$this->uid(),'payment_failed',1,2,1);
+        self::assertSame('grace',$failed['state']);self::assertNull($failed['retry_at']);
+        $this->deny(fn()=>$s->execute($p,$a,$this->uid(),'payment_failed',2,3,1));
+        $clock->at=new DateTimeImmutable($failed['grace_end']);
+        $expired=$s->execute($p,$a,$this->uid(),'reconcile',2,3,1);
+        self::assertSame('suspended',$expired['state']);self::assertSame(1,$expired['failures']);
+        self::assertSame('2026-03-07T12:00:00.000000Z',$expired['grace_end']);
+    }
 }

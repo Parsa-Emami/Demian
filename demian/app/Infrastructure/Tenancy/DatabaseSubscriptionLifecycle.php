@@ -98,7 +98,7 @@ final readonly class DatabaseSubscriptionLifecycle
                 if ($sub['state']==='suspended') $retry=null;
             } elseif ($action==='payment_failed') {
                 if ($now<$end || $now>=$graceEnd || !in_array($sub['state'],['active','grace'],true) || $failures>=self::MAX_FAILURES ||
-                    ($retry!==null && $at<$retry)) throw new ContextDenied();
+                    ($failures>0 && ($retry===null || $at<$retry))) throw new ContextDenied();
                 $sub=$this->subscriptions->execute($platform,$tenant,$request,'reconcile',$subscriptionRevision);
                 if ($sub['state']!=='grace') throw new ContextDenied();
                 $failures++;
