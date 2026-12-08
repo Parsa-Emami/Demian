@@ -12,6 +12,10 @@ Prior Chromium run 48042910089 failed in check_tenant_pwa_scopes.mjs line 69 bec
 
 DEA-58 repeatedly stopped after the database outage step, without reporting the HTTP status. Add a diagnostic status on mismatch and narrowly map QueryException on GET /api/v1/arcade/health to the existing redacted 503 contract, including database-backed throttle failures before the controller. Keep existing throttling and origin authorization. API tests verify exact JSON keys, no-store, no sensitive SQL/credential content and no change to unrelated route failures. The underlying outage cause is not proven until the container lab reruns.
 
+## Redis integration suite separation
+
+DEA-60 backend runs reached PHPUnit success (687 tests; one Redis-only skip), but DEA-34 financial evidence rejected the skipped test. Move the real Redis case outside the default Unit/Feature suites and require it explicitly in the dedicated Redis lab without an environment-dependent skip. Preserve the zero-skip financial policy. This fix requires exact-head matrix and Redis CI acceptance.
+
 ## Evidence and quality gates
 
 - Backend matrix runs full PHPUnit before generating exact-SHA JUnit report. Required executed classes: OperationalCertificationTest, EnterpriseObservabilityTest, EnterprisePerformanceTest and EnterpriseQualityContractTest. Fail on empty or failing suite or absent/skipped required class. Report counts separately; no manufactured coverage percentage.
