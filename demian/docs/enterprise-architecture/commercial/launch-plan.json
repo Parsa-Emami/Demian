@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "revision": "2026-12-08-v1",
+  "status": "draft",
+  "pricing_status": "illustrative-only",
+  "environment": "synthetic-only",
+  "currency": "USD",
+  "minor_digits": 2,
+  "plans": [
+    {
+      "code": "starter",
+      "version": 1,
+      "currency": "USD",
+      "minor_digits": 2,
+      "monthly_price_minor": 10000,
+      "annual_price_minor": 108000,
+      "entitlements": {
+        "reports_read": true,
+        "competition_manage": false,
+        "staff_invite": false
+      }
+    },
+    {
+      "code": "growth",
+      "version": 1,
+      "currency": "USD",
+      "minor_digits": 2,
+      "monthly_price_minor": 25000,
+      "annual_price_minor": 270000,
+      "entitlements": {
+        "reports_read": true,
+        "competition_manage": true,
+        "staff_invite": true
+      }
+    }
+  ],
+  "subscription_states": [
+    "trial",
+    "active",
+    "grace",
+    "suspended",
+    "cancelled"
+  ],
+  "source_anchors": [
+    "demian/src/Domain/Tenancy/Subscription/CommercialPlanTerms.php",
+    "demian/src/Domain/Tenancy/Subscription/FeatureEntitlement.php",
+    "demian/src/Domain/Tenancy/Subscription/SubscriptionState.php",
+    "demian/app/Infrastructure/Tenancy/DatabaseCommercialPlans.php",
+    "demian/app/Infrastructure/Tenancy/DatabaseSubscriptions.php",
+    "demian/app/Infrastructure/Tenancy/DatabaseSubscriptionLifecycle.php",
+    "demian/app/Infrastructure/Tenancy/DatabaseFeatureEntitlements.php",
+    "demian/app/Http/Tenancy/PlatformSaasRevenueController.php",
+    "demian/config/demian-subscriptions.php",
+    "demian/tests/Feature/TenantFinancialAcceptanceTest.php"
+  ],
+  "acquisition_stages": [
+    "qualified",
+    "demo",
+    "trial",
+    "converted"
+  ],
+  "support": {
+    "status": "proposed",
+    "coverage": "unassigned",
+    "targets_minutes": {
+      "P1": 30,
+      "P2": 240,
+      "P3": 1440,
+      "P4": 2880
+    }
+  },
+  "gates": [
+    {
+      "id": "CL-01",
+      "title": "Commercial product scope and entitlements",
+      "owner_role": "product",
+      "requires": [
+        "PIL-01",
+        "RC-01"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-02",
+      "title": "Pricing, currency, tax and contracts",
+      "owner_role": "finance",
+      "requires": [
+        "PIL-01",
+        "RC-13"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-03",
+      "title": "Verified subscription and settlement lifecycle",
+      "owner_role": "finance",
+      "requires": [
+        "PIL-07",
+        "RC-05"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-04",
+      "title": "Tenant isolation and release security",
+      "owner_role": "security",
+      "requires": [
+        "PIL-03",
+        "PIL-04",
+        "RC-02",
+        "RC-03",
+        "RC-04"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-05",
+      "title": "Capacity, continuity and support",
+      "owner_role": "operations",
+      "requires": [
+        "PIL-05",
+        "PIL-08",
+        "RC-06",
+        "RC-07",
+        "RC-08"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-06",
+      "title": "Customer training and independent UAT",
+      "owner_role": "product",
+      "requires": [
+        "PIL-06",
+        "PIL-09",
+        "RC-12"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-07",
+      "title": "Privacy, data processing and exit",
+      "owner_role": "privacy",
+      "requires": [
+        "PIL-02",
+        "PIL-11",
+        "RC-11",
+        "RC-13"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-08",
+      "title": "Deployment, signed artifact and rollback",
+      "owner_role": "engineering",
+      "requires": [
+        "RC-09",
+        "RC-10",
+        "RC-11"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-09",
+      "title": "Commercial unit economics and risk review",
+      "owner_role": "finance",
+      "requires": [
+        "RC-05",
+        "RC-12"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "CL-10",
+      "title": "Independent go/no-go and operator approval",
+      "owner_role": "independent-reviewer",
+      "requires": [
+        "PIL-10",
+        "RC-14"
+      ],
+      "status": "unverified"
+    }
+  ],
+  "approval": {
+    "commercial_launch_authorized": false,
+    "production_authorized": false,
+    "public_prices_authorized": false,
+    "real_customer_data": false,
+    "live_billing": false
+  }
+}
