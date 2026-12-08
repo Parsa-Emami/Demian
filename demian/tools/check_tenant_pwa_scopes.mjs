@@ -74,21 +74,33 @@ try{
     };
     const cacheName=(tenant,id)=>'demian-offline-v2-'+encodeURIComponent(origin+'/'+tenant+'/')+'|'+id;
     const keys=()=>a.evaluate(()=>caches.keys());
-    // Use the existing scope-restricted status protocol to prove the actual
-    // controlling worker's release, rather than relying on event delivery.
-    const waitForRelease=async(page,id)=>{
-        await page.waitForFunction(async expected=>{
-            const controller=navigator.serviceWorker.controller;
-            if(!controller || controller.state!=='activated')return false;
-            const channel=new MessageChannel();
-            return await new Promise(resolve=>{
-                const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
-                const timer=setTimeout(()=>finish(false),1000);
-                channel.port1.onmessage=({data})=>finish(data?.type==='DONE' && data.release===expected);
-                controller.postMessage({type:'DEMIAN_PACK_STATUS'},[channel.port2]);
-            });
-        },id,{timeout:30000,polling:250});
-    };
+    // Poll in the Node test driver, rather than a browser-side waitForFunction
+    // loop. Each query explicitly reports the controlling worker's identity.
+    async function until(label,probe,timeout=30000){
+        const deadline=Date.now()+timeout;
+        let observed;
+        do{
+            observed=await probe();
+            if(observed===true)return;
+            await new Promise(resolve=>setTimeout(resolve,150));
+        }while(Date.now()<deadline);
+        throw Error(label+' did not settle: '+JSON.stringify(observed));
+    }
+    const controllerStatus=page=>page.evaluate(async()=>{
+        const controller=navigator.serviceWorker.controller;
+        if(!controller || controller.state!=='activated')return {state:controller?.state??'none'};
+        const channel=new MessageChannel();
+        return new Promise(resolve=>{
+            const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
+            const timer=setTimeout(()=>finish({state:controller.state,timeout:true}),1000);
+            channel.port1.onmessage=({data})=>finish({state:controller.state,data});
+            controller.postMessage({type:'DEMIAN_PACK_STATUS'},[channel.port2]);
+        });
+    });
+    const waitForRelease=async(page,id)=>until('controller '+id,async()=>{
+        const status=await controllerStatus(page);
+        return status.state==='activated' && status.data?.type==='DONE' && status.data.release===id ? true : status;
+    });
     await install(a,'a');await install(b,'b');
     const guard=await context.newPage();
     await guard.goto(origin+'/a/');
@@ -104,17 +116,29 @@ try{
         assert.ok((await keys()).includes(previous));
         releases.a=id;
         await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
-        await a.waitForFunction(async()=>{
+        await until('waiting worker',async()=>a.evaluate(async()=>{
             const registration=await navigator.serviceWorker.getRegistration();
-            const waiting=registration?.waiting;
-            if(!waiting || waiting.state!=='installed')return false;
-            waiting.postMessage({type:'DEMIAN_ACTIVATE_UPDATE'});
-            return true;
-        });
-        await guard.waitForFunction(async expected=>!(await caches.keys()).includes(expected),previous);
-        await a.waitForFunction(async expected=>(await caches.keys()).includes(expected),cacheName('a',id));
-        await a.waitForFunction(async expected=>(await caches.keys()).filter(k=>k.startsWith('demian-offline-v2-'+encodeURIComponent(location.origin+'/a/')+'|')).every(k=>k===expected),cacheName('a',id));
+            return registration?.waiting?.state==='installed';
+        }));
+        const acknowledgement=await a.evaluate(async release=>{
+            const waiting=(await navigator.serviceWorker.getRegistration())?.waiting;
+            if(!waiting)throw Error('Waiting worker disappeared before explicit activation');
+            const channel=new MessageChannel();
+            return new Promise((resolve,reject)=>{
+                const timer=setTimeout(()=>{channel.port1.close();reject(Error('Activation acknowledgement missing'));},5000);
+                channel.port1.onmessage=({data})=>{clearTimeout(timer);channel.port1.close();resolve(data);};
+                waiting.postMessage({type:'DEMIAN_ACTIVATE_UPDATE',release},[channel.port2]);
+            });
+        },id);
+        assert.deepEqual(acknowledgement,{type:'ACTIVATION_REQUESTED',release:id});
         await Promise.all([waitForRelease(a,id),waitForRelease(guard,id),waitForRelease(b,releases.b)]);
+        const expected=cacheName('a',id);
+        await until('activation cache retirement',async()=>{
+            const actual=await keys();
+            return actual.includes(expected) && !actual.includes(previous) &&
+                actual.filter(k=>k.startsWith('demian-offline-v2-'+encodeURIComponent(origin+'/a/')+'|')).every(k=>k===expected)
+                ? true : actual;
+        });
         // Exercise the new controller after activation and recheck both scopes.
         await Promise.all([a,guard].map(page=>page.evaluate(async()=>{await fetch('./icons/demian-192.png');})));
         const afterFetch=await keys();

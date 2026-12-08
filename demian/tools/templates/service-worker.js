@@ -264,7 +264,17 @@ self.addEventListener('message', event => {
     if (caller.origin !== scope.origin || caller.search || ![scope.pathname, new URL(indexURL).pathname].includes(caller.pathname)) return;
     const type = event.data?.type;
     if (type === 'DEMIAN_ACTIVATE_UPDATE') {
-        event.waitUntil(self.skipWaiting());
+        // A caller may bind an activation acknowledgement to this exact
+        // waiting worker. Older clients without a port remain supported.
+        const port = event.ports?.[0];
+        event.waitUntil((async () => {
+            if (event.data.release && event.data.release !== RELEASE_ID) {
+                port?.postMessage({ type: 'ERROR', release: RELEASE_ID });
+                return;
+            }
+            await self.skipWaiting();
+            port?.postMessage({ type: 'ACTIVATION_REQUESTED', release: RELEASE_ID });
+        })());
         return;
     }
     if (!['DEMIAN_PACK_STATUS', 'DEMIAN_PACK_DOWNLOAD', 'DEMIAN_PACK_REMOVE'].includes(type)) return;
