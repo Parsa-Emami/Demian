@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import tarfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -65,6 +66,31 @@ def sbom(root, source, backend_only=False):
                                {"name": "demian:source-commit", "value": source}]},
             "components": sorted(components, key=lambda c: c["bom-ref"])}
 
+# Limited first-party archive scan; never emit matched values.
+SECRET_PATTERNS = (
+    re.compile(rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
+    re.compile(rb"(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{60,255})"),
+)
+
+def scan_archive(path):
+    with tarfile.open(path, "r:gz") as archive:
+        seen = set()
+        for entry in archive:
+            name = entry.name
+            require(name not in seen, "Duplicate archive entry")
+            seen.add(name)
+            require(not name.startswith("/") and ".." not in name.split("/"), "Unsafe archive path")
+            require(entry.isfile() or entry.isdir(), "Unsafe archive member type")
+            if not entry.isfile() or name.startswith("vendor/"):
+                continue
+            with archive.extractfile(entry) as stream:
+                tail = b""
+                while chunk := stream.read(65536):
+                    window = tail + chunk
+                    require(not any(pattern.search(window) for pattern in SECRET_PATTERNS),
+                            "Potential private key or GitHub credential in first-party archive")
+                    tail = window[-512:]
+
 def release_manifest(directory, source):
     require(SHA.fullmatch(source), "Invalid source commit")
     hashes = {name: digest(directory / name) for name in FILES}
@@ -93,7 +119,7 @@ def verify(directory, source):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("sbom", "create", "verify"))
+    parser.add_argument("command", choices=("sbom", "create", "verify", "scan"))
     parser.add_argument("path", type=Path)
     parser.add_argument("source")
     parser.add_argument("--root", type=Path, default=Path("demian"))
@@ -106,6 +132,8 @@ def main():
         write_json(args.path / FILES[3], sbom(args.root, args.source, True))
         write_json(args.path / "dea57-release.json", release_manifest(args.path, args.source))
         verify(args.path, args.source)
+    elif args.command == "scan":
+        scan_archive(args.path)
     else:
         verify(args.path, args.source)
     print("DEA-57", args.command, "passed (local integrity only)")
