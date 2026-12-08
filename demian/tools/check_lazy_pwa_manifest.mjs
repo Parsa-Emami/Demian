@@ -24,6 +24,7 @@ const pwa = vite['resources/js/game/performance/PwaUpdateController.js'];
 assert.ok(pwa?.isDynamicEntry, 'PWA controller must load after hydration');
 assert.ok(!eager.has('build/' + pwa.file), 'PWA controller included in startup');
 assert.ok(graph.core.includes('build/' + pwa.file), 'PWA absent from offline core');
+assert.ok(offline.core.some(row => row.path === 'build/' + pwa.file), 'PWA absent from emitted offline pack');
 const expectedIds = offlineGameIds(vite);
 const games = {
     'open-world': 'open-world/OpenWorldGame.js',
