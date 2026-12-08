@@ -103,6 +103,7 @@ jobs:
           trap 'rm -rf -- "$replay"' EXIT
           bash ops/cpanel/package_release.sh "$replay" "$GITHUB_SHA"
           cmp "$RUNNER_TEMP/demian-cpanel.tar.gz" "$replay/demian-cpanel.tar.gz"
+          python3 tools/architecture/release_trust.py scan "$RUNNER_TEMP/demian-cpanel.tar.gz" "$GITHUB_SHA"
           python3 tools/architecture/release_trust.py create "$RUNNER_TEMP" "$GITHUB_SHA" --root .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -170,6 +171,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          python3 demian/tools/architecture/release_trust.py scan .cpanel-release/demian-cpanel.tar.gz "$GITHUB_SHA"
           python3 demian/tools/architecture/release_trust.py verify .cpanel-release "$GITHUB_SHA"
           for file in demian-cpanel.tar.gz dea57-release.json; do
             gh attestation verify ".cpanel-release/$file" --repo "$GITHUB_REPOSITORY" \
