@@ -32,11 +32,25 @@ jobs:
           mkdir -p "$RUNNER_TEMP/dea68-npm"
           cp package-lock.json "$RUNNER_TEMP/dea68-npm/package-lock.json"
           git diff --stat -- package-lock.json
-          # Only show the lockfile diff, never npm configuration or environment variables.
           git diff -- package-lock.json > "$RUNNER_TEMP/dea68-npm/lock.patch"
           sha256sum package-lock.json
-          if [[ "$(wc -c < "$RUNNER_TEMP/dea68-npm/lock.patch")" -le 40000 ]]; then
-            cat "$RUNNER_TEMP/dea68-npm/lock.patch"
+          git hash-object package-lock.json
+          # Machine-readable transport of only a verified public-registry lockfile.
+          # No environment, npm configuration, authentication, or application data.
+          if ! git diff --quiet -- package-lock.json; then
+            node --input-type=module -e '
+              import {readFileSync} from "node:fs";
+              const bytes=readFileSync("package-lock.json");
+              const lock=JSON.parse(bytes.toString("utf8"));
+              if(bytes.length>262144) throw Error("Lock transport exceeds budget");
+              for(const [name,pkg] of Object.entries(lock.packages)){
+                if(!name)continue;
+                const u=new URL(pkg.resolved);
+                if(u.protocol!=="https:"||u.hostname!=="registry.npmjs.org"||u.username||u.password||u.search||u.hash)throw Error("Non-public registry entry");
+              }
+              const chunks=bytes.toString("base64").match(/.{1,4096}/g);
+              chunks.forEach((v,i)=>console.log("DEA68_LOCK64:"+i+":"+chunks.length+":"+v));
+            '
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
