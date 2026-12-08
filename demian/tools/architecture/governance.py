@@ -85,7 +85,7 @@ def evaluate(register,inventory,as_of,evidence):
     for row in suppliers.values():
         owner(row);due(row)
         require(row["status"]=="unassessed" and row["exit_plan"].strip() and row["data_classes"] and set(row["data_classes"])<=CLASSES,"Incomplete supplier record")
-    require(set(c for row in risks.values() for c in row["controls"])==set(controls)-{"GOV-10"} or set(c for row in risks.values() for c in row["controls"])==set(controls),"Unmapped risk treatment control")
+    require(set(c for row in risks.values() for c in row["controls"])==set(controls),"Unmapped risk treatment control")
     return {"schema":"demian.dea63.governance.v1","as_of":as_of.isoformat(),
             "control_count":len(controls),"policy_count":len(policies),"data_asset_count":len(assets),
             "supplier_count":len(suppliers),"risk_count":len(risks),"risks":report,
