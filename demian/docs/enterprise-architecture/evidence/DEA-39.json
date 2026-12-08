@@ -15,7 +15,9 @@
     "publicShowcase": true,
     "defaultOffStaticProfile": true,
     "gameplayRosterUntouched": true,
-    "zeroExtraImageRequests": true
+    "zeroExtraImageRequests": true,
+    "phpAndJsRegressionTests": true,
+    "actualInstalledPackReceiptTest": true
   },
   "tests": {
     "repositoryCI": "pending",
