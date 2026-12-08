@@ -143,7 +143,7 @@ jobs:
           node --test tools/architecture/closure03_acceptance.test.mjs
           node --test tests/js/architecture/TenantBranding.test.js
           node --test tests/js/architecture/BrandMedia.test.js
-          node --test tests/js/architecture/TenantPwa.test.js tests/js/architecture/NativePwaLogout.test.js
+          node --test tests/js/architecture/TenantPwa.test.js tests/js/architecture/NativePwaLogout.test.js tests/js/architecture/ReleaseCacheRace.test.js
           node --test tests/js/architecture/TenantLocale.test.js
           node --test tests/js/architecture/TenantCharacterShowcase.test.js tests/js/architecture/PublicGameAvailability.test.js
           node --test tests/js/architecture/EnvironmentPresentation.test.js tests/js/CafeEnvironmentContract.test.js tests/js/CafePresentation.test.js tests/js/collision/CollisionWorld.test.js tests/js/dino-run/DinoRunModel.test.js tests/js/Phase5Step24OpenWorld.test.js
@@ -155,6 +155,7 @@ jobs:
       - name: Full backend suite with certification evidence
         run: |
           vendor/bin/phpunit --log-junit "$RUNNER_TEMP/closure03-junit.xml"
+          python3 tools/architecture/quality_evidence.py "$RUNNER_TEMP/closure03-junit.xml" "$GITHUB_SHA" "${{ matrix.database }}" "$RUNNER_TEMP/dea61-quality/quality.json" --required OperationalCertificationTest --required EnterpriseObservabilityTest --required EnterprisePerformanceTest
           php tools/architecture/closure03_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/closure03-report/closure03-${{ matrix.database }}.json"
           php tools/architecture/dea34_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/dea34-report/dea34-${{ matrix.database }}.json"
         env:
@@ -177,6 +178,11 @@ jobs:
         with:
           name: dea34-${{ matrix.database }}-${{ github.run_id }}
           path: ${{ runner.temp }}/dea34-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea61-quality-${{ matrix.database }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea61-quality/quality.json
           if-no-files-found: error
       - name: DEA-18–24 tenant dashboard and lifecycle Chromium fixtures
         if: matrix.database == 'sqlite'
