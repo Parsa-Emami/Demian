@@ -41,7 +41,10 @@ concurrency:
   group: dea-backend-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
 jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
   replay-and-api:
+    needs: supply-chain
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -472,6 +475,7 @@ jobs:
           if-no-files-found: warn
 
   fitness-php84:
+    needs: supply-chain
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
