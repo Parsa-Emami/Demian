@@ -160,4 +160,16 @@ final readonly class DatabaseBrandMedia
             return $result;
         });
     }
+
+    /** Internal authenticated preview, only an approved, tenant-owned raster. */
+    public function approvedAsset(string $host,#[SensitiveParameter] string $token,string $id): ?array
+    {
+        $this->uuid($id);
+        return $this->authorized($host,$token,false,function(ResolvedTenant $a) use ($id): ?array {
+            $row=$this->assets($a->tenantId)->where('id',$id)->first();
+            if (!$row) throw new ContextDenied();
+            $v=$this->asset($row);
+            return $v['state']==='approved'?['mime'=>'image/png','sha256'=>$v['sha256'],'base64'=>$v['bytes_base64']]:null;
+        });
+    }
 }

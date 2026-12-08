@@ -1,0 +1,18 @@
+{
+  "phase": "DEA-38",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "closed presentation schema",
+    "tenant scoped media approval",
+    "revision history and rollback",
+    "collision/replay boundary",
+    "deployment portability"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "independent visual/mobile review",
+    "production activation"
+  ]
+}
