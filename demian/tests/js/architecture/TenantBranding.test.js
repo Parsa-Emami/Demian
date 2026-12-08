@@ -20,9 +20,9 @@ test('static export is portable, opt-in, HTML escaped and rejects invalid config
     assert.throws(()=>renderStaticTemplate(template,{...opts,brandProfile:{...c.default,logo:'../../private.png'}}));
 });
 function fakeDocument(raw){
-    const style=new Map(),attrs=new Map(),label={textContent:''},image={hidden:true,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)};
-    const root={hidden:true,style:{setProperty:(k,v)=>style.set(k,v),removeProperty:k=>style.delete(k)},querySelector:s=>s==='[data-brand-name]'?label:image};
-    return {root,label,image,attrs,style,querySelector:s=>s==='[data-demian-brand]'?root:{getAttribute:()=>raw}};
+    const style=new Map(),attrs=new Map(),label={textContent:''},image={hidden:true,getAttribute:k=>attrs.get(k)??null,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)};
+    const root={hidden:true,dataset:{},style:{setProperty:(k,v)=>style.set(k,v),removeProperty:k=>style.delete(k)},querySelector:s=>s==='[data-brand-name]'?label:image};
+    return {root,label,image,attrs,style,querySelector:s=>s==='[data-demian-brand]'?root:s.includes('demian-brand-profile')?{getAttribute:()=>raw}:null};
 }
 test('browser adapter clears former profile, rejects malicious tokens and uses relative bundled assets',()=>{
     const d=fakeDocument(JSON.stringify(c.valid[0]));assert.equal(mountBrand(d),true);

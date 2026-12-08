@@ -67,12 +67,12 @@ final class TenantBrandMediaTest extends TestCase
     {
         [$a,$owner]=F::tenant(1);config(['dea-branding.fixture_enabled'=>true,'dea-branding.media_fixture_enabled'=>true]);
         Route::match(['GET','POST'],'/_dea36-fixture/media',TenantBrandMediaController::class);
-        $url='https://'.$a->host->value.'/_dea36-fixture/media';$headers=['Authorization'=>'Bearer '.$owner];
-        $this->getJson($url,$headers)->assertOk()->assertJsonPath('font','default')->assertHeader('Vary','Authorization, Host');
-        $this->getJson($url.'?tenant_id=other',$headers)->assertForbidden();
+        $url='https://'.$a->host->value.'/_dea36-fixture/media';$headers=['Authorization'=>'Bearer '.$owner,'Accept'=>'application/json'];
+        $this->get($url,$headers)->assertOk()->assertJsonPath('font','default')->assertHeader('Vary','Authorization, Host');
+        $this->get($url.'?tenant_id=other',$headers)->assertForbidden();
         $body=['action'=>'upload','id'=>(string)Str::uuid(),'mime'=>'image/png','base64'=>base64_encode($this->png()),'rights_digest'=>str_repeat('a',64),'attested'=>true];
         $this->postJson($url,$body,$headers)->assertOk()->assertJsonPath('state','pending')->assertJsonMissingPath('bytes_base64');
         $this->postJson($url,array_replace($body,['base64'=>'<svg/>']),$headers)->assertForbidden();
-        config(['dea-branding.media_fixture_enabled'=>false]);$this->getJson($url,$headers)->assertForbidden();
+        config(['dea-branding.media_fixture_enabled'=>false]);$this->get($url,$headers)->assertForbidden();
     }
 }

@@ -49,13 +49,13 @@ final class TenantBrandingTest extends TestCase
     {
         [$a,$owner]=F::tenant(1);config(['dea-branding.fixture_enabled'=>true]);
         Route::match(['GET','POST'],'/_dea35-fixture/branding',TenantBrandingController::class);
-        $url='https://'.$a->host->value.'/_dea35-fixture/branding';$headers=['Authorization'=>'Bearer '.$owner];
-        $this->getJson($url,$headers)->assertOk()->assertJsonPath('revision',0)->assertHeader('Vary','Authorization, Host');
-        $this->getJson($url.'?tenant_id=foreign',$headers)->assertForbidden();
+        $url='https://'.$a->host->value.'/_dea35-fixture/branding';$headers=['Authorization'=>'Bearer '.$owner,'Accept'=>'application/json'];
+        $this->get($url,$headers)->assertOk()->assertJsonPath('revision',0)->assertHeader('Vary','Authorization, Host');
+        $this->get($url.'?tenant_id=foreign',$headers)->assertForbidden();
         $tokens=$this->contract()['valid'][0];
         $this->postJson($url,['action'=>'update','revision'=>0,'tokens'=>$tokens],$headers)->assertOk()->assertJsonPath('revision',1);
         $this->postJson($url,['action'=>'update','revision'=>1,'tokens'=>array_replace($tokens,['logo'=>'tenant-b/logo.png'])],$headers)->assertForbidden();
-        config(['dea-branding.fixture_enabled'=>false]);$this->getJson($url,$headers)->assertForbidden();
+        config(['dea-branding.fixture_enabled'=>false]);$this->get($url,$headers)->assertForbidden();
         self::assertSame(1,DB::table('dea_brand_versions')->count());
     }
 }
