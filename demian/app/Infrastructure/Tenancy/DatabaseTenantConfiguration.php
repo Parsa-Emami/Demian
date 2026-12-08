@@ -5,7 +5,7 @@ namespace App\Infrastructure\Tenancy;
 use App\Application\Tenancy\ContextDenied;
 use App\Application\Tenancy\ResolvedTenant;
 use App\Application\Tenancy\StaffSessionService;
-use DateTimeZone;
+use Domain\Tenancy\Localization\TenantLocale;
 use Domain\Shared\Clock;
 use Domain\Tenancy\Staff\StaffRole;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +30,8 @@ final readonly class DatabaseTenantConfiguration
 
     private function validate(string $locale,string $timezone,array $flags): array
     {
-        if (!in_array($locale,['fa','en'],true) || !in_array($timezone,DateTimeZone::listIdentifiers(DateTimeZone::ALL),true) || strlen($timezone)>64 || count($flags)!==count(self::FLAGS) || array_diff_key($flags,self::FLAGS)) throw new ContextDenied();
+        try { new TenantLocale($locale,$timezone,1); } catch (\DomainException) { throw new ContextDenied(); }
+        if (count($flags)!==count(self::FLAGS) || array_diff_key($flags,self::FLAGS)) throw new ContextDenied();
         foreach ($flags as $v) if (!is_bool($v)) throw new ContextDenied();
         return array_replace(self::FLAGS,$flags);
     }
@@ -88,6 +89,27 @@ final readonly class DatabaseTenantConfiguration
         $this->append($a,$s,$restored===null?'update':'rollback',$restored);
         DB::table('dea_authorization_audit')->insert(['tenant_id'=>$tenant,'actor_staff_id'=>$a->staffId->value,'actor_membership_id'=>$a->membershipId->value,'actor_role'=>$a->role->value,'permission'=>$restored===null?'owner.settings.update':'owner.settings.rollback','resource_id'=>$tenant,'resource_revision'=>$s['revision'],'occurred_at'=>TenantRows::stamp($this->clock->now())]);
         return $s;
+    }
+
+    public function forAuthorizedTenant(ResolvedTenant $actor): TenantLocale
+    {
+        $s=$this->current($actor->tenantId->value);
+        return new TenantLocale($s['locale'],$s['timezone'],$s['revision']);
+    }
+
+    public function publicFixture(string $host): TenantLocale
+    {
+        if (!app()->environment('testing') || config('dea-localization.fixture_enabled')!==true || !LegacyHostBoundary::enabled()) throw new ContextDenied();
+        $host=new \App\Application\Tenancy\HostName($host);
+        LegacyHostBoundary::permitProvisioning($host);
+        return DB::transaction(function() use ($host): TenantLocale {
+            $row=DB::table('dea_verified_hosts as h')->join('dea_tenants as t','t.id','=','h.tenant_id')->where('h.host',$host->value)
+                ->whereNull('h.revoked_at')->where('h.verified_at','<=',TenantRows::stamp($this->clock->now()))->where('t.state','active')
+                ->whereNotExists(function($q){$q->selectRaw('1')->from('dea_legacy_migrations as m')->whereColumn('m.tenant_id','t.id');})->select('t.id')->lockForUpdate()->first();
+            if (!$row) throw new ContextDenied();
+            $s=$this->current($row->id);
+            return new TenantLocale($s['locale'],$s['timezone'],$s['revision']);
+        },3);
     }
 
     public function read(string $host,#[SensitiveParameter] string $token): array

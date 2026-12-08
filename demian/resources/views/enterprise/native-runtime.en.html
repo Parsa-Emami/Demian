@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="demian-locale-profile" content="__DEMIAN_LOCALE_PROFILE__"><title>Demian · Native Lab</title>
+<link rel="manifest" href="/_dea-native/manifest.webmanifest"><link rel="apple-touch-icon" href="/_dea-native/icon-192.png"><link rel="stylesheet" href="/_dea-native/page.css"><script type="module" src="/_dea-native/page.mjs"></script></head>
+<body><main><header><h1>Demian · Tenant laboratory</h1><p>For testing only; no real rewards, payments or production gameplay. Credentials remain in page memory.</p></header>
+<section><h2>Player</h2><form id="exchange"><label>One-time enrollment code<input name="credential" type="password" autocomplete="off" required></label><button>Sign in</button></form>
+<form id="recover"><label>Recovery code<input name="credential" type="password" autocomplete="off" required></label><button>Recover</button></form>
+<form id="profile"><label>Display name<input name="display_name" maxlength="32" required></label><label><input name="accepted" type="checkbox" required>I accept the laboratory terms</label><button>Save profile</button></form>
+<form id="check-in"><label>QR challenge code<input name="qr" type="password" autocomplete="off" required></label><button>Check in</button></form><button id="scan-qr" type="button">Scan test QR</button><button id="stop-qr" type="button" hidden>Stop camera</button><video id="qr-video" playsinline muted hidden aria-label="QR scanner camera"></video>
+<button id="catalog" type="button">Available competitions</button>
+<form id="ranking"><label>Competition ID<input name="competition" required></label><button>Ranking</button></form>
+<button id="coupons" type="button">My coupons</button><button id="recovery-code" type="button">Issue recovery code</button><button id="revoke" type="button">Sign out</button>
+<p>Only Dino-Run is supported here; the laboratory uses the original game model.</p><button id="load-runner" type="button">Load Dino-Run</button><div id="native-runner" hidden><form><label>Competition ID<input name="competition" required></label><button>Start run</button></form><canvas width="420" height="220" aria-label="Dino-Run laboratory canvas"></canvas><p role="status" aria-live="polite">Ready</p><button type="button" data-input="jump">Jump</button><button type="button" data-input="duck">Duck</button><button type="button" data-retry disabled>Retry replay</button></div></section>
+<section><h2>Owner and cashier</h2><form id="staff-token"><label>Staff session<input name="credential" type="password" autocomplete="off" required></label><button>Connect session</button></form>
+<form id="register"><label>Owner password<input name="password" type="password" autocomplete="off" required></label><button>Create player account</button></form>
+<form id="recover-player"><label>Membership ID<input name="membership" required></label><label>Owner password<input name="password" type="password" autocomplete="off" required></label><button>Owner-assisted recovery</button></form>
+<form id="finalize"><label>Competition<input name="competition" required></label><label>Branch ID<input name="branch_ref" required></label><button>Finalize laboratory competition</button></form>
+<form id="reconcile"><label>Competition<input name="competition" required></label><button>Reconcile laboratory settlement</button></form>
+<form id="redeem"><label>Coupon ID<input name="coupon" required></label><label>Request ID (retain for retry)<input name="request" required></label><label>Purchase amount (minor units)<input name="subtotal" type="number" min="1" max="1000000000000" step="1" required></label><label>Currency<input name="currency" minlength="3" maxlength="3" required></label><button>Redeem test coupon</button></form><button id="staff-clear" type="button">Clear local staff session</button></section>
+<section><h2>Result</h2><p id="localized-time" aria-live="polite"></p><p id="status" role="status" aria-live="polite">Ready</p><pre id="result" dir="ltr" tabindex="0"></pre><label>Issued code (shown once)<input id="issued" type="password" autocomplete="off" readonly></label><button id="clear-issued" type="button">Clear code</button></section></main></body></html>

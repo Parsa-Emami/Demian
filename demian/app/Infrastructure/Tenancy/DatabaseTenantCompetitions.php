@@ -8,6 +8,7 @@ use App\Application\Tenancy\StaffSessionService;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Domain\Shared\Clock;
+use Domain\Tenancy\Localization\CompetitionWindow;
 use Domain\Tenancy\Staff\StaffRole;
 use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
@@ -45,20 +46,59 @@ final readonly class DatabaseTenantCompetitions
         $row=DB::table('dea_competitions')->where('tenant_id',$actor->tenantId->value)->where('id',$id)->lockForUpdate()->first();
         if (!$row || (int)$row->tenant_revision!==$actor->tenantRevision) throw new ContextDenied();
         if (DB::table('dea_native_calendars')->where(['tenant_id'=>$row->tenant_id,'competition_id'=>$row->id])->exists()) throw new ContextDenied();
+        $this->clockTerms($row);
         return $row;
+    }
+
+    private function clockTerms(object $row): ?array
+    {
+        if ($row->clock_version===CompetitionWindow::UTC_VERSION && $row->clock_terms===null && $row->clock_digest===null) return null;
+        if ($row->clock_version!==CompetitionWindow::LOCAL_VERSION || !is_string($row->clock_terms) || !is_string($row->clock_digest)) throw new ContextDenied();
+        $terms=json_decode($row->clock_terms,true,8,JSON_THROW_ON_ERROR);
+        $window=CompetitionWindow::restore($terms);
+        if (TenantRows::stamp($window->starts)!==$row->starts_at || TenantRows::stamp($window->ends)!==$row->ends_at || !hash_equals($row->clock_digest,$this->clockDigest($row->tenant_id,$row->id,$terms))) throw new ContextDenied();
+        return $terms;
+    }
+
+    private function clockDigest(string $tenant,string $id,array $terms): string
+    {
+        return hash('sha256',json_encode([$tenant,$id,$terms],JSON_THROW_ON_ERROR));
     }
 
     public function create(string $host,#[SensitiveParameter] string $token,string $id,string $game,string $rules,DateTimeImmutable $starts,DateTimeImmutable $ends,string $currency,int $budget,int $reward): void
     {
-        $this->uuid($id);
-        if (!preg_match('/\A[a-z0-9][a-z0-9._-]{0,39}\z/D',$game) || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\z/D',$rules) || !preg_match('/\A[A-Z]{3}\z/D',$currency) || $budget<1 || $budget>1000000000000 || $reward<1 || $reward>$budget || $ends<=$starts || $ends>$starts->modify('+31 days')) throw new ContextDenied();
-        $this->authorized($host,$token,function (ResolvedTenant $a) use ($id,$game,$rules,$starts,$ends,$currency,$budget,$reward): void {
-            app(DatabaseTenantGameCatalog::class)->requireCompetition($a,$game,$rules,$starts);
-            $from=TenantRows::stamp($starts);$until=TenantRows::stamp($ends);
-            if (DB::table('dea_competitions')->where('tenant_id',$a->tenantId->value)->where('game_id',$game)->where('starts_at','<',$until)->where('ends_at','>',$from)->exists()) throw new ContextDenied();
-            DB::table('dea_competitions')->insert(['tenant_id'=>$a->tenantId->value,'id'=>$id,'game_id'=>$game,'rules_version'=>$rules,'starts_at'=>$from,'ends_at'=>$until,'currency'=>$currency,'budget_minor'=>$budget,'reward_minor'=>$reward,'reserved_minor'=>0,'tenant_revision'=>$a->tenantRevision,'state'=>'open','sealed_at'=>null]);
-            $this->audit($a,'competition.calendar.create',$id);
+        $this->authorized($host,$token,fn(ResolvedTenant $a)=>$this->createFor($a,$id,$game,$rules,$starts,$ends,$currency,$budget,$reward,null));
+    }
+
+    public function createLocal(string $host,#[SensitiveParameter] string $token,string $id,string $game,string $rules,string $starts,string $ends,int $expectedConfig,string $currency,int $budget,int $reward): void
+    {
+        if (config('dea-localization.fixture_enabled')!==true) throw new ContextDenied();
+        $this->authorized($host,$token,function(ResolvedTenant $a) use ($id,$game,$rules,$starts,$ends,$expectedConfig,$currency,$budget,$reward): void {
+            $profile=app(DatabaseTenantConfiguration::class)->forAuthorizedTenant($a);
+            if ($profile->revision!==$expectedConfig) throw new ContextDenied();
+            $window=CompetitionWindow::fromLocal($profile,$starts,$ends);
+            $this->createFor($a,$id,$game,$rules,$window->starts,$window->ends,$currency,$budget,$reward,$window->terms);
         });
+    }
+
+    public function clockPresentation(string $host,#[SensitiveParameter] string $token,string $id): array
+    {
+        return $this->authorized($host,$token,function(ResolvedTenant $a) use ($id): array {
+            $row=$this->calendar($a,$id);
+            return ['clock_version'=>$row->clock_version,'starts_at'=>$row->starts_at,'ends_at'=>$row->ends_at,'clock_terms'=>$this->clockTerms($row)];
+        });
+    }
+
+    private function createFor(ResolvedTenant $a,string $id,string $game,string $rules,DateTimeImmutable $starts,DateTimeImmutable $ends,string $currency,int $budget,int $reward,?array $terms): void
+    {
+        $this->uuid($id);
+        $utc=new \DateTimeZone('UTC');$starts=$starts->setTimezone($utc);$ends=$ends->setTimezone($utc);
+        if (!preg_match('/\A[a-z0-9][a-z0-9._-]{0,39}\z/D',$game) || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\z/D',$rules) || !preg_match('/\A[A-Z]{3}\z/D',$currency) || $budget<1 || $budget>1000000000000 || $reward<1 || $reward>$budget || $ends<=$starts || $ends>$starts->modify('+31 days')) throw new ContextDenied();
+        app(DatabaseTenantGameCatalog::class)->requireCompetition($a,$game,$rules,$starts);
+        $from=TenantRows::stamp($starts);$until=TenantRows::stamp($ends);$tenant=$a->tenantId->value;
+        if (DB::table('dea_competitions')->where('tenant_id',$tenant)->where('game_id',$game)->where('starts_at','<',$until)->where('ends_at','>',$from)->exists()) throw new ContextDenied();
+        DB::table('dea_competitions')->insert(['tenant_id'=>$tenant,'id'=>$id,'game_id'=>$game,'rules_version'=>$rules,'starts_at'=>$from,'ends_at'=>$until,'currency'=>$currency,'budget_minor'=>$budget,'reward_minor'=>$reward,'reserved_minor'=>0,'tenant_revision'=>$a->tenantRevision,'state'=>'open','sealed_at'=>null,'clock_version'=>$terms===null?CompetitionWindow::UTC_VERSION:CompetitionWindow::LOCAL_VERSION,'clock_terms'=>$terms===null?null:json_encode($terms,JSON_THROW_ON_ERROR),'clock_digest'=>$terms===null?null:$this->clockDigest($tenant,$id,$terms)]);
+        $this->audit($a,'competition.calendar.create',$id);
     }
 
     public function importVerifiedRun(string $host,#[SensitiveParameter] string $token,string $id,string $runId): void
@@ -104,7 +144,9 @@ final readonly class DatabaseTenantCompetitions
         $rows=DB::table('dea_competition_scores')->where('tenant_id',$c->tenant_id)->where('competition_id',$c->id)->orderBy('run_id')->limit(10001)->get();
         if ($rows->count()>10000) throw new ContextDenied();
         $scores=$rows->map(fn($r)=>[$r->run_id,$r->membership_id,(int)$r->score,$r->replay_hash,$r->rules_version,$r->achieved_at])->all();
-        return hash('sha256',json_encode([$c->tenant_id,$c->id,$c->game_id,$c->rules_version,$c->starts_at,$c->ends_at,$c->currency,(int)$c->budget_minor,(int)$c->reward_minor,(int)$c->tenant_revision,$scores],JSON_THROW_ON_ERROR));
+        $base=[$c->tenant_id,$c->id,$c->game_id,$c->rules_version,$c->starts_at,$c->ends_at,$c->currency,(int)$c->budget_minor,(int)$c->reward_minor,(int)$c->tenant_revision,$scores];
+        $terms=$this->clockTerms($c);if ($terms!==null) $base[]=$terms;
+        return hash('sha256',json_encode($base,JSON_THROW_ON_ERROR));
     }
 
     private function assertSealed(object $c): void

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Demian · Native Lab</title>
+<meta name="robots" content="noindex,nofollow"><meta name="demian-locale-profile" content="__DEMIAN_LOCALE_PROFILE__"><title>Demian · Native Lab</title>
 <link rel="manifest" href="/_dea-native/manifest.webmanifest"><link rel="apple-touch-icon" href="/_dea-native/icon-192.png"><link rel="stylesheet" href="/_dea-native/page.css"><script type="module" src="/_dea-native/page.mjs"></script></head>
 <body><main><header><h1>دمیان · محیط آزمایشی سازمان</h1><p>فقط برای آزمون؛ بدون جایزه واقعی، پرداخت یا اتصال به بازی عملیاتی. اطلاعات ورود در حافظه همین صفحه نگهداری می‌شوند.</p></header>
 <section><h2>بازیکن</h2><form id="exchange"><label>کد ورود یک‌بارمصرف<input name="credential" type="password" autocomplete="off" required></label><button>ورود</button></form>
@@ -18,4 +18,4 @@
 <form id="finalize"><label>مسابقه<input name="competition" required></label><label>شناسه شعبه<input name="branch_ref" required></label><button>نهایی‌سازی آزمایشی</button></form>
 <form id="reconcile"><label>مسابقه<input name="competition" required></label><button>تطبیق مالی آزمایشی</button></form>
 <form id="redeem"><label>شناسه کوپن<input name="coupon" required></label><label>شناسه درخواست (برای تکرار همان عملیات حفظ شود)<input name="request" required></label><label>مبلغ خرید (واحد خرد ارز)<input name="subtotal" type="number" min="1" max="1000000000000" step="1" required></label><label>ارز<input name="currency" minlength="3" maxlength="3" required></label><button>مصرف آزمایشی کوپن</button></form><button id="staff-clear" type="button">حذف نشست کارکنان از صفحه</button></section>
-<section><h2>نتیجه</h2><p id="status" role="status" aria-live="polite">آماده</p><pre id="result" dir="ltr" tabindex="0"></pre><label>کد صادرشده (نمایش یک‌بارمصرف)<input id="issued" type="password" autocomplete="off" readonly></label><button id="clear-issued" type="button">پاک‌کردن کد</button></section></main></body></html>
+<section><h2>نتیجه</h2><p id="localized-time" aria-live="polite"></p><p id="status" role="status" aria-live="polite">آماده</p><pre id="result" dir="ltr" tabindex="0"></pre><label>کد صادرشده (نمایش یک‌بارمصرف)<input id="issued" type="password" autocomplete="off" readonly></label><button id="clear-issued" type="button">پاک‌کردن کد</button></section></main></body></html>

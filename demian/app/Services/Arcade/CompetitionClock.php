@@ -13,6 +13,7 @@ use Carbon\CarbonInterface;
  */
 final class CompetitionClock
 {
+    public const POLICY_VERSION = 'legacy-tehran-weekly-utc-daily-v1';
     public static function periodKeys(CarbonInterface $date): array
     {
         $utc = CarbonImmutable::instance($date)->utc();

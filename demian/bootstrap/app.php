@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Support\Facades\Route::post('/api/v1/native/{audience}/{operation}',\App\Http\Tenancy\NativeRuntimeGateway::class)
                 ->whereIn('audience',['player','staff'])->where('operation','[a-z-]{1,32}');
             \Illuminate\Support\Facades\Route::get('/_dea-native/{asset?}',\App\Http\Tenancy\NativeRuntimePage::class)
-                ->whereIn('asset',['client.mjs','page.mjs','page.css','runner.mjs','manifest.webmanifest','icon-192.png','icon-512.png']);
+                ->whereIn('asset',['client.mjs','page.mjs','page.css','runner.mjs','manifest.webmanifest','icon-192.png','icon-512.png','locale.mjs']);
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
