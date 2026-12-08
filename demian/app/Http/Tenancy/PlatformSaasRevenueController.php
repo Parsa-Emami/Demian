@@ -18,13 +18,11 @@ final readonly class PlatformSaasRevenueController
         $headers=NativeRuntimeGateway::HEADERS;
         try {
             if (!$request->isMethod('GET') || $request->query->count()!==0 || $request->getContent()!=='' || $request->headers->has('cookie') || !in_array($days,['7','30','90'],true) || !in_array($format,['json','csv','html'],true)) throw new ContextDenied();
-            $host=$this->context->validatedHost($request);
+            [$host,$token]=$this->context->bearer($request);
             $expected=config('dea-saas-revenue.platform_host');
             if (!is_string($expected) || $host!==$expected || (new \App\Application\Tenancy\HostName($expected))->value!==$expected || DB::table('dea_verified_hosts')->where('host',$host)->exists() || DB::table('dea_provisioning')->where('host',$host)->exists()) throw new ContextDenied();
             \App\Infrastructure\Tenancy\LegacyHostBoundary::permitProvisioning(new \App\Application\Tenancy\HostName($host));
-            $auth=$request->headers->all('authorization');
-            if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$m)) throw new ContextDenied();
-            $report=$this->analytics->revenueAnalytics($m[1],(int)$days);
+            $report=$this->analytics->revenueAnalytics($token,(int)$days);
             if ($format==='csv') {
                 $out=fopen('php://temp','w+b');
                 if ($out===false) throw new ContextDenied();

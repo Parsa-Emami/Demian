@@ -15,10 +15,7 @@ final readonly class NativePlayerController
         $headers=['Cache-Control'=>'private, no-store, max-age=0','Vary'=>'Host, Authorization','X-Content-Type-Options'=>'nosniff','X-Frame-Options'=>'DENY','Referrer-Policy'=>'no-referrer','Content-Security-Policy'=>"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"];
         try {
             if (!app()->environment('testing') || config('dea-native-plane.fixture_enabled')!==true || !$request->isMethod('POST') || $request->query->count()!==0 || strlen($request->getContent())>($operation==='turn-complete'?262144:65536)) throw new ContextDenied();
-            $host=$this->context->validatedHost($request);
-            $auth=$request->headers->all('authorization');
-            if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$m)) throw new ContextDenied();
-            $token=$m[1];
+            [$host,$token]=$this->context->bearer($request);
             if (in_array($operation,['recovery-code','recover','coupons','catalog','turn-catalog'],true)) {
                 if ($request->getContent()!=='') throw new ContextDenied();
                 $result=match($operation) {

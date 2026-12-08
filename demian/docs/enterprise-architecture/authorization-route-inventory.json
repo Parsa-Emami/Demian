@@ -1,0 +1,1676 @@
+{
+  "schema": 1,
+  "phase": "DEA-51",
+  "routes": [
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "admin",
+      "handler": "Closure",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "redirect-only",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "t/{code}",
+      "handler": "App\\Http\\Controllers\\Cafe\\PublicTableController@show",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "table-code",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "t/{code}",
+      "handler": "App\\Http\\Controllers\\Cafe\\PublicTableController@launch",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "table-code",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/login",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@loginForm",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "staff-login",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/login",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@login",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "staff-login",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/lookup",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@lookup",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.lookup",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/redeem",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@redeem",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.redeem",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/report",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@report",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.branch",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/players",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@players",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":staff.directory",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/players/{player}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@player",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":staff.directory",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/staff",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@directory",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":staff.directory",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/staff/{subjectId}/{operation}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@setStaffActive",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/quiet-hours",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeQuietHoursController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/quiet-hours",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeQuietHoursController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/quiet-hours/{offerId}/pause",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeQuietHoursController@pause",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/browser-push",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeBrowserPushController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/browser-push",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeBrowserPushController@publish",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/tables",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/tables",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/tables/{tableId}/print",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@print",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/tables/{tableId}/{action}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@change",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/pilot",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafePilotController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/pilot",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafePilotController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/pilot/{pilotId}/{operation}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafePilotController@mutate",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/analytics",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeBusinessAnalyticsController@__invoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/referrals",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeReferralController@__invoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/referrals/cost",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeReferralController@cost",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/referrals/review",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeReferralController@review",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/reports/global",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@globalReport",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":report.global",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/coupons/revoke",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@revoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/gifts",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeGiftController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/gifts/issue",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeGiftController@issue",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/coupon-support",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeCouponSupportController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/coupon-support/{caseId}/decision",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeCouponSupportController@decide",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/campaigns",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/campaigns",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/campaigns/{campaignId}/revise",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@revise",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/campaigns/{campaignId}/import",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@import",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/campaigns/{campaignId}/measure",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@measure",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/campaigns/{campaignId}/{action}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@transition",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/campaigns/inventory/void",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@voidCode",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":coupon.revoke",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/anti-cheat",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":audit.ledger",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/anti-cheat/appeal",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@appeal",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":audit.ledger",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/anti-cheat/review",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@review",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":audit.ledger",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/admin/anti-cheat/hold",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@hold",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":audit.ledger",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/audit",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@audit",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":audit.ledger",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/observability",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeObservabilityController@__invoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "cashier/admin/readiness",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@readiness",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": ":operations.readiness",
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "cashier/logout",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@logout",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "/",
+      "handler": "App\\Http\\Controllers\\CharacterStudioController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "characters",
+      "handler": "App\\Http\\Controllers\\CharacterController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "characters",
+      "handler": "App\\Http\\Controllers\\CharacterController@store",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "characters/{character}",
+      "handler": "App\\Http\\Controllers\\CharacterController@show",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "PATCH",
+        "PUT"
+      ],
+      "uri": "characters/{character}",
+      "handler": "App\\Http\\Controllers\\CharacterController@update",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "characters/{character}/activate",
+      "handler": "App\\Http\\Controllers\\CharacterController@activate",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "uri": "characters/{character}",
+      "handler": "App\\Http\\Controllers\\CharacterController@destroy",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "studio": true
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/health",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeHealthController@__invoke",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/push/config",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\BrowserPushController@config",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/telemetry",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTelemetryController@__invoke",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/legal",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadePrivacyController@policy",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/rules",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@rules",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/games",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@games",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/competition/weekly",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@weeklyCompetition",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/competition/fair/rules",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@fairRules",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/competition/fair",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@fairLeaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/competition/leagues",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\SkillLeagueController@board",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/competition/leaderboard",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@weeklyRankings",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/competition/leaderboard/weeks",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@weeklyRankingWeeks",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/leaderboards/dino-run",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@leaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/leaderboards/cafe-critters",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@leaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/leaderboards/coffee-crash",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@coffeeLeaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/leaderboards/{gameId}",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@gameLeaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/players",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@register",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "identity-entry",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/players/login",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@login",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "identity-entry",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/players/recover",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@recover",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "identity-entry",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/referrals",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ReferralController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/referrals/code",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ReferralController@code",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/quiet-hours",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\QuietHoursController@index",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/quiet-hours/{offerId}/claim",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\QuietHoursController@claim",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/push/subscription",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\BrowserPushController@subscribe",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "uri": "api/v1/arcade/player/push/subscription",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\BrowserPushController@unsubscribe",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/progress",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\PersonalProgressController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/loyalty",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\LoyaltyXpController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/missions",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\MissionController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/competition/league",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\SkillLeagueController@profile",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/coupons",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\CouponController@wallet",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/coupons/{couponId}/acknowledge",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\CouponDeliveryController@acknowledge",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/coupons/{couponId}/disputes",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\CouponDeliveryController@openCase",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@me",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/identity",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@status",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/password",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@setPassword",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/fraud/appeals",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeFraudAppealController@index",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/fraud/appeals",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeFraudAppealController@submit",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/phone/otp",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@sendOtp",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/phone/verify",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@verifyOtp",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/session/rotate",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@rotate",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/session/revoke",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@revoke",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "PATCH"
+      ],
+      "uri": "api/v1/arcade/player/contact",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@updateContact",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/legal",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@acknowledgeLegal",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/data",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadePrivacyController@snapshot",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/data/records",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadePrivacyController@records",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/recovery-link",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@issueRecoveryLink",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/player/backup-code",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@issueBackupCode",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/best",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@personalBest",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/arcade/player/competition/leaderboard",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@myWeeklyRanking",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "PATCH"
+      ],
+      "uri": "api/v1/arcade/player",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@rename",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "uri": "api/v1/arcade/player",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@erase",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/turn-runs",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@start",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/turn-runs/{run}/complete",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@complete",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/runs",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@start",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/arcade/runs/{run}/complete",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@complete",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/events",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventController@index",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/events/active",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventController@active",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "api/v1/events/{event}",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventController@show",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/events/{event}/sessions",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventSessionController@store",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/event-sessions/{eventSession}/complete",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventSessionController@complete",
+      "zone": "legacy-api",
+      "auth": "event-token",
+      "scope": "event-session-capability",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "uri": "_dea-closure02/player/{operation}",
+      "handler": "App\\Http\\Tenancy\\PlayerBoundaryController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "operation-specific-bearer",
+      "scope": "operation-specific",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "_dea-closure02b/player/{operation}",
+      "handler": "App\\Http\\Tenancy\\NativePlayerController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "operation-specific-bearer",
+      "scope": "operation-specific",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "uri": "api/v1/native/{audience}/{operation}",
+      "handler": "App\\Http\\Tenancy\\NativeRuntimeGateway@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "operation-specific-bearer",
+      "scope": "operation-specific",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea43/analytics/{days}/{format}/{branch_ref?}",
+      "handler": "App\\Http\\Tenancy\\TenantAnalyticsController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea45/retention/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantRetentionController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea46/cohorts/{days}/{period}/{basis}/{game}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantCohortController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea47/customer-value/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantCustomerValueController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea48/campaigns/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantCampaignPerformanceController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea50/revenue/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\PlatformSaasRevenueController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "platform-bearer",
+      "scope": "platform-aggregate",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "_dea-native/{asset?}",
+      "handler": "App\\Http\\Tenancy\\NativeRuntimePage@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "verified-host",
+      "scope": "public-presentation-only",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "up",
+      "handler": "Closure",
+      "zone": "framework",
+      "auth": "public",
+      "scope": "health-only",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "uri": "storage/{path}",
+      "handler": "Closure",
+      "zone": "framework",
+      "auth": "framework-signed-url",
+      "scope": "local-storage-capability",
+      "permission": null,
+      "studio": false
+    },
+    {
+      "methods": [
+        "PUT"
+      ],
+      "uri": "storage/{path}",
+      "handler": "Closure",
+      "zone": "framework",
+      "auth": "framework-signed-url",
+      "scope": "local-storage-capability",
+      "permission": null,
+      "studio": false
+    }
+  ],
+  "operations": {
+    "native.player": {
+      "exchange": "one-time enrollment; host and tenant",
+      "revoke": "own player session",
+      "check-in": "own player and scoped branch challenge",
+      "profile": "own profile",
+      "catalog": "own tenant catalog",
+      "start": "own tenant competition and player",
+      "complete": "own ranked run and replay",
+      "ranking": "own tenant competition",
+      "coupons": "own native coupons",
+      "recovery-code": "own player session",
+      "recover": "one-time recovery credential",
+      "turn-catalog": "own tenant practice catalog",
+      "turn-start": "own practice session",
+      "turn-complete": "own practice run"
+    },
+    "native.staff": {
+      "register": "organization owner and fresh password",
+      "recover-player": "organization owner and fresh password; tenant membership",
+      "finalize": "organization role; tenant competition and branch",
+      "reconcile": "organization role; tenant competition",
+      "redeem": "cashier; same branch coupon and idempotent request"
+    },
+    "closure02.player": {
+      "exchange": "one-time enrollment",
+      "revoke": "own session",
+      "rewards": "own rewards",
+      "check-in": "own player and branch challenge",
+      "leaderboard": "tenant competition",
+      "submit-run": "own scoped verified run"
+    },
+    "closure02b.player": {
+      "profile": "own profile",
+      "start": "own ranked run",
+      "complete": "own run replay",
+      "recovery-code": "own session",
+      "recover": "one-time recovery credential",
+      "coupons": "own coupons"
+    }
+  }
+}

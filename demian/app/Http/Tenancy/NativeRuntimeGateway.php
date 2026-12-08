@@ -20,13 +20,8 @@ final readonly class NativeRuntimeGateway
         try {
             if (!app()->environment('testing') || config('dea-native-runtime.fixture_enabled')!==true || config('dea-native-plane.fixture_enabled')!==true || !LegacyHostBoundary::enabled()) throw new ContextDenied();
             if (!$request->isMethod('POST') || $request->query->count()!==0 || strlen($request->getContent())>($audience==='player'&&$operation==='turn-complete'?262144:65536) || $request->headers->has('cookie')) throw new ContextDenied();
-            $host=(new HostName($this->context->validatedHost($request)))->value;
+            [$host,$token]=$this->context->bearer($request);
             LegacyHostBoundary::permitProvisioning(new HostName($host));
-            $origin=$request->headers->all('origin');
-            if ($origin!==[] && $origin!==['https://'.$host]) throw new ContextDenied();
-            $auth=$request->headers->all('authorization');
-            if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$match)) throw new ContextDenied();
-            $token=$match[1];
             // No caller-supplied tenant selectors or secret-derived log/cache keys.
             $limit='native-runtime:'.hash('sha256',$host.'|'.$request->ip().'|'.$audience);
             if (RateLimiter::tooManyAttempts($limit,120)) return response()->json(['message'=>'Request limit reached.'],429,self::HEADERS+['Retry-After'=>(string)RateLimiter::availableIn($limit)]);

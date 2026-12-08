@@ -17,10 +17,8 @@ final readonly class TenantAnalyticsController
         $headers=NativeRuntimeGateway::HEADERS;
         try {
             if (!$request->isMethod('GET') || $request->query->count()!==0 || $request->getContent()!=='' || $request->headers->has('cookie') || !in_array($days,['7','30','90'],true) || !in_array($format,['json','csv','html'],true)) throw new ContextDenied();
-            $host=$this->context->validatedHost($request);
-            $auth=$request->headers->all('authorization');
-            if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$m)) throw new ContextDenied();
-            $report=$this->analytics->snapshot($host,$m[1],(int)$days,$branch_ref);
+            [$host,$token]=$this->context->bearer($request);
+            $report=$this->analytics->snapshot($host,$token,(int)$days,$branch_ref);
             if ($format==='csv') {
                 $out=fopen('php://temp','w+b');
                 if ($out===false) throw new ContextDenied();

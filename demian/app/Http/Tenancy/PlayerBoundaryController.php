@@ -15,10 +15,7 @@ final readonly class PlayerBoundaryController
         $headers=['Cache-Control'=>'private, no-store, max-age=0','Vary'=>'Host, Authorization','X-Content-Type-Options'=>'nosniff','X-Frame-Options'=>'DENY','Referrer-Policy'=>'no-referrer','Content-Security-Policy'=>"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"];
         try {
             if (!app()->environment('testing') || config('dea-player-boundary.fixture_enabled')!==true || $request->query->count()!==0 || strlen($request->getContent())>1024) throw new ContextDenied();
-            $host=$this->context->validatedHost($request);
-            $auth=$request->headers->all('authorization');
-            if (count($auth)!==1 || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$match)) throw new ContextDenied();
-            $token=$match[1];
+            [$host,$token]=$this->context->bearer($request);
             if (in_array($operation,['exchange','revoke','rewards'],true)) {
                 if ($request->getContent()!=='' || !$request->isMethod($operation==='rewards'?'GET':'POST')) throw new ContextDenied();
                 $result=match($operation){
