@@ -13,8 +13,13 @@ const env={...process.env,APP_ENV:'testing',APP_DEBUG:'false',DB_CONNECTION:'sql
 const fixture=resolve('tools/architecture/native_runtime_live_fixture.php');
 let backend,browser;
 const observed=[];
+let stage='database initialization';
+const progress=label=>{stage=label;console.log('[native-live] '+label);};
+const watchdog=setTimeout(()=>{console.error('[native-live] deadline exceeded at '+stage);backend?.kill('SIGKILL');process.exit(1);},300000);
+watchdog.unref();
 try {
     execFileSync('php',['artisan','migrate','--force','--no-interaction'],{env,stdio:'ignore',timeout:60000});
+    progress('seed isolated tenants');
     const seeds=JSON.parse(execFileSync('php',[fixture,'seed'],{env,encoding:'utf8',timeout:60000,stdio:['ignore','pipe','ignore']}));
     const reservation=createServer();await new Promise(ok=>reservation.listen(0,'127.0.0.1',ok));
     const port=reservation.address().port;await new Promise(ok=>reservation.close(ok));
@@ -25,8 +30,10 @@ try {
         await delay(200);
     }
     assert.ok(ready);
+    progress('launch browser');
     browser=await chromium.launch({headless:true});
     for(const [i,s] of seeds.entries()){
+        progress('tenant fixture '+(i+1)+' / navigation');
         const viewport=i===0?{width:390,height:844}:{width:1280,height:800};
         const context=await browser.newContext({viewport,hasTouch:i===0,isMobile:i===0,serviceWorkers:'block'});
         const page=await context.newPage(),origin='https://'+s.host,errors=[];
@@ -38,15 +45,21 @@ try {
             delete headers['accept-encoding'];
             const raw=req.postDataBuffer();
             if(raw)headers['content-length']=String(raw.length);
+            try {
             const result=await new Promise((ok,fail)=>{
                 const up=request({hostname:'127.0.0.1',port,path:url.pathname+url.search,method:req.method(),headers},res=>{
-                    const data=[];res.on('data',c=>data.push(c));res.on('end',()=>ok({status:res.statusCode,headers:Object.fromEntries(Object.entries(res.headers).filter(([k,v])=>typeof v==='string'&&!['connection','transfer-encoding'].includes(k))),body:Buffer.concat(data)}));
-                });up.on('error',fail);up.end(raw??undefined);
+                    const data=[];res.on('error',fail);res.on('aborted',()=>fail(Error('Fixture upstream response aborted')));res.on('data',c=>data.push(c));res.on('end',()=>ok({status:res.statusCode,headers:Object.fromEntries(Object.entries(res.headers).filter(([k,v])=>typeof v==='string'&&!['connection','transfer-encoding'].includes(k))),body:Buffer.concat(data)}));
+                });up.on('error',fail);up.setTimeout(15000,()=>up.destroy(Error('Fixture upstream request timed out')));up.end(raw??undefined);
             });
             await route.fulfill(result);
+            } catch(error) {
+                errors.push('fixture transport: '+String(error.message));
+                await route.abort('failed').catch(()=>{});
+            }
         });
         const response=await page.goto(origin+'/_dea-native');assert.equal(response.status(),200);
         assert.equal(await page.evaluate(async()=>{const r=await fetch('/_dea-native/locale.mjs',{cache:'no-store'});return r.status;}),200);
+        progress('tenant fixture '+(i+1)+' / identity and catalog');
         const form=page.locator('#exchange');await form.locator('input').fill(s.enrollment);await form.locator('button').click();
         await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('active'));
         await page.locator('#profile input[name=display_name]').fill('Native browser');
@@ -55,6 +68,7 @@ try {
         await page.locator('#catalog').click();
         await page.waitForFunction(id=>document.querySelector('#result').textContent.includes(id),s.competition);
         assert.ok(!(await page.locator('#result').textContent()).includes(seeds[1-i].competition));
+        progress('tenant fixture '+(i+1)+' / runner and verification');
         await page.locator('#load-runner').click();
         await page.locator('#native-runner form input').fill(s.competition);
         await page.locator('#native-runner form button').click();
@@ -67,8 +81,23 @@ try {
         observed.push({tenant_id:s.tenant,competition_id:s.competition,score,viewport});
         await context.close();
     }
+    progress('verify persisted runs');
     const actual=JSON.parse(execFileSync('php',[fixture,'verify'],{env,encoding:'utf8',timeout:60000,stdio:['ignore','pipe','ignore']}));
     for(const v of observed)assert.ok(actual.some(row=>row.tenant_id===v.tenant_id&&row.competition_id===v.competition_id&&row.score===v.score));
     mkdirSync('docs/acceptance-lab',{recursive:true});
     writeFileSync('docs/acceptance-lab/closure02e-live-browser.json',JSON.stringify({phase:'DEA-CLOSURE-02E',sourceSha:process.env.GITHUB_SHA??null,status:'passed',transport:'Chromium requests forwarded to local Laravel; synthetic HTTPS origin, no real TLS',viewports:observed.map(v=>v.viewport),verifiedRuns:2,legacyWrites:false,productionAuthorized:false},null,2)+'\n');
-} finally {await browser?.close();if(backend){backend.kill();await new Promise(ok=>{if(backend.exitCode!==null)ok();else backend.once('exit',ok);});}rmSync(root,{recursive:true,force:true});}
+} finally {
+    try {
+        await browser?.close();
+    } finally {
+        if(backend && backend.exitCode===null && backend.signalCode===null){
+            await new Promise(ok=>{
+                const finished=()=>{clearTimeout(timer);ok();};
+                const timer=setTimeout(()=>backend.kill('SIGKILL'),3000);
+                backend.once('exit',finished);backend.once('error',finished);
+                backend.kill();
+            });
+        }
+        rmSync(root,{recursive:true,force:true});clearTimeout(watchdog);
+    }
+}
