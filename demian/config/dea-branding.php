@@ -1,3 +1,3 @@
 <?php
-// No public tenant branding activation in DEA-35.
-return ['fixture_enabled'=>false];
+// No public tenant branding activation.
+return ['fixture_enabled'=>false,'media_fixture_enabled'=>false];

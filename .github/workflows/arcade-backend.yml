@@ -72,7 +72,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: curl, openssl, mbstring, dom, xml, sqlite3, pdo_sqlite, pdo_mysql, opcache
+          extensions: curl, openssl, mbstring, dom, xml, gd, fileinfo, sqlite3, pdo_sqlite, pdo_mysql, opcache
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - name: DEA unified architecture fitness (strict)
@@ -435,7 +435,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: curl, openssl, mbstring, dom, xml, sqlite3, pdo_sqlite, opcache
+          extensions: curl, openssl, mbstring, dom, xml, gd, fileinfo, sqlite3, pdo_sqlite, opcache
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: composer check-platform-reqs

@@ -1,0 +1,20 @@
+{
+  "phase": "DEA-36",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "bounded raster normalization",
+    "MIME and file validation",
+    "tenant-bound authorization",
+    "rights and revocation",
+    "closed typography",
+    "default-off compatibility"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "independent rights and accessibility",
+    "host acceptance",
+    "production activation"
+  ]
+}

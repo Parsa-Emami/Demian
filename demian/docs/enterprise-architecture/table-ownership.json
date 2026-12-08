@@ -338,6 +338,21 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_brand_media": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_brand_media_reviews": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_brand_media_versions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_brand_versions": {
       "owner": "tenancy",
       "scope": "tenant-owned",
