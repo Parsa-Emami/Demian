@@ -15,10 +15,13 @@ RUN set -eux; \
     docker-php-ext-install -j2 pdo_mysql zip intl gd opcache; \
     mkdir -p /extension-runtime; \
     extension_dir="$(php-config --extension-dir)"; \
-    find "$extension_dir" -type f -name '*.so' -exec ldd '{}' ';' \
-        | awk '/=> \/(usr\/)?lib\// {print $3}' | sort -u \
-        | xargs -r dpkg-query -S \
-        | cut -d: -f1 | sort -u > /extension-runtime/packages.txt; \
+    find "$extension_dir" -type f -name '*.so' -exec ldd '{}' ';' > /extension-runtime/ldd.txt; \
+    ! grep -q 'not found' /extension-runtime/ldd.txt; \
+    awk '/=> \/(usr\/)?lib\// {print $3}' /extension-runtime/ldd.txt | sort -u > /extension-runtime/libraries.txt; \
+    while IFS= read -r lib; do \
+        dpkg-query -S "$lib" || dpkg-query -S "$(readlink -f "$lib")" || exit 1; \
+    done < /extension-runtime/libraries.txt > /extension-runtime/owners.txt; \
+    cut -d: -f1 /extension-runtime/owners.txt | sort -u > /extension-runtime/packages.txt; \
     test -s /extension-runtime/packages.txt; \
     rm -rf /var/lib/apt/lists/*
 
@@ -29,7 +32,7 @@ COPY --from=php-extensions /extension-runtime/packages.txt /tmp/extension-runtim
 RUN set -eux; \
     apt-get update; \
     xargs -r apt-get install -y --no-install-recommends < /tmp/extension-runtime-packages.txt; \
-    apt-get purge -y --auto-remove $PHPIZE_DEPS; \
+    apt-get purge -y --auto-remove autoconf dpkg-dev file g++ gcc libc6-dev make pkgconf re2c; \
     rm -f /tmp/extension-runtime-packages.txt; \
     rm -rf /var/lib/apt/lists/*; \
     php -r 'foreach (["pdo_mysql","zip","intl","gd","Zend OPcache"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR,"Missing extension: ".$e.PHP_EOL); exit(1); } }'; \
