@@ -31,6 +31,9 @@ trap cleanup EXIT
 # One explicit migration task; startup never migrates.
 "${compose[@]}" run --rm --no-deps app php artisan migrate --force --no-interaction
 "${compose[@]}" run --rm --no-deps app php artisan migrate --force --no-interaction
+if "${compose[@]}" run --rm --no-deps -e APP_KEY=invalid-direct-key app php -v; then
+    echo "Unsafe direct secret accepted"; exit 1
+fi
 if "${compose[@]}" run --rm --no-deps -e APP_DEBUG=true app php -v; then
     echo "Unsafe debug configuration accepted"; exit 1
 fi
@@ -38,6 +41,9 @@ if "${compose[@]}" run --rm --no-deps -e DEMIAN_COUPONS_ISSUE_ENABLED=true app p
     echo "Unsafe financial configuration accepted"; exit 1
 fi
 "${compose[@]}" up -d --wait --wait-timeout 120 app
+db_id="$("${compose[@]}" ps -q database)"
+[[ -n "$db_id" ]]
+[[ "$(docker inspect -f '{{len .HostConfig.PortBindings}}' "$db_id")" == 0 ]]
 app_id="$("${compose[@]}" ps -q app)"
 [[ -n "$app_id" ]]
 [[ "$(docker inspect -f '{{.Config.User}}' "$app_id")" == 10001:10001 ]]
