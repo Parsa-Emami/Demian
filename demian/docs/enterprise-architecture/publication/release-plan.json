@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "phase": "DEA-70",
+  "enterprise_version": "1.0.0-rc.1",
+  "product_version": "14.0.0",
+  "status": "candidate",
+  "channel": "internal-ci-artifact-only",
+  "repository": "Parsa-Emami/Demian",
+  "base_candidate": "1404b3005a36e8aa8912ce6199553c988797120d",
+  "required_human_gates": [
+    "H-01",
+    "H-02",
+    "H-03",
+    "H-04",
+    "H-05",
+    "H-06",
+    "H-07"
+  ],
+  "required_workflows": [
+    ".github/workflows/phase11-controlled-go-no-go.yml",
+    ".github/workflows/deploy-demian-pages.yml",
+    ".github/workflows/dea69-main-release-audit.yml",
+    ".github/workflows/dea70-publication-candidate.yml"
+  ],
+  "publication_authorized": false,
+  "production_authorized": false,
+  "financial_activation_authorized": false
+}
