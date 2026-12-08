@@ -101,6 +101,7 @@ final readonly class DatabaseAnalyticsEvents
             $occurred=TenantRows::parseTimestamp($row->occurred_at);$recorded=TenantRows::parseTimestamp($row->recorded_at);
             if ($recorded<$occurred || $recorded>$now || $row->recorded_at<$state->first_observed_at) throw new ContextDenied();
             $dimensions=json_decode($row->dimensions,true,8,JSON_THROW_ON_ERROR);
+            if (!is_array($dimensions)) throw new ContextDenied();
             $event=new EventV1($type,$occurred,$dimensions);
             if (json_encode($event->dimensions,JSON_THROW_ON_ERROR)!==$row->dimensions) throw new ContextDenied();
             $body=['tenant_id'=>$id,'event_id'=>$row->event_id,'schema_version'=>(int)$row->schema_version,'type'=>$row->type,'tenant_revision'=>(int)$row->tenant_revision,'occurred_at'=>$row->occurred_at,'subject_ref'=>$row->subject_ref,'branch_id'=>null,'dimensions'=>$row->dimensions];

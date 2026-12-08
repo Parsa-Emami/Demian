@@ -45,7 +45,7 @@ final class ObservedRetentionTest extends TestCase
             $rows[]=$this->row($id,$i<5?'2026-06-01T23:45:00Z':'2026-06-01T23:15:00Z');
             if($i<5)$rows[]=$this->row($id,'2026-06-02T23:15:00Z');
         }
-        $rows[]=$this->row('tiny','2026-06-03T12:00:00Z','practice.run.verified','coffee-crash');
+        $rows[]=$this->row('tiny','2026-06-10T12:00:00Z','practice.run.verified','coffee-crash');
         $r=ObservedRetention::summarize($rows,new DateTimeImmutable('2026-06-10T23:00:00Z'),'Europe/London',30);
         self::assertSame(50.0,$r['activation_within_7_calendar_days']['percent']);
         self::assertSame(50.0,$r['retention']['d1']['percent']);

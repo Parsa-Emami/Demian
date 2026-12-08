@@ -36,8 +36,8 @@ final class TenantRetentionTest extends TestCase
         $revision=(int)DB::table('dea_tenants')->where('id',$a->tenantId->value)->value('revision');
         $members=[];
         for($i=0;$i<10;$i++){
-            $member=$player->registerPlayer($h,$oa,F::PASSWORD)['membership_id'];$members[]=$member;
-            $token=$player->exchange($h,$player->enroll(Scope::platform(),$a->tenantId,$h,$member));
+            $registered=$player->registerPlayer($h,$oa,F::PASSWORD);$member=$registered['membership_id'];$members[]=$member;
+            $token=$player->exchange($h,$registered['enrollment']);
             $player->nativeProfile($h,$token,'Native player','native-fixture-v1',true);
             DB::transaction(fn()=>$events->record(Scope::tenant($a->tenantId),$a->tenantId,$revision,new EventV1(EventType::RankedRunVerified,$clock->at,['game'=>'dino-run']),(string)Str::uuid(),$member));
         }
