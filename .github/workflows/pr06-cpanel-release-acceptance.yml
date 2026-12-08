@@ -3,7 +3,7 @@ name: PR06 cPanel release acceptance (CI only)
 # Builds and boots an actual no-dev API-only archive. NEVER deploys to a host.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'dea-*']
   push:
     branches: [main]
   workflow_dispatch:
@@ -57,6 +57,16 @@ jobs:
       - name: Construct the same cPanel API archive used by manual releases
         working-directory: demian
         run: bash ops/cpanel/package_release.sh "$RUNNER_TEMP" "$GITHUB_SHA"
+      - name: Reproduce canonical archive and validate release evidence
+        working-directory: demian
+        run: |
+          set -euo pipefail
+          replay="$(mktemp -d)"
+          trap 'rm -rf -- "$replay"' EXIT
+          bash ops/cpanel/package_release.sh "$replay" "$GITHUB_SHA"
+          cmp "$RUNNER_TEMP/demian-cpanel.tar.gz" "$replay/demian-cpanel.tar.gz"
+          python3 tools/architecture/release_trust.py scan "$RUNNER_TEMP/demian-cpanel.tar.gz" "$GITHUB_SHA"
+          python3 tools/architecture/release_trust.py create "$RUNNER_TEMP" "$GITHUB_SHA" --root .
       - name: Exact-archive Laravel 8.4 + disposable MySQL 8.4 acceptance
         run: bash demian/ops/cpanel/ci_release_acceptance.sh
       - name: Upload non-production release evidence
@@ -68,5 +78,7 @@ jobs:
             ${{ runner.temp }}/demian-cpanel.sha256
             ${{ runner.temp }}/demian-cpanel.manifest.json
             ${{ runner.temp }}/phase1-api-evidence.json
+            ${{ runner.temp }}/dea57-release.json
+            ${{ runner.temp }}/dea57-sbom.cdx.json
           retention-days: 7
           if-no-files-found: error
