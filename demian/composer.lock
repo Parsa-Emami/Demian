@@ -3493,15 +3493,15 @@
             "name": "spomky-labs/pki-framework",
             "version": "1.6.4",
             "source": {
-                "type": "git",
                 "url": "https://github.com/Spomky-Labs/pki-framework.git",
+                "type": "git",
                 "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589"
             },
             "dist": {
-                "type": "zip",
                 "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/7768557b0dfce77f4be5fa45085fedf195b3b589",
-                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589",
-                "shasum": ""
+                "type": "zip",
+                "shasum": "",
+                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589"
             },
             "require": {
                 "brick/math": "^0.10|^0.11|^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
@@ -3546,31 +3546,31 @@
             "description": "A PHP framework for managing Public Key Infrastructures. It comprises X.509 public key certificates, attribute certificates, certification requests and certification path validation.",
             "homepage": "https://github.com/spomky-labs/pki-framework",
             "keywords": [
-                "DER",
-                "Private Key",
-                "ac",
-                "algorithm identifier",
-                "asn.1",
-                "asn1",
-                "attribute certificate",
-                "certificate",
-                "certification request",
                 "cryptography",
-                "csr",
-                "decrypt",
-                "ec",
-                "encrypt",
-                "pem",
-                "pkcs",
-                "public key",
-                "rsa",
-                "sign",
                 "signature",
-                "verify",
-                "x.509",
-                "x.690",
+                "rsa",
                 "x509",
-                "x690"
+                "x.509",
+                "asn1",
+                "asn.1",
+                "encrypt",
+                "decrypt",
+                "Private Key",
+                "public key",
+                "verify",
+                "pkcs",
+                "certificate",
+                "sign",
+                "csr",
+                "pem",
+                "ec",
+                "DER",
+                "x690",
+                "x.690",
+                "attribute certificate",
+                "ac",
+                "certification request",
+                "algorithm identifier"
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/pki-framework/issues",
@@ -3585,7 +3585,9 @@
                     "url": "https://www.patreon.com/FlorentMorselli",
                     "type": "patreon"
                 }
-            ]
+            ],
+            "time": "2026-12-05T22:21:51+00:00",
+            "published-time": "2026-12-05T22:27:39+00:00"
         },
         {
             "name": "symfony/clock",
@@ -6425,24 +6427,26 @@
         },
         {
             "name": "web-token/jwt-library",
-            "version": "4.2.10",
+            "version": "4.3.1",
             "source": {
-                "type": "git",
                 "url": "https://github.com/web-token/jwt-library.git",
-                "reference": "a6f266ad0591fe9a9a334235538cedaee3f5cb"
+                "type": "git",
+                "reference": "f04599474d46d782106b9656f3d4a89aa8868794"
             },
             "dist": {
+                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/f04599474d46d782106b9656f3d4a89aa8868794",
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/a6f266ad0591fe9a9a334235538cedaee3f5cb",
-                "reference": "a6f266ad0591fe9a9a334235538cedaee3f5cb",
-                "shasum": ""
+                "shasum": "",
+                "reference": "f04599474d46d782106b9656f3d4a89aa8868794"
             },
             "require": {
                 "brick/math": "^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
                 "php": ">=8.2",
                 "psr/clock": "^1.0",
                 "spomky-labs/pki-framework": "^1.2.1",
-                "symfony/deprecation-contracts": "^2.5|^3.0"
+                "symfony/deprecation-contracts": "^2.5|^3.0",
+                "web-token/jwt-rsa15": "^4.3",
+                "web-token/jwt-unsecured": "^4.3"
             },
             "conflict": {
                 "spomky-labs/jose": "*"
@@ -6480,25 +6484,25 @@
             "description": "JWT library",
             "homepage": "https://github.com/web-token",
             "keywords": [
-                "JOSE",
+                "symfony",
+                "bundle",
+                "jwt",
+                "JWS",
                 "JWE",
+                "JOSE",
+                "jwa",
                 "JWK",
                 "JWKSet",
-                "JWS",
                 "Jot",
                 "RFC7515",
                 "RFC7516",
                 "RFC7517",
                 "RFC7518",
                 "RFC7519",
-                "RFC7520",
-                "bundle",
-                "jwa",
-                "jwt",
-                "symfony"
+                "RFC7520"
             ],
             "support": {
-                "source": "https://github.com/web-token/jwt-library/tree/4.2.10"
+                "source": "https://github.com/web-token/jwt-library/tree/4.3.1"
             },
             "funding": [
                 {
@@ -6509,7 +6513,139 @@
                     "url": "https://www.patreon.com/FlorentMorselli",
                     "type": "patreon"
                 }
-            ]
+            ],
+            "time": "2026-12-04T08:34:22+00:00",
+            "published-time": "2026-12-04T09:05:13+00:00"
+        },
+        {
+            "name": "web-token/jwt-rsa15",
+            "version": "4.3.1",
+            "source": {
+                "url": "https://github.com/web-token/jwt-rsa15.git",
+                "type": "git",
+                "reference": "a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+            },
+            "dist": {
+                "url": "https://api.github.com/repos/web-token/jwt-rsa15/zipball/a5b6ab912f9d9d775a09612e504a9d97c98bb644",
+                "type": "zip",
+                "shasum": "",
+                "reference": "a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+            },
+            "require": {
+                "php": ">=8.2",
+                "web-token/jwt-library": "^4.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Jose\\Rsa15\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
+                    "homepage": "https://github.com/web-token/jwt-framework/contributors"
+                }
+            ],
+            "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
+            "homepage": "https://github.com/web-token",
+            "keywords": [
+                "symfony",
+                "bundle",
+                "jwt",
+                "JWS",
+                "JWE",
+                "JOSE",
+                "jwa",
+                "JWK",
+                "JWKSet",
+                "Jot",
+                "RFC7515",
+                "RFC7516",
+                "RFC7517",
+                "RFC7518",
+                "RFC7519",
+                "RFC7520"
+            ],
+            "support": {
+                "source": "https://github.com/web-token/jwt-rsa15/tree/4.3.1"
+            },
+            "funding": [],
+            "time": "2026-08-29T19:33:34+00:00",
+            "published-time": "2026-12-04T09:05:13+00:00"
+        },
+        {
+            "name": "web-token/jwt-unsecured",
+            "version": "4.3.1",
+            "source": {
+                "url": "https://github.com/web-token/jwt-unsecured.git",
+                "type": "git",
+                "reference": "0e092afc284993f80d57f7645385c212bb04f929"
+            },
+            "dist": {
+                "url": "https://api.github.com/repos/web-token/jwt-unsecured/zipball/0e092afc284993f80d57f7645385c212bb04f929",
+                "type": "zip",
+                "shasum": "",
+                "reference": "0e092afc284993f80d57f7645385c212bb04f929"
+            },
+            "require": {
+                "php": ">=8.2",
+                "web-token/jwt-library": "^4.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Jose\\Unsecured\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
+                    "homepage": "https://github.com/web-token/jwt-framework/contributors"
+                }
+            ],
+            "description": "Unsecured JWS (the \"none\" algorithm) for the JWT Framework.",
+            "homepage": "https://github.com/web-token",
+            "keywords": [
+                "symfony",
+                "bundle",
+                "jwt",
+                "JWS",
+                "JWE",
+                "JOSE",
+                "jwa",
+                "JWK",
+                "JWKSet",
+                "Jot",
+                "RFC7515",
+                "RFC7516",
+                "RFC7517",
+                "RFC7518",
+                "RFC7519",
+                "RFC7520"
+            ],
+            "support": {
+                "source": "https://github.com/web-token/jwt-unsecured/tree/4.3.1"
+            },
+            "funding": [],
+            "time": "2026-11-08T12:30:03+00:00",
+            "published-time": "2026-12-04T09:05:13+00:00"
         }
     ],
     "packages-dev": [
