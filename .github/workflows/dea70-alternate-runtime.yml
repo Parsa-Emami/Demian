@@ -1,4 +1,4 @@
-name: DEA-70 alternate runtime evaluation (no promotion)
+name: DEA-70 canonical Alpine runtime independent regression (no publication)
 on:
   pull_request:
     paths:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Run existing complete disposable infrastructure acceptance on alternate image
+      - name: Run existing complete disposable infrastructure acceptance on canonical image
         env:
           DEMIAN_LAB_RUNTIME: alpine
         run: bash demian/ops/containers/ci_infrastructure.sh
@@ -44,7 +44,7 @@ jobs:
           docker save demian-alternate:scan -o "$work/image.tar"
           mkdir -p "$RUNNER_TEMP/dea70-alternate-image"
           # Preserve the complete scanner result even when the vulnerability gate fails.
-          "$work/trivy" image --input "$work/image.tar" --scanners vuln --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/dea70-alternate-image/trivy.json" --exit-code 0 --no-progress
+          "$work/trivy" image --input "$work/image.tar" --scanners vuln --severity HIGH,CRITICAL --ignorefile /dev/null --ignore-unfixed=false --format json --output "$RUNNER_TEMP/dea70-alternate-image/trivy.json" --exit-code 0 --no-progress
           python3 demian/tools/architecture/image_vulnerability_gate.py --report "$RUNNER_TEMP/dea70-alternate-image/trivy.json" --source "$GITHUB_SHA" --output "$RUNNER_TEMP/dea70-alternate-image/summary.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

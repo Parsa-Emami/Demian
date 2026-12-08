@@ -21,7 +21,7 @@ services:
     image: demian-backend-lab:${SOURCE_COMMIT:?source SHA required}
     build:
       context: ../..
-      dockerfile: ${DEMIAN_LAB_DOCKERFILE:-ops/containers/Dockerfile}
+      dockerfile: ops/containers/Dockerfile
       args:
         SOURCE_COMMIT: ${SOURCE_COMMIT:?source SHA required}
     environment:
