@@ -155,7 +155,7 @@ jobs:
       - name: Full backend suite with certification evidence
         run: |
           vendor/bin/phpunit --log-junit "$RUNNER_TEMP/closure03-junit.xml"
-          python3 tools/architecture/quality_evidence.py "$RUNNER_TEMP/closure03-junit.xml" "$GITHUB_SHA" "${{ matrix.database }}" "$RUNNER_TEMP/dea61-quality/quality.json" --required OperationalCertificationTest --required EnterpriseObservabilityTest --required EnterprisePerformanceTest
+          python3 tools/architecture/quality_evidence.py "$RUNNER_TEMP/closure03-junit.xml" "$GITHUB_SHA" "${{ matrix.database }}" "$RUNNER_TEMP/dea61-quality/quality.json" --required OperationalCertificationTest --required EnterpriseObservabilityTest --required EnterprisePerformanceTest --required EnterpriseQualityContractTest
           php tools/architecture/closure03_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/closure03-report/closure03-${{ matrix.database }}.json"
           php tools/architecture/dea34_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/dea34-report/dea34-${{ matrix.database }}.json"
         env:
