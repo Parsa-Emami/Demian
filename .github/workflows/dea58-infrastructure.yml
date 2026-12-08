@@ -1,0 +1,35 @@
+name: DEA-58 infrastructure acceptance
+on:
+  pull_request:
+    paths:
+      - 'demian/**'
+      - '.github/workflows/dea58-infrastructure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dea58-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  container-lab:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate infrastructure shell contracts
+        run: |
+          bash -n demian/ops/containers/ci_infrastructure.sh
+          sh -n demian/ops/containers/entrypoint.sh
+      - name: Disposable container build and lifecycle rehearsal
+        run: bash demian/ops/containers/ci_infrastructure.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea58-infrastructure-${{ github.sha }}
+          path: ${{ runner.temp }}/dea58/infrastructure.json
+          if-no-files-found: error
+          retention-days: 14
