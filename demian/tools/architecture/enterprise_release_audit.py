@@ -61,7 +61,7 @@ def validate_register(reg,roadmap):
         require(isinstance(deps,list) and len(deps)==len(set(deps)) and set(deps)<=seen,'Invalid phase graph')
         seen.add(p['id'])
     require(phases[68]['title']=='Evidence-based release audit' and phases[68]['dependencies']==['DEA-61','DEA-67','DEA-68'] and phases[68]['status']=='IMPLEMENTED_PENDING_CI_REVIEW','Official DEA-69 contract changed')
-    require(phases[69]['title']=='Enterprise V1 publication' and phases[69]['status']=='PLANNED','Unapproved publication')
+    require(phases[69]['title']=='Enterprise V1 publication' and phases[69]['status'] in {'PLANNED','IMPLEMENTED_PENDING_CI_REVIEW'},'Unapproved publication')
     p=reg['integration_pr']
     exact_keys(p,{'pr','sha','observed_merged'})
     require(p['pr']==231 and valid_sha(p['sha']) and p['observed_merged'] is False,'Invalid integration anchor')

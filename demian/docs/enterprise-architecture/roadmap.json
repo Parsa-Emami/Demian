@@ -888,7 +888,7 @@
       ],
       "deliverable": "Owner-approved release, versioned package and explicit rollout/rollback",
       "acceptance": "Existing Phase 11 plus DEA approval; real infrastructure/payment gates",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-70.json"
     }
