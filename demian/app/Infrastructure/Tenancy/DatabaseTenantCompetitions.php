@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
+use Domain\Tenancy\Analytics\EventType;
 use App\Application\Tenancy\ResolvedTenant;
 use App\Application\Tenancy\StaffSessionService;
 use Carbon\CarbonImmutable;
@@ -98,6 +99,7 @@ final readonly class DatabaseTenantCompetitions
         $from=TenantRows::stamp($starts);$until=TenantRows::stamp($ends);$tenant=$a->tenantId->value;
         if (DB::table('dea_competitions')->where('tenant_id',$tenant)->where('game_id',$game)->where('starts_at','<',$until)->where('ends_at','>',$from)->exists()) throw new ContextDenied();
         DB::table('dea_competitions')->insert(['tenant_id'=>$tenant,'id'=>$id,'game_id'=>$game,'rules_version'=>$rules,'starts_at'=>$from,'ends_at'=>$until,'currency'=>$currency,'budget_minor'=>$budget,'reward_minor'=>$reward,'reserved_minor'=>0,'tenant_revision'=>$a->tenantRevision,'state'=>'open','sealed_at'=>null,'clock_version'=>$terms===null?CompetitionWindow::UTC_VERSION:CompetitionWindow::LOCAL_VERSION,'clock_terms'=>$terms===null?null:json_encode($terms,JSON_THROW_ON_ERROR),'clock_digest'=>$terms===null?null:$this->clockDigest($tenant,$id,$terms)]);
+        if (in_array($game,\Domain\Tenancy\Analytics\EventV1::GAMES,true)) app(DatabaseAnalyticsEvents::class)->capture($tenant,$a->tenantRevision,EventType::CompetitionCreated,$id,['game'=>$game]);
         $this->audit($a,'competition.calendar.create',$id);
     }
 

@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
+use Domain\Tenancy\Analytics\EventType;
 use App\Application\Tenancy\ResolvedTenant;
 use App\Application\Tenancy\StaffSessionService;
 use App\Services\Arcade\RunnerReplayVerifier;
@@ -127,8 +128,10 @@ final readonly class NativeSettlement
                 $coupon=$key+['id'=>(string)Str::uuid(),'membership_id'=>$w['membership_id'],'branch_id'=>$branch,'branch_revision'=>(int)$b->revision,'amount_minor'=>(int)$c->reward_minor,'currency'=>$c->currency,'issued_at'=>$at,'expires_at'=>TenantRows::stamp($this->clock->now()->modify('+7 days'))];
                 $coupon['terms_digest']=$this->couponHash($coupon);
                 DB::table('dea_native_coupons')->insert($coupon);
+                app(DatabaseAnalyticsEvents::class)->capture($tenant,$a->tenantRevision,EventType::CouponIssued,$coupon['id'],['currency'=>$coupon['currency'],'amount_minor'=>$coupon['amount_minor']],$coupon['membership_id'],$branch);
             }
             if (DB::table('dea_competitions')->where(['tenant_id'=>$tenant,'id'=>$competition,'state'=>'open'])->update(['state'=>'sealed','sealed_at'=>$at,'seal_digest'=>$seal['seal_digest']])!==1) throw new ContextDenied();
+            app(DatabaseAnalyticsEvents::class)->capture($tenant,$a->tenantRevision,EventType::CompetitionSealed,$competition,['game'=>'dino-run','winners'=>count($winners)],null,$branch);
             $this->audit($a,'native.competition.finalize',$competition,$a->tenantRevision);
             $c->state='sealed';$c->sealed_at=$at;$c->seal_digest=$seal['seal_digest'];
             return $this->checkSeal($c,(object)$seal);
@@ -218,6 +221,7 @@ final readonly class NativeSettlement
             $row=['tenant_id'=>$tenant,'id'=>(string)Str::uuid(),'coupon_id'=>$couponId,'branch_id'=>$a->branchId->value,'cashier_membership_id'=>$a->membershipId->value,'request_id'=>$request,'subtotal_minor'=>$subtotal,'discount_minor'=>(int)$coupon->amount_minor,'currency'=>$currency,'redeemed_at'=>$now];
             $row['receipt_digest']=$this->hash($row);
             DB::table('dea_native_receipts')->insert($row);
+            app(DatabaseAnalyticsEvents::class)->capture($tenant,$a->tenantRevision,EventType::CouponRedeemed,$row['id'],['currency'=>$currency,'amount_minor'=>(int)$coupon->amount_minor],$coupon->membership_id,$row['branch_id']);
             $this->audit($a,'native.coupon.redeem',$couponId,$a->branchRevision);
             return $this->receipt((object)$row,$coupon)+['replay'=>false];
         });

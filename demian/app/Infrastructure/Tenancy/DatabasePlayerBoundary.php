@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
+use Domain\Tenancy\Analytics\EventType;
 use App\Application\Tenancy\HostName;
 use App\Application\Tenancy\StaffSessionService;
 use App\Application\Tenancy\ResolvedTenant;
@@ -161,7 +162,10 @@ final readonly class DatabasePlayerBoundary
             $old=DB::table('dea_native_players')->where($key)->lockForUpdate()->first();
             if ($old) {
                 if ($old->display_name!==$name || $old->policy_version!==$policy) throw new ContextDenied();
-            } else DB::table('dea_native_players')->insert($key+['display_name'=>$name,'policy_version'=>$policy,'accepted_at'=>TenantRows::stamp($this->clock->now())]);
+            } else {
+                DB::table('dea_native_players')->insert($key+['display_name'=>$name,'policy_version'=>$policy,'accepted_at'=>TenantRows::stamp($this->clock->now())]);
+                app(DatabaseAnalyticsEvents::class)->capture($c['tenant_id'],$c['tenant_revision'],EventType::PlayerProfiled,$c['membership_id'],[],$c['membership_id']);
+            }
             return ['display_name'=>$name,'policy_version'=>$policy];
         });
     }

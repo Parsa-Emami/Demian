@@ -33,9 +33,10 @@ final readonly class DatabaseTenantAnalytics
                 $this->policy->branch($actor,TenantRows::branch($row)->snapshot(),Permission::BranchRead);
             }
             $now=$this->clock->now();
-            $window=new TenantAnalyticsWindow($days,$this->configuration->forAuthorizedTenant($actor),$now);
+            $profile=$this->configuration->forAuthorizedTenant($actor);
+            $window=new TenantAnalyticsWindow($days,$profile->timezone,$now);
             $from=TenantRows::stamp($window->from);$until=TenantRows::stamp($window->until);
-            $report=['schema'=>1,'scope'=>$branch===null?'organization':'branch','days'=>$days,'locale'=>$window->profile->locale,'timezone'=>$window->profile->timezone,'configuration_revision'=>$window->profile->revision,
+            $report=['schema'=>1,'scope'=>$branch===null?'organization':'branch','days'=>$days,'locale'=>$profile->locale,'timezone'=>$profile->timezone,'configuration_revision'=>$profile->revision,
                 'from_utc'=>$from,'until_exclusive_utc'=>$until,'generated_at'=>TenantRows::stamp($now),'production_authorized'=>false,
                 'engagement'=>$branch===null?$this->engagement($tenant,$from,$until):null,
                 'competitions'=>$this->competitions($tenant,$branch,$from,$until),'coupons'=>$this->coupons($tenant,$branch,$from,$until),

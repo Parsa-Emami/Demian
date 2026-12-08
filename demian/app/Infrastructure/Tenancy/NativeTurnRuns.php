@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
+use Domain\Tenancy\Analytics\EventType;
 use App\Services\Arcade\ReplayTimeGuard;
 use Domain\Shared\Clock;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,7 @@ final readonly class NativeTurnRuns
         $row=['tenant_id'=>$c['tenant_id'],'id'=>(string)Str::uuid(),'membership_id'=>$c['membership_id'],'request_id'=>$request,'tenant_revision'=>$c['tenant_revision'],'identity_revision'=>$c['identity_revision'],'game_id'=>$game,'gameplay'=>$gameplay,'rules_version'=>$d['rules_version'],'proof_kind'=>$d['proof_kind'],'rules_digest'=>$this->rules->digest($d),'seed'=>$this->rules->seed($d,$now),'started_at'=>$at,'expires_at'=>TenantRows::stamp($now->modify('+'.(int)ceil($d['max_ticks']/60+300).' seconds')),'state'=>'started'];
         $row['start_digest']=$this->fingerprint((object)$row);
         DB::table('dea_native_turn_runs')->insert($row);
+        app(DatabaseAnalyticsEvents::class)->capture($c['tenant_id'],$c['tenant_revision'],EventType::PracticeRunStarted,$row['id'],['game'=>$game],$c['membership_id']);
         return $this->publicStart((object)$row,$d);
     }
     public function complete(array $c,string $run,int $ticks,string $kind,array $proof): array
@@ -88,6 +90,7 @@ final readonly class NativeTurnRuns
         $actual=$this->rules->verify($d,(int)$r->seed,$ticks,$canonical);
         if ($r->state==='started') {
             if ($q->where('state','started')->update(['state'=>'verified','score'=>$actual['score'],'ticks'=>$ticks,'passed'=>$actual['passed'],'completed_at'=>TenantRows::stamp($now),'replay_digest'=>$hash,'proof_json'=>$json])!==1) throw new ContextDenied();
+            app(DatabaseAnalyticsEvents::class)->capture($c['tenant_id'],$c['tenant_revision'],EventType::PracticeRunVerified,$run,['game'=>$r->game_id],$c['membership_id']);
         } elseif ((int)$r->score!==$actual['score'] || (int)$r->ticks!==$ticks || (int)$r->passed!==$actual['passed']) throw new ContextDenied();
         return ['run_id'=>$run,'game_id'=>$r->game_id,'rules_version'=>$r->rules_version,'status'=>'verified','score'=>$actual['score'],'ticks'=>$ticks,'passed'=>$actual['passed'],'verification'=>'server-replay','scope'=>$d['scope'],'reward_eligible'=>false,'production_authorized'=>false];
     }

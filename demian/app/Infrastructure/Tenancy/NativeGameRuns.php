@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Tenancy;
 
 use App\Application\Tenancy\ContextDenied;
+use Domain\Tenancy\Analytics\EventType;
 use App\Services\Arcade\RunnerReplayVerifier;
 use App\Services\Arcade\ReplayTimeGuard;
 use Domain\Arcade\WeeklyContent;
@@ -60,6 +61,7 @@ final readonly class NativeGameRuns
         $row=['tenant_id'=>$c['tenant_id'],'id'=>(string)Str::uuid(),'membership_id'=>$c['membership_id'],'competition_id'=>$competition,'request_id'=>$request,'tenant_revision'=>$c['tenant_revision'],'identity_revision'=>$c['identity_revision'],'rules_version'=>$calendar->rules_version,'rules_digest'=>$this->rulesDigest(),'character'=>$character,'seed'=>random_int(1,4294967295),'width'=>$width,'started_at'=>$at,'expires_at'=>TenantRows::stamp($expiry),'state'=>'started'];
         $row['start_digest']=$this->startDigest((object)$row);
         DB::table('dea_native_runs')->insert($row);
+        app(DatabaseAnalyticsEvents::class)->capture($c['tenant_id'],$c['tenant_revision'],EventType::RankedRunStarted,$row['id'],['game'=>'dino-run'],$c['membership_id']);
         return $this->startResult((object)$row);
     }
     public function complete(array $c,string $run,int $ticks,array $transitions): array
@@ -92,6 +94,7 @@ final readonly class NativeGameRuns
         } elseif ($r->state==='started') {
             DB::table('dea_native_replays')->insert(['tenant_id'=>$c['tenant_id'],'run_id'=>$run,'transitions'=>json_encode($canonical,JSON_THROW_ON_ERROR),'digest'=>$digest]);
             if ($q->where('state','started')->update(['state'=>'verified','score'=>$result['score'],'ticks'=>$ticks,'passed'=>$result['passed'],'completed_at'=>TenantRows::stamp($now),'replay_digest'=>$digest])!==1) throw new ContextDenied();
+            app(DatabaseAnalyticsEvents::class)->capture($c['tenant_id'],$c['tenant_revision'],EventType::RankedRunVerified,$run,['game'=>'dino-run'],$c['membership_id']);
         } else throw new ContextDenied();
         return ['run_id'=>$run,'status'=>'verified','score'=>$result['score'],'ticks'=>$ticks,'passed'=>$result['passed']];
     }
