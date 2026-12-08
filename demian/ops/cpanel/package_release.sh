@@ -48,7 +48,7 @@ trap 'rm -f -- "$archive_tmp" "$digest_tmp" "$manifest_tmp"' EXIT
 
 # A verified CI artifact is independent of environment-specific bootstrap
 # caches. Do not silently include generated service-provider or route caches.
-tar --exclude='bootstrap/cache/*.php' -czf "$archive_tmp" "${entries[@]}"
+tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --exclude='bootstrap/cache/*.php' -cf - "${entries[@]}" | gzip -n > "$archive_tmp"
 listing="$(mktemp "$output/.demian-cpanel.XXXXXXXX.entries")"
 types="$(mktemp "$output/.demian-cpanel.XXXXXXXX.types")"
 trap 'rm -f -- "$archive_tmp" "$digest_tmp" "$manifest_tmp" "$listing" "$types"' EXIT
