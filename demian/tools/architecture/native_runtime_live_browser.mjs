@@ -46,6 +46,7 @@ try {
             await route.fulfill(result);
         });
         const response=await page.goto(origin+'/_dea-native');assert.equal(response.status(),200);
+        assert.equal(await page.evaluate(async()=>{const r=await fetch('/_dea-native/locale.mjs',{cache:'no-store'});return r.status;}),200);
         const form=page.locator('#exchange');await form.locator('input').fill(s.enrollment);await form.locator('button').click();
         await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('active'));
         await page.locator('#profile input[name=display_name]').fill('Native browser');

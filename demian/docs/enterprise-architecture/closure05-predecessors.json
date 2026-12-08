@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "phase": "DEA-CLOSURE-05",
+  "baselineMain": "a0aa053fbca654fa9de7f820d9906f3e8dfda98f",
+  "predecessors": [
+    {
+      "pr": 188,
+      "branch": "dea-01-16-integration-acceptance",
+      "sha": "dd66ec0f1ab6491201e2a1810e7431621c33fbf0"
+    },
+    {
+      "pr": 189,
+      "branch": "dea-17-platform-super-admin",
+      "sha": "a846ab629750088a0edec40b9f2848c474a666e3"
+    },
+    {
+      "pr": 190,
+      "branch": "dea-18-organization-owner",
+      "sha": "4e563f10be0817feb36aa17ec303e9d43378ef96"
+    },
+    {
+      "pr": 191,
+      "branch": "dea-19-organization-admin",
+      "sha": "6e8a212e7d948b00ae22ff5a99b3985a1002dd28"
+    },
+    {
+      "pr": 192,
+      "branch": "dea-20-branch-manager",
+      "sha": "7b8accd7a5df817223aff56052e73204c2105639"
+    },
+    {
+      "pr": 193,
+      "branch": "dea-21-cashier-administration",
+      "sha": "cdce47c565eb5f733ba081e2470830647e106e8d"
+    },
+    {
+      "pr": 194,
+      "branch": "dea-22-staff-administration",
+      "sha": "bb162b735885750dcb07de05445e012320d2a6aa"
+    },
+    {
+      "pr": 195,
+      "branch": "dea-23-competition-campaigns",
+      "sha": "93923862a01c2a30f0931e1cc2f290da9d6ebdce"
+    },
+    {
+      "pr": 196,
+      "branch": "dea-24-organization-configuration",
+      "sha": "9fa2b0f9f9e00846882376dc4d8a6ec69d0132c5"
+    },
+    {
+      "pr": 197,
+      "branch": "dea-25-subscription-domain",
+      "sha": "fb4694bb5492b245d6c5ce85c5b9496deb09609b"
+    },
+    {
+      "pr": 198,
+      "branch": "dea-26-commercial-plans",
+      "sha": "5dd54e7cfe5b07744c1b3ebe6b34f2d9698ddf9a"
+    },
+    {
+      "pr": 199,
+      "branch": "dea-27-feature-entitlements",
+      "sha": "afd07daa667a64c134f817063be368c687ccb1a5"
+    },
+    {
+      "pr": 200,
+      "branch": "dea-28-usage-metering",
+      "sha": "e57f1e9204a6bb668c0b69f2efb104e768b3025b"
+    },
+    {
+      "pr": 201,
+      "branch": "dea-29-billing-ledger",
+      "sha": "e3a7cfdf65176b8a6f3ca6acf7ff0aeccd34a723"
+    },
+    {
+      "pr": 202,
+      "branch": "dea-30-invoices",
+      "sha": "38bef0b82c485658633b9100d3f25264de825a2a"
+    },
+    {
+      "pr": 203,
+      "branch": "dea-closure-02-tenant-isolation",
+      "sha": "e16170439449042e65f1f2c83e13a60f3e0150c4"
+    },
+    {
+      "pr": 204,
+      "branch": "dea-closure-02b-native-data-plane",
+      "sha": "5478c37ba5b819be3ee7e60de2cdbdde01fa84cb"
+    },
+    {
+      "pr": 205,
+      "branch": "dea-closure-02c-native-settlement",
+      "sha": "bc1952efd3739bcabeffeca9a3ea7d1d2d4c9e00"
+    },
+    {
+      "pr": 206,
+      "branch": "dea-closure-02d-legacy-migration",
+      "sha": "59d100d705eb0e4403abcc359854fe507c5cd2aa"
+    },
+    {
+      "pr": 207,
+      "branch": "dea-closure-02e-native-runtime",
+      "sha": "cdae409c1590ab65db76fb5fe13ad8b39ddc05ab"
+    },
+    {
+      "pr": 208,
+      "branch": "dea-closure-02f-isolation-acceptance",
+      "sha": "333b0b98297f22fd504d5efeeb075e1702b5557b"
+    },
+    {
+      "pr": 209,
+      "branch": "dea-closure-03-operational-certification",
+      "sha": "692c38828c40a6d8453bfdddfa9531e0001f4bb1"
+    },
+    {
+      "pr": 210,
+      "branch": "dea-closure-04-main-integration",
+      "sha": "a5e36cbb11ddca201dbd9dc35c55e8a01c492b5d"
+    },
+    {
+      "pr": 211,
+      "branch": "dea-31-payment-provider-ports",
+      "sha": "e41d9319c57984bb0d97871c52f7f93387f039e4"
+    },
+    {
+      "pr": 212,
+      "branch": "dea-32-payment-webhook-security",
+      "sha": "10e3efe5d38ca4ef8e28d36cfb9870dae8387c23"
+    },
+    {
+      "pr": 213,
+      "branch": "dea-33-subscription-lifecycle",
+      "sha": "e69fcf610a259d4149428e054c37179c849ccb76"
+    },
+    {
+      "pr": 214,
+      "branch": "dea-34-financial-acceptance",
+      "sha": "a2f7ce852deefa992fafa74338c3e943d25a5403"
+    },
+    {
+      "pr": 215,
+      "branch": "dea-35-tenant-branding",
+      "sha": "0050e218dc846ebcc1c75847137851760982504e"
+    },
+    {
+      "pr": 216,
+      "branch": "dea-36-brand-media-typography",
+      "sha": "ea8db506210ae2410cac5679a13668a891349b34"
+    },
+    {
+      "pr": 217,
+      "branch": "dea-37-custom-domains",
+      "sha": "ca182fc677c3fde7425180eae046ebae70e9941f"
+    },
+    {
+      "pr": 218,
+      "branch": "dea-38-environment-customization",
+      "sha": "f4d128f8f4b6a7a120bc160d8ebcef3ae64893ee"
+    },
+    {
+      "pr": 219,
+      "branch": "dea-39-tenant-character-catalogs",
+      "sha": "94bea039110dc58ba85dd056db3707bbe59b8f73"
+    },
+    {
+      "pr": 220,
+      "branch": "dea-40-game-catalog-customization",
+      "sha": "622f81d013c29bdb3fcfbc1bba395a3b13d93693"
+    },
+    {
+      "pr": 221,
+      "branch": "dea-41-tenant-pwa",
+      "sha": "0fc4aabb12d725642a9d318d23cc5c578c030bac"
+    },
+    {
+      "pr": 222,
+      "branch": "dea-42-localization-timezone",
+      "sha": "5c0c574add29b8fc29e5cfb7339fb789b5ea1153"
+    },
+    {
+      "pr": 223,
+      "branch": "dea-43-tenant-analytics",
+      "sha": "1b36ce2ddafdf9ba1dd9cbc750aa0b1339605ee1"
+    },
+    {
+      "pr": 224,
+      "branch": "dea-44-event-analytics-contracts",
+      "sha": "4909288616d5b915485cb3cbfe99e3255ffbef40"
+    },
+    {
+      "pr": 225,
+      "branch": "dea-45-retention-analytics",
+      "sha": "ebdcb24270ff96b16b2a6121e7627914c3b585b5"
+    },
+    {
+      "pr": 226,
+      "branch": "dea-46-cohort-analytics",
+      "sha": "e94843f4b8df1a8cd8ab039b2b379247571b0602"
+    },
+    {
+      "pr": 227,
+      "branch": "dea-47-customer-value",
+      "sha": "e5b09e2146bd8650de9d08ed12ec5197e75143e3"
+    },
+    {
+      "pr": 228,
+      "branch": "dea-48-campaign-performance",
+      "sha": "8e73f7f7657be2fc6c861cf841e9d50f29df4449"
+    },
+    {
+      "pr": 229,
+      "branch": "dea-49-pos-integration",
+      "sha": "82d3e14ac01da13a0f0da8f3d9602d5464596acf"
+    },
+    {
+      "pr": 230,
+      "branch": "dea-50-saas-revenue",
+      "sha": "aef9fd04b77d1ded4a83d2c29c587d6c762d4078"
+    }
+  ]
+}

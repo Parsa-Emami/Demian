@@ -17,7 +17,7 @@ require __DIR__.'/../../vendor/autoload.php';
 $app=require __DIR__.'/../../bootstrap/app.php';
 if (PHP_SAPI==='cli-server') {
     $path=parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH);
-    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1'||!is_string($path)||!preg_match('~\A(?:/_dea-native(?:/(?:client\.mjs|page\.mjs|page\.css|runner\.mjs))?|/api/v1/native/(?:player|staff)/[a-z-]{1,32})\z~D',$path)) {http_response_code(404);return;}
+    if (($_SERVER['REMOTE_ADDR']??'')!=='127.0.0.1'||!is_string($path)||!preg_match('~\A(?:/_dea-native(?:/(?:client\.mjs|page\.mjs|page\.css|runner\.mjs|locale\.mjs|manifest\.webmanifest|icon-192\.png|icon-512\.png))?|/api/v1/native/(?:player|staff)/[a-z-]{1,32})\z~D',$path)) {http_response_code(404);return;}
     $app->make(HttpKernel::class)->bootstrap();
 } else $app->make(ConsoleKernel::class)->bootstrap();
 if (DB::connection()->getDatabaseName()!==$db) exit(2);
