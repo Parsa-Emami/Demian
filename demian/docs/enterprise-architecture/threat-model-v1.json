@@ -33,6 +33,18 @@
       "version": "8.1",
       "url": "https://www.cisecurity.org/controls/v8-1",
       "mapping": "Inventory, access, logging, recovery, application security and service providers; thematic mapping only."
+    },
+    {
+      "id": "OWASP-API",
+      "version": "2023",
+      "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+      "mapping": "API1 object authorization, API2 authentication, API3 property authorization, API4 resource consumption, API5 function authorization, API9 inventory, API10 external API consumption; thematic review."
+    },
+    {
+      "id": "ISO-27001",
+      "version": "2022",
+      "url": "https://www.iso.org/standard/27001",
+      "mapping": "Risk management and ISMS governance reference; no certification."
     }
   ],
   "owners": [

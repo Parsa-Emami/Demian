@@ -96,6 +96,17 @@ jobs:
           name: dea-fitness-${{ github.run_id }}-${{ github.job }}
           path: ${{ runner.temp }}/dea-fitness/
           if-no-files-found: warn
+      - name: DEA-52 threat model and route coverage consistency
+        if: matrix.database == 'sqlite'
+        run: |
+          node --test tools/architecture/threat_model.test.mjs
+          node tools/architecture/threat_model.mjs "$RUNNER_TEMP/dea52/threat-model.json"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea52-threat-model-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea52/
+          if-no-files-found: warn
       - name: DEA source and acceptance shell syntax preflight
         if: matrix.database == 'sqlite'
         run: |

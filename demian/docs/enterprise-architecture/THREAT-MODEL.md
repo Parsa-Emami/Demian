@@ -39,7 +39,8 @@ STRIDE is applied per explicit data flow, not just HTTP route. S spoofing; T tam
 
 - [OWASP ASVS 5.0.0](https://asvs.owasp.org/), with authorization V8 and related authentication/API/data-protection themes. Target L2 review; financial and platform operations warrant deeper review. No full requirement mapping or certification.
 - [NIST SSDF 1.1, SP 800-218](https://csrc.nist.gov/pubs/sp/800/218/final), risk modeling and secure design practices.
-- [CIS Controls v8.1](https://www.cisecurity.org/controls/v8-1), inventory/access/logging/recovery/supply-chain themes. ISO/IEC 27001:2022 remains a governance reference, not a control-by-control mapping or certified ISMS.
+- [OWASP API Security Top 10 (2023)](https://api-security.owasp.org/editions/2023/en/0x11-t10/): object/property/function authorization, authentication, resource limits, inventory and provider trust.
+- [CIS Controls v8.1](https://www.cisecurity.org/controls/v8-1), inventory/access/logging/recovery/supply-chain themes. [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) remains a governance reference, not a control-by-control mapping or certified ISMS.
 
 ## Evidence gate
 
