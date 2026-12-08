@@ -29,6 +29,20 @@ const notificationTargets = new Set(['home', 'leaderboard', 'rewards']);
 const marker = key => new URL('__offline_ready/' + key, scope).href;
 const gameCache = id => GAME_PREFIX + RELEASE_ID + '-' + id;
 let busy = false;
+const cacheLockName = 'demian-cache-mutation:' + installation;
+// Serialize cache mutation across worker generations when supported. Read-only
+// navigation remains available without Web Locks; pack mutation fails closed.
+const withCacheMutation = (fn, required = false) => {
+    const locks = self.navigator?.locks;
+    if (locks?.request) return locks.request(cacheLockName, { mode: 'exclusive' }, fn);
+    if (required) throw new Error('Offline pack mutation requires a supported browser.');
+    return fn();
+};
+async function readExistingCache(cacheName, request, options = {}) {
+    // Guard named CacheStorage.match against absent/retired cache names.
+    if (!await caches.has(cacheName)) return undefined;
+    return caches.match(request, { ...options, cacheName });
+}
 
 self.addEventListener('push', event => {
     let payload;
@@ -72,7 +86,7 @@ self.addEventListener('notificationclick', event => {
 
 async function isReady(cacheName, key) {
     if (!(await caches.has(cacheName))) return false;
-    return Boolean(await caches.match(marker(key), { cacheName }));
+    return Boolean(await readExistingCache(cacheName, marker(key)));
 }
 async function installedGames(manifest) {
     const coreReady = await isReady(CORE_CACHE, 'core');
@@ -83,13 +97,13 @@ async function installedGames(manifest) {
     return { release: RELEASE_ID, coreReady, games };
 }
 async function readManifest({ installing = false } = {}) {
-    // Read-only lookups must never recreate an obsolete cache after another worker activates.
-    let response = await caches.match(manifestURL, { cacheName: CACHE_NAME });
+    // Every installation validates a fresh manifest against its own script digest.
+    // A cached prior release must never authorize a stale worker installation.
+    let response = installing ? undefined : await readExistingCache(CACHE_NAME, manifestURL);
     if (!response) {
         response = await fetch(manifestURL, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!response.ok) throw new Error('Offline pack manifest is unavailable.');
-        const candidate = response.clone();
-        await validatePackManifest(candidate);
+        await validatePackManifest(response.clone());
         if (installing) await (await caches.open(CACHE_NAME)).put(manifestURL, response.clone());
     }
     return validatePackManifest(response);
@@ -198,6 +212,7 @@ async function downloadGame(id, notify) {
     if (busy) throw new Error('Another offline download is running.');
     busy = true;
     try {
+        if (!await caches.has(CACHE_NAME)) throw new Error('Retired offline release.');
         const manifest = await readManifest();
         const game = manifest.games.find(row => row.id === id);
         if (!game || !Array.isArray(game.files) || game.totalBytes > manifest.maxPackBytes) {
@@ -211,6 +226,7 @@ async function downloadGame(id, notify) {
 }
 async function removeGame(id) {
     if (busy) throw new Error('Wait for the active download to finish.');
+    if (!await caches.has(CACHE_NAME)) throw new Error('Retired offline release.');
     const manifest = await readManifest();
     if (!manifest.games.some(game => game.id === id)) throw new Error('Unknown offline game.');
     await caches.delete(gameCache(id));
@@ -223,24 +239,24 @@ async function removeGame(id) {
 }
 
 self.addEventListener('install', event => {
-    event.waitUntil((async () => {
+    event.waitUntil(withCacheMutation(async () => {
         try {
             await readManifest({ installing: true });
             const cache = await caches.open(CACHE_NAME);
             await cache.addAll([offlineURL, ...iconURLs, ...legalURLs].map(url => new Request(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' })));
         } catch (error) { await caches.delete(CACHE_NAME); throw error; }
-    })());
+    }));
     // A waiting worker never activates in the middle of a game.
 });
 self.addEventListener('activate', event => {
-    event.waitUntil((async () => {
+    event.waitUntil(withCacheMutation(async () => {
         const keys = await caches.keys();
         await Promise.all(keys.filter(key => (
             key.startsWith(PREFIX) || key.startsWith(CORE_PREFIX) || key.startsWith(GAME_PREFIX)
         ) && key !== CACHE_NAME && key !== CORE_CACHE &&
             !key.startsWith(GAME_PREFIX + RELEASE_ID + '-')).map(key => caches.delete(key)));
         await self.clients.claim();
-    })());
+    }));
 });
 self.addEventListener('message', event => {
     if (!event.source?.url) return;
@@ -258,8 +274,8 @@ self.addEventListener('message', event => {
     event.waitUntil((async () => {
         try {
             let result;
-            if (type === 'DEMIAN_PACK_DOWNLOAD') result = await downloadGame(event.data.id, notify);
-            else if (type === 'DEMIAN_PACK_REMOVE') result = await removeGame(event.data.id);
+            if (type === 'DEMIAN_PACK_DOWNLOAD') result = await withCacheMutation(() => downloadGame(event.data.id, notify), true);
+            else if (type === 'DEMIAN_PACK_REMOVE') result = await withCacheMutation(() => removeGame(event.data.id), true);
             else result = await installedGames(await readManifest());
             notify({ type: 'DONE', ...result });
         } catch (error) {
@@ -275,13 +291,13 @@ async function fromOfflineCaches(url) {
     const resourcePath = url.pathname.slice(scope.pathname.length);
     const coreAllowed = manifest.core.some(row => row.path === resourcePath);
     if (coreAllowed) {
-        const result = await caches.match(url.href, { cacheName: CORE_CACHE, ignoreSearch: true });
+        const result = await readExistingCache(CORE_CACHE, url.href, { ignoreSearch: true });
         if (result) return result;
     }
     for (const game of manifest.games) {
         if (!game.files.some(row => row.path === resourcePath)) continue;
         if (!await isReady(gameCache(game.id), game.id)) continue;
-        const result = await caches.match(url.href, { cacheName: gameCache(game.id), ignoreSearch: true });
+        const result = await readExistingCache(gameCache(game.id), url.href, { ignoreSearch: true });
         if (result) return result;
     }
     return null;
@@ -313,18 +329,18 @@ self.addEventListener('fetch', event => {
                 const legalPath = url.pathname.slice(scope.pathname.length);
                 const legalIndex = ['privacy/', 'terms/', 'competition-rules/'].includes(legalPath)
                     ? new URL(legalPath + 'index.html', scope).href : null;
-                return (legalIndex ? await caches.match(legalIndex, { cacheName: CACHE_NAME }) : null) ||
-                    await caches.match(request, { cacheName: CACHE_NAME }) ||
+                return (legalIndex ? await readExistingCache(CACHE_NAME, legalIndex) : null) ||
+                    await readExistingCache(CACHE_NAME, request) ||
                     ([scope.pathname, new URL(indexURL).pathname].includes(url.pathname)
                         ? await fromOfflineCaches(new URL(indexURL)) : null) ||
-                    await caches.match(offlineURL, { cacheName: CACHE_NAME }) || Response.error();
+                    await readExistingCache(CACHE_NAME, offlineURL) || Response.error();
             }
         })());
         return;
     }
     if (iconURLs.includes(url.href)) {
         event.respondWith((async () => {
-            return await caches.match(request, { cacheName: CACHE_NAME }) || fetch(request);
+            return await readExistingCache(CACHE_NAME, request) || fetch(request);
         })());
         return;
     }
