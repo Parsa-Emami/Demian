@@ -643,6 +643,16 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_pos_events": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_pos_receipts": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_provisioning": {
       "owner": "tenancy",
       "scope": "platform-control",

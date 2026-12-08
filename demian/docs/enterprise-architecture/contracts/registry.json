@@ -244,6 +244,58 @@
           "required": true
         }
       }
+    },
+    "tenancy.pos.import.v1": {
+      "kind": "dto",
+      "owner": "tenancy",
+      "class": "App\\Application\\Tenancy\\Pos\\PosEventV1",
+      "status": "defined",
+      "fields": {
+        "schema_version": {
+          "type": "integer",
+          "required": true
+        },
+        "event_id": {
+          "type": "string",
+          "required": true
+        },
+        "receipt_id": {
+          "type": "string",
+          "required": true
+        },
+        "sequence": {
+          "type": "integer",
+          "required": true
+        },
+        "kind": {
+          "type": "string",
+          "required": true
+        },
+        "currency": {
+          "type": "string",
+          "required": true
+        },
+        "gross_minor": {
+          "type": "integer",
+          "required": true
+        },
+        "discount_minor": {
+          "type": "integer",
+          "required": true
+        },
+        "adjustment_minor": {
+          "type": "integer",
+          "required": true
+        },
+        "occurred_at": {
+          "type": "string",
+          "required": true
+        },
+        "native_receipt_id": {
+          "type": "string|null",
+          "required": true
+        }
+      }
     }
   },
   "errorCodes": [

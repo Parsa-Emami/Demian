@@ -226,6 +226,21 @@ final readonly class NativeSettlement
             return $this->receipt((object)$row,$coupon)+['replay'=>false];
         });
     }
+    public function verifyPosReceipt(string $tenant,int $revision,string $branch,int $branchRevision,string $id,string $currency,int $gross,int $discount,\DateTimeImmutable $soldAt): void
+    {
+        $this->gate();$this->uuid($id);
+        if (DB::transactionLevel()<1 || config('dea-pos.fixture_enabled')!==true) throw new ContextDenied();
+        $receipt=DB::table('dea_native_receipts')->where(['tenant_id'=>$tenant,'id'=>$id,'branch_id'=>$branch])->first();
+        if (!$receipt) throw new ContextDenied();
+        $coupon=DB::table('dea_native_coupons')->where(['tenant_id'=>$tenant,'id'=>$receipt->coupon_id,'branch_id'=>$branch])->first();
+        if (!$coupon || (int)$coupon->branch_revision!==$branchRevision) throw new ContextDenied();
+        $this->coupon($coupon);$c=$this->calendar($tenant,$coupon->competition_id,$revision);
+        $seal=DB::table('dea_native_seals')->where(['tenant_id'=>$tenant,'competition_id'=>$c->id])->first();
+        if (!$seal) throw new ContextDenied();$this->checkSeal($c,$seal);
+        $v=$this->receipt($receipt,$coupon);
+        if ($v['currency']!==$currency || $v['subtotal_minor']!==$gross || $v['discount_minor']!==$discount || abs(TenantRows::parseTimestamp($receipt->redeemed_at)->getTimestamp()-$soldAt->getTimestamp())>300) throw new ContextDenied();
+    }
+
     public function customerValueEvidence(ResolvedTenant $actor,\DateTimeImmutable $from,\DateTimeImmutable $until): array
     {
         $this->gate();
