@@ -328,6 +328,16 @@
       "scope": "shared-catalog-review",
       "source": "migration"
     },
+    "dea_analytics_event_state": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_analytics_events": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_authorization_audit": {
       "owner": "tenancy",
       "scope": "tenant-owned",

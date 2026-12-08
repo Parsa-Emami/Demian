@@ -75,6 +75,41 @@ final readonly class DatabaseAnalyticsEvents
         $this->record(Scope::tenant($id),$id,$revision,new EventV1($type,$this->clock->now(),$dimensions),$source,$membership,$branch);
     }
 
+    public function retentionEvidence(Scope $scope,TenantId $tenant,int $revision,\DateTimeImmutable $until): array
+    {
+        if (!$this->enabled() || DB::transactionLevel()<1) throw new ContextDenied();
+        $scope->requireTenant($tenant);$id=$tenant->value;
+        $parent=DB::table('dea_tenants')->where('id',$id)->where('state','active')->lockForUpdate()->first();
+        if (!$parent || (int)$parent->revision!==$revision || DB::table('dea_legacy_migrations')->where('tenant_id',$id)->exists()) throw new ContextDenied();
+        $now=$this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
+        if ($until>$now) throw new ContextDenied();
+        $cutoff=TenantRows::stamp($now->modify('-'.EventV1::RETENTION_DAYS.' days'));
+        $end=TenantRows::stamp($until);$key=$this->key();
+        $state=DB::table('dea_analytics_event_state')->where('tenant_id',$id)->lockForUpdate()->first();
+        if (!$state) return ['first_observed_at'=>null,'retained_after'=>$cutoff,'purged_through'=>null,'rows'=>[],'truncated'=>false];
+        if (!hash_equals($state->key_fingerprint,$this->digest($key,['dea44-key-v1',$id]))) throw new ContextDenied();
+        TenantRows::parseTimestamp($state->first_observed_at);
+        if ($state->purged_through!==null) {TenantRows::parseTimestamp($state->purged_through);$cutoff=max($cutoff,$state->purged_through);}
+        $rows=DB::table('dea_analytics_events')->where('tenant_id',$id)->where('occurred_at','>',$cutoff)->where('occurred_at','<',$end)
+            ->whereIn('type',[EventType::PlayerProfiled->value,EventType::RankedRunVerified->value,EventType::PracticeRunVerified->value])->orderBy('occurred_at')->orderBy('event_id')->limit(10001)->get();
+        $meta=['first_observed_at'=>$state->first_observed_at,'retained_after'=>$cutoff,'purged_through'=>$state->purged_through];
+        if ($rows->count()>10000) return $meta+['rows'=>[],'truncated'=>true];
+        $out=[];
+        foreach ($rows as $row) {
+            $type=EventType::tryFrom($row->type);
+            if ((int)$row->schema_version!==EventV1::VERSION || !$type || $row->tenant_id!==$id || (int)$row->tenant_revision<1 || (int)$row->tenant_revision>$revision || $row->branch_id!==null || !is_string($row->subject_ref) || !preg_match('/\\A[a-f0-9]{64}\\z/D',$row->subject_ref) || !preg_match('/\\A[a-f0-9]{64}\\z/D',$row->event_id)) throw new ContextDenied();
+            $occurred=TenantRows::parseTimestamp($row->occurred_at);$recorded=TenantRows::parseTimestamp($row->recorded_at);
+            if ($recorded<$occurred || $recorded>$now || $row->recorded_at<$state->first_observed_at) throw new ContextDenied();
+            $dimensions=json_decode($row->dimensions,true,8,JSON_THROW_ON_ERROR);
+            $event=new EventV1($type,$occurred,$dimensions);
+            if (json_encode($event->dimensions,JSON_THROW_ON_ERROR)!==$row->dimensions) throw new ContextDenied();
+            $body=['tenant_id'=>$id,'event_id'=>$row->event_id,'schema_version'=>(int)$row->schema_version,'type'=>$row->type,'tenant_revision'=>(int)$row->tenant_revision,'occurred_at'=>$row->occurred_at,'subject_ref'=>$row->subject_ref,'branch_id'=>null,'dimensions'=>$row->dimensions];
+            if (!hash_equals($row->payload_digest,$this->digest($key,['dea44-payload-v1',$body]))) throw new ContextDenied();
+            $out[]=['subject'=>$row->subject_ref,'type'=>$type->value,'occurred_at'=>$occurred,'game'=>$event->dimensions['game']??null];
+        }
+        return $meta+['rows'=>$out,'truncated'=>false];
+    }
+
     public function purge(Scope $scope,TenantId $tenant,int $limit=1000): array
     {
         if (!app()->environment('testing') || $limit<1 || $limit>1000) throw new ContextDenied();
