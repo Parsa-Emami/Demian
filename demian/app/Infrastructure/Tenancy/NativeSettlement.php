@@ -256,6 +256,49 @@ final readonly class NativeSettlement
         return ['rows'=>$out,'truncated'=>false];
     }
 
+    public function campaignEvidence(ResolvedTenant $actor,\DateTimeImmutable $from,\DateTimeImmutable $split,\DateTimeImmutable $until): array
+    {
+        $this->gate();
+        if (DB::transactionLevel()<1 || config('dea-campaigns.fixture_enabled')!==true || $actor->branchId!==null || !in_array($actor->role,[StaffRole::OrganizationOwner,StaffRole::OrganizationAdmin],true) || $from>=$split || $split>=$until || $until>$this->clock->now() || $until->getTimestamp()-$from->getTimestamp()>183*86400) throw new ContextDenied();
+        $tenant=$actor->tenantId->value;
+        $t=DB::table('dea_tenants')->where('id',$tenant)->where('state','active')->lockForUpdate()->first();
+        if (!$t || (int)$t->revision!==$actor->tenantRevision || DB::table('dea_legacy_migrations')->where('tenant_id',$tenant)->exists()) throw new ContextDenied();
+        LegacyHostBoundary::permitProvisioning($actor->host);
+        $start=TenantRows::stamp($from);$middle=TenantRows::stamp($split);$end=TenantRows::stamp($until);
+        $seals=DB::table('dea_native_seals')->where('tenant_id',$tenant)->where('sealed_at','>=',$start)->where('sealed_at','<',$end)->orderBy('sealed_at')->orderBy('competition_id')->limit(21)->get();
+        if ($seals->count()>20) return ['rows'=>[],'truncated'=>true];
+        $out=[];
+        foreach ($seals as $seal) {
+            $key=['tenant_id'=>$tenant,'competition_id'=>$seal->competition_id];
+            $c=$this->calendar($tenant,$seal->competition_id,$actor->tenantRevision);
+            $checked=$this->checkSeal($c,$seal);
+            $sealed=TenantRows::parseTimestamp($seal->sealed_at);$period=$seal->sealed_at<$middle?'previous':'current';$cutoff=$period==='previous'?$split:$until;
+            $expiry=$sealed->modify('+7 days');$mature=$expiry<=$cutoff;$at=TenantRows::stamp($cutoff);
+            if ($seal->sealed_at<$start || $seal->sealed_at>=$end || !preg_match('/\\A[A-Z]{3}\\z/D',$checked['currency'])) throw new ContextDenied();
+            $runs=DB::table('dea_native_runs')->where($key)->where('state','verified')->get(['membership_id']);
+            $participants=array_values(array_unique($runs->pluck('membership_id')->all()));
+            $coupons=DB::table('dea_native_coupons')->where($key)->limit(101)->get();
+            if ($coupons->count()!==$checked['winner_count'] || $coupons->count()>100) throw new ContextDenied();
+            $redeemed=0;$expired=0;$outstanding=0;$gross=0;$discount=0;$redeemers=[];
+            foreach ($coupons as $coupon) {
+                $this->coupon($coupon);$amount=(int)$coupon->amount_minor;
+                if ($amount<1 || $amount>1000000000000 || $coupon->expires_at!==TenantRows::stamp($expiry)) throw new ContextDenied();
+                $receipts=DB::table('dea_native_receipts')->where(['tenant_id'=>$tenant,'coupon_id'=>$coupon->id])->limit(2)->get();
+                if ($receipts->count()>1) throw new ContextDenied();
+                $receipt=$receipts->first();
+                if ($receipt) {
+                    $v=$this->receipt($receipt,$coupon);$when=TenantRows::parseTimestamp($receipt->redeemed_at);
+                    if ($when>$this->clock->now() || $v['subtotal_minor']<1 || $v['subtotal_minor']>1000000000000 || $v['discount_minor']<1 || $v['discount_minor']>$v['subtotal_minor']) throw new ContextDenied();
+                    if ($receipt->redeemed_at<$at) {$redeemed++;$gross+=$v['subtotal_minor'];$discount+=$v['discount_minor'];$redeemers[]=$coupon->membership_id;continue;}
+                }
+                if ($expiry<=$cutoff) $expired++;else $outstanding++;
+            }
+            if ($redeemed+$expired+$outstanding!==$checked['winner_count'] || ($redeemed+$expired+$outstanding)*(int)$seal->reward_minor!==$checked['issued_minor'] || $discount!==$redeemed*(int)$seal->reward_minor) throw new ContextDenied();
+            $out[]=['period'=>$period,'competition'=>$c->id,'currency'=>$checked['currency'],'sealed_at'=>$seal->sealed_at,'mature'=>$mature,'budget_minor'=>(int)$seal->budget_minor,'issued_minor'=>$checked['issued_minor'],'issued'=>$checked['winner_count'],'verified_runs'=>$runs->count(),'participants'=>$participants,'redeemers'=>$redeemers,'redeemed'=>$redeemed,'expired'=>$expired,'outstanding'=>$outstanding,'gross_minor'=>$gross,'discount_minor'=>$discount];
+        }
+        return ['rows'=>$out,'truncated'=>false];
+    }
+
     public function reconcile(string $host,#[SensitiveParameter] string $token,string $competition): array
     {
         $this->uuid($competition);
