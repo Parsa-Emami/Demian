@@ -1,0 +1,40 @@
+name: DEA-59 observability acceptance
+on:
+  pull_request:
+    paths:
+      - 'demian/**'
+      - '.github/workflows/dea59-observability.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dea59-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  telemetry-lab:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Syntax and isolated collector acceptance
+        run: |
+          php -l demian/app/Services/Observability/RequestTelemetry.php
+          php -l demian/app/Http/Middleware/ObserveEnterpriseRequest.php
+          php -l demian/tests/Feature/EnterpriseObservabilityTest.php
+          bash -n demian/ops/observability/ci_observability.sh
+          bash demian/ops/observability/ci_observability.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea59-observability-${{ github.sha }}
+          path: ${{ runner.temp }}/dea59/observability.json
+          if-no-files-found: error
+          retention-days: 14
