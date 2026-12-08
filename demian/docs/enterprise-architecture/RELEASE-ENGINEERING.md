@@ -1,0 +1,25 @@
+# DEA-57 — Enterprise release engineering and artifact trust
+
+## Release boundaries
+
+The existing SemVer and Release-Intent policy remains the source of public game versions (tools/release_version.mjs). Release evidence uses the full source SHA, not an independently invented semantic version. Candidate CI, staging, production and fast practice remain distinct. No CI result, manifest or SBOM authorizes production by itself.
+
+Canonical cPanel route: DEA-56 supply-chain/backend acceptance + DEA-57 dependency audit -> exact-main PR06/PR09 acceptance -> read-only production dependency install and package -> repeat canonical archive in the same installed workspace -> byte comparison -> first-party archive scan -> CycloneDX 1.5 lockfile inventory and SHA-256 evidence -> same-run immutable artifact transfer -> main-only manual-workflow attestation job -> environment-gated deployment job verifies signed archive and signed evidence against repository, signer workflow, source ref, exact source SHA and hosted runner identity -> existing staging/production/backup/art/financial/migration checks. The deprecated Mobile-11 route stays disabled. No deployment or secret changes are made in this phase.
+
+The archive builder normalizes tar entry order, timestamps, owner/group and gzip header; file mode/content and toolchain remain inputs. Two packages on one installed workspace are compared byte-for-byte in PR06 and manual packaging. This is not independent hermetic reproducibility, nor does it normalize generated vendor files across separate builds. No automatic rollback or schema downgrade is added. Existing cPanel backup, restore, migration, rollback and staging drill remain mandatory. For production recovery follow DEA-55, reconcile financial effects and do not automatically replay payments or queues.
+
+## Evidence
+
+release_trust.py emits deterministic CycloneDX 1.5 component inventories from Composer and npm locks (all dependencies for repository CI; production Composer lock only for API artifact). This is not an observed binary/file SBOM; OS, Python, browser, nested vendored and runtime-installed components are not covered. It binds the archive, original manifest, digest sidecar and SBOM to the exact SHA in dea57-release.json. Verify fails on mismatched bytes/source, missing input, links, unauthorized flags or wrong SBOM scope. The unsigned local JSON has no independent authenticity until its signature is verified.
+
+Attestation uses upstream actions/attest-build-provenance v3 pinned to 977bb373ede98d70efdf65b84cb5f73e068dcc2a. Only the manual cPanel main signer job gets attestations/id-token write. Deployment verifies both signed subjects with gh attestation verify, before SSH access. GitHub public-good Sigstore provenance depends on GitHub runner, OIDC and protected workflow trust; not independent SLSA certification. The signing job receives the same-run package rather than rebuilding it. Production signature issuance/verification must be observed in an authorized rehearsal; never dispatch a production workflow just to test signing.
+
+## Security acceptance
+
+DEA-57 CI runs Python regression fixtures and compares two SBOM outputs, validates Composer metadata, fails on Composer advisories and high/critical npm audit findings. Advisory services are network-dependent and dynamic; no advisory waiver or auto-fix. PR06 covers enterprise stacked PRs as well as main and performs exact package rehearsal, first-party secret-pattern scanning, reproducibility comparison and existing MySQL/boot acceptance. Scan detects PEM private-key headers and GitHub token formats across chunk boundaries, rejects unsafe tar paths/types, never prints matched data, excludes vendor content from pattern scanning. It is not a comprehensive secret scanner, history scan or replacement for push protection. Report false positives by reviewing provenance and narrow explicit exceptions, not disabling gates.
+
+## Operational release acceptance
+
+Owner must require protected workflow review and exact-head checks, enforce protected main/tags and environment approvals, restrict secrets to deploy jobs, retain signed evidence and immutable archives offsite, and rehearse independent install, migration compatibility, roll-forward/rollback and disaster recovery. Require an approved deployment window and compare observed runtime release identity with signed evidence. Preserve prior package and validated backup, stop unsafe writes if rollback is not data-compatible, and reconcile ledger and external effects. No production approval settings changed here.
+
+Outstanding: full historical secret scan/push protection, independently generated and schema-validated observed SBOM, Pages artifact attestation and consumer verification, independent rebuilds on pinned runners/toolchains, live main-only attestation rehearsal, and production acceptance. DEA-56 static policy passed at prior head but Chromium backend acceptance remains failed; do not skip it. No formal SLSA level, production rollout, signed artifact issuance or all-phase acceptance claimed until actual evidence exists.
