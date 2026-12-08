@@ -88,7 +88,7 @@ final readonly class DatabaseAnalyticsEvents
         $state=DB::table('dea_analytics_event_state')->where('tenant_id',$id)->lockForUpdate()->first();
         if (!$state) return ['first_observed_at'=>null,'retained_after'=>$cutoff,'purged_through'=>null,'rows'=>[],'truncated'=>false];
         if (!hash_equals($state->key_fingerprint,$this->digest($key,['dea44-key-v1',$id]))) throw new ContextDenied();
-        TenantRows::parseTimestamp($state->first_observed_at);
+        if (TenantRows::parseTimestamp($state->first_observed_at)>$now) throw new ContextDenied();
         if ($state->purged_through!==null) {TenantRows::parseTimestamp($state->purged_through);$cutoff=max($cutoff,$state->purged_through);}
         $rows=DB::table('dea_analytics_events')->where('tenant_id',$id)->where('occurred_at','>',$cutoff)->where('occurred_at','<',$end)
             ->whereIn('type',[EventType::PlayerProfiled->value,EventType::RankedRunVerified->value,EventType::PracticeRunVerified->value])->orderBy('occurred_at')->orderBy('event_id')->limit(10001)->get();
