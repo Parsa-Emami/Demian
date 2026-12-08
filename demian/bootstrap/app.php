@@ -41,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // route files registered above.
         // All currently registered web/API routes are legacy. Tenant routes must
         // use a separate explicitly authorized middleware group.
+        $middleware->append(\App\Http\Middleware\ObserveEnterpriseRequest::class);
         $middleware->prependToGroup('web', \App\Http\Middleware\RequireLegacyOrigin::class);
         $middleware->prependToGroup('api', \App\Http\Middleware\RequireLegacyOrigin::class);
     })
