@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "kind": "synthetic-only",
+  "currency": "USD",
+  "minor_digits": 2,
+  "cohorts": [
+    {
+      "code": "starter",
+      "monthly": 6,
+      "annual": 2,
+      "trial": 3
+    },
+    {
+      "code": "growth",
+      "monthly": 2,
+      "annual": 1,
+      "trial": 1
+    }
+  ],
+  "fixed_monthly_cost_minor": 40000,
+  "variable_monthly_cost_per_active_minor": 2000,
+  "acquisition_cost_minor": 30000,
+  "funnel": {
+    "qualified": 40,
+    "demo": 24,
+    "trial": 15,
+    "converted": 11
+  },
+  "retention": {
+    "opening_paid": 10,
+    "churned": 1
+  }
+}
