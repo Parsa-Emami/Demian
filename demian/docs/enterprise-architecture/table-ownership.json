@@ -603,6 +603,16 @@
       "scope": "platform-control",
       "source": "migration"
     },
+    "dea_platform_audit_checkpoint_lock": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_platform_audit_checkpoints": {
+      "owner": "tenancy",
+      "scope": "platform-control",
+      "source": "migration"
+    },
     "dea_platform_challenges": {
       "owner": "tenancy",
       "scope": "platform-control",
@@ -699,6 +709,11 @@
       "source": "migration"
     },
     "dea_subscriptions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_tenant_audit_checkpoints": {
       "owner": "tenancy",
       "scope": "tenant-owned",
       "source": "migration"
