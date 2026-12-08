@@ -22,7 +22,9 @@ jobs:
         with:
           node-version: 24
       - name: Evidence parser negative fixtures
-        run: python3 demian/tools/architecture/test_quality_evidence.py
+        run: |
+          python3 demian/tools/architecture/test_quality_evidence.py
+          python3 demian/tools/architecture/test_cumulative_quality.py
       - name: Install locked browser tooling
         working-directory: demian
         run: npm ci
