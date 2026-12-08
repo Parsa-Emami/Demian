@@ -8,6 +8,7 @@
     >
     <meta name="theme-color" content="#111b19">
     <meta name="demian-static-release" content="false">
+    <meta name="demian-game-availability" content="{{ \App\Infrastructure\Tenancy\PublicGameAvailability::encoded() }}">
     <meta name="demian-character-showcase" content="{{ \App\Infrastructure\Tenancy\PublicCharacterShowcase::encoded() }}">
     <meta name="demian-environment-profile" content="{{ \App\Infrastructure\Tenancy\PublicEnvironmentProfile::encoded() }}">
     <meta name="demian-brand-media" content="{{ \App\Infrastructure\Tenancy\PublicBrandMedia::encoded() }}">

@@ -10,7 +10,11 @@
     "nativeStartRestriction": true,
     "canonicalRulesPreserved": true,
     "rankedDinoExplicit": true,
-    "productionEnabled": false
+    "productionEnabled": false,
+    "publicCatalogOrdering": true,
+    "publicLaunchRestriction": true,
+    "defaultOffStaticProfile": true,
+    "nativeCatalogFiltering": true
   },
   "tests": {
     "repositoryCI": "pending",

@@ -114,7 +114,7 @@ final readonly class DatabaseTenantGameCatalog
             if (!$last['revision'] || $last['assignment_revision']!==$policy['assignment_revision'] || !hash_equals($last['policy_digest'],$policy['digest']) ||
                 !in_array($game,$last['games'],true) || !in_array($game,$policy['games'],true)) return false;
             return !$ranked || ($game==='dino-run' && $policy['ranked_dino']);
-        } catch (\DomainException|\JsonException|\ValueError|\TypeError) {return false;}
+        } catch (\DomainException|\JsonException|\ValueError|\TypeError|\Domain\Tenancy\TenantConcurrencyConflict) {return false;}
     }
     public function requireNative(array $context,string $game,bool $ranked): void
     {

@@ -20,6 +20,8 @@ import { assertCafeGameDefinition, CAFE_ENVIRONMENT_ID } from '../shared/cafe/Ca
 import SettingsStore from '../settings/SettingsStore';
 import ControlLayoutService from '../controls/ControlLayoutService';
 import GameShell from '../shell/GameShell';
+import { GAME_CATALOG } from '../catalog/GameCatalog.js';
+import { readPublicGameAvailability, orderPublicCatalog, publicGameAllowed } from '../catalog/PublicGameAvailability.js';
 import SessionStateMachine, { SESSION_STATES } from './SessionStateMachine';
 import ArcadeLeaderboardService from '../leaderboard/ArcadeLeaderboardService.js';
 import { NativeRunnerSessionAdapter } from '../leaderboard/NativeRuntimeClient.mjs';
@@ -122,7 +124,9 @@ export default class GameApplication {
                     this.sessionState === SESSION_STATES.PLAYING);
             },
         });
+        this.publicGameAvailability = this.nativeRunner ? null : readPublicGameAvailability(document);
         this.shell = new GameShell({
+            catalog: orderPublicCatalog(GAME_CATALOG, this.publicGameAvailability),
             root: this.root,
             app: this,
             eventBus: this.eventBus,
@@ -290,7 +294,7 @@ export default class GameApplication {
             if (this.nativeRunner && gameId !== 'dino-run') {
                 throw new Error('Game is not certified for the native runner composition.');
             }
-            if (!this.registry.has(gameId)) {
+            if (!publicGameAllowed(this.publicGameAvailability,gameId) || !this.registry.has(gameId)) {
                 throw new Error(`Game "${gameId}" is not available in this phase.`);
             }
 

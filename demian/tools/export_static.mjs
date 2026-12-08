@@ -90,6 +90,9 @@ for (const file of ['manifest.webmanifest', 'favicon.ico', 'robots.txt', 'game-i
     if (existsSync(join(root, 'public', file))) cpSync(join(root, 'public', file), join(out, file));
 }
 cpSync(join(root, 'public/icons'), join(out, 'icons'), { recursive: true });
+const gameAvailabilityConfig=readFileSync(join(root,'config/static-game-availability.json'));
+if(gameAvailabilityConfig.length>1024)throw Error('Game availability profile too large.');
+const gameAvailability=JSON.parse(gameAvailabilityConfig);
 const showcaseConfig=readFileSync(join(root,'config/static-character-showcase.json'));
 if(showcaseConfig.length>1024)throw Error('Character showcase too large.');
 const characterShowcase=JSON.parse(showcaseConfig);
@@ -98,7 +101,7 @@ if(environmentConfig.length>512)throw Error('Environment profile too large.');
 const environmentProfile=JSON.parse(environmentConfig);
 const brandMedia=readPublicBrandMedia(root);
 const brandProfile=JSON.parse(readFileSync(join(root,'config/static-brand-profile.json'),'utf8'));
-let html = renderStaticTemplate(readFileSync(join(root, 'resources/views/demian.blade.php'), 'utf8'), { entry, manifest: viteManifest, arcadeApi, publicOrigin, brandProfile, brandMedia, environmentProfile, characterShowcase });
+let html = renderStaticTemplate(readFileSync(join(root, 'resources/views/demian.blade.php'), 'utf8'), { entry, manifest: viteManifest, arcadeApi, publicOrigin, brandProfile, brandMedia, environmentProfile, characterShowcase, gameAvailability });
 // Anonymous performance telemetry remains OFF unless explicitly opted in
 // on a provisioned API. No player identifiers are collected by this flag.
 if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {

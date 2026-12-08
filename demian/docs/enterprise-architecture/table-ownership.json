@@ -585,7 +585,7 @@
     },
     "dea_plan_game_policies": {
       "owner": "tenancy",
-      "scope": "platform-review",
+      "scope": "platform-control",
       "source": "migration"
     },
     "dea_platform_audit": {

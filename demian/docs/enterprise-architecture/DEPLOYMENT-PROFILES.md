@@ -19,3 +19,5 @@ DEA-37: domain challenge and TLS approval use a separate, default-off diagnostic
 DEA-38: single reviewed public environment profile is optional for Pages/root/subpath and hosted Blade; invalid/missing profile preserves the reference world. No new service, queue, DB requirement for static play. Private tenant preview is separate; dynamic activation and visual/mobile acceptance remain gated.
 
 DEA-39: default-off static/Blade public showcase is text-only and uses existing canonical roster; no extra images, worker, database or network requests for static presentation. Private reviewed tenant catalogs remain backend fixture only. Full playable catalog enforcement and independent human art review are not activated.
+
+DEA-40: optional single public game availability profile filters the shell and launch UI for static/Blade. Open World retained for existing navigation. Trusted commercial and native start policy requires the existing hosted database and remains default-off/testing-only. Existing ranked proof and reward authority stay separate; no new infrastructure dependency.
