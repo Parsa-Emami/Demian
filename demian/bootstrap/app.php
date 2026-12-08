@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->where('days','7|30|90')->whereIn('format',['json','csv','html']);
             \Illuminate\Support\Facades\Route::get('/_dea48/campaigns/{days}/{format}',\App\Http\Tenancy\TenantCampaignPerformanceController::class)
                 ->where('days','7|30|90')->whereIn('format',['json','csv','html']);
+            \Illuminate\Support\Facades\Route::get('/_dea50/revenue/{days}/{format}',\App\Http\Tenancy\PlatformSaasRevenueController::class)
+                ->where('days','7|30|90')->whereIn('format',['json','csv','html']);
             \Illuminate\Support\Facades\Route::get('/_dea-native/{asset?}',\App\Http\Tenancy\NativeRuntimePage::class)
                 ->whereIn('asset',['client.mjs','page.mjs','page.css','runner.mjs','manifest.webmanifest','icon-192.png','icon-512.png','locale.mjs']);
         },

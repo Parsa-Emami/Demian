@@ -144,6 +144,17 @@ final readonly class DatabasePlatformControl
         },3);
     }
 
+    public function revenueAnalytics(#[SensitiveParameter] string $session,int $days): array
+    {
+        if (!app()->environment('testing') || config('dea-saas-revenue.fixture_enabled')!==true) throw new PlatformDenied();
+        return DB::transaction(function() use ($session,$days): array {
+            [, $op]=$this->current($session);
+            $report=app(DatabaseSaasRevenue::class)->inspect(\Domain\Tenancy\Scope::platform(),$days);
+            $this->audit($op->id,'analytics.saas-revenue.read');
+            return $report;
+        },3);
+    }
+
     public function signOut(#[SensitiveParameter] string $session): void
     {
         DB::transaction(function () use ($session): void {
