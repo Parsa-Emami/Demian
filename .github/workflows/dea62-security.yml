@@ -65,4 +65,14 @@ jobs:
           printf '%s  %s\n' "${digest#sha256:}" "$work/$asset" | sha256sum -c -
           tar -xzf "$work/$asset" -C "$work" trivy
           docker save demian-dea62:scan -o "$work/image.tar"
-          "$work/trivy" image --input "$work/image.tar" --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress
+          mkdir -p "$RUNNER_TEMP/dea62-image"
+          # Preserve the complete scanner result even when the vulnerability gate fails.
+          "$work/trivy" image --input "$work/image.tar" --scanners vuln --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/dea62-image/trivy.json" --exit-code 0 --no-progress
+          python3 demian/tools/architecture/image_vulnerability_gate.py --report "$RUNNER_TEMP/dea62-image/trivy.json" --source "$GITHUB_SHA" --output "$RUNNER_TEMP/dea62-image/summary.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dea62-image-security-${{ github.sha }}
+          path: ${{ runner.temp }}/dea62-image/
+          if-no-files-found: error
+          retention-days: 30
