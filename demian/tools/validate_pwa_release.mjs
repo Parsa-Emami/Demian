@@ -36,7 +36,7 @@ export function validatePwaRelease(release) {
         failures.push('Static export PWA marker missing');
     }
     if (!html.includes('href="manifest.webmanifest"')) failures.push('Relative web manifest URL missing');
-    if (!sw.includes('demian-offline-v1-') || sw.includes('__DEMIAN_RELEASE_ID__')) {
+    if (!sw.includes('demian-offline-v2-') || sw.includes('__DEMIAN_RELEASE_ID__')) {
         failures.push('Service worker version missing or not rendered');
     }
     if (!sw.includes("event.request") || !sw.includes("request.mode === 'navigate'")) {

@@ -7,6 +7,7 @@ import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_P
 import { BUILTIN_CHARACTER_LABELS as labels, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { readPublicBrandMedia } from './public_brand_media.mjs';
+import { buildTenantPwa } from './tenant_pwa.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
 import { retainedCharacterAssets, shouldExportAsset } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
@@ -101,6 +102,7 @@ if(environmentConfig.length>512)throw Error('Environment profile too large.');
 const environmentProfile=JSON.parse(environmentConfig);
 const brandMedia=readPublicBrandMedia(root);
 const brandProfile=JSON.parse(readFileSync(join(root,'config/static-brand-profile.json'),'utf8'));
+const pwa = buildTenantPwa(root, out, brandProfile);
 let html = renderStaticTemplate(readFileSync(join(root, 'resources/views/demian.blade.php'), 'utf8'), { entry, manifest: viteManifest, arcadeApi, publicOrigin, brandProfile, brandMedia, environmentProfile, characterShowcase, gameAvailability });
 // Anonymous performance telemetry remains OFF unless explicitly opted in
 // on a provisioned API. No player identifiers are collected by this flag.
@@ -116,6 +118,8 @@ if (daryaPreview) {
         .replaceAll('assets/characters/darya/darya-preview-v15.png',
             `assets/characters/darya/darya-preview-v16.png?art_rev=${DARYA_ART_REVISION}`);
 }
+if (brandProfile !== null) html = html.replace('name="theme-color" content="#111b19"',
+    'name="theme-color" content="' + pwa.theme_color + '"');
 html = releaseCredit(html, version.version);
 writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.

@@ -65,11 +65,11 @@ try {
     }
     const saved = await page.evaluate(async () => {
         const keys = await caches.keys();
-        return { keys, usages: keys.filter(name => name.startsWith('demian-core-v1-') ||
-            name.startsWith('demian-game-v1-')) };
+        return { keys, usages: keys.filter(name => name.startsWith('demian-core-v2-') ||
+            name.startsWith('demian-game-v2-')) };
     });
     assert.equal(saved.usages.length, manifest.games.length + 1, JSON.stringify(saved));
-    assert.equal(saved.keys.filter(name => name.startsWith('demian-offline-v1-')).length, 1);
+    assert.equal(saved.keys.filter(name => name.startsWith('demian-offline-v2-')).length, 1);
     assert.ok(saved.keys.every(key => !key.includes('api')));
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -93,8 +93,8 @@ try {
         assert.equal(reply.games[game.id], false);
     }
     const keysAfter = await page.evaluate(() => caches.keys());
-    assert.ok(keysAfter.every(key => !key.startsWith('demian-core-v1-') &&
-        !key.startsWith('demian-game-v1-')), JSON.stringify(keysAfter));
+    assert.ok(keysAfter.every(key => !key.startsWith('demian-core-v2-') &&
+        !key.startsWith('demian-game-v2-')), JSON.stringify(keysAfter));
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
     assert.match(await page.locator('h1').innerText(), /دمیان فعلاً آفلاین است/);

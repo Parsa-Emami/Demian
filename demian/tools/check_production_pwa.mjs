@@ -94,7 +94,7 @@ try {
                 cache = await page.evaluate(async () => {
                     const registration = await navigator.serviceWorker?.getRegistration();
                     const names = (await caches.keys()).filter(
-                        name => name.startsWith('demian-offline-v1-'));
+                        name => name.startsWith('demian-offline-v2-'));
                     const entries = [];
                     for (const name of names) {
                         const cached = await caches.open(name);

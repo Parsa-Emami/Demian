@@ -4,14 +4,15 @@
  * Do not skipWaiting during gameplay; the menu explicitly accepts updates.
  */
 const RELEASE_ID = '__DEMIAN_RELEASE_ID__';
-const PREFIX = 'demian-offline-v1-';
+const scope = new URL(self.registration.scope);
+const installation = encodeURIComponent(scope.href) + '|';
+const PREFIX = 'demian-offline-v2-' + installation;
 const CACHE_NAME = PREFIX + RELEASE_ID;
-const CORE_PREFIX = 'demian-core-v1-';
-const GAME_PREFIX = 'demian-game-v1-';
+const CORE_PREFIX = 'demian-core-v2-' + installation;
+const GAME_PREFIX = 'demian-game-v2-' + installation;
 const MAX_INTEGRITY_BYTES = 2 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 30000;
 const CORE_CACHE = CORE_PREFIX + RELEASE_ID;
-const scope = new URL(self.registration.scope);
 const offlineURL = new URL('offline.html', scope).href;
 const manifestURL = new URL('offline-packs.json', scope).href;
 const indexURL = new URL('index.html', scope).href;
@@ -286,6 +287,9 @@ self.addEventListener('fetch', event => {
         request.headers.has('Authorization') ||
         (request.mode !== 'navigate' && request.credentials === 'include' && !publicStatic)) return;
     if (request.mode === 'navigate') {
+        if (url.search || ![scope.pathname, new URL('index.html', scope).pathname,
+            ...legalURLs.map(value => new URL(value).pathname),
+            ...legalURLs.map(value => new URL('./', value).pathname)].includes(url.pathname)) return;
         event.respondWith((async () => {
             try {
                 const network = await fetch(new Request(request, { cache: 'no-store' }));
@@ -296,8 +300,9 @@ self.addEventListener('fetch', event => {
                 const legalIndex = ['privacy/', 'terms/', 'competition-rules/'].includes(legalPath)
                     ? new URL(legalPath + 'index.html', scope).href : null;
                 return (legalIndex ? await cache.match(legalIndex) : null) ||
-                    await cache.match(request, { ignoreSearch: true }) ||
-                    await fromOfflineCaches(new URL(indexURL)) ||
+                    await cache.match(request) ||
+                    ([scope.pathname, new URL(indexURL).pathname].includes(url.pathname)
+                        ? await fromOfflineCaches(new URL(indexURL)) : null) ||
                     await (await caches.open(CACHE_NAME)).match(offlineURL) || Response.error();
             }
         })());
