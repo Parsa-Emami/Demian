@@ -7,16 +7,51 @@ import { chromium, devices } from 'playwright';
 const template=readFileSync(new URL('./templates/service-worker.js',import.meta.url),'utf8');
 const releases={a:'1111111111111111',b:'2222222222222222'};
 const bad={a:false,b:false};
+// Optional diagnostic rerun: trace synthetic worker cache operations without
+// touching the production template or replacing the failing assertions.
+const tracing=process.env.DEMIAN_PWA_CACHE_TRACE==='1';
+const trace=[];
+const record=row=>{if(trace.length<512)trace.push(row);};
+function instrument(script,id,tenant){
+    if(!tracing)return script;
+    const prefix=JSON.stringify({id,tenant});
+    return `
+const fixtureIdentity=${prefix};
+for (const operation of ['open','match','delete']){
+    const original=CacheStorage.prototype[operation];
+    CacheStorage.prototype[operation]=async function(...args){
+        const name=operation==='match'?args[1]?.cacheName:args[0];
+        const report=async(stage)=>{
+            try{await fetch(new URL('/__dea69_cache_trace',self.registration.scope),{
+                method:'POST',cache:'no-store',credentials:'omit',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({...fixtureIdentity,operation,name,stage})
+            });}catch{}
+        };
+        await report('before');
+        try{return await original.apply(this,args);}
+        finally{await report('after');}
+    };
+}
+`+script;
+}
 const manifest=id=>JSON.stringify({schema:1,release:id,core:[],games:[],coreBytes:0,maxPackBytes:1024});
 const server=createServer((req,res)=>{
     const path=new URL(req.url,'http://localhost').pathname;
+    if(path==='/__dea69_cache_trace' && req.method==='POST' && tracing){
+        let data='';
+        req.on('data',chunk=>{data+=chunk;if(data.length>4096)req.destroy();});
+        req.on('end',()=>{try{record(JSON.parse(data));}catch{}res.writeHead(204).end();});
+        return;
+    }
     const match=/^\/(a|b)\/(.*)$/.exec(path);
     if(!match){res.writeHead(404).end();return;}
     const [,tenant,asset]=match;const id=releases[tenant];const pack=manifest(id);
     res.setHeader('Cache-Control','no-store');
     if(asset==='service-worker.js'){
         res.setHeader('Content-Type','text/javascript');
-        res.end(template.replaceAll('__DEMIAN_RELEASE_ID__',id).replaceAll('__DEMIAN_PACK_DIGEST__',createHash('sha256').update(pack).digest('hex')));
+        if(tracing)record({tenant,id,operation:'script-response'});
+        res.end(instrument(template.replaceAll('__DEMIAN_RELEASE_ID__',id).replaceAll('__DEMIAN_PACK_DIGEST__',createHash('sha256').update(pack).digest('hex')),id,tenant));
     }else if(asset==='offline-packs.json'){
         res.setHeader('Content-Type','application/json');res.end(bad[tenant]?'{}':pack);
     }else if(asset.startsWith('icons/')){
@@ -123,6 +158,9 @@ try{
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));assert.ok(!(await keys()).includes(cacheName('a',releases.a)));
     await context.close();
     console.log('Tenant PWA scope/update/offline/rollback/tamper checks passed (Chromium mobile emulation).');
+}catch(error){
+    if(tracing)console.error('DEA69_CACHE_TRACE '+JSON.stringify(trace));
+    throw error;
 }finally{
     await browser?.close();await new Promise(resolve=>server.close(resolve));
 }
