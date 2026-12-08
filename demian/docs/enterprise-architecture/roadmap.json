@@ -405,7 +405,7 @@
       ],
       "deliverable": "Renewal, cancellation, change, dunning and grace; explicit proration policy",
       "acceptance": "Clock, retry and concurrent subscription state tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-33.json"
     },

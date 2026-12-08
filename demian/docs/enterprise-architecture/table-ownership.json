@@ -618,6 +618,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_subscription_lifecycle_commands": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_subscriptions": {
       "owner": "tenancy",
       "scope": "tenant-owned",

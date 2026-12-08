@@ -1,0 +1,23 @@
+{
+  "phase": "DEA-33",
+  "baseline": "10e3efe5d38ca4ef8e28d36cfb9870dae8387c23",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "calendarRenewal": true,
+    "boundaryPlanChange": true,
+    "scheduledCancellation": true,
+    "boundedDunning": true,
+    "revisionFencing": true,
+    "prorationPolicy": "none; boundary only",
+    "liveFinancialEffects": false,
+    "automaticScheduler": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
