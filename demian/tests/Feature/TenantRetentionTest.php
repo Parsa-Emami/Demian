@@ -73,8 +73,29 @@ final class TenantRetentionTest extends TestCase
         $this->get($url.'html',$headers)->assertOk()->assertSee('Retention');
         $this->get($url.'json?tenant_id='.$b->tenantId->value,$headers)->assertForbidden();
         $this->get($url.'json',$headers+['X-Forwarded-Host'=>$b->host->value])->assertForbidden();
+        $cohorts=app(\App\Infrastructure\Tenancy\DatabaseTenantCohorts::class);
+        $this->deny(fn()=>$cohorts->snapshot($h,$oa,7,'day','first-play','all'));
+        config(['dea-cohorts.fixture_enabled'=>true]);
+        $matrix=$cohorts->snapshot($h,$oa,7,'day','first-play','all');
+        self::assertSame('observed_partial',$matrix['status']);self::assertCount(7,$matrix['matrix']);
+        $bucket=collect($matrix['matrix'])->firstWhere('period_start','2026-12-07');
+        self::assertSame(10,$bucket['members']);self::assertSame(['status'=>'observed','eligible'=>10,'returned'=>5,'percent'=>50.0],$bucket['retention']['d1']);
+        self::assertSame('immature',$bucket['retention']['d7']['status']);
+        self::assertSame($matrix['matrix'],$cohorts->snapshot($h,$oa,7,'day','profile','all')['matrix']);
+        self::assertSame($matrix['matrix'],$cohorts->snapshot($h,$oa,7,'day','first-play','dino-run')['matrix']);
+        self::assertNull($cohorts->snapshot($b->host->value,$ob,7,'day','first-play','all')['matrix']);
+        foreach([$ob,$cashier] as $bad)$this->deny(fn()=>$cohorts->snapshot($h,$bad,7,'day','first-play','all'));
+        $this->deny(fn()=>$cohorts->snapshot($h,$oa,7,'day','profile','dino-run'));
+        $cohortUrl='https://'.$h.'/_dea46/cohorts/7/day/first-play/all/';
+        $this->get($cohortUrl.'json',$headers)->assertOk()->assertHeaderMissing('Set-Cookie')->assertJsonPath('matrix.5.members',10)->assertDontSee($subject)->assertDontSee($members[0])->assertDontSee($a->tenantId->value);
+        $this->get($cohortUrl.'csv',$headers)->assertOk()->assertSee('matrix.5.members,10,integer',false)->assertDontSee($subject);
+        $this->get($cohortUrl.'html',$headers)->assertOk()->assertSee('Cohort Analytics')->assertSee('<meter',false);
+        $this->get($cohortUrl.'json?tenant_id='.$b->tenantId->value,$headers)->assertForbidden();
+        $this->get($cohortUrl.'json',$headers+['X-Forwarded-Host'=>$b->host->value])->assertForbidden();
+        $this->get('https://'.$h.'/_dea46/cohorts/7/day/profile/dino-run/json',$headers)->assertForbidden();
         DB::table('dea_analytics_events')->where('tenant_id',$a->tenantId->value)->where('type','ranked.run.verified')->update(['payload_digest'=>str_repeat('0',64)]);
         $this->get($url.'json',$headers)->assertForbidden();
+        $this->get($cohortUrl.'json',$headers)->assertForbidden();
         self::assertSame('unobserved',$service->snapshot($b->host->value,$ob,7)['status']);
     }
 }
