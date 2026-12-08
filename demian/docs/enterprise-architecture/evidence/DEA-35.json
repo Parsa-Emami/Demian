@@ -13,7 +13,9 @@
     "staticProfileOptIn": true,
     "sharedFrontendValidator": true,
     "noRuntimeBrandFetch": true,
-    "deploymentProfilesDocumented": true
+    "deploymentProfilesDocumented": true,
+    "hostedPublicProfile": true,
+    "rootAndSubpathBrowserGate": true
   },
   "tests": {
     "repositoryCI": "pending",

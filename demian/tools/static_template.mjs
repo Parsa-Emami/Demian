@@ -34,6 +34,7 @@ export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi
         .replace(/@vite\([\s\S]*?\)/, tags)
         .replace('name="demian-static-release" content="false"',
             'name="demian-static-release" content="true"')
+        .replace("{{ \\App\\Infrastructure\\Tenancy\\PublicBrandProfile::encoded() }}", '')
         .replace(/\{\{\s*csrf_token\(\)\s*\}\}/g, '')
         .replace(/\{\{\s*route\('characters.index'\)\s*\}\}/g, 'characters.json')
         .replace(/\{\{\s*url\('\/api\/v1\/events'\)\s*\}\}/g, 'api/v1/events')

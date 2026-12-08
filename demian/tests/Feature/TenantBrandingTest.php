@@ -16,6 +16,10 @@ final class TenantBrandingTest extends TestCase
     use RefreshDatabase;
     private function contract(): array {return json_decode(file_get_contents(base_path('tests/fixtures/branding-contract.json')),true,16,JSON_THROW_ON_ERROR);}
     private function deny(callable $f): void {try {$f();self::fail('Invalid branding accepted.');} catch (\DomainException) {}}
+    public function test_default_public_profile_is_disabled(): void
+    {
+        self::assertSame('',\App\Infrastructure\Tenancy\PublicBrandProfile::encoded());
+    }
     public function test_shared_token_contract_and_wcag_thresholds(): void
     {
         $c=$this->contract();self::assertSame($c['default'],BrandTokens::DEFAULT);

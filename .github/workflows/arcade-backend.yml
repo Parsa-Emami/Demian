@@ -114,6 +114,7 @@ jobs:
           node --test tools/architecture/native_runtime_client.test.mjs
           node --test tools/architecture/closure02f_acceptance.test.mjs
           node --test tools/architecture/closure03_acceptance.test.mjs
+          node --test tests/js/architecture/TenantBranding.test.js
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
@@ -154,6 +155,7 @@ jobs:
           node tools/architecture/native_runtime_browser.mjs
           node tools/architecture/build_native_runner.mjs
           node tools/architecture/native_runtime_live_browser.mjs
+          node tools/architecture/dea35_branding_browser.mjs
         env:
           APP_ENV: testing
       - uses: actions/upload-artifact@v4
@@ -167,6 +169,7 @@ jobs:
             demian/docs/acceptance-lab/dea21-browser.json
             demian/docs/acceptance-lab/dea22-browser.json
             demian/docs/acceptance-lab/dea24-browser.json
+            demian/docs/acceptance-lab/dea35-branding-browser.json
             demian/docs/acceptance-lab/closure02e-browser.json
             demian/docs/acceptance-lab/closure02e-live-browser.json
           if-no-files-found: warn

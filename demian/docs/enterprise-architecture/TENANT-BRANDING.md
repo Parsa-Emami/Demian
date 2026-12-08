@@ -7,3 +7,5 @@ Tenant owner writes and rolls back under host-bound authenticated membership and
 Backend is testing-only and default-off. Controller can be mounted in fixture tests, not a production endpoint. No new infrastructure dependency. Static publishing and the optional presentation adapter are described in deployment profiles; custom domains, dynamic production activation, PWA cache isolation and full accessibility acceptance remain separate phases.
 
 Static profile defaults to null; optional checked-in public brand renders a scoped lobby identity panel, with relative shared assets and no network fetch. Existing game art, mechanics, CSS and brand remain unchanged when disabled. See DEPLOYMENT-PROFILES.md. The hosted tenant API remains fixture-only; live host-to-theme connection is not activated.
+
+Hosted Blade loads the same single public profile via a fail-closed helper, without database lookup or tenant selection. A Chromium fixture checks root and Pages-like subpath rendering, relative logo requests, palette application and removal of invalid data. It is not a full mobile or deployed host certification.

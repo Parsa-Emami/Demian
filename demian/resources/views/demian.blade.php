@@ -8,7 +8,7 @@
     >
     <meta name="theme-color" content="#111b19">
     <meta name="demian-static-release" content="false">
-    <meta name="demian-brand-profile" content="">
+    <meta name="demian-brand-profile" content="{{ \App\Infrastructure\Tenancy\PublicBrandProfile::encoded() }}">
     <meta name="demian-ops-client" content="off">
     <!-- Server response headers, not HTML meta tags, control production caching. -->
     {{-- <meta name="screen-orientation" content="landscape">

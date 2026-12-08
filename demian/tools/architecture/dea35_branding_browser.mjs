@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {chromium} from 'playwright';
+import {renderStaticTemplate} from '../static_template.mjs';
+const contract=JSON.parse(readFileSync('tests/fixtures/branding-contract.json','utf8'));
+const module=readFileSync('resources/js/ui/TenantBranding.js','utf8');
+const css=readFileSync('resources/css/tenant-branding.css','utf8');
+const icon=readFileSync('public/icons/demian-192.png');
+const shell='<html lang="fa" dir="rtl"><head><meta name="demian-brand-profile" content="">@vite([])<style>'+css+'</style></head><body><div data-demian-brand hidden><img data-brand-logo alt="" hidden><span data-brand-name></span><span class="brand__caption">Demian</span></div></body></html>';
+const browser=await chromium.launch({headless:true});
+const results=[];
+try{
+    for(const base of ['/','/Demian/']){
+        const context=await browser.newContext({viewport:{width:375,height:667},serviceWorkers:'block'});
+        const page=await context.newPage();const requested=[];
+        const origin='https://branding.example.test';
+        await context.route('**/*',async route=>{
+            const url=new URL(route.request().url());requested.push(url.pathname);
+            if(url.origin!==origin)return route.abort();
+            if(url.pathname===base)return route.fulfill({contentType:'text/html',body:renderStaticTemplate(shell,{entry:{file:'brand.js'},brandProfile:contract.valid[0]})});
+            if(url.pathname===base+'build/brand.js')return route.fulfill({contentType:'text/javascript',body:module+'\nmountBrand(document);'});
+            if(url.pathname===base+'icons/demian-192.png')return route.fulfill({contentType:'image/png',body:icon});
+            return route.abort();
+        });
+        await page.goto(origin+base);
+        await page.locator('[data-demian-brand]').waitFor({state:'visible'});
+        assert.equal(await page.locator('[data-brand-name]').textContent(),contract.valid[0].name);
+        await page.waitForFunction(()=>document.querySelector('[data-brand-logo]').naturalWidth>0);
+        assert.equal(await page.locator('[data-demian-brand]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(20, 33, 61)');
+        assert.ok(requested.includes(base+'icons/demian-192.png'));
+        assert.ok(requested.every(p=>[base,base+'build/brand.js',base+'icons/demian-192.png','/favicon.ico'].includes(p)));
+        await page.evaluate(async()=>{const m=await import('./build/brand.js');m.applyBrand(document,{logo:'https://evil.example/x'});});
+        assert.equal(await page.locator('[data-demian-brand]').isHidden(),true);
+        assert.equal(await page.locator('[data-brand-logo]').getAttribute('src'),null);
+        results.push({base,passed:true});
+        await context.close();
+    }
+}finally{await browser.close();}
+mkdirSync('docs/acceptance-lab',{recursive:true});
+writeFileSync('docs/acceptance-lab/dea35-branding-browser.json',JSON.stringify({schema:1,phase:'DEA-35',sourceSha:process.env.GITHUB_SHA??null,results,productionAuthorized:false},null,2)+'\n');
