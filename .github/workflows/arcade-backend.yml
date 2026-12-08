@@ -107,6 +107,17 @@ jobs:
           name: dea52-threat-model-${{ github.run_id }}
           path: ${{ runner.temp }}/dea52/
           if-no-files-found: warn
+      - name: DEA-54 privacy inventory consistency
+        if: matrix.database == 'sqlite'
+        run: |
+          node --test tools/architecture/privacy_governance.test.mjs
+          node tools/architecture/privacy_governance.mjs "$RUNNER_TEMP/dea54/privacy-inventory.json"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea54-privacy-inventory-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea54/
+          if-no-files-found: warn
       - name: DEA source and acceptance shell syntax preflight
         if: matrix.database == 'sqlite'
         run: |

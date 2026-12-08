@@ -118,6 +118,7 @@ final readonly class DatabaseAnalyticsEvents
         return DB::transaction(function() use ($tenant,$limit): array {
             $id=$tenant->value;
             if (!DB::table('dea_tenants')->where('id',$id)->lockForUpdate()->first()) throw new ContextDenied();
+            if (DB::table('dea_privacy_holds')->where('tenant_id',$id)->whereNull('released_at')->exists()) throw new ContextDenied();
             $cutoff=TenantRows::stamp($this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->modify('-'.EventV1::RETENTION_DAYS.' days'));
             $state=DB::table('dea_analytics_event_state')->where('tenant_id',$id)->lockForUpdate()->first();
             $q=DB::table('dea_analytics_events')->where('tenant_id',$id)->where('occurred_at','<=',$cutoff);
