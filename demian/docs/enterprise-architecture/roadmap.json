@@ -419,7 +419,7 @@
       ],
       "deliverable": "Reconcile provider sandbox, invoices and ledger; separate operator live approval",
       "acceptance": "Exact balance, refund reversal and signed webhook negatives",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-34.json"
     },

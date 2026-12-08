@@ -1,0 +1,23 @@
+{
+  "phase": "DEA-34",
+  "baseline": "e69fcf610a259d4149428e054c37179c849ccb76",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "readOnlyAudit": true,
+    "currencySeparated": true,
+    "ledgerInvoiceCorrelation": true,
+    "refundReversalFixture": true,
+    "webhookOutboxCorrelation": true,
+    "subscriptionProjectionCheck": true,
+    "externalProviderVerified": false,
+    "liveFinancialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
