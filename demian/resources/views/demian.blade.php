@@ -8,6 +8,7 @@
     >
     <meta name="theme-color" content="#111b19">
     <meta name="demian-static-release" content="false">
+    <meta name="demian-environment-profile" content="{{ \App\Infrastructure\Tenancy\PublicEnvironmentProfile::encoded() }}">
     <meta name="demian-brand-media" content="{{ \App\Infrastructure\Tenancy\PublicBrandMedia::encoded() }}">
     <meta name="demian-brand-profile" content="{{ \App\Infrastructure\Tenancy\PublicBrandProfile::encoded() }}">
     <meta name="demian-ops-client" content="off">
@@ -434,6 +435,7 @@
 
                 <section
                     data-screen="cafe-menu"
+                    data-environment-lobby
                     data-welcome-design="demian-game-room"
                     class="shell-screen shell-screen--cafe lobby-screen"
                     aria-label="لابی کافهٔ دمیان"
@@ -455,7 +457,7 @@
                             <span class="brand__caption">Demian</span>
                         </div>
                         <div class="lobby__hero">
-                            <img class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
+                            <img data-environment-art class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
                             <div class="lobby__intro">
                                 <h1>شبِ بازی <span>در دمیان</span></h1>
                                 <p>از گشت‌وگذار در کافه تا رقابت برای رکورد هفتگی.</p>

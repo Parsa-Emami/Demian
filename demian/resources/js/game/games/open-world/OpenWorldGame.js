@@ -610,6 +610,7 @@ export default class OpenWorldGame extends BaseGame {
                 activeChunkIds,
                 discovery: this.discovery,
                 finds: this.finds,
+                environmentPractice: !this.worldChallengeLocked(),
                 deltaTime,
                 alpha,
             });

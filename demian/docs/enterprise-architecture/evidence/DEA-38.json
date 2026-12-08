@@ -8,7 +8,12 @@
     "versionHistory": true,
     "scopedApprovedMedia": true,
     "rollback": true,
-    "canonicalWorldUnchanged": true
+    "canonicalWorldUnchanged": true,
+    "staticAndHostedProfile": true,
+    "practiceOnlyTint": true,
+    "rankedReferenceFallback": true,
+    "performanceTierFallback": true,
+    "sceneCachePaletteKey": true
   },
   "tests": {
     "repositoryCI": "pending",

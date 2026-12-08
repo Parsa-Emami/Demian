@@ -1,6 +1,7 @@
 import CharacterFollowRig from '../../../rendering2d/CharacterFollowRig.js';
 import PixelCamera2D from '../../../rendering2d/PixelCamera2D.js';
 import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
+import { environmentPalette } from '../../../rendering2d/EnvironmentPresentation.js';
 import StaticSceneCache from '../../../rendering2d/StaticSceneCache.js';
 import PixelRenderQueue from '../../../rendering2d/PixelRenderQueue.js';
 import { drawSpriteCharacter, drawCharacterSpeech } from '../../../rendering2d/PixelActorRenderer.js';
@@ -29,7 +30,8 @@ export default class OpenWorldPixelRenderer {
         // Cap optional overscan according to mobile tier. Static scenery is
         // repainted on cache misses; actor animation is never baked into it.
         const tier = context.services?.performanceProfile?.tier ?? 'balanced';
-        this.sceneCache = new StaticSceneCache((ctx, camera) => this.cafe.draw(ctx, camera, { prepared: true }),
+        this.environmentPalette = 'reference';
+        this.sceneCache = new StaticSceneCache((ctx, camera) => this.cafe.draw(ctx, camera, { prepared: true, environmentPalette: this.environmentPalette }),
             { maxPixels: tier === 'high' ? 2200000 : tier === 'performance' ? 950000 : 1600000 });
         this.queue = new PixelRenderQueue();
         this.visualElapsed = 0;
@@ -123,7 +125,7 @@ export default class OpenWorldPixelRenderer {
         }
     }
 
-    render({ characterManager, pishi, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1 }) {
+    render({ characterManager, pishi, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
         const logical = this.context.renderer.logicalDimensions();
         const scale = this.camera.targetPixelsPerUnit;
         const padX = this.mode === 'FOLLOW' ? logical.width * .15 / scale : 0;
@@ -146,7 +148,8 @@ export default class OpenWorldPixelRenderer {
 
         const ctx = this.context.renderer.beginFrame(P.voidBlue);
         this.cafe.prepare(this.camera, 96);
-        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}`);
+        this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
+        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}`);
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         drawCafeAmbientMotes(ctx, this.camera, {
             time: this.visualElapsed, quality: this.cafe.stream.profile.quality,

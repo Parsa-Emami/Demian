@@ -15,3 +15,5 @@ Acceptance policy: preserve default behavior; validate static output and browser
 DEA-36: optional media normalization needs PHP GD/fileinfo only on the authenticated backend. Bounded database storage avoids a public upload directory or object storage dependency. Static profile optionally embeds a reviewed public PNG and a closed font identifier, with no PHP or backend fetch; never publish tenant database data. Default remains null.
 
 DEA-37: domain challenge and TLS approval use a separate, default-off diagnostic registry; the existing authoritative host mapping remains revoked. GitHub Pages single public origin and CNAME policy remain intact; cPanel/VPS DNS, virtual hosts and certificates are operator prerequisites, not application-side automatic provisioning. No background service or Redis required.
+
+DEA-38: single reviewed public environment profile is optional for Pages/root/subpath and hosted Blade; invalid/missing profile preserves the reference world. No new service, queue, DB requirement for static play. Private tenant preview is separate; dynamic activation and visual/mobile acceptance remain gated.

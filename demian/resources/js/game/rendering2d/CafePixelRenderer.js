@@ -2,6 +2,7 @@ import { CAFE_BOUNDS, CAFE_STATIC_COLLIDERS } from '../shared/cafe/CafeReference
 import { CAFE_ROOMS } from '../shared/cafe/CafeWalkthroughScene.js';
 import { fbxFloorplanImage, fbxCafeArtRevision, preloadFbxCafeArt } from './FbxCafeAssets.js';
 import CafeArtStream from './CafeArtStream.js';
+import { drawEnvironmentWash } from './EnvironmentPresentation.js';
 import { cafeObjectScreenRect, drawCafeLightfield } from './CafeAtmosphere2D.js';
 
 /** Orthographic bake of the complete FBX, shared by gameplay and both maps.
@@ -17,7 +18,7 @@ export default class CafePixelRenderer {
     get revision() { return `${fbxCafeArtRevision()}:${this.stream.revision}`; }
     prepare(camera, padding = 0) { this.stream.prepare(camera, padding); }
     setQuality(quality) { return this.stream.setQuality(quality); }
-    draw(ctx, camera, { atmosphere = 'day', prepared = false } = {}) {
+    draw(ctx, camera, { atmosphere = 'day', prepared = false, environmentPalette = 'reference' } = {}) {
         if (!prepared) this.prepare(camera);
         ctx.save();
         const image = fbxFloorplanImage(this.detail);
@@ -43,6 +44,7 @@ export default class CafePixelRenderer {
         ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.width, rect.height); ctx.clip();
         this.stream.draw(ctx, camera); ctx.restore();
         drawCafeLightfield(ctx, camera, { atmosphere, quality: this.stream.profile.quality });
+        drawEnvironmentWash(ctx, rect, environmentPalette);
         ctx.restore();
     }
     dispose() { this.stream.dispose(); }

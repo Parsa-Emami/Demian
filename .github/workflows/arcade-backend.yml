@@ -116,6 +116,7 @@ jobs:
           node --test tools/architecture/closure03_acceptance.test.mjs
           node --test tests/js/architecture/TenantBranding.test.js
           node --test tests/js/architecture/BrandMedia.test.js
+          node --test tests/js/architecture/EnvironmentPresentation.test.js tests/js/CafeEnvironmentContract.test.js tests/js/CafePresentation.test.js tests/js/collision/CollisionWorld.test.js tests/js/dino-run/DinoRunModel.test.js tests/js/Phase5Step24OpenWorld.test.js
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
