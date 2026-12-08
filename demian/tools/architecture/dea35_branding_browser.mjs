@@ -6,24 +6,24 @@ const contract=JSON.parse(readFileSync('tests/fixtures/branding-contract.json','
 const module=readFileSync('resources/js/ui/TenantBranding.js','utf8');
 const css=readFileSync('resources/css/tenant-branding.css','utf8');
 const icon=readFileSync('public/icons/demian-192.png');
-const shell='<html lang="fa" dir="rtl"><head><meta name="demian-brand-profile" content="">@vite([])<style>'+css+'</style></head><body><div data-demian-brand hidden><img data-brand-logo alt="" hidden><span data-brand-name></span><span class="brand__caption">Demian</span></div></body></html>';
+const shell='<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="demian-brand-profile" content="">@vite([])<style>'+css+'</style></head><body><div data-demian-brand hidden><img data-brand-logo alt="" hidden><span data-brand-name></span><span class="brand__caption">Demian</span></div></body></html>';
 const browser=await chromium.launch({headless:true});
 const results=[];
 try{
     for(const base of ['/','/Demian/']){
         const context=await browser.newContext({viewport:{width:375,height:667},serviceWorkers:'block'});
-        const page=await context.newPage();const requested=[];
+        const page=await context.newPage();const requested=[];const errors=[];page.on('pageerror',error=>errors.push(error.message));
         const origin='https://branding.example.test';
         await context.route('**/*',async route=>{
             const url=new URL(route.request().url());requested.push(url.pathname);
             if(url.origin!==origin)return route.abort();
-            if(url.pathname===base)return route.fulfill({contentType:'text/html',body:renderStaticTemplate(shell,{entry:{file:'brand.js'},brandProfile:contract.valid[0]})});
-            if(url.pathname===base+'build/brand.js')return route.fulfill({contentType:'text/javascript',body:module+'\nmountBrand(document);'});
+            if(url.pathname===base)return route.fulfill({contentType:'text/html; charset=utf-8',body:renderStaticTemplate(shell,{entry:{file:'brand.js'},brandProfile:contract.valid[0]})});
+            if(url.pathname===base+'build/brand.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:module+'\nmountBrand(document);'});
             if(url.pathname===base+'icons/demian-192.png')return route.fulfill({contentType:'image/png',body:icon});
             return route.abort();
         });
         await page.goto(origin+base);
-        await page.locator('[data-demian-brand]').waitFor({state:'visible'});
+        await page.locator('[data-demian-brand]').waitFor({state:'visible'}).catch(error=>{throw Error('Brand fixture did not mount: '+JSON.stringify({errors,requested}),{cause:error});});
         assert.equal(await page.locator('[data-brand-name]').textContent(),contract.valid[0].name);
         await page.waitForFunction(()=>document.querySelector('[data-brand-logo]').naturalWidth>0);
         assert.equal(await page.locator('[data-demian-brand]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(20, 33, 61)');
