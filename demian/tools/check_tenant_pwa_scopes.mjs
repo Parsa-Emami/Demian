@@ -7,6 +7,10 @@ import { chromium, devices } from 'playwright';
 const template=readFileSync(new URL('./templates/service-worker.js',import.meta.url),'utf8');
 const releases={a:'1111111111111111',b:'2222222222222222'};
 const bad={a:false,b:false};
+// Exercise actual transport loss for both window and worker fetches. Browser
+// CDP offline emulation does not reliably coordinate active worker targets.
+let transportDown=false;
+const droppedRequests=new Set();
 // Optional diagnostic rerun: trace synthetic worker cache operations without
 // touching the production template or replacing the failing assertions.
 const tracing=process.env.DEMIAN_PWA_CACHE_TRACE==='1';
@@ -46,6 +50,11 @@ const server=createServer((req,res)=>{
     }
     const match=/^\/(a|b)\/(.*)$/.exec(path);
     if(!match){res.writeHead(404).end();return;}
+    if(transportDown){
+        droppedRequests.add(req.url);
+        req.socket.destroy();
+        return;
+    }
     const [,tenant,asset]=match;const id=releases[tenant];const pack=manifest(id);
     res.setHeader('Cache-Control','no-store');
     if(asset==='service-worker.js'){
@@ -161,18 +170,39 @@ try{
     };
     await update('3333333333333333');
     assert.ok(!(await keys()).includes(a1));assert.ok((await keys()).includes(b1));
-    progress('offline and private navigation');
-    await context.setOffline(true);
-    await a.goto(origin+'/a/');
-    assert.equal(await a.locator('p').textContent(),'a offline.html');
-    await b.goto(origin+'/b/');
-    assert.equal(await b.locator('p').textContent(),'b offline.html');
-    const privatePage=await context.newPage();
-    await assert.rejects(privatePage.goto(origin+'/a/?token=fixture'));
-    await assert.rejects(privatePage.goto(origin+'/a/_dea-native'));
-    await privatePage.close();
-    await context.setOffline(false);
-    await a.goto(origin+'/a/');
+    // Start private probes under the active tenant controller, then remove
+    // real network transport. Do not mock fetch, CacheStorage or worker logic.
+    const tokenPage=await context.newPage(),nativePage=await context.newPage();
+    for(const page of [tokenPage,nativePage]){
+        await page.goto(origin+'/a/',{timeout:15000});
+        await waitForRelease(page,releases.a);
+    }
+    transportDown=true;
+    server.closeIdleConnections();
+    const navigation={waitUntil:'domcontentloaded',timeout:15000};
+    try {
+        progress('transport loss / tenant a public navigation');
+        await a.goto(origin+'/a/',navigation);
+        assert.equal(await a.locator('p').textContent({timeout:5000}),'a offline.html');
+        progress('transport loss / tenant b public navigation');
+        await b.goto(origin+'/b/',navigation);
+        assert.equal(await b.locator('p').textContent({timeout:5000}),'b offline.html');
+        progress('transport loss / token-bearing navigation');
+        const networkFailure=error=>/net::ERR_(?:EMPTY_RESPONSE|CONNECTION_RESET|CONNECTION_CLOSED|FAILED|ABORTED)/.test(String(error)) && error.name!=='TimeoutError';
+        await assert.rejects(tokenPage.goto(origin+'/a/?token=fixture',navigation),networkFailure);
+        progress('transport loss / private native navigation');
+        await assert.rejects(nativePage.goto(origin+'/a/_dea-native',navigation),networkFailure);
+        for(const path of ['/a/','/b/','/a/?token=fixture','/a/_dea-native']){
+            assert.ok(droppedRequests.has(path),'Expected actual failed network request: '+path);
+        }
+    } finally {
+        transportDown=false;
+        await tokenPage.close();
+        await nativePage.close();
+    }
+    progress('transport restored / online navigation');
+    await a.goto(origin+'/a/',navigation);
+    assert.equal(await a.locator('p').textContent({timeout:5000}),'a ');
     await update('1111111111111111');
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
     progress('tampered manifest rejection');
@@ -195,7 +225,7 @@ try{
     await Promise.all([waitForRelease(a,'1111111111111111'),waitForRelease(guard,'1111111111111111'),waitForRelease(b,releases.b)]);
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));assert.ok(!(await keys()).includes(cacheName('a',releases.a)));
     await context.close();
-    console.log('Tenant PWA scope/update/offline/rollback/tamper checks passed (Chromium mobile emulation).');
+    console.log('Tenant PWA scope/update/transport-loss/rollback/tamper checks passed (Chromium mobile viewport; actual fixture socket disconnect, not physical-device offline certification).');
 }catch(error){
     if(tracing)console.error('DEA69_CACHE_TRACE '+JSON.stringify(trace));
     throw error;
