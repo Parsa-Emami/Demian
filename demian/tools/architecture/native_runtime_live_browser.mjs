@@ -33,7 +33,7 @@ try {
         page.on('pageerror',()=>errors.push('page error'));
         await context.route('**/*',async route=>{
             const req=route.request(),url=new URL(req.url());
-            if(url.origin!==origin||!(/^\/_dea-native(?:\/(?:client\.mjs|page\.mjs|page\.css|runner\.mjs))?$/.test(url.pathname)||/^\/api\/v1\/native\/player\/[a-z-]+$/.test(url.pathname)))return route.abort();
+            if(url.origin!==origin||!(/^\/_dea-native(?:\/(?:client\.mjs|page\.mjs|page\.css|runner\.mjs|locale\.mjs|manifest\.webmanifest|icon-192\.png|icon-512\.png))?$/.test(url.pathname)||/^\/api\/v1\/native\/player\/[a-z-]+$/.test(url.pathname)))return route.abort();
             const headers={...await req.allHeaders(),host:s.host};
             delete headers['accept-encoding'];
             const raw=req.postDataBuffer();

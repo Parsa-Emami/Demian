@@ -75,6 +75,22 @@ final class NativeRuntimeGatewayTest extends TestCase
         $this->get('https://'.$b->host->value.$path)->assertNotFound();
         config(['dea-native-runtime.fixture_enabled'=>false]);$this->get($url)->assertNotFound();
     }
+    public function test_localized_native_shell_and_manifest_follow_only_verified_host(): void
+    {
+        $this->enableRuntime();[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        config(['dea-localization.fixture_enabled'=>true]);
+        $settings=app(\App\Infrastructure\Tenancy\DatabaseTenantConfiguration::class);
+        $settings->updatePresentation($a->host->value,$oa,'en','Europe/London',1);
+        $one='https://'.$a->host->value.'/_dea-native';$two='https://'.$b->host->value.'/_dea-native';
+        $this->get($one)->assertOk()->assertSee('lang="en" dir="ltr"',false)->assertSee('Europe/London')->assertSee('Tenant laboratory');
+        $this->get($two)->assertOk()->assertSee('lang="fa" dir="rtl"',false)->assertDontSee('Europe/London');
+        $this->get($one.'/manifest.webmanifest')->assertOk()->assertJsonPath('lang','en')->assertJsonPath('dir','ltr');
+        $this->get($two.'/manifest.webmanifest')->assertOk()->assertJsonPath('lang','fa')->assertJsonPath('dir','rtl');
+        $this->get($one.'?locale=fa')->assertNotFound();
+        DB::table('dea_organization_config_versions')->where('tenant_id',$a->tenantId->value)->where('revision',2)->update(['digest'=>str_repeat('0',64)]);
+        $this->get($one)->assertNotFound();
+        $this->get($two)->assertOk();
+    }
     public function test_native_rank_and_redemption_via_gateway_preserve_tenant_and_receipt_scope(): void
     {
         $clock=$this->enableRuntime();[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);

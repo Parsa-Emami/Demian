@@ -6,6 +6,7 @@ const files = {
     '/_dea-native/page.css': ['resources/css/native-runtime.css','text/css'],
     '/_dea-native/client.mjs': ['resources/js/game/leaderboard/NativeRuntimeClient.mjs','text/javascript'],
     '/_dea-native/page.mjs': ['resources/js/game/leaderboard/NativeRuntimePage.mjs','text/javascript'],
+    '/_dea-native/locale.mjs': ['resources/js/ui/TenantLocale.mjs','text/javascript'],
 };
 const enrollment = 'a'.repeat(64), session = 'b'.repeat(64);
 const host = 'https://native.example.test';
