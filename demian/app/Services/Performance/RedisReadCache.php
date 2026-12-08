@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Services\Performance;
 
 use Illuminate\Support\Facades\Redis;
-use RuntimeException;
 
 /** Only immutable, public, version-bound read models. Never auth, money or tenant-private data. */
 final class RedisReadCache
@@ -40,6 +39,7 @@ LUA,2,$key.':value',$key.':lock',$owner);
         } catch (\Throwable) {
             return $loader();
         }
+        if (!is_array($result) || count($result)!==2) return $loader();
         if ((int)$result[0]===1) {
             $cached=$this->decode((string)$result[1]);
             if ($cached!==null) return $cached;
