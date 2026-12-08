@@ -485,3 +485,51 @@ jobs:
           name: closure03-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure03-final/
           if-no-files-found: warn
+
+  integration-evidence:
+    name: CLOSURE-04 main integration and predecessor evidence
+    needs: [isolation-evidence, certification-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test integration evidence and Git reconciliation contracts
+        working-directory: demian
+        run: node --test tools/architecture/closure04_acceptance.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: closure02f-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure04-isolation
+      - uses: actions/download-artifact@v4
+        with:
+          name: closure03-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure04-financial
+      - name: Fetch immutable predecessor snapshots and evaluate integration
+        working-directory: demian
+        env:
+          DEA_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEA_TARGET_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          manifest=docs/enterprise-architecture/closure04-predecessors.json
+          node -e 'const m=require("./"+process.argv[1]);for(const s of [m.baselineMain,...m.predecessors.map(p=>p.sha)]){if(!/^[a-f0-9]{40}$/.test(s))process.exit(1);console.log(s)}' "$manifest" > "$RUNNER_TEMP/closure04-refs.txt"
+          while IFS= read -r sha; do
+            if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$sha"; fi
+          done < "$RUNNER_TEMP/closure04-refs.txt"
+          if [ -n "$DEA_TARGET_SHA" ]; then
+            [[ "$DEA_TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
+            if ! git cat-file -e "$DEA_TARGET_SHA^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$DEA_TARGET_SHA"; fi
+          fi
+          node tools/architecture/closure04_acceptance.mjs "$manifest" "$RUNNER_TEMP/closure04-isolation/closure02f-acceptance.json" "$RUNNER_TEMP/closure04-financial/closure03-acceptance.json" "$RUNNER_TEMP/closure04-final/closure04-acceptance.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closure04-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure04-final/
+          if-no-files-found: warn
