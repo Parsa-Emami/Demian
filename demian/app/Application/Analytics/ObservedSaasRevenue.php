@@ -50,6 +50,7 @@ final class ObservedSaasRevenue
                 $groups[$c]['plan_accounts'][$id]=true;
                 if ($state==='active' && $price>0) {
                     $groups[$c]['active_priced'][$id]=true;
+                    $groups[$c]['plan_value']??=[];
                     self::add($groups[$c]['plan_value'],'annual_minor',$price*($plan['interval']==='month'?12:1));
                 }
             } elseif ($state==='active') throw new DomainException('Active account lacks pinned plan.');
@@ -59,6 +60,7 @@ final class ObservedSaasRevenue
                     $keys=array_keys($row);sort($keys);$expected=self::FIELDS;sort($expected);
                     if ($keys!==$expected) throw new DomainException('Invalid period evidence.');
                     if ($row['invoice_net_minor']+$row['invoice_tax_minor']!==$row['invoice_total_minor'] || $row['credit_net_minor']+$row['credit_tax_minor']!==$row['credit_total_minor']) throw new DomainException('Invoice arithmetic mismatch.');
+                    $groups[$c][$period]['totals']??=[];
                     foreach (self::FIELDS as $field) self::add($groups[$c][$period]['totals'],$field,self::amount($row[$field]));
                     if ($row['journal_count']>0) $groups[$c][$period]['journal_accounts'][$id]=true;
                     if ($row['invoice_count']+$row['credit_count']>0) $groups[$c][$period]['document_accounts'][$id]=true;
