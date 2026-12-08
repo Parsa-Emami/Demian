@@ -5,14 +5,22 @@ namespace Domain\Tenancy\Analytics;
 use DateTimeImmutable;
 use DateTimeZone;
 use DomainException;
+use Domain\Shared\DomainEvent;
 
-final readonly class EventV1
+final readonly class EventV1 implements DomainEvent
 {
     public const VERSION=1;
     public const RETENTION_DAYS=90;
     public const GAMES=['dino-run','open-world','after-hours','cafe-rush','cafe-critters','coffee-crash','cafe-drift'];
     public array $dimensions;
     public string $occurredAt;
+
+    public static function contractId(): string {return 'tenancy.analytics.event.v1';}
+
+    public function payload(): array
+    {
+        return ['schema_version'=>self::VERSION,'type'=>$this->type->value,'occurred_at'=>$this->occurredAt,'dimensions'=>$this->dimensions];
+    }
 
     public function __construct(public EventType $type,DateTimeImmutable $at,array $dimensions)
     {

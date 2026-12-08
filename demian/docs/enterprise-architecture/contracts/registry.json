@@ -220,6 +220,30 @@
           "required": true
         }
       }
+    },
+    "tenancy.analytics.event.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Analytics\\EventV1",
+      "status": "defined",
+      "fields": {
+        "schema_version": {
+          "type": "integer",
+          "required": true
+        },
+        "type": {
+          "type": "string",
+          "required": true
+        },
+        "occurred_at": {
+          "type": "string",
+          "required": true
+        },
+        "dimensions": {
+          "type": "object",
+          "required": true
+        }
+      }
     }
   },
   "errorCodes": [

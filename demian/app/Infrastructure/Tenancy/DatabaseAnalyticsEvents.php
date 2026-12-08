@@ -48,7 +48,7 @@ final readonly class DatabaseAnalyticsEvents
         if (!$parent || (int)$parent->revision!==$revision || DB::table('dea_legacy_migrations')->where('tenant_id',$id)->exists()) throw new ContextDenied();
         if ($membership!==null && !DB::table('dea_player_memberships')->where('tenant_id',$id)->where('id',$membership)->where('state','active')->exists()) throw new ContextDenied();
         if ($branch!==null && !DB::table('dea_branches')->where('tenant_id',$id)->where('id',$branch)->where('state','active')->exists()) throw new ContextDenied();
-        $now=$this->clock->now();$at=TenantRows::stamp($now);
+        $now=$this->clock->now()->setTimezone(new \DateTimeZone('UTC'));$at=TenantRows::stamp($now);
         if ($event->occurredAt>$at || $event->occurredAt<=TenantRows::stamp($now->modify('-'.EventV1::RETENTION_DAYS.' days'))) throw new ContextDenied();
         $key=$this->key();$fingerprint=$this->digest($key,['dea44-key-v1',$id]);
         $state=DB::table('dea_analytics_event_state')->where('tenant_id',$id)->lockForUpdate()->first();
@@ -82,7 +82,7 @@ final readonly class DatabaseAnalyticsEvents
         return DB::transaction(function() use ($tenant,$limit): array {
             $id=$tenant->value;
             if (!DB::table('dea_tenants')->where('id',$id)->lockForUpdate()->first()) throw new ContextDenied();
-            $cutoff=TenantRows::stamp($this->clock->now()->modify('-'.EventV1::RETENTION_DAYS.' days'));
+            $cutoff=TenantRows::stamp($this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->modify('-'.EventV1::RETENTION_DAYS.' days'));
             $state=DB::table('dea_analytics_event_state')->where('tenant_id',$id)->lockForUpdate()->first();
             $q=DB::table('dea_analytics_events')->where('tenant_id',$id)->where('occurred_at','<=',$cutoff);
             $ids=(clone $q)->orderBy('occurred_at')->orderBy('event_id')->limit($limit)->pluck('event_id')->all();

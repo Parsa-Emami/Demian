@@ -40,7 +40,7 @@ final class NativeTurnRunsTest extends TestCase
     }
     public function test_catalog_and_drift_proof_are_scoped_nonfinancial_and_fail_closed(): void
     {
-        $clock=$this->enableGames();[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        $clock=$this->enableGames();config(['dea-analytics-events.fixture_enabled'=>true,'dea-analytics-events.fixture_key'=>bin2hex(random_bytes(32))]);[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
         $ta=$this->nativePlayerSession($a,$oa);$tb=$this->nativePlayerSession($b,$ob);
         config(['dea-native-turn.fixture_enabled'=>false]);
         $this->command($a,$ta,'turn-catalog')->assertForbidden();
@@ -68,6 +68,9 @@ final class NativeTurnRunsTest extends TestCase
         $proof['frames'][0][1]=$proof['frames'][0][1]===0?1:0;
         $this->command($a,$ta,'turn-complete',$proof)->assertForbidden();
         self::assertSame(1,DB::table('dea_native_turn_runs')->where('state','verified')->count());
+        self::assertSame(1,DB::table('dea_analytics_events')->where('tenant_id',$a->tenantId->value)->where('type','practice.run.started')->count());
+        self::assertSame(1,DB::table('dea_analytics_events')->where('tenant_id',$a->tenantId->value)->where('type','practice.run.verified')->count());
+        self::assertSame(0,DB::table('dea_analytics_events')->where('tenant_id',$b->tenantId->value)->where('type','practice.run.verified')->count());
         $this->noLegacyOrFinancialWrites();
     }
     public function test_actual_critters_actions_and_open_world_route_use_distinct_verifiers(): void
