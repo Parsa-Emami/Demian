@@ -46,6 +46,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToGroup('api', \App\Http\Middleware\RequireLegacyOrigin::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Database-backed throttling can fail before the readiness controller runs.
+        // Preserve the throttle and origin boundary; normalize only this probe's database failure.
+        $exceptions->render(function (\Illuminate\Database\QueryException $error, Request $request) {
+            if (!$request->isMethod('GET') || $request->path() !== 'api/v1/arcade/health') return null;
+            $releaseFile = base_path('.mobile11-release');
+            $release = is_file($releaseFile) ? trim((string) file_get_contents($releaseFile)) : 'local';
+            return response()->json(['status'=>'unavailable','release'=>$release],503)
+                ->header('Cache-Control','no-store, private')
+                ->header('X-Content-Type-Options','nosniff');
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
