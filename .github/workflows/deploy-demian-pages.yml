@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pages: read
 concurrency:
   group: demian-pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
