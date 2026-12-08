@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chromium, devices } from 'playwright';
+
+const template=readFileSync(new URL('./templates/service-worker.js',import.meta.url),'utf8');
+const releases={a:'1111111111111111',b:'2222222222222222'};
+const bad={a:false,b:false};
+const manifest=id=>JSON.stringify({schema:1,release:id,core:[],games:[],coreBytes:0,maxPackBytes:1024});
+const server=createServer((req,res)=>{
+    const path=new URL(req.url,'http://localhost').pathname;
+    const match=/^\/(a|b)\/(.*)$/.exec(path);
+    if(!match){res.writeHead(404).end();return;}
+    const [,tenant,asset]=match;const id=releases[tenant];const pack=manifest(id);
+    res.setHeader('Cache-Control','no-store');
+    if(asset==='service-worker.js'){
+        res.setHeader('Content-Type','text/javascript');
+        res.end(template.replaceAll('__DEMIAN_RELEASE_ID__',id).replaceAll('__DEMIAN_PACK_DIGEST__',createHash('sha256').update(pack).digest('hex')));
+    }else if(asset==='offline-packs.json'){
+        res.setHeader('Content-Type','application/json');res.end(bad[tenant]?'{}':pack);
+    }else if(asset.startsWith('icons/')){
+        res.setHeader('Content-Type','image/png');res.end('fixture');
+    }else{
+        res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>'+tenant+'</title><p>'+tenant+' '+asset+'</p>');
+    }
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try{
+    browser=await chromium.launch({headless:true});
+    const origin='http://127.0.0.1:'+server.address().port;
+    const context=await browser.newContext({...devices['Pixel 7'],serviceWorkers:'allow'});
+    const a=await context.newPage(),b=await context.newPage();
+    const install=async(page,tenant)=>{
+        await page.goto(origin+'/'+tenant+'/');
+        await page.evaluate(async()=>{await navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'});await navigator.serviceWorker.ready;});
+        await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    };
+    const cacheName=(tenant,id)=>'demian-offline-v2-'+encodeURIComponent(origin+'/'+tenant+'/')+'|'+id;
+    const keys=()=>a.evaluate(()=>caches.keys());
+    await install(a,'a');await install(b,'b');
+    const a1=cacheName('a',releases.a),b1=cacheName('b',releases.b);
+    assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
+    const update=async id=>{
+        releases.a=id;
+        await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+        await a.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration()).waiting));
+        await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();r.waiting.postMessage({type:'DEMIAN_ACTIVATE_UPDATE'});});
+        await a.waitForFunction(async expected=>(await caches.keys()).includes(expected),cacheName('a',id));
+        await a.waitForFunction(async expected=>(await caches.keys()).filter(k=>k.startsWith('demian-offline-v2-'+encodeURIComponent(location.origin+'/a/')+'|')).every(k=>k===expected),cacheName('a',id));
+    };
+    await update('3333333333333333');
+    assert.ok(!(await keys()).includes(a1));assert.ok((await keys()).includes(b1));
+    await context.setOffline(true);
+    await a.goto(origin+'/a/');
+    assert.equal(await a.locator('p').textContent(),'a offline.html');
+    await b.goto(origin+'/b/');
+    assert.equal(await b.locator('p').textContent(),'b offline.html');
+    const privatePage=await context.newPage();
+    await assert.rejects(privatePage.goto(origin+'/a/?token=fixture'));
+    await assert.rejects(privatePage.goto(origin+'/a/_dea-native'));
+    await privatePage.close();
+    await context.setOffline(false);
+    await a.goto(origin+'/a/');
+    await update('1111111111111111');
+    assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
+    bad.a=true;releases.a='4444444444444444';
+    const state=await a.evaluate(async()=>{
+        const r=await navigator.serviceWorker.getRegistration();
+        const changed=new Promise(resolve=>r.addEventListener('updatefound',()=>{const worker=r.installing;worker.addEventListener('statechange',()=>{if(['redundant','installed'].includes(worker.state))resolve(worker.state);});},{once:true}));
+        await r.update();return changed;
+    });
+    assert.equal(state,'redundant');assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));assert.ok(!(await keys()).includes(cacheName('a',releases.a)));
+    await context.close();
+    console.log('Tenant PWA scope/update/offline/rollback/tamper checks passed (Chromium mobile emulation).');
+}finally{
+    await browser?.close();await new Promise(resolve=>server.close(resolve));
+}

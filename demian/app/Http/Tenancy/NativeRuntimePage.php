@@ -49,7 +49,7 @@ final readonly class NativeRuntimePage
             };
             $file=$path===null?storage_path('app/native-runtime/runner.mjs'):resource_path($path);
             if (!is_file($file)) throw new ContextDenied();
-            return response(file_get_contents($file),200,array_replace(NativeRuntimeGateway::HEADERS,['Content-Type'=>$type,'Content-Security-Policy'=>"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"]));
+            return response(file_get_contents($file),200,array_replace(NativeRuntimeGateway::HEADERS,['Content-Type'=>$type,'Content-Security-Policy'=>"default-src 'none'; script-src 'self'; style-src 'self'; manifest-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"]));
         } catch (\DomainException|\InvalidArgumentException|\JsonException|\Illuminate\Database\QueryException) {
             return response('Not found.',404,NativeRuntimeGateway::HEADERS);
         }

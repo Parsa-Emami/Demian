@@ -61,6 +61,8 @@ final class NativeRuntimeGatewayTest extends TestCase
         $branding->update($a->host->value,$oa,0,array_replace($tokens,['name'=>'Cafe Alpha']));
         $branding->update($b->host->value,$ob,0,array_replace($tokens,['name'=>'Cafe Beta']));
         $path='/_dea-native/manifest.webmanifest';$url='https://'.$a->host->value.$path;
+        $shell=$this->get('https://'.$a->host->value.'/_dea-native')->assertOk()->assertSee('manifest.webmanifest');
+        self::assertStringContainsString("manifest-src 'self'",$shell->headers->get('Content-Security-Policy'));
         $this->get($url)->assertOk()->assertHeader('Cache-Control','max-age=0, no-store, private')->assertHeader('Content-Type','application/manifest+json; charset=utf-8')->assertJsonPath('name','Cafe Alpha · Native Lab')->assertJsonPath('id','/_dea-native')->assertDontSee($a->tenantId->value);
         $this->get('https://'.$b->host->value.$path)->assertOk()->assertJsonPath('name','Cafe Beta · Native Lab');
         $this->get($url.'?tenant_id=foreign')->assertNotFound();
