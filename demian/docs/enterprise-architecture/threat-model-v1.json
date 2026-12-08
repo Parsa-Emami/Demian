@@ -1242,7 +1242,7 @@
       "severity": "high",
       "owner": "release",
       "mitigation": "Integrity manifest, staged activation and verified rollback",
-      "acceptance": "Demonstrate integrity manifest, staged activation and verified rollback using authorized negative, failure and regression evidence; review residual risk.",
+      "acceptance": "Demonstrate integrity manifest, staged activation and verified rollback using authorized negative, failure and regression evidence; review residual risk. Reproduce the failed old-cache removal assertion in run 48027355159, distinguish stale worker activity from fixture race, and verify cache lifecycle across update/rollback and isolated scopes.",
       "targetPhase": "DEA-66",
       "status": "open",
       "legacyThreats": [

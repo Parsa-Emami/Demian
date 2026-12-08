@@ -22,6 +22,8 @@ flowchart LR
     POS -. receipt match only .-> Ledger
     Data --> Reports
     Ledger --> Reports
+    Staff --> Media[(Scoped media)]
+    Operator --> Worker
     Worker --> Data
     Platform --> Audit[(Audit)]
     Data --> Backup[(Recovery)]
@@ -47,3 +49,7 @@ STRIDE is applied per explicit data flow, not just HTTP route. S spoofing; T tam
 The dependency-free Node validator checks schema, known trust zones and asset references, STRIDE enumeration, risk arithmetic, owner roles, review phases, open status, historical coverage, complete route/action and dispatch mapping and existence of referenced test files. CI runs the validator and negative tests as a blocking step. This is inventory consistency, not runtime enforcement or proof of security. It consumes DEA-51 inventory, whose runtime route comparison is separately required. No production flag, dependency, database or API changes. No guarantee of completeness: runtime provider delivery, edge, infrastructure, static asset hosting, independent penetration testing, privacy review, human ownership and residual acceptance remain open.
 
 Next: DEA-53 audit integrity, DEA-54 privacy/governance, DEA-55 recovery, DEA-56 supply chain, DEA-60 reliability, DEA-66 regression and DEA-67 independent security acceptance.
+
+## Observed predecessor CI findings
+
+DEA-51 run 48027377713 failed the route inventory assertion on Laravel's invokable controller action name: the runtime returns the class without `@__invoke`. Normalize only an existing invokable class and retain exact class/method comparison. This is a test compatibility repair, not a change to permissions. PR #231 run 48027355159 failed the PWA previous-cache-removal assertion after update; risk F18/T08 remains open and requires diagnosis, exact active-release confirmation and regression evidence. No waiver or runtime PWA change in DEA-52.

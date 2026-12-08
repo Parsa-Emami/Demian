@@ -33,7 +33,9 @@ final class AuthorizationRouteInventoryTest extends TestCase
             self::assertArrayNotHasKey($key,$actual);$actual[$key]=true;
             self::assertArrayHasKey($key,$expected,'Unreviewed route: '.$key);
             $r=$expected[$key];
-            self::assertSame($r['handler'],$route->getActionName(),$key);
+            $handler=$route->getActionName();
+            if ($handler!=='Closure' && !str_contains($handler,'@') && class_exists($handler) && method_exists($handler,'__invoke')) $handler.='@__invoke';
+            self::assertSame($r['handler'],$handler,$key);
             $middleware=app('router')->gatherRouteMiddleware($route);
             if (in_array($r['zone'],['legacy-web','legacy-api'],true)) self::assertContains(RequireLegacyOrigin::class,$middleware,$key);
             if ($r['zone']==='enterprise-fixture') {
