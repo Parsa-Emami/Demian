@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->where('days','7|30|90')->whereIn('format',['json','csv','html']);
             \Illuminate\Support\Facades\Route::get('/_dea46/cohorts/{days}/{period}/{basis}/{game}/{format}',\App\Http\Tenancy\TenantCohortController::class)
                 ->where('days','7|30|90')->whereIn('period',['day','week','month'])->whereIn('basis',['first-play','profile'])->whereIn('game',['all','dino-run','open-world','after-hours','cafe-rush','cafe-critters','coffee-crash','cafe-drift'])->whereIn('format',['json','csv','html']);
+            \Illuminate\Support\Facades\Route::get('/_dea47/customer-value/{days}/{format}',\App\Http\Tenancy\TenantCustomerValueController::class)
+                ->where('days','7|30|90')->whereIn('format',['json','csv','html']);
             \Illuminate\Support\Facades\Route::get('/_dea-native/{asset?}',\App\Http\Tenancy\NativeRuntimePage::class)
                 ->whereIn('asset',['client.mjs','page.mjs','page.css','runner.mjs','manifest.webmanifest','icon-192.png','icon-512.png','locale.mjs']);
         },

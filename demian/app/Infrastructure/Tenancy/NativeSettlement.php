@@ -226,6 +226,36 @@ final readonly class NativeSettlement
             return $this->receipt((object)$row,$coupon)+['replay'=>false];
         });
     }
+    public function customerValueEvidence(ResolvedTenant $actor,\DateTimeImmutable $from,\DateTimeImmutable $until): array
+    {
+        $this->gate();
+        if (DB::transactionLevel()<1 || config('dea-customer-value.fixture_enabled')!==true || $actor->branchId!==null || !in_array($actor->role,[StaffRole::OrganizationOwner,StaffRole::OrganizationAdmin],true) || $from>=$until || $until>$this->clock->now() || $until->getTimestamp()-$from->getTimestamp()>91*86400) throw new ContextDenied();
+        $tenant=$actor->tenantId->value;
+        $t=DB::table('dea_tenants')->where('id',$tenant)->where('state','active')->lockForUpdate()->first();
+        if (!$t || (int)$t->revision!==$actor->tenantRevision || DB::table('dea_legacy_migrations')->where('tenant_id',$tenant)->exists()) throw new ContextDenied();
+        LegacyHostBoundary::permitProvisioning($actor->host);
+        $rows=DB::table('dea_native_receipts')->where('tenant_id',$tenant)->where('redeemed_at','>=',TenantRows::stamp($from))->where('redeemed_at','<',TenantRows::stamp($until))->orderBy('redeemed_at')->orderBy('id')->limit(1001)->get();
+        if ($rows->count()>1000) return ['rows'=>[],'truncated'=>true];
+        $coupons=[];$seals=[];$out=[];
+        foreach ($rows as $receipt) {
+            $coupon=DB::table('dea_native_coupons')->where(['tenant_id'=>$tenant,'id'=>$receipt->coupon_id])->first();
+            if (!$coupon || isset($coupons[$coupon->id])) throw new ContextDenied();
+            $coupons[$coupon->id]=true;$this->coupon($coupon);
+            if (!isset($seals[$coupon->competition_id])) {
+                if (count($seals)>=20) return ['rows'=>[],'truncated'=>true];
+                $calendar=$this->calendar($tenant,$coupon->competition_id,$actor->tenantRevision);
+                $seal=DB::table('dea_native_seals')->where(['tenant_id'=>$tenant,'competition_id'=>$calendar->id])->first();
+                if (!$seal) throw new ContextDenied();
+                $this->checkSeal($calendar,$seal);$seals[$coupon->competition_id]=true;
+            }
+            $v=$this->receipt($receipt,$coupon);
+            $at=TenantRows::parseTimestamp($receipt->redeemed_at);
+            if ($at<$from || $at>=$until || $v['subtotal_minor']<1 || $v['subtotal_minor']>1000000000000 || $v['discount_minor']<1 || $v['discount_minor']>$v['subtotal_minor'] || !preg_match('/\\A[A-Z]{3}\\z/D',$v['currency'])) throw new ContextDenied();
+            $out[]=['subject'=>$coupon->membership_id,'receipt'=>$receipt->id,'currency'=>$v['currency'],'gross_minor'=>$v['subtotal_minor'],'discount_minor'=>$v['discount_minor']];
+        }
+        return ['rows'=>$out,'truncated'=>false];
+    }
+
     public function reconcile(string $host,#[SensitiveParameter] string $token,string $competition): array
     {
         $this->uuid($competition);
