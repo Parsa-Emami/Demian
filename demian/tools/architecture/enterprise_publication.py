@@ -59,7 +59,7 @@ def decision(audit,source,main_source=None,runs=None,now=None):
     if audit.get('scope_gap_count')!=0: blockers.append('official-scope-gaps')
     if audit.get('open_high_critical_or_release_debt'): blockers.append('open-release-debt')
     if audit.get('unverified_human_gates'): blockers.append('human-gates-pending')
-    result={'decision':'NO-GO','blockers':blockers,'source_commit':source,'main_source_verified':False,
+    result={'decision':'NO-GO','blockers':blockers,'source_commit':source,'main_source_matches_claim':False,'workflow_history_authenticated':False,
         'workflow_history_screened':False,'publication_authorized':False,'production_authorized':False,
         'financial_activation_authorized':False,'signature_provenance_verified':False}
     if runs is None:
@@ -67,7 +67,7 @@ def decision(audit,source,main_source=None,runs=None,now=None):
     else:
         require(main_source==source and now is not None,'History must match exact main')
         checks=workflow_history(runs,source,now,set(REQUIRED)|EXTRA_WORKFLOWS)
-        result.update(main_source_verified=True,workflow_history_screened=True,workflow_results=checks)
+        result.update(main_source_matches_claim=True,workflow_history_screened=True,workflow_results=checks)
         if any(v['status']!='success' for v in checks.values()): blockers.append('required-workflows-not-passed')
     return result
 
@@ -82,12 +82,17 @@ def manifest(directory,source,plan,audit):
 def verify(directory,source,plan):
     require({p.name for p in directory.iterdir()}==PAYLOAD|{MANIFEST},'Unexpected candidate files')
     audit=read(directory/'dea70-audit.json')
+    expected_audit=evaluate(read(REGISTER),read(DOC/'roadmap.json'),read(DOC/'technical-debt.json'),record,ancestor,source)
+    require(audit==expected_audit,'Candidate audit differs from exact source')
     expected=manifest(directory,source,plan,audit)
     actual=read(directory/MANIFEST)
     require(actual==expected,'Candidate manifest mismatch')
     verify_artifacts(directory,{'schema':1,'source_commit':source,'artifacts':actual['artifacts']},source)
     verify_backend(directory,source)
     scan_archive(directory/'demian-cpanel.tar.gz')
+    require(read(directory/'dea57-sbom.cdx.json')==sbom(ROOT/'demian',source,True),'Backend SBOM differs from exact source locks')
+    for name in ('DEA70-RELEASE-NOTES.md','DEA70-ROLLOUT-ROLLBACK.md'):
+        require((directory/name).read_bytes()==(DOC/'publication'/name).read_bytes(),'Candidate documentation differs from exact source')
     full=read(directory/'dea70-application-sbom.cdx.json')
     require(full==sbom(ROOT/'demian',source),'Application SBOM differs from exact source locks')
     return actual
