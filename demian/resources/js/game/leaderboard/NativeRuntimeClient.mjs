@@ -47,7 +47,12 @@ export class NativeRuntimeClient {
         const result = await this.command('recover', undefined, code);
         this.useToken(result.token);
     }
-    async revoke() { try { await this.command('revoke'); } finally { this.clear(); } }
+    async revoke() {
+        const token=this.#token;
+        this.clear();
+        if (token===null) return;
+        await this.command('revoke',undefined,token);
+    }
 }
 export class NativeRunnerSessionAdapter {
     #client;

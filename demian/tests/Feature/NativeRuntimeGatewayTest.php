@@ -52,6 +52,27 @@ final class NativeRuntimeGatewayTest extends TestCase
         $this->get('https://'.$a->host->value.'/_dea-native')->assertNotFound();
         $this->postJson($this->endpoint($a,'staff','register'),['password'=>F::PASSWORD],$this->auth($oa))->assertForbidden();
     }
+    public function test_public_fixture_manifest_is_host_bound_and_never_cached(): void
+    {
+        $this->enableRuntime();[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);
+        config(['dea-branding.fixture_enabled'=>true]);
+        $branding=app(\App\Infrastructure\Tenancy\DatabaseTenantBranding::class);
+        $tokens=\Domain\Tenancy\Branding\BrandTokens::DEFAULT;
+        $branding->update($a->host->value,$oa,0,array_replace($tokens,['name'=>'Cafe Alpha']));
+        $branding->update($b->host->value,$ob,0,array_replace($tokens,['name'=>'Cafe Beta']));
+        $path='/_dea-native/manifest.webmanifest';$url='https://'.$a->host->value.$path;
+        $this->get($url)->assertOk()->assertHeader('Cache-Control','max-age=0, no-store, private')->assertHeader('Content-Type','application/manifest+json; charset=utf-8')->assertJsonPath('name','Cafe Alpha · Native Lab')->assertJsonPath('id','/_dea-native')->assertDontSee($a->tenantId->value);
+        $this->get('https://'.$b->host->value.$path)->assertOk()->assertJsonPath('name','Cafe Beta · Native Lab');
+        $this->get($url.'?tenant_id=foreign')->assertNotFound();
+        $this->get($url,['X-Forwarded-Host'=>$b->host->value])->assertNotFound();
+        $this->get('https://unknown.example.test'.$path)->assertNotFound();
+        $this->get('https://'.$a->host->value.'/_dea-native/icon-192.png')->assertOk()->assertHeader('Content-Type','image/png');
+        DB::table('dea_brand_versions')->where('tenant_id',$a->tenantId->value)->update(['digest'=>str_repeat('0',64)]);
+        $this->get($url)->assertNotFound();
+        DB::table('dea_verified_hosts')->where('host',$b->host->value)->update(['revoked_at'=>'2026-12-08T10:00:00.000000Z']);
+        $this->get('https://'.$b->host->value.$path)->assertNotFound();
+        config(['dea-native-runtime.fixture_enabled'=>false]);$this->get($url)->assertNotFound();
+    }
     public function test_native_rank_and_redemption_via_gateway_preserve_tenant_and_receipt_scope(): void
     {
         $clock=$this->enableRuntime();[$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);

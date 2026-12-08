@@ -5,7 +5,7 @@ const player = new NativeRuntimeClient();
 const staff = new NativeRuntimeClient({audience:'staff'});
 const el = id => document.getElementById(id);
 const status = el('status'), result = el('result'), issued = el('issued');
-let busy = false, runner = null;
+let busy = false, runner = null, viewGeneration = 0;
 function resetPlayerView(){
     runner?.reset();stopScan();
     el('check-in').elements.qr.value='';
@@ -23,8 +23,9 @@ function render(value) {
 async function perform(action) {
     if (busy || controlled()) {if(controlled())status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}
     busy = true; status.textContent = 'در حال بررسی'; result.textContent = ''; issued.value = '';
-    try { render(await action() ?? {}); status.textContent = 'عملیات آزمایشی موفق'; }
-    catch { status.textContent = 'عملیات رد شد یا ارتباط برقرار نشد.'; }
+    const generation=viewGeneration;
+    try { const value=await action(); if(generation===viewGeneration&&!controlled()){render(value??{});status.textContent='عملیات آزمایشی موفق';} }
+    catch { if(generation===viewGeneration)status.textContent = 'عملیات رد شد یا ارتباط برقرار نشد.'; }
     finally { busy = false; }
 }
 function form(id, fn) {
@@ -52,7 +53,14 @@ form('reconcile',d=>staff.command('reconcile',{competition:d.competition}));
 form('redeem',d=>staff.command('redeem',{coupon:d.coupon,request:d.request,subtotal:Number(d.subtotal),currency:d.currency}));
 button('staff-clear',()=>{staff.clear();return {};});
 el('clear-issued').addEventListener('click',()=>{issued.value='';});
-window.addEventListener('pagehide',()=>{resetPlayerView();player.clear();staff.clear();issued.value='';result.textContent='';for(const input of document.querySelectorAll('input[type=password]')) input.value='';});
+function clearPrivateView(){
+    viewGeneration++;resetPlayerView();player.clear();staff.clear();issued.value='';result.textContent='';
+    for(const form of document.querySelectorAll('form'))form.reset();
+    for(const input of document.querySelectorAll('input[type=password]'))input.value='';
+    status.textContent='نشست محلی پاک شد.';
+}
+window.addEventListener('pagehide',clearPrivateView);
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(controlled())clearPrivateView();});
 el('redeem').elements.request.value=crypto.randomUUID();
 el('load-runner').addEventListener('click',async()=>{
     if(controlled()){status.textContent='این محیط باید بدون Service Worker فعال باز شود.';return;}

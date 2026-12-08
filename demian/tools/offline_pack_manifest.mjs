@@ -121,7 +121,7 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const mustHash = /\.(?:js|css|json|html|webmanifest)$/.test(path)
+        const mustHash = (/\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
         return {
             path, bytes,

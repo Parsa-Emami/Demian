@@ -4,6 +4,7 @@
  * Do not skipWaiting during gameplay; the menu explicitly accepts updates.
  */
 const RELEASE_ID = '__DEMIAN_RELEASE_ID__';
+const PACK_DIGEST = '__DEMIAN_PACK_DIGEST__';
 const scope = new URL(self.registration.scope);
 const installation = encodeURIComponent(scope.href) + '|';
 const PREFIX = 'demian-offline-v2-' + installation;
@@ -87,9 +88,18 @@ async function readManifest() {
     if (!response) {
         response = await fetch(manifestURL, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!response.ok) throw new Error('Offline pack manifest is unavailable.');
+        const candidate = response.clone();
+        await validatePackManifest(candidate);
         await cache.put(manifestURL, response.clone());
     }
-    const manifest = await response.json();
+    return validatePackManifest(response);
+}
+async function validatePackManifest(response) {
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength > MAX_INTEGRITY_BYTES) throw new Error('Offline pack manifest too large.');
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (digest !== PACK_DIGEST) throw new Error('Offline pack manifest checksum mismatch.');
+    const manifest = JSON.parse(new TextDecoder().decode(bytes));
     if (manifest.schema !== 1 || manifest.release !== RELEASE_ID || !Array.isArray(manifest.games)
         || !Array.isArray(manifest.core) || manifest.coreBytes > manifest.maxPackBytes
         || manifest.maxPackBytes > 96 * 1024 * 1024) {
@@ -213,8 +223,13 @@ async function removeGame(id) {
 }
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE_NAME).then(cache =>
-        cache.addAll([offlineURL, manifestURL, ...iconURLs, ...legalURLs].map(url => new Request(url, { cache: 'no-store', credentials: 'omit' })))));
+    event.waitUntil((async () => {
+        try {
+            await readManifest();
+            const cache = await caches.open(CACHE_NAME);
+            await cache.addAll([offlineURL, ...iconURLs, ...legalURLs].map(url => new Request(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' })));
+        } catch (error) { await caches.delete(CACHE_NAME); throw error; }
+    })());
     // A waiting worker never activates in the middle of a game.
 });
 self.addEventListener('activate', event => {
@@ -230,7 +245,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
     if (!event.source?.url) return;
     const caller = new URL(event.source.url);
-    if (caller.origin !== scope.origin || !caller.pathname.startsWith(scope.pathname)) return;
+    if (caller.origin !== scope.origin || caller.search || ![scope.pathname, new URL(indexURL).pathname].includes(caller.pathname)) return;
     const type = event.data?.type;
     if (type === 'DEMIAN_ACTIVATE_UPDATE') {
         event.waitUntil(self.skipWaiting());

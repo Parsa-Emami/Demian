@@ -20,6 +20,8 @@ export function validatePwaRelease(release) {
     const offline = read('offline.html');
     const manifest = read('manifest.webmanifest');
     const packJson = read('offline-packs.json');
+    const packDigest = /const PACK_DIGEST = '([a-f0-9]{64})'/.exec(sw)?.[1];
+    if (packDigest !== createHash('sha256').update(packJson).digest('hex')) failures.push('Worker offline manifest digest mismatch');
     read('.htaccess');
     try {
         const releaseId = /const RELEASE_ID = '([a-f0-9]{16})'/.exec(sw)?.[1];
@@ -63,7 +65,7 @@ export function validatePwaRelease(release) {
                     || (item.sha256 && (!/^[a-f0-9]{64}$/.test(item.sha256)
                         || item.bytes > 2 * 1048576
                         || createHash('sha256').update(readFileSync(join(root, item.path))).digest('hex') !== item.sha256))
-                    || ((/\.(?:js|css|json|html|webmanifest)$/.test(item.path)
+                    || (((/\.(?:js|css|json|html|webmanifest)$/.test(item.path) || /^icons\//.test(item.path))
                         && item.bytes <= 2 * 1048576) && !item.sha256)) {
                     failures.push('Unsafe or missing offline pack asset: ' + String(item.path));
                     continue;

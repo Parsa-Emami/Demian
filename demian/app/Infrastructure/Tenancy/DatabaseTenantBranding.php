@@ -59,6 +59,22 @@ final readonly class DatabaseTenantBranding
         DB::table('dea_brand_versions')->insert(['tenant_id'=>$tenant,'revision'=>$revision,'tokens_json'=>json_encode($tokens,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),'action'=>$action,'restored_from'=>$restored,'actor_membership_id'=>$a->membershipId->value,'occurred_at'=>$at,'previous_digest'=>$last['digest'],'digest'=>$digest]);
         return $this->view(['revision'=>$revision,'tokens'=>$tokens]);
     }
+    public function publicFixtureTokens(string $host): array
+    {
+        if (!app()->environment('testing') || config('dea-branding.fixture_enabled')!==true) throw new ContextDenied();
+        $host=new \App\Application\Tenancy\HostName($host);
+        LegacyHostBoundary::permitProvisioning($host);
+        return DB::transaction(function() use ($host): array {
+            $row=DB::table('dea_verified_hosts as h')->join('dea_tenants as t','t.id','=','h.tenant_id')
+                ->where('h.host',$host->value)->whereNull('h.revoked_at')->where('t.state','active')
+                ->where('h.verified_at','<=',TenantRows::stamp($this->clock->now()))
+                ->whereNotExists(function($q){$q->selectRaw('1')->from('dea_legacy_migrations as m')->whereColumn('m.tenant_id','t.id');})
+                ->select('t.id')->first();
+            if (!$row) throw new ContextDenied();
+            $history=$this->history($row->id);
+            return end($history)['tokens'];
+        },3);
+    }
     public function read(string $host,#[SensitiveParameter] string $token): array
     {
         return $this->authorized($host,$token,false,function(ResolvedTenant $a): array {

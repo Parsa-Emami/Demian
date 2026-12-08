@@ -48,3 +48,19 @@ test('activation deletes only obsolete caches of its own scope', async () => {
             headers:{has:()=>false}},respondWith:()=>assert.fail('private navigation intercepted')});
     }
 });
+
+test('worker refuses nested scope callers and query-bearing commands', () => {
+    const handlers={};
+    runInNewContext(source,{URL,self:{registration:{scope:'https://example.test/a/'},
+        addEventListener:(name,fn)=>{handlers[name]=fn;},skipWaiting:()=>assert.fail('unexpected activation')}});
+    for(const url of ['https://example.test/a/b/','https://example.test/a/?token=x','https://example.test/b/']) {
+        handlers.message({source:{url},data:{type:'DEMIAN_ACTIVATE_UPDATE'},waitUntil:()=>assert.fail('foreign command')});
+    }
+});
+test('worker rejects an offline manifest before accepting its contents', async () => {
+    const handlers={};const bytes=new TextEncoder().encode('{}');
+    const context={URL,TextDecoder,Uint8Array,crypto:globalThis.crypto,
+        self:{registration:{scope:'https://example.test/a/'},addEventListener:(name,fn)=>{handlers[name]=fn;}}};
+    const validate=runInNewContext(source+'\nvalidatePackManifest;',context);
+    await assert.rejects(validate({arrayBuffer:async()=>bytes.buffer}),/checksum mismatch/);
+});

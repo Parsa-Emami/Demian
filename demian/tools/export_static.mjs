@@ -222,10 +222,12 @@ const compat = mergeCompatibleAssets({
 });
 console.log('Versioned build compatibility: ' + compat.generations + ' generations, ' +
     compat.retainedAssets + ' retained assets.');
-writeFileSync(join(out, 'offline-packs.json'), JSON.stringify(offlinePacks, null, 2) + '\n');
+const packBytes = JSON.stringify(offlinePacks, null, 2) + '\n';
+writeFileSync(join(out, 'offline-packs.json'), packBytes);
 if (!workerTemplate.includes('__DEMIAN_RELEASE_ID__')) throw new Error('PWA worker version placeholder missing.');
 writeFileSync(join(out, 'service-worker.js'),
-    workerTemplate.replaceAll('__DEMIAN_RELEASE_ID__', releaseId));
+    workerTemplate.replaceAll('__DEMIAN_RELEASE_ID__', releaseId)
+        .replaceAll('__DEMIAN_PACK_DIGEST__', createHash('sha256').update(packBytes).digest('hex')));
 cpSync(join(root, 'tools/templates/offline.html'), join(out, 'offline.html'));
 cpSync(join(root, 'tools/templates/static-host.htaccess'), join(out, '.htaccess'));
 writeFileSync(join(out, '.nojekyll'), '');
