@@ -276,7 +276,7 @@ self.addEventListener('message', event => {
             let result;
             if (type === 'DEMIAN_PACK_DOWNLOAD') result = await withCacheMutation(() => downloadGame(event.data.id, notify), true);
             else if (type === 'DEMIAN_PACK_REMOVE') result = await withCacheMutation(() => removeGame(event.data.id), true);
-            else result = await installedGames(await readManifest());
+            else result = await withCacheMutation(async () => installedGames(await readManifest()));
             notify({ type: 'DONE', ...result });
         } catch (error) {
             notify({ type: 'ERROR', message: String(error?.message ?? 'Offline pack failed.') });
@@ -326,6 +326,7 @@ self.addEventListener('fetch', event => {
                 const network = await fetch(new Request(request, { cache: 'no-store' }));
                 return network;
             } catch {
+                return withCacheMutation(async () => {
                 const legalPath = url.pathname.slice(scope.pathname.length);
                 const legalIndex = ['privacy/', 'terms/', 'competition-rules/'].includes(legalPath)
                     ? new URL(legalPath + 'index.html', scope).href : null;
@@ -334,18 +335,22 @@ self.addEventListener('fetch', event => {
                     ([scope.pathname, new URL(indexURL).pathname].includes(url.pathname)
                         ? await fromOfflineCaches(new URL(indexURL)) : null) ||
                     await readExistingCache(CACHE_NAME, offlineURL) || Response.error();
+                });
             }
         })());
         return;
     }
     if (iconURLs.includes(url.href)) {
         event.respondWith((async () => {
-            return await readExistingCache(CACHE_NAME, request) || fetch(request);
+            // Serialize the has/match pair with activation; network fallback
+            // happens after the lock is released, never while holding it.
+            const cached = await withCacheMutation(() => readExistingCache(CACHE_NAME, request));
+            return cached || fetch(request);
         })());
         return;
     }
     event.respondWith((async () => {
         try { return await fetch(request); }
-        catch { return await fromOfflineCaches(url) || Response.error(); }
+        catch { return await withCacheMutation(() => fromOfflineCaches(url)) || Response.error(); }
     })());
 });
