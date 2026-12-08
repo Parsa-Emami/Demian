@@ -20,3 +20,7 @@ Design controls, not security certification. STRIDE threats by boundary:
 | T14 | Commercial false claims | real evidence, provenance, null for absent metrics, external approval | Analytics/48,69 |
 
 Use OWASP ASVS/API Security, NIST SSDF, CIS and ISO 27001 as reference families; exact versions and control mapping in DEA-52/56. No certification asserted. No financial, ranked or production flag enabled by this plan. Security review must explicitly cover current direct queries and future bulk APIs.
+
+## DEA-52 refresh
+
+See [THREAT-MODEL.md](THREAT-MODEL.md) and [threat-model-v1.json](threat-model-v1.json) for the global, flow-based risk baseline. Original T01–T14 retained for traceability; no closure implied.

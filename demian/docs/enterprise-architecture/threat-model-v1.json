@@ -1,0 +1,3356 @@
+{
+  "schema": 1,
+  "phase": "DEA-52",
+  "reviewedSource": "18bd434061835341661aec066314208a2623f3ae",
+  "productionAuthorized": false,
+  "independentReview": false,
+  "scoring": {
+    "impact": "1 negligible to 5 critical loss",
+    "likelihood": "1 unlikely to 5 highly plausible; qualitative prospective estimate",
+    "formula": "impact * likelihood",
+    "bands": {
+      "critical": 20,
+      "high": 12,
+      "medium": 6,
+      "low": 1
+    }
+  },
+  "references": [
+    {
+      "id": "ASVS",
+      "version": "5.0.0",
+      "url": "https://asvs.owasp.org/",
+      "mapping": "Authorization (V8), authentication, API, data protection and architecture themes; target L2 review, higher assurance for financial and platform paths, no compliance claim."
+    },
+    {
+      "id": "SSDF",
+      "version": "1.1",
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+      "mapping": "PW.1 risk modeling and design, secure development and vulnerability response; design alignment only."
+    },
+    {
+      "id": "CIS",
+      "version": "8.1",
+      "url": "https://www.cisecurity.org/controls/v8-1",
+      "mapping": "Inventory, access, logging, recovery, application security and service providers; thematic mapping only."
+    }
+  ],
+  "owners": [
+    "identity",
+    "tenancy",
+    "gameplay",
+    "settlement",
+    "billing",
+    "integrations",
+    "analytics",
+    "platform",
+    "privacy",
+    "security",
+    "reliability",
+    "release",
+    "product",
+    "legal"
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "zone": "public-client"
+    },
+    {
+      "id": "staff",
+      "type": "external",
+      "zone": "staff-client"
+    },
+    {
+      "id": "operator",
+      "type": "external",
+      "zone": "platform-operator"
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "zone": "external-provider"
+    },
+    {
+      "id": "edge",
+      "type": "service",
+      "zone": "ingress"
+    },
+    {
+      "id": "legacy",
+      "type": "service",
+      "zone": "legacy-runtime"
+    },
+    {
+      "id": "identity",
+      "type": "service",
+      "zone": "tenant-identity"
+    },
+    {
+      "id": "native",
+      "type": "service",
+      "zone": "tenant-runtime"
+    },
+    {
+      "id": "platform",
+      "type": "service",
+      "zone": "platform-control"
+    },
+    {
+      "id": "payment",
+      "type": "service",
+      "zone": "billing-provider-boundary"
+    },
+    {
+      "id": "pos",
+      "type": "service",
+      "zone": "pos-provider-boundary"
+    },
+    {
+      "id": "reports",
+      "type": "service",
+      "zone": "analytics"
+    },
+    {
+      "id": "db",
+      "type": "store",
+      "zone": "tenant-data"
+    },
+    {
+      "id": "ledger",
+      "type": "store",
+      "zone": "financial-data"
+    },
+    {
+      "id": "cache",
+      "type": "store",
+      "zone": "scoped-cache"
+    },
+    {
+      "id": "worker",
+      "type": "service",
+      "zone": "async-runtime"
+    },
+    {
+      "id": "media",
+      "type": "store",
+      "zone": "scoped-media"
+    },
+    {
+      "id": "pwa",
+      "type": "store",
+      "zone": "client-storage"
+    },
+    {
+      "id": "audit",
+      "type": "store",
+      "zone": "audit-data"
+    },
+    {
+      "id": "backup",
+      "type": "store",
+      "zone": "recovery-data"
+    },
+    {
+      "id": "ci",
+      "type": "service",
+      "zone": "build-trust"
+    },
+    {
+      "id": "release",
+      "type": "store",
+      "zone": "release-artifacts"
+    },
+    {
+      "id": "region",
+      "type": "service",
+      "zone": "regional-adapter"
+    },
+    {
+      "id": "dcu",
+      "type": "service",
+      "zone": "practice-preview"
+    }
+  ],
+  "assets": [
+    {
+      "id": "credentials",
+      "classification": "restricted"
+    },
+    {
+      "id": "identity",
+      "classification": "restricted"
+    },
+    {
+      "id": "tenant-config",
+      "classification": "confidential"
+    },
+    {
+      "id": "replay",
+      "classification": "confidential"
+    },
+    {
+      "id": "coupon",
+      "classification": "restricted"
+    },
+    {
+      "id": "financial",
+      "classification": "restricted"
+    },
+    {
+      "id": "analytics",
+      "classification": "confidential"
+    },
+    {
+      "id": "audit",
+      "classification": "restricted"
+    },
+    {
+      "id": "media",
+      "classification": "confidential"
+    },
+    {
+      "id": "public-content",
+      "classification": "public"
+    },
+    {
+      "id": "release",
+      "classification": "restricted"
+    },
+    {
+      "id": "backup",
+      "classification": "restricted"
+    },
+    {
+      "id": "regional-terms",
+      "classification": "confidential"
+    }
+  ],
+  "flows": [
+    {
+      "id": "F01",
+      "from": "client",
+      "to": "edge",
+      "assets": [
+        "credentials",
+        "identity"
+      ],
+      "boundary": "TLS and verified host; client never supplies authority",
+      "owner": "identity",
+      "evidence": [
+        "tests/Feature/TenantContextResolutionTest.php",
+        "tests/Feature/ZeroTrustBearerTest.php"
+      ]
+    },
+    {
+      "id": "F02",
+      "from": "staff",
+      "to": "edge",
+      "assets": [
+        "credentials",
+        "tenant-config"
+      ],
+      "boundary": "Separate staff session and fresh authorization",
+      "owner": "tenancy",
+      "evidence": [
+        "tests/Feature/TenantAuthorizationTest.php",
+        "tests/Feature/StaffLifecycleSessionRevocationTest.php"
+      ]
+    },
+    {
+      "id": "F03",
+      "from": "operator",
+      "to": "platform",
+      "assets": [
+        "credentials",
+        "tenant-config",
+        "analytics"
+      ],
+      "boundary": "Separate platform session and time-bound support scope",
+      "owner": "platform",
+      "evidence": [
+        "tests/Feature/PlatformControlIsolationTest.php",
+        "tests/Feature/PlatformSaasRevenueTest.php"
+      ]
+    },
+    {
+      "id": "F04",
+      "from": "edge",
+      "to": "legacy",
+      "assets": [
+        "identity",
+        "public-content",
+        "coupon"
+      ],
+      "boundary": "Legacy-origin boundary, distinct player/cashier credentials",
+      "owner": "tenancy",
+      "evidence": [
+        "tests/Feature/LegacyHostBoundaryTest.php",
+        "tests/Feature/ReplayCompletionIsolationTest.php"
+      ]
+    },
+    {
+      "id": "F05",
+      "from": "edge",
+      "to": "identity",
+      "assets": [
+        "credentials",
+        "identity"
+      ],
+      "boundary": "Tenant-bound enrollment and session revision, recovery",
+      "owner": "identity",
+      "evidence": [
+        "tests/Feature/TenantIdentityTest.php",
+        "tests/Feature/PlayerBoundaryTest.php"
+      ]
+    },
+    {
+      "id": "F06",
+      "from": "edge",
+      "to": "native",
+      "assets": [
+        "replay",
+        "coupon",
+        "identity"
+      ],
+      "boundary": "Strict bearer, replay verification, scoped run/receipt",
+      "owner": "gameplay",
+      "evidence": [
+        "tests/Feature/NativeRuntimeGatewayTest.php",
+        "tests/Feature/NativePlayerPlaneTest.php",
+        "tests/Feature/NativeTurnRunsTest.php"
+      ]
+    },
+    {
+      "id": "F07",
+      "from": "native",
+      "to": "db",
+      "assets": [
+        "identity",
+        "replay",
+        "tenant-config"
+      ],
+      "boundary": "Composite tenant keys and scoped repositories",
+      "owner": "tenancy",
+      "evidence": [
+        "tests/Feature/TenantPersistenceIsolationTest.php",
+        "tests/Feature/TenantIsolationAcceptanceTest.php"
+      ]
+    },
+    {
+      "id": "F08",
+      "from": "native",
+      "to": "ledger",
+      "assets": [
+        "coupon",
+        "financial"
+      ],
+      "boundary": "Transactional settlement and idempotency",
+      "owner": "settlement",
+      "evidence": [
+        "tests/Feature/NativeSettlementTest.php",
+        "tests/Feature/TenantCashierAdministrationTest.php"
+      ]
+    },
+    {
+      "id": "F09",
+      "from": "provider",
+      "to": "payment",
+      "assets": [
+        "financial",
+        "credentials"
+      ],
+      "boundary": "Signed provider callback, no settlement on unknown outcome",
+      "owner": "billing",
+      "evidence": [
+        "tests/Feature/TenantPaymentWebhooksTest.php",
+        "tests/Feature/TenantPaymentIntentsTest.php"
+      ]
+    },
+    {
+      "id": "F10",
+      "from": "payment",
+      "to": "ledger",
+      "assets": [
+        "financial"
+      ],
+      "boundary": "Validated journals, invoices and reconciliation",
+      "owner": "billing",
+      "evidence": [
+        "tests/Feature/TenantFinancialAcceptanceTest.php",
+        "tests/Feature/TenantBillingLedgerTest.php",
+        "tests/Feature/TenantInvoicesTest.php"
+      ]
+    },
+    {
+      "id": "F11",
+      "from": "provider",
+      "to": "pos",
+      "assets": [
+        "financial",
+        "credentials"
+      ],
+      "boundary": "Signed tenant/branch binding, ordered immutable events",
+      "owner": "integrations",
+      "evidence": [
+        "tests/Feature/PosImportTest.php"
+      ]
+    },
+    {
+      "id": "F12",
+      "from": "pos",
+      "to": "ledger",
+      "assets": [
+        "financial",
+        "coupon"
+      ],
+      "boundary": "Native receipt matching only; no automatic ledger posting",
+      "owner": "integrations",
+      "evidence": [
+        "tests/Feature/PosImportTest.php"
+      ]
+    },
+    {
+      "id": "F13",
+      "from": "db",
+      "to": "reports",
+      "assets": [
+        "analytics",
+        "identity"
+      ],
+      "boundary": "Fresh entitlement and aggregated privacy suppression",
+      "owner": "analytics",
+      "evidence": [
+        "tests/Feature/TenantAnalyticsTest.php",
+        "tests/Feature/TenantRetentionTest.php",
+        "tests/Feature/TenantCustomerValueTest.php"
+      ]
+    },
+    {
+      "id": "F14",
+      "from": "ledger",
+      "to": "reports",
+      "assets": [
+        "financial",
+        "analytics"
+      ],
+      "boundary": "Independent reconciliation and currency separation",
+      "owner": "analytics",
+      "evidence": [
+        "tests/Feature/TenantCampaignPerformanceTest.php",
+        "tests/Feature/PlatformSaasRevenueTest.php"
+      ]
+    },
+    {
+      "id": "F15",
+      "from": "native",
+      "to": "cache",
+      "assets": [
+        "tenant-config",
+        "replay"
+      ],
+      "boundary": "Tenant scope, TTL, revision and cache-key separation",
+      "owner": "tenancy",
+      "evidence": [
+        "tests/Feature/TenantInfrastructureIsolationTest.php"
+      ]
+    },
+    {
+      "id": "F16",
+      "from": "worker",
+      "to": "db",
+      "assets": [
+        "tenant-config",
+        "financial",
+        "identity"
+      ],
+      "boundary": "Explicit scope, bounded work, revalidate authority",
+      "owner": "reliability",
+      "evidence": [
+        "tests/Feature/TenantInfrastructureIsolationTest.php"
+      ]
+    },
+    {
+      "id": "F17",
+      "from": "staff",
+      "to": "media",
+      "assets": [
+        "media",
+        "tenant-config"
+      ],
+      "boundary": "Scoped safe asset validation, verified domain",
+      "owner": "tenancy",
+      "evidence": [
+        "tests/Feature/TenantBrandMediaTest.php",
+        "tests/Feature/TenantCustomDomainsTest.php"
+      ]
+    },
+    {
+      "id": "F18",
+      "from": "release",
+      "to": "pwa",
+      "assets": [
+        "public-content",
+        "release"
+      ],
+      "boundary": "Scope/release isolation; no private response cached",
+      "owner": "release",
+      "evidence": []
+    },
+    {
+      "id": "F19",
+      "from": "platform",
+      "to": "audit",
+      "assets": [
+        "audit",
+        "identity"
+      ],
+      "boundary": "Redacted scoped audit, independent integrity still open",
+      "owner": "security",
+      "evidence": [
+        "tests/Feature/PlatformControlIsolationTest.php",
+        "tests/Feature/TenantAuthorizationTest.php"
+      ]
+    },
+    {
+      "id": "F20",
+      "from": "db",
+      "to": "backup",
+      "assets": [
+        "backup",
+        "identity",
+        "financial"
+      ],
+      "boundary": "Encrypted scoped backup; restore and reconcile before cutover",
+      "owner": "reliability",
+      "evidence": []
+    },
+    {
+      "id": "F21",
+      "from": "ci",
+      "to": "release",
+      "assets": [
+        "release",
+        "credentials"
+      ],
+      "boundary": "Reviewed dependencies, least privilege, immutable artifacts",
+      "owner": "release",
+      "evidence": []
+    },
+    {
+      "id": "F22",
+      "from": "region",
+      "to": "payment",
+      "assets": [
+        "regional-terms",
+        "financial"
+      ],
+      "boundary": "Explicit currency scale, provider protocol and time; no silent conversion",
+      "owner": "billing",
+      "evidence": [
+        "tests/Feature/TenantLocalizationTest.php",
+        "tests/Feature/TenantFinancialAcceptanceTest.php"
+      ]
+    },
+    {
+      "id": "F23",
+      "from": "client",
+      "to": "dcu",
+      "assets": [
+        "public-content",
+        "replay"
+      ],
+      "boundary": "Practice only; no ranked or reward authority",
+      "owner": "gameplay",
+      "evidence": []
+    },
+    {
+      "id": "F24",
+      "from": "edge",
+      "to": "reports",
+      "assets": [
+        "analytics",
+        "credentials"
+      ],
+      "boundary": "Strict envelope, scoped authorization, private no-store export",
+      "owner": "analytics",
+      "evidence": [
+        "tests/Feature/ZeroTrustBearerTest.php",
+        "tests/Feature/TenantAnalyticsTest.php",
+        "tests/Feature/PlatformSaasRevenueTest.php"
+      ]
+    },
+    {
+      "id": "F25",
+      "from": "operator",
+      "to": "worker",
+      "assets": [
+        "credentials",
+        "tenant-config",
+        "financial"
+      ],
+      "boundary": "Explicit provisioning, migration and operator scope",
+      "owner": "platform",
+      "evidence": [
+        "tests/Feature/TenantProvisioningTest.php",
+        "tests/Feature/TenantSubscriptionLifecycleTest.php"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "TM-001",
+      "flow": "F01",
+      "stride": "S",
+      "title": "Untrusted host or forwarded identity selects another tenant",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "identity",
+      "mitigation": "Reject ambiguous authority; require verified mapping and fresh actor",
+      "acceptance": "Demonstrate reject ambiguous authority; require verified mapping and fresh actor using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T01"
+      ],
+      "legacyRisks": [
+        "R01"
+      ]
+    },
+    {
+      "id": "TM-002",
+      "flow": "F02",
+      "stride": "E",
+      "title": "Staff role or membership revision changes while session persists",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "tenancy",
+      "mitigation": "Revalidate role and object scope within protected transaction",
+      "acceptance": "Demonstrate revalidate role and object scope within protected transaction using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T02",
+        "T03"
+      ],
+      "legacyRisks": [
+        "R01"
+      ]
+    },
+    {
+      "id": "TM-003",
+      "flow": "F02",
+      "stride": "I",
+      "title": "Staff views another branch or private player fields",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "tenancy",
+      "mitigation": "Explicit object and property authorization; minimize response",
+      "acceptance": "Demonstrate explicit object and property authorization; minimize response using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T02"
+      ],
+      "legacyRisks": [
+        "R01"
+      ]
+    },
+    {
+      "id": "TM-004",
+      "flow": "F03",
+      "stride": "E",
+      "title": "Privileged operator or support grant exceeds intended scope",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "platform",
+      "mitigation": "Separate credentials, step-up, short grants and independent audit",
+      "acceptance": "Demonstrate separate credentials, step-up, short grants and independent audit using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T13"
+      ],
+      "legacyRisks": [
+        "R01"
+      ]
+    },
+    {
+      "id": "TM-005",
+      "flow": "F03",
+      "stride": "R",
+      "title": "Operator disputes sensitive access or approval",
+      "impact": 4,
+      "likelihood": 3,
+      "score": 12,
+      "severity": "high",
+      "owner": "platform",
+      "mitigation": "Link decisions to actor, scope, revision and protected audit evidence",
+      "acceptance": "Demonstrate link decisions to actor, scope, revision and protected audit evidence using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-53",
+      "status": "open",
+      "legacyThreats": [
+        "T10",
+        "T13"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-006",
+      "flow": "F04",
+      "stride": "E",
+      "title": "Legacy route bypasses native tenant isolation",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "tenancy",
+      "mitigation": "Maintain strict legacy origin and migration write fence",
+      "acceptance": "Demonstrate maintain strict legacy origin and migration write fence using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-66",
+      "status": "open",
+      "legacyThreats": [
+        "T01",
+        "T02"
+      ],
+      "legacyRisks": [
+        "R02"
+      ]
+    },
+    {
+      "id": "TM-007",
+      "flow": "F04",
+      "stride": "T",
+      "title": "Legacy reward or global uniqueness conflicts with migration",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "tenancy",
+      "mitigation": "Reconcile ownership and freeze writes before cutover",
+      "acceptance": "Demonstrate reconcile ownership and freeze writes before cutover using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-63",
+      "status": "open",
+      "legacyThreats": [
+        "T12"
+      ],
+      "legacyRisks": [
+        "R02",
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-008",
+      "flow": "F05",
+      "stride": "S",
+      "title": "Recovery, OTP or enrollment credential misused",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "identity",
+      "mitigation": "One-time tokens, bounded attempts, revision and recovery revocation",
+      "acceptance": "Demonstrate one-time tokens, bounded attempts, revision and recovery revocation using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T03"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-009",
+      "flow": "F05",
+      "stride": "I",
+      "title": "Identity or credential appears in response, logs or cache",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "identity",
+      "mitigation": "Redact secrets; private responses, minimize personal fields",
+      "acceptance": "Demonstrate redact secrets; private responses, minimize personal fields using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-54",
+      "status": "open",
+      "legacyThreats": [
+        "T10"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-010",
+      "flow": "F06",
+      "stride": "T",
+      "title": "Client submits altered score, seed, replay or rules",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "gameplay",
+      "mitigation": "Server replay, pinned rules and one terminal result",
+      "acceptance": "Demonstrate server replay, pinned rules and one terminal result using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-66",
+      "status": "open",
+      "legacyThreats": [
+        "T05"
+      ],
+      "legacyRisks": [
+        "R11"
+      ]
+    },
+    {
+      "id": "TM-011",
+      "flow": "F06",
+      "stride": "D",
+      "title": "Oversized or repeated replay exhausts compute",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "gameplay",
+      "mitigation": "Bound request and replay cost, scoped quotas and backpressure",
+      "acceptance": "Demonstrate bound request and replay cost, scoped quotas and backpressure using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-60",
+      "status": "open",
+      "legacyThreats": [
+        "T09"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-012",
+      "flow": "F07",
+      "stride": "I",
+      "title": "Unscoped query, join or export leaks tenant data",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "tenancy",
+      "mitigation": "Composite keys, explicit tenant predicates and negative tests",
+      "acceptance": "Demonstrate composite keys, explicit tenant predicates and negative tests using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T02"
+      ],
+      "legacyRisks": [
+        "R01",
+        "R04"
+      ]
+    },
+    {
+      "id": "TM-013",
+      "flow": "F07",
+      "stride": "T",
+      "title": "Concurrent stale revision modifies tenant-owned resource",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "tenancy",
+      "mitigation": "Lock and revalidate revision, uniqueness and transactional changes",
+      "acceptance": "Demonstrate lock and revalidate revision, uniqueness and transactional changes using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T02"
+      ],
+      "legacyRisks": [
+        "R04"
+      ]
+    },
+    {
+      "id": "TM-014",
+      "flow": "F08",
+      "stride": "T",
+      "title": "Double redemption or repeated settlement changes money",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "settlement",
+      "mitigation": "Atomic one-effect settlement and reconciliation",
+      "acceptance": "Demonstrate atomic one-effect settlement and reconciliation using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T05"
+      ],
+      "legacyRisks": [
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-015",
+      "flow": "F08",
+      "stride": "R",
+      "title": "Disputed coupon issuance or redemption lacks reliable evidence",
+      "impact": 4,
+      "likelihood": 3,
+      "score": 12,
+      "severity": "high",
+      "owner": "settlement",
+      "mitigation": "Preserve verified seal, receipt and audit lineage",
+      "acceptance": "Demonstrate preserve verified seal, receipt and audit lineage using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-53",
+      "status": "open",
+      "legacyThreats": [
+        "T05",
+        "T10"
+      ],
+      "legacyRisks": [
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-016",
+      "flow": "F09",
+      "stride": "S",
+      "title": "Forged or stale provider callback activates subscription",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "billing",
+      "mitigation": "Provider signature, freshness, scoped replay rejection and inquiry",
+      "acceptance": "Demonstrate provider signature, freshness, scoped replay rejection and inquiry using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T06"
+      ],
+      "legacyRisks": [
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-017",
+      "flow": "F09",
+      "stride": "D",
+      "title": "Provider outage leaves payment outcome unknown",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "billing",
+      "mitigation": "Quarantine unknown state; bounded retry and authoritative inquiry",
+      "acceptance": "Demonstrate quarantine unknown state; bounded retry and authoritative inquiry using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-60",
+      "status": "open",
+      "legacyThreats": [
+        "T09"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-018",
+      "flow": "F10",
+      "stride": "T",
+      "title": "Journal or invoice corruption changes recorded liability",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "billing",
+      "mitigation": "Balanced immutable entries, credit notes, reconciliation and fail closed",
+      "acceptance": "Demonstrate balanced immutable entries, credit notes, reconciliation and fail closed using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T05"
+      ],
+      "legacyRisks": [
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-019",
+      "flow": "F10",
+      "stride": "R",
+      "title": "Billing record cannot establish transaction provenance",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "billing",
+      "mitigation": "Retain invoice/journal/provider linkage and independent evidence",
+      "acceptance": "Demonstrate retain invoice/journal/provider linkage and independent evidence using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-53",
+      "status": "open",
+      "legacyThreats": [
+        "T10"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-020",
+      "flow": "F11",
+      "stride": "S",
+      "title": "POS sender repoints connection or signs foreign tenant data",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "integrations",
+      "mitigation": "Persistent binding, strict signature and current branch revision",
+      "acceptance": "Demonstrate persistent binding, strict signature and current branch revision using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T06"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-021",
+      "flow": "F11",
+      "stride": "T",
+      "title": "Repeated, unordered or excessive refund adjusts sale twice",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "integrations",
+      "mitigation": "Unique event/sequence, integer amount bounds and atomic stream",
+      "acceptance": "Demonstrate unique event/sequence, integer amount bounds and atomic stream using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T05"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-022",
+      "flow": "F12",
+      "stride": "T",
+      "title": "POS receipt incorrectly matched or treated as settled payment",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "integrations",
+      "mitigation": "Exact receipt match; separate payment and accounting reconciliation",
+      "acceptance": "Demonstrate exact receipt match; separate payment and accounting reconciliation using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T05",
+        "T14"
+      ],
+      "legacyRisks": [
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-023",
+      "flow": "F13",
+      "stride": "I",
+      "title": "Small cohorts or repeated exports disclose individuals",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "analytics",
+      "mitigation": "Suppress small groups, restrict dimensions and audit access; review differencing",
+      "acceptance": "Demonstrate suppress small groups, restrict dimensions and audit access; review differencing using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-54",
+      "status": "open",
+      "legacyThreats": [
+        "T02",
+        "T10"
+      ],
+      "legacyRisks": [
+        "R08"
+      ]
+    },
+    {
+      "id": "TM-024",
+      "flow": "F14",
+      "stride": "T",
+      "title": "Incomplete financial metrics presented as verified revenue or ROI",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "analytics",
+      "mitigation": "Source reconciliation, explicit nulls, provenance and noncausal labels",
+      "acceptance": "Demonstrate source reconciliation, explicit nulls, provenance and noncausal labels using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-69",
+      "status": "open",
+      "legacyThreats": [
+        "T14"
+      ],
+      "legacyRisks": [
+        "R08"
+      ]
+    },
+    {
+      "id": "TM-025",
+      "flow": "F15",
+      "stride": "I",
+      "title": "Cache key collision reveals foreign tenant configuration",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "tenancy",
+      "mitigation": "Tenant-leading key, version, TTL and isolation tests",
+      "acceptance": "Demonstrate tenant-leading key, version, TTL and isolation tests using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T04"
+      ],
+      "legacyRisks": [
+        "R01"
+      ]
+    },
+    {
+      "id": "TM-026",
+      "flow": "F16",
+      "stride": "E",
+      "title": "Worker inherits stale or global scope during retry",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "reliability",
+      "mitigation": "Require explicit tenant context; revalidate on processing; clear state",
+      "acceptance": "Demonstrate require explicit tenant context; revalidate on processing; clear state using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-60",
+      "status": "open",
+      "legacyThreats": [
+        "T04"
+      ],
+      "legacyRisks": [
+        "R04"
+      ]
+    },
+    {
+      "id": "TM-027",
+      "flow": "F16",
+      "stride": "D",
+      "title": "Retry storm or queue backlog prevents processing",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "reliability",
+      "mitigation": "Bound attempts, dead-letter/reconciliation and monitor backlog",
+      "acceptance": "Demonstrate bound attempts, dead-letter/reconciliation and monitor backlog using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-60",
+      "status": "open",
+      "legacyThreats": [
+        "T09"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-028",
+      "flow": "F17",
+      "stride": "T",
+      "title": "Unsafe upload or stale domain claim alters tenant origin",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "tenancy",
+      "mitigation": "Validate type/size/ownership; quarantine; reverify domain control",
+      "acceptance": "Demonstrate validate type/size/ownership; quarantine; reverify domain control using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T07"
+      ],
+      "legacyRisks": [
+        "R09"
+      ]
+    },
+    {
+      "id": "TM-029",
+      "flow": "F17",
+      "stride": "I",
+      "title": "Private media or intellectual property exposed or misused",
+      "impact": 4,
+      "likelihood": 3,
+      "score": 12,
+      "severity": "high",
+      "owner": "tenancy",
+      "mitigation": "Scoped storage, authorized delivery and rights review",
+      "acceptance": "Demonstrate scoped storage, authorized delivery and rights review using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-69",
+      "status": "open",
+      "legacyThreats": [
+        "T07"
+      ],
+      "legacyRisks": [
+        "R06"
+      ]
+    },
+    {
+      "id": "TM-030",
+      "flow": "F18",
+      "stride": "I",
+      "title": "PWA caches authenticated response or crosses scope",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "release",
+      "mitigation": "Deny private/API caching; scope and release keys; logout purge",
+      "acceptance": "Demonstrate deny private/API caching; scope and release keys; logout purge using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-66",
+      "status": "open",
+      "legacyThreats": [
+        "T08"
+      ],
+      "legacyRisks": [
+        "R09"
+      ]
+    },
+    {
+      "id": "TM-031",
+      "flow": "F18",
+      "stride": "T",
+      "title": "Interrupted update or tampered asset corrupts release",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "release",
+      "mitigation": "Integrity manifest, staged activation and verified rollback",
+      "acceptance": "Demonstrate integrity manifest, staged activation and verified rollback using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-66",
+      "status": "open",
+      "legacyThreats": [
+        "T08"
+      ],
+      "legacyRisks": [
+        "R09"
+      ]
+    },
+    {
+      "id": "TM-032",
+      "flow": "F19",
+      "stride": "R",
+      "title": "Insider edits or removes audit history",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "security",
+      "mitigation": "Append-only application semantics; tamper detection and external checkpoint",
+      "acceptance": "Demonstrate append-only application semantics; tamper detection and external checkpoint using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-53",
+      "status": "open",
+      "legacyThreats": [
+        "T10"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-033",
+      "flow": "F19",
+      "stride": "I",
+      "title": "Audit log exposes token or unnecessary personal data",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "security",
+      "mitigation": "Redaction, access control and retention",
+      "acceptance": "Demonstrate redaction, access control and retention using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-54",
+      "status": "open",
+      "legacyThreats": [
+        "T10"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-034",
+      "flow": "F20",
+      "stride": "D",
+      "title": "Database loss, outage or failed restore prevents service",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "reliability",
+      "mitigation": "Test offsite restore, RPO/RTO and dependency recovery",
+      "acceptance": "Demonstrate test offsite restore, RPO/RTO and dependency recovery using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-55",
+      "status": "open",
+      "legacyThreats": [
+        "T12"
+      ],
+      "legacyRisks": [
+        "R10"
+      ]
+    },
+    {
+      "id": "TM-035",
+      "flow": "F20",
+      "stride": "I",
+      "title": "Backup includes foreign scope or unencrypted identity",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "reliability",
+      "mitigation": "Encrypt, restrict, tenant-aware restoration and verify manifests",
+      "acceptance": "Demonstrate encrypt, restrict, tenant-aware restoration and verify manifests using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-55",
+      "status": "open",
+      "legacyThreats": [
+        "T12"
+      ],
+      "legacyRisks": [
+        "R10"
+      ]
+    },
+    {
+      "id": "TM-036",
+      "flow": "F21",
+      "stride": "T",
+      "title": "Dependency or build artifact compromised",
+      "impact": 5,
+      "likelihood": 4,
+      "score": 20,
+      "severity": "critical",
+      "owner": "release",
+      "mitigation": "Immutable refs, lock review, SBOM, provenance and signed release",
+      "acceptance": "Demonstrate immutable refs, lock review, SBOM, provenance and signed release using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-56",
+      "status": "open",
+      "legacyThreats": [
+        "T11"
+      ],
+      "legacyRisks": [
+        "R07"
+      ]
+    },
+    {
+      "id": "TM-037",
+      "flow": "F21",
+      "stride": "E",
+      "title": "Untrusted PR or runner gains release credential",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "release",
+      "mitigation": "Separate trust contexts; least privilege and protected deployment",
+      "acceptance": "Demonstrate separate trust contexts; least privilege and protected deployment using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-57",
+      "status": "open",
+      "legacyThreats": [
+        "T11"
+      ],
+      "legacyRisks": [
+        "R05"
+      ]
+    },
+    {
+      "id": "TM-038",
+      "flow": "F22",
+      "stride": "T",
+      "title": "Currency scale, timezone or provider convention corrupts amount",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "billing",
+      "mitigation": "Pinned denomination and clock contracts; versioned regional adapters",
+      "acceptance": "Demonstrate pinned denomination and clock contracts; versioned regional adapters using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-67",
+      "status": "open",
+      "legacyThreats": [
+        "T05",
+        "T14"
+      ],
+      "legacyRisks": [
+        "R03"
+      ]
+    },
+    {
+      "id": "TM-039",
+      "flow": "F23",
+      "stride": "E",
+      "title": "Practice preview reaches ranked or reward authority",
+      "impact": 4,
+      "likelihood": 3,
+      "score": 12,
+      "severity": "high",
+      "owner": "gameplay",
+      "mitigation": "No server-ranked endpoint without independent authorization and verifier",
+      "acceptance": "Demonstrate no server-ranked endpoint without independent authorization and verifier using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-66",
+      "status": "open",
+      "legacyThreats": [
+        "T02",
+        "T14"
+      ],
+      "legacyRisks": [
+        "R11",
+        "R12"
+      ]
+    },
+    {
+      "id": "TM-040",
+      "flow": "F24",
+      "stride": "I",
+      "title": "Report endpoint leaks identities, credentials or suppressed data",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "analytics",
+      "mitigation": "Strict envelope, object permission, safe export and no-store",
+      "acceptance": "Demonstrate strict envelope, object permission, safe export and no-store using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-54",
+      "status": "open",
+      "legacyThreats": [
+        "T02",
+        "T10"
+      ],
+      "legacyRisks": [
+        "R08"
+      ]
+    },
+    {
+      "id": "TM-041",
+      "flow": "F24",
+      "stride": "D",
+      "title": "Repeated expensive reports exhaust database resources",
+      "impact": 4,
+      "likelihood": 4,
+      "score": 16,
+      "severity": "high",
+      "owner": "analytics",
+      "mitigation": "Bound report scope and rate; backpressure and load testing",
+      "acceptance": "Demonstrate bound report scope and rate; backpressure and load testing using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-60",
+      "status": "open",
+      "legacyThreats": [
+        "T09"
+      ],
+      "legacyRisks": []
+    },
+    {
+      "id": "TM-042",
+      "flow": "F25",
+      "stride": "E",
+      "title": "Provisioning or migration operation exceeds operator scope",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "platform",
+      "mitigation": "Explicit authorization, revision, migration ownership and write fence",
+      "acceptance": "Demonstrate explicit authorization, revision, migration ownership and write fence using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-63",
+      "status": "open",
+      "legacyThreats": [
+        "T12",
+        "T13"
+      ],
+      "legacyRisks": [
+        "R02"
+      ]
+    },
+    {
+      "id": "TM-043",
+      "flow": "F25",
+      "stride": "T",
+      "title": "Partial migration or provisioning leaves inconsistent state",
+      "impact": 5,
+      "likelihood": 3,
+      "score": 15,
+      "severity": "high",
+      "owner": "platform",
+      "mitigation": "Transactional provisioning, resumable migration and reconcile evidence",
+      "acceptance": "Demonstrate transactional provisioning, resumable migration and reconcile evidence using authorized negative, failure and regression evidence; review residual risk.",
+      "targetPhase": "DEA-63",
+      "status": "open",
+      "legacyThreats": [
+        "T12"
+      ],
+      "legacyRisks": [
+        "R10"
+      ]
+    }
+  ],
+  "routeCoverage": [
+    {
+      "key": "GET,HEAD admin",
+      "handler": "Closure",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "redirect-only",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD t/{code}",
+      "handler": "App\\Http\\Controllers\\Cafe\\PublicTableController@show",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "table-code",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST t/{code}",
+      "handler": "App\\Http\\Controllers\\Cafe\\PublicTableController@launch",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "table-code",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/login",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@loginForm",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "staff-login",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/login",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@login",
+      "zone": "legacy-web",
+      "auth": "public",
+      "scope": "staff-login",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/lookup",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@lookup",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.lookup",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/redeem",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@redeem",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.redeem",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/report",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@report",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.branch",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/players",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@players",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "staff.directory",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/players/{player}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@player",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "staff.directory",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/staff",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@directory",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "staff.directory",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/staff/{subjectId}/{operation}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@setStaffActive",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-transition-fresh-password",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/quiet-hours",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeQuietHoursController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/quiet-hours",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeQuietHoursController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/quiet-hours/{offerId}/pause",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeQuietHoursController@pause",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/browser-push",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeBrowserPushController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/browser-push",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeBrowserPushController@publish",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/tables",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/tables",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/tables/{tableId}/print",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@print",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/tables/{tableId}/{action}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeTableController@change",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/pilot",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafePilotController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/pilot",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafePilotController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/pilot/{pilotId}/{operation}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafePilotController@mutate",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/analytics",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeBusinessAnalyticsController@__invoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/referrals",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeReferralController@__invoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/referrals/cost",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeReferralController@cost",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/referrals/review",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeReferralController@review",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/reports/global",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@globalReport",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "report.global",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/coupons/revoke",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@revoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/gifts",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeGiftController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/gifts/issue",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeGiftController@issue",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/coupon-support",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeCouponSupportController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/coupon-support/{caseId}/decision",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeCouponSupportController@decide",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/campaigns",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/campaigns",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@create",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/campaigns/{campaignId}/revise",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@revise",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/campaigns/{campaignId}/import",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@import",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/campaigns/{campaignId}/measure",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@measure",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/campaigns/{campaignId}/{action}",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@transition",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/campaigns/inventory/void",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeRewardCampaignController@voidCode",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "coupon.revoke",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/anti-cheat",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "audit.ledger",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/anti-cheat/appeal",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@appeal",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "audit.ledger",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/anti-cheat/review",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@review",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "audit.ledger",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/admin/anti-cheat/hold",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAntiCheatController@hold",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "audit.ledger",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/audit",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@audit",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "audit.ledger",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/observability",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeObservabilityController@__invoke",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD cashier/admin/readiness",
+      "handler": "App\\Http\\Controllers\\Cafe\\CafeAdminController@readiness",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST cashier/logout",
+      "handler": "App\\Http\\Controllers\\Cafe\\CashierController@logout",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-staff-resource",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD /",
+      "handler": "App\\Http\\Controllers\\CharacterStudioController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD characters",
+      "handler": "App\\Http\\Controllers\\CharacterController@index",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST characters",
+      "handler": "App\\Http\\Controllers\\CharacterController@store",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD characters/{character}",
+      "handler": "App\\Http\\Controllers\\CharacterController@show",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "PATCH,PUT characters/{character}",
+      "handler": "App\\Http\\Controllers\\CharacterController@update",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST characters/{character}/activate",
+      "handler": "App\\Http\\Controllers\\CharacterController@activate",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "DELETE characters/{character}",
+      "handler": "App\\Http\\Controllers\\CharacterController@destroy",
+      "zone": "legacy-web",
+      "auth": "cashier-session",
+      "scope": "legacy-studio",
+      "permission": "operations.readiness",
+      "flows": [
+        "F02",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/health",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeHealthController@__invoke",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/push/config",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\BrowserPushController@config",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/telemetry",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTelemetryController@__invoke",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/legal",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadePrivacyController@policy",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/rules",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@rules",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/games",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@games",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/competition/weekly",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@weeklyCompetition",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/competition/fair/rules",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@fairRules",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/competition/fair",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@fairLeaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/competition/leagues",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\SkillLeagueController@board",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/competition/leaderboard",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@weeklyRankings",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/competition/leaderboard/weeks",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@weeklyRankingWeeks",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/leaderboards/dino-run",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@leaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/leaderboards/cafe-critters",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@leaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/leaderboards/coffee-crash",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@coffeeLeaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/leaderboards/{gameId}",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@gameLeaderboard",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "public-arcade",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/players",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@register",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "identity-entry",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/players/login",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@login",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "identity-entry",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/players/recover",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@recover",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "identity-entry",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/referrals",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ReferralController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/referrals/code",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ReferralController@code",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/quiet-hours",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\QuietHoursController@index",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/quiet-hours/{offerId}/claim",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\QuietHoursController@claim",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/push/subscription",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\BrowserPushController@subscribe",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "DELETE api/v1/arcade/player/push/subscription",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\BrowserPushController@unsubscribe",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/progress",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\PersonalProgressController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/loyalty",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\LoyaltyXpController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/missions",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\MissionController@show",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/competition/league",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\SkillLeagueController@profile",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/coupons",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\CouponController@wallet",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/coupons/{couponId}/acknowledge",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\CouponDeliveryController@acknowledge",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/coupons/{couponId}/disputes",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\CouponDeliveryController@openCase",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@me",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/identity",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@status",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/password",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@setPassword",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/fraud/appeals",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeFraudAppealController@index",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/fraud/appeals",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeFraudAppealController@submit",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/phone/otp",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@sendOtp",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/phone/verify",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@verifyOtp",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/session/rotate",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@rotate",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/session/revoke",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeIdentityController@revoke",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "PATCH api/v1/arcade/player/contact",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@updateContact",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/legal",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@acknowledgeLegal",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/data",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadePrivacyController@snapshot",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/data/records",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadePrivacyController@records",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/recovery-link",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@issueRecoveryLink",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/player/backup-code",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@issueBackupCode",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/best",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@personalBest",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/arcade/player/competition/leaderboard",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@myWeeklyRanking",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "PATCH api/v1/arcade/player",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@rename",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "DELETE api/v1/arcade/player",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@erase",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/turn-runs",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@start",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/turn-runs/{run}/complete",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeTurnRunController@complete",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/runs",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@start",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "POST api/v1/arcade/runs/{run}/complete",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\ArcadeController@complete",
+      "zone": "legacy-api",
+      "auth": "player-bearer",
+      "scope": "legacy-player-owned",
+      "permission": null,
+      "flows": [
+        "F04",
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/events",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventController@index",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/events/active",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventController@active",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD api/v1/events/{event}",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventController@show",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-definition",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST api/v1/events/{event}/sessions",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventSessionController@store",
+      "zone": "legacy-api",
+      "auth": "public",
+      "scope": "event-session-issuance",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "POST api/v1/event-sessions/{eventSession}/complete",
+      "handler": "App\\Http\\Controllers\\Api\\V1\\EventSessionController@complete",
+      "zone": "legacy-api",
+      "auth": "event-token",
+      "scope": "event-session-capability",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F04"
+      ]
+    },
+    {
+      "key": "GET,HEAD,POST _dea-closure02/player/{operation}",
+      "handler": "App\\Http\\Tenancy\\PlayerBoundaryController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "operation-specific-bearer",
+      "scope": "operation-specific",
+      "permission": null,
+      "flows": [
+        "F05",
+        "F06",
+        "F08"
+      ]
+    },
+    {
+      "key": "POST _dea-closure02b/player/{operation}",
+      "handler": "App\\Http\\Tenancy\\NativePlayerController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "operation-specific-bearer",
+      "scope": "operation-specific",
+      "permission": null,
+      "flows": [
+        "F05",
+        "F06",
+        "F08"
+      ]
+    },
+    {
+      "key": "POST api/v1/native/{audience}/{operation}",
+      "handler": "App\\Http\\Tenancy\\NativeRuntimeGateway@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "operation-specific-bearer",
+      "scope": "operation-specific",
+      "permission": null,
+      "flows": [
+        "F05",
+        "F06",
+        "F08"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea43/analytics/{days}/{format}/{branch_ref?}",
+      "handler": "App\\Http\\Tenancy\\TenantAnalyticsController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F13",
+        "F14",
+        "F24"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea45/retention/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantRetentionController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F13",
+        "F14",
+        "F24"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea46/cohorts/{days}/{period}/{basis}/{game}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantCohortController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F13",
+        "F14",
+        "F24"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea47/customer-value/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantCustomerValueController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F13",
+        "F14",
+        "F24"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea48/campaigns/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\TenantCampaignPerformanceController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "staff-bearer",
+      "scope": "tenant-report",
+      "permission": null,
+      "flows": [
+        "F02",
+        "F13",
+        "F14",
+        "F24"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea50/revenue/{days}/{format}",
+      "handler": "App\\Http\\Tenancy\\PlatformSaasRevenueController@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "platform-bearer",
+      "scope": "platform-aggregate",
+      "permission": null,
+      "flows": [
+        "F03",
+        "F14",
+        "F24"
+      ]
+    },
+    {
+      "key": "GET,HEAD _dea-native/{asset?}",
+      "handler": "App\\Http\\Tenancy\\NativeRuntimePage@__invoke",
+      "zone": "enterprise-fixture",
+      "auth": "verified-host",
+      "scope": "public-presentation-only",
+      "permission": null,
+      "flows": [
+        "F01",
+        "F18"
+      ]
+    },
+    {
+      "key": "GET,HEAD up",
+      "handler": "Closure",
+      "zone": "framework",
+      "auth": "public",
+      "scope": "health-only",
+      "permission": null,
+      "flows": [
+        "F01"
+      ]
+    },
+    {
+      "key": "GET,HEAD storage/{path}",
+      "handler": "Closure",
+      "zone": "framework",
+      "auth": "framework-signed-url",
+      "scope": "local-storage-capability",
+      "permission": null,
+      "flows": [
+        "F17",
+        "F07"
+      ]
+    },
+    {
+      "key": "PUT storage/{path}",
+      "handler": "Closure",
+      "zone": "framework",
+      "auth": "framework-signed-url",
+      "scope": "local-storage-capability",
+      "permission": null,
+      "flows": [
+        "F17",
+        "F07"
+      ]
+    }
+  ],
+  "operationCoverage": [
+    {
+      "key": "native.player:exchange",
+      "scope": "one-time enrollment; host and tenant",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:revoke",
+      "scope": "own player session",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:check-in",
+      "scope": "own player and scoped branch challenge",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:profile",
+      "scope": "own profile",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:catalog",
+      "scope": "own tenant catalog",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:start",
+      "scope": "own tenant competition and player",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:complete",
+      "scope": "own ranked run and replay",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:ranking",
+      "scope": "own tenant competition",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:coupons",
+      "scope": "own native coupons",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:recovery-code",
+      "scope": "own player session",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:recover",
+      "scope": "one-time recovery credential",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:turn-catalog",
+      "scope": "own tenant practice catalog",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:turn-start",
+      "scope": "own practice session",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.player:turn-complete",
+      "scope": "own practice run",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "native.staff:register",
+      "scope": "organization owner and fresh password",
+      "flows": [
+        "F02",
+        "F05"
+      ]
+    },
+    {
+      "key": "native.staff:recover-player",
+      "scope": "organization owner and fresh password; tenant membership",
+      "flows": [
+        "F02",
+        "F05"
+      ]
+    },
+    {
+      "key": "native.staff:finalize",
+      "scope": "organization role; tenant competition and branch",
+      "flows": [
+        "F02",
+        "F08"
+      ]
+    },
+    {
+      "key": "native.staff:reconcile",
+      "scope": "organization role; tenant competition",
+      "flows": [
+        "F02",
+        "F08"
+      ]
+    },
+    {
+      "key": "native.staff:redeem",
+      "scope": "cashier; same branch coupon and idempotent request",
+      "flows": [
+        "F02",
+        "F08"
+      ]
+    },
+    {
+      "key": "closure02.player:exchange",
+      "scope": "one-time enrollment",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02.player:revoke",
+      "scope": "own session",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02.player:rewards",
+      "scope": "own rewards",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02.player:check-in",
+      "scope": "own player and branch challenge",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02.player:leaderboard",
+      "scope": "tenant competition",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02.player:submit-run",
+      "scope": "own scoped verified run",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02b.player:profile",
+      "scope": "own profile",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02b.player:start",
+      "scope": "own ranked run",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02b.player:complete",
+      "scope": "own run replay",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02b.player:recovery-code",
+      "scope": "own session",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02b.player:recover",
+      "scope": "one-time recovery credential",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    },
+    {
+      "key": "closure02b.player:coupons",
+      "scope": "own coupons",
+      "flows": [
+        "F05",
+        "F06"
+      ]
+    }
+  ]
+}

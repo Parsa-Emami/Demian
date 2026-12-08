@@ -16,3 +16,5 @@
 | R12 | Medium | Phase 16 exclusive cafe events remain outstanding | independent backlog; do not relabel analytics as events |
 
 Severity is prospective design risk, not an exploit finding. Each later phase assigns actual accountable owner and due date. No unknown risk is silently accepted.
+
+DEA-52: all historical R01–R12 remain traceable to the new [machine-readable risk register](threat-model-v1.json). Owner roles and target review phases are proposed; named human ownership, residual acceptance and independent review remain outstanding.
