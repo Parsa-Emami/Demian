@@ -164,10 +164,13 @@ if [[ -n "$previous" && "$previous" != "$release" ]]; then
     [[ "$prior_sha" =~ ^[a-f0-9]{40}$ && "$previous" == "$root/releases/$prior_sha" ]] || exit 1
     [[ -f "$previous/.mobile11-release" && ! -L "$previous/.mobile11-release" && "$(cat "$previous/.mobile11-release")" == "$prior_sha" ]] || exit 1
     migration_report="$("$php_bin" "$release/ops/cpanel/migration_history_guard.php" deploy "$previous" "$release")"
-    if ! printf '%s' "$migration_report" | "$php_bin" -r '
+    migration_count="$(printf '%s' "$migration_report" | "$php_bin" -r '
         $r=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);
-        exit(($r["history_compatible"]??false)===true && ($r["added"]??null)===[] ? 0 : 1);
-    '; then
+        if (($r["history_compatible"]??false)!==true || !is_array($r["added"]??null)) exit(1);
+        echo count($r["added"]);
+    ')"
+    [[ "$migration_count" =~ ^[0-9]+$ ]] || exit 1
+    if [[ "$migration_count" != 0 ]]; then
         [[ "${DEMIAN_MIGRATION_COMPATIBLE_PAIR:-}" == "$prior_sha:$sha" ]] || {
             echo "New migrations require reviewed old/new compatibility and exact-pair acknowledgement; no migration executed" >&2; exit 1;
         }

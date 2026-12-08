@@ -124,4 +124,32 @@ final class TenantFeatureEntitlementsTest extends TestCase
         $this->deny(fn()=>$competitions->leaderboard($h,$owner,$calendar));
         self::assertSame(1,DB::table('dea_competitions')->where('tenant_id',$t->value)->count());
     }
+
+    public function test_tenant_flag_changes_are_fresh_scoped_and_unknown_flags_deny(): void
+    {
+        [$a,$ownerA]=F::tenant(1);[$b,$ownerB]=F::tenant(2);
+        $this->fixture($a,'starter',self::ALL);
+        $this->fixture($b,'restricted',self::NONE);
+        $service=app(DatabaseFeatureEntitlements::class);
+        $plans=app(DatabaseCommercialPlans::class);
+        $platform=Scope::platform();
+        $ha=$a->host->value;$hb=$b->host->value;
+        self::assertSame(['report_count'=>0],$service->reportSummary($ha,$ownerA));
+        $this->deny(fn()=>$service->reportSummary($hb,$ownerB));
+        $this->deny(fn()=>$service->reportSummary($ha,$ownerB));
+        self::assertNull(Feature::tryFrom('unknown_feature'));
+        $plans->publish($platform,'starter',1,'EUR',2000,'month');
+        $this->deny(fn()=>$service->publishPolicy($platform,'starter',2,self::ALL+['unknown_flag'=>true]));
+        self::assertFalse(DB::table('dea_plan_feature_policies')->where('code','starter')->where('version',2)->exists());
+        $service->publishPolicy($platform,'starter',2,self::NONE);
+        $plans->assign($platform,$a->tenantId,(string)Str::uuid(),'starter',2,1,1);
+        $this->deny(fn()=>$service->reportSummary($ha,$ownerA));
+        $this->deny(fn()=>$service->reportSummary($hb,$ownerB));
+        $plans->assign($platform,$a->tenantId,(string)Str::uuid(),'starter',1,2,1);
+        self::assertSame(['report_count'=>0],$service->reportSummary($ha,$ownerA));
+        $this->deny(fn()=>$service->reportSummary($hb,$ownerB));
+        config(['demian-subscriptions.entitlements_fixture_enabled'=>false]);
+        $this->deny(fn()=>$service->protect($ha,$ownerA,Feature::ReportsRead,fn()=>self::fail('Disabled feature executed')));
+        self::assertSame(0,DB::table('arcade_coupons')->count());
+    }
 }
