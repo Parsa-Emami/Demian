@@ -20,6 +20,17 @@ php -r '$key=getenv("APP_KEY");$raw=str_starts_with($key,"base64:")?base64_decod
 for value in "${DEMIAN_COUPONS_POLICY_APPROVED:-}" "${DEMIAN_COUPONS_ISSUE_ENABLED:-}" "${DEMIAN_COUPONS_AUTO_ISSUE_ENABLED:-}" "${DEMIAN_COUPONS_CAFE_ENABLED:-}" "${DEMIAN_COUPONS_MANUAL_GIFTS_ENABLED:-}" "${DEMIAN_ARCADE_WEEKLY_SETTLEMENT_ENABLED:-}" "${DEMIAN_WEEKLY_AUTO_AWARDS_ENABLED:-}"; do
     [ "$value" = false ] || fail "financial flags must be explicitly disabled"
 done
+# Other reward/financial switches are optional only when absent; malformed,
+# empty or enabled values fail closed before any application boot.
+for name in DEMIAN_COUPONS_CAMPAIGNS_ENABLED DEMIAN_COUPONS_DELIVERY_SUPPORT_ENABLED \
+    DEMIAN_ARCADE_DRIFT_PRIZES_ENABLED DEMIAN_ARCADE_CRITTERS_PRIZES_ENABLED \
+    DEMIAN_ARCADE_COFFEE_PRIZES_ENABLED DEMIAN_ARCADE_AFTER_HOURS_PRIZES_ENABLED \
+    DEMIAN_ARCADE_CAFE_RUSH_PRIZES_ENABLED DEMIAN_AFTER_HOURS_ROUTE_PRIZES \
+    DEMIAN_CAFE_RUSH_ROUTE_PRIZES DEMIAN_OPEN_WORLD_ROUTE_PRIZES \
+    DEMIAN_WEEKLY_SETTLEMENT_ENABLED DEMIAN_QUIET_HOURS_ENABLED; do
+    # Indirection is performed by PHP getenv, not shell eval.
+    php -r '$v=getenv($argv[1]); exit($v===false||$v==="false"||$v==="0"?0:1);' "$name" || fail "unsafe financial flag $name"
+done
 if [ "$APP_ENV" = production ]; then
     case "${APP_URL:-}" in https://*) ;; *) fail "HTTPS application URL required";; esac
     [ "${SESSION_SECURE_COOKIE:-}" = true ] || fail "secure cookies required"

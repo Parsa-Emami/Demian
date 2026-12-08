@@ -40,6 +40,12 @@ fi
 if "${compose[@]}" run --rm --no-deps -e DEMIAN_COUPONS_ISSUE_ENABLED=true app php -v; then
     echo "Unsafe financial configuration accepted"; exit 1
 fi
+# Exercise the added optional reward switches and ambiguous nonempty values.
+for assignment in DEMIAN_COUPONS_CAMPAIGNS_ENABLED=true DEMIAN_COUPONS_DELIVERY_SUPPORT_ENABLED=on DEMIAN_ARCADE_DRIFT_PRIZES_ENABLED=1 DEMIAN_WEEKLY_SETTLEMENT_ENABLED=yes; do
+    if "${compose[@]}" run --rm --no-deps -e "$assignment" app php -v; then
+        echo "Unsafe optional financial flag accepted" >&2; exit 1
+    fi
+done
 "${compose[@]}" up -d --wait --wait-timeout 120 app
 db_id="$("${compose[@]}" ps -q database)"
 [[ -n "$db_id" ]]
