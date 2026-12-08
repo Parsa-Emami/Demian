@@ -13,6 +13,7 @@ REQUIRED = {
     ".github/workflows/dea60-performance.yml",
     ".github/workflows/dea61-quality.yml",
     ".github/workflows/dea62-security.yml",
+    ".github/workflows/dea63-governance.yml",
     ".github/workflows/pr06-cpanel-release-acceptance.yml",
 }
 
