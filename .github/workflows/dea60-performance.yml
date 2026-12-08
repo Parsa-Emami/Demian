@@ -1,0 +1,38 @@
+name: DEA-60 performance and resilience acceptance
+on:
+  pull_request:
+    paths:
+      - 'demian/**'
+      - '.github/workflows/dea60-performance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  redis-lab:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: redis, mbstring, dom, xml, curl, pdo_sqlite
+          coverage: none
+      - name: Install locked dependencies
+        working-directory: demian
+        run: composer install --no-interaction --prefer-dist --no-scripts --no-plugins
+      - name: Verify real Redis concurrency and resilience
+        run: |
+          bash -n demian/ops/performance/ci_performance.sh
+          bash demian/ops/performance/ci_performance.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea60-performance-${{ github.sha }}
+          path: ${{ runner.temp }}/dea60/performance.json
+          if-no-files-found: error
+          retention-days: 14
