@@ -40,15 +40,30 @@ try{
     const cacheName=(tenant,id)=>'demian-offline-v2-'+encodeURIComponent(origin+'/'+tenant+'/')+'|'+id;
     const keys=()=>a.evaluate(()=>caches.keys());
     await install(a,'a');await install(b,'b');
+    const guard=await context.newPage();
+    await guard.goto(origin+'/a/');
+    await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
     const a1=cacheName('a',releases.a),b1=cacheName('b',releases.b);
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
     const update=async id=>{
+        await a.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+        await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+        const previous=cacheName('a',releases.a);
+        assert.ok((await keys()).includes(previous));
         releases.a=id;
         await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
-        await a.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration()).waiting));
-        await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();r.waiting.postMessage({type:'DEMIAN_ACTIVATE_UPDATE'});});
+        await a.waitForFunction(async()=>{
+            const registration=await navigator.serviceWorker.getRegistration();
+            const waiting=registration?.waiting;
+            if(!waiting || waiting.state!=='installed')return false;
+            waiting.postMessage({type:'DEMIAN_ACTIVATE_UPDATE'});
+            return true;
+        });
+        await guard.waitForFunction(async expected=>!(await caches.keys()).includes(expected),previous);
         await a.waitForFunction(async expected=>(await caches.keys()).includes(expected),cacheName('a',id));
         await a.waitForFunction(async expected=>(await caches.keys()).filter(k=>k.startsWith('demian-offline-v2-'+encodeURIComponent(location.origin+'/a/')+'|')).every(k=>k===expected),cacheName('a',id));
+        await a.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+        await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
     };
     await update('3333333333333333');
     assert.ok(!(await keys()).includes(a1));assert.ok((await keys()).includes(b1));
@@ -68,7 +83,16 @@ try{
     bad.a=true;releases.a='4444444444444444';
     const state=await a.evaluate(async()=>{
         const r=await navigator.serviceWorker.getRegistration();
-        const changed=new Promise(resolve=>r.addEventListener('updatefound',()=>{const worker=r.installing;worker.addEventListener('statechange',()=>{if(['redundant','installed'].includes(worker.state))resolve(worker.state);});},{once:true}));
+        const changed=new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(new Error('Worker installation did not settle.')),15000);
+            const observe=worker=>{
+                if(!worker)return;
+                const check=()=>{if(['redundant','installed','activating','activated'].includes(worker.state)){clearTimeout(timer);resolve(worker.state);}};
+                worker.addEventListener('statechange',check);check();
+            };
+            r.addEventListener('updatefound',()=>observe(r.installing),{once:true});
+            observe(r.installing);
+        });
         await r.update();return changed;
     });
     assert.equal(state,'redundant');assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));assert.ok(!(await keys()).includes(cacheName('a',releases.a)));
