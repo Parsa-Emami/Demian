@@ -34,10 +34,10 @@ jobs:
       PR08_API_ORIGIN: ${{ vars.CPANEL_API_ORIGIN }}
       PR08_PWA_ORIGIN: ${{ vars.CPANEL_CLIENT_ORIGIN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - name: Require protected main and authentic exact-SHA staging and PWA workflow runs
@@ -80,13 +80,13 @@ jobs:
             <<< "$pwa_jobs" >/dev/null || exit 1
           echo "pwa_run_id=$pwa_run" >> "$GITHUB_OUTPUT"
           echo "Only a successful staging run and exact-SHA PWA release accepted."
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: cpanel-staging-receipt-${{ github.sha }}
           run-id: ${{ inputs.staging_deploy_run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/pr08-staging
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: phase11-pwa-bundle-${{ github.sha }}
           run-id: ${{ steps.source.outputs.pwa_run_id }}
@@ -113,7 +113,7 @@ jobs:
             "$RUNNER_TEMP/pr08-live-readonly.json" \
             "$RUNNER_TEMP/pr08-pwa/bundle-audit.json" \
             "$RUNNER_TEMP/pr08-staging-readonly-attestation.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: pr08-staging-http-parity-${{ github.sha }}
