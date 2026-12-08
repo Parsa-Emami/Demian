@@ -1600,7 +1600,7 @@
         "HEAD"
       ],
       "uri": "up",
-      "handler": "Closure",
+      "handler": "Illuminate\\Foundation\\Http\\HealthCheck@__invoke",
       "zone": "framework",
       "auth": "public",
       "scope": "health-only",

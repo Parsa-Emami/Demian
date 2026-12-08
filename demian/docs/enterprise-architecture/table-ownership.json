@@ -668,6 +668,16 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_privacy_holds": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
+    "dea_privacy_requests": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_provisioning": {
       "owner": "tenancy",
       "scope": "platform-control",

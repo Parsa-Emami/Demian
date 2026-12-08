@@ -174,6 +174,46 @@ final readonly class DatabasePlayerBoundary
         if (!DB::table('dea_native_players')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->lockForUpdate()->first() || DB::table('dea_competition_player_links')->where('tenant_id',$c['tenant_id'])->where('membership_id',$c['membership_id'])->exists()) throw new ContextDenied();
     }
     /** Return a high-entropy recovery capability once; no email/SMS delivery or account discovery. */
+    public function privacyRequest(string $host,#[SensitiveParameter] string $session,string $request,string $kind): array
+    {
+        $this->nativeGate();
+        return $this->authorized($host,$session,function(array $c) use ($request,$kind): array {
+            $this->requireNative($c);
+            return app(DatabasePlayerPrivacy::class)->request(Scope::tenant(new TenantId($c['tenant_id'])),$c['membership_id'],$request,$kind);
+        });
+    }
+
+    public function privacyExport(string $host,#[SensitiveParameter] string $session,string $request): array
+    {
+        $this->nativeGate();
+        return $this->authorized($host,$session,function(array $c) use ($request): array {
+            $this->requireNative($c);
+            return app(DatabasePlayerPrivacy::class)->export(Scope::tenant(new TenantId($c['tenant_id'])),$c['membership_id'],$request);
+        });
+    }
+
+    public function privacyReview(string $host,#[SensitiveParameter] string $staffToken,#[SensitiveParameter] string $password,string $membership,string $request,int $revision,string $decision): array
+    {
+        $this->nativeGate();
+        return DB::transaction(function() use ($host,$staffToken,$password,$membership,$request,$revision,$decision): array {
+            $actor=$this->owner($host,$staffToken,$password);
+            $result=app(DatabasePlayerPrivacy::class)->review($actor->scope(),$membership,$request,$revision,$decision);
+            if (!$result['duplicate']) $this->auditOwner($actor,'privacy.request.review',$membership);
+            return $result;
+        },3);
+    }
+
+    public function privacyHold(string $host,#[SensitiveParameter] string $staffToken,#[SensitiveParameter] string $password,string $membership,string $hold,string $reason,bool $release=false): array
+    {
+        $this->nativeGate();
+        return DB::transaction(function() use ($host,$staffToken,$password,$membership,$hold,$reason,$release): array {
+            $actor=$this->owner($host,$staffToken,$password);
+            $result=app(DatabasePlayerPrivacy::class)->hold($actor->scope(),$membership,$hold,$reason,$release);
+            if (!$result['duplicate']) $this->auditOwner($actor,$release?'privacy.hold.release':'privacy.hold.place',$membership);
+            return $result;
+        },3);
+    }
+
     public function nativeRecoveryCode(string $host,#[SensitiveParameter] string $session): string
     {
         $this->nativeGate();
