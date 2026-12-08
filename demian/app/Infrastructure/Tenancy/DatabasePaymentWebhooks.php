@@ -36,7 +36,7 @@ final readonly class DatabasePaymentWebhooks
             if ((clone $stream)->where('sequence',$event->sequence)->exists()) throw new ContextDenied();
             $disposition=$latest && $event->sequence<(int)$latest->sequence?'stale':'queued';
             // Contradictory terminal events require explicit reconciliation rather than automated progression.
-            if ($latest && $latest->outcome!==$event->status) throw new ContextDenied();
+            if ($latest && ($latest->outcome!==$event->status || !hash_equals($latest->reference_digest,$event->referenceDigest))) throw new ContextDenied();
             $at=TenantRows::stamp($this->clock->now());
             DB::table('dea_payment_webhook_events')->insert(['tenant_id'=>$tenant->value,'event_id'=>$event->eventId,'intent_id'=>$link['intent_id'],'sequence'=>$event->sequence,'outcome'=>$event->status,'reference_digest'=>$event->referenceDigest,'payload_digest'=>$event->payloadDigest,'disposition'=>$disposition,'received_at'=>$at]);
             if ($disposition==='queued') DB::table('dea_payment_webhook_outbox')->insert(['tenant_id'=>$tenant->value,'event_id'=>$event->eventId,'state'=>'pending','created_at'=>$at]);
