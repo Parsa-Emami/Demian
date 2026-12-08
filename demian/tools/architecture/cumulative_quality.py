@@ -18,6 +18,7 @@ REQUIRED = {
     ".github/workflows/dea65-pilot-readiness.yml",
     ".github/workflows/dea66-release-certification.yml",
     ".github/workflows/dea67-commercial-launch.yml",
+    ".github/workflows/dea68-stabilization.yml",
     ".github/workflows/pr06-cpanel-release-acceptance.yml",
 }
 

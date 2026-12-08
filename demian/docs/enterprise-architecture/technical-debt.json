@@ -194,6 +194,87 @@
       "remediation": "Review dependency use candidates with runtime/build evidence before removing packages.",
       "evidence": [],
       "releaseBlocker": false
+    },
+    {
+      "id": "TD-17",
+      "risk": "R15",
+      "severity": "critical",
+      "owner": "Security",
+      "phase": "DEA-68",
+      "due": "2027-01-07",
+      "status": "open",
+      "remediation": "Audit exact-source npm lock, install, build and regression; candidate zero-advisory resolver runs are historical evidence.",
+      "evidence": [
+        "https://github.com/Parsa-Emami/Demian/actions/runs/48098092341",
+        "https://github.com/Parsa-Emami/Demian/actions/runs/48098634915"
+      ],
+      "releaseBlocker": true
+    },
+    {
+      "id": "TD-18",
+      "risk": "R15",
+      "severity": "critical",
+      "owner": "Operations",
+      "phase": "DEA-68",
+      "due": "2027-01-07",
+      "status": "open",
+      "remediation": "Rebuild minimized maintained runtime, scan full image without suppression; verify actual non-root, read-only and outage recovery.",
+      "evidence": [
+        "https://github.com/Parsa-Emami/Demian/actions/runs/48097159485"
+      ],
+      "releaseBlocker": true
+    },
+    {
+      "id": "TD-19",
+      "risk": "R09",
+      "severity": "high",
+      "owner": "Platform and PWA",
+      "phase": "DEA-68",
+      "due": "2027-01-07",
+      "status": "open",
+      "remediation": "Confirm controlling worker exact release in both A clients and B scope; preserve rollback, tamper, private offline and physical device evidence.",
+      "evidence": [
+        "https://github.com/Parsa-Emami/Demian/actions/runs/48049691010"
+      ],
+      "releaseBlocker": true
+    },
+    {
+      "id": "TD-20",
+      "risk": "R04",
+      "severity": "high",
+      "owner": "Architecture",
+      "phase": "DEA-68",
+      "due": "2027-01-07",
+      "status": "open",
+      "remediation": "Verify strict fitness and append-only dependency governance against historical base and exact candidate.",
+      "evidence": [
+        "https://github.com/Parsa-Emami/Demian/actions/runs/48097159482"
+      ],
+      "releaseBlocker": true
+    },
+    {
+      "id": "TD-21",
+      "risk": "R05",
+      "severity": "critical",
+      "owner": "Release Engineering",
+      "phase": "DEA-68",
+      "due": "2027-01-07",
+      "status": "open",
+      "remediation": "Reconcile original roadmap with stacked branch deliverables, accept predecessors in order and verify exact main; do not treat companion labels as formal acceptance.",
+      "evidence": [],
+      "releaseBlocker": true
+    },
+    {
+      "id": "TD-22",
+      "risk": "R10",
+      "severity": "high",
+      "owner": "Operations",
+      "phase": "DEA-68",
+      "due": "2027-01-07",
+      "status": "open",
+      "remediation": "Complete actual representative load, independent physical devices, recovery rehearsal, named operations ownership and human acceptance.",
+      "evidence": [],
+      "releaseBlocker": true
     }
   ],
   "exceptions": []

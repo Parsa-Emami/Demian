@@ -1,0 +1,35 @@
+{
+  "phase": "DEA-68",
+  "baseline": "eb44d66ddc942ea1bef250449df1ddc8d9abb3f6",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "officialScope": "Enterprise documentation",
+    "companionScope": "Launch stabilization and continuous improvement",
+    "documentationAnchors": 12,
+    "openStabilizationBlockers": 6,
+    "npmResolverRuns": [
+      48098092341,
+      48098634915
+    ],
+    "npmCandidateSha256": "01836794f5dfda69924bd8797a3229d909d319c8967705e359ec5da19f0878cc",
+    "npmCandidateBlob": "5b6d22216a3a2549ec2518451e2bc7d71e10ce15",
+    "dependencyRevision": "DEP-002",
+    "adr": "ADR-055",
+    "containerCandidate": true,
+    "pwaControllerIdentityTest": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "cleanInstallRehearsal": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "Original roadmap predecessors not formally accepted",
+    "Candidate fixes require exact-head CI",
+    "Image vulnerabilities and physical device acceptance remain open",
+    "No production deployment, verified capacity or independent certification"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
