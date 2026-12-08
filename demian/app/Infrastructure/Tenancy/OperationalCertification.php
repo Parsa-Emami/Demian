@@ -27,10 +27,9 @@ final readonly class OperationalCertification
         return $rows;
     }
     /** Cross-check the full tenant population, not just children reached by reconciliation. */
-    private function requireCoverage(string $table,string $tenant,int $expected,?string $state=null): void
+    private function requireCoverage(string $table,string $tenant,int $expected): void
     {
         $query=DB::table($table)->where('tenant_id',$tenant);
-        if ($state!==null) $query->where('state',$state);
         if ($expected<0 || $expected>self::LIMIT || $query->count()!==$expected) throw new ContextDenied();
     }
     public function inspect(string $host,#[SensitiveParameter] string $token): array
@@ -90,7 +89,10 @@ final readonly class OperationalCertification
                 $winnerCount+=$v['winner_count'];$receiptCount+=$v['receipt_count'];
                 foreach (['budget_minor','issued_minor','redeemed_minor','expired_minor','outstanding_minor'] as $field) $this->add($rewards,$seal->currency,$field,$v[$field]);
             }
-            $this->requireCoverage('dea_native_calendars',$id,$seals->count(),'sealed');
+            $sealedCalendars=DB::table('dea_native_calendars as n')
+                ->join('dea_competitions as c',function($join){$join->on('n.tenant_id','=','c.tenant_id')->on('n.competition_id','=','c.id');})
+                ->where('n.tenant_id',$id)->where('c.state','sealed')->count();
+            if ($sealedCalendars!==$seals->count()) throw new ContextDenied();
             $this->requireCoverage('dea_native_winners',$id,$winnerCount);
             $this->requireCoverage('dea_native_coupons',$id,$winnerCount);
             $this->requireCoverage('dea_native_receipts',$id,$receiptCount);
