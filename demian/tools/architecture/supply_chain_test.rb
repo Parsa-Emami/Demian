@@ -43,4 +43,7 @@ composer = { 'packages' => [{ 'name' => 'vendor/example', 'dist' => { 'url' => "
 raise 'valid Composer fixture failed' unless SupplyChain.composer_packages(composer) == 1
 rejects('Composer revision mismatch') { SupplyChain.composer_packages(JSON.parse(JSON.generate(composer).sub(ref, 'c' * 40))) }
 rejects('Composer plugin') { composer['packages'][0]['type'] = 'composer-plugin'; SupplyChain.composer_packages(composer) }
+rejects('attestation permissions outside release signer') { SupplyChain.permissions({'attestations' => 'write'}, 'fixture') }
+SupplyChain.permissions({'attestations' => 'write', 'id-token' => 'write'}, 'approved signer', attest: true)
+rejects('signer cannot write contents') { SupplyChain.permissions({'contents' => 'write'}, 'signer', attest: true) }
 puts 'DEA-56 regression fixtures passed'
