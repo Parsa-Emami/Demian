@@ -443,6 +443,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_game_catalog_versions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_identities": {
       "owner": "tenancy",
       "scope": "platform-control",
@@ -576,6 +581,11 @@
     "dea_plan_feature_policies": {
       "owner": "tenancy",
       "scope": "platform-control",
+      "source": "migration"
+    },
+    "dea_plan_game_policies": {
+      "owner": "tenancy",
+      "scope": "platform-review",
       "source": "migration"
     },
     "dea_platform_audit": {

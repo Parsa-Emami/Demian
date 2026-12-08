@@ -199,7 +199,9 @@ final readonly class DatabasePlayerBoundary
         $this->nativeGate();
         return $this->authorized($host,$session,function(array $c): array {
             $this->requireNative($c);
-            return app(NativeTurnRuns::class)->catalog();
+            $out=app(NativeTurnRuns::class)->catalog();
+            if (config('dea-game-catalog.fixture_enabled')===true) $out['contracts']=array_values(array_filter($out['contracts'],fn($v)=>app(DatabaseTenantGameCatalog::class)->permits(new TenantId($c['tenant_id']),$c['tenant_revision'],$v['game_id'],false)));
+            return $out;
         });
     }
     public function nativeTurnStart(string $host,#[SensitiveParameter] string $session,string $game,bool $gameplay,string $request): array
@@ -239,6 +241,7 @@ final readonly class DatabasePlayerBoundary
         $this->nativeGate();
         return $this->authorized($host,$session,function(array $c): array {
             $this->requireNative($c);
+            if (config('dea-game-catalog.fixture_enabled')===true && !app(DatabaseTenantGameCatalog::class)->permits(new TenantId($c['tenant_id']),$c['tenant_revision'],'dino-run',true)) return ['games'=>[],'competitions'=>[],'production_authorized'=>false];
             $at=TenantRows::stamp($this->clock->now());
             $version=app(\App\Services\Arcade\RunnerReplayVerifier::class)->versionAt($this->clock->now());
             $rows=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('tenant_revision',$c['tenant_revision'])->where('game_id','dino-run')->where('state','open')->where('rules_version',$version)->where('starts_at','<=',$at)->where('ends_at','>',$at)->where('reserved_minor',0)->orderBy('id')->limit(101)->get(['id','game_id','rules_version','starts_at','ends_at','currency']);

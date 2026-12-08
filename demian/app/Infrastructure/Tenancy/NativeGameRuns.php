@@ -40,6 +40,7 @@ final readonly class NativeGameRuns
     public function start(array $c,string $competition,string $request,string $character,int $width): array
     {
         $calendar=$this->current($c,$competition);
+        app(DatabaseTenantGameCatalog::class)->requireNative($c,'dino-run',true);
         $now=$this->clock->now();$at=TenantRows::stamp($now);$rules=$this->verifier->rules();
         if ($width<420 || $width>2560 || !in_array($character,config('demian-arcade.characters',[]),true) || $at<$calendar->starts_at || $at>=$calendar->ends_at || $calendar->rules_version!==$this->verifier->versionAt($now)) throw new ContextDenied();
         $key=['tenant_id'=>$c['tenant_id'],'competition_id'=>$competition];

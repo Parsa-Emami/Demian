@@ -1,0 +1,22 @@
+{
+  "phase": "DEA-40",
+  "baseline": "94bea039110dc58ba85dd056db3707bbe59b8f73",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "planVersionPolicy": true,
+    "activeSubscriptionFence": true,
+    "tenantCatalogRevision": true,
+    "nativeStartRestriction": true,
+    "canonicalRulesPreserved": true,
+    "rankedDinoExplicit": true,
+    "productionEnabled": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

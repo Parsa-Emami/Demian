@@ -49,7 +49,7 @@ final readonly class NativeTurnRuns
     }
     public function start(array $c,string $game,bool $gameplay,string $request): array
     {
-        $this->gate();$now=$this->clock->now();$at=TenantRows::stamp($now);
+        $this->gate();app(DatabaseTenantGameCatalog::class)->requireNative($c,$game,false);$now=$this->clock->now();$at=TenantRows::stamp($now);
         $q=$this->query($c);
         $old=(clone $q)->where('request_id',$request)->lockForUpdate()->first();
         if ($old) {

@@ -53,6 +53,7 @@ final readonly class DatabaseTenantCompetitions
         $this->uuid($id);
         if (!preg_match('/\A[a-z0-9][a-z0-9._-]{0,39}\z/D',$game) || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\z/D',$rules) || !preg_match('/\A[A-Z]{3}\z/D',$currency) || $budget<1 || $budget>1000000000000 || $reward<1 || $reward>$budget || $ends<=$starts || $ends>$starts->modify('+31 days')) throw new ContextDenied();
         $this->authorized($host,$token,function (ResolvedTenant $a) use ($id,$game,$rules,$starts,$ends,$currency,$budget,$reward): void {
+            app(DatabaseTenantGameCatalog::class)->requireCompetition($a,$game,$rules,$starts);
             $from=TenantRows::stamp($starts);$until=TenantRows::stamp($ends);
             if (DB::table('dea_competitions')->where('tenant_id',$a->tenantId->value)->where('game_id',$game)->where('starts_at','<',$until)->where('ends_at','>',$from)->exists()) throw new ContextDenied();
             DB::table('dea_competitions')->insert(['tenant_id'=>$a->tenantId->value,'id'=>$id,'game_id'=>$game,'rules_version'=>$rules,'starts_at'=>$from,'ends_at'=>$until,'currency'=>$currency,'budget_minor'=>$budget,'reward_minor'=>$reward,'reserved_minor'=>0,'tenant_revision'=>$a->tenantRevision,'state'=>'open','sealed_at'=>null]);
