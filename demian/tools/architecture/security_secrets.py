@@ -29,6 +29,6 @@ def main():
     print(f"Targeted secret scan passed: {count} tracked files")
 if __name__=="__main__":
     assert findings(b"-----BEGIN "+b"PRIVATE KEY-----")==["private-key"]
-    assert findings(b"gh"+"p_"+b"a"*36)==["github-token"]
+    assert findings(b"gh"+b"p_"+b"a"*36)==["github-token"]
     assert findings(b"ordinary public text")==[]
     main()
