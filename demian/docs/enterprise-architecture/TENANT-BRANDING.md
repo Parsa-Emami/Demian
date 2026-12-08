@@ -1,0 +1,7 @@
+# DEA-35 — Tenant branding engine
+
+Closed presentation-only tokens: name, bundled logo ID, surface, text, accent and onAccent. Hex colors are lowercase six-digit; reject arbitrary CSS, URLs, markup, unknown keys, and control/bidi characters. Text/surface and text/accent contrast >=4.5:1; accent/surface >=3:1. These checks apply only to the defined pairs, not the entire application or independent accessibility certification.
+
+Tenant owner writes and rolls back under host-bound authenticated membership and active tenant lock; organization admin may read. Branch roles denied. Explicit revision, append-only hash-linked history, default revision zero, bounded 1000 revisions. Corrupt history denies reads/writes; never silently exposes another tenant. Default is the existing Demian identity. Rollback appends, not deletes. No custom uploads or tenant file URLs; only shared repository bundled logo IDs are allowlisted. Tenant-owned media and rights approval are DEA-36.
+
+Backend is testing-only and default-off. Controller can be mounted in fixture tests, not a production endpoint. No new infrastructure dependency. Static publishing and the optional presentation adapter are described in deployment profiles; custom domains, dynamic production activation, PWA cache isolation and full accessibility acceptance remain separate phases.

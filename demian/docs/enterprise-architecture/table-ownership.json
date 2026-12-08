@@ -338,6 +338,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_brand_versions": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_cashier_branch_links": {
       "owner": "tenancy",
       "scope": "tenant-owned",

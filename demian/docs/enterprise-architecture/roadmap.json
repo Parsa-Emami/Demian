@@ -432,7 +432,7 @@
       ],
       "deliverable": "Versioned typed brand tokens with allowlisted assets and default fallback",
       "acceptance": "Invalid tokens, cross-tenant asset and accessibility tests",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-35.json"
     },
