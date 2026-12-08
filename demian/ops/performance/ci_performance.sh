@@ -29,7 +29,7 @@ elapsed_ms="$(( ($(date +%s%N)-started)/1000000 ))"
 loads="$(php ops/performance/cache_probe.php count)"
 [[ "$loads" == 1 ]]
 ok="$(grep -l '^ok$' "$work"/result-* | wc -l)"
-busy="$(grep -l '^busy$' "$work"/result-* | wc -l || true)"
+busy="$(awk '/^busy$/{n++} END{print n+0}' "$work"/result-*)"
 [[ "$((ok+busy))" == 100 && "$ok" -ge 1 ]]
 # Actual dependency outage: cache falls back to bounded immutable local source.
 docker stop "$name" >/dev/null
