@@ -17,11 +17,21 @@ final class RedisReadCircuit
         $redis=Redis::connection('dea60');
         $key='dea60:circuit:{'.hash('sha256',$namespace).'}';
         // The cooldown is bounded; after it expires the bulkhead bounds recovery traffic.
-        if ($redis->get($key.':open')!==null && $redis->get($key.':open')!==false) {
+        if ((int)$redis->exists($key.':open')>0) {
             throw new ReadCacheBusy('Optional read circuit open');
         }
-        try { return $read(); }
-        catch (QueryException $error) {
+        try {
+            $result=$read();
+            if ($result instanceof \Symfony\Component\HttpFoundation\Response && $result->getStatusCode()>=500) $this->record($redis,$key);
+            return $result;
+        } catch (QueryException $error) {
+            $this->record($redis,$key);
+            throw $error;
+        }
+    }
+
+    private function record($redis,string $key): void
+    {
             try {
                 $redis->eval(<<<'LUA'
 local failures=redis.call('INCR',KEYS[1])
@@ -33,7 +43,5 @@ end
 return failures
 LUA,2,$key.':failures',$key.':open');
             } catch (\Throwable) { /* Preserve original SQL error. */ }
-            throw $error;
-        }
     }
 }
