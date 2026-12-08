@@ -145,7 +145,12 @@ final class TenantFeatureEntitlementsTest extends TestCase
         $plans->assign($platform,$a->tenantId,(string)Str::uuid(),'starter',2,1,1);
         $this->deny(fn()=>$service->reportSummary($ha,$ownerA));
         $this->deny(fn()=>$service->reportSummary($hb,$ownerB));
-        $plans->assign($platform,$a->tenantId,(string)Str::uuid(),'starter',1,2,1);
+        // A feature rollback publishes a fresh revision; historical versions
+        // cannot be assigned as if they were the latest commercial plan.
+        $this->deny(fn()=>$plans->assign($platform,$a->tenantId,(string)Str::uuid(),'starter',1,2,1));
+        $plans->publish($platform,'starter',2,'EUR',1000,'month');
+        $service->publishPolicy($platform,'starter',3,self::ALL);
+        $plans->assign($platform,$a->tenantId,(string)Str::uuid(),'starter',3,2,1);
         self::assertSame(['report_count'=>0],$service->reportSummary($ha,$ownerA));
         $this->deny(fn()=>$service->reportSummary($hb,$ownerB));
         config(['demian-subscriptions.entitlements_fixture_enabled'=>false]);
