@@ -16,6 +16,11 @@ final class LimitOptionalLeaderboardRead
     {
         if (config('dea-performance.enabled')!==true) return $next($request);
         $namespace=(string)config('dea-performance.namespace');
+        if (!extension_loaded('redis') || !preg_match('/^[a-z0-9][a-z0-9-]{2,47}$/D',$namespace)) {
+            return response()->json(['message'=>'Leaderboard temporarily unavailable.'],503,[
+                'Retry-After'=>'2','Cache-Control'=>'private, no-store',
+            ]);
+        }
         // Only on the explicit public leaderboard read routes; never retry or cache their data.
         try {
             return app(RedisReadBulkhead::class)->execute($namespace,
