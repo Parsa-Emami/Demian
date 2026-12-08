@@ -42,7 +42,8 @@ final class CharacterPackInspector
         $identity=$manifest['identity_contract']??null;
         if (($manifest['character_key']??null)!==$slug || ($manifest['pack_version']??null)!==$pack ||
             !is_string($identity) || !preg_match('/\A[a-zA-Z0-9_-]+\.json\z/D',$identity)) throw new DomainException('Identity mismatch.');
-        $identityBytes=$this->file($slug.'/manifests/'.$identity,524288);$this->json($identityBytes);
+        $identityBytes=$this->file($slug.'/manifests/'.$identity,524288);$identityDoc=$this->json($identityBytes);
+        if (($identityDoc['character_key']??null)!==$slug) throw new DomainException('Identity contract mismatch.');
         $prefix=$slug.'/'.$slug;
         $atlasBytes=$this->file($prefix.'-atlas-v'.$pack.'-lite.json',4194304);$atlas=$this->json($atlasBytes);
         $image=$this->file($prefix.'-spritesheet-v'.$pack.'-lite.png',4194304);

@@ -8,6 +8,7 @@
     >
     <meta name="theme-color" content="#111b19">
     <meta name="demian-static-release" content="false">
+    <meta name="demian-character-showcase" content="{{ \App\Infrastructure\Tenancy\PublicCharacterShowcase::encoded() }}">
     <meta name="demian-environment-profile" content="{{ \App\Infrastructure\Tenancy\PublicEnvironmentProfile::encoded() }}">
     <meta name="demian-brand-media" content="{{ \App\Infrastructure\Tenancy\PublicBrandMedia::encoded() }}">
     <meta name="demian-brand-profile" content="{{ \App\Infrastructure\Tenancy\PublicBrandProfile::encoded() }}">
@@ -473,6 +474,10 @@
                                 </div>
                             </div>
                         </div>
+                        <section data-tenant-character-showcase hidden aria-label="کاراکترهای منتخب">
+                            <h2>کاراکترهای منتخب</h2>
+                            <ul data-showcase-list></ul>
+                        </section>
                         <div class="lobby__shortcuts">
                             <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button">
                                 <span class="lobby-tile__portraits" aria-hidden="true">

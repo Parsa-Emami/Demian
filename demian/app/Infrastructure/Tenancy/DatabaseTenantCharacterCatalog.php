@@ -66,6 +66,7 @@ final readonly class DatabaseTenantCharacterCatalog
             $this->lock($t);$last=$this->reviewHistory($t,$slug);
             if ($expected!==($last['revision']??0) || $expected<0 || $expected>=100) throw new ContextDenied();
             if ($approve) {
+                if (DB::table('dea_character_pack_reviews')->where('tenant_id',$t->value)->where('slug',$slug)->where('pack_digest',$packDigest)->where('state','revoked')->exists()) throw new ContextDenied();
                 if (!hash_equals($packDigest,$this->packs->inspect($slug)['digest']) || ($last && $last['pack_digest']===$packDigest && $last['state']==='revoked')) throw new ContextDenied();
             } elseif (!$last || $last['state']!=='approved' || $last['pack_digest']!==$packDigest || $last['rights_digest']!==$rightsDigest) throw new ContextDenied();
             $at=TenantRows::stamp($this->clock->now());if ($last && $at<$last['occurred_at']) throw new ContextDenied();

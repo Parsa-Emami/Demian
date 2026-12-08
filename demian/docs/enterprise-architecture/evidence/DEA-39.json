@@ -11,7 +11,11 @@
     "revisionHistory": true,
     "rollback": true,
     "liteGeometryGate": true,
-    "productionEnabled": false
+    "productionEnabled": false,
+    "publicShowcase": true,
+    "defaultOffStaticProfile": true,
+    "gameplayRosterUntouched": true,
+    "zeroExtraImageRequests": true
   },
   "tests": {
     "repositoryCI": "pending",

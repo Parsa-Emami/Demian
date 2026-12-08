@@ -17,3 +17,5 @@ DEA-36: optional media normalization needs PHP GD/fileinfo only on the authentic
 DEA-37: domain challenge and TLS approval use a separate, default-off diagnostic registry; the existing authoritative host mapping remains revoked. GitHub Pages single public origin and CNAME policy remain intact; cPanel/VPS DNS, virtual hosts and certificates are operator prerequisites, not application-side automatic provisioning. No background service or Redis required.
 
 DEA-38: single reviewed public environment profile is optional for Pages/root/subpath and hosted Blade; invalid/missing profile preserves the reference world. No new service, queue, DB requirement for static play. Private tenant preview is separate; dynamic activation and visual/mobile acceptance remain gated.
+
+DEA-39: default-off static/Blade public showcase is text-only and uses existing canonical roster; no extra images, worker, database or network requests for static presentation. Private reviewed tenant catalogs remain backend fixture only. Full playable catalog enforcement and independent human art review are not activated.
