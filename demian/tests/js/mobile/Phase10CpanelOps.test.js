@@ -46,6 +46,9 @@ function fixture() {
     symlinkSync(oldDir,current);
     writeFileSync(join(root,'shared','.env'),'APP_ENV=staging\nAPP_DEBUG=false\n',{mode:0o600});
     for(const dir of [oldDir,newDir]) {
+        mkdirSync(join(dir,'database/migrations'),{recursive:true});
+        writeFileSync(join(dir,'database/migrations/2026_01_01_000000_create_fixture.php'),'<?php // historical migration\n');
+        writeFileSync(join(dir,'.mobile11-release'),(dir===oldDir?prior:version)+'\n');
         writeFileSync(join(dir,'artisan'),'fixture\n');
         mkdirSync(join(dir,'vendor'),{recursive:true});
         writeFileSync(join(dir,'vendor','autoload.php'),'fixture\n');
@@ -60,6 +63,7 @@ function fixture() {
         '#!/usr/bin/env bash',
         'set -eu',
         'if [[ "$1" == -r ]]; then exec php "$@"; fi',
+        'if [[ "$1" == */migration_history_guard.php ]]; then exec php "$@"; fi',
         'if [[ "$1" == */host_preflight.php ]]; then exit 0; fi',
         'printf "%s\\n" "$*" >> "$TRACE"',
     ].join('\n')+'\n',{mode:0o755});

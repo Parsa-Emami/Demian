@@ -15,7 +15,7 @@ test('Manual cPanel workflow is one dispatch-only pipeline with pinned artifact 
         assert.equal(occurrences(workflow, new RegExp('^  ' + job + ':$', 'gm')), 1,
             'Duplicate or missing job: ' + job);
     }
-    assert.equal(occurrences(workflow, /^      - uses: actions\/upload-artifact@v4$/gm), 2,
+    assert.equal(occurrences(workflow, /^      - uses: actions\/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02(?:\s+# v4)?$/gm), 2,
         'One immutable package and one staging-only, non-financial host receipt');
     assert.match(workflow, /if: inputs.target == 'staging'/);
     assert.match(workflow, /name: cpanel-staging-receipt-/);

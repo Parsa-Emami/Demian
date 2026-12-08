@@ -63,11 +63,11 @@ test('Phase 0: GitHub Pages is gated on backend, frontend, release QA and an exa
     assert.doesNotMatch(deploy, /continue-on-error:\s*true|if:\s*\$\{\{\s*always\(\)/);
     assert.match(workflow, /welcome-release: \$\{\{ steps\.welcome_release\.outputs\.release \}\}/);
     assert.match(deploy, /EXPECTED_RELEASE: \$\{\{ needs\.build\.outputs\.welcome-release \}\}/);
-    assert.match(deploy, /uses: actions\/deploy-pages@v4/);
+    assert.match(deploy, /uses: actions\/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e/);
     assert.match(deploy, /offline-packs\.json\?verify=/);
     assert.match(deploy, /service-worker\.js\?verify=/);
     assert.match(deploy, /\.release == \$release/);
-    assert.ok(deploy.indexOf('uses: actions/deploy-pages@v4') < deploy.indexOf('Verify public Pages HTML and exact offline release'));
+    assert.ok(deploy.indexOf('uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e') < deploy.indexOf('Verify public Pages HTML and exact offline release'));
     assert.match(deploy, /exit 1\s*$/);
     assert.match(workflow, /github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
     assert.match(workflow, /step31-qa-\$\{\{ github\.sha \}\}/);
@@ -89,7 +89,7 @@ test('Phase 0: opt-in fast Pages is Practice-only and preserves exact-build gate
         'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser']) {
         assert.ok(fast.includes(check), 'Missing Practice gate: ' + check);
     }
-    for (const gate of ['Verify release still targets the current main SHA', 'actions/deploy-pages@v4',
+    for (const gate of ['Verify release still targets the current main SHA', 'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e',
         'release-version.json?verify=', 'offline-packs.json?verify=', 'service-worker.js?verify=',
         'Record real commit-to-public latency']) assert.ok(deploy.includes(gate), 'Missing exact publication gate: ' + gate);
     for (const flow of [fast, workflow]) assert.match(flow, /group: demian-pages-publication/);
