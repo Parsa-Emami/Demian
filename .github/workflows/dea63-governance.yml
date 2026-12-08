@@ -1,0 +1,29 @@
+name: DEA-63 governance acceptance
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  governance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate governance model and evidence anchors
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 demian/tools/architecture/test_governance.py
+          python3 demian/tools/architecture/governance.py --as-of "$(date -u +%F)" --output "$RUNNER_TEMP/dea63/governance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dea63-governance-${{ github.sha }}
+          path: ${{ runner.temp }}/dea63/governance.json
+          if-no-files-found: error
+          retention-days: 30
