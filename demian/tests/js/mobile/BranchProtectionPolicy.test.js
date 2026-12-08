@@ -99,13 +99,35 @@ test('branch protection plan requires eight exact, strict, successful contexts a
   assert.equal(policy.allow_deletions, false);
 });
 
+// Check the explicitly approved inline branch lists, including stacked DEA
+// PRs. Still require main and reject exclusions or path/type filters.
+function verifyRequiredTriggers(header, file) {
+  const match=header.match(/^  pull_request:\s*\n    branches:\s*\[([^\]\n]+)\]\s*$/m);
+  assert.ok(match, file);
+  const branches=match[1].split(',').map(s=>s.trim().replace(/^(['"])(.*)\1$/,'$2'));
+  assert.ok(branches.includes('main'), file);
+  assert.ok(branches.every(s=>['main','dea-*'].includes(s)), file);
+  assert.equal(new Set(branches).size,branches.length,file);
+  assert.match(header,/^  push:\s*\n    branches:\s*\[main\]\s*$/m,file);
+  assert.doesNotMatch(header,/^\s*(?:paths(?:-ignore)?|branches-ignore|types):/m,file);
+}
+
+test('required trigger policy rejects missing main, exclusions and selective events',()=>{
+  const header="on:\n  pull_request:\n    branches: [main, 'dea-*']\n  push:\n    branches: [main]\n";
+  verifyRequiredTriggers(header,'fixture');
+  for(const candidate of [header.replace("[main, 'dea-*']","['dea-*']"),
+    header.replace("'dea-*'","'!main'"),
+    header.replace('  push:', '    paths: [src/**]\n  push:'),
+    header.replace('  push:', '    types: [opened]\n  push:')]){
+    assert.throws(()=>verifyRequiredTriggers(candidate,'negative fixture'));
+  }
+});
+
 test('required jobs have unconditional PR and main push triggers (no path-filtered deadlocks)', () => {
   for (const file of [workflowOps, workflowRelease, workflowPages, workflowLoad]) {
     const source = readFileSync(file, 'utf8');
     const header = source.slice(0, source.indexOf('permissions:'));
-    assert.match(header, /pull_request:\s*\n\s*branches:\s*\[main\]/, file);
-    assert.match(header, /push:\s*\n\s*branches:\s*\[main\]/, file);
-    assert.doesNotMatch(header, /^\s*paths(?:-ignore)?:/m, file);
+    verifyRequiredTriggers(header,file);
   }
   const ops = readFileSync(workflowOps, 'utf8');
   assert.match(ops, /^\s{2}contract:/m);
