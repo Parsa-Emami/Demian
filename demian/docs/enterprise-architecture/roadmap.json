@@ -876,7 +876,7 @@
       ],
       "deliverable": "Reconcile phase evidence, exact release SHA and human gates",
       "acceptance": "Reject missing/stale evidence; no automatic activation",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-69.json"
     },
