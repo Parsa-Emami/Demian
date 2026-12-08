@@ -33,13 +33,13 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           extensions: mbstring, dom, xml, pdo_mysql, curl, fileinfo, opcache
@@ -72,7 +72,7 @@ jobs:
         run: node tools/load/pr09_ci_verify.mjs docs/acceptance-lab/http-100.json docs/acceptance-lab/pr09-ci-decision.json
         env:
           DEMIAN_CI_LOAD_USERS: '100'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: pr09-100-security-${{ github.sha }}
