@@ -3,6 +3,7 @@
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "historicalIntentCorrections": {
     "69cce2f2627a5272747f54bf5eb9482d873abd86": "feat(dea): add main integration and exact-source predecessor verification gate\n\nRelease-Intent: patch",
-    "7b131b9f36ef157fa1b0e1563c895a1e2ff3682e": "feat(dea-31): add fixture payment ports, strict sandbox adapter and durable scoped intent retries\n\nRelease-Intent: patch"
+    "7b131b9f36ef157fa1b0e1563c895a1e2ff3682e": "feat(dea-31): add fixture payment ports, strict sandbox adapter and durable scoped intent retries\n\nRelease-Intent: patch",
+    "11859ffa054e2093c9f485b7ecbfb24ea7f4b539": "feat(integration): enforce cumulative DEA-50 acceptance and explicit Iran operating profile\n\nRelease-Intent: patch"
   }
 }

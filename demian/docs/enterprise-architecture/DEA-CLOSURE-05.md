@@ -7,3 +7,7 @@ Freeze 43 cumulative PR pins (188–230), including prior integration and every 
 Iran operating profile: see IRAN-OPERATING-PROFILE.md for explicit money boundary, Tehran/RTL, network failure, domestic infrastructure, gateway, SMS, recovery and legal/financial review requirements. No silent historical currency migration. The new adapter primitive is tested but not attached to live financial inputs.
 
 Operational gates remain: actual all-game native UI, independent art/security/financial/privacy review, physical Android/iOS, local provider onboarding, production migration/write fence, domestic hosting and recovery drills, explicit deployment review. Main merge may trigger Pages deployment; do not treat a green laboratory run as release authorization. Status: candidate committed; exact-head CI, merge and operational acceptance pending.
+
+## CLOSURE-05B remediation
+
+Main-target run 48024992202 failed static release export because the CLOSURE-05 feature commit declared patch; exact immutable intent correction preserves minor classification. Run 48024991721 passed 1,058 Node tests but validate:final rejected the missing source-tree locale.mjs alias. Add the alias to the canonical TenantLocale module, matching the existing client.mjs source-tree alias pattern; the HTTP route still serves the implementation directly. No runtime permission, release rule, baseline, or test was weakened. Fresh main-target CI and release review are required before merging.
