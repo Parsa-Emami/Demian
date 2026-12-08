@@ -61,7 +61,7 @@ final class TenantAnalyticsEventsTest extends TestCase
         $this->deny(fn()=>DB::transaction(fn()=>$events->record($scope,$tenant,$revision,new EventV1(EventType::CompetitionCreated,$clock->at,['game'=>'open-world']),$source)));
         $this->deny(fn()=>DB::transaction(fn()=>$events->record(Scope::tenant($b->tenantId),$tenant,$revision,$event,$source)));
         $this->deny(fn()=>DB::transaction(fn()=>$events->record($scope,$tenant,$revision,$event,(string)Str::uuid(),F::id(6,99))));
-        $this->deny(fn()=>$events->record($scope,$tenant,$revision,$event,(string)Str::uuid()));
+        $this->deny(fn()=>DB::transaction(fn()=>$events->record($scope,$tenant,$revision+1,$event,(string)Str::uuid())));
         config(['dea-analytics-events.fixture_key'=>bin2hex(random_bytes(32))]);$this->deny($write);
         config(['dea-analytics-events.fixture_key'=>$key]);
         try {DB::transaction(function()use($events,$scope,$tenant,$revision,$event){$events->record($scope,$tenant,$revision,$event,(string)Str::uuid());throw new \RuntimeException('rollback');});}catch(\RuntimeException $e){self::assertSame('rollback',$e->getMessage());}
