@@ -63,3 +63,60 @@ test('existing cache is read only within exact scope',async()=>{
     assert.deepEqual(matches,[name]);
     assert.deepEqual(opened,[]);
 });
+
+test('scope lock prevents a delayed cache read from resurrecting an obsolete release',async()=>{
+    const next='3333333333333333';
+    const newName=name.replace(release,next);
+    const existing=new Set([name,newName]);
+    const trace=[];
+    let tail=Promise.resolve();
+    const locks={request:(key,options,fn)=>{
+        assert.equal(key,'demian-cache-mutation:'+encodeURIComponent(base)+'|');
+        assert.equal(options.mode,'exclusive');
+        const result=tail.then(fn);
+        tail=result.catch(()=>{});
+        return result;
+    }};
+    let startMatch,finishMatch;
+    const started=new Promise(resolve=>{startMatch=resolve;});
+    const unblock=new Promise(resolve=>{finishMatch=resolve;});
+    const caches={
+        has:async key=>existing.has(key),
+        keys:async()=>[...existing],
+        match:async(request,options)=>{
+            trace.push('match-start');
+            startMatch();
+            await unblock;
+            // Deliberately model a cache implementation resurrecting a named
+            // entry when a lookup overlaps a deletion.
+            existing.add(options.cacheName);
+            trace.push('match-finish');
+            return new Response('cached');
+        },
+        delete:async key=>{trace.push('delete-old');return existing.delete(key);}
+    };
+    const make=code=>{
+        const handlers={};
+        const runtime={URL,Response,Request,TextDecoder,Uint8Array,crypto:globalThis.crypto,caches,
+            self:{registration:{scope:base},navigator:{locks},
+                clients:{claim:async()=>{trace.push('claim');}},
+                addEventListener:(event,fn)=>{handlers[event]=fn;}},
+            fetch:async()=>{throw new TypeError('offline');}};
+        runInNewContext(code,runtime);
+        return handlers;
+    };
+    const old=make(source), current=make(source.replaceAll(release,next));
+    const request={url:base+'icons/demian-192.png',method:'GET',mode:'cors',destination:'image',headers:{has:()=>false}};
+    let read,activation;
+    old.fetch({request,respondWith:p=>read=p});
+    await started;
+    current.activate({waitUntil:p=>activation=p});
+    finishMatch();
+    await Promise.all([read,activation]);
+    assert.deepEqual(trace,['match-start','match-finish','delete-old','claim']);
+    assert.equal(existing.has(name),false);
+    assert.equal(existing.has(newName),true);
+    old.fetch({request,respondWith:p=>read=p});
+    await assert.rejects(read,/offline/);
+    assert.equal(existing.has(name),false);
+});
