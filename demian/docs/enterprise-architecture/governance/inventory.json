@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "data_assets": [
+    {
+      "id": "D-01",
+      "name": "Public game assets and published rules",
+      "classification": "public",
+      "owner": "product",
+      "retention": "Release lifecycle; publication approval required",
+      "basis": "not-assessed",
+      "controls": [
+        "GOV-01",
+        "GOV-09"
+      ]
+    },
+    {
+      "id": "D-02",
+      "name": "Player identity and contact data",
+      "classification": "confidential",
+      "owner": "privacy",
+      "retention": "Account lifecycle and reviewed erasure exceptions; approval pending",
+      "basis": "not-assessed",
+      "controls": [
+        "GOV-02",
+        "GOV-05"
+      ]
+    },
+    {
+      "id": "D-03",
+      "name": "Bearer and recovery credentials",
+      "classification": "restricted",
+      "owner": "security",
+      "retention": "Configured expiry and revocation; verify actual deployment",
+      "basis": "not-assessed",
+      "controls": [
+        "GOV-02",
+        "GOV-05"
+      ]
+    },
+    {
+      "id": "D-04",
+      "name": "Verified replay and anti-cheat observations",
+      "classification": "confidential",
+      "owner": "security",
+      "retention": "Raw replay/observations default 30 days; case/legal holds separate",
+      "basis": "not-assessed",
+      "controls": [
+        "GOV-05",
+        "GOV-06"
+      ]
+    },
+    {
+      "id": "D-05",
+      "name": "Coupon, billing and settlement records",
+      "classification": "restricted",
+      "owner": "finance",
+      "retention": "Accounting/dispute retention pending legal approval",
+      "basis": "not-assessed",
+      "controls": [
+        "GOV-05",
+        "GOV-06"
+      ]
+    },
+    {
+      "id": "D-06",
+      "name": "Operational logs, backup and telemetry",
+      "classification": "restricted",
+      "owner": "operations",
+      "retention": "Deployment retention and backup erasure schedule unapproved",
+      "basis": "not-assessed",
+      "controls": [
+        "GOV-04",
+        "GOV-05",
+        "GOV-07"
+      ]
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "S-01",
+      "name": "GitHub Actions and Pages",
+      "owner": "supplier-management",
+      "purpose": "Source, CI and static hosting",
+      "status": "unassessed",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "exit_plan": "Export repository and build artifacts; rehearse alternate hosting",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "S-02",
+      "name": "cPanel hosting provider (identity pending)",
+      "owner": "supplier-management",
+      "purpose": "API, database and backup hosting",
+      "status": "unassessed",
+      "data_classes": [
+        "confidential",
+        "restricted"
+      ],
+      "exit_plan": "Encrypted export and independent restore",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "S-03",
+      "name": "Payment provider (selection pending)",
+      "owner": "finance",
+      "purpose": "External payment processing candidate",
+      "status": "unassessed",
+      "data_classes": [
+        "restricted"
+      ],
+      "exit_plan": "Reconcile ledger and revoke provider credentials",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "S-04",
+      "name": "Composer/npm registries and upstream maintainers",
+      "owner": "security",
+      "purpose": "Software supply chain",
+      "status": "unassessed",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "exit_plan": "Retain reviewed lockfiles and signed artifacts; alternate approved source",
+      "review_due": "2027-01-07"
+    }
+  ]
+}
