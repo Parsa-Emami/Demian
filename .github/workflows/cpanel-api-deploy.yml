@@ -24,8 +24,10 @@ concurrency:
 jobs:
   verify:
     uses: ./.github/workflows/arcade-backend.yml
+  release-acceptance:
+    uses: ./.github/workflows/dea57-release-acceptance.yml
   package:
-    needs: verify
+    needs: [verify, release-acceptance]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
@@ -93,6 +95,15 @@ jobs:
           bash ops/cpanel/package_release.sh "$RUNNER_TEMP" "$GITHUB_SHA"
           test -s "$RUNNER_TEMP/demian-cpanel.manifest.json"
           grep -Eq '^[a-f0-9]{64}$' "$RUNNER_TEMP/demian-cpanel.sha256"
+      - name: Repeat packaging and verify exact artifact bytes
+        working-directory: demian
+        run: |
+          set -euo pipefail
+          replay="$(mktemp -d)"
+          trap 'rm -rf -- "$replay"' EXIT
+          bash ops/cpanel/package_release.sh "$replay" "$GITHUB_SHA"
+          cmp "$RUNNER_TEMP/demian-cpanel.tar.gz" "$replay/demian-cpanel.tar.gz"
+          python3 tools/architecture/release_trust.py create "$RUNNER_TEMP" "$GITHUB_SHA" --root .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cpanel-api-release
@@ -100,10 +111,34 @@ jobs:
             ${{ runner.temp }}/demian-cpanel.tar.gz
             ${{ runner.temp }}/demian-cpanel.sha256
             ${{ runner.temp }}/demian-cpanel.manifest.json
+            ${{ runner.temp }}/dea57-release.json
+            ${{ runner.temp }}/dea57-sbom.cdx.json
           if-no-files-found: error
           retention-days: 2
-  deploy:
+  attest:
     needs: package
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: cpanel-api-release
+          path: .cpanel-release
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: |
+            .cpanel-release/demian-cpanel.tar.gz
+            .cpanel-release/dea57-release.json
+  deploy:
+    needs: attest
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment:
@@ -130,6 +165,17 @@ jobs:
         with:
           name: cpanel-api-release
           path: .cpanel-release
+      - name: Verify signed release evidence and exact source before hosting access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 demian/tools/architecture/release_trust.py verify .cpanel-release "$GITHUB_SHA"
+          for file in demian-cpanel.tar.gz dea57-release.json; do
+            gh attestation verify ".cpanel-release/$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/cpanel-api-deploy.yml" \
+              --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
       - name: Verify current roster art acceptance
         if: inputs.target == 'production'
         run: python3 demian/tools/verify_character_art_acceptance.py
