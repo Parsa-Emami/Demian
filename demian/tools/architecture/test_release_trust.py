@@ -1,9 +1,11 @@
 import hashlib
+import io
+import tarfile
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from release_trust import sbom, release_manifest, verify, write_json, FILES
+from release_trust import sbom, release_manifest, verify, write_json, FILES, scan_archive
 
 SOURCE = "a" * 40
 
@@ -57,6 +59,22 @@ class ReleaseTrustTests(unittest.TestCase):
         (self.pkg / FILES[1]).unlink()
         with self.assertRaises(ValueError):
             verify(self.pkg, SOURCE)
+
+    def test_archive_scan(self):
+        archive = self.pkg / "scan.tar.gz"
+        def make(data, name="app/test.txt"):
+            with tarfile.open(archive, "w:gz") as tar:
+                item = tarfile.TarInfo(name)
+                item.size = len(data)
+                tar.addfile(item, io.BytesIO(data))
+        make(b"normal data")
+        scan_archive(archive)
+        make(b"x" * 65530 + b"-----BEGIN " + b"PRIVATE KEY-----")
+        with self.assertRaises(ValueError):
+            scan_archive(archive)
+        make(b"ordinary", "../escape")
+        with self.assertRaises(ValueError):
+            scan_archive(archive)
 
     def test_symlink(self):
         target = self.pkg / FILES[0]
