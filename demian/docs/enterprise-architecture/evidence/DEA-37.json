@@ -9,7 +9,11 @@
     "globalReservation": true,
     "authoritativeMappingRevoked": true,
     "expiryAndRevisionFencing": true,
-    "appendOnlyHistory": true
+    "appendOnlyHistory": true,
+    "operatorDnsReadPort": true,
+    "hostSpoofingRegression": true,
+    "competingClaimRegression": true,
+    "liveDnsExecuted": false
   },
   "tests": {
     "repositoryCI": "pending",
