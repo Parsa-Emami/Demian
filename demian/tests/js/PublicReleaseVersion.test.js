@@ -107,3 +107,17 @@ test('VER-15/19/20/23/30: HTML identity, archived version and exact hash verific
     assert.throws(() => releaseCredit(template, '2.1.0<script>'), /Invalid/);
     assert.throws(() => validatePublicRelease({ ...built, releaseStatus: 'live' }, { html, releaseId }), /match/);
 });
+
+test('historical underclassified feature must match exact commit and message; never reduces bump', t => {
+    const f=history(t);
+    f.git('switch','-c','historical');
+    const sha=f.add('demian/resources/feature','a','feat: historical feature','Release-Intent: patch');
+    const msg='feat: historical feature\n\nRelease-Intent: patch';
+    assert.throws(()=>f.resolve(),/understates/);
+    f.baseline.historicalIntentCorrections={[sha]:msg};
+    assert.equal(f.resolve().version,'2.2.0');
+    f.git('switch','main');f.git('merge','--no-ff','historical','-m','Merge pull request #88');
+    assert.equal(f.resolve().version,'2.2.0');
+    f.add('demian/resources/other','b','feat: historical feature','Release-Intent: patch');
+    assert.throws(()=>f.resolve(),/understates/);
+});

@@ -29,7 +29,7 @@ export function bumpVersion(version, level) {
     return next;
 }
 
-function readIntent(message) {
+function readIntent(message, sha, corrections) {
     const lines = message.trim().split('\n');
     const [subject] = lines;
     const conventional = /^([a-z]+)(?:\([^)]+\))?(!)?:\s/.exec(subject);
@@ -41,8 +41,10 @@ function readIntent(message) {
     }
     if (intents.length) {
         const intent = intents[0].slice('Release-Intent: '.length);
-        if (levels.indexOf(intent) < levels.indexOf(bump)) throw new Error('Release-Intent understates the commit classification.');
-        bump = intent;
+        if (levels.indexOf(intent) < levels.indexOf(bump)) {
+            // Only an explicitly pinned historical minor correction; never lower the computed bump.
+            if (intent !== 'patch' || bump !== 'minor' || corrections[sha] !== message) throw new Error('Release-Intent understates the commit classification.');
+        } else bump = intent;
     }
     return bump;
 }
@@ -70,7 +72,8 @@ function category(bump, subject) {
 export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(new URL('../config/public-release.json', import.meta.url))), sourceCommit) {
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const commit = sourceCommit ?? git('rev-parse', 'HEAD').trim();
-    const { baselineCommit, baselineVersion } = baseline;
+    const { baselineCommit, baselineVersion, historicalIntentCorrections = {} } = baseline;
+    if (!historicalIntentCorrections || Array.isArray(historicalIntentCorrections) || typeof historicalIntentCorrections !== 'object' || Object.entries(historicalIntentCorrections).some(([sha, message]) => !shaPattern.test(sha) || typeof message !== 'string' || !/^feat(?:\([^)]+\))?:\s/.test(message) || !message.endsWith('\n\nRelease-Intent: patch'))) throw new Error('Invalid historical release intent corrections.');
     if (!shaPattern.test(commit) || !shaPattern.test(baselineCommit)) throw new Error('Invalid release commit SHA.');
     versionParts(baselineVersion);
     const history = git('rev-list', '--first-parent', commit).trim().split('\n');
@@ -92,22 +95,27 @@ export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(ne
             if (completed.has(boundary.key)) throw new Error('A release unit appears more than once in main history.');
             pending = { key: boundary.key, base: previous, messages: [] };
         }
-        pending?.messages.push(message);
+        pending?.messages.push({sha, message});
         const base = pending?.base ?? previous;
         previous = sha;
         if (pending && !boundary.end) continue;
 
         const changes = git('diff', '--name-only', '--no-renames', '-z', base, sha).split('\0');
-        const messages = pending?.messages ?? [message];
+        const messages = pending?.messages ?? [{sha, message}];
         if (pending) {
             completed.add(pending.key);
             pending = null;
         }
         if (parents.length > 1) {
-            const merged = git('log', '--format=%B%x00', ...parents.slice(1), '--not', base);
-            messages.push(...merged.split('\0').map(body => body.trim()).filter(Boolean));
+            const merged = git('log', '--format=%H%x1f%B%x00', ...parents.slice(1), '--not', base);
+            messages.push(...merged.split('\0').map(body => body.trim()).filter(Boolean).map(body => {
+                const separator = body.indexOf('\x1f');
+                const sha = body.slice(0, separator);
+                if (!shaPattern.test(sha)) throw new Error('Invalid merged release commit.');
+                return {sha, message: body.slice(separator + 1).trim()};
+            }));
         }
-        const entries = messages.map(body => ({ subject: body.split('\n')[0], bump: readIntent(body) }));
+        const entries = messages.map(({sha,message}) => ({ subject: message.split('\n')[0], bump: readIntent(message,sha,historicalIntentCorrections) }));
         if (!changes.some(path => releaseInputs.test(path) && !evidence.test(path))) continue;
         const bump = entries.reduce((result, entry) => higher(result, entry.bump), 'none');
         version = bumpVersion(version, bump);
