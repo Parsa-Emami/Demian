@@ -14,7 +14,9 @@
     "publicCatalogOrdering": true,
     "publicLaunchRestriction": true,
     "defaultOffStaticProfile": true,
-    "nativeCatalogFiltering": true
+    "nativeCatalogFiltering": true,
+    "nativeStartRegressionTests": true,
+    "publicProfileRegressionTests": true
   },
   "tests": {
     "repositoryCI": "pending",

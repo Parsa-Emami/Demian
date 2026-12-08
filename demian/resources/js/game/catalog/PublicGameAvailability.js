@@ -16,4 +16,4 @@ export function orderPublicCatalog(catalog,profile){
     if(!profile)return catalog;
     return profile.games.map(id=>catalog.find(g=>g.id===id&&g.available===true)).filter(Boolean);
 }
-export function publicGameAllowed(profile,id){return profile===null||profile.games.includes(id);}
+export function publicGameAllowed(profile,id){return profile==null||profile.games.includes(id);}
