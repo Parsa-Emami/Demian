@@ -65,11 +65,13 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.3'
           extensions: curl, openssl, mbstring, dom, xml, gd, fileinfo, sqlite3, pdo_sqlite, pdo_mysql, opcache
@@ -90,7 +92,7 @@ jobs:
           fi
           git fetch --no-tags --depth=1 origin "$base"
           node tools/architecture/fitness.mjs --mode=strict --base="$base" --output="$RUNNER_TEMP/dea-fitness"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.database == 'sqlite'
         with:
           name: dea-fitness-${{ github.run_id }}-${{ github.job }}
@@ -101,7 +103,7 @@ jobs:
         run: |
           node --test tools/architecture/threat_model.test.mjs
           node tools/architecture/threat_model.mjs "$RUNNER_TEMP/dea52/threat-model.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.database == 'sqlite'
         with:
           name: dea52-threat-model-${{ github.run_id }}
@@ -112,7 +114,7 @@ jobs:
         run: |
           node --test tools/architecture/privacy_governance.test.mjs
           node tools/architecture/privacy_governance.mjs "$RUNNER_TEMP/dea54/privacy-inventory.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.database == 'sqlite'
         with:
           name: dea54-privacy-inventory-${{ github.run_id }}
@@ -163,12 +165,12 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: array
           SESSION_DRIVER: array
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: closure03-${{ matrix.database }}-${{ github.run_id }}
           path: ${{ runner.temp }}/closure03-report/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dea34-${{ matrix.database }}-${{ github.run_id }}
           path: ${{ runner.temp }}/dea34-report/
@@ -187,7 +189,7 @@ jobs:
           node tools/check_tenant_pwa_scopes.mjs
         env:
           APP_ENV: testing
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.database == 'sqlite'
         with:
           name: dea18-browser-${{ github.run_id }}
@@ -462,7 +464,7 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: file
           SESSION_DRIVER: file
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.database == 'mysql'
         with:
           name: backend-acceptance-${{ github.run_id }}-${{ github.job }}
@@ -476,8 +478,10 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           extensions: curl, openssl, mbstring, dom, xml, gd, fileinfo, sqlite3, pdo_sqlite, opcache
@@ -500,15 +504,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dea18-browser-${{ github.run_id }}
           path: ${{ runner.temp }}/closure02f-sqlite
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: backend-acceptance-${{ github.run_id }}-replay-and-api
           path: ${{ runner.temp }}/closure02f-mysql
@@ -517,7 +523,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node tools/architecture/closure02f_acceptance.mjs "${{ runner.temp }}/closure02f-sqlite" "${{ runner.temp }}/closure02f-mysql" "${{ runner.temp }}/closure02f-report"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: closure02f-acceptance-${{ github.run_id }}
@@ -530,15 +536,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: closure03-sqlite-${{ github.run_id }}
           path: ${{ runner.temp }}/closure03-sqlite
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: closure03-mysql-${{ github.run_id }}
           path: ${{ runner.temp }}/closure03-mysql
@@ -547,7 +555,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node tools/architecture/closure03_acceptance.mjs "${{ runner.temp }}/closure03-sqlite/closure03-sqlite.json" "${{ runner.temp }}/closure03-mysql/closure03-mysql.json" "${{ runner.temp }}/closure03-final/closure03-acceptance.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: closure03-acceptance-${{ github.run_id }}
@@ -560,21 +568,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - name: Test integration evidence and Git reconciliation contracts
         working-directory: demian
         run: node --test tools/architecture/closure04_acceptance.test.mjs
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: closure02f-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure04-isolation
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: closure03-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure04-financial
@@ -595,7 +604,7 @@ jobs:
             if ! git cat-file -e "$DEA_TARGET_SHA^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$DEA_TARGET_SHA"; fi
           fi
           node tools/architecture/closure04_acceptance.mjs "$manifest" "$RUNNER_TEMP/closure04-isolation/closure02f-acceptance.json" "$RUNNER_TEMP/closure04-financial/closure03-acceptance.json" "$RUNNER_TEMP/closure04-final/closure04-acceptance.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: closure04-acceptance-${{ github.run_id }}
@@ -608,19 +617,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dea34-sqlite-${{ github.run_id }}
           path: ${{ runner.temp }}/dea34-sqlite
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dea34-mysql-${{ github.run_id }}
           path: ${{ runner.temp }}/dea34-mysql
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: backend-acceptance-${{ github.run_id }}-replay-and-api
           path: ${{ runner.temp }}/dea34-contention
@@ -630,7 +641,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node --test tools/architecture/dea34_acceptance.test.mjs
           node tools/architecture/dea34_acceptance.mjs "${{ runner.temp }}/dea34-sqlite/dea34-sqlite.json" "${{ runner.temp }}/dea34-mysql/dea34-mysql.json" "${{ runner.temp }}/dea34-contention/dea34-contention.json" "${{ runner.temp }}/dea34-final/dea34-acceptance.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: dea34-acceptance-${{ github.run_id }}
@@ -643,22 +654,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: closure02f-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure05-isolation
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: closure03-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure05-financial
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dea34-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure05-dea34
@@ -677,7 +689,7 @@ jobs:
           [[ "$DEA_TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
           if ! git cat-file -e "$DEA_TARGET_SHA^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$DEA_TARGET_SHA"; fi
           node tools/architecture/closure05_acceptance.mjs "$manifest" "${{ runner.temp }}/closure05-isolation/closure02f-acceptance.json" "${{ runner.temp }}/closure05-financial/closure03-acceptance.json" "${{ runner.temp }}/closure05-dea34/dea34-acceptance.json" "${{ runner.temp }}/closure05-final/closure05-acceptance.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: closure05-acceptance-${{ github.run_id }}
