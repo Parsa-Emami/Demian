@@ -1,0 +1,21 @@
+{
+  "phase": "DEA-31",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "tenant scoping",
+    "invoice integrity",
+    "bounded idempotent retry",
+    "mismatch quarantine",
+    "credential minimization",
+    "preserve on rollback"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "external sandbox",
+    "concurrency stress",
+    "independent review",
+    "predecessor acceptance"
+  ]
+}

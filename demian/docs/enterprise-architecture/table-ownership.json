@@ -518,6 +518,11 @@
       "scope": "tenant-owned",
       "source": "migration"
     },
+    "dea_payment_intents": {
+      "owner": "tenancy",
+      "scope": "tenant-owned",
+      "source": "migration"
+    },
     "dea_plan_feature_policies": {
       "owner": "tenancy",
       "scope": "platform-control",
