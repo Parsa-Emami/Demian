@@ -38,6 +38,10 @@ final readonly class DatabasePosImports
             $t=DB::table('dea_tenants')->where('id',$tenant)->where('state','active')->lockForUpdate()->first();
             $b=DB::table('dea_branches')->where(['tenant_id'=>$tenant,'id'=>$branch,'state'=>'active'])->lockForUpdate()->first();
             if (!$t || !$b || (int)$t->revision!==$c['tenant_revision'] || (int)$b->revision!==$c['branch_revision'] || DB::table('dea_legacy_migrations')->where('tenant_id',$tenant)->exists()) throw new ContextDenied();
+            $registered=DB::table('dea_pos_connections')->where('connection_id',$scope['connection_id'])->lockForUpdate()->first();
+            if ($registered) {
+                if ($registered->tenant_id!==$tenant || $registered->branch_id!==$branch || !hash_equals($registered->binding_digest,$binding)) throw new ContextDenied();
+            } else DB::table('dea_pos_connections')->insert($scope+['binding_digest'=>$binding,'created_at'=>TenantRows::stamp($now)]);
             $events=DB::table('dea_pos_events')->where($scope);
             $old=(clone $events)->where('event_ref',$eventRef)->first();
             if ($old) {
@@ -57,10 +61,14 @@ final readonly class DatabasePosImports
                 if (!$sale || $sale->binding_digest!==$binding || $sale->currency!==$event->currency || $event->occurredAt<$sale->sold_at) throw new ContextDenied();
                 $stream=(clone $events)->where('receipt_ref',$receiptRef)->orderBy('sequence')->limit(102)->get();
                 if ($stream->count()!==$event->sequence-1 || $stream->count()>100 || $stream->first()->kind!=='sale' || $stream->last()->occurred_at>$event->occurredAt) throw new ContextDenied();
-                $net=(int)$sale->gross_minor-(int)$sale->discount_minor;$adjusted=0;
+                $gross=(int)$sale->gross_minor;$discount=(int)$sale->discount_minor;
+                if ($gross<1 || $gross>1000000000000 || $discount<0 || $discount>$gross) throw new ContextDenied();
+                $net=$gross-$discount;$adjusted=0;
                 foreach ($stream as $i=>$row) {
                     if ((int)$row->sequence!==$i+1 || $row->binding_digest!==$binding || $row->kind==='cancel' || ($i>0 && $row->kind!=='refund')) throw new ContextDenied();
-                    $adjusted+=(int)$row->adjustment_minor;
+                    $amount=(int)$row->adjustment_minor;
+                    if (($i===0 && $amount!==0) || ($i>0 && ($amount<1 || $amount>$net-$adjusted)) || $row->occurred_at<$sale->sold_at || ($i>0 && $row->occurred_at<$stream[$i-1]->occurred_at)) throw new ContextDenied();
+                    $adjusted+=$amount;
                 }
                 if ($net<1 || $adjusted<0 || $adjusted>$net || $event->adjustmentMinor>$net-$adjusted || ($event->kind==='cancel' && ($adjusted!==0 || $event->adjustmentMinor!==$net))) throw new ContextDenied();
             }
