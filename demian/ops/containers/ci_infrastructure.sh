@@ -61,7 +61,7 @@ for path in /.env /.git/config /composer.json /storage/logs/laravel.log; do
 done
 "${compose[@]}" stop database
 code="$(curl -sS --max-time 30 -o "$DEMIAN_LAB_SECRETS/unready.json" -w '%{http_code}' "$base/api/v1/arcade/health")"
-[[ "$code" == 503 ]]
+[[ "$code" == 503 ]] || { echo "Database outage readiness returned HTTP $code (expected 503)" >&2; exit 1; }
 python3 -c 'import json,os,sys; assert json.load(open(sys.argv[1]))=={"status":"unavailable","release":os.environ["SOURCE_COMMIT"]}' "$DEMIAN_LAB_SECRETS/unready.json"
 curl -fsS --max-time 10 "$base/up" >/dev/null
 "${compose[@]}" up -d --wait --wait-timeout 180 database
