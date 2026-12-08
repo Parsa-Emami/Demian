@@ -1,0 +1,43 @@
+name: DEA-57 release acceptance
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Release trust regression and deterministic lockfile SBOM
+        run: |
+          set -euo pipefail
+          python3 demian/tools/architecture/test_release_trust.py
+          python3 demian/tools/architecture/release_trust.py sbom "$RUNNER_TEMP/dea57/sbom.cdx.json" "$GITHUB_SHA"
+          python3 demian/tools/architecture/release_trust.py sbom "$RUNNER_TEMP/dea57-replay.json" "$GITHUB_SHA"
+          cmp "$RUNNER_TEMP/dea57/sbom.cdx.json" "$RUNNER_TEMP/dea57-replay.json"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Audit locked dependency versions
+        working-directory: demian
+        run: |
+          set -euo pipefail
+          composer validate --no-check-publish
+          composer audit --locked --no-interaction
+          npm audit --package-lock-only --ignore-scripts --audit-level=high
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea57-sbom-${{ github.run_id }}-${{ github.job }}
+          path: ${{ runner.temp }}/dea57/
+          if-no-files-found: error
+          retention-days: 14
