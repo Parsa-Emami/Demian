@@ -39,23 +39,33 @@ try{
     };
     const cacheName=(tenant,id)=>'demian-offline-v2-'+encodeURIComponent(origin+'/'+tenant+'/')+'|'+id;
     const keys=()=>a.evaluate(()=>caches.keys());
+    // Use the existing scope-restricted status protocol to prove the actual
+    // controlling worker's release, rather than relying on event delivery.
+    const waitForRelease=async(page,id)=>{
+        await page.waitForFunction(async expected=>{
+            const controller=navigator.serviceWorker.controller;
+            if(!controller || controller.state!=='activated')return false;
+            const channel=new MessageChannel();
+            return await new Promise(resolve=>{
+                const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
+                const timer=setTimeout(()=>finish(false),1000);
+                channel.port1.onmessage=({data})=>finish(data?.type==='DONE' && data.release===expected);
+                controller.postMessage({type:'DEMIAN_PACK_STATUS'},[channel.port2]);
+            });
+        },id,{timeout:30000,polling:250});
+    };
     await install(a,'a');await install(b,'b');
     const guard=await context.newPage();
     await guard.goto(origin+'/a/');
     await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+    await Promise.all([waitForRelease(a,releases.a),waitForRelease(guard,releases.a),waitForRelease(b,releases.b)]);
     const a1=cacheName('a',releases.a),b1=cacheName('b',releases.b);
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
     const update=async id=>{
         await a.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         const previous=cacheName('a',releases.a);
-        // Observe the specific new controller, not just any activated worker.
-        const oldController=await a.evaluate(()=>navigator.serviceWorker.controller?.scriptURL);
-        assert.ok(oldController);
-        await Promise.all([a,guard].map(page=>page.evaluate(()=>{
-            window.dea61ControllerChanges=0;
-            navigator.serviceWorker.addEventListener('controllerchange',()=>window.dea61ControllerChanges++);
-        })));
+        await Promise.all([waitForRelease(a,releases.a),waitForRelease(guard,releases.a)]);
         assert.ok((await keys()).includes(previous));
         releases.a=id;
         await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
@@ -69,13 +79,13 @@ try{
         await guard.waitForFunction(async expected=>!(await caches.keys()).includes(expected),previous);
         await a.waitForFunction(async expected=>(await caches.keys()).includes(expected),cacheName('a',id));
         await a.waitForFunction(async expected=>(await caches.keys()).filter(k=>k.startsWith('demian-offline-v2-'+encodeURIComponent(location.origin+'/a/')+'|')).every(k=>k===expected),cacheName('a',id));
-        await a.waitForFunction(()=>window.dea61ControllerChanges>0 && navigator.serviceWorker.controller?.state==='activated');
-        await guard.waitForFunction(()=>window.dea61ControllerChanges>0 && navigator.serviceWorker.controller?.state==='activated');
+        await Promise.all([waitForRelease(a,id),waitForRelease(guard,id),waitForRelease(b,releases.b)]);
         // Exercise the new controller after activation and recheck both scopes.
         await Promise.all([a,guard].map(page=>page.evaluate(async()=>{await fetch('./icons/demian-192.png');})));
         assert.ok(!(await keys()).includes(previous),'obsolete scope cache recreated after controllerchange');
         assert.ok((await keys()).includes(cacheName('a',id)),'new release cache missing');
         assert.ok((await keys()).includes(b1),'foreign scope cache removed');
+        await Promise.all([waitForRelease(a,id),waitForRelease(guard,id),waitForRelease(b,releases.b)]);
     };
     await update('3333333333333333');
     assert.ok(!(await keys()).includes(a1));assert.ok((await keys()).includes(b1));
@@ -107,7 +117,9 @@ try{
         });
         await r.update();return changed;
     });
-    assert.equal(state,'redundant');assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));assert.ok(!(await keys()).includes(cacheName('a',releases.a)));
+    assert.equal(state,'redundant');
+    await Promise.all([waitForRelease(a,'1111111111111111'),waitForRelease(guard,'1111111111111111'),waitForRelease(b,releases.b)]);
+    assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));assert.ok(!(await keys()).includes(cacheName('a',releases.a)));
     await context.close();
     console.log('Tenant PWA scope/update/offline/rollback/tamper checks passed (Chromium mobile emulation).');
 }finally{
