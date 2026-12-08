@@ -1,0 +1,24 @@
+{
+  "phase": "DEA-32",
+  "baseline": "e41d9319c57984bb0d97871c52f7f93387f039e4",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "rawSignatureVerification": true,
+    "timestampWindowSeconds": 300,
+    "keyRotation": true,
+    "eventDeduplication": true,
+    "outboxAtomic": true,
+    "tenantBinding": true,
+    "staleSequenceHandling": true,
+    "externalProviderConfigured": false,
+    "liveFinancialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

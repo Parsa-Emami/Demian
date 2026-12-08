@@ -1,3 +1,3 @@
 <?php
-// No environment switch, API credentials or live provider binding in DEA-31.
-return ['fixture_enabled'=>false];
+// No environment switch, API credentials or live provider binding.
+return ['fixture_enabled'=>false,'webhook_fixture_enabled'=>false];

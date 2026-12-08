@@ -142,4 +142,20 @@ final readonly class DatabasePaymentIntents
             return $record?$this->view($this->checked($record)):null;
         },3);
     }
+
+    /** Internal webhook correlation. Never returns raw credentials, never mutates the intent. */
+    public function webhookCorrelation(Scope $platform,TenantId $tenant,PaymentRequest $request,string $referenceDigest,string $status): array
+    {
+        $platform->requirePlatform();$this->gate();
+        return DB::transaction(function() use ($tenant,$request,$referenceDigest,$status): array {
+            $this->lock($tenant);
+            $record=$this->query($tenant)->where('provider_key',$request->key)->first();
+            if (!$record) throw new ContextDenied();
+            $row=$this->checked($record);
+            if ($row['provider']!=='sandbox' || $row['amount_minor']!==$request->amountMinor || $row['currency']!==$request->currency ||
+                $row['state']==='quarantined' || !$this->termsMatch($row,$this->invoice($tenant,$row['invoice_id'])) ||
+                ($row['reference_digest']!==null && (!hash_equals($row['reference_digest'],$referenceDigest)||$row['state']!==$status))) throw new ContextDenied();
+            return ['intent_id'=>$row['id'],'invoice_id'=>$row['invoice_id']];
+        },3);
+    }
 }

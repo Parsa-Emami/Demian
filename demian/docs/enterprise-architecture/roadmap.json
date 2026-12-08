@@ -392,7 +392,7 @@
       ],
       "deliverable": "Verify raw payload signature, timestamp and event identity; outbox deduplication",
       "acceptance": "Forged, replayed, delayed and out-of-order events",
-      "status": "PLANNED",
+      "status": "IMPLEMENTED_PENDING_CI_REVIEW",
       "rollback": "Keep feature disabled; revert compatible code only; preserve committed data; use phase-specific forward repair or verified restore when required.",
       "evidence": "evidence/DEA-32.json"
     },
