@@ -40,7 +40,7 @@ mkdir -p "$lab/release" "$lab/shared/storage/framework/cache/data" \
     "$lab/shared/storage/framework/sessions" "$lab/shared/storage/framework/views" "$lab/shared/storage/logs"
 tar -tzf "$archive" > "$lab/entries"
 tar -tvzf "$archive" > "$lab/types"
-for required in ops/cpanel/cron.sh ops/cpanel/rollback.sh \
+for required in ops/cpanel/migration_history_guard.php ops/cpanel/cron.sh ops/cpanel/rollback.sh \
     ops/cpanel/restore_drill.sh ops/cpanel/install_webroot_bridge.php; do
     grep -Fx "$required" "$lab/entries" >/dev/null || {
         echo "Incomplete deploy/rollback/restore contract in archive" >&2; exit 1
