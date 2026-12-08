@@ -123,6 +123,7 @@ jobs:
         run: |
           vendor/bin/phpunit --log-junit "$RUNNER_TEMP/closure03-junit.xml"
           php tools/architecture/closure03_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/closure03-report/closure03-${{ matrix.database }}.json"
+          php tools/architecture/dea34_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/dea34-report/dea34-${{ matrix.database }}.json"
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -138,6 +139,11 @@ jobs:
         with:
           name: closure03-${{ matrix.database }}-${{ github.run_id }}
           path: ${{ runner.temp }}/closure03-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dea34-${{ matrix.database }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-report/
           if-no-files-found: error
       - name: DEA-18–24 tenant dashboard and lifecycle Chromium fixtures
         if: matrix.database == 'sqlite'
@@ -326,6 +332,20 @@ jobs:
       - name: DEA-30 independent process MySQL contention gate
         if: matrix.database == 'mysql'
         run: bash ops/enterprise/ci_dea30_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-34 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea34_contention.sh
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -532,4 +552,39 @@ jobs:
         with:
           name: closure04-acceptance-${{ github.run_id }}
           path: ${{ runner.temp }}/closure04-final/
+          if-no-files-found: warn
+
+  financial-acceptance-evidence:
+    name: DEA-34 same-source financial acceptance laboratory evidence
+    needs: [integration-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: dea34-sqlite-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-sqlite
+      - uses: actions/download-artifact@v4
+        with:
+          name: dea34-mysql-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-mysql
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-acceptance-${{ github.run_id }}-replay-and-api
+          path: ${{ runner.temp }}/dea34-contention
+      - name: Validate exact-source financial laboratory evidence
+        working-directory: demian
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test tools/architecture/dea34_acceptance.test.mjs
+          node tools/architecture/dea34_acceptance.mjs "${{ runner.temp }}/dea34-sqlite/dea34-sqlite.json" "${{ runner.temp }}/dea34-mysql/dea34-mysql.json" "${{ runner.temp }}/dea34-contention/dea34-contention.json" "${{ runner.temp }}/dea34-final/dea34-acceptance.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dea34-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-final/
           if-no-files-found: warn

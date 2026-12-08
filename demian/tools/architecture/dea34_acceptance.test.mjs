@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assess} from './dea34_acceptance.mjs';
+const sha='a'.repeat(40);
+const report=backend=>({schema:1,phase:'DEA-34',sourceSha:sha,backend,status:'passed',tests:2,assertions:30,suiteTests:616,productionAuthorized:false,independentReview:false,externalProviderVerified:false});
+const race=()=>({schema:1,phase:'DEA-34',sourceSha:sha,status:'passed',paymentDuplicate:['accepted','accepted'],paymentCompeting:['denied','accepted'],webhookDuplicates:[false,true],lifecycleCompeting:['accepted','denied'],intents:2,webhooks:1,outbox:1,lifecycleCommands:1,productionAuthorized:false});
+const reports=()=>({sqlite:report('sqlite'),mysql:report('mysql')});
+test('same-source successful evidence never grants external acceptance',()=>{const v=assess(sha,reports(),race());assert.equal(v.labPassed,true);assert.equal(v.phaseAccepted,false);assert.equal(v.productionAuthorized,false);});
+test('reject stale, incomplete, foreign backend and forged acceptance',()=>{for(const patch of [{sourceSha:'b'.repeat(40)},{tests:1},{backend:'mysql'},{productionAuthorized:true},{suiteTests:1}]){const r=reports();Object.assign(r.sqlite,patch);assert.equal(assess(sha,r,race()).labPassed,false);}assert.equal(assess(sha,{sqlite:report('sqlite')},race()).labPassed,false);});
+test('reject absent contention, double winner and duplicate outbox',()=>{assert.equal(assess(sha,reports(),null).labPassed,false);for(const patch of [{paymentCompeting:['accepted','accepted']},{webhookDuplicates:[false,false]},{outbox:2},{sourceSha:'b'.repeat(40)}])assert.equal(assess(sha,reports(),{...race(),...patch}).labPassed,false);});

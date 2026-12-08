@@ -11,7 +11,9 @@
     "webhookOutboxCorrelation": true,
     "subscriptionProjectionCheck": true,
     "externalProviderVerified": false,
-    "liveFinancialEffects": false
+    "liveFinancialEffects": false,
+    "independentProcessContentionGate": true,
+    "sameSourceEvidenceGate": true
   },
   "tests": {
     "repositoryCI": "pending",
