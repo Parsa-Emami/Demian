@@ -5,6 +5,11 @@ cd "$(dirname "$0")/../.."
 [[ "${GITHUB_ACTIONS:-}" == true || "${DEMIAN_ALLOW_LOCAL_LAB:-}" == yes ]] || { echo "Explicit disposable lab acknowledgement required"; exit 1; }
 [[ -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]] || { echo "Remote Docker context rejected"; exit 1; }
 [[ "$(docker context show)" == default ]] || { echo "Default local context required"; exit 1; }
+case "${DEMIAN_LAB_RUNTIME:-debian}" in
+    debian) export DEMIAN_LAB_DOCKERFILE=ops/containers/Dockerfile;;
+    alpine) export DEMIAN_LAB_DOCKERFILE=ops/containers/Dockerfile.alpine;;
+    *) echo "Unsupported disposable runtime" >&2; exit 1;;
+esac
 export SOURCE_COMMIT="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || exit 1
 [[ "$(git rev-parse HEAD)" == "$SOURCE_COMMIT" ]] || { echo "Source mismatch"; exit 1; }

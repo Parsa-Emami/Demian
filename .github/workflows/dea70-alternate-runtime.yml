@@ -1,0 +1,55 @@
+name: DEA-70 alternate runtime evaluation (no promotion)
+on:
+  pull_request:
+    paths:
+      - 'demian/**'
+      - '.github/workflows/dea70-alternate-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  alternate:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run existing complete disposable infrastructure acceptance on alternate image
+        env:
+          DEMIAN_LAB_RUNTIME: alpine
+        run: bash demian/ops/containers/ci_infrastructure.sh
+      - name: Tag the exact image that passed the infrastructure lab
+        run: |
+          set -euo pipefail
+          docker tag "demian-backend-lab:$GITHUB_SHA" demian-alternate:scan
+          test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' demian-alternate:scan)" = "$GITHUB_SHA"
+      - name: Verify upstream scanner download and scan local image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=0.77.0
+          asset="trivy_${version}_Linux-64bit.tar.gz"
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          digest="$(gh api "repos/aquasecurity/trivy/releases/tags/v$version" --jq ".assets[] | select(.name == \"$asset\") | .digest")"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          curl -fsSL --retry 2 "https://github.com/aquasecurity/trivy/releases/download/v$version/$asset" -o "$work/$asset"
+          printf '%s  %s\n' "${digest#sha256:}" "$work/$asset" | sha256sum -c -
+          tar -xzf "$work/$asset" -C "$work" trivy
+          docker save demian-alternate:scan -o "$work/image.tar"
+          mkdir -p "$RUNNER_TEMP/dea70-alternate-image"
+          # Preserve the complete scanner result even when the vulnerability gate fails.
+          "$work/trivy" image --input "$work/image.tar" --scanners vuln --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/dea70-alternate-image/trivy.json" --exit-code 0 --no-progress
+          python3 demian/tools/architecture/image_vulnerability_gate.py --report "$RUNNER_TEMP/dea70-alternate-image/trivy.json" --source "$GITHUB_SHA" --output "$RUNNER_TEMP/dea70-alternate-image/summary.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dea70-alternate-image-security-${{ github.sha }}
+          path: ${{ runner.temp }}/dea70-alternate-image/
+          if-no-files-found: error
+          retention-days: 30
