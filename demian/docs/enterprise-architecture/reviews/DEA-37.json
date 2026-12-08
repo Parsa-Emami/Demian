@@ -1,0 +1,19 @@
+{
+  "phase": "DEA-37",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "host validation",
+    "challenge freshness",
+    "trusted DNS/TLS observations",
+    "unique reservation",
+    "revocation",
+    "deployment isolation"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "real DNS and TLS",
+    "independent security and production routing"
+  ]
+}

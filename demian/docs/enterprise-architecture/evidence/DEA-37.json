@@ -1,0 +1,21 @@
+{
+  "phase": "DEA-37",
+  "baseline": "e0b170d955768a2554a3370c7dff29da970f9d3f",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "randomDnsChallenge": true,
+    "tlsApprovalBinding": true,
+    "globalReservation": true,
+    "authoritativeMappingRevoked": true,
+    "expiryAndRevisionFencing": true,
+    "appendOnlyHistory": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}
