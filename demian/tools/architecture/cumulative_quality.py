@@ -20,6 +20,7 @@ REQUIRED = {
     ".github/workflows/dea67-commercial-launch.yml",
     ".github/workflows/dea68-stabilization.yml",
     ".github/workflows/dea69-release-audit.yml",
+    ".github/workflows/dea69-closure.yml",
     ".github/workflows/pr06-cpanel-release-acceptance.yml",
 }
 

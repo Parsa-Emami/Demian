@@ -32,7 +32,14 @@ jobs:
         working-directory: demian
         run: node --test tests/js/architecture/ReleaseCacheRace.test.js tests/js/architecture/TenantPwa.test.js tests/js/architecture/NativePwaLogout.test.js
       - name: Actual browser scope, activation, rollback and offline checks
+        id: browser
         working-directory: demian
         run: |
           npx playwright install chromium --with-deps
           node tools/check_tenant_pwa_scopes.mjs
+      - name: Diagnose cache lifecycle without bypassing browser failure
+        if: failure() && steps.browser.conclusion == 'failure'
+        working-directory: demian
+        env:
+          DEMIAN_PWA_CACHE_TRACE: '1'
+        run: node tools/check_tenant_pwa_scopes.mjs
