@@ -321,7 +321,8 @@
       "treatment": "mitigate",
       "controls": [
         "GOV-01",
-        "GOV-07"
+        "GOV-07",
+        "GOV-10"
       ],
       "exit_criteria": "Main cumulative acceptance and on-call drill",
       "status": "open",
