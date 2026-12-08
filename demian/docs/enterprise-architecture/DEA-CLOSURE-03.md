@@ -3,7 +3,7 @@
 Status: stacked implementation candidate; laboratory CI and operational acceptance are separate. Owner requested continued development without blocking on minor outstanding issues. No weakened assertions, independent approval or production release.
 
 ## Prior evidence observed 2026-12-07
-PRs 188–207: latest observed PR workflow runs completed successfully (DEA-01–30 and CLOSURE-01/02 through 02E). All remain unmerged. PR 208 originally failed at PHPUnit class loading: test helper session() collided with Laravel TestCase. Renamed to nativePlayerSession; head 333b0b98297f22fd504d5efeeb075e1702b5557b, run 47871751334: SQLite, MySQL and PHP 8.4 jobs passed, final same-source evidence job in progress at recording. Recheck exact head before accepting.
+PRs 188–207: latest observed PR workflow runs completed successfully (DEA-01–30 and CLOSURE-01/02 through 02E). All remain unmerged. PR 208 originally failed at PHPUnit class loading: test helper session() collided with Laravel TestCase. Renamed to nativePlayerSession; head 333b0b98297f22fd504d5efeeb075e1702b5557b, run 47871751334: SQLite, MySQL and PHP 8.4 jobs passed, final same-source evidence job also passed on recheck (2026-12-08). All four jobs passed; PR 208 is still draft and unmerged.
 
 ## Scope
 - Internal, default-off, testing-only OperationalCertification service. Authenticated organization owner only, verified host and active tenant/revision, transaction-scoped reads. No public API, live credentials, repairs, migrations or payments.
@@ -31,3 +31,8 @@ PRs 188–207: latest observed PR workflow runs completed successfully (DEA-01�
 5. CLOSURE-04 is main integration and final verification, not production activation. No live onboarding or commercial release follows merely from this candidate.
 
 Independent review, legal approval, physical tests and operational evidence are still open. No merge or deployment occurred.
+
+## Follow-up financial completeness hardening (2026-12-08)
+- Baseline PR 209 head e9c17e9dc5549798e914d14d547ca59b68fa83ec, run 47873330990: all five jobs passed. SQLite: 603 tests / 15556 assertions; MySQL: 603 tests / 15555 assertions; zero skipped in each and 13 certification assertions in each. This is historical evidence only, not evidence for subsequent changes.
+- Reconcile total tenant populations against the individually checked usage events, ledger and invoice lines, native sealed competitions, winners, coupons and receipts. Native claims are joined on both tenant and competition identifiers; the state is read from the competition, not the claim. Reject incomplete coverage and counts above the fixture limit. Report financial_items_closed separately from structural reconciliation. Pending events, unlinked journals and uncredited reversals never imply financial closure.
+- Regression assertions cover counts, pending correction state, complete closure after credit and denial when competition state disagrees with its seal. New CI required; no independent or operational acceptance claimed.
