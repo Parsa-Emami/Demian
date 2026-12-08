@@ -31,7 +31,7 @@ $app=require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 if (DB::connection()->getDatabaseName()!==$db) exit(2);
 function check(bool $condition): void {if (!$condition) throw new RuntimeException('Recovery invariant failed.');}
-function key(string $name): string {
+function recoveryKey(string $name): string {
     $key=getenv($name);
     check(is_string($key)&&preg_match('/\A[a-f0-9]{64}\z/D',$key)===1);
     return $key;
@@ -41,7 +41,7 @@ function inventory(): array {
     $tables=array_keys($registered);sort($tables,SORT_STRING);
     $actual=DB::select("SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME");
     $names=array_column($actual,'name');sort($names,SORT_STRING);check($tables===$names);
-    $key=hex2bin(key('DEA55_INVENTORY_KEY'));$result=[];
+    $key=hex2bin(recoveryKey('DEA55_INVENTORY_KEY'));$result=[];
     foreach ($tables as $table) {
         check(preg_match('/\A[a-z0-9_]+\z/D',$table)===1);
         $columns=DB::select('SELECT COLUMN_NAME AS name,COLUMN_TYPE AS type,IS_NULLABLE AS nullable,COLUMN_DEFAULT AS default_value,EXTRA AS extra,COLLATION_NAME AS collation_name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? ORDER BY ORDINAL_POSITION',[$table]);
@@ -67,7 +67,7 @@ function finance($p,string $owner,string $code,string $currency): void {
     app(DatabaseInvoices::class)->finalize($platform,$tenant,(string)Str::uuid(),1,[$journal]);
 }
 $clock=N::enable();F::enable();
-config(['dea-privacy.fixture_enabled'=>true,'dea-audit-integrity.fixture_enabled'=>true,'dea-audit-integrity.fixture_key'=>key('DEA55_AUDIT_KEY'),'dea-analytics-events.fixture_enabled'=>true,'dea-analytics-events.fixture_key'=>key('DEA55_ANALYTICS_KEY'),'dea-operational-certification.fixture_enabled'=>true]);
+config(['dea-privacy.fixture_enabled'=>true,'dea-audit-integrity.fixture_enabled'=>true,'dea-audit-integrity.fixture_key'=>recoveryKey('DEA55_AUDIT_KEY'),'dea-analytics-events.fixture_enabled'=>true,'dea-analytics-events.fixture_key'=>recoveryKey('DEA55_ANALYTICS_KEY'),'dea-operational-certification.fixture_enabled'=>true]);
 function billing(): void {
     config(['demian-subscriptions.fixture_enabled'=>true,'demian-subscriptions.plans_fixture_enabled'=>true,'demian-subscriptions.entitlements_fixture_enabled'=>true,'demian-subscriptions.metering_fixture_enabled'=>true,'demian-subscriptions.ledger_fixture_enabled'=>true,'demian-subscriptions.invoice_fixture_enabled'=>true]);
 }
