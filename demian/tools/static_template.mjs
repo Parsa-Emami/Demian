@@ -1,4 +1,6 @@
-export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi = '', publicOrigin = '' }) {
+import { validateBrand } from '../resources/js/ui/TenantBranding.js';
+
+export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi = '', publicOrigin = '', brandProfile = null }) {
     const css = new Set(entry.css ?? []);
     const staticModules = new Set();
     const seen = new Set();
@@ -38,6 +40,13 @@ export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi
         .replace(/\{\{\s*url\('\/api\/v1\/arcade'\)\s*\}\}/g, arcadeApi);
     if (/@[a-zA-Z_]|\{\{/.test(html)) throw new Error('Unsupported template directive in static export.');
     let result = html.replace(/\u0000DEMIAN_LITERAL_(\d+)\u0000/g, (_, index) => literals[Number(index)]);
+    if (brandProfile !== null) {
+        const raw=JSON.stringify(validateBrand(brandProfile));
+        const escaped=raw.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        const slot='<meta name="demian-brand-profile" content="">';
+        if (!result.includes(slot)) throw Error('Missing static brand slot.');
+        result=result.replace(slot,()=>'<meta name="demian-brand-profile" content="'+escaped+'">');
+    }
     if (publicOrigin) {
         const home = publicOrigin + '/';
         result = result.replace('</head>',

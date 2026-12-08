@@ -1,0 +1,13 @@
+# Deployment portability policy — DEA-35 onward
+
+All subsequent phases must preserve the existing default static build and distinguish presentation from trusted server authority. Do not require a new server dependency for practice play. Any exception needs an ADR, capability gate, tests and rollback evidence.
+
+| Profile | Runtime | Supported scope | Prohibited claims |
+|---|---|---|---|
+| Static / GitHub Pages | Static HTML, JS, CSS and relative bundled assets | Offline/practice games; public, repository-tracked single brand per artifact; no server calls for branding | No DB, trusted tenant isolation, secrets, billing, ranked authority or private customer records |
+| Shared hosting / cPanel | Static bundle and optional existing PHP/Laravel + MySQL deployment | Server-authenticated features only after existing provisioning and security gates | No assumption of persistent worker, Redis, Docker, SSH or process supervisor |
+| Dedicated server / VPS | Same code and schema, optional external infrastructure adapters | Workers, cache, observability, scheduling and scaling after explicit configuration and tests | No mandatory microservices, Kubernetes, or production claims without measured evidence |
+
+Brand static config: config/static-brand-profile.json (null by default). A reviewed, committed public token object produces a single artifact; no per-request tenancy on Pages, no runtime fetch, localStorage or cross-origin branding assets. Build via existing npm run build:static; relative asset paths support subpath and root deployment. The same optional DOM adapter can render explicit validated public data in a hosted view; current tenant database commands/controller are testing-only and not wired to the live lobby. A hosted rollout must resolve a verified host and supply only its approved public tokens, with no shared private cache. DEA-36 adds vetted tenant media; DEA-37 host activation; DEA-41 PWA isolation. Do not put tenant credentials or private data into public profiles or exports.
+
+Acceptance policy: preserve default behavior; validate static output and browser adapter; run existing backend SQLite/MySQL and PHP 8.4 gates; keep server-only capabilities fail closed; document hosting prerequisites and optional adapters in subsequent phase reviews. This policy is a design baseline, not certification that all earlier phases already deploy successfully on every hosting type.

@@ -8,6 +8,7 @@
     >
     <meta name="theme-color" content="#111b19">
     <meta name="demian-static-release" content="false">
+    <meta name="demian-brand-profile" content="">
     <meta name="demian-ops-client" content="off">
     <!-- Server response headers, not HTML meta tags, control production caching. -->
     {{-- <meta name="screen-orientation" content="landscape">
@@ -447,6 +448,11 @@
                                 تنظیمات
                             </button>
                         </header>
+                        <div data-demian-brand hidden>
+                            <img data-brand-logo alt="" width="48" height="48" hidden>
+                            <span data-brand-name></span>
+                            <span class="brand__caption">Demian</span>
+                        </div>
                         <div class="lobby__hero">
                             <img class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
                             <div class="lobby__intro">

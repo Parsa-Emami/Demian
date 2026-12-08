@@ -9,7 +9,11 @@
     "sharedAssetAllowlist": true,
     "tenantRevisionHistory": true,
     "appendOnlyRollback": true,
-    "productionEnabled": false
+    "productionEnabled": false,
+    "staticProfileOptIn": true,
+    "sharedFrontendValidator": true,
+    "noRuntimeBrandFetch": true,
+    "deploymentProfilesDocumented": true
   },
   "tests": {
     "repositoryCI": "pending",
