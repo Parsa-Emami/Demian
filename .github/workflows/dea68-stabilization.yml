@@ -1,0 +1,75 @@
+name: DEA-68 documentation and stabilization acceptance
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  contract:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Validate official documentation and regression contracts
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 demian/tools/architecture/test_operational_readiness.py
+          python3 demian/tools/architecture/test_pilot_readiness.py
+          python3 demian/tools/architecture/test_release_certification.py
+          python3 demian/tools/architecture/test_commercial_launch.py
+          python3 demian/tools/architecture/test_stabilization.py
+          python3 demian/tools/architecture/test_cumulative_quality.py
+          python3 demian/tools/architecture/stabilization.py --output "$RUNNER_TEMP/dea68/stabilization.json"
+          python3 -c 'import json,os,sys; d=json.load(open(sys.argv[1])); assert d["source_commit"]==os.environ["GITHUB_SHA"] and d["source_tree_clean"] and d["inventory_valid"] and d["release_blocked"] and not d["production_authorized"]' "$RUNNER_TEMP/dea68/stabilization.json"
+          cd demian
+          node tools/architecture/dependency_governance.mjs
+          node --test tests/js/architecture/DependencyGovernance.test.js tests/js/architecture/FitnessPolicy.test.js
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea68-stabilization-${{ github.sha }}
+          path: ${{ runner.temp }}/dea68/stabilization.json
+          if-no-files-found: error
+          retention-days: 30
+  clean-install:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, openssl, dom, xml, gd, pdo_sqlite, sqlite3, intl, zip
+          coverage: none
+      - name: Clean checkout dependency and runtime rehearsal (no deployment)
+        working-directory: demian
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          composer validate --no-check-publish
+          composer audit --locked --no-interaction
+          composer install --prefer-dist --no-interaction --no-plugins
+          composer check-platform-reqs
+          npm ci --ignore-scripts
+          npm audit --package-lock-only --audit-level=low
+          vendor/bin/phpunit tests/Feature/EnterpriseQualityContractTest.php
+          vendor/bin/phpunit tests/Feature/EnterpriseSecurityBoundaryTest.php
+          npm run build
