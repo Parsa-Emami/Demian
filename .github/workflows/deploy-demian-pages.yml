@@ -15,7 +15,10 @@ concurrency:
 jobs:
   backend:
     uses: ./.github/workflows/arcade-backend.yml
+  release-acceptance:
+    uses: ./.github/workflows/dea57-release-acceptance.yml
   build:
+    needs: release-acceptance
     env:
       VITE_DEMIAN_COMBAT_PREVIEW: ${{ (github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true') && '1' || '0' }}
     runs-on: ubuntu-24.04
