@@ -72,7 +72,7 @@ self.addEventListener('notificationclick', event => {
 
 async function isReady(cacheName, key) {
     if (!(await caches.has(cacheName))) return false;
-    return Boolean(await (await caches.open(cacheName)).match(marker(key)));
+    return Boolean(await caches.match(marker(key), { cacheName }));
 }
 async function installedGames(manifest) {
     const coreReady = await isReady(CORE_CACHE, 'core');
@@ -82,15 +82,15 @@ async function installedGames(manifest) {
     }
     return { release: RELEASE_ID, coreReady, games };
 }
-async function readManifest() {
-    const cache = await caches.open(CACHE_NAME);
-    let response = await cache.match(manifestURL);
+async function readManifest({ installing = false } = {}) {
+    // Read-only lookups must never recreate an obsolete cache after another worker activates.
+    let response = await caches.match(manifestURL, { cacheName: CACHE_NAME });
     if (!response) {
         response = await fetch(manifestURL, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!response.ok) throw new Error('Offline pack manifest is unavailable.');
         const candidate = response.clone();
         await validatePackManifest(candidate);
-        await cache.put(manifestURL, response.clone());
+        if (installing) await (await caches.open(CACHE_NAME)).put(manifestURL, response.clone());
     }
     return validatePackManifest(response);
 }
@@ -225,7 +225,7 @@ async function removeGame(id) {
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
         try {
-            await readManifest();
+            await readManifest({ installing: true });
             const cache = await caches.open(CACHE_NAME);
             await cache.addAll([offlineURL, ...iconURLs, ...legalURLs].map(url => new Request(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' })));
         } catch (error) { await caches.delete(CACHE_NAME); throw error; }
@@ -275,13 +275,13 @@ async function fromOfflineCaches(url) {
     const resourcePath = url.pathname.slice(scope.pathname.length);
     const coreAllowed = manifest.core.some(row => row.path === resourcePath);
     if (coreAllowed) {
-        const result = await (await caches.open(CORE_CACHE)).match(url.href, { ignoreSearch: true });
+        const result = await caches.match(url.href, { cacheName: CORE_CACHE, ignoreSearch: true });
         if (result) return result;
     }
     for (const game of manifest.games) {
         if (!game.files.some(row => row.path === resourcePath)) continue;
         if (!await isReady(gameCache(game.id), game.id)) continue;
-        const result = await (await caches.open(gameCache(game.id))).match(url.href, { ignoreSearch: true });
+        const result = await caches.match(url.href, { cacheName: gameCache(game.id), ignoreSearch: true });
         if (result) return result;
     }
     return null;
@@ -310,23 +310,21 @@ self.addEventListener('fetch', event => {
                 const network = await fetch(new Request(request, { cache: 'no-store' }));
                 return network;
             } catch {
-                const cache = await caches.open(CACHE_NAME);
                 const legalPath = url.pathname.slice(scope.pathname.length);
                 const legalIndex = ['privacy/', 'terms/', 'competition-rules/'].includes(legalPath)
                     ? new URL(legalPath + 'index.html', scope).href : null;
-                return (legalIndex ? await cache.match(legalIndex) : null) ||
-                    await cache.match(request) ||
+                return (legalIndex ? await caches.match(legalIndex, { cacheName: CACHE_NAME }) : null) ||
+                    await caches.match(request, { cacheName: CACHE_NAME }) ||
                     ([scope.pathname, new URL(indexURL).pathname].includes(url.pathname)
                         ? await fromOfflineCaches(new URL(indexURL)) : null) ||
-                    await (await caches.open(CACHE_NAME)).match(offlineURL) || Response.error();
+                    await caches.match(offlineURL, { cacheName: CACHE_NAME }) || Response.error();
             }
         })());
         return;
     }
     if (iconURLs.includes(url.href)) {
         event.respondWith((async () => {
-            const cache = await caches.open(CACHE_NAME);
-            return await cache.match(request) || fetch(request);
+            return await caches.match(request, { cacheName: CACHE_NAME }) || fetch(request);
         })());
         return;
     }
