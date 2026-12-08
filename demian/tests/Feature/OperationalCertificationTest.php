@@ -71,15 +71,33 @@ final class OperationalCertificationTest extends TestCase
         self::assertSame('1000',$report['rewards_by_currency']['IRR']['redeemed_minor']);
         self::assertSame(['JPY'],array_keys($cert->inspect($b->host->value,$ob)['usage_by_currency']));
         self::assertFalse($report['production_authorized']);
+        self::assertTrue($report['financial_items_closed']);
+        self::assertSame(1,$report['coverage']['usage_events']);
+        self::assertSame(2,$report['coverage']['ledger_lines']);
+        self::assertSame(1,$report['coverage']['invoice_lines']);
+        self::assertSame(1,$report['coverage']['sealed_calendars']);
+        self::assertSame(1,$report['coverage']['receipts']);
+        self::assertSame($report['coverage']['winners'],$report['coverage']['coupons']);
         self::assertSame($report,$cert->inspect($a->host->value,$oa));
         $platform=Scope::platform();$tenant=$a->tenantId;
         app(DatabaseBillingLedger::class)->reverse($platform,$tenant,(string)Str::uuid(),$j);
-        self::assertSame(1,$cert->inspect($a->host->value,$oa)['open_items']['uncredited_reversals']);
+        $pending=$cert->inspect($a->host->value,$oa);
+        self::assertSame(1,$pending['open_items']['uncredited_reversals']);
+        self::assertFalse($pending['financial_items_closed']);
         app(DatabaseInvoices::class)->credit($platform,$tenant,(string)Str::uuid(),$doc);
         $report=$cert->inspect($a->host->value,$oa);
         self::assertSame('0',$report['usage_by_currency']['EUR']['net_minor']);
         self::assertSame('6',$report['invoices_by_currency']['EUR']['credited_total_minor']);
         self::assertSame(['unposted_usage_events'=>0,'unlinked_journals'=>0,'uncredited_reversals'=>0],$report['open_items']);
+        self::assertTrue($report['financial_items_closed']);
+        self::assertSame(4,$report['coverage']['ledger_lines']);
+        self::assertSame(2,$report['coverage']['invoice_lines']);
+        // A sealed calendar must be covered by exactly one validated settlement.
+        // Temporarily change its state; the certification must not silently accept it.
+        DB::table('dea_native_calendars')->where('tenant_id',$tenant->value)->where('id',$data['calendar'])->update(['state'=>'open']);
+        $this->rejectCertification(fn()=>$cert->inspect($a->host->value,$oa));
+        DB::table('dea_native_calendars')->where('tenant_id',$tenant->value)->where('id',$data['calendar'])->update(['state'=>'sealed']);
+        self::assertTrue($cert->inspect($a->host->value,$oa)['financial_items_closed']);
         DB::table('dea_invoice_sequences')->where('tenant_id',$tenant->value)->update(['last_number'=>9]);
         $this->rejectCertification(fn()=>$cert->inspect($a->host->value,$oa));
         DB::table('dea_invoice_sequences')->where('tenant_id',$tenant->value)->update(['last_number'=>2]);
