@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "phase": "DEA-CLOSURE-04",
+  "status": "INTEGRATION_CANDIDATE_COMMITTED_FINAL_CI_PENDING",
+  "mainUnchanged": true,
+  "mainTargetPr": 210,
+  "sourceBaseline": {
+    "pr": 209,
+    "sha": "692c38828c40a6d8453bfdddfa9531e0001f4bb1",
+    "run": 47985615092,
+    "jobsPassed": 5,
+    "sqlite": {
+      "tests": 603,
+      "assertions": 15568,
+      "certificationAssertions": 25,
+      "skipped": 0
+    },
+    "mysql": {
+      "tests": 603,
+      "assertions": 15567,
+      "certificationAssertions": 25,
+      "skipped": 0
+    }
+  },
+  "historyReconciliation": {
+    "observedAtSha": "4bda11edb4945ec3f66efe54b5367a8e408c1c6e",
+    "mainAhead": 524,
+    "mainBehind": 0,
+    "alreadyAncestorCount": 13,
+    "reconciled": [
+      {
+        "pr": 197,
+        "commit": "bc73215db58f3f88ff1356ca7c17c2e40488ca32",
+        "matchedBlobs": 2,
+        "observedBehind": 0
+      },
+      {
+        "pr": 198,
+        "commit": "c6745f10dc86f4bd365a3cf3cda56892c5329df7",
+        "matchedBlobs": 5,
+        "observedBehind": 0
+      },
+      {
+        "pr": 199,
+        "commit": "b56595f3b2559b62e1d1b9554461fae6e3109885",
+        "matchedBlobs": 7,
+        "observedBehind": 0
+      },
+      {
+        "pr": 200,
+        "commit": "408ddaba2ece229531b688ad17958ecde8212b3a",
+        "matchedBlobs": 7,
+        "observedBehind": 0
+      },
+      {
+        "pr": 201,
+        "commit": "83314dd8ad2708c53445444c07f5944df1bc73cb",
+        "matchedBlobs": 8,
+        "observedBehind": 0
+      },
+      {
+        "pr": 203,
+        "commit": "07bac5a44c53da6373b380d3679883716d663ff5",
+        "matchedBlobs": 1,
+        "observedBehind": 0
+      },
+      {
+        "pr": 206,
+        "commit": "0758f9bc0778f4596aafaa9c59ff13e42ebd6017",
+        "matchedBlobs": 4,
+        "observedBehind": 0
+      },
+      {
+        "pr": 207,
+        "commit": "9ed17dafcaac321f383fe621fa65267b4afa5d53",
+        "matchedBlobs": 4,
+        "observedBehind": 0
+      },
+      {
+        "pr": 188,
+        "commit": "4bda11edb4945ec3f66efe54b5367a8e408c1c6e",
+        "matchedBlobs": 8,
+        "reviewedEvolvedPaths": [
+          ".github/workflows/arcade-backend.yml",
+          "demian/bootstrap/app.php",
+          "demian/docs/enterprise-architecture/tenant-isolation-acceptance.json"
+        ],
+        "observedBehind": 0
+      }
+    ]
+  },
+  "finalCi": "pending",
+  "phaseAccepted": false,
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "paymentIntegrationAuthorized": false,
+  "open": [
+    "main-target CI and merge approval",
+    "actual post-merge main CI",
+    "full native visual game runtime",
+    "physical mobile/PWA",
+    "independent security/finance review",
+    "live migration and recovery"
+  ]
+}

@@ -12,7 +12,7 @@ export function assessLaboratory(sha,isolation,financial){
     assert.ok(oid(sha));
     const common=(v,phase,status)=>v?.schema===1&&v.phase===phase&&v.sourceSha===sha&&v.status===status&&v.labPassed===true&&closedFlags(v);
     const i=common(isolation,'DEA-CLOSURE-02F','LAB_EVIDENCE_PASSED_OPERATIONAL_BLOCKED')&&Array.isArray(isolation.results)&&isolation.results.length===6&&isolationFiles.every(file=>isolation.results.filter(x=>x?.file===file&&x.status==='passed').length===1);
-    const f=common(financial,'DEA-CLOSURE-03','FINANCIAL_LAB_PASSED_OPERATIONAL_ACCEPTANCE_OPEN')&&Array.isArray(financial.results)&&financial.results.length===2&&['sqlite','mysql'].every(backend=>financial.results.filter(x=>x?.backend===backend&&x.status==='passed'&&integer(x.suiteTests,603)&&integer(x.suiteAssertions,13)&&integer(x.certificationAssertions,13)&&x.suiteAssertions>=x.certificationAssertions&&x.suiteSkipped===0).length===1);
+    const f=common(financial,'DEA-CLOSURE-03','FINANCIAL_LAB_PASSED_OPERATIONAL_ACCEPTANCE_OPEN')&&Array.isArray(financial.results)&&financial.results.length===2&&['sqlite','mysql'].every(backend=>financial.results.filter(x=>x?.backend===backend&&x.status==='passed'&&integer(x.suiteTests,603)&&integer(x.suiteAssertions,backend==='sqlite'?15568:15567)&&integer(x.certificationAssertions,25)&&x.suiteAssertions>=x.certificationAssertions&&x.suiteSkipped===0).length===1);
     return {isolation:Boolean(i),financial:Boolean(f),passed:Boolean(i&&f)};
 }
 export function validateManifest(m){

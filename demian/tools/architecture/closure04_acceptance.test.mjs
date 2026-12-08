@@ -9,11 +9,11 @@ const sha='a'.repeat(40);
 const flags={productionAuthorized:false,tenantOnboardingAuthorized:false,phaseAccepted:false};
 function fixture(){
     return [{schema:1,phase:'DEA-CLOSURE-02F',sourceSha:sha,status:'LAB_EVIDENCE_PASSED_OPERATIONAL_BLOCKED',labPassed:true,...flags,results:['closure02e-live-browser.json','dea16-queue-recovery.json','closure02-contention.json','closure02c-contention.json','closure02d-rehearsal.json','http.json'].map(file=>({file,status:'passed'}))},
-    {schema:1,phase:'DEA-CLOSURE-03',sourceSha:sha,status:'FINANCIAL_LAB_PASSED_OPERATIONAL_ACCEPTANCE_OPEN',labPassed:true,...flags,results:['sqlite','mysql'].map(backend=>({backend,status:'passed',suiteTests:603,suiteAssertions:15555,suiteSkipped:0,certificationAssertions:13}))}];
+    {schema:1,phase:'DEA-CLOSURE-03',sourceSha:sha,status:'FINANCIAL_LAB_PASSED_OPERATIONAL_ACCEPTANCE_OPEN',labPassed:true,...flags,results:['sqlite','mysql'].map(backend=>({backend,status:'passed',suiteTests:603,suiteAssertions:backend==='sqlite'?15568:15567,suiteSkipped:0,certificationAssertions:25}))}];
 }
 test('requires exact same-source complete non-authorizing laboratory evidence',()=>{
     assert.equal(assessLaboratory(sha,...fixture()).passed,true);
-    for(const mutate of [a=>a[0].sourceSha='b'.repeat(40),a=>a[0].results.pop(),a=>a[0].results[0]=a[0].results[1],a=>a[1].results[0].suiteSkipped=1,a=>a[1].results[0].suiteTests=602,a=>a[1].results[0].certificationAssertions=12,a=>a[1].productionAuthorized=true,a=>a[1].phaseAccepted=true,a=>a[1]=null]){
+    for(const mutate of [a=>a[0].sourceSha='b'.repeat(40),a=>a[0].results.pop(),a=>a[0].results[0]=a[0].results[1],a=>a[1].results[0].suiteSkipped=1,a=>a[1].results[0].suiteTests=602,a=>a[1].results[0].suiteAssertions=15567,a=>a[1].results[0].certificationAssertions=24,a=>a[1].productionAuthorized=true,a=>a[1].phaseAccepted=true,a=>a[1]=null]){
         const a=fixture();mutate(a);assert.equal(assessLaboratory(sha,...a).passed,false);
     }
 });
