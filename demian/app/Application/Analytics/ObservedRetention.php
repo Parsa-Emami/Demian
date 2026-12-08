@@ -31,7 +31,7 @@ final class ObservedRetention
         if (!in_array($days,[7,30,90],true)) throw new \InvalidArgumentException('Invalid analytics window.');
         $zone=new DateTimeZone($timezone);$end=$until->setTimezone($zone)->format('Y-m-d');
         $start=self::shift($end,-$days);
-        $activity=[];$profiles=[];$games=[];
+        $activity=[];$profiles=[];$games=[];$latestOnDay=[];
         foreach ($rows as $r) {
             $day=$r['occurred_at']->setTimezone($zone)->format('Y-m-d');
             if ($day>=$end) continue;
@@ -42,6 +42,7 @@ final class ObservedRetention
             }
             if (!in_array($r['type'],['ranked.run.verified','practice.run.verified'],true)) continue;
             $activity[$subject][$day]=true;
+            if (!isset($latestOnDay[$subject][$day]) || $r['occurred_at']>$latestOnDay[$subject][$day]) $latestOnDay[$subject][$day]=$r['occurred_at'];
             $games[$r['game']][$subject][$day]=true;
         }
         $metrics=self::activity($activity,$start,$end);
@@ -50,7 +51,7 @@ final class ObservedRetention
             $joined=$joinedAt->setTimezone($zone)->format('Y-m-d');$target=self::shift($joined,6);
             if ($joined<$start || $target>=$end) continue;
             $eligible++;
-            foreach (array_keys($activity[$subject]??[]) as $day) if ($day>=$joined && $day<=$target) {$activated++;break;}
+            foreach (array_keys($activity[$subject]??[]) as $day) if ($day>=$joined && $day<=$target && $latestOnDay[$subject][$day]>=$joinedAt) {$activated++;break;}
         }
         $byGame=[];ksort($games);
         foreach ($games as $game=>$observed) {

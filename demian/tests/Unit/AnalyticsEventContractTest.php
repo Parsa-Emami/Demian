@@ -30,7 +30,7 @@ final class AnalyticsEventContractTest extends TestCase
             [EventType::CouponRedeemed,['currency'=>'IRR','amount_minor'=>0]],
             [EventType::CompetitionSealed,['game'=>'dino-run','winners'=>101]],
         ] as [$type,$payload]) {
-            try {new EventV1($type,$at,$payload);self::fail('Invalid event accepted');}catch (DomainException) {}
+            try {new EventV1($type,$at,$payload);self::fail('Invalid event accepted');}catch (DomainException $e) {self::assertNotSame('',$e->getMessage());}
         }
     }
 }
