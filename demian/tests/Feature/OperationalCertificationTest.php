@@ -94,9 +94,9 @@ final class OperationalCertificationTest extends TestCase
         self::assertSame(2,$report['coverage']['invoice_lines']);
         // A sealed calendar must be covered by exactly one validated settlement.
         // Temporarily change its state; the certification must not silently accept it.
-        DB::table('dea_native_calendars')->where('tenant_id',$tenant->value)->where('id',$data['calendar'])->update(['state'=>'open']);
+        DB::table('dea_competitions')->where('tenant_id',$tenant->value)->where('id',$data['calendar'])->update(['state'=>'open']);
         $this->rejectCertification(fn()=>$cert->inspect($a->host->value,$oa));
-        DB::table('dea_native_calendars')->where('tenant_id',$tenant->value)->where('id',$data['calendar'])->update(['state'=>'sealed']);
+        DB::table('dea_competitions')->where('tenant_id',$tenant->value)->where('id',$data['calendar'])->update(['state'=>'sealed']);
         self::assertTrue($cert->inspect($a->host->value,$oa)['financial_items_closed']);
         DB::table('dea_invoice_sequences')->where('tenant_id',$tenant->value)->update(['last_number'=>9]);
         $this->rejectCertification(fn()=>$cert->inspect($a->host->value,$oa));
