@@ -22,6 +22,7 @@ for i in {1..30}; do
     sleep 1
 done
 vendor/bin/phpunit tests/Feature/EnterprisePerformanceTest.php
+vendor/bin/phpunit tests/Integration/EnterprisePerformanceRedisTest.php
 # Independent PHP processes, not fake in-memory cache; bounded parallel workload.
 started="$(date +%s%N)"
 seq 1 100 | xargs -P 16 -I '{}' sh -c 'php ops/performance/cache_probe.php probe > "$1/result-$2"' _ "$work" '{}'
