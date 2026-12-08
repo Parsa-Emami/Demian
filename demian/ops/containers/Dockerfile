@@ -1,12 +1,40 @@
 # syntax=docker/dockerfile:1
 # Candidate runtime; base image tags must be replaced with approved digests for production.
-FROM php:8.4-apache-bookworm AS php-runtime
+# Keep the PHP ABI identical across stages; compile once and remove build-only tools.
+FROM php:8.4-apache-trixie AS php-base
+RUN set -eux; \
+    apt-get update; \
+    apt-get upgrade -y; \
+    rm -rf /var/lib/apt/lists/*
+
+FROM php-base AS php-extensions
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends libzip-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev; \
     docker-php-ext-configure gd --with-freetype --with-jpeg; \
     docker-php-ext-install -j2 pdo_mysql zip intl gd opcache; \
+    mkdir -p /extension-runtime; \
+    extension_dir="$(php-config --extension-dir)"; \
+    find "$extension_dir" -type f -name '*.so' -exec ldd '{}' ';' \
+        | awk '/=> \/(usr\/)?lib\// {print $3}' | sort -u \
+        | xargs -r dpkg-query -S \
+        | cut -d: -f1 | sort -u > /extension-runtime/packages.txt; \
+    test -s /extension-runtime/packages.txt; \
     rm -rf /var/lib/apt/lists/*
+
+FROM php-base AS php-runtime
+COPY --from=php-extensions /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=php-extensions /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+COPY --from=php-extensions /extension-runtime/packages.txt /tmp/extension-runtime-packages.txt
+RUN set -eux; \
+    apt-get update; \
+    xargs -r apt-get install -y --no-install-recommends < /tmp/extension-runtime-packages.txt; \
+    apt-get purge -y --auto-remove $PHPIZE_DEPS; \
+    rm -f /tmp/extension-runtime-packages.txt; \
+    rm -rf /var/lib/apt/lists/*; \
+    php -r 'foreach (["pdo_mysql","zip","intl","gd","Zend OPcache"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR,"Missing extension: ".$e.PHP_EOL); exit(1); } }'; \
+    ! command -v gcc; \
+    ! command -v make
 
 FROM composer:2 AS composer-cli
 FROM php-runtime AS build
