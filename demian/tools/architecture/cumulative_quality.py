@@ -14,6 +14,10 @@ REQUIRED = {
     ".github/workflows/dea61-quality.yml",
     ".github/workflows/dea62-security.yml",
     ".github/workflows/dea63-governance.yml",
+    ".github/workflows/dea64-operational-readiness.yml",
+    ".github/workflows/dea65-pilot-readiness.yml",
+    ".github/workflows/dea66-release-certification.yml",
+    ".github/workflows/dea67-commercial-launch.yml",
     ".github/workflows/pr06-cpanel-release-acceptance.yml",
 }
 
