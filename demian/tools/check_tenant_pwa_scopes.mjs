@@ -49,6 +49,13 @@ try{
         await a.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         const previous=cacheName('a',releases.a);
+        // Observe the specific new controller, not just any activated worker.
+        const oldController=await a.evaluate(()=>navigator.serviceWorker.controller?.scriptURL);
+        assert.ok(oldController);
+        await Promise.all([a,guard].map(page=>page.evaluate(()=>{
+            window.dea61ControllerChanges=0;
+            navigator.serviceWorker.addEventListener('controllerchange',()=>window.dea61ControllerChanges++);
+        })));
         assert.ok((await keys()).includes(previous));
         releases.a=id;
         await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
@@ -62,8 +69,13 @@ try{
         await guard.waitForFunction(async expected=>!(await caches.keys()).includes(expected),previous);
         await a.waitForFunction(async expected=>(await caches.keys()).includes(expected),cacheName('a',id));
         await a.waitForFunction(async expected=>(await caches.keys()).filter(k=>k.startsWith('demian-offline-v2-'+encodeURIComponent(location.origin+'/a/')+'|')).every(k=>k===expected),cacheName('a',id));
-        await a.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
-        await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+        await a.waitForFunction(()=>window.dea61ControllerChanges>0 && navigator.serviceWorker.controller?.state==='activated');
+        await guard.waitForFunction(()=>window.dea61ControllerChanges>0 && navigator.serviceWorker.controller?.state==='activated');
+        // Exercise the new controller after activation and recheck both scopes.
+        await Promise.all([a,guard].map(page=>page.evaluate(async()=>{await fetch('./icons/demian-192.png');})));
+        assert.ok(!(await keys()).includes(previous),'obsolete scope cache recreated after controllerchange');
+        assert.ok((await keys()).includes(cacheName('a',id)),'new release cache missing');
+        assert.ok((await keys()).includes(b1),'foreign scope cache removed');
     };
     await update('3333333333333333');
     assert.ok(!(await keys()).includes(a1));assert.ok((await keys()).includes(b1));
