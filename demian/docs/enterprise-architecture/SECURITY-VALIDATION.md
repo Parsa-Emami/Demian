@@ -50,3 +50,7 @@ Prior DEA-57 audit on 40aadc3 reported 12 advisories for spomky-labs/pki-framewo
 ## Release criteria
 
 Resolve all observed advisories, source findings and image findings; require exact-source CI success, independent security review, real tenant cross-boundary tests, comprehensive ASVS mapping and authenticated DAST in authorized staging. Rotate any exposed credential immediately, then remove from source/history with owner approval; do not print credential contents. Record finding severity, affected assets, remediation, retest evidence and owner. Do not interpret a passing subset as production readiness.
+
+## Canonical runtime remediation
+
+The isolated Alpine PHP 8.4 / Apache image passed the full disposable infrastructure suite and returned zero High/Critical findings in run 48115957784 (PR head ac73f6e; checked-out merge SHA 1fb647dde36822c273ec1cc0b1e52a005d338b5e). This implementation replaces the prior Debian candidate, which reported 66 blocking findings. DEA-62 builds and exercises the canonical image, verifies its source label and actual container image ID, saves that same image for the complete Trivy High/Critical scan, and uploads infrastructure, identity and vulnerability evidence. No ignore file or unfixed-vulnerability exclusion is used. New findings still fail the gate. The earlier Composer remediation was subsequently completed through the DEA-63 and DEA-68 lock updates; fresh exact-source audit remains mandatory. Independent security and production acceptance are not implied by CI success.

@@ -38,6 +38,7 @@
 !ops/containers/Dockerfile
 !ops/containers/entrypoint.sh
 !ops/containers/apache.conf
+!ops/containers/apache-alpine.conf
 **/.env
 **/.env.*
 **/.git

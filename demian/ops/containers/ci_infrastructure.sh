@@ -5,11 +5,9 @@ cd "$(dirname "$0")/../.."
 [[ "${GITHUB_ACTIONS:-}" == true || "${DEMIAN_ALLOW_LOCAL_LAB:-}" == yes ]] || { echo "Explicit disposable lab acknowledgement required"; exit 1; }
 [[ -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]] || { echo "Remote Docker context rejected"; exit 1; }
 [[ "$(docker context show)" == default ]] || { echo "Default local context required"; exit 1; }
-case "${DEMIAN_LAB_RUNTIME:-debian}" in
-    debian) export DEMIAN_LAB_DOCKERFILE=ops/containers/Dockerfile;;
-    alpine) export DEMIAN_LAB_DOCKERFILE=ops/containers/Dockerfile.alpine;;
-    *) echo "Unsupported disposable runtime" >&2; exit 1;;
-esac
+# A single canonical runtime; reject attempts to select retired Dockerfiles.
+[[ "${DEMIAN_LAB_RUNTIME:-alpine}" == alpine ]] || { echo "Unsupported disposable runtime" >&2; exit 1; }
+[[ -z "${DEMIAN_LAB_DOCKERFILE:-}" || "$DEMIAN_LAB_DOCKERFILE" == ops/containers/Dockerfile ]] || { echo "Noncanonical Dockerfile rejected" >&2; exit 1; }
 export SOURCE_COMMIT="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || exit 1
 [[ "$(git rev-parse HEAD)" == "$SOURCE_COMMIT" ]] || { echo "Source mismatch"; exit 1; }
@@ -57,6 +55,10 @@ db_id="$("${compose[@]}" ps -q database)"
 [[ "$(docker inspect -f '{{len .HostConfig.PortBindings}}' "$db_id")" == 0 ]]
 app_id="$("${compose[@]}" ps -q app)"
 [[ -n "$app_id" ]]
+export DEMIAN_LAB_IMAGE_ID
+DEMIAN_LAB_IMAGE_ID="$(docker inspect -f '{{.Image}}' "$app_id")"
+[[ "$DEMIAN_LAB_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ ]]
+[[ "$(docker image inspect -f '{{.Id}}' "demian-backend-lab:$SOURCE_COMMIT")" == "$DEMIAN_LAB_IMAGE_ID" ]]
 [[ "$(docker inspect -f '{{.Config.User}}' "$app_id")" == 10001:10001 ]]
 [[ "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$app_id")" == true ]]
 [[ "$(docker inspect -f '{{json .HostConfig.CapDrop}}' "$app_id")" == '["ALL"]' ]]
@@ -87,5 +89,5 @@ mkdir -p "$output"
 python3 - "$output/infrastructure.json" <<'PY'
 import json,os,sys
 with open(sys.argv[1],"w") as f:
-    json.dump({"schema":"demian.dea58.lab.v1","source_commit":os.environ["SOURCE_COMMIT"],"non_root":True,"read_only":True,"capabilities_dropped":True,"migration_rerun":True,"secret_and_flag_rejection":True,"private_paths_denied":True,"database_outage_readiness_503":True,"liveness_during_outage":True,"readiness_recovered":True,"production_authorized":False},f,indent=2)
+    json.dump({"schema":"demian.dea58.lab.v1","source_commit":os.environ["SOURCE_COMMIT"],"image_id":os.environ["DEMIAN_LAB_IMAGE_ID"],"runtime":"alpine","non_root":True,"read_only":True,"capabilities_dropped":True,"migration_rerun":True,"secret_and_flag_rejection":True,"private_paths_denied":True,"database_outage_readiness_503":True,"liveness_during_outage":True,"readiness_recovered":True,"production_authorized":False},f,indent=2)
 PY
