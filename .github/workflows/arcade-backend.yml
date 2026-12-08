@@ -115,6 +115,7 @@ jobs:
           node --test tools/architecture/closure02f_acceptance.test.mjs
           node --test tools/architecture/closure03_acceptance.test.mjs
           node --test tests/js/architecture/TenantBranding.test.js
+          node --test tests/js/architecture/BrandMedia.test.js
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache

@@ -1,6 +1,7 @@
+import { validateMedia } from '../resources/js/ui/BrandMedia.js';
 import { validateBrand } from '../resources/js/ui/TenantBranding.js';
 
-export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi = '', publicOrigin = '', brandProfile = null }) {
+export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi = '', publicOrigin = '', brandProfile = null, brandMedia = null }) {
     const css = new Set(entry.css ?? []);
     const staticModules = new Set();
     const seen = new Set();
@@ -35,6 +36,7 @@ export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi
         .replace('name="demian-static-release" content="false"',
             'name="demian-static-release" content="true"')
         .replace("{{ \\App\\Infrastructure\\Tenancy\\PublicBrandProfile::encoded() }}", '')
+        .replace("{{ \\App\\Infrastructure\\Tenancy\\PublicBrandMedia::encoded() }}", '')
         .replace(/\{\{\s*csrf_token\(\)\s*\}\}/g, '')
         .replace(/\{\{\s*route\('characters.index'\)\s*\}\}/g, 'characters.json')
         .replace(/\{\{\s*url\('\/api\/v1\/events'\)\s*\}\}/g, 'api/v1/events')
@@ -47,6 +49,14 @@ export function renderStaticTemplate(template, { entry, manifest = {}, arcadeApi
         const slot='<meta name="demian-brand-profile" content="">';
         if (!result.includes(slot)) throw Error('Missing static brand slot.');
         result=result.replace(slot,()=>'<meta name="demian-brand-profile" content="'+escaped+'">');
+    }
+    if (brandMedia !== null) {
+        if (brandProfile===null) throw Error('Brand media requires public brand profile.');
+        const raw=JSON.stringify(validateMedia(brandMedia));
+        const escaped=raw.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        const slot='<meta name="demian-brand-media" content="">';
+        if(!result.includes(slot))throw Error('Missing public media slot.');
+        result=result.replace(slot,()=>'<meta name="demian-brand-media" content="'+escaped+'">');
     }
     if (publicOrigin) {
         const home = publicOrigin + '/';

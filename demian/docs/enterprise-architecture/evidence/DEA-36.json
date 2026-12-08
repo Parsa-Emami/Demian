@@ -10,7 +10,11 @@
     "revocation": true,
     "tenantScopedStorage": true,
     "allowlistedTypography": true,
-    "productionEnabled": false
+    "productionEnabled": false,
+    "publicProfileExport": true,
+    "privateFixtureController": true,
+    "browserDigestVerification": true,
+    "sharedHostingNoCloudDependency": true
   },
   "tests": {
     "repositoryCI": "pending",

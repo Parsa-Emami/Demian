@@ -1,3 +1,4 @@
+import { mountBrandMedia, applyBrandMedia } from './BrandMedia.js';
 // Pure public presentation contract, shared by static exporter and browser.
 export const DEFAULT_BRAND = Object.freeze({name:'Demian',logo:'demian-wordmark',surface:'#17251e',text:'#fff0d7',accent:'#efb878',onAccent:'#2b1b12'});
 const logos=Object.freeze({'demian-wordmark':'assets/environments/cafe-runner-v1/wordmark.png','demian-icon':'icons/demian-192.png',none:null});
@@ -19,6 +20,7 @@ export function applyBrand(document, input){
     if(!root)return false;
     const label=root.querySelector('[data-brand-name]'),image=root.querySelector('[data-brand-logo]');
     if(!label||!image)return false;
+    void applyBrandMedia(document,null);
     root.hidden=true;
     label.textContent='';image.hidden=true;image.removeAttribute('src');
     for(const key of ['surface','text','accent','onAccent'])root.style.removeProperty('--brand-'+key);
@@ -33,5 +35,7 @@ export function mountBrand(document){
     const raw=document.querySelector('meta[name="demian-brand-profile"]')?.getAttribute('content');
     let profile=null;
     if(raw&&raw.length<=2048){try{profile=JSON.parse(raw);}catch{}}
-    return applyBrand(document,profile);
+    const applied=applyBrand(document,profile);
+    if(applied)void mountBrandMedia(document);
+    return applied;
 }

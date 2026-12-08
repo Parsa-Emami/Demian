@@ -65,6 +65,15 @@ final readonly class DatabaseBrandMedia
         $data=['tenant_id'=>$r->tenant_id,'id'=>$r->id,'sha256'=>$r->sha256,'rights_digest'=>$r->rights_digest,'width'=>(int)$r->width,'height'=>(int)$r->height,'size_bytes'=>(int)$r->size_bytes,'state'=>$r->state,'review_digest'=>$r->review_digest,'created_at'=>$r->created_at,'changed_at'=>$r->changed_at,'actor_membership_id'=>$r->actor_membership_id];
         TenantRows::parseTimestamp($data['created_at']);TenantRows::parseTimestamp($data['changed_at']);
         if ($data['changed_at']<$data['created_at'] || !hash_equals($r->record_digest,$this->digest($data))) throw new ContextDenied();
+        $reviews=DB::table('dea_brand_media_reviews')->where('tenant_id',$r->tenant_id)->where('asset_id',$r->id)->get()->keyBy('state');
+        $latest=$reviews->get($data['state']);
+        if (($data['state']==='pending' && $reviews->count()!==0) ||
+            ($data['state']==='approved' && $reviews->count()!==1) ||
+            ($data['state']!=='pending' && (!$latest || $latest->review_digest!==$data['review_digest'] || $latest->occurred_at!==$data['changed_at']))) throw new ContextDenied();
+        foreach ($reviews as $review) {
+            $this->sha($review->review_digest);TenantRows::parseTimestamp($review->occurred_at);
+            if ($review->occurred_at<$data['created_at'] || $review->occurred_at>$data['changed_at']) throw new ContextDenied();
+        }
         return $data+['bytes_base64'=>$r->bytes_base64];
     }
     public function upload(string $host,#[SensitiveParameter] string $token,string $id,string $mime,#[SensitiveParameter] string $bytes,string $rightsDigest,bool $attested): array

@@ -9,3 +9,7 @@
 [data-demian-brand] [data-brand-logo] { width:48px; height:48px; object-fit:contain; flex:none; }
 [data-demian-brand] [data-brand-name] { color:var(--brand-text); font-weight:700; min-width:0; }
 [data-demian-brand] .brand__caption { color:var(--brand-onAccent); background:var(--brand-accent); border-radius:6px; padding:4px 8px; }
+
+[data-demian-brand][data-brand-font="vazirmatn"] { font-family: Vazirmatn, system-ui, sans-serif; }
+[data-demian-brand][data-brand-font="system-sans"] { font-family: system-ui, sans-serif; }
+[data-demian-brand][data-brand-font="system-serif"] { font-family: Georgia, "Times New Roman", serif; }
