@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "revision": "2026-12-08-v1",
+  "status": "draft",
+  "owner_roles": [
+    "engineering",
+    "security",
+    "operations",
+    "privacy",
+    "finance",
+    "product",
+    "supplier-management"
+  ],
+  "frameworks": {
+    "ISO27001": "ISO/IEC 27001:2022",
+    "ISO27002": "ISO/IEC 27002:2022",
+    "ISO25010": "ISO/IEC 25010:2023",
+    "SOC2": "2017 TSC with revised points of focus 2022",
+    "GDPR": "EU Regulation 2016/679 (applicability unassessed)"
+  },
+  "policies": [
+    {
+      "id": "POL-01",
+      "title": "Risk treatment and release approval",
+      "owner": "security",
+      "status": "draft",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "POL-02",
+      "title": "Privacy classification and retention",
+      "owner": "privacy",
+      "status": "draft",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "POL-03",
+      "title": "Supplier review and exit planning",
+      "owner": "supplier-management",
+      "status": "draft",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "POL-04",
+      "title": "Incident and recovery governance",
+      "owner": "operations",
+      "status": "draft",
+      "review_due": "2027-01-07"
+    }
+  ],
+  "controls": [
+    {
+      "id": "GOV-01",
+      "title": "Change and release approval",
+      "owner": "engineering",
+      "mappings": [
+        "ISO27001:change-management",
+        "ISO27002:change-management",
+        "SOC2:security",
+        "ISO25010:maintainability"
+      ],
+      "evidence": [
+        ".github/workflows/dea61-cumulative-quality.yml"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-02",
+      "title": "Tenant access and isolation",
+      "owner": "security",
+      "mappings": [
+        "ISO27002:access-control",
+        "SOC2:confidentiality",
+        "GDPR:32",
+        "ISO25010:security"
+      ],
+      "evidence": [
+        "demian/app/Http/Tenancy/TenantRequestContext.php",
+        "demian/tests/Feature/TenantFinancialAcceptanceTest.php"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-03",
+      "title": "Vulnerability and supply chain",
+      "owner": "security",
+      "mappings": [
+        "ISO27002:technical-vulnerability-management",
+        "SOC2:security",
+        "GDPR:32"
+      ],
+      "evidence": [
+        ".github/workflows/dea56-supply-chain.yml",
+        ".github/workflows/dea62-security.yml"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-04",
+      "title": "Backup and recovery",
+      "owner": "operations",
+      "mappings": [
+        "ISO27002:backup",
+        "SOC2:availability",
+        "ISO25010:reliability",
+        "GDPR:32"
+      ],
+      "evidence": [
+        "demian/docs/enterprise-architecture/INFRASTRUCTURE-DEPLOYMENT.md"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-05",
+      "title": "Privacy rights and retention",
+      "owner": "privacy",
+      "mappings": [
+        "GDPR:5",
+        "GDPR:15",
+        "GDPR:17",
+        "GDPR:30",
+        "SOC2:privacy",
+        "ISO27002:privacy"
+      ],
+      "evidence": [
+        "demian/docs/PHASE-6-STEP-32-PRIVACY-LEGAL.md"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-06",
+      "title": "Financial integrity",
+      "owner": "finance",
+      "mappings": [
+        "SOC2:processing-integrity",
+        "ISO25010:functional-suitability",
+        "ISO27002:logging"
+      ],
+      "evidence": [
+        "demian/tests/Feature/TenantFinancialAcceptanceTest.php"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-07",
+      "title": "Incident response",
+      "owner": "operations",
+      "mappings": [
+        "ISO27002:incident-management",
+        "SOC2:availability",
+        "GDPR:33"
+      ],
+      "evidence": [
+        "demian/docs/enterprise-architecture/OBSERVABILITY-SRE.md"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-08",
+      "title": "Supplier due diligence",
+      "owner": "supplier-management",
+      "mappings": [
+        "ISO27002:supplier-relationships",
+        "SOC2:security",
+        "GDPR:28"
+      ],
+      "evidence": [],
+      "status": "planned"
+    },
+    {
+      "id": "GOV-09",
+      "title": "Quality and user safety",
+      "owner": "product",
+      "mappings": [
+        "ISO25010:interaction-capability",
+        "ISO25010:safety",
+        "ISO25010:flexibility",
+        "ISO25010:compatibility",
+        "ISO25010:performance-efficiency"
+      ],
+      "evidence": [
+        "demian/docs/enterprise-architecture/QUALITY-ENGINEERING.md"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "GOV-10",
+      "title": "ISMS governance and risk review",
+      "owner": "security",
+      "mappings": [
+        "ISO27001:risk-management",
+        "ISO27001:management-review",
+        "SOC2:security"
+      ],
+      "evidence": [],
+      "status": "planned"
+    }
+  ],
+  "risks": [
+    {
+      "id": "R-01",
+      "title": "Unresolved dependency advisories or invalid package metadata",
+      "owner": "security",
+      "impact": 5,
+      "likelihood": 4,
+      "residual_impact": 5,
+      "residual_likelihood": 4,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-03"
+      ],
+      "exit_criteria": "Exact-source Composer audit, install and security acceptance",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-02",
+      "title": "Cross-tenant unauthorized access",
+      "owner": "security",
+      "impact": 5,
+      "likelihood": 4,
+      "residual_impact": 5,
+      "residual_likelihood": 3,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-02"
+      ],
+      "exit_criteria": "Independent native tenant isolation and authorization acceptance",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-03",
+      "title": "Incorrect coupon redemption or settlement",
+      "owner": "finance",
+      "impact": 5,
+      "likelihood": 4,
+      "residual_impact": 5,
+      "residual_likelihood": 3,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-06"
+      ],
+      "exit_criteria": "Financial reconciliation and concurrency evidence",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-04",
+      "title": "Data loss or unverified restore",
+      "owner": "operations",
+      "impact": 5,
+      "likelihood": 4,
+      "residual_impact": 5,
+      "residual_likelihood": 3,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-04"
+      ],
+      "exit_criteria": "Independent restore rehearsal with RPO/RTO",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-05",
+      "title": "PWA obsolete cache or update failure",
+      "owner": "engineering",
+      "impact": 4,
+      "likelihood": 4,
+      "residual_impact": 4,
+      "residual_likelihood": 3,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-01",
+        "GOV-09"
+      ],
+      "exit_criteria": "Actual browser rollback and device acceptance",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-06",
+      "title": "Unapproved controller, retention or processing basis",
+      "owner": "privacy",
+      "impact": 5,
+      "likelihood": 4,
+      "residual_impact": 5,
+      "residual_likelihood": 4,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-05"
+      ],
+      "exit_criteria": "Legal review and approved data inventory",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-07",
+      "title": "Unassessed processor and hosting suppliers",
+      "owner": "supplier-management",
+      "impact": 4,
+      "likelihood": 4,
+      "residual_impact": 4,
+      "residual_likelihood": 4,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-08"
+      ],
+      "exit_criteria": "Approved supplier review and agreements",
+      "status": "open",
+      "review_due": "2027-01-07"
+    },
+    {
+      "id": "R-08",
+      "title": "Incomplete deployment integration and incident response",
+      "owner": "operations",
+      "impact": 5,
+      "likelihood": 4,
+      "residual_impact": 5,
+      "residual_likelihood": 3,
+      "treatment": "mitigate",
+      "controls": [
+        "GOV-01",
+        "GOV-07"
+      ],
+      "exit_criteria": "Main cumulative acceptance and on-call drill",
+      "status": "open",
+      "review_due": "2027-01-07"
+    }
+  ]
+}
