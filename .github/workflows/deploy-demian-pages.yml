@@ -8,8 +8,6 @@ on:
 permissions:
   contents: read
   actions: read
-  pages: write
-  id-token: write
 concurrency:
   group: demian-pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -28,16 +26,17 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: demian/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
           cache: pip
@@ -61,7 +60,7 @@ jobs:
         run: python3 tools/audit_character_visual_v2.py --output "$RUNNER_TEMP/character-visual-v2"
       - name: Audit all directional frames and quality variants
         run: python3 tools/audit_sprite_animation_v2.py --output "$RUNNER_TEMP/character-visual-v2"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: character-visual-v2-${{ github.sha }}
@@ -118,7 +117,7 @@ jobs:
         run: npm run validate:static-assets
       - name: Phase 11 exact-SHA immutable static release audit (CI evidence only)
         run: node tools/qa/phase11_release_audit.mjs --site=_site --source=. --sha="$GITHUB_SHA" --output=docs/phase11/ci/bundle-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: phase11-pwa-bundle-${{ github.sha }}
           path: demian/docs/phase11/ci/bundle-audit.json
@@ -126,7 +125,7 @@ jobs:
           retention-days: 30
       - name: Archive compatible hashed chunks for next main deployment
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: demian-build-compat
           path: |
@@ -143,7 +142,7 @@ jobs:
           DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
           DEMIAN_PAGES_CUSTOM_DOMAIN: ${{ vars.DEMIAN_PAGES_CUSTOM_DOMAIN || '' }}
           DEMIAN_ARCADE_API_URL: ${{ vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true' && vars.DEMIAN_ARCADE_API_URL || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: demiancafe-ir-static-site
@@ -162,7 +161,7 @@ jobs:
         run: npx playwright install --with-deps firefox webkit
       - name: Retrieve prior-main artifact for paired loading comparison
         if: github.event_name == 'pull_request' && github.event.pull_request.base.sha == 'a94643d3a41f7c38b3ba59dbe9edcbb53d737753'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: demiancafe-ir-static-site
           run-id: 44022430672
@@ -170,7 +169,7 @@ jobs:
           path: ${{ runner.temp }}/loading-baseline
       - name: Lobby and all seven game controls — viewport and pointer checks
         run: timeout --signal=TERM --kill-after=10s 180s node tools/check_lobby_layout.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: lobby-layout-${{ github.sha }}
@@ -186,7 +185,7 @@ jobs:
             export DEMIAN_FIRST_FRAME_BASELINE="$baseline/site"
           fi
           timeout --signal=TERM --kill-after=10s 1200s node tools/check_loading_budget.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: loading-budget-${{ github.sha }}
@@ -206,7 +205,7 @@ jobs:
         env:
           DEMIAN_QA_ENGINE: webkit
           DEMIAN_QA_REPORT_DIR: docs/project-identity/webkit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: welcome-viewport-${{ github.sha }}
@@ -217,7 +216,7 @@ jobs:
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:fast-loading:browser
       - name: Quality roadmap Phase 6 - 4 viewport day/night Cafe Canvas2D and seven-game screenshot evidence
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:phase6:visual
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: phase6-cafe-visual-${{ github.sha }}
@@ -225,7 +224,7 @@ jobs:
           if-no-files-found: warn
       - name: Quality roadmap Phase 7 - two mobile viewports, audio mute, pause, retry, practice/verified, offline
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:phase7:ux
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: phase7-ux-qa-${{ github.sha }}
@@ -235,7 +234,7 @@ jobs:
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:step30:startup
       - name: Retrieve exact pre-change static artifact for paired startup comparison
         if: github.event_name == 'pull_request' && github.event.pull_request.base.sha == '3df408f8d0621620b6a7cce44e8d2db7a89ccf4b'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: demiancafe-ir-static-site
           run-id: 44018513717
@@ -284,14 +283,14 @@ jobs:
           DEMIAN_QA_SITE="$RUNNER_TEMP/helia-v164" DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-v164-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-v164-qa/screenshots" npm run test:helia:browser
           DEMIAN_QA_BASE_SITE="$RUNNER_TEMP/helia-v164" DEMIAN_QA_SITE=_site DEMIAN_QA_ROLLOVER_REPORT="$RUNNER_TEMP/helia-v164-qa/rollover-v166.json" node tools/check_helia_v16_rollover.mjs helia --world-motion --runner-motion
           tar -czf "$RUNNER_TEMP/demian-helia-v164-practice.tar.gz" -C "$RUNNER_TEMP/helia-v164" .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name == 'pull_request'
         with:
           name: helia-v164-practice-${{ github.sha }}
           path: ${{ runner.temp }}/demian-helia-v164-practice.tar.gz
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && github.event_name == 'pull_request'
         with:
           name: helia-v164-practice-qa-${{ github.sha }}
@@ -335,7 +334,7 @@ jobs:
         run: npm run test:mobile-09:browser
       - name: Quality roadmap Phase 8 - corrupted release integrity, recovery and offline practice in Chromium
         run: timeout --signal=TERM --kill-after=10s 300s npm run test:phase8:pwa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: phase8-pwa-integrity-${{ github.sha }}
@@ -353,32 +352,32 @@ jobs:
         run: npm run test:step31:collect
       - name: PR07 full-catalog mobile/PWA/rotated viewport lab evidence (NOT real phone)
         run: node tools/qa/pr07_collect.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: pr07-lab-${{ github.sha }}
           path: demian/docs/pr07/ci/lab-readiness.json
           retention-days: 30
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: mobile-runtime-soak
           path: demian/docs/mobile-runtime/runtime-soak-browser.json
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: startup-performance-diagnosis
           path: demian/docs/performance-diagnosis/browser-diagnosis.json
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: step31-qa-${{ github.sha }}
           if-no-files-found: warn
           path: demian/docs/phase6-step31/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: coffee-crash-browser-qa
@@ -412,8 +411,8 @@ jobs:
             demian/docs/phase6-step31/browser-compatibility.json
             demian/docs/phase6-step31/mobile-characters-browser.json
             demian/docs/phase6-step31/mobile-home-*.png
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: demian/_site
   helia-final-review:
@@ -423,16 +422,17 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: demian/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
           cache: pip
@@ -451,7 +451,7 @@ jobs:
           node tools/check_helia_rc1_geometry.mjs "$RUNNER_TEMP/helia-final-all-profiles" _site "$RUNNER_TEMP/helia-final-qa/geometry-all-profiles.json"
       - name: Archive the exact review build
         run: tar -czf "$RUNNER_TEMP/helia-final-review.tar.gz" -C _site .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: helia-final-playable-${{ github.sha }}
           path: ${{ runner.temp }}/helia-final-review.tar.gz
@@ -467,7 +467,7 @@ jobs:
           python tools/generate_helia_review_packet.py --pack "$RUNNER_TEMP/helia-final-all-profiles" --site _site --out "$RUNNER_TEMP/helia-final-qa/art-review"
       - name: Analyse actual Canvas trace and report open landmark gates
         run: python tools/analyze_helia_render_trace.py --trace "$RUNNER_TEMP/helia-final-qa/helia-render-trace.json" --site _site --pack "$RUNNER_TEMP/helia-final-all-profiles" --out "$RUNNER_TEMP/helia-final-qa/scene-trace-summary.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: helia-final-browser-${{ github.sha }}
@@ -479,11 +479,13 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [build, backend]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: step31-qa-${{ github.sha }}
           path: ${{ runner.temp }}/step31
@@ -492,7 +494,7 @@ jobs:
         env:
           DEMIAN_QA_BUILD_RESULT: ${{ needs.build.result }}
           DEMIAN_QA_BACKEND_RESULT: ${{ needs.backend.result }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: phase11-pwa-bundle-${{ github.sha }}
           path: ${{ runner.temp }}/phase11
@@ -501,7 +503,7 @@ jobs:
         env:
           DEMIAN_PHASE11_BUILD_RESULT: ${{ needs.build.result }}
           DEMIAN_PHASE11_BACKEND_RESULT: ${{ needs.backend.result }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: pr07-lab-${{ github.sha }}
           path: ${{ runner.temp }}/pr07
@@ -511,6 +513,10 @@ jobs:
           DEMIAN_PR07_BUILD_RESULT: ${{ needs.build.result }}
           DEMIAN_PR07_BACKEND_RESULT: ${{ needs.backend.result }}
   deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (vars.DEMIAN_FAST_PRACTICE_PAGES != 'true' || vars.DEMIAN_ARCADE_ENABLE_RANKED == 'true')
     concurrency:
       group: demian-pages-publication
@@ -536,7 +542,7 @@ jobs:
       - name: Publish
         if: steps.current-main.outputs.publish == 'true'
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
       - name: Verify public Pages HTML and exact offline release
         if: steps.current-main.outputs.publish == 'true'
         env:
