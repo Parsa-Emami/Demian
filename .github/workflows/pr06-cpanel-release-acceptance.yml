@@ -32,15 +32,15 @@ jobs:
           --health-timeout=5s
           --health-retries=12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           extensions: mbstring, dom, xml, pdo_mysql, curl, fileinfo
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - name: Lint release scripts and exercise negative archive contracts
@@ -60,7 +60,7 @@ jobs:
       - name: Exact-archive Laravel 8.4 + disposable MySQL 8.4 acceptance
         run: bash demian/ops/cpanel/ci_release_acceptance.sh
       - name: Upload non-production release evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pr06-cpanel-candidate-${{ github.sha }}
           path: |
