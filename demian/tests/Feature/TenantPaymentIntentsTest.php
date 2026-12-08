@@ -29,7 +29,7 @@ final class TenantPaymentIntentsTest extends TestCase
     {
         config(['dea-payments.fixture_enabled'=>true,'demian-subscriptions.fixture_enabled'=>true,'demian-subscriptions.plans_fixture_enabled'=>true,'demian-subscriptions.entitlements_fixture_enabled'=>true,'demian-subscriptions.metering_fixture_enabled'=>true,'demian-subscriptions.ledger_fixture_enabled'=>true,'demian-subscriptions.invoice_fixture_enabled'=>true]);
     }
-    private function id(): string {return (string)Str::uuid();}
+    private function paymentUuid(): string {return (string)Str::uuid();}
     private function deny(callable $fn): void
     {
         try {$fn();self::fail('Invalid payment operation succeeded.');} catch (\DomainException) {}
@@ -37,17 +37,17 @@ final class TenantPaymentIntentsTest extends TestCase
     private function invoice($p,string $owner,string $code,string $currency): array
     {
         $platform=Scope::platform();$tenant=$p->tenantId;
-        app(DatabaseSubscriptions::class)->execute($platform,$tenant,$this->id(),'start_trial',0);
+        app(DatabaseSubscriptions::class)->execute($platform,$tenant,$this->paymentUuid(),'start_trial',0);
         app(DatabaseCommercialPlans::class)->publish($platform,$code,0,$currency,1000,'month');
         app(DatabaseFeatureEntitlements::class)->publishPolicy($platform,$code,1,['reports_read'=>true,'competition_manage'=>false,'staff_invite'=>false]);
         app(DatabaseBillingLedger::class)->publishRate($platform,$code,1,Feature::ReportsRead,3,2);
-        app(DatabaseCommercialPlans::class)->assign($platform,$tenant,$this->id(),$code,1,0,1);
+        app(DatabaseCommercialPlans::class)->assign($platform,$tenant,$this->paymentUuid(),$code,1,0,1);
         $invoices=app(DatabaseInvoices::class);
         $invoices->publishProfile($platform,$tenant,0,'Fixture issuer','Fixture customer','GB','FIXTURE-TAX',$currency,2000);
-        $event=$this->id();$journal=$this->id();
+        $event=$this->paymentUuid();$journal=$this->paymentUuid();
         app(DatabaseUsageMetering::class)->record($p->host->value,$owner,Feature::ReportsRead,$event,3);
         app(DatabaseBillingLedger::class)->postUsage($platform,$tenant,$journal,$event);
-        return $invoices->finalize($platform,$tenant,$this->id(),1,[$journal]);
+        return $invoices->finalize($platform,$tenant,$this->paymentUuid(),1,[$journal]);
     }
     public function test_default_off_scope_currency_and_immutable_invoice_retry(): void
     {
@@ -55,7 +55,7 @@ final class TenantPaymentIntentsTest extends TestCase
         $p=Scope::platform();$ta=$a->tenantId;$tb=$b->tenantId;$sa=Scope::tenant($ta);$sb=Scope::tenant($tb);
         $one=$this->invoice($a,$oa,'payment-eur','EUR');$two=$this->invoice($b,$ob,'payment-jpy','JPY');
         $service=app(DatabasePaymentIntents::class);$fake=new DeterministicPaymentProvider();$sandbox=new SandboxPaymentProvider(new LocalSandboxTransport());
-        $id=$this->id();
+        $id=$this->paymentUuid();
         config(['dea-payments.fixture_enabled'=>false]);$this->deny(fn()=>$service->submit($p,$ta,$id,$one['id'],$fake));
         config(['dea-payments.fixture_enabled'=>true]);
         $this->deny(fn()=>$service->submit($sa,$ta,$id,$one['id'],$fake));
@@ -66,7 +66,7 @@ final class TenantPaymentIntentsTest extends TestCase
         self::assertSame($first,$service->submit($p,$ta,$id,$one['id'],$fake));
         self::assertSame($first,$service->read($sa,$ta,$id));
         $this->deny(fn()=>$service->submit($p,$ta,$id,$one['id'],$sandbox));
-        $this->deny(fn()=>$service->submit($p,$ta,$this->id(),$one['id'],$fake));
+        $this->deny(fn()=>$service->submit($p,$ta,$this->paymentUuid(),$one['id'],$fake));
         $this->deny(fn()=>$service->read($sb,$ta,$id));self::assertNull($service->read($sb,$tb,$id));
         $second=$service->submit($p,$tb,$id,$two['id'],$sandbox);
         self::assertSame('JPY',$second['currency']);self::assertNotSame($first['reference_digest'],$second['reference_digest']);
@@ -89,7 +89,7 @@ final class TenantPaymentIntentsTest extends TestCase
                 return $this->receipt;
             }
         };
-        $s=app(DatabasePaymentIntents::class);$p=Scope::platform();$t=$a->tenantId;$id=$this->id();$provider=new SandboxPaymentProvider($transport);
+        $s=app(DatabasePaymentIntents::class);$p=Scope::platform();$t=$a->tenantId;$id=$this->paymentUuid();$provider=new SandboxPaymentProvider($transport);
         $first=$s->submit($p,$t,$id,$doc['id'],$provider);
         self::assertSame('unknown',$first['state']);self::assertTrue($first['retry_available']);self::assertNull($first['reference_digest']);
         self::assertSame($first,$s->read(Scope::tenant($t),$t,$id));
@@ -115,14 +115,14 @@ final class TenantPaymentIntentsTest extends TestCase
             public int $calls=0;
             public function send(PaymentRequest $request,int $timeoutMilliseconds): array {$this->calls++;throw new \RuntimeException('fixture-private-error');}
         };
-        $p=Scope::platform();$s=app(DatabasePaymentIntents::class);$id=$this->id();$other=$this->id();
+        $p=Scope::platform();$s=app(DatabasePaymentIntents::class);$id=$this->paymentUuid();$other=$this->paymentUuid();
         $provider=new SandboxPaymentProvider($bad);$timeout=new SandboxPaymentProvider($down);
         $r=$s->submit($p,$a->tenantId,$id,$one['id'],$provider);
         self::assertSame('quarantined',$r['state']);self::assertFalse($r['retry_available']);self::assertNull($r['reference_digest']);
         self::assertSame($r,$s->submit($p,$a->tenantId,$id,$one['id'],$provider));self::assertSame(1,$bad->calls);
         for($i=1;$i<=4;$i++) $last=$s->submit($p,$b->tenantId,$other,$two['id'],$timeout);
         self::assertSame('unknown',$last['state']);self::assertSame(3,$last['attempts']);self::assertFalse($last['retry_available']);self::assertSame(3,$down->calls);
-        $this->deny(fn()=>$s->submit($p,$b->tenantId,$this->id(),$two['id'],$timeout));
+        $this->deny(fn()=>$s->submit($p,$b->tenantId,$this->paymentUuid(),$two['id'],$timeout));
         self::assertSame(2,DB::table('dea_invoices')->count());self::assertSame(2,DB::table('dea_ledger_journals')->count());
     }
 }
