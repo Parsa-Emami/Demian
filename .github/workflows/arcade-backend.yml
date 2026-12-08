@@ -158,6 +158,7 @@ jobs:
           node tools/architecture/build_native_runner.mjs
           node tools/architecture/native_runtime_live_browser.mjs
           node tools/architecture/dea35_branding_browser.mjs
+          node tools/architecture/dea38_environment_browser.mjs
         env:
           APP_ENV: testing
       - uses: actions/upload-artifact@v4
@@ -172,6 +173,7 @@ jobs:
             demian/docs/acceptance-lab/dea22-browser.json
             demian/docs/acceptance-lab/dea24-browser.json
             demian/docs/acceptance-lab/dea35-branding-browser.json
+            demian/docs/acceptance-lab/dea38-environment-browser.json
             demian/docs/acceptance-lab/closure02e-browser.json
             demian/docs/acceptance-lab/closure02e-live-browser.json
           if-no-files-found: warn

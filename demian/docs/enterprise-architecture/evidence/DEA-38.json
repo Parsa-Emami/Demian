@@ -13,7 +13,10 @@
     "practiceOnlyTint": true,
     "rankedReferenceFallback": true,
     "performanceTierFallback": true,
-    "sceneCachePaletteKey": true
+    "sceneCachePaletteKey": true,
+    "browserRegressionGate": true,
+    "deterministicSimulationRegression": true,
+    "boundedDrawOperationTest": true
   },
   "tests": {
     "repositoryCI": "pending",
