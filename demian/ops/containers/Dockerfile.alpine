@@ -4,13 +4,13 @@
 FROM alpine:3.23 AS php-base
 RUN apk upgrade --no-cache && apk add --no-cache \
     ca-certificates apache2 php84 php84-apache2 php84-ctype php84-curl \
-    php84-dom php84-fileinfo php84-filter php84-iconv php84-mbstring \
+    php84-dom php84-fileinfo php84-iconv php84-mbstring \
     php84-openssl php84-session php84-tokenizer php84-pdo php84-pdo_mysql \
     php84-mysqlnd php84-gd php84-intl php84-zip php84-opcache php84-phar \
     php84-xml php84-simplexml php84-xmlwriter php84-sodium php84-bcmath \
     php84-pcntl php84-posix php84-sockets && \
     if ! command -v php >/dev/null; then ln -s /usr/bin/php84 /usr/local/bin/php; fi && \
-    php -r 'if (PHP_VERSION_ID < 80400 || PHP_VERSION_ID >= 80500) exit(1); foreach (["pdo_mysql","zip","intl","gd","Zend OPcache","openssl","sodium"] as $e) if (!extension_loaded($e)) exit(2);'
+    php -r 'if (PHP_VERSION_ID < 80400 || PHP_VERSION_ID >= 80500) exit(1); foreach (["pdo_mysql","zip","intl","gd","Zend OPcache","openssl","sodium","filter"] as $e) if (!extension_loaded($e)) exit(2);'
 
 FROM composer:2 AS composer-cli
 FROM php-base AS build

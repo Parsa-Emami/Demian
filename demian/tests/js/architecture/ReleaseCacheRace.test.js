@@ -120,3 +120,29 @@ test('scope lock prevents a delayed cache read from resurrecting an obsolete rel
     await assert.rejects(read,/offline/);
     assert.equal(existing.has(name),false);
 });
+
+test('activation is restricted to the same scope and acknowledges the exact waiting release',async()=>{
+    const handlers={};
+    const messages=[];
+    let skipped=0;
+    runInNewContext(source,{URL,Response,Request,TextDecoder,Uint8Array,crypto:globalThis.crypto,caches:{},
+        self:{registration:{scope:base},skipWaiting:async()=>{skipped++;},addEventListener:(name,fn)=>handlers[name]=fn}});
+    async function send(url,data,withPort=true){
+        let pending;
+        handlers.message({source:{url},data,ports:withPort?[{postMessage:value=>messages.push(JSON.parse(JSON.stringify(value)))}]:[],
+            waitUntil:p=>{pending=p;}});
+        await pending;
+    }
+    await send('https://example.test/b/',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'?token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    assert.equal(skipped,0);
+    assert.deepEqual(messages,[]);
+    await send(base,{type:'DEMIAN_ACTIVATE_UPDATE',release:'2222222222222222'});
+    assert.equal(skipped,0);
+    assert.deepEqual(messages.pop(),{type:'ERROR',release});
+    await send(base,{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    assert.equal(skipped,1);
+    assert.deepEqual(messages.pop(),{type:'ACTIVATION_REQUESTED',release});
+    await send(base,{type:'DEMIAN_ACTIVATE_UPDATE'},false);
+    assert.equal(skipped,2,'existing menu clients remain compatible');
+});

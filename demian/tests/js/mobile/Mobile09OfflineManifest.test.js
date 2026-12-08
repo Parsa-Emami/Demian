@@ -125,7 +125,12 @@ test('worker only downloads on explicit message, refuses private API caching, an
     assert.match(visual, /navigator\?\.onLine === false/);
     assert.match(sw, /isReady\(CORE_CACHE, 'core'\)/);
     assert.match(sw, /await caches\.delete\(cacheName\)/);
-    assert.match(sw, /event\.waitUntil\(self\.skipWaiting\(\)\)/);
+    const activation = sw.slice(sw.indexOf("if (type === 'DEMIAN_ACTIVATE_UPDATE')"),sw.indexOf("if (!['DEMIAN_PACK_STATUS'"));
+    assert.match(activation,/event\.waitUntil\(\(async \(\) =>/);
+    assert.match(activation,/event\.data\.release !== RELEASE_ID/);
+    assert.match(activation,/await self\.skipWaiting\(\)/);
+    assert.match(activation,/ACTIVATION_REQUESTED/);
+    assert.equal([...sw.matchAll(/self\.skipWaiting\(/g)].length,1,'activation must remain explicit');
     assert.doesNotMatch(sw, /fetch\([^)]*\/api\/v1\/arcade/);
 });
 
