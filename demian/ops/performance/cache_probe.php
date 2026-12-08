@@ -6,8 +6,8 @@ $app=require __DIR__.'/../../bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (getenv('DEMIAN_DEA60_REAL_REDIS')!=='yes' || config('app.env')!=='testing') exit(2);
 $namespace=(string)config('dea-performance.namespace');
-$redis=\Illuminate\Support\Facades\Redis::connection('dea60');
 $mode=$argv[1]??'';
+$redis=$mode==='outage'?null:\Illuminate\Support\Facades\Redis::connection('dea60');
 $cache=app(\App\Services\Performance\RedisReadCache::class);
 $revision=hash('sha256','synthetic-immutable-data');
 if ($mode==='probe') {
