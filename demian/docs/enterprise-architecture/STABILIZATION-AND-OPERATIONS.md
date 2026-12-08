@@ -52,3 +52,9 @@ Use `stabilization/register.json` and the existing technical debt registry: an a
 Use [release certification](RELEASE-CERTIFICATION.md) and [quality engineering](QUALITY-ENGINEERING.md). A contract check or clean-install rehearsal is not independent certification. Block on any failed or missing required CI, unreviewed high/critical findings, financial/tenant data integrity failure, unverified restore or physical devices. Preserve historical release and database evidence; only authorized staff perform approved compatible rollback or forward repair. No automatic financial flags or deployment.
 
 All six stabilization records remain unresolved or candidate-fixed. This PR adds engineering evidence only. Formal DEA-68 status is implementation pending CI/review; original DEA-55/59/66 dependencies, clean install, runbook rehearsal and independent acceptance still need closure.
+
+## Follow-up hardening
+
+The prior minimized Trixie image build succeeded and Trivy still reported 66 high/critical findings (65 high, one critical), down from 397. No suppression is permitted. The scanner now uploads its JSON and an exact-source triage summary even on failure; findings with no published fixed version remain blocking, as do fixable findings. The operator must review upstream fixes or evaluate a compatible alternative runtime and retest. No scan is proof of absence of all vulnerabilities.
+
+The PWA follow-up guards reads of absent cache names, validates a fresh manifest for installation and serializes cache mutation across worker generations using scope-specific Web Locks. Opt-in pack mutation requires a supported Web Locks browser; ordinary navigation and installation remain available without that API. The regression fixture models a browser creating a cache on a named lookup and detects guard removal. Actual Chromium and physical device acceptance remain mandatory. No assertion was removed.

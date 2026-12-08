@@ -28,6 +28,7 @@ jobs:
           php demian/tools/architecture/security_static.php --self-test
           php demian/tools/architecture/security_static.php
           python3 demian/tools/architecture/security_secrets.py
+          python3 demian/tools/architecture/test_image_vulnerability_gate.py
       - name: Validate and install patched locked dependencies
         working-directory: demian
         run: |

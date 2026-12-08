@@ -82,7 +82,8 @@ try{
         await Promise.all([waitForRelease(a,id),waitForRelease(guard,id),waitForRelease(b,releases.b)]);
         // Exercise the new controller after activation and recheck both scopes.
         await Promise.all([a,guard].map(page=>page.evaluate(async()=>{await fetch('./icons/demian-192.png');})));
-        assert.ok(!(await keys()).includes(previous),'obsolete scope cache recreated after controllerchange');
+        const afterFetch=await keys();
+        assert.ok(!afterFetch.includes(previous),'obsolete scope cache recreated after controllerchange: '+JSON.stringify(afterFetch));
         assert.ok((await keys()).includes(cacheName('a',id)),'new release cache missing');
         assert.ok((await keys()).includes(b1),'foreign scope cache removed');
         await Promise.all([waitForRelease(a,id),waitForRelease(guard,id),waitForRelease(b,releases.b)]);
