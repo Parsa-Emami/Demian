@@ -22,8 +22,10 @@ concurrency:
 jobs:
   supply-chain:
     uses: ./.github/workflows/dea56-supply-chain.yml
+  release-acceptance:
+    uses: ./.github/workflows/dea57-release-acceptance.yml
   build:
-    needs: supply-chain
+    needs: [supply-chain, release-acceptance]
     env:
       VITE_DEMIAN_COMBAT_PREVIEW: '1'
     if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main')
