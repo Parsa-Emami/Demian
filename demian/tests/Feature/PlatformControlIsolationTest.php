@@ -80,6 +80,21 @@ final class PlatformControlIsolationTest extends TestCase
         self::fail('Forbidden platform operation accepted.');
     }
 
+    public function test_platform_analytics_has_separate_gate_credentials_and_small_cohort_suppression(): void
+    {
+        $a=$this->tenant(1);$this->operator();$r=app(DatabasePlatformControl::class);
+        $platform=$r->signIn('fixture.operator1',self::PASSWORD);
+        $tenant=app(StaffSessionService::class)->signIn($a->host->value,'fixture.owner1',self::PASSWORD,$a->ownerMembershipId);
+        $this->rejects(fn()=>$r->analyticsRollup($platform->token()));
+        config(['dea-analytics.platform_fixture_enabled'=>true]);
+        $this->rejects(fn()=>$r->analyticsRollup($tenant->token()));
+        self::assertSame(['schema'=>1,'suppressed'=>true,'active_organizations'=>null,'active_branches'=>null,'production_authorized'=>false],$r->analyticsRollup($platform->token()));
+        $this->tenant(2);$this->tenant(3);
+        self::assertSame(['schema'=>1,'suppressed'=>false,'active_organizations'=>3,'active_branches'=>3,'production_authorized'=>false],$r->analyticsRollup($platform->token()));
+        self::assertSame(2,DB::table('dea_platform_audit')->where('action','analytics.rollup.read')->count());
+        $r->signOut($platform->token());$this->rejects(fn()=>$r->analyticsRollup($platform->token()));
+    }
+
     public function test_platform_and_tenant_credentials_and_bearers_are_separate(): void
     {
         $p=$this->tenant(1);$this->operator();$r=app(DatabasePlatformControl::class);$staff=app(StaffSessionService::class);

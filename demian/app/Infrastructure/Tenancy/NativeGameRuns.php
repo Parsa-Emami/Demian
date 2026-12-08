@@ -29,7 +29,7 @@ final readonly class NativeGameRuns
     {
         if (!app()->environment('testing') || config('dea-native-plane.fixture_enabled')!==true || DB::transactionLevel()<1) throw new ContextDenied();
         $row=DB::table('dea_competitions')->where('tenant_id',$c['tenant_id'])->where('id',$competition)->where('tenant_revision',$c['tenant_revision'])->lockForUpdate()->first();
-        if (!$row || $row->state!=='open' || $row->game_id!=='dino-run') throw new ContextDenied();
+        if (!$row || $row->state!=='open' || $row->game_id!=='dino-run' || $row->clock_version!=='utc-window-v1' || $row->clock_terms!==null || $row->clock_digest!==null) throw new ContextDenied();
         return $row;
     }
     private function startResult(object $row): array

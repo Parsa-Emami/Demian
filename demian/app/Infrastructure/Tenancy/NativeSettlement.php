@@ -52,7 +52,7 @@ final readonly class NativeSettlement
         $key=['tenant_id'=>$tenant,'id'=>$id];
         $c=DB::table('dea_competitions')->where($key)->lockForUpdate()->first();
         $scope=['tenant_id'=>$tenant,'competition_id'=>$id];
-        if (!$c || (int)$c->tenant_revision!==$revision || $c->game_id!=='dino-run' || !DB::table('dea_native_calendars')->where($scope)->exists() || DB::table('dea_competition_scores')->where($scope)->exists() || DB::table('dea_competition_reservations')->where($scope)->exists() || (int)$c->reserved_minor!==0) throw new ContextDenied();
+        if (!$c || (int)$c->tenant_revision!==$revision || $c->game_id!=='dino-run' || $c->clock_version!=='utc-window-v1' || $c->clock_terms!==null || $c->clock_digest!==null || !DB::table('dea_native_calendars')->where($scope)->exists() || DB::table('dea_competition_scores')->where($scope)->exists() || DB::table('dea_competition_reservations')->where($scope)->exists() || (int)$c->reserved_minor!==0) throw new ContextDenied();
         return $c;
     }
     /** Recompute every proof, including non-winning runs. Expired starts remain in source digest. */
