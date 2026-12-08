@@ -36,11 +36,12 @@ Route::prefix('v1/arcade')->middleware([ObserveArcadeRequest::class,
     Route::get('/competition/leagues', [\App\Http\Controllers\Api\V1\SkillLeagueController::class, 'board']);
     Route::get('/competition/leaderboard', [ArcadeController::class, 'weeklyRankings']);
     Route::get('/competition/leaderboard/weeks', [ArcadeController::class, 'weeklyRankingWeeks']);
-    Route::get('/leaderboards/dino-run', [ArcadeController::class, 'leaderboard']);
-    Route::get('/leaderboards/cafe-critters', [ArcadeTurnRunController::class, 'leaderboard']);
-    Route::get('/leaderboards/coffee-crash', [ArcadeTurnRunController::class, 'coffeeLeaderboard']);
+    Route::get('/leaderboards/dino-run', [ArcadeController::class, 'leaderboard'])->middleware(\App\Http\Middleware\LimitOptionalLeaderboardRead::class);
+    Route::get('/leaderboards/cafe-critters', [ArcadeTurnRunController::class, 'leaderboard'])->middleware(\App\Http\Middleware\LimitOptionalLeaderboardRead::class);
+    Route::get('/leaderboards/coffee-crash', [ArcadeTurnRunController::class, 'coffeeLeaderboard'])->middleware(\App\Http\Middleware\LimitOptionalLeaderboardRead::class);
     Route::get('/leaderboards/{gameId}', [ArcadeTurnRunController::class, 'gameLeaderboard'])
-        ->whereIn('gameId', ['after-hours', 'cafe-rush', 'open-world', 'cafe-drift']);
+        ->whereIn('gameId', ['after-hours', 'cafe-rush', 'open-world', 'cafe-drift'])
+        ->middleware(\App\Http\Middleware\LimitOptionalLeaderboardRead::class);
     Route::post('/players', [ArcadeController::class, 'register'])->middleware('throttle:arcade-registration');
     Route::post('/players/login', [ArcadeController::class, 'login'])->middleware('throttle:arcade-password-login');
     Route::post('/players/recover', [ArcadeController::class, 'recover'])->middleware('throttle:arcade-account-recover');
