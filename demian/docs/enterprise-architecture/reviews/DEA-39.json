@@ -1,0 +1,20 @@
+{
+  "phase": "DEA-39",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "canonical character selection",
+    "lite asset integrity and geometry",
+    "tenant-scoped approval",
+    "catalog revision fencing",
+    "rollback and revocation",
+    "presentation boundary"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "independent art and rights",
+    "all runtime variants and physical device acceptance",
+    "production activation"
+  ]
+}
