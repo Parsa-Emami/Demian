@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->whereIn('operation',['profile','start','complete','recovery-code','recover','coupons']);
             \Illuminate\Support\Facades\Route::post('/api/v1/native/{audience}/{operation}',\App\Http\Tenancy\NativeRuntimeGateway::class)
                 ->whereIn('audience',['player','staff'])->where('operation','[a-z-]{1,32}');
+            \Illuminate\Support\Facades\Route::get('/_dea43/analytics/{days}/{format}/{branch_ref?}',\App\Http\Tenancy\TenantAnalyticsController::class)
+                ->where('days','7|30|90')->whereIn('format',['json','csv','html'])->where('branch_ref','[a-f0-9-]{36}');
             \Illuminate\Support\Facades\Route::get('/_dea-native/{asset?}',\App\Http\Tenancy\NativeRuntimePage::class)
                 ->whereIn('asset',['client.mjs','page.mjs','page.css','runner.mjs','manifest.webmanifest','icon-192.png','icon-512.png','locale.mjs']);
         },

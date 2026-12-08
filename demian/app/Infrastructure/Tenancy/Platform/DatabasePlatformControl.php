@@ -130,6 +130,20 @@ final readonly class DatabasePlatformControl
         });
     }
 
+    public function analyticsRollup(#[SensitiveParameter] string $session): array
+    {
+        if (!app()->environment('testing') || config('dea-analytics.platform_fixture_enabled')!==true) throw new PlatformDenied();
+        return DB::transaction(function () use ($session): array {
+            [, $op]=$this->current($session);
+            $eligible=DB::table('dea_tenants as t')->where('t.state','active')->whereNotExists(function($q){$q->selectRaw('1')->from('dea_legacy_migrations as m')->whereColumn('m.tenant_id','t.id');});
+            $count=(int)(clone $eligible)->count();
+            $this->audit($op->id,'analytics.rollup.read');
+            if ($count<3) return ['schema'=>1,'suppressed'=>true,'active_organizations'=>null,'active_branches'=>null,'production_authorized'=>false];
+            $branches=DB::table('dea_branches')->where('state','active')->whereIn('tenant_id',(clone $eligible)->select('t.id'))->count();
+            return ['schema'=>1,'suppressed'=>false,'active_organizations'=>$count,'active_branches'=>(int)$branches,'production_authorized'=>false];
+        },3);
+    }
+
     public function signOut(#[SensitiveParameter] string $session): void
     {
         DB::transaction(function () use ($session): void {
