@@ -13,11 +13,13 @@ final readonly class AuditChainV1
     public const MAX_ROWS=1000;
     public const MAX_CHECKPOINTS=1000;
     private string $key;
+    private string $scope;
     public string $scopeRef;
 
     public function __construct(public string $kind,string $scope,#[SensitiveParameter] string $key)
     {
         if (!in_array($kind,['tenant','platform'],true) || ($kind==='tenant'?!self::uuid($scope):$scope!=='platform') || !self::digest($key)) throw new DomainException('Invalid audit chain configuration.');
+        $this->scope=$scope;
         $this->key=hash_hmac('sha256',self::json(['dea53-key-v1',$kind,$scope]),hex2bin($key),true);
         $this->scopeRef=$this->mac(['dea53-scope-v1',$kind,$scope]);
     }
@@ -47,6 +49,7 @@ final readonly class AuditChainV1
             :['id','operator_id','tenant_id','action','reason_digest','occurred_at'];
         if (array_keys($row)!==$fields || !self::digest($previous) || !is_int($row['id']) || $row['id']<1 || !self::timestamp($row['occurred_at'])) throw new DomainException('Invalid audit row.');
         if ($this->kind==='tenant') {
+            if ($row['tenant_id']!==$this->scope) throw new DomainException('Audit tenant mismatch.');
             foreach (['tenant_id','actor_staff_id','actor_membership_id','resource_id'] as $field) if (!self::uuid($row[$field])) throw new DomainException('Invalid audit identity.');
             if (!self::action($row['actor_role'],32) || !self::action($row['permission'],64) || !is_int($row['resource_revision']) || $row['resource_revision']<1) throw new DomainException('Invalid authorization audit.');
         } elseif (!self::uuid($row['operator_id']) || ($row['tenant_id']!==null && !self::uuid($row['tenant_id'])) || !self::action($row['action'],40) || ($row['reason_digest']!==null && !self::digest($row['reason_digest']))) throw new DomainException('Invalid platform audit.');

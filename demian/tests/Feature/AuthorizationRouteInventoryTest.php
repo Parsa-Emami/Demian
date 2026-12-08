@@ -20,6 +20,7 @@ final class AuthorizationRouteInventoryTest extends TestCase
 
     public function test_registered_http_routes_have_reviewed_actions_and_authentication_boundaries(): void
     {
+        app(\Illuminate\Contracts\Http\Kernel::class);
         $manifest=json_decode(file_get_contents(base_path('docs/enterprise-architecture/authorization-route-inventory.json')),true,32,JSON_THROW_ON_ERROR);
         self::assertSame(1,$manifest['schema']);self::assertSame('DEA-51',$manifest['phase']);
         $expected=[];
