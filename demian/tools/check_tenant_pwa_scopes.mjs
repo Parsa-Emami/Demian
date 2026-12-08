@@ -62,6 +62,11 @@ const server=createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
+let stage='launch';
+const progress=label=>{stage=label;console.log('[tenant-pwa] '+label);};
+// A hung browser protocol call must fail the acceptance run, not consume the entire CI job.
+const watchdog=setTimeout(()=>{console.error('[tenant-pwa] deadline exceeded at '+stage);if(tracing)console.error('DEA69_CACHE_TRACE '+JSON.stringify(trace));process.exit(1);},240000);
+watchdog.unref();
 try{
     browser=await chromium.launch({headless:true});
     const origin='http://127.0.0.1:'+server.address().port;
@@ -69,7 +74,9 @@ try{
     const a=await context.newPage(),b=await context.newPage();
     const install=async(page,tenant)=>{
         await page.goto(origin+'/'+tenant+'/');
-        await page.evaluate(async()=>{await navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'});await navigator.serviceWorker.ready;});
+        progress('register scope '+tenant);
+        await page.evaluate(async()=>{await navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'});});
+        await page.waitForFunction(async()=>{const registration=await navigator.serviceWorker.getRegistration();return registration?.active?.state==='activated';},undefined,{timeout:30000});
         await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     };
     const cacheName=(tenant,id)=>'demian-offline-v2-'+encodeURIComponent(origin+'/'+tenant+'/')+'|'+id;
@@ -102,6 +109,7 @@ try{
         return status.state==='activated' && status.data?.type==='DONE' && status.data.release===id ? true : status;
     });
     await install(a,'a');await install(b,'b');
+    progress('initial scope isolation');
     const guard=await context.newPage();
     await guard.goto(origin+'/a/');
     await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
@@ -109,17 +117,20 @@ try{
     const a1=cacheName('a',releases.a),b1=cacheName('b',releases.b);
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
     const update=async id=>{
+        progress('update '+id+' / current controller');
         await a.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         await guard.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         const previous=cacheName('a',releases.a);
         await Promise.all([waitForRelease(a,releases.a),waitForRelease(guard,releases.a)]);
         assert.ok((await keys()).includes(previous));
         releases.a=id;
+        progress('update '+id+' / registration');
         await a.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
         await until('waiting worker',async()=>a.evaluate(async()=>{
             const registration=await navigator.serviceWorker.getRegistration();
             return registration?.waiting?.state==='installed';
         }));
+        progress('update '+id+' / explicit activation');
         const acknowledgement=await a.evaluate(async release=>{
             const waiting=(await navigator.serviceWorker.getRegistration())?.waiting;
             if(!waiting)throw Error('Waiting worker disappeared before explicit activation');
@@ -132,6 +143,7 @@ try{
         },id);
         assert.deepEqual(acknowledgement,{type:'ACTIVATION_REQUESTED',release:id});
         await Promise.all([waitForRelease(a,id),waitForRelease(guard,id),waitForRelease(b,releases.b)]);
+        progress('update '+id+' / cache retirement');
         const expected=cacheName('a',id);
         await until('activation cache retirement',async()=>{
             const actual=await keys();
@@ -149,6 +161,7 @@ try{
     };
     await update('3333333333333333');
     assert.ok(!(await keys()).includes(a1));assert.ok((await keys()).includes(b1));
+    progress('offline and private navigation');
     await context.setOffline(true);
     await a.goto(origin+'/a/');
     assert.equal(await a.locator('p').textContent(),'a offline.html');
@@ -162,6 +175,7 @@ try{
     await a.goto(origin+'/a/');
     await update('1111111111111111');
     assert.ok((await keys()).includes(a1));assert.ok((await keys()).includes(b1));
+    progress('tampered manifest rejection');
     bad.a=true;releases.a='4444444444444444';
     const state=await a.evaluate(async()=>{
         const r=await navigator.serviceWorker.getRegistration();
@@ -186,5 +200,5 @@ try{
     if(tracing)console.error('DEA69_CACHE_TRACE '+JSON.stringify(trace));
     throw error;
 }finally{
-    await browser?.close();await new Promise(resolve=>server.close(resolve));
+    try{await browser?.close();await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}finally{clearTimeout(watchdog);}
 }
