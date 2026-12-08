@@ -10,6 +10,7 @@ require 'base64'
 
 module SupplyChain
   ACTIONS = {
+    'actions/attest-build-provenance' => '977bb373ede98d70efdf65b84cb5f73e068dcc2a',
     'actions/checkout' => '11d5960a326750d5838078e36cf38b85af677262',
     'actions/setup-node' => '49933ea5288caeca8642d1e84afbd3f7d6820020',
     'shivammathur/setup-php' => 'eb7c497e18156a6bbabfef1d3a82760b9eda3962',
@@ -64,10 +65,10 @@ module SupplyChain
     packages.length
   end
 
-  def permissions(value, label, deploy: false)
+  def permissions(value, label, deploy: false, attest: false)
     require_policy(value.is_a?(Hash), "Explicit permissions required: #{label}")
     value.each do |scope, mode|
-      require_policy(%w[read none].include?(mode) || (deploy && %w[pages id-token].include?(scope) && mode == 'write'), "Excess permission: #{label}/#{scope}")
+      require_policy(%w[read none].include?(mode) || ((deploy && %w[pages id-token].include?(scope) || attest && %w[attestations id-token].include?(scope)) && mode == 'write'), "Excess permission: #{label}/#{scope}")
     end
   end
 
@@ -81,7 +82,8 @@ module SupplyChain
     doc.fetch('jobs').each do |job_name, job|
       label = "#{filename}/#{job_name}"
       deploy = %w[deploy-demian-pages.yml deploy-demian-fast-practice.yml].include?(filename) && job_name == 'deploy'
-      permissions(job['permissions'], label, deploy: deploy) if job.key?('permissions')
+      attest = filename == 'cpanel-api-deploy.yml' && job_name == 'attest' && job['if'] == "github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'"
+      permissions(job['permissions'], label, deploy: deploy, attest: attest) if job.key?('permissions')
       require_policy(!job['runs-on'].to_s.include?('self-hosted'), "Self-hosted job not allowed: #{label}")
       refs = [job] + Array(job['steps'])
       refs.each do |entry|
@@ -92,6 +94,7 @@ module SupplyChain
         else
           name, sha = action.split('@', 2)
           require_policy(ACTIONS.key?(name) && ACTIONS[name] == sha, "Unapproved action revision: #{label}")
+          require_policy(attest, "Attestation action outside approved job: #{label}") if name == 'actions/attest-build-provenance'
           if name == 'actions/checkout'
             require_policy(entry.fetch('with', {})['persist-credentials'] == false, "Checkout token persisted: #{label}")
           end
