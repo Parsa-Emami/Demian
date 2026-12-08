@@ -125,4 +125,64 @@ final class TenantPaymentIntentsTest extends TestCase
         $this->deny(fn()=>$s->submit($p,$b->tenantId,$this->paymentUuid(),$two['id'],$timeout));
         self::assertSame(2,DB::table('dea_invoices')->count());self::assertSame(2,DB::table('dea_ledger_journals')->count());
     }
+
+    public function test_stale_provider_result_cannot_overwrite_newer_attempt(): void
+    {
+        [$a,$owner]=F::tenant(1);$this->enable();$doc=$this->invoice($a,$owner,'payment-fenced','EUR');
+        $s=app(DatabasePaymentIntents::class);$p=Scope::platform();$t=$a->tenantId;$id=$this->paymentUuid();
+        $transport=new class implements SandboxTransport {
+            public int $calls=0;
+            public ?\Closure $interleave=null;
+            public ?array $later=null;
+            public function send(PaymentRequest $request,int $timeoutMilliseconds): array {
+                $this->calls++;$response=(new LocalSandboxTransport())->send($request,$timeoutMilliseconds);
+                if ($this->calls===1) {
+                    $this->later=($this->interleave)();
+                    $response['status']='rejected'; // obsolete response
+                }
+                return $response;
+            }
+        };
+        $provider=new SandboxPaymentProvider($transport);
+        $transport->interleave=fn()=>$s->submit($p,$t,$id,$doc['id'],$provider);
+        $result=$s->submit($p,$t,$id,$doc['id'],$provider);
+        self::assertSame(2,$transport->calls);self::assertSame(2,$result['attempts']);
+        self::assertSame('accepted',$result['state']);self::assertSame($transport->later,$result);
+        self::assertSame($result,$s->read(Scope::tenant($t),$t,$id));
+        self::assertSame(1,DB::table('dea_payment_intents')->count());
+    }
+
+    public function test_invoice_correction_during_transport_quarantines_and_rejection_is_terminal(): void
+    {
+        [$a,$oa]=F::tenant(1);[$b,$ob]=F::tenant(2);$this->enable();
+        $one=$this->invoice($a,$oa,'payment-corrected','EUR');$two=$this->invoice($b,$ob,'payment-rejected','JPY');
+        $s=app(DatabasePaymentIntents::class);$p=Scope::platform();$ta=$a->tenantId;$tb=$b->tenantId;
+        $transport=new class implements SandboxTransport {
+            public int $calls=0;
+            public ?\Closure $beforeReturn=null;
+            public function send(PaymentRequest $request,int $timeoutMilliseconds): array {
+                $this->calls++;$response=(new LocalSandboxTransport())->send($request,$timeoutMilliseconds);
+                if ($this->beforeReturn) ($this->beforeReturn)();
+                return $response;
+            }
+        };
+        $transport->beforeReturn=fn()=>app(DatabaseInvoices::class)->credit($p,$ta,$this->paymentUuid(),$one['id']);
+        $provider=new SandboxPaymentProvider($transport);$id=$this->paymentUuid();
+        $result=$s->submit($p,$ta,$id,$one['id'],$provider);
+        self::assertSame('quarantined',$result['state']);self::assertFalse($result['settled']);self::assertNull($result['reference_digest']);
+        self::assertSame($result,$s->submit($p,$ta,$id,$one['id'],$provider));self::assertSame(1,$transport->calls);
+        self::assertSame('credited',app(DatabaseInvoices::class)->reconcile(Scope::tenant($ta),$ta,$one['id'])['status']);
+        $rejected=new class implements SandboxTransport {
+            public int $calls=0;
+            public function send(PaymentRequest $request,int $timeoutMilliseconds): array {
+                $this->calls++;$r=(new LocalSandboxTransport())->send($request,$timeoutMilliseconds);$r['status']='rejected';return $r;
+            }
+        };
+        $other=new SandboxPaymentProvider($rejected);$otherId=$this->paymentUuid();
+        $r=$s->submit($p,$tb,$otherId,$two['id'],$other);
+        self::assertSame('rejected',$r['state']);self::assertFalse($r['retry_available']);self::assertFalse($r['settled']);
+        self::assertSame($r,$s->submit($p,$tb,$otherId,$two['id'],$other));self::assertSame(1,$rejected->calls);
+        self::assertSame(2,DB::table('dea_payment_intents')->count());
+        self::assertSame(3,DB::table('dea_invoices')->count());
+    }
 }
