@@ -27,7 +27,7 @@ final readonly class TenantRequestContext
         $origin=$request->headers->all('origin');
         if ($origin!==[] && $origin!==['https://'.$host]) throw new ContextDenied();
         $auth=$request->headers->all('authorization');
-        if (count($auth)!==1 || !is_string($auth[0]) || !preg_match('/\\A Bearer ([a-f0-9]{64})\\z/Dx',$auth[0],$match)) throw new ContextDenied();
+        if (count($auth)!==1 || !is_string($auth[0]) || !preg_match('/\ABearer ([a-f0-9]{64})\z/D',$auth[0],$match)) throw new ContextDenied();
         return [$host,$match[1]];
     }
 
