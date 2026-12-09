@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "contracts": {
+    "analytics.retention.query.v1": {
+      "kind": "query",
+      "owner": "commercial-analytics",
+      "class": "App\\Application\\Analytics\\V1\\RetentionQuery",
+      "status": "active",
+      "fields": {
+        "days": {
+          "type": "integer",
+          "required": false
+        },
+        "strictEvidence": {
+          "type": "boolean",
+          "required": false
+        },
+        "cutoff": {
+          "type": "datetime|null",
+          "required": false
+        }
+      }
+    },
+    "analytics.retention.snapshot.v1": {
+      "kind": "dto",
+      "owner": "commercial-analytics",
+      "class": "App\\Application\\Analytics\\V1\\RetentionSnapshotDto",
+      "status": "active",
+      "fields": {
+        "status": {
+          "type": "string",
+          "required": true
+        },
+        "timezone": {
+          "type": "string",
+          "required": true
+        },
+        "as_of": {
+          "type": "string",
+          "required": true
+        },
+        "days": {
+          "type": "integer",
+          "required": true
+        },
+        "definition": {
+          "type": "string",
+          "required": true
+        },
+        "limitations": {
+          "type": "list<string>",
+          "required": true
+        },
+        "players": {
+          "type": "integer",
+          "required": true
+        },
+        "truncated": {
+          "type": "boolean",
+          "required": true
+        },
+        "cohorts": {
+          "type": "list<object>",
+          "required": true
+        }
+      }
+    },
+    "application.result.v1": {
+      "kind": "result",
+      "owner": "platform-operations",
+      "class": "App\\Application\\Contracts\\Result",
+      "status": "active",
+      "fields": {
+        "ok": {
+          "type": "boolean",
+          "required": true
+        },
+        "data": {
+          "type": "object|null",
+          "required": true
+        },
+        "error": {
+          "type": "string|null",
+          "required": true
+        }
+      }
+    },
+    "economy.reward.issued.v1": {
+      "kind": "event",
+      "owner": "reward-coupon",
+      "class": "Domain\\Economy\\Events\\V1\\RewardIssued",
+      "status": "defined",
+      "fields": {
+        "reward_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "application.event.envelope.v1": {
+      "kind": "dto",
+      "owner": "platform-operations",
+      "class": "App\\Application\\Contracts\\EventEnvelope",
+      "status": "defined",
+      "fields": {
+        "event_id": {
+          "type": "string",
+          "required": true
+        },
+        "type": {
+          "type": "string",
+          "required": true
+        },
+        "occurred_at": {
+          "type": "string",
+          "required": true
+        },
+        "correlation_id": {
+          "type": "string",
+          "required": true
+        },
+        "payload": {
+          "type": "object",
+          "required": true
+        }
+      }
+    },
+    "tenancy.tenant.registered.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Events\\V1\\TenantRegistered",
+      "status": "defined",
+      "fields": {
+        "tenant_id": {
+          "type": "string",
+          "required": true
+        },
+        "state": {
+          "type": "string",
+          "required": true
+        },
+        "revision": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "tenancy.tenant.state-changed.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Events\\V1\\TenantStateChanged",
+      "status": "defined",
+      "fields": {
+        "tenant_id": {
+          "type": "string",
+          "required": true
+        },
+        "from": {
+          "type": "string",
+          "required": true
+        },
+        "to": {
+          "type": "string",
+          "required": true
+        },
+        "revision": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "tenancy.branch.registered.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Events\\V1\\BranchRegistered",
+      "status": "defined",
+      "fields": {
+        "tenant_id": {
+          "type": "string",
+          "required": true
+        },
+        "branch_id": {
+          "type": "string",
+          "required": true
+        },
+        "state": {
+          "type": "string",
+          "required": true
+        },
+        "revision": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "tenancy.branch.state-changed.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Events\\V1\\BranchStateChanged",
+      "status": "defined",
+      "fields": {
+        "tenant_id": {
+          "type": "string",
+          "required": true
+        },
+        "branch_id": {
+          "type": "string",
+          "required": true
+        },
+        "from": {
+          "type": "string",
+          "required": true
+        },
+        "to": {
+          "type": "string",
+          "required": true
+        },
+        "revision": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "tenancy.analytics.event.v1": {
+      "kind": "event",
+      "owner": "tenancy",
+      "class": "Domain\\Tenancy\\Analytics\\EventV1",
+      "status": "defined",
+      "fields": {
+        "schema_version": {
+          "type": "integer",
+          "required": true
+        },
+        "type": {
+          "type": "string",
+          "required": true
+        },
+        "occurred_at": {
+          "type": "string",
+          "required": true
+        },
+        "dimensions": {
+          "type": "object",
+          "required": true
+        }
+      }
+    },
+    "tenancy.pos.import.v1": {
+      "kind": "dto",
+      "owner": "tenancy",
+      "class": "App\\Application\\Tenancy\\Pos\\PosEventV1",
+      "status": "defined",
+      "fields": {
+        "schema_version": {
+          "type": "integer",
+          "required": true
+        },
+        "event_id": {
+          "type": "string",
+          "required": true
+        },
+        "receipt_id": {
+          "type": "string",
+          "required": true
+        },
+        "sequence": {
+          "type": "integer",
+          "required": true
+        },
+        "kind": {
+          "type": "string",
+          "required": true
+        },
+        "currency": {
+          "type": "string",
+          "required": true
+        },
+        "gross_minor": {
+          "type": "integer",
+          "required": true
+        },
+        "discount_minor": {
+          "type": "integer",
+          "required": true
+        },
+        "adjustment_minor": {
+          "type": "integer",
+          "required": true
+        },
+        "occurred_at": {
+          "type": "string",
+          "required": true
+        },
+        "native_receipt_id": {
+          "type": "string|null",
+          "required": true
+        }
+      }
+    }
+  },
+  "errorCodes": [
+    "invalid_input",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "unavailable"
+  ]
+}

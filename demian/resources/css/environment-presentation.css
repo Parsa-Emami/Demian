@@ -1,0 +1,4 @@
+/* Only lobby decoration; original reference styles remain untouched when absent. */
+[data-environment-lobby][data-environment-palette="amber"] .lobby__hero { border-color:#d7a96a; }
+[data-environment-lobby][data-environment-palette="cool"] .lobby__hero { border-color:#8caad1; }
+[data-environment-lobby][data-environment-palette="sage"] .lobby__hero { border-color:#a2bc92; }

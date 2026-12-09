@@ -59,7 +59,7 @@ test('GitHub Pages retention and release QA gate the published build', () => {
     assert.match(workflow, /demian-build-compat/);
     assert.match(workflow, /retention-days:\s*90/);
     assert.match(workflow, /test:versioned-rollover:browser/);
-    assert.match(workflow, /actions\/deploy-pages@v4/);
+    assert.match(workflow, /actions\/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e/);
 });
 test('stale imports provide manual recovery without automatic ranked reload', () => {
     const blade = source('resources/views/demian.blade.php');

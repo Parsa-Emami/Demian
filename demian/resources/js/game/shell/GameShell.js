@@ -243,7 +243,8 @@ export default class GameShell {
             case 'retry-ranking': {
                 button.disabled = true;
                 const payload = this.resultsScreen.payload;
-                const result = await this.app.leaderboards.retry();
+                const result = await (this.app.nativeRunner ?? this.app.leaderboards).retry()
+                    .catch(() => ({ status: 'pending', retryable: true }));
                 if (this.resultsScreen.payload === payload) this.resultsScreen.renderRanking(result);
                 button.disabled = false;
                 break;

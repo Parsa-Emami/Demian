@@ -40,7 +40,7 @@ mkdir -p "$lab/release" "$lab/shared/storage/framework/cache/data" \
     "$lab/shared/storage/framework/sessions" "$lab/shared/storage/framework/views" "$lab/shared/storage/logs"
 tar -tzf "$archive" > "$lab/entries"
 tar -tvzf "$archive" > "$lab/types"
-for required in ops/cpanel/cron.sh ops/cpanel/rollback.sh \
+for required in ops/cpanel/migration_history_guard.php ops/cpanel/cron.sh ops/cpanel/rollback.sh \
     ops/cpanel/restore_drill.sh ops/cpanel/install_webroot_bridge.php; do
     grep -Fx "$required" "$lab/entries" >/dev/null || {
         echo "Incomplete deploy/rollback/restore contract in archive" >&2; exit 1
@@ -84,6 +84,18 @@ EOF
 chmod 600 "$lab/shared/.env"
 cd "$lab/release"
 php ops/cpanel/host_preflight.php "$lab/shared/.env" staging https://api-staging.example.test
+# Validate actual packaged migration inventory (not only synthetic filenames).
+php ops/cpanel/migration_history_guard.php deploy "$lab/release" "$lab/release"
+# Explicitly prove malformed and enabled optional financial flags are denied.
+for assignment in DEMIAN_COUPONS_CAMPAIGNS_ENABLED=true DEMIAN_COUPONS_DELIVERY_SUPPORT_ENABLED=on DEMIAN_WEEKLY_SETTLEMENT_ENABLED=1; do
+    cp "$lab/shared/.env" "$lab/shared/negative.env"
+    chmod 600 "$lab/shared/negative.env"
+    printf '%s\n' "$assignment" >> "$lab/shared/negative.env"
+    if php ops/cpanel/host_preflight.php "$lab/shared/negative.env" staging https://api-staging.example.test; then
+        echo 'Unsafe staging financial flag accepted' >&2; exit 1
+    fi
+    rm -f "$lab/shared/negative.env"
+done
 ln -s "$lab/shared/.env" .env
 ln -s "$lab/shared/storage" storage
 printf '%s\n' "$GITHUB_SHA" > .mobile11-release

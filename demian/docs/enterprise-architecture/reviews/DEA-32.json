@@ -1,0 +1,20 @@
+{
+  "phase": "DEA-32",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "raw signed bytes and canonical payload",
+    "time window and key rotation",
+    "tenant/invoice correlation",
+    "event and sequence deduplication",
+    "atomic outbox",
+    "no production or financial effect"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "exact-head CI",
+    "external sandbox",
+    "independent review",
+    "concurrency stress"
+  ]
+}

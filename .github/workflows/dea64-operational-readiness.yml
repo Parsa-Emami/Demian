@@ -1,0 +1,31 @@
+name: DEA-64 operational inventory acceptance
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operational-inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate operational catalog and negative fixtures
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 demian/tools/architecture/test_operational_readiness.py
+          python3 demian/tools/architecture/operational_readiness.py --output "$RUNNER_TEMP/dea64/operational.json"
+          python3 -c 'import json,os,sys; d=json.load(open(sys.argv[1])); assert d["source_commit"]==os.environ["GITHUB_SHA"] and d["source_tree_clean"] and d["inventory_valid"] and not d["production_authorized"]' "$RUNNER_TEMP/dea64/operational.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea64-operational-${{ github.sha }}
+          path: ${{ runner.temp }}/dea64/operational.json
+          if-no-files-found: error
+          retention-days: 30

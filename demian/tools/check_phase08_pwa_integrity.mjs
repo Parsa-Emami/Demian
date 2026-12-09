@@ -69,7 +69,7 @@ try{
     assert.ok(corruptResponses>0,'actual corrupted resource was never requested');
     const afterBad=await page.evaluate(async()=>{
         const keys=await caches.keys();
-        return {keys,coreReady:keys.some(k=>k.startsWith('demian-core-v1-'))};
+        return {keys,coreReady:keys.some(k=>k.startsWith('demian-core-v2-'))};
     });
     assert.equal(afterBad.coreReady,false,'incomplete core must be deleted, never marked ready');
     assert.equal((await requestWorkerFromPage(page,'DEMIAN_PACK_STATUS')).games['dino-run'],false);
@@ -78,8 +78,8 @@ try{
     assert.equal((await requestWorkerFromPage(page,'DEMIAN_PACK_DOWNLOAD','dino-run')).games['dino-run'],true);
     const afterGood=await page.evaluate(async()=>{
         const keys=await caches.keys();
-        return {keys,coreReady:keys.some(k=>k.startsWith('demian-core-v1-')),
-            gameReady:keys.some(k=>k.startsWith('demian-game-v1-'))};
+        return {keys,coreReady:keys.some(k=>k.startsWith('demian-core-v2-')),
+            gameReady:keys.some(k=>k.startsWith('demian-game-v2-'))};
     });
     assert.equal(afterGood.coreReady,true);
     assert.equal(afterGood.gameReady,true);

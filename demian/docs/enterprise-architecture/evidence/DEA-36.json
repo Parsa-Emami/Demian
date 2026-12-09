@@ -1,0 +1,26 @@
+{
+  "phase": "DEA-36",
+  "baseline": "c97c7ea5e838b4052b86644f59b74043e8aedefd",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "boundedRasterNormalization": true,
+    "rightsAttestation": true,
+    "explicitFixtureReview": true,
+    "revocation": true,
+    "tenantScopedStorage": true,
+    "allowlistedTypography": true,
+    "productionEnabled": false,
+    "publicProfileExport": true,
+    "privateFixtureController": true,
+    "browserDigestVerification": true,
+    "sharedHostingNoCloudDependency": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

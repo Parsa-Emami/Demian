@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "commit": "a730783d7048e13a366c77390c114626a108733b",
+  "scope": "selected files and directory inventory; no full checkout or runtime execution",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "blob": "0fdb4efe1aa996f799b9191bce2ff4780cc55b13",
+      "finding": "Preserve current engine, identity, input, fixed simulation and release controls."
+    },
+    {
+      "path": "demian/composer.json",
+      "blob": "6c6a8c02168c29bf555336e8d0499bbd418138d0",
+      "finding": "Laravel ^13.8, PHP ^8.3 declaration; Domain PSR-4 mapping; production PHP 8.4 contract differs from CI 8.3."
+    },
+    {
+      "path": "demian/docs/DDD-BACKEND-MIGRATION.md",
+      "blob": "faff04a1839afedec6288e5c907173fc2f4bb492",
+      "finding": "Existing DDD contexts Economy, GameEngine, UserManagement; adapt rather than replace."
+    },
+    {
+      "path": "demian/app/Providers/AppServiceProvider.php",
+      "blob": "0ea7d873a66da67af5f3d23d6e3c3a9b07e1cb88",
+      "finding": "Clock and transaction ports bound; current request throttling."
+    },
+    {
+      "path": "demian/app/Infrastructure/DatabaseTransaction.php",
+      "blob": "df5434f7c39af95752c7b8124666b7f2cc88f6db",
+      "finding": "Existing Laravel transaction adapter."
+    },
+    {
+      "path": "demian/database/migrations/2026_11_05_000000_create_arcade_platform_tables.php",
+      "blob": "26622d714b88b2cf77e9b11edb22185ce7bba752",
+      "finding": "Global player token and leaderboard uniqueness; no tenant key in initial arcade schema."
+    },
+    {
+      "path": "demian/routes/web.php",
+      "blob": "a3eae55550c160aaa78d81c892533e3f0fe816d2",
+      "finding": "Cashier and cafe admin routes; existing capability gates."
+    },
+    {
+      "path": "demian/routes/api.php",
+      "blob": "a2108412399dee5532d81277232a25f7bc7903b3",
+      "finding": "v1 arcade APIs; player and staff security boundaries."
+    },
+    {
+      "path": "demian/docs/ROADMAP-90-PHASE-19.md",
+      "blob": "6c9dbb2027ec901938ebda7ba64252afebb43b9e",
+      "finding": "BI exists, global report capability; no actual POS or causal ROI."
+    },
+    {
+      "path": "demian/docs/ROADMAP-90-PHASE-20.md",
+      "blob": "42265fcc0a99c852b47af9d1b9d44c00b2b59482",
+      "finding": "Pilot measurement workflow only; exclusive events still outstanding."
+    },
+    {
+      "path": "demian/docs/gameplay/PHASE_10_CPANEL_PRODUCTION_ARCHITECTURE.fa.md",
+      "blob": "b461c32e2ec7fd7d38b0f2b7200e36467bf2fa55",
+      "finding": "Static + separate Laravel API; DB-backed session/cache/queue; real cPanel acceptance external."
+    },
+    {
+      "path": "demian/docs/gameplay/PHASE_11_FINAL_QA_GO_NO_GO.fa.md",
+      "blob": "16ee3105e8acd3932e99bf3e0dbdea9d5aaa7587",
+      "finding": "Production NO-GO absent human evidence."
+    },
+    {
+      "path": "demian/docs/combat-universe/DCU-MASTER-ROADMAP.md",
+      "blob": "73868b647586c59fa5ef57d62e9ddf2e1a436faa",
+      "finding": "Combat preview only, independent roadmap and acceptance."
+    },
+    {
+      "path": ".github/workflows/arcade-backend.yml",
+      "blob": "f593cc4789ca51643b968abaa8e3a68c18e0567b",
+      "finding": "SQLite/MySQL CI matrix."
+    },
+    {
+      "path": ".github/workflows/deploy-demian-pages.yml",
+      "blob": "4c003cccd69e36b100d1bcee955b0712bcebe107",
+      "finding": "Full PR frontend and reusable backend checks; preserves asset gates."
+    },
+    {
+      "path": "demian/tools/run_js_tests.mjs",
+      "blob": "064e3d52a93c58fa8a92fd71dcbddd951e171814",
+      "finding": "Recursively collects .test.js, so contract test integrates without modifying workflow."
+    },
+    {
+      "path": "LICENSE",
+      "blob": "6ff9e5d0d7a87fec0a1a92ccd3f2a59ff644bb12",
+      "finding": "MIT grants nonexclusive commercial use; cannot promise exclusivity."
+    },
+    {
+      "path": "demian/docs/licenses/ASSET-LICENSES.md",
+      "blob": "4483276e9a09e0ff5755c068df3be31b56be1986",
+      "finding": "Original reference media retain original rights."
+    }
+  ]
+}

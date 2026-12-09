@@ -1,0 +1,28 @@
+{
+  "phase": "DEA-19",
+  "baseline": "4e563f10be0817feb36aa17ec303e9d43378ef96",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 0,
+    "adrProposals": 43,
+    "newIntegrationTests": 4,
+    "newUnitTests": 1,
+    "policyDecisions": 196,
+    "browserCases": 7,
+    "delegatedPermissions": 8,
+    "dea18BackendRun": 47783302007
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "browserAcceptance": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Fixture-only dashboard; no public route or management UI",
+    "Fixed role delegation, no arbitrary grant editor",
+    "Legacy campaign/player records not exposed or tenant-aware",
+    "No real operational acceptance or independent review; predecessors unmerged"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

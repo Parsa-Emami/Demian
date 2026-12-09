@@ -1,0 +1,19 @@
+{
+  "phase": "DEA-40",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "versioned plan policy",
+    "subscription and owner entitlement",
+    "tenant scope",
+    "native start restriction",
+    "canonical rules",
+    "rollback"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "independent security and operational review",
+    "production activation"
+  ]
+}

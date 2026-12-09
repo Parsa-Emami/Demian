@@ -1,0 +1,23 @@
+{
+  "phase": "DEA-07",
+  "baseline": "9d16106738d2bee389565af0b2e4c1ac86bb57af",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "domainClassesAndInterfaces": 11,
+    "lifecycleStates": 4,
+    "allowedTransitions": 5,
+    "eventContracts": 2,
+    "newTestMethods": 6,
+    "adrProposals": 31
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Scope is not authentication; no runtime binding",
+    "Repository fixture is not persistence or real concurrent execution",
+    "Earlier phases and mobile acceptance pending"
+  ],
+  "productionAuthorized": false
+}

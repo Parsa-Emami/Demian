@@ -1,0 +1,30 @@
+{
+  "phase": "DEA-20",
+  "baseline": "6e8a212e7d948b00ae22ff5a99b3985a1002dd28",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 0,
+    "adrProposals": 44,
+    "newIntegrationTests": 5,
+    "newUnitTests": 1,
+    "policyDecisions": 1584,
+    "browserCases": 10,
+    "delegatedPermissions": 7,
+    "dea19BackendRun": 47785212078,
+    "integrationMobileRun": 47781862357,
+    "multiroleAndOverlappingIdsFixture": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "browserAcceptance": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Fixture dashboard only; no public route or management UI",
+    "Membership counts only, no financial or legacy CafeAccess/redemption reporting",
+    "Actual invitation authority and concurrency review required",
+    "Prior phases unmerged; external acceptance pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

@@ -1,0 +1,79 @@
+# Disposable CI/local rehearsal only. Never attach production credentials or volumes.
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: demian_lab
+      MYSQL_USER: demian_lab
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets: [db_password, db_root_password]
+    networks: [data]
+    volumes:
+      - lab-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+  app:
+    image: demian-backend-lab:${SOURCE_COMMIT:?source SHA required}
+    build:
+      context: ../..
+      dockerfile: ops/containers/Dockerfile
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:?source SHA required}
+    environment:
+      APP_ENV: staging
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:18058
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: database
+      DB_PORT: "3306"
+      DB_DATABASE: demian_lab
+      DB_USERNAME: demian_lab
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      SESSION_SECURE_COOKIE: "true"
+      DEMIAN_ARCADE_API_ONLY: "true"
+      DEMIAN_ARCADE_ALLOWED_ORIGINS: https://game.example.test
+      DEMIAN_COUPONS_POLICY_APPROVED: "false"
+      DEMIAN_COUPONS_ISSUE_ENABLED: "false"
+      DEMIAN_COUPONS_AUTO_ISSUE_ENABLED: "false"
+      DEMIAN_COUPONS_CAFE_ENABLED: "false"
+      DEMIAN_COUPONS_MANUAL_GIFTS_ENABLED: "false"
+      DEMIAN_ARCADE_WEEKLY_SETTLEMENT_ENABLED: "false"
+      DEMIAN_WEEKLY_AUTO_AWARDS_ENABLED: "false"
+    secrets: [app_key, db_password]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+      - /var/www/html/storage:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0750
+      - /var/www/html/bootstrap/cache:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0750
+    ports:
+      - "127.0.0.1:18058:8080"
+    networks: [edge, data]
+    depends_on:
+      database:
+        condition: service_healthy
+    stop_grace_period: 30s
+networks:
+  edge: {}
+  data:
+    internal: true
+volumes:
+  lab-db: {}
+secrets:
+  app_key:
+    file: ${DEMIAN_LAB_SECRETS:?lab secret directory required}/app_key
+  db_password:
+    file: ${DEMIAN_LAB_SECRETS:?lab secret directory required}/db_password
+  db_root_password:
+    file: ${DEMIAN_LAB_SECRETS:?lab secret directory required}/db_root_password

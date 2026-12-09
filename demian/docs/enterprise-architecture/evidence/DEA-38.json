@@ -1,0 +1,28 @@
+{
+  "phase": "DEA-38",
+  "baseline": "ca182fc677c3fde7425180eae046ebae70e9941f",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "closedProfile": true,
+    "versionHistory": true,
+    "scopedApprovedMedia": true,
+    "rollback": true,
+    "canonicalWorldUnchanged": true,
+    "staticAndHostedProfile": true,
+    "practiceOnlyTint": true,
+    "rankedReferenceFallback": true,
+    "performanceTierFallback": true,
+    "sceneCachePaletteKey": true,
+    "browserRegressionGate": true,
+    "deterministicSimulationRegression": true,
+    "boundedDrawOperationTest": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

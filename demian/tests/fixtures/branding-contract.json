@@ -1,0 +1,64 @@
+{
+  "default": {
+    "name": "Demian",
+    "logo": "demian-wordmark",
+    "surface": "#17251e",
+    "text": "#fff0d7",
+    "accent": "#efb878",
+    "onAccent": "#2b1b12"
+  },
+  "valid": [
+    {
+      "name": "کافه آفتاب",
+      "logo": "demian-icon",
+      "surface": "#14213d",
+      "text": "#ffffff",
+      "accent": "#ffcc55",
+      "onAccent": "#171717"
+    },
+    {
+      "name": "Cafe North",
+      "logo": "none",
+      "surface": "#ffffff",
+      "text": "#222222",
+      "accent": "#003366",
+      "onAccent": "#ffffff"
+    }
+  ],
+  "invalidPatches": [
+    {
+      "logo": "../tenant-b/logo.png"
+    },
+    {
+      "logo": "https://example.com/logo.svg"
+    },
+    {
+      "name": "<script>"
+    },
+    {
+      "name": "A‮B"
+    },
+    {
+      "surface": "#fff"
+    },
+    {
+      "accent": "url(https://example.com)"
+    },
+    {
+      "text": "#17251e"
+    },
+    {
+      "onAccent": "#efb878"
+    },
+    {
+      "accent": "#17251e",
+      "onAccent": "#ffffff"
+    },
+    {
+      "unknown": "x"
+    },
+    {
+      "name": 123
+    }
+  ]
+}

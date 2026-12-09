@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
-import { createReadStream, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
+import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../_site');
+const manifest = JSON.parse(readFileSync(resolve(root, 'build/manifest.json'), 'utf8'));
+const expectedIds = offlineGameIds(manifest);
+assert.deepEqual(expectedIds.filter(id=>id!=='boss-arena'),GAME_CATALOG.filter(g=>g.available).map(g=>g.id));
+if (['0','1'].includes(process.env.VITE_DEMIAN_COMBAT_PREVIEW)) assert.equal(expectedIds.includes('boss-arena'),process.env.VITE_DEMIAN_COMBAT_PREVIEW==='1');
 const output = resolve(import.meta.dirname, '../docs/experience-motion');
 mkdirSync(output, { recursive: true });
 const mime = {
@@ -57,7 +62,7 @@ try {
             await page.waitForFunction(() =>
                 document.querySelector('[data-screen="game-selection"]')?.hidden === false);
             const cards = page.locator('[data-game-card]');
-            assert.equal(await cards.count(), GAME_CATALOG.length, 'Loader QA must track the live seven-game catalog');
+            assert.deepEqual((await cards.evaluateAll(nodes=>nodes.map(node=>node.dataset.gameCard))).sort(),[...expectedIds].sort(),'Loader QA must track the actual built catalog');
             const gameAction = page.locator('[data-game-card="dino-run"] [data-game-launch]');
             await gameAction.scrollIntoViewIfNeeded();
 

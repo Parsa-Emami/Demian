@@ -16,6 +16,7 @@ set -eu
 # default php binary differs. Actual deployment checks real PHP_VERSION_ID.
 if [[ "$1" == -r && "$2" == *"PHP_VERSION_ID >= 80400"* ]]; then exit 0; fi
 if [[ "$1" == -r ]]; then exec php "$@"; fi
+if [[ "$1" == */migration_history_guard.php ]]; then exec php "$@"; fi
 if [[ "$1" == */host_preflight.php ]]; then
     echo preflight >> "$TRACE"
     [[ "$SCENARIO" != preflight ]]
@@ -48,6 +49,14 @@ function run(scenario) {
         const previous = join(root, 'releases', oldSha), current = join(root, 'current');
         const release = join(root, 'releases', sha), trace = join(home, 'trace');
         for (const dir of [previous, join(root, 'shared'), join(root, 'incoming'), bin, pkg]) mkdirSync(dir, { recursive: true });
+        writeFileSync(join(previous,'.mobile11-release'),oldSha+'\n');
+        const migration='database/migrations/2026_01_01_000000_create_fixture.php';
+        for(const dir of [previous,pkg]){
+            mkdirSync(join(dir,'database/migrations'),{recursive:true});
+            writeFileSync(join(dir,migration),'<?php // shared historical migration\n');
+        }
+        if(scenario==='historical_migration_edit')writeFileSync(join(pkg,migration),'<?php // changed historical migration\n');
+        if(scenario==='unapproved_expansion')writeFileSync(join(pkg,'database/migrations/2026_01_02_000000_expand_fixture.php'),'<?php // new migration\n');
         if (scenario === 'invalid_current') mkdirSync(current);
         else if (scenario === 'outside_current') symlinkSync(home, current);
         else if (scenario !== 'first' && scenario !== 'first_failure') symlinkSync(previous, current);
@@ -59,6 +68,7 @@ function run(scenario) {
             mkdirSync(join(path, '..'), { recursive: true });
             writeFileSync(path, 'fixture\n');
         }
+        writeFileSync(join(pkg,'ops/cpanel/migration_history_guard.php'),readFileSync(new URL('../../../ops/cpanel/migration_history_guard.php',import.meta.url)));
         if (scenario === 'archive_hardlink') linkSync(join(pkg, 'artisan'), join(pkg, 'hardlink'));
         if (scenario === 'archive_symlink') symlinkSync('artisan', join(pkg, 'symlink'));
         if (scenario === 'archive_fifo') assert.equal(spawnSync('mkfifo', [join(pkg, 'fifo')]).status, 0);
@@ -77,7 +87,7 @@ function run(scenario) {
             : scenario === 'archive_good_digest' ? [digest] : [];
         const result = spawnSync('bash', [source.pathname, sha, root, origin, 'staging', join(bin, 'mock-php'), '-', ...extra], {
             env: { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH}`, TRACE: trace, SHA: sha,
-                SCENARIO: scenario === 'first_failure' ? 'health' : scenario }, encoding: 'utf8', timeout: 15000,
+                DEMIAN_MIGRATION_COMPATIBLE_PAIR: '', SCENARIO: scenario === 'first_failure' ? 'health' : scenario }, encoding: 'utf8', timeout: 15000,
         });
         assert.ifError(result.error);
         return { status: result.status, diagnostic: result.stderr, trace: readFileSync(trace, 'utf8'),
@@ -146,3 +156,9 @@ test('cPanel accepts matching content digest for the exact archived bytes', () =
     assert.equal(r.current,'new');
     assert.equal(r.archive,false);
 });
+
+for(const scenario of ['historical_migration_edit','unapproved_expansion']) {
+    test('cPanel blocks '+scenario+' before migration',()=>{
+        const r=run(scenario);assert.notEqual(r.status,0,r.diagnostic);assert.equal(r.current,'previous');assert.doesNotMatch(r.trace,/migrate/);assert.equal(r.archive,true);
+    });
+}

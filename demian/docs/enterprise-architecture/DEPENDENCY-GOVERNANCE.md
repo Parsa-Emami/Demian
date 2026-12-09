@@ -1,0 +1,13 @@
+# DEA-05 dependency governance
+
+Baseline 49bb168701a0181e9ab9e2d242a08dcdabfb90af. Exact manifest/lock Git blob IDs and direct package versions recorded in dependencies/registry.json (81 runtime and 33 dev Composer packages; 103 npm lock entries, including optional/platform variants). Composer platform resolves 8.3.0; production PHP 8.4 verification remains open. No dependency upgrades, removals or newly introduced third-party tools.
+
+CI validates Composer metadata, existing Composer install and frontend npm ci, Node lock/manifest root alignment and exact file blob identity. Any manifest/lock change requires a new append-only dependency revision with rationale and distinct ADR. Prior registry comparison uses actual Git event base when available. Independent PR reviewer must evaluate compatibility, license, provenance, scripts, advisory findings and test evidence; a JSON entry is not approval. Full vulnerability scan/SBOM and PHP 8.4 matrix remain future acceptance, not asserted here. Missing usage in a lexical scan is not enough to remove a dependency; inspect application imports, dynamic imports, configuration, build and test tooling, Composer autoload, framework discovery and release workflows first.
+
+## Debt and exceptions
+technical-debt.json maps the risk register and four follow-up risks to named accountable roles, proposed dates, target phases, remediation and closure evidence. Dates are planning assumptions for owner confirmation, not commitments. Closed debt needs evidence; historical debt cannot disappear. Overdue debt is reported, not silently accepted. Exception records must specify scope, owner, expiry and review evidence; expired or unreviewed records fail CI. Registry exceptions are governance metadata only and cannot suppress the strict Domain/Application boundary gate. No exceptions granted in DEA-05.
+
+## Cycles
+The existing protected Domain/Application module gate remains strict. DEA-05 adds Tarjan SCC analysis over DEA-03 named source dependencies. Compare cyclic directed edges against the actual baseline tree using the same extractor; reject newly cyclic edges. Legacy cycles are reported, not treated as approved. A run without base SHA is explicitly inventory-only; PR CI supplies base SHA. Dynamic/reflection calls and true runtime cycles are not proven by this lexical graph. Review current SCC report in DEA-06.
+
+Run `node tools/architecture/dependency_governance.mjs`, `php tools/architecture/cycle_gate.php <base-sha>`, `composer validate --no-check-publish`, and the existing suites from demian. Reports are uploaded to CI. Existing acceptance and release gates remain unchanged.

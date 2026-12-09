@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+namespace App\Http\Tenancy;
+
+use App\Application\Tenancy\ContextDenied;
+use App\Infrastructure\Tenancy\DatabaseTenantAnalytics;
+use App\Services\Arcade\AnalyticsCsv;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final readonly class TenantAnalyticsController
+{
+    public function __construct(private TenantRequestContext $context,private DatabaseTenantAnalytics $analytics) {}
+
+    public function __invoke(Request $request,string $days,string $format,?string $branch_ref=null): Response
+    {
+        $headers=NativeRuntimeGateway::HEADERS;
+        try {
+            if (!$request->isMethod('GET') || $request->query->count()!==0 || $request->getContent()!=='' || $request->headers->has('cookie') || !in_array($days,['7','30','90'],true) || !in_array($format,['json','csv','html'],true)) throw new ContextDenied();
+            [$host,$token]=$this->context->bearer($request);
+            $report=$this->analytics->snapshot($host,$token,(int)$days,$branch_ref);
+            if ($format==='csv') {
+                $out=fopen('php://temp','w+b');
+                if ($out===false) throw new ContextDenied();
+                try {AnalyticsCsv::write($out,$report);rewind($out);$csv=stream_get_contents($out);if ($csv===false) throw new ContextDenied();}
+                finally {fclose($out);}
+                return response($csv,200,$headers+['Content-Type'=>'text/csv; charset=UTF-8','Content-Disposition'=>'attachment; filename="demian-tenant-analytics.csv"']);
+            }
+            if ($format==='html') return response()->view('enterprise.tenant-analytics',['report'=>$report],200,$headers);
+            return response()->json($report,200,$headers+['Content-Disposition'=>'attachment; filename="demian-tenant-analytics.json"']);
+        } catch (\DomainException|\InvalidArgumentException|\ValueError|\JsonException|\Illuminate\Database\QueryException|\Domain\Tenancy\TenantConcurrencyConflict) {
+            return response()->json(['message'=>'Analytics unavailable.'],403,$headers);
+        }
+    }
+}

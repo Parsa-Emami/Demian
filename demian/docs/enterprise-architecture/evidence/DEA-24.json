@@ -1,0 +1,44 @@
+{
+  "phase": "DEA-24",
+  "baseline": "93923862a01c2a30f0931e1cc2f290da9d6ebdce",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 1,
+    "featureTestsAdded": 3,
+    "versionedOwnerSettings": true,
+    "previewFlagsOnly": true,
+    "rollbackAppendOnly": true,
+    "configurationContentionGate": true,
+    "browserCasesAdded": 6,
+    "cumulativeDea22BrowserCases": 5,
+    "cumulativeDea22AttemptWindow": true
+  },
+  "tests": {
+    "repositoryCI": "PASS on 9fa2b0f9f9e00846882376dc4d8a6ec69d0132c5",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending",
+    "browserAcceptance": "CI pending",
+    "concurrentConfiguration": "CI pending"
+  },
+  "limitations": [
+    "No live preview activation or financial entitlements",
+    "History starts at first observed current snapshot",
+    "Earlier phases not accepted or merged"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "exactHeadTechnicalAcceptance": {
+    "sourceSha": "9fa2b0f9f9e00846882376dc4d8a6ec69d0132c5",
+    "workflowRun": 47795926395,
+    "workflowUrl": "https://github.com/Parsa-Emami/Demian/actions/runs/47795926395",
+    "conclusion": "success",
+    "jobs": {
+      "sqlite": "success",
+      "mysql": "success",
+      "php84": "success"
+    },
+    "chromium": "success",
+    "configurationContention": "success",
+    "scope": "stacked exact-head backend acceptance only; independent review and main merge not inferred"
+  }
+}

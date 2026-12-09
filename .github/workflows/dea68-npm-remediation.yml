@@ -1,0 +1,60 @@
+name: DEA-68 npm remediation candidate
+on:
+  pull_request:
+    paths:
+      - 'demian/package.json'
+      - 'demian/package-lock.json'
+      - '.github/workflows/dea68-npm-remediation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Resolve compatible audited npm lock candidate (no scripts or writes to repository)
+        working-directory: demian
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+        run: |
+          set -euo pipefail
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
+          git diff --exit-code -- package.json
+          npm audit --package-lock-only --audit-level=low
+          npm ci --ignore-scripts --no-fund
+          mkdir -p "$RUNNER_TEMP/dea68-npm"
+          cp package-lock.json "$RUNNER_TEMP/dea68-npm/package-lock.json"
+          git diff --stat -- package-lock.json
+          git diff -- package-lock.json > "$RUNNER_TEMP/dea68-npm/lock.patch"
+          sha256sum package-lock.json
+          git hash-object package-lock.json
+          # Machine-readable transport of only a verified public-registry lockfile.
+          # No environment, npm configuration, authentication, or application data.
+          if ! git diff --quiet -- package-lock.json; then
+            node --input-type=module -e '
+              import {readFileSync} from "node:fs";
+              const bytes=readFileSync("package-lock.json");
+              const lock=JSON.parse(bytes.toString("utf8"));
+              if(bytes.length>262144) throw Error("Lock transport exceeds budget");
+              for(const [name,pkg] of Object.entries(lock.packages)){
+                if(!name)continue;
+                const u=new URL(pkg.resolved);
+                if(u.protocol!=="https:"||u.hostname!=="registry.npmjs.org"||u.username||u.password||u.search||u.hash)throw Error("Non-public registry entry");
+              }
+              const chunks=bytes.toString("base64").match(/.{1,4096}/g);
+              chunks.forEach((v,i)=>console.log("DEA68_LOCK64:"+i+":"+chunks.length+":"+v));
+            '
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea68-npm-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/dea68-npm/
+          if-no-files-found: error
+          retention-days: 7

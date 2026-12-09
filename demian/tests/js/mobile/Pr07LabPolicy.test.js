@@ -11,6 +11,7 @@ const SHA='a'.repeat(40);
 function sample(){
     const step31={
         schema:1,step:31,status:'passed',commitSha:SHA,failures:[],
+        testedGameIds:[...GAME_IDS],laboratoryBaseGameIds:[...GAME_IDS],
         ciChecks:REQUIRED_ARTIFACTS.map(r=>({id:r.id,status:'passed'})),
         productionRelease:{ready:false,status:'blocked-pending-external-verification'},
         metrics:{labColdMenuMs:2500,labFirstGameP95Ms:900},
@@ -104,4 +105,23 @@ test('PR07 collector is fail-closed on absent and malformed source reports',t=>{
     const result=collectPr07Lab({root,sha:SHA});
     assert.equal(result.status,'failed');
     assert.match(result.failures.join('|'),/step31/i);
+});
+
+test('PR07 requires exact eight-game offline and Step31 preview evidence, retaining seven-game soak',()=>{
+    const records=sample();
+    const args={headSha:SHA,preview:true};
+    assert.equal(evaluatePr07Lab(records,args).status,'failed');
+    records.offline.playableOfflineModes.push('boss-arena');
+    assert.equal(evaluatePr07Lab(records,args).status,'failed');
+    records.step31.testedGameIds.push('boss-arena');
+    const report=evaluatePr07Lab(records,args);
+    assert.equal(report.status,'passed',report.failures.join(','));
+    assert.equal(report.catalog.length,8);
+    assert.deepEqual(report.laboratoryBaseCatalog,GAME_IDS);
+    const gate={headSha:SHA,buildResult:'success',backendResult:'success'};
+    assert.equal(verifyPr07LabReport(report,{...gate,preview:true}).ciValidated,true);
+    assert.throws(()=>verifyPr07LabReport(report,gate),/PR07 composite/);
+    assert.equal(evaluatePr07Lab(records,{headSha:SHA}).status,'failed');
+    records.offline.playableOfflineModes[7]=GAME_IDS[0];
+    assert.equal(evaluatePr07Lab(records,args).status,'failed');
 });

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "9e8359992f5ce6200b62475643c88fd2c038cea8",
+  "sourceTree": "1d4fa0e75e99d4805a5deff97564b90b14a6b13d",
+  "initialAuditCommit": "a730783d7048e13a366c77390c114626a108733b",
+  "scope": "Lexical PHP source dependency baseline; not an authorization or semantic call graph.",
+  "policy": "Reject new cyclic edges against both anchor and actual base; preserve pinned contracts, ADR history and dependency history. Baseline replacement requires independently reviewed superseding policy, not silent regeneration."
+}

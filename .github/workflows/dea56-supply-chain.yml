@@ -1,0 +1,32 @@
+name: DEA-56 supply chain acceptance
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate trust policy and reproducible input inventory
+        run: |
+          set -euo pipefail
+          ruby demian/tools/architecture/supply_chain_test.rb
+          ruby demian/tools/architecture/supply_chain.rb "$RUNNER_TEMP/dea56/input-inventory.json"
+          ruby demian/tools/architecture/supply_chain.rb "$RUNNER_TEMP/dea56-replay.json"
+          cmp "$RUNNER_TEMP/dea56/input-inventory.json" "$RUNNER_TEMP/dea56-replay.json"
+          cd "$RUNNER_TEMP/dea56"
+          sha256sum input-inventory.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea56-supply-chain-${{ github.run_id }}-${{ github.job }}
+          path: ${{ runner.temp }}/dea56/
+          if-no-files-found: error
+          retention-days: 14

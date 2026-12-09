@@ -29,7 +29,7 @@ entries=(
     resources/js/game/games/after-hours resources/js/game/games/cafe-rush
     resources/js/game/input resources/js/game/shared/collision resources/js/game/shared/navigation
     public/index.php public/.htaccess public/favicon.ico
-    ops/cpanel/host_preflight.php ops/cpanel/cron.sh
+    ops/cpanel/host_preflight.php ops/cpanel/migration_history_guard.php ops/cpanel/cron.sh
     ops/cpanel/rollback.sh ops/cpanel/backup_offsite.sh
     ops/cpanel/restore_drill.sh ops/cpanel/staging_acceptance.sh ops/cpanel/staging_rollback_drill.sh ops/cpanel/install_webroot_bridge.php
     composer.json composer.lock vendor
@@ -48,7 +48,7 @@ trap 'rm -f -- "$archive_tmp" "$digest_tmp" "$manifest_tmp"' EXIT
 
 # A verified CI artifact is independent of environment-specific bootstrap
 # caches. Do not silently include generated service-provider or route caches.
-tar --exclude='bootstrap/cache/*.php' -czf "$archive_tmp" "${entries[@]}"
+tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --exclude='bootstrap/cache/*.php' -cf - "${entries[@]}" | gzip -n > "$archive_tmp"
 listing="$(mktemp "$output/.demian-cpanel.XXXXXXXX.entries")"
 types="$(mktemp "$output/.demian-cpanel.XXXXXXXX.types")"
 trap 'rm -f -- "$archive_tmp" "$digest_tmp" "$manifest_tmp" "$listing" "$types"' EXIT

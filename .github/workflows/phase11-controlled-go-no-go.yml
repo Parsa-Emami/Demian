@@ -34,10 +34,10 @@ jobs:
       pwa_release_id: ${{ steps.identity.outputs.pwa_release_id }}
       staging_run_id: ${{ steps.identity.outputs.staging_run_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - name: Match source HEAD, explicit acknowledgement and manually collected evidence
@@ -79,7 +79,7 @@ jobs:
             <<< "$staging" >/dev/null
           echo "CI and cPanel workflow success matched exact main SHA."
           echo "IMPORTANT: the run metadata does not prove staging target or actual host. Owner must independently verify these."
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: phase11-pwa-bundle-${{ github.sha }}
           run-id: ${{ steps.official-ci.outputs.release_run_id }}
@@ -111,10 +111,10 @@ jobs:
       name: cpanel-production
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - name: Validate acceptance dossier from protected Environment secret (not self-referential Git)
@@ -163,7 +163,7 @@ jobs:
             };
             fs.writeFileSync("phase11-review-candidate.json",JSON.stringify(record,null,2)+"\n");
           '
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: phase11-review-candidate-${{ github.sha }}
           path: phase11-review-candidate.json

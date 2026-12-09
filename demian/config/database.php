@@ -166,6 +166,19 @@ return [
             'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
         ],
 
+        // Dedicated disposable read coordination; never the default session/queue store.
+        'dea60' => [
+            'host' => env('DEMIAN_DEA60_REDIS_HOST', '127.0.0.1'),
+            'port' => (int) env('DEMIAN_DEA60_REDIS_PORT', 6379),
+            'username' => env('DEMIAN_DEA60_REDIS_USERNAME'),
+            'password' => env('DEMIAN_DEA60_REDIS_PASSWORD'),
+            'database' => 0,
+            'timeout' => 0.2,
+            'read_timeout' => 0.2,
+            'persistent' => false,
+            'max_retries' => 0,
+        ],
+
         'cache' => [
             'url' => env('REDIS_URL'),
             'host' => env('REDIS_HOST', '127.0.0.1'),

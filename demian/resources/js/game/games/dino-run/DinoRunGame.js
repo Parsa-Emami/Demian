@@ -257,6 +257,10 @@ export default class DinoRunGame extends BaseGame {
                     ? await context.services.leaderboards.start({ width, character: this.avatar.slug, seed, practice: !ranked })
                     : { mode: 'practice', seed: seed ?? Date.now(), track_width: width };
                 if (this.disposed || this.context !== context) return;
+                if (context.app.nativeRunner && ranked && run.mode === 'ranked' && (run.rules_version !== RUNNER_CONFIG.version
+                    && (run.rules_version !== WEEKLY_VERSIONS['dino-run'] || !Number.isSafeInteger(run.content_week) || run.content_week < 0))) {
+                    throw new Error('Unsupported ranked runner rules.');
+                }
                 this.run = ranked && run.mode === 'ranked' ? run
                     : { mode: 'practice', seed: run.seed ?? seed ?? Date.now(), track_width: width, reason: run.reason };
             } catch {
@@ -274,7 +278,7 @@ export default class DinoRunGame extends BaseGame {
             this.replay = new RunnerReplay();
             this.hydrateAttackers(this.context, profile.attackers);
         }
-        this.best = readBest(this.bestKey);
+        this.best = context.app.nativeRunner ? 0 : readBest(this.bestKey);
         this.ultimateHud.hidden = !ultimate;
         this.replayBadge.hidden = !this.playback;
         this.actor.speed = 0; this.actor.airborne = false; this.actor.grounded = true; this.actor.motionState = 'idle';
@@ -419,7 +423,7 @@ export default class DinoRunGame extends BaseGame {
         const previousBest = this.best;
         if (!this.playback) {
             this.best = Math.max(this.best, model.score);
-            saveBest(this.best, this.bestKey);
+            if (!this.context.app.nativeRunner) saveBest(this.best, this.bestKey);
         }
         this.updateHud();
         const ultimate = Boolean(model.scoring);

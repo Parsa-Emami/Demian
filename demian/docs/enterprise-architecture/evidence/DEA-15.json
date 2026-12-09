@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-15",
+  "baseline": "1230a236dba4a58d049e78e7c15439b99c33634c",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "legacySourceTables": 64,
+    "newTables": 3,
+    "tableRegistryEntries": 88,
+    "newIntegrationTests": 7,
+    "adrProposals": 39,
+    "dea14BackendRun": 47772503072,
+    "keyCommitment": true,
+    "singleDatasetUniqueSlot": true,
+    "actualCouponAndLeaderboardFixtures": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Single explicitly approved frozen dataset only; no real owner mapping or restore rehearsal",
+    "Ownership sidecar only, no identity conversion, cutover or old schema mutations",
+    "Financial diagnostics not complete financial acceptance; unclassified currency requires review",
+    "No live migration or concurrent-writer support"
+  ],
+  "productionAuthorized": false
+}

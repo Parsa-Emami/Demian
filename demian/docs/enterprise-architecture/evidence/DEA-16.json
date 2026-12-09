@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-16",
+  "baseline": "3c99f1ad1e5eb04e3e36714034aa6d20873b8093",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newIntegrationTests": 2,
+    "newUnitTests": 1,
+    "contentionScenarios": 2,
+    "acceptanceCategories": 15,
+    "adrProposals": 40,
+    "dea15BackendRun": 47773841020,
+    "mobileRemediationCommit": "c790e3eb11200ee2a873932a1519b60a98428d0a"
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "mysqlContention": "pending"
+  },
+  "limitations": [
+    "Legacy QR/reward/leaderboard and public player auth not tenant-aware",
+    "Actual ownership mapping, financial reconciliation and production restore absent",
+    "Actual broker and operational multi-worker tests outstanding",
+    "Predecessor and full mobile acceptance pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

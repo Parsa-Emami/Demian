@@ -1,0 +1,30 @@
+{
+  "phase": "DEA-31",
+  "baseline": "2618396830239cd3833062c99f4c54b4ecba9ee6",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "paymentPort": true,
+    "deterministicFake": true,
+    "localSandboxProtocolAdapter": true,
+    "externalProviderConfigured": false,
+    "durableIntent": true,
+    "maxAttempts": 3,
+    "providerResponseMismatchQuarantine": true,
+    "invoiceScopeAndCurrency": true,
+    "rawProviderDataStored": false,
+    "liveFinancialEffects": false
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "External vendor sandbox not connected",
+    "No actual money movement, settlement, refunds or webhook acceptance",
+    "Main and operational acceptance pending"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

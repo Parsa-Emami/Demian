@@ -1,0 +1,23 @@
+{
+  "phase": "DEA-02",
+  "reviewType": "author design review",
+  "status": "pending independent review and CI",
+  "findings": [
+    {
+      "id": "R02-01",
+      "status": "open",
+      "description": "Legacy WeeklyContent file read exact-blob exception; remove via versioned catalog port."
+    },
+    {
+      "id": "R02-02",
+      "status": "open",
+      "description": "Inventory legacy service graph and all table writers in DEA-03/09."
+    },
+    {
+      "id": "R02-03",
+      "status": "open",
+      "description": "Exact-head test results and DEA-01 acceptance outstanding."
+    }
+  ],
+  "productionAuthorized": false
+}

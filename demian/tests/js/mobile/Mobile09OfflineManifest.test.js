@@ -125,7 +125,12 @@ test('worker only downloads on explicit message, refuses private API caching, an
     assert.match(visual, /navigator\?\.onLine === false/);
     assert.match(sw, /isReady\(CORE_CACHE, 'core'\)/);
     assert.match(sw, /await caches\.delete\(cacheName\)/);
-    assert.match(sw, /event\.waitUntil\(self\.skipWaiting\(\)\)/);
+    const activation = sw.slice(sw.indexOf("if (type === 'DEMIAN_ACTIVATE_UPDATE')"),sw.indexOf("if (!['DEMIAN_PACK_STATUS'"));
+    assert.match(activation,/event\.waitUntil\(\(async \(\) =>/);
+    assert.match(activation,/event\.data\.release !== RELEASE_ID/);
+    assert.match(activation,/await self\.skipWaiting\(\)/);
+    assert.match(activation,/ACTIVATION_REQUESTED/);
+    assert.equal([...sw.matchAll(/self\.skipWaiting\(/g)].length,1,'activation must remain explicit');
     assert.doesNotMatch(sw, /fetch\([^)]*\/api\/v1\/arcade/);
 });
 
@@ -150,13 +155,29 @@ test('offline game packs include versioned game chunks and their shared dependen
             file: 'assets/' + id + '.js', isDynamicEntry: true, imports: ['_game-shared'],
         };
     }
+    const pwaKey='resources/js/game/performance/PwaUpdateController.js';
+    const gameKey='resources/js/game/games/'+names['open-world'];
+    // Model Vite/Rolldown hoisting lazy edges into a statically imported chunk.
+    vite._base.dynamicImports=[pwaKey,gameKey];
+    vite[pwaKey]={file:'assets/pwa.js',isDynamicEntry:true,imports:['_pwa-helper']};
+    vite['_pwa-helper']={file:'assets/pwa-helper.js',dynamicImports:['_pwa-lazy']};
+    vite['_pwa-lazy']={file:'assets/pwa-lazy.js'};
     const result = splitOfflineModules(vite);
+    assert.ok(result.core.includes('build/assets/pwa.js'));
+    assert.ok(result.core.includes('build/assets/pwa-helper.js'));
+    assert.ok(result.core.includes('build/assets/pwa-lazy.js'));
     assert.ok(result.core.includes('build/assets/boot.js'));
     assert.ok(!result.core.includes('build/assets/open-world.js'));
     for (const id of OFFLINE_GAME_IDS) {
         assert.ok(result.games[id].includes('build/assets/' + id + '.js'));
         assert.ok(result.games[id].includes('build/assets/shared-game.js'));
     }
+    // A standalone emitted PWA root must still be retained; do not make
+    // unrelated optional games eager merely to resolve the PWA chunk.
+    vite._base.dynamicImports=[gameKey];
+    const standalone=splitOfflineModules(vite);
+    assert.ok(standalone.core.includes('build/assets/pwa.js'));
+    assert.ok(!standalone.core.includes('build/assets/open-world.js'));
     delete vite['resources/js/game/games/' + names['open-world']];
     assert.throws(() => splitOfflineModules(vite), /Missing offline game chunk/);
 });

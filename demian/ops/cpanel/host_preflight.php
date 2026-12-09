@@ -147,8 +147,15 @@ if (isset($values['LOG_LEVEL'])
 }
 // Financial feature flags are separate human approvals, NOT deployment
 // permissions. Refuse accidental production payouts on an unverified account.
-$enabled = static fn (string $name): bool =>
-    in_array(strtolower((string) ($values[$name] ?? 'false')), ['true', '1'], true);
+$enabled = static function (string $name) use ($values): bool {
+    $value = strtolower((string) ($values[$name] ?? 'false'));
+    // Laravel casts arbitrary nonempty strings to true in legacy config.
+    // Reject ambiguous spellings rather than treating them as disabled here.
+    if (!in_array($value, ['true','false','1','0'], true)) {
+        preflightFail('Ambiguous boolean flag: '.$name);
+    }
+    return in_array($value, ['true','1'], true);
+};
 $financial = [
     'DEMIAN_COUPONS_ISSUE_ENABLED', 'DEMIAN_COUPONS_AUTO_ISSUE_ENABLED',
     'DEMIAN_COUPONS_MANUAL_GIFTS_ENABLED', 'DEMIAN_COUPONS_CAFE_ENABLED',
@@ -157,6 +164,8 @@ $financial = [
     'DEMIAN_ARCADE_COFFEE_PRIZES_ENABLED', 'DEMIAN_ARCADE_AFTER_HOURS_PRIZES_ENABLED',
     'DEMIAN_ARCADE_CAFE_RUSH_PRIZES_ENABLED', 'DEMIAN_QUIET_HOURS_ENABLED',
     'DEMIAN_WEEKLY_AUTO_AWARDS_ENABLED',
+    'DEMIAN_ARCADE_WEEKLY_SETTLEMENT_ENABLED',
+    'DEMIAN_WEEKLY_SETTLEMENT_ENABLED',
 ];
 // Staging is a strict non-financial rehearsal, never an alias for the real
 // cashier or a production database. Financial UAT requires a separately
@@ -174,6 +183,7 @@ if ($target === 'staging') {
         }
     }
     $stagingForbidden = array_merge($financial, [
+        'DEMIAN_COUPONS_POLICY_APPROVED',
         'DEMIAN_AFTER_HOURS_ROUTE_PRIZES',
         'DEMIAN_CAFE_RUSH_ROUTE_PRIZES',
         'DEMIAN_OPEN_WORLD_ROUTE_PRIZES',

@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "Modular monolith",
+      "decision": "Microservices and full rewrite rejected initially; retain existing Laravel and PSR-4 domains; extract only on measured need.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-002",
+      "title": "Bounded contexts",
+      "decision": "Reuse existing contexts and services; explicit owned tables and ports before moves.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-003",
+      "title": "Tenancy",
+      "decision": "Shared schema first, organization tenant and branch child; dedicated DB option only after requirement.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-004",
+      "title": "Isolation",
+      "decision": "Scoped repositories plus composite constraints; no global scope alone.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-005",
+      "title": "Identity",
+      "decision": "Explicit tenant membership; preserve legacy login and recovery pending migration.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-006",
+      "title": "Authorization",
+      "decision": "Separate platform and tenant roles; deny by default, support step-up.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-007",
+      "title": "Events",
+      "decision": "Versioned domain contracts; no synchronous network dependency.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-008",
+      "title": "Outbox",
+      "decision": "Transactional outbox only when durable cross-boundary delivery is needed; idempotent consumer.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-009",
+      "title": "Migration",
+      "decision": "Expand/backfill/validate/switch/contract, no destructive live rollback.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-010",
+      "title": "API versioning",
+      "decision": "Keep existing v1; additive contracts and explicit breaking version.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-011",
+      "title": "Cache",
+      "decision": "Scope keys and invalidation by tenant; database cache supported.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-012",
+      "title": "Queue",
+      "decision": "Bounded database queue/cron supported; clear context; retry safely.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-013",
+      "title": "Asset storage",
+      "decision": "Scoped paths and safe media; local storage first, adapter for object storage.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-014",
+      "title": "Subscription",
+      "decision": "Separate billing from cafe vouchers; no live payment in design phase.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-015",
+      "title": "Financial integrity",
+      "decision": "Integer minor units, currency segregation, unique receipts, compensating entries.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-016",
+      "title": "White label",
+      "decision": "Versioned branding, verified host mapping, existing PWA release gates.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-017",
+      "title": "Observability",
+      "decision": "Redacted structured events and low-cardinality metrics; OTel only if justified.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-018",
+      "title": "Recovery",
+      "decision": "Offsite encrypted backups and actual restore evidence; owner-approved RPO/RTO.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-019",
+      "title": "Release",
+      "decision": "Existing Phase 11 remains authoritative; exact SHA evidence and default-off features.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-020",
+      "title": "Game isolation",
+      "decision": "Keep browser fixed-step simulation; server verified results are untrusted until validated.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-021",
+      "title": "Character compatibility",
+      "decision": "DCS/Helia acceptance and fixed proportions unchanged.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-022",
+      "title": "Combat integration",
+      "decision": "Preview stays opt-in; independent DCU release gates.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-023",
+      "title": "Trust boundaries",
+      "decision": "Never trust browser score, host or tenant identity; validate at server.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-024",
+      "title": "Privacy",
+      "decision": "Minimize, scope, export and erase subject to legal retention; no public evidence PII.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-025",
+      "title": "Infrastructure evolution",
+      "decision": "cPanel-compatible DB/cron first; measured capacity determines upgrades.",
+      "consequence": "corresponding roadmap phase must demonstrate compatibility, security and rollback; reconsider on measured operational constraint, changed requirements or failed acceptance.",
+      "status": "proposed",
+      "phase": "DEA-01",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-026",
+      "title": "Explicit versioned application contracts",
+      "decision": "Use immutable typed query DTOs and explicit result contracts; commands are separate mutation intent contracts; preserve legacy facade and existing authorization.",
+      "consequence": "No generic bus or framework dependency; validate payloads at adapter and use case boundaries, no exception-to-success conversion.",
+      "status": "proposed",
+      "phase": "DEA-04",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-027",
+      "title": "Versioned event envelope",
+      "decision": "Define immutable domain event payloads and explicit event identity, UTC timestamp and correlation metadata; no transport or event publication in DEA-04.",
+      "consequence": "Outbox and consumer idempotency remain separate implementation phases; do not include player/contact identifiers in new reward event.",
+      "status": "proposed",
+      "phase": "DEA-04",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-028",
+      "title": "Append-only contract and ADR governance",
+      "decision": "Keep published version descriptors and prior ADRs immutable; use new version or superseding ADR for incompatible decisions; check base revision in CI.",
+      "consequence": "Proposed decisions are not human approval; acceptance must be recorded separately with evidence.",
+      "status": "proposed",
+      "phase": "DEA-04",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-029",
+      "title": "Explicit dependency and technical debt governance",
+      "decision": "Pin dependency inventory to exact manifest and lock blobs; append new revisions on intentional updates; do not treat unused candidates as removal evidence. Reject new lexical cyclic edges against prior source; keep protected domain boundary checks strict.",
+      "consequence": "Require independent review of registry updates and exceptions; existing debt does not authorize production. Run package-manager validation and record platform constraints. No package upgrade or removal in DEA-05.",
+      "status": "proposed",
+      "phase": "DEA-05",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-030",
+      "title": "Unified architecture fitness and pinned comparison baseline",
+      "decision": "Run existing architecture checks through a single fail-closed report, preserve historical baselines, compare lexical cycle regressions against both fixed anchor and actual base; run a separate PHP 8.4 SQLite compatibility job.",
+      "consequence": "Passing architecture fitness is not production, financial, independent review or tenant authorization. Missing required source history blocks strict mode.",
+      "status": "proposed",
+      "phase": "DEA-06",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-031",
+      "title": "Tenant aggregate and explicit scope",
+      "decision": "Organization is the tenant boundary. Canonical UUID v4/v7 identifiers; immutable aggregate and snapshots; pending/active/suspended/archived state machine, platform-only lifecycle changes, explicit scope checks and versioned events. Scope represents an already authorized intent, not authentication.",
+      "consequence": "No active default or implicit platform bypass. DEA-08 defines hierarchy; DEA-09 implements persistence with atomic compare-and-swap, DEA-10 through DEA-12 establish trusted context/authentication/authorization. Archival never means deletion of financial history.",
+      "status": "proposed",
+      "phase": "DEA-07",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-032",
+      "title": "Tenant-owned branches and explicit staff membership relationships",
+      "decision": "Branch belongs immutably to exactly one tenant. Model branch and staff membership separately, distinguish organization owner/admin from branch manager/cashier, require current matching active tenant and explicit branch where required.",
+      "consequence": "Scope remains intent not authentication. No implicit cross-tenant or cross-branch access, no automatic role grants. Repository implementations must use composite scope and optimistic revisions; cross-tenant DB constraints and real RBAC are future phases.",
+      "status": "proposed",
+      "phase": "DEA-08",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-033",
+      "title": "Additive isolated tenancy persistence and atomic revisions",
+      "decision": "Add dedicated tenant, branch and staff membership tables with composite scoped keys, restrictive foreign keys and generated non-null uniqueness scope for membership. Lock and re-read parent state in transactions, validate immutable identity and use conditional revision updates. No legacy backfill or route activation.",
+      "consequence": "Repository scope is not trusted authentication. Database FK protects branch relationship, not arbitrary SQL reads. Role/state invariants remain in domain and adapters; actual staff identity and runtime isolation are future phases. Refuse rollback of populated tables.",
+      "status": "proposed",
+      "phase": "DEA-09",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-034",
+      "title": "Verified host and fresh authenticated membership intersection",
+      "decision": "Resolve exact canonical DNS host against provisioned verified mapping and an already authenticated tenant-bound staff principal with exact membership revision and expiry. Revalidate current tenant, membership and branch. Reject explicit request scope selectors and forwarded host headers. Never cache or register global mutable context.",
+      "consequence": "The resolver is not an authentication mechanism or role authorization policy. No route/middleware activation, verified host writer or legacy mapping in DEA-10. Future identity, proxy policy, domain verification and scoped resource access must be accepted separately.",
+      "status": "proposed",
+      "phase": "DEA-10",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-035",
+      "title": "Tenant-bound staff sessions and explicit identity membership",
+      "decision": "Separate global staff and player identities from tenant membership. Staff credential bcrypt cost 12; opaque 256-bit token stored as domain-separated SHA-256 digest, exact verified host, membership/tenant/branch revisions and absolute eight-hour expiry. Rotate by atomic digest replacement and revoke by current scoped token. Provisioning is trusted internal only.",
+      "consequence": "No public authentication routes or automatic linking of legacy accounts. Before activation require reviewed authentication throttling, credential recovery, consent, staff revocation operations, real concurrency and RBAC. Player membership is identity linkage, not player authentication.",
+      "status": "proposed",
+      "phase": "DEA-11",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-036",
+      "title": "Explicit tenant permission matrix and transactional resource authorization",
+      "decision": "Authorize actual scoped branch and membership records after fresh host-bound staff authentication, deny unknown actions and platform access, prohibit self-targeted membership writes and restrict subordinate grants. Preserve one distinct active enabled owner on owner removal and require ownership transfer before global identity disable. Record permitted operations in same transaction.",
+      "consequence": "No authenticated platform admin yet; platform scope remains internal intent. No public endpoints, legacy role mapping, player authorization, or production activation. Denial telemetry and tamper-resistant audit are separate later gates.",
+      "status": "proposed",
+      "phase": "DEA-12",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-037",
+      "title": "Explicit tenant infrastructure namespaces and bounded report work",
+      "decision": "Use canonical tenant and revision namespace for fixed report keys and private paths; validate current tenant state per operation. Persist scoped report intent before after-commit dispatch, resolve only fixed job type, use immutable idempotent report publication and no ambient context.",
+      "consequence": "Internal system report only, not a user authorization or general-purpose queue. Dedicated queue must be operated with trusted producers; file root must be private and owned by worker. Cross-system atomicity, multi-process contention, cleanup and production deployment require further acceptance.",
+      "status": "proposed",
+      "phase": "DEA-13",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-038",
+      "title": "Operator-approved atomic tenant provisioning and lifecycle",
+      "decision": "Separate idempotent pending reservation from approval-bound atomic activation; initialize owner, branch, host and versioned nonfinancial defaults in shared DB transaction. Require platform intent, fresh evidence assertion, and revision-bound suspend/resume. Keep all external effects outside transaction; no worker or onboarding activation.",
+      "consequence": "Approval assertion is trusted internal evidence input, not independent DNS verification or authenticated operator proof. Future DEA-17/37 must provide real authorization and domain verification. Logical infrastructure initialized lazily by DEA-13. No destructive compensation, legacy migration or financial enablement.",
+      "status": "proposed",
+      "phase": "DEA-14",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-039",
+      "title": "Frozen single-legacy-tenant ownership sidecar and resumable reconciliation",
+      "decision": "Explicit allowlist of 64 legacy source tables; primary-key keyset scans, HMAC row/key digests, approved snapshot and restore evidence, bounded atomic checkpointed ownership backfill to a suspended target. Never mutate legacy data or infer ownership; no cutover.",
+      "consequence": "Only a verified single-tenant frozen dataset is supported. Multi-owner mapping, identity linking, currency attribution for unclassified values, restore rehearsal and production cutover require explicit reviewed evidence. Sidecar cannot authorize any legacy read.",
+      "status": "proposed",
+      "phase": "DEA-15",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-040",
+      "title": "Tenant isolation acceptance separates internal lab from operational authorization",
+      "decision": "Integrate provisioned two-tenant session/RBAC/report fixtures and independent MySQL process contention checks. Keep explicit blocked surface matrix; authenticate report schedule/read in one transaction with organization role and actual tenant scope.",
+      "consequence": "Candidate evidence cannot certify legacy QR/reward routes, player login, actual mapping or financial reconciliation, external brokers, physical devices or independent review. No tenant onboarding or production activation.",
+      "status": "proposed",
+      "phase": "DEA-16",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-041",
+      "title": "Separate platform control-plane identity and signed scoped support grants",
+      "decision": "Independent operator credentials and token namespace; password-authenticated 15-minute internal session cannot read tenant metadata until an operator-held P-256 key signs a one-time two-minute purpose, tenant, revision and reason-bound challenge. Five-minute support grants bound to exact session and tenant, no impersonation; audit all successful actions.",
+      "consequence": "Only internal read-only metadata support is enabled in service code, no HTTP, default operator, global tenant access, production activation or tenant onboarding. Actual operator enrollment, private-key custody, origin-bound WebAuthn, throttling, recovery, multi-party authorization and independent review required before exposure.",
+      "status": "proposed",
+      "phase": "DEA-17",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-042",
+      "title": "Owner-only organization administration and explicit co-owner relinquishment",
+      "decision": "Authenticate fresh host-bound owner session in same transaction; derive tenant from session, never caller selectors. Expose bounded foundation counts, nonfinancial revisioned settings, branch/staff commands and scoped audit. Two-party transfer requires password confirmation from distinct existing active owners, revision-bound expiring intent and atomic suspension of outgoing owner.",
+      "consequence": "Internal HTTP adapter and Blade view not registered in production routes. Subscription/financial information unavailable until later phases; no promotion of new owners via this service, no replacement of earlier trusted administration paths, no public onboarding or production activation.",
+      "status": "proposed",
+      "phase": "DEA-18",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-043",
+      "title": "Explicit role-delegated organization administration",
+      "decision": "Use an explicit deny-by-default admin permission allowlist and fresh host-bound organization admin session in each transaction. Derive tenant from session; delegate branch lifecycle and subordinate staff writes to existing scoped repositories and RBAC. Limit admin audit reads to own operational actions, dashboard to foundation counts, and protect owner settings, transfer and platform control.",
+      "consequence": "No dynamic grant editor, public dashboard route, campaigns, player records, subscription, financial data or production activation; legacy and predecessor acceptance remain outstanding.",
+      "status": "proposed",
+      "phase": "DEA-19",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-044",
+      "title": "Branch-bound manager administration and local reporting",
+      "decision": "Derive exact tenant and branch from fresh branch-manager session in one transaction; pin active branch and tenant revisions. Explicit seven-action allowlist, manage only other staff's local cashier memberships, bounded local list and actor-specific audit, exact membership-state counts.",
+      "consequence": "No organization, peer-manager, billing, global identity or legacy CafeAccess mutation; no public routes or financial/redemption reporting. External review and actual operational acceptance remain required.",
+      "status": "proposed",
+      "phase": "DEA-20",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-045",
+      "title": "Fixture-only scoped cashier bridge to authoritative redemption ledger",
+      "decision": "Use fresh tenant/branch cashier session, explicit unique legacy branch/staff/coupon links and single existing InCafeCouponService transaction; bind exact new receipt to actor and request, deny legacy replay without scoped provenance. Only testing environment with explicit flag.",
+      "consequence": "No second financial ledger, legacy mutation outside actual existing redemption, inferred ownership, public route or production cutover. Real mapping, legacy-path isolation, receipt key custody, issuance and campaign acceptance still required.",
+      "status": "proposed",
+      "phase": "DEA-21",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-046",
+      "title": "Recipient-confirmed staff lifecycle",
+      "decision": "Reuse scoped membership and RBAC; issue expiring single-use invitation bound to host and revisions, verify recipient credential, revoke scoped sessions atomically.",
+      "consequence": "Fixture only; no public activation, actual invitation delivery or independent acceptance.",
+      "status": "proposed",
+      "phase": "DEA-22",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-047",
+      "title": "Tenant competition and non-financial budget reservation",
+      "decision": "Explicit fixture ownership, immutable game/rules/window, import verified legacy run only, deterministic personal best, seal before bounded idempotent reservation under tenant and calendar lock.",
+      "consequence": "No real reward issuance or legacy ranking mutation; no public routes or automatic tenant mapping, independent acceptance and production migration still required.",
+      "status": "proposed",
+      "phase": "DEA-23",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-048",
+      "title": "Versioned organization configuration and non-authorizing preview flags",
+      "decision": "Keep owner settings projection and append-only typed revision snapshots under one locked tenant transaction. Preserve legacy update contract; restore historical values as a new revision. Preview flags default off and require global fixture enablement.",
+      "consequence": "No financial, entitlement or public activation controls; history starts at first observed snapshot, not inferred historical values. Independent acceptance and exact-head CI required.",
+      "status": "proposed",
+      "phase": "DEA-24",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-049",
+      "title": "Isolated tenant subscription lifecycle",
+      "decision": "Pure tenancy subscription aggregate; trusted fixture platform commands serialized by tenant; UTC half-open boundaries; immutable scoped request receipts and revision checks. Trial 14 days and grace 7 days are provisional fixture policy.",
+      "consequence": "No payment, plan price, live entitlements or coupon changes. Fail closed on unprocessed expiry; grace anchored at original expiry. No production activation.",
+      "status": "proposed",
+      "phase": "DEA-25",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-050",
+      "title": "Immutable commercial plan terms and explicit tenant assignments",
+      "decision": "Append-only integer minor-unit price versions; explicit fixture currency allowlist; stable currency and interval per code; UTC anchored calendar periods; immutable tenant assignments bound to subscription revision and exact terms digest.",
+      "consequence": "No invoicing, proration, payments or entitlement authorization. Retired plans block new assignment but preserve existing history. Fixture prices and currencies not commercial approval.",
+      "status": "proposed",
+      "phase": "DEA-26",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-051",
+      "title": "Fail-closed feature policy and uncached authorization",
+      "decision": "Attach immutable allowlisted feature policy to exact commercial terms version; authenticate server-side and check current tenant, subscription and assignment under tenant transaction, intersect role and state, audit each authenticated decision. Never cache allow grants.",
+      "consequence": "Trial and grace permit granted report read only; suspended/cancelled deny. Fixture-only report, competition and managed invitation issuance integration; no public activation or financial authority.",
+      "status": "proposed",
+      "phase": "DEA-27",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-052",
+      "title": "Tenant-scoped immutable usage and bounded reconciliation",
+      "decision": "Authenticate and authorize fresh entitlement within locked tenant transaction; append immutable UUID-keyed usage event and update bounded aggregate atomically. Use exact assigned plan calendar anchor and half-open UTC windows; reject conflicting retries and drift.",
+      "consequence": "Per-assignment fixture quotas, no invoice or monetary effect; usage windows are not approved billing periods. Only trusted internal event source and fixed metered report fixture; no public ingestion or production activation.",
+      "status": "proposed",
+      "phase": "DEA-28",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-053",
+      "title": "Immutable balanced usage ledger and compensating reversals",
+      "decision": "Rate a reconciled immutable usage event with a separate version-pinned fixture rate. Round integer rational minor units once per event, half up; post equal debit/credit lines atomically under tenant lock; deduplicate source and request; reverse via opposite immutable journal.",
+      "consequence": "No FX, taxes, invoicing, payments or live revenue recognition; segregated currency reconciliation. Fixture rates and trial accounting not approved commercial policy; preserve ledger on rollback.",
+      "status": "proposed",
+      "phase": "DEA-29",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-054",
+      "title": "Immutable finalized invoices and full credit notes",
+      "decision": "Issue finalized tenant-scoped invoice snapshots from unique reconciled ledger journals; allocate monotonic numbers under tenant lock; pin versioned legal profile and integer per-line tax; correct with one full credit note and linked ledger reversals atomically.",
+      "consequence": "Fixture legal profile and tax configuration only, no jurisdictional certification or tax journal, external invoice delivery, payment, partial credit or production activation. Preserve document and numbering history.",
+      "status": "proposed",
+      "phase": "DEA-30",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-055",
+      "title": "Evidence-bound dependency remediation",
+      "decision": "Register the already committed PKI and JWT Composer updates and import the byte-exact npm lock generated by the read-only DEA-68 npm resolver. Keep manifest constraints unchanged, require npm/Composer audit, trusted registry integrity, build and exact-source regression gates; preserve all historical dependency revisions.",
+      "consequence": "Resolver candidate 48098092341 and 48098634915 reported zero npm advisories and npm ci succeeded. This does not certify future audit results or runtime compatibility. Image security and independent release acceptance remain mandatory; no advisory suppression or production authorization.",
+      "status": "proposed",
+      "phase": "DEA-68",
+      "supersedes": []
+    }
+  ]
+}

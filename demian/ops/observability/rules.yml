@@ -1,0 +1,40 @@
+groups:
+  - name: demian-slo
+    interval: 15s
+    rules:
+      - record: demian:request_rate5m
+        expr: sum(rate(demian_span_calls_total{service_name="demian-api"}[5m]))
+      - record: demian:error_ratio5m
+        expr: (sum(rate(demian_span_calls_total{service_name="demian-api",status_code="STATUS_CODE_ERROR"}[5m])) or 0 * demian:request_rate5m) / demian:request_rate5m
+      - record: demian:error_ratio1h
+        expr: (sum(rate(demian_span_calls_total{service_name="demian-api",status_code="STATUS_CODE_ERROR"}[1h])) or 0 * sum(rate(demian_span_calls_total{service_name="demian-api"}[1h]))) / sum(rate(demian_span_calls_total{service_name="demian-api"}[1h]))
+      - record: demian:p95_seconds5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(demian_span_duration_seconds_bucket{service_name="demian-api"}[5m])))
+      - alert: DemianFastErrorBudgetBurn
+        expr: (demian:error_ratio5m > 0.0144) and (demian:error_ratio1h > 0.0144) and (demian:request_rate5m > 0.1)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "Proposed 99.9% availability error budget burning quickly"
+      - alert: DemianHighLatency
+        expr: (demian:p95_seconds5m > 1) and (demian:request_rate5m > 0.1)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Observed p95 exceeds proposed one-second target"
+      - alert: DemianCollectorUnavailable
+        expr: up{job="demian-collector"} == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Telemetry scrape target unavailable"
+      - alert: DemianTelemetryAbsent
+        expr: absent_over_time(demian_span_calls_total{service_name="demian-api"}[10m])
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No received request telemetry; verify traffic and exporter"

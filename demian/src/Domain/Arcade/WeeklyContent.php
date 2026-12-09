@@ -12,7 +12,7 @@ final class WeeklyContent
     private static function catalog(): array
     {
         static $catalog = null;
-        return $catalog ??= json_decode(file_get_contents(__DIR__.'/../../../resources/game/weekly-content.json'), true, flags: JSON_THROW_ON_ERROR);
+        return $catalog ??= json_decode(WeeklyContentCatalog::JSON, true, flags: JSON_THROW_ON_ERROR);
     }
 
     public static function version(string $game): string

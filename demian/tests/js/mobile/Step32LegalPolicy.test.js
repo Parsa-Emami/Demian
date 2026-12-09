@@ -64,6 +64,6 @@ test('step32 service worker precaches concrete HTML paths without ambiguous dire
     for (const path of ['privacy/index.html', 'terms/index.html', 'competition-rules/index.html']) {
         assert.ok(sw.includes("'" + path + "'"), 'legal precache must use exact HTML file: ' + path);
     }
-    assert.ok(sw.includes('legalIndex ? await cache.match(legalIndex)'));
+    assert.ok(sw.includes('legalIndex ? await readExistingCache(CACHE_NAME, legalIndex)'));
     assert.equal(sw.includes("'privacy/', 'terms/', 'competition-rules/'" + String.fromCharCode(93) + "\n    .map(path => new URL(path, scope).href)"), false);
 });

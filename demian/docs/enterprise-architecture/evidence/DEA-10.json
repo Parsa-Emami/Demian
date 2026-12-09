@@ -1,0 +1,23 @@
+{
+  "phase": "DEA-10",
+  "baseline": "5b228516b5d1f99061a637d716c7ee0abd78e48c",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 1,
+    "tableRegistryEntries": 78,
+    "newIntegrationTests": 6,
+    "adrProposals": 34,
+    "routeActivation": false,
+    "dea09BackendRun": 47766583958
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "AuthenticatedStaff is a trusted input contract, not authentication",
+    "No host verification/provisioning writer or live mapping",
+    "Prerequisite and mobile acceptance remain pending"
+  ],
+  "productionAuthorized": false
+}

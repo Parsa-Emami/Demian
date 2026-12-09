@@ -1,0 +1,25 @@
+{
+  "phase": "DEA-11",
+  "baseline": "38e8227d9ed1fca213d75895d176f8be09854ad6",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 3,
+    "tableRegistryEntries": 81,
+    "newIntegrationTests": 8,
+    "adrProposals": 35,
+    "routeActivation": false,
+    "dea10BackendRun": 47767639523,
+    "playerValueObjects": 2
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Player membership only; no player login or legacy mapping",
+    "Staff service internal, no public endpoint or login throttling",
+    "Monotonic host provisioning, real concurrent rotation and credential lifecycle review required",
+    "Predecessor and mobile acceptance pending"
+  ],
+  "productionAuthorized": false
+}

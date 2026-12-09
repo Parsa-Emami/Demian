@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "revision": "2026-12-08-v1",
+  "status": "draft",
+  "roles": [
+    "engineering",
+    "operations",
+    "security",
+    "finance",
+    "product"
+  ],
+  "services": [
+    {
+      "id": "SVC-01",
+      "name": "Public PWA",
+      "owner_role": "product",
+      "dependencies": [],
+      "runbook": "RB-01",
+      "critical": false,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-02",
+      "name": "MySQL persistence",
+      "owner_role": "operations",
+      "dependencies": [],
+      "runbook": "RB-02",
+      "critical": true,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-03",
+      "name": "Laravel API",
+      "owner_role": "engineering",
+      "dependencies": [
+        "SVC-02"
+      ],
+      "runbook": "RB-02",
+      "critical": true,
+      "state": "unverified",
+      "slo": {
+        "availability_percent": 99.9,
+        "window_days": 30,
+        "status": "proposed"
+      }
+    },
+    {
+      "id": "SVC-04",
+      "name": "Database-backed queue and scheduler",
+      "owner_role": "operations",
+      "dependencies": [
+        "SVC-02",
+        "SVC-03"
+      ],
+      "runbook": "RB-03",
+      "critical": true,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-05",
+      "name": "Coupon and billing workflows",
+      "owner_role": "finance",
+      "dependencies": [
+        "SVC-02",
+        "SVC-03"
+      ],
+      "runbook": "RB-04",
+      "critical": true,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-06",
+      "name": "Backup and recovery",
+      "owner_role": "operations",
+      "dependencies": [
+        "SVC-02"
+      ],
+      "runbook": "RB-05",
+      "critical": true,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-07",
+      "name": "Optional Redis coordination",
+      "owner_role": "operations",
+      "dependencies": [],
+      "runbook": "RB-06",
+      "critical": false,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-08",
+      "name": "Optional telemetry pipeline",
+      "owner_role": "operations",
+      "dependencies": [],
+      "runbook": "RB-07",
+      "critical": false,
+      "state": "unverified",
+      "slo": null
+    },
+    {
+      "id": "SVC-09",
+      "name": "CI and release pipeline",
+      "owner_role": "engineering",
+      "dependencies": [],
+      "runbook": "RB-08",
+      "critical": true,
+      "state": "unverified",
+      "slo": null
+    }
+  ],
+  "runbooks": [
+    {
+      "id": "RB-01",
+      "title": "PWA update failure",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-02",
+      "title": "Database/API availability",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-03",
+      "title": "Queue lag",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-04",
+      "title": "Financial reconciliation",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-05",
+      "title": "Restore failure",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-06",
+      "title": "Redis overload or failure",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-07",
+      "title": "Telemetry loss",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    },
+    {
+      "id": "RB-08",
+      "title": "Release/security gate failure",
+      "path": "OPERATIONAL-RUNBOOKS.md",
+      "status": "draft"
+    }
+  ],
+  "assets": [
+    {
+      "id": "ASSET-01",
+      "service": "SVC-03",
+      "type": "application",
+      "environment": "candidate",
+      "owner_role": "engineering",
+      "configuration": "demian/config",
+      "status": "unverified"
+    },
+    {
+      "id": "ASSET-02",
+      "service": "SVC-02",
+      "type": "database",
+      "environment": "candidate",
+      "owner_role": "operations",
+      "configuration": "demian/config/database.php",
+      "status": "unverified"
+    },
+    {
+      "id": "ASSET-03",
+      "service": "SVC-07",
+      "type": "cache",
+      "environment": "lab",
+      "owner_role": "operations",
+      "configuration": "demian/config/dea-performance.php",
+      "status": "unverified"
+    },
+    {
+      "id": "ASSET-04",
+      "service": "SVC-08",
+      "type": "monitoring",
+      "environment": "lab",
+      "owner_role": "operations",
+      "configuration": "demian/ops/observability",
+      "status": "unverified"
+    }
+  ],
+  "problems": [
+    {
+      "id": "PRB-01",
+      "service": "SVC-09",
+      "summary": "npm security findings reported in DEA-63",
+      "state": "open",
+      "owner_role": "security"
+    },
+    {
+      "id": "PRB-02",
+      "service": "SVC-01",
+      "summary": "Previous Chromium service worker acceptance failure; latest state unverified",
+      "state": "open",
+      "owner_role": "engineering"
+    },
+    {
+      "id": "PRB-03",
+      "service": "SVC-09",
+      "summary": "Stacked PR integration and independent acceptance not verified",
+      "state": "open",
+      "owner_role": "engineering"
+    }
+  ],
+  "capacity": {
+    "target_concurrent_players": 100,
+    "baseline_concurrent_players": 50,
+    "status": "proposed",
+    "measured_concurrent_players": null
+  },
+  "maintenance": {
+    "window": "unassigned",
+    "owner_role": "operations",
+    "status": "draft"
+  },
+  "change_policy": {
+    "status": "draft",
+    "required_roles": [
+      "engineering",
+      "operations",
+      "security"
+    ],
+    "financial_approval_role": "finance",
+    "rollback_required": true,
+    "exact_source_evidence_required": true
+  }
+}

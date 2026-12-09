@@ -1,0 +1,36 @@
+name: DEA-70 exact-main publication decision (read-only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decision:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Screen latest exact-main technical and Phase 11 history
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          source="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          [[ "$source" == "$GITHUB_SHA" && "$(git rev-parse HEAD)" == "$source" ]]
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$source&per_page=100" --jq '.workflow_runs[]' | jq -s '{workflow_runs:.}' > "$RUNNER_TEMP/dea70-runs.json"
+          status=0
+          python3 demian/tools/architecture/enterprise_publication.py decision --runs "$RUNNER_TEMP/dea70-runs.json" --main-source "$source" --as-of "$(date -u +%FT%TZ)" --output "$RUNNER_TEMP/dea70-decision.json" || status=$?
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$source" ]]
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dea70-decision-${{ github.sha }}
+          path: ${{ runner.temp }}/dea70-decision.json
+          if-no-files-found: error
+          retention-days: 30

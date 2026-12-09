@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-06",
+  "baseline": "9e8359992f5ce6200b62475643c88fd2c038cea8",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "blockingChecks": 13,
+    "separateCiChecks": 1,
+    "anchor": "9e8359992f5ce6200b62475643c88fd2c038cea8",
+    "adrProposals": 30,
+    "newTestMethods": 4,
+    "dea05Backend": {
+      "run": 47761549899,
+      "sqliteTests": 443,
+      "mysqlTests": 443
+    }
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Prior main-target mobile CI failed Step 20 catalog count.",
+    "No independent graph/table review or runtime tenancy proof.",
+    "PHP 8.4 candidate compatibility pending."
+  ],
+  "productionAuthorized": false
+}

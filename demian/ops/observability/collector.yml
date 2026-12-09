@@ -1,0 +1,44 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 128
+    spike_limit_mib: 32
+  filter/demian:
+    error_mode: propagate
+    traces:
+      span:
+        - 'resource.attributes["service.name"] != "demian-api"'
+        - 'not IsMatch(name, "^(health|legacy_run|legacy_account|legacy_rewards|legacy_read|native_player|native_staff|native_other|other)$")'
+  batch:
+    timeout: 1s
+    send_batch_size: 128
+connectors:
+  spanmetrics:
+    namespace: demian.span
+    histogram:
+      unit: s
+      explicit:
+        buckets: [10ms, 50ms, 100ms, 250ms, 500ms, 1s, 2s, 5s, 10s, 30s]
+    dimensions_cache_size: 100
+    metrics_flush_interval: 2s
+    metrics_expiration: 10m
+    resource_metrics_key_attributes: [service.name]
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    metric_expiration: 10m
+    enable_open_metrics: true
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/demian, batch]
+      exporters: [spanmetrics]
+    metrics:
+      receivers: [spanmetrics]
+      exporters: [prometheus]

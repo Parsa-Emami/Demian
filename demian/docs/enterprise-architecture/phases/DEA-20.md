@@ -1,0 +1,3 @@
+# DEA-20 — Branch manager dashboard candidate
+
+Baseline 6e8a212e7d948b00ae22ff5a99b3985a1002dd28. Branch-bound deny-by-default policy, current revision guard, local cashier membership list/read/invite/transition, reconciled membership state reporting, actor-specific audit and fixture HTTP/Blade. Five integration methods, one exhaustive 1584-decision policy matrix, ten additional Chromium cases retaining 15 prior cases. No schema or legacy CafeAccess change. Real redemption/financial reporting, public routes, independent review and predecessor acceptance remain outstanding. No production activation.

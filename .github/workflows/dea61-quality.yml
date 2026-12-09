@@ -1,0 +1,45 @@
+name: DEA-61 quality engineering acceptance
+on:
+  pull_request:
+    paths:
+      - 'demian/**'
+      - '.github/workflows/dea61-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  quality:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Evidence parser negative fixtures
+        run: |
+          python3 demian/tools/architecture/test_quality_evidence.py
+          python3 demian/tools/architecture/test_cumulative_quality.py
+      - name: Install locked browser tooling
+        working-directory: demian
+        run: npm ci
+      - name: Scope property and targeted mutation regression
+        working-directory: demian
+        run: node --test tests/js/architecture/ReleaseCacheRace.test.js tests/js/architecture/TenantPwa.test.js tests/js/architecture/NativePwaLogout.test.js
+      - name: Actual browser scope, activation, rollback and offline checks
+        id: browser
+        working-directory: demian
+        run: |
+          npx playwright install chromium --with-deps
+          node tools/check_tenant_pwa_scopes.mjs
+      - name: Diagnose cache lifecycle without bypassing browser failure
+        if: failure() && steps.browser.conclusion == 'failure'
+        working-directory: demian
+        env:
+          DEMIAN_PWA_CACHE_TRACE: '1'
+        run: node tools/check_tenant_pwa_scopes.mjs

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "phase": "DEA-68",
+  "official_title": "Enterprise documentation",
+  "companion_scope": "Launch stabilization and continuous improvement",
+  "observed_source": "eb44d66ddc942ea1bef250449df1ddc8d9abb3f6",
+  "status": "candidate",
+  "blockers": [
+    {
+      "id": "STAB-01",
+      "owner": "security",
+      "severity": "critical",
+      "state": "candidate-fixed",
+      "debt": "TD-17",
+      "problem": "Six npm audit findings; compatible resolver candidate generated and imported",
+      "source_run": 48097159473,
+      "acceptance": ".github/workflows/dea57-release-acceptance.yml"
+    },
+    {
+      "id": "STAB-02",
+      "owner": "operations",
+      "severity": "critical",
+      "state": "candidate-fixed",
+      "debt": "TD-18",
+      "problem": "397 high/critical image findings; Trixie runtime minimization candidate",
+      "source_run": 48097159485,
+      "acceptance": ".github/workflows/dea62-security.yml"
+    },
+    {
+      "id": "STAB-03",
+      "owner": "engineering",
+      "severity": "high",
+      "state": "candidate-fixed",
+      "debt": "TD-19",
+      "problem": "Chromium update fixture timed out awaiting controllerchange; probe exact controller release instead",
+      "source_run": 48049691010,
+      "acceptance": ".github/workflows/dea61-quality.yml"
+    },
+    {
+      "id": "STAB-04",
+      "owner": "engineering",
+      "severity": "high",
+      "state": "candidate-fixed",
+      "debt": "TD-20",
+      "problem": "Dependency inventory drift; append exact source registry revision and ADR",
+      "source_run": 48097159482,
+      "acceptance": ".github/workflows/arcade-backend.yml"
+    },
+    {
+      "id": "STAB-05",
+      "owner": "engineering",
+      "severity": "critical",
+      "state": "open",
+      "debt": "TD-21",
+      "problem": "Stacked branches not accepted on main; original roadmap phases 56–67 still planned",
+      "source_run": null,
+      "acceptance": ".github/workflows/dea61-cumulative-quality.yml"
+    },
+    {
+      "id": "STAB-06",
+      "owner": "operations",
+      "severity": "high",
+      "state": "open",
+      "debt": "TD-22",
+      "problem": "Independent physical devices, representative load, restore and operational rehearsal absent",
+      "source_run": null,
+      "acceptance": ".github/workflows/dea66-release-certification.yml"
+    }
+  ],
+  "docs": [
+    "demian/docs/enterprise-architecture/INFRASTRUCTURE-DEPLOYMENT.md",
+    "demian/docs/enterprise-architecture/OBSERVABILITY-SRE.md",
+    "demian/docs/enterprise-architecture/PERFORMANCE-RESILIENCE.md",
+    "demian/docs/enterprise-architecture/QUALITY-ENGINEERING.md",
+    "demian/docs/enterprise-architecture/SECURITY-VALIDATION.md",
+    "demian/docs/enterprise-architecture/GOVERNANCE-RISK-COMPLIANCE.md",
+    "demian/docs/enterprise-architecture/OPERATIONAL-READINESS.md",
+    "demian/docs/enterprise-architecture/operations/OPERATIONAL-RUNBOOKS.md",
+    "demian/docs/enterprise-architecture/CUSTOMER-PILOT-READINESS.md",
+    "demian/docs/enterprise-architecture/RELEASE-CERTIFICATION.md",
+    "demian/docs/enterprise-architecture/COMMERCIAL-LAUNCH-READINESS.md",
+    "demian/docs/enterprise-architecture/STABILIZATION-AND-OPERATIONS.md"
+  ],
+  "production_authorized": false
+}

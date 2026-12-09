@@ -1,0 +1,3 @@
+# DEA-14 — Tenant Provisioning
+
+Baseline 915b6cab2ce2ae9229571b5484ec9186a98e4059. Immutable plan and approval input, two additive tables, internal transactional prepare/activate/suspend/resume, initial active owner and branch, host reservation and binding, nonfinancial defaults, revision idempotency, success audit, six integration methods. No live operator identity, external verification, external resource provisioning or activation. SQL atomic rollback instead of destructive compensating transactions; real parallel transaction tests and external recovery acceptance pending. Exact-head fitness and three database/runtime jobs, independent review, prior phase acceptance and full main-target mobile CI required.

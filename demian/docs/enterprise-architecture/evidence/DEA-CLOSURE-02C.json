@@ -1,0 +1,33 @@
+{
+  "phase": "DEA-CLOSURE-02C",
+  "baseline": "5478c37ba5b819be3ee7e60de2cdbdde01fa84cb",
+  "status": "FIXTURE_CANDIDATE_COMMITTED_PENDING_CI",
+  "newTables": 5,
+  "featureTests": 3,
+  "mysqlContentionGate": true,
+  "predecessorFailures": [
+    {
+      "pr": 203,
+      "run": 47815292195,
+      "fix": "e16170439449042e65f1f2c83e13a60f3e0150c4"
+    },
+    {
+      "pr": 204,
+      "run": 47816926228,
+      "fix": "5478c37ba5b819be3ee7e60de2cdbdde01fa84cb"
+    }
+  ],
+  "tests": {
+    "local": "not run",
+    "exactHeadCI": "pending",
+    "independentReview": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "limitations": [
+    "100-run fixture cap",
+    "Owner/cashier service only, no live routes",
+    "No real reward or external settlement",
+    "Legacy cutover and predecessor acceptance pending"
+  ]
+}

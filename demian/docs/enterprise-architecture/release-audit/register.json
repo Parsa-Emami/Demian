@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "phase": "DEA-69",
+  "repository": "Parsa-Emami/Demian",
+  "observed_base": "9f7dfd5a90c69029aad1a70cb345c41d6306770e",
+  "reviewed_on": "2026-12-08",
+  "integration_pr": {
+    "pr": 231,
+    "sha": "819d31fef406571001efd9f4af7f27dddca41e45",
+    "observed_merged": false
+  },
+  "reconciliation": [
+    {
+      "phase": "DEA-41",
+      "pr": 221,
+      "sha": "0fc4aabb12d725642a9d318d23cc5c578c030bac",
+      "scope": "candidate",
+      "note": "Tenant PWA source candidate; Chromium and physical acceptance required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-42",
+      "pr": 222,
+      "sha": "5c0c574add29b8fc29e5cfb7339fb789b5ea1153",
+      "scope": "candidate",
+      "note": "Tenant localization and frozen competition clocks",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-43",
+      "pr": 223,
+      "sha": "1b36ce2ddafdf9ba1dd9cbc750aa0b1339605ee1",
+      "scope": "candidate",
+      "note": "Scoped tenant analytics and exports",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-44",
+      "pr": 224,
+      "sha": "4909288616d5b915485cb3cbfe99e3255ffbef40",
+      "scope": "candidate",
+      "note": "Versioned event contracts",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-45",
+      "pr": 225,
+      "sha": "ebdcb24270ff96b16b2a6121e7627914c3b585b5",
+      "scope": "candidate",
+      "note": "Observed retention analytics",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-46",
+      "pr": 226,
+      "sha": "e94843f4b8df1a8cd8ab039b2b379247571b0602",
+      "scope": "candidate",
+      "note": "Observed cohort analytics",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-47",
+      "pr": 227,
+      "sha": "e5b09e2146bd8650de9d08ed12ec5197e75143e3",
+      "scope": "candidate",
+      "note": "Evidence-based customer value analytics",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-48",
+      "pr": 228,
+      "sha": "8e73f7f7657be2fc6c861cf841e9d50f29df4449",
+      "scope": "candidate",
+      "note": "Native campaign performance",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-49",
+      "pr": 229,
+      "sha": "82d3e14ac01da13a0f0da8f3d9602d5464596acf",
+      "scope": "candidate",
+      "note": "Authenticated POS import port",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-50",
+      "pr": 230,
+      "sha": "aef9fd04b77d1ded4a83d2c29c587d6c762d4078",
+      "scope": "candidate",
+      "note": "Reconciled SaaS revenue evidence",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-51",
+      "pr": 232,
+      "sha": "18bd434061835341661aec066314208a2623f3ae",
+      "scope": "candidate",
+      "note": "Zero-trust HTTP authorization review",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-52",
+      "pr": 233,
+      "sha": "e926a6dde5991075ebdde74e8a9ff9d3af51bbcb",
+      "scope": "candidate",
+      "note": "STRIDE threat model",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-53",
+      "pr": 234,
+      "sha": "5d44ce9afbf97f522b84baeaa522e1d80864ba9d",
+      "scope": "candidate",
+      "note": "Audit checkpoint chains",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-54",
+      "pr": 235,
+      "sha": "a95a246f9dc042c7633bcf0dc26cb94feb51a38c",
+      "scope": "candidate",
+      "note": "Scoped privacy and governance",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-55",
+      "pr": 236,
+      "sha": "0cd246d00ec7dea189a4ea3c7b9d6f08a79f4f47",
+      "scope": "candidate",
+      "note": "Backup and isolated recovery",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-56",
+      "pr": 237,
+      "sha": "3863ac89b57e28cf257515b7d0bdf86fb49f422d",
+      "scope": "candidate",
+      "note": "Supply chain policy",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-57",
+      "pr": 238,
+      "sha": "f9d8c3e1d8dc335ff10e2139d9cec122e6af9174",
+      "scope": "candidate",
+      "note": "SBOM and signed artifact trust candidate",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-58",
+      "pr": 242,
+      "sha": "3ab714587b61a978d61dc603f54da9946fafc842",
+      "scope": "partial",
+      "note": "Official Observability scope partly implemented in DEA-59 companion; cross-service and independent evidence remain",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-59",
+      "pr": 242,
+      "sha": "3ab714587b61a978d61dc603f54da9946fafc842",
+      "scope": "partial",
+      "note": "Official SLI/SLO scope partly covered by observability lab; measured availability and alert delivery remain",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-60",
+      "pr": 243,
+      "sha": "4e1a584f219eb4f1a1af79bdeb8d09e89f8ae8c9",
+      "scope": "partial",
+      "note": "Synthetic Redis load; not representative 50/100-player performance acceptance",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-61",
+      "pr": 244,
+      "sha": "40aadc3c0ea286299b89d15469fae89400e40f32",
+      "scope": "partial",
+      "note": "Quality and cumulative gate; complete official Phase 11 release evidence not verified",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-62",
+      "pr": 245,
+      "sha": "0ed04a4461c5bf42f4f356ea64849752e2cfbb31",
+      "scope": "scope-gap",
+      "note": "Companion security hardening differs from official migration safety; resumable cutover and compatibility evidence required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-63",
+      "pr": 246,
+      "sha": "3e9fed27c8e06e26b141900c5cc43c393bf52b73",
+      "scope": "scope-gap",
+      "note": "Companion governance differs from official rollback architecture; independent old/new compatibility and restore required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-64",
+      "pr": 247,
+      "sha": "8bd0c0cc4b2799b4e2ad30eaf0f44674bca14daa",
+      "scope": "scope-gap",
+      "note": "Companion operational catalog differs from official feature flag acceptance; scoped flag inventory, deny tests and rollback evidence required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-65",
+      "pr": 248,
+      "sha": "b7c36c58c892d6bddd0665a2d4079103aea1d4cf",
+      "scope": "scope-gap",
+      "note": "Companion pilot planning differs from official resilience testing; controlled faults and financial recovery evidence required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-66",
+      "pr": 249,
+      "sha": "bab41de087a3698d3b0cf98205adf069d626cbe4",
+      "scope": "scope-gap",
+      "note": "Companion release contract differs from official end-to-end regression; all game and real browser flows required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-67",
+      "pr": 250,
+      "sha": "eb44d66ddc942ea1bef250449df1ddc8d9abb3f6",
+      "scope": "scope-gap",
+      "note": "Companion commercial planning differs from official independent security acceptance; external review and zero high/critical blockers required",
+      "observed_merged": false
+    },
+    {
+      "phase": "DEA-68",
+      "pr": 251,
+      "sha": "9f7dfd5a90c69029aad1a70cb345c41d6306770e",
+      "scope": "candidate",
+      "note": "Official documentation and stabilization candidate; independent review still open",
+      "observed_merged": false
+    }
+  ],
+  "human_gates": [
+    {
+      "id": "H-01",
+      "title": "Independent security acceptance",
+      "owner": "security",
+      "receipt": "RC-03",
+      "state": "unverified"
+    },
+    {
+      "id": "H-02",
+      "title": "Tenant isolation and financial integrity",
+      "owner": "security-finance",
+      "receipt": "RC-04,RC-05",
+      "state": "unverified"
+    },
+    {
+      "id": "H-03",
+      "title": "Physical iOS and Android plus game acceptance",
+      "owner": "product",
+      "receipt": "RC-06",
+      "state": "unverified"
+    },
+    {
+      "id": "H-04",
+      "title": "Representative load and actual restore",
+      "owner": "operations",
+      "receipt": "RC-07,RC-08",
+      "state": "unverified"
+    },
+    {
+      "id": "H-05",
+      "title": "Signed release and staging/rollback rehearsal",
+      "owner": "release-engineering",
+      "receipt": "RC-09,RC-10,RC-11",
+      "state": "unverified"
+    },
+    {
+      "id": "H-06",
+      "title": "Pilot, privacy and contractual review",
+      "owner": "product-privacy",
+      "receipt": "RC-12,RC-13",
+      "state": "unverified"
+    },
+    {
+      "id": "H-07",
+      "title": "Independent final and owner release approval",
+      "owner": "independent-reviewer",
+      "receipt": "RC-14",
+      "state": "unverified"
+    }
+  ],
+  "production_authorized": false
+}

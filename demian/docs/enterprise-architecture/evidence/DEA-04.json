@@ -1,0 +1,22 @@
+{
+  "phase": "DEA-04",
+  "baseline": "916912b7519b2a7e3b61eee49139c1878d013dfd",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "dependencies": [
+    "DEA-01 #171",
+    "DEA-02 #172",
+    "DEA-03 #173"
+  ],
+  "observed": {
+    "contracts": 5,
+    "adrProposals": 28,
+    "implementedQuery": "analytics.retention.query.v1",
+    "command": "marker only",
+    "event": "defined, not dispatched"
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "productionAuthorized": false
+}

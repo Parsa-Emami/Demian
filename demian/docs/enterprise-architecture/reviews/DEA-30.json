@@ -1,0 +1,17 @@
+{
+  "phase": "DEA-30",
+  "status": "pending independent review",
+  "findings": [
+    {
+      "id": "DEA30-R01",
+      "status": "open",
+      "description": "Exact-head CI and independent review of integer totals, immutable snapshots, unique numbering, transaction rollback and correction races."
+    },
+    {
+      "id": "DEA30-R02",
+      "status": "open",
+      "description": "Legal/accounting profile, tax ledger and production issuance policy need approval; predecessor acceptance remains pending."
+    }
+  ],
+  "productionAuthorized": false
+}

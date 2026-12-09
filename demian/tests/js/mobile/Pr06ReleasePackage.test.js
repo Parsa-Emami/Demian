@@ -21,7 +21,7 @@ const runtimeFiles = [
   'resources/css/cafe-critters.css', 'resources/css/coffee-crash.css', 'resources/css/after-hours.css', 'resources/css/cafe-rush.css',
   'resources/js/game/content/WeeklyContent.js', 'resources/js/game/core/InputController.js',
   'resources/js/game/leaderboard/ArcadeLeaderboardService.js', 'resources/js/game/leaderboard/RankedGameplayChallenge.js',
-  'ops/cpanel/host_preflight.php', 'ops/cpanel/cron.sh',
+  'ops/cpanel/host_preflight.php', 'ops/cpanel/migration_history_guard.php', 'ops/cpanel/cron.sh',
   'ops/cpanel/rollback.sh', 'ops/cpanel/backup_offsite.sh',
   'ops/cpanel/restore_drill.sh', 'ops/cpanel/staging_acceptance.sh', 'ops/cpanel/staging_rollback_drill.sh', 'ops/cpanel/install_webroot_bridge.php',
   'composer.json', 'composer.lock',

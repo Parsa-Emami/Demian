@@ -1,0 +1,25 @@
+{
+  "phase": "DEA-02",
+  "baseline": "fe8d8188668e32f43d0df171b11ee39ddf153c08",
+  "dependency": "PR #171 (not yet merged at preparation)",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "domainFiles": 32,
+    "domainModules": 5,
+    "legacyWeeklyContentBlob": "04ccfe533fae1add8300c8d3d72b78a122adfbbe",
+    "retentionSourceBlob": "ad015e36a4c988a67b5d8a402a411c6a7bd42683",
+    "providerBlob": "0ea7d873a66da67af5f3d23d6e3c3a9b07e1cb88",
+    "composerLock": "cc0308b4d4aabc2aa7397007bcfed096d09cb1e0"
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "standaloneGate": "pending",
+    "localRuntime": "not executed"
+  },
+  "limitations": [
+    "Full application call/table graph deferred",
+    "Tokenizer is scoped static guard, not semantic proof",
+    "DEA-01 acceptance pending"
+  ],
+  "productionAuthorized": false
+}

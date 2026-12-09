@@ -1,0 +1,21 @@
+{
+  "phase": "DEA-34",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "bounded tenant-scoped audit",
+    "ledger and invoice exact coverage",
+    "nonsettlement distinction",
+    "webhook outbox consistency",
+    "lifecycle projection",
+    "negative tests"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "exact-head CI",
+    "external provider sandbox",
+    "independent financial review",
+    "real refund and settlement",
+    "main integration"
+  ]
+}

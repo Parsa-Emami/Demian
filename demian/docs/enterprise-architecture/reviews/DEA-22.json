@@ -1,0 +1,17 @@
+{
+  "phase": "DEA-22",
+  "status": "pending independent review",
+  "findings": [
+    {
+      "id": "DEA22-R01",
+      "status": "open",
+      "description": "Browser and independent MySQL race acceptance; operational delivery and rate limiting before public activation."
+    },
+    {
+      "id": "DEA22-R02",
+      "status": "open",
+      "description": "Review earlier trusted paths and predecessor acceptance."
+    }
+  ],
+  "productionAuthorized": false
+}

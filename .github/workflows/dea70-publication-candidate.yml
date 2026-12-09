@@ -1,0 +1,71 @@
+name: DEA-70 enterprise publication candidate (no publication)
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  candidate:
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, openssl, dom, xml, gd, pdo_mysql, intl, zip
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Validate exact-source release contract and predecessor tests
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 demian/tools/architecture/test_release_operations.py
+          python3 demian/tools/architecture/test_enterprise_release_audit.py
+          python3 demian/tools/architecture/test_enterprise_publication.py
+          python3 demian/tools/architecture/test_cumulative_quality.py
+      - name: Install audited locked backend dependencies and check npm lock
+        working-directory: demian
+        run: |
+          set -euo pipefail
+          composer validate --no-check-publish
+          composer audit --locked --no-interaction
+          composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-plugins --optimize-autoloader
+          composer check-platform-reqs --no-dev
+          npm audit --package-lock-only --audit-level=low
+      - name: Reproduce canonical package and verify internal candidate twice
+        working-directory: demian
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          first="$RUNNER_TEMP/dea70-candidate"
+          second="$(mktemp -d)"
+          trap 'rm -rf -- "$second"' EXIT
+          mkdir -p "$first"
+          for target in "$first" "$second"; do
+            bash ops/cpanel/package_release.sh "$target" "$GITHUB_SHA"
+            python3 tools/architecture/release_trust.py create "$target" "$GITHUB_SHA" --root .
+            python3 tools/architecture/enterprise_publication.py build --directory "$target"
+            python3 tools/architecture/enterprise_publication.py verify --directory "$target"
+          done
+          diff -qr "$first" "$second"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea70-enterprise-1.0.0-rc.1-${{ github.sha }}
+          path: ${{ runner.temp }}/dea70-candidate/
+          if-no-files-found: error
+          retention-days: 30

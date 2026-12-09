@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "revision": "2026-12-08-v1",
+  "status": "draft",
+  "environment": "isolated-staging",
+  "roles": [
+    "engineering",
+    "operations",
+    "security",
+    "finance",
+    "product",
+    "privacy"
+  ],
+  "limits": {
+    "maximum_pilot_tenants": 1,
+    "target_concurrent_players": 50,
+    "financial_mode": "sandbox-only",
+    "real_customer_data": false,
+    "public_activation": false
+  },
+  "required_predecessor_workflows": [
+    ".github/workflows/arcade-backend.yml",
+    ".github/workflows/dea56-supply-chain.yml",
+    ".github/workflows/dea57-release-acceptance.yml",
+    ".github/workflows/dea58-infrastructure.yml",
+    ".github/workflows/dea59-observability.yml",
+    ".github/workflows/dea60-performance.yml",
+    ".github/workflows/dea61-quality.yml",
+    ".github/workflows/dea62-security.yml",
+    ".github/workflows/dea63-governance.yml",
+    ".github/workflows/dea64-operational-readiness.yml"
+  ],
+  "gates": [
+    {
+      "id": "PIL-01",
+      "title": "Commercial scope and customer eligibility",
+      "owner_role": "product",
+      "depends_on": [],
+      "services": [
+        "SVC-01",
+        "SVC-05"
+      ],
+      "evidence_kind": "operator-review",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-02",
+      "title": "Privacy, terms and data processing approval",
+      "owner_role": "privacy",
+      "depends_on": [
+        "PIL-01"
+      ],
+      "services": [
+        "SVC-03"
+      ],
+      "evidence_kind": "legal-review",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-03",
+      "title": "Exact-source security and release acceptance",
+      "owner_role": "security",
+      "depends_on": [],
+      "services": [
+        "SVC-09"
+      ],
+      "evidence_kind": "technical-evidence",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-04",
+      "title": "Tenant isolation and provisioning rehearsal",
+      "owner_role": "engineering",
+      "depends_on": [
+        "PIL-03"
+      ],
+      "services": [
+        "SVC-02",
+        "SVC-03"
+      ],
+      "evidence_kind": "technical-evidence",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-05",
+      "title": "Backup, recovery and operational handover",
+      "owner_role": "operations",
+      "depends_on": [
+        "PIL-03"
+      ],
+      "services": [
+        "SVC-04",
+        "SVC-06"
+      ],
+      "evidence_kind": "technical-evidence",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-06",
+      "title": "Staff and cashier training rehearsal",
+      "owner_role": "operations",
+      "depends_on": [
+        "PIL-04",
+        "PIL-05"
+      ],
+      "services": [
+        "SVC-03",
+        "SVC-05"
+      ],
+      "evidence_kind": "operator-review",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-07",
+      "title": "Financial reconciliation and redemption rehearsal",
+      "owner_role": "finance",
+      "depends_on": [
+        "PIL-04",
+        "PIL-06"
+      ],
+      "services": [
+        "SVC-05"
+      ],
+      "evidence_kind": "technical-evidence",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-08",
+      "title": "PWA, physical device and capacity acceptance",
+      "owner_role": "engineering",
+      "depends_on": [
+        "PIL-04",
+        "PIL-05"
+      ],
+      "services": [
+        "SVC-01",
+        "SVC-03"
+      ],
+      "evidence_kind": "technical-evidence",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-09",
+      "title": "Customer UAT and feedback review",
+      "owner_role": "product",
+      "depends_on": [
+        "PIL-02",
+        "PIL-06",
+        "PIL-07",
+        "PIL-08"
+      ],
+      "services": [
+        "SVC-01",
+        "SVC-03",
+        "SVC-05"
+      ],
+      "evidence_kind": "customer-review",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-10",
+      "title": "Independent pilot go/no-go review",
+      "owner_role": "security",
+      "depends_on": [
+        "PIL-09",
+        "PIL-11"
+      ],
+      "services": [
+        "SVC-09"
+      ],
+      "evidence_kind": "independent-review",
+      "status": "unverified"
+    },
+    {
+      "id": "PIL-11",
+      "title": "Pilot exit, export and rollback rehearsal",
+      "owner_role": "operations",
+      "depends_on": [
+        "PIL-04",
+        "PIL-05",
+        "PIL-07"
+      ],
+      "services": [
+        "SVC-02",
+        "SVC-05",
+        "SVC-06"
+      ],
+      "evidence_kind": "technical-evidence",
+      "status": "unverified"
+    }
+  ],
+  "stop_conditions": [
+    "tenant-isolation-failure",
+    "financial-integrity-failure",
+    "security-gate-failure",
+    "backup-or-restore-failure",
+    "privacy-approval-missing",
+    "critical-outage",
+    "customer-withdrawal"
+  ],
+  "approval": {
+    "status": "unapproved",
+    "independent_review_required": true,
+    "production_authorized": false
+  }
+}

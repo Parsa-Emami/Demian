@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-70",
+  "baseline": "1404b3005a36e8aa8912ce6199553c988797120d",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "enterpriseVersion": "1.0.0-rc.1",
+    "productVersion": "14.0.0",
+    "candidateOnly": true,
+    "canonicalBackendPackage": true,
+    "applicationLockSBOM": true,
+    "exactSourceAudit": true,
+    "mainDecisionReadOnly": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "limitations": [
+    "No publication or signed release",
+    "Three predecessor workflows failed at observed base",
+    "Official phase evidence, independent reviewer and real staging/payment acceptance unresolved",
+    "No merge until integration checks and approvals"
+  ],
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

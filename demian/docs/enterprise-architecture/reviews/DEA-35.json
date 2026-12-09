@@ -1,0 +1,18 @@
+{
+  "phase": "DEA-35",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "closed token schema",
+    "contrast pairs",
+    "host and role scope",
+    "history and rollback",
+    "asset allowlist"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "independent accessibility",
+    "production and tenant media acceptance"
+  ]
+}

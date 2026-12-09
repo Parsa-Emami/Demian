@@ -71,29 +71,36 @@ export function splitOfflineModules(viteManifest = {}) {
     }
     const gameKeys = new Set(Object.values(modules));
     const gameStyleKeys = new Set(Object.values(styles).flat());
-    const follow = (key, into, includeDynamic, seen = new Set()) => {
+    const follow = (key, into, includeDynamic, seen = new Set(), shell = false) => {
         if (seen.has(key)) return;
         seen.add(key);
         const row = viteManifest[key];
         if (!row?.file) throw new Error('Missing split offline dependency: ' + key);
         into.add('build/' + row.file);
         for (const path of [...(row.css ?? []), ...(row.assets ?? [])]) into.add('build/' + path);
-        for (const child of row.imports ?? []) follow(child, into, includeDynamic, seen);
+        for (const child of row.imports ?? []) follow(child, into, includeDynamic, seen, shell);
         // Built game chunks sometimes have a static import edge back to app.js.
         // Do not traverse app's dynamic menu: that would download EVERY game
         // whenever one selected game is saved for offline use.
-        if (includeDynamic && key !== entryKey) {
+        if (includeDynamic && (shell || key !== entryKey)) {
             for (const child of row.dynamicImports ?? []) {
                 if (child !== key && !gameKeys.has(child) && !gameStyleKeys.has(child)) {
-                    follow(child, into, true, seen);
+                    follow(child, into, true, seen, shell);
                 }
             }
         }
     };
-    follow(entryKey, core, false);
-    for (const dynamic of entry.dynamicImports ?? []) {
-        if (dynamic !== entryKey && !gameKeys.has(dynamic) && !gameStyleKeys.has(dynamic)) {
-            follow(dynamic, core, true);
+    // Rolldown can attach lazy imports to a statically imported shared chunk
+    // rather than the entry row. Walk the full shell graph, skipping optional
+    // game roots and styles on dynamic edges. Explicitly retain the deferred
+    // PWA controller if the manifest emits it as a separate dynamic root.
+    const shellSeen = new Set();
+    follow(entryKey, core, true, shellSeen, true);
+    const pwaKey = 'resources/js/game/performance/PwaUpdateController.js';
+    if (viteManifest[pwaKey]) follow(pwaKey, core, true, shellSeen, true);
+    for (const key of [...gameKeys, ...gameStyleKeys]) {
+        if (viteManifest[key]?.file && core.has('build/' + viteManifest[key].file)) {
+            throw new Error('Optional game chunk leaked into offline core: ' + key);
         }
     }
     for (const [id, key] of Object.entries(modules)) {
@@ -121,7 +128,7 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const mustHash = /\.(?:js|css|json|html|webmanifest)$/.test(path)
+        const mustHash = (/\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
         return {
             path, bytes,

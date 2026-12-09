@@ -1,0 +1,29 @@
+{
+  "phase": "DEA-39",
+  "baseline": "f4d128f8f4b6a7a120bc160d8ebcef3ae64893ee",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "canonicalCatalog": true,
+    "packDigestPinning": true,
+    "rightsAndArtFixtureReview": true,
+    "tenantIsolation": true,
+    "revisionHistory": true,
+    "rollback": true,
+    "liteGeometryGate": true,
+    "productionEnabled": false,
+    "publicShowcase": true,
+    "defaultOffStaticProfile": true,
+    "gameplayRosterUntouched": true,
+    "zeroExtraImageRequests": true,
+    "phpAndJsRegressionTests": true,
+    "actualInstalledPackReceiptTest": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

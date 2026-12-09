@@ -1,0 +1,25 @@
+{
+  "phase": "DEA-05",
+  "baseline": "49bb168701a0181e9ab9e2d242a08dcdabfb90af",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "composerRuntime": 81,
+    "composerDevelopment": 33,
+    "npmLockEntries": 103,
+    "directComposer": 10,
+    "directNpm": 7,
+    "debtItems": 16,
+    "exceptions": 0,
+    "adrProposals": 29
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Dates and owners proposed",
+    "No vulnerability scan or full semantic dependency proof",
+    "Predecessors unmerged; mobile Step 20 catalog mismatch"
+  ],
+  "productionAuthorized": false
+}

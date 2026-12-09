@@ -6,6 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS as labels, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
+import { readPublicBrandMedia } from './public_brand_media.mjs';
+import { buildTenantPwa } from './tenant_pwa.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
 import { retainedCharacterAssets, shouldExportAsset } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
@@ -89,7 +91,19 @@ for (const file of ['manifest.webmanifest', 'favicon.ico', 'robots.txt', 'game-i
     if (existsSync(join(root, 'public', file))) cpSync(join(root, 'public', file), join(out, file));
 }
 cpSync(join(root, 'public/icons'), join(out, 'icons'), { recursive: true });
-let html = renderStaticTemplate(readFileSync(join(root, 'resources/views/demian.blade.php'), 'utf8'), { entry, manifest: viteManifest, arcadeApi, publicOrigin });
+const gameAvailabilityConfig=readFileSync(join(root,'config/static-game-availability.json'));
+if(gameAvailabilityConfig.length>1024)throw Error('Game availability profile too large.');
+const gameAvailability=JSON.parse(gameAvailabilityConfig);
+const showcaseConfig=readFileSync(join(root,'config/static-character-showcase.json'));
+if(showcaseConfig.length>1024)throw Error('Character showcase too large.');
+const characterShowcase=JSON.parse(showcaseConfig);
+const environmentConfig=readFileSync(join(root,'config/static-environment-profile.json'));
+if(environmentConfig.length>512)throw Error('Environment profile too large.');
+const environmentProfile=JSON.parse(environmentConfig);
+const brandMedia=readPublicBrandMedia(root);
+const brandProfile=JSON.parse(readFileSync(join(root,'config/static-brand-profile.json'),'utf8'));
+const pwa = buildTenantPwa(root, out, brandProfile);
+let html = renderStaticTemplate(readFileSync(join(root, 'resources/views/demian.blade.php'), 'utf8'), { entry, manifest: viteManifest, arcadeApi, publicOrigin, brandProfile, brandMedia, environmentProfile, characterShowcase, gameAvailability });
 // Anonymous performance telemetry remains OFF unless explicitly opted in
 // on a provisioned API. No player identifiers are collected by this flag.
 if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {
@@ -104,6 +118,8 @@ if (daryaPreview) {
         .replaceAll('assets/characters/darya/darya-preview-v15.png',
             `assets/characters/darya/darya-preview-v16.png?art_rev=${DARYA_ART_REVISION}`);
 }
+if (brandProfile !== null) html = html.replace('name="theme-color" content="#111b19"',
+    'name="theme-color" content="' + pwa.theme_color + '"');
 html = releaseCredit(html, version.version);
 writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.
@@ -206,10 +222,12 @@ const compat = mergeCompatibleAssets({
 });
 console.log('Versioned build compatibility: ' + compat.generations + ' generations, ' +
     compat.retainedAssets + ' retained assets.');
-writeFileSync(join(out, 'offline-packs.json'), JSON.stringify(offlinePacks, null, 2) + '\n');
+const packBytes = JSON.stringify(offlinePacks, null, 2) + '\n';
+writeFileSync(join(out, 'offline-packs.json'), packBytes);
 if (!workerTemplate.includes('__DEMIAN_RELEASE_ID__')) throw new Error('PWA worker version placeholder missing.');
 writeFileSync(join(out, 'service-worker.js'),
-    workerTemplate.replaceAll('__DEMIAN_RELEASE_ID__', releaseId));
+    workerTemplate.replaceAll('__DEMIAN_RELEASE_ID__', releaseId)
+        .replaceAll('__DEMIAN_PACK_DIGEST__', createHash('sha256').update(packBytes).digest('hex')));
 cpSync(join(root, 'tools/templates/offline.html'), join(out, 'offline.html'));
 cpSync(join(root, 'tools/templates/static-host.htaccess'), join(out, '.htaccess'));
 writeFileSync(join(out, '.nojekyll'), '');

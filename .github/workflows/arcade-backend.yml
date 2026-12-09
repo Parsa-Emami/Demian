@@ -5,14 +5,29 @@ on:
     branches-ignore: [main]
     paths:
       - 'demian/app/**'
+      - 'demian/bootstrap/**'
+      - 'demian/ops/**'
+      - 'demian/phpunit.xml*'
+      - 'demian/src/Domain/**'
+      - 'demian/tools/architecture/**'
+      - 'demian/docs/enterprise-architecture/**'
       - 'demian/config/**'
       - 'demian/database/**'
       - 'demian/routes/**'
       - 'demian/resources/game/**'
       - 'demian/resources/legal/**'
       - 'demian/resources/views/**'
+      - 'demian/resources/js/game/leaderboard/NativeRuntime*.mjs'
+      - 'demian/resources/js/game/leaderboard/NativeRunnerLab.js'
+      - 'demian/resources/js/game/application/GameApplication.js'
+      - 'demian/resources/js/game/shell/GameShell.js'
+      - 'demian/resources/js/game/games/dino-run/DinoRunGame.js'
+      - 'demian/resources/js/game/performance/PwaUpdateController.js'
+      - 'demian/tools/templates/service-worker.js'
+      - 'demian/resources/css/native-runtime.css'
       - 'demian/tests/**'
       - 'demian/composer.*'
+      - 'demian/package*.json'
       - '.github/workflows/arcade-backend.yml'
   pull_request:
     paths:
@@ -20,9 +35,18 @@ on:
       - '.github/workflows/arcade-backend.yml'
 permissions:
   contents: read
+# Supersede stale candidate runs only within the same workflow/event/ref.
+# Keep PR, push and reusable callers separate; never cancel main acceptance.
+concurrency:
+  group: dea-backend-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
 jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
   replay-and-api:
+    needs: supply-chain
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -44,22 +68,96 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.3'
-          extensions: curl, openssl, mbstring, dom, xml, sqlite3, pdo_sqlite, pdo_mysql, opcache
+          extensions: curl, openssl, mbstring, dom, xml, gd, fileinfo, sqlite3, pdo_sqlite, pdo_mysql, opcache
           coverage: none
       - run: composer install --no-interaction --prefer-dist
+      - name: DEA unified architecture fitness (strict)
+        if: matrix.database == 'sqlite'
+        env:
+          DEA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          anchor="$(node -p "require('./docs/enterprise-architecture/fitness/baseline.json').sourceCommit")"
+          audit="$(node -p "require('./docs/enterprise-architecture/baseline.json').commit")"
+          git fetch --no-tags --depth=1 origin "$anchor" "$audit"
+          base="$DEA_BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="$anchor"
+          fi
+          git fetch --no-tags --depth=1 origin "$base"
+          node tools/architecture/fitness.mjs --mode=strict --base="$base" --output="$RUNNER_TEMP/dea-fitness"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea-fitness-${{ github.run_id }}-${{ github.job }}
+          path: ${{ runner.temp }}/dea-fitness/
+          if-no-files-found: warn
+      - name: DEA-52 threat model and route coverage consistency
+        if: matrix.database == 'sqlite'
+        run: |
+          node --test tools/architecture/threat_model.test.mjs
+          node tools/architecture/threat_model.mjs "$RUNNER_TEMP/dea52/threat-model.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea52-threat-model-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea52/
+          if-no-files-found: warn
+      - name: DEA-54 privacy inventory consistency
+        if: matrix.database == 'sqlite'
+        run: |
+          node --test tools/architecture/privacy_governance.test.mjs
+          node tools/architecture/privacy_governance.mjs "$RUNNER_TEMP/dea54/privacy-inventory.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea54-privacy-inventory-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea54/
+          if-no-files-found: warn
+      - name: DEA source and acceptance shell syntax preflight
+        if: matrix.database == 'sqlite'
+        run: |
+          set -euo pipefail
+          find app src/Domain database/migrations config bootstrap routes tests tools/architecture -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l > "$RUNNER_TEMP/dea-php-lint.log" 2>&1 || { tail -n 50 "$RUNNER_TEMP/dea-php-lint.log"; exit 1; }
+          find ops/enterprise -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - name: CLOSURE-02E native runtime client contract
+        if: matrix.database == 'sqlite'
+        run: |
+          node --check resources/js/game/leaderboard/NativeRuntimePage.mjs
+          node --check resources/js/game/leaderboard/NativeRunnerLab.js
+          node --check resources/js/game/application/GameApplication.js
+          node --check resources/js/game/shell/GameShell.js
+          node --check resources/js/game/games/dino-run/DinoRunGame.js
+          node --check tools/templates/service-worker.js
+          node --test tools/architecture/native_runtime_client.test.mjs
+          node --test tools/architecture/closure02f_acceptance.test.mjs
+          node --test tools/architecture/closure03_acceptance.test.mjs
+          node --test tests/js/architecture/TenantBranding.test.js
+          node --test tests/js/architecture/BrandMedia.test.js
+          node --test tests/js/architecture/TenantPwa.test.js tests/js/architecture/NativePwaLogout.test.js tests/js/architecture/ReleaseCacheRace.test.js
+          node --test tests/js/architecture/TenantLocale.test.js
+          node --test tests/js/architecture/TenantCharacterShowcase.test.js tests/js/architecture/PublicGameAvailability.test.js
+          node --test tests/js/architecture/EnvironmentPresentation.test.js tests/js/CafeEnvironmentContract.test.js tests/js/CafePresentation.test.js tests/js/collision/CollisionWorld.test.js tests/js/dino-run/DinoRunModel.test.js tests/js/Phase5Step24OpenWorld.test.js
       - name: Compile and lint Blade views
         run: |
           php artisan view:cache
           find storage/framework/views -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php artisan view:clear
-      - run: vendor/bin/phpunit
+      - name: Full backend suite with certification evidence
+        run: |
+          vendor/bin/phpunit --log-junit "$RUNNER_TEMP/closure03-junit.xml"
+          python3 tools/architecture/quality_evidence.py "$RUNNER_TEMP/closure03-junit.xml" "$GITHUB_SHA" "${{ matrix.database }}" "$RUNNER_TEMP/dea61-quality/quality.json" --required OperationalCertificationTest --required EnterpriseObservabilityTest --required EnterprisePerformanceTest --required EnterpriseQualityContractTest --required EnterpriseSecurityBoundaryTest
+          php tools/architecture/closure03_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/closure03-report/closure03-${{ matrix.database }}.json"
+          php tools/architecture/dea34_evidence.php "$RUNNER_TEMP/closure03-junit.xml" "${{ matrix.database }}" "$RUNNER_TEMP/dea34-report/dea34-${{ matrix.database }}.json"
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -71,6 +169,51 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: array
           SESSION_DRIVER: array
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: closure03-${{ matrix.database }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea34-${{ matrix.database }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dea61-quality-${{ matrix.database }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea61-quality/quality.json
+          if-no-files-found: error
+      - name: DEA-18–24 tenant dashboard and lifecycle Chromium fixtures
+        if: matrix.database == 'sqlite'
+        run: |
+          npm ci
+          npx playwright install chromium --with-deps
+          node tools/architecture/dea18_browser.mjs
+          node tools/architecture/native_runtime_browser.mjs
+          node tools/architecture/build_native_runner.mjs
+          node tools/architecture/native_runtime_live_browser.mjs
+          node tools/architecture/dea35_branding_browser.mjs
+          node tools/architecture/dea38_environment_browser.mjs
+          node tools/check_tenant_pwa_scopes.mjs
+        env:
+          APP_ENV: testing
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && matrix.database == 'sqlite'
+        with:
+          name: dea18-browser-${{ github.run_id }}
+          path: |
+            demian/docs/acceptance-lab/dea18-browser.json
+            demian/docs/acceptance-lab/dea19-browser.json
+            demian/docs/acceptance-lab/dea20-browser.json
+            demian/docs/acceptance-lab/dea21-browser.json
+            demian/docs/acceptance-lab/dea22-browser.json
+            demian/docs/acceptance-lab/dea24-browser.json
+            demian/docs/acceptance-lab/dea35-branding-browser.json
+            demian/docs/acceptance-lab/dea38-environment-browser.json
+            demian/docs/acceptance-lab/closure02e-browser.json
+            demian/docs/acceptance-lab/closure02e-live-browser.json
+          if-no-files-found: warn
       - name: Mobile-11 MySQL disposable backup/restore integrity drill
         if: matrix.database == 'mysql'
         run: |
@@ -81,6 +224,231 @@ jobs:
           bash ops/mobile-11/ci_mysql_restore.sh
         env:
           APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-16 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea16_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-16 database queue worker recovery gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea16_queue_recovery.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-21 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea21_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-22 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea22_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-23 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea23_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-24 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea24_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-25 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea25_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-26 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea26_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-28 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea28_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-29 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea29_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-30 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea30_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-34 independent process MySQL contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea34_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: CLOSURE-02 independent enrollment and QR contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_closure02_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: CLOSURE-02C native settlement and redemption contention gate
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_closure02c_contention.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: CLOSURE-02D isolated backup restore and migration rehearsal
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_closure02d_rehearsal.sh
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: demian_test
+          DB_USERNAME: root
+          DB_PASSWORD: arcade-test-password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+      - name: DEA-55 authenticated native backup and isolated recovery
+        if: matrix.database == 'mysql'
+        run: bash ops/enterprise/ci_dea55_recovery.sh
+        env:
+          APP_ENV: testing
+          APP_DEBUG: false
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
@@ -105,9 +473,235 @@ jobs:
           DB_PASSWORD: arcade-test-password
           CACHE_STORE: file
           SESSION_DRIVER: file
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.database == 'mysql'
         with:
           name: backend-acceptance-${{ github.run_id }}-${{ github.job }}
           path: demian/docs/acceptance-lab/
+          if-no-files-found: warn
+
+  fitness-php84:
+    needs: supply-chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: demian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, openssl, mbstring, dom, xml, gd, fileinfo, sqlite3, pdo_sqlite, opcache
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer check-platform-reqs
+      - name: PHP 8.4 full SQLite compatibility
+        run: vendor/bin/phpunit
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+
+  isolation-evidence:
+    name: CLOSURE-02F same-source laboratory evidence
+    needs: [replay-and-api, fitness-php84]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dea18-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure02f-sqlite
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: backend-acceptance-${{ github.run_id }}-replay-and-api
+          path: ${{ runner.temp }}/closure02f-mysql
+      - name: Validate exact-source fixture results; operational acceptance remains blocked
+        working-directory: demian
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tools/architecture/closure02f_acceptance.mjs "${{ runner.temp }}/closure02f-sqlite" "${{ runner.temp }}/closure02f-mysql" "${{ runner.temp }}/closure02f-report"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: closure02f-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure02f-report/
+          if-no-files-found: warn
+
+  certification-evidence:
+    name: CLOSURE-03 same-source financial laboratory evidence
+    needs: [replay-and-api, fitness-php84]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: closure03-sqlite-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-sqlite
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: closure03-mysql-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-mysql
+      - name: Validate actual test evidence
+        working-directory: demian
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tools/architecture/closure03_acceptance.mjs "${{ runner.temp }}/closure03-sqlite/closure03-sqlite.json" "${{ runner.temp }}/closure03-mysql/closure03-mysql.json" "${{ runner.temp }}/closure03-final/closure03-acceptance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: closure03-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure03-final/
+          if-no-files-found: warn
+
+  integration-evidence:
+    name: CLOSURE-04 main integration and predecessor evidence
+    needs: [isolation-evidence, certification-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Test integration evidence and Git reconciliation contracts
+        working-directory: demian
+        run: node --test tools/architecture/closure04_acceptance.test.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: closure02f-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure04-isolation
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: closure03-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure04-financial
+      - name: Fetch immutable predecessor snapshots and evaluate integration
+        working-directory: demian
+        env:
+          DEA_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEA_TARGET_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          manifest=docs/enterprise-architecture/closure04-predecessors.json
+          node -e 'const m=require("./"+process.argv[1]);for(const s of [m.baselineMain,...m.predecessors.map(p=>p.sha)]){if(!/^[a-f0-9]{40}$/.test(s))process.exit(1);console.log(s)}' "$manifest" > "$RUNNER_TEMP/closure04-refs.txt"
+          while IFS= read -r sha; do
+            if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$sha"; fi
+          done < "$RUNNER_TEMP/closure04-refs.txt"
+          if [ -n "$DEA_TARGET_SHA" ]; then
+            [[ "$DEA_TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
+            if ! git cat-file -e "$DEA_TARGET_SHA^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$DEA_TARGET_SHA"; fi
+          fi
+          node tools/architecture/closure04_acceptance.mjs "$manifest" "$RUNNER_TEMP/closure04-isolation/closure02f-acceptance.json" "$RUNNER_TEMP/closure04-financial/closure03-acceptance.json" "$RUNNER_TEMP/closure04-final/closure04-acceptance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: closure04-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure04-final/
+          if-no-files-found: warn
+
+  financial-acceptance-evidence:
+    name: DEA-34 same-source financial acceptance laboratory evidence
+    needs: [integration-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dea34-sqlite-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-sqlite
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dea34-mysql-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-mysql
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: backend-acceptance-${{ github.run_id }}-replay-and-api
+          path: ${{ runner.temp }}/dea34-contention
+      - name: Validate exact-source financial laboratory evidence
+        working-directory: demian
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test tools/architecture/dea34_acceptance.test.mjs
+          node tools/architecture/dea34_acceptance.mjs "${{ runner.temp }}/dea34-sqlite/dea34-sqlite.json" "${{ runner.temp }}/dea34-mysql/dea34-mysql.json" "${{ runner.temp }}/dea34-contention/dea34-contention.json" "${{ runner.temp }}/dea34-final/dea34-acceptance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dea34-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/dea34-final/
+          if-no-files-found: warn
+
+  closure05-evidence:
+    name: CLOSURE-05 cumulative main integration evidence
+    needs: [integration-evidence, financial-acceptance-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: closure02f-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure05-isolation
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: closure03-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure05-financial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dea34-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure05-dea34
+      - name: Validate cumulative exact-source integration
+        working-directory: demian
+        env:
+          DEA_TARGET_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          node --test tools/architecture/closure05_acceptance.test.mjs
+          manifest=docs/enterprise-architecture/closure05-predecessors.json
+          node -e 'const m=require("./"+process.argv[1]);for(const s of [m.baselineMain,...m.predecessors.map(p=>p.sha)]){if(!/^[a-f0-9]{40}$/.test(s))process.exit(1);console.log(s)}' "$manifest" > "$RUNNER_TEMP/closure05-refs.txt"
+          while IFS= read -r sha; do
+            if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$sha"; fi
+          done < "$RUNNER_TEMP/closure05-refs.txt"
+          [[ "$DEA_TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
+          if ! git cat-file -e "$DEA_TARGET_SHA^{commit}" 2>/dev/null; then git fetch --no-tags --filter=blob:none origin "$DEA_TARGET_SHA"; fi
+          node tools/architecture/closure05_acceptance.mjs "$manifest" "${{ runner.temp }}/closure05-isolation/closure02f-acceptance.json" "${{ runner.temp }}/closure05-financial/closure03-acceptance.json" "${{ runner.temp }}/closure05-dea34/dea34-acceptance.json" "${{ runner.temp }}/closure05-final/closure05-acceptance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: closure05-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/closure05-final/
           if-no-files-found: warn

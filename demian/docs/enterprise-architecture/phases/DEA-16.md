@@ -1,0 +1,3 @@
+# DEA-16 — Tenant isolation acceptance candidate
+
+Baseline 3c99f1ad1e5eb04e3e36714034aa6d20873b8093. Internal two-tenant provision/authenticate/authorize/report lifecycle tests, owner/admin report adapter, one matrix contract test and independent MySQL two-process rotation/last-owner contention gate. Fifteen explicit acceptance categories; retain existing legacy, finance, restore, fitness and mobile gates. No public endpoint activation. Full comprehensive acceptance blocked on actual unimplemented legacy surfaces and external review/ownership/restore/broker evidence and predecessor closure. No new tables or legacy changes.

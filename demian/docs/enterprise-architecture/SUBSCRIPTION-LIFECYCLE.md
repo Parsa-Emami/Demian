@@ -1,0 +1,11 @@
+# DEA-33 — Subscription lifecycle
+
+Testing-only trusted orchestration of DEA-25 subscription and DEA-26 plan services. No HTTP, automated scheduler, provider debit, webhook consumer, actual financial settlement, payment proof or production enablement. Explicit activation and renewal commands are fixture decisions, not payment evidence. Usage invoices from DEA-30 must not be treated as subscription invoices.
+
+Tenant lock serializes commands. Lifecycle, subscription and assignment revisions are independently checked. Request UUID + full fingerprint binds retries; receipt digest, scoped unique revisions and immutable snapshots preserve history. Out-of-band mutations through earlier trusted fixture commands are detected on new lifecycle commands and reads; earlier APIs are not removed. Historical retry returns the original receipt, not current authorization.
+
+Activation uses the UTC calendar plan period. Renewal at period expiry or within original 7-day grace derives subsequent boundaries from the original anchor (month-end preservation), bounded to 120 cycles per anchor segment. Explicit plan change at renewal only; same currency and cadence, current active target version required. No mid-cycle proration, no implicit credit or debit, no automatic upgrade charge. Existing assigned versions remain pinned on unchanged renewal unless plan retired. Cancellation is immediate or scheduled at current boundary; scheduled cancellation takes precedence over renewal; reconcile must be explicitly invoked. Entitlement expiration continues to fail closed through DEA-27.
+
+Dunning records at most three fixture failures per period, earliest subsequent attempt after 24 hours, bounded by original grace. Reconciliation suspends at grace expiry; no retry extends it. Renewal inside grace resets failures. No automatic email or retry worker. Suspended/cancelled recovery or new contract requires separate policy; not implemented here. Future DEA-34 must certify payment/ledger correlation, external sandbox, and independent finance acceptance; don't grant entitlement based on unconsumed webhook data.
+
+Rollback disable fixture first; populated command receipts cannot be destructively dropped. Exact-head CI, independent review, true multi-process contention and operational acceptance remain pending.

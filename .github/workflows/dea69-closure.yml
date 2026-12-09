@@ -1,0 +1,60 @@
+name: DEA-69 closure engineering acceptance
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-operations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Real rollback and migration history regression
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          php -l demian/ops/cpanel/migration_history_guard.php
+          php -l demian/ops/cpanel/host_preflight.php
+          bash -n demian/ops/cpanel/deploy.sh demian/ops/cpanel/rollback.sh demian/ops/cpanel/ci_release_acceptance.sh
+          sh -n demian/ops/containers/entrypoint.sh
+          bash -n demian/ops/containers/ci_infrastructure.sh
+          python3 demian/tools/architecture/test_release_operations.py
+          php demian/ops/cpanel/migration_history_guard.php deploy "$PWD/demian" "$PWD/demian"
+          python3 demian/tools/architecture/test_enterprise_release_audit.py
+  scoped-financial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, openssl, dom, xml, gd, pdo_sqlite, sqlite3, intl, zip
+          coverage: none
+      - name: Install exact locked test dependencies
+        working-directory: demian
+        run: composer install --prefer-dist --no-interaction --no-plugins
+      - name: Tenant feature rollback and finance acceptance in disposable SQLite
+        working-directory: demian
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          set -euo pipefail
+          vendor/bin/phpunit tests/Feature/TenantFeatureEntitlementsTest.php
+          vendor/bin/phpunit tests/Feature/TenantFinancialAcceptanceTest.php
+          vendor/bin/phpunit tests/Feature/EnterpriseSecurityBoundaryTest.php

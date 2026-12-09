@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-35",
+  "baseline": "a2f7ce852deefa992fafa74338c3e943d25a5403",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "fixtureOnly": true,
+    "typedTokens": true,
+    "contrastValidation": true,
+    "sharedAssetAllowlist": true,
+    "tenantRevisionHistory": true,
+    "appendOnlyRollback": true,
+    "productionEnabled": false,
+    "staticProfileOptIn": true,
+    "sharedFrontendValidator": true,
+    "noRuntimeBrandFetch": true,
+    "deploymentProfilesDocumented": true,
+    "hostedPublicProfile": true,
+    "rootAndSubpathBrowserGate": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending",
+    "operationalAcceptance": "pending"
+  },
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false
+}

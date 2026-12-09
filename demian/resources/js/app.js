@@ -21,6 +21,12 @@ import '../css/phase1-game-experience.css';
 import '../css/phase7-ux-audio.css';
 import '../css/phase9-identity.css';
 import '../css/demian-lobby.css';
+import '../css/tenant-branding.css';
+import '../css/environment-presentation.css';
+import '../css/tenant-character-showcase.css';
+import { mountShowcase } from './game/characters/TenantCharacterShowcase.js';
+import { mountEnvironment } from './game/rendering2d/EnvironmentPresentation.js';
+import { mountBrand } from './ui/TenantBranding.js';
 import GameApplication from './game/application/GameApplication';
 import CharacterManagerUI from './ui/CharacterManagerUI';
 import SidebarController from './ui/SidebarController';
@@ -28,6 +34,9 @@ import MobileGameUI from './ui/MobileGameUI';
 import MobilePerformanceManager from './game/performance/MobilePerformanceManager.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
+    mountBrand(document);
+    mountEnvironment(document);
+    mountShowcase(document);
     new MobilePerformanceManager().mount();
     const sceneContainer = document.querySelector('[data-demian-scene]');
     const managerRoot = document.querySelector('[data-character-manager]');

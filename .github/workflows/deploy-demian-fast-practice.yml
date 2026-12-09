@@ -15,13 +15,17 @@ on:
 permissions:
   contents: read
   actions: read
-  pages: write
-  id-token: write
+  pages: read
 concurrency:
   group: demian-fast-practice-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
+  supply-chain:
+    uses: ./.github/workflows/dea56-supply-chain.yml
+  release-acceptance:
+    uses: ./.github/workflows/dea57-release-acceptance.yml
   build:
+    needs: [supply-chain, release-acceptance]
     env:
       VITE_DEMIAN_COMBAT_PREVIEW: '1'
     if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main')
@@ -34,16 +38,17 @@ jobs:
       run:
         working-directory: demian
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: demian/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
           cache: pip
@@ -100,7 +105,7 @@ jobs:
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/fast-practice-browser" npm run test:helia:browser
       - name: Boss Arena Practice browser gate
         run: DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/boss-arena" node tools/combat/check_boss_arena.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: fast-practice-browser-${{ github.sha }}
@@ -108,7 +113,7 @@ jobs:
           if-no-files-found: warn
       - name: Archive compatible hashed chunks
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: demian-build-compat
           path: |
@@ -116,13 +121,17 @@ jobs:
             demian/_site/build/compat.json
           retention-days: 90
           if-no-files-found: error
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         if: github.event_name != 'pull_request'
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request'
         with:
           path: demian/_site
   deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: github.event_name != 'pull_request' && vars.DEMIAN_FAST_PRACTICE_PAGES == 'true' && vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true' && github.ref == 'refs/heads/main'
     concurrency:
       group: demian-pages-publication
@@ -148,7 +157,7 @@ jobs:
       - name: Publish
         if: steps.current-main.outputs.publish == 'true'
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
       - name: Verify public Pages HTML and exact offline release
         if: steps.current-main.outputs.publish == 'true'
         env:

@@ -1,0 +1,3 @@
+# DEA-19 — Organization admin dashboard candidate
+
+Baseline 4e563f10be0817feb36aa17ec303e9d43378ef96. Explicit eight delegated actions and four denied privileged actions, owner/admin surface separation, bounded branch/staff/audit queries, scoped operational counts, fixture HTTP/Blade and Chromium matrix. Four integration methods and one unit matrix test. No new tables or public routes; campaign/player management, financial analytics, actual operator review and predecessor closure remain required. Production and onboarding remain prohibited.

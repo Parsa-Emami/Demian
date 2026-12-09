@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-03",
+  "baseline": "301c2f6e35520a61f9e63d5968f099444e2b24d7",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "dependencies": [
+    "DEA-01 #171",
+    "DEA-02 #172"
+  ],
+  "observations": {
+    "migrationFilesInspected": 37,
+    "registeredTables": 74,
+    "frameworkTables": 1,
+    "canonicalCatalogBlob": "d9fdae9f32386d63b34f575830a40ca965d62145",
+    "legacyWeeklyContentBlob": "04ccfe533fae1add8300c8d3d72b78a122adfbbe"
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "staticInventory": "pending execution",
+    "weeklyParity": "pending execution"
+  },
+  "limitations": [
+    "Lexical dependency and access candidates are not complete semantic call graph",
+    "Dynamic SQL and transaction nesting require manual review",
+    "Tenant scope and independent acceptance outstanding"
+  ],
+  "productionAuthorized": false
+}

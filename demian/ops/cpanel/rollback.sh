@@ -24,9 +24,11 @@ target="$root/releases/$sha"
 [[ -z "$expected_current" || "$previous" == "$root/releases/$expected_current" ]] || {
     echo "Active release changed before rollback; no release modified" >&2; exit 1;
 }
-[[ "$previous" == "$root/releases/"* && -d "$previous" ]] || exit 1
+previous_sha="$(basename "$previous")"
+[[ "$previous_sha" =~ ^[a-f0-9]{40}$ && "$previous" == "$root/releases/$previous_sha" && -d "$previous" ]] || exit 1
+[[ -f "$previous/.mobile11-release" && ! -L "$previous/.mobile11-release" && "$(cat "$previous/.mobile11-release")" == "$previous_sha" ]] || exit 1
 [[ "$target" != "$previous" && -d "$target" && ! -L "$target" ]] || exit 1
-[[ -f "$target/.mobile11-release" && "$(cat "$target/.mobile11-release")" == "$sha" ]] || exit 1
+[[ -f "$target/.mobile11-release" && ! -L "$target/.mobile11-release" && "$(cat "$target/.mobile11-release")" == "$sha" ]] || exit 1
 [[ -f "$target/artisan" && -f "$target/vendor/autoload.php" ]] || exit 1
 env_file="$root/shared/.env"
 [[ -f "$env_file" && ! -L "$env_file" ]] || exit 1
@@ -37,11 +39,22 @@ elif grep -Fx 'APP_ENV=staging' "$env_file" >/dev/null; then
 else
     echo "Unknown environment" >&2; exit 1
 fi
+guard="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/migration_history_guard.php"
+"$php_bin" "$guard" rollback "$previous" "$target" >/dev/null
+[[ -f "$target/ops/cpanel/host_preflight.php" && ! -L "$target/ops/cpanel/host_preflight.php" ]] || exit 1
 "$php_bin" "$target/ops/cpanel/host_preflight.php" "$env_file" "$environment" "$origin"
+journal="$root/shared/rollback-journal.log"
+[[ ! -L "$journal" ]] || exit 1
+[[ ! -e "$journal" || -f "$journal" ]] || exit 1
+# Prove the journal can be opened before changing the current release.
+exec 8>>"$journal"
 switch_to() {
-    local candidate="$1" next="$root/.rollback-next-$$"
-    ln -s "$candidate" "$next"
-    mv -Tf "$next" "$root/current"
+    local candidate="$1" temp
+    temp="$(mktemp -d "$root/.rollback-next.XXXXXXXX")"
+    if ! ln -s "$candidate" "$temp/current" || ! mv -Tf "$temp/current" "$root/current"; then
+        rm -rf -- "$temp"; return 1
+    fi
+    rmdir "$temp"
 }
 switch_to "$target"
 if ! (
@@ -59,5 +72,5 @@ if ! (
 fi
 printf '%s | approved code rollback | from=%s | to=%s | migrations=unchanged\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(basename "$previous")" "$sha" \
-    >> "$root/shared/rollback-journal.log"
+    >&8
 echo "Code-only rollback activated: $sha; database migrations unchanged."

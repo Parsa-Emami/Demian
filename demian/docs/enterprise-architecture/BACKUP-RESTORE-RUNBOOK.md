@@ -1,0 +1,4 @@
+# Backup and restore
+Use only authorized isolated copies. CI uses fixed disposable schemas, encrypted logical dump, digest comparison, schema and row fingerprint comparison, source-only SELECT account and redacted aggregate evidence. Do not upload plaintext dumps, keys, PII, hashes or credentials. Production requires controlled backup key custody, authenticated integrity verification, point-in-time consistency, offsite restore, tested RPO/RTO and access controls. A digest match in a fixture is not a production backup receipt.
+
+DEA-55 extends the existing recovery controls with [DISASTER-RECOVERY.md](DISASTER-RECOVERY.md), authenticated bounded Native-containing MySQL recovery rehearsal, independently retained fixture evidence and proposed RPO/RTO objectives. Existing cPanel and legacy drills remain required. Actual offsite, PITR, tenant-selective recovery, approved retention and production recovery objectives remain unverified.

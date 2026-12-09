@@ -1,0 +1,20 @@
+{
+  "phase": "DEA-33",
+  "status": "AUTHOR_REVIEW_PENDING_INDEPENDENT_REVIEW",
+  "reviewScope": [
+    "tenant lock and three revision fences",
+    "calendar boundaries",
+    "cancellation precedence",
+    "dunning and grace",
+    "no financial side effects",
+    "immutable command receipts"
+  ],
+  "independentReview": false,
+  "productionAuthorized": false,
+  "open": [
+    "CI",
+    "independent review",
+    "multi-process contention",
+    "financial acceptance"
+  ]
+}

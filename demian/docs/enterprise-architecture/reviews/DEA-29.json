@@ -1,0 +1,17 @@
+{
+  "phase": "DEA-29",
+  "status": "pending independent review",
+  "findings": [
+    {
+      "id": "DEA29-R01",
+      "status": "open",
+      "description": "Exact-head CI and independent review of atomic posting, source deduplication, reversal races, rounding and currency segregation."
+    },
+    {
+      "id": "DEA29-R02",
+      "status": "open",
+      "description": "Commercial/accounting policy approval, live source provenance and prior acceptance remain pending. No real financial activation."
+    }
+  ],
+  "productionAuthorized": false
+}

@@ -1,0 +1,56 @@
+{
+  "default": {
+    "schema": 1,
+    "palette": "reference",
+    "artwork": "reference"
+  },
+  "valid": [
+    {
+      "schema": 1,
+      "palette": "amber",
+      "artwork": "interior"
+    },
+    {
+      "schema": 1,
+      "palette": "cool",
+      "artwork": "reference"
+    },
+    {
+      "schema": 1,
+      "palette": "sage",
+      "artwork": "reference"
+    }
+  ],
+  "invalidPatches": [
+    {
+      "schema": "1"
+    },
+    {
+      "schema": 2
+    },
+    {
+      "palette": "url(https://evil.example)"
+    },
+    {
+      "palette": "amber\n"
+    },
+    {
+      "artwork": "../../private.png"
+    },
+    {
+      "artwork": "https://evil.example/a.svg"
+    },
+    {
+      "colliders": []
+    },
+    {
+      "seed": 1
+    },
+    {
+      "world": "foreign"
+    },
+    {
+      "rules": {}
+    }
+  ]
+}

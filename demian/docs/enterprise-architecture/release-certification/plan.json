@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "workflow_paths": [
+    ".github/workflows/arcade-backend.yml",
+    ".github/workflows/dea56-supply-chain.yml",
+    ".github/workflows/dea57-release-acceptance.yml",
+    ".github/workflows/dea58-infrastructure.yml",
+    ".github/workflows/dea59-observability.yml",
+    ".github/workflows/dea60-performance.yml",
+    ".github/workflows/dea61-quality.yml",
+    ".github/workflows/dea62-security.yml",
+    ".github/workflows/dea63-governance.yml",
+    ".github/workflows/dea64-operational-readiness.yml",
+    ".github/workflows/dea65-pilot-readiness.yml",
+    ".github/workflows/pr06-cpanel-release-acceptance.yml"
+  ],
+  "evidence_max_age_days": 30,
+  "checks": [
+    {
+      "id": "RC-01",
+      "title": "Cumulative architecture and main integration",
+      "owner_role": "engineering",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-02",
+      "title": "Dependency audit and SBOM",
+      "owner_role": "security",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-03",
+      "title": "Independent security review",
+      "owner_role": "security",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-04",
+      "title": "Tenant isolation and authorization",
+      "owner_role": "security",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-05",
+      "title": "Financial reconciliation and concurrency",
+      "owner_role": "finance",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-06",
+      "title": "Physical iOS and Android acceptance",
+      "owner_role": "product",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-07",
+      "title": "Representative performance and capacity",
+      "owner_role": "operations",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-08",
+      "title": "Backup, restoration and disaster recovery",
+      "owner_role": "operations",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-09",
+      "title": "Release package and provenance",
+      "owner_role": "engineering",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-10",
+      "title": "Staging deployment rehearsal",
+      "owner_role": "operations",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-11",
+      "title": "Rollback and data compatibility",
+      "owner_role": "operations",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-12",
+      "title": "Pilot and customer acceptance",
+      "owner_role": "product",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-13",
+      "title": "Privacy and legal approval",
+      "owner_role": "privacy",
+      "status": "unverified"
+    },
+    {
+      "id": "RC-14",
+      "title": "Independent final approval",
+      "owner_role": "independent-reviewer",
+      "status": "unverified"
+    }
+  ],
+  "production_authorized": false
+}

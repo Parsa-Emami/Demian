@@ -1,0 +1,27 @@
+{
+  "phase": "DEA-13",
+  "baseline": "56054a4ea63239214d6648db086af15a8eb50a56",
+  "status": "IMPLEMENTED_PENDING_CI_REVIEW",
+  "observed": {
+    "newTables": 1,
+    "tableRegistryEntries": 83,
+    "newIntegrationTests": 7,
+    "adrProposals": 37,
+    "queue": "dea-tenant-reports",
+    "cacheTtlSeconds": 300,
+    "maxReportBytes": 1048576,
+    "dea12BackendRun": 47770645332,
+    "completedArtifactIntegrity": true
+  },
+  "tests": {
+    "repositoryCI": "pending",
+    "independentReview": "pending"
+  },
+  "limitations": [
+    "Fake dispatch plus direct serialized job handling, not live broker",
+    "Trusted private POSIX filesystem; no cross-system atomicity",
+    "Internal foundation report only; no public endpoints or real analytics exports",
+    "Predecessor and mobile acceptance pending"
+  ],
+  "productionAuthorized": false
+}

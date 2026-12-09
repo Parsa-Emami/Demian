@@ -1,0 +1,93 @@
+{
+  "phase": "DEA-CLOSURE-02E",
+  "baseline": "a7b4c13f53ece93e501223019e0911e9e0a470da",
+  "status": "PARTIAL_RUNTIME_CANDIDATE_PENDING_CI",
+  "featureTests": 3,
+  "nodeTests": 6,
+  "browserFixtureViewports": 2,
+  "fixtureOnly": true,
+  "productionAuthorized": false,
+  "tenantOnboardingAuthorized": false,
+  "predecessorFixes": [
+    {
+      "pr": 206,
+      "run": 47823615376,
+      "fix": "a7b4c13f53ece93e501223019e0911e9e0a470da"
+    },
+    {
+      "pr": 206,
+      "run": 47824272031,
+      "fix": "332456faba8488515f57fac78587f6e46d4f1cb9",
+      "mirrored": "37b83675abbf6018e24c998475af5b6b92db55e6"
+    },
+    {
+      "pr": 206,
+      "run": 47825886049,
+      "fix": "a189a486100557f6053c8204e208bb7d0eba99cd"
+    },
+    {
+      "pr": 206,
+      "run": 47827721795,
+      "fix": "e14291236f2106833bcc798324a138b623f3b3a1",
+      "note": "DDL mismatch at arcade_anticheat_holds; canonical order and diagnostics; result pending"
+    },
+    {
+      "pr": 206,
+      "run": 47829368382,
+      "fix": "8ad174e0fdac7d1339e9c4715120fb4babd92e2f",
+      "note": "Observed redundant explicit charset after restore; compare effective metadata before normalization."
+    },
+    {
+      "pr": 206,
+      "fix": "eb3090e5761eb0833b99d563fce545eb853f0ce1",
+      "note": "Expanded disposable privilege acceptance only."
+    }
+  ],
+  "tests": {
+    "local": "not executed",
+    "exactHeadCI": "pending",
+    "browser": "previous exact-head passed; continuation needs rerun",
+    "independentReview": "pending",
+    "physicalDevice": "not performed"
+  },
+  "blockers": [
+    "02D restore acceptance and ancestry reconciliation",
+    "Native visual shell bootstrap and full gameplay UI acceptance",
+    "Other games and Open World",
+    "Actual credential delivery, QR issuance/table launch and physical scan",
+    "Native history conversion and database-wide write fence",
+    "Production/mobile/PWA and independent review"
+  ],
+  "liveBrowserViewports": 2,
+  "continuation": {
+    "compositionSeam": true,
+    "publicBootstrap": false,
+    "actualDinoRunModelLab": true,
+    "productionArtRenderer": false,
+    "localQRScanner": true,
+    "physicalQRTest": false,
+    "serviceWorkerSourceBypass": true,
+    "generatedWorkerUpdated": false,
+    "liveBrowserHarnessWritten": true
+  },
+  "lastCompletedHead": {
+    "sha": "909dd83691875b85d50ced9fab65ae024bb46e62",
+    "prRun": 47830065555,
+    "phpTests": 597,
+    "assertions": 15450,
+    "sqlite": "success",
+    "php84": "success",
+    "liveBrowser": "success (Chromium local Laravel/SQLite fixture)",
+    "mysql": "failure in 02D restore DDL comparison"
+  },
+  "remediation": {
+    "mysqlDdl": "Effective charset/collation comparison for every column; normalize only redundant explicit utf8mb4 for char/varchar with matching collation",
+    "nativeSessionGenerationBinding": true,
+    "clearRunnerQrOnAccountChange": true,
+    "legacyBestStorageDisabled": true,
+    "legacyWorkerRegistrationDisabled": true,
+    "sourceReaderDeniedDmlChecksPlanned": 192,
+    "nativeWriterDeniedLegacyDmlChecksPlanned": 192,
+    "productionGrantsChanged": false
+  }
+}

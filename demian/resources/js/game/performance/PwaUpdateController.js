@@ -11,7 +11,7 @@ export default function registerDemianPwa({
 } = {}) {
     const enabled = documentRef?.querySelector('meta[name="demian-static-release"]')
         ?.getAttribute('content') === 'true';
-    if (!enabled || !globalThis.isSecureContext || !navigatorRef?.serviceWorker ||
+    if (app?.nativeRunner || !enabled || !globalThis.isSecureContext || !navigatorRef?.serviceWorker ||
         !documentRef?.baseURI) return Promise.resolve(null);
 
     const workerURL = new URL('service-worker.js', documentRef.baseURI);

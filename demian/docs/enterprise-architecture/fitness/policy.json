@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "id": "FIT-01",
+      "key": "roadmap",
+      "title": "Roadmap graph and historical audit references",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-02",
+      "key": "boundary",
+      "title": "Protected Domain and Application layering",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-03",
+      "key": "context",
+      "title": "Table ownership and lexical source inventory",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-04",
+      "key": "catalog",
+      "title": "Canonical weekly catalog integrity",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-05",
+      "key": "contracts",
+      "title": "Application contract and ADR compatibility",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-06",
+      "key": "dependency",
+      "title": "Dependency and debt governance",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-07",
+      "key": "composer",
+      "title": "Composer manifest and lock validation",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-08",
+      "key": "cycles-anchor",
+      "title": "New source cycles versus fixed baseline",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-09",
+      "key": "cycles-base",
+      "title": "New source cycles versus actual PR/push base",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-10",
+      "key": "history-anchor",
+      "title": "Preserve original contract, ADR and debt/dependency history",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-11",
+      "key": "history-base",
+      "title": "Preserve actual base contract, ADR and debt/dependency history",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-12",
+      "key": "phase-evidence",
+      "title": "Phase state and evidence integrity",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-13",
+      "key": "architecture-tests",
+      "title": "Node architecture positive/negative tests",
+      "mode": "blocking"
+    },
+    {
+      "id": "FIT-14",
+      "key": "runtime-php84",
+      "title": "PHP 8.4 clean Composer and SQLite compatibility",
+      "mode": "separate-ci"
+    }
+  ],
+  "productionAuthorized": false,
+  "tenancyAuthorized": false,
+  "limitations": [
+    "PHP source graph is lexical; dynamic SQL, reflection, runtime authorization and full HTTP contract behavior remain outside proof.",
+    "PHP 8.4 SQLite CI is not production hosting certification.",
+    "Existing physical-device, art, Phase 11, DCU and commercial gates remain independent."
+  ]
+}
