@@ -504,6 +504,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-057",
+      "title": "Update the locked Laravel and Guzzle security releases",
+      "decision": "Use Laravel 13.46.0 and Guzzle 7.17.5 with Guzzle PSR-7 2.13.7 to resolve the Composer advisories reported by release acceptance. Keep the existing PHP and Composer manifest constraints.",
+      "consequence": "DEP-004 records the resolved lock and its inventory. The release continues through the existing dependency audit, integrity, and verification gates.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }
