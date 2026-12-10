@@ -30,7 +30,9 @@ function safeStorage() {
 function readStoredSlug(storage) {
     try {
         const value = storage?.getItem?.(STORAGE_KEY);
-        return BUILTIN_CHARACTER_SLUGS.includes(value) ? value : null;
+        if (BUILTIN_CHARACTER_SLUGS.includes(value)) return value;
+        if (value != null) storage?.removeItem?.(STORAGE_KEY);
+        return null;
     } catch {
         return null;
     }

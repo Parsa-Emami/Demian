@@ -323,21 +323,6 @@ try {
         guardianAtlases: ['left', 'right'], adaptiveMusicPauseAndResume: true, victoryPresentationWithoutReplayTicks: true,
         inputCharge: ['keyboard', 'simulated standard gamepad'], advancedReplay, legacyReplay,
         worldReturn: { entranceZ, restoration } });
-    if (characterRevisions.hannaneh) {
-        await page.evaluate(() => window.demianGameApplication.showMenu());
-        await menu(page);
-        await selectBossArena(page);
-        await start(page, 'story', 'hannaneh');
-        await page.waitForFunction(() => window.demianGameApplication.activeGame.model.tick > 10);
-        const fighter = await page.evaluate(() => {
-            const game = window.demianGameApplication.activeGame;
-            return { slug: game.avatar.slug, revision: game.avatar.atlas.meta.artRevision,
-                artwork: game.referenceAnimation ? 'combat-reference' : 'world-avatar' };
-        });
-        assert.deepEqual(fighter, { slug: 'hannaneh', revision: characterRevisions.hannaneh, artwork: 'world-avatar' });
-        assert.deepEqual(browserErrors, []);
-        report.hannanehPractice = fighter;
-    }
     const video = page.video();
     await desktop.close();
     if (video) await video.saveAs(resolve(output, 'desktop-session.webm'));

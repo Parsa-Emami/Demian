@@ -55,9 +55,17 @@ test('each installed character has a dense, independent low slide cycle and corr
 
 test('old character selections recover to Darya while the new characters persist across games', () => {
     let value = 'ronak';
-    const storage = { getItem: () => value, setItem: (_key, next) => { value = next; } };
+    const storage = {
+        getItem: () => value,
+        setItem: (_key, next) => { value = next; },
+        removeItem: key => {
+            assert.equal(key, 'demian.character.slug.v1');
+            value = null;
+        },
+    };
     const service = new CharacterVisualService({ storage });
     assert.equal(service.activeSlug, 'darya');
+    assert.equal(value, null);
     service.setActiveSlug('uzudi'); assert.equal(value, 'uzudi');
     service.setActiveSlug('ronak'); assert.equal(service.activeSlug, 'uzudi');
     assert.equal(new CharacterVisualService({ storage }).activeSlug, 'uzudi');

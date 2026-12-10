@@ -69,6 +69,16 @@ function category(bump, subject) {
     return 'fixes';
 }
 
+function removedCandidateNotes(git, baseline, commit) {
+    const pathspec = ':(top)demian/docs/character-standards/acceptance/';
+    const current = new Set(git('ls-tree', '-r', '--name-only', commit, '--', pathspec).split('\n'));
+    const deleted = git('log', '--first-parent', '--diff-merges=first-parent', '--diff-filter=D',
+        '--no-renames', '--format=', '--name-only', `${baseline}..${commit}`, '--', pathspec).split('\n');
+    const slugs = new Set(deleted.filter(path => !current.has(path))
+        .map(path => /\/([a-z][a-z0-9-]*)\.json$/.exec(path)?.[1]).filter(Boolean));
+    return slugs.size ? new RegExp(`\\b(?:${[...slugs].join('|')})\\b`, 'iu') : null;
+}
+
 export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(new URL('../config/public-release.json', import.meta.url))), sourceCommit) {
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const commit = sourceCommit ?? git('rev-parse', 'HEAD').trim();
@@ -79,6 +89,7 @@ export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(ne
     const history = git('rev-list', '--first-parent', commit).trim().split('\n');
     const anchor = history.indexOf(baselineCommit);
     if (anchor < 0) throw new Error('The public release baseline is missing from first-parent history. Fetch full main history.');
+    const removedNotes = removedCandidateNotes(git, baselineCommit, commit);
     const ordered = history.slice(0, anchor).reverse();
     let version = baselineVersion;
     let previous = baselineCommit;
@@ -122,6 +133,7 @@ export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(ne
         const includedPRs = new Set(boundary ? [Number(boundary.key.slice(1))] : []);
         const notes = { features: [], characterUpdates: [], fixes: [], performance: [], breakingChanges: [] };
         for (const { subject, bump: entryBump } of entries) {
+            if (removedNotes?.test(subject)) continue;
             const pr = /(?:^Merge pull request #|\(#)(\d+)/.exec(subject);
             if (pr) includedPRs.add(Number(pr[1]));
             if (!/^Merge (?:pull request|branch|remote-tracking branch)\b/.test(subject) && !retiredCharacterNotes.test(subject)) {
