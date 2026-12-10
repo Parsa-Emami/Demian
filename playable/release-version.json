@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.13.2",
+  "version": "2.14.1",
   "major": 2,
-  "minor": 13,
-  "patch": 2,
-  "sourceCommit": "75c0bd0c3386ff493665f92797acaca534b6ac2a",
+  "minor": 14,
+  "patch": 1,
+  "sourceCommit": "286b255b8c81b1b3ac8f223e38d4523ee4ec258c",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -902,39 +902,56 @@
     },
     {
       "version": "2.13.1",
-      "sourceCommit": "ed9e3bcb2ba2e9ff7c9dddea372a7fc6bfaa5e90",
+      "sourceCommit": "2974e7e6bca8306a3c562cae5a49c0f38a3fcda0",
       "bumpType": "patch",
-      "integratedAt": "2026-12-10T09:09:45Z",
-      "includedPRs": [],
+      "integratedAt": "2026-12-10T09:17:33Z",
+      "includedPRs": [
+        260
+      ],
       "features": [],
       "characterUpdates": [
+        "fix(character): clear saved selections for removed profiles",
         "fix(character): remove retired Practice profile and assets"
       ],
+      "fixes": [
+        "chore(playable): refresh the Practice build after profile removal"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.14.0",
+      "sourceCommit": "aa50318f105845cbc42a60cf23ac8d8b3c97c166",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-10T13:26:47Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "2.13.2",
-      "sourceCommit": "75c0bd0c3386ff493665f92797acaca534b6ac2a",
+      "version": "2.14.1",
+      "sourceCommit": "286b255b8c81b1b3ac8f223e38d4523ee4ec258c",
       "bumpType": "patch",
-      "integratedAt": "2026-12-10T09:12:21Z",
+      "integratedAt": "2026-12-10T15:36:23Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(character): clear saved selections for removed profiles"
+        "fix(character): remove the retired Practice profile and assets"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "d85f04e0aadc5ba0",
+  "releaseId": "2c0f8b61b71150f0",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6"
   },
-  "buildTimestamp": "2026-12-10T09:12:21Z"
+  "buildTimestamp": "2026-12-10T15:36:23Z"
 }
