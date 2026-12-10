@@ -53,6 +53,24 @@ test('VER-06/08/09/10/27: regular merge, highest bump, unrelated branch and retr
     assert.deepEqual(fixture.resolve(first.sourceCommit), first);
 });
 
+test('published notes omit retired Practice candidates and preserve unrelated release notes', t => {
+    const fixture = history(t);
+    const record = 'demian/docs/character-standards/acceptance/sample-explorer.json';
+    const asset = 'demian/public/assets/characters/sample-explorer/portrait.png';
+    fixture.add(record, '{}', 'docs: register a Practice candidate');
+    const initial = fixture.add(asset, 'portrait', 'feat(character): add Sample-Explorer (#14)');
+    const unrelated = fixture.add('demian/resources/lobby', 'new lobby', 'fix(lobby): align text (#15)');
+    fixture.git('rm', asset, record);
+    fixture.git('commit', '-m', 'fix(character): retire a Practice candidate');
+
+    const released = fixture.resolve();
+    const retired = released.changelog.find(row => row.sourceCommit === initial);
+    assert.deepEqual(retired.characterUpdates, []);
+    assert.deepEqual(retired.includedPRs, []);
+    assert.deepEqual(released.changelog.find(row => row.sourceCommit === unrelated).fixes, ['fix(lobby): align text (#15)']);
+    assert.deepEqual(fixture.resolve(initial).changelog[0].characterUpdates, ['feat(character): add Sample-Explorer (#14)']);
+});
+
 test('VER-07/11/14/25/28: squash once, pending integrations accumulate and retries stay fixed', t => {
     const fixture = history(t);
     fixture.git('switch', '-c', 'topic');

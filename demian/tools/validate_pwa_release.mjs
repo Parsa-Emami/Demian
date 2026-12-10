@@ -4,8 +4,6 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { validatePublicRelease } from './release_version.mjs';
 import { offlineGameIds } from './offline_pack_manifest.mjs';
-import { dinoRunCharacterFiles } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { HANNANEH_ART_PREVIEW, HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 
 export function validatePwaRelease(release) {
     const root = resolve(release);
@@ -22,7 +20,6 @@ export function validatePwaRelease(release) {
     const offline = read('offline.html');
     const manifest = read('manifest.webmanifest');
     const packJson = read('offline-packs.json');
-    const hannanehPreview = html.includes(HANNANEH_ART_PREVIEW);
     const packDigest = /const PACK_DIGEST = '([a-f0-9]{64})'/.exec(sw)?.[1];
     if (packDigest !== createHash('sha256').update(packJson).digest('hex')) failures.push('Worker offline manifest digest mismatch');
     read('.htaccess');
@@ -33,10 +30,6 @@ export function validatePwaRelease(release) {
         const helia = /<meta name="demian-helia-preview" content="([\d.]+)">/.exec(html)?.[1];
         if (helia && publicRelease.characterRevisions?.helia !== helia) {
             failures.push('Helia preview metadata differs from release HTML');
-        }
-        const hannanehRevision = publicRelease.characterRevisions?.[HANNANEH_PRACTICE.slug];
-        if (hannanehRevision !== (hannanehPreview ? HANNANEH_PRACTICE.artRevision : undefined)) {
-            failures.push('Hannaneh practice metadata differs from release HTML');
         }
     } catch (error) {
         failures.push(error.message);
@@ -64,18 +57,6 @@ export function validatePwaRelease(release) {
             failures.push('Offline packs do not match the current bounded PWA release');
         } else {
             const all = [...packs.core, ...packs.games.flatMap(game => game.files ?? [])];
-            if (hannanehPreview) {
-                const { slug, selectionPortrait, selectionHero } = HANNANEH_PRACTICE;
-                const runner = packs.games.find(game => game.id === 'dino-run')?.files ?? [];
-                for (const [files, paths] of [[packs.core, [selectionPortrait, selectionHero]],
-                    [runner, Object.values(dinoRunCharacterFiles(slug, false, true))]]) {
-                    for (const path of paths) {
-                        if (!files.some(item => item.path === path && item.sha256)) {
-                            failures.push('Missing hashed Hannaneh offline asset: ' + path);
-                        }
-                    }
-                }
-            }
             for (const item of all) {
                 if (!/^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(item.path ?? '') ||
                     item.path.includes('..') || /(^|\/)api(\/|$)/.test(item.path) ||
