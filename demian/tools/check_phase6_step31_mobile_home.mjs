@@ -3,12 +3,14 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeF
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HANNANEH_PRACTICE_META } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 const index = resolve(root, 'index.html');
 if (!existsSync(index)) throw Error('Build the static release before Step 31 QA');
-const expectedCards = characterRosterSlugs().map(slug => `builtin-${slug}`);
+const expectedCards = characterRosterSlugs(readFileSync(index, 'utf8').includes(HANNANEH_PRACTICE_META))
+    .map(slug => `builtin-${slug}`);
 mkdirSync(output, { recursive: true });
 const mime = {
     '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',

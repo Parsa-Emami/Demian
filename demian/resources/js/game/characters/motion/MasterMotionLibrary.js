@@ -1,4 +1,5 @@
 import contract from '../../../../game/character-motion.json' with { type: 'json' };
+import { HANNANEH_PRACTICE, isHannanehPractice } from '../manifests/HannanehPractice.js';
 
 function freeze(value) {
     if (value && typeof value === 'object') {
@@ -20,7 +21,11 @@ export const MOTION_BONES = freeze([
 ]);
 
 const definitions = new Map(MOTION_CHARACTERS.map(entry => [entry.slug, entry]));
-export const motionCharacter = slug => definitions.get(String(slug ?? '').trim().toLowerCase()) ?? null;
+export function motionCharacter(slug) {
+    const key = String(slug ?? '').trim().toLowerCase();
+    if (key === HANNANEH_PRACTICE.slug && isHannanehPractice()) return HANNANEH_PRACTICE;
+    return definitions.get(key) ?? null;
+}
 export const motionFamily = id => MASTER_MOTION.families[id] ?? null;
 export const normalizedPhase = phase => Number.isFinite(Number(phase)) ? ((Number(phase) % 1) + 1) % 1 : 0;
 export const clamp01 = value => Number.isFinite(Number(value)) ? Math.min(1, Math.max(0, Number(value))) : 0;

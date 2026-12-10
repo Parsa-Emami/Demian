@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "character": "hannaneh",
+  "artRevision": "16.8",
+  "reference": "User-supplied 43501(1).webp",
+  "referenceSha256": "aea84446d9519426ed75b2112c9fdbd15eff93c62c622e406e56d4670ba543a6",
+  "motionReference": "Helia 16.6-final-rc1, playable-human-animation-v1",
+  "sourceMethod": "Original OpenAI ImageGen poses from the supplied Hannaneh reference. Helia pose sheets provided camera, grid and timing guidance.",
+  "identity": "Short wavy dark brown bob, two warm blond locks, dark ribbed turtleneck, charcoal slim trousers, black laced boots.",
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "mirroredWorldMotion": {
+    "sw": "se",
+    "w": "e",
+    "nw": "ne"
+  },
+  "mirroredRunnerMotion": {
+    "w": "e"
+  },
+  "nativeRunnerSlideDirections": [
+    "e",
+    "w"
+  ],
+  "sheets": {
+    "turnaround": {
+      "file": "turnaround.webp",
+      "grid": [
+        4,
+        2
+      ],
+      "cell": 160,
+      "sourcePoseCount": 8,
+      "rawSha256": "e618b883c5b0a4b30d19dc2ca002e54742067f2368a7af532bab3f6deb82e9f1",
+      "sha256": "e4e53aa0508379b657284b027466f5e6ab7188e040ee0c8a56f132b8e446f2a7",
+      "scale": 0.26107226107226106,
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-walk": {
+      "file": "world-walk.webp",
+      "grid": [
+        6,
+        5
+      ],
+      "cell": 160,
+      "sourcePoseCount": 30,
+      "rawSha256": "8acb55f1923f30ccbb48ad9a369a48604459599a3f34d4efd89994a28c9c386a",
+      "sha256": "888f56c6468742ff5cad17b71fa7e60d7f3d75cbb05f59e2b00e3e9545e968aa",
+      "scale": [
+        0.5167464114832536,
+        0.5482233502538071,
+        0.5714285714285714,
+        0.5806451612903226,
+        0.5654450261780105
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "world-gait": {
+      "file": "world-gait.webp",
+      "grid": [
+        4,
+        5
+      ],
+      "cell": 160,
+      "sourcePoseCount": 20,
+      "rawSha256": "ae635a7bf5d69cdf758fe17946cd1192a22e36a5ec7b82851bdea15e0c01760c",
+      "sha256": "b435625b6d42c801a14ae9e11a18a0778ddfc3659cca9c73f4e0ed63e18dc295",
+      "scale": 0.4888888888888889,
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "world-air": {
+      "file": "world-air.webp",
+      "grid": [
+        4,
+        5
+      ],
+      "cell": 160,
+      "sourcePoseCount": 20,
+      "rawSha256": "9ec90fef0d5b8c7d73e240926a6cdcce6db796d6678806c7b7dbb74fc6593cdd",
+      "sha256": "f22e19ebd0874572dd7532644a9499cf91c582385e973b9c92d3c7ddd7b120ce",
+      "scale": 0.4909090909090909,
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "world-low-social": {
+      "file": "world-low-social.webp",
+      "grid": [
+        5,
+        5
+      ],
+      "cell": 160,
+      "sourcePoseCount": 25,
+      "rawSha256": "0226f150d60ff00763d864320a9d8696ef6fc30d7534fe65f8ed52a3d9091b78",
+      "sha256": "31f6a539dba552a4b14e05e62714c190c056062a3b3865634701cf9a7444c394",
+      "scale": 0.5721649484536082,
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "world-crawl": {
+      "file": "world-crawl.webp",
+      "grid": [
+        4,
+        5
+      ],
+      "cell": 160,
+      "sourcePoseCount": 20,
+      "rawSha256": "bb2dbe4c7d6db1bc5e33ea84296fc2f3e02c8f1b9d9e590929537120d45078f3",
+      "sha256": "3f9a2d17a5ad8f004bdba51e3b6e06fb14a68111bec9fa782cb49ed98457ea86",
+      "scale": 0.375,
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "runner-east": {
+      "file": "runner-east.webp",
+      "grid": [
+        6,
+        4
+      ],
+      "cell": 160,
+      "sourcePoseCount": 24,
+      "rawSha256": "d563d37f6fb060018e39f9c6dfb9d8c1b22940b811bed964657063e388e3f76e",
+      "sha256": "041ca58391d0bf80dae601251d8bdd15cdc3c90a72736625557dbe3b0280397e",
+      "scale": 0.5803108808290155,
+      "directions": [
+        "e"
+      ]
+    },
+    "runner-east-sprint": {
+      "file": "runner-east-sprint.webp",
+      "grid": [
+        6,
+        2
+      ],
+      "cell": 160,
+      "sourcePoseCount": 12,
+      "rawSha256": "b0cfcc858a00d2ac4d38a78ed34cd2765682f23bb1ae2a11ca2f65cc794de6b9",
+      "sha256": "2ebeaf3d9127f484b39c504ac34248cc80da098b5f3952ac53891cf06efd5360",
+      "scale": 0.3873239436619718,
+      "directions": [
+        "e"
+      ]
+    },
+    "runner-slide": {
+      "file": "runner-slide.webp",
+      "grid": [
+        8,
+        2
+      ],
+      "cell": 160,
+      "sourcePoseCount": 16,
+      "rawSha256": "d844df252c42ed69412e0ad50ff9a5ec7d1e1ef77fbf66d6f07cab703e2894f0",
+      "sha256": "f77e4c72a5f188b6d820a1a429adef2ad82c158ed903076f5a3cfecf2f7ee81e",
+      "scale": 0.5379310344827586,
+      "directions": [
+        "e",
+        "w"
+      ]
+    }
+  },
+  "master": {
+    "face.webp": "4bde844b5cdf5e761d06ed6d9c8456a58807159f3b86aee2118aefa7eb73745f",
+    "turnaround.webp": "e4e53aa0508379b657284b027466f5e6ab7188e040ee0c8a56f132b8e446f2a7",
+    "standing.webp": "8e8c832cb6a6cd7bc962036201229bc2560fb3ec8f4726c5df43838cbb3d5eda"
+  }
+}
