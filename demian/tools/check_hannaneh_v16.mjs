@@ -107,13 +107,13 @@ try {
             await card.scrollIntoViewIfNeeded();
             await page.waitForFunction(id => document.querySelector(`[data-character-card="builtin-${id}"] [data-character-preview]`)?.dataset.previewState === 'ready', slug);
             assert.ok(portraitLoaded);
-            for (const testWidth of mobile ? [width, 360] : [width]) {
+            for (const testWidth of mobile ? [width, 360, 320] : [width]) {
                 if (testWidth !== width) await page.setViewportSize({ width: testWidth, height });
                 assert.deepEqual(await card.evaluate(node => {
                     const previous = node.previousElementSibling;
                     return { slug: previous?.dataset.characterCard,
                         sameRow: previous?.offsetTop === node.offsetTop };
-                }), { slug: `builtin-${rosterAfter}`, sameRow: true });
+                }), { slug: `builtin-${rosterAfter}`, sameRow: true }, `Roster pair at ${testWidth}px`);
             }
             if (mobile) await page.setViewportSize({ width, height });
             const clip = await card.evaluate(node => {

@@ -9,8 +9,8 @@ const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 const index = resolve(root, 'index.html');
 if (!existsSync(index)) throw Error('Build the static release before Step 31 QA');
-const expectedCards = characterRosterSlugs(readFileSync(index, 'utf8').includes(HANNANEH_ART_PREVIEW))
-    .map(slug => `builtin-${slug}`);
+const hannanehPreview = readFileSync(index, 'utf8').includes(HANNANEH_ART_PREVIEW);
+const expectedCards = characterRosterSlugs(hannanehPreview).map(slug => `builtin-${slug}`);
 mkdirSync(output, { recursive: true });
 const mime = {
     '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -227,7 +227,8 @@ try {
                 }),
             }));
             assert.equal(portraitGrid.portraitCount, expectedCards.length);
-            assert.equal(portraitGrid.columns, view.width <= 365 ? 3 : 4);
+            const expectedColumns = hannanehPreview ? (view.width >= 700 ? 5 : 3) : (view.width <= 365 ? 3 : 4);
+            assert.equal(portraitGrid.columns, expectedColumns);
             const { columns } = portraitGrid;
             assert.equal(portraitGrid.rows, Math.ceil(expectedCards.length / columns), `${view.name}: unexpected grid packing`);
             assert.ok(portraitGrid.scrollWidth <= portraitGrid.width + 2, `${view.name}: ${JSON.stringify(portraitGrid)}`);
