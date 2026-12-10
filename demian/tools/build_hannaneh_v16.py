@@ -94,7 +94,9 @@ def build_runner(sheets, world):
         idle = world[direction]['idle'][0]
         walk = world[direction]['walk']
         prepare, _, _, _, _, impact = keys
-        gait = runner_motion(sheets, direction, idle, walk, run, sprint, slides, air_keys=keys)
+        # The reference's east-sheet route reads authored air keys without mirroring them.
+        authored_runner_sheet = {'runner-east': [*run, *keys]}
+        gait = runner_motion(authored_runner_sheet, 'e', idle, walk, run, sprint, slides)
         contact = gait['run'][0]
         lean = -1 if direction == 'w' else 1
         brace = sprint_pose(impact, -5 * lean, 6, 0)
