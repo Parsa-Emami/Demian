@@ -6,6 +6,8 @@
 
 شناسهٔ `hannaneh` و شناسهٔ آرت `16.8` حفظ شده‌اند. از هش محتوای تازه برای cache اطلس و PWA استفاده می‌شود. در Open World و بازی‌های اطلس‌محور، حنانه از Runtime با بوم ۸۸ پیکسل یا بالاتر بارگیری می‌شود. بستهٔ آفلاین همان سطح را دارد. Dino Run اطلس اختصاصی ۹۶ پیکسل را دریافت می‌کند. مسیر Practice، حنانه را کنار کیانا ثبت می‌کند. پذیرش هنری مستقل و دستگاه‌های فیزیکی در انتظار بررسی‌اند.
 
+Chromium نرم‌افزاری هر هشت بازی Practice را در ۳۹۰×۸۴۴ و ۱۴۴۰×۹۰۰ بررسی کرد. آزمون شامل رسم هشت جهت، دو جهت Runner، گذارها، پرتره‌ها و اجرای آفلاین Open World و Dino Run روی موبایل شبیه‌سازی‌شده بود. ۱۰۷۲ تست JavaScript و بازتولید مهر هفت اطلس نیز پاس شدند. [گزارش مرورگر](browser-checks.json) · [مقایسهٔ فریم‌های اطلس با هلیا](helia-comparison.webp) · [اجرای Open World در نمای موبایل](open-world-mobile.webp)
+
 ```sh
 python tools/build_hannaneh_v16.py --verify
 python tools/enforce_character_generation.py --base <base-commit>

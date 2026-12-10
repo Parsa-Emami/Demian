@@ -641,11 +641,11 @@ try {
                 await press(button);
             } else await page.keyboard.press('g');
             await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                heliaV166Actions ? '_slide-v166-04'
+                hannaneh ? '_slide-04' : heliaV166Actions ? '_slide-v166-04'
                     : daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide');
             if (checksAirAndSlideExtension) {
                 await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                    heliaV166Actions ? '_slide-v166-06'
+                    hannaneh ? '_slide-06' : heliaV166Actions ? '_slide-v166-06'
                         : daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend');
                 await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
             }
@@ -655,7 +655,7 @@ try {
         }
 
         const worldActionDraws = {};
-        if (heliaV166Actions) {
+        if (heliaV166Actions || hannaneh) {
             for (const [state, key] of [['dodge', 'c'], ['wave', 'v']]) {
                 await watchAtlasDraws(page, 'open-world', [state]);
                 if (mobile && state === 'dodge') {
@@ -663,8 +663,9 @@ try {
                     if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
                     await press(button);
                 } else await page.keyboard.press(key);
-                await page.waitForFunction(state => [...window.atlasDraws.seen]
-                    .some(frame => new RegExp(`_${state}-v166-04(?:-final)?$`).test(frame)), state);
+                await page.waitForFunction(suffix => [...window.atlasDraws.seen]
+                    .some(frame => frame.endsWith(suffix) || frame.endsWith(suffix + '-final')),
+                    hannaneh ? `_${state}-04` : `_${state}-v166-04`);
                 const draw = await page.evaluate(() => window.atlasDraws.stop());
                 assertDrawnAtlas(draw);
                 assert.ok(draw.frames.length >= 3, state);
@@ -770,11 +771,15 @@ try {
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth+1), false);
-        let offlineRunner;
+        let offlineRunner, offlineWorld;
         if (mobile && (character === 'helia' || arsalCandidate || daryaCandidate || hannaneh)) {
             await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
             const { games: cached } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run');
             assert.equal(cached['dino-run'], true);
+            if (hannaneh) {
+                const { games: installed } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'open-world');
+                assert.equal(installed['open-world'], true);
+            }
             await context.setOffline(true);
             await page.reload();
             await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
@@ -787,6 +792,19 @@ try {
             offlineRunner = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(offlineRunner);
             assert.equal(offlineRunner.revision, pack.expectedRevision);
+            if (hannaneh) {
+                await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
+                await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world'
+                    && window.demianGameApplication.sessionState === 'playing');
+                await watchAtlasDraws(page, 'open-world', ['idle']);
+                await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
+                offlineWorld = await page.evaluate(() => {
+                    const { atlas } = window.demianGameApplication.characterManager.activeEntity;
+                    return { slug: atlas.meta.slug, variant: atlas.meta.variant, pixels: atlas.meta.frameSize.w };
+                });
+                assert.deepEqual(offlineWorld, { slug: character, variant: 'runtime', pixels: 88 });
+                assertDrawnAtlas(await page.evaluate(() => window.atlasDraws.stop()));
+            }
         }
         assert.deepEqual(errors, []); assert.deepEqual(failures, []);
         report.viewports.push({width,height,selectedViaUi:true,previewLoaded:true,runnerJump:'passed',
@@ -794,7 +812,7 @@ try {
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
             worldMotionContinuity,
-            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,heliaReferenceDraw,
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),
             ...(runnerTransitions ? { nativeForwardFacing: 'e', runnerSlideTransitions: ['slide-enter', 'slide', 'slide-exit'] } : {}),
