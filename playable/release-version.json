@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.13.1",
+  "version": "2.13.2",
   "major": 2,
   "minor": 13,
-  "patch": 1,
-  "sourceCommit": "85ece7e8cd38803a4a8692b03c1baf93e6fd703d",
+  "patch": 2,
+  "sourceCommit": "75c0bd0c3386ff493665f92797acaca534b6ac2a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -122,16 +122,10 @@
       "sourceCommit": "1a27bba9f9495ccb3366f4e18d73fc0efeb4de26",
       "bumpType": "minor",
       "integratedAt": "2026-12-05T12:50:18+03:30",
-      "includedPRs": [
-        165
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "feat(character): rebuild Hannaneh for V16.6 practice"
-      ],
-      "fixes": [
-        "chore(playable): publish the verified Hannaneh V16.6 snapshot"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -179,22 +173,12 @@
       "sourceCommit": "98ce8fbf183f4a742a1ea663adde36916ccb72e0",
       "bumpType": "minor",
       "integratedAt": "2026-12-06T19:01:03+03:30",
-      "includedPRs": [
-        166
-      ],
-      "features": [
-        "Merge RC1 technical review and seal Hannaneh V16.7 Practice art"
-      ],
+      "includedPRs": [],
+      "features": [],
       "characterUpdates": [
-        "perf(character): prewarm the dedicated Dino Run atlas",
-        "feat(character): redraw Hannaneh V16.7 for practice"
+        "perf(character): prewarm the dedicated Dino Run atlas"
       ],
-      "fixes": [
-        "chore(playable): publish and document the verified Hannaneh V16.7 build",
-        "Merge the Hannaneh Practice candidate with verified sealed WebP assets",
-        "Merge the Hannaneh Practice candidate with a sealed lossless Lite atlas",
-        "chore(playable): publish verified Hannaneh V16.7 snapshot"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -904,40 +888,53 @@
     },
     {
       "version": "2.13.0",
-      "sourceCommit": "e52c96051d0a213781bef4bafb6d5ef04374fa1c",
+      "sourceCommit": "5d83dc38bbbf945de2045e8289b8afc56d991462",
       "bumpType": "minor",
-      "integratedAt": "2026-12-10T08:07:00Z",
+      "integratedAt": "2026-12-10T08:29:13Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(deps): update Carbon for the Pages release audit"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.13.1",
+      "sourceCommit": "ed9e3bcb2ba2e9ff7c9dddea372a7fc6bfaa5e90",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-10T09:09:45Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(character): restore Hannaneh after Mohana in Practice"
+        "fix(character): remove retired Practice profile and assets"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "2.13.1",
-      "sourceCommit": "85ece7e8cd38803a4a8692b03c1baf93e6fd703d",
+      "version": "2.13.2",
+      "sourceCommit": "75c0bd0c3386ff493665f92797acaca534b6ac2a",
       "bumpType": "patch",
-      "integratedAt": "2026-12-10T08:12:03Z",
+      "integratedAt": "2026-12-10T09:12:21Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(character): keep Mohana and Hannaneh on one roster row"
+        "fix(character): clear saved selections for removed profiles"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "92b36e4e9cba51fc",
+  "releaseId": "d85f04e0aadc5ba0",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6",
-    "hannaneh": "16.7"
+    "helia": "16.6"
   },
-  "buildTimestamp": "2026-12-10T08:12:03Z"
+  "buildTimestamp": "2026-12-10T09:12:21Z"
 }
