@@ -222,8 +222,8 @@ def runner_air(sheets, direction):
     return west[0], west[1], rise, apex, descend, west[3]
 
 
-def runner_motion(sheets, direction, idle, walk, run, sprint, slides):
-    prepare, launch, rise, apex, descend, impact = runner_air(sheets, direction)
+def runner_motion(sheets, direction, idle, walk, run, sprint, slides, *, air_keys=None):
+    prepare, launch, rise, apex, descend, impact = air_keys or runner_air(sheets, direction)
     run, sprint = (sample_keys([grounded(pose) for pose in stream], 32, loop=True) for stream in (run, sprint))
     for frames in (run, sprint):
         for index, frame in enumerate(frames):

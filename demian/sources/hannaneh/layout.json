@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "character": "hannaneh",
+  "artRevision": "16.8",
+  "reference": "User-supplied Hannaneh Demian concept board (43501.webp)",
+  "referenceSha256": "aea84446d9519426ed75b2112c9fdbd15eff93c62c622e406e56d4670ba543a6",
+  "motionReference": "Helia 16.6-final-rc1, source 0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+  "tool": "OpenAI ImageGen, retargeted to the actual pose plates, with registered lossless cutouts",
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "identity": [
+    "espresso wavy bob with cream face-framing strands",
+    "charcoal ribbed turtleneck",
+    "charcoal jeans",
+    "black lace-up platform boots"
+  ],
+  "registration": "Largest connected opaque silhouette, one fixed scale per sheet, aligned to the corresponding reference pose root and ground. Nearest sampling for in-game profiles.",
+  "sheets": {
+    "turnaround": {
+      "file": "turnaround.webp",
+      "sha256": "7b8bd7f4e6938762f58365db3ca420c3c907507d47fb2557b774340fffb8b1c5",
+      "rawSha256": "6d1a94a653cbe7353e1e5aa0a47ed21793306797635f6b8958183d52fe7c8837",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sourcePoseCount": 8,
+      "scales": [
+        0.264775414
+      ],
+      "referenceLayoutSha256": "9a2fb80737d17b4a720ee850c354a10010d365a9538635f3152bd558f5400c04",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-walk": {
+      "file": "world-walk.webp",
+      "sha256": "34be61439ce87a052779ab1de94c79dacce8c5db4dd6024c701e5667b88d3004",
+      "rawSha256": "93ce16beac22df100278226c79cee41c7a8c281261ea3ff4575b96fda367abb7",
+      "cell": 160,
+      "grid": [
+        6,
+        6
+      ],
+      "sourcePoseCount": 36,
+      "scales": [
+        0.694701087
+      ],
+      "referenceLayoutSha256": "3ef9d0730a695db024401afb0babdb40b9a2c9d07e39e7817de4b8cf13f91899",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "sw"
+      ]
+    },
+    "world-gait": {
+      "file": "world-gait.webp",
+      "sha256": "433d0874b9f848c028e6403573c9eea6cf5ba1b5f2b3b524f6a807206e6448d5",
+      "rawSha256": "2992c2c9e57c4411a5416df815c7735b456e09611d8068f77a55e5036999fdce",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scales": [
+        0.628892456
+      ],
+      "referenceLayoutSha256": "34732846aea63b759b06fdec17b9f76d033b3a962d94295a785a3e80de59714f",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-air": {
+      "file": "world-air.webp",
+      "sha256": "cf18357464804ee5a85c517074d6a336d733664a890706e14fdd158c6a50bf72",
+      "rawSha256": "8f9d4ffbf2d9175c278945eaa0123ce303fa0e0a0befe6c06fad43fbe1e5e941",
+      "cell": 160,
+      "grid": [
+        4,
+        5
+      ],
+      "sourcePoseCount": 20,
+      "scales": [
+        0.538016896
+      ],
+      "referenceLayoutSha256": "795facb11f9734ab752f6c8534ba61ac2848a24f1476f3371c437a47d1b08d35",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "world-low-social": {
+      "file": "world-low-social.webp",
+      "sha256": "162f46af40093977c98e8c9f8201fbc45850b2946484f5dcf6124904dab4c4c4",
+      "rawSha256": "d7338ed8b28821f744b2e43a9c735e574d1c202174827aee2f033868874c47c7",
+      "cell": 160,
+      "grid": [
+        5,
+        5
+      ],
+      "sourcePoseCount": 25,
+      "scales": [
+        0.616352201
+      ],
+      "referenceLayoutSha256": "1e5760e3b4a2ab4df4bfcbd95b77501b72d4c2df09b10fb13765e4ef8a2e172b",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "runner-east": {
+      "file": "runner-east.webp",
+      "sha256": "4a9dbf01c1d7e19d704b585e9f2bd24a3979c08fefb663ce9cf44a81641b236b",
+      "rawSha256": "a5561ba405d881929d607ae907040f67caba9519b09ddeba983f62d48395df01",
+      "cell": 160,
+      "grid": [
+        6,
+        4
+      ],
+      "sourcePoseCount": 24,
+      "scales": [
+        0.5769251
+      ],
+      "referenceLayoutSha256": "57306fc6403e8933781fadd83ee6b98459f709c17ef7b35b9bb91541d8d6aa25"
+    },
+    "runner-east-sprint": {
+      "file": "runner-east-sprint.webp",
+      "sha256": "37db50ecc79520ba255c69fd0f46f2cc44bd1b52a551fa1ec6a4b5f30aee3a73",
+      "rawSha256": "be9bc51a945ad1e98aca02ef5da28721a767646bae0a22fc958f34a903855aba",
+      "cell": 160,
+      "grid": [
+        6,
+        2
+      ],
+      "sourcePoseCount": 12,
+      "scales": [
+        0.421637427
+      ],
+      "referenceLayoutSha256": "b06e96fe95164be86536fd833e02241c6773e0d4d237ddd1af227c973e1bb029"
+    },
+    "runner-west": {
+      "file": "runner-west.webp",
+      "sha256": "829adb76867ea81fb4edb5f624429324f3c7638512aef4d011bd4fdd818f78c3",
+      "rawSha256": "fa14185d2d993d90dd22e1df8a380fe013c6df5dccf0234b584181afbd946144",
+      "cell": 160,
+      "grid": [
+        6,
+        5
+      ],
+      "sourcePoseCount": 30,
+      "scales": [
+        0.650398914
+      ],
+      "referenceLayoutSha256": "375a57ce2eeebfe8d56a3d47b9c25313b65354b705b3b9764cbfcde8a2ae4aaf"
+    },
+    "runner-slide": {
+      "file": "runner-slide.webp",
+      "sha256": "de1aa2506c9446d56612e30b882d2aeed6a16d8d927bf88736f8457ca55cafda",
+      "rawSha256": "daaef88aa7bbf78595beb6d907e48a078840cc6a94cce3fb59424cda33b13eed",
+      "cell": 160,
+      "grid": [
+        8,
+        2
+      ],
+      "sourcePoseCount": 16,
+      "scales": [
+        0.491356642
+      ],
+      "referenceLayoutSha256": "04cbedc583b9784608947df936440ee097bbf10e1223c70d56c979b46b3985f0"
+    },
+    "world-crawl": {
+      "file": "world-crawl.webp",
+      "sha256": "0f4221f90e1d5d8619b74dc231fcee129dea19b570acbf94a0e6638e64170d09",
+      "rawSha256": "c68dad66d672e6d99cb46ba6122c177c39239a258eb63b5d66505247860c2a74",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scales": [
+        0.650930792
+      ],
+      "referenceLayoutSha256": "0f97eaf4c2817b2932a34e9573a77b79163d192233220ec1b53745dda336863a",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "action-keys-v166": {
+      "file": "action-keys-v166.webp",
+      "sha256": "78d5b6960caccdbf47321896a08eb115b019660d9680875e24164cbe5da47a6f",
+      "rawSha256": "c013fc0ae534d1bd97936397450ac0dda017edca0d3b999dcbb58f581a3f5325",
+      "cell": 160,
+      "grid": [
+        5,
+        8
+      ],
+      "sourcePoseCount": 40,
+      "scales": [
+        0.71971223
+      ],
+      "referenceLayoutSha256": "9ea9dda5e31620adddecaef3b6a43f7e027e991992be338194c47afc20a7931a",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    }
+  },
+  "master": {
+    "face-native.webp": "a1201e76384c28b60dfcd4b98295701f2422da265be1a0dd25f06453afaf69cd",
+    "turnaround-native.webp": "3411514f2a8ce32dc784ea6e6e8d42ef74c4c3d653f7224eccb1c841e2feba8b"
+  }
+}

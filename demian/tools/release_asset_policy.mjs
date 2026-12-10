@@ -7,6 +7,7 @@ import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, DARYA_PREVIEW_MANIFEST, DARYA_SELECTION_PORTRAIT, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
+import { HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 
 const characters = new Set(BUILTIN_CHARACTER_SLUGS);
 const retired = new Set(RETIRED_CHARACTER_SLUGS);
@@ -51,7 +52,7 @@ export function retainedCharacterAssets(daryaPreview = false) {
 }
 
 export function assetDecision(relativeAssetPath, {
-    directory = false, retained = false, combatPreview = false, daryaPreview = false,
+    directory = false, retained = false, combatPreview = false, daryaPreview = false, hannanehPractice = false,
 } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
@@ -73,11 +74,13 @@ export function assetDecision(relativeAssetPath, {
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };
     if (retired.has(segments[1])) return { keep: false, reason: 'retired-character' };
-    if (!characters.has(segments[1])) return { keep: true, reason: 'shared-character-metadata' };
+    const isHannaneh = segments[1] === HANNANEH_PRACTICE.slug;
+    if (isHannaneh && !hannanehPractice) return { keep: false, reason: 'inactive-character-candidate' };
+    if (!isHannaneh && !characters.has(segments[1])) return { keep: true, reason: 'shared-character-metadata' };
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
-    const version = characterPackVersion(segments[1], daryaPreview);
+    const version = characterPackVersion(segments[1], daryaPreview, hannanehPractice);
     const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
     if (runner && Number(runner[1]) !== version) {
         return { keep: false, reason: 'inactive-runner-pack' };
@@ -105,7 +108,7 @@ export function assetDecision(relativeAssetPath, {
     if (pack && pack[1] === segments[1]) {
         if ((pack[2] === 'spritesheet' && !['png', 'webp'].includes(pack[5])) ||
             (pack[2] === 'atlas' && pack[5] !== 'json')) return { keep: false, reason: 'invalid-pack-extension' };
-        if (pack[5] === 'webp' && !['lite', 'runtime', 'detail'].includes(pack[4])) {
+        if (pack[5] === 'webp' && !isHannaneh && !['lite', 'runtime', 'detail'].includes(pack[4])) {
             return { keep: false, reason: 'unsupported-webp-variant' };
         }
         if (Number(pack[3]) !== version) {

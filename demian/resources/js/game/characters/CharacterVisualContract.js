@@ -59,10 +59,10 @@ export function pishiAssetPath(name, daryaPreview = isDaryaArtPreview()) {
     return 'assets/companions/' + (daryaPreview ? 'pishi-v16' : 'pishi') + '/' + name;
 }
 
-export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview()) {
+export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     if (normalizedSlug === 'darya' && daryaPreview === true) return 16;
-    return characterManifestEntry(normalizedSlug)?.packVersion
+    return characterManifestEntry(normalizedSlug, hannanehPractice)?.packVersion
         ?? CHARACTER_PACK_VERSION_OVERRIDES[normalizedSlug] ?? CHARACTER_PACK_VERSION;
 }
 
@@ -122,9 +122,10 @@ export function characterAssetRelativePath(slug, variant = 'mobile', type = 'spr
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     const normalizedVariant = normalizeSpriteVariant(variant);
     const packVersion = characterPackVersion(normalizedSlug);
+    const format = characterManifestEntry(normalizedSlug)?.spriteFormat ?? 'png';
     const filename = type === 'atlas'
         ? `${normalizedSlug}-atlas-v${packVersion}-${normalizedVariant}.json`
-        : `${normalizedSlug}-spritesheet-v${packVersion}-${normalizedVariant}.png`;
+        : `${normalizedSlug}-spritesheet-v${packVersion}-${normalizedVariant}.${format}`;
 
     return `assets/characters/${normalizedSlug}/${filename}`;
 }
@@ -157,10 +158,10 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
     'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
 ]);
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview()) {
-    const contracted = characterManifestEntry(slug)?.animationContract === playableHumanAnimation.id;
+export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice) {
+    const contracted = characterManifestEntry(slug, hannanehPractice)?.animationContract === playableHumanAnimation.id;
     if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
-    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview)}`;
+    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 
