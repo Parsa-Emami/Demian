@@ -2,12 +2,14 @@
 import { basename, relative, sep } from 'node:path';
 import zohreV14Inventory from '../docs/release-v16-zohre/legacy-inventory.json' with { type: 'json' };
 import heliaV15Inventory from '../docs/dcs-v16/helia/legacy-inventory.json' with { type: 'json' };
+import negarV14Inventory from '../docs/dcs-v16/negar/legacy-inventory.json' with { type: 'json' };
 import daryaV15Inventory from '../docs/dcs-v16/darya/legacy-inventory.json' with { type: 'json' };
 import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, DARYA_PREVIEW_MANIFEST, DARYA_SELECTION_PORTRAIT, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 import { HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
+import { NEGAR_PRACTICE } from '../resources/js/game/characters/manifests/NegarPractice.js';
 
 const characters = new Set(BUILTIN_CHARACTER_SLUGS);
 const retired = new Set(RETIRED_CHARACTER_SLUGS);
@@ -47,12 +49,18 @@ const PREVIEW_RETAINED_ASSETS = Object.freeze({
     ...RETAINED_CHARACTER_ASSETS, ...retainedAssets(daryaV15Inventory, oldDaryaRuntime, true),
 });
 
-export function retainedCharacterAssets(daryaPreview = false) {
-    return daryaPreview ? PREVIEW_RETAINED_ASSETS : RETAINED_CHARACTER_ASSETS;
+const RETAINED_NEGAR_ASSETS = Object.freeze(Object.fromEntries(
+    Object.entries(negarV14Inventory.playableFiles)
+        .map(([path, digest]) => [path.slice('playable/assets/'.length), digest])
+));
+
+export function retainedCharacterAssets(daryaPreview = false, negarPractice = false) {
+    const shared = daryaPreview ? PREVIEW_RETAINED_ASSETS : RETAINED_CHARACTER_ASSETS;
+    return negarPractice ? { ...shared, ...RETAINED_NEGAR_ASSETS } : shared;
 }
 
 export function assetDecision(relativeAssetPath, {
-    directory = false, retained = false, combatPreview = false, daryaPreview = false, hannanehPractice = false,
+    directory = false, retained = false, combatPreview = false, daryaPreview = false, hannanehPractice = false, negarPractice = false,
 } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
@@ -63,7 +71,7 @@ export function assetDecision(relativeAssetPath, {
     if (segments.some(segment => segment.startsWith('.'))) return { keep: false, reason: 'hidden' };
     if (segments.some(segment => /\.work\.|\.tmp$/i.test(segment))) return { keep: false, reason: 'temporary' };
     if (/^environments\/demian-fbx\/cafe\.glb$/i.test(path)) return { keep: false, reason: 'unused-raw-3d' };
-    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview), path)) {
+    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview, negarPractice), path)) {
         return { keep: true, reason: 'compatible-character-assets' };
     }
 
@@ -80,7 +88,11 @@ export function assetDecision(relativeAssetPath, {
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
-    const version = characterPackVersion(segments[1], daryaPreview, hannanehPractice);
+    const isNegar = segments[1] === NEGAR_PRACTICE.slug;
+    if (path === NEGAR_PRACTICE.selectionPortrait.slice('assets/'.length) && !negarPractice) {
+        return { keep: false, reason: 'inactive-character-candidate' };
+    }
+    const version = characterPackVersion(segments[1], daryaPreview, hannanehPractice, negarPractice);
     const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
     if (runner && Number(runner[1]) !== version) {
         return { keep: false, reason: 'inactive-runner-pack' };
@@ -108,13 +120,13 @@ export function assetDecision(relativeAssetPath, {
     if (pack && pack[1] === segments[1]) {
         if ((pack[2] === 'spritesheet' && !['png', 'webp'].includes(pack[5])) ||
             (pack[2] === 'atlas' && pack[5] !== 'json')) return { keep: false, reason: 'invalid-pack-extension' };
-        if (pack[5] === 'webp' && !isHannaneh && !['lite', 'runtime', 'detail'].includes(pack[4])) {
+        if (pack[5] === 'webp' && !isHannaneh && !(isNegar && negarPractice) && !['lite', 'runtime', 'detail'].includes(pack[4])) {
             return { keep: false, reason: 'unsupported-webp-variant' };
         }
         if (Number(pack[3]) !== version) {
             return { keep: false, reason: 'historical-pack' };
         }
-        if (!variantSet.has(pack[4])) return { keep: false, reason: 'unused-pack-variant' };
+        if (!variantSet.has(pack[4]) && !(isNegar && negarPractice && pack[4] === 'desktop')) return { keep: false, reason: 'unused-pack-variant' };
         return { keep: true, reason: 'runtime-pack' };
     }
     const preview = previewPattern.exec(filename);
