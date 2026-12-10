@@ -176,7 +176,9 @@
       "identityContract": "assets/characters/mori/manifests/mori_identity_contract.json"
     }
   },
-  "practiceCandidates": [],
+  "practiceCandidates": [
+    "hannaneh"
+  ],
   "requiredProfiles": [
     "lite",
     "compact",

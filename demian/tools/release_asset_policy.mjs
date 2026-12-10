@@ -6,9 +6,10 @@ import daryaV15Inventory from '../docs/dcs-v16/darya/legacy-inventory.json' with
 import {
     BUILTIN_CHARACTER_SLUGS, RETIRED_CHARACTER_SLUGS, DARYA_PREVIEW_MANIFEST, DARYA_SELECTION_PORTRAIT, characterPackVersion,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 
-const characters = new Set(BUILTIN_CHARACTER_SLUGS);
+const characters = new Set([...BUILTIN_CHARACTER_SLUGS, HANNANEH_PRACTICE.slug]);
 const retired = new Set(RETIRED_CHARACTER_SLUGS);
 
 // Every live preferred pack and every fallback must continue to work.
@@ -51,7 +52,7 @@ export function retainedCharacterAssets(daryaPreview = false) {
 }
 
 export function assetDecision(relativeAssetPath, {
-    directory = false, retained = false, combatPreview = false, daryaPreview = false,
+    directory = false, retained = false, combatPreview = false, daryaPreview = false, hannanehPreview = false,
 } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
@@ -73,6 +74,9 @@ export function assetDecision(relativeAssetPath, {
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };
     if (retired.has(segments[1])) return { keep: false, reason: 'retired-character' };
+    if (segments[1] === HANNANEH_PRACTICE.slug && !hannanehPreview) {
+        return { keep: false, reason: 'inactive-character-candidate' };
+    }
     if (!characters.has(segments[1])) return { keep: true, reason: 'shared-character-metadata' };
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };

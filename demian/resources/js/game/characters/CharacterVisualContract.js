@@ -10,6 +10,7 @@ import {
 } from './manifests/CharacterManifestRegistry.js';
 import visualStandard from '../../../game/character-visual-standard-v2.json' with { type: 'json' };
 import playableHumanAnimation from '../../../game/playable-human-animation-v1.json' with { type: 'json' };
+import { HANNANEH_PRACTICE, isHannanehPractice } from './manifests/HannanehPractice.js';
 
 // Character Core V4 re-exports. See manifests/CharacterManifestRegistry.js
 // for the single source of truth this data comes from. Re-exported here so
@@ -157,7 +158,8 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
     'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
 ]);
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview()) {
+export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPreview = isHannanehPractice()) {
+    if (slug === HANNANEH_PRACTICE.slug && !hannanehPreview) return null;
     const contracted = characterManifestEntry(slug)?.animationContract === playableHumanAnimation.id;
     if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
     const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview)}`;

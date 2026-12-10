@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GAME_CATALOG } from '../../resources/js/game/catalog/GameCatalog.js';
-import { BUILTIN_CHARACTER_SLUGS } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, dinoRunCharacterFiles } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import { characterRosterSlugs, isProductionReady } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HANNANEH_PRACTICE } from '../../resources/js/game/characters/manifests/HannanehPractice.js';
 import { GAME_DEFINITIONS } from '../../resources/js/game/registry/GameDefinitions.js';
+import { assetDecision } from '../../tools/release_asset_policy.mjs';
 
 const read = relativePath => readFileSync(new URL(relativePath, import.meta.url), 'utf8');
 const blade = read('../../resources/views/demian.blade.php');
@@ -34,6 +37,21 @@ test('Phase 0: the seven published games are unique, playable and reflected by t
         assert.match(html, /data-game-library-count/);
         assert.match(html, /data-shell-action="play"/);
         assert.doesNotMatch(html, /data-game-library-summary|class="cafe-menu__footer"/);
+    }
+});
+
+test('Hannaneh is selectable immediately after Mohana only in the Practice roster', () => {
+    const { slug, rosterAfter, assetManifest } = HANNANEH_PRACTICE;
+    const roster = characterRosterSlugs(true);
+    assert.equal(roster[roster.indexOf(rosterAfter) + 1], slug);
+    assert.deepEqual(roster.filter(character => character !== slug), characterRosterSlugs(false));
+    assert.equal(isProductionReady(slug), false);
+    assert.equal(dinoRunCharacterFiles(slug, false, false), null);
+    const files = [assetManifest, ...Object.values(dinoRunCharacterFiles(slug, false, true))];
+    for (const file of files) {
+        const path = file.slice('assets/'.length);
+        assert.equal(assetDecision(path).keep, false, path);
+        assert.equal(assetDecision(path, { hannanehPreview: true }).keep, true, path);
     }
 });
 
