@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.14.0",
+  "version": "2.13.2",
   "major": 2,
-  "minor": 14,
-  "patch": 0,
-  "sourceCommit": "d581431bfd81a160b2e587927ef379ca378f8ef1",
+  "minor": 13,
+  "patch": 2,
+  "sourceCommit": "75c0bd0c3386ff493665f92797acaca534b6ac2a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -902,43 +902,39 @@
     },
     {
       "version": "2.13.1",
-      "sourceCommit": "2974e7e6bca8306a3c562cae5a49c0f38a3fcda0",
+      "sourceCommit": "ed9e3bcb2ba2e9ff7c9dddea372a7fc6bfaa5e90",
       "bumpType": "patch",
-      "integratedAt": "2026-12-10T09:17:33Z",
-      "includedPRs": [
-        260
-      ],
+      "integratedAt": "2026-12-10T09:09:45Z",
+      "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(character): clear saved selections for removed profiles",
         "fix(character): remove retired Practice profile and assets"
       ],
-      "fixes": [
-        "chore(playable): refresh the Practice build after profile removal"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "2.14.0",
-      "sourceCommit": "d581431bfd81a160b2e587927ef379ca378f8ef1",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-10T13:10:16Z",
+      "version": "2.13.2",
+      "sourceCommit": "75c0bd0c3386ff493665f92797acaca534b6ac2a",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-10T09:12:21Z",
       "includedPRs": [],
       "features": [],
-      "characterUpdates": [],
+      "characterUpdates": [
+        "fix(character): clear saved selections for removed profiles"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "1a5c7491fa6a2c2f",
+  "releaseId": "d85f04e0aadc5ba0",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6",
-    "hannaneh": "16.8"
+    "helia": "16.6"
   },
-  "buildTimestamp": "2026-12-10T13:10:16Z"
+  "buildTimestamp": "2026-12-10T09:12:21Z"
 }

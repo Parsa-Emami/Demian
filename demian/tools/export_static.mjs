@@ -4,8 +4,7 @@ import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_PRACTICE, HANNANEH_PRACTICE_META } from '../resources/js/game/characters/manifests/HannanehPractice.js';
+import { BUILTIN_CHARACTER_LABELS as labels, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { readPublicBrandMedia } from './public_brand_media.mjs';
 import { buildTenantPwa } from './tenant_pwa.mjs';
@@ -33,8 +32,7 @@ if (heliaRefinement && arcadeApi) throw new Error(`Helia ${heliaRefinement} requ
 const heliaPreview = !arcadeApi && (Boolean(heliaRefinement) || process.argv.includes('--helia-preview'));
 const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
-const hannanehPractice = heliaPreview;
-const releaseRoster = characterRosterSlugs(hannanehPractice);
+const releaseRoster = characterRosterSlugs();
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
 if (pagesCustomDomain && (pagesCustomDomain !== 'demiancafe.ir' || publicOrigin !== 'https://demiancafe.ir')) {
@@ -58,7 +56,7 @@ rmSync(join(out, 'assets'), { recursive: true, force: true });
 const sourceAssets = join(root, 'public/assets');
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
     filter: source => shouldExportAsset(sourceAssets, source, {
-        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, hannanehPractice,
+        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview,
     }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters', slug), { recursive: true, force: true });
@@ -68,29 +66,6 @@ for (const slug of BUILTIN_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });
 }
 const heliaPreviewRevision = heliaPreview ? exportHeliaPagesPreview(root, out, heliaRefinement) : null;
-if (hannanehPractice) {
-    const candidate = HANNANEH_PRACTICE;
-    const manifest = candidate.assetManifest.slice('assets/characters/'.length);
-    const source = JSON.parse(readFileSync(join(out, candidate.assetManifest), 'utf8'));
-    if (source.character_key !== candidate.slug || source.pack_version !== candidate.packVersion
-        || source.art_revision !== candidate.artRevision || source.animation_contract !== candidate.animationContract
-        || source.activation?.enabled !== false) {
-        throw new Error('Hannaneh source manifest does not match the Practice candidate.');
-    }
-    const rosterPath = join(out, 'assets/characters/character-manifest-v4.json');
-    const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
-    const position = roster.characters.findIndex(row => row.slug === candidate.after);
-    if (position < 0 || roster.characters.some(row => row.slug === candidate.slug)) {
-        throw new Error('Cannot place the Hannaneh candidate beside Kiana.');
-    }
-    roster.characters.splice(position + 1, 0, {
-        slug: candidate.slug, display_name: candidate.displayName, production_status: candidate.productionStatus,
-        is_default_active: false, pack_version: candidate.packVersion, locomotion_style: candidate.locomotionStyle,
-        manifest, has_shipped_assets: true, motion_family: candidate.motionFamily, motion_accessories: candidate.accessories,
-        animation_contract: candidate.animationContract, art_revision: candidate.artRevision,
-    });
-    writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
-}
 if (daryaPreview) {
     const characters = join(out, 'assets/characters');
     const rosterPath = join(characters, 'character-manifest-v4.json');
@@ -138,7 +113,6 @@ if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {
 if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
-if (hannanehPractice) html = html.replace('</head>', `    ${HANNANEH_PRACTICE_META}\n</head>`);
 if (daryaPreview) {
     html = html.replace('</head>', `    ${DARYA_ART_PREVIEW}\n</head>`)
         .replaceAll('assets/characters/darya/darya-preview-v15.png',
@@ -164,9 +138,9 @@ if (publicOrigin) {
 // A content-derived service-worker version makes installs deterministic and
 // avoids activating an incompatible cached shell during a live ranked run.
 writeFileSync(join(out, 'characters.json'), JSON.stringify({ data: releaseRoster.map((slug) => ({
-    id: `builtin-${slug}`, name: characterManifestEntry(slug, hannanehPractice).displayName, slug, is_builtin: true, is_active: slug === 'darya',
-    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}-mobile.png`,
-    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}-mobile.json`,
+    id: `builtin-${slug}`, name: labels[slug], slug, is_builtin: true, is_active: slug === 'darya',
+    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug, daryaPreview)}-mobile.png`,
+    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug, daryaPreview)}-mobile.json`,
     settings: { scale: 1, walk_speed: 3.55, run_speed: 6.9, jump_force: 6.8 },
 })) }, null, 2));
 // Transform ONLY release copies of active runtime/detail PNGs. The Python
@@ -183,7 +157,7 @@ for (const [path, bytes] of retainedCharacters) {
     writeFileSync(destination, bytes);
 }
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
-    releaseId: '0000000000000000', daryaPreview, hannanehPractice });
+    releaseId: '0000000000000000', daryaPreview });
 // Hash the actual offline-critical assets as well as the atomic app bundle.
 // Art-only changes now force a new offline release instead of mixing packs.
 const resourcePaths = [...new Set([
@@ -242,7 +216,7 @@ if (heliaRefinement === HELIA_FINAL_PREVIEW) {
     rmSync(heliaReviewFile, { force: true });
 }
 const compat = mergeCompatibleAssets({
-    release: out, releaseId, epoch: 2,
+    release: out, releaseId, epoch: 3,
     archive: join(root, '.release-asset-archive'),
     requireArchive: process.env.DEMIAN_REQUIRE_COMPAT_ARCHIVE === 'true',
 });

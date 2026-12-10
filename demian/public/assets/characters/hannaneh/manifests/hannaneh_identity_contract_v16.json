@@ -1,9 +1,0 @@
-{
-  "character_key": "hannaneh",
-  "art_revision": "16.8",
-  "identity": "Short wavy dark brown bob, two warm blond locks, dark ribbed turtleneck, charcoal slim trousers, black laced boots.",
-  "reference_sha256": "aea84446d9519426ed75b2112c9fdbd15eff93c62c622e406e56d4670ba543a6",
-  "master_face_sha256": "4bde844b5cdf5e761d06ed6d9c8456a58807159f3b86aee2118aefa7eb73745f",
-  "turnaround_sha256": "e4e53aa0508379b657284b027466f5e6ab7188e040ee0c8a56f132b8e446f2a7",
-  "provenance": "sources/hannaneh-v168/layout.json"
-}

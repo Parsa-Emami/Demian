@@ -7,13 +7,11 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_PRACTICE_META } from '../resources/js/game/characters/manifests/HannanehPractice.js';
+import { BUILTIN_CHARACTER_SLUGS } from '../resources/js/game/characters/CharacterVisualContract.js';
 const root = resolve(import.meta.dirname, '../..');
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/docs/release-v14-negar'));
 const screenshotDir = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-negar-v14-runner'));
 const playable = resolve(root, 'playable');
-const rosterSlugs = characterRosterSlugs((await readFile(resolve(playable, 'index.html'), 'utf8')).includes(HANNANEH_PRACTICE_META));
 const modulePath = process.env.DEMIAN_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -49,10 +47,10 @@ try {
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, { timeout: 45000 });
         await page.evaluate(() => document.fonts.ready);
         const roster = await page.evaluate(() => window.demianGameApplication.characterManager.characters.map((c) => c.slug));
-        assert.deepEqual(roster.sort(), [...rosterSlugs].sort());
+        assert.deepEqual(roster.sort(), [...BUILTIN_CHARACTER_SLUGS].sort());
         await page.locator('.menu-character-button').click();
         await page.waitForFunction((count) => [...document.querySelectorAll('[data-character-preview]')].length === count
-            && [...document.querySelectorAll('[data-character-preview]')].every((e) => e.dataset.previewState === 'ready'), rosterSlugs.length);
+            && [...document.querySelectorAll('[data-character-preview]')].every((e) => e.dataset.previewState === 'ready'), BUILTIN_CHARACTER_SLUGS.length);
         if (width === 390) await page.screenshot({ path: resolve(screenshotDir, 'characters-390.png') });
         await page.locator('.character-sheet-close').click();
         await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
@@ -78,7 +76,7 @@ try {
             await page.evaluate(() => { const m = window.demianGameApplication.activeGame.model; m.spawnIn = 999; m.obstacles = []; });
             await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y === 0);
             const touch = await context.newCDPSession(page);
-            for (const slug of rosterSlugs) {
+            for (const slug of BUILTIN_CHARACTER_SLUGS) {
                 await page.locator('.play-toolbar [data-sidebar-toggle]').click();
                 await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'expanded');
                 await page.locator(`[data-select-character="${slug}"]`).click();
@@ -159,7 +157,7 @@ try {
             const world = await page.evaluate(() => ({ slug: window.demianGameApplication.characterManager.activeRecord.slug,
                 slugs: window.demianGameApplication.characterManager.characters.map(c=>c.slug),
                 actions: [...document.querySelectorAll('[data-mobile-actions-tray] [data-input-press]')].map(b=>b.dataset.inputPress) }));
-            assert.equal(world.slug, 'negar'); assert.deepEqual(world.slugs.sort(), [...rosterSlugs].sort());
+            assert.equal(world.slug, 'negar'); assert.deepEqual(world.slugs.sort(), [...BUILTIN_CHARACTER_SLUGS].sort());
             assert.deepEqual(world.actions, ['slide','celebrate','ability','speak','quickSave']);
             await page.waitForTimeout(400); await page.screenshot({path:resolve(screenshotDir,'world-390.png')});
             results.functional.push({sharedSelectionAcrossGames:'passed',relevantActionPicker:'passed'});
@@ -269,7 +267,7 @@ try {
             assert.equal(await page.evaluate(() => window.demianGameApplication.characterManager.activeEntity.abilityController.primary), null);
             results.functional.push({character:'negar',keyboardAbility:'passed',nativeTouchAbility:'passed',cooldownPreventsStacking:'passed',otherCharactersKeepControls:'passed'});
 
-            for (const slug of rosterSlugs) {
+            for (const slug of BUILTIN_CHARACTER_SLUGS) {
                 await page.evaluate(async (expected) => {
                     const app=window.demianGameApplication;
                     await app.characterManager.select(app.characterManager.characters.find(c=>c.slug===expected).id);
