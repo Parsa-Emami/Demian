@@ -74,6 +74,16 @@
     touch-action: pan-y;
 }
 
+.manager-shell [data-character-list].character-portrait-grid:has(> [data-character-card="builtin-hannaneh"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 700px) {
+    .manager-shell [data-character-list].character-portrait-grid:has(> [data-character-card="builtin-hannaneh"]) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
 .manager-shell .character-portrait-grid .character-card--portrait {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

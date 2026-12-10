@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS as labels, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HANNANEH_ART_PREVIEW, HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { readPublicBrandMedia } from './public_brand_media.mjs';
 import { buildTenantPwa } from './tenant_pwa.mjs';
@@ -32,7 +33,8 @@ if (heliaRefinement && arcadeApi) throw new Error(`Helia ${heliaRefinement} requ
 const heliaPreview = !arcadeApi && (Boolean(heliaRefinement) || process.argv.includes('--helia-preview'));
 const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
-const releaseRoster = characterRosterSlugs();
+const hannanehPreview = !arcadeApi;
+const releaseRoster = characterRosterSlugs(hannanehPreview);
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
 if (pagesCustomDomain && (pagesCustomDomain !== 'demiancafe.ir' || publicOrigin !== 'https://demiancafe.ir')) {
@@ -56,7 +58,7 @@ rmSync(join(out, 'assets'), { recursive: true, force: true });
 const sourceAssets = join(root, 'public/assets');
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
     filter: source => shouldExportAsset(sourceAssets, source, {
-        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview,
+        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, hannanehPreview,
     }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters', slug), { recursive: true, force: true });
@@ -80,6 +82,32 @@ if (daryaPreview) {
         throw new Error('Darya V16 source manifest does not match the candidate.');
     }
     manifest.activation = { ...manifest.activation, enabled: true, scope: 'unranked-static-art-preview' };
+    writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+}
+if (hannanehPreview) {
+    const rosterPath = join(out, 'assets/characters/character-manifest-v4.json');
+    const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
+    const { slug, displayName, packVersion, productionStatus, motionFamily, locomotionStyle,
+        assetManifest, artRevision, animationContract, rosterAfter } = HANNANEH_PRACTICE;
+    const after = roster.characters.findIndex(row => row.slug === rosterAfter);
+    if (after < 0 || roster.characters.some(row => row.slug === slug)) {
+        throw new Error('Invalid Hannaneh practice roster position.');
+    }
+    const manifestPath = join(out, assetManifest);
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    if (manifest.character_key !== slug || manifest.pack_version !== packVersion
+        || manifest.art_revision !== artRevision || manifest.animation_contract !== animationContract
+        || manifest.production_status !== productionStatus || manifest.activation?.enabled !== false) {
+        throw new Error('Hannaneh V16 source manifest does not match the candidate.');
+    }
+    roster.characters.splice(after + 1, 0, {
+        slug, display_name: displayName, pack_version: packVersion, production_status: productionStatus,
+        is_default_active: false, locomotion_style: locomotionStyle, motion_family: motionFamily,
+        motion_accessories: [], has_shipped_assets: true, animation_contract: animationContract, art_revision: artRevision,
+        manifest: assetManifest.slice('assets/characters/'.length),
+    });
+    manifest.activation.enabled = true;
     writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }
@@ -118,6 +146,7 @@ if (daryaPreview) {
         .replaceAll('assets/characters/darya/darya-preview-v15.png',
             `assets/characters/darya/darya-preview-v16.png?art_rev=${DARYA_ART_REVISION}`);
 }
+if (hannanehPreview) html = html.replace('</head>', `    ${HANNANEH_ART_PREVIEW}\n</head>`);
 if (brandProfile !== null) html = html.replace('name="theme-color" content="#111b19"',
     'name="theme-color" content="' + pwa.theme_color + '"');
 html = releaseCredit(html, version.version);
@@ -157,7 +186,7 @@ for (const [path, bytes] of retainedCharacters) {
     writeFileSync(destination, bytes);
 }
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
-    releaseId: '0000000000000000', daryaPreview });
+    releaseId: '0000000000000000', daryaPreview, hannanehPreview });
 // Hash the actual offline-critical assets as well as the atomic app bundle.
 // Art-only changes now force a new offline release instead of mixing packs.
 const resourcePaths = [...new Set([

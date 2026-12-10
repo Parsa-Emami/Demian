@@ -5,7 +5,7 @@ const levels = ['none', 'patch', 'minor', 'major'];
 const shaPattern = /^[0-9a-f]{40}$/;
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const releaseInputs = /^(?:demian\/(?:app\/|config\/|database\/migrations\/|ops\/cpanel\/|public\/|resources\/|routes\/|sources\/|tools\/|composer\.(?:json|lock)$|package(?:-lock)?\.json$|vite\.config\.[cm]?js$)|\.github\/workflows\/deploy-demian-pages\.yml$)/;
-const retiredCharacterNotes = /\b(?:hann?aneh|tah[ei]r(?:[ -]+db)?|sorkhi|mahyar)\b|حنانه|طاهر|سرخی|مهیار/iu;
+const retiredCharacterNotes = /\b(?:tah[ei]r(?:[ -]+db)?|sorkhi|mahyar)\b|طاهر|سرخی|مهیار/iu;
 const evidence = /^demian\/(?:public\/build\/|tools\/(?:qa\/|(?:check|test|validate|audit)_))/;
 const higher = (a, b) => levels[Math.max(levels.indexOf(a), levels.indexOf(b))];
 
