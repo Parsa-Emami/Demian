@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.14.1",
+  "version": "2.14.2",
   "major": 2,
   "minor": 14,
-  "patch": 1,
-  "sourceCommit": "286b255b8c81b1b3ac8f223e38d4523ee4ec258c",
+  "patch": 2,
+  "sourceCommit": "0cd7754e975920c1aadf66d3607e41ddacca9079",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -944,14 +944,27 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.14.2",
+      "sourceCommit": "0cd7754e975920c1aadf66d3607e41ddacca9079",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-10T18:05:43Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "2c0f8b61b71150f0",
+  "releaseId": "a70ab685484a4fbc",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6"
+    "helia": "16.6",
+    "hannaneh": "16.8"
   },
-  "buildTimestamp": "2026-12-10T15:36:23Z"
+  "buildTimestamp": "2026-12-10T18:05:43Z"
 }

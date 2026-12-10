@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HANNANEH_PRACTICE, HANNANEH_PRACTICE_META } from '../resources/js/game/characters/manifests/HannanehPractice.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
@@ -48,7 +49,13 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     const html = join(release, 'index.html');
     const markup = existsSync(html) ? readFileSync(html, 'utf8') : '';
     const daryaPreview = markup.includes(DARYA_ART_PREVIEW);
-    const rosterSlugs = characterRosterSlugs();
+    const hannanehPractice = markup.includes(HANNANEH_PRACTICE_META);
+    const rosterSlugs = characterRosterSlugs(hannanehPractice);
+    if (hannanehPractice) {
+        if (!markup.includes('name="demian-arcade-api" content=""')) errors.push('Practice candidate in a ranked release.');
+        check(HANNANEH_PRACTICE.selectionPortrait);
+        for (const asset of Object.values(dinoRunCharacterFiles(HANNANEH_PRACTICE.slug, daryaPreview, true))) check(asset);
+    }
     if (daryaPreview) {
         check(DARYA_SELECTION_PORTRAIT);
         for (const asset of Object.values(dinoRunCharacterFiles('darya', true))) check(asset);
@@ -71,7 +78,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const row of registry.characters) {
         const slug = row.slug;
-        const version = characterPackVersion(slug, daryaPreview);
+        const version = characterPackVersion(slug, daryaPreview, hannanehPractice);
         const rootPath = 'assets/characters/' + slug + '/';
         check(rootPath + slug + '-preview-v' + version + '.png');
         const manifestPath = 'assets/characters/' + row.manifest;
@@ -89,7 +96,8 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                 const expectedPng = slug + '-spritesheet-v' + version + '-' + variant + '.png';
                 const expectedWebp = expectedPng.replace(/\.png$/, '.webp');
                 const declared = data.meta?.image;
-                const webp = ['lite', 'runtime', 'detail'].includes(variant) && declared === expectedWebp;
+                const webp = (slug === HANNANEH_PRACTICE.slug || ['lite', 'runtime', 'detail'].includes(variant))
+                    && declared === expectedWebp;
                 if (declared !== expectedPng && !webp) {
                     errors.push('Invalid atlas image reference: ' + atlas);
                 } else {
@@ -100,7 +108,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                     }
                     const sealed = row.animation_contract && data.meta.animationContract === row.animation_contract
                         && data.meta.artRevision === row.art_revision;
-                    if (webp && sealed) {
+                    if (sealed && (webp || slug === HANNANEH_PRACTICE.slug)) {
                         const exported = join(release, rootPath + declared);
                         const original = src && join(src, 'characters', slug, declared);
                         const digest = path => existsSync(path)
@@ -108,7 +116,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                         if (!/^[a-f0-9]{64}$/.test(data.meta.imageRevision ?? '')
                             || digest(exported) !== data.meta.imageRevision
                             || (original && digest(original) !== data.meta.imageRevision)) {
-                            errors.push('Sealed WebP differs from its atlas or source: ' + rootPath + declared);
+                            errors.push('Sealed sprite differs from its atlas or source: ' + rootPath + declared);
                         }
                     } else if (webp) {
                         transformedPngs.add('characters/' + slug + '/' + expectedPng);
@@ -159,7 +167,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
-        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview });
+        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, hannanehPractice });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
     const released = inventoryRelease(release);
@@ -168,7 +176,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = assetDecision(name, { combatPreview, daryaPreview });
+            const decision = assetDecision(name, { combatPreview, daryaPreview, hannanehPractice });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

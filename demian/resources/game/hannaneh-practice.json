@@ -1,0 +1,11 @@
+{
+  "slug": "hannaneh",
+  "displayName": "HANNANEH / حنانه",
+  "packVersion": 16,
+  "artRevision": "16.8",
+  "spriteFormat": "webp",
+  "minimumGameplayVariant": "runtime",
+  "after": "kiana",
+  "family": "female-base-v1",
+  "accessories": []
+}

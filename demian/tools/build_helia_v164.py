@@ -189,7 +189,9 @@ def repack(atlas, artwork, source, out, *, revision, profile_limits=None):
     atlas['frames'] = {name: positions[key] for name, key in frames.items()}
     path = out.with_name(atlas['meta']['image'])
     if path.suffix == '.png':
-        indexed_image(raster, source).save(path, optimize=True)
+        if source is not None:
+            raster = indexed_image(raster, source)
+        raster.save(path, optimize=True)
     else:
         raster.save(path, lossless=True, exact=True, quality=100, method=6)
     atlas['meta'].update(artRevision=revision, imageRevision=digest(path), size={'w': width, 'h': height},

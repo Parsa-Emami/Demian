@@ -173,6 +173,13 @@
       "status": "legacy-installed",
       "identity": "public/assets/characters/mori/manifests/mori_identity_contract.json",
       "identitySha256": "1feabca1b78a8b6f64fe5662a3baffd1360000f8395fcc696f912be2239a4420"
+    },
+    {
+      "slug": "hannaneh",
+      "revision": "16.8",
+      "status": "practice-structural-pass",
+      "reviewSeal": "docs/character-standards/acceptance/hannaneh.json",
+      "reviewSealSha256": "c2b71792c903c5a5635afa342bca68b326301aa620f45024d0dd27c9286d488e"
     }
   ]
 }

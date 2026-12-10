@@ -151,6 +151,21 @@
       }
     },
     {
+      "id": "builtin-hannaneh",
+      "name": "HANNANEH / حنانه",
+      "slug": "hannaneh",
+      "is_builtin": true,
+      "is_active": false,
+      "sprite_url": "assets/characters/hannaneh/hannaneh-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/hannaneh/hannaneh-atlas-v16-mobile.json",
+      "settings": {
+        "scale": 1,
+        "walk_speed": 3.55,
+        "run_speed": 6.9,
+        "jump_force": 6.8
+      }
+    },
+    {
       "id": "builtin-amirreza",
       "name": "AMIRREZA / امیررضا",
       "slug": "amirreza",
