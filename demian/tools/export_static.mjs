@@ -6,7 +6,6 @@ import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { HANNANEH_PRACTICE, HANNANEH_PRACTICE_META } from '../resources/js/game/characters/manifests/HannanehPractice.js';
-import { NEGAR_PRACTICE, NEGAR_PRACTICE_META } from '../resources/js/game/characters/manifests/NegarPractice.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { readPublicBrandMedia } from './public_brand_media.mjs';
 import { buildTenantPwa } from './tenant_pwa.mjs';
@@ -35,7 +34,6 @@ const heliaPreview = !arcadeApi && (Boolean(heliaRefinement) || process.argv.inc
 const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
 const hannanehPractice = heliaPreview;
-const negarPractice = heliaPreview;
 const releaseRoster = characterRosterSlugs(hannanehPractice);
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
@@ -47,7 +45,7 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
-const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview, negarPractice)).map(([path, expected]) => {
+const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview)).map(([path, expected]) => {
     const bytes = readFileSync(join(root, '../playable/assets', path));
     if (createHash('sha256').update(bytes).digest('hex') !== expected) {
         throw new Error('Compatible character asset differs from its published revision: ' + path);
@@ -60,7 +58,7 @@ rmSync(join(out, 'assets'), { recursive: true, force: true });
 const sourceAssets = join(root, 'public/assets');
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
     filter: source => shouldExportAsset(sourceAssets, source, {
-        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, hannanehPractice, negarPractice,
+        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, hannanehPractice,
     }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters', slug), { recursive: true, force: true });
@@ -70,7 +68,7 @@ for (const slug of BUILTIN_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters/_legacy_archive', slug), { recursive: true, force: true });
 }
 const heliaPreviewRevision = heliaPreview ? exportHeliaPagesPreview(root, out, heliaRefinement) : null;
-for (const candidate of [hannanehPractice && HANNANEH_PRACTICE, negarPractice && NEGAR_PRACTICE].filter(Boolean)) {
+for (const candidate of hannanehPractice ? [HANNANEH_PRACTICE] : []) {
     const manifest = candidate.assetManifest.slice('assets/characters/'.length);
     const source = JSON.parse(readFileSync(join(out, candidate.assetManifest), 'utf8'));
     if (source.character_key !== candidate.slug || source.pack_version !== candidate.packVersion
@@ -141,10 +139,6 @@ if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
 if (hannanehPractice) html = html.replace('</head>', `    ${HANNANEH_PRACTICE_META}\n</head>`);
-if (negarPractice) {
-    html = html.replace('</head>', `    ${NEGAR_PRACTICE_META}\n</head>`)
-        .replaceAll('assets/characters/negar/negar-preview-v14.png', NEGAR_PRACTICE.selectionPortrait);
-}
 if (daryaPreview) {
     html = html.replace('</head>', `    ${DARYA_ART_PREVIEW}\n</head>`)
         .replaceAll('assets/characters/darya/darya-preview-v15.png',
@@ -170,9 +164,9 @@ if (publicOrigin) {
 // A content-derived service-worker version makes installs deterministic and
 // avoids activating an incompatible cached shell during a live ranked run.
 writeFileSync(join(out, 'characters.json'), JSON.stringify({ data: releaseRoster.map((slug) => ({
-    id: `builtin-${slug}`, name: characterManifestEntry(slug, hannanehPractice, negarPractice).displayName, slug, is_builtin: true, is_active: slug === 'darya',
-    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug, daryaPreview, hannanehPractice, negarPractice)}-mobile.${characterManifestEntry(slug, hannanehPractice, negarPractice).spriteFormat ?? 'png'}`,
-    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug, daryaPreview, hannanehPractice, negarPractice)}-mobile.json`,
+    id: `builtin-${slug}`, name: characterManifestEntry(slug, hannanehPractice).displayName, slug, is_builtin: true, is_active: slug === 'darya',
+    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}-mobile.${characterManifestEntry(slug, hannanehPractice).spriteFormat ?? 'png'}`,
+    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}-mobile.json`,
     settings: { scale: 1, walk_speed: 3.55, run_speed: 6.9, jump_force: 6.8 },
 })) }, null, 2));
 // Transform ONLY release copies of active runtime/detail PNGs. The Python
@@ -189,7 +183,7 @@ for (const [path, bytes] of retainedCharacters) {
     writeFileSync(destination, bytes);
 }
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
-    releaseId: '0000000000000000', daryaPreview, hannanehPractice, negarPractice });
+    releaseId: '0000000000000000', daryaPreview, hannanehPractice });
 // Hash the actual offline-critical assets as well as the atomic app bundle.
 // Art-only changes now force a new offline release instead of mixing packs.
 const resourcePaths = [...new Set([

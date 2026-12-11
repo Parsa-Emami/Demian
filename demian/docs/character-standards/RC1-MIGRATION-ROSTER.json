@@ -127,16 +127,10 @@
     },
     {
       "slug": "negar",
-      "installedPack": 14,
-      "status": "legacy-installed",
-      "identity": "public/assets/characters/negar/manifests/negar_identity_contract.json",
-      "identitySha256": "2d4b74e7e32dec8e64e0e35d7ee4ce329990579576a23e4a40bf3e2f664f60f6",
-      "practiceCandidate": {
-        "revision": "16.0",
-        "status": "practice-structural-pass",
-        "reviewSeal": "docs/character-standards/acceptance/negar.json",
-        "reviewSealSha256": "ef2de91e43b6a2ce634f8abe2c35ceceb3ed1788b64af84eeda0741cdb33a0fe"
-      }
+      "revision": "16.0",
+      "status": "owner-authorized",
+      "reviewSeal": "docs/character-standards/acceptance/negar.json",
+      "reviewSealSha256": "ef2de91e43b6a2ce634f8abe2c35ceceb3ed1788b64af84eeda0741cdb33a0fe"
     },
     {
       "slug": "dandelox",

@@ -4,13 +4,13 @@ from contextlib import redirect_stdout
 
 from audit_playable_human_animation import digest, read_json
 from enforce_character_generation import (
-    CONTRACT_PATH, MOTION_PATH, POLICY_PATH, ROOT, checked_path, registrations, signature, validate,
+    ART_REGISTRATIONS_PATH, CONTRACT_PATH, MOTION_PATH, POLICY_PATH, ROOT, checked_path, registrations, signature, validate,
 )
 
 
 def audit_roster():
     policy, contract = read_json(POLICY_PATH), read_json(CONTRACT_PATH)
-    active = registrations(read_json(MOTION_PATH))
+    active = registrations(read_json(MOTION_PATH), read_json(ART_REGISTRATIONS_PATH))
     roster = []
     for slug in dict.fromkeys([*active, *policy['practiceCandidates']]):
         registration = active.get(slug)
@@ -19,9 +19,9 @@ def audit_roster():
         if record.is_file() and (not registration or signature(registration) != legacy):
             candidate = read_json(record)
             with redirect_stdout(sys.stderr):
-                validate(ROOT, slug, registration, policy, contract)
+                authorization = validate(ROOT, slug, registration, policy, contract)
             roster.append({'slug': slug, 'revision': candidate['artRevision'],
-                           'status': 'production-accepted' if registration else 'practice-structural-pass',
+                           'status': authorization or ('production-accepted' if registration else 'practice-structural-pass'),
                            'reviewSeal': record.relative_to(ROOT).as_posix(), 'reviewSealSha256': digest(record)})
         elif registration and signature(registration) == legacy:
             identity = checked_path(ROOT / 'public', legacy['identityContract'])

@@ -324,10 +324,14 @@ def build(definition, output, references):
     manifests = output / 'manifests'
     manifests.mkdir(exist_ok=True)
     identity = f'{slug}_identity_contract_v16.json'
+    active = read(ROOT / 'resources/game/character-art-registrations.json').get(slug, {}).get('artRevision') == revision
+    activation = ({'enabled': True, 'scope': 'all-modes', 'basis': 'owner-authorized-art-release'} if active
+                  else {'enabled': False, 'scope': 'unranked-static-practice'})
     write(manifests / MANIFEST, {
-        'character_key': slug, 'display_name': definition['displayName'], 'production_status': 'practice_candidate',
+        'character_key': slug, 'display_name': definition['displayName'],
+        'production_status': 'gold_standard_production' if active else 'practice_candidate',
         'pack_version': major, 'art_revision': revision, 'animation_contract': contract['id'],
-        'identity_contract': identity, 'activation': {'enabled': False, 'scope': 'unranked-static-practice'},
+        'identity_contract': identity, 'activation': activation,
         'animations': list(read(atlas_path(output, slug, major, 'mobile'))['animations']),
         'runtime': {
             'identity_manifest': identity, 'asset_manifest': MANIFEST,

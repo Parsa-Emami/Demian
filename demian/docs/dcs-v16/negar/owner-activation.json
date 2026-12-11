@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "character": "negar",
+  "artRevision": "16.0",
+  "status": "owner-authorized",
+  "owner": "Parsa Emami",
+  "approvalBasis": "Explicit confirmation in the Demian project conversation on 2026-12-11.",
+  "scope": "visual-pack-all-modes",
+  "reviewSealSha256": "ef2de91e43b6a2ce634f8abe2c35ceceb3ed1788b64af84eeda0741cdb33a0fe",
+  "sourceCommit": "70f79dc4ae9722ca74213fe4333effa54b0d8bac",
+  "releaseId": "3e4ad8ffe98c2a78",
+  "outstandingEvidence": [
+    "independentArt",
+    "androidPhysical",
+    "iosPhysical",
+    "sceneMotion"
+  ],
+  "evidence": {
+    "browser": {
+      "path": "docs/dcs-v16/negar/browser-checks.json",
+      "sha256": "5c3b7e0d6917aa174079cd17c65283edcd7fdbb5b391383e8e9341bc947de699"
+    },
+    "loadingBudget": {
+      "path": "docs/dcs-v16/negar/loading-budget.json",
+      "sha256": "794c145052f9b1ba0641175151e8460eda5a4a5a94c8a19165e418787a5f91f0"
+    }
+  }
+}

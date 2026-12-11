@@ -11,6 +11,7 @@ import {
 import TouchQaTracker from '../../resources/js/game/performance/TouchQaTracker.js';
 import { evaluateDeviceQaTargets } from '../../resources/js/game/performance/DeviceQaTargets.js';
 import RuntimeSoakProfiler from '../../resources/js/game/performance/RuntimeSoakProfiler.js';
+import { characterManifestEntry } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { sendPwaMessage } from './helpers/PwaWorkerClient.js';
 const read = path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const sha = text=>createHash('sha256').update(text).digest('hex');
@@ -36,11 +37,14 @@ function fixture(t) {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const version=characterPackVersion(slug),base='assets/characters/'+slug+'/'+slug;
         write(base+'-preview-v'+version+'.png');
-        write(base+'-atlas-v'+version+'-lite.json');
-        write(base+'-spritesheet-v'+version+'-lite.png');
+        const row = characterManifestEntry(slug);
+        const variant = row.minimumGameplayVariant ?? 'lite';
+        write(`${base}-atlas-v${version}-${variant}.json`);
+        write(`${base}-spritesheet-v${version}-${variant}.${row.spriteFormat ?? 'png'}`);
+        if (row.selectionPortrait) { write(row.selectionPortrait); write(row.assetManifest); }
     }
-    for (const slug of DINO_RUN_CHARACTER_SLUGS) {
-        for (const path of Object.values(dinoRunCharacterFiles(slug))) write(path);
+    for (const slug of BUILTIN_CHARACTER_SLUGS) {
+        for (const path of Object.values(dinoRunCharacterFiles(slug) ?? {})) write(path);
     }
     return {root,write};
 }

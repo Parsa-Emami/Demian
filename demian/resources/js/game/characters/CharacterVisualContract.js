@@ -42,7 +42,6 @@ export const CHARACTER_PACK_VERSION_OVERRIDES = Object.freeze({
     iman: 14,
     parsa: 9,
     setayesh: 14,
-    negar: 14,
     tiam: 14,
 });
 
@@ -59,10 +58,10 @@ export function pishiAssetPath(name, daryaPreview = isDaryaArtPreview()) {
     return 'assets/companions/' + (daryaPreview ? 'pishi-v16' : 'pishi') + '/' + name;
 }
 
-export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice, negarPractice) {
+export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     if (normalizedSlug === 'darya' && daryaPreview === true) return 16;
-    return characterManifestEntry(normalizedSlug, hannanehPractice, negarPractice)?.packVersion
+    return characterManifestEntry(normalizedSlug, hannanehPractice)?.packVersion
         ?? CHARACTER_PACK_VERSION_OVERRIDES[normalizedSlug] ?? CHARACTER_PACK_VERSION;
 }
 
@@ -158,10 +157,10 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
     'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
 ]);
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice, negarPractice) {
-    const contracted = characterManifestEntry(slug, hannanehPractice, negarPractice)?.animationContract === playableHumanAnimation.id;
+export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice) {
+    const contracted = characterManifestEntry(slug, hannanehPractice)?.animationContract === playableHumanAnimation.id;
     if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
-    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview, hannanehPractice, negarPractice)}`;
+    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 

@@ -90,8 +90,8 @@ test('Step 18: Save-Data and 2G never fetch the high-resolution player variant f
                 connection: { saveData: false, effectiveType: 'slow-2g' } },
         });
         const slow = await service.loadPack('negar', 'detail');
-        assert.equal(slow.variant, 'lite');
-        assert.deepEqual(loaded, ['lite', 'lite']);
+        assert.equal(slow.variant, 'runtime');
+        assert.deepEqual(loaded, ['lite', 'runtime']);
         Object.defineProperty(globalThis, 'navigator', {
             configurable: true, value: { onLine: true,
                 connection: { saveData: false, effectiveType: '4g' } },
