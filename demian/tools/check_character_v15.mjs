@@ -72,9 +72,11 @@ const daryaRunner = daryaCandidate
 const heliaRunner = character === 'helia'
     ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/helia/source-v15/layout.json'), 'utf8')).runner_clips
     : null;
-const practiceRunner = candidate
+const practiceRunner = candidate === HANNANEH_PRACTICE
     ? JSON.parse(await readFile(resolve(playable, 'assets/characters/helia/dino-run-v16/atlas.json'), 'utf8')).animations
-    : null;
+    : candidate === negar
+        ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/negar/dino-run-v16/atlas.json'), 'utf8')).animations
+        : null;
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
     '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json' };
 await mkdir(out, { recursive:true });

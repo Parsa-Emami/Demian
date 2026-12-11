@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "sourceCommit": "0b0f7ec137326d0c7ffb5a70d3aeae4f61921f54",
+  "releaseId": "186393c96a057848",
+  "renderedIn": "Chromium browser layouts",
+  "rankedResponse": "local test fixture",
+  "physicalDevicesTested": false,
+  "views": [
+    {
+      "width": 390,
+      "height": 844,
+      "modes": [
+        {
+          "mode": "practice",
+          "slug": "negar",
+          "version": 16,
+          "revision": "16.0",
+          "variant": "runner",
+          "imageSha256": "b558f24951cc51c3ec05565f4f6a8a312fb15a64bba7b4cf0e03165893432ec5"
+        },
+        {
+          "mode": "ranked",
+          "slug": "negar",
+          "version": 16,
+          "revision": "16.0",
+          "variant": "runner",
+          "imageSha256": "b558f24951cc51c3ec05565f4f6a8a312fb15a64bba7b4cf0e03165893432ec5"
+        },
+        {
+          "mode": "ultimate",
+          "slug": "negar",
+          "version": 16,
+          "revision": "16.0",
+          "variant": "runner",
+          "imageSha256": "b558f24951cc51c3ec05565f4f6a8a312fb15a64bba7b4cf0e03165893432ec5"
+        }
+      ],
+      "world": {
+        "slug": "negar",
+        "version": 16,
+        "revision": "16.0",
+        "variant": "runtime",
+        "imageSha256": "e4b8d778530e12bd912a717bb3c13a8b8fdd610c005f5ea93ae011933fa0d43f"
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "modes": [
+        {
+          "mode": "practice",
+          "slug": "negar",
+          "version": 16,
+          "revision": "16.0",
+          "variant": "runner",
+          "imageSha256": "b558f24951cc51c3ec05565f4f6a8a312fb15a64bba7b4cf0e03165893432ec5"
+        },
+        {
+          "mode": "ranked",
+          "slug": "negar",
+          "version": 16,
+          "revision": "16.0",
+          "variant": "runner",
+          "imageSha256": "b558f24951cc51c3ec05565f4f6a8a312fb15a64bba7b4cf0e03165893432ec5"
+        },
+        {
+          "mode": "ultimate",
+          "slug": "negar",
+          "version": 16,
+          "revision": "16.0",
+          "variant": "runner",
+          "imageSha256": "b558f24951cc51c3ec05565f4f6a8a312fb15a64bba7b4cf0e03165893432ec5"
+        }
+      ],
+      "world": {
+        "slug": "negar",
+        "version": 16,
+        "revision": "16.0",
+        "variant": "runtime",
+        "imageSha256": "e4b8d778530e12bd912a717bb3c13a8b8fdd610c005f5ea93ae011933fa0d43f"
+      }
+    }
+  ]
+}

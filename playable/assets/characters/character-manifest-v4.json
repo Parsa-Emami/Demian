@@ -260,9 +260,10 @@
     {
       "slug": "negar",
       "display_name": "NEGAR / نگار",
-      "production_status": "practice_candidate",
+      "production_status": "gold_standard_production",
       "is_default_active": false,
       "pack_version": 16,
+      "sprite_format": "webp",
       "locomotion_style": "ground-runner",
       "manifest": "negar/manifests/character_manifest_v4-v16.json",
       "has_shipped_assets": true,

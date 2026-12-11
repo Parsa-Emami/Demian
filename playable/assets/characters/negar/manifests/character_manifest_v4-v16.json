@@ -1,14 +1,15 @@
 {
   "character_key": "negar",
   "display_name": "NEGAR / نگار",
-  "production_status": "practice_candidate",
+  "production_status": "gold_standard_production",
   "pack_version": 16,
   "art_revision": "16.0",
   "animation_contract": "playable-human-animation-v1",
   "identity_contract": "negar_identity_contract_v16.json",
   "activation": {
-    "enabled": false,
-    "scope": "unranked-static-practice"
+    "enabled": true,
+    "scope": "all-modes",
+    "basis": "owner-authorized-art-release"
   },
   "animations": [
     "idle",
