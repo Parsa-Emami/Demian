@@ -17,75 +17,70 @@
       "type": "character-switch",
       "profile": "phone",
       "slug": "negar",
-      "menuMs": 1605.3,
+      "menuMs": 1637.6,
       "navigationAttempts": 1,
-      "durationMs": 2498.70000000007,
+      "durationMs": 2408,
       "variant": "runtime",
       "requests": [
         {
           "path": "/assets/characters/negar/negar-atlas-v16-runtime.json",
-          "bytes": 360866,
-          "ms": 715.5
-        },
-        {
-          "path": "/assets/companions/pishi-v16/pishi.webp",
-          "bytes": 223758,
-          "ms": 581.4000000000233
-        },
-        {
-          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-2.webp",
-          "bytes": 7384,
-          "ms": 113.29999999993015
+          "bytes": 360932,
+          "ms": 721.9000000000233
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
           "bytes": 8974,
-          "ms": 118.09999999997672
+          "ms": 108.30000000004657
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 572.4000000000233
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
           "bytes": 15300,
-          "ms": 130.69999999995343
+          "ms": 131.80000000004657
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
           "bytes": 4048,
-          "ms": 95.90000000002328
+          "ms": 97
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
           "bytes": 14730,
-          "ms": 131.09999999997672
+          "ms": 122.5
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
           "bytes": 8478,
-          "ms": 114.90000000002328
+          "ms": 106.20000000006985
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
           "bytes": 8070,
-          "ms": 105.90000000002328
+          "ms": 107.5
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
           "bytes": 78,
-          "ms": 84.29999999993015
+          "ms": 91.69999999995343
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
           "bytes": 78,
-          "ms": 84.09999999997672
+          "ms": 82.80000000004657
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
           "bytes": 78,
-          "ms": 83.5
+          "ms": 83.40000000002328
         },
         {
           "path": "/assets/characters/negar/negar-spritesheet-v16-runtime.webp",
-          "bytes": 1436506,
-          "ms": 1453.3000000000466
+          "bytes": 1427174,
+          "ms": 1442.9000000000233
         }
       ],
       "passed": true
@@ -94,82 +89,74 @@
       "type": "character-switch",
       "profile": "desktop",
       "slug": "negar",
-      "menuMs": 1589.5,
+      "menuMs": 1613,
       "navigationAttempts": 1,
-      "durationMs": 2439.5,
+      "durationMs": 2385.5,
       "variant": "runtime",
       "requests": [
         {
           "path": "/assets/characters/negar/negar-atlas-v16-runtime.json",
-          "bytes": 360866,
-          "ms": 708.3999999999069
+          "bytes": 360932,
+          "ms": 709.4000000000233
         },
         {
           "path": "/assets/companions/pishi-v16/pishi.webp",
           "bytes": 223758,
-          "ms": 575.0999999999767
+          "ms": 575.7999999999302
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
           "bytes": 8974,
-          "ms": 123.69999999995343
+          "ms": 113.39999999990687
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
           "bytes": 15300,
-          "ms": 141.19999999995343
+          "ms": 134.30000000004657
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
           "bytes": 4048,
-          "ms": 101.09999999997672
+          "ms": 99.69999999995343
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
           "bytes": 14730,
-          "ms": 122.90000000002328
+          "ms": 134.30000000004657
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
           "bytes": 8478,
-          "ms": 112.59999999997672
+          "ms": 114.39999999990687
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
           "bytes": 8070,
-          "ms": 111.19999999995343
+          "ms": 106.70000000006985
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
           "bytes": 78,
-          "ms": 85.69999999995343
+          "ms": 84.90000000002328
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
           "bytes": 78,
-          "ms": 83.79999999993015
+          "ms": 86.59999999997672
         },
         {
           "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
           "bytes": 78,
-          "ms": 84.69999999995343
+          "ms": 84.70000000006985
         },
         {
           "path": "/assets/characters/negar/negar-spritesheet-v16-runtime.webp",
-          "bytes": 1436506,
-          "ms": 1455.2999999999302
+          "bytes": 1427174,
+          "ms": 1446.4000000000233
         }
       ],
       "passed": true
     }
   ],
-  "failures": [],
-  "scope": "Negar character-switch cases from the existing loading-budget harness",
-  "releaseId": "47c3f8a7a7632a43",
-  "sourceCommit": "2b31db0fe598665ceb2da80ba9675e67c46d7981",
-  "baselineCiRunId": 48695121639,
-  "baselineCiCharacterSwitchMs": {
-    "phone": 3811.3,
-    "desktop": 3858.6
-  }
+  "failures": []
 }

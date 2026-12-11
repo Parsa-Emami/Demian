@@ -27,7 +27,14 @@ NEAREST = Image.Resampling.NEAREST
 
 
 def build_world(sheets, layout):
-    source = {name: with_mirrors(rows(sheets, layout, name)) for name in WORLD_GROUPS}
+    source = {name: rows(sheets, layout, name) for name in WORLD_GROUPS}
+    if layout.get('requireDirectionalKeys'):
+        directions = set(layout['directions'])
+        for name, keys in source.items():
+            if keys.keys() != directions:
+                raise ValueError(f'{name}: explicit keys required for every direction')
+    else:
+        source = {name: with_mirrors(keys) for name, keys in source.items()}
     standing = dict(zip(layout['directions'], sheets['turnaround'], strict=True))
     actions = rows(sheets, layout, 'action-keys-v166')
     world = {}
@@ -209,14 +216,14 @@ def registered_routes(clips, poses, cell, group, minima):
 
 
 def add_ability(atlas, artwork, world, sheets, layout, cell):
-    groups = sheets.get('smile-bloom')
-    if groups is None:
+    if 'smile-bloom' not in sheets:
         return
     ability = layout['ability']
     state = ability['animation']
     count = 16
-    gestures = {'s': groups[:4], 'se': groups[4:],
-                'sw': [pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for pose in groups[4:]]}
+    gestures = rows(sheets, layout, 'smile-bloom')
+    if gestures.keys() != {'s', 'se', 'sw'}:
+        raise ValueError('Smile Bloom requires explicit S, SE and SW keys')
     routes = {}
     for direction, wave in atlas['animations']['wave']['framesByDirection'].items():
         if direction not in gestures:

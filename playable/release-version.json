@@ -4,7 +4,7 @@
   "major": 2,
   "minor": 15,
   "patch": 1,
-  "sourceCommit": "2b31db0fe598665ceb2da80ba9675e67c46d7981",
+  "sourceCommit": "70f79dc4ae9722ca74213fe4333effa54b0d8bac",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -978,34 +978,42 @@
     },
     {
       "version": "2.15.0",
-      "sourceCommit": "901d87b3b9eb99e5d4fdd6f3cbed61eac702075e",
+      "sourceCommit": "14318b4aecd5d337da4cc227193e011d397a35af",
       "bumpType": "minor",
-      "integratedAt": "2026-12-10T19:43:18Z",
-      "includedPRs": [],
+      "integratedAt": "2026-12-11T03:26:10Z",
+      "includedPRs": [
+        264
+      ],
       "features": [],
       "characterUpdates": [
+        "Rebuild Negar against Helia Final RC1 (#264)",
+        "test(character): cover Negar V16 and legacy sprite recovery",
+        "perf(character): load Negar within the three-second budget",
         "feat(character): rebuild Negar against Helia Final RC1"
       ],
-      "fixes": [],
+      "fixes": [
+        "chore(playable): refresh Negar loading-budget build",
+        "chore(playable): ship Negar Practice build and verify gameplay"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.15.1",
-      "sourceCommit": "2b31db0fe598665ceb2da80ba9675e67c46d7981",
+      "sourceCommit": "70f79dc4ae9722ca74213fe4333effa54b0d8bac",
       "bumpType": "patch",
-      "integratedAt": "2026-12-11T02:27:03Z",
+      "integratedAt": "2026-12-11T06:15:33Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "perf(character): load Negar within the three-second budget"
+        "Fix Negar watch handedness across animation keys"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "47c3f8a7a7632a43",
+  "releaseId": "3e4ad8ffe98c2a78",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1014,5 +1022,5 @@
     "hannaneh": "16.8",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-11T02:27:03Z"
+  "buildTimestamp": "2026-12-11T06:15:33Z"
 }

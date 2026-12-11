@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "47c3f8a7a7632a43",
+  "release": "3e4ad8ffe98c2a78",
   "maxPackBytes": 100663296,
-  "coreBytes": 19425604,
+  "coreBytes": 19416389,
   "core": [
     {
       "path": "assets/characters/ainaz/ainaz-atlas-v14-lite.json",
@@ -268,12 +268,12 @@
     },
     {
       "path": "assets/characters/negar/negar-atlas-v16-runtime.json",
-      "bytes": 360866,
-      "sha256": "e546a399e5a2cc5a0b0e6937cc7757dea8a53f1f04336dcac509d054bfa0384c"
+      "bytes": 360932,
+      "sha256": "b72f3b4cc929e9b613623a4cc4973373ea661f82492e528ff27819f100ad59be"
     },
     {
       "path": "assets/characters/negar/negar-preview-v16.png",
-      "bytes": 38320
+      "bytes": 38371
     },
     {
       "path": "assets/characters/negar/negar-selection-v16.png",
@@ -281,7 +281,7 @@
     },
     {
       "path": "assets/characters/negar/negar-spritesheet-v16-runtime.webp",
-      "bytes": 1436506
+      "bytes": 1427174
     },
     {
       "path": "assets/characters/sadro/sadro-atlas-v14-lite.json",
@@ -518,7 +518,7 @@
     {
       "id": "open-world",
       "bytes": 1260791,
-      "totalBytes": 20686395,
+      "totalBytes": 20677180,
       "files": [
         {
           "path": "assets/companions/pishi-v16/atlas.json",
@@ -643,8 +643,8 @@
     },
     {
       "id": "dino-run",
-      "bytes": 4822501,
-      "totalBytes": 24248105,
+      "bytes": 4819574,
+      "totalBytes": 24235963,
       "files": [
         {
           "path": "assets/characters/darya/dino-run-v16/atlas.json",
@@ -675,12 +675,12 @@
         },
         {
           "path": "assets/characters/negar/dino-run-v16/atlas.json",
-          "bytes": 78252,
-          "sha256": "ec6622460c98e7380bfcd8a7fe68de0c61df9a7d9b9290599aaaadb15d235a78"
+          "bytes": 78259,
+          "sha256": "af08664dfdc2311233df34ba2da11755605e83f2c1f8cd64056cee4b7a370473"
         },
         {
           "path": "assets/characters/negar/dino-run-v16/sprites.webp",
-          "bytes": 1004492
+          "bytes": 1001558
         },
         {
           "path": "assets/characters/uzudi/dino-run-v15/atlas.json",
@@ -734,7 +734,7 @@
     {
       "id": "after-hours",
       "bytes": 497231,
-      "totalBytes": 19922835,
+      "totalBytes": 19913620,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -790,7 +790,7 @@
     {
       "id": "cafe-rush",
       "bytes": 502862,
-      "totalBytes": 19928466,
+      "totalBytes": 19919251,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -851,7 +851,7 @@
     {
       "id": "cafe-critters",
       "bytes": 314242,
-      "totalBytes": 19739846,
+      "totalBytes": 19730631,
       "files": [
         {
           "path": "assets/companions/pishi-v16/portrait.webp",
@@ -982,7 +982,7 @@
     {
       "id": "coffee-crash",
       "bytes": 185764,
-      "totalBytes": 19611368,
+      "totalBytes": 19602153,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -1028,7 +1028,7 @@
     {
       "id": "cafe-drift",
       "bytes": 22346,
-      "totalBytes": 19447950,
+      "totalBytes": 19438735,
       "files": [
         {
           "path": "build/assets/BaseGame-B3oZRaw3.js",
@@ -1060,7 +1060,7 @@
     {
       "id": "boss-arena",
       "bytes": 1431665,
-      "totalBytes": 20857269,
+      "totalBytes": 20848054,
       "files": [
         {
           "path": "assets/combat/boss-arena/foundry-v1.webp",
