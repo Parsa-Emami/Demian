@@ -5,14 +5,19 @@ import { characterAssetRelativePath, characterPackVersion, dinoRunCharacterFiles
 import {
     characterManifestEntry, characterRosterSlugs, PRODUCTION_CHARACTER_SLUGS,
 } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_PRACTICE, isHannanehPractice } from '../../resources/js/game/characters/manifests/HannanehPractice.js';
+import { PRACTICE_CHARACTERS, enabledPracticeCharacters } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 
-const { slug, after, packVersion, artRevision } = HANNANEH_PRACTICE;
+const [hannaneh, rez] = PRACTICE_CHARACTERS;
+const { slug, after, packVersion, artRevision } = hannaneh;
 
-test('Practice extends the roster directly beside Kiana and retains the production order', () => {
+test('Practice inserts Hannaneh after Kiana and Rez after Mojtaba', () => {
     const roster = characterRosterSlugs(true);
     assert.equal(roster[roster.indexOf(after) + 1], slug);
-    assert.deepEqual(roster.filter(key => key !== slug), characterRosterSlugs(false));
+    assert.equal(roster[roster.indexOf('mojtaba') + 1], rez.slug);
+    assert.deepEqual(roster.filter(key => key !== slug && key !== rez.slug), characterRosterSlugs(false));
+    assert.equal(characterManifestEntry(rez.slug, false), null);
+    assert.equal(characterManifestEntry(rez.slug, true).minimumGameplayVariant, 'runtime');
+    assert.equal(characterPackVersion(rez.slug, false, true), 16);
     assert.ok(!PRODUCTION_CHARACTER_SLUGS.includes(slug));
     assert.equal(characterManifestEntry(slug, false), null);
     assert.equal(characterManifestEntry(slug, true).artRevision, artRevision);
@@ -28,17 +33,20 @@ test('Only unranked static pages activate the matching Practice character revisi
         if (previous === undefined) delete globalThis.document;
         else globalThis.document = previous;
     });
-    assert.equal(isHannanehPractice(), true);
+    assert.deepEqual(enabledPracticeCharacters(), [hannaneh]);
+    tags['demian-rez-practice'] = rez.artRevision;
+    assert.deepEqual(enabledPracticeCharacters(), [hannaneh, rez]);
     assert.equal(characterAssetRelativePath(slug, 'runtime'),
         'assets/characters/hannaneh/hannaneh-spritesheet-v16-runtime.webp');
     tags['demian-arcade-api'] = 'https://example.test/api/v1/arcade';
-    assert.equal(isHannanehPractice(), false);
+    assert.deepEqual(enabledPracticeCharacters(), []);
     tags['demian-arcade-api'] = '';
+    delete tags['demian-rez-practice'];
     tags['demian-hannaneh-practice'] = 'old-revision';
-    assert.equal(isHannanehPractice(), false);
+    assert.deepEqual(enabledPracticeCharacters(), []);
     tags['demian-hannaneh-practice'] = artRevision;
     tags['demian-static-release'] = 'false';
-    assert.equal(isHannanehPractice(), false);
+    assert.deepEqual(enabledPracticeCharacters(), []);
 });
 
 test('Practice uses the dedicated runner and excludes its whole pack from other releases', () => {
@@ -48,10 +56,14 @@ test('Practice uses the dedicated runner and excludes its whole pack from other 
         'assets/characters/hannaneh/dino-run-v16/atlas.json',
         'assets/characters/hannaneh/dino-run-v16/sprites.webp',
     ]);
-    for (const asset of [...files, 'assets/characters/hannaneh/hannaneh-spritesheet-v16-mobile.webp',
-        HANNANEH_PRACTICE.selectionPortrait, HANNANEH_PRACTICE.assetManifest]) {
+    assert.equal(dinoRunCharacterFiles(rez.slug, false, false), null);
+    const rezRunner = Object.values(dinoRunCharacterFiles(rez.slug, false, true));
+    assert.deepEqual(rezRunner, ['assets/characters/rez/dino-run-v16/atlas.json', 'assets/characters/rez/dino-run-v16/sprites.webp']);
+    for (const asset of [...files, ...rezRunner, rez.selectionPortrait, rez.assetManifest,
+        'assets/characters/hannaneh/hannaneh-spritesheet-v16-mobile.webp',
+        hannaneh.selectionPortrait, hannaneh.assetManifest]) {
         const path = asset.slice('assets/'.length);
         assert.equal(assetDecision(path).keep, false);
-        assert.equal(assetDecision(path, { hannanehPractice: true }).keep, true);
+        assert.equal(assetDecision(path, { practiceRoster: true }).keep, true);
     }
 });

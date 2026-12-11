@@ -1,0 +1,11 @@
+{
+  "slug": "rez",
+  "displayName": "REZ / رز",
+  "packVersion": 16,
+  "artRevision": "16.0",
+  "spriteFormat": "webp",
+  "minimumGameplayVariant": "runtime",
+  "after": "mojtaba",
+  "family": "male-base-v1",
+  "accessories": []
+}

@@ -1,0 +1,56 @@
+{
+  "character": "rez",
+  "status": "practice-candidate",
+  "artRevision": "16.0",
+  "contract": "playable-human-animation-v1",
+  "reference": {
+    "character": "helia",
+    "revision": "16.6-final-rc1",
+    "commit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+    "contract": "playable-human-animation-v1"
+  },
+  "identity": {
+    "masterFace": {
+      "path": "sources/rez/face-native.webp",
+      "sha256": "5add5043d01e23c7927b890bcd16a70852b143123d63f63f7d0f3d384bd6ec4d"
+    },
+    "turnaround": {
+      "path": "sources/rez/turnaround-native.webp",
+      "sha256": "59753177da56bfd3fbcbc31e45ab6db0c4ba40508f3adcca1a6877370e3b0c75"
+    },
+    "poseProvenance": {
+      "path": "sources/rez/layout.json",
+      "sha256": "71babb7922d7fde2f04fee115d8363295389501960a5ac61607103702f50c002"
+    }
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "f2f3d2a5598a768890c5c4dc1699a577061338c13e92904b64c8a6a6ffc4f80d",
+      "imageSha256": "78a6a6bc4d2ce492cc41320769f4694927bdd234159fdf967687230df1933b1b"
+    },
+    "compact": {
+      "atlasSha256": "7bfb0e301e2a6f12bf643ba17424c665335eed2fce19dace7016ae21627a5ef5",
+      "imageSha256": "c09e0289631cc9892b533ba794de65563300df32c8ba28d237f5ceae7e014925"
+    },
+    "runtime": {
+      "atlasSha256": "b8217418142bd5cfcc85dd616f441ff33e7411ab2c93e81f82cfae9e64baa066",
+      "imageSha256": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf"
+    },
+    "mobile": {
+      "atlasSha256": "c5fcd7b982d0ed6a5cb15dc06cd92ab408434d0305ba83aa978d89aed963a7bb",
+      "imageSha256": "01758200b3403745a12634c1cc5ffc6ca4d091dd30b4c31c13cb1c7b201d1c14"
+    },
+    "desktop": {
+      "atlasSha256": "a5d0ff98b859188b116dbc888abf63d0419f2c4e09251b3afa323d7b836ea4ea",
+      "imageSha256": "d70db2048eee9587357ed022d7d747862d1b1f12c6ad35af5faf46066b5c472c"
+    },
+    "detail": {
+      "atlasSha256": "7dec3bcdb727ced0aa1b5b778f19d8ae9ce58a8da6a398b4cc7171ac49c419f9",
+      "imageSha256": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd"
+    },
+    "runner": {
+      "atlasSha256": "16a770d747d80d5aad2d6d3c1df61c3a8e29f25f46850a98802ae98e826f81f4",
+      "imageSha256": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde"
+    }
+  }
+}

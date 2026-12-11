@@ -118,7 +118,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false, hannanehPractice = false,
+    release, entry, releaseId, viteManifest = null, daryaPreview = false, practiceRoster = false,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -160,10 +160,10 @@ export function buildOfflinePackManifest({
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
     ];
     // Keep the installed offline pack at the authored gameplay floor.
-    const roster = characterRosterSlugs(hannanehPractice);
+    const roster = characterRosterSlugs(practiceRoster);
     for (const slug of roster) {
-        const version = characterPackVersion(slug, daryaPreview, hannanehPractice);
-        const character = characterManifestEntry(slug, hannanehPractice);
+        const version = characterPackVersion(slug, daryaPreview, practiceRoster);
+        const character = characterManifestEntry(slug, practiceRoster);
         const variant = character.minimumGameplayVariant ?? 'lite';
         if (character.selectionPortrait) corePaths.push(character.selectionPortrait, character.assetManifest);
         const base = 'assets/characters/' + slug + '/' + slug;
@@ -195,7 +195,7 @@ export function buildOfflinePackManifest({
         'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
-            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, hannanehPractice) ?? {})),
+            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster) ?? {})),
         ],
         'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],

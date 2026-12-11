@@ -10,14 +10,14 @@ import {
     characterPackVersion, characterReferenceBodyHeightRatio,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_PRACTICE, HANNANEH_PRACTICE_META } from '../resources/js/game/characters/manifests/HannanehPractice.js';
+import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 const character = process.argv[2] ?? 'arsal';
 const negar = characterManifestEntry('negar');
-assert.ok(['arsal', 'darya', 'uzudi', 'helia', HANNANEH_PRACTICE.slug, negar.slug].includes(character));
-const candidate = character === HANNANEH_PRACTICE.slug ? HANNANEH_PRACTICE
-    : character === negar.slug ? negar : null;
+const practiceCandidate = PRACTICE_CHARACTERS.find(({ slug }) => slug === character);
+const candidate = practiceCandidate ?? (character === negar.slug ? negar : null);
+assert.ok(candidate || ['arsal', 'darya', 'uzudi', 'helia'].includes(character));
 const arsalCandidate = character === 'arsal' && process.env.DEMIAN_QA_ARSAL_V16 === 'true';
 const dedicatedRunner = character !== 'arsal' || arsalCandidate;
 const checksLowSlide = character !== 'arsal';
@@ -26,12 +26,12 @@ const checksRunnerAir = checksAirAndSlideExtension || arsalCandidate;
 const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const index = await readFile(resolve(playable, 'index.html'), 'utf8');
-if (candidate === HANNANEH_PRACTICE) assert.ok(index.includes(HANNANEH_PRACTICE_META));
+if (practiceCandidate) assert.ok(index.includes(practiceCharacterMeta(practiceCandidate)));
 const daryaCandidate = character === 'darya' && index.includes(DARYA_ART_PREVIEW);
 if (character === 'darya' && process.env.DEMIAN_QA_REQUIRE_DARYA_PREVIEW === 'true') {
     assert.ok(daryaCandidate, 'Darya practice release must select the expected candidate revision');
 }
-const packVersion = arsalCandidate ? 16 : characterPackVersion(character, daryaCandidate, candidate === HANNANEH_PRACTICE);
+const packVersion = arsalCandidate ? 16 : characterPackVersion(character, daryaCandidate, Boolean(practiceCandidate));
 const pagesPreview = character === 'helia' ? index
     .match(/<meta name="demian-helia-preview" content="([a-z0-9.-]+)">/)?.[1] : undefined;
 const candidateRevision = character === 'helia'
@@ -72,7 +72,7 @@ const daryaRunner = daryaCandidate
 const heliaRunner = character === 'helia'
     ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/helia/source-v15/layout.json'), 'utf8')).runner_clips
     : null;
-const practiceRunner = candidate === HANNANEH_PRACTICE
+const practiceRunner = Boolean(practiceCandidate)
     ? JSON.parse(await readFile(resolve(playable, 'assets/characters/helia/dino-run-v16/atlas.json'), 'utf8')).animations
     : candidate === negar
         ? JSON.parse(await readFile(resolve(project, 'public/assets/characters/negar/dino-run-v16/atlas.json'), 'utf8')).animations

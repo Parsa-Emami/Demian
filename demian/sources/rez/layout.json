@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "character": "rez",
+  "artRevision": "16.0",
+  "reference": "User-supplied Rez Demian concept board",
+  "referenceSha256": "2b04fafb29ce7ea34c87a94a3fe3e91841a25ff3d4c1d2e1c851f5452cbbd5f5",
+  "motionReference": "Helia 16.6-final-rc1, source 0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+  "motionReferenceAtlases": {
+    "lite": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+    "compact": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+    "runtime": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+    "mobile": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+    "desktop": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
+    "detail": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+    "runner": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39"
+  },
+  "tool": "OpenAI ImageGen and deterministic alpha registration",
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "requireDirectionalKeys": true,
+  "identity": [
+    "dark brown curls with warm highlights, dark eyes, short moustache and beard",
+    "silver hoop earrings, charcoal crewneck sweatshirt with small ivory arcade mark on the back",
+    "taupe cargo trousers and cream canvas sneakers"
+  ],
+  "registration": "Largest connected silhouette, shared scale per source plate and ground at 0.94.",
+  "mirrored": {
+    "world": {
+      "nw": "ne",
+      "w": "e",
+      "sw": "se"
+    },
+    "turnaround": {
+      "e": "w"
+    },
+    "runner": {
+      "w": "e"
+    }
+  },
+  "derived": {
+    "world": "Directional pose keys retimed with Helia RC1 gait and transition rules.",
+    "runner": "Six-key cycles use the shared pose interpolator. Sprint torso rotates about the pelvis while the planted feet and head scale are held. West mirrors the source.",
+    "actions": "Brace, slide, recovery, wave and salute from the directional action keys."
+  },
+  "sourcePlates": {
+    "air.png": {
+      "sha256": "83bea5ec3a1059cde4554e36d886293bfbaadb60f58c0ae2cbf5bc2a902c3991",
+      "generatedFigures": 16
+    },
+    "back.png": {
+      "sha256": "d96889dad291f7ca43fb89ea586c08cf5a564ffe0111d83791c4e62d814d5b65",
+      "generatedFigures": 24
+    },
+    "crawl.png": {
+      "sha256": "1fb3e25862f0818871a506d9b0e708b5aa97ff875b47332b5f783223d6295f1d",
+      "generatedFigures": 16
+    },
+    "gait.png": {
+      "sha256": "572afc3eaf0428866fa134082649415fd02d019b4eb8c65d6a8e04fbd600a0db",
+      "generatedFigures": 24
+    },
+    "low.png": {
+      "sha256": "3f623021b7d944efa113b1a4eff82708d6769e5030d66cae122add2bd6dcc5f6",
+      "generatedFigures": 20
+    },
+    "runner.png": {
+      "sha256": "0bc4e081af552f6ac021fa4c0969b2586e2642adf80cd46a318fd2fd3c65be4b",
+      "generatedFigures": 24
+    },
+    "turnaround.png": {
+      "sha256": "5d7fe3b4c68d92d77742bfa7337117b1974a60f8a0d07d6ee78adb498976e0cb",
+      "generatedFigures": 8
+    },
+    "walk.png": {
+      "sha256": "26c74bac072d1c2cf103e192735bda3cd3291358235c2057f9dab3465e377923",
+      "generatedFigures": 24
+    }
+  },
+  "profilePaletteColors": {
+    "runtime": 256,
+    "mobile": 256,
+    "desktop": 256,
+    "detail": 256
+  },
+  "sheets": {
+    "turnaround": {
+      "file": "turnaround.webp",
+      "sha256": "5a51ed92be447240d943e117ff55f6fa405352fe7557ad33a6ed9e4b80235a0e",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sourcePoseCount": 8,
+      "inputPlates": [
+        "turnaround"
+      ]
+    },
+    "world-walk": {
+      "file": "world-walk.webp",
+      "sha256": "19a28a30e171b7a0dc04a7322813b5e73dd99f334dff2639d9b26a3f4ec929c8",
+      "cell": 160,
+      "grid": [
+        6,
+        8
+      ],
+      "sourcePoseCount": 48,
+      "inputPlates": [
+        "walk",
+        "back"
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-gait": {
+      "file": "world-gait.webp",
+      "sha256": "5e8468b80b8b803989af3ba5db607c237f06357b74644815b95605f2bb274a85",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "inputPlates": [
+        "gait",
+        "back"
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-air": {
+      "file": "world-air.webp",
+      "sha256": "ca74869f7ea2c5fd6d1ee63c9f470e47091e3fc02dd0c20941dc177c60204769",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "inputPlates": [
+        "air",
+        "back"
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-low-social": {
+      "file": "world-low-social.webp",
+      "sha256": "13166e002cb8e8269c9f104f4afd50819aa3c207c3be7d428e48a12a327aad4a",
+      "cell": 160,
+      "grid": [
+        5,
+        8
+      ],
+      "sourcePoseCount": 40,
+      "inputPlates": [
+        "low",
+        "back"
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-crawl": {
+      "file": "world-crawl.webp",
+      "sha256": "15fa33be22981db272fbce33845037f16da711f8d412f27ae27cfb12fdb8fd61",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "inputPlates": [
+        "crawl",
+        "back"
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "action-keys-v166": {
+      "file": "action-keys-v166.webp",
+      "sha256": "184146df8e40131f6302f6e5da82f630edf7c6d85e819fd2954df110dc4698b8",
+      "cell": 160,
+      "grid": [
+        5,
+        8
+      ],
+      "sourcePoseCount": 40,
+      "inputPlates": [
+        "gait",
+        "air",
+        "low",
+        "back"
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "runner-east": {
+      "file": "runner-east.webp",
+      "sha256": "b4ea60379330743ce7a4b57d016f8782b9e57139c05238ee2ac0c88997b4fb28",
+      "cell": 160,
+      "grid": [
+        6,
+        4
+      ],
+      "sourcePoseCount": 24,
+      "inputPlates": [
+        "runner",
+        "low"
+      ]
+    },
+    "runner-east-sprint": {
+      "file": "runner-east-sprint.webp",
+      "sha256": "9fa57d7bb27d2e1948ccdffcfbbd04e9250dc41e34d3cbfedb274b6aef0be790",
+      "cell": 160,
+      "grid": [
+        6,
+        2
+      ],
+      "sourcePoseCount": 12,
+      "inputPlates": [
+        "runner"
+      ]
+    },
+    "runner-west": {
+      "file": "runner-west.webp",
+      "sha256": "40cdd041237073a0b6a66c139c3d58e4450234a8c41d173b4e4939a270a29efe",
+      "cell": 160,
+      "grid": [
+        29,
+        1
+      ],
+      "sourcePoseCount": 29,
+      "inputPlates": [
+        "runner"
+      ]
+    },
+    "runner-slide": {
+      "file": "runner-slide.webp",
+      "sha256": "3de4a0638f2697fba021ae72715801eb5b3cb1d6265b88f3f90438e561b00608",
+      "cell": 160,
+      "grid": [
+        8,
+        2
+      ],
+      "sourcePoseCount": 16,
+      "inputPlates": [
+        "runner"
+      ]
+    }
+  },
+  "master": {
+    "face-native.webp": "5add5043d01e23c7927b890bcd16a70852b143123d63f63f7d0f3d384bd6ec4d",
+    "turnaround-native.webp": "59753177da56bfd3fbcbc31e45ab6db0c4ba40508f3adcca1a6877370e3b0c75"
+  }
+}
