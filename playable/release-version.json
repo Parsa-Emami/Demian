@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.15.0",
+  "version": "2.15.1",
   "major": 2,
   "minor": 15,
-  "patch": 0,
-  "sourceCommit": "901d87b3b9eb99e5d4fdd6f3cbed61eac702075e",
+  "patch": 1,
+  "sourceCommit": "2b31db0fe598665ceb2da80ba9675e67c46d7981",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -989,9 +989,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.15.1",
+      "sourceCommit": "2b31db0fe598665ceb2da80ba9675e67c46d7981",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-11T02:27:03Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "perf(character): load Negar within the three-second budget"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "1dad8de836f26f95",
+  "releaseId": "47c3f8a7a7632a43",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1000,5 +1014,5 @@
     "hannaneh": "16.8",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-10T19:43:18Z"
+  "buildTimestamp": "2026-12-11T02:27:03Z"
 }

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "1dad8de836f26f95",
+  "release": "47c3f8a7a7632a43",
   "maxPackBytes": 100663296,
-  "coreBytes": 20973994,
+  "coreBytes": 19425604,
   "core": [
     {
       "path": "assets/characters/ainaz/ainaz-atlas-v14-lite.json",
@@ -269,7 +269,7 @@
     {
       "path": "assets/characters/negar/negar-atlas-v16-runtime.json",
       "bytes": 360866,
-      "sha256": "01c7d828e390924f758b0b1b686abaeb8078be2f1682b682b0c83cec0f2b933f"
+      "sha256": "e546a399e5a2cc5a0b0e6937cc7757dea8a53f1f04336dcac509d054bfa0384c"
     },
     {
       "path": "assets/characters/negar/negar-preview-v16.png",
@@ -281,7 +281,7 @@
     },
     {
       "path": "assets/characters/negar/negar-spritesheet-v16-runtime.webp",
-      "bytes": 2984896
+      "bytes": 1436506
     },
     {
       "path": "assets/characters/sadro/sadro-atlas-v14-lite.json",
@@ -496,7 +496,7 @@
     {
       "path": "index.html",
       "bytes": 85121,
-      "sha256": "203842f1e3ba3141115bb4238fb227aa7dc13a719e0abe3b3f65cb95a543c961"
+      "sha256": "e7c97ee6a3e65d78c2a9bcf7dceff72acb63fcfd91e158f3f3b5c0c37da7e549"
     },
     {
       "path": "manifest.webmanifest",
@@ -518,7 +518,7 @@
     {
       "id": "open-world",
       "bytes": 1260791,
-      "totalBytes": 22234785,
+      "totalBytes": 20686395,
       "files": [
         {
           "path": "assets/companions/pishi-v16/atlas.json",
@@ -644,7 +644,7 @@
     {
       "id": "dino-run",
       "bytes": 4822501,
-      "totalBytes": 25796495,
+      "totalBytes": 24248105,
       "files": [
         {
           "path": "assets/characters/darya/dino-run-v16/atlas.json",
@@ -734,7 +734,7 @@
     {
       "id": "after-hours",
       "bytes": 497231,
-      "totalBytes": 21471225,
+      "totalBytes": 19922835,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -790,7 +790,7 @@
     {
       "id": "cafe-rush",
       "bytes": 502862,
-      "totalBytes": 21476856,
+      "totalBytes": 19928466,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -851,7 +851,7 @@
     {
       "id": "cafe-critters",
       "bytes": 314242,
-      "totalBytes": 21288236,
+      "totalBytes": 19739846,
       "files": [
         {
           "path": "assets/companions/pishi-v16/portrait.webp",
@@ -982,7 +982,7 @@
     {
       "id": "coffee-crash",
       "bytes": 185764,
-      "totalBytes": 21159758,
+      "totalBytes": 19611368,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -1028,7 +1028,7 @@
     {
       "id": "cafe-drift",
       "bytes": 22346,
-      "totalBytes": 20996340,
+      "totalBytes": 19447950,
       "files": [
         {
           "path": "build/assets/BaseGame-B3oZRaw3.js",
@@ -1060,7 +1060,7 @@
     {
       "id": "boss-arena",
       "bytes": 1431665,
-      "totalBytes": 22405659,
+      "totalBytes": 20857269,
       "files": [
         {
           "path": "assets/combat/boss-arena/foundry-v1.webp",

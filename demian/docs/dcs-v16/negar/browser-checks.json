@@ -4,8 +4,8 @@
   "candidateRevision": "16.0",
   "browser": "158.0.8127.0",
   "physicalPhoneMeasured": false,
-  "releaseId": "1dad8de836f26f95",
-  "sourceCommit": "901d87b3b9eb99e5d4fdd6f3cbed61eac702075e",
+  "releaseId": "47c3f8a7a7632a43",
+  "sourceCommit": "2b31db0fe598665ceb2da80ba9675e67c46d7981",
   "viewports": [
     {
       "width": 390,
@@ -147,36 +147,36 @@
           "frames": [
             "side_sprint_e_000",
             "side_sprint_e_001",
+            "side_sprint_e_002",
             "side_sprint_e_003",
             "side_sprint_e_004",
             "side_sprint_e_005",
             "side_sprint_e_006",
+            "side_sprint_e_007",
             "side_sprint_e_008",
             "side_sprint_e_009",
             "side_sprint_e_010",
             "side_sprint_e_011",
+            "side_sprint_e_012",
             "side_sprint_e_013",
             "side_sprint_e_014",
+            "side_sprint_e_015",
             "side_sprint_e_016",
+            "side_sprint_e_017",
             "side_sprint_e_018",
             "side_sprint_e_019",
+            "side_sprint_e_020",
             "side_sprint_e_021",
+            "side_sprint_e_022",
             "side_sprint_e_023",
             "side_sprint_e_024",
+            "side_sprint_e_025",
             "side_sprint_e_026",
+            "side_sprint_e_027",
             "side_sprint_e_028",
             "side_sprint_e_029",
-            "side_sprint_e_031",
-            "side_sprint_e_002",
-            "side_sprint_e_007",
-            "side_sprint_e_012",
-            "side_sprint_e_017",
-            "side_sprint_e_022",
-            "side_sprint_e_025",
             "side_sprint_e_030",
-            "side_sprint_e_015",
-            "side_sprint_e_020",
-            "side_sprint_e_027"
+            "side_sprint_e_031"
           ],
           "distinctRegions": 32
         }
@@ -213,6 +213,7 @@
           "side_takeoff_e_003",
           "side_takeoff_e_004",
           "side_jump_e_001",
+          "side_jump_e_002",
           "side_jump_e_005",
           "side_jump_e_006",
           "side_fall_e_000",
@@ -222,7 +223,7 @@
           "side_fall_e_004",
           "side_land_e_000"
         ],
-        "distinctRegions": 14
+        "distinctRegions": 15
       },
       "walkScale": {
         "ratios": {
@@ -273,8 +274,8 @@
         "smoothing": [
           false
         ],
-        "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-        "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+        "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+        "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
         "frames": [
           "world_e_start-00",
           "world_e_start-01",
@@ -304,21 +305,21 @@
           "smoothing": [
             false
           ],
-          "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-          "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+          "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+          "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
           "frames": [
             "world_se_walk-00",
             "world_s_walk-01",
             "world_s_walk-02",
-            "world_sw_walk-02",
             "world_sw_walk-03",
+            "world_sw_walk-04",
             "world_w_walk-04",
             "world_w_walk-05",
             "world_nw_walk-05",
             "world_nw_walk-06",
-            "world_nw_walk-07",
             "world_n_walk-07",
             "world_n_walk-08",
+            "world_ne_walk-08",
             "world_ne_walk-09",
             "world_ne_walk-10"
           ],
@@ -352,8 +353,8 @@
           "smoothing": [
             false
           ],
-          "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-          "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+          "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+          "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
           "frames": [
             "world_n_idle",
             "world_e_walk-00",
@@ -369,14 +370,15 @@
           "smoothing": [
             false
           ],
-          "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-          "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+          "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+          "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
           "frames": [
             "world_n_idle",
             "world_e_walk-00",
-            "world_e_walk-01"
+            "world_e_walk-01",
+            "world_e_walk-02"
           ],
-          "distinctRegions": 3
+          "distinctRegions": 4
         }
       },
       "crawlDirections": [
@@ -396,8 +398,8 @@
         "smoothing": [
           false
         ],
-        "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-        "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+        "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+        "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
         "frames": [
           "world_e_crawl-04",
           "world_se_crawl-04",
@@ -417,16 +419,16 @@
         "smoothing": [
           false
         ],
-        "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-        "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+        "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+        "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
         "frames": [
-          "world_ne_slide-00",
-          "world_ne_slide-01",
-          "world_ne_slide-02",
-          "world_ne_slide-03",
-          "world_ne_slide-04",
-          "world_ne_slide-05",
-          "world_ne_slide-06"
+          "world_e_slide-00",
+          "world_e_slide-01",
+          "world_e_slide-02",
+          "world_e_slide-03",
+          "world_e_slide-04",
+          "world_e_slide-05",
+          "world_e_slide-06"
         ],
         "distinctRegions": 7
       },
@@ -438,14 +440,14 @@
           "smoothing": [
             false
           ],
-          "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-          "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+          "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+          "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
           "frames": [
-            "world_sw_dodge-00",
-            "world_sw_dodge-01",
-            "world_sw_dodge-02",
-            "world_sw_dodge-03",
-            "world_sw_dodge-04"
+            "world_w_dodge-00",
+            "world_w_dodge-01",
+            "world_w_dodge-02",
+            "world_w_dodge-03",
+            "world_w_dodge-04"
           ],
           "distinctRegions": 5
         },
@@ -456,14 +458,14 @@
           "smoothing": [
             false
           ],
-          "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-          "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+          "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+          "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
           "frames": [
-            "world_sw_wave-00",
-            "world_sw_wave-01",
-            "world_sw_wave-02",
-            "world_sw_wave-03",
-            "world_sw_wave-04"
+            "world_w_wave-00",
+            "world_w_wave-01",
+            "world_w_wave-02",
+            "world_w_wave-03",
+            "world_w_wave-04"
           ],
           "distinctRegions": 5
         },
@@ -474,8 +476,8 @@
           "smoothing": [
             false
           ],
-          "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-          "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+          "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+          "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
           "frames": [
             "world_s_smile_bloom-00",
             "world_s_smile_bloom-01",
@@ -493,8 +495,8 @@
         "smoothing": [
           false
         ],
-        "revision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
-        "textureRevision": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+        "revision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
+        "textureRevision": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
         "frames": [
           "world_e_takeoff-00",
           "world_e_takeoff-01",
@@ -503,7 +505,10 @@
           "world_e_takeoff-04",
           "world_e_jump-00",
           "world_e_jump-01",
+          "world_e_jump-03",
+          "world_e_jump-04",
           "world_e_jump-05",
+          "world_e_jump-06",
           "world_e_fall-00",
           "world_e_fall-01",
           "world_e_fall-02",
@@ -513,10 +518,11 @@
           "world_e_land-01",
           "world_e_land-02",
           "world_e_land-03",
+          "world_e_land-04",
           "world_e_land-05",
           "world_e_land-06"
         ],
-        "distinctRegions": 19
+        "distinctRegions": 23
       },
       "offlineRunner": {
         "slug": "negar",
@@ -660,6 +666,7 @@
             "side_run_w_003",
             "side_run_w_004",
             "side_run_w_005",
+            "side_run_w_006",
             "side_run_w_007",
             "side_run_w_008",
             "side_run_w_009",
@@ -668,6 +675,7 @@
             "side_run_w_012",
             "side_run_w_013",
             "side_run_w_014",
+            "side_run_w_015",
             "side_run_w_016",
             "side_run_w_017",
             "side_run_w_018",
@@ -684,9 +692,7 @@
             "side_run_w_029",
             "side_run_w_030",
             "side_run_w_031",
-            "side_run_w_000",
-            "side_run_w_006",
-            "side_run_w_015"
+            "side_run_w_000"
           ],
           "distinctRegions": 32
         },
@@ -700,20 +706,6 @@
           "revision": "3f235d153237f51b67dcb09e0716fd8082a01afa80a29b39f9512821ba2dc3b6",
           "textureRevision": "3f235d153237f51b67dcb09e0716fd8082a01afa80a29b39f9512821ba2dc3b6",
           "frames": [
-            "side_sprint_e_000",
-            "side_sprint_e_001",
-            "side_sprint_e_003",
-            "side_sprint_e_004",
-            "side_sprint_e_005",
-            "side_sprint_e_006",
-            "side_sprint_e_008",
-            "side_sprint_e_009",
-            "side_sprint_e_010",
-            "side_sprint_e_011",
-            "side_sprint_e_012",
-            "side_sprint_e_013",
-            "side_sprint_e_014",
-            "side_sprint_e_015",
             "side_sprint_e_016",
             "side_sprint_e_017",
             "side_sprint_e_018",
@@ -730,8 +722,22 @@
             "side_sprint_e_029",
             "side_sprint_e_030",
             "side_sprint_e_031",
+            "side_sprint_e_000",
+            "side_sprint_e_001",
             "side_sprint_e_002",
-            "side_sprint_e_007"
+            "side_sprint_e_003",
+            "side_sprint_e_004",
+            "side_sprint_e_005",
+            "side_sprint_e_006",
+            "side_sprint_e_007",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_010",
+            "side_sprint_e_011",
+            "side_sprint_e_012",
+            "side_sprint_e_013",
+            "side_sprint_e_014",
+            "side_sprint_e_015"
           ],
           "distinctRegions": 32
         }
@@ -771,7 +777,6 @@
           "side_jump_e_003",
           "side_jump_e_004",
           "side_jump_e_005",
-          "side_jump_e_006",
           "side_fall_e_000",
           "side_fall_e_001",
           "side_fall_e_002",
@@ -779,7 +784,7 @@
           "side_fall_e_004",
           "side_land_e_000"
         ],
-        "distinctRegions": 16
+        "distinctRegions": 15
       },
       "walkScale": {
         "ratios": {
@@ -865,20 +870,21 @@
           "textureRevision": "cc1dd98ba4b79a80d6b1259628292e37f0ad572ce63640add52ae4ff458a8d97",
           "frames": [
             "world_s_walk-00",
-            "world_sw_walk-00",
             "world_sw_walk-01",
-            "world_s_walk-01",
-            "world_w_walk-01",
-            "world_w_walk-02",
-            "world_nw_walk-02",
-            "world_nw_walk-03",
-            "world_n_walk-03",
-            "world_n_walk-04",
-            "world_ne_walk-04",
-            "world_ne_walk-05",
-            "world_n_walk-05"
+            "world_sw_walk-02",
+            "world_w_walk-03",
+            "world_w_walk-04",
+            "world_nw_walk-05",
+            "world_nw_walk-06",
+            "world_n_walk-06",
+            "world_n_walk-07",
+            "world_n_walk-08",
+            "world_e_walk-08",
+            "world_ne_walk-08",
+            "world_ne_walk-09",
+            "world_ne_walk-10"
           ],
-          "distinctRegions": 13
+          "distinctRegions": 14
         },
         "dino-run": {
           "slug": "negar",
@@ -913,7 +919,7 @@
           "frames": [
             "world_n_idle",
             "world_e_walk-00",
-            "world_e_walk-02"
+            "world_e_walk-01"
           ],
           "distinctRegions": 3
         },
@@ -961,11 +967,10 @@
           "world_sw_crawl-04",
           "world_w_crawl-04",
           "world_nw_crawl-04",
-          "world_nw_crawl-idle-00",
           "world_n_crawl-04",
           "world_ne_crawl-04"
         ],
-        "distinctRegions": 9
+        "distinctRegions": 8
       },
       "worldSlideDraw": {
         "slug": "negar",
@@ -1059,18 +1064,24 @@
           "world_ne_takeoff-03",
           "world_ne_takeoff-04",
           "world_ne_jump-00",
+          "world_ne_jump-02",
           "world_ne_jump-04",
           "world_ne_jump-05",
+          "world_ne_jump-06",
           "world_ne_fall-00",
           "world_ne_fall-01",
           "world_ne_fall-02",
           "world_ne_fall-03",
           "world_ne_fall-04",
           "world_ne_land-00",
+          "world_ne_land-01",
           "world_ne_land-02",
-          "world_ne_land-05"
+          "world_ne_land-03",
+          "world_ne_land-04",
+          "world_ne_land-05",
+          "world_ne_land-06"
         ],
-        "distinctRegions": 16
+        "distinctRegions": 22
       },
       "renderedPortraits": {
         "cafe-critters": {
