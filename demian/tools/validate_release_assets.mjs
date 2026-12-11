@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
-import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
@@ -77,7 +77,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     for (const row of registry.characters) {
         const slug = row.slug;
         const version = characterPackVersion(slug, daryaPreview, practiceRoster);
-        const rootPath = 'assets/characters/' + slug + '/';
+        const rootPath = characterAssetDirectory(slug, practiceRoster);
         check(rootPath + slug + '-preview-v' + version + '.png');
         const manifestPath = 'assets/characters/' + row.manifest;
         check(manifestPath);
@@ -118,7 +118,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                         && data.meta.artRevision === row.art_revision;
                     if (sealed && (webp || practiceRoster.some(candidate => candidate.slug === slug))) {
                         const exported = join(release, rootPath + declared);
-                        const original = src && join(src, 'characters', slug, declared);
+                        const original = src && join(src, rootPath.slice('assets/'.length), declared);
                         const digest = path => existsSync(path)
                             && createHash('sha256').update(readFileSync(path)).digest('hex');
                         if (!/^[a-f0-9]{64}$/.test(data.meta.imageRevision ?? '')
@@ -166,7 +166,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
 
-    for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview))) {
+    for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster))) {
         check('assets/' + path);
         const file = join(assetsRoot, path);
         if (existsSync(file) && createHash('sha256').update(readFileSync(file)).digest('hex') !== expected) {

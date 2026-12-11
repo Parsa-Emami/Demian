@@ -54,9 +54,14 @@ const RETAINED_NEGAR_ASSETS = Object.freeze(Object.fromEntries(
         .map(([path, digest]) => [path.slice('playable/assets/'.length), digest])
 ));
 
-export function retainedCharacterAssets(daryaPreview = false) {
+function retainedZohrePracticeAssets(practiceRoster) {
+    return practiceCharactersFor(practiceRoster).some(({ slug }) => slug === 'zohre')
+        ? zohreV14Inventory.practiceCompatibilityV16 : {};
+}
+
+export function retainedCharacterAssets(daryaPreview = false, practiceRoster = false) {
     const shared = daryaPreview ? PREVIEW_RETAINED_ASSETS : RETAINED_CHARACTER_ASSETS;
-    return { ...shared, ...RETAINED_NEGAR_ASSETS };
+    return { ...shared, ...RETAINED_NEGAR_ASSETS, ...retainedZohrePracticeAssets(practiceRoster) };
 }
 
 export function assetDecision(relativeAssetPath, {
@@ -71,8 +76,11 @@ export function assetDecision(relativeAssetPath, {
     if (segments.some(segment => segment.startsWith('.'))) return { keep: false, reason: 'hidden' };
     if (segments.some(segment => /\.work\.|\.tmp$/i.test(segment))) return { keep: false, reason: 'temporary' };
     if (/^environments\/demian-fbx\/cafe\.glb$/i.test(path)) return { keep: false, reason: 'unused-raw-3d' };
-    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview), path)) {
+    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview, practiceRoster), path)) {
         return { keep: true, reason: 'compatible-character-assets' };
+    }
+    if (path.endsWith('.png') && Object.hasOwn(retainedZohrePracticeAssets(practiceRoster), path.replace(/\.png$/, '.webp'))) {
+        return { keep: false, reason: 'compatible-character-webp-replacement' };
     }
 
     if (segments[0] === 'combat' && !combatPreview) return { keep: false, reason: 'inactive-combat-preview' };
@@ -82,8 +90,9 @@ export function assetDecision(relativeAssetPath, {
     if (segments[0] !== 'characters') return { keep: true, reason: 'other-runtime-asset' };
     if (segments[1] === '_legacy_archive') return { keep: false, reason: 'legacy-archive' };
     if (retired.has(segments[1])) return { keep: false, reason: 'retired-character' };
-    const isCandidate = PRACTICE_CHARACTERS.some(({ slug }) => slug === segments[1]);
-    if (isCandidate && !practiceCharactersFor(practiceRoster).some(({ slug }) => slug === segments[1])) {
+    const candidate = PRACTICE_CHARACTERS.find(({ slug }) => slug === segments[1]);
+    const isCandidate = candidate && (!candidate.packDirectory || candidate.packDirectory === segments[2]);
+    if (isCandidate && !practiceCharactersFor(practiceRoster).some(({ slug }) => slug === candidate.slug)) {
         return { keep: false, reason: 'inactive-character-candidate' };
     }
     if (!isCandidate && !characters.has(segments[1])) return { keep: true, reason: 'shared-character-metadata' };

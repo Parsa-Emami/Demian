@@ -36,7 +36,7 @@ def build_world(sheets, layout):
     else:
         source = {name: with_mirrors(keys) for name, keys in source.items()}
     standing = dict(zip(layout['directions'], sheets['turnaround'], strict=True))
-    actions = rows(sheets, layout, 'action-keys-v166')
+    actions = with_mirrors(rows(sheets, layout, 'action-keys-v166'))
     world = {}
     for direction, neutral in standing.items():
         steps = source['world-walk'][direction]
@@ -250,12 +250,12 @@ def compact_profile_palette(path, colors):
     Image.fromarray(pixels).save(path, lossless=True, exact=True, method=6, quality=100)
 
 
-def write_art(definition, art, layout, contract, references, output):
+def write_art(definition, art, layout, contract, references, output, load_sheets):
     slug, major, revision = (definition[key] for key in ('slug', 'packVersion', 'artRevision'))
     for filename, expected in layout['master'].items():
         if digest(art / filename) != expected:
             raise ValueError(f'Master file changed: {filename}')
-    sheets = {name: sheet(spec, art) for name, spec in layout['sheets'].items()}
+    sheets = load_sheets(art, layout)
     world = build_world(sheets, layout)
     runner = build_runner(sheets, world)
     side = {direction: {**world[direction], **{name: runner[direction][name] for name in ('slide', 'crouch')},
@@ -316,11 +316,18 @@ def write_preview(output, filename, image, target):
     canvas.save(output / filename, optimize=True)
 
 
-def build(definition, output, references):
+def load_registered_sheets(art, layout):
+    return {name: sheet(spec, art) for name, spec in layout['sheets'].items()}
+
+
+def build(definition, output, references, *, layout_path=None, load_sheets=load_registered_sheets):
     slug, major, revision = (definition[key] for key in ('slug', 'packVersion', 'artRevision'))
-    art = ROOT / 'sources' / slug
-    layout, contract = read(art / 'layout.json'), read(CONTRACT)
-    profiles = write_art(definition, art, layout, contract, references, output)
+    layout_path = layout_path or ROOT / 'sources' / slug / 'layout.json'
+    art = layout_path.parent
+    layout, contract = read(layout_path), read(CONTRACT)
+    profiles = write_art(definition, art, layout, contract, references, output, load_sheets)
+    face_path = layout.get('masterFace', 'face-native.webp')
+    turnaround_path = layout.get('masterTurnaround', 'turnaround-native.webp')
     manifests = output / 'manifests'
     manifests.mkdir(exist_ok=True)
     identity = f'{slug}_identity_contract_v16.json'
@@ -343,28 +350,28 @@ def build(definition, output, references):
     })
     write(manifests / identity, {
         'character_key': slug, 'art_revision': revision, 'identity': layout['identity'],
-        'reference_sha256': layout['referenceSha256'], 'master_face_sha256': layout['master']['face-native.webp'],
-        'turnaround_sha256': layout['master']['turnaround-native.webp'],
-        'provenance': (art / 'layout.json').relative_to(ROOT).as_posix(),
+        'reference_sha256': layout['referenceSha256'], 'master_face_sha256': layout['master'][face_path],
+        'turnaround_sha256': layout['master'][turnaround_path],
+        'provenance': layout_path.relative_to(ROOT).as_posix(),
     })
-    with Image.open(art / 'turnaround-native.webp') as turnaround:
+    with Image.open(art / turnaround_path) as turnaround:
         front = turnaround.convert('RGBA').crop((0, 0, turnaround.width // 4, turnaround.height // 2))
         write_preview(output, f'{slug}-preview-v{major}.png', front, 208)
-    with Image.open(art / 'face-native.webp') as face:
+    with Image.open(art / face_path) as face:
         write_preview(output, f'{slug}-selection-v{major}.png', face.convert('RGBA'), 208)
     return {
         'character': slug, 'status': 'practice-candidate', 'artRevision': revision, 'contract': contract['id'],
         'reference': read(POLICY)['reference'],
         'identity': {key: {'path': (art / name).relative_to(ROOT).as_posix(), 'sha256': digest(art / name)}
-                     for key, name in (('masterFace', 'face-native.webp'), ('turnaround', 'turnaround-native.webp'),
-                                       ('poseProvenance', 'layout.json'))},
+                     for key, name in (('masterFace', face_path), ('turnaround', turnaround_path),
+                                       ('poseProvenance', layout_path.name))},
         'profiles': profiles,
     }
 
 
-def cli(slug):
+def cli(slug, **build_options):
     definition = read(ROOT / 'resources/game' / f'{slug}-practice.json')
-    pack = ROOT / 'public/assets/characters' / slug
+    pack = ROOT / 'public/assets/characters' / slug / definition.get('packDirectory', '')
     seal_path = ROOT / 'docs/character-standards/acceptance' / f'{slug}.json'
     parser = argparse.ArgumentParser()
     parser.add_argument('--verify', action='store_true')
@@ -378,7 +385,7 @@ def cli(slug):
             build_helia_practice(practice)
             build_reference(reference, practice)
         output = scratch / 'verify' if args.verify else pack
-        seal = build(definition, output, reference)
+        seal = build(definition, output, reference, **build_options)
         if args.verify:
             files = [file.relative_to(output) for file in output.rglob('*') if file.is_file()]
             if any(not (pack / file).is_file() or digest(output / file) != digest(pack / file)

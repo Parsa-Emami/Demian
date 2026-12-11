@@ -1,0 +1,94 @@
+{
+  "character_key": "zohre",
+  "display_name": "ZOHRE / زهره",
+  "production_status": "practice_candidate",
+  "pack_version": 16,
+  "art_revision": "16.3-rc1",
+  "animation_contract": "playable-human-animation-v1",
+  "identity_contract": "zohre_identity_contract_v16.json",
+  "activation": {
+    "enabled": false,
+    "scope": "unranked-static-practice"
+  },
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "sprint",
+    "start",
+    "stop",
+    "turn",
+    "takeoff",
+    "jump",
+    "fall",
+    "land",
+    "crouch",
+    "crawl",
+    "crawl-idle",
+    "slide",
+    "wave",
+    "celebrate",
+    "win",
+    "skid",
+    "dash",
+    "breathe",
+    "blink",
+    "ready",
+    "tiptoe",
+    "hop",
+    "hover",
+    "dodge",
+    "salute",
+    "run-start",
+    "sprint-start",
+    "stop-b",
+    "run-stop",
+    "run-stop-b",
+    "sprint-stop",
+    "sprint-stop-b",
+    "walk-to-run",
+    "walk-to-run-b",
+    "walk-to-sprint",
+    "walk-to-sprint-b",
+    "run-to-sprint",
+    "run-to-sprint-b",
+    "land-walk",
+    "land-run",
+    "land-sprint",
+    "hard-landing"
+  ],
+  "runtime": {
+    "identity_manifest": "zohre_identity_contract_v16.json",
+    "asset_manifest": "character_manifest_v4-v16.json",
+    "atlas_targets": {
+      "lite": {
+        "atlas": "../zohre-atlas-v16-lite.json",
+        "image": "../zohre-spritesheet-v16-lite.webp"
+      },
+      "compact": {
+        "atlas": "../zohre-atlas-v16-compact.json",
+        "image": "../zohre-spritesheet-v16-compact.webp"
+      },
+      "runtime": {
+        "atlas": "../zohre-atlas-v16-runtime.json",
+        "image": "../zohre-spritesheet-v16-runtime.webp"
+      },
+      "mobile": {
+        "atlas": "../zohre-atlas-v16-mobile.json",
+        "image": "../zohre-spritesheet-v16-mobile.webp"
+      },
+      "desktop": {
+        "atlas": "../zohre-atlas-v16-desktop.json",
+        "image": "../zohre-spritesheet-v16-desktop.webp"
+      },
+      "detail": {
+        "atlas": "../zohre-atlas-v16-detail.json",
+        "image": "../zohre-spritesheet-v16-detail.webp"
+      }
+    },
+    "runner": {
+      "atlas": "../dino-run-v16/atlas.json",
+      "image": "../dino-run-v16/sprites.webp"
+    }
+  }
+}

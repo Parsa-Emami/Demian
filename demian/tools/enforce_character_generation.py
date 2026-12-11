@@ -132,8 +132,8 @@ def check_owner_activation(root, seal_path, record, policy):
     return True
 
 
-def validate(root, slug, row, policy, contract):
-    pack = root / 'public/assets/characters' / slug
+def validate(root, slug, row, policy, contract, pack_directory=''):
+    pack = root / 'public/assets/characters' / slug / pack_directory
     manifests = pack / 'manifests'
     manifest_path = manifests / 'character_manifest_v4-v16.json'
     if row:
@@ -217,12 +217,19 @@ def main():
         legacy_practice = (slug in policy.get('practiceCandidates', ()) and row is not None
                            and slug in previous and signature(row) == signature(previous[slug])
                            and signature(row) == policy['legacyRegistry'].get(slug))
+        pack_directory = ''
         if legacy_practice:
-            changed_legacy = [path for path in paths if path.startswith(f'{ASSETS}{slug}/')
-                              and not re.search(r'(?:[-_]v16(?:[-.]|$)|/dino-run-v16/)', path)]
+            definition = read_json(ROOT / 'resources/game' / f'{slug}-practice.json')
+            pack_directory = definition.get('packDirectory', '')
+            if pack_directory not in ('', 'practice-v16'):
+                raise ValueError(f'{slug}: invalid Practice pack directory')
+            prefix = f'{ASSETS}{slug}/'
+            changed_legacy = [path for path in paths if path.startswith(prefix)
+                              and not (path.startswith(prefix + pack_directory + '/') if pack_directory
+                                       else re.search(r'(?:[-_]v16(?:[-.]|$)|/dino-run-v16/)', path))]
             if changed_legacy:
                 raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
-        validate(ROOT, slug, None if legacy_practice else row, policy, contract)
+        validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory)
     print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
 
 
