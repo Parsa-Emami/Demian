@@ -156,7 +156,16 @@ def main():
     installed_directories = {path.name for path in (ROOT.parent / ASSETS).iterdir() if path.is_dir()}
     targets = affected(current, previous, paths, policy, installed_directories)
     for slug in sorted(targets):
-        validate(ROOT, slug, current.get(slug), policy, contract)
+        row = current.get(slug)
+        legacy_practice = (slug in policy.get('practiceCandidates', ()) and row is not None
+                           and slug in previous and signature(row) == signature(previous[slug])
+                           and signature(row) == policy['legacyRegistry'].get(slug))
+        if legacy_practice:
+            changed_legacy = [path for path in paths if path.startswith(f'{ASSETS}{slug}/')
+                              and not re.search(r'(?:[-_]v16(?:[-.]|$)|/dino-run-v16/)', path)]
+            if changed_legacy:
+                raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
+        validate(ROOT, slug, None if legacy_practice else row, policy, contract)
     print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
 
 

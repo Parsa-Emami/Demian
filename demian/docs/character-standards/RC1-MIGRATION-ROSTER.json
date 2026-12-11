@@ -130,7 +130,13 @@
       "installedPack": 14,
       "status": "legacy-installed",
       "identity": "public/assets/characters/negar/manifests/negar_identity_contract.json",
-      "identitySha256": "2d4b74e7e32dec8e64e0e35d7ee4ce329990579576a23e4a40bf3e2f664f60f6"
+      "identitySha256": "2d4b74e7e32dec8e64e0e35d7ee4ce329990579576a23e4a40bf3e2f664f60f6",
+      "practiceCandidate": {
+        "revision": "16.0",
+        "status": "practice-structural-pass",
+        "reviewSeal": "docs/character-standards/acceptance/negar.json",
+        "reviewSealSha256": "1f30bdf000be8c7530e8b90200e99a6136f1a4032975c3f3484d4b0f1af0ef36"
+      }
     },
     {
       "slug": "dandelox",

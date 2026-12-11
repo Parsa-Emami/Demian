@@ -1,0 +1,15 @@
+{
+  "character_key": "negar",
+  "art_revision": "16.0",
+  "identity": [
+    "dark brown chin-length bob and dark brown eyes",
+    "cream floral headscarf with pink prints and lilac shadows",
+    "lemon-yellow collared overshirt and matching top",
+    "gold chain and black left-wrist watch",
+    "relaxed charcoal trousers and cream-toed black sneakers"
+  ],
+  "reference_sha256": "59186363c1c22855527633ec630df5c4dc6894353d3adc0eb88724459b433d2a",
+  "master_face_sha256": "3e21b42d19d580ba39e837fc41c2de69e9f63f2cbdad27347aa3aa25fbb95a9a",
+  "turnaround_sha256": "845c4b988c344c09009820491af286693165636cfdbe5a1d8d07dcc8ece23c79",
+  "provenance": "sources/negar/layout.json"
+}

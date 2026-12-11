@@ -1,0 +1,49 @@
+{
+  "browser": "158.0.8127.0",
+  "serviceWorker": "blocked for same-origin version-switch test",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "status": "passed",
+  "states": [
+    {
+      "phase": "legacy",
+      "slug": "negar",
+      "variant": "lite",
+      "revision": null,
+      "pixels": 64,
+      "selection": "negar",
+      "saveData": true,
+      "launchToPlayingMs": 506
+    },
+    {
+      "phase": "upgrade",
+      "slug": "negar",
+      "variant": "runtime",
+      "revision": "16.0",
+      "pixels": 88,
+      "selection": "negar",
+      "saveData": true,
+      "launchToPlayingMs": 713
+    },
+    {
+      "phase": "rollback",
+      "slug": "negar",
+      "variant": "lite",
+      "revision": null,
+      "pixels": 64,
+      "selection": "negar",
+      "saveData": true,
+      "launchToPlayingMs": 401
+    }
+  ],
+  "legacy": {
+    "sourceCommit": "0cd7754e975920c1aadf66d3607e41ddacca9079",
+    "releaseId": "a70ab685484a4fbc"
+  },
+  "practice": {
+    "sourceCommit": "901d87b3b9eb99e5d4fdd6f3cbed61eac702075e",
+    "releaseId": "3e8729bbb7588aa7"
+  }
+}
