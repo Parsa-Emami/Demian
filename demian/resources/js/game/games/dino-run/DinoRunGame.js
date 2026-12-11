@@ -443,6 +443,7 @@ export default class DinoRunGame extends BaseGame {
             subtitle: replayValid ? collisionGuide(model) : 'این بازپخش با نتیجهٔ شبیه‌سازی سازگار نیست.',
             score: replayValid ? model.score : undefined,
             won: false,
+            guidedPractice: this.run?.mode === 'practice' && !ultimate && !this.playback,
             ranking: ultimate ? { status: 'practice' }
                 : this.context.services?.leaderboards?.finish(this.run, model, this.replay, this.avatar.slug),
             replay: ultimate && !this.playback ? this.replay?.payload() : null,

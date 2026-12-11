@@ -1,7 +1,7 @@
 import { formatGameRecord, recordHeading } from '../../leaderboard/GameRecord.js';
 import { gameOutcomeHint } from '../../design/GameExperience.js';
 import { rankingResultUX } from '../../ui/GameFailureUX.js';
-import BaseScreen from './BaseScreen';
+import BaseScreen from './BaseScreen.js';
 
 const resultValue = (value, digits) => typeof value === 'number'
     ? Number.isFinite(value) ? digits.format(value) : '—'
@@ -18,6 +18,10 @@ export default class ResultsScreen extends BaseScreen {
         this.scoreLabel = this.element.querySelector('[data-results-score-label]');
         this.stats = this.element.querySelector('[data-results-stats]');
         this.replayButton = this.element.querySelector('[data-results-replay]');
+        this.guidedPracticeButton = this.element.querySelector('[data-results-guided-practice]');
+        this.practiceActions = this.element.querySelector('[data-results-practice-actions]');
+        this.resultActions = this.element.querySelector('[data-results-actions]');
+        this.restartButton = this.resultActions?.querySelector('[data-shell-action="restart"]');
         this.returnToWorld = this.element.querySelector('[data-results-return-to-world]');
         this.payload = null;
         this.ranking = this.element.querySelector('[data-results-ranking]');
@@ -69,6 +73,13 @@ export default class ResultsScreen extends BaseScreen {
             ? formatGameRecord(payload.gameId, record) : resultValue(payload.score, resultDigits);
         this.renderStats(payload.stats ?? {});
         if (this.returnToWorld) this.returnToWorld.hidden = payload.returnToWorld !== true;
+        const guidedPractice = payload.gameId === 'dino-run' && payload.guidedPractice === true;
+        if (this.guidedPracticeButton) this.guidedPracticeButton.hidden = !guidedPractice;
+        if (this.practiceActions && this.resultActions && this.restartButton) {
+            const actions = guidedPractice ? this.practiceActions : this.resultActions;
+            actions.prepend(this.restartButton);
+            this.practiceActions.hidden = !guidedPractice;
+        }
         if (this.replayButton) {
             this.replayButton.hidden = !payload.replay;
         }

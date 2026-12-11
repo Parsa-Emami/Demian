@@ -282,6 +282,21 @@ export default class GameShell {
             case 'restart':
                 await this.app.restartGame().catch(() => undefined);
                 break;
+            case 'guided-practice': {
+                const result = this.resultsScreen?.payload;
+                if (button.hidden || button.disabled || !this.resultsScreen.active
+                    || this.app.sessionState !== 'results' || this.app.activeGameId !== 'dino-run'
+                    || this.app.activeGame?.run?.mode !== 'practice'
+                    || result?.gameId !== 'dino-run' || result.guidedPractice !== true) break;
+                button.disabled = true;
+                try {
+                    const game = await this.app.launchGame('dino-run', { mode: 'practice' }).catch(() => null);
+                    game?.showLesson('jump');
+                } finally {
+                    button.disabled = false;
+                }
+                break;
+            }
             case 'replay': {
                 const result = this.resultsScreen?.payload;
                 if (result?.replay && result?.gameId) {

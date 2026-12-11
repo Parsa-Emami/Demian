@@ -98,6 +98,7 @@ async function checkUltimate(page, context, mobile) {
     assert.deepEqual(await terminal(), original);
     assert.equal(await result.locator('[data-results-title]').textContent(), 'بازپخش تمام شد');
     assert.equal(await result.locator('[data-results-replay]').isVisible(), false);
+    assert.equal(await result.locator('[data-results-guided-practice]').isVisible(), false);
     await result.locator('[data-shell-action="restart"]').click();
     await wait(page, () => {
         const game = window.demianGameApplication.activeGame;
@@ -279,8 +280,57 @@ try {
                     path: resolve(output, 'dino-run-390-results.png'), animations: 'disabled',
                 });
             }
-            await page.locator('[data-screen="results"] [data-shell-action="restart"]').click();
+            const result = page.locator('[data-screen="results"]');
+            const drill = result.locator('[data-results-guided-practice]');
+            const retry = result.locator('[data-shell-action="restart"]');
+            assert.equal(await retry.isVisible(), true);
+            assert.equal(await drill.isVisible(), true);
+            assert.equal(await drill.textContent(), 'تمرین پیشنهادی · پرش و اسلاید');
+            const bounds = await drill.boundingBox();
+            const retryBounds = await retry.boundingBox();
+            for (const box of [bounds, retryBounds]) {
+                assert.ok(box && box.width >= 44 && box.height >= 44
+                    && box.x >= -1 && box.x + box.width <= width + 2
+                    && box.y >= -1 && box.y + box.height <= height + 2, 'Practice actions must fit without scrolling');
+            }
+            assert.ok(Math.abs(bounds.y - retryBounds.y) < 2, 'Practice and retry must share a row');
+            if (mobile) await drill.tap();
+            else { await drill.focus(); await page.keyboard.press('Enter'); }
+            await wait(page, () => {
+                const app = window.demianGameApplication;
+                const game = app.activeGame;
+                return app.sessionState === 'playing' && game.run.mode === 'practice'
+                    && game.lessonStep === 'jump' && !game.lessonPanel.hidden;
+            }, 35000);
+            assert.equal(await result.isVisible(), false);
+            assert.equal(await page.locator('[data-lesson-start]').evaluate(node => document.activeElement === node), true);
+            await page.locator('[data-lesson-start]').click();
+            await wait(page, () => {
+                const game = window.demianGameApplication.activeGame;
+                return game.lessonActive && game.model.lesson === 'jump' && game.model.tick > 0;
+            }, 10000);
+            await wait(page, () => {
+                const game = window.demianGameApplication.activeGame;
+                return game.lessonStep === 'jump' && !game.lessonActive && !game.lessonPanel.hidden;
+            }, 10000);
+            assert.equal(await result.isVisible(), false);
+            assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.replay.ticks), 0);
+            await page.locator('[data-lesson-exit]').click();
+            await wait(page, () => window.demianGameApplication.activeGame.model.status === 'ready'
+                && !window.demianGameApplication.activeGame.lessonStep && !window.demianGameApplication.activeGame.starting, 35000);
+            await page.evaluate(playerX => {
+                const game = window.demianGameApplication.activeGame;
+                if (game.run.mode !== 'practice') throw Error('QA collision only permitted in practice');
+                game.model.status = 'running';
+                game.model.spawnIn = Infinity;
+                game.model.obstacles = [{ id: 9999, type: 'cactus', response: 'jump', appearance: 'coffee-crate',
+                    x: playerX + 8, previousX: playerX + 8, y: 0, w: 32, h: 38, scored: false }];
+            }, RUNNER_CONFIG.playerX);
+            await result.waitFor({ state: 'visible', timeout: 10000 });
+            assert.equal(await drill.isVisible(), true);
+            await retry.click();
             await wait(page, () => window.demianGameApplication?.activeGame?.model?.status === 'ready', 35000);
+            assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.lessonStep), null);
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.model.score), 0);
             const ultimate = await checkUltimate(page, context, mobile);
             await page.evaluate(() => window.demianGameApplication.showMenu());
@@ -292,7 +342,7 @@ try {
                 controls: mobile ? 'touch + keyboard' : 'keyboard',
                 runMode: initial.mode, serverSubmitted: false,
                 score: final.score, replayTicks: final.replayTicks, trackWidth: initial.trackWidth,
-                pauseFrozen: true, restartReset: true, inputContext: initial.inputContext, ultimate,
+                pauseFrozen: true, restartReset: true, guidedPracticeFromLoss: true, inputContext: initial.inputContext, ultimate,
             });
         } finally {
             await context.close();
