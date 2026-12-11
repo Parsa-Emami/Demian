@@ -1,0 +1,13 @@
+{
+  "character_key": "rez",
+  "art_revision": "16.0",
+  "identity": [
+    "dark brown curls with warm highlights, dark eyes, short moustache and beard",
+    "silver hoop earrings, charcoal crewneck sweatshirt with small ivory arcade mark on the back",
+    "taupe cargo trousers and cream canvas sneakers"
+  ],
+  "reference_sha256": "2b04fafb29ce7ea34c87a94a3fe3e91841a25ff3d4c1d2e1c851f5452cbbd5f5",
+  "master_face_sha256": "5add5043d01e23c7927b890bcd16a70852b143123d63f63f7d0f3d384bd6ec4d",
+  "turnaround_sha256": "59753177da56bfd3fbcbc31e45ab6db0c4ba40508f3adcca1a6877370e3b0c75",
+  "provenance": "sources/rez/layout.json"
+}

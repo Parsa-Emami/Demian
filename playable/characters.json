@@ -256,6 +256,21 @@
       }
     },
     {
+      "id": "builtin-rez",
+      "name": "REZ / رز",
+      "slug": "rez",
+      "is_builtin": true,
+      "is_active": false,
+      "sprite_url": "assets/characters/rez/rez-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/rez/rez-atlas-v16-mobile.json",
+      "settings": {
+        "scale": 1,
+        "walk_speed": 3.55,
+        "run_speed": 6.9,
+        "jump_force": 6.8
+      }
+    },
+    {
       "id": "builtin-mobina",
       "name": "MOBINA / مبینا",
       "slug": "mobina",
