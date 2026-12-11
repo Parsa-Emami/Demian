@@ -1,0 +1,1081 @@
+{
+  "character": "rez",
+  "packVersion": 16,
+  "candidateRevision": "16.0",
+  "browser": "158.0.8127.0",
+  "physicalPhoneMeasured": false,
+  "releaseId": "b7cf61e64c7d796f",
+  "sourceCommit": "302f9e5de44acc08e3c00206de42a5152299be2f",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "native-touch-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "runner",
+        "version": 16,
+        "actualRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "expectedRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 32,
+          "fps": 40,
+          "cycleCount": 1
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 46,
+          "cycleCount": 1
+        }
+      },
+      "runnerDraws": {
+        "e": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_run_e_001",
+            "side_run_e_002",
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_005",
+            "side_run_e_006",
+            "side_run_e_007",
+            "side_run_e_008",
+            "side_run_e_009",
+            "side_run_e_010",
+            "side_run_e_011",
+            "side_run_e_012",
+            "side_run_e_013",
+            "side_run_e_014",
+            "side_run_e_015",
+            "side_run_e_016",
+            "side_run_e_017",
+            "side_run_e_018",
+            "side_run_e_019",
+            "side_run_e_020",
+            "side_run_e_021",
+            "side_run_e_022",
+            "side_run_e_023",
+            "side_run_e_024",
+            "side_run_e_025",
+            "side_run_e_026",
+            "side_run_e_027",
+            "side_run_e_028",
+            "side_run_e_029",
+            "side_run_e_030",
+            "side_run_e_031",
+            "side_run_e_000"
+          ],
+          "distinctRegions": 32
+        },
+        "w": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
+            "side_run_w_004",
+            "side_run_w_005",
+            "side_run_w_006",
+            "side_run_w_007",
+            "side_run_w_008",
+            "side_run_w_009",
+            "side_run_w_010",
+            "side_run_w_011",
+            "side_run_w_012",
+            "side_run_w_013",
+            "side_run_w_014",
+            "side_run_w_015",
+            "side_run_w_016",
+            "side_run_w_017",
+            "side_run_w_018",
+            "side_run_w_019",
+            "side_run_w_020",
+            "side_run_w_021",
+            "side_run_w_022",
+            "side_run_w_023",
+            "side_run_w_024",
+            "side_run_w_025",
+            "side_run_w_026",
+            "side_run_w_027",
+            "side_run_w_028",
+            "side_run_w_029",
+            "side_run_w_030",
+            "side_run_w_031",
+            "side_run_w_000"
+          ],
+          "distinctRegions": 32
+        },
+        "sprint": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_sprint_e_000",
+            "side_sprint_e_001",
+            "side_sprint_e_002",
+            "side_sprint_e_003",
+            "side_sprint_e_004",
+            "side_sprint_e_005",
+            "side_sprint_e_006",
+            "side_sprint_e_007",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_010",
+            "side_sprint_e_011",
+            "side_sprint_e_012",
+            "side_sprint_e_013",
+            "side_sprint_e_014",
+            "side_sprint_e_015",
+            "side_sprint_e_016",
+            "side_sprint_e_017",
+            "side_sprint_e_018",
+            "side_sprint_e_019",
+            "side_sprint_e_020",
+            "side_sprint_e_021",
+            "side_sprint_e_022",
+            "side_sprint_e_023",
+            "side_sprint_e_024",
+            "side_sprint_e_025",
+            "side_sprint_e_026",
+            "side_sprint_e_027",
+            "side_sprint_e_028",
+            "side_sprint_e_029",
+            "side_sprint_e_030",
+            "side_sprint_e_031"
+          ],
+          "distinctRegions": 32
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9970238095238095,
+          "walk": 0.9970238095238095,
+          "run": 1.011904761904762,
+          "sprint": 0.9747023809523812
+        },
+        "jumpRecoveryRatio": 1.011904761904762,
+        "runHandoffRatio": 1.011904761904762,
+        "airborneRatio": 0.7738095238095238,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "runner",
+        "pixelRatio": 0.014880952380952384
+      },
+      "runnerAirDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "frames": [
+          "side_takeoff_e_000",
+          "side_takeoff_e_001",
+          "side_takeoff_e_002",
+          "side_takeoff_e_003",
+          "side_takeoff_e_004",
+          "side_jump_e_001",
+          "side_jump_e_002",
+          "side_jump_e_005",
+          "side_jump_e_006",
+          "side_fall_e_000",
+          "side_fall_e_001",
+          "side_fall_e_002",
+          "side_fall_e_003",
+          "side_fall_e_004",
+          "side_land_e_000"
+        ],
+        "distinctRegions": 15
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 1.0064935064935066,
+          "walk": 1.0064935064935066,
+          "run": 0.9496753246753248,
+          "sprint": 0.8685064935064934
+        },
+        "jumpRecoveryRatio": 1.0064935064935066,
+        "runHandoffRatio": 1.0064935064935066,
+        "airborneRatio": 0.7467532467532467,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.8961038961038965,
+        "bodyScale": 1,
+        "variant": "runtime",
+        "pixelRatio": 0.016233766233766236
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 1.0064935064935066,
+          "walk": 1.0064935064935066,
+          "run": 0.9496753246753248,
+          "sprint": 0.8685064935064934
+        },
+        "jumpRecoveryRatio": 1.0064935064935066,
+        "runHandoffRatio": 1.0064935064935066,
+        "airborneRatio": 0.7467532467532467,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.165584415584416,
+        "bodyScale": 1,
+        "variant": "runtime",
+        "pixelRatio": 0.016233766233766236
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "worldMotionContinuity": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "frames": [
+          "world_e_start-00",
+          "world_e_start-01",
+          "world_e_start-02",
+          "world_e_start-03",
+          "world_e_start-04",
+          "world_e_walk-00",
+          "world_e_stop-00"
+        ],
+        "distinctRegions": 6
+      },
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "frames": [
+            "world_se_walk-00",
+            "world_se_walk-01",
+            "world_s_walk-01",
+            "world_s_walk-02",
+            "world_s_walk-03",
+            "world_sw_walk-03",
+            "world_sw_walk-04",
+            "world_s_walk-05",
+            "world_w_walk-05",
+            "world_w_walk-06",
+            "world_nw_walk-06",
+            "world_nw_walk-07",
+            "world_nw_walk-08",
+            "world_n_walk-08",
+            "world_n_walk-09",
+            "world_ne_walk-10",
+            "world_ne_walk-11"
+          ],
+          "distinctRegions": 17
+        },
+        "dino-run": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_slide_e_003",
+            "side_slide_e_004",
+            "side_slide_e_005",
+            "side_slide_e_006",
+            "side_slide_e_007",
+            "side_slide_e_000",
+            "side_slide_e_001",
+            "side_slide_e_002"
+          ],
+          "distinctRegions": 8
+        },
+        "after-hours": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-00",
+            "world_e_walk-01",
+            "world_e_walk-02"
+          ],
+          "distinctRegions": 4
+        },
+        "cafe-rush": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-00",
+            "world_e_walk-01",
+            "world_e_walk-02"
+          ],
+          "distinctRegions": 4
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "frames": [
+          "world_e_crawl-04",
+          "world_se_crawl-04",
+          "world_s_crawl-04",
+          "world_sw_crawl-04",
+          "world_w_crawl-04",
+          "world_w_crawl-idle-00",
+          "world_nw_crawl-04",
+          "world_n_crawl-04",
+          "world_ne_crawl-04"
+        ],
+        "distinctRegions": 9
+      },
+      "worldSlideDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "frames": [
+          "world_e_slide-00",
+          "world_e_slide-01",
+          "world_e_slide-02",
+          "world_e_slide-03",
+          "world_e_slide-04",
+          "world_e_slide-05",
+          "world_e_slide-06"
+        ],
+        "distinctRegions": 7
+      },
+      "worldActionDraws": {
+        "dodge": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "frames": [
+            "world_w_dodge-00",
+            "world_w_dodge-01",
+            "world_w_dodge-02",
+            "world_w_dodge-03",
+            "world_w_dodge-04"
+          ],
+          "distinctRegions": 5
+        },
+        "wave": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+          "frames": [
+            "world_w_wave-00",
+            "world_w_wave-01",
+            "world_w_wave-02",
+            "world_w_wave-03",
+            "world_w_wave-04"
+          ],
+          "distinctRegions": 5
+        }
+      },
+      "worldAirDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "textureRevision": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+        "frames": [
+          "world_e_takeoff-00",
+          "world_e_takeoff-01",
+          "world_e_takeoff-02",
+          "world_e_takeoff-03",
+          "world_e_takeoff-04",
+          "world_e_jump-00",
+          "world_e_jump-01",
+          "world_e_jump-05",
+          "world_e_fall-00",
+          "world_e_fall-01",
+          "world_e_fall-02",
+          "world_e_fall-03",
+          "world_e_fall-04",
+          "world_e_land-00",
+          "world_e_land-01",
+          "world_e_land-02",
+          "world_e_land-03",
+          "world_e_land-04",
+          "world_e_land-05",
+          "world_e_land-06"
+        ],
+        "distinctRegions": 20
+      },
+      "offlineRunner": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "frames": [
+          "side_idle_e_000",
+          "side_idle_e_001",
+          "side_run_e_000"
+        ],
+        "distinctRegions": 3
+      },
+      "offlineWorld": {
+        "slug": "rez",
+        "variant": "runtime",
+        "pixels": 88
+      },
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/rez/rez-preview-v16.png",
+          "name": "رز"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/rez/rez-preview-v16.png",
+          "name": "رز"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/rez/rez-preview-v16.png",
+          "name": "رز"
+        }
+      },
+      "nativeForwardFacing": "e",
+      "runnerSlideTransitions": [
+        "slide-enter",
+        "slide",
+        "slide-exit"
+      ],
+      "errors": [],
+      "failures": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "keyboard-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "runner",
+        "version": 16,
+        "actualRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "expectedRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 32,
+          "fps": 40,
+          "cycleCount": 1
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 46,
+          "cycleCount": 1
+        }
+      },
+      "runnerDraws": {
+        "e": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_run_e_002",
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_005",
+            "side_run_e_006",
+            "side_run_e_007",
+            "side_run_e_008",
+            "side_run_e_009",
+            "side_run_e_010",
+            "side_run_e_011",
+            "side_run_e_012",
+            "side_run_e_013",
+            "side_run_e_014",
+            "side_run_e_015",
+            "side_run_e_016",
+            "side_run_e_017",
+            "side_run_e_018",
+            "side_run_e_019",
+            "side_run_e_020",
+            "side_run_e_021",
+            "side_run_e_022",
+            "side_run_e_023",
+            "side_run_e_024",
+            "side_run_e_025",
+            "side_run_e_026",
+            "side_run_e_027",
+            "side_run_e_028",
+            "side_run_e_029",
+            "side_run_e_030",
+            "side_run_e_031",
+            "side_run_e_000",
+            "side_run_e_001"
+          ],
+          "distinctRegions": 32
+        },
+        "w": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_run_w_004",
+            "side_run_w_005",
+            "side_run_w_006",
+            "side_run_w_007",
+            "side_run_w_008",
+            "side_run_w_009",
+            "side_run_w_010",
+            "side_run_w_011",
+            "side_run_w_012",
+            "side_run_w_013",
+            "side_run_w_014",
+            "side_run_w_015",
+            "side_run_w_016",
+            "side_run_w_017",
+            "side_run_w_018",
+            "side_run_w_019",
+            "side_run_w_020",
+            "side_run_w_021",
+            "side_run_w_022",
+            "side_run_w_023",
+            "side_run_w_024",
+            "side_run_w_025",
+            "side_run_w_026",
+            "side_run_w_027",
+            "side_run_w_028",
+            "side_run_w_029",
+            "side_run_w_030",
+            "side_run_w_031",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
+            "side_run_w_000"
+          ],
+          "distinctRegions": 32
+        },
+        "sprint": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_sprint_e_016",
+            "side_sprint_e_017",
+            "side_sprint_e_018",
+            "side_sprint_e_019",
+            "side_sprint_e_020",
+            "side_sprint_e_021",
+            "side_sprint_e_022",
+            "side_sprint_e_023",
+            "side_sprint_e_024",
+            "side_sprint_e_025",
+            "side_sprint_e_026",
+            "side_sprint_e_027",
+            "side_sprint_e_028",
+            "side_sprint_e_029",
+            "side_sprint_e_030",
+            "side_sprint_e_002",
+            "side_sprint_e_003",
+            "side_sprint_e_005",
+            "side_sprint_e_007",
+            "side_sprint_e_008",
+            "side_sprint_e_010",
+            "side_sprint_e_012",
+            "side_sprint_e_013",
+            "side_sprint_e_015",
+            "side_sprint_e_000",
+            "side_sprint_e_001",
+            "side_sprint_e_006",
+            "side_sprint_e_009",
+            "side_sprint_e_031",
+            "side_sprint_e_004",
+            "side_sprint_e_011",
+            "side_sprint_e_014"
+          ],
+          "distinctRegions": 32
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9970238095238095,
+          "walk": 0.9970238095238095,
+          "run": 1.011904761904762,
+          "sprint": 0.9747023809523812
+        },
+        "jumpRecoveryRatio": 1.011904761904762,
+        "runHandoffRatio": 1.011904761904762,
+        "airborneRatio": 0.7738095238095238,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "runner",
+        "pixelRatio": 0.014880952380952384
+      },
+      "runnerAirDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+        "frames": [
+          "side_takeoff_e_000",
+          "side_takeoff_e_001",
+          "side_takeoff_e_002",
+          "side_takeoff_e_003",
+          "side_takeoff_e_004",
+          "side_jump_e_000",
+          "side_jump_e_001",
+          "side_jump_e_003",
+          "side_jump_e_004",
+          "side_jump_e_005",
+          "side_jump_e_006",
+          "side_fall_e_000",
+          "side_fall_e_001",
+          "side_fall_e_002",
+          "side_fall_e_003",
+          "side_fall_e_004",
+          "side_fall_e_005",
+          "side_land_e_000",
+          "side_land_e_001",
+          "side_land_e_002"
+        ],
+        "distinctRegions": 20
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 0.9933035714285715,
+          "walk": 1.0044642857142858,
+          "run": 0.9486607142857143,
+          "sprint": 0.8649553571428572
+        },
+        "jumpRecoveryRatio": 1.0044642857142858,
+        "runHandoffRatio": 1.0044642857142858,
+        "airborneRatio": 0.7477678571428572,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.850446428571429,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011160714285714286
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 0.9933035714285715,
+          "walk": 1.0044642857142858,
+          "run": 0.9486607142857143,
+          "sprint": 0.8649553571428572
+        },
+        "jumpRecoveryRatio": 1.0044642857142858,
+        "runHandoffRatio": 1.0044642857142858,
+        "airborneRatio": 0.7477678571428572,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.1389508928571432,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011160714285714286
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "worldMotionContinuity": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "frames": [
+          "world_e_start-00",
+          "world_e_start-01",
+          "world_e_start-02",
+          "world_e_start-03",
+          "world_e_start-04",
+          "world_e_walk-00",
+          "world_e_stop-00"
+        ],
+        "distinctRegions": 6
+      },
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "frames": [
+            "world_s_walk-00",
+            "world_s_walk-01",
+            "world_sw_walk-01",
+            "world_sw_walk-02",
+            "world_sw_walk-03",
+            "world_w_walk-03",
+            "world_w_walk-04",
+            "world_nw_walk-05",
+            "world_nw_walk-06",
+            "world_n_walk-06",
+            "world_n_walk-07",
+            "world_e_walk-07",
+            "world_ne_walk-08",
+            "world_ne_walk-09"
+          ],
+          "distinctRegions": 14
+        },
+        "dino-run": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "textureRevision": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+          "frames": [
+            "side_slide_e_003",
+            "side_slide_e_004",
+            "side_slide_e_005",
+            "side_slide_e_006",
+            "side_slide_e_007",
+            "side_slide_e_000",
+            "side_slide_e_001",
+            "side_slide_e_002"
+          ],
+          "distinctRegions": 8
+        },
+        "after-hours": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-00",
+            "world_e_walk-01",
+            "world_e_walk-02"
+          ],
+          "distinctRegions": 4
+        },
+        "cafe-rush": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "frames": [
+            "world_n_idle",
+            "world_e_walk-00",
+            "world_e_walk-01",
+            "world_e_walk-02"
+          ],
+          "distinctRegions": 4
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "frames": [
+          "world_e_crawl-04",
+          "world_e_crawl-idle-00",
+          "world_se_crawl-04",
+          "world_s_crawl-04",
+          "world_sw_crawl-04",
+          "world_w_crawl-04",
+          "world_nw_crawl-04",
+          "world_n_crawl-04",
+          "world_ne_crawl-04"
+        ],
+        "distinctRegions": 9
+      },
+      "worldSlideDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "frames": [
+          "world_ne_slide-00",
+          "world_ne_slide-01",
+          "world_ne_slide-02",
+          "world_ne_slide-03",
+          "world_ne_slide-04",
+          "world_ne_slide-05",
+          "world_ne_slide-06"
+        ],
+        "distinctRegions": 7
+      },
+      "worldActionDraws": {
+        "dodge": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "frames": [
+            "world_sw_dodge-00",
+            "world_sw_dodge-01",
+            "world_sw_dodge-02",
+            "world_sw_dodge-03",
+            "world_sw_dodge-04"
+          ],
+          "distinctRegions": 5
+        },
+        "wave": {
+          "slug": "rez",
+          "version": 16,
+          "artRevision": "16.0",
+          "smoothing": [
+            false
+          ],
+          "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+          "frames": [
+            "world_sw_wave-00",
+            "world_sw_wave-01",
+            "world_sw_wave-02",
+            "world_sw_wave-03",
+            "world_sw_wave-04"
+          ],
+          "distinctRegions": 5
+        }
+      },
+      "worldAirDraw": {
+        "slug": "rez",
+        "version": 16,
+        "artRevision": "16.0",
+        "smoothing": [
+          false
+        ],
+        "revision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "textureRevision": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+        "frames": [
+          "world_ne_takeoff-00",
+          "world_ne_takeoff-01",
+          "world_ne_takeoff-02",
+          "world_ne_takeoff-03",
+          "world_ne_takeoff-04",
+          "world_ne_jump-00",
+          "world_ne_jump-04",
+          "world_ne_jump-05",
+          "world_ne_jump-06",
+          "world_ne_fall-00",
+          "world_ne_fall-01",
+          "world_ne_fall-02",
+          "world_ne_fall-03",
+          "world_ne_fall-04",
+          "world_ne_land-00",
+          "world_ne_land-01",
+          "world_ne_land-02",
+          "world_ne_land-03",
+          "world_ne_land-05",
+          "world_ne_land-06"
+        ],
+        "distinctRegions": 20
+      },
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/characters/rez/rez-preview-v16.png",
+          "name": "رز"
+        },
+        "coffee-crash": {
+          "path": "/assets/characters/rez/rez-preview-v16.png",
+          "name": "رز"
+        },
+        "cafe-drift": {
+          "path": "/assets/characters/rez/rez-preview-v16.png",
+          "name": "رز"
+        }
+      },
+      "nativeForwardFacing": "e",
+      "runnerSlideTransitions": [
+        "slide-enter",
+        "slide",
+        "slide-exit"
+      ],
+      "errors": [],
+      "failures": []
+    }
+  ],
+  "status": "passed"
+}

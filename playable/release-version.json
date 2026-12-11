@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.15.2",
+  "version": "2.16.0",
   "major": 2,
-  "minor": 15,
-  "patch": 2,
-  "sourceCommit": "0b0f7ec137326d0c7ffb5a70d3aeae4f61921f54",
+  "minor": 16,
+  "patch": 0,
+  "sourceCommit": "302f9e5de44acc08e3c00206de42a5152299be2f",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1016,27 +1016,44 @@
     },
     {
       "version": "2.15.2",
-      "sourceCommit": "0b0f7ec137326d0c7ffb5a70d3aeae4f61921f54",
+      "sourceCommit": "9650e591f3cc797dac515ef6b740c2a0787934bb",
       "bumpType": "patch",
-      "integratedAt": "2026-12-11T07:09:47Z",
-      "includedPRs": [],
+      "integratedAt": "2026-12-11T07:46:06Z",
+      "includedPRs": [
+        266
+      ],
       "features": [],
       "characterUpdates": [],
       "fixes": [
-        "Activate the approved Negar V16 art in every mode"
+        "Use Negar V16 in Practice, Ranked, and Ultimate (#266)"
       ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.16.0",
+      "sourceCommit": "302f9e5de44acc08e3c00206de42a5152299be2f",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-11T14:54:11Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): add Rez to Demian Practice"
+      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "5701cbe7c972797b",
+  "releaseId": "b7cf61e64c7d796f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6",
     "hannaneh": "16.8",
+    "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-11T07:09:47Z"
+  "buildTimestamp": "2026-12-11T14:54:11Z"
 }

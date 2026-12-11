@@ -58,10 +58,10 @@ export function pishiAssetPath(name, daryaPreview = isDaryaArtPreview()) {
     return 'assets/companions/' + (daryaPreview ? 'pishi-v16' : 'pishi') + '/' + name;
 }
 
-export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice) {
+export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     if (normalizedSlug === 'darya' && daryaPreview === true) return 16;
-    return characterManifestEntry(normalizedSlug, hannanehPractice)?.packVersion
+    return characterManifestEntry(normalizedSlug, practiceRoster)?.packVersion
         ?? CHARACTER_PACK_VERSION_OVERRIDES[normalizedSlug] ?? CHARACTER_PACK_VERSION;
 }
 
@@ -157,10 +157,10 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
     'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
 ]);
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), hannanehPractice) {
-    const contracted = characterManifestEntry(slug, hannanehPractice)?.animationContract === playableHumanAnimation.id;
+export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
+    const contracted = characterManifestEntry(slug, practiceRoster)?.animationContract === playableHumanAnimation.id;
     if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
-    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview, hannanehPractice)}`;
+    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview, practiceRoster)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 
