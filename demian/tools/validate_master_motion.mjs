@@ -9,6 +9,9 @@ const read = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
 const hash = createHash('sha256').update(readFileSync(resolve(root, 'resources/game/character-motion.json'))).digest('hex');
 const published = read('public/assets/characters/master-motion-v1.json');
 assert.equal(published.sourceSha256, hash, 'Recompile the published motion contract');
+assert.equal(published.artRegistrationsSha256, createHash('sha256')
+    .update(readFileSync(resolve(root, 'resources/game/character-art-registrations.json'))).digest('hex'));
+assert.deepEqual(published.characters, MOTION_CHARACTERS);
 assert.equal(published.version, MASTER_MOTION.version);
 const roster = read('public/assets/characters/character-manifest-v4.json');
 for (const entry of MOTION_CHARACTERS) {

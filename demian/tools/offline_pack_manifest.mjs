@@ -7,8 +7,6 @@ import {
     characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
-import { NEGAR_PRACTICE } from '../resources/js/game/characters/manifests/NegarPractice.js';
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
@@ -120,7 +118,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false, hannanehPractice = false, negarPractice = false,
+    release, entry, releaseId, viteManifest = null, daryaPreview = false, hannanehPractice = false,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -164,8 +162,10 @@ export function buildOfflinePackManifest({
     // Keep the installed offline pack at the authored gameplay floor.
     const roster = characterRosterSlugs(hannanehPractice);
     for (const slug of roster) {
-        const version = characterPackVersion(slug, daryaPreview, hannanehPractice, negarPractice);
-        const variant = characterManifestEntry(slug, hannanehPractice, negarPractice).minimumGameplayVariant ?? 'lite';
+        const version = characterPackVersion(slug, daryaPreview, hannanehPractice);
+        const character = characterManifestEntry(slug, hannanehPractice);
+        const variant = character.minimumGameplayVariant ?? 'lite';
+        if (character.selectionPortrait) corePaths.push(character.selectionPortrait, character.assetManifest);
         const base = 'assets/characters/' + slug + '/' + slug;
         corePaths.push(base + '-preview-v' + version + '.png');
         corePaths.push(base + '-atlas-v' + version + '-' + variant + '.json');
@@ -180,8 +180,6 @@ export function buildOfflinePackManifest({
         corePaths.push(hasWebp ? webp : png);
     }
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
-    if (hannanehPractice) corePaths.push(HANNANEH_PRACTICE.selectionPortrait, HANNANEH_PRACTICE.assetManifest);
-    if (negarPractice) corePaths.push(NEGAR_PRACTICE.selectionPortrait, NEGAR_PRACTICE.assetManifest);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
     const smallTiles = [];
@@ -197,7 +195,7 @@ export function buildOfflinePackManifest({
         'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
-            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, hannanehPractice, negarPractice) ?? {})),
+            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, hannanehPractice) ?? {})),
         ],
         'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],

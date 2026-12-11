@@ -1,7 +1,6 @@
 import { MOTION_CHARACTERS } from '../motion/MasterMotionLibrary.js';
 import playableHumanAnimation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
 import { HANNANEH_PRACTICE, isHannanehPractice } from './HannanehPractice.js';
-import { NEGAR_PRACTICE, isNegarPractice } from './NegarPractice.js';
 /**
  * Character Core V4 — manifest-driven roster registry.
  *
@@ -43,6 +42,9 @@ const EMBEDDED_ROSTER_SNAPSHOT = Object.freeze({
         productionStatus: 'gold_standard_production', isDefaultActive: entry.defaultActive,
         packVersion: entry.packVersion, motionFamily: entry.family,
         ...(entry.assetManifest ? { assetManifest: entry.assetManifest } : {}),
+        ...(entry.spriteFormat ? { spriteFormat: entry.spriteFormat } : {}),
+        ...(entry.minimumGameplayVariant ? { minimumGameplayVariant: entry.minimumGameplayVariant } : {}),
+        ...(entry.selectionPortrait ? { selectionPortrait: entry.selectionPortrait } : {}),
         ...(entry.animationContract ? { animationContract: entry.animationContract, artRevision: entry.artRevision } : {}),
         locomotionStyle: entry.accessories.some(item => item.kind === 'wings') ? 'wing-assisted' : 'ground-runner',
     }))),
@@ -93,10 +95,9 @@ export const DEFAULT_ACTIVE_SLUG = EMBEDDED_ROSTER_SNAPSHOT.characters.find((c) 
     ?? PRODUCTION_CHARACTER_SLUGS[0]
     ?? 'darya';
 
-export function characterManifestEntry(slug, hannanehPractice = isHannanehPractice(), negarPractice = isNegarPractice()) {
+export function characterManifestEntry(slug, hannanehPractice = isHannanehPractice()) {
     const normalized = String(slug ?? '').trim().toLowerCase();
     if (normalized === HANNANEH_PRACTICE.slug && hannanehPractice) return HANNANEH_PRACTICE;
-    if (normalized === NEGAR_PRACTICE.slug && negarPractice) return NEGAR_PRACTICE;
     const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
     if (normalized === 'helia' && isHeliaFinalPreview()) {
         return { ...entry, animationContract: playableHumanAnimation.id, artRevision: HELIA_FINAL_PREVIEW };
@@ -136,7 +137,7 @@ export async function loadRosterManifest(baseUrl = globalThis.document?.baseURI)
         if (!Array.isArray(json?.characters)) throw new Error('Character manifest is missing "characters".');
         return { ...json, characters: json.characters.filter(entry => ALL_MANIFEST_SLUGS.includes(entry?.slug)) };
     } catch {
-        if (!isHannanehPractice() && !isNegarPractice()) return EMBEDDED_ROSTER_SNAPSHOT;
+        if (!isHannanehPractice()) return EMBEDDED_ROSTER_SNAPSHOT;
         return { ...EMBEDDED_ROSTER_SNAPSHOT, characters: ALL_MANIFEST_SLUGS.map(slug => characterManifestEntry(slug)) };
     } finally {
         globalThis.clearTimeout(timeout);

@@ -9,7 +9,7 @@ import {
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 import { HANNANEH_PRACTICE } from '../resources/js/game/characters/manifests/HannanehPractice.js';
-import { NEGAR_PRACTICE } from '../resources/js/game/characters/manifests/NegarPractice.js';
+import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 
 const characters = new Set(BUILTIN_CHARACTER_SLUGS);
 const retired = new Set(RETIRED_CHARACTER_SLUGS);
@@ -54,13 +54,13 @@ const RETAINED_NEGAR_ASSETS = Object.freeze(Object.fromEntries(
         .map(([path, digest]) => [path.slice('playable/assets/'.length), digest])
 ));
 
-export function retainedCharacterAssets(daryaPreview = false, negarPractice = false) {
+export function retainedCharacterAssets(daryaPreview = false) {
     const shared = daryaPreview ? PREVIEW_RETAINED_ASSETS : RETAINED_CHARACTER_ASSETS;
-    return negarPractice ? { ...shared, ...RETAINED_NEGAR_ASSETS } : shared;
+    return { ...shared, ...RETAINED_NEGAR_ASSETS };
 }
 
 export function assetDecision(relativeAssetPath, {
-    directory = false, retained = false, combatPreview = false, daryaPreview = false, hannanehPractice = false, negarPractice = false,
+    directory = false, retained = false, combatPreview = false, daryaPreview = false, hannanehPractice = false,
 } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
@@ -71,7 +71,7 @@ export function assetDecision(relativeAssetPath, {
     if (segments.some(segment => segment.startsWith('.'))) return { keep: false, reason: 'hidden' };
     if (segments.some(segment => /\.work\.|\.tmp$/i.test(segment))) return { keep: false, reason: 'temporary' };
     if (/^environments\/demian-fbx\/cafe\.glb$/i.test(path)) return { keep: false, reason: 'unused-raw-3d' };
-    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview, negarPractice), path)) {
+    if (retained && Object.hasOwn(retainedCharacterAssets(daryaPreview), path)) {
         return { keep: true, reason: 'compatible-character-assets' };
     }
 
@@ -88,11 +88,9 @@ export function assetDecision(relativeAssetPath, {
     if (segments.length >= 3 && /^source-v\d+$/i.test(segments[2])) {
         return { keep: false, reason: 'character-source-art' };
     }
-    const isNegar = segments[1] === NEGAR_PRACTICE.slug;
-    if (path === NEGAR_PRACTICE.selectionPortrait.slice('assets/'.length) && !negarPractice) {
-        return { keep: false, reason: 'inactive-character-candidate' };
-    }
-    const version = characterPackVersion(segments[1], daryaPreview, hannanehPractice, negarPractice);
+    const isNegar = segments[1] === 'negar';
+    const usesWebpPack = characterManifestEntry(segments[1], hannanehPractice)?.spriteFormat === 'webp';
+    const version = characterPackVersion(segments[1], daryaPreview, hannanehPractice);
     const runner = /^dino-run-v(\d+)$/.exec(segments[2] ?? '');
     if (runner && Number(runner[1]) !== version) {
         return { keep: false, reason: 'inactive-runner-pack' };
@@ -120,13 +118,13 @@ export function assetDecision(relativeAssetPath, {
     if (pack && pack[1] === segments[1]) {
         if ((pack[2] === 'spritesheet' && !['png', 'webp'].includes(pack[5])) ||
             (pack[2] === 'atlas' && pack[5] !== 'json')) return { keep: false, reason: 'invalid-pack-extension' };
-        if (pack[5] === 'webp' && !isHannaneh && !(isNegar && negarPractice) && !['lite', 'runtime', 'detail'].includes(pack[4])) {
+        if (pack[5] === 'webp' && !usesWebpPack && !['lite', 'runtime', 'detail'].includes(pack[4])) {
             return { keep: false, reason: 'unsupported-webp-variant' };
         }
         if (Number(pack[3]) !== version) {
             return { keep: false, reason: 'historical-pack' };
         }
-        if (!variantSet.has(pack[4]) && !(isNegar && negarPractice && pack[4] === 'desktop')) return { keep: false, reason: 'unused-pack-variant' };
+        if (!variantSet.has(pack[4]) && !(isNegar && pack[4] === 'desktop')) return { keep: false, reason: 'unused-pack-variant' };
         return { keep: true, reason: 'runtime-pack' };
     }
     const preview = previewPattern.exec(filename);

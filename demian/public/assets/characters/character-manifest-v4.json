@@ -248,12 +248,15 @@
       "display_name": "NEGAR / نگار",
       "production_status": "gold_standard_production",
       "is_default_active": false,
-      "pack_version": 14,
+      "pack_version": 16,
+      "sprite_format": "webp",
       "locomotion_style": "ground-runner",
-      "manifest": "negar/manifests/character_manifest_v4.json",
+      "manifest": "negar/manifests/character_manifest_v4-v16.json",
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
-      "motion_accessories": []
+      "motion_accessories": [],
+      "animation_contract": "playable-human-animation-v1",
+      "art_revision": "16.0"
     },
     {
       "slug": "dandelox",

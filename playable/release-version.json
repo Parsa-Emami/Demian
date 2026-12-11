@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.15.1",
+  "version": "2.15.2",
   "major": 2,
   "minor": 15,
-  "patch": 1,
-  "sourceCommit": "70f79dc4ae9722ca74213fe4333effa54b0d8bac",
+  "patch": 2,
+  "sourceCommit": "0b0f7ec137326d0c7ffb5a70d3aeae4f61921f54",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -1000,20 +1000,36 @@
     },
     {
       "version": "2.15.1",
-      "sourceCommit": "70f79dc4ae9722ca74213fe4333effa54b0d8bac",
+      "sourceCommit": "5faf4b5f1eaae06573678451586b01936c1f2710",
       "bumpType": "patch",
-      "integratedAt": "2026-12-11T06:15:33Z",
+      "integratedAt": "2026-12-11T06:45:41Z",
+      "includedPRs": [
+        265
+      ],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "Keep Negar's watch on her left wrist (#265)"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.15.2",
+      "sourceCommit": "0b0f7ec137326d0c7ffb5a70d3aeae4f61921f54",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-11T07:09:47Z",
       "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "Fix Negar watch handedness across animation keys"
+      "characterUpdates": [],
+      "fixes": [
+        "Activate the approved Negar V16 art in every mode"
       ],
-      "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "3e4ad8ffe98c2a78",
+  "releaseId": "5701cbe7c972797b",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1022,5 +1038,5 @@
     "hannaneh": "16.8",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-11T06:15:33Z"
+  "buildTimestamp": "2026-12-11T07:09:47Z"
 }

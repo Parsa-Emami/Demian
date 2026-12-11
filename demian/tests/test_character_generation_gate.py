@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from enforce_character_generation import affected, signature, check_acceptance, checked_path
+from enforce_character_generation import (
+    ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
+)
 
 class CharacterGenerationGateTest(unittest.TestCase):
     def setUp(self):
@@ -42,6 +44,20 @@ class CharacterGenerationGateTest(unittest.TestCase):
                     'profiles':{},'gates':{'androidPhysical':row}}
             with self.assertRaisesRegex(ValueError, 'physical device'):
                 check_acceptance(Path(tmp),record,self.policy,{})
+
+    def test_owner_activation_is_pinned_to_negar_and_the_existing_seal(self):
+        policy = read_json(POLICY_PATH)
+        path = ROOT / policy['acceptanceDirectory'] / 'negar.json'
+        seal = read_json(path)
+        self.assertTrue(check_owner_activation(ROOT, path, seal, policy))
+        self.assertFalse(check_owner_activation(ROOT, path, {**seal, 'character': 'hannaneh'}, policy))
+        with self.assertRaisesRegex(ValueError, 'exact reviewed pack'):
+            check_owner_activation(ROOT, path, {**seal, 'artRevision': '16.1'}, policy)
+        with tempfile.TemporaryDirectory() as tmp:
+            changed_path = Path(tmp) / 'negar.json'
+            changed_path.write_bytes(path.read_bytes() + b'\n')
+            with self.assertRaisesRegex(ValueError, 'exact reviewed pack'):
+                check_owner_activation(ROOT, changed_path, seal, policy)
 
 
 class SceneEvidenceTest(unittest.TestCase):

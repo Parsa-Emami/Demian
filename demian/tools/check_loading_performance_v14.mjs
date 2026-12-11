@@ -5,15 +5,15 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { NEGAR_PRACTICE, NEGAR_PRACTICE_META } from '../resources/js/game/characters/manifests/NegarPractice.js';
+import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { CAFE_BOUNDS } from '../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 const root = resolve(import.meta.dirname, '../..');
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/docs/release-v14-negar'));
 const screenshotDir = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-negar-v14-loading'));
 const playable = resolve(process.env.DEMIAN_BROWSER_RELEASE_DIR ?? resolve(root, 'playable'));
-const practice = (await readFile(resolve(playable, 'index.html'), 'utf8')).includes(NEGAR_PRACTICE_META);
-const initialVariant = practice ? NEGAR_PRACTICE.minimumGameplayVariant : 'lite';
-const runtimeImage = new RegExp(String.raw`negar-spritesheet-v${practice ? NEGAR_PRACTICE.packVersion : 14}-runtime\.(?:png|webp)$`);
+const negar = characterManifestEntry('negar');
+const initialVariant = negar.minimumGameplayVariant;
+const runtimeImage = new RegExp(String.raw`negar-spritesheet-v${negar.packVersion}-runtime\.webp$`);
 const modulePath = process.env.DEMIAN_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
@@ -79,7 +79,7 @@ try {
                 decodedCacheBytes: [...game.context.services.characterVisuals.packCache.values()].reduce((sum, pack) =>
                     sum + pack.image.naturalWidth * pack.image.naturalHeight * 4, 0) };
         });
-        const expectedVariant = practice && scenario === 'failed-runtime-image' ? 'mobile' : initialVariant;
+        const expectedVariant = scenario === 'failed-runtime-image' ? 'mobile' : initialVariant;
         assert.equal(state.variant, expectedVariant);
         assert.equal(state.ability, 'smile-bloom');
         assert.deepEqual(state.bounds, CAFE_BOUNDS, 'scene geometry must match the café layout');

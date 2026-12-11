@@ -2,17 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import CharacterVisualService from '../../resources/js/game/characters/runtime/CharacterVisualService.js';
 
-test('concurrent character requests share one decode; a failed runtime pack falls back as a matching lite pair', async () => {
+test('concurrent character requests share one decode; a failed runtime pack falls back as a matching mobile pair for Negar', async () => {
     const service = new CharacterVisualService({ storage: null });
     const requests = [];
     service.loadPair = async (slug, variant) => {
         requests.push([slug, variant]);
-        if (variant === 'runtime') throw new Error('missing runtime PNG');
+        if (variant === 'runtime') throw new Error('missing runtime WebP');
         return { slug, variant, image: { width: 1024, height: 832 }, atlas: { meta: { variant } } };
     };
     const [first, second] = await Promise.all([service.loadPack('negar'), service.loadPack('negar')]);
-    assert.equal(first, second); assert.equal(first.variant, 'lite');
-    assert.deepEqual(requests, [['negar', 'runtime'], ['negar', 'lite']]);
+    assert.equal(first, second); assert.equal(first.variant, 'mobile');
+    assert.deepEqual(requests, [['negar', 'runtime'], ['negar', 'mobile']]);
     assert.equal(await service.loadPack('negar'), first);
     assert.equal(requests.length, 2, 'unavailable runtime packs are not requested repeatedly during hydration');
     assert.equal(service.packPromises.size, 0);

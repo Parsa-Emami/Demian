@@ -11,7 +11,9 @@ assert.equal(new Set(MOTION_CHARACTERS.map(entry => entry.slug)).size, MOTION_CH
 assert(MOTION_CHARACTERS.every(entry => motionFamily(entry.family)));
 const source = readFileSync(resolve(root, 'resources/game/character-motion.json'));
 const hash = createHash('sha256').update(source).digest('hex');
-write('public/assets/characters/master-motion-v1.json', { ...MASTER_MOTION, sourceSha256: hash });
+const registrations = readFileSync(resolve(root, 'resources/game/character-art-registrations.json'));
+const artRegistrationsSha256 = createHash('sha256').update(registrations).digest('hex');
+write('public/assets/characters/master-motion-v1.json', { ...MASTER_MOTION, sourceSha256: hash, artRegistrationsSha256 });
 const rosterPath = 'public/assets/characters/character-manifest-v4.json';
 const roster = JSON.parse(readFileSync(resolve(root, rosterPath), 'utf8'));
 assert.deepEqual(roster.characters.map(entry => entry.slug), MOTION_CHARACTERS.map(entry => entry.slug));
@@ -22,6 +24,8 @@ for (const definition of MOTION_CHARACTERS) {
     entry.pack_version = definition.packVersion;
     entry.motion_family = definition.family;
     entry.motion_accessories = definition.accessories;
+    if (definition.assetManifest) entry.manifest = definition.assetManifest.slice('assets/characters/'.length);
+    if (definition.spriteFormat) entry.sprite_format = definition.spriteFormat;
     if (definition.animationContract !== undefined) {
         assert.equal(definition.animationContract, playableHumanAnimation.id);
         assert.match(definition.artRevision, /^[0-9]+(?:\.[0-9]+)*(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$/);

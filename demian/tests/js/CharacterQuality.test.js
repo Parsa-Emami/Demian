@@ -11,6 +11,8 @@ import StaticSceneCache from '../../resources/js/game/rendering2d/StaticSceneCac
 import { spriteDrawMetrics } from '../../resources/js/game/rendering2d/PixelActorRenderer.js';
 import spriteMotion from '../../resources/game/character-animation-standard-v2.json' with { type: 'json' };
 
+import rc1 from '../../resources/game/playable-human-animation-v1.json' with { type: 'json' };
+
 const root = new URL('../../public/assets/characters/', import.meta.url);
 const readAtlas = (slug, variant) => JSON.parse(readFileSync(new URL(`${slug}/${slug}-atlas-v${characterPackVersion(slug)}-${variant}.json`, root)));
 
@@ -18,10 +20,19 @@ test('detail packs retain every locomotion pose with bounded memory and exact im
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const detail = readAtlas(slug, 'detail'), source = readAtlas(slug, 'desktop');
         const pack = spriteMotion.packs[characterPackVersion(slug)];
-        assert.equal(detail.meta.frameSize.w, pack.detailFrameSizeByCharacter?.[slug] ?? pack.detailFrameSize ?? 128);
+        const contracted = detail.meta.animationContract === rc1.id;
+        assert.equal(detail.meta.frameSize.w, contracted ? rc1.geometry.profileCells.detail
+            : pack.detailFrameSizeByCharacter?.[slug] ?? pack.detailFrameSize ?? 128);
         assert.ok(detail.meta.decodedBytes <= 34 * 1024 ** 2);
         assert.ok(Math.max(detail.meta.size.w, detail.meta.size.h) <= 4096);
-        assert.deepEqual(detail.animations, source.animations);
+        if (contracted) {
+            for (const [clip, animation] of Object.entries(detail.animations)) {
+                assert.equal(animation.fps, source.animations[clip].fps);
+                for (const [direction, frames] of Object.entries(animation.framesByDirection)) {
+                    assert.equal(frames.length, source.animations[clip].framesByDirection[direction].length);
+                }
+            }
+        } else assert.deepEqual(detail.animations, source.animations);
         for (const state of ['walk', 'run', 'takeoff', 'jump', 'fall']) {
             const frames = detail.animations[state].frames;
             const physical = new Set(frames.map(name => `${detail.frames[name].x}:${detail.frames[name].y}`));

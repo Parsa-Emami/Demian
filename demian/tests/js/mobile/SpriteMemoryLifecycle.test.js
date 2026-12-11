@@ -85,7 +85,7 @@ test('single-flight still shares a decode and LRU evicts without breaking existi
     };
     const [first, same] = await Promise.all([service.loadPack('negar'), service.loadPack('negar')]);
     assert.equal(first, same);
-    assert.deepEqual(requests, ['negar:lite']);
+    assert.deepEqual(requests, ['negar:runtime']);
     await service.loadPack('darya', 'lite');
     await service.loadPack('setayesh', 'lite');
     assert.equal(service.packCache.size, 2);
@@ -94,7 +94,7 @@ test('single-flight still shares a decode and LRU evicts without breaking existi
     assert.equal(service.memorySnapshot().evictions, 1);
     const reloaded = await service.loadPack('negar', 'lite');
     assert.notEqual(reloaded, first, 'evicted pack is decoded only when needed again');
-    assert.deepEqual(requests, ['negar:lite', 'darya:lite', 'setayesh:lite', 'negar:lite']);
+    assert.deepEqual(requests, ['negar:runtime', 'darya:lite', 'setayesh:lite', 'negar:runtime']);
     service.dispose();
     assert.equal(service.packCache.size, 0);
 });

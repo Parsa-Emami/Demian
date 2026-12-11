@@ -19,12 +19,12 @@ test('canonical packs resolve the active version for every Demian roster member'
     });
 
     assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'yalda', 'mori']);
-    const versions = { arsal: 15, darya: 15, uzudi: 15, helia: 16, zohre: 16 };
+    const versions = { arsal: 15, darya: 15, uzudi: 15, helia: 16, zohre: 16, negar: 16 };
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const version = versions[slug] ?? 14;
         assert.equal(characterPackVersion(slug), version);
         const pair = builtinCharacterAssetPair(slug, 'mobile', 'https://example.test/game/');
-        assert.ok(pair.spriteUrl.endsWith(`${slug}-spritesheet-v${version}-mobile.png`));
+        assert.ok(pair.spriteUrl.endsWith(`${slug}-spritesheet-v${version}-mobile.${slug === 'negar' ? 'webp' : 'png'}`));
         assert.ok(pair.atlasUrl.endsWith(`${slug}-atlas-v${version}-mobile.json`));
     }
 });

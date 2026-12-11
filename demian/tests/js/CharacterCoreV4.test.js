@@ -163,7 +163,7 @@ test('TextureAtlasLoader resolves shipped runtime and lite variants for every bu
 
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         for (const variant of ['runtime', 'lite']) {
-            const image = `${slug}-spritesheet-v${characterPackVersion(slug)}-${variant}.png`;
+            const image = `${slug}-spritesheet-v${characterPackVersion(slug)}-${variant}.${slug === 'negar' ? 'webp' : 'png'}`;
             const atlas = await loader.loadAtlasVariant(slug, variant);
             assert.equal(atlas?.meta?.image, image, `${slug}/${variant} atlas`);
             assert.equal(

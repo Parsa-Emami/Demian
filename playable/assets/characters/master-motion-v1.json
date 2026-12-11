@@ -299,11 +299,17 @@
       "slug": "negar",
       "displayName": "NEGAR / نگار",
       "family": "female-base-v1",
-      "packVersion": 14,
+      "packVersion": 16,
       "defaultActive": false,
       "skin": "negar",
       "accessories": [],
-      "identityContract": "assets/characters/negar/manifests/negar_identity_contract.json"
+      "identityContract": "assets/characters/negar/manifests/negar_identity_contract_v16.json",
+      "artRevision": "16.0",
+      "animationContract": "playable-human-animation-v1",
+      "spriteFormat": "webp",
+      "minimumGameplayVariant": "runtime",
+      "assetManifest": "assets/characters/negar/manifests/character_manifest_v4-v16.json",
+      "selectionPortrait": "assets/characters/negar/negar-selection-v16.png"
     },
     {
       "slug": "dandelox",
@@ -376,5 +382,6 @@
       "identityContract": "assets/characters/mori/manifests/mori_identity_contract.json"
     }
   ],
-  "sourceSha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04"
+  "sourceSha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04",
+  "artRegistrationsSha256": "fc152a3c5c952d2b7cb03e8b978441186cad296fded9b4218ef1833deb951215"
 }

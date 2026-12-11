@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
-import roster from '../../resources/game/character-motion.json' with { type: 'json' };
+import { MOTION_CHARACTERS } from '../../resources/js/game/characters/motion/MasterMotionLibrary.js';
+import rc1 from '../../resources/game/playable-human-animation-v1.json' with { type: 'json' };
 import standard from '../../resources/game/character-animation-standard-v2.json' with { type: 'json' };
 
 function atlasFor({ slug, packVersion }, variant) {
@@ -29,13 +30,14 @@ test('Helia uses the shared motion contract in every current quality and with th
 });
 
 test('authored crawl and older crawl and dodge fallbacks work across shipped packs', () => {
-    for (const character of roster.characters) {
+    for (const character of MOTION_CHARACTERS) {
         const atlas = atlasFor(character, 'mobile');
         for (const sideView of [false, true]) {
             const animator = new FrameAnimator(atlas, { sideView });
             assert.equal(animator.has('crawl'), true, character.slug);
             const authoredCrawl = Boolean(atlas.animations.crawl);
-            const crawlCount = standard.packs[character.packVersion]?.clipsByCharacter?.[character.slug]?.crawl?.frames ?? 4;
+            const crawlCount = atlas.meta.animationContract === rc1.id ? rc1.world.minimumDistinctFrames.crawl
+                : standard.packs[character.packVersion]?.clipsByCharacter?.[character.slug]?.crawl?.frames ?? 4;
             assert.equal(animator.play('crawl'), authoredCrawl ? 'crawl' : 'crouch', character.slug);
             for (const direction of standard.directions) {
                 animator.setDirection(direction);
@@ -54,7 +56,7 @@ test('authored crawl and older crawl and dodge fallbacks work across shipped pac
 });
 
 test('character quality swaps preserve fractional stride and a finished landing across pack versions', () => {
-    for (const character of roster.characters) {
+    for (const character of MOTION_CHARACTERS) {
         const avatar = new CanvasCharacterAvatar({ slug: character.slug, atlas: atlasFor(character, 'lite'), image: {} });
         advanceCharacterAnimation(avatar.animator, {
             state: 'run', movementSpeed: 6, travelledDistance: 1.38, deltaTime: .23,
