@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.16.0",
+  "version": "2.17.0",
   "major": 2,
-  "minor": 16,
+  "minor": 17,
   "patch": 0,
-  "sourceCommit": "302f9e5de44acc08e3c00206de42a5152299be2f",
+  "sourceCommit": "50b3832a8fe1e83705812c0e4aab211c39e47265",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1032,28 +1032,48 @@
     },
     {
       "version": "2.16.0",
-      "sourceCommit": "302f9e5de44acc08e3c00206de42a5152299be2f",
+      "sourceCommit": "ad9fc1102421663d62aaf794e24e383cf030fb88",
       "bumpType": "minor",
-      "integratedAt": "2026-12-11T14:54:11Z",
-      "includedPRs": [],
+      "integratedAt": "2026-12-11T15:26:32Z",
+      "includedPRs": [
+        267
+      ],
       "features": [],
       "characterUpdates": [
         "feat(character): add Rez to Demian Practice"
+      ],
+      "fixes": [
+        "Add Rez to Demian Practice (#267)",
+        "chore(release): refresh playable with Rez"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.17.0",
+      "sourceCommit": "50b3832a8fe1e83705812c0e4aab211c39e47265",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-11T19:55:36Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): rebuild Zohre for Practice with Helia Final RC1"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "b7cf61e64c7d796f",
+  "releaseId": "708a9c42ec0cb671",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6",
+    "zohre": "16.3-rc1",
     "hannaneh": "16.8",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-11T14:54:11Z"
+  "buildTimestamp": "2026-12-11T19:55:36Z"
 }

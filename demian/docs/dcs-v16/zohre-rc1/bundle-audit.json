@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "phase": 11,
+  "status": "passed",
+  "commitSha": "50b3832a8fe1e83705812c0e4aab211c39e47265",
+  "pwaReleaseId": "708a9c42ec0cb671",
+  "runnerRulesVersion": "cafe-runner-v2",
+  "bundleFingerprintSha256": "652fd3455befffc54b4fcb41a1b0c7a1d36b596ba1b4826902eace83a010cf85",
+  "criticalFileSha256": {
+    ".htaccess": "1d0a82728d5c81b6a8ef7f6ac65d39254f6a8acfbde5e5e19106e7c71f80fb75",
+    "index.html": "01b21c5d4ae71657a95a16175a1a35b209a8acccc2aeaf4d600d1fe2918d0fcb",
+    "manifest.webmanifest": "f47709c3f287878e0d7dd0366e67c1413b5385644c1ef102b106086bcf88ed0e",
+    "service-worker.js": "b80ccea656e254c784d9fe6c2e9c5dd466689ba782779cc3e228d732dc942d2e",
+    "offline-packs.json": "b72d310849ba0c915f65b32bc1d6472ae95ae5f1f805b3cb8be18fcb4cf05466",
+    "offline.html": "70a0dfa9ee99f28f708287394726da54bc711df99319553d6e34e511c0cbf0bf"
+  },
+  "checkedGames": [
+    "open-world",
+    "dino-run",
+    "after-hours",
+    "cafe-rush",
+    "cafe-critters",
+    "coffee-crash",
+    "cafe-drift",
+    "boss-arena"
+  ],
+  "artifactOrigin": "local-immutable-CI-export",
+  "physicalDevicesVerified": false,
+  "productionHostVerified": false,
+  "realRewardCycleVerified": false,
+  "productionGoAuthorized": false
+}
