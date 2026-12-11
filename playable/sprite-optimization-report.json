@@ -6,11 +6,11 @@
     "runtime",
     "detail"
   ],
-  "candidates": 72,
-  "converted": 66,
-  "inputBytes": 123063643,
-  "outputBytes": 100092844,
-  "savedBytes": 22970799,
+  "candidates": 69,
+  "converted": 63,
+  "inputBytes": 113834403,
+  "outputBytes": 92404450,
+  "savedBytes": 21429953,
   "skippedBytes": 1737434,
   "entries": [
     {
@@ -371,27 +371,6 @@
       "outputBytes": 929286
     },
     {
-      "slug": "negar",
-      "variant": "lite",
-      "format": "webp",
-      "inputBytes": 859656,
-      "outputBytes": 729890
-    },
-    {
-      "slug": "negar",
-      "variant": "runtime",
-      "format": "webp",
-      "inputBytes": 2268439,
-      "outputBytes": 1906492
-    },
-    {
-      "slug": "negar",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 6101145,
-      "outputBytes": 5052012
-    },
-    {
       "slug": "dandelox",
       "variant": "lite",
       "format": "webp",
@@ -518,5 +497,5 @@
       "outputBytes": 744146
     }
   ],
-  "savingsFraction": 0.18666
+  "savingsFraction": 0.18826
 }

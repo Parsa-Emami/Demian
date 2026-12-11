@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.14.2",
+  "version": "2.15.0",
   "major": 2,
-  "minor": 14,
-  "patch": 2,
-  "sourceCommit": "0cd7754e975920c1aadf66d3607e41ddacca9079",
+  "minor": 15,
+  "patch": 0,
+  "sourceCommit": "901d87b3b9eb99e5d4fdd6f3cbed61eac702075e",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -947,24 +947,58 @@
     },
     {
       "version": "2.14.2",
-      "sourceCommit": "0cd7754e975920c1aadf66d3607e41ddacca9079",
+      "sourceCommit": "91b33bf822ae4ad91af542388a20c28e548d1efb",
       "bumpType": "patch",
-      "integratedAt": "2026-12-10T18:05:43Z",
+      "integratedAt": "2026-12-10T18:23:42Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
+      "fixes": [
+        "fix(deps): refresh audited Laravel and Guzzle locks"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.14.3",
+      "sourceCommit": "d37c4dda09323c0492838d9fb07b5adcc8ea5140",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-10T18:37:33Z",
+      "includedPRs": [
+        263
+      ],
+      "features": [],
+      "characterUpdates": [
+        "Preserve Helia's pinned raster generator (#263)",
+        "fix(character): preserve Helia's pinned raster generator"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.15.0",
+      "sourceCommit": "901d87b3b9eb99e5d4fdd6f3cbed61eac702075e",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-10T19:43:18Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): rebuild Negar against Helia Final RC1"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "a70ab685484a4fbc",
+  "releaseId": "1dad8de836f26f95",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
     "helia": "16.6",
-    "hannaneh": "16.8"
+    "hannaneh": "16.8",
+    "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-10T18:05:43Z"
+  "buildTimestamp": "2026-12-10T19:43:18Z"
 }

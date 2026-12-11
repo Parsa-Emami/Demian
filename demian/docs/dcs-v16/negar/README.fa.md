@@ -8,6 +8,10 @@
 
 مقایسهٔ مستقیم قاب‌ها در [نمای اطلس هلیا و نگار](helia-comparison.webp) و اندازه‌ها و هش‌ها در [گزارش تطبیق هفت پروفایل](atlas-checks.json) ثبت شده‌اند. مهر ساخت و منابع در [رکورد پذیرش ساختاری](../../character-standards/acceptance/negar.json) ثبت می‌شوند. پذیرش هنری مستقل و آزمون روی دستگاه‌های فیزیکی Android و iOS در انتظار بررسی‌اند.
 
+Chromium با رندر نرم‌افزاری هشت بازی Practice را در ۳۹۰×۸۴۴ و ۱۴۴۰×۹۰۰ بررسی کرد. آزمون شامل انتخاب از رابط، هشت جهت، هر دو جهت Runner، شکوفهٔ لبخند، پرش، اسلاید و اجرای آفلاین Open World و Dino Run در نمای موبایل بود. در آزمون تعویض نسخه روی یک origin، انتخاب نگار در مسیر V14 → V16 → V14 حفظ شد و Save-Data در نسخهٔ V16 اطلس Runtime ۸۸ پیکسل را بار کرد. [گزارش مرورگر](browser-checks.json) · [گزارش تعویض نسخه](selection-rollover.json) · [تصویر Open World در نمای موبایل](open-world-mobile.webp)
+
+هر ۱٬۰۷۴ تست JavaScript پاس شد. بازتولید مهر هفت اطلس نگار و بازتولید بستهٔ حنانه پس از اشتراک‌گذاری ابزار ساخت نیز پاس شدند. مقادیر زمان انتخاب و بارگذاری محلی در گزارش تعویض نسخه ثبت شده‌اند.
+
 ```sh
 python tools/build_negar_v16.py --verify
 python tools/enforce_character_generation.py --base d37c4dda09323c0492838d9fb07b5adcc8ea5140

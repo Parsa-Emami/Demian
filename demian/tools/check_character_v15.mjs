@@ -41,8 +41,10 @@ const candidateRevision = character === 'helia'
 const heliaV166Actions = ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
+const release = candidate || finalReview
+    ? JSON.parse(await readFile(resolve(playable, 'release-version.json'), 'utf8')) : null;
+if (candidate) assert.equal(release.characterRevisions[character], candidateRevision);
 if (finalReview) {
-    const release = JSON.parse(await readFile(resolve(playable, 'release-version.json'), 'utf8'));
     assert.equal(finalReview.artRevision, candidateRevision);
     assert.equal(finalReview.releaseId, release.releaseId);
     assert.equal(finalReview.sourceCommit, release.sourceCommit);
@@ -92,8 +94,8 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ headless:true,
     ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE } : {}),
     args:process.env.DEMIAN_BROWSER_ARGS ? JSON.parse(process.env.DEMIAN_BROWSER_ARGS) : ['--no-sandbox','--disable-gpu'] });
-const report = { character, packVersion, candidateRevision, browser:browser.version(), physicalPhoneMeasured:false, ...(finalReview && { releaseId: finalReview.releaseId,
-    sourceCommit: finalReview.sourceCommit }), viewports:[], status:'running' };
+const report = { character, packVersion, candidateRevision, browser:browser.version(), physicalPhoneMeasured:false,
+    ...(release && { releaseId: release.releaseId, sourceCommit: release.sourceCommit }), viewports:[], status:'running' };
 async function visibleBodyScale(page, mode) {
     const { meta, render } = await page.evaluate(mode => {
         const app = window.demianGameApplication;
@@ -683,9 +685,12 @@ try {
             await page.keyboard.up('s');
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['smile_bloom']);
-            const button = page.locator('[data-control-surface="world"] [data-input-press="ability"]');
-            if (mobile && await button.isVisible()) await press(button);
-            else await page.keyboard.press('q');
+            if (mobile) {
+                await page.evaluate(() => window.demianGameApplication.input.setDevice('touch'));
+                const button = page.locator('[data-control-surface="world"] [data-input-press="ability"]');
+                if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
+                await press(button);
+            } else await page.keyboard.press('q');
             await page.waitForFunction(() => [...window.atlasDraws.seen]
                 .some(frame => frame.includes('_smile_bloom-04')));
             const draw = await page.evaluate(() => window.atlasDraws.stop());

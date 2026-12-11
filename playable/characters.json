@@ -276,8 +276,8 @@
       "slug": "negar",
       "is_builtin": true,
       "is_active": false,
-      "sprite_url": "assets/characters/negar/negar-spritesheet-v14-mobile.png",
-      "atlas_url": "assets/characters/negar/negar-atlas-v14-mobile.json",
+      "sprite_url": "assets/characters/negar/negar-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/negar/negar-atlas-v16-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,
