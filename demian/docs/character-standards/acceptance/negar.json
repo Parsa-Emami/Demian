@@ -20,7 +20,7 @@
     },
     "poseProvenance": {
       "path": "sources/negar/layout.json",
-      "sha256": "3e4d34612062df8e683f49b7c7da628a31efb9bc9bbd9ee7695f423861d237f4"
+      "sha256": "c2bdf55066716f60fea4c3816d9b47b73714fbca2a7e2b7ac8a6ae0f24b32948"
     }
   },
   "profiles": {
@@ -33,8 +33,8 @@
       "imageSha256": "48c0faa5737c033e37752821557ad919f548b3029ea61ad9dc3a1337a5beea7f"
     },
     "runtime": {
-      "atlasSha256": "01c7d828e390924f758b0b1b686abaeb8078be2f1682b682b0c83cec0f2b933f",
-      "imageSha256": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d"
+      "atlasSha256": "e546a399e5a2cc5a0b0e6937cc7757dea8a53f1f04336dcac509d054bfa0384c",
+      "imageSha256": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c"
     },
     "mobile": {
       "atlasSha256": "4281bff1b5afeac94a3274192478d9820273a23fddfde591eb9bbdb4265a4369",

@@ -306,5 +306,8 @@
     "desktop": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
     "detail": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
     "runner": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39"
+  },
+  "profilePaletteColors": {
+    "runtime": 256
   }
 }

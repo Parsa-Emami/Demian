@@ -33,17 +33,24 @@
     },
     "runtime": {
       "logicalCell": 88,
-      "atlasSha256": "01c7d828e390924f758b0b1b686abaeb8078be2f1682b682b0c83cec0f2b933f",
-      "imageSha256": "b6dfcf52af0dcf14e92f693312032d6d50163203f83a2c585506ed78637d856d",
+      "atlasSha256": "e546a399e5a2cc5a0b0e6937cc7757dea8a53f1f04336dcac509d054bfa0384c",
+      "imageSha256": "ed3d272f63effd5f270a5999fdb6d8dfed699a2831b8d8ec4fdcb8b1af316b8c",
       "sourceReferenceSha256": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
       "decodedBytes": 14732144,
-      "textureBytes": 2984896,
+      "textureBytes": 1436506,
       "timingAndDirectionParity": "PASS",
       "v14": {
         "logicalCell": 96,
         "atlasSha256": "db1e642ec3f7adf752a1aa99cba36d666a8ea8ad1f616d1b6c439512e8f4a7d1",
         "textureBytes": 2268439,
         "decodedBytes": 11796480
+      },
+      "paletteCompression": {
+        "colors": 256,
+        "beforeTextureBytes": 2984896,
+        "alphaUnchanged": true,
+        "meanAbsoluteRgbDelta": 3.511,
+        "p95MaxChannelDelta": 16
       }
     },
     "mobile": {

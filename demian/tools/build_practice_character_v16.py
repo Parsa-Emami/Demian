@@ -232,6 +232,17 @@ def add_ability(atlas, artwork, world, sheets, layout, cell):
     atlas['abilities'] = [ability]
 
 
+def compact_profile_palette(path, colors):
+    with Image.open(path) as image:
+        pixels = np.array(image.convert('RGBA'))
+    visible = pixels[:, :, 3] != 0
+    sample = Image.fromarray(pixels[visible][:, :3][::4][None, :, :])
+    palette = sample.quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
+    indexed = Image.fromarray(pixels[:, :, :3]).quantize(palette=palette, dither=Image.Dither.NONE)
+    pixels[visible, :3] = np.asarray(indexed.convert('RGB'))[visible]
+    Image.fromarray(pixels).save(path, lossless=True, exact=True, method=6, quality=100)
+
+
 def write_art(definition, art, layout, contract, references, output):
     slug, major, revision = (definition[key] for key in ('slug', 'packVersion', 'artRevision'))
     for filename, expected in layout['master'].items():
@@ -275,6 +286,12 @@ def write_art(definition, art, layout, contract, references, output):
                     if ground - top > round(cell * .49):
                         raise ValueError(f'{name}: exceeds Runner slide clearance')
         repack(atlas, artwork, None, path, revision=revision, profile_limits=limits)
+        colors = layout.get('profilePaletteColors', {}).get(profile)
+        if colors is not None:
+            image_path = path.with_name(image)
+            compact_profile_palette(image_path, colors)
+            atlas['meta']['imageRevision'] = digest(image_path)
+            write(path, atlas, compact=True)
         seal = {'atlasSha256': digest(path), 'imageSha256': atlas['meta']['imageRevision']}
         result = audit_atlas(path, contract, slug, revision, profile, seal)
         if result['issues']:
