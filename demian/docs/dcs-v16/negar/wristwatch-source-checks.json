@@ -1,0 +1,89 @@
+{
+  "status": "pass",
+  "wrist": "anatomical-left",
+  "frameCell": 160,
+  "poseCount": 326,
+  "normalizedAlphaPreserved": true,
+  "masterAlphaPreserved": true,
+  "facePreserved": true,
+  "motionReferencePreserved": true,
+  "sheets": {
+    "turnaround": {
+      "poseCount": 8,
+      "changedPoseCount": 8,
+      "largestEditedPixelCount": 60
+    },
+    "world-walk": {
+      "poseCount": 48,
+      "changedPoseCount": 48,
+      "largestEditedPixelCount": 112,
+      "correctedReflectionKeys": {
+        "w": 6,
+        "nw": 6
+      }
+    },
+    "world-gait": {
+      "poseCount": 32,
+      "changedPoseCount": 32,
+      "largestEditedPixelCount": 112
+    },
+    "world-air": {
+      "poseCount": 32,
+      "changedPoseCount": 32,
+      "largestEditedPixelCount": 97,
+      "correctedReflectionKeys": {
+        "w": 4,
+        "nw": 4,
+        "sw": 4
+      }
+    },
+    "world-low-social": {
+      "poseCount": 40,
+      "changedPoseCount": 37,
+      "largestEditedPixelCount": 100,
+      "correctedReflectionKeys": {
+        "w": 5,
+        "nw": 5,
+        "sw": 5
+      }
+    },
+    "runner-east": {
+      "poseCount": 24,
+      "changedPoseCount": 24,
+      "largestEditedPixelCount": 92
+    },
+    "runner-east-sprint": {
+      "poseCount": 12,
+      "changedPoseCount": 12,
+      "largestEditedPixelCount": 85
+    },
+    "runner-west": {
+      "poseCount": 30,
+      "changedPoseCount": 30,
+      "largestEditedPixelCount": 119
+    },
+    "runner-slide": {
+      "poseCount": 16,
+      "changedPoseCount": 16,
+      "largestEditedPixelCount": 125
+    },
+    "world-crawl": {
+      "poseCount": 32,
+      "changedPoseCount": 32,
+      "largestEditedPixelCount": 82
+    },
+    "action-keys-v166": {
+      "poseCount": 40,
+      "changedPoseCount": 39,
+      "largestEditedPixelCount": 92
+    },
+    "smile-bloom": {
+      "poseCount": 12,
+      "changedPoseCount": 12,
+      "largestEditedPixelCount": 59,
+      "correctedReflectionKeys": {
+        "sw": 4
+      }
+    }
+  }
+}
