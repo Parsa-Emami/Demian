@@ -3,8 +3,8 @@
  * requests. Only same-release *complete* core + game packs serve offline.
  * Do not skipWaiting during gameplay; the menu explicitly accepts updates.
  */
-const RELEASE_ID = '3240a3ba3bd51afd';
-const PACK_DIGEST = '52726268091bd5714397eb05ac6e1e6d4319b7a6580ae035e92cfb3ae37c695d';
+const RELEASE_ID = 'eafbddff2226a6dc';
+const PACK_DIGEST = '88e3598bc6960d4b3d0c1b73320dd4a05404b3bedfff605c536a8a8c32bf8178';
 const scope = new URL(self.registration.scope);
 const installation = encodeURIComponent(scope.href) + '|';
 const PREFIX = 'demian-offline-v2-' + installation;

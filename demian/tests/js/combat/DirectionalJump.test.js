@@ -153,15 +153,30 @@ test('each character and six profiles contain three distinct, source-bound clips
         }
         const bad=structuredClone(atlas);bad.pivot[0]++;
         assert.throws(()=>prepareDirectionalJump(base,manifest,bad,imageStubs(atlas)),/geometry/);
-        const anim=new CombatReferenceAnimation(base);
-        const model=new CombatSimulation({seed:1,difficulty:'story'});anim.sync(model,[],0);
-        for(let i=0;i<32;i++){
-            const cmd=i===0?INPUT.jump|INPUT.left: INPUT.left;
-            anim.sync(model,model.step(cmd),cmd);
-            const sample=anim.sample();
-            assert.equal(sample.id,'jump'); assert.equal(sample.variant,'backward');
-            assert.equal(sample.direction,'right'); assert.ok(sample.rect);
+        for (const facing of [1, -1]) {
+            for (const [relative, variant] of [[0, 'vertical'], [1, 'forward'], [-1, 'backward']]) {
+                const animation = new CombatReferenceAnimation(base);
+                const model = new CombatSimulation({ seed: 1, difficulty: 'story' });
+                model.player.facing = facing;
+                animation.sync(model, [], 0);
+                const direction = facing === 1 ? 'right' : 'left';
+                const seen = new Set();
+                for (let tick = 0; tick < 32; tick++) {
+                    const command = combatInput({ x: relative * facing, jump: tick === 0 });
+                    animation.sync(model, model.step(command), command);
+                    const sample = animation.sample();
+                    assert.equal(sample.id, 'jump');
+                    assert.equal(sample.variant, variant);
+                    assert.equal(sample.direction, direction);
+                    assert.equal(sample.image, base.directionalJump.images[direction]);
+                    assert.equal(sample.rect, base.directionalJump.clips[direction][variant].frames[sample.frame]);
+                    seen.add(sample.frame);
+                }
+                assert.equal(seen.size, JUMP_FRAME_DURATIONS.length);
+                animation.sync(model, model.step(0), 0);
+                assert.equal(animation.sample().id, 'landing');
+                assert.equal(animation.air, null);
+            }
         }
-        assert.equal(anim.sample().frame,JUMP_FRAME_DURATIONS.length-1);
     }
 });

@@ -1,0 +1,190 @@
+{
+  "status": "passed",
+  "release": "eafbddff2226a6dc",
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "observations": [
+    {
+      "slug": "darya",
+      "independentCombatAtlas": true,
+      "distinctStrikeSamples": 9,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "tiam",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "helia",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 12,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "setayesh",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "uzudi",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 7,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "elaheh",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "marjan",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 4,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "mohana",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 4,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "zohre",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 12,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "kiana",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 4,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "hannaneh",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 12,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "amirreza",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "hanna",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "ainaz",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "arsal",
+      "independentCombatAtlas": true,
+      "distinctStrikeSamples": 9,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "sadro",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "mojtaba",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "rez",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 12,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "mobina",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 4,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "negar",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 12,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "dandelox",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "iman",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "amin",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "hossein",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 18,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "yalda",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 4,
+      "dodge": true,
+      "jump": true
+    },
+    {
+      "slug": "mori",
+      "independentCombatAtlas": false,
+      "distinctStrikeSamples": 4,
+      "dodge": true,
+      "jump": true
+    }
+  ]
+}
