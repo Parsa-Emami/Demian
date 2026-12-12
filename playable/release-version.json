@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.20.0",
+  "version": "2.21.1",
   "major": 2,
-  "minor": 20,
-  "patch": 0,
-  "sourceCommit": "94afcc68544088f727d6dd9b0bc8ed6935a9726c",
+  "minor": 21,
+  "patch": 1,
+  "sourceCommit": "b0ad400aac778afac5860302719b7850f5f401a6",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1090,29 +1090,13 @@
     },
     {
       "version": "2.19.0",
-      "sourceCommit": "1c71d369a68e3b0c906f7e2a6f655827374ab13d",
+      "sourceCommit": "c2a48958be6d21ba3b27a2ee3d205308d4c4ac57",
       "bumpType": "minor",
-      "integratedAt": "2026-12-12T05:34:26Z",
-      "includedPRs": [],
-      "features": [
-        "feat(combat): add three-direction joystick jumps and authored air-motion packs"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.20.0",
-      "sourceCommit": "94afcc68544088f727d6dd9b0bc8ed6935a9726c",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-12T09:47:33Z",
+      "integratedAt": "2026-12-12T09:02:43Z",
       "includedPRs": [
         270
       ],
-      "features": [
-        "Merge main's Zohre RC1 into directional jumping and drive mobile QA with touch"
-      ],
+      "features": [],
       "characterUpdates": [
         "Rebuild Zohre from scratch with Helia Final RC1 (#270)",
         "feat(character): redraw Zohre from clean-sheet Helia RC1 pose templates"
@@ -1122,9 +1106,58 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.20.0",
+      "sourceCommit": "7addb99ee0934c7481d6bd0e863ee38287a8eedd",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-12T10:06:55Z",
+      "includedPRs": [
+        271
+      ],
+      "features": [
+        "Merge main's Zohre RC1 into directional jumping and drive mobile QA with touch",
+        "feat(combat): add three-direction joystick jumps and authored air-motion packs"
+      ],
+      "characterUpdates": [
+        "DCU-19: three-direction joystick jumps and airborne animation in Boss Arena Practice (#271)"
+      ],
+      "fixes": [
+        "chore(release): refresh 2.20.0 Practice, verify both facings and record DCU-19 jump evidence"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.21.0",
+      "sourceCommit": "8b5c5d1066af86771c714b0d3cc6f70bcea89c97",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-12T10:26:55Z",
+      "includedPRs": [],
+      "features": [
+        "feat(combat): animate all 26 Practice fighters with directional combat poses"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.21.1",
+      "sourceCommit": "b0ad400aac778afac5860302719b7850f5f401a6",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-12T10:33:24Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(combat): use Iman's left-facing portrait for westward Practice actions"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "eafbddff2226a6dc",
+  "releaseId": "9b8d451e84cb1a4d",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1135,5 +1168,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-12T09:47:33Z"
+  "buildTimestamp": "2026-12-12T10:33:24Z"
 }

@@ -4,6 +4,7 @@ import {
 } from './CombatReferenceAssets.js';
 import { ATTACK_CLIPS, REFERENCE_CLIPS, REFERENCE_TRANSITIONS, frameDurations } from './CombatReferenceContract.js';
 import { combatSkillFrameTiming, combatSkillRules } from './CombatSkillRegistry.js';
+import { loadRosterRig } from './CombatRosterRig.js';
 import CombatAirMotion from './CombatAirMotion.js';
 import { prepareDirectionalJump } from './CombatDirectionalJump.js';
 
@@ -85,12 +86,12 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
 }
 
 export async function loadCombatReference(character, desiredProfile, signal) {
-    if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return null;
     const connection = globalThis.navigator?.connection;
     const useLite = globalThis.navigator?.onLine === false || connection?.saveData
         || ['2g', 'slow-2g'].includes(connection?.effectiveType);
     const profiles = !useLite && desiredProfile !== 'lite' && COMBAT_REFERENCE_PROFILES.includes(desiredProfile)
         ? [desiredProfile, 'lite'] : ['lite'];
+    if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return loadRosterRig(character, profiles[0], signal);
     try {
         const manifest = await loadJson(combatReferenceFiles(character, 'lite').manifest, signal);
         for (const profile of profiles) {
@@ -216,6 +217,15 @@ export default class CombatReferenceAnimation {
 
     sample() {
         const id = this.bridge?.id ?? this.id;
+        if (this.pack.rig) {
+            const flight = id === 'jump' && this.air;
+            const key = flight ? flight.variant : id;
+            const timing = this.timing ?? this.pack.clips[this.direction][key];
+            const age = flight ? flight.age : this.bridge ? this.bridgeElapsed : this.elapsed;
+            const frame = this.frame ?? ((timing.offset ?? 0) + combatReferenceFrame(timing, age));
+            return { id, frame, direction: this.direction, ...this.pack.rig.frame(this.direction, key, frame),
+                ...(flight ? { variant: flight.variant, phase: flight.phase } : {}) };
+        }
         if (id === 'jump' && this.air && this.pack.directionalJump) {
             const { variant, phase, age } = this.air;
             const clip = this.pack.directionalJump.clips[this.direction][variant];

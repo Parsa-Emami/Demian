@@ -1,0 +1,78 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "fighter": "helia",
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "serviceWorkers": "blocked",
+  "renderer": "software",
+  "results": [
+    {
+      "version": "2.20.0",
+      "release": "eafbddff2226a6dc",
+      "coreBytes": 22502744,
+      "arenaBytes": 1529938,
+      "observations": [
+        {
+          "cache": "cold",
+          "navigationToReadyMs": 729,
+          "fighterBeginMs": 31.5,
+          "samples": 240,
+          "renderLoopFps": 59.75,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 4.3,
+          "jsHeapUsedBytes": 7385477,
+          "profile": "lite",
+          "layeredRig": false
+        },
+        {
+          "cache": "warm",
+          "navigationToReadyMs": 694,
+          "fighterBeginMs": 20.1,
+          "samples": 240,
+          "renderLoopFps": 59.26,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 3.8,
+          "jsHeapUsedBytes": 7325574,
+          "profile": "lite",
+          "layeredRig": false
+        }
+      ]
+    },
+    {
+      "version": "2.21.1",
+      "release": "9b8d451e84cb1a4d",
+      "coreBytes": 22502744,
+      "arenaBytes": 1873732,
+      "observations": [
+        {
+          "cache": "cold",
+          "navigationToReadyMs": 762,
+          "fighterBeginMs": 26.6,
+          "samples": 240,
+          "renderLoopFps": 59.75,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 4.2,
+          "jsHeapUsedBytes": 8994225,
+          "profile": "runtime",
+          "layeredRig": true
+        },
+        {
+          "cache": "warm",
+          "navigationToReadyMs": 686,
+          "fighterBeginMs": 26.9,
+          "samples": 240,
+          "renderLoopFps": 59.75,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 3.9,
+          "jsHeapUsedBytes": 9166840,
+          "profile": "runtime",
+          "layeredRig": true
+        }
+      ]
+    }
+  ]
+}
