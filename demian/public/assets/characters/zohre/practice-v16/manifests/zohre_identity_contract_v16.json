@@ -1,13 +1,13 @@
 {
   "character_key": "zohre",
-  "art_revision": "16.3-rc1",
+  "art_revision": "16.4-rc1",
   "identity": [
-    "dark-brown wavy shoulder-length hair and brown eyes",
-    "scarlet V-neck knit over an ivory collar",
-    "charcoal trousers and black loafers"
+    "Zohre: shoulder-length chocolate-brown waves and bangs, expressive brown eyes",
+    "Scarlet V-neck knit sweater over a folded ivory collar, no belt",
+    "Charcoal trousers and black loafers"
   ],
-  "reference_sha256": "4f73ab894df3344fec68c98c4d0eca3507e6fe122a86cdd049b2d726ccadbabe",
-  "master_face_sha256": "0e48d1e54f3072b2e3610433ebb1b082a12eb773e37c97492b6cf80b8c2606ad",
-  "turnaround_sha256": "52e526b34f6adf063ccbdfdfe397cd74b5af900a6b0abb6b7ac2e7951e79dd9d",
-  "provenance": "sources/zohre-v16-rebuild/rc1-layout.json"
+  "reference_sha256": "1c1238652d7dc7e10256818206f5da31881c91199403cdd60a4c97bff595cd91",
+  "master_face_sha256": "51f933d16e9597b054ca0db19f59d7cf0268581f32bd4edc317d309a58518e93",
+  "turnaround_sha256": "a268b671d97be7a0c0bddc51bf7be799728f0ffa46710ddbb12f98441e6bb473",
+  "provenance": "sources/zohre-v16-clean-rc1/layout.json"
 }
