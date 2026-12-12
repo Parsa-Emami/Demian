@@ -10,6 +10,7 @@ jobs:
   supply-chain:
     uses: ./.github/workflows/dea56-supply-chain.yml
   contract:
+    name: dea68-stabilization-contract
     needs: supply-chain
     runs-on: ubuntu-24.04
     timeout-minutes: 10
