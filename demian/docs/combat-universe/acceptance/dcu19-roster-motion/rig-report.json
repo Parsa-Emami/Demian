@@ -1,0 +1,67 @@
+{
+  "slugs": [
+    "ainaz",
+    "amin",
+    "amirreza",
+    "dandelox",
+    "elaheh",
+    "hanna",
+    "hannaneh",
+    "helia",
+    "hossein",
+    "iman",
+    "kiana",
+    "marjan",
+    "mobina",
+    "mohana",
+    "mojtaba",
+    "mori",
+    "negar",
+    "rez",
+    "sadro",
+    "setayesh",
+    "tiam",
+    "uzudi",
+    "yalda",
+    "zohre"
+  ],
+  "checks": [
+    {
+      "profile": "lite",
+      "visited": 21360,
+      "elapsedMs": 4328
+    },
+    {
+      "profile": "compact",
+      "visited": 21360,
+      "elapsedMs": 4801
+    },
+    {
+      "profile": "runtime",
+      "visited": 21360,
+      "elapsedMs": 6518
+    },
+    {
+      "profile": "mobile",
+      "visited": 21360,
+      "elapsedMs": 7338
+    },
+    {
+      "profile": "desktop",
+      "visited": 21360,
+      "elapsedMs": 9418
+    },
+    {
+      "profile": "detail",
+      "visited": 21360,
+      "elapsedMs": 10323
+    }
+  ],
+  "clipped": [],
+  "supportFailures": [],
+  "maxBytes": 4852224,
+  "maxSupportError": 1,
+  "actions": 42,
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false
+}
