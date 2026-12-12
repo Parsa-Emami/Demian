@@ -1,0 +1,18 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,32,&H00FFF7FF,&H00FFFFFF,&H32171320,&H50171320,-1,0,0,0,100,100,0,0,3,11,0,2,64,64,46,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:08.00,Default,,0,0,0,,DEMIAN / A café arcade in your browser
+Dialogue: 0,0:00:08.00,0:00:20.00,Default,,0,0,0,,OPEN WORLD / Explore the café in Practice
+Dialogue: 0,0:00:20.00,0:00:30.00,Default,,0,0,0,,EXPLORE / Open the café map
+Dialogue: 0,0:00:30.00,0:00:42.00,Default,,0,0,0,,BOSS ARENA / Archived browser QA footage
+Dialogue: 0,0:00:42.00,0:00:52.00,Default,,0,0,0,,MOBILE VIEW / On-screen movement controls
+Dialogue: 0,0:00:52.00,0:01:00.00,Default,,0,0,0,,PLAY PRACTICE / No Ranked or real rewards
