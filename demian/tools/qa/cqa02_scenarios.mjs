@@ -36,11 +36,11 @@ export async function runnerCases(page, slug) {
     return results;
 }
 
-export async function arenaCases(page, slug) {
-    const results = await page.evaluate(expected => {
+export async function arenaCases(page, slug, dedicated = false) {
+    const results = await page.evaluate(({ expected, dedicated }) => {
         const app = window.demianGameApplication;
         const game = app.activeGame;
-        if (game.avatar.slug !== expected || game.referenceAnimation) throw Error('Wrong fighter path');
+        if (game.avatar.slug !== expected || Boolean(game.referenceAnimation) !== dedicated) throw Error('Wrong fighter path');
         app.runtime.pause({ notifyGame: false });
         const jumps = [], hits = [];
         const actor = game.model.player;
@@ -54,11 +54,14 @@ export async function arenaCases(page, slug) {
                 for (let tick = 0; tick < 32; tick++) {
                     game.fixedUpdate(1 / 60, { x, jump: tick === 0 });
                     game.render(1);
-                    const frame = game.avatar.animator.sample(1).frameName;
-                    if (!game.avatar.atlas.frames[frame]) throw Error('Missing air pose');
+                    const sample = game.referenceAnimation?.sample();
+                    const frame = sample ? sample.frame : game.avatar.animator.sample(1).frameName;
+                    if (sample ? sample.id !== 'jump' || !sample.image || !sample.rect : !game.avatar.atlas.frames[frame]) {
+                        throw Error('Missing air pose');
+                    }
                     frames.add(frame);
-                    phases.add(game.air.phase);
-                    variants.add(game.air.variant);
+                    phases.add((sample ?? game.air).phase);
+                    variants.add((sample ?? game.air).variant);
                     peak = Math.max(peak, game.model.player.y);
                 }
                 jumps.push({ x, dx: game.model.player.x - initial, peak, phases: [...phases],
@@ -77,6 +80,11 @@ export async function arenaCases(page, slug) {
                         for (let tick = 0; tick < spec.windup + spec.active + spec.recovery; tick++) {
                             game.fixedUpdate(1 / 60, { [move]: tick === 0 });
                             game.render(1);
+                            if (dedicated && tick === spec.windup) {
+                                const pose = game.referenceAnimation.sample();
+                                if (pose.direction !== (facing === 1 ? 'right' : 'left')
+                                    || pose.id !== (move === 'light' ? 'light-1' : move)) throw Error('Wrong combat contact');
+                            }
                             if (hp !== boss.hp) changes.push([tick, hp - boss.hp]);
                             hp = boss.hp;
                         }
@@ -88,7 +96,7 @@ export async function arenaCases(page, slug) {
             app.runtime.resume({ notifyGame: false });
         }
         return { body, jumps, hits };
-    }, slug);
+    }, { expected: slug, dedicated });
     assert.deepEqual(results.body, { hp: 100, halfWidth: 17, height: 60 });
     for (const row of results.jumps) {
         assert.equal(Math.sign(row.dx), row.x);

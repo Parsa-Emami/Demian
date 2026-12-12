@@ -1,0 +1,308 @@
+{
+  "character": "helia",
+  "revision": "16.7",
+  "baselineSha256": "3f0bb7f846cf7e69aa829d79656c225e2558865ebaecddb6554f46ae4eec9f94",
+  "contractSha256": "949dad99146e72ee3f6e5a9f26f6bc0e056f835d02a83e7ad929edf226e44deb",
+  "sources": {
+    "combat.png": "acd258f32ebce3bda5d68956842626aa1fd6d8f8eb9e2c15ae8124511fd5219b",
+    "helia.webp": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+    "layout.json": "8b4a172f7e4885fad54bd38ae323d06cb56df12fcade2e53f87c6d6b81647ec1",
+    "portrait.png": "0c46575c408d54288f3ca433c8e3fb38d5b2cddce82aad58c7ec837c7da323c4",
+    "turnaround.png": "94473b835bb132ddcad8bb7eabc2b5835fbb1d66807130b88f4581f50b675793"
+  },
+  "pack": {
+    "dino-run-v16/atlas.json": "7becdc9d3571a59c90b79285aa13f60e25e7482fe8488d215091e70f25c4c193",
+    "dino-run-v16/sprites.webp": "63c9bd7d52e51380a2e60a14177226fa4a57b99a0e208c3fea14daf716c24999",
+    "helia-atlas-v16-compact.json": "d2aec71bf3d2573156bee23a20715697a14d1e4af0dc40ae5cf712380870f47e",
+    "helia-atlas-v16-desktop.json": "57976a0ca42b325b405640eed582c3f6e3ca3e00a47942057acfd12f19490862",
+    "helia-atlas-v16-detail.json": "f54b8047ad0562542ec40daaa449fffbc9ee7914bea66900877c23750344bc32",
+    "helia-atlas-v16-lite.json": "ce390e5966c46221509ff2604a899de576cc5692a27bad30c9d0dbe857fbb02e",
+    "helia-atlas-v16-mobile.json": "b0d3d7ee7047569597d8b1a5bdbbb916d61d2037fdf21cd279feac36bb017ed9",
+    "helia-atlas-v16-runtime.json": "4d26ec07c96544b595410fe52c03c6958686dfce1ba40aa4f3f8b67e7ea38e76",
+    "helia-preview-v16.png": "d8f796e2572380f3af3965f544b5f2932622ebbfd30c518eeb30251270bac9da",
+    "helia-spritesheet-v16-compact.png": "0765ed884e58e7a9088ae0b539dbd5c7bd74790f8c1564f25108a9b1c289e83b",
+    "helia-spritesheet-v16-desktop.png": "a007995c9ef1cc14a56325e1a5cd27cdabc69906767a743e4e5ec725afa1d5dc",
+    "helia-spritesheet-v16-detail.png": "787ea9332a1f6e60e89e72eaf8f5008cdfdc13eabeed888221e9396a649345e0",
+    "helia-spritesheet-v16-lite.png": "7e8f9c46726304ea28303306fe69bfc5f6b07c7c0690e78c15413193984684f5",
+    "helia-spritesheet-v16-mobile.png": "0a69f95a094e05f3055a8953f44f3b5bba041f4dd65dad804a9a7519ed8d673f",
+    "helia-spritesheet-v16-runtime.png": "40ea81f546265ea7de4ab092ae28db41c7c1cdd8ec27cf5733dd4f2c2f278deb",
+    "manifests/character_manifest_v4-v16.json": "e4a59e13694f8191428f842fdffdec1c96b9c392d6aede3d715a5b0620b836c6",
+    "manifests/helia_animation_manifest_v16.json": "383d25a973a0e99d788854f082d2f0f984f9f2cfb6172bce6951a3dd5bb61c62",
+    "manifests/helia_identity_contract_v16.json": "b26af7d770f586f45ba4ee735341eae6c91933a2edd61935f2218ace16a9a9cc",
+    "manifests/helia_qa_status_v16.json": "7b69cda9c1b605c89cef9257b988d0956e96e25c26665b5823b6f38cca3d191d"
+  },
+  "practice": {
+    "dino-run-v15/atlas.json": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+    "dino-run-v15/sprites.webp": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+    "dino-run-v16/atlas.json": "7becdc9d3571a59c90b79285aa13f60e25e7482fe8488d215091e70f25c4c193",
+    "dino-run-v16/sprites.webp": "63c9bd7d52e51380a2e60a14177226fa4a57b99a0e208c3fea14daf716c24999",
+    "helia-atlas-v15-compact.json": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+    "helia-atlas-v15-detail.json": "1f4d29018efaf31bfa6b9c59d5a6a2503be4b7b0338a2f6be1844d8554e7e1e5",
+    "helia-atlas-v15-lite.json": "97a4ef4a2cc84fd67bd518d461ad8020d1113c45e1c073f7eda68c4d97106f12",
+    "helia-atlas-v15-mobile.json": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+    "helia-atlas-v15-runtime.json": "98af2c621f69b2ff82b8810977d84132692d479fc51f3413a0345814c35b894f",
+    "helia-atlas-v16-compact.json": "d2aec71bf3d2573156bee23a20715697a14d1e4af0dc40ae5cf712380870f47e",
+    "helia-atlas-v16-detail.json": "f54b8047ad0562542ec40daaa449fffbc9ee7914bea66900877c23750344bc32",
+    "helia-atlas-v16-lite.json": "ce390e5966c46221509ff2604a899de576cc5692a27bad30c9d0dbe857fbb02e",
+    "helia-atlas-v16-mobile.json": "b0d3d7ee7047569597d8b1a5bdbbb916d61d2037fdf21cd279feac36bb017ed9",
+    "helia-atlas-v16-runtime.json": "4d26ec07c96544b595410fe52c03c6958686dfce1ba40aa4f3f8b67e7ea38e76",
+    "helia-preview-v15.png": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+    "helia-preview-v16.png": "d8f796e2572380f3af3965f544b5f2932622ebbfd30c518eeb30251270bac9da",
+    "helia-spritesheet-v15-compact.png": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+    "helia-spritesheet-v15-detail.webp": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+    "helia-spritesheet-v15-lite.webp": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+    "helia-spritesheet-v15-mobile.png": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+    "helia-spritesheet-v15-runtime.webp": "e7ec6acbdae345312e6bcc6fba5a6efe5e39decbd95a79eb6687c4b478f5b64b",
+    "helia-spritesheet-v16-compact.png": "0765ed884e58e7a9088ae0b539dbd5c7bd74790f8c1564f25108a9b1c289e83b",
+    "helia-spritesheet-v16-detail.png": "787ea9332a1f6e60e89e72eaf8f5008cdfdc13eabeed888221e9396a649345e0",
+    "helia-spritesheet-v16-lite.png": "7e8f9c46726304ea28303306fe69bfc5f6b07c7c0690e78c15413193984684f5",
+    "helia-spritesheet-v16-mobile.png": "0a69f95a094e05f3055a8953f44f3b5bba041f4dd65dad804a9a7519ed8d673f",
+    "helia-spritesheet-v16-runtime.png": "40ea81f546265ea7de4ab092ae28db41c7c1cdd8ec27cf5733dd4f2c2f278deb",
+    "manifests/character_manifest_v4-v16.json": "18d9230ae380d57714c0aa7b4a5e5e8a30f6e918d4d8d4895189489850e0dd20",
+    "manifests/character_manifest_v4.json": "716207349fdc081f9218addded164e752e12a7f90ee471c4ff75a43795c2760d",
+    "manifests/helia_ability_profile.json": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+    "manifests/helia_animation_manifest_v15.json": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+    "manifests/helia_animation_manifest_v16.json": "383d25a973a0e99d788854f082d2f0f984f9f2cfb6172bce6951a3dd5bb61c62",
+    "manifests/helia_identity_contract.json": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+    "manifests/helia_identity_contract_v16.json": "b26af7d770f586f45ba4ee735341eae6c91933a2edd61935f2218ace16a9a9cc",
+    "manifests/helia_motion_profile.json": "d2f820de2213ffad88233ee1ac6b88c13c9ee39edf4f99b74c907ce12f775383",
+    "manifests/helia_qa_status.json": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+    "manifests/helia_qa_status_v16.json": "7b69cda9c1b605c89cef9257b988d0956e96e25c26665b5823b6f38cca3d191d",
+    "manifests/helia_reference_manifest.json": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e"
+  },
+  "combat": {
+    "references/v16c-1": {
+      "compact-left.webp": "87954cc1f1cad0412a28c3baaa58ac97286b71c4cdfc23d25b0f9dd620e3ada5",
+      "compact-right.webp": "cbe20b142e653f79963f27688257b4b0493ceef4ff1d1c85d850f91a6f6fabc4",
+      "compact.json": "608beb6a6ae16e9c7b3e9f4b86af51f3f5574646ed648ae42b592e47a5127abe",
+      "desktop-left.webp": "d7fab8ccb6bb2e4c5d490d1b4e3579d8a2f462f7a20d497f49258aae1f4c0740",
+      "desktop-right.webp": "f84786f9689f669c086edecef61e523c0567109dd53b0512fe7f4242b46853e8",
+      "desktop.json": "c58df08315558d5e0d1635031caaaa5729fa64367caf83c5e36aefd32786bccf",
+      "detail-left.webp": "e3583cef611363f719136a01c84e6bd8f9dd5521dd18218eaf44890dbd6495b3",
+      "detail-right.webp": "95108a9fce6b00226c80a0978bd01b3e8c1f83e4f2dc626bd38d8380aa7246ca",
+      "detail.json": "9640c3813f58c6983c7ecf218750a1e2cef239a0906d832783a45a0702228ec3",
+      "lite-left.webp": "f7f2b207c19dac4b78eba7401761d9bb2bbd951c1f3517bcf39b3c15bde8d284",
+      "lite-right.webp": "c5d5b41094bb960cce586b1085b23bfbd10dc897e1fab27fc8debb05bf98e855",
+      "lite.json": "e5a505afc051f41700a3c38dd01850cbe9e62c48c8c5956809f67e8a622e87b2",
+      "manifest.json": "8bc31fa95e9f6f913ae583c799d7ce21e4c91e9e5221bc0aa342aefb6633f9f3",
+      "mobile-left.webp": "4efe4630fdf06005b37d0a9f0fc7630d0ebad47caf1d33f27534da83921ac0da",
+      "mobile-right.webp": "f784d77496288c77e47eb165d508668414bdc0115c7ac6b196ebafc9e52e21bc",
+      "mobile.json": "765475467446dacc6134472f05de65a48d162b523cdbbbf3a718df5bf95533e8",
+      "runtime-left.webp": "d183d471cb84f1e58edb07a1dcbd6712ba16f2ed0956b9ec7951924e85231308",
+      "runtime-right.webp": "6e261506c0da4cef6d0480ea9f6a74ce7fc0763aff049e3495cf32a0f3bc8e41",
+      "runtime.json": "f844f89acf7bfe250b8e0711df56707cd42ddfda3adcab90995b86f22f47fb03"
+    },
+    "directional-jump-v1": {
+      "compact-left.webp": "a044ceed6f0a2c1937ecbfdcd8c419cc52671074bd8fcb4cc0afdbf6c77d3b2f",
+      "compact-right.webp": "9b06bf6912aa5ea2a6bdab595756a39aa286b328c4913ca9040392aa9da154b9",
+      "compact.json": "4343061d4eb9c71a40275e441c708e16083f1557f3c2b18f309e041932b97b7a",
+      "desktop-left.webp": "25bbf8626cfb10da0239ea845b3379b7d9585c675ef51e76df2d3efc6de18185",
+      "desktop-right.webp": "6c5450ee0a6179bddd810bec69084728a52924403c54d0ddce8a7a36c883827c",
+      "desktop.json": "b6905393e89dd75e68eaf2fcca64e72c1ba167a7ec573eab4c756987d79d5a16",
+      "detail-left.webp": "1becde7f11874746e49a2cb86b2a5b5a9d1cf4c379f01a78c77b3f61652df3e7",
+      "detail-right.webp": "0acc39407ad0625b26c3957a71336f34cc72ab9e3e27b177b1c7e583d6c3b3e0",
+      "detail.json": "8950314951dfcc1f0f1dbef8dc317faf415c8e4fc4ad61a40932007afde45dea",
+      "lite-left.webp": "83e3988655e9415df5495093874391ef09c89c6b2416b77fdd91a139b5cca836",
+      "lite-right.webp": "a2cf766128ab5018e2df00be058b316c1a9a6c836d54f19f90f488af6fa5c796",
+      "lite.json": "31d0a81a0cf88dac1fc4a214c4ed598c242551d9857193b1fd7fd11a04f9f847",
+      "manifest.json": "4ea0252523a9c19469988f0216f9bc9f21771a90788aabbf31545c13bb953860",
+      "mobile-left.webp": "9699f6a97ce2fffded4537e180192974bc2214b6d37598976429aec0f7c793a3",
+      "mobile-right.webp": "e961afb2e4a2ca2bdb775dedac5e42ca9237fd147f82e31024eabec8a73b5ea7",
+      "mobile.json": "3d382e5ee22c800beed36cad2f890637678965aad1d0651d5100c23152a22c46",
+      "runtime-left.webp": "639a81c3940826622d30521fda58c934adbeecef035a900834eca1b0e7fcc0bf",
+      "runtime-right.webp": "111f85111cef56b555ee267dae9d8c4c1ccc20e66c48f4de9bc053f9eb69b84c",
+      "runtime.json": "fd58040c75e8bde0978676820913cc9860561b6929661a04261cac77bc7387c4"
+    }
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "ce390e5966c46221509ff2604a899de576cc5692a27bad30c9d0dbe857fbb02e",
+      "imageSha256": "7e8f9c46726304ea28303306fe69bfc5f6b07c7c0690e78c15413193984684f5",
+      "cellPx": 49,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.008129,
+          "minMedianHeight": 0.991254,
+          "maxMedianHeight": 0.991254
+        },
+        "run": {
+          "maxUpperStep": 0.022973,
+          "minMedianHeight": 0.991254,
+          "maxMedianHeight": 0.991254
+        },
+        "sprint": {
+          "maxUpperStep": 0.041471,
+          "minMedianHeight": 0.991254,
+          "maxMedianHeight": 0.991254
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.040945,
+        "run": 0.044481,
+        "sprint": 0.062652
+      }
+    },
+    "compact": {
+      "atlasSha256": "d2aec71bf3d2573156bee23a20715697a14d1e4af0dc40ae5cf712380870f47e",
+      "imageSha256": "0765ed884e58e7a9088ae0b539dbd5c7bd74790f8c1564f25108a9b1c289e83b",
+      "cellPx": 55,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.019795,
+          "minMedianHeight": 1.012987,
+          "maxMedianHeight": 1.012987
+        },
+        "run": {
+          "maxUpperStep": 0.03723,
+          "minMedianHeight": 0.987013,
+          "maxMedianHeight": 1.0
+        },
+        "sprint": {
+          "maxUpperStep": 0.036784,
+          "minMedianHeight": 0.987013,
+          "maxMedianHeight": 0.987013
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.037367,
+        "run": 0.054888,
+        "sprint": 0.073986
+      }
+    },
+    "runtime": {
+      "atlasSha256": "4d26ec07c96544b595410fe52c03c6958686dfce1ba40aa4f3f8b67e7ea38e76",
+      "imageSha256": "40ea81f546265ea7de4ab092ae28db41c7c1cdd8ec27cf5733dd4f2c2f278deb",
+      "cellPx": 88,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.013653,
+          "minMedianHeight": 0.99026,
+          "maxMedianHeight": 1.006494
+        },
+        "run": {
+          "maxUpperStep": 0.023662,
+          "minMedianHeight": 0.99026,
+          "maxMedianHeight": 0.99026
+        },
+        "sprint": {
+          "maxUpperStep": 0.023595,
+          "minMedianHeight": 0.974026,
+          "maxMedianHeight": 0.99026
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.034127,
+        "run": 0.056992,
+        "sprint": 0.07197
+      }
+    },
+    "mobile": {
+      "atlasSha256": "b0d3d7ee7047569597d8b1a5bdbbb916d61d2037fdf21cd279feac36bb017ed9",
+      "imageSha256": "0a69f95a094e05f3055a8953f44f3b5bba041f4dd65dad804a9a7519ed8d673f",
+      "cellPx": 104,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.019266,
+          "minMedianHeight": 1.002747,
+          "maxMedianHeight": 1.002747
+        },
+        "run": {
+          "maxUpperStep": 0.029503,
+          "minMedianHeight": 0.989011,
+          "maxMedianHeight": 1.002747
+        },
+        "sprint": {
+          "maxUpperStep": 0.038488,
+          "minMedianHeight": 0.982143,
+          "maxMedianHeight": 0.989011
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.038521,
+        "run": 0.057879,
+        "sprint": 0.069812
+      }
+    },
+    "desktop": {
+      "atlasSha256": "57976a0ca42b325b405640eed582c3f6e3ca3e00a47942057acfd12f19490862",
+      "imageSha256": "a007995c9ef1cc14a56325e1a5cd27cdabc69906767a743e4e5ec725afa1d5dc",
+      "cellPx": 100,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.020012,
+          "minMedianHeight": 0.985714,
+          "maxMedianHeight": 1.0
+        },
+        "run": {
+          "maxUpperStep": 0.020794,
+          "minMedianHeight": 0.978571,
+          "maxMedianHeight": 0.992857
+        },
+        "sprint": {
+          "maxUpperStep": 0.021315,
+          "minMedianHeight": 0.978571,
+          "maxMedianHeight": 0.985714
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.030086,
+        "run": 0.060158,
+        "sprint": 0.073207
+      }
+    },
+    "detail": {
+      "atlasSha256": "f54b8047ad0562542ec40daaa449fffbc9ee7914bea66900877c23750344bc32",
+      "imageSha256": "787ea9332a1f6e60e89e72eaf8f5008cdfdc13eabeed888221e9396a649345e0",
+      "cellPx": 128,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.009892,
+          "minMedianHeight": 0.993304,
+          "maxMedianHeight": 1.004464
+        },
+        "run": {
+          "maxUpperStep": 0.02429,
+          "minMedianHeight": 0.982143,
+          "maxMedianHeight": 0.993304
+        },
+        "sprint": {
+          "maxUpperStep": 0.032057,
+          "minMedianHeight": 0.976563,
+          "maxMedianHeight": 0.982143
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.039135,
+        "run": 0.054939,
+        "sprint": 0.065378
+      }
+    },
+    "runner": {
+      "atlasSha256": "7becdc9d3571a59c90b79285aa13f60e25e7482fe8488d215091e70f25c4c193",
+      "imageSha256": "63c9bd7d52e51380a2e60a14177226fa4a57b99a0e208c3fea14daf716c24999",
+      "cellPx": 96,
+      "gaits": {
+        "walk": {
+          "maxUpperStep": 0.011475,
+          "minMedianHeight": 0.997024,
+          "maxMedianHeight": 0.997024
+        },
+        "run": {
+          "maxUpperStep": 0.020855,
+          "minMedianHeight": 0.982143,
+          "maxMedianHeight": 0.982143
+        },
+        "sprint": {
+          "maxUpperStep": 0.021021,
+          "minMedianHeight": 0.982143,
+          "maxMedianHeight": 0.982143
+        }
+      },
+      "rc1MaxUpperStep": {
+        "walk": 0.011939,
+        "run": 0.07294,
+        "sprint": 0.093827
+      }
+    }
+  }
+}

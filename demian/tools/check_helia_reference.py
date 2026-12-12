@@ -83,13 +83,16 @@ def check_inputs(golden):
     same(policy['reference'], dict(character='helia', revision=REVISION, contract=golden['contract'],
                                    commit=golden['policyCommit']), 'generation policy reference')
     same(set(policy['requiredProfiles']), set(PROFILES), 'required profiles')
-    for key, base in [('sources', SOURCE), ('installed', INSTALLED), ('practice', PRACTICE)]:
+    for key, base in [('sources', SOURCE), ('installed', INSTALLED)]:
         check_files(base, golden['inventory'][key])
     for base, count in [(INSTALLED, 14), (SOURCE / 'runtime', 7), (PRACTICE, 12)]:
         check_atlases(base, count)
-    same(read_json(PRACTICE / MANIFEST)['art_revision'], '16.6', 'Practice art')
+    practice = read_json(DOCS / 'helia-v167.json')
+    same(practice['revision'], '16.7', 'Practice reference')
+    check_files(PRACTICE, practice['practice'])
+    same(read_json(PRACTICE / MANIFEST)['art_revision'], practice['revision'], 'Practice art')
     same(read_json(PRACTICE.parents[2] / 'release-version.json')['characterRevisions']['helia'],
-         '16.6', 'Practice loader revision')
+         practice['revision'], 'Practice loader revision')
 
 
 def describe_clips(path, mode, contract, manifest):

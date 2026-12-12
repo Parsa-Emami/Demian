@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
+from check_helia_v167 import verify_baseline, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -11,7 +12,28 @@ from enforce_character_generation import (
 
 class HeliaGoldenReferenceTest(unittest.TestCase):
     def test_isolated_rc1_rebuild_matches_the_reviewed_seven_profiles(self):
-        reference.verify(on_verified_pack=check_pair)
+        def check_dependents(pack):
+            verify_baseline(pack)
+            check_pair(pack)
+        reference.verify(on_verified_pack=check_dependents)
+
+    def test_practice_golden_rejects_missing_or_mixed_sheets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fighter = root / 'assets/characters/helia'
+            fighter.mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                verify_site(root)
+            for original in reference.PRACTICE.rglob('*'):
+                if original.is_file():
+                    target = fighter / original.relative_to(reference.PRACTICE)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.hardlink_to(original)
+            texture = fighter / 'helia-spritesheet-v16-mobile.png'
+            texture.unlink()
+            texture.write_bytes(b'wrong pixels')
+            with self.assertRaisesRegex(ValueError, 'helia-spritesheet-v16-mobile'):
+                verify_site(root)
 
     def test_pair_rejects_retimed_clips_missing_headings_and_changed_contacts(self):
         clip = dict(fps=24, loop=True, frames=['a', 'b'], contactFrames=[0, 1],

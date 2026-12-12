@@ -6,6 +6,12 @@
     "commit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
     "contract": "playable-human-animation-v1"
   },
+  "practiceGoldenReference": {
+    "character": "helia",
+    "revision": "16.7",
+    "contract": "playable-human-animation-v1",
+    "seal": "docs/character-standards/cqa-01/helia-v167.json"
+  },
   "legacyRegistry": {
     "darya": {
       "packVersion": 15,
