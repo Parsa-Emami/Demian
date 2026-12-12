@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +36,7 @@ function makeFakeGh() {
   const bin = join(dir, 'bin');
   mkdirSync(bin);
   const marker = join(dir, 'applied');
+  const branchReads = join(dir, 'branch-reads');
   const fixture = join(dir, 'policy.json');
   writeFileSync(fixture, JSON.stringify(policy));
   const gh = join(bin, 'gh');
@@ -54,8 +55,15 @@ if (a.includes('-X') && a.includes('PUT')) {
   fs.writeFileSync(marker, 'enabled');
   process.stdout.write('{}');
 } else if (endpoint.endsWith('/branches/main')) {
-  process.stdout.write(JSON.stringify({protected:fs.existsSync(marker),commit:{sha:'a'.repeat(40)}}));
+  const file = process.env.GH_MOCK_BRANCH_READS;
+  const count = fs.existsSync(file) ? Number(fs.readFileSync(file, 'utf8')) + 1 : 1;
+  fs.writeFileSync(file, String(count));
+  const changedSha = count > 1 && process.env.GH_MOCK_DRIFT === 'sha';
+  const protectedNow = fs.existsSync(marker) || process.env.GH_MOCK_BASELINE === '1'
+    || (count > 1 && process.env.GH_MOCK_DRIFT === 'protection');
+  process.stdout.write(JSON.stringify({protected:protectedNow,commit:{sha:(changedSha?'b':'a').repeat(40)}}));
 } else if (endpoint.endsWith('/branches/main/protection')) {
+  if (process.env.GH_MOCK_BASELINE === '1') process.exit(9);
   const actual = {
     required_status_checks:policy.required_status_checks,
     enforce_admins:{enabled:true},
@@ -108,6 +116,7 @@ if (a.includes('-X') && a.includes('PUT')) {
     env: {
       PATH: bin + ':' + process.env.PATH,
       GH_MOCK_APPLIED: marker,
+      GH_MOCK_BRANCH_READS: branchReads,
       GH_MOCK_POLICY: fixture,
     },
     cleanup: () => rmSync(dir, { recursive: true, force: true }),
@@ -235,4 +244,42 @@ test('approved apply writes policy, verifies live state and is idempotent', () =
     const rejected = run('bash', [script, 'verify'], { ...f.env, GH_MOCK_WEAK:'1' });
     assert.notEqual(rejected.status, 0);
   } finally { f.cleanup(); }
+});
+
+test('preflight gathers exact-SHA evidence with existing baseline protection without applying or verifying classic rules', () => {
+  const f = makeFakeGh();
+  try {
+    const env = { ...f.env, GH_MOCK_BASELINE: '1' };
+    const preflight = run('bash', [script, 'preflight'], env);
+    assert.equal(preflight.status, 0, preflight.stderr);
+    assert.match(preflight.stdout, /PREFLIGHT PASSED/);
+    assert.match(preflight.stdout, /does not verify its policy/);
+    const missing = run('bash', [script, 'preflight'], { ...env, GH_MOCK_MISSING_CHECK: '1' });
+    assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /required GitHub Actions checks/);
+    const apply = run('bash', [script, 'apply'], {
+      ...env, DEMIAN_BRANCH_PROTECTION_APPROVED: 'APPLY_MAIN_PROTECTION',
+    });
+    assert.notEqual(apply.status, 0);
+    assert.match(apply.stderr, /instead of overwriting/);
+    assert.equal(existsSync(f.marker), false);
+  } finally { f.cleanup(); }
+});
+
+test('preflight and approved apply both reject changed head or protection state before accepting evidence', () => {
+  for (const mode of ['preflight', 'apply']) {
+    for (const drift of ['sha', 'protection']) {
+      const f = makeFakeGh();
+      try {
+        const res = run('bash', [script, mode], {
+          ...f.env, GH_MOCK_DRIFT: drift,
+          DEMIAN_BRANCH_PROTECTION_APPROVED: 'APPLY_MAIN_PROTECTION',
+        });
+        assert.notEqual(res.status, 0, mode + '/' + drift);
+        assert.match(res.stderr, /main (?:moved|protection changed) during preflight/);
+        assert.doesNotMatch(res.stdout, /PREFLIGHT PASSED/);
+        assert.equal(existsSync(f.marker), false);
+      } finally { f.cleanup(); }
+    }
+  }
 });

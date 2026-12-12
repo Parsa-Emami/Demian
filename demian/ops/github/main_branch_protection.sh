@@ -100,7 +100,11 @@ before_sha="$(jq -er '.commit.sha | select(test("^[a-f0-9]{40}$"))' <<< "$before
   echo "Cannot establish exact main SHA" >&2
   exit 1
 }
-if jq -e '.protected == true' <<< "$before" >/dev/null; then
+before_protected="$(jq -er 'if (.protected | type) == "boolean" then (.protected | tostring) else empty end' <<< "$before")" || {
+  echo "Cannot establish current main protection state" >&2
+  exit 1
+}
+if [[ "$mode" == apply && "$before_protected" == true ]]; then
   echo "main is already protected; verifying existing rules instead of overwriting." >&2
   verify
   exit $?
@@ -170,8 +174,27 @@ jq -e --argjson required "$required" --arg sha "$before_sha" --argjson app "$git
   exit 1
 }
 
-echo "PREFLIGHT PASSED: independent reviewer available and eight successful checks on main SHA $before_sha"
+check_main_snapshot() {
+  local current
+  current="$(read_main)" || return 1
+  [[ "$(jq -r '.commit.sha' <<< "$current")" == "$before_sha" ]] || {
+    echo "main moved during preflight; retry after exact-SHA checks pass" >&2
+    return 1
+  }
+  jq -e --arg observed "$before_protected" '
+    (.protected | type) == "boolean" and ((.protected | tostring) == $observed)
+  ' <<< "$current" >/dev/null || {
+    echo "main protection changed during preflight; refusing to use this snapshot" >&2
+    return 1
+  }
+}
+
 if [[ "$mode" == preflight ]]; then
+  check_main_snapshot || exit 1
+  echo "PREFLIGHT PASSED: independent reviewer available and eight successful checks on main SHA $before_sha"
+  if [[ "$before_protected" == true ]]; then
+    echo "Existing protection was detected. This read-only result does not verify its policy or authorize replacement."
+  fi
   exit 0
 fi
 
@@ -182,15 +205,7 @@ fi
 }
 
 # Avoid applying a policy based on CI evidence from an obsolete main head.
-now="$(read_main)"
-[[ "$(jq -r '.commit.sha' <<< "$now")" == "$before_sha" ]] || {
-  echo "main moved during preflight; retry after exact-SHA checks pass" >&2
-  exit 1
-}
-[[ "$(jq -r '.protected' <<< "$now")" == false ]] || {
-  echo "main was protected by another actor; refusing to overwrite it" >&2
-  exit 1
-}
+check_main_snapshot || exit 1
 temp="$(mktemp)"
 trap 'rm -f -- "$temp"' EXIT
 printf '%s\n' "$policy" > "$temp"
