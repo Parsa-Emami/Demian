@@ -139,7 +139,7 @@
       "motion_family": "female-base-v1",
       "motion_accessories": [],
       "animation_contract": "playable-human-animation-v1",
-      "art_revision": "16.3-rc1"
+      "art_revision": "16.4-rc1"
     },
     {
       "slug": "kiana",

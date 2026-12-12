@@ -101,5 +101,38 @@ class SceneEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'both support feet'):
             self.check(audit, report)
 
+class ZohreCleanSheetTest(unittest.TestCase):
+    def test_every_runtime_source_board_is_fresh_and_registered(self):
+        from PIL import Image
+        from prepare_zohre_v16_clean_sheet import ART, HELIA_ART, PREVIOUS, REVISION
+        from build_helia_v16 import digest, read
+        layout = read(ART / 'layout.json')
+        template = read(HELIA_ART / 'layout.json')
+        actions = read(HELIA_ART / 'v16.6.json')['additionalSource']
+        old = read(PREVIOUS)
+        self.assertEqual(layout['artRevision'], REVISION)
+        self.assertNotEqual(layout['referenceSha256'], old['referenceSha256'])
+        self.assertEqual(layout['motionReferenceAtlases'], old['motionReferenceAtlases'])
+        self.assertEqual(set(layout['sheets']), set(template['sheets']) | {'action-keys-v166'})
+        self.assertEqual(len({spec['rawSha256'] for spec in layout['sheets'].values()}), 11)
+        self.assertEqual(sum(spec['sourcePoseCount'] for spec in layout['sheets'].values()), 275)
+        for name, spec in layout['sheets'].items():
+            with self.subTest(board=name):
+                expected = actions['sha256'] if name == 'action-keys-v166' else template['sheets'][name]['sha256']
+                self.assertEqual(spec['templateSha256'], expected)
+                self.assertNotEqual(spec['sha256'], expected)
+                self.assertEqual(digest(ART / spec['file']), spec['sha256'])
+                self.assertEqual(len(spec['poses']), spec['sourcePoseCount'])
+                cols, rows = spec['grid']
+                with Image.open(ART / spec['file']) as im:
+                    self.assertEqual(im.size, (160 * cols, 160 * rows))
+                    for index, registered in enumerate(spec['poses']):
+                        col, row = index % cols, index // cols
+                        crop = im.crop((160*col,160*row,160*(col+1),160*(row+1))).convert('RGBA')
+                        self.assertEqual(set(crop.getchannel('A').get_flattened_data()), {0, 255})
+                        self.assertEqual(list(crop.getbbox()), registered['registeredBounds'])
+                        self.assertEqual(registered['registeredBounds'][3], registered['templateBounds'][3])
+
+
 if __name__ == '__main__':
     unittest.main()

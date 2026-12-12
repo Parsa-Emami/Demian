@@ -1,0 +1,7764 @@
+{
+  "schema": 1,
+  "character": "zohre",
+  "artRevision": "16.4-rc1",
+  "sourceTool": "ImageGen",
+  "sourceMode": "clean-sheet-new-character-equivalent",
+  "referenceSha256": "1c1238652d7dc7e10256818206f5da31881c91199403cdd60a4c97bff595cd91",
+  "referenceTitle": "Zohre Retro Arcade Character Sheet.webp",
+  "motionReferenceAtlases": {
+    "lite": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+    "compact": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+    "runtime": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+    "mobile": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+    "desktop": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
+    "detail": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+    "runner": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39"
+  },
+  "referenceCommit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+  "identity": [
+    "Zohre: shoulder-length chocolate-brown waves and bangs, expressive brown eyes",
+    "Scarlet V-neck knit sweater over a folded ivory collar, no belt",
+    "Charcoal trousers and black loafers"
+  ],
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "registration": "One uniform scale per generated board; exact Helia slot baseline; binary alpha largest connected silhouette; nearest-neighbor registration.",
+  "masterFace": "face-native.webp",
+  "masterTurnaround": "turnaround-native.webp",
+  "master": {
+    "face-native.webp": "51f933d16e9597b054ca0db19f59d7cf0268581f32bd4edc317d309a58518e93",
+    "turnaround-native.webp": "a268b671d97be7a0c0bddc51bf7be799728f0ffa46710ddbb12f98441e6bb473",
+    "turnaround.webp": "9d96913330adea9b1abf2a28d4a17639030cf7fcd5e4686ec5b0ff3a02e02c1f",
+    "world-walk.webp": "6cf655b7b3b427bd9e2a888fc8996edff696e9ee8e2682854c06ec846d198a23",
+    "world-gait.webp": "fd86edafde458c4d0e113a09e9d510591fa7029cd42c5acc3b4213dd7124fcab",
+    "world-air.webp": "f0022747517210f860f070ccd3278704ebda4b53105ecbcd3c79e36699d765f4",
+    "world-low-social.webp": "21c490a90e18bd252304459ce3565564a9339bf1c5ee9e3edc21ad8972a54fe8",
+    "runner-east.webp": "c2ef9e8112d63a6326d93ce21c076d9f6dcccfec7c23f1cbadae42d732f3d7e2",
+    "runner-east-sprint.webp": "58d16cd64c8b3629291ad8b5861c25803787300f2a30df0b06f8d57ed83d7201",
+    "runner-west.webp": "1481822f48ac5cfb8d390e2bd7e62e079649f7d81bceb8e9523553e11baa7099",
+    "runner-slide.webp": "5688d97e3a66a1caa76a10475e505ccc17bc905f7e469fa055fb1ccee3a5d059",
+    "world-crawl.webp": "03920c710eba3a078a0523529ac180280854a5cf4cd1bae073bec7518f2e42ef",
+    "action-keys-v166.webp": "0d71b013bc6b83cd2309330b88f54851934350d8c327f7377e9c295f2e508863"
+  },
+  "sheets": {
+    "turnaround": {
+      "file": "turnaround.webp",
+      "sha256": "9d96913330adea9b1abf2a28d4a17639030cf7fcd5e4686ec5b0ff3a02e02c1f",
+      "rawSha256": "d7d62bf1eb0e1177a9af2cca4abeaba3832f55d373256a2f9685cc57c649421c",
+      "rawSize": [
+        1774,
+        887
+      ],
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sourcePoseCount": 8,
+      "scale": 0.344086833,
+      "templateSha256": "9a2fb80737d17b4a720ee850c354a10010d365a9538635f3152bd558f5400c04",
+      "poses": [
+        {
+          "slot": [
+            157,
+            76,
+            287,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            325
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            58,
+            38,
+            101,
+            150
+          ],
+          "registeredBounds": [
+            57,
+            38,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            593,
+            77,
+            727,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            134,
+            324
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            57,
+            38,
+            102,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            39,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1037,
+            76,
+            1167,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            325
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            53,
+            38,
+            97,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            38,
+            97,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1482,
+            74,
+            1616,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            134,
+            327
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            57,
+            38,
+            100,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            37,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            156,
+            517,
+            291,
+            844
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            135,
+            327
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            59,
+            38,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            58,
+            37,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            600,
+            518,
+            738,
+            844
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            138,
+            326
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            60,
+            38,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            59,
+            38,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1047,
+            519,
+            1177,
+            845
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            326
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            59,
+            38,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            58,
+            38,
+            103,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1487,
+            518,
+            1624,
+            845
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            137,
+            327
+          ],
+          "sourceAlphaThreshold": 193,
+          "templateBounds": [
+            58,
+            37,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            58,
+            37,
+            105,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-walk": {
+      "file": "world-walk.webp",
+      "sha256": "6cf655b7b3b427bd9e2a888fc8996edff696e9ee8e2682854c06ec846d198a23",
+      "rawSha256": "03a378664faec0c33593b034f1066bcbae9748675839401e407e681752b6abfd",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "cell": 160,
+      "grid": [
+        6,
+        6
+      ],
+      "sourcePoseCount": 36,
+      "scale": 0.724358974,
+      "templateSha256": "3ef9d0730a695db024401afb0babdb40b9a2c9d07e39e7817de4b8cf13f91899",
+      "poses": [
+        {
+          "slot": [
+            68,
+            42,
+            140,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            34,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            40,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            277,
+            42,
+            349,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            37,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            40,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            486,
+            42,
+            558,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            34,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            40,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            696,
+            42,
+            767,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            37,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            40,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            904,
+            42,
+            976,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            36,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            40,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1113,
+            42,
+            1185,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            34,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            40,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            67,
+            247,
+            139,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            35,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            38,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            276,
+            247,
+            349,
+            400
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            37,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            39,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            486,
+            247,
+            558,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            37,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            38,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            694,
+            247,
+            767,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            38,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            38,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            904,
+            247,
+            976,
+            400
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            39,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            39,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1113,
+            247,
+            1185,
+            401
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            36,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            38,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            66,
+            454,
+            137,
+            607
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            37,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            39,
+            101,
+            150
+          ]
+        },
+        {
+          "slot": [
+            275,
+            455,
+            347,
+            608
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            38,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            39,
+            103,
+            150
+          ]
+        },
+        {
+          "slot": [
+            485,
+            455,
+            556,
+            610
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            39,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            38,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            694,
+            455,
+            769,
+            607
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            75,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            38,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            40,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            902,
+            455,
+            974,
+            609
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            37,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            38,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1112,
+            455,
+            1184,
+            609
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            38,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            38,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            66,
+            664,
+            137,
+            818
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            39,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            38,
+            100,
+            150
+          ]
+        },
+        {
+          "slot": [
+            276,
+            664,
+            346,
+            819
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            70,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            38,
+            103,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            38,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            485,
+            664,
+            559,
+            819
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            74,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            39,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            38,
+            103,
+            150
+          ]
+        },
+        {
+          "slot": [
+            694,
+            664,
+            766,
+            819
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            39,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            38,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            903,
+            664,
+            978,
+            820
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            75,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            39,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            37,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1112,
+            664,
+            1186,
+            820
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            74,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            39,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            37,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            67,
+            873,
+            139,
+            1029
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            53,
+            37,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            37,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            276,
+            873,
+            349,
+            1029
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            39,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            37,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            486,
+            873,
+            558,
+            1029
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            37,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            37,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            695,
+            873,
+            766,
+            1029
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            37,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            37,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            903,
+            873,
+            976,
+            1029
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            38,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            37,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1113,
+            873,
+            1185,
+            1029
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            37,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            37,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            67,
+            1083,
+            140,
+            1237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            53,
+            39,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            55,
+            38,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            276,
+            1083,
+            349,
+            1237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            40,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            38,
+            107,
+            150
+          ]
+        },
+        {
+          "slot": [
+            485,
+            1083,
+            559,
+            1237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            74,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            39,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            38,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            695,
+            1083,
+            768,
+            1237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            41,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            38,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            904,
+            1083,
+            977,
+            1237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            40,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            38,
+            109,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1113,
+            1083,
+            1186,
+            1237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            53,
+            39,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            38,
+            109,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "sw"
+      ]
+    },
+    "world-gait": {
+      "file": "world-gait.webp",
+      "sha256": "fd86edafde458c4d0e113a09e9d510591fa7029cd42c5acc3b4213dd7124fcab",
+      "rawSha256": "3febffb1f6951421fdb7f721953258e04a70956883165a736f63bc1f816e5cc2",
+      "rawSize": [
+        887,
+        1774
+      ],
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scale": 0.694866365,
+      "templateSha256": "34732846aea63b759b06fdec17b9f76d033b3a962d94295a785a3e80de59714f",
+      "poses": [
+        {
+          "slot": [
+            71,
+            47,
+            155,
+            212
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            165
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            35,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            35,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            292,
+            48,
+            378,
+            212
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            164
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            36,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            36,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            513,
+            49,
+            598,
+            208
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            85,
+            159
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            40,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            40,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            735,
+            49,
+            821,
+            207
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            158
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            37,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            40,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            63,
+            268,
+            153,
+            431
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            90,
+            163
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            35,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            37,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            284,
+            269,
+            378,
+            430
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            94,
+            161
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            35,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            38,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            501,
+            275,
+            600,
+            431
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            99,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            44,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            42,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            723,
+            275,
+            824,
+            431
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            101,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            42,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            43,
+            42,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            65,
+            489,
+            152,
+            658
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            87,
+            169
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            34,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            33,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            289,
+            490,
+            376,
+            657
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            87,
+            167
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            53,
+            34,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            34,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            488,
+            503,
+            598,
+            655
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            110,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            50,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            44,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            703,
+            503,
+            827,
+            654
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            124,
+            151
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            30,
+            43,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            31,
+            45,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            67,
+            721,
+            156,
+            887
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            89,
+            166
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            37,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            35,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            294,
+            722,
+            378,
+            887
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            165
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            57,
+            38,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            35,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            489,
+            726,
+            599,
+            886
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            110,
+            160
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            42,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            41,
+            39,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            704,
+            728,
+            824,
+            886
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            120,
+            158
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            43,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            40,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            70,
+            942,
+            154,
+            1107
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            165
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            54,
+            38,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            35,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            290,
+            941,
+            374,
+            1107
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            166
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            40,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            35,
+            109,
+            150
+          ]
+        },
+        {
+          "slot": [
+            512,
+            941,
+            596,
+            1105
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            164
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            54,
+            43,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            36,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            733,
+            943,
+            820,
+            1105
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            87,
+            162
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            43,
+            111,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            37,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            64,
+            1167,
+            150,
+            1327
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            160
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            38,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            47,
+            39,
+            107,
+            150
+          ]
+        },
+        {
+          "slot": [
+            286,
+            1167,
+            372,
+            1328
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            161
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            40,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            38,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            506,
+            1170,
+            602,
+            1324
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            96,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            40,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            43,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            725,
+            1170,
+            816,
+            1326
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            91,
+            156
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            40,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            42,
+            109,
+            150
+          ]
+        },
+        {
+          "slot": [
+            58,
+            1386,
+            148,
+            1548
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            90,
+            162
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            39,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            37,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            285,
+            1387,
+            372,
+            1546
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            87,
+            159
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            38,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            40,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            501,
+            1394,
+            607,
+            1544
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            106,
+            150
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            42,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            46,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            720,
+            1393,
+            831,
+            1544
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            111,
+            151
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            43,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            43,
+            45,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            61,
+            1613,
+            147,
+            1770
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            157
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            38,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            41,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            283,
+            1614,
+            370,
+            1766
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            87,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            39,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            45,
+            44,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            503,
+            1616,
+            595,
+            1768
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            92,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            43,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            44,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            724,
+            1616,
+            817,
+            1768
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            93,
+            152
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            45,
+            41,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            44,
+            109,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-air": {
+      "file": "world-air.webp",
+      "sha256": "f0022747517210f860f070ccd3278704ebda4b53105ecbcd3c79e36699d765f4",
+      "rawSha256": "99eb0b60c98f69168f747eee99eba12fda1f42c4e3a8951d10ed79944aca087a",
+      "rawSize": [
+        1122,
+        1402
+      ],
+      "cell": 160,
+      "grid": [
+        4,
+        5
+      ],
+      "sourcePoseCount": 20,
+      "scale": 0.520847706,
+      "templateSha256": "795facb11f9734ab752f6c8534ba61ac2848a24f1476f3371c437a47d1b08d35",
+      "poses": [
+        {
+          "slot": [
+            67,
+            57,
+            178,
+            271
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            111,
+            214
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            36,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            39,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            350,
+            64,
+            463,
+            270
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            113,
+            206
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            42,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            43,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            632,
+            95,
+            753,
+            270
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            121,
+            175
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            58,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            59,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            913,
+            89,
+            1053,
+            271
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            140,
+            182
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            40,
+            52,
+            121,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            55,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            55,
+            350,
+            176,
+            556
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            121,
+            206
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            38,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            43,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            353,
+            359,
+            465,
+            553
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            112,
+            194
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            46,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            49,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            631,
+            386,
+            750,
+            553
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            119,
+            167
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            63,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            63,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            914,
+            384,
+            1050,
+            556
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            136,
+            172
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            57,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            60,
+            119,
+            150
+          ]
+        },
+        {
+          "slot": [
+            55,
+            625,
+            190,
+            830
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            135,
+            205
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            39,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            43,
+            118,
+            150
+          ]
+        },
+        {
+          "slot": [
+            348,
+            631,
+            470,
+            832
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            122,
+            201
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            47,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            45,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            634,
+            660,
+            745,
+            828
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            111,
+            168
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            63,
+            111,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            62,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            915,
+            652,
+            1048,
+            829
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            133,
+            177
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            56,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            58,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            52,
+            890,
+            182,
+            1103
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            213
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            41,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            39,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            347,
+            901,
+            473,
+            1101
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            126,
+            200
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            47,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            46,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            628,
+            930,
+            749,
+            1105
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            121,
+            175
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            64,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            59,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            913,
+            924,
+            1051,
+            1104
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            138,
+            180
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            58,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            56,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            70,
+            1165,
+            178,
+            1382
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            108,
+            217
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            55,
+            37,
+            111,
+            150
+          ],
+          "registeredBounds": [
+            55,
+            37,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            356,
+            1171,
+            464,
+            1379
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            108,
+            208
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            42,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            42,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            626,
+            1205,
+            756,
+            1382
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            177
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            65,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            58,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            908,
+            1204,
+            1051,
+            1381
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            143,
+            177
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            59,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            58,
+            118,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "world-low-social": {
+      "file": "world-low-social.webp",
+      "sha256": "21c490a90e18bd252304459ce3565564a9339bf1c5ee9e3edc21ad8972a54fe8",
+      "rawSha256": "0bcb4f55f698274746137a8d88cf51ff46dcbf198af0dd2d653c2fe0e3dd6395",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "cell": 160,
+      "grid": [
+        5,
+        5
+      ],
+      "sourcePoseCount": 25,
+      "scale": 0.629139073,
+      "templateSha256": "1e5760e3b4a2ab4df4bfcbd95b77501b72d4c2df09b10fb13765e4ef8a2e172b",
+      "poses": [
+        {
+          "slot": [
+            75,
+            82,
+            178,
+            237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            103,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            52,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            52,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            308,
+            95,
+            450,
+            237
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            142,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            34,
+            59,
+            128,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            61,
+            125,
+            150
+          ]
+        },
+        {
+          "slot": [
+            556,
+            86,
+            710,
+            240
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            154,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            54,
+            135,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            53,
+            133,
+            150
+          ]
+        },
+        {
+          "slot": [
+            808,
+            53,
+            921,
+            238
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            113,
+            185
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            35,
+            32,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            34,
+            107,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1064,
+            54,
+            1170,
+            238
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            106,
+            184
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            33,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            34,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            78,
+            338,
+            189,
+            489
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            111,
+            151
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            55,
+            121,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            55,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            292,
+            347,
+            456,
+            491
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            164,
+            144
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            24,
+            61,
+            131,
+            150
+          ],
+          "registeredBounds": [
+            26,
+            59,
+            129,
+            150
+          ]
+        },
+        {
+          "slot": [
+            552,
+            342,
+            735,
+            493
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            183,
+            151
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            31,
+            55,
+            149,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            55,
+            147,
+            150
+          ]
+        },
+        {
+          "slot": [
+            810,
+            309,
+            917,
+            491
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            107,
+            182
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            35,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            35,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1065,
+            312,
+            1166,
+            491
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            101,
+            179
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            37,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            39,
+            37,
+            103,
+            150
+          ]
+        },
+        {
+          "slot": [
+            79,
+            590,
+            194,
+            740
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            115,
+            150
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            55,
+            125,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            56,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            280,
+            597,
+            461,
+            742
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            181,
+            145
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            17,
+            60,
+            135,
+            150
+          ],
+          "registeredBounds": [
+            19,
+            59,
+            133,
+            150
+          ]
+        },
+        {
+          "slot": [
+            554,
+            593,
+            745,
+            742
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            191,
+            149
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            56,
+            156,
+            150
+          ],
+          "registeredBounds": [
+            34,
+            56,
+            154,
+            150
+          ]
+        },
+        {
+          "slot": [
+            827,
+            561,
+            942,
+            742
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            115,
+            181
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            37,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            36,
+            121,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1069,
+            567,
+            1159,
+            742
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            90,
+            175
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            39,
+            98,
+            150
+          ],
+          "registeredBounds": [
+            41,
+            40,
+            98,
+            150
+          ]
+        },
+        {
+          "slot": [
+            76,
+            840,
+            190,
+            990
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            114,
+            150
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            58,
+            124,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            56,
+            122,
+            150
+          ]
+        },
+        {
+          "slot": [
+            283,
+            848,
+            455,
+            991
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            172,
+            143
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            21,
+            63,
+            132,
+            150
+          ],
+          "registeredBounds": [
+            22,
+            60,
+            130,
+            150
+          ]
+        },
+        {
+          "slot": [
+            557,
+            845,
+            738,
+            991
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            181,
+            146
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            60,
+            149,
+            150
+          ],
+          "registeredBounds": [
+            34,
+            58,
+            148,
+            150
+          ]
+        },
+        {
+          "slot": [
+            831,
+            816,
+            948,
+            991
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            117,
+            175
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            39,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            40,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1080,
+            816,
+            1190,
+            991
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            110,
+            175
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            39,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            40,
+            119,
+            150
+          ]
+        },
+        {
+          "slot": [
+            77,
+            1098,
+            173,
+            1242
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            96,
+            144
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            61,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            59,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            311,
+            1104,
+            451,
+            1243
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            140,
+            139
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            40,
+            65,
+            128,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            63,
+            128,
+            150
+          ]
+        },
+        {
+          "slot": [
+            554,
+            1106,
+            717,
+            1240
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            163,
+            134
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            66,
+            136,
+            150
+          ],
+          "registeredBounds": [
+            33,
+            66,
+            136,
+            150
+          ]
+        },
+        {
+          "slot": [
+            835,
+            1078,
+            950,
+            1241
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            115,
+            163
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            55,
+            46,
+            125,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            47,
+            126,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1089,
+            1078,
+            1195,
+            1242
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            106,
+            164
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            48,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            47,
+            122,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ]
+    },
+    "runner-east": {
+      "file": "runner-east.webp",
+      "sha256": "c2ef9e8112d63a6326d93ce21c076d9f6dcccfec7c23f1cbadae42d732f3d7e2",
+      "rawSha256": "9547ae5042027270dbfcbfb893c343df1e817f0a7a5aa6fa8820b144568e5dd0",
+      "rawSize": [
+        1536,
+        1024
+      ],
+      "cell": 160,
+      "grid": [
+        6,
+        4
+      ],
+      "sourcePoseCount": 24,
+      "scale": 0.597312001,
+      "templateSha256": "57306fc6403e8933781fadd83ee6b98459f709c17ef7b35b9bb91541d8d6aa25",
+      "poses": [
+        {
+          "slot": [
+            60,
+            50,
+            190,
+            241
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            191
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            36,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            36,
+            118,
+            150
+          ]
+        },
+        {
+          "slot": [
+            330,
+            59,
+            446,
+            240
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            116,
+            181
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            41,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            42,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            600,
+            53,
+            700,
+            240
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            100,
+            187
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            38,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            55,
+            38,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            834,
+            54,
+            958,
+            240
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            124,
+            186
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            38,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            39,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1087,
+            69,
+            1216,
+            240
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            129,
+            171
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            40,
+            48,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            48,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1349,
+            54,
+            1476,
+            241
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            127,
+            187
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            37,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            41,
+            38,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            60,
+            313,
+            186,
+            503
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            126,
+            190
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            37,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            37,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            333,
+            321,
+            447,
+            500
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            114,
+            179
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            43,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            45,
+            43,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            599,
+            314,
+            700,
+            500
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            101,
+            186
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            57,
+            39,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            39,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            834,
+            316,
+            955,
+            500
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            121,
+            184
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            39,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            40,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1088,
+            333,
+            1215,
+            500
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            127,
+            167
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            48,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            50,
+            118,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1349,
+            315,
+            1475,
+            503
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            126,
+            188
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            37,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            38,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            72,
+            584,
+            199,
+            739
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            127,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            62,
+            127,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            57,
+            130,
+            150
+          ]
+        },
+        {
+          "slot": [
+            334,
+            567,
+            450,
+            739
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            116,
+            172
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            54,
+            50,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            47,
+            121,
+            150
+          ]
+        },
+        {
+          "slot": [
+            585,
+            561,
+            699,
+            737
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            114,
+            176
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            44,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            45,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            838,
+            584,
+            956,
+            737
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            118,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            61,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            59,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1100,
+            568,
+            1210,
+            738
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            110,
+            170
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            48,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            48,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1373,
+            574,
+            1476,
+            739
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            103,
+            165
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            55,
+            52,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            53,
+            51,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            60,
+            828,
+            190,
+            986
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            130,
+            158
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            61,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            57,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            303,
+            844,
+            474,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            171,
+            141
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            67,
+            135,
+            150
+          ],
+          "registeredBounds": [
+            35,
+            66,
+            137,
+            150
+          ]
+        },
+        {
+          "slot": [
+            563,
+            853,
+            738,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            175,
+            132
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            72,
+            140,
+            150
+          ],
+          "registeredBounds": [
+            37,
+            71,
+            142,
+            150
+          ]
+        },
+        {
+          "slot": [
+            835,
+            824,
+            955,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            120,
+            161
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            54,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            54,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1083,
+            821,
+            1209,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            126,
+            164
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            49,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            52,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1338,
+            804,
+            1458,
+            986
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            120,
+            182
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            36,
+            39,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            34,
+            41,
+            106,
+            150
+          ]
+        }
+      ]
+    },
+    "runner-east-sprint": {
+      "file": "runner-east-sprint.webp",
+      "sha256": "58d16cd64c8b3629291ad8b5861c25803787300f2a30df0b06f8d57ed83d7201",
+      "rawSha256": "250a70f03f01d1f8bbf60b526bf1fb282ca76dddf06464b09d0012d29e0296bb",
+      "rawSize": [
+        2170,
+        725
+      ],
+      "cell": 160,
+      "grid": [
+        6,
+        2
+      ],
+      "sourcePoseCount": 12,
+      "scale": 0.422641509,
+      "templateSha256": "b06e96fe95164be86536fd833e02241c6773e0d4d237ddd1af227c973e1bb029",
+      "poses": [
+        {
+          "slot": [
+            68,
+            50,
+            288,
+            319
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            220,
+            269
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            35,
+            127,
+            150
+          ],
+          "registeredBounds": [
+            34,
+            36,
+            127,
+            150
+          ]
+        },
+        {
+          "slot": [
+            448,
+            54,
+            651,
+            319
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            203,
+            265
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            40,
+            38,
+            128,
+            150
+          ],
+          "registeredBounds": [
+            41,
+            38,
+            127,
+            150
+          ]
+        },
+        {
+          "slot": [
+            800,
+            54,
+            1013,
+            319
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            213,
+            265
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            34,
+            38,
+            124,
+            150
+          ],
+          "registeredBounds": [
+            34,
+            38,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1144,
+            50,
+            1374,
+            321
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            230,
+            271
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            23,
+            37,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            24,
+            35,
+            121,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1475,
+            94,
+            1730,
+            319
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            255,
+            225
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            9,
+            55,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            8,
+            55,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1879,
+            56,
+            2100,
+            325
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            221,
+            269
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            28,
+            41,
+            126,
+            150
+          ],
+          "registeredBounds": [
+            30,
+            36,
+            123,
+            150
+          ]
+        },
+        {
+          "slot": [
+            45,
+            417,
+            290,
+            682
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            245,
+            265
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            21,
+            40,
+            125,
+            150
+          ],
+          "registeredBounds": [
+            21,
+            38,
+            125,
+            150
+          ]
+        },
+        {
+          "slot": [
+            447,
+            423,
+            651,
+            682
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            204,
+            259
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            40,
+            126,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            41,
+            126,
+            150
+          ]
+        },
+        {
+          "slot": [
+            799,
+            417,
+            1013,
+            682
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            214,
+            265
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            35,
+            38,
+            125,
+            150
+          ],
+          "registeredBounds": [
+            35,
+            38,
+            125,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1135,
+            417,
+            1374,
+            682
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            239,
+            265
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            22,
+            37,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            22,
+            38,
+            123,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1483,
+            455,
+            1736,
+            682
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            253,
+            227
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            11,
+            54,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            11,
+            54,
+            118,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1872,
+            421,
+            2109,
+            682
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            237,
+            261
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            23,
+            41,
+            128,
+            150
+          ],
+          "registeredBounds": [
+            26,
+            40,
+            126,
+            150
+          ]
+        }
+      ]
+    },
+    "runner-west": {
+      "file": "runner-west.webp",
+      "sha256": "1481822f48ac5cfb8d390e2bd7e62e079649f7d81bceb8e9523553e11baa7099",
+      "rawSha256": "7c806ecacd13feb3d006b43165bfa44f08d37358c73f8582f24aac219ffe39f4",
+      "rawSize": [
+        1374,
+        1145
+      ],
+      "cell": 160,
+      "grid": [
+        6,
+        5
+      ],
+      "sourcePoseCount": 30,
+      "scale": 0.680852243,
+      "templateSha256": "375a57ce2eeebfe8d56a3d47b9c25313b65354b705b3b9764cbfcde8a2ae4aaf",
+      "poses": [
+        {
+          "slot": [
+            53,
+            48,
+            169,
+            218
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            116,
+            170
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            37,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            35,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            299,
+            62,
+            383,
+            217
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            44,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            44,
+            107,
+            150
+          ]
+        },
+        {
+          "slot": [
+            531,
+            49,
+            612,
+            218
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            81,
+            169
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            38,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            35,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            762,
+            52,
+            848,
+            218
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            166
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            53,
+            38,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            37,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            970,
+            68,
+            1078,
+            218
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            108,
+            150
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            49,
+            111,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            48,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1199,
+            50,
+            1317,
+            216
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            118,
+            166
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            36,
+            37,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            37,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            45,
+            283,
+            173,
+            447
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            128,
+            164
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            34,
+            37,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            38,
+            119,
+            150
+          ]
+        },
+        {
+          "slot": [
+            299,
+            295,
+            383,
+            448
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            45,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            46,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            532,
+            282,
+            612,
+            449
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            80,
+            167
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            37,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            36,
+            106,
+            150
+          ]
+        },
+        {
+          "slot": [
+            763,
+            283,
+            851,
+            449
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            88,
+            166
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            54,
+            37,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            54,
+            37,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            972,
+            300,
+            1083,
+            446
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            111,
+            146
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            50,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            51,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1193,
+            285,
+            1325,
+            450
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            132,
+            165
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            34,
+            39,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            38,
+            122,
+            150
+          ]
+        },
+        {
+          "slot": [
+            37,
+            509,
+            193,
+            678
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            156,
+            169
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            28,
+            36,
+            133,
+            150
+          ],
+          "registeredBounds": [
+            28,
+            35,
+            134,
+            150
+          ]
+        },
+        {
+          "slot": [
+            281,
+            515,
+            383,
+            678
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            102,
+            163
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            34,
+            39,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            39,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            518,
+            509,
+            628,
+            677
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            110,
+            168
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            33,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            36,
+            119,
+            150
+          ]
+        },
+        {
+          "slot": [
+            726,
+            509,
+            881,
+            678
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            155,
+            169
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            29,
+            32,
+            135,
+            150
+          ],
+          "registeredBounds": [
+            29,
+            35,
+            135,
+            150
+          ]
+        },
+        {
+          "slot": [
+            965,
+            523,
+            1118,
+            677
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            153,
+            154
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            36,
+            42,
+            140,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            45,
+            139,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1173,
+            514,
+            1344,
+            679
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            171,
+            165
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            19,
+            37,
+            135,
+            150
+          ],
+          "registeredBounds": [
+            19,
+            38,
+            135,
+            150
+          ]
+        },
+        {
+          "slot": [
+            44,
+            747,
+            195,
+            909
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            151,
+            162
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            32,
+            39,
+            132,
+            150
+          ],
+          "registeredBounds": [
+            30,
+            40,
+            133,
+            150
+          ]
+        },
+        {
+          "slot": [
+            274,
+            751,
+            381,
+            906
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            107,
+            155
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            29,
+            42,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            30,
+            44,
+            103,
+            150
+          ]
+        },
+        {
+          "slot": [
+            515,
+            755,
+            622,
+            908
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            107,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            40,
+            46,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            46,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            731,
+            738,
+            882,
+            910
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            151,
+            172
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            30,
+            31,
+            138,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            33,
+            135,
+            150
+          ]
+        },
+        {
+          "slot": [
+            945,
+            766,
+            1113,
+            906
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            168,
+            140
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            23,
+            52,
+            136,
+            150
+          ],
+          "registeredBounds": [
+            22,
+            55,
+            136,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1169,
+            748,
+            1350,
+            906
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            181,
+            158
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            18,
+            37,
+            139,
+            150
+          ],
+          "registeredBounds": [
+            17,
+            42,
+            140,
+            150
+          ]
+        },
+        {
+          "slot": [
+            45,
+            1000,
+            157,
+            1131
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            112,
+            131
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            32,
+            64,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            61,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            286,
+            971,
+            379,
+            1129
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            93,
+            158
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            45,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            42,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            511,
+            998,
+            605,
+            1133
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            94,
+            135
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            40,
+            61,
+            101,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            58,
+            102,
+            150
+          ]
+        },
+        {
+          "slot": [
+            738,
+            1000,
+            840,
+            1131
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            102,
+            131
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            61,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            61,
+            107,
+            150
+          ]
+        },
+        {
+          "slot": [
+            950,
+            1017,
+            1112,
+            1130
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            162,
+            113
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            24,
+            72,
+            136,
+            150
+          ],
+          "registeredBounds": [
+            25,
+            73,
+            135,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1221,
+            967,
+            1301,
+            1133
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            80,
+            166
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            55,
+            38,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            37,
+            110,
+            150
+          ]
+        }
+      ]
+    },
+    "runner-slide": {
+      "file": "runner-slide.webp",
+      "sha256": "5688d97e3a66a1caa76a10475e505ccc17bc905f7e469fa055fb1ccee3a5d059",
+      "rawSha256": "8944b536c99fa335fbd7bbd0ff61aac4c68af5a84c2487b1da2d02662398c010",
+      "rawSize": [
+        2172,
+        724
+      ],
+      "cell": 160,
+      "grid": [
+        8,
+        2
+      ],
+      "sourcePoseCount": 16,
+      "scale": 0.488655263,
+      "templateSha256": "04cbedc583b9784608947df936440ee097bbf10e1223c70d56c979b46b3985f0",
+      "poses": [
+        {
+          "slot": [
+            53,
+            144,
+            191,
+            293
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            138,
+            149
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            76,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            47,
+            77,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            326,
+            148,
+            470,
+            293
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            144,
+            145
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            81,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            45,
+            79,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            595,
+            155,
+            754,
+            293
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            159,
+            138
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            84,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            83,
+            118,
+            150
+          ]
+        },
+        {
+          "slot": [
+            865,
+            166,
+            1036,
+            294
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            171,
+            128
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            88,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            87,
+            122,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1139,
+            177,
+            1310,
+            294
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            171,
+            117
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            91,
+            124,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            93,
+            122,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1414,
+            177,
+            1580,
+            293
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            166,
+            116
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            90,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            93,
+            121,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1702,
+            155,
+            1842,
+            293
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            140,
+            138
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            83,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            83,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1971,
+            148,
+            2107,
+            293
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            136,
+            145
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            76,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            79,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            61,
+            509,
+            209,
+            657
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            148,
+            148
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            77,
+            121,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            78,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            322,
+            513,
+            475,
+            657
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            153,
+            144
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            81,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            80,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            589,
+            518,
+            756,
+            657
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            167,
+            139
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            84,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            39,
+            82,
+            121,
+            150
+          ]
+        },
+        {
+          "slot": [
+            861,
+            530,
+            1038,
+            658
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            177,
+            128
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            88,
+            124,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            87,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1132,
+            539,
+            1310,
+            658
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            178,
+            119
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            91,
+            124,
+            150
+          ],
+          "registeredBounds": [
+            37,
+            92,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1409,
+            536,
+            1581,
+            658
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            172,
+            122
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            90,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            38,
+            90,
+            122,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1688,
+            516,
+            1835,
+            657
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            147,
+            141
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            83,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            81,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            1968,
+            507,
+            2114,
+            657
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            146,
+            150
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            42,
+            76,
+            119,
+            150
+          ],
+          "registeredBounds": [
+            45,
+            77,
+            116,
+            150
+          ]
+        }
+      ]
+    },
+    "world-crawl": {
+      "file": "world-crawl.webp",
+      "sha256": "03920c710eba3a078a0523529ac180280854a5cf4cd1bae073bec7518f2e42ef",
+      "rawSha256": "6fe7ed1d386cb4606de4cb896ef65f74fac4bf87c04c6f66c3d3cdcd2997e7ee",
+      "rawSize": [
+        887,
+        1774
+      ],
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scale": 0.67168521,
+      "templateSha256": "0f97eaf4c2817b2932a34e9573a77b79163d192233220ec1b53745dda336863a",
+      "poses": [
+        {
+          "slot": [
+            73,
+            95,
+            144,
+            195
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            100
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            55,
+            80,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            83,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            296,
+            96,
+            367,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            98
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            83,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            84,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            517,
+            95,
+            589,
+            196
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            72,
+            101
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            54,
+            82,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            82,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            740,
+            95,
+            811,
+            194
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            99
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            84,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            84,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            56,
+            320,
+            160,
+            419
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            104,
+            99
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            45,
+            83,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            84,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            283,
+            320,
+            376,
+            419
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            93,
+            99
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            83,
+            111,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            84,
+            110,
+            150
+          ]
+        },
+        {
+          "slot": [
+            502,
+            320,
+            604,
+            416
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            102,
+            96
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            45,
+            84,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            86,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            728,
+            320,
+            821,
+            419
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            93,
+            99
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            84,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            49,
+            84,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            52,
+            544,
+            163,
+            643
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            111,
+            99
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            83,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            84,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            279,
+            544,
+            383,
+            645
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            104,
+            101
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            83,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            45,
+            82,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            500,
+            544,
+            605,
+            647
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            105,
+            103
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            41,
+            83,
+            118,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            81,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            725,
+            544,
+            827,
+            645
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            102,
+            101
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            83,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            82,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            60,
+            766,
+            154,
+            873
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            94,
+            107
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            76,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            78,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            289,
+            766,
+            376,
+            874
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            87,
+            108
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            78,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            77,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            507,
+            766,
+            598,
+            874
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            91,
+            108
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            76,
+            116,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            77,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            734,
+            766,
+            820,
+            874
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            108
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            78,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            51,
+            77,
+            109,
+            150
+          ]
+        },
+        {
+          "slot": [
+            74,
+            982,
+            145,
+            1107
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            125
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            75,
+            105,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            66,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            296,
+            982,
+            367,
+            1107
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            71,
+            125
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            60,
+            76,
+            100,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            66,
+            104,
+            150
+          ]
+        },
+        {
+          "slot": [
+            516,
+            982,
+            589,
+            1107
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            73,
+            125
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            54,
+            76,
+            106,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            66,
+            105,
+            150
+          ]
+        },
+        {
+          "slot": [
+            739,
+            982,
+            809,
+            1107
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            70,
+            125
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            60,
+            76,
+            100,
+            150
+          ],
+          "registeredBounds": [
+            57,
+            66,
+            103,
+            150
+          ]
+        },
+        {
+          "slot": [
+            57,
+            1211,
+            159,
+            1315
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            102,
+            104
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            79,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            80,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            280,
+            1211,
+            371,
+            1317
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            91,
+            106
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            53,
+            79,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            79,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            499,
+            1211,
+            598,
+            1317
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            99,
+            106
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            79,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            47,
+            79,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            723,
+            1211,
+            820,
+            1317
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            97,
+            106
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            49,
+            79,
+            111,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            79,
+            113,
+            150
+          ]
+        },
+        {
+          "slot": [
+            51,
+            1435,
+            168,
+            1537
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            117,
+            102
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            82,
+            121,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            81,
+            119,
+            150
+          ]
+        },
+        {
+          "slot": [
+            274,
+            1435,
+            383,
+            1535
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            109,
+            100
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            82,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            83,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            495,
+            1435,
+            612,
+            1535
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            117,
+            100
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            82,
+            120,
+            150
+          ],
+          "registeredBounds": [
+            40,
+            83,
+            119,
+            150
+          ]
+        },
+        {
+          "slot": [
+            717,
+            1435,
+            827,
+            1535
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            110,
+            100
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            45,
+            81,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            42,
+            83,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            56,
+            1658,
+            162,
+            1755
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            106,
+            97
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            45,
+            85,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            85,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            277,
+            1658,
+            382,
+            1756
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            105,
+            98
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            84,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            84,
+            115,
+            150
+          ]
+        },
+        {
+          "slot": [
+            498,
+            1658,
+            607,
+            1756
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            109,
+            98
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            44,
+            83,
+            115,
+            150
+          ],
+          "registeredBounds": [
+            43,
+            84,
+            116,
+            150
+          ]
+        },
+        {
+          "slot": [
+            720,
+            1658,
+            826,
+            1756
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            106,
+            98
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            83,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            84,
+            115,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "action-keys-v166": {
+      "file": "action-keys-v166.webp",
+      "sha256": "0d71b013bc6b83cd2309330b88f54851934350d8c327f7377e9c295f2e508863",
+      "rawSha256": "e999f8e2a089574fbb8af13bfc510960670a4e3a58f491d2ca2a951c780052b5",
+      "rawSize": [
+        992,
+        1586
+      ],
+      "cell": 160,
+      "grid": [
+        5,
+        8
+      ],
+      "sourcePoseCount": 40,
+      "scale": 0.774814944,
+      "templateSha256": "9ea9dda5e31620adddecaef3b6a43f7e027e991992be338194c47afc20a7931a",
+      "poses": [
+        {
+          "slot": [
+            51,
+            59,
+            141,
+            190
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            90,
+            131
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            54,
+            112,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            48,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            235,
+            54,
+            362,
+            190
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            127,
+            136
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            31,
+            46,
+            133,
+            150
+          ],
+          "registeredBounds": [
+            33,
+            45,
+            131,
+            150
+          ]
+        },
+        {
+          "slot": [
+            433,
+            59,
+            551,
+            190
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            118,
+            131
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            32,
+            51,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            48,
+            123,
+            150
+          ]
+        },
+        {
+          "slot": [
+            652,
+            37,
+            737,
+            190
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            85,
+            153
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            33,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            31,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            851,
+            43,
+            937,
+            190
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            147
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            48,
+            37,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            47,
+            36,
+            114,
+            150
+          ]
+        },
+        {
+          "slot": [
+            23,
+            242,
+            140,
+            388
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            117,
+            146
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            19,
+            38,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            21,
+            37,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            218,
+            259,
+            360,
+            388
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            142,
+            129
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            17,
+            50,
+            130,
+            150
+          ],
+          "registeredBounds": [
+            18,
+            50,
+            128,
+            150
+          ]
+        },
+        {
+          "slot": [
+            416,
+            245,
+            540,
+            387
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            124,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            15,
+            38,
+            114,
+            150
+          ],
+          "registeredBounds": [
+            16,
+            40,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            659,
+            242,
+            745,
+            387
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            86,
+            145
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            36,
+            121,
+            150
+          ],
+          "registeredBounds": [
+            55,
+            38,
+            122,
+            150
+          ]
+        },
+        {
+          "slot": [
+            859,
+            246,
+            942,
+            387
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            83,
+            141
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            56,
+            40,
+            121,
+            150
+          ],
+          "registeredBounds": [
+            56,
+            41,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            45,
+            458,
+            136,
+            586
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            91,
+            128
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            36,
+            53,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            37,
+            51,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            238,
+            466,
+            377,
+            587
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            139,
+            121
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            57,
+            145,
+            150
+          ],
+          "registeredBounds": [
+            35,
+            56,
+            143,
+            150
+          ]
+        },
+        {
+          "slot": [
+            434,
+            458,
+            536,
+            586
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            102,
+            128
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            30,
+            51,
+            109,
+            150
+          ],
+          "registeredBounds": [
+            30,
+            51,
+            109,
+            150
+          ]
+        },
+        {
+          "slot": [
+            666,
+            444,
+            759,
+            586
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            93,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            61,
+            38,
+            130,
+            150
+          ],
+          "registeredBounds": [
+            60,
+            40,
+            132,
+            150
+          ]
+        },
+        {
+          "slot": [
+            864,
+            449,
+            948,
+            586
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            84,
+            137
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            61,
+            42,
+            125,
+            150
+          ],
+          "registeredBounds": [
+            60,
+            44,
+            125,
+            150
+          ]
+        },
+        {
+          "slot": [
+            23,
+            641,
+            140,
+            784
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            117,
+            143
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            18,
+            40,
+            113,
+            150
+          ],
+          "registeredBounds": [
+            20,
+            39,
+            111,
+            150
+          ]
+        },
+        {
+          "slot": [
+            248,
+            672,
+            357,
+            784
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            109,
+            112
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            43,
+            64,
+            129,
+            150
+          ],
+          "registeredBounds": [
+            44,
+            63,
+            128,
+            150
+          ]
+        },
+        {
+          "slot": [
+            417,
+            639,
+            548,
+            785
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            131,
+            146
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            17,
+            36,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            18,
+            37,
+            120,
+            150
+          ]
+        },
+        {
+          "slot": [
+            652,
+            642,
+            750,
+            784
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            98,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            39,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            48,
+            40,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            852,
+            642,
+            948,
+            784
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            96,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            50,
+            39,
+            123,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            40,
+            124,
+            150
+          ]
+        },
+        {
+          "slot": [
+            57,
+            849,
+            138,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            81,
+            136
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            49,
+            108,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            45,
+            109,
+            150
+          ]
+        },
+        {
+          "slot": [
+            238,
+            873,
+            369,
+            984
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            131,
+            111
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            33,
+            66,
+            136,
+            150
+          ],
+          "registeredBounds": [
+            34,
+            64,
+            136,
+            150
+          ]
+        },
+        {
+          "slot": [
+            454,
+            847,
+            551,
+            986
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            97,
+            139
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            45,
+            44,
+            122,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            42,
+            121,
+            150
+          ]
+        },
+        {
+          "slot": [
+            656,
+            852,
+            736,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            80,
+            133
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            47,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            47,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            856,
+            853,
+            931,
+            985
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            75,
+            132
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            52,
+            51,
+            107,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            48,
+            108,
+            150
+          ]
+        },
+        {
+          "slot": [
+            54,
+            1038,
+            177,
+            1182
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            123,
+            144
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            47,
+            40,
+            142,
+            150
+          ],
+          "registeredBounds": [
+            47,
+            38,
+            142,
+            150
+          ]
+        },
+        {
+          "slot": [
+            236,
+            1069,
+            348,
+            1182
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            112,
+            113
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            31,
+            64,
+            117,
+            150
+          ],
+          "registeredBounds": [
+            30,
+            62,
+            117,
+            150
+          ]
+        },
+        {
+          "slot": [
+            441,
+            1033,
+            574,
+            1182
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            133,
+            149
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            38,
+            36,
+            143,
+            150
+          ],
+          "registeredBounds": [
+            39,
+            35,
+            142,
+            150
+          ]
+        },
+        {
+          "slot": [
+            639,
+            1040,
+            738,
+            1182
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            99,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            39,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            35,
+            40,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            840,
+            1040,
+            938,
+            1182
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            98,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            37,
+            39,
+            110,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            40,
+            112,
+            150
+          ]
+        },
+        {
+          "slot": [
+            58,
+            1253,
+            150,
+            1379
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            92,
+            126
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            53,
+            124,
+            150
+          ],
+          "registeredBounds": [
+            52,
+            52,
+            123,
+            150
+          ]
+        },
+        {
+          "slot": [
+            217,
+            1263,
+            357,
+            1379
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            140,
+            116
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            15,
+            57,
+            127,
+            150
+          ],
+          "registeredBounds": [
+            17,
+            60,
+            125,
+            150
+          ]
+        },
+        {
+          "slot": [
+            453,
+            1253,
+            559,
+            1380
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            106,
+            127
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            51,
+            51,
+            130,
+            150
+          ],
+          "registeredBounds": [
+            50,
+            52,
+            132,
+            150
+          ]
+        },
+        {
+          "slot": [
+            630,
+            1238,
+            724,
+            1378
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            94,
+            140
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            30,
+            38,
+            99,
+            150
+          ],
+          "registeredBounds": [
+            28,
+            42,
+            101,
+            150
+          ]
+        },
+        {
+          "slot": [
+            837,
+            1239,
+            926,
+            1378
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            89,
+            139
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            35,
+            42,
+            99,
+            150
+          ],
+          "registeredBounds": [
+            32,
+            42,
+            101,
+            150
+          ]
+        },
+        {
+          "slot": [
+            53,
+            1434,
+            176,
+            1576
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            123,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            38,
+            141,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            40,
+            141,
+            150
+          ]
+        },
+        {
+          "slot": [
+            234,
+            1447,
+            379,
+            1576
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            145,
+            129
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            30,
+            50,
+            143,
+            150
+          ],
+          "registeredBounds": [
+            30,
+            50,
+            142,
+            150
+          ]
+        },
+        {
+          "slot": [
+            451,
+            1435,
+            579,
+            1575
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            128,
+            140
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            46,
+            38,
+            145,
+            150
+          ],
+          "registeredBounds": [
+            46,
+            42,
+            145,
+            150
+          ]
+        },
+        {
+          "slot": [
+            644,
+            1433,
+            736,
+            1575
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            92,
+            142
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            36,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            40,
+            107,
+            150
+          ]
+        },
+        {
+          "slot": [
+            842,
+            1434,
+            932,
+            1575
+          ],
+          "sourceBounds": [
+            0,
+            0,
+            90,
+            141
+          ],
+          "sourceAlphaThreshold": 180,
+          "templateBounds": [
+            39,
+            40,
+            104,
+            150
+          ],
+          "registeredBounds": [
+            36,
+            41,
+            106,
+            150
+          ]
+        }
+      ],
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    }
+  },
+  "profilePaletteColors": {
+    "lite": 128,
+    "compact": 128,
+    "runtime": 128,
+    "mobile": 128,
+    "desktop": 128,
+    "detail": 128,
+    "runner": 128
+  }
+}

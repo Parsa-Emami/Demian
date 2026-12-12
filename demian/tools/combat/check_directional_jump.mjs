@@ -4,36 +4,32 @@ import { INPUT } from '../../resources/js/game/combat/CombatRules.js';
 
 const variants = [[0,'vertical'],[1,'forward'],[-1,'backward']];
 
-async function openArena(page, url) {
+async function openArena(page, url, gesture = 'click') {
     await page.goto(url);
     await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
-    await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
-    await page.locator('[data-screen="game-selection"] [data-game-launch="boss-arena"]').click();
+    await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]')[gesture]();
+    await page.locator('[data-screen="game-selection"] [data-game-launch="boss-arena"]')[gesture]();
     await page.locator('[data-boss-entry]').waitFor({ state: 'visible' });
 }
 
-async function newRound(page, slug = 'darya') {
+async function newRound(page, slug = 'darya', gesture = 'click') {
     await page.evaluate(async () => window.demianGameApplication.activeGame.startSession({ seed: 42 }));
     await page.locator('[data-boss-entry] [name="mode"]').selectOption('practice');
     await page.locator('[data-boss-entry] [name="difficulty"]').selectOption('story');
     await page.locator('[data-boss-entry] [name="character"]').selectOption(slug);
-    await page.locator('[data-boss-start]').click();
+    await page.locator('[data-boss-start]')[gesture]();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.running === true);
     assert.equal(await page.evaluate(() => !!window.demianGameApplication.activeGame.referenceAnimation?.pack.directionalJump), true);
 }
 
 async function observeFlight(page, sign, variant, initialX) {
-    await page.waitForFunction(expected => {
+    const sample = await page.waitForFunction(expected => {
         const game = window.demianGameApplication.activeGame;
-        const sample = game.referenceAnimation?.sample();
-        return game.model.player.y > 0 && sample?.id === 'jump' && sample.variant === expected;
-    }, variant);
-    await page.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation?.sample().phase === 'apex');
-    const apex = await page.evaluate(() => {
-        const game = window.demianGameApplication.activeGame;
-        const frame = game.referenceAnimation.sample();
+        const frame = game.referenceAnimation?.sample();
+        if (game.model.player.y <= 0 || frame?.id !== 'jump' || frame.variant !== expected || frame.phase !== 'apex') return false;
         return { x: game.model.player.x, y: game.model.player.y, direction: frame.direction, variant: frame.variant, frame: frame.frame };
-    });
+    }, variant);
+    const apex = await sample.jsonValue();
     assert.equal(apex.direction, 'right');
     assert.equal(Math.sign(apex.x - initialX), sign);
     if (sign) assert.ok(Math.abs(apex.x - initialX) >= 20);
@@ -60,11 +56,14 @@ export async function checkDirectionalJumps(browser, url, output) {
     try {
         const phone = await mobile.newPage();
         phone.on('pageerror', error => errors.push(error.message));
-        await openArena(phone,url);
+        await openArena(phone,url,'tap');
         const session = await mobile.newCDPSession(phone);
         for (const [sign,variant] of variants) {
-            await newRound(phone);
-            const stick = await phone.locator('[data-boss-stick-zone] [data-virtual-stick]').boundingBox();
+            await newRound(phone,'darya','tap');
+            const control = phone.locator('[data-boss-touch] [data-virtual-stick]');
+            await control.waitFor({ state: 'visible' });
+            const stick = await control.boundingBox();
+            assert.ok(stick && stick.width >= 64 && stick.height >= 64);
             const center = { x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:21 };
             const target = { ...center,x:center.x+sign*stick.width*.29,y:center.y-stick.height*.29 };
             const initialX = await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.x);

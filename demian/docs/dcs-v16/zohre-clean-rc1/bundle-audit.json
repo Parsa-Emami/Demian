@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "spriteOptimization": {
+    "candidates": 66,
+    "converted": 60,
+    "inputBytes": 109521322,
+    "outputBytes": 89016532,
+    "savedBytes": 20504790
+  },
+  "policy": {
+    "variants": [
+      "detail",
+      "runtime",
+      "lite",
+      "compact",
+      "mobile"
+    ],
+    "runtimeCharacters": [
+      "darya",
+      "tiam",
+      "helia",
+      "setayesh",
+      "uzudi",
+      "elaheh",
+      "marjan",
+      "mohana",
+      "zohre",
+      "kiana",
+      "hannaneh",
+      "amirreza",
+      "hanna",
+      "ainaz",
+      "arsal",
+      "sadro",
+      "mojtaba",
+      "rez",
+      "mobina",
+      "negar",
+      "dandelox",
+      "iman",
+      "amin",
+      "hossein",
+      "yalda",
+      "mori"
+    ]
+  },
+  "requiredRuntimeFiles": 618,
+  "sourceAssetBytes": 857514793,
+  "exportedAssetBytes": 359210148,
+  "removedAssetBytes": 498304645,
+  "omissions": {
+    "legacy-archive": {
+      "files": 5,
+      "bytes": 3920
+    },
+    "unused-pack-variant": {
+      "files": 52,
+      "bytes": 115515827
+    },
+    "character-source-art": {
+      "files": 207,
+      "bytes": 154540537
+    },
+    "historical-pack": {
+      "files": 96,
+      "bytes": 239669373
+    },
+    "historical-preview": {
+      "files": 7,
+      "bytes": 222513
+    },
+    "inactive-runner-pack": {
+      "files": 4,
+      "bytes": 1071477
+    },
+    "inactive-character-candidate": {
+      "files": 33,
+      "bytes": 17193990
+    },
+    "archived-combat-reference": {
+      "files": 1,
+      "bytes": 2483
+    },
+    "compatible-character-webp-replacement": {
+      "files": 3,
+      "bytes": 4313081
+    }
+  },
+  "output": {
+    "fileCount": 930,
+    "totalBytes": 369885217
+  },
+  "errors": []
+}
