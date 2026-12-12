@@ -51,9 +51,9 @@ export default class BossArenaHud {
                 </div>
                 <details>
                     <summary>کنترل‌ها و روش دفاع</summary>
-                    <p>حرکت با جهت‌ها یا A / D. کلید J ضربهٔ سبک، L سنگین، C جاخالی، Space پرش، F ویژه و U ضربهٔ نهایی است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بعد با J ضدحمله کن.</p>
+                    <p>روی موبایل با جوی‌استیک چپ و راست حرکت کن. هم‌زمان دکمهٔ ضربه، پرش یا جاخالی را لمس کن. روی کیبورد با جهت‌ها یا A / D حرکت کن. کلید J ضربهٔ سبک، L سنگین، C جاخالی، Space پرش، F ویژه و U ضربهٔ نهایی است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بعد با J ضدحمله کن.</p>
                     <p>برای ضربهٔ شارژی G را نگه دار و وقتی «رها کن» را دیدی، کلید را رها کن. ضربهٔ نهایی به نوار انرژی کامل نیاز دارد.</p>
-                    <p>روی دسته، با استیک یا جهت‌ها حرکت کن. A پرش، B جاخالی، X سبک، Y سنگین، LB گارد، RB ویژه، LT شارژی و RT ضربهٔ نهایی است.</p>
+                    <p>روی دسته نیز با استیک یا جهت‌ها حرکت کن. A پرش، B جاخالی، X سبک، Y سنگین، LB گارد، RB ویژه، LT شارژی و RT ضربهٔ نهایی است.</p>
                 </details>
                 <p role="status" data-boss-error hidden></p>
             </form>
@@ -81,9 +81,12 @@ export default class BossArenaHud {
             </div>
             <div class="boss-arena__touch" data-boss-touch data-control-surface dir="ltr" hidden>
                 <div class="boss-arena__movement">
-                    <button type="button" aria-label="حرکت چپ" data-input-hold="left">←</button>
-                    <button type="button" aria-label="حرکت راست" data-input-hold="right">→</button>
-                    <button type="button" aria-label="پرش" data-input-press="jump">↑</button>
+                    <div class="boss-arena__stick-zone" data-boss-stick-zone role="group" aria-label="جوی‌استیک حرکت چپ و راست">
+                        <div class="boss-arena__stick" data-virtual-stick aria-hidden="true">
+                            <span class="boss-arena__stick-arrows">‹　›</span>
+                            <span class="boss-arena__knob" data-virtual-stick-knob></span>
+                        </div>
+                    </div>
                 </div>
                 <div class="boss-arena__combat" dir="rtl">
                     <button type="button" data-input-press="light">ضربه</button>
@@ -91,6 +94,7 @@ export default class BossArenaHud {
                     <button type="button" data-input-press="special">ویژه</button>
                     <button type="button" data-input-press="parry" data-input-hold="guard">گارد</button>
                     <button type="button" data-input-press="dodge">جاخالی</button>
+                    <button type="button" data-input-press="jump">پرش</button>
                     <button type="button" data-input-hold="charge" data-input-release="chargeRelease">شارژی</button>
                     <button type="button" data-input-press="ultimate">نهایی</button>
                 </div>
@@ -100,6 +104,7 @@ export default class BossArenaHud {
         this.error = this.form.querySelector('[data-boss-error]');
         this.status = this.root.querySelector('[data-boss-status]');
         this.touch = this.root.querySelector('[data-boss-touch]');
+        this.stickZone = this.touch.querySelector('[data-boss-stick-zone]');
         this.cue = this.status.querySelector('[data-boss-cue]');
         this.objective = this.status.querySelector('[data-boss-objective]');
         this.boss = this.form.elements.namedItem('boss');
