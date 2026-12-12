@@ -1,0 +1,214 @@
+{
+  "amirreza": {
+    "fa": "امیررضا",
+    "en": "AMIRREZA",
+    "aliases": [
+      "امیر رضا",
+      "Amir Reza"
+    ],
+    "file": "amirreza.webp",
+    "originalFiles": [
+      "42559.webp"
+    ],
+    "sha256": "2e7168b28c90953f3a397446c54bb2eeeb4332fa9b6f522c78f53ba52ec19f9d"
+  },
+  "arsal": {
+    "fa": "ارسل",
+    "en": "ARSAL",
+    "aliases": [
+      "Ersel"
+    ],
+    "file": "arsal.webp",
+    "originalFiles": [
+      "42558.webp"
+    ],
+    "sha256": "12dc1ca05eaf8af2a0455317813a48e0ac90b9b576675bffacc35f86b5d4eef2"
+  },
+  "dandelox": {
+    "fa": "دندلاکس",
+    "en": "DANDELOX",
+    "aliases": [
+      "دندلوکس"
+    ],
+    "file": "dandelox.webp",
+    "originalFiles": [
+      "42734.webp"
+    ],
+    "sha256": "b08ab3bba2dcf6f4c7494290682843e226959b8bb6af05bae4cbfec975a28081"
+  },
+  "darya": {
+    "fa": "دریا",
+    "en": "DARYA",
+    "aliases": [],
+    "file": "darya.webp",
+    "originalFiles": [
+      "42555(2).webp"
+    ],
+    "sha256": "c3b91835da4ec175bc51cf3521d22d56a526b830f14e4784cb701b2c741eecfe"
+  },
+  "hannaneh": {
+    "fa": "حنانه",
+    "en": "HANNANEH",
+    "aliases": [
+      "Hananeh"
+    ],
+    "file": "hannaneh.webp",
+    "originalFiles": [
+      "43501(1).webp"
+    ],
+    "sha256": "aea84446d9519426ed75b2112c9fdbd15eff93c62c622e406e56d4670ba543a6"
+  },
+  "helia": {
+    "fa": "هلیا",
+    "en": "HELIA",
+    "aliases": [],
+    "file": "helia.webp",
+    "originalFiles": [
+      "42942(3).webp"
+    ],
+    "sha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c"
+  },
+  "kiana": {
+    "fa": "کیانا",
+    "en": "KIANA",
+    "aliases": [],
+    "file": "kiana.webp",
+    "originalFiles": [
+      "42850.webp"
+    ],
+    "sha256": "4dba2768bb0e75cbab953583f63fa1f678e4fa62498994e6df106c438d30456d"
+  },
+  "marjan": {
+    "fa": "مرجان",
+    "en": "MARJAN",
+    "aliases": [],
+    "file": "marjan.webp",
+    "originalFiles": [
+      "42828.webp"
+    ],
+    "sha256": "cf1df961487922d1851a2e5bea3a0dd7351716597dd86bd529e81e8f3c2483b0"
+  },
+  "mobina": {
+    "fa": "مبینا",
+    "en": "MOBINA",
+    "aliases": [],
+    "file": "mobina.webp",
+    "originalFiles": [
+      "42445.webp"
+    ],
+    "sha256": "108faa089505550d3ed4f424ef5405f49bd21c1f22fdcd6f06d667fac6af4b3e"
+  },
+  "mohana": {
+    "fa": "مهنا",
+    "en": "MOHANA",
+    "aliases": [
+      "Mahna"
+    ],
+    "file": "mohana.webp",
+    "originalFiles": [
+      "42839.webp"
+    ],
+    "sha256": "9b1e5409fb6fe09ff221e0f701d767eb5f69de8aca2f8d13f98ba663e615234e"
+  },
+  "mojtaba": {
+    "fa": "مجتبی",
+    "en": "MOJTABA",
+    "aliases": [],
+    "file": "mojtaba.webp",
+    "originalFiles": [
+      "43794.webp"
+    ],
+    "sha256": "952d623cea0d8d9a7787e9766f68875f5980d02258f68a69658ae38aa0399860"
+  },
+  "mori": {
+    "fa": "موری",
+    "en": "MORI",
+    "aliases": [],
+    "file": "mori.webp",
+    "originalFiles": [
+      "42659.webp"
+    ],
+    "sha256": "25cb36fb8d5e66af2a5fddeb2480d45ca70696d7c6d8cf0e27eae903f0b309ae"
+  },
+  "rez": {
+    "fa": "رز",
+    "en": "REZ",
+    "aliases": [
+      "رض",
+      "Rose"
+    ],
+    "file": "rez.webp",
+    "originalFiles": [
+      "42899(2).webp"
+    ],
+    "sha256": "2b04fafb29ce7ea34c87a94a3fe3e91841a25ff3d4c1d2e1c851f5452cbbd5f5"
+  },
+  "sadro": {
+    "fa": "صدرو",
+    "en": "SADRO",
+    "aliases": [
+      "صدرا"
+    ],
+    "file": "sadro.webp",
+    "originalFiles": [
+      "42562.webp",
+      "42818.webp"
+    ],
+    "sha256": "bb74636636de75e81993849c1eebdae6126c7546f791f3d8fd9e4301d179f08b"
+  },
+  "setayesh": {
+    "fa": "ستایش",
+    "en": "SETAYESH",
+    "aliases": [],
+    "file": "setayesh.webp",
+    "originalFiles": [
+      "42557.webp"
+    ],
+    "sha256": "225243a992603571c8179a1adc56f16d0c29801c4d5bb001b98d5942a749f5e1"
+  },
+  "sinoo": {
+    "fa": "سینو",
+    "en": "SINOO",
+    "aliases": [
+      "سینوو",
+      "Sino"
+    ],
+    "file": "sinoo.webp",
+    "originalFiles": [
+      "43795.webp"
+    ],
+    "sha256": "a0a55644aded8abca45306064547f3a127bc184684a321b13d68bd0e0ff6c580"
+  },
+  "tiam": {
+    "fa": "تیام",
+    "en": "TIAM",
+    "aliases": [],
+    "file": "tiam.webp",
+    "originalFiles": [
+      "42563.webp"
+    ],
+    "sha256": "fc74204f735e9247b34d0a69d24e43e529a7a2aaa8db399dabd1942ab001e4af"
+  },
+  "uzudi": {
+    "fa": "اوزودی",
+    "en": "UZUDI",
+    "aliases": [],
+    "file": "uzudi.webp",
+    "originalFiles": [
+      "42556.webp"
+    ],
+    "sha256": "33a28533f736aa3445724dbc4ea948a225b8d2c467f1f975bb8b4bc456a98b50"
+  },
+  "zohre": {
+    "fa": "زهره",
+    "en": "ZOHRE",
+    "aliases": [
+      "Zohreh"
+    ],
+    "file": "zohre.webp",
+    "originalFiles": [
+      "42846(1).webp"
+    ],
+    "sha256": "4f73ab894df3344fec68c98c4d0eca3507e6fe122a86cdd049b2d726ccadbabe"
+  }
+}

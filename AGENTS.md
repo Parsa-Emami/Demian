@@ -6,6 +6,8 @@ The 77 upstream skills are installed unchanged in `.agents/skills/`. Their sourc
 
 The current playable engine uses Canvas 2D, three.js-backed character simulation and collision, and an optional GLB inspector. Check `demian/package-lock.json` for the installed three.js version. Legacy Phaser filenames do not make this a Phaser runtime. Keep the current engine and dependency versions unless a migration is requested; adapt portable skill concepts to this implementation.
 
+For character implementation, migration or fixes, look up the Persian or English name in [the character reference index](demian/sources/character-references/README.md) and open the matching original sheet for visual identity. Use the existing motion and acceptance contracts for gameplay.
+
 Preserve character identities, canonical body proportions, grounded foot pivots and the FBX-derived cafe collision layout. Keep fixed-step physics separate from visual feedback. Use semantic actions for keyboard, touch and standard gamepads. Respect reduced motion and bounded effects and asset budgets. Actions must resolve to shipped artwork or a documented existing animation fallback. Keep retired combat controls removed.
 
 Reuse the application lifecycle, input contexts, settings store, UI layers and static export workflow. Do not change the database, migrations, `.env` or Docker configuration for frontend work. Do not add comments to authored code. Keep vendored files unchanged.
