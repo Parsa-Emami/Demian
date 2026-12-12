@@ -330,6 +330,8 @@ def main():
     definitions = contract()
     if options.verify:
         result = {character: verify(character, OUTPUT / character, definitions) for character in CHARACTERS}
+        subprocess.run([sys.executable, str(Path(__file__).with_name('pack_directional_jump.py')), '--verify'],
+                       check=True, stdout=sys.stderr)
     else:
         with tempfile.TemporaryDirectory() as temporary:
             stage = Path(temporary)

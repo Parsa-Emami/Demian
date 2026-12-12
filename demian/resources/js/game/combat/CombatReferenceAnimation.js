@@ -1,9 +1,11 @@
 import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
-    COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_DIRECTIONS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles,
+    COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_DIRECTIONS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles, directionalJumpFiles,
 } from './CombatReferenceAssets.js';
 import { ATTACK_CLIPS, REFERENCE_CLIPS, REFERENCE_TRANSITIONS, frameDurations } from './CombatReferenceContract.js';
 import { combatSkillFrameTiming, combatSkillRules } from './CombatSkillRegistry.js';
+import CombatAirMotion from './CombatAirMotion.js';
+import { prepareDirectionalJump } from './CombatDirectionalJump.js';
 
 const transitions = new Map(REFERENCE_TRANSITIONS.filter(rule => rule.via).map(rule => [rule.from + '/' + rule.to, rule.via]));
 const eventsToReaction = {
@@ -79,7 +81,7 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
             clips[direction][id] = { frames, durations, ticks: tickCount(contract), loop: contract.loop };
         }
     }
-    return { character, profile, pivot, bodyHeight, clips, images };
+    return { character, profile, pivot, bodyHeight, clips, images, sourceHash: manifest.sourceHash };
 }
 
 export async function loadCombatReference(character, desiredProfile, signal) {
@@ -96,8 +98,20 @@ export async function loadCombatReference(character, desiredProfile, signal) {
             try {
                 const atlas = await loadJson(files.atlas, signal);
                 const images = await Promise.all(COMBAT_REFERENCE_DIRECTIONS.map(direction => loadImage(files.pages[direction], signal)));
-                return prepareCombatReference(character, profile, manifest, atlas,
+                const pack = prepareCombatReference(character, profile, manifest, atlas,
                     Object.fromEntries(COMBAT_REFERENCE_DIRECTIONS.map((direction, index) => [direction, images[index]])));
+                try {
+                    const jump = directionalJumpFiles(character, profile);
+                    const [jumpManifest, jumpAtlas, ...jumpImages] = await Promise.all([
+                        loadJson(jump.manifest, signal), loadJson(jump.atlas, signal),
+                        ...COMBAT_REFERENCE_DIRECTIONS.map(direction => loadImage(jump.pages[direction], signal)),
+                    ]);
+                    pack.directionalJump = prepareDirectionalJump(pack, jumpManifest, jumpAtlas,
+                        Object.fromEntries(COMBAT_REFERENCE_DIRECTIONS.map((direction, index) => [direction, jumpImages[index]])));
+                } catch {
+                    if (signal?.aborted) return null;
+                }
+                return pack;
             } catch {
                 if (signal?.aborted) return null;
             }
@@ -158,6 +172,7 @@ export function combatReferenceFrame(clip, elapsed) {
 export default class CombatReferenceAnimation {
     constructor(pack) {
         this.pack = pack;
+        this.airMotion = new CombatAirMotion();
         this.reset();
     }
 
@@ -170,14 +185,18 @@ export default class CombatReferenceAnimation {
         this.elapsed = 0;
         this.frame = null;
         this.timing = null;
+        this.airMotion.reset();
+        this.air = null;
     }
 
     sync(model, events, command) {
         const { player, tick } = model;
+        this.air = this.airMotion.sync(model, events, command);
         const reaction = readReaction(events);
         if (reaction) this.reaction = reaction;
         const { id, started, frame = null, timing = null } = playerMotion(model, this.reaction, command);
-        const direction = (player.attack?.direction ?? player.facing) > 0 ? 'right' : 'left';
+        const facing = id === 'jump' && this.air ? this.air.facing : (player.attack?.direction ?? player.facing);
+        const direction = facing > 0 ? 'right' : 'left';
         if (id !== this.id) {
             const via = transitions.get(this.id + '/' + id);
             const phase = moves.has(this.id) && moves.has(id) && this.direction === direction
@@ -197,12 +216,21 @@ export default class CombatReferenceAnimation {
 
     sample() {
         const id = this.bridge?.id ?? this.id;
+        if (id === 'jump' && this.air && this.pack.directionalJump) {
+            const { variant, phase, age } = this.air;
+            const clip = this.pack.directionalJump.clips[this.direction][variant];
+            const frame = combatReferenceFrame(clip, age);
+            return { id, variant, phase, frame, direction: this.direction,
+                image: this.pack.directionalJump.images[this.direction], rect: clip.frames[frame],
+                pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight };
+        }
         const clip = this.pack.clips[this.direction][id];
         const timing = this.timing ?? clip;
         const frame = this.frame ?? ((timing.offset ?? 0)
-            + combatReferenceFrame(timing, this.bridge ? this.bridgeElapsed : this.elapsed));
+            + combatReferenceFrame(timing, id === 'jump' && this.air ? this.air.age : this.bridge ? this.bridgeElapsed : this.elapsed));
         return {
             id, frame, direction: this.direction, image: this.pack.images[this.direction],
+            ...(id === 'jump' && this.air ? { variant: this.air.variant, phase: this.air.phase } : {}),
             rect: clip.frames[frame], pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight,
         };
     }

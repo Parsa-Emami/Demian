@@ -1,0 +1,1069 @@
+{
+  "status": "passed",
+  "release": "eafbddff2226a6dc",
+  "physicalDeviceMeasured": false,
+  "screens": [
+    {
+      "viewport": "1440×900",
+      "kind": "desktop/software Chromium",
+      "finish": {
+        "status": "win",
+        "tick": 851,
+        "seconds": 14.2,
+        "phase": 3,
+        "playerHp": 76,
+        "bossHp": 0,
+        "rating": "A",
+        "score": 4733,
+        "hits": 9,
+        "damageTaken": 24,
+        "parries": 1,
+        "perfectParries": 1,
+        "dodges": 0,
+        "combo": 1,
+        "maxCombo": 1
+      },
+      "characterArt": {
+        "character": "arsal",
+        "profile": "detail",
+        "direction": "right",
+        "clip": "ready"
+      },
+      "bothFacings": true,
+      "replayExact": true,
+      "closedNetworkPractice": true,
+      "pauseAndRetry": true,
+      "guardianAtlases": [
+        "left",
+        "right"
+      ],
+      "adaptiveMusicPauseAndResume": true,
+      "victoryPresentationWithoutReplayTicks": true,
+      "inputCharge": [
+        "keyboard",
+        "simulated standard gamepad"
+      ],
+      "advancedReplay": {
+        "result": {
+          "status": "win",
+          "tick": 895,
+          "seconds": 14.9,
+          "phase": 3,
+          "playerHp": 100,
+          "bossHp": 0,
+          "rating": "S",
+          "score": 4875,
+          "hits": 8,
+          "damageTaken": 0,
+          "parries": 4,
+          "perfectParries": 4,
+          "dodges": 0,
+          "combo": 1,
+          "maxCombo": 2
+        },
+        "version": "clockwork-practice-v2",
+        "skills": [
+          "heavy",
+          "charged",
+          "special",
+          "ultimate"
+        ],
+        "artwork": [
+          "heavy",
+          "charged",
+          "special",
+          "ultimate"
+        ],
+        "effects": [
+          "exposed",
+          "focus"
+        ]
+      },
+      "legacyReplay": {
+        "result": {
+          "status": "loss",
+          "tick": 690,
+          "seconds": 11.5,
+          "phase": 1,
+          "playerHp": 0,
+          "bossHp": 210,
+          "rating": "—",
+          "score": 0,
+          "hits": 0,
+          "damageTaken": 100,
+          "parries": 0,
+          "perfectParries": 0,
+          "dodges": 0,
+          "combo": 0,
+          "maxCombo": 0
+        },
+        "version": "clockwork-practice-v1",
+        "skills": [],
+        "artwork": [],
+        "effects": []
+      },
+      "worldReturn": {
+        "entranceZ": -8.167296369435599,
+        "restoration": -8.205022701314235
+      }
+    },
+    {
+      "viewport": "390×844 → 844×390",
+      "kind": "emulated Android-sized Chromium/software",
+      "characterArt": {
+        "character": "darya",
+        "profile": "runtime",
+        "direction": "right",
+        "clip": "ready"
+      },
+      "simultaneousTouch": true,
+      "joystickReversal": true,
+      "joystickAttackDodgeJump": true,
+      "touchCancellation": true,
+      "defeat": true,
+      "offlineReload": true,
+      "cancelledChargeSpentNothing": true,
+      "offlineCharge": true,
+      "offlineVariant": "lite",
+      "cachedDirectionalGuardianArt": true,
+      "reducedMotion": true
+    }
+  ],
+  "optionalPackBytes": 1529938,
+  "practiceOnly": true,
+  "browser": "158.0.8127.0",
+  "directionalJumps": {
+    "physicalDeviceMeasured": false,
+    "touch": [
+      {
+        "variant": "vertical",
+        "apex": {
+          "x": 255,
+          "y": 133,
+          "direction": "right",
+          "variant": "vertical",
+          "frame": 5
+        },
+        "heldNoRepeat": true
+      },
+      {
+        "variant": "forward",
+        "apex": {
+          "x": 311,
+          "y": 133,
+          "direction": "right",
+          "variant": "forward",
+          "frame": 5
+        },
+        "heldNoRepeat": true
+      },
+      {
+        "variant": "backward",
+        "apex": {
+          "x": 199,
+          "y": 133,
+          "direction": "right",
+          "variant": "backward",
+          "frame": 5
+        },
+        "heldNoRepeat": true
+      }
+    ],
+    "gamepad": [
+      {
+        "variant": "vertical",
+        "apex": {
+          "x": 255,
+          "y": 133,
+          "direction": "right",
+          "variant": "vertical",
+          "frame": 5
+        },
+        "heldNoRepeat": true
+      },
+      {
+        "variant": "forward",
+        "apex": {
+          "x": 311,
+          "y": 133,
+          "direction": "right",
+          "variant": "forward",
+          "frame": 5
+        },
+        "heldNoRepeat": true
+      },
+      {
+        "variant": "backward",
+        "apex": {
+          "x": 199,
+          "y": 133,
+          "direction": "right",
+          "variant": "backward",
+          "frame": 5
+        },
+        "heldNoRepeat": true
+      }
+    ],
+    "roster": [
+      {
+        "slug": "darya",
+        "independentJumpArt": true,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 12,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 12,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 12,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "tiam",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "helia",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "setayesh",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "uzudi",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 5,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 5,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 5,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "elaheh",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "marjan",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "mohana",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "zohre",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "kiana",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "hannaneh",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "amirreza",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "hanna",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "ainaz",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "arsal",
+        "independentJumpArt": true,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 12,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 12,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 12,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "sadro",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "mojtaba",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "rez",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "mobina",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "negar",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 18,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "dandelox",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "iman",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "amin",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "hossein",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "yalda",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "mori",
+        "independentJumpArt": false,
+        "observations": [
+          {
+            "variant": "vertical",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "forward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          },
+          {
+            "variant": "backward",
+            "distinctFrames": 27,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ]
+          }
+        ]
+      }
+    ],
+    "keyboard": true
+  }
+}

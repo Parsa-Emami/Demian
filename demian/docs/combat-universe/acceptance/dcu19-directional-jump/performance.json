@@ -1,0 +1,75 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "serviceWorkers": "blocked",
+  "renderer": "software",
+  "results": [
+    {
+      "release": "3240a3ba3bd51afd",
+      "coreBytes": 22501755,
+      "arenaBytes": 1435294,
+      "observations": [
+        {
+          "cache": "cold",
+          "navigationToReadyMs": 1031,
+          "fighterBeginMs": 95.3,
+          "samples": 120,
+          "renderLoopFps": 59.01,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 3.7,
+          "jsHeapUsedBytes": 6851404,
+          "profile": "runtime",
+          "directionalPack": false
+        },
+        {
+          "cache": "warm",
+          "navigationToReadyMs": 773,
+          "fighterBeginMs": 80.8,
+          "samples": 120,
+          "renderLoopFps": 59.01,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 3.8,
+          "jsHeapUsedBytes": 6872807,
+          "profile": "runtime",
+          "directionalPack": false
+        }
+      ]
+    },
+    {
+      "release": "eafbddff2226a6dc",
+      "coreBytes": 22502744,
+      "arenaBytes": 1529938,
+      "observations": [
+        {
+          "cache": "cold",
+          "navigationToReadyMs": 758,
+          "fighterBeginMs": 47.7,
+          "samples": 120,
+          "renderLoopFps": 60,
+          "frameP95Ms": 16.8,
+          "updateAndDrawP95Ms": 3.6,
+          "jsHeapUsedBytes": 7009296,
+          "profile": "runtime",
+          "directionalPack": true
+        },
+        {
+          "cache": "warm",
+          "navigationToReadyMs": 745,
+          "fighterBeginMs": 45.7,
+          "samples": 120,
+          "renderLoopFps": 60,
+          "frameP95Ms": 16.7,
+          "updateAndDrawP95Ms": 5.5,
+          "jsHeapUsedBytes": 6976063,
+          "profile": "runtime",
+          "directionalPack": true
+        }
+      ]
+    }
+  ]
+}

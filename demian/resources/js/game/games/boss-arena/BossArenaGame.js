@@ -12,6 +12,7 @@ import BossArenaRenderer from './BossArenaRenderer.js';
 import GuardianAudio from './GuardianAudio.js';
 import { GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
 import { combatFallbackClip, combatFallbackPose, sampleCombatFallback } from '../../combat/CombatFallbackAnimation.js';
+import CombatAirMotion from '../../combat/CombatAirMotion.js';
 
 async function loadImage(path) {
     const source = new Image();
@@ -48,6 +49,7 @@ export default class BossArenaGame extends BaseGame {
         this.uiBudget = new UiFrameBudget({ refreshHz: 15 });
         this.abort = new AbortController();
         this.generation = 0;
+        this.airMotion = new CombatAirMotion();
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
@@ -112,6 +114,7 @@ export default class BossArenaGame extends BaseGame {
         this.playback = null;
         this.model = new CombatSimulation({ seed: 0, difficulty: this.difficulty });
         this.referenceAnimation?.reset();
+        this.airMotion.reset();
         this.syncAvatar(0);
         this.hud.showEntry();
         if (!params.replay) return;
@@ -163,6 +166,7 @@ export default class BossArenaGame extends BaseGame {
         this.model = new CombatSimulation({ seed, difficulty, version: this.replay?.version });
         this.renderer.reset();
         this.referenceAnimation?.reset();
+        this.airMotion.reset();
         this.syncAvatar(0);
         this.running = true;
         this.audio.start(Boolean(this.replay));
@@ -177,9 +181,10 @@ export default class BossArenaGame extends BaseGame {
             return;
         }
         const { player: p } = this.model;
+        this.air = this.airMotion.sync(this.model, events, command);
         const pose = combatFallbackPose(this.model);
         this.avatar.sync({
-            position: { x: p.x / 44, z: 0 }, forward: { x: p.attack?.direction ?? p.facing, z: 0 },
+            position: { x: p.x / 44, z: 0 }, forward: { x: p.attack?.direction ?? this.air?.facing ?? p.facing, z: 0 },
             speed: p.speed * 1.15, grounded: p.y === 0, jumpVelocity: p.vy / 2.5,
             jumpForce: 6.4, motionState: combatFallbackClip(this.avatar.animator, pose),
         }, dt);

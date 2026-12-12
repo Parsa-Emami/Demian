@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.19.0",
+  "version": "2.20.0",
   "major": 2,
-  "minor": 19,
+  "minor": 20,
   "patch": 0,
-  "sourceCommit": "9f2fc6ec3b738aeff592f5cae5cc13817a9c3cd0",
+  "sourceCommit": "94afcc68544088f727d6dd9b0bc8ed6935a9726c",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1090,20 +1090,41 @@
     },
     {
       "version": "2.19.0",
-      "sourceCommit": "9f2fc6ec3b738aeff592f5cae5cc13817a9c3cd0",
+      "sourceCommit": "1c71d369a68e3b0c906f7e2a6f655827374ab13d",
       "bumpType": "minor",
-      "integratedAt": "2026-12-12T05:11:14Z",
+      "integratedAt": "2026-12-12T05:34:26Z",
       "includedPRs": [],
-      "features": [],
+      "features": [
+        "feat(combat): add three-direction joystick jumps and authored air-motion packs"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.20.0",
+      "sourceCommit": "94afcc68544088f727d6dd9b0bc8ed6935a9726c",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-12T09:47:33Z",
+      "includedPRs": [
+        270
+      ],
+      "features": [
+        "Merge main's Zohre RC1 into directional jumping and drive mobile QA with touch"
+      ],
       "characterUpdates": [
+        "Rebuild Zohre from scratch with Helia Final RC1 (#270)",
         "feat(character): redraw Zohre from clean-sheet Helia RC1 pose templates"
       ],
-      "fixes": [],
+      "fixes": [
+        "chore(playable): refresh Zohre 16.4 RC1 on DCU-19 main"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "3240a3ba3bd51afd",
+  "releaseId": "eafbddff2226a6dc",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1114,5 +1135,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-12T05:11:14Z"
+  "buildTimestamp": "2026-12-12T09:47:33Z"
 }
