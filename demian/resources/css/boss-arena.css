@@ -190,6 +190,7 @@
     transform: translate(var(--stick-origin-x, 0px), var(--stick-origin-y, 0px));
 }
 .boss-arena__stick-arrows { position: absolute; font-size: 1.4rem; color: #f0c98e; pointer-events: none; }
+.boss-arena__stick-up { position: absolute; inset-block-start: 4%; font-size: 1.1rem; line-height: 1; color: #f0c98e; pointer-events: none; }
 .boss-arena__knob {
     width: 44%;
     aspect-ratio: 1;

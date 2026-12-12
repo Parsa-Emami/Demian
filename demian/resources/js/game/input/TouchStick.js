@@ -1,3 +1,5 @@
+import AnalogJumpGesture from './AnalogJumpGesture.js';
+
 export function readStick(dx, dy, radius, deadZone, sensitivity) {
     // Defensive handling for geometry changing during rotation, browser zoom,
     // or temporarily zero-sized controls. Never introduce NaN movement.
@@ -22,6 +24,7 @@ export default class TouchStick {
         this.router = router;
         this.value = { x: 0, z: 0, magnitude: 0 };
         this.gesture = null;
+        this.upwardJump = new AnalogJumpGesture();
         this.listeners = {
             pointerdown: event => this.press(event),
             pointermove: event => this.move(event),
@@ -82,16 +85,18 @@ export default class TouchStick {
             controls.touchDeadZone / 100, controls.touchSensitivity / 100,
         );
         Object.assign(this.value, { x, z, magnitude });
+        if (this.router.context?.analog?.upwardJump) this.upwardJump?.update(this.value);
         this.knob.style.setProperty('--stick-x', `${offsetX}px`);
         this.knob.style.setProperty('--stick-y', `${offsetY}px`);
         this.base.style.setProperty('--stick-force', magnitude.toFixed(3));
     }
 
     release(event) {
-        if (this.gesture?.id === event.pointerId) this.reset();
+        if (this.gesture?.id === event.pointerId) this.reset({ preserveJump: event.type === 'pointerup' });
     }
 
-    reset() {
+    reset({ preserveJump = false } = {}) {
+        this.upwardJump?.reset({ preservePending: preserveJump });
         const id = this.gesture?.id;
         // Reset analog even if capture was lost before the gesture record
         // could be cleaned up. The object identity is shared with InputRouter.
