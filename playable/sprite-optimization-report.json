@@ -6,11 +6,11 @@
     "runtime",
     "detail"
   ],
-  "candidates": 69,
-  "converted": 63,
-  "inputBytes": 113834403,
-  "outputBytes": 92404450,
-  "savedBytes": 21429953,
+  "candidates": 66,
+  "converted": 60,
+  "inputBytes": 109521322,
+  "outputBytes": 89016532,
+  "savedBytes": 20504790,
   "skippedBytes": 1737434,
   "entries": [
     {
@@ -180,27 +180,6 @@
       "format": "webp",
       "inputBytes": 1197265,
       "outputBytes": 1125020
-    },
-    {
-      "slug": "zohre",
-      "variant": "lite",
-      "format": "webp",
-      "inputBytes": 468355,
-      "outputBytes": 334770
-    },
-    {
-      "slug": "zohre",
-      "variant": "runtime",
-      "format": "webp",
-      "inputBytes": 1452034,
-      "outputBytes": 1146450
-    },
-    {
-      "slug": "zohre",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 2392692,
-      "outputBytes": 1906698
     },
     {
       "slug": "kiana",
@@ -497,5 +476,5 @@
       "outputBytes": 744146
     }
   ],
-  "savingsFraction": 0.18826
+  "savingsFraction": 0.18722
 }

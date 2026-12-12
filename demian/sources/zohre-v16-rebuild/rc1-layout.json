@@ -1,0 +1,602 @@
+{
+  "schema": 1,
+  "character": "zohre",
+  "artRevision": "16.3-rc1",
+  "referenceSha256": "4f73ab894df3344fec68c98c4d0eca3507e6fe122a86cdd049b2d726ccadbabe",
+  "sourceReferenceSha256": "4b97ddc66fae59a56c1ec485d236288b1ce443549249027c85503115b80caf03",
+  "motionReferenceAtlases": {
+    "lite": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+    "compact": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+    "runtime": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+    "mobile": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+    "desktop": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
+    "detail": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+    "runner": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39"
+  },
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "identity": [
+    "dark-brown wavy shoulder-length hair and brown eyes",
+    "scarlet V-neck knit over an ivory collar",
+    "charcoal trousers and black loafers"
+  ],
+  "masterFace": "runtime/face-native.webp",
+  "masterTurnaround": "turnaround.webp",
+  "master": {
+    "layout.json": "233aa757feab945835b4c8d64918b3b43c0de5f501c888f4a1925cc9953e3524",
+    "runtime/face-native.webp": "0e48d1e54f3072b2e3610433ebb1b082a12eb773e37c97492b6cf80b8c2606ad",
+    "turnaround.webp": "52e526b34f6adf063ccbdfdfe397cd74b5af900a6b0abb6b7ac2e7951e79dd9d"
+  },
+  "mirrored": {
+    "turnaround": {
+      "e": "turnaround cell 2"
+    },
+    "world": {
+      "w": "e",
+      "sw": "se",
+      "nw": "ne"
+    },
+    "runner": {
+      "w": "e"
+    }
+  },
+  "profilePaletteColors": {
+    "lite": 128,
+    "compact": 128,
+    "runtime": 128,
+    "mobile": 128,
+    "desktop": 128,
+    "detail": 128,
+    "runner": 128
+  },
+  "sheets": {
+    "turnaround": {
+      "poses": [
+        [
+          "turnaround",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ]
+      ],
+      "sourcePoseCount": 8,
+      "mirrorIndices": [
+        2
+      ]
+    },
+    "world-walk": {
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "grid": [
+        8,
+        5
+      ],
+      "poses": [
+        [
+          "world-s",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          "world-se",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          "world-e",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          "world-ne",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          "world-n",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ]
+      ],
+      "sourcePoseCount": 40
+    },
+    "world-gait": {
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "grid": [
+        4,
+        5
+      ],
+      "poses": [
+        [
+          "world-s",
+          [
+            8,
+            10,
+            19,
+            23
+          ]
+        ],
+        [
+          "world-se",
+          [
+            8,
+            10,
+            19,
+            23
+          ]
+        ],
+        [
+          "world-e",
+          [
+            8,
+            10,
+            19,
+            23
+          ]
+        ],
+        [
+          "world-ne",
+          [
+            8,
+            10,
+            19,
+            23
+          ]
+        ],
+        [
+          "world-n",
+          [
+            8,
+            10,
+            19,
+            23
+          ]
+        ]
+      ],
+      "sourcePoseCount": 20
+    },
+    "world-air": {
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "grid": [
+        4,
+        5
+      ],
+      "poses": [
+        [
+          "actions-s",
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        [
+          "actions-se",
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        [
+          "actions-e",
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        [
+          "actions-ne",
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        [
+          "actions-n",
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ]
+      ],
+      "sourcePoseCount": 20
+    },
+    "world-low-social": {
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "grid": [
+        5,
+        5
+      ],
+      "poses": [
+        [
+          "actions-s",
+          [
+            10,
+            11,
+            9,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-se",
+          [
+            10,
+            11,
+            9,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-e",
+          [
+            10,
+            11,
+            9,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-ne",
+          [
+            10,
+            11,
+            9,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-n",
+          [
+            10,
+            11,
+            9,
+            14,
+            15
+          ]
+        ]
+      ],
+      "sourcePoseCount": 25
+    },
+    "world-crawl": {
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "grid": [
+        2,
+        5
+      ],
+      "poses": [
+        [
+          "actions-s",
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          "actions-se",
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          "actions-e",
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          "actions-ne",
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          "actions-n",
+          [
+            11,
+            12
+          ]
+        ]
+      ],
+      "sourcePoseCount": 10
+    },
+    "action-keys-v166": {
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "grid": [
+        5,
+        5
+      ],
+      "poses": [
+        [
+          "actions-s",
+          [
+            13,
+            9,
+            7,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-se",
+          [
+            13,
+            9,
+            7,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-e",
+          [
+            13,
+            9,
+            7,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-ne",
+          [
+            13,
+            9,
+            7,
+            14,
+            15
+          ]
+        ],
+        [
+          "actions-n",
+          [
+            13,
+            9,
+            7,
+            14,
+            15
+          ]
+        ]
+      ],
+      "sourcePoseCount": 25
+    },
+    "runner-east": {
+      "poses": [
+        [
+          "runner-run",
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+          ]
+        ],
+        [
+          "runner-actions",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            15
+          ]
+        ]
+      ],
+      "sourcePoseCount": 24
+    },
+    "runner-east-sprint": {
+      "poses": [
+        [
+          "runner-sprint",
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+          ]
+        ]
+      ],
+      "sourcePoseCount": 12
+    },
+    "runner-west": {
+      "mirrored": true,
+      "poses": [
+        [
+          "runner-run",
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+          ]
+        ],
+        [
+          "runner-sprint",
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+          ]
+        ],
+        [
+          "runner-actions",
+          [
+            0,
+            1,
+            3,
+            5,
+            12
+          ]
+        ]
+      ],
+      "sourcePoseCount": 29
+    },
+    "runner-slide": {
+      "poses": [
+        [
+          "runner-slide",
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ]
+      ],
+      "sourcePoseCount": 8
+    }
+  },
+  "boardStandingHeight": {
+    "runner-run": 229.2,
+    "runner-sprint": 227.1
+  }
+}

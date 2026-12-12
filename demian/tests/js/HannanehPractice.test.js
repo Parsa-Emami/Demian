@@ -7,7 +7,7 @@ import {
 } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, enabledPracticeCharacters } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 
-const [hannaneh, rez] = PRACTICE_CHARACTERS;
+const [hannaneh, rez, zohre] = PRACTICE_CHARACTERS;
 const { slug, after, packVersion, artRevision } = hannaneh;
 
 test('Practice inserts Hannaneh after Kiana and Rez after Mojtaba', () => {
@@ -66,4 +66,30 @@ test('Practice uses the dedicated runner and excludes its whole pack from other 
         assert.equal(assetDecision(path).keep, false);
         assert.equal(assetDecision(path, { practiceRoster: true }).keep, true);
     }
+});
+
+test('Zohre keeps one roster slot and isolated Practice and ranked art URLs', () => {
+    const practice = characterRosterSlugs(true);
+    const ranked = characterRosterSlugs(false);
+    assert.equal(practice.filter(slug => slug === zohre.slug).length, 1);
+    assert.deepEqual(practice.filter(slug => ![hannaneh.slug, rez.slug].includes(slug)), ranked);
+    assert.equal(characterManifestEntry(zohre.slug, true).minimumGameplayVariant, 'runtime');
+    assert.equal(characterManifestEntry(zohre.slug, false).artRevision, undefined);
+    assert.equal(characterAssetRelativePath(zohre.slug, 'runtime', 'sprite', false, true),
+        'assets/characters/zohre/practice-v16/zohre-spritesheet-v16-runtime.webp');
+    assert.equal(characterAssetRelativePath(zohre.slug, 'runtime', 'atlas', false, false),
+        'assets/characters/zohre/zohre-atlas-v16-runtime.json');
+    assert.equal(dinoRunCharacterFiles(zohre.slug, false, false).atlas,
+        'assets/characters/zohre/dino-run-v16/atlas.json');
+    for (const asset of [...Object.values(dinoRunCharacterFiles(zohre.slug, false, true)),
+        zohre.selectionPortrait, zohre.assetManifest]) {
+        const path = asset.slice('assets/'.length);
+        assert.equal(assetDecision(path).keep, false);
+        assert.equal(assetDecision(path, { practiceRoster: true }).keep, true);
+    }
+    assert.equal(assetDecision('characters/zohre/zohre-atlas-v16-runtime.json').keep, true);
+    assert.equal(assetDecision('characters/zohre/zohre-spritesheet-v16-runtime.png').keep, true);
+    assert.equal(assetDecision('characters/zohre/zohre-spritesheet-v16-runtime.png', { practiceRoster: true }).keep, false);
+    assert.equal(assetDecision('characters/zohre/zohre-spritesheet-v16-runtime.webp',
+        { practiceRoster: true, retained: true }).reason, 'compatible-character-assets');
 });

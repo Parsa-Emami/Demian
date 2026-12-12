@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } fr
 import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterAssetRelativePath, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { renderStaticTemplate } from './static_template.mjs';
@@ -45,7 +45,7 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
-const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview)).map(([path, expected]) => {
+const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster)).map(([path, expected]) => {
     const bytes = readFileSync(join(root, '../playable/assets', path));
     if (createHash('sha256').update(bytes).digest('hex') !== expected) {
         throw new Error('Compatible character asset differs from its published revision: ' + path);
@@ -165,8 +165,8 @@ if (publicOrigin) {
 // avoids activating an incompatible cached shell during a live ranked run.
 writeFileSync(join(out, 'characters.json'), JSON.stringify({ data: releaseRoster.map((slug) => ({
     id: `builtin-${slug}`, name: characterManifestEntry(slug, practiceRoster).displayName, slug, is_builtin: true, is_active: slug === 'darya',
-    sprite_url: `assets/characters/${slug}/${slug}-spritesheet-v${characterPackVersion(slug, daryaPreview, practiceRoster)}-mobile.${characterManifestEntry(slug, practiceRoster).spriteFormat ?? 'png'}`,
-    atlas_url: `assets/characters/${slug}/${slug}-atlas-v${characterPackVersion(slug, daryaPreview, practiceRoster)}-mobile.json`,
+    sprite_url: characterAssetRelativePath(slug, 'mobile', 'sprite', daryaPreview, practiceRoster),
+    atlas_url: characterAssetRelativePath(slug, 'mobile', 'atlas', daryaPreview, practiceRoster),
     settings: { scale: 1, walk_speed: 3.55, run_speed: 6.9, jump_force: 6.8 },
 })) }, null, 2));
 // Transform ONLY release copies of active runtime/detail PNGs. The Python

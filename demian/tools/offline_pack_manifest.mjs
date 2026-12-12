@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
     DARYA_SELECTION_PORTRAIT,
-    characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
+    characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import {
@@ -166,7 +166,7 @@ export function buildOfflinePackManifest({
         const character = characterManifestEntry(slug, practiceRoster);
         const variant = character.minimumGameplayVariant ?? 'lite';
         if (character.selectionPortrait) corePaths.push(character.selectionPortrait, character.assetManifest);
-        const base = 'assets/characters/' + slug + '/' + slug;
+        const base = characterAssetDirectory(slug, practiceRoster) + slug;
         corePaths.push(base + '-preview-v' + version + '.png');
         corePaths.push(base + '-atlas-v' + version + '-' + variant + '.json');
         // The release-only lossless encoder may replace the lite PNG with an

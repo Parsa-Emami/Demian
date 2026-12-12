@@ -1,10 +1,11 @@
 import hannaneh from '../../../../game/hannaneh-practice.json' with { type: 'json' };
 import rez from '../../../../game/rez-practice.json' with { type: 'json' };
+import zohre from '../../../../game/zohre-practice.json' with { type: 'json' };
 import animation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
 
 const metaName = slug => `demian-${slug}-practice`;
-export const PRACTICE_CHARACTERS = Object.freeze([hannaneh, rez].map(definition => {
-    const root = `assets/characters/${definition.slug}/`;
+export const PRACTICE_CHARACTERS = Object.freeze([hannaneh, rez, zohre].map(definition => {
+    const root = `assets/characters/${definition.slug}/${definition.packDirectory ? definition.packDirectory + '/' : ''}`;
     return Object.freeze({
         ...definition,
         accessories: Object.freeze(definition.accessories),

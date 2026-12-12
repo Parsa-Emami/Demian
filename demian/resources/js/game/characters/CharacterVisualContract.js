@@ -117,16 +117,22 @@ export function normalizeSpriteVariant(variant = 'mobile') {
     return CHARACTER_SPRITE_VARIANTS.includes(variant) ? variant : 'mobile';
 }
 
-export function characterAssetRelativePath(slug, variant = 'mobile', type = 'sprite') {
+export function characterAssetDirectory(slug, practiceRoster) {
+    const pack = characterManifestEntry(slug, practiceRoster)?.packDirectory;
+    return `assets/characters/${slug}/${pack ? pack + '/' : ''}`;
+}
+
+export function characterAssetRelativePath(slug, variant = 'mobile', type = 'sprite',
+    daryaPreview = isDaryaArtPreview(), practiceRoster) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     const normalizedVariant = normalizeSpriteVariant(variant);
-    const packVersion = characterPackVersion(normalizedSlug);
-    const format = characterManifestEntry(normalizedSlug)?.spriteFormat ?? 'png';
+    const packVersion = characterPackVersion(normalizedSlug, daryaPreview, practiceRoster);
+    const format = characterManifestEntry(normalizedSlug, practiceRoster)?.spriteFormat ?? 'png';
     const filename = type === 'atlas'
         ? `${normalizedSlug}-atlas-v${packVersion}-${normalizedVariant}.json`
         : `${normalizedSlug}-spritesheet-v${packVersion}-${normalizedVariant}.${format}`;
 
-    return `assets/characters/${normalizedSlug}/${filename}`;
+    return characterAssetDirectory(normalizedSlug, practiceRoster) + filename;
 }
 
 export function resolveCharacterAssetUrl(relativePath, baseUrl = globalThis.document?.baseURI) {
@@ -160,13 +166,15 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
 export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
     const contracted = characterManifestEntry(slug, practiceRoster)?.animationContract === playableHumanAnimation.id;
     if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
-    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview, practiceRoster)}`;
+    const directory = characterAssetDirectory(slug, practiceRoster)
+        + `dino-run-v${characterPackVersion(slug, daryaPreview, practiceRoster)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 
 export function builtinCharacterPreviewUrl(slug, baseUrl = globalThis.document?.baseURI) {
     const revision = slug === 'darya' && isDaryaArtPreview() ? `?art_rev=${DARYA_ART_REVISION}` : '';
-    return resolveCharacterAssetUrl(`assets/characters/${slug}/${slug}-preview-v${characterPackVersion(slug)}.png${revision}`, baseUrl);
+    return resolveCharacterAssetUrl(characterAssetDirectory(slug)
+        + `${slug}-preview-v${characterPackVersion(slug)}.png${revision}`, baseUrl);
 }
 
 /** Match a newly packed atlas to its exact image even when the PNG URL is cached. */
