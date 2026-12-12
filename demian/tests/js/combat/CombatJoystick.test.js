@@ -15,7 +15,7 @@ import { characterRosterSlugs } from '../../../resources/js/game/characters/mani
 
 test('Boss Arena projects bounded stick input to existing replay bits without new semantics', () => {
     assert.equal(CONTROL_LAYOUTS.BOSS_ARENA.joystick, true);
-    assert.deepEqual(INPUT_CONTEXTS.BOSS_ARENA.analog, { xAxis: 'x' });
+    assert.deepEqual(INPUT_CONTEXTS.BOSS_ARENA.analog, { xAxis: 'x', upwardJump: true });
     for (const [dx, dy, direction] of [[0, 60, 0], [3, 0, 0], [60, 0, INPUT.right], [-60, 0, INPUT.left], [60, 60, INPUT.right]]) {
         const stick = readStick(dx, dy, 40, .1, 1);
         assert.ok(stick.magnitude <= 1);

@@ -148,14 +148,14 @@ export const INPUT_CONTEXTS = Object.freeze({
 
     BOSS_ARENA: Object.freeze({
         axes: Object.freeze({ x: axis(['a', 'arrowleft', 'left'], ['d', 'arrowright', 'right']) }),
-        analog: Object.freeze({ xAxis: 'x' }),
+        analog: Object.freeze({ xAxis: 'x', upwardJump: true }),
         actions: Object.freeze({
             light: pressed('j', 'light'),
             heavy: pressed('l', 'heavy'),
             guard: held('k', 'guard'),
             parry: pressed('k', 'parry'),
             dodge: pressed('c', 'dodge'),
-            jump: pressed('space', 'jump'),
+            jump: pressed('space', 'w', 'arrowup', 'jump'),
             special: pressed('f', 'special'),
             charge: held('g', 'charge'),
             chargeRelease: released('g', 'chargeRelease'),

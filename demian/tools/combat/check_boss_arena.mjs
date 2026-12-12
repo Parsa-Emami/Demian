@@ -8,6 +8,7 @@ import { recomputeCombatResult } from '../../resources/js/game/combat/CombatRepl
 import { COMBAT_RULES_VERSION, LEGACY_COMBAT_RULES_VERSION } from '../../resources/js/game/combat/CombatRules.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../resources/js/game/combat/CombatPreview.js';
 import { combatReferencePaths } from '../../resources/js/game/combat/CombatReferenceAssets.js';
+import { checkDirectionalJumps } from './check_directional_jump.mjs';
 import { requestWorkerFromPage } from '../../tests/js/helpers/PwaWorkerClient.js';
 
 const root = resolve(process.env.DEMIAN_QA_SITE ?? resolve(import.meta.dirname, '../../_site'));
@@ -431,6 +432,7 @@ try {
     const offlineArt = await combatArt(phone);
     assert.equal(offlineArt?.character, 'darya');
     assert.equal(offlineArt.profile, 'lite');
+    assert.equal(await phone.evaluate(() => !!window.demianGameApplication.activeGame.referenceAnimation.pack.directionalJump), true);
     assert.deepEqual(await phone.evaluate(() => {
         const { art, reducedMotion } = window.demianGameApplication.activeGame;
         return [art.left.sprites.complete, art.right.sprites.complete, reducedMotion];
@@ -451,6 +453,8 @@ try {
         cancelledChargeSpentNothing: true, offlineCharge: true, offlineVariant: 'lite',
         cachedDirectionalGuardianArt: true, reducedMotion: true });
     await mobile.close();
+    networkAvailable = true;
+    report.directionalJumps = await checkDirectionalJumps(browser, url, output);
     report.status = 'passed';
 } catch (error) {
     report.status = 'failed';

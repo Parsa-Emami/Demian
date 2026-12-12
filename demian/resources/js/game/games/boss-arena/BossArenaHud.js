@@ -51,9 +51,9 @@ export default class BossArenaHud {
                 </div>
                 <details>
                     <summary>کنترل‌ها و روش دفاع</summary>
-                    <p>روی موبایل با جوی‌استیک چپ و راست حرکت کن. هم‌زمان دکمهٔ ضربه، پرش یا جاخالی را لمس کن. روی کیبورد با جهت‌ها یا A / D حرکت کن. کلید J ضربهٔ سبک، L سنگین، C جاخالی، Space پرش، F ویژه و U ضربهٔ نهایی است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بعد با J ضدحمله کن.</p>
+                    <p>روی موبایل با جوی‌استیک چپ و راست حرکت کن. استیک را بالا ببر تا عمودی بپری؛ بالا-چپ و بالا-راست برای پرش جهت‌دار هستند. استیک را پایین بیاور تا پرش بعدی آماده شود. دکمهٔ پرش نیز فعال است. روی کیبورد با جهت‌ها یا A / D حرکت کن و با W / ↑ / Space بپر. کلید J ضربهٔ سبک، L سنگین، C جاخالی، Space پرش، F ویژه و U ضربهٔ نهایی است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بعد با J ضدحمله کن.</p>
                     <p>برای ضربهٔ شارژی G را نگه دار و وقتی «رها کن» را دیدی، کلید را رها کن. ضربهٔ نهایی به نوار انرژی کامل نیاز دارد.</p>
-                    <p>روی دسته نیز با استیک یا جهت‌ها حرکت کن. A پرش، B جاخالی، X سبک، Y سنگین، LB گارد، RB ویژه، LT شارژی و RT ضربهٔ نهایی است.</p>
+                    <p>روی دسته نیز با استیک یا جهت‌ها حرکت کن و برای پرش استیک یا جهت بالا را بزن. A پرش، B جاخالی، X سبک، Y سنگین، LB گارد، RB ویژه، LT شارژی و RT ضربهٔ نهایی است.</p>
                 </details>
                 <p role="status" data-boss-error hidden></p>
             </form>
@@ -81,9 +81,10 @@ export default class BossArenaHud {
             </div>
             <div class="boss-arena__touch" data-boss-touch data-control-surface dir="ltr" hidden>
                 <div class="boss-arena__movement">
-                    <div class="boss-arena__stick-zone" data-boss-stick-zone role="group" aria-label="جوی‌استیک حرکت چپ و راست">
+                    <div class="boss-arena__stick-zone" data-boss-stick-zone role="group" aria-label="جوی‌استیک حرکت چپ و راست و پرش عمودی یا جهت‌دار">
                         <div class="boss-arena__stick" data-virtual-stick aria-hidden="true">
                             <span class="boss-arena__stick-arrows">‹　›</span>
+                            <span class="boss-arena__stick-up">↑</span>
                             <span class="boss-arena__knob" data-virtual-stick-knob></span>
                         </div>
                     </div>

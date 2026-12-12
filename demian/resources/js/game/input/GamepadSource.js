@@ -1,3 +1,5 @@
+import AnalogJumpGesture from './AnalogJumpGesture.js';
+
 export function radialStick(x = 0, z = 0, deadzone = .18) {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return { x: 0, z: 0, magnitude: 0 };
     const length = Math.hypot(x, z), magnitude = Math.min(1, Math.max(0, (length - deadzone) / (1 - deadzone)));
@@ -13,10 +15,12 @@ const CONTEXT_BUTTONS = Object.freeze({
 export default class GamepadSource {
     constructor() {
         this.held = new Set(); this.pressed = new Set(); this.buttons = new Set(); this.stick = radialStick();
+        this.upwardJump = new AnalogJumpGesture();
         this.gated = true; this.index = null; this.uiDirection = null; this.uiRepeatAt = 0;
     }
     reset() {
         this.held.clear(); this.pressed.clear(); this.buttons.clear(); this.stick = radialStick(); this.gated = true;
+        this.upwardJump.reset();
         this.uiDirection = null; this.uiRepeatAt = 0;
     }
     poll(pads, context, now = 0) {
@@ -36,6 +40,8 @@ export default class GamepadSource {
         const length = Math.hypot(this.stick.x, this.stick.z);
         if (length > 1) { this.stick.x /= length; this.stick.z /= length; }
         this.stick.magnitude = Math.min(1, length); this.held.clear();
+        if (context === 'BOSS_ARENA') this.upwardJump.update(this.stick);
+        else this.upwardJump.reset();
         const mapping = CONTEXT_BUTTONS[context] ?? WORLD_BUTTONS;
         for (const [index, action] of Object.entries(mapping)) {
             if (buttons.has(Number(index))) this.held.add(action === 'jump' ? 'jumpHeld' : action);

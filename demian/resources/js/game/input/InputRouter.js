@@ -419,6 +419,16 @@ export default class InputRouter {
             }
         }
 
+        if (context.analog?.upwardJump) {
+            const touchJump = scopedStick?.upwardJump?.take(consumePresses);
+            const gamepadJump = this.gamepad.upwardJump?.take(consumePresses);
+            const jump = touchJump ?? (usingTouchStick ? null : gamepadJump);
+            if (jump) {
+                snapshot.jump = true;
+                snapshot[context.analog.xAxis] = jump.x;
+            }
+        }
+
         return snapshot;
     }
 
@@ -441,6 +451,7 @@ export default class InputRouter {
             this.root.dispatchEvent(event);
             if (event.defaultPrevented) {
                 this.gamepad.pressed.clear();
+                this.gamepad.upwardJump?.clearPending();
                 if (['confirm', 'cancel', 'pause'].includes(action)) { this.gamepad.reset(); break; }
             }
         }
