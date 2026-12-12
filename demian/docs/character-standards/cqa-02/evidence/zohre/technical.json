@@ -1,0 +1,288 @@
+{
+  "slug": "zohre",
+  "revision": "16.4-rc1",
+  "totals": {
+    "bridges": 1480,
+    "directions": 1536,
+    "clips": 2236
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "e94fd3a82a15e69f2a4788d188fda46eee71241586bcb2409dd9ec69b26fda32",
+      "imageSha256": "9fc480bb0cf71b426d07a0a9b8ea0422472da0a0b645f7bc938467581960512d",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          34,
+          35
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 149300,
+        "idleHeightPx": [
+          35,
+          35
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "compact": {
+      "atlasSha256": "bfc48d6dbe6fc99cff15def4f820975c0b66534bdaa76ecc8fd951ad6853f6a5",
+      "imageSha256": "7c981b11e56985f88a72f02060f4ddb315116bfc370342e844ade674831b830d",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          39,
+          39
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 176526,
+        "idleHeightPx": [
+          39,
+          40
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "runtime": {
+      "atlasSha256": "22ec2d336e62e20a23868c8042c6b8b418336e2b31668c6bef98f9d2702e3a63",
+      "imageSha256": "127cdcfcba9bae2f3c911dc775954e8758d6538d17d2afb956bffae1361e5b85",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          62,
+          63
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 304799,
+        "idleHeightPx": [
+          63,
+          63
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "mobile": {
+      "atlasSha256": "81a7542b2bf65247bbbaceb842cd9718d7ea4d6b5e18e162bdbd35a4b7f0a8d3",
+      "imageSha256": "787b87c565977f22f687e00e53e93cecebf8c76a5f6a30c872820ba1abd47a22",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          73,
+          74
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 370884,
+        "idleHeightPx": [
+          74,
+          74
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "desktop": {
+      "atlasSha256": "d30b633200bbc163abe4d3472297ca570568d3edc2adeb63c35ac7fbfb755f1d",
+      "imageSha256": "84ee63419338552e425b215cd5b7fc2d8ef791e1f7c25d781bdab6f2816ab146",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          70,
+          71
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 353906,
+        "idleHeightPx": [
+          71,
+          71
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "detail": {
+      "atlasSha256": "e4f5e60e7a93c54ac742b70b93eec57ac71567c8e207cab90474f2a42747b24b",
+      "imageSha256": "0eaeb2604dfaf91368d06c7f85234f90e701e3c0129a98de869365ff4e2518fc",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 2.842170943040401e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          89,
+          90
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 469553,
+        "idleHeightPx": [
+          90,
+          91
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "runner": {
+      "atlasSha256": "79caacb0cc6fd4f1219a90b2ac38ce7a865ce0a82d9f524a331b03711a271e0c",
+      "imageSha256": "e0a38f751ca6c4d5e2e6b97347021c4e3e9bdac730a101a155c19d581eba29a7",
+      "routes": 76,
+      "exposures": 684,
+      "drawCases": 8208,
+      "maxAspectError": 9.094947017729282e-13,
+      "maxLogicalScaleError": 4.547473508864641e-13,
+      "sideRoutes": 0,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          67,
+          67
+        ],
+        "contactSamples": 8,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 209618,
+        "idleHeightPx": [
+          68,
+          68
+        ],
+        "contactSamples": 8,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "sourcePoses": 275,
+  "external": {
+    "independentArt": "NOT_TESTED",
+    "android": "NOT_TESTED",
+    "iphone": "NOT_TESTED",
+    "footSliding": "BLOCKED_LANDMARK_REVIEW"
+  },
+  "build": {
+    "character": "zohre",
+    "releaseId": "4b7286d72431dcc8",
+    "sourceCommit": "9d0415208d8aa454b14978ddeb5dca253b3c86bd",
+    "artRevision": "16.4-rc1",
+    "shippedAtlases": {
+      "lite": {
+        "atlasSha256": "e94fd3a82a15e69f2a4788d188fda46eee71241586bcb2409dd9ec69b26fda32",
+        "imageSha256": "9fc480bb0cf71b426d07a0a9b8ea0422472da0a0b645f7bc938467581960512d"
+      },
+      "compact": {
+        "atlasSha256": "bfc48d6dbe6fc99cff15def4f820975c0b66534bdaa76ecc8fd951ad6853f6a5",
+        "imageSha256": "7c981b11e56985f88a72f02060f4ddb315116bfc370342e844ade674831b830d"
+      },
+      "runtime": {
+        "atlasSha256": "22ec2d336e62e20a23868c8042c6b8b418336e2b31668c6bef98f9d2702e3a63",
+        "imageSha256": "127cdcfcba9bae2f3c911dc775954e8758d6538d17d2afb956bffae1361e5b85"
+      },
+      "mobile": {
+        "atlasSha256": "81a7542b2bf65247bbbaceb842cd9718d7ea4d6b5e18e162bdbd35a4b7f0a8d3",
+        "imageSha256": "787b87c565977f22f687e00e53e93cecebf8c76a5f6a30c872820ba1abd47a22"
+      },
+      "detail": {
+        "atlasSha256": "e4f5e60e7a93c54ac742b70b93eec57ac71567c8e207cab90474f2a42747b24b",
+        "imageSha256": "0eaeb2604dfaf91368d06c7f85234f90e701e3c0129a98de869365ff4e2518fc"
+      },
+      "runner": {
+        "atlasSha256": "79caacb0cc6fd4f1219a90b2ac38ce7a865ce0a82d9f524a331b03711a271e0c",
+        "imageSha256": "e0a38f751ca6c4d5e2e6b97347021c4e3e9bdac730a101a155c19d581eba29a7"
+      }
+    }
+  }
+}

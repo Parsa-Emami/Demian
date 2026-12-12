@@ -1,0 +1,249 @@
+{
+  "character": "rez",
+  "sourceCommit": "9d0415208d8aa454b14978ddeb5dca253b3c86bd",
+  "releaseId": "4b7286d72431dcc8",
+  "artRevision": "16.0",
+  "arenaSeed": 42,
+  "runnerSeed": 271,
+  "arenaProbe": {
+    "body": {
+      "hp": 100,
+      "halfWidth": 17,
+      "height": 60
+    },
+    "jumps": [
+      {
+        "x": -1,
+        "dx": -128,
+        "peak": 136,
+        "phases": [
+          "ascent",
+          "apex",
+          "descent"
+        ],
+        "variants": [
+          "backward"
+        ],
+        "distinct": 18
+      },
+      {
+        "x": 0,
+        "dx": 0,
+        "peak": 136,
+        "phases": [
+          "ascent",
+          "apex",
+          "descent"
+        ],
+        "variants": [
+          "vertical"
+        ],
+        "distinct": 18
+      },
+      {
+        "x": 1,
+        "dx": 128,
+        "peak": 136,
+        "phases": [
+          "ascent",
+          "apex",
+          "descent"
+        ],
+        "variants": [
+          "forward"
+        ],
+        "distinct": 18
+      }
+    ],
+    "hits": [
+      {
+        "move": "light",
+        "facing": -1,
+        "offset": -1,
+        "changes": [
+          [
+            5,
+            11
+          ]
+        ],
+        "stamina": 91,
+        "energy": 11
+      },
+      {
+        "move": "light",
+        "facing": -1,
+        "offset": 0,
+        "changes": [],
+        "stamina": 91,
+        "energy": 0
+      },
+      {
+        "move": "light",
+        "facing": -1,
+        "offset": 1,
+        "changes": [],
+        "stamina": 91,
+        "energy": 0
+      },
+      {
+        "move": "light",
+        "facing": 1,
+        "offset": -1,
+        "changes": [
+          [
+            5,
+            11
+          ]
+        ],
+        "stamina": 91,
+        "energy": 11
+      },
+      {
+        "move": "light",
+        "facing": 1,
+        "offset": 0,
+        "changes": [],
+        "stamina": 91,
+        "energy": 0
+      },
+      {
+        "move": "light",
+        "facing": 1,
+        "offset": 1,
+        "changes": [],
+        "stamina": 91,
+        "energy": 0
+      },
+      {
+        "move": "heavy",
+        "facing": -1,
+        "offset": -1,
+        "changes": [
+          [
+            13,
+            28
+          ]
+        ],
+        "stamina": 77,
+        "energy": 11
+      },
+      {
+        "move": "heavy",
+        "facing": -1,
+        "offset": 0,
+        "changes": [],
+        "stamina": 77,
+        "energy": 0
+      },
+      {
+        "move": "heavy",
+        "facing": -1,
+        "offset": 1,
+        "changes": [],
+        "stamina": 77,
+        "energy": 0
+      },
+      {
+        "move": "heavy",
+        "facing": 1,
+        "offset": -1,
+        "changes": [
+          [
+            13,
+            28
+          ]
+        ],
+        "stamina": 77,
+        "energy": 11
+      },
+      {
+        "move": "heavy",
+        "facing": 1,
+        "offset": 0,
+        "changes": [],
+        "stamina": 77,
+        "energy": 0
+      },
+      {
+        "move": "heavy",
+        "facing": 1,
+        "offset": 1,
+        "changes": [],
+        "stamina": 77,
+        "energy": 0
+      }
+    ]
+  },
+  "runnerProbe": {
+    "stand": {
+      "bounds": {
+        "x": 72,
+        "y": 3,
+        "w": 28,
+        "h": 54
+      },
+      "peak": 0,
+      "landing": null,
+      "status": "over",
+      "tick": 4,
+      "score": 3,
+      "passed": 0,
+      "end": "collision"
+    },
+    "slide": {
+      "bounds": {
+        "x": 72,
+        "y": 3,
+        "w": 28,
+        "h": 31
+      },
+      "peak": 0,
+      "landing": null,
+      "status": "running",
+      "tick": 60,
+      "score": 45,
+      "passed": 1,
+      "end": null
+    },
+    "tap": {
+      "bounds": {
+        "x": 72,
+        "y": 13.03125,
+        "w": 28,
+        "h": 54
+      },
+      "peak": 67.84375,
+      "landing": 30,
+      "status": "running",
+      "tick": 60,
+      "score": 45,
+      "passed": 0,
+      "end": null
+    },
+    "hold": {
+      "bounds": {
+        "x": 72,
+        "y": 13.347222222222223,
+        "w": 28,
+        "h": 54
+      },
+      "peak": 115.65073006662435,
+      "landing": 46,
+      "status": "running",
+      "tick": 60,
+      "score": 45,
+      "passed": 0,
+      "end": null
+    }
+  },
+  "worldPhysics": {
+    "radius": 0.72,
+    "walk": 3.55,
+    "run": 6.9,
+    "sprint": 7.6,
+    "gravity": 17.5,
+    "jump": 6.8,
+    "airControl": 0.58,
+    "scale": 1
+  }
+}

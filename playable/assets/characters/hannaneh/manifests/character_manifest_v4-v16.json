@@ -77,10 +77,6 @@
         "atlas": "../hannaneh-atlas-v16-mobile.json",
         "image": "../hannaneh-spritesheet-v16-mobile.webp"
       },
-      "desktop": {
-        "atlas": "../hannaneh-atlas-v16-desktop.json",
-        "image": "../hannaneh-spritesheet-v16-desktop.webp"
-      },
       "detail": {
         "atlas": "../hannaneh-atlas-v16-detail.json",
         "image": "../hannaneh-spritesheet-v16-detail.webp"
