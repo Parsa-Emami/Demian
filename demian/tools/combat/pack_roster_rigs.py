@@ -42,7 +42,9 @@ def bake(folder):
         check(bool(style.get('wings')) == (data['locomotion_style'] == 'wing-assisted'), slug, 'wing contract')
         with Image.open(page) as source:
             for side, (facing, direction) in enumerate([('right', 'e'), ('left', 'w')]):
-                name = atlas['animations']['idle']['framesByDirection'][direction][0]
+                bearing = style.get('bearings', {}).get(facing, direction)
+                check(bearing in (direction, 's'+direction), slug, 'incorrect bearing', facing)
+                name = atlas['animations']['idle']['framesByDirection'][bearing][0]
                 rect = atlas['frames'][name]
                 x, y, w, h = (rect[key] for key in ('x', 'y', 'w', 'h'))
                 sprite = source.crop((x, y, x+w, y+h)).convert('RGBA')

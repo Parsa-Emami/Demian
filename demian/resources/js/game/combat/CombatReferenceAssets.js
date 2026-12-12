@@ -29,7 +29,7 @@ export function directionalJumpFiles(character, profile) {
 export const ROSTER_FILES = Object.freeze({
     manifest: 'assets/combat/roster-v1/rigs.json',
     page: 'assets/combat/roster-v1/layers.webp',
-    digest: 'b063f33f887a550e55981753176a7b2303cfe0c2217956a79c79798e7afe6b50',
+    digest: 'ea11fe57f97de7e65991945c031368f9d2af98075e2e2f715b6de84510dd0dd3',
 });
 
 export function combatReferencePaths(profiles) {

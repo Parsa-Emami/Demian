@@ -18,7 +18,7 @@
   "mobina":   {"right":[25,35,36],"left":[18,35,36],"palette":["302222","402c2b","e3ccb5","eca37b"],"cut":"print","build":1,"hair":10,"sleeve":0.9,"stance":"close"},
   "negar":    {"right":[25,33,42],"left":[17,33,42],"palette":["f3bb28","35292a","f4e6c0","e8a068"],"cut":"tee","build":0.89,"hair":7,"sleeve":0.42,"watch":"left","stance":"spring"},
   "dandelox": {"right":[39,36,39],"left":[16,34,38],"palette":["422725","442c29","2a1c1a","e7ae82"],"cut":"pleat","build":0.93,"hair":10,"sleeve":0.96,"pet":[[0,60,21,30],[32,59,28,30]],"stance":"high"},
-  "iman":     {"right":[24,40,40],"left":[16,39,39],"palette":["292932","28272d","252329","c98256"],"cut":"print","build":1.17,"hair":0,"sleeve":0.42,"watch":"left","stance":"close"},
+  "iman":     {"right":[24,40,40],"left":[20,40,40],"bearings":{"left":"sw"},"palette":["292932","28272d","252329","c98256"],"cut":"print","build":1.17,"hair":0,"sleeve":0.42,"watch":"left","stance":"close"},
   "amin":     {"right":[21,41,41],"left":[13,38,38],"palette":["0aa99d","343338","292727","d98453"],"cut":"polo","build":1.16,"hair":0,"sleeve":0.43,"watch":"left","stance":"spring"},
   "hossein":  {"right":[24,40,40],"left":[15,38,38],"palette":["282733","302f35","211f20","de915e"],"cut":"button","build":1.09,"hair":0,"sleeve":0.94,"stance":"close"},
   "yalda":    {"right":[25,36,40],"left":[18,36,41],"palette":["30384a","57535a","e9ded0","f1b489"],"cut":"denim","build":0.96,"hair":10,"sleeve":0.92,"stance":"high"},

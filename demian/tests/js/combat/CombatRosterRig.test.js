@@ -37,7 +37,7 @@ test('all 26 Practice fighters have combat coverage with identity-bound left and
         const atlas=JSON.parse(raw);
         assert.equal(digest(raw),source.atlasHash);
         assert.equal(digest(read(path+atlas.meta.image)),source.pageHash);
-        for (const [side,bearing] of [['left','w'],['right','e']]) {
+        for (const [side,bearing] of [['left',slug==='iman'?'sw':'w'],['right','e']]) {
             assert.equal(source[side].key,atlas.animations.idle.framesByDirection[bearing][0]);
             assert.ok(!unique.has(source[side].rgba));
             unique.add(source[side].rgba);
