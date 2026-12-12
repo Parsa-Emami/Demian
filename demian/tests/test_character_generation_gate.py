@@ -3,9 +3,45 @@ import tempfile
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import check_helia_reference as reference
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
 )
+
+class HeliaGoldenReferenceTest(unittest.TestCase):
+    def test_isolated_rc1_rebuild_matches_the_reviewed_seven_profiles(self):
+        reference.verify()
+
+    def test_mixed_missing_extra_and_replaced_files_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            file = root / 'atlas.json'
+            file.write_bytes(b'rc1')
+            original = reference.inventory(root)
+            for value in (b'practice', b'rc1 '):
+                file.write_bytes(value)
+                with self.assertRaisesRegex(ValueError, 'atlas.json'):
+                    reference.check_files(root, original)
+            file.unlink()
+            with self.assertRaisesRegex(ValueError, 'atlas.json'):
+                reference.check_files(root, original)
+            file.write_bytes(b'rc1')
+            (root / 'orphan.webp').write_bytes(b'extra')
+            with self.assertRaisesRegex(ValueError, 'orphan.webp'):
+                reference.check_files(root, original)
+
+    def test_self_reported_hashes_cannot_replace_the_reviewed_evidence(self):
+        golden = reference.read_json(reference.GOLDEN)
+        golden['profiles']['runner']['imageSha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'runner reviewed imageSha256'):
+            reference.check_inputs(golden)
+
+    def test_reference_cannot_silently_drop_desktop(self):
+        golden = reference.read_json(reference.GOLDEN)
+        del golden['profiles']['desktop']
+        with self.assertRaisesRegex(ValueError, 'golden profiles'):
+            reference.check_inputs(golden)
+
 
 class CharacterGenerationGateTest(unittest.TestCase):
     def setUp(self):

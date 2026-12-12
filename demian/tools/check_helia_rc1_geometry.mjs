@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
@@ -11,6 +12,8 @@ import contract from '../resources/game/playable-human-animation-v1.json' with {
 const [packArg, siteArg, outArg] = process.argv.slice(2);
 assert.ok(packArg && siteArg && outArg,'usage: check_helia_rc1_geometry.mjs PACK SITE OUTPUT');
 const pack=resolve(packArg), site=resolve(siteArg);
+execFileSync('python3', [resolve(import.meta.dirname, 'check_helia_reference.py'), '--pack', pack, '--site', site],
+    { stdio: 'inherit' });
 const read=path=>JSON.parse(readFileSync(path,'utf8'));
 const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const stamp=read(resolve(site,'helia-final-review.json'));
