@@ -447,6 +447,7 @@ jobs:
         run: npm run build:static -- --helia-v16-6-final-preview
         env:
           DEMIAN_HELIA_REVIEW_PACK_DIR: ${{ runner.temp }}/helia-final-all-profiles
+          VITE_DEMIAN_COMBAT_PREVIEW: '1'
       - run: npm run validate:static-assets
       - run: DEMIAN_QA_HELIA_ASSETS=_site/assets/characters/helia node --test tests/js/HeliaMotionContinuity.test.js
       - name: Exhaustive seven-profile logical draw geometry
@@ -465,6 +466,8 @@ jobs:
       - name: Render candidate through the seven game entry points
         run: |
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/helia-final-qa" DEMIAN_QA_SCREENSHOT_DIR="$RUNNER_TEMP/helia-final-qa/screenshots" npm run test:helia:browser
+      - name: Compare Rez and Zohre with Helia RC1 in all eight games
+        run: python tools/audit_cqa02.py --reference "$RUNNER_TEMP/helia-final-all-profiles" --site _site --out "$RUNNER_TEMP/helia-final-qa/cqa-02"
       - name: Generate exact-build art and physical review packet
         run: |
           python tests/test_helia_render_trace.py

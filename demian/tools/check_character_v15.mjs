@@ -13,6 +13,8 @@ import { characterManifestEntry, HELIA_FINAL_PREVIEW } from '../resources/js/gam
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
+import { arenaCases, runnerCases } from './qa/cqa02_scenarios.mjs';
+
 const character = process.argv[2] ?? 'arsal';
 const negar = characterManifestEntry('negar');
 const practiceCandidate = PRACTICE_CHARACTERS.find(({ slug }) => slug === character);
@@ -43,9 +45,15 @@ const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
 const heliaAudit = character === 'helia' && (process.env.DEMIAN_QA_HELIA_ALL_GAMES === 'true'
     || (heliaV166Actions && process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1'));
-const release = candidate || finalReview || heliaAudit
+const compare = process.env.DEMIAN_QA_CQA02 === 'true';
+if (compare) assert.ok(['helia', 'rez', 'zohre'].includes(character) && (candidate || heliaV166Actions));
+const auditGames = heliaAudit || compare;
+const traceEnabled = Boolean(finalReview || compare);
+const candidateSeals = compare && candidate && JSON.parse(await readFile(
+    resolve(project, 'docs/character-standards/acceptance', character + '.json'), 'utf8')).profiles;
+const release = candidate || finalReview || auditGames
     ? JSON.parse(await readFile(resolve(playable, 'release-version.json'), 'utf8')) : null;
-if (candidate || heliaAudit) assert.equal(release.characterRevisions[character], candidateRevision);
+if (candidate || auditGames) assert.equal(release.characterRevisions[character], candidateRevision);
 if (finalReview) {
     assert.equal(finalReview.artRevision, candidateRevision);
     assert.equal(finalReview.releaseId, release.releaseId);
@@ -227,7 +235,7 @@ async function watchAtlasDraws(page, gameId, states) {
                 if (capture) game.render = render;
                 if (capture) {
                     // The exposed binding lives in the test process across reloads.
-                    await window.recordHeliaRenderTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
+                    await window.recordCharacterTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
                 }
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
                     artRevision: avatar.atlas.meta.artRevision, smoothing: [...smoothing],
@@ -236,7 +244,7 @@ async function watchAtlasDraws(page, gameId, states) {
                     frames: [...seen], ...(candidateRevision ? { distinctRegions: regions.size } : {}) };
             },
         };
-    }, { gameId, states, candidateRevision, traceEnabled:Boolean(finalReview) });
+    }, { gameId, states, candidateRevision, traceEnabled });
 }
 
 function assertDrawnAtlas(capture) {
@@ -247,6 +255,8 @@ function assertDrawnAtlas(capture) {
     assert.ok(capture.frames.length > 0);
     if (capture.artRevision === '16.1' || candidateRevision) assert.deepEqual(capture.smoothing, [false]);
     if (candidateRevision) assert.equal(capture.artRevision, candidateRevision);
+    if (candidateSeals) assert.ok(Object.values(candidateSeals).some(row => row.imageSha256 === capture.revision),
+        'Rendered image must match the candidate seal');
     if (finalReview) assert.ok(Object.values(finalReview.shippedAtlases)
         .some(row => row.imageSha256 === capture.revision), 'Rendered image must belong to the stamped review build');
 }
@@ -270,7 +280,7 @@ try {
         const context = await browser.newContext({ viewport:{width,height}, isMobile:mobile, hasTouch:mobile,
             deviceScaleFactor: mobile && (pagesPreview || daryaCandidate || candidate) ? 2 : 1 });
         const page = await context.newPage();
-        if (finalReview) await page.exposeFunction('recordHeliaRenderTrace', batch => renderTraces.push({width,height,...batch}));
+        if (traceEnabled) await page.exposeFunction('recordCharacterTrace', batch => renderTraces.push({width,height,...batch}));
         const press = locator => mobile ? locator.tap() : locator.click();
         const errors = [], failures = [];
         let selectionPortraitLoaded = false;
@@ -327,6 +337,7 @@ try {
         }
         const refinedHelia = character === 'helia' && await page.evaluate(revision =>
             window.demianGameApplication.activeGame.avatar.atlas.meta.artRevision === (revision ?? '16.1'), candidateRevision);
+        const runnerProbe = compare ? await runnerCases(page, character) : undefined;
         const runnerTransitions = refinedHelia || daryaCandidate || candidate;
         const runnerGaits = await page.evaluate(() => {
             const { animations } = window.demianGameApplication.activeGame.avatar.animator;
@@ -744,8 +755,8 @@ try {
             assertDrawnAtlas(heliaReferenceDraw);
         }
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
-        let worldPhysics;
-        if (heliaAudit) {
+        let worldPhysics, arenaProbe;
+        if (auditGames) {
             worldPhysics = await page.evaluate(() => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
                 return { radius: actor.colliderRadius, walk: actor.walkSpeed, run: actor.runSpeed, sprint: actor.sprintSpeed,
@@ -796,7 +807,7 @@ try {
             assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
             games.push(gameId);
         }
-        if (heliaAudit) {
+        if (auditGames) {
             const registered = await page.evaluate(() => window.demianGameApplication.registry.list().map(game => game.id));
             assert.deepEqual(registered.sort(), [...games, 'boss-arena'].sort());
             await page.evaluate(() => window.demianGameApplication.launchGame('boss-arena'));
@@ -814,6 +825,7 @@ try {
             assertDrawnAtlas(combat);
             renderedAtlases['boss-arena'] = combat;
             await page.screenshot({path:resolve(screenshots, `${character}-boss-arena-${width}.png`)});
+            if (compare) arenaProbe = await arenaCases(page, character);
             games.push('boss-arena');
         } else if (candidate && await page.evaluate(() => window.demianGameApplication.registry.has('boss-arena'))) {
             await page.evaluate(() => window.demianGameApplication.launchGame('boss-arena'));
@@ -833,7 +845,7 @@ try {
             await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
             const { games: cached } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run');
             assert.equal(cached['dino-run'], true);
-            if (candidate || heliaAudit) {
+            if (candidate || auditGames) {
                 const { games: installed } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'open-world');
                 assert.equal(installed['open-world'], true);
             }
@@ -849,7 +861,7 @@ try {
             offlineRunner = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(offlineRunner);
             assert.equal(offlineRunner.revision, pack.expectedRevision);
-            if (candidate || heliaAudit) {
+            if (candidate || auditGames) {
                 await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
                 await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world'
                     && window.demianGameApplication.sessionState === 'playing');
@@ -859,7 +871,7 @@ try {
                     const { atlas } = window.demianGameApplication.characterManager.activeEntity;
                     return { slug: atlas.meta.slug, variant: atlas.meta.variant, pixels: atlas.meta.frameSize.w };
                 });
-                assert.deepEqual(offlineWorld, heliaAudit
+                assert.deepEqual(offlineWorld, character === 'helia'
                     ? { slug: 'helia', variant: 'lite', pixels: 49 }
                     : { slug: character, variant: 'runtime', pixels: 88 });
                 assertDrawnAtlas(await page.evaluate(() => window.atlasDraws.stop()));
@@ -870,7 +882,7 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            worldMotionContinuity,worldPhysics,
+            worldMotionContinuity,worldPhysics,runnerProbe,arenaProbe,
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),
@@ -888,9 +900,9 @@ try {
     throw error;
 } finally {
     await writeFile(resolve(out,character + '-browser-checks.json'), JSON.stringify(report,null,2)+'\n');
-    if (finalReview) await writeFile(resolve(out,'helia-render-trace.json'), JSON.stringify({
-        schema:1, sourceCommit:finalReview.sourceCommit, releaseId:finalReview.releaseId,
-        artRevision:finalReview.artRevision, coordinateSpace:'camera-compensated-world',
+    if (traceEnabled) await writeFile(resolve(out,character + '-render-trace.json'), JSON.stringify({
+        schema:1, character, sourceCommit:release.sourceCommit, releaseId:release.releaseId,
+        artRevision:candidateRevision, coordinateSpace:'camera-compensated-world',
         physicalDeviceMeasured:false, batches:renderTraces,
     })+'\n');
     await browser.close(); await new Promise(done=>server.close(done));

@@ -1,0 +1,288 @@
+{
+  "slug": "rez",
+  "revision": "16.0",
+  "totals": {
+    "bridges": 1480,
+    "directions": 1536,
+    "clips": 2236
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "f2f3d2a5598a768890c5c4dc1699a577061338c13e92904b64c8a6a6ffc4f80d",
+      "imageSha256": "78a6a6bc4d2ce492cc41320769f4694927bdd234159fdf967687230df1933b1b",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          34,
+          34
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 149300,
+        "idleHeightPx": [
+          35,
+          35
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "compact": {
+      "atlasSha256": "7bfb0e301e2a6f12bf643ba17424c665335eed2fce19dace7016ae21627a5ef5",
+      "imageSha256": "c09e0289631cc9892b533ba794de65563300df32c8ba28d237f5ceae7e014925",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 2.842170943040401e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          39,
+          39
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 176526,
+        "idleHeightPx": [
+          39,
+          40
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "runtime": {
+      "atlasSha256": "b8217418142bd5cfcc85dd616f441ff33e7411ab2c93e81f82cfae9e64baa066",
+      "imageSha256": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          62,
+          62
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 304799,
+        "idleHeightPx": [
+          63,
+          63
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "mobile": {
+      "atlasSha256": "c5fcd7b982d0ed6a5cb15dc06cd92ab408434d0305ba83aa978d89aed963a7bb",
+      "imageSha256": "01758200b3403745a12634c1cc5ffc6ca4d091dd30b4c31c13cb1c7b201d1c14",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          73,
+          73
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 370884,
+        "idleHeightPx": [
+          74,
+          74
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "desktop": {
+      "atlasSha256": "a5d0ff98b859188b116dbc888abf63d0419f2c4e09251b3afa323d7b836ea4ea",
+      "imageSha256": "d70db2048eee9587357ed022d7d747862d1b1f12c6ad35af5faf46066b5c472c",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          70,
+          70
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 353906,
+        "idleHeightPx": [
+          71,
+          71
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "detail": {
+      "atlasSha256": "7dec3bcdb727ced0aa1b5b778f19d8ae9ce58a8da6a398b4cc7171ac49c419f9",
+      "imageSha256": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd",
+      "routes": 360,
+      "exposures": 2952,
+      "drawCases": 35424,
+      "maxAspectError": 2.842170943040401e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14,
+      "sideRoutes": 48,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          90,
+          90
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 469553,
+        "idleHeightPx": [
+          90,
+          91
+        ],
+        "contactSamples": 96,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    },
+    "runner": {
+      "atlasSha256": "16a770d747d80d5aad2d6d3c1df61c3a8e29f25f46850a98802ae98e826f81f4",
+      "imageSha256": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde",
+      "routes": 76,
+      "exposures": 684,
+      "drawCases": 8208,
+      "maxAspectError": 9.094947017729282e-13,
+      "maxLogicalScaleError": 4.547473508864641e-13,
+      "sideRoutes": 0,
+      "pixels": {
+        "partialAlphaPx": 0,
+        "idleHeightPx": [
+          67,
+          67
+        ],
+        "contactSamples": 8,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      },
+      "helia": {
+        "partialAlphaPx": 209618,
+        "idleHeightPx": [
+          68,
+          68
+        ],
+        "contactSamples": 8,
+        "contactDeltaPx": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "sourcePoses": 313,
+  "external": {
+    "independentArt": "NOT_TESTED",
+    "android": "NOT_TESTED",
+    "iphone": "NOT_TESTED",
+    "footSliding": "BLOCKED_LANDMARK_REVIEW"
+  },
+  "build": {
+    "character": "rez",
+    "releaseId": "4b7286d72431dcc8",
+    "sourceCommit": "9d0415208d8aa454b14978ddeb5dca253b3c86bd",
+    "artRevision": "16.0",
+    "shippedAtlases": {
+      "lite": {
+        "atlasSha256": "f2f3d2a5598a768890c5c4dc1699a577061338c13e92904b64c8a6a6ffc4f80d",
+        "imageSha256": "78a6a6bc4d2ce492cc41320769f4694927bdd234159fdf967687230df1933b1b"
+      },
+      "compact": {
+        "atlasSha256": "7bfb0e301e2a6f12bf643ba17424c665335eed2fce19dace7016ae21627a5ef5",
+        "imageSha256": "c09e0289631cc9892b533ba794de65563300df32c8ba28d237f5ceae7e014925"
+      },
+      "runtime": {
+        "atlasSha256": "b8217418142bd5cfcc85dd616f441ff33e7411ab2c93e81f82cfae9e64baa066",
+        "imageSha256": "5cd0757f668a22e339a12bc5e45b6bd64a15275555066f12f52da82dfcecd2cf"
+      },
+      "mobile": {
+        "atlasSha256": "c5fcd7b982d0ed6a5cb15dc06cd92ab408434d0305ba83aa978d89aed963a7bb",
+        "imageSha256": "01758200b3403745a12634c1cc5ffc6ca4d091dd30b4c31c13cb1c7b201d1c14"
+      },
+      "detail": {
+        "atlasSha256": "7dec3bcdb727ced0aa1b5b778f19d8ae9ce58a8da6a398b4cc7171ac49c419f9",
+        "imageSha256": "18eb493fea4c8ec7ac02ec6ae9218a9c86cdb282d334c219f6b4bee60371a4cd"
+      },
+      "runner": {
+        "atlasSha256": "16a770d747d80d5aad2d6d3c1df61c3a8e29f25f46850a98802ae98e826f81f4",
+        "imageSha256": "e128b99b37f496192cafe52c452223d9d2c9a04bd2a63f3567989bc9ca0d1fde"
+      }
+    }
+  }
+}

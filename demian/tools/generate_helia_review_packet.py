@@ -7,16 +7,19 @@ from PIL import Image, ImageDraw
 from audit_playable_human_animation import read_json, digest, logical_frame, atlas_path, CONTRACT
 
 
-def generate(pack, site, output):
-    stamp=read_json(site/'helia-final-review.json')
-    qa=read_json(pack/'manifests/helia_qa_status_v16.json')
+def generate(pack, site, output, *, stamp=None, seals=None):
+    if stamp is None:
+        stamp=read_json(site/'helia-final-review.json')
+    slug=stamp.get('character','helia')
+    if seals is None:
+        seals=read_json(pack/'manifests/helia_qa_status_v16.json')['atlases']
     contract=read_json(CONTRACT)
     output.mkdir(parents=True,exist_ok=True)
     profile_inventory={}
     for profile,cell in contract['geometry']['profileCells'].items():
-        path=atlas_path(pack,'helia',16,profile)
+        path=atlas_path(pack,slug,16,profile)
         atlas=read_json(path)
-        seal=qa['atlases'][profile]
+        seal=seals[profile]
         image_path=path.with_name(atlas['meta']['image'])
         if digest(path)!=seal['atlasSha256'] or digest(image_path)!=seal['imageSha256']:
             raise ValueError(f'{profile}: invalid seal')
@@ -65,6 +68,8 @@ def generate(pack, site, output):
                                     'cell':cell,'frames':frames,'routes':routes,
                                     'shipped':profile in stamp['shippedAtlases']}
     common={key:stamp[key] for key in ('sourceCommit','releaseId','artRevision')}
+    if slug!='helia':
+        common['character']=slug
     (output/'frame-review-inventory.json').write_text(json.dumps({**common,'profiles':profile_inventory},indent=2)+'\n')
     (output/'landmarks.template.json').write_text(json.dumps({**common,'reviewer':'','landmarks':{}},indent=2)+'\n')
     (output/'external-acceptance.template.json').write_text(json.dumps({**common,'status':'NOT_ACCEPTED',

@@ -10,7 +10,7 @@ import { renderStaticTemplate } from './static_template.mjs';
 import { readPublicBrandMedia } from './public_brand_media.mjs';
 import { buildTenantPwa } from './tenant_pwa.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
-import { retainedCharacterAssets, shouldExportAsset } from './release_asset_policy.mjs';
+import { retainedCharacterAssets, shouldExportAsset, practiceReleaseManifest } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
@@ -76,6 +76,7 @@ for (const candidate of practiceRoster) {
         || source.activation?.enabled !== false) {
         throw new Error(`${candidate.slug}: source manifest does not match the Practice candidate.`);
     }
+    writeFileSync(join(out, candidate.assetManifest), JSON.stringify(practiceReleaseManifest(source), null, 2) + '\n');
     const rosterPath = join(out, 'assets/characters/character-manifest-v4.json');
     const roster = JSON.parse(readFileSync(rosterPath, 'utf8'));
     const existing = roster.characters.findIndex(row => row.slug === candidate.slug);

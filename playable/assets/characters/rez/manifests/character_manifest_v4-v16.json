@@ -77,10 +77,6 @@
         "atlas": "../rez-atlas-v16-mobile.json",
         "image": "../rez-spritesheet-v16-mobile.webp"
       },
-      "desktop": {
-        "atlas": "../rez-atlas-v16-desktop.json",
-        "image": "../rez-spritesheet-v16-desktop.webp"
-      },
       "detail": {
         "atlas": "../rez-atlas-v16-detail.json",
         "image": "../rez-spritesheet-v16-detail.webp"

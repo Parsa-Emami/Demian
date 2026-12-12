@@ -28,6 +28,27 @@ export const RELEASE_SPRITE_VARIANTS = Object.freeze(
 );
 
 const variantSet = new Set(RELEASE_SPRITE_VARIANTS);
+
+export function practiceReleaseManifest(source) {
+    const targets = source.runtime?.atlas_targets;
+    const slug = source.character_key;
+    const major = source.pack_version;
+    const runtime = source.runtime;
+    for (const profile of [...variantSet, 'desktop']) {
+        const stem = `-v${major}-${profile}`;
+        if (targets?.[profile]?.atlas !== `../${slug}-atlas${stem}.json`
+            || targets[profile].image !== `../${slug}-spritesheet${stem}.webp`) {
+            throw new Error(`${slug}: invalid Practice asset path for ${profile}`);
+        }
+    }
+    if (runtime.runner?.atlas !== `../dino-run-v${major}/atlas.json`
+        || runtime.runner.image !== `../dino-run-v${major}/sprites.webp`) {
+        throw new Error(`${slug}: invalid Practice runner path`);
+    }
+    const atlas_targets = Object.fromEntries(Object.entries(targets).filter(([profile]) => variantSet.has(profile)));
+    return { ...source, runtime: { ...runtime, atlas_targets } };
+}
+
 const packPattern = /^([a-z][a-z0-9-]*)-(spritesheet|atlas)-v(\d+)-([a-z]+)\.(png|webp|json)$/;
 const previewPattern = /^([a-z][a-z0-9-]*)-preview-v(\d+)\.png$/;
 const oldHeliaRuntime = /^playable\/assets\/characters\/helia\/(?:dino-run-v15\/(?:atlas\.json|sprites\.webp)|helia-atlas-v15-[a-z]+\.json|helia-spritesheet-v15-[a-z]+\.(?:png|webp)|helia-preview-v15\.png|manifests\/character_manifest_v4\.json)$/;

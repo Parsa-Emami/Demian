@@ -197,7 +197,7 @@ def check_site(site, golden):
                 same(files[relative]['sha256'], golden['profiles'][profile]['atlasSha256'], relative + ' offline hash')
 
 
-def verify(pack=None, site=None):
+def verify(pack=None, site=None, *, on_verified_pack=None):
     golden = read_json(GOLDEN)
     check_inputs(golden)
     if pack is None:
@@ -208,8 +208,12 @@ def verify(pack=None, site=None):
             practice(base)
             refine(final, base)
             check_pack(final, golden)
+            if on_verified_pack:
+                on_verified_pack(final)
     else:
         check_pack(pack, golden)
+        if on_verified_pack:
+            on_verified_pack(pack)
     if site is not None:
         check_site(site, golden)
     print('CQA-01: Helia RC1 technical reference verified. Independent art and device evidence remain separate.')

@@ -18,13 +18,17 @@ def transform(matrix, point):
     return [a*x+c*y+e,b*x+d*y+f]
 
 
-def analyze(trace, stamp, pack, annotations=None):
+def analyze(trace, stamp, pack, annotations=None, *, seals=None):
     for key in ('sourceCommit','releaseId','artRevision'):
         if trace.get(key) != stamp.get(key):
             raise ValueError(f'trace and review build differ: {key}')
     if trace.get('coordinateSpace') != 'camera-compensated-world':
         raise ValueError('missing world coordinate provenance')
-    qa=read_json(pack/'manifests/helia_qa_status_v16.json')
+    slug=stamp.get('character','helia')
+    if trace.get('character','helia')!=slug or (annotations is not None and annotations.get('character','helia')!=slug):
+        raise ValueError('wrong character for this trace')
+    if seals is None:
+        seals=read_json(pack/'manifests/helia_qa_status_v16.json')['atlases']
     if annotations is not None:
         for key in ('sourceCommit','releaseId','artRevision'):
             if annotations.get(key) != stamp.get(key):
@@ -45,9 +49,9 @@ def analyze(trace, stamp, pack, annotations=None):
         for sample in batch['samples']:
             variant=sample['variant']
             variants.add(variant)
-            seal=qa['atlases'][variant]
+            seal=seals[variant]
             if variant not in atlases:
-                path=pack/('dino-run-v16/atlas.json' if variant=='runner' else f'helia-atlas-v16-{variant}.json')
+                path=pack/('dino-run-v16/atlas.json' if variant=='runner' else f'{slug}-atlas-v16-{variant}.json')
                 atlas=read_json(path)
                 image=path.with_name(atlas['meta']['image'])
                 if digest(path)!=seal['atlasSha256'] or digest(image)!=seal['imageSha256']:

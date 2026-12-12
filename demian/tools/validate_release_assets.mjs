@@ -82,7 +82,19 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         const manifestPath = 'assets/characters/' + row.manifest;
         check(manifestPath);
         const manifestFile = join(release, manifestPath);
-        const targets = existsSync(manifestFile) ? readJson(manifestFile).runtime?.atlas_targets : null;
+        const runtime = existsSync(manifestFile) ? readJson(manifestFile).runtime : null;
+        const targets = runtime?.atlas_targets;
+        if (practiceRoster.some(candidate => candidate.slug === slug)) {
+            const declared = Object.keys(targets ?? {});
+            if (declared.length !== RELEASE_SPRITE_VARIANTS.length
+                || declared.some(variant => !RELEASE_SPRITE_VARIANTS.includes(variant))) {
+                errors.push('Practice manifest must list only shipped world profiles: ' + slug);
+            }
+            if (runtime?.runner?.atlas !== `../dino-run-v${version}/atlas.json`
+                || runtime.runner.image !== `../dino-run-v${version}/sprites.webp`) {
+                errors.push('Practice runner manifest target mismatch: ' + slug);
+            }
+        }
         const registration = characterManifestEntry(slug, practiceRoster);
         if (registration.selectionPortrait) {
             check(registration.selectionPortrait);
