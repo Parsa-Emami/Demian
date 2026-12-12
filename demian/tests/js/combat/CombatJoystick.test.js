@@ -30,7 +30,7 @@ test('context-specific stick owns the axis, shares independent actions and is re
     } };
     const router = Object.assign(Object.create(InputRouter.prototype), {
         contextName: 'BOSS_ARENA', contexts: new Map(Object.entries(INPUT_CONTEXTS)),
-        contextTouchSticks: new Map([['BOSS_ARENA', boss]]), touchStick: world, analog: world.value,
+        contextTouchSticks: new Map([['BOSS_ARENA', [boss]]]), touchStick: world, analog: world.value,
         gamepad: new GamepadSource(), bindings: { context: (_, def) => def },
         held: new Set(), pressed: new Set(), released: new Set(), virtualHeld: new Set(['guard']), virtualPressed: new Set(['light', 'dodge', 'jump']),
         pointerHolds: new Map(), pendingPointerPresses: new Map(), accessibilityPressed: new Set(), latchedHolds: new Map(),
@@ -50,6 +50,44 @@ test('context-specific stick owns the axis, shares independent actions and is re
     assert.equal(world.value.magnitude, 0);
     router.contextName = 'OPEN_WORLD';
     assert.equal(router.activeTouchStick(), world);
+});
+
+
+test('same-context replay can mount its replacement before the old game exits; failed switch restores previous stick', () => {
+    const router = Object.assign(Object.create(InputRouter.prototype), {
+        contextName: 'BOSS_ARENA', contexts: new Map(Object.entries(INPUT_CONTEXTS)), contextTouchSticks: new Map(),
+        clearTouch() {},
+    });
+    const createZone = () => {
+        const listeners = new Map();
+        const element = {
+            classList: { remove() {} }, style: { removeProperty() {} },
+            querySelector() { return element; },
+        };
+        return {
+            listeners, querySelector: () => element,
+            addEventListener: (event, handler) => listeners.set(event, handler),
+            removeEventListener: event => listeners.delete(event),
+            ownerDocument: { defaultView: { addEventListener() {}, removeEventListener() {} } },
+        };
+    };
+    const old = createZone(), next = createZone(), failed = createZone();
+    const disposeOld = router.mountContextStick('BOSS_ARENA', old);
+    const oldStick = router.activeTouchStick();
+    const disposeNext = router.mountContextStick('BOSS_ARENA', next);
+    const nextStick = router.activeTouchStick();
+    assert.notEqual(oldStick, nextStick);
+    disposeOld();
+    assert.equal(old.listeners.size, 0);
+    assert.equal(router.activeTouchStick(), nextStick);
+    const disposeFailed = router.mountContextStick('BOSS_ARENA', failed);
+    assert.notEqual(router.activeTouchStick(), nextStick);
+    disposeFailed();
+    assert.equal(failed.listeners.size, 0);
+    assert.equal(router.activeTouchStick(), nextStick);
+    disposeNext();
+    assert.equal(next.listeners.size, 0);
+    assert.equal(router.contextTouchSticks.size, 0);
 });
 
 test('direction, attack, dodge and jump follow the same simulation for touch and gamepad', () => {
