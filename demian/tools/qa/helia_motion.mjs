@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { assertPlayableHumanAtlas, characterFrameWorldSize } from '../../resources/js/game/characters/CharacterVisualContract.js';
+import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
+import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
+import { HELIA_FINAL_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import golden from '../../docs/character-standards/cqa-01/helia-rc1.json' with { type: 'json' };
+
+const dt = 1 / 60;
+const gaits = ['walk', 'run', 'sprint'];
+const pack = process.argv[2];
+assert.ok(pack, 'Usage: node tools/qa/helia_motion.mjs PACK');
+const totals = { bridges: 0, directions: 0, clips: 0 };
+
+function advance(animator, state, previousFrameIndex = 0, movementSpeed = 0) {
+    animator.captureStep();
+    advanceCharacterAnimation(animator, {
+        state, deltaTime: dt, previousFrameIndex, movementSpeed, travelledDistance: 0, physicsOwnsJumpHeight: true,
+    });
+    assert.ok(animator.atlas.frames[animator.currentFrameName()], state);
+}
+
+function start(atlas, direction, state, phase = 0) {
+    const animator = new FrameAnimator(atlas);
+    animator.setDirection(direction);
+    animator.play(state);
+    advance(animator, state);
+    animator.locomotionPhase = phase;
+    animator.seekLoop(phase);
+    return animator;
+}
+
+function bridge(atlas, direction, from, to, clip, { phase = 0, reverse = false, index = 0 } = {}) {
+    const animator = start(atlas, direction, from, phase);
+    const label = [atlas.meta.variant, direction, from, to, clip].join('/');
+    advance(animator, to, index);
+    assert.equal(animator.animationName, clip, label);
+    assert.equal(animator.spriteMotionTransition?.reverse, reverse, label);
+    const route = atlas.animations[clip].framesByDirection[direction];
+    assert.equal(animator.currentFrameName(), reverse ? route.at(-1) : route[0], label);
+    const ticks = Math.ceil(animator.duration(clip) / dt) + 2;
+    for (let tick = 0; tick < ticks && animator.spriteMotionTransition; tick++) advance(animator, to, index);
+    assert.equal(animator.spriteMotionTransition, null, label);
+    assert.equal(animator.presentedMotionState, to, label);
+    assert.equal(animator.currentFrameName(), reverse ? route[0] : route.at(-1), label);
+    totals.bridges++;
+}
+
+function auditWorld(atlas, headings) {
+    for (const from of headings) {
+        for (const to of headings) {
+            for (const gait of gaits) {
+                const actor = start(atlas, from, gait, .375);
+                actor.setDirection(to);
+                advance(actor, gait, 0, 3.4);
+                assert.equal(actor.locomotionPhase, .375);
+                assert.equal(actor.currentFrameName(), atlas.animations[gait].framesByDirection[to][6]);
+                totals.directions++;
+            }
+            const actor = start(atlas, from, 'walk');
+            actor.setDirection(to);
+            advance(actor, 'walk', 0, 1);
+            const distance = Math.abs(headings.indexOf(from) - headings.indexOf(to));
+            assert.equal(actor.animationName, Math.min(distance, 8 - distance) >= 3 ? 'turn' : 'walk');
+            totals.directions++;
+        }
+        for (const state of ['takeoff', 'jump', 'fall']) {
+            for (const gait of gaits) bridge(atlas, from, state, gait, 'land-' + gait);
+        }
+    }
+}
+
+for (const profile of Object.keys(golden.profiles)) {
+    const runner = profile === 'runner';
+    const path = runner ? 'dino-run-v16/atlas.json' : `helia-atlas-v16-${profile}.json`;
+    const atlas = JSON.parse(readFileSync(join(pack, path), 'utf8'));
+    const mode = golden.animation[runner ? 'runner' : 'world'];
+    assert.equal(atlas.meta.artRevision, HELIA_FINAL_PREVIEW);
+    const registration = { animationContract: golden.contract, artRevision: HELIA_FINAL_PREVIEW };
+    assertPlayableHumanAtlas(atlas, 'helia', profile, registration);
+    const frame = characterFrameWorldSize(atlas);
+    assert.equal(frame.frameHeight, 3.75 / .7);
+    assert.equal(frame.frameWidth, frame.frameHeight);
+    for (const invalid of [
+        { ...atlas, pivot: { x: .5, y: .93 } },
+        { ...atlas, render: { ...atlas.render, lockBodyScale: false } },
+        { ...atlas, meta: { ...atlas.meta, artRevision: '16.6' } },
+    ]) {
+        assert.throws(() => assertPlayableHumanAtlas(invalid, 'helia', profile, registration), { code: 'ASSET_INTEGRITY' });
+    }
+    assert.deepEqual(atlas.motion, mode.motion);
+    assert.deepEqual(Object.keys(atlas.animations).sort(), Object.keys(mode.clips).sort());
+    for (const direction of mode.directions) {
+        const animator = new FrameAnimator(atlas);
+        animator.setDirection(direction);
+        for (const [name, expected] of Object.entries(mode.clips)) {
+            animator.play(name);
+            assert.equal(animator.animationName, name);
+            assert.deepEqual(animator.currentFrames(), atlas.animations[name].framesByDirection[direction]);
+            assert.equal(animator.currentFrames().length, expected.frames);
+            assert.equal(animator.animation.loop, expected.loop);
+            assert.deepEqual(animator.animation.contactFrames ?? [], expected.contacts);
+            assert.ok(Math.abs(animator.duration(name) * 1000 - expected.nominalMs) < .0001, name);
+            totals.clips++;
+        }
+        for (const [pair, clip] of Object.entries(mode.motion.transitionClips)) {
+            const [from, to] = pair.split(':');
+            for (const phase of from === 'idle' ? [0] : [0, .5]) {
+                const name = phase ? clip + '-b' : clip;
+                bridge(atlas, direction, from, to, name, { phase });
+                if (gaits.includes(from) && gaits.includes(to)) {
+                    bridge(atlas, direction, to, from, name, { phase, reverse: true });
+                }
+            }
+        }
+        if (runner) {
+            for (const state of ['slide-enter', 'slide']) {
+                for (let index = 0; index < mode.clips[state].frames; index++) {
+                    bridge(atlas, direction, state, 'slide-exit', mode.motion.slideExitClips[index], { index });
+                }
+            }
+            for (const state of mode.motion.runHandoffClips) {
+                bridge(atlas, direction, state, 'sprint', 'run-to-sprint');
+            }
+        }
+    }
+    if (!runner) auditWorld(atlas, mode.directions);
+}
+console.log('CQA-01 Helia RC1 animator replay', totals);

@@ -41,9 +41,11 @@ const candidateRevision = character === 'helia'
 const heliaV166Actions = ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
-const release = candidate || finalReview
+const heliaAudit = character === 'helia' && (process.env.DEMIAN_QA_HELIA_ALL_GAMES === 'true'
+    || (heliaV166Actions && process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1'));
+const release = candidate || finalReview || heliaAudit
     ? JSON.parse(await readFile(resolve(playable, 'release-version.json'), 'utf8')) : null;
-if (candidate) assert.equal(release.characterRevisions[character], candidateRevision);
+if (candidate || heliaAudit) assert.equal(release.characterRevisions[character], candidateRevision);
 if (finalReview) {
     assert.equal(finalReview.artRevision, candidateRevision);
     assert.equal(finalReview.releaseId, release.releaseId);
@@ -742,6 +744,16 @@ try {
             assertDrawnAtlas(heliaReferenceDraw);
         }
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
+        let worldPhysics;
+        if (heliaAudit) {
+            worldPhysics = await page.evaluate(() => {
+                const actor = window.demianGameApplication.characterManager.activeEntity;
+                return { radius: actor.colliderRadius, walk: actor.walkSpeed, run: actor.runSpeed, sprint: actor.sprintSpeed,
+                    gravity: actor.gravity, jump: actor.jumpForce, airControl: actor.airControl, scale: actor.scaleFactor };
+            });
+            assert.deepEqual(worldPhysics, { radius: .72, walk: 3.55, run: 6.9, sprint: 7.6,
+                gravity: 17.5, jump: 6.8, airControl: .58, scale: 1 });
+        }
         const games = ['open-world', 'dino-run'];
         const renderedAtlases = { 'open-world': worldDraw, 'dino-run': slideDraw };
         const renderedPortraits = {};
@@ -784,7 +796,26 @@ try {
             assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
             games.push(gameId);
         }
-        if (candidate && await page.evaluate(() => window.demianGameApplication.registry.has('boss-arena'))) {
+        if (heliaAudit) {
+            const registered = await page.evaluate(() => window.demianGameApplication.registry.list().map(game => game.id));
+            assert.deepEqual(registered.sort(), [...games, 'boss-arena'].sort());
+            await page.evaluate(() => window.demianGameApplication.launchGame('boss-arena'));
+            await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'boss-arena'
+                && window.demianGameApplication.sessionState === 'playing');
+            await press(page.locator('[data-boss-start]'));
+            await page.waitForFunction(() => window.demianGameApplication.activeGame.running);
+            assert.equal(await page.evaluate(() => Boolean(window.demianGameApplication.activeGame.referenceAnimation)), false);
+            await watchAtlasDraws(page, 'boss-arena', ['idle', 'ready', 'wave', 'stop']);
+            await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
+            if (mobile) await press(page.locator('[data-boss-touch] [data-input-press="light"]'));
+            else await page.keyboard.press('j');
+            await page.waitForFunction(() => [...window.atlasDraws.seen].some(name => name.includes('_wave')));
+            const combat = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(combat);
+            renderedAtlases['boss-arena'] = combat;
+            await page.screenshot({path:resolve(screenshots, `${character}-boss-arena-${width}.png`)});
+            games.push('boss-arena');
+        } else if (candidate && await page.evaluate(() => window.demianGameApplication.registry.has('boss-arena'))) {
             await page.evaluate(() => window.demianGameApplication.launchGame('boss-arena'));
             await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'boss-arena');
             const sprite = await page.evaluate(() => window.demianGameApplication.activeGame.avatar?.atlas.meta);
@@ -802,7 +833,7 @@ try {
             await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
             const { games: cached } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'dino-run');
             assert.equal(cached['dino-run'], true);
-            if (candidate) {
+            if (candidate || heliaAudit) {
                 const { games: installed } = await requestWorkerFromPage(page, 'DEMIAN_PACK_DOWNLOAD', 'open-world');
                 assert.equal(installed['open-world'], true);
             }
@@ -818,7 +849,7 @@ try {
             offlineRunner = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(offlineRunner);
             assert.equal(offlineRunner.revision, pack.expectedRevision);
-            if (candidate) {
+            if (candidate || heliaAudit) {
                 await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
                 await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world'
                     && window.demianGameApplication.sessionState === 'playing');
@@ -828,7 +859,9 @@ try {
                     const { atlas } = window.demianGameApplication.characterManager.activeEntity;
                     return { slug: atlas.meta.slug, variant: atlas.meta.variant, pixels: atlas.meta.frameSize.w };
                 });
-                assert.deepEqual(offlineWorld, { slug: character, variant: 'runtime', pixels: 88 });
+                assert.deepEqual(offlineWorld, heliaAudit
+                    ? { slug: 'helia', variant: 'lite', pixels: 49 }
+                    : { slug: character, variant: 'runtime', pixels: 88 });
                 assertDrawnAtlas(await page.evaluate(() => window.atlasDraws.stop()));
             }
         }
@@ -837,7 +870,7 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            worldMotionContinuity,
+            worldMotionContinuity,worldPhysics,
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),

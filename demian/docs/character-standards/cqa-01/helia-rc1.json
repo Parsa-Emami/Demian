@@ -1,0 +1,1107 @@
+{
+  "schema": 1,
+  "character": "helia",
+  "artRevision": "16.6-final-rc1",
+  "contract": "playable-human-animation-v1",
+  "contractSha256": "949dad99146e72ee3f6e5a9f26f6bc0e056f835d02a83e7ad929edf226e44deb",
+  "policyCommit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+  "review": {
+    "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
+    "releaseId": "81cf0693cd345f7a",
+    "runId": 47629600325,
+    "artifactId": 15978803074,
+    "archiveSha256": "8d538dafe9b81d0ac3c14285da772e5a136b479a666b0703925c4034621cde03",
+    "geometrySha256": "53321ba2a527ca8c42fe05573a93fd869c6f8c2fc9c42eb398838204e8624078"
+  },
+  "observed": {
+    "date": "2026-12-12",
+    "sourceCommit": "c2a48958be6d21ba3b27a2ee3d205308d4c4ac57",
+    "live": {
+      "version": "2.19.0",
+      "sourceCommit": "c2a48958be6d21ba3b27a2ee3d205308d4c4ac57",
+      "releaseId": "ab01551be33a729a",
+      "deploymentChannel": "practice",
+      "artRevision": "16.6",
+      "workflowRun": 48955516918,
+      "releaseFileSha256": "2defc4a9d6e2f096737950e65159beadfc51ba6ed1e32037be10cfce990fe3fa"
+    },
+    "snapshot": {
+      "version": "2.19.0",
+      "sourceCommit": "9f2fc6ec3b738aeff592f5cae5cc13817a9c3cd0",
+      "releaseId": "3240a3ba3bd51afd",
+      "deploymentChannel": "practice",
+      "artRevision": "16.6"
+    },
+    "reviewExport": {
+      "version": "2.19.0",
+      "sourceCommit": "c2a48958be6d21ba3b27a2ee3d205308d4c4ac57",
+      "releaseId": "1ad8ef500ca9af6c",
+      "deploymentChannel": "final-review",
+      "artRevision": "16.6-final-rc1"
+    }
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+      "imageSha256": "c421e646f83e8a0477f330aa10c1f30b8a0e9fee1190471e5a1a5c911a3d58e0"
+    },
+    "compact": {
+      "atlasSha256": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+      "imageSha256": "cf7f5b6c4eab60a75edb5968e58086a4521fb94f4b408a1e1710ac2b19d6fea6"
+    },
+    "runtime": {
+      "atlasSha256": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+      "imageSha256": "4d3f184213ba412bfb2f2e793201d212454deb1824fc144e46da960d1556725d"
+    },
+    "mobile": {
+      "atlasSha256": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+      "imageSha256": "849b74fc8564706b8153c1441990c34292d7716e88de3dd50d344c0d5cc74e24"
+    },
+    "desktop": {
+      "atlasSha256": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
+      "imageSha256": "9cf86ea4861d6de1f1b1d4f78ec97484a6931e1ab1e25f985ab1252ea29607db"
+    },
+    "detail": {
+      "atlasSha256": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+      "imageSha256": "587e58c11c05c000e5cecb4fa596ebefa403a84f4e3ed1d87fc4dad725c2469b"
+    },
+    "runner": {
+      "atlasSha256": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39",
+      "imageSha256": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4"
+    }
+  },
+  "animation": {
+    "world": {
+      "directions": [
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne",
+        "e",
+        "se"
+      ],
+      "motion": {
+        "directionDepthScale": 0,
+        "northSouthScale": 1,
+        "diagonalScale": 1,
+        "timingVersion": "natural-locomotion-v2",
+        "jumpProgressDriver": "vertical-velocity",
+        "locomotionProfile": {
+          "id": "shared-ground-v2",
+          "referenceCharacter": null,
+          "phaseDriver": "travelled-distance",
+          "strideLengths": {
+            "walk": 3.4,
+            "run": 6,
+            "sprint": 6.4,
+            "crawl": 1.35
+          },
+          "maxStrideHz": 1.55,
+          "landingSeconds": 0.16,
+          "jumpBufferSeconds": 0.14,
+          "coyoteSeconds": 0.11,
+          "heldApexGravity": 0.65,
+          "releasedRiseGravity": 1.65,
+          "recoveryInterruptible": true
+        },
+        "transitionClips": {
+          "idle:walk": "start",
+          "idle:run": "run-start",
+          "idle:sprint": "sprint-start",
+          "walk:idle": "stop",
+          "run:idle": "run-stop",
+          "sprint:idle": "sprint-stop",
+          "walk:run": "walk-to-run",
+          "walk:sprint": "walk-to-sprint",
+          "run:sprint": "run-to-sprint"
+        },
+        "turnClip": "turn",
+        "movingLandingClips": {
+          "walk": "land-walk",
+          "run": "land-run",
+          "sprint": "land-sprint"
+        },
+        "phaseAwareGroundStops": true,
+        "phaseAwareGaitTransitions": true
+      },
+      "clips": {
+        "idle": {
+          "frames": 8,
+          "fps": 8.0,
+          "nominalMs": 1000.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "8074f7b28f1a5acd4f834ed7ff6a66b405452c14153479d57d2096669f930cca"
+        },
+        "walk": {
+          "frames": 16,
+          "fps": 18.0,
+          "nominalMs": 888.8889,
+          "loop": true,
+          "contacts": [
+            0,
+            8
+          ],
+          "pixelsSha256": "a06b985c590a3dc08e8b17453d1c055eb07c80b01c43bc17af7c3eaffabba975"
+        },
+        "run": {
+          "frames": 16,
+          "fps": 26.0,
+          "nominalMs": 615.3846,
+          "loop": true,
+          "contacts": [
+            0,
+            8
+          ],
+          "pixelsSha256": "d6272f668bf728fffba6c52bbcb192de3ae124b907d67e77703c2ddbb5dc724e"
+        },
+        "sprint": {
+          "frames": 16,
+          "fps": 30.0,
+          "nominalMs": 533.3333,
+          "loop": true,
+          "contacts": [
+            0,
+            8
+          ],
+          "pixelsSha256": "fdffcf1dbe46f4089c05532f11f14a4a42bc06c60c6b7aa79facafe0ffcc3c7a"
+        },
+        "start": {
+          "frames": 6,
+          "fps": 37.5,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "879d361819a0ce2e626a09220d72f369666f43dd3fe6ffda31c6b61de1e792a5"
+        },
+        "stop": {
+          "frames": 6,
+          "fps": 37.5,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "d02aba1356d99e81b19237d484189ef3b7cf195b0ecebabc2fb7c67f92968469"
+        },
+        "turn": {
+          "frames": 6,
+          "fps": 60.0,
+          "nominalMs": 100.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "a0105dd03eac3420211d3bb88f534d80b546e255a2cf15dbbf407cc864dcfb67"
+        },
+        "takeoff": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "be6b4216721c1cf35689dbd1ff45525ce2685820b971ad163512fb011139ea0a"
+        },
+        "jump": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "cf8eb7e1af2f0f45499dbe9278fc7de5533ea5196ae7c0c292c3c4172f97b88a"
+        },
+        "fall": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "12a5b3cd6a3d62dd58305265321d0b1c82fd699198539baeaa3c5e6c41b25621"
+        },
+        "land": {
+          "frames": 8,
+          "fps": 50.0,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "4b2980a59362b182c437f0890dbd599a88946f07ffb51e4ae89974c0aa2749c3"
+        },
+        "crouch": {
+          "frames": 6,
+          "fps": 6.0,
+          "nominalMs": 1000.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "3fe55c07272ef5a8cca07403e38668d5a83e8be71aca51fd1a7bba52712b2884"
+        },
+        "crawl": {
+          "frames": 8,
+          "fps": 16.0,
+          "nominalMs": 500.0,
+          "loop": true,
+          "contacts": [
+            0,
+            4
+          ],
+          "pixelsSha256": "1638f1331ca968e4c140550185b0aa93185194162685fb36d33d1c80762423ad"
+        },
+        "crawl-idle": {
+          "frames": 4,
+          "fps": 4.0,
+          "nominalMs": 1000.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "d7b19dd8006b390489f635b582c827997e6519766bb3a57639d897e917ca2ab1"
+        },
+        "slide": {
+          "frames": 8,
+          "fps": 18.0,
+          "nominalMs": 444.4444,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "5f08d1bac9ceea64b822180b39ebe935490aff07cc2223a502fd7fb0412c8f9a"
+        },
+        "wave": {
+          "frames": 8,
+          "fps": 9.14285714,
+          "nominalMs": 875.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "0fbe2ab10492c37c7502d57357f8348de74952ede264a42171a90f4a44bcd4f7"
+        },
+        "celebrate": {
+          "frames": 12,
+          "fps": 13.71428571,
+          "nominalMs": 875.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "68f287eb860d4ebc54983106e15389258db3092274788fc61f58a2059fcff08f"
+        },
+        "win": {
+          "frames": 12,
+          "fps": 14.4,
+          "nominalMs": 833.3333,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "1e9ff1f84eff010a0d936c819fe7b2b96e799f507eccd7bfdda2819550bbcb0a"
+        },
+        "skid": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "6c6f1529432a0611d18944b5fed55f5dc8565af674b5c02df36a229c5422f742"
+        },
+        "dash": {
+          "frames": 16,
+          "fps": 38.0,
+          "nominalMs": 421.0526,
+          "loop": true,
+          "contacts": [
+            0,
+            8
+          ],
+          "pixelsSha256": "fdffcf1dbe46f4089c05532f11f14a4a42bc06c60c6b7aa79facafe0ffcc3c7a"
+        },
+        "breathe": {
+          "frames": 8,
+          "fps": 8.0,
+          "nominalMs": 1000.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "8074f7b28f1a5acd4f834ed7ff6a66b405452c14153479d57d2096669f930cca"
+        },
+        "blink": {
+          "frames": 8,
+          "fps": 8.0,
+          "nominalMs": 1000.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "8074f7b28f1a5acd4f834ed7ff6a66b405452c14153479d57d2096669f930cca"
+        },
+        "ready": {
+          "frames": 8,
+          "fps": 8.0,
+          "nominalMs": 1000.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "8074f7b28f1a5acd4f834ed7ff6a66b405452c14153479d57d2096669f930cca"
+        },
+        "tiptoe": {
+          "frames": 16,
+          "fps": 18.0,
+          "nominalMs": 888.8889,
+          "loop": true,
+          "contacts": [
+            0,
+            8
+          ],
+          "pixelsSha256": "a06b985c590a3dc08e8b17453d1c055eb07c80b01c43bc17af7c3eaffabba975"
+        },
+        "hop": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "cf8eb7e1af2f0f45499dbe9278fc7de5533ea5196ae7c0c292c3c4172f97b88a"
+        },
+        "hover": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "cf8eb7e1af2f0f45499dbe9278fc7de5533ea5196ae7c0c292c3c4172f97b88a"
+        },
+        "dodge": {
+          "frames": 8,
+          "fps": 18.0,
+          "nominalMs": 444.4444,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "2dfbcfa33883d2cea500ad3a5f78cf43c0095796c74a6facba1a9aec7a69c010"
+        },
+        "salute": {
+          "frames": 8,
+          "fps": 9.14285714,
+          "nominalMs": 875.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "0fbe2ab10492c37c7502d57357f8348de74952ede264a42171a90f4a44bcd4f7"
+        },
+        "run-start": {
+          "frames": 6,
+          "fps": 37.5,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "5376612c19ce96f1f7b703f53d9c6a446d05187e3dfbe9cc0624b0b7a0b8399b"
+        },
+        "sprint-start": {
+          "frames": 6,
+          "fps": 37.5,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "231ed644a7f4a1c8e1e0557d7fa073d5e24fae96e66ea922ba37ca95c28ad2ec"
+        },
+        "stop-b": {
+          "frames": 6,
+          "fps": 37.5,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "9fd08f000e3d9b18ac94027b8844e530f37837b937bd9536cee66e3a9b649248"
+        },
+        "run-stop": {
+          "frames": 6,
+          "fps": 33.33333333,
+          "nominalMs": 180.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "542053c46dabfd0dae44d5cd773571fba589fb133a4ca9701b69ff0c998acf02"
+        },
+        "run-stop-b": {
+          "frames": 6,
+          "fps": 33.33333333,
+          "nominalMs": 180.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "dcff01768a97dbabbd9c281f4b670af765e592043b057c9493f614f9299d9e8e"
+        },
+        "sprint-stop": {
+          "frames": 8,
+          "fps": 36.36363636,
+          "nominalMs": 220.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "e2498fcfe9a092ff0dc5159292e27d15986340468bb7b3853d3369e839871a8d"
+        },
+        "sprint-stop-b": {
+          "frames": 8,
+          "fps": 36.36363636,
+          "nominalMs": 220.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "b8ab1420fd34e21fa02ac6223e52ce6f66cf85b23d962cbf2a03af408012ab7d"
+        },
+        "walk-to-run": {
+          "frames": 6,
+          "fps": 46.15384615,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "a402176bb38e263cc9fa5d5d0dee777a0ab1df5514e9581a2027d681b1782cb8"
+        },
+        "walk-to-run-b": {
+          "frames": 6,
+          "fps": 46.15384615,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "a0ed74ff5f2d067287f2d524ab0cd648343abc2ba0e7840a8fd1fdd760fe1262"
+        },
+        "walk-to-sprint": {
+          "frames": 6,
+          "fps": 40.0,
+          "nominalMs": 150.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "98a4fa158e1f10cd1fe4b8db39977522bf0bb692cac2070411fabde47dae8157"
+        },
+        "walk-to-sprint-b": {
+          "frames": 6,
+          "fps": 40.0,
+          "nominalMs": 150.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "c551b5c1eb29ca96c585d082198460fe725b524fbaafd665ebad2620f92b55e4"
+        },
+        "run-to-sprint": {
+          "frames": 6,
+          "fps": 46.15384615,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "d5a7f7bdb5bacb735d21f460990e5ad825b595159519bbdf74078121eee35836"
+        },
+        "run-to-sprint-b": {
+          "frames": 6,
+          "fps": 46.15384615,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "840360335b4b21fb7db6cdb42ba979beb00aeed8e340a6f1fdb0530c87503fa1"
+        },
+        "land-walk": {
+          "frames": 7,
+          "fps": 53.84615385,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "c1efd9eb8d83f04e05ef47278297e7d7a8a89298239a70c2cd3ddbf87715bae8"
+        },
+        "land-run": {
+          "frames": 7,
+          "fps": 53.84615385,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "23aa0fc54e26d04cbbecde0dbd528feb753cd473e935c78e9714ba3d3ef08ca9"
+        },
+        "land-sprint": {
+          "frames": 7,
+          "fps": 53.84615385,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "0437bfd4fcef391eaa40c655079542ae7d2a9c52a45924e87aaebf444d6d125c"
+        },
+        "hard-landing": {
+          "frames": 8,
+          "fps": 34.7826087,
+          "nominalMs": 230.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "341713eb899b2518d1a1e591b8514c172ab1776035f3445345d9e8f3a78980f6"
+        }
+      }
+    },
+    "runner": {
+      "directions": [
+        "e",
+        "w"
+      ],
+      "motion": {
+        "directionDepthScale": 0,
+        "northSouthScale": 1,
+        "diagonalScale": 1,
+        "timingVersion": "natural-locomotion-v2",
+        "jumpProgressDriver": "vertical-velocity",
+        "locomotionProfile": {
+          "id": "shared-ground-v2",
+          "referenceCharacter": null,
+          "phaseDriver": "travelled-distance",
+          "strideLengths": {
+            "walk": 3.4,
+            "run": 6,
+            "sprint": 6.4,
+            "crawl": 1.35
+          },
+          "maxStrideHz": 1.55,
+          "landingSeconds": 0.16,
+          "jumpBufferSeconds": 0.14,
+          "coyoteSeconds": 0.11,
+          "heldApexGravity": 0.65,
+          "releasedRiseGravity": 1.65,
+          "recoveryInterruptible": true
+        },
+        "transitionClips": {
+          "run:sprint": "run-to-sprint"
+        },
+        "slideExitClips": [
+          "slide-exit-0",
+          "slide-exit-1",
+          "slide-exit-2",
+          "slide-exit-3",
+          "slide-exit-4",
+          "slide-exit-5",
+          "slide-exit-6",
+          "slide-exit"
+        ],
+        "runHandoffClips": [
+          "run-start",
+          "land",
+          "hard-landing",
+          "slide-exit"
+        ]
+      },
+      "clips": {
+        "idle": {
+          "frames": 8,
+          "fps": 6.4,
+          "nominalMs": 1250.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "f7a21dfe152e6eedd9382bac2b4ca10d4aabc99ef1ee13c2dbd67ea4cbc80fea"
+        },
+        "walk": {
+          "frames": 16,
+          "fps": 20.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "9e643720d310cd9caad5546ff0784cb3d022c21a82fe6656879245e1d72f5755"
+        },
+        "run": {
+          "frames": 32,
+          "fps": 40.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [
+            0,
+            16
+          ],
+          "pixelsSha256": "064da119476f781a665ffc2fdf4f7e5819800a8ca7dc194d02ff6e1ea15132fa"
+        },
+        "takeoff": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "b59076f705eb5b0b49a26434ddb381e7720ff2824db9965c983420df8664128d"
+        },
+        "jump": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "3e257d61e87660a3520f458cda2c6e8667ebd37a911b50080107e90defc397bf"
+        },
+        "fall": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "ce90e3c2fad88dc6d3c3f00d1b363a00d3fc79935070d520b3debbc044e04f2d"
+        },
+        "land": {
+          "frames": 8,
+          "fps": 50.0,
+          "nominalMs": 160.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "5d105709f0cfe8713fd895eed243513d91c9c3b8fbdf013e51011801a7fec2d7"
+        },
+        "slide": {
+          "frames": 8,
+          "fps": 10.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "c881d44300548843ed51f53540c35e748fda0a7d3a9d4949a02f659759529ce4"
+        },
+        "crouch": {
+          "frames": 4,
+          "fps": 4.0,
+          "nominalMs": 1000.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "905116889266a1aa8403e4c1a208c4dc40c635cb1b2a542eed6aec8c33d4f3af"
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 46.0,
+          "nominalMs": 695.6522,
+          "loop": true,
+          "contacts": [
+            0,
+            16
+          ],
+          "pixelsSha256": "f5ab06e99558aba019eb23a14135d40f2440ca21c871bbf51d35436dc1aea1f0"
+        },
+        "breathe": {
+          "frames": 8,
+          "fps": 6.4,
+          "nominalMs": 1250.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "f7a21dfe152e6eedd9382bac2b4ca10d4aabc99ef1ee13c2dbd67ea4cbc80fea"
+        },
+        "blink": {
+          "frames": 8,
+          "fps": 6.4,
+          "nominalMs": 1250.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "f7a21dfe152e6eedd9382bac2b4ca10d4aabc99ef1ee13c2dbd67ea4cbc80fea"
+        },
+        "ready": {
+          "frames": 4,
+          "fps": 3.2,
+          "nominalMs": 1250.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "fd6b0075d4f970e7e59b187d4d13cfe0b3deded5ccb28c12df29de2dc23ce5e0"
+        },
+        "tiptoe": {
+          "frames": 16,
+          "fps": 20.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "9e643720d310cd9caad5546ff0784cb3d022c21a82fe6656879245e1d72f5755"
+        },
+        "hop": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "3e257d61e87660a3520f458cda2c6e8667ebd37a911b50080107e90defc397bf"
+        },
+        "hover": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "3e257d61e87660a3520f458cda2c6e8667ebd37a911b50080107e90defc397bf"
+        },
+        "dodge": {
+          "frames": 8,
+          "fps": 10.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "c881d44300548843ed51f53540c35e748fda0a7d3a9d4949a02f659759529ce4"
+        },
+        "skid": {
+          "frames": 8,
+          "fps": 10.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "ee61c52f29963a2f456b5fdf91ad6e4ff96b394754472bf5e95107c4149a3cb7"
+        },
+        "dash": {
+          "frames": 8,
+          "fps": 10.0,
+          "nominalMs": 800.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "bb83f7373d55b4c3ffbf24862bf6c44880a5742ec7869288963611c8ea4152c1"
+        },
+        "turn": {
+          "frames": 6,
+          "fps": 4.8,
+          "nominalMs": 1250.0,
+          "loop": true,
+          "contacts": [],
+          "pixelsSha256": "4dbfcfb64a09a69360c9f3730060c3588970eaf3fe48b5053ca9fd16f44fa475"
+        },
+        "run-start": {
+          "frames": 6,
+          "fps": 28.8,
+          "nominalMs": 208.3333,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "0d71b5ccccf83117c786e80a89c2b2f12f3b7f8a36b76db3a0a47a5ac23ff4ed"
+        },
+        "slide-enter": {
+          "frames": 4,
+          "fps": 32.0,
+          "nominalMs": 125.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "f2297154aec84cf0af062efa99e1158a6616fa053a09a1c82870cac52396bc7e"
+        },
+        "slide-exit": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "4ae18cbaa4c299d545669166348eb311e395f1b6c1c9d343e9e07f279f0c2314"
+        },
+        "obstacle-hit": {
+          "frames": 8,
+          "fps": 32.0,
+          "nominalMs": 250.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "8181b62bd85db925584a36ffa6609aba6a665aa0d9b82046ff9c6312ef4283bb"
+        },
+        "stumble": {
+          "frames": 8,
+          "fps": 40.0,
+          "nominalMs": 200.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "709f201984e249be933588add2d6ed95aae6cece272a519a4e00d846dd6f4c47"
+        },
+        "recover": {
+          "frames": 8,
+          "fps": 40.0,
+          "nominalMs": 200.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "8fd2a9a7cd2dca829eeb6ea9d6b90c6ca8091342e9d27a89b1a92c0ff23c3a87"
+        },
+        "defeat": {
+          "frames": 12,
+          "fps": 36.0,
+          "nominalMs": 333.3333,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "f112b52307a269dcc6441ecd078cdcf7149567d4a37fbe5770f9e4f50ff235f1"
+        },
+        "record-break": {
+          "frames": 16,
+          "fps": 42.66666667,
+          "nominalMs": 375.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "29301d5d50daf17b08000c8043adcea6deab304422957230dc304204a2d91a5b"
+        },
+        "run-to-sprint": {
+          "frames": 6,
+          "fps": 46.15384615,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "105dbb74a9cf64bdee31b3b1fda0e96406c7dbbaccfb9eea5c02168df6c9f1f1"
+        },
+        "run-to-sprint-b": {
+          "frames": 6,
+          "fps": 46.15384615,
+          "nominalMs": 130.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "bea95fb150519a42bafe60ddaf6da17ce7c97085104d82c20ce848c112a688ce"
+        },
+        "slide-exit-0": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "10f577ba330d579e1e42f448b31cc42033f73b2191e71deb12446b859874b914"
+        },
+        "slide-exit-1": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "f4651319621cef5813094e367a61a265c62482493a8ec197612df9d707ff315c"
+        },
+        "slide-exit-2": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "b5ca074fedba8d98188dd65c0719fb67924a1dbb6e195b8ed961e9431d8222dc"
+        },
+        "slide-exit-3": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "09040170db205ef84f3cc747e04f3d4c538b830bc0f4eb706cd2f932575f7594"
+        },
+        "slide-exit-4": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "c99ca4a420de394a121ab25b36f6945b27edb2d97b2b3c72f9b82439e483a26a"
+        },
+        "slide-exit-5": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "ae3de46f99f64910590f27023355b479d9af7dbf94561b1c25e08740526c732a"
+        },
+        "slide-exit-6": {
+          "frames": 6,
+          "fps": 36.0,
+          "nominalMs": 166.6667,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "2a115cd5efac6f8d69f670eab3eb356793dae711b8551febee535992a0a56dc1"
+        },
+        "hard-landing": {
+          "frames": 8,
+          "fps": 34.7826087,
+          "nominalMs": 230.0,
+          "loop": false,
+          "contacts": [],
+          "pixelsSha256": "7d17e8596005d32e327180d0a2c4f0d34ea366fe5d578087c90bd04327042b54"
+        }
+      }
+    }
+  },
+  "inventory": {
+    "sources": {
+      "action-keys-v166.webp": "9ea9dda5e31620adddecaef3b6a43f7e027e991992be338194c47afc20a7931a",
+      "candidate.json": "ecf506288c7f6a08e9cc5b4c550e6be0d23d99eb6742b8b84619e539463d9a9a",
+      "face-native.webp": "ebf051ba04b296bb628e46aab6b7948b489ae5009154b4d17a3b1aeaa1c24f28",
+      "final-studies/open-world-front-diagonal.webp": "e21e60fba0f2d3c488f7799493c5102cb86026ec8df525b46f5540b1c3f657d7",
+      "final-studies/open-world-rear-diagonal.webp": "63e2c041b3cd208061987f5045d8972b14740e700e6af9a080e2dbcee3e1e5a5",
+      "final-studies/runner-right.webp": "4e1a5daa097d405bc7c945a2f5b4433a3ca507c1a5f1e428e05642ca0c180475",
+      "final-studies/studies.json": "f970033b12c02d1c034844677370f5f37089f4ae8d786c5959f606350e728ec9",
+      "layout.json": "d6d086f0b12d7d24f05dc7fd6148b1f5c889d89cc3fdcf3bec7821a8217d1520",
+      "runner-east-sprint.webp": "b06e96fe95164be86536fd833e02241c6773e0d4d237ddd1af227c973e1bb029",
+      "runner-east.webp": "57306fc6403e8933781fadd83ee6b98459f709c17ef7b35b9bb91541d8d6aa25",
+      "runner-slide.webp": "04cbedc583b9784608947df936440ee097bbf10e1223c70d56c979b46b3985f0",
+      "runner-west.webp": "375a57ce2eeebfe8d56a3d47b9c25313b65354b705b3b9764cbfcde8a2ae4aaf",
+      "runtime/dino-run-v16/atlas.json": "4bf8edfd6bfcb66c40fb4768a780d8cece49cdde63007dcd9ad448ee36d89c6f",
+      "runtime/dino-run-v16/sprites.webp": "fe417abc261ab5713dc4eb96903a1cdb55621ef2998390589509650ab3d1e768",
+      "runtime/helia-atlas-v16-compact.json": "341d95f2e1c7a0d17ecc015f8b611e0c07d3e2569b4b6156f3750f5881027429",
+      "runtime/helia-atlas-v16-desktop.json": "c5caa547c71bce4198b8d93d8155bbeb067f678e8254064d56276e67e4b41165",
+      "runtime/helia-atlas-v16-detail.json": "be6cc438f00786dc085f4d1116cf26daf5a475da37afa0af3ea1bd5701adc3ad",
+      "runtime/helia-atlas-v16-lite.json": "174a0da333e6c55d1f9d4253da9de48effa1d12be9f637a2e01cc90ead4a62d1",
+      "runtime/helia-atlas-v16-mobile.json": "aeffb3b3b97aedfb537853e4237f1be211a005c8ed5145345289637cb914a1b5",
+      "runtime/helia-atlas-v16-runtime.json": "26f5ee548dfd3d224523b122b2d2e40ca14274283de4a1a3e54509330885d938",
+      "runtime/helia-preview-v16.png": "41d0ce33918fc1943400dd52ffa5108662232c1b7a7759d86dc8c2dac2173ccf",
+      "runtime/helia-spritesheet-v16-compact.png": "433e3ebb53cffb513877966f6ceb21bb8c22ff8cb26c1aae55f7d6259a172feb",
+      "runtime/helia-spritesheet-v16-desktop.png": "85105a9b77f58581fedefef897c899486e7ee8fb2f818a8949bc088b7e80c078",
+      "runtime/helia-spritesheet-v16-detail.png": "d371fb818e7d61cb23593c1d4739bb53540710f8cb0863965705be613a2e3630",
+      "runtime/helia-spritesheet-v16-lite.png": "ed5e6535e76404c0d53a4450dcda9a850f14c1c86bcb5e15cfc0cd71e5aa9f64",
+      "runtime/helia-spritesheet-v16-mobile.png": "bce7b46c5b7afcdb11fbebd5adc8ed588b405431cee10401c625365d275902c0",
+      "runtime/helia-spritesheet-v16-runtime.png": "19a255dc897f00eadbd371a850183f4fbcc13abe9535809036a5362274804acb",
+      "runtime/manifests/character_manifest_v4-v16.json": "44991664d349e2916a4ddaaea4c73eed247a862f8f59a3aabcbe65d27c0b7d4d",
+      "runtime/manifests/helia_animation_manifest_v16.json": "35d8020c52104a29db5136eeb985df750933731b95d7b3ea73b8eb3070acf32c",
+      "runtime/manifests/helia_identity_contract_v16.json": "259a8db882082789b111017f683ecfdd0548556b1c1a40d83027bc27f6aa6c44",
+      "runtime/manifests/helia_qa_status_v16.json": "157a5e2e78130f1bc72fa5dacb0dfe701dc52c720373a4c2a8a47a5196e6e187",
+      "turnaround-native.webp": "4ee4ca0dad46ed3c362b109cca1ce34475fb907211c3391333741eb4cb1cf6c6",
+      "turnaround.webp": "9a2fb80737d17b4a720ee850c354a10010d365a9538635f3152bd558f5400c04",
+      "v16.4.json": "831a89236fccfb0dfab551512bc1b4ba377c59826a6a96a5e92160d302e76266",
+      "v16.5.json": "cd63b61c93e6712afbf3f2e815e3df5d3f4448844bb473099c756f2d26c025de",
+      "v16.6.json": "1788fd71e68a2929934a67a5ce101b9511bbebbea63cb31b80f20d5e45674504",
+      "world-air.webp": "795facb11f9734ab752f6c8534ba61ac2848a24f1476f3371c437a47d1b08d35",
+      "world-crawl.webp": "0f97eaf4c2817b2932a34e9573a77b79163d192233220ec1b53745dda336863a",
+      "world-gait.webp": "34732846aea63b759b06fdec17b9f76d033b3a962d94295a785a3e80de59714f",
+      "world-low-social.webp": "1e5760e3b4a2ab4df4bfcbd95b77501b72d4c2df09b10fb13765e4ef8a2e172b",
+      "world-walk.webp": "3ef9d0730a695db024401afb0babdb40b9a2c9d07e39e7817de4b8cf13f91899"
+    },
+    "installed": {
+      "dino-run-v15/atlas.json": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+      "dino-run-v15/sprites.webp": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "dino-run-v16/atlas.json": "aa13d9482e8549f68e58481afb31628b8f9d0589d10f6afd3efbe4d25a3be0b3",
+      "dino-run-v16/sprites.webp": "72b8678ec95d199f6ace272f99129e2e208872b52d5e7466573efb15e1f3324b",
+      "helia-atlas-v15-compact.json": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+      "helia-atlas-v15-desktop.json": "97674bea303b9e9a745d41ba92c538fea7205750d2e7e2c9c4f00c1fb8b364cc",
+      "helia-atlas-v15-detail.json": "5b3c2632d3019912616f9659ef75dba328bc891699fef14329f350bbc3f11377",
+      "helia-atlas-v15-lite.json": "6992d1003c67822bfc67244c403faf34a413dc76e4dde03a1e55fc20752a6d97",
+      "helia-atlas-v15-mobile.json": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+      "helia-atlas-v15-runtime.json": "fab8a6c81affa0a35349bc90a90cb45a28ac11763e05e44ac2370713dc491aae",
+      "helia-atlas-v16-compact.json": "2fd0f93fa69c3bd7c89aefb910d1fbf5a51a9d24366b16455aa7f1fd534e496f",
+      "helia-atlas-v16-desktop.json": "8fc782e4c9f23d65ecb9d3355099a54dd7695d7deabc475746b3d59b61c112b9",
+      "helia-atlas-v16-detail.json": "2df3ea1f52008bf17f84fbec288a3d0a1abe392eff09e697607138fecbaccb7c",
+      "helia-atlas-v16-lite.json": "53ff614dc904d7f177a499e4b08f394575e7cadd140479c1de520a8efc747b08",
+      "helia-atlas-v16-mobile.json": "13f5e981535536d843a4a4e52ea49d23ac12706c3c4bc61f880647dfac3b3e6e",
+      "helia-atlas-v16-runtime.json": "d531dc70127d1e8d5c0a4223b737338b77929b2c95a4da0b0bcc94ad30d7eb9e",
+      "helia-preview-v15.png": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+      "helia-preview-v16.png": "79d313adefd0355c2ba36f4e2845aec17d92c7f2e151fd27391ab8620e95ea4c",
+      "helia-spritesheet-v15-compact.png": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+      "helia-spritesheet-v15-desktop.png": "bcddcd0d1f1dd8325a2718b0f311ad9febede114ef4a312030f0bedf9fb1c07b",
+      "helia-spritesheet-v15-detail.png": "e09803c37dfdf6e9cfce1020509011b8784b612e0d0e256f9ae12da29a741103",
+      "helia-spritesheet-v15-lite.png": "98b4e3cd8e072c15286ff84ee5956e39ac97ba9bc032e6275d9b9ff8c78362cf",
+      "helia-spritesheet-v15-mobile.png": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+      "helia-spritesheet-v15-runtime.png": "85b54d446cec854a7d4abb301173e4ca6139b56ebe7b5b6634c6ec88e2fa8162",
+      "helia-spritesheet-v16-compact.png": "4a0a019c57555ac15697e27b7ec0dc8f1e41d21820809f84ade3efa15feda30e",
+      "helia-spritesheet-v16-desktop.png": "67cccfeae786b6d318c7498e29cad61800b51022a3f6091f994168f01bae37fd",
+      "helia-spritesheet-v16-detail.png": "92cb8969a92af4f3cbe6e980a8a3a51c28597c3fb19e7c4b2e38b8e68ee62c29",
+      "helia-spritesheet-v16-lite.png": "0bfba1c5508ac4d9d64ffc58497c30cabac8dc980785511c162262258d1c9540",
+      "helia-spritesheet-v16-mobile.png": "4c4c9fb2978f618bd995a610abe1392406bde04b257b23a0549738d88667660a",
+      "helia-spritesheet-v16-runtime.png": "37e4803f4e1f09b34f830194b223b6d8f05ee27d546404bde635cafd5530e0f7",
+      "manifests/character_manifest_v4-v16.json": "844788ee6791a53c2ef02f24efc105234c4895f045e98ec6c5c0afe5c2d08667",
+      "manifests/character_manifest_v4.json": "aa0ab84a8deaa453e54a5ff5e59ea1b1dfc439eaa69a49866440feb2a52b7f3a",
+      "manifests/helia_ability_profile.json": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+      "manifests/helia_animation_manifest_v15.json": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+      "manifests/helia_animation_manifest_v16.json": "3b1eb5ad092a3cf504b02ff2611500cfd5b1d0b7f7f5ee1aa194003940dec1ad",
+      "manifests/helia_identity_contract.json": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+      "manifests/helia_identity_contract_v16.json": "42cbb00231915130f066352e111a4698263d898997811a4eff7fca5c4cd07b62",
+      "manifests/helia_motion_profile.json": "d2f820de2213ffad88233ee1ac6b88c13c9ee39edf4f99b74c907ce12f775383",
+      "manifests/helia_qa_status.json": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+      "manifests/helia_qa_status_v16.json": "bef2a26d199a92f20df044cb257c1b5d98f2bd6ffbe186173a6e8cd081d69b70",
+      "manifests/helia_reference_manifest.json": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e",
+      "source-v15/crawl.webp": "54b82858d90b01ee5986ce2bccc69231c2a6d7563332d08cc764f2ae40851632",
+      "source-v15/layout.json": "c152a663cc859178885dad2025a12d7090d5297a56ba9f7f965cd57d8e67bfc0",
+      "source-v15/poses.webp": "3ec6c3b975707ba96572a0e9f3d3eb333e01f0eaae76562c3176c86d5cbf37d7",
+      "source-v15/runner-actions.webp": "b26283e2c923b96898e1d35da6c703854d0cb2c7f1e2a2a0d7758009166be7cf",
+      "source-v15/runner-gait.webp": "4827a75f887e57d5045ac7f5243f6edf90ce1513efa3fd25347f407dbce4dae1",
+      "source-v15/slide.webp": "b40adf51bf075bb05c90f999cf20e5cbe0ccad291757634a715bfd7d75bf9046",
+      "source-v15/turn-and-win.webp": "27214d8eb1d6ed63a5fb74ba63b0a662fa05a41d386bd2951d9705fd8c4b2443",
+      "source-v16/action-e.png": "33e0b13849a425ec93ac2a463c6b5c8273320999b4af219a11c4187be719c0c6",
+      "source-v16/action-n.png": "2e4c139985dab894522fc645ad50a9ecb7ab2a1a9fac4e6ffa42840d7845c847",
+      "source-v16/action-ne.png": "44550fca1fc59d779ce53eef0b092db7e6c533ab48141d2568bf384761ca5a9f",
+      "source-v16/action-nw.png": "10af4a2e77d16a09edbdc00ce8074b5766bc9dd5c3044a828b49b82f5d3c99dc",
+      "source-v16/action-s.png": "0e7a98e38e17f7e561e04523c54651e6388cc0b2c1729266e4be2378ee273074",
+      "source-v16/action-se.png": "d4c9293a4047f0f4c0f1715ec85fcef434e348b75c588b56a917c9091d1d855c",
+      "source-v16/action-sw.png": "7ca860f5d0bd78d49a5c4b3c67b4f22888daead03e77ec33b76acbb2f0492a79",
+      "source-v16/action-w.png": "406656d8d034343d6d999ee832dc7987e23e4ea53950edfa41757795dae6a1af",
+      "source-v16/fighting-concepts.png": "0b16bb2548eb33335482f6c277e24ba67bfa6ec842ddad8a0393f161603c3e30",
+      "source-v16/front-gesture.png": "d6a0a005f427a0aeeb67db6a1eac7f082d7562ac79bc7c19c633cf0293e79d7a",
+      "source-v16/layout.json": "8b4f52c4fe94d6047b127e291237290c5794fd1b5a2cfa75255eb97068943a5d",
+      "source-v16/platformer-concepts.png": "0d6d36c9475467627ec423e5d854152608a676af395688753dd30ff8c9064979",
+      "source-v16/runner-actions.png": "4939f3fa3cfbc2814efbc82a2c5650e3f82b9faf70f1fb4a983ca730f518e009",
+      "source-v16/runner-air-east.png": "5d31c16eece016c9132c3b1a2d79e53aedc3d2a476c74b8df4e4875a782b7d7a",
+      "source-v16/runner-air-west.png": "9755f956ba7efd9a3aed3c1b14a84654c5df443054d20e32b3d0e6d1ea350dfd",
+      "source-v16/runner-forward.png": "7d5681893fb959cc5bc5e43a95eac23594d9da04dde7687ce62c736d7e11d2cd",
+      "source-v16/runner-gait-east.png": "aa7bcb7a90bedf9bc6bf4aaacb3e54d00b0c5c3a0846935a408af079de5e469a",
+      "source-v16/runner-gait-west.png": "5ef515860a11783d5256da23c8fb22bfcfe63af5e9a6ec54e517c91f5187977c",
+      "source-v16/runner-low-east.png": "4526b32fa661795cc2d6a93f81374ed0d2a96175e437e3cfa06177f91177fc9f",
+      "source-v16/runner-low-west.png": "b1fd35050fce6089f718568da11e62ed1709a04f18e5b463907b82a3a690cf7b",
+      "source-v16/runner-transitions.png": "b2d9b2de04fe7e7a25503c54854de34154a138299ed6a3f45e2b5d73884e8ff3",
+      "source-v16/social-emotes-extra.png": "452f430157aa027a6bf165ff9b99365a828e0653d4949378eae76cd82df064fe",
+      "source-v16/social-emotes.png": "266933dc5afb556aef835e4412ebb55003cfde1167a161502b43d5009fe3c6b0",
+      "source-v16/sprint-east.png": "706b4e0562b6d21ef22be1e7da1784dc718de209528554c72c4a1801f6fdbbad",
+      "source-v16/sprint-west.png": "ec0038e54a5714da278993762ad5c3c006338936789f06d2ba74eb13bb8509f6",
+      "source-v16/turnaround.png": "1f221c2aa5f0248a2ea2022748c098a8c6e0efbd59f6abeb53c6d19a9c623aa7",
+      "source-v16/walk-e.png": "e1345f7c3b2ce98a852f98b52f1197b5c32f9eaf5fe16aec0ddd287332eccc55",
+      "source-v16/walk-n.png": "b339f27340df89e9e5938e94b817894500c4d16cfdd76c050cfa92bf145530cd",
+      "source-v16/walk-ne.png": "40baee3d2c56c20a1a2ac21135bfe37788ba58d4d6dd0088dad9d086a849371d",
+      "source-v16/walk-nw.png": "63b8c30322c1c4f0d153c0e0092a5a9887ad7acf72181c728e2b208cd15c8014",
+      "source-v16/walk-s.png": "121dfa4badd54c41f7461a0a2adebb3288e20d13ff23e0564418c94c67ee120a",
+      "source-v16/walk-se.png": "47636d4e79632cd8793b2381b925314faa77ff18a58aac204748a01fcc3f9d06",
+      "source-v16/walk-sw.png": "5d93c0c63ee453358584290fca1d5d04c9eed90ef5b2eb1772547d237abe3abc",
+      "source-v16/walk-w.png": "3f5bbab1ffa2cdab5ddee9e49b045db819a6d1dcba88bbf72f8ed88e4169fbf4",
+      "source-v16/world-crawl-rear.png": "d3f904eca6c5b5f12043608c1661e19a1f62a3f44d98ca511ecbf2d1b4f2486d",
+      "source-v16/world-crawl.png": "c9e5ab9add269d32a0794af99c6607a97bebf4fcf9afb8758afc5a38d024fbde",
+      "source-v16/world-slide.png": "b4f96f2a9afbcc8b254c85ff866bb4864ce16359d3fdea5b6fbb50b6df54c16c",
+      "source-v16/world-social.png": "9587d50f56f51850ab9672cfdb3bfe0deced9d34461b3690ddbe4af11a7c5d35",
+      "source-v16/world-sprint-contact-a.png": "e9a5e2bb18e27805979538ee18e225b8e32c11b506edc62a3cb7d17395efeb6d",
+      "source-v16/world-sprint-contact-b.png": "5b1c594530e7277afc0eaed946a0b1df54b0a669d2bd09248632cf97ce14756c"
+    },
+    "practice": {
+      "dino-run-v15/atlas.json": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+      "dino-run-v15/sprites.webp": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "dino-run-v16/atlas.json": "418e97a142e9196ae12339deb280d22954a61fa2ec1dcccf80a514354588c9e6",
+      "dino-run-v16/sprites.webp": "37707f60a8749e76753ad80f6061fa6515272f15006b51eda92c82458e45ba3b",
+      "helia-atlas-v15-compact.json": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+      "helia-atlas-v15-detail.json": "1f4d29018efaf31bfa6b9c59d5a6a2503be4b7b0338a2f6be1844d8554e7e1e5",
+      "helia-atlas-v15-lite.json": "97a4ef4a2cc84fd67bd518d461ad8020d1113c45e1c073f7eda68c4d97106f12",
+      "helia-atlas-v15-mobile.json": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+      "helia-atlas-v15-runtime.json": "98af2c621f69b2ff82b8810977d84132692d479fc51f3413a0345814c35b894f",
+      "helia-atlas-v16-compact.json": "7b5f744e921b124fd667caceb9dd0c1e4aecf5ccc1f89e461993ff12953a1e86",
+      "helia-atlas-v16-detail.json": "dc4517b90eef6b8921577b1a16bf2576f26bbb086fc1d3d20f5dc8307823bb2a",
+      "helia-atlas-v16-lite.json": "c5fedd5721b84e957dfa45a6956c63561c5ee9a19feea65fd10f5ae1b36c646e",
+      "helia-atlas-v16-mobile.json": "d576ee3f31a354baa691b29c32ffadc9df60003c347b5495e8cbd8503edad35c",
+      "helia-atlas-v16-runtime.json": "d7382240f9da87865d0b4f87504be3a0716aa7b62a588704f0c1ebb790162709",
+      "helia-preview-v15.png": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+      "helia-preview-v16.png": "41d0ce33918fc1943400dd52ffa5108662232c1b7a7759d86dc8c2dac2173ccf",
+      "helia-spritesheet-v15-compact.png": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+      "helia-spritesheet-v15-detail.webp": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+      "helia-spritesheet-v15-lite.webp": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+      "helia-spritesheet-v15-mobile.png": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+      "helia-spritesheet-v15-runtime.webp": "e7ec6acbdae345312e6bcc6fba5a6efe5e39decbd95a79eb6687c4b478f5b64b",
+      "helia-spritesheet-v16-compact.png": "d3d3b312506e85fc58ec5cc8da4963227b67838071b402268d81d41427b37117",
+      "helia-spritesheet-v16-detail.webp": "6e7ccd9dc80e36db706a2f6e6d5a8b13e6a89c686534e2899cfeff96561782d7",
+      "helia-spritesheet-v16-lite.webp": "6cadd5d802ace008ed47a474d2570d878f3247ea46d97f77f21ebeacbb5b1251",
+      "helia-spritesheet-v16-mobile.png": "9dc33d27ce6a90a6da373ebdd8331c4551cdb1a396dd2d767c58c813f62f059c",
+      "helia-spritesheet-v16-runtime.webp": "aab6c7c0e2b6d5471662e4cc105f59f704a837690ec4d5bd97e41151429ebc88",
+      "manifests/character_manifest_v4-v16.json": "46b536f1fdff006671f915aa78e88ef183732ca7b34f99c57b2305af9e773a9c",
+      "manifests/character_manifest_v4.json": "716207349fdc081f9218addded164e752e12a7f90ee471c4ff75a43795c2760d",
+      "manifests/helia_ability_profile.json": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+      "manifests/helia_animation_manifest_v15.json": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+      "manifests/helia_animation_manifest_v16.json": "16f009c830f66574ecc507b881ebb0f321202ab952478d2c326a25378f358181",
+      "manifests/helia_identity_contract.json": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+      "manifests/helia_identity_contract_v16.json": "48bc670b585fb38930e9487d7b1c128ebd696ce5bffc07331560c5eae36e9cc5",
+      "manifests/helia_motion_profile.json": "d2f820de2213ffad88233ee1ac6b88c13c9ee39edf4f99b74c907ce12f775383",
+      "manifests/helia_qa_status.json": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+      "manifests/helia_qa_status_v16.json": "f9752b0c6e1731f93da72e2f352a5574293390808d98c101a0624682dbbd3323",
+      "manifests/helia_reference_manifest.json": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e"
+    },
+    "review": {
+      "dino-run-v16/atlas.json": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39",
+      "dino-run-v16/sprites.webp": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4",
+      "helia-atlas-v16-compact.json": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+      "helia-atlas-v16-desktop.json": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
+      "helia-atlas-v16-detail.json": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+      "helia-atlas-v16-lite.json": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+      "helia-atlas-v16-mobile.json": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+      "helia-atlas-v16-runtime.json": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+      "helia-preview-v16.png": "41d0ce33918fc1943400dd52ffa5108662232c1b7a7759d86dc8c2dac2173ccf",
+      "helia-spritesheet-v16-compact.png": "cf7f5b6c4eab60a75edb5968e58086a4521fb94f4b408a1e1710ac2b19d6fea6",
+      "helia-spritesheet-v16-desktop.png": "9cf86ea4861d6de1f1b1d4f78ec97484a6931e1ab1e25f985ab1252ea29607db",
+      "helia-spritesheet-v16-detail.png": "587e58c11c05c000e5cecb4fa596ebefa403a84f4e3ed1d87fc4dad725c2469b",
+      "helia-spritesheet-v16-lite.png": "c421e646f83e8a0477f330aa10c1f30b8a0e9fee1190471e5a1a5c911a3d58e0",
+      "helia-spritesheet-v16-mobile.png": "849b74fc8564706b8153c1441990c34292d7716e88de3dd50d344c0d5cc74e24",
+      "helia-spritesheet-v16-runtime.png": "4d3f184213ba412bfb2f2e793201d212454deb1824fc144e46da960d1556725d",
+      "manifests/character_manifest_v4-v16.json": "6ae414f1e26e7dd90ab06b468b8af4ea6dc22daad58b34ce43c63ee0c8919021",
+      "manifests/helia_animation_manifest_v16.json": "0870b800a4a1d7b0dbd2f67314c24c8f03b2c93c9ce0b10c297c2fe7543d2068",
+      "manifests/helia_identity_contract_v16.json": "004719baf0151a1a6b62f9379fd6e6113d7124b9215b9ffd1636054c45e1a817",
+      "manifests/helia_qa_status_v16.json": "873a4cc3265030ab349956c71cd06f5bf26f95ff0f665b8b2fde23dce996f66e"
+    },
+    "export": {
+      "dino-run-v15/atlas.json": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+      "dino-run-v15/sprites.webp": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+      "dino-run-v16/atlas.json": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39",
+      "dino-run-v16/sprites.webp": "a42c2f2494c08ef32a7d40cad28b9fdb88ed36e07c230f5719ad162cc3853dd4",
+      "helia-atlas-v15-compact.json": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+      "helia-atlas-v15-detail.json": "1f4d29018efaf31bfa6b9c59d5a6a2503be4b7b0338a2f6be1844d8554e7e1e5",
+      "helia-atlas-v15-lite.json": "97a4ef4a2cc84fd67bd518d461ad8020d1113c45e1c073f7eda68c4d97106f12",
+      "helia-atlas-v15-mobile.json": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+      "helia-atlas-v15-runtime.json": "98af2c621f69b2ff82b8810977d84132692d479fc51f3413a0345814c35b894f",
+      "helia-atlas-v16-compact.json": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+      "helia-atlas-v16-detail.json": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+      "helia-atlas-v16-lite.json": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+      "helia-atlas-v16-mobile.json": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+      "helia-atlas-v16-runtime.json": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+      "helia-preview-v15.png": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+      "helia-preview-v16.png": "41d0ce33918fc1943400dd52ffa5108662232c1b7a7759d86dc8c2dac2173ccf",
+      "helia-spritesheet-v15-compact.png": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+      "helia-spritesheet-v15-detail.webp": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+      "helia-spritesheet-v15-lite.webp": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+      "helia-spritesheet-v15-mobile.png": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+      "helia-spritesheet-v15-runtime.webp": "e7ec6acbdae345312e6bcc6fba5a6efe5e39decbd95a79eb6687c4b478f5b64b",
+      "helia-spritesheet-v16-compact.png": "cf7f5b6c4eab60a75edb5968e58086a4521fb94f4b408a1e1710ac2b19d6fea6",
+      "helia-spritesheet-v16-detail.png": "587e58c11c05c000e5cecb4fa596ebefa403a84f4e3ed1d87fc4dad725c2469b",
+      "helia-spritesheet-v16-lite.png": "c421e646f83e8a0477f330aa10c1f30b8a0e9fee1190471e5a1a5c911a3d58e0",
+      "helia-spritesheet-v16-mobile.png": "849b74fc8564706b8153c1441990c34292d7716e88de3dd50d344c0d5cc74e24",
+      "helia-spritesheet-v16-runtime.png": "4d3f184213ba412bfb2f2e793201d212454deb1824fc144e46da960d1556725d",
+      "manifests/character_manifest_v4-v16.json": "34c229e8238c5caf9a28bfd9ec119168f4e2caa18e2bc49238c9deea23c89ed1",
+      "manifests/character_manifest_v4.json": "716207349fdc081f9218addded164e752e12a7f90ee471c4ff75a43795c2760d",
+      "manifests/helia_ability_profile.json": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+      "manifests/helia_animation_manifest_v15.json": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+      "manifests/helia_animation_manifest_v16.json": "0870b800a4a1d7b0dbd2f67314c24c8f03b2c93c9ce0b10c297c2fe7543d2068",
+      "manifests/helia_identity_contract.json": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+      "manifests/helia_identity_contract_v16.json": "004719baf0151a1a6b62f9379fd6e6113d7124b9215b9ffd1636054c45e1a817",
+      "manifests/helia_motion_profile.json": "d2f820de2213ffad88233ee1ac6b88c13c9ee39edf4f99b74c907ce12f775383",
+      "manifests/helia_qa_status.json": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+      "manifests/helia_qa_status_v16.json": "873a4cc3265030ab349956c71cd06f5bf26f95ff0f665b8b2fde23dce996f66e",
+      "manifests/helia_reference_manifest.json": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e"
+    }
+  }
+}
