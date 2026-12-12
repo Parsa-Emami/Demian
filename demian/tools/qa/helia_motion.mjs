@@ -1,15 +1,25 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertPlayableHumanAtlas, characterFrameWorldSize } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { HELIA_FINAL_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { createHash } from 'node:crypto';
+import { checkDrawGeometry } from './character_draw_geometry.mjs';
+import { PRACTICE_CHARACTERS } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import golden from '../../docs/character-standards/cqa-01/helia-rc1.json' with { type: 'json' };
 
 const dt = 1 / 60;
 const gaits = ['walk', 'run', 'sprint'];
-const pack = process.argv[2];
+const [pack, slug = 'helia', output] = process.argv.slice(2);
+const target = PRACTICE_CHARACTERS.find(row => row.slug === slug);
+assert.ok(slug === 'helia' || ['rez', 'zohre'].includes(slug) && target);
+const revision = target?.artRevision ?? HELIA_FINAL_PREVIEW;
+const profiles = {};
+const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+const seals = target ? JSON.parse(readFileSync(new URL(
+    `../../docs/character-standards/acceptance/${slug}.json`, import.meta.url))).profiles : golden.profiles;
 assert.ok(pack, 'Usage: node tools/qa/helia_motion.mjs PACK');
 const totals = { bridges: 0, directions: 0, clips: 0 };
 
@@ -73,12 +83,21 @@ function auditWorld(atlas, headings) {
 
 for (const profile of Object.keys(golden.profiles)) {
     const runner = profile === 'runner';
-    const path = runner ? 'dino-run-v16/atlas.json' : `helia-atlas-v16-${profile}.json`;
+    const path = runner ? 'dino-run-v16/atlas.json' : `${slug}-atlas-v16-${profile}.json`;
     const atlas = JSON.parse(readFileSync(join(pack, path), 'utf8'));
     const mode = golden.animation[runner ? 'runner' : 'world'];
-    assert.equal(atlas.meta.artRevision, HELIA_FINAL_PREVIEW);
-    const registration = { animationContract: golden.contract, artRevision: HELIA_FINAL_PREVIEW };
-    assertPlayableHumanAtlas(atlas, 'helia', profile, registration);
+    assert.equal(atlas.meta.artRevision, revision);
+    const seal = seals[profile];
+    assert.equal(hash(join(pack, path)), seal.atlasSha256);
+    assert.equal(hash(join(pack, runner ? 'dino-run-v16' : '', atlas.meta.image)), seal.imageSha256);
+    if (target) {
+        assert.deepEqual(atlas.meta.motionReference, {
+            artRevision: golden.artRevision, atlasSha256: golden.profiles[profile].atlasSha256,
+        });
+        profiles[profile] = checkDrawGeometry(atlas, profile, seal);
+    }
+    const registration = { animationContract: golden.contract, artRevision: revision };
+    assertPlayableHumanAtlas(atlas, slug, profile, registration);
     const frame = characterFrameWorldSize(atlas);
     assert.equal(frame.frameHeight, 3.75 / .7);
     assert.equal(frame.frameWidth, frame.frameHeight);
@@ -87,7 +106,7 @@ for (const profile of Object.keys(golden.profiles)) {
         { ...atlas, render: { ...atlas.render, lockBodyScale: false } },
         { ...atlas, meta: { ...atlas.meta, artRevision: '16.6' } },
     ]) {
-        assert.throws(() => assertPlayableHumanAtlas(invalid, 'helia', profile, registration), { code: 'ASSET_INTEGRITY' });
+        assert.throws(() => assertPlayableHumanAtlas(invalid, slug, profile, registration), { code: 'ASSET_INTEGRITY' });
     }
     assert.deepEqual(atlas.motion, mode.motion);
     assert.deepEqual(Object.keys(atlas.animations).sort(), Object.keys(mode.clips).sort());
@@ -127,4 +146,6 @@ for (const profile of Object.keys(golden.profiles)) {
     }
     if (!runner) auditWorld(atlas, mode.directions);
 }
-console.log('CQA-01 Helia RC1 animator replay', totals);
+assert.deepEqual(totals, { bridges: 1480, directions: 1536, clips: 2236 });
+if (output) writeFileSync(output, JSON.stringify({ slug, revision, totals, profiles }, null, 2) + '\n');
+console.log(slug, 'RC1 animator replay', totals);
