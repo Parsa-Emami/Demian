@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.24.1",
+  "version": "2.18.1",
   "major": 2,
-  "minor": 24,
+  "minor": 18,
   "patch": 1,
-  "sourceCommit": "cf046269c53597001b7eb7676821a6828e400e3f",
+  "sourceCommit": "0645313f04f4194de4d93c801084f0b6be19a433",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -122,9 +122,7 @@
       "sourceCommit": "1a27bba9f9495ccb3366f4e18d73fc0efeb4de26",
       "bumpType": "minor",
       "integratedAt": "2026-12-05T12:50:18+03:30",
-      "includedPRs": [
-        165
-      ],
+      "includedPRs": [],
       "features": [],
       "characterUpdates": [],
       "fixes": [],
@@ -175,9 +173,7 @@
       "sourceCommit": "98ce8fbf183f4a742a1ea663adde36916ccb72e0",
       "bumpType": "minor",
       "integratedAt": "2026-12-06T19:01:03+03:30",
-      "includedPRs": [
-        166
-      ],
+      "includedPRs": [],
       "features": [],
       "characterUpdates": [
         "perf(character): prewarm the dedicated Dino Run atlas"
@@ -207,9 +203,9 @@
     },
     {
       "version": "2.11.0",
-      "sourceCommit": "fe8d8188668e32f43d0df171b11ee39ddf153c08",
+      "sourceCommit": "f6ab0fd993c2fb73be7fff5707d2d88a50e08301",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T08:45:42+03:30",
+      "integratedAt": "2026-12-07T08:40:58+03:30",
       "includedPRs": [
         170
       ],
@@ -218,7 +214,6 @@
       ],
       "characterUpdates": [],
       "fixes": [
-        "Merge current main and reconcile DEA-01 with DCU-18 Practice catalog",
         "build(combat): refresh playable Boss Arena Practice and record acceptance"
       ],
       "performance": [],
@@ -226,75 +221,327 @@
     },
     {
       "version": "2.11.1",
-      "sourceCommit": "301c2f6e35520a61f9e63d5968f099444e2b24d7",
+      "sourceCommit": "0423b8b30dff73df5e61f19b6d856d9cd301cb9c",
       "bumpType": "patch",
-      "integratedAt": "2026-12-07T08:51:57+03:30",
+      "integratedAt": "2026-12-07T09:19:02+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "docs(dcs): accept Helia RC1 product criteria by owner decision"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.11.2",
+      "sourceCommit": "a0aa053fbca654fa9de7f820d9906f3e8dfda98f",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-07T09:32:56+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
       "fixes": [
-        "refactor(architecture): establish DEA-02 domain boundaries and retention port"
+        "docs(dcs,dcu): mandate clean-sheet redesign and joystick-first combat uplift"
       ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.12.0",
-      "sourceCommit": "916912b7519b2a7e3b61eee49139c1878d013dfd",
+      "sourceCommit": "66558f1302581a43781f74d36398a19cd47c5f3d",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T09:02:58+03:30",
+      "integratedAt": "2026-12-09T05:04:26Z",
       "includedPRs": [],
       "features": [
-        "feat(architecture): add DEA-03 context inventory and table ownership gates"
+        "feat(dea-70): evaluate alternate Alpine PHP 8.4 runtime with unchanged infrastructure and vulnerability gates",
+        "feat(dea-70): register official candidate phase, release notes, rollout and cumulative contract",
+        "feat(dea-70): build exact-source versioned candidate, full SBOM and fail-closed publication decision",
+        "feat(dea-70): define versioned enterprise release candidate without publication authority",
+        "feat(dea-69-closure): add read-only append-only migration history guard",
+        "feat(dea-69): register official audit phase and require contract in cumulative gate",
+        "feat(dea-69): implement exact-source evidence, ancestry and fail-closed release audit",
+        "feat(dea-69): map actual phase PRs to official roadmap and identify scope gaps",
+        "feat(dea-68): enforce complete image vulnerability triage without waivers",
+        "feat(dea-68): reconcile official documentation phase and preserve open release blockers",
+        "feat(dea-68): validate unresolved blockers and official documentation evidence",
+        "feat(dea-68): record concrete release blockers and exact acceptance gates",
+        "feat(dea-67): implement fail-closed commercial planning and exact unit economics",
+        "feat(dea-67): add synthetic-scenario.json",
+        "feat(dea-67): add launch-plan.json",
+        "feat(dea-66): import verified local release certification candidate",
+        "feat(dea-65): import verified local pilot readiness candidate",
+        "feat(dea-64): import verified local operational readiness candidate",
+        "feat(dea-63): enforce complete risk mapping and cumulative governance evidence",
+        "feat(dea-63): implement deterministic risk scoring and governance evidence validation",
+        "feat(dea-63): add classified data and supplier inventory",
+        "feat(dea-63): add versioned controls, policy and risk register",
+        "feat(dea-62): scan tracked runtime source for known credential patterns without disclosure",
+        "feat(dea-62): add token-aware HTTP execution sink policy and negative fixtures",
+        "feat(dea-61): add fail-closed exact-main cumulative workflow evidence evaluator",
+        "feat(dea-61): add exact-source JUnit evidence validation",
+        "feat(dea-60): integrate bounded Redis coordination in RedisReadCache.php",
+        "feat(dea-60): integrate bounded Redis coordination in RedisReadCircuit.php",
+        "feat(dea-60): integrate bounded Redis coordination in api.php",
+        "feat(dea-60): integrate bounded Redis coordination in database.php",
+        "feat(dea-60): add opt-in backpressure to optional leaderboard reads",
+        "feat(dea-60): add bounded failure circuit for optional database reads",
+        "feat(dea-60): add leased distributed bulkhead for bounded optional reads",
+        "feat(dea-60): add bounded jitter retry primitive for idempotent reads",
+        "feat(dea-60): expose explicit cache contention outcome",
+        "feat(dea-60): implement bounded Redis read cache with owner-checked publication",
+        "feat(dea-60): introduce explicit opt-in performance profile",
+        "feat(dea-59): add isolated collector, Prometheus and Grafana lab",
+        "feat(dea-59): add RED and route-group Grafana dashboard",
+        "feat(dea-59): provision SRE dashboard directory",
+        "feat(dea-59): provision private Grafana datasource",
+        "feat(dea-59): add proposed SLO recording and multi-window burn alerts",
+        "feat(dea-59): add bounded Prometheus scrape configuration",
+        "feat(dea-59): configure private OpenTelemetry collector and RED metrics",
+        "feat(dea-59): add opt-in global request instrumentation",
+        "feat(dea-59): instrument request boundary without weakening authorization",
+        "feat(dea-59): emit bounded privacy-safe OTLP server spans",
+        "feat(dea-59): add opt-in private telemetry configuration",
+        "feat(dea-58): add isolated declarative Compose rehearsal with mounted secrets",
+        "feat(dea-58): fail closed on unsafe runtime settings and load mounted secrets",
+        "feat(dea-58): isolate public document root and harden HTTP runtime",
+        "feat(dea-58): add multi-stage non-root backend candidate image",
+        "feat(dea-57): scan first-party archive for private keys and GitHub tokens",
+        "feat(dea-57): integrate release trust in deploy-demian-fast-practice.yml",
+        "feat(dea-57): integrate release trust in deploy-demian-pages.yml",
+        "feat(dea-57): integrate release trust in cpanel-api-deploy.yml",
+        "feat(dea-57): integrate release trust in package_release.sh",
+        "feat(dea-57): integrate release trust in supply_chain.rb",
+        "feat(dea-57): generate deterministic release SBOM and bind artifact evidence",
+        "feat(dea-56): enforce supply-chain action and lockfile trust policy",
+        "feat(recovery): automate disposable MySQL recovery gate and document global recovery objectives (DEA-55)",
+        "feat(recovery): add authenticated backup envelope and native recovery verification (DEA-55)",
+        "test(privacy): cover native subject isolation, legal holds and preserved evidence (DEA-54)",
+        "feat(privacy): enforce reviewed table inventory and hold-aware analytics retention (DEA-54)",
+        "feat(privacy): add scoped native subject request, redacted export and hold-aware restriction (DEA-54)",
+        "test(audit): verify checkpoint scope, tampering, external rollback and bounded failure (DEA-53)",
+        "feat(audit): add scoped authenticated audit checkpoint chains (DEA-53)",
+        "feat(security): enforce threat-model traceability and negative consistency checks in CI (DEA-52)",
+        "test(security): verify route inventory and deny ambiguous bearer transport (DEA-51)",
+        "feat(security): inventory HTTP authorization boundaries and unify fixture bearer envelope (DEA-51)",
+        "feat(integration): enforce cumulative DEA-50 acceptance and explicit Iran operating profile",
+        "test(analytics): verify SaaS period totals, contract normalization and platform isolation (DEA-50)",
+        "feat(analytics): add platform-only reconciled SaaS billing revenue evidence (DEA-50)",
+        "test(pos): pin connection ownership and verify signed imports, refund bounds and native matching (DEA-49)",
+        "feat(pos): add signed tenant-bound POS import port and immutable receipt streams (DEA-49)",
+        "test(analytics): verify campaign maturity, cutoff, financial totals and isolation (DEA-48)",
+        "feat(analytics): add evidence-based native campaign performance reports (DEA-48)",
+        "test(analytics): validate customer value totals, receipt integrity and tenant boundaries (DEA-47)",
+        "feat(analytics): add evidence-based tenant customer value reports (DEA-47)",
+        "test(analytics): cover cohort maturity, calendar grouping and tenant isolation (DEA-46)",
+        "feat(analytics): add tenant-scoped observed cohort retention matrices (DEA-46)",
+        "fix(analytics): reject malformed retention evidence and align immature cohort fixture",
+        "test(analytics): cover mature retention cohorts, scope and evidence integrity (DEA-45)",
+        "feat(analytics): implement tenant observed retention reports (DEA-45)",
+        "test(analytics): assert stale revision within database test transaction",
+        "test(analytics): register event v1 and cover dedupe, privacy and retention (DEA-44)",
+        "feat(analytics): capture minimized versioned tenant lifecycle events (DEA-44)",
+        "test(analytics): verify tenant isolation, report gates and DST windows (DEA-43)",
+        "feat(analytics): add scoped native tenant reports and platform rollup (DEA-43)",
+        "test(localization): cover DST, frozen clocks and tenant presentation (DEA-42)",
+        "feat(tenancy): freeze localized competition clocks and tenant presentation (DEA-42)",
+        "test(pwa): exercise scoped browser update and rollback in CI (DEA-41)",
+        "feat(pwa): bind offline manifest integrity and native fixture identity (DEA-41 closure)",
+        "feat(pwa): scope offline caches and render tenant install profiles (DEA-41)",
+        "feat(catalog): add portable public game ordering and launch restriction without changing rules",
+        "feat(dea-40): add versioned plan game policies and tenant native availability restrictions",
+        "feat(characters): add portable opt-in canonical showcase and tighten asset revocation",
+        "feat(environment): add portable public profiles and bounded non-ranked cafe presentation",
+        "feat(dea-38): add tenant environment presentation profiles and approved artwork revision history",
+        "feat(dea-37): add scoped DNS challenge lifecycle, TLS evidence and fail-closed host reservations",
+        "feat(branding): integrate private media preview, reviewed static export and security regression tests",
+        "feat(dea-36): add bounded raster normalization, scoped media rights workflow and typography",
+        "feat(branding): share public profile with hosted Blade and test root/subpath browser rendering",
+        "feat(branding): add opt-in portable public brand renderer and deployment profiles"
       ],
-      "characterUpdates": [],
-      "fixes": [],
+      "characterUpdates": [
+        "feat(dea-39): add tenant catalog revisions and canonical character asset review gates"
+      ],
+      "fixes": [
+        "Merge Demian enterprise release and security acceptance into main",
+        "fix(ci): exercise real tenant transport loss without Chromium offline target hang",
+        "fix(ci): bound live Chromium fixture proxy and subprocess shutdown",
+        "fix(ci): bound tenant PWA browser acceptance and expose stalled lifecycle stage",
+        "Merge DEA-62 canonical runtime remediation into Enterprise integration",
+        "fix(dea-62): adopt scanned Alpine runtime and bind vulnerability gate to tested image identity",
+        "fix(container): load Alpine Apache unixd and logging modules for non-root runtime",
+        "fix(pages): retain deferred PWA graph across Rolldown shared chunks and verify emitted offline pack",
+        "fix(release): correct Alpine built-in filter dependency and verify scoped worker activation protocol",
+        "fix(pwa): require exact waiting-worker acknowledgement and explicit controller identity polling",
+        "test(dea-70): align legacy release contracts with pinned actions and actual migration guards",
+        "fix(dea-70): validate unconditional main and approved stacked PR triggers without weakening protection",
+        "ci(dea-70): reproduce and verify actual candidate artifacts and exact-main publication decision",
+        "test(dea-70): reject false publication, stale source and tampered candidate payload",
+        "docs(dea-69-closure): document concrete remediation and independent acceptance boundaries",
+        "ci(dea-69-closure): require migration rollback and scoped financial regressions",
+        "test(dea-69-closure): restore feature policy by new version, never historical reassignment",
+        "test(dea-69-closure): verify scoped feature denial, packaged migration inventory and host flag rejection",
+        "test(dea-69-closure): trace exact browser cache operations on diagnostic rerun",
+        "test(dea-69-closure): exercise real rollback script with isolated synthetic release pair",
+        "fix(dea-69-closure): reject ambiguous and additional financial flags in candidate hosting",
+        "fix(dea-69-closure): enforce migration integrity before cPanel cutover and code rollback",
+        "test(dea-69): reproduce delayed lookup across worker activation with shared scope lock",
+        "fix(dea-69): serialize offline cache reads with scope activation to close TOCTOU",
+        "docs(dea-69): document audit contract, official scope gaps and release NO-GO",
+        "ci(dea-69): add read-only exact-main decision workflow with fail-closed result",
+        "ci(dea-69): validate official release audit and predecessor regression suites",
+        "test(dea-69): reject false acceptance, incomplete history and invalid release evidence",
+        "test(dea-68): integrate image gate tests and preserve PWA diagnostics",
+        "test(dea-68): prove fixable and unfixed image findings both block release",
+        "ci(dea-68): retain complete image scan report and enforce explicit fail-closed triage",
+        "test(dea-68): reproduce absent named-cache recreation and verify scope guard",
+        "fix(dea-68): guard retired cache reads and serialize scope cache mutation across workers",
+        "ci(dea-68): require documentation, dependency governance and actual clean-install rehearsal",
+        "test(dea-68): reject fake closure, missing evidence, and roadmap drift",
+        "docs(dea-68): add operator developer admin handbook and evidence-based stabilization process",
+        "fix(dea-68): import audited npm lock and append exact dependency governance revision",
+        "fix(dea-68): fail closed on unresolved shared-library package ownership",
+        "fix(dea-68): move to maintained trixie candidate and remove compiler/development packages",
+        "ci(dea-68): expose bounded byte-exact resolver candidate for reviewed import",
+        "fix(dea-68): verify exact controlling PWA release via scoped status protocol",
+        "ci(dea-68): generate audited npm resolver candidate without repository write access",
+        "docs(dea-67): document commercial model, launch controls and operational boundaries",
+        "fix(dea-62): repair bytes-only secret scanner self-test",
+        "ci(dea-67): include DEA-64 through DEA-67 in cumulative quality",
+        "ci(dea-67): enforce synthetic commercial contract and cumulative regression suites",
+        "test(dea-67): verify exact commercial math and fail-closed boundaries",
+        "docs(dea-63): define governance operating model, framework crosswalk and approval boundaries",
+        "ci(dea-63): add governance validation and exact-source evidence report",
+        "test(dea-63): reject invalid risks, fake approval, missing mappings and overdue reviews",
+        "fix(dea-63): replace malformed JWT ref with registry-published 4.3.1 package graph",
+        "ci(dea-62): require security evidence in arcade-backend.yml",
+        "ci(dea-62): require security evidence in cumulative_quality.py",
+        "docs(dea-62): record STRIDE threat model, OWASP crosswalk and security acceptance limits",
+        "ci(dea-62): gate source security, patched dependencies, localhost DAST and container vulnerabilities",
+        "test(dea-62): add disposable localhost HTTP security smoke tests",
+        "test(dea-62): enforce ambiguous authorization and oversized payload rejection",
+        "fix(dea-62): tighten request boundary in LimitArcadePayload.php",
+        "fix(dea-62): tighten request boundary in AuthenticateArcadePlayer.php",
+        "fix(dea-62): lock PKI and JWT libraries to verified upstream security patch tags",
+        "docs(dea-61): record Redis suite separation and financial evidence blocker",
+        "ci(dea-61): require dedicated Redis integration suite without skipping",
+        "fix(dea-61): preserve strict financial evidence without environment-dependent skips",
+        "test(dea-61): isolate mandatory live Redis tests from backend matrix",
+        "test(dea-61): wire quality and readiness contract into QUALITY-ENGINEERING.md",
+        "test(dea-61): wire quality and readiness contract into ci_infrastructure.sh",
+        "test(dea-61): wire quality and readiness contract into arcade-backend.yml",
+        "test(dea-61): wire quality and readiness contract into dea61-quality.yml",
+        "test(dea-61): lock down public readiness API failure contract",
+        "fix(dea-61): normalize database failure before readiness controller without bypassing throttling",
+        "docs(dea-61): define risk-based quality and cumulative evidence boundaries",
+        "ci(dea-61): add read-only cumulative exact-main quality gate",
+        "test(dea-61): reject stale, PR-only, skipped and missing cumulative evidence",
+        "ci(dea-61): independently gate stale-worker regression and browser acceptance",
+        "ci(dea-61): integrate required suite evidence in SQLite and MySQL gates",
+        "test(dea-61): reject empty or failed evidence and skipped required suites",
+        "test(dea-61): add deterministic stale-worker regression and targeted mutation",
+        "test(dea-61): assert controller transition and obsolete cache absence after fetch",
+        "fix(dea-61): prevent stale workers from recreating deleted release caches on reads",
+        "docs(dea-60): document workload isolation, queue and database performance acceptance",
+        "fix(dea-60): harden Redis outage and optional route handling",
+        "ci(dea-60): verify Redis resilience with independent process workload",
+        "test(dea-60): run 100-process cache workload and dependency outage drill",
+        "test(dea-60): add independent process cache contention probe",
+        "test(dea-60): cover isolation, opt-in cache, retry and real Redis primitives",
+        "docs(dea-59): record SLO, privacy, incident and operational acceptance boundaries",
+        "ci(dea-59): add isolated observability acceptance workflow",
+        "test(dea-59): rehearse actual OTLP ingestion, metrics and dashboard provisioning",
+        "test(dea-59): cover redaction, opt-in telemetry and failure isolation",
+        "docs(dea-58): define provider-neutral infrastructure, scaling and safe deployment runbook",
+        "fix(dea-58): validate Apache directive scope and isolated secret contract",
+        "ci(dea-58): run disposable infrastructure acceptance without deployment",
+        "test(dea-58): exercise real container lifecycle, isolation and database outage recovery",
+        "build(dea-58): constrain Docker build context to backend inputs",
+        "docs(dea-57): specify signed release promotion and recovery trust boundaries",
+        "test(dea-57): exercise archive and signer trust boundaries in supply_chain_test.rb",
+        "test(dea-57): exercise archive and signer trust boundaries in cpanel-api-deploy.yml",
+        "test(dea-57): exercise archive and signer trust boundaries in pr06-cpanel-release-acceptance.yml",
+        "test(dea-57): exercise archive and signer trust boundaries in test_release_trust.py",
+        "ci(dea-57): gate release on lockfile audits and deterministic SBOM",
+        "test(dea-57): reject tampered artifacts and forged release evidence",
+        "ci(dea-56): enforce supply-chain acceptance before deploy-demian-pages",
+        "ci(dea-56): enforce supply-chain acceptance before deploy-demian-fast-practice",
+        "ci(dea-56): enforce supply-chain acceptance before arcade-backend",
+        "docs(dea-56): record trust boundaries, acceptance and operational gaps",
+        "ci(dea-56): run fail-closed supply chain acceptance and input digest verification",
+        "test(dea-56): reject mutable actions, excess privileges and untrusted dependency entries",
+        "ci(dea-56): pin actions and restrict token access in deploy-demian-pages",
+        "ci(dea-56): pin actions and restrict token access in pr06-cpanel-release-acceptance",
+        "ci(dea-56): pin actions and restrict token access in phase11-controlled-go-no-go",
+        "ci(dea-56): pin actions and restrict token access in deploy-demian-fast-practice",
+        "ci(dea-56): pin actions and restrict token access in pr09-100-client-security-ci",
+        "ci(dea-56): pin actions and restrict token access in pr08-staging-acceptance",
+        "ci(dea-56): pin actions and restrict token access in step33-external-health",
+        "ci(dea-56): pin actions and restrict token access in reference-art-mobile",
+        "ci(dea-56): pin actions and restrict token access in mobile11-api-deploy",
+        "ci(dea-56): pin actions and restrict token access in cpanel-api-deploy",
+        "ci(dea-56): pin actions and restrict token access in mobile11-ops-ci",
+        "ci(dea-56): pin actions and restrict token access in arcade-backend",
+        "fix(security): normalize verified invokable route names and record PWA acceptance risk (DEA-52)",
+        "docs(security): define global flow-based STRIDE model and risk register (DEA-52)",
+        "Merge CLOSURE-05B PWA acceptance repair into DEA-51",
+        "fix(pwa): stabilize controlled tenant update and rollback acceptance (DEA-CLOSURE-05B)",
+        "fix(integration): restore source locale alias and pin immutable release intent correction (DEA-CLOSURE-05B)",
+        "fix(integration): restore live locale asset and preserve DEA-34 evidence contract; pin DEA-50 stack",
+        "fix(dea-40): align plan code length and enforce composite plan and assignment references",
+        "test(dea-40): verify plan drift, tenant isolation and native ranked start restrictions",
+        "test(dea-39): cover installed pack receipts, tenant isolation, revocation and environment revision fences",
+        "test(dea-38): verify scoped media fallback, deterministic rules and mobile browser presentation",
+        "test(dea-37): cover competing claims, stale proof and host spoofing; add operator DNS read port",
+        "chore(dea-37): establish default-off custom domain capability",
+        "merge(branding): preserve UTF-8 fixture correction alongside media browser coverage",
+        "fix(dea-35): explicitly decode UTF-8 in Persian branding browser fixture",
+        "fix(branding): integrate bodyless GET regression fix and exercise media preview fallback in browser",
+        "fix(dea-35): exercise bodyless GET fixture requests without weakening ingress validation"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.13.0",
-      "sourceCommit": "20c56b12f8ef1350113c868df50dfaa6931fe6d9",
+      "sourceCommit": "5d83dc38bbbf945de2045e8289b8afc56d991462",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T09:08:53+03:30",
+      "integratedAt": "2026-12-10T08:29:13Z",
       "includedPRs": [],
-      "features": [
-        "feat(architecture): establish DEA-04 versioned application contracts and ADR governance"
-      ],
+      "features": [],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "fix(deps): update Carbon for the Pages release audit"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.13.1",
-      "sourceCommit": "49bb168701a0181e9ab9e2d242a08dcdabfb90af",
+      "sourceCommit": "2974e7e6bca8306a3c562cae5a49c0f38a3fcda0",
       "bumpType": "patch",
-      "integratedAt": "2026-12-07T09:26:28+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-10T09:17:33Z",
+      "includedPRs": [
+        260
+      ],
       "features": [],
       "characterUpdates": [
-        "docs(dcs): accept Helia RC1 product criteria by owner decision"
+        "fix(character): clear saved selections for removed profiles",
+        "fix(character): remove retired Practice profile and assets"
       ],
       "fixes": [
-        "merge(architecture): synchronize DEA-04 with reconciled predecessor",
-        "merge(architecture): synchronize DEA-03 with reconciled predecessor",
-        "merge(architecture): synchronize DEA-02 with reconciled predecessor",
-        "merge(architecture): reconcile DEA-01 with current main and lobby recovery candidate",
-        "fix(lobby): recover responsive eight-game Practice layout and strengthen browser gate"
+        "chore(playable): refresh the Practice build after profile removal"
       ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.14.0",
-      "sourceCommit": "06a058b4420b3786d2509509ff9fb2ac3782d956",
+      "sourceCommit": "aa50318f105845cbc42a60cf23ac8d8b3c97c166",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T09:38:22+03:30",
+      "integratedAt": "2026-12-10T13:26:47Z",
       "includedPRs": [],
-      "features": [
-        "feat(architecture): implement DEA-05 debt and dependency governance"
-      ],
+      "features": [],
       "characterUpdates": [],
       "fixes": [],
       "performance": [],
@@ -302,254 +549,180 @@
     },
     {
       "version": "2.14.1",
-      "sourceCommit": "9e8359992f5ce6200b62475643c88fd2c038cea8",
+      "sourceCommit": "286b255b8c81b1b3ac8f223e38d4523ee4ec258c",
       "bumpType": "patch",
-      "integratedAt": "2026-12-07T09:39:01+03:30",
+      "integratedAt": "2026-12-10T15:36:23Z",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(character): remove the retired Practice profile and assets"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.14.2",
+      "sourceCommit": "91b33bf822ae4ad91af542388a20c28e548d1efb",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-10T18:23:42Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
       "fixes": [
-        "fix(architecture): resolve baseline source paths from repository root"
+        "fix(deps): refresh audited Laravel and Guzzle locks"
       ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.14.3",
+      "sourceCommit": "d37c4dda09323c0492838d9fb07b5adcc8ea5140",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-10T18:37:33Z",
+      "includedPRs": [
+        263
+      ],
+      "features": [],
+      "characterUpdates": [
+        "Preserve Helia's pinned raster generator (#263)",
+        "fix(character): preserve Helia's pinned raster generator"
+      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.15.0",
-      "sourceCommit": "9d16106738d2bee389565af0b2e4c1ac86bb57af",
+      "sourceCommit": "14318b4aecd5d337da4cc227193e011d397a35af",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T09:45:59+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(architecture): unify DEA-06 fitness baseline and PHP 8.4 compatibility"
+      "integratedAt": "2026-12-11T03:26:10Z",
+      "includedPRs": [
+        264
       ],
+      "features": [],
+      "characterUpdates": [
+        "Rebuild Negar against Helia Final RC1 (#264)",
+        "test(character): cover Negar V16 and legacy sprite recovery",
+        "perf(character): load Negar within the three-second budget",
+        "feat(character): rebuild Negar against Helia Final RC1"
+      ],
+      "fixes": [
+        "chore(playable): refresh Negar loading-budget build",
+        "chore(playable): ship Negar Practice build and verify gameplay"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.15.1",
+      "sourceCommit": "5faf4b5f1eaae06573678451586b01936c1f2710",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-11T06:45:41Z",
+      "includedPRs": [
+        265
+      ],
+      "features": [],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "Keep Negar's watch on her left wrist (#265)"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.15.2",
+      "sourceCommit": "9650e591f3cc797dac515ef6b740c2a0787934bb",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-11T07:46:06Z",
+      "includedPRs": [
+        266
+      ],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "Use Negar V16 in Practice, Ranked, and Ultimate (#266)"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.16.0",
-      "sourceCommit": "3396555c4c9a43b7cf71acaf02836de36e1f4454",
+      "sourceCommit": "ad9fc1102421663d62aaf794e24e383cf030fb88",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T09:50:41+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(tenancy): establish DEA-07 immutable tenant domain and lifecycle contracts"
+      "integratedAt": "2026-12-11T15:26:32Z",
+      "includedPRs": [
+        267
       ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.16.1",
-      "sourceCommit": "a7845e879ef10aeda35e91419b2bd3b9720af76a",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-07T09:57:18+03:30",
-      "includedPRs": [],
       "features": [],
-      "characterUpdates": [],
+      "characterUpdates": [
+        "feat(character): add Rez to Demian Practice"
+      ],
       "fixes": [
-        "fix(tenancy): restore PHP 8.3 test compatibility and lexical cycle precision"
+        "Add Rez to Demian Practice (#267)",
+        "chore(release): refresh playable with Rez"
       ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.17.0",
-      "sourceCommit": "5b228516b5d1f99061a637d716c7ee0abd78e48c",
+      "sourceCommit": "20fc458ab5adff072ecee3b3eb409fc1be9509a9",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T10:17:16+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(tenancy): implement DEA-09 scoped persistence and restart protocol"
+      "integratedAt": "2026-12-12T04:12:49Z",
+      "includedPRs": [
+        268
       ],
-      "characterUpdates": [],
-      "fixes": [],
+      "features": [],
+      "characterUpdates": [
+        "Rebuild Zohre for Practice with Helia Final RC1 (#268)",
+        "feat(character): rebuild Zohre for Practice with Helia Final RC1"
+      ],
+      "fixes": [
+        "chore(release): refresh playable with Zohre RC1"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.18.0",
-      "sourceCommit": "38e8227d9ed1fca213d75895d176f8be09854ad6",
+      "sourceCommit": "360c54ec947592cb462916e9d008276b903f08ea",
       "bumpType": "minor",
-      "integratedAt": "2026-12-07T10:25:08+03:30",
+      "integratedAt": "2026-12-12T04:46:10Z",
       "includedPRs": [],
-      "features": [
-        "feat(tenancy): implement DEA-10 verified host and fresh membership resolution"
+      "features": [],
+      "characterUpdates": [
+        "feat(combat): implement DCU-19 Practice joystick and action animation"
       ],
-      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "2.19.0",
-      "sourceCommit": "b331ed19cc3ff3d832d8b20e520b785ce68572cb",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-07T10:34:32+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(identity): implement DEA-11 tenant-bound staff sessions and player membership"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.19.1",
-      "sourceCommit": "40ab120ad7e2e481265e181bc72799b4e77ae673",
+      "version": "2.18.1",
+      "sourceCommit": "0645313f04f4194de4d93c801084f0b6be19a433",
       "bumpType": "patch",
-      "integratedAt": "2026-12-07T10:35:35+03:30",
+      "integratedAt": "2026-12-12T04:50:23Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
       "fixes": [
-        "fix(identity): bind grants to identity and host revisions; type player identifiers"
-      ],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.20.0",
-      "sourceCommit": "070537beb59a5e6e7240112d4a42560fae155a6f",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-07T10:46:18+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(authz): implement DEA-12 scoped staff RBAC and owner protection"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.20.1",
-      "sourceCommit": "56054a4ea63239214d6648db086af15a8eb50a56",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-07T10:47:22+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "test(authz): exhaust role and resource permission matrix; lock owner alternatives"
-      ],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.21.0",
-      "sourceCommit": "e099b7444ad979a6ea2b9edb2c211315748a15be",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-07T10:54:22+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(tenancy): implement DEA-13 scoped report cache, queue and private storage"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.21.1",
-      "sourceCommit": "915b6cab2ce2ae9229571b5484ec9186a98e4059",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-07T10:55:29+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(tenancy): verify completed report integrity and enforce private filesystem mode"
-      ],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.22.0",
-      "sourceCommit": "1230a236dba4a58d049e78e7c15439b99c33634c",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-07T11:01:11+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(tenancy): implement DEA-14 transactional tenant provisioning and lifecycle"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.23.0",
-      "sourceCommit": "9724ae789069a7dacd06ed2f433ca677af5e146d",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-07T11:09:12+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(tenancy): implement DEA-15 frozen legacy inventory and resumable ownership backfill"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.23.1",
-      "sourceCommit": "3c99f1ad1e5eb04e3e36714034aa6d20873b8093",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-07T11:11:04+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(migration): bind checkpoint key and enforce unique dataset; expand legacy preservation fixtures"
-      ],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.24.0",
-      "sourceCommit": "7111a1c9481d53afa24b29eea5b42be496777888",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-07T11:20:39+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(tenancy): implement DEA-16 isolation acceptance candidate and MySQL contention gate"
-      ],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.24.1",
-      "sourceCommit": "cf046269c53597001b7eb7676821a6828e400e3f",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-07T11:49:34+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "merge(integration): reconcile DEA-01–16 with verified mobile remediation and current main",
-        "fix(qa): bind PR07 offline evidence to configured release catalog",
-        "fix(qa): bind cross-engine release evidence to configured Practice catalog",
-        "fix(qa): validate built catalog in remaining startup and loader browser checks",
-        "fix(lobby): validate actual built eight-game catalog in startup acceptance",
-        "docs(dcs,dcu): mandate clean-sheet redesign and joystick-first combat uplift"
+        "fix(combat): preserve joystick lifecycle during same-context replay"
       ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "b24886bf62f0d65a",
+  "releaseId": "53c4c6dda15c1053",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6"
+    "helia": "16.6",
+    "zohre": "16.3-rc1",
+    "hannaneh": "16.8",
+    "rez": "16.0",
+    "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-07T11:49:34+03:30"
+  "buildTimestamp": "2026-12-12T04:50:23Z"
 }

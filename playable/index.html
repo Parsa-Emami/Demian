@@ -8,6 +8,11 @@
     >
     <meta name="theme-color" content="#111b19">
     <meta name="demian-static-release" content="true">
+    <meta name="demian-game-availability" content="">
+    <meta name="demian-character-showcase" content="">
+    <meta name="demian-environment-profile" content="">
+    <meta name="demian-brand-media" content="">
+    <meta name="demian-brand-profile" content="">
     <meta name="demian-ops-client" content="off">
     <!-- Server response headers, not HTML meta tags, control production caching. -->
     
@@ -117,9 +122,10 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="build/assets/app-VvkWpbjE.css">
+    <link rel="stylesheet" href="build/assets/app-BanHU3CQ.css">
+<link rel="modulepreload" href="build/assets/app-14sq7gQ8.js">
 <link rel="modulepreload" href="build/assets/rolldown-runtime-B0lUwjiP.js">
-<script type="module" src="build/assets/app-BhMcH6nc.js"></script>
+<script type="module" src="build/assets/app-5iATFLe4.js"></script>
 
     <style id="demian-shell-viewport" data-shell-layout="safe-navigation-v1">
         /* One bounded scroll owner per screen. The header remains in the
@@ -189,6 +195,9 @@
     <link rel="canonical" href="https://demiancafe.ir/">
     <meta property="og:url" content="https://demiancafe.ir/">
     <meta name="demian-helia-preview" content="16.6">
+    <meta name="demian-hannaneh-practice" content="16.8">
+    <meta name="demian-rez-practice" content="16.0">
+    <meta name="demian-zohre-practice" content="16.3-rc1">
     <meta name="demian-darya-preview" content="16.3">
 </head>
 
@@ -433,6 +442,7 @@
 
                 <section
                     data-screen="cafe-menu"
+                    data-environment-lobby
                     data-welcome-design="demian-game-room"
                     class="shell-screen shell-screen--cafe lobby-screen"
                     aria-label="لابی کافهٔ دمیان"
@@ -448,8 +458,13 @@
                                 تنظیمات
                             </button>
                         </header>
+                        <div data-demian-brand hidden>
+                            <img data-brand-logo alt="" width="48" height="48" hidden>
+                            <span data-brand-name></span>
+                            <span class="brand__caption">Demian</span>
+                        </div>
                         <div class="lobby__hero">
-                            <img class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
+                            <img data-environment-art class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
                             <div class="lobby__intro">
                                 <h1>شبِ بازی <span>در دمیان</span></h1>
                                 <p>از گشت‌وگذار در کافه تا رقابت برای رکورد هفتگی.</p>
@@ -465,10 +480,14 @@
                                 </div>
                             </div>
                         </div>
+                        <section data-tenant-character-showcase hidden aria-label="کاراکترهای منتخب">
+                            <h2>کاراکترهای منتخب</h2>
+                            <ul data-showcase-list></ul>
+                        </section>
                         <div class="lobby__shortcuts">
                             <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button">
                                 <span class="lobby-tile__portraits" aria-hidden="true">
-                                    <span><img data-lobby-support-avatar src="assets/characters/negar/negar-preview-v14.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
+                                    <span><img data-lobby-support-avatar src="assets/characters/negar/negar-selection-v16.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                     <span><img data-lobby-active-avatar src="assets/characters/darya/darya-preview-v16.png?art_rev=16.3" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                     <span><img data-lobby-support-avatar src="assets/characters/tiam/tiam-preview-v14.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                 </span>
@@ -494,7 +513,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
-                                <bdi data-public-game-version dir="ltr">v2.24.1</bdi>
+                                <bdi data-public-game-version dir="ltr">v2.18.1</bdi>
                             </div>
                         </footer>
                     </div>

@@ -17,12 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 CHARACTER_ROOT = ROOT / "public" / "assets" / "characters"
 
 MOTION_CONTRACT = json.loads((ROOT / 'resources/game/character-motion.json').read_text(encoding='utf-8'))
+ART_REGISTRATIONS = json.loads((ROOT / 'resources/game/character-art-registrations.json').read_text(encoding='utf-8'))
 ACTIVE_CHARACTER_DEFINITIONS = {
     entry['slug']: {
         'display_name': entry['displayName'],
         'locomotion_style': 'wing-assisted' if any(item['kind'] == 'wings' for item in entry['accessories']) else 'ground-runner',
         'motion_family': entry['family'],
-        'pack_version': entry['packVersion'],
+        'pack_version': ART_REGISTRATIONS.get(entry['slug'], entry)['packVersion'],
     }
     for entry in MOTION_CONTRACT['characters']
 }

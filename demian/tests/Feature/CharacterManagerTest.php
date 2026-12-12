@@ -82,13 +82,14 @@ class CharacterManagerTest extends TestCase
         }
 
         // Updated asset pack versions
-        $packVersions = ['darya' => 15, 'tiam' => 14, 'helia' => 16, 'setayesh' => 14, 'uzudi' => 15, 'elaheh' => 14, 'marjan' => 14, 'mohana' => 14, 'zohre' => 16, 'kiana' => 14, 'amirreza' => 14, 'hanna' => 14, 'ainaz' => 14, 'arsal' => 15, 'sadro' => 14, 'mojtaba' => 14, 'mobina' => 14, 'negar' => 14, 'dandelox' => 14, 'iman' => 14, 'amin' => 14, 'hossein' => 14, 'yalda' => 14, 'mori' => 14];
+        $packVersions = ['darya' => 15, 'tiam' => 14, 'helia' => 16, 'setayesh' => 14, 'uzudi' => 15, 'elaheh' => 14, 'marjan' => 14, 'mohana' => 14, 'zohre' => 16, 'kiana' => 14, 'amirreza' => 14, 'hanna' => 14, 'ainaz' => 14, 'arsal' => 15, 'sadro' => 14, 'mojtaba' => 14, 'mobina' => 14, 'negar' => 16, 'dandelox' => 14, 'iman' => 14, 'amin' => 14, 'hossein' => 14, 'yalda' => 14, 'mori' => 14];
         $this->assertSame(array_keys($packVersions), config('demian-arcade.characters'));
 
         foreach ($packVersions as $slug => $version) {
+            $format = $slug === 'negar' ? 'webp' : 'png';
             $response->assertJsonFragment([
                 'slug' => $slug,
-                'sprite_url' => asset("assets/characters/{$slug}/{$slug}-spritesheet-v{$version}-mobile.png"),
+                'sprite_url' => asset("assets/characters/{$slug}/{$slug}-spritesheet-v{$version}-mobile.{$format}"),
                 'atlas_url' => asset("assets/characters/{$slug}/{$slug}-atlas-v{$version}-mobile.json"),
             ]);
         }

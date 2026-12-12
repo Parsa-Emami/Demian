@@ -6,11 +6,11 @@
     "runtime",
     "detail"
   ],
-  "candidates": 72,
-  "converted": 66,
-  "inputBytes": 123063643,
-  "outputBytes": 100092844,
-  "savedBytes": 22970799,
+  "candidates": 66,
+  "converted": 60,
+  "inputBytes": 109521322,
+  "outputBytes": 89016532,
+  "savedBytes": 20504790,
   "skippedBytes": 1737434,
   "entries": [
     {
@@ -182,27 +182,6 @@
       "outputBytes": 1125020
     },
     {
-      "slug": "zohre",
-      "variant": "lite",
-      "format": "webp",
-      "inputBytes": 468355,
-      "outputBytes": 334770
-    },
-    {
-      "slug": "zohre",
-      "variant": "runtime",
-      "format": "webp",
-      "inputBytes": 1452034,
-      "outputBytes": 1146450
-    },
-    {
-      "slug": "zohre",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 2392692,
-      "outputBytes": 1906698
-    },
-    {
       "slug": "kiana",
       "variant": "lite",
       "format": "webp",
@@ -371,27 +350,6 @@
       "outputBytes": 929286
     },
     {
-      "slug": "negar",
-      "variant": "lite",
-      "format": "webp",
-      "inputBytes": 859656,
-      "outputBytes": 729890
-    },
-    {
-      "slug": "negar",
-      "variant": "runtime",
-      "format": "webp",
-      "inputBytes": 2268439,
-      "outputBytes": 1906492
-    },
-    {
-      "slug": "negar",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 6101145,
-      "outputBytes": 5052012
-    },
-    {
       "slug": "dandelox",
       "variant": "lite",
       "format": "webp",
@@ -518,5 +476,5 @@
       "outputBytes": 744146
     }
   ],
-  "savingsFraction": 0.18666
+  "savingsFraction": 0.18722
 }

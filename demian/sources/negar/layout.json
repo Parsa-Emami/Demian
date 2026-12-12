@@ -1,0 +1,303 @@
+{
+  "schema": 1,
+  "character": "negar",
+  "artRevision": "16.0",
+  "reference": "User-supplied Negar Demian concept board (30524.webp)",
+  "referenceSha256": "59186363c1c22855527633ec630df5c4dc6894353d3adc0eb88724459b433d2a",
+  "motionReference": "Helia 16.6-final-rc1, source 0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+  "tool": "OpenAI ImageGen",
+  "cell": 160,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.94
+  },
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "identity": [
+    "dark brown chin-length bob and dark brown eyes",
+    "cream floral headscarf with pink prints and lilac shadows",
+    "lemon-yellow collared overshirt and matching top",
+    "gold chain and black left-wrist watch",
+    "relaxed charcoal trousers and cream-toed black sneakers"
+  ],
+  "registration": "Largest connected opaque silhouette, one scale per pose plate, aligned to corresponding reference pose center and ground. Nearest sampling for in-game profiles.",
+  "mirrored": {},
+  "derived": {
+    "world": "Helia gait key interpolation, registration and grounded bridges",
+    "runner": "Helia registration and slide exit bridges; west rise/descent interpolated between Negar keys",
+    "smile-bloom": "Fresh gesture keys for S/SE, corrected SW, directional wave-derived gestures elsewhere"
+  },
+  "ability": {
+    "id": "smile-bloom",
+    "label": "شکوفهٔ لبخند",
+    "name": "Smile Bloom",
+    "animation": "smile_bloom",
+    "duration": 1.6,
+    "cooldown": 6,
+    "effect": "smile-bloom",
+    "particleCount": 14,
+    "contexts": [
+      "OPEN_WORLD"
+    ],
+    "cosmetic": true,
+    "description": "Palm on cheek, wink and finger-heart with a small ring of hearts and flower petals."
+  },
+  "sheets": {
+    "turnaround": {
+      "file": "turnaround.webp",
+      "sha256": "c5f092a52f88f7ee38f97a3893b06177440fbc7bd567e5d4797c8d60f763258b",
+      "rawSha256": "fa0796f3e9b24914df4f6f9812f4eceaab95b0bd0d2fe481761eef26c3d43b23",
+      "cell": 160,
+      "grid": [
+        4,
+        2
+      ],
+      "sourcePoseCount": 8,
+      "scale": 0.248612653,
+      "referenceLayoutSha256": "9a2fb80737d17b4a720ee850c354a10010d365a9538635f3152bd558f5400c04",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-walk": {
+      "file": "world-walk.webp",
+      "sha256": "afaac505b12e5342166a04d5d7478a1448f4c0b94eb120ffc7bea87882e60465",
+      "rawSha256": "a1c68e2a32efe13005ca7d5dbd75164dca128aabbcf70d54cc217ee101141445",
+      "cell": 160,
+      "grid": [
+        6,
+        8
+      ],
+      "sourcePoseCount": 48,
+      "scale": 0.702780974,
+      "referenceLayoutSha256": "3ef9d0730a695db024401afb0babdb40b9a2c9d07e39e7817de4b8cf13f91899",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "sw",
+        "w",
+        "nw"
+      ]
+    },
+    "world-gait": {
+      "file": "world-gait.webp",
+      "sha256": "9666acf0209debefda8e4189d0b3025a4a69cec5430548d3295e9da593bdd724",
+      "rawSha256": "7a42508e4becc129a88bbfc343693e6491d31e2e4f53a58715f4fdf82e96ecba",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scale": 0.649571401,
+      "referenceLayoutSha256": "34732846aea63b759b06fdec17b9f76d033b3a962d94295a785a3e80de59714f",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "world-air": {
+      "file": "world-air.webp",
+      "sha256": "4427ffcd8234d96042919b0ed007765b4c722d1a2ce5994c140ad50de8ed1d77",
+      "rawSha256": "bca6c1bc621930e88639f0139cfbb9900abf4f0fa6b7227f850d8978a0dd6f88",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scale": 0.506549341,
+      "referenceLayoutSha256": "795facb11f9734ab752f6c8534ba61ac2848a24f1476f3371c437a47d1b08d35",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "w",
+        "nw",
+        "sw"
+      ]
+    },
+    "world-low-social": {
+      "file": "world-low-social.webp",
+      "sha256": "6173497b6fa69fc5d461f956d34c71422b7a716d1a94a553ee546e067b2fa102",
+      "rawSha256": "434e62cf192d9952d7ceb3594fd0415497642049b20c193db6996949ab8d8247",
+      "cell": 160,
+      "grid": [
+        5,
+        8
+      ],
+      "sourcePoseCount": 40,
+      "scale": 0.556818182,
+      "referenceLayoutSha256": "1e5760e3b4a2ab4df4bfcbd95b77501b72d4c2df09b10fb13765e4ef8a2e172b",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "w",
+        "nw",
+        "sw"
+      ]
+    },
+    "runner-east": {
+      "file": "runner-east.webp",
+      "sha256": "41763e07ea7e30bc8e4326be0ae740505a792ce1e75a10b61c171728802f2313",
+      "rawSha256": "e4eeb96a8c73508d18c0cf189f6bae2ecf49d2f0b38c46cb0b1555244b7e1d77",
+      "cell": 160,
+      "grid": [
+        6,
+        4
+      ],
+      "sourcePoseCount": 24,
+      "scale": 0.561626815,
+      "referenceLayoutSha256": "57306fc6403e8933781fadd83ee6b98459f709c17ef7b35b9bb91541d8d6aa25"
+    },
+    "runner-east-sprint": {
+      "file": "runner-east-sprint.webp",
+      "sha256": "badf2b077d1880226472fd4aa6f10070344cf6c5347d00af7e581bbeb9c38199",
+      "rawSha256": "73037485da62d2bd61103e2c992d01653632a4894ce267acefcba2b851a1187c",
+      "cell": 160,
+      "grid": [
+        6,
+        2
+      ],
+      "sourcePoseCount": 12,
+      "scale": 0.423416941,
+      "referenceLayoutSha256": "b06e96fe95164be86536fd833e02241c6773e0d4d237ddd1af227c973e1bb029"
+    },
+    "runner-west": {
+      "file": "runner-west.webp",
+      "sha256": "1e74cec8d15e5524c9b4f44db1e26e2c656afe3bde9cd82c4ee74bb2945ea704",
+      "rawSha256": "c4cfd3fe2719ba6d2c2f20da820d80553dfd8f56eb28ad58ab1721bc4100f600",
+      "cell": 160,
+      "grid": [
+        6,
+        5
+      ],
+      "sourcePoseCount": 30,
+      "scale": 0.660818713,
+      "referenceLayoutSha256": "375a57ce2eeebfe8d56a3d47b9c25313b65354b705b3b9764cbfcde8a2ae4aaf"
+    },
+    "runner-slide": {
+      "file": "runner-slide.webp",
+      "sha256": "37e10cb0453899d85c246dfbea3e03490b5b169ddfe576492224e7058fc15012",
+      "rawSha256": "51400c52cae6f6a47e85db8086901fac1d83ff17af78f219029d6f65f7ae6b54",
+      "cell": 160,
+      "grid": [
+        8,
+        2
+      ],
+      "sourcePoseCount": 16,
+      "scale": 0.411771472,
+      "referenceLayoutSha256": "04cbedc583b9784608947df936440ee097bbf10e1223c70d56c979b46b3985f0"
+    },
+    "world-crawl": {
+      "file": "world-crawl.webp",
+      "sha256": "01e0e324d53b572571d6adbf666f2a529911bad6adfa848ed9707d66c43195f8",
+      "rawSha256": "e8de95db45384e0313cc519f04a18911710b87d5f790c131d78222a4cf420c4f",
+      "cell": 160,
+      "grid": [
+        4,
+        8
+      ],
+      "sourcePoseCount": 32,
+      "scale": 0.53968254,
+      "referenceLayoutSha256": "0f97eaf4c2817b2932a34e9573a77b79163d192233220ec1b53745dda336863a",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "action-keys-v166": {
+      "file": "action-keys-v166.webp",
+      "sha256": "cb53fabf1610a88b80559a0ac68f0ab85ec1a1c5c7c226123843a2e7d1a1c88c",
+      "rawSha256": "0b359fad4afcba6c76c2f60fa33ac16d14f181de31be8040615e4192d7000623",
+      "cell": 160,
+      "grid": [
+        5,
+        8
+      ],
+      "sourcePoseCount": 40,
+      "scale": 0.685966087,
+      "referenceLayoutSha256": "9ea9dda5e31620adddecaef3b6a43f7e027e991992be338194c47afc20a7931a",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ]
+    },
+    "smile-bloom": {
+      "file": "smile-bloom.webp",
+      "sha256": "489767ea3e6b3371c19e380646f8e37e55ca126f3ad5d32bece633b217613e96",
+      "rawSha256": "ebf9427aaf2b1aca6cbadb14d5432827d8a2fb26df6ea5210ea4be5155dc9000",
+      "cell": 160,
+      "grid": [
+        4,
+        3
+      ],
+      "sourcePoseCount": 12,
+      "scale": 0.266666667,
+      "directions": [
+        "s",
+        "se",
+        "sw"
+      ]
+    }
+  },
+  "master": {
+    "face-native.webp": "3e21b42d19d580ba39e837fc41c2de69e9f63f2cbdad27347aa3aa25fbb95a9a",
+    "turnaround-native.webp": "d16bcfd4208ebd13ac25626775148519c0762a9e272cef0890430f54d0569764"
+  },
+  "motionReferenceAtlases": {
+    "lite": "d0cb37e3119723f139579796806bdec493db8faceb5137402d197d85034e7303",
+    "compact": "841eaee01fc3723b6b0923b9b777524304508dada89baf113e37beaf251a2ada",
+    "runtime": "c1597aaa5a956c29116bb0660f144e82f5fe486c34ec3efd6ac4c0e38035d5cf",
+    "mobile": "1420285d1fdc2c837d55e552f27ee3761bd67a7b699170a65124f33770cebb5d",
+    "desktop": "99350ec6f300398bf88f4590b6a33bdbeb48d8590f5d37ad04984dbdcaeaa02b",
+    "detail": "f1ce33849c62708db04d5bfb773262e2be38d2ff90ae6884c5ac40fd9ea64a2c",
+    "runner": "21a0289ccd11e69410d3162f1883c9ec45ef5a70d34a730003d70361d45e5f39"
+  },
+  "profilePaletteColors": {
+    "runtime": 256
+  },
+  "wristwatch": "Black watch painted on anatomical left wrist in each directional key; covered wrists stay occluded.",
+  "requireDirectionalKeys": true
+}

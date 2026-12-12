@@ -5,7 +5,7 @@ const levels = ['none', 'patch', 'minor', 'major'];
 const shaPattern = /^[0-9a-f]{40}$/;
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const releaseInputs = /^(?:demian\/(?:app\/|config\/|database\/migrations\/|ops\/cpanel\/|public\/|resources\/|routes\/|sources\/|tools\/|composer\.(?:json|lock)$|package(?:-lock)?\.json$|vite\.config\.[cm]?js$)|\.github\/workflows\/deploy-demian-pages\.yml$)/;
-const retiredCharacterNotes = /\b(?:hann?aneh|tah[ei]r(?:[ -]+db)?|sorkhi|mahyar)\b|حنانه|طاهر|سرخی|مهیار/iu;
+const retiredCharacterNotes = /\b(?:tah[ei]r(?:[ -]+db)?|sorkhi|mahyar)\b|طاهر|سرخی|مهیار/iu;
 const evidence = /^demian\/(?:public\/build\/|tools\/(?:qa\/|(?:check|test|validate|audit)_))/;
 const higher = (a, b) => levels[Math.max(levels.indexOf(a), levels.indexOf(b))];
 
@@ -69,6 +69,16 @@ function category(bump, subject) {
     return 'fixes';
 }
 
+function removedCandidateNotes(git, baseline, commit) {
+    const pathspec = ':(top)demian/docs/character-standards/acceptance/';
+    const current = new Set(git('ls-tree', '-r', '--name-only', commit, '--', pathspec).split('\n'));
+    const deleted = git('log', '--first-parent', '--diff-merges=first-parent', '--diff-filter=D',
+        '--no-renames', '--format=', '--name-only', `${baseline}..${commit}`, '--', pathspec).split('\n');
+    const slugs = new Set(deleted.filter(path => !current.has(path))
+        .map(path => /\/([a-z][a-z0-9-]*)\.json$/.exec(path)?.[1]).filter(Boolean));
+    return slugs.size ? new RegExp(`\\b(?:${[...slugs].join('|')})\\b`, 'iu') : null;
+}
+
 export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(new URL('../config/public-release.json', import.meta.url))), sourceCommit) {
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const commit = sourceCommit ?? git('rev-parse', 'HEAD').trim();
@@ -79,6 +89,7 @@ export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(ne
     const history = git('rev-list', '--first-parent', commit).trim().split('\n');
     const anchor = history.indexOf(baselineCommit);
     if (anchor < 0) throw new Error('The public release baseline is missing from first-parent history. Fetch full main history.');
+    const removedNotes = removedCandidateNotes(git, baselineCommit, commit);
     const ordered = history.slice(0, anchor).reverse();
     let version = baselineVersion;
     let previous = baselineCommit;
@@ -122,6 +133,7 @@ export function resolvePublicRelease(root, baseline = JSON.parse(readFileSync(ne
         const includedPRs = new Set(boundary ? [Number(boundary.key.slice(1))] : []);
         const notes = { features: [], characterUpdates: [], fixes: [], performance: [], breakingChanges: [] };
         for (const { subject, bump: entryBump } of entries) {
+            if (removedNotes?.test(subject)) continue;
             const pr = /(?:^Merge pull request #|\(#)(\d+)/.exec(subject);
             if (pr) includedPRs.add(Number(pr[1]));
             if (!/^Merge (?:pull request|branch|remote-tracking branch)\b/.test(subject) && !retiredCharacterNotes.test(subject)) {

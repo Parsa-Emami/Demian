@@ -126,8 +126,8 @@
       "slug": "zohre",
       "is_builtin": true,
       "is_active": false,
-      "sprite_url": "assets/characters/zohre/zohre-spritesheet-v16-mobile.png",
-      "atlas_url": "assets/characters/zohre/zohre-atlas-v16-mobile.json",
+      "sprite_url": "assets/characters/zohre/practice-v16/zohre-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/zohre/practice-v16/zohre-atlas-v16-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,
@@ -143,6 +143,21 @@
       "is_active": false,
       "sprite_url": "assets/characters/kiana/kiana-spritesheet-v14-mobile.png",
       "atlas_url": "assets/characters/kiana/kiana-atlas-v14-mobile.json",
+      "settings": {
+        "scale": 1,
+        "walk_speed": 3.55,
+        "run_speed": 6.9,
+        "jump_force": 6.8
+      }
+    },
+    {
+      "id": "builtin-hannaneh",
+      "name": "HANNANEH / حنانه",
+      "slug": "hannaneh",
+      "is_builtin": true,
+      "is_active": false,
+      "sprite_url": "assets/characters/hannaneh/hannaneh-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/hannaneh/hannaneh-atlas-v16-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,
@@ -241,6 +256,21 @@
       }
     },
     {
+      "id": "builtin-rez",
+      "name": "REZ / رز",
+      "slug": "rez",
+      "is_builtin": true,
+      "is_active": false,
+      "sprite_url": "assets/characters/rez/rez-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/rez/rez-atlas-v16-mobile.json",
+      "settings": {
+        "scale": 1,
+        "walk_speed": 3.55,
+        "run_speed": 6.9,
+        "jump_force": 6.8
+      }
+    },
+    {
       "id": "builtin-mobina",
       "name": "MOBINA / مبینا",
       "slug": "mobina",
@@ -261,8 +291,8 @@
       "slug": "negar",
       "is_builtin": true,
       "is_active": false,
-      "sprite_url": "assets/characters/negar/negar-spritesheet-v14-mobile.png",
-      "atlas_url": "assets/characters/negar/negar-atlas-v14-mobile.json",
+      "sprite_url": "assets/characters/negar/negar-spritesheet-v16-mobile.webp",
+      "atlas_url": "assets/characters/negar/negar-atlas-v16-mobile.json",
       "settings": {
         "scale": 1,
         "walk_speed": 3.55,

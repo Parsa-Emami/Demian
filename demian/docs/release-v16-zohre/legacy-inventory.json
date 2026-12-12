@@ -15,5 +15,14 @@
     "playable/assets/characters/zohre/zohre-spritesheet-v14-lite.webp": "48ce3d261bbbb7e95409c13f4da63afa4082435bee7677e76a5de437f81a2ac5",
     "playable/assets/characters/zohre/zohre-spritesheet-v14-mobile.png": "90c00c4918f406f5b82baa9944f577d1a14cd9b0d52bc836efc7c5f1ed47af94",
     "playable/assets/characters/zohre/zohre-spritesheet-v14-runtime.webp": "0c7041607d07d8b8ade9f252e46639adee5b57b0d1f8b1ca81a933bade152003"
+  },
+  "practiceCompatibilityV16": {
+    "characters/zohre/manifests/character_manifest_v4-v16.json": "b53e8f1cf4488c0ece64651bc20237672b8dd4fe59e81a7dfb85a277bb26dc3b",
+    "characters/zohre/zohre-atlas-v16-lite.json": "80d769e7f5964c8cbf0db001b141f07cd8bdf47375d4ebe1b1c58c0bcdb3b6d7",
+    "characters/zohre/zohre-spritesheet-v16-lite.webp": "10dd8a68f49cb65a5d5e8bae614d8ad441954e825fe636f4595c96329b73c78d",
+    "characters/zohre/zohre-atlas-v16-runtime.json": "712edc8b9c5528a0959d23b217bc90e0bd4a968697596316727e7de22fdbf324",
+    "characters/zohre/zohre-spritesheet-v16-runtime.webp": "ccacaf4bcc62bd02bc92f30b80cc7845f81bc635a3ff8b96bff0b24216e96d7f",
+    "characters/zohre/zohre-atlas-v16-detail.json": "64941ee55e49dae1f2ec3d6b15b68a3060ab352af54380eedfdd2c1894dcf789",
+    "characters/zohre/zohre-spritesheet-v16-detail.webp": "fc3d26697aa7c36f6ae4e201157127e6a8c50170ded6b043ef1dc56d8b1920d0"
   }
 }

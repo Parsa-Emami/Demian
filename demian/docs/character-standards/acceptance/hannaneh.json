@@ -1,0 +1,56 @@
+{
+  "character": "hannaneh",
+  "status": "practice-candidate",
+  "artRevision": "16.8",
+  "contract": "playable-human-animation-v1",
+  "reference": {
+    "character": "helia",
+    "revision": "16.6-final-rc1",
+    "commit": "0beeb0a0d665c87870144b3b5eeff028cdd8d433",
+    "contract": "playable-human-animation-v1"
+  },
+  "identity": {
+    "masterFace": {
+      "path": "sources/hannaneh/face-native.webp",
+      "sha256": "a1201e76384c28b60dfcd4b98295701f2422da265be1a0dd25f06453afaf69cd"
+    },
+    "turnaround": {
+      "path": "sources/hannaneh/turnaround-native.webp",
+      "sha256": "3411514f2a8ce32dc784ea6e6e8d42ef74c4c3d653f7224eccb1c841e2feba8b"
+    },
+    "poseProvenance": {
+      "path": "sources/hannaneh/layout.json",
+      "sha256": "74ae02e61cc4c76645387550edbc6074c7b5e7fed8d74ab5c68d859d433c7e37"
+    }
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "c6913f9aa4ab3c9dfbe1a4f79054fbd6e302875c4c41a50e1a7daf49818655c8",
+      "imageSha256": "fe3c243125c39c98a422aaf955fe9be9544c710a2033fcaaa7e295a32efbd5d3"
+    },
+    "compact": {
+      "atlasSha256": "cf825aa4f84ecead75a8096fb164476ddb4e555341188fadfc2e57885fda3893",
+      "imageSha256": "37b13aac2283e4ef670f70d628321021c4549344662503a1d25fa93dab1069c9"
+    },
+    "runtime": {
+      "atlasSha256": "c0198725d7f0437403889cd133f7b1a5e70092b4eacc6080129033eddd1bcc18",
+      "imageSha256": "85e804b82a1f9b7b96334f9797959831d9ea76f4b8f8d61cca7ff7a2a675180e"
+    },
+    "mobile": {
+      "atlasSha256": "49b5e7eb3d1d0db7655cf64f32664191d1296edee686ecb8533a33b4bf0e6bd0",
+      "imageSha256": "338b26e5e9454f1b28b9a09916ef2850032db6b1ab9107a2f8aa12cb672fda05"
+    },
+    "desktop": {
+      "atlasSha256": "aed14ad015774ac7d20798a666c93f66c42f4a6cef8f3f8af670f860685a155c",
+      "imageSha256": "386daa1312fe82a21c425b8c779ff62e327467699ba493d7a55d2e1ea08bcdab"
+    },
+    "detail": {
+      "atlasSha256": "4b96cd5ee6d3d2fdbda4e4d5e3be9d737fb0663b5a38f0367d13dde3f677924a",
+      "imageSha256": "a444ca965dca5086b79d97a81f263c9264c7309d1574f45aef40367c226472bf"
+    },
+    "runner": {
+      "atlasSha256": "0d828429df89b02f1d1ecc7b6c6528c0dfce1ca52148f7c56fe33245329e4bca",
+      "imageSha256": "95464e7c8db588e0c2c16cc2754022d8a00b62d05fa36fd4796d94e3f047fa5c"
+    }
+  }
+}

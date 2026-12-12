@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "budgetMs": 3000,
+  "physicalDeviceVerified": false,
+  "liveHostVerified": false,
+  "ranked": false,
+  "network": {
+    "downMbps": 8,
+    "latencyMs": 80,
+    "cpuSlowdown": 2
+  },
+  "evidence": "Fresh Chromium contexts, uncompressed HTTP, Canvas environment draws and frame presentation; no hardware scanout claim.",
+  "baseline": [],
+  "candidate": [
+    {
+      "type": "character-switch",
+      "profile": "phone",
+      "slug": "zohre",
+      "menuMs": 1628.4,
+      "navigationAttempts": 1,
+      "durationMs": 2717.5,
+      "variant": "runtime",
+      "requests": [
+        {
+          "path": "/assets/characters/zohre/practice-v16/zohre-atlas-v16-runtime.json",
+          "bytes": 352830,
+          "ms": 708.1999999999534
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 581
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-2.webp",
+          "bytes": 7384,
+          "ms": 106.60000000009313
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
+          "bytes": 8974,
+          "ms": 113.70000000018626
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
+          "bytes": 15300,
+          "ms": 128.5
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
+          "bytes": 4048,
+          "ms": 94.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
+          "bytes": 14730,
+          "ms": 129.60000000009313
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
+          "bytes": 8478,
+          "ms": 114.60000000009313
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
+          "bytes": 8070,
+          "ms": 107.4000000001397
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
+          "bytes": 78,
+          "ms": 85.30000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
+          "bytes": 78,
+          "ms": 83.89999999990687
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
+          "bytes": 78,
+          "ms": 83.4000000001397
+        },
+        {
+          "path": "/assets/characters/zohre/practice-v16/zohre-spritesheet-v16-runtime.webp",
+          "bytes": 1552348,
+          "ms": 1565.6999999999534
+        }
+      ],
+      "passed": true
+    },
+    {
+      "type": "character-switch",
+      "profile": "desktop",
+      "slug": "zohre",
+      "menuMs": 1710.5,
+      "navigationAttempts": 1,
+      "durationMs": 2585.9000000001397,
+      "variant": "runtime",
+      "requests": [
+        {
+          "path": "/assets/characters/zohre/practice-v16/zohre-atlas-v16-runtime.json",
+          "bytes": 352830,
+          "ms": 698.8000000000466
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 575.6000000000931
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
+          "bytes": 8974,
+          "ms": 110.89999999990687
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
+          "bytes": 15300,
+          "ms": 131.19999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
+          "bytes": 4048,
+          "ms": 97.69999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
+          "bytes": 14730,
+          "ms": 123.69999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
+          "bytes": 8478,
+          "ms": 106.5
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
+          "bytes": 8070,
+          "ms": 105.69999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
+          "bytes": 78,
+          "ms": 84.9000000001397
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
+          "bytes": 78,
+          "ms": 85.10000000009313
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
+          "bytes": 78,
+          "ms": 86.20000000018626
+        },
+        {
+          "path": "/assets/characters/zohre/practice-v16/zohre-spritesheet-v16-runtime.webp",
+          "bytes": 1552348,
+          "ms": 1594.1999999999534
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": []
+}

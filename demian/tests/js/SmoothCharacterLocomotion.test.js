@@ -11,6 +11,9 @@ import CharacterVisualService from '../../resources/js/game/characters/runtime/C
 import DinoRunModel, { RUNNER_CONFIG } from '../../resources/js/game/games/dino-run/DinoRunModel.js';
 import { INPUT_CONTEXTS } from '../../resources/js/game/input/InputContexts.js';
 
+import rc1 from '../../resources/game/playable-human-animation-v1.json' with { type: 'json' };
+import heliaProfile from '../../sources/helia-v16-rebuild/v16.6.json' with { type: 'json' };
+
 const read = (slug, variant = 'runtime', version = 14) => JSON.parse(readFileSync(resolve(import.meta.dirname,
     `../../public/assets/characters/${slug}/${slug}-atlas-v${version}-${variant}.json`), 'utf8'));
 const close = (a, b, label = '') => assert.ok(Math.abs(a - b) < 1e-8, `${label}: ${a} != ${b}`);
@@ -25,7 +28,7 @@ test('travelled-distance gait has the same phase at 30, 60 and 120 Hz on every i
         close(avatar.animator.locomotionPhase, frequency * 1.9, `${slug}/${hz}`);
         close(avatar.animator.locomotionFrequency, frequency);
         const a = avatar.animator;
-        close(((a.frameIndex+a.frameProgress())/a.currentFrames().length*a.animation.cycleCount)%1,
+        close(((a.frameIndex+a.frameProgress())/a.currentFrames().length*(a.animation.cycleCount ?? 1))%1,
             (frequency * 1.9) % 1);
     }
 });
@@ -45,12 +48,24 @@ test('walk/run/sprint switches preserve fractional foot phase even in Tiam two-c
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const a = new FrameAnimator(read(slug, 'runtime', characterPackVersion(slug)));a.play('walk');
         advanceCharacterAnimation(a,{state:'walk',movementSpeed:3.4,deltaTime:.23});
-        const phase = 3.4 * .23 / a.atlas.motion.locomotionProfile.strideLengths.walk;
+        let phase = 3.4 * .23 / a.atlas.motion.locomotionProfile.strideLengths.walk;
         for (const state of ['run','sprint','walk']) {
             a.play(state,{preservePhase:true});
             advanceCharacterAnimation(a,{state,movementSpeed:6,deltaTime:0});
             close(a.locomotionPhase,phase,slug);
-            close((a.frameIndex+a.frameProgress())/a.currentFrames().length*a.animation.cycleCount,phase,slug);
+            if (a.spriteMotionTransition) {
+                assert.equal(a.atlas.meta.animationContract, rc1.id);
+                const { targetPhase } = a.spriteMotionTransition;
+                assert.ok([0, .5].includes(targetPhase));
+                for (let frame = 0; frame < 60 && a.spriteMotionTransition; frame++) {
+                    advanceCharacterAnimation(a, { state, movementSpeed: 6, travelledDistance: 0, deltaTime: 1 / 60 });
+                }
+                assert.equal(a.spriteMotionTransition, null);
+                advanceCharacterAnimation(a, { state, movementSpeed: 6, travelledDistance: 0, deltaTime: 0 });
+                phase = targetPhase;
+                close(a.locomotionPhase, phase, slug);
+            }
+            close((a.frameIndex+a.frameProgress())/a.currentFrames().length*(a.animation.cycleCount ?? 1),phase,slug);
         }
     }
 });
@@ -77,7 +92,9 @@ test('AmirReza and Uzudi share the complete movement model and denser runtime li
         assert.ok(cells('walk') >= (version >= 15 ? 8 : variant === 'runtime' ? 32 : 22),`${slug}/${variant} walk`);
         assert.ok(cells('run') >= (version >= 15 ? 8 : variant === 'runtime' ? 40 : 27),`${slug}/${variant} run`);
         assert.ok(cells('jump') >= 3,`${slug}/${variant} apex`);
-        assert.ok(data.meta.decodedBytes <= (variant==='runtime'?12:4)*1024**2);
+        const budgetMiB = data.meta.animationContract === rc1.id
+            ? heliaProfile.profileLimits[variant][1] : variant === 'runtime' ? 12 : 4;
+        assert.ok(data.meta.decodedBytes <= budgetMiB * 1024**2, `${slug}/${variant} memory`);
     }
 });
 

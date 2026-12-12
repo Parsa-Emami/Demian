@@ -1,0 +1,14 @@
+{
+  "character_key": "hannaneh",
+  "art_revision": "16.8",
+  "identity": [
+    "espresso wavy bob with cream face-framing strands",
+    "charcoal ribbed turtleneck",
+    "charcoal jeans",
+    "black lace-up platform boots"
+  ],
+  "reference_sha256": "aea84446d9519426ed75b2112c9fdbd15eff93c62c622e406e56d4670ba543a6",
+  "master_face_sha256": "a1201e76384c28b60dfcd4b98295701f2422da265be1a0dd25f06453afaf69cd",
+  "turnaround_sha256": "3411514f2a8ce32dc784ea6e6e8d42ef74c4c3d653f7224eccb1c841e2feba8b",
+  "provenance": "sources/hannaneh/layout.json"
+}

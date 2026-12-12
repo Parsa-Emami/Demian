@@ -42,7 +42,6 @@ export const CHARACTER_PACK_VERSION_OVERRIDES = Object.freeze({
     iman: 14,
     parsa: 9,
     setayesh: 14,
-    negar: 14,
     tiam: 14,
 });
 
@@ -59,10 +58,10 @@ export function pishiAssetPath(name, daryaPreview = isDaryaArtPreview()) {
     return 'assets/companions/' + (daryaPreview ? 'pishi-v16' : 'pishi') + '/' + name;
 }
 
-export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview()) {
+export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     if (normalizedSlug === 'darya' && daryaPreview === true) return 16;
-    return characterManifestEntry(normalizedSlug)?.packVersion
+    return characterManifestEntry(normalizedSlug, practiceRoster)?.packVersion
         ?? CHARACTER_PACK_VERSION_OVERRIDES[normalizedSlug] ?? CHARACTER_PACK_VERSION;
 }
 
@@ -118,15 +117,22 @@ export function normalizeSpriteVariant(variant = 'mobile') {
     return CHARACTER_SPRITE_VARIANTS.includes(variant) ? variant : 'mobile';
 }
 
-export function characterAssetRelativePath(slug, variant = 'mobile', type = 'sprite') {
+export function characterAssetDirectory(slug, practiceRoster) {
+    const pack = characterManifestEntry(slug, practiceRoster)?.packDirectory;
+    return `assets/characters/${slug}/${pack ? pack + '/' : ''}`;
+}
+
+export function characterAssetRelativePath(slug, variant = 'mobile', type = 'sprite',
+    daryaPreview = isDaryaArtPreview(), practiceRoster) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     const normalizedVariant = normalizeSpriteVariant(variant);
-    const packVersion = characterPackVersion(normalizedSlug);
+    const packVersion = characterPackVersion(normalizedSlug, daryaPreview, practiceRoster);
+    const format = characterManifestEntry(normalizedSlug, practiceRoster)?.spriteFormat ?? 'png';
     const filename = type === 'atlas'
         ? `${normalizedSlug}-atlas-v${packVersion}-${normalizedVariant}.json`
-        : `${normalizedSlug}-spritesheet-v${packVersion}-${normalizedVariant}.png`;
+        : `${normalizedSlug}-spritesheet-v${packVersion}-${normalizedVariant}.${format}`;
 
-    return `assets/characters/${normalizedSlug}/${filename}`;
+    return characterAssetDirectory(normalizedSlug, practiceRoster) + filename;
 }
 
 export function resolveCharacterAssetUrl(relativePath, baseUrl = globalThis.document?.baseURI) {
@@ -157,16 +163,18 @@ export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
     'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
 ]);
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview()) {
-    const contracted = characterManifestEntry(slug)?.animationContract === playableHumanAnimation.id;
+export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
+    const contracted = characterManifestEntry(slug, practiceRoster)?.animationContract === playableHumanAnimation.id;
     if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
-    const directory = `assets/characters/${slug}/dino-run-v${characterPackVersion(slug, daryaPreview)}`;
+    const directory = characterAssetDirectory(slug, practiceRoster)
+        + `dino-run-v${characterPackVersion(slug, daryaPreview, practiceRoster)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 
 export function builtinCharacterPreviewUrl(slug, baseUrl = globalThis.document?.baseURI) {
     const revision = slug === 'darya' && isDaryaArtPreview() ? `?art_rev=${DARYA_ART_REVISION}` : '';
-    return resolveCharacterAssetUrl(`assets/characters/${slug}/${slug}-preview-v${characterPackVersion(slug)}.png${revision}`, baseUrl);
+    return resolveCharacterAssetUrl(characterAssetDirectory(slug)
+        + `${slug}-preview-v${characterPackVersion(slug)}.png${revision}`, baseUrl);
 }
 
 /** Match a newly packed atlas to its exact image even when the PNG URL is cached. */

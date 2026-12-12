@@ -128,6 +128,8 @@ class CharacterAssetService
                     ];
                 }
 
+                $entry = $this->identity->characterEntry($slug);
+                $format = ($entry['sprite_format'] ?? null) === 'webp' ? 'webp' : 'png';
                 return [
                     'id' => $character->id,
                     'name' => $slug,
@@ -137,7 +139,7 @@ class CharacterAssetService
                         "assets/characters/{$slug}/{$slug}-atlas-v{$packVersion}-{$deviceType}.json"
                     ),
                     'image' => asset(
-                        "assets/characters/{$slug}/{$slug}-spritesheet-v{$packVersion}-{$deviceType}.png"
+                        "assets/characters/{$slug}/{$slug}-spritesheet-v{$packVersion}-{$deviceType}.{$format}"
                     ),
                     'production_status' => $this->getProductionStatus($character),
                     'is_production_ready' => $this->isProductionReady($character),

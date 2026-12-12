@@ -1,0 +1,10 @@
+{
+  "slug": "negar",
+  "displayName": "NEGAR / نگار",
+  "packVersion": 16,
+  "artRevision": "16.0",
+  "spriteFormat": "webp",
+  "minimumGameplayVariant": "runtime",
+  "family": "female-base-v1",
+  "accessories": []
+}

@@ -264,6 +264,270 @@
           }
         ]
       }
+    },
+    {
+      "id": "DEP-003",
+      "phase": "DEA-57",
+      "adr": "ADR-056",
+      "reason": "Resolve the two Carbon security advisories reported by release acceptance with Carbon 3.15.2 and the required Symfony time polyfill.",
+      "files": {
+        "composer.json": "6c6a8c02168c29bf555336e8d0499bbd418138d0",
+        "composer.lock": "9dd3d170b29f2c573f1713dd91b806af15ae2868",
+        "package.json": "20b6bf66ecbc271dcf87345502a89534cdce78ca",
+        "package-lock.json": "5b6d22216a3a2549ec2518451e2bc7d71e10ce15"
+      },
+      "composer": {
+        "runtime": 84,
+        "development": 33,
+        "platform": {
+          "php": "^8.3"
+        },
+        "platformOverrides": {
+          "php": "8.3.0"
+        },
+        "direct": [
+          {
+            "name": "laravel/framework",
+            "constraint": "^13.8",
+            "version": "v13.44.1",
+            "scope": "runtime"
+          },
+          {
+            "name": "laravel/tinker",
+            "constraint": "^3.0",
+            "version": "v3.0.2",
+            "scope": "runtime"
+          },
+          {
+            "name": "minishlink/web-push",
+            "constraint": "^10.0",
+            "version": "v10.1.0",
+            "scope": "runtime"
+          },
+          {
+            "name": "fakerphp/faker",
+            "constraint": "^1.23",
+            "version": "v1.24.1",
+            "scope": "development"
+          },
+          {
+            "name": "laravel/pail",
+            "constraint": "^1.2.5",
+            "version": "v1.2.7",
+            "scope": "development"
+          },
+          {
+            "name": "laravel/pao",
+            "constraint": "^1.0.6",
+            "version": "v1.1.2",
+            "scope": "development"
+          },
+          {
+            "name": "laravel/pint",
+            "constraint": "^1.27",
+            "version": "v1.29.3",
+            "scope": "development"
+          },
+          {
+            "name": "mockery/mockery",
+            "constraint": "^1.6",
+            "version": "1.6.12",
+            "scope": "development"
+          },
+          {
+            "name": "nunomaduro/collision",
+            "constraint": "^8.6",
+            "version": "v8.9.5",
+            "scope": "development"
+          },
+          {
+            "name": "phpunit/phpunit",
+            "constraint": "^12.5.12",
+            "version": "12.5.31",
+            "scope": "development"
+          }
+        ]
+      },
+      "npm": {
+        "lockfileVersion": 3,
+        "entries": 117,
+        "direct": [
+          {
+            "name": "three",
+            "constraint": "^0.185.1",
+            "version": "0.185.1",
+            "scope": "runtime"
+          },
+          {
+            "name": "@tailwindcss/vite",
+            "constraint": "^4.0.0",
+            "version": "4.3.3",
+            "scope": "development"
+          },
+          {
+            "name": "concurrently",
+            "constraint": "^9.0.1",
+            "version": "9.2.5",
+            "scope": "development"
+          },
+          {
+            "name": "laravel-vite-plugin",
+            "constraint": "^3.1",
+            "version": "3.1.3",
+            "scope": "development"
+          },
+          {
+            "name": "playwright",
+            "constraint": "1.62.1",
+            "version": "1.62.1",
+            "scope": "development"
+          },
+          {
+            "name": "tailwindcss",
+            "constraint": "^4.0.0",
+            "version": "4.3.3",
+            "scope": "development"
+          },
+          {
+            "name": "vite",
+            "constraint": "^8.0.0",
+            "version": "8.4.2",
+            "scope": "development"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DEP-004",
+      "phase": "DEA-57",
+      "adr": "ADR-057",
+      "reason": "Resolve the Laravel and Guzzle advisories that blocked Practice deployment.",
+      "files": {
+        "composer.json": "6c6a8c02168c29bf555336e8d0499bbd418138d0",
+        "composer.lock": "25e37d7d6c2f0ccda04cdbad99b4560b08f2b40d",
+        "package.json": "20b6bf66ecbc271dcf87345502a89534cdce78ca",
+        "package-lock.json": "5b6d22216a3a2549ec2518451e2bc7d71e10ce15"
+      },
+      "composer": {
+        "runtime": 84,
+        "development": 33,
+        "platform": {
+          "php": "^8.3"
+        },
+        "platformOverrides": {
+          "php": "8.3.0"
+        },
+        "direct": [
+          {
+            "name": "laravel/framework",
+            "constraint": "^13.8",
+            "version": "v13.46.0",
+            "scope": "runtime"
+          },
+          {
+            "name": "laravel/tinker",
+            "constraint": "^3.0",
+            "version": "v3.0.2",
+            "scope": "runtime"
+          },
+          {
+            "name": "minishlink/web-push",
+            "constraint": "^10.0",
+            "version": "v10.1.0",
+            "scope": "runtime"
+          },
+          {
+            "name": "fakerphp/faker",
+            "constraint": "^1.23",
+            "version": "v1.24.1",
+            "scope": "development"
+          },
+          {
+            "name": "laravel/pail",
+            "constraint": "^1.2.5",
+            "version": "v1.2.7",
+            "scope": "development"
+          },
+          {
+            "name": "laravel/pao",
+            "constraint": "^1.0.6",
+            "version": "v1.1.2",
+            "scope": "development"
+          },
+          {
+            "name": "laravel/pint",
+            "constraint": "^1.27",
+            "version": "v1.29.3",
+            "scope": "development"
+          },
+          {
+            "name": "mockery/mockery",
+            "constraint": "^1.6",
+            "version": "1.6.12",
+            "scope": "development"
+          },
+          {
+            "name": "nunomaduro/collision",
+            "constraint": "^8.6",
+            "version": "v8.9.5",
+            "scope": "development"
+          },
+          {
+            "name": "phpunit/phpunit",
+            "constraint": "^12.5.12",
+            "version": "12.5.31",
+            "scope": "development"
+          }
+        ]
+      },
+      "npm": {
+        "lockfileVersion": 3,
+        "entries": 117,
+        "direct": [
+          {
+            "name": "three",
+            "constraint": "^0.185.1",
+            "version": "0.185.1",
+            "scope": "runtime"
+          },
+          {
+            "name": "@tailwindcss/vite",
+            "constraint": "^4.0.0",
+            "version": "4.3.3",
+            "scope": "development"
+          },
+          {
+            "name": "concurrently",
+            "constraint": "^9.0.1",
+            "version": "9.2.5",
+            "scope": "development"
+          },
+          {
+            "name": "laravel-vite-plugin",
+            "constraint": "^3.1",
+            "version": "3.1.3",
+            "scope": "development"
+          },
+          {
+            "name": "playwright",
+            "constraint": "1.62.1",
+            "version": "1.62.1",
+            "scope": "development"
+          },
+          {
+            "name": "tailwindcss",
+            "constraint": "^4.0.0",
+            "version": "4.3.3",
+            "scope": "development"
+          },
+          {
+            "name": "vite",
+            "constraint": "^8.0.0",
+            "version": "8.4.2",
+            "scope": "development"
+          }
+        ]
+      }
     }
   ]
 }

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from statistics import median
 from PIL import Image
+from audit_playable_human_animation import CONTRACT, atlas_path, audit_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'public/assets/characters'
@@ -55,6 +56,7 @@ def audit(output):
     report = {'schema':2,'version':STANDARD['version'],'status':'pending',
               'art_review':'pending','source_redraw_verified':False,'characters':[]}
     roster = read(ASSETS/'character-manifest-v4.json')['characters']
+    contract = read(CONTRACT)
     assert {c['slug'] for c in roster} == set(VISUAL['characters'])
     shipped = {c['slug']: c['pack_version'] for c in roster}
     for family in VISUAL['families'].values():
@@ -62,12 +64,23 @@ def audit(output):
     for character in roster:
         slug, version = character['slug'], character['pack_version']
         definition = VISUAL['characters'][slug]
-        pack = STANDARD['packs'][str(version)]
-        logical_frames = pack.get('logicalFramesByCharacter', {}).get(slug, pack['logicalFrames'])
         directory = ASSETS/slug
-        base = read(directory/f'{slug}-atlas-v{version}-mobile.json')
         row = {'slug':slug,'pack_version':version,'reference':VISUAL['families'][definition['family']]['reference'],
                'variants':[]}
+        if character.get('animation_contract') == contract['id']:
+            seal = read(ROOT / 'docs/character-standards/acceptance' / f'{slug}.json')
+            for variant in contract['geometry']['profileCells']:
+                path = atlas_path(directory, slug, version, variant)
+                result = audit_atlas(path, contract, slug, character['art_revision'], variant, seal['profiles'][variant])
+                assert result['status'] == 'PASS', (slug, variant, result['issues'])
+                row['variants'].append({'variant': variant, 'logical_frames': len(read(path)['frames']), **result})
+            row['reference'] = seal['reference']['character']
+            report['characters'].append(row)
+            print(slug, f"{len(row['variants'])} sealed RC1 profiles audited", flush=True)
+            continue
+        pack = STANDARD['packs'][str(version)]
+        logical_frames = pack.get('logicalFramesByCharacter', {}).get(slug, pack['logicalFrames'])
+        base = read(directory/f'{slug}-atlas-v{version}-mobile.json')
         for variant in STANDARD['variants']:
             atlas = read(directory/f'{slug}-atlas-v{version}-{variant}.json')
             assert atlas['animations'] == base['animations'], f'{slug}/{variant}: animation variants diverge'

@@ -39,6 +39,8 @@ export default class TouchStick {
 
     press(event) {
         if (event.button !== 0 || this.gesture || !this.router.context?.analog || this.router.touchBlocked()) return;
+        if (this.router.activeTouchStick && this.router.activeTouchStick() !== this
+            && this.router.contextTouchSticks?.size) return;
         const controls = this.router.touchControls;
         const floating = controls.touchStickMode === 'floating';
         if (!floating && !this.base.contains(event.target)) return;

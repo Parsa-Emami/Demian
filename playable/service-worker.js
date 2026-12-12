@@ -3,15 +3,17 @@
  * requests. Only same-release *complete* core + game packs serve offline.
  * Do not skipWaiting during gameplay; the menu explicitly accepts updates.
  */
-const RELEASE_ID = 'b24886bf62f0d65a';
-const PREFIX = 'demian-offline-v1-';
+const RELEASE_ID = '53c4c6dda15c1053';
+const PACK_DIGEST = '24a52ff9a3453a433a39ff7c7ced3a987daa323fa80d2ced864a8faf766cbabd';
+const scope = new URL(self.registration.scope);
+const installation = encodeURIComponent(scope.href) + '|';
+const PREFIX = 'demian-offline-v2-' + installation;
 const CACHE_NAME = PREFIX + RELEASE_ID;
-const CORE_PREFIX = 'demian-core-v1-';
-const GAME_PREFIX = 'demian-game-v1-';
+const CORE_PREFIX = 'demian-core-v2-' + installation;
+const GAME_PREFIX = 'demian-game-v2-' + installation;
 const MAX_INTEGRITY_BYTES = 2 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 30000;
 const CORE_CACHE = CORE_PREFIX + RELEASE_ID;
-const scope = new URL(self.registration.scope);
 const offlineURL = new URL('offline.html', scope).href;
 const manifestURL = new URL('offline-packs.json', scope).href;
 const indexURL = new URL('index.html', scope).href;
@@ -27,6 +29,20 @@ const notificationTargets = new Set(['home', 'leaderboard', 'rewards']);
 const marker = key => new URL('__offline_ready/' + key, scope).href;
 const gameCache = id => GAME_PREFIX + RELEASE_ID + '-' + id;
 let busy = false;
+const cacheLockName = 'demian-cache-mutation:' + installation;
+// Serialize cache mutation across worker generations when supported. Read-only
+// navigation remains available without Web Locks; pack mutation fails closed.
+const withCacheMutation = (fn, required = false) => {
+    const locks = self.navigator?.locks;
+    if (locks?.request) return locks.request(cacheLockName, { mode: 'exclusive' }, fn);
+    if (required) throw new Error('Offline pack mutation requires a supported browser.');
+    return fn();
+};
+async function readExistingCache(cacheName, request, options = {}) {
+    // Guard named CacheStorage.match against absent/retired cache names.
+    if (!await caches.has(cacheName)) return undefined;
+    return caches.match(request, { ...options, cacheName });
+}
 
 self.addEventListener('push', event => {
     let payload;
@@ -70,7 +86,7 @@ self.addEventListener('notificationclick', event => {
 
 async function isReady(cacheName, key) {
     if (!(await caches.has(cacheName))) return false;
-    return Boolean(await (await caches.open(cacheName)).match(marker(key)));
+    return Boolean(await readExistingCache(cacheName, marker(key)));
 }
 async function installedGames(manifest) {
     const coreReady = await isReady(CORE_CACHE, 'core');
@@ -80,15 +96,24 @@ async function installedGames(manifest) {
     }
     return { release: RELEASE_ID, coreReady, games };
 }
-async function readManifest() {
-    const cache = await caches.open(CACHE_NAME);
-    let response = await cache.match(manifestURL);
+async function readManifest({ installing = false } = {}) {
+    // Every installation validates a fresh manifest against its own script digest.
+    // A cached prior release must never authorize a stale worker installation.
+    let response = installing ? undefined : await readExistingCache(CACHE_NAME, manifestURL);
     if (!response) {
         response = await fetch(manifestURL, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!response.ok) throw new Error('Offline pack manifest is unavailable.');
-        await cache.put(manifestURL, response.clone());
+        await validatePackManifest(response.clone());
+        if (installing) await (await caches.open(CACHE_NAME)).put(manifestURL, response.clone());
     }
-    const manifest = await response.json();
+    return validatePackManifest(response);
+}
+async function validatePackManifest(response) {
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength > MAX_INTEGRITY_BYTES) throw new Error('Offline pack manifest too large.');
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (digest !== PACK_DIGEST) throw new Error('Offline pack manifest checksum mismatch.');
+    const manifest = JSON.parse(new TextDecoder().decode(bytes));
     if (manifest.schema !== 1 || manifest.release !== RELEASE_ID || !Array.isArray(manifest.games)
         || !Array.isArray(manifest.core) || manifest.coreBytes > manifest.maxPackBytes
         || manifest.maxPackBytes > 96 * 1024 * 1024) {
@@ -187,6 +212,7 @@ async function downloadGame(id, notify) {
     if (busy) throw new Error('Another offline download is running.');
     busy = true;
     try {
+        if (!await caches.has(CACHE_NAME)) throw new Error('Retired offline release.');
         const manifest = await readManifest();
         const game = manifest.games.find(row => row.id === id);
         if (!game || !Array.isArray(game.files) || game.totalBytes > manifest.maxPackBytes) {
@@ -200,6 +226,7 @@ async function downloadGame(id, notify) {
 }
 async function removeGame(id) {
     if (busy) throw new Error('Wait for the active download to finish.');
+    if (!await caches.has(CACHE_NAME)) throw new Error('Retired offline release.');
     const manifest = await readManifest();
     if (!manifest.games.some(game => game.id === id)) throw new Error('Unknown offline game.');
     await caches.delete(gameCache(id));
@@ -212,27 +239,42 @@ async function removeGame(id) {
 }
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE_NAME).then(cache =>
-        cache.addAll([offlineURL, manifestURL, ...iconURLs, ...legalURLs].map(url => new Request(url, { cache: 'no-store', credentials: 'omit' })))));
+    event.waitUntil(withCacheMutation(async () => {
+        try {
+            await readManifest({ installing: true });
+            const cache = await caches.open(CACHE_NAME);
+            await cache.addAll([offlineURL, ...iconURLs, ...legalURLs].map(url => new Request(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' })));
+        } catch (error) { await caches.delete(CACHE_NAME); throw error; }
+    }));
     // A waiting worker never activates in the middle of a game.
 });
 self.addEventListener('activate', event => {
-    event.waitUntil((async () => {
+    event.waitUntil(withCacheMutation(async () => {
         const keys = await caches.keys();
         await Promise.all(keys.filter(key => (
             key.startsWith(PREFIX) || key.startsWith(CORE_PREFIX) || key.startsWith(GAME_PREFIX)
         ) && key !== CACHE_NAME && key !== CORE_CACHE &&
             !key.startsWith(GAME_PREFIX + RELEASE_ID + '-')).map(key => caches.delete(key)));
         await self.clients.claim();
-    })());
+    }));
 });
 self.addEventListener('message', event => {
     if (!event.source?.url) return;
     const caller = new URL(event.source.url);
-    if (caller.origin !== scope.origin || !caller.pathname.startsWith(scope.pathname)) return;
+    if (caller.origin !== scope.origin || caller.search || ![scope.pathname, new URL(indexURL).pathname].includes(caller.pathname)) return;
     const type = event.data?.type;
     if (type === 'DEMIAN_ACTIVATE_UPDATE') {
-        event.waitUntil(self.skipWaiting());
+        // A caller may bind an activation acknowledgement to this exact
+        // waiting worker. Older clients without a port remain supported.
+        const port = event.ports?.[0];
+        event.waitUntil((async () => {
+            if (event.data.release && event.data.release !== RELEASE_ID) {
+                port?.postMessage({ type: 'ERROR', release: RELEASE_ID });
+                return;
+            }
+            await self.skipWaiting();
+            port?.postMessage({ type: 'ACTIVATION_REQUESTED', release: RELEASE_ID });
+        })());
         return;
     }
     if (!['DEMIAN_PACK_STATUS', 'DEMIAN_PACK_DOWNLOAD', 'DEMIAN_PACK_REMOVE'].includes(type)) return;
@@ -242,9 +284,9 @@ self.addEventListener('message', event => {
     event.waitUntil((async () => {
         try {
             let result;
-            if (type === 'DEMIAN_PACK_DOWNLOAD') result = await downloadGame(event.data.id, notify);
-            else if (type === 'DEMIAN_PACK_REMOVE') result = await removeGame(event.data.id);
-            else result = await installedGames(await readManifest());
+            if (type === 'DEMIAN_PACK_DOWNLOAD') result = await withCacheMutation(() => downloadGame(event.data.id, notify), true);
+            else if (type === 'DEMIAN_PACK_REMOVE') result = await withCacheMutation(() => removeGame(event.data.id), true);
+            else result = await withCacheMutation(async () => installedGames(await readManifest()));
             notify({ type: 'DONE', ...result });
         } catch (error) {
             notify({ type: 'ERROR', message: String(error?.message ?? 'Offline pack failed.') });
@@ -259,13 +301,13 @@ async function fromOfflineCaches(url) {
     const resourcePath = url.pathname.slice(scope.pathname.length);
     const coreAllowed = manifest.core.some(row => row.path === resourcePath);
     if (coreAllowed) {
-        const result = await (await caches.open(CORE_CACHE)).match(url.href, { ignoreSearch: true });
+        const result = await readExistingCache(CORE_CACHE, url.href, { ignoreSearch: true });
         if (result) return result;
     }
     for (const game of manifest.games) {
         if (!game.files.some(row => row.path === resourcePath)) continue;
         if (!await isReady(gameCache(game.id), game.id)) continue;
-        const result = await (await caches.open(gameCache(game.id))).match(url.href, { ignoreSearch: true });
+        const result = await readExistingCache(gameCache(game.id), url.href, { ignoreSearch: true });
         if (result) return result;
     }
     return null;
@@ -278,37 +320,47 @@ self.addEventListener('fetch', event => {
     // Browsers often use credentials:'include' even for ordinary <img> and
     // font requests. Public, allowlisted static assets may be served offline,
     // but private JSON/fetch GETs and all authenticated/API calls are bypassed.
+    // Native tenant pages and modules are network-only, even for navigation.
+    // Never substitute the legacy offline shell for a private tenant surface.
+    if (/(^|\/)_(?:dea-native|dea-closure02(?:b)?)(\/|$)/.test(url.pathname)) return;
     const publicStatic = ['image', 'font', 'style', 'script'].includes(request.destination);
     if (/(^|\/)api(\/|$)/.test(url.pathname) ||
         request.headers.has('Authorization') ||
         (request.mode !== 'navigate' && request.credentials === 'include' && !publicStatic)) return;
     if (request.mode === 'navigate') {
+        if (url.search || ![scope.pathname, new URL('index.html', scope).pathname,
+            ...legalURLs.map(value => new URL(value).pathname),
+            ...legalURLs.map(value => new URL('./', value).pathname)].includes(url.pathname)) return;
         event.respondWith((async () => {
             try {
                 const network = await fetch(new Request(request, { cache: 'no-store' }));
                 return network;
             } catch {
-                const cache = await caches.open(CACHE_NAME);
+                return withCacheMutation(async () => {
                 const legalPath = url.pathname.slice(scope.pathname.length);
                 const legalIndex = ['privacy/', 'terms/', 'competition-rules/'].includes(legalPath)
                     ? new URL(legalPath + 'index.html', scope).href : null;
-                return (legalIndex ? await cache.match(legalIndex) : null) ||
-                    await cache.match(request, { ignoreSearch: true }) ||
-                    await fromOfflineCaches(new URL(indexURL)) ||
-                    await (await caches.open(CACHE_NAME)).match(offlineURL) || Response.error();
+                return (legalIndex ? await readExistingCache(CACHE_NAME, legalIndex) : null) ||
+                    await readExistingCache(CACHE_NAME, request) ||
+                    ([scope.pathname, new URL(indexURL).pathname].includes(url.pathname)
+                        ? await fromOfflineCaches(new URL(indexURL)) : null) ||
+                    await readExistingCache(CACHE_NAME, offlineURL) || Response.error();
+                });
             }
         })());
         return;
     }
     if (iconURLs.includes(url.href)) {
         event.respondWith((async () => {
-            const cache = await caches.open(CACHE_NAME);
-            return await cache.match(request) || fetch(request);
+            // Serialize the has/match pair with activation; network fallback
+            // happens after the lock is released, never while holding it.
+            const cached = await withCacheMutation(() => readExistingCache(CACHE_NAME, request));
+            return cached || fetch(request);
         })());
         return;
     }
     event.respondWith((async () => {
         try { return await fetch(request); }
-        catch { return await fromOfflineCaches(url) || Response.error(); }
+        catch { return await withCacheMutation(() => fromOfflineCaches(url)) || Response.error(); }
     })());
 });

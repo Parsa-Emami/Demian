@@ -1,5 +1,6 @@
 import { MOTION_CHARACTERS } from '../motion/MasterMotionLibrary.js';
 import playableHumanAnimation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
+import { practiceCharactersFor } from './PracticeCharacterRoster.js';
 /**
  * Character Core V4 — manifest-driven roster registry.
  *
@@ -41,6 +42,9 @@ const EMBEDDED_ROSTER_SNAPSHOT = Object.freeze({
         productionStatus: 'gold_standard_production', isDefaultActive: entry.defaultActive,
         packVersion: entry.packVersion, motionFamily: entry.family,
         ...(entry.assetManifest ? { assetManifest: entry.assetManifest } : {}),
+        ...(entry.spriteFormat ? { spriteFormat: entry.spriteFormat } : {}),
+        ...(entry.minimumGameplayVariant ? { minimumGameplayVariant: entry.minimumGameplayVariant } : {}),
+        ...(entry.selectionPortrait ? { selectionPortrait: entry.selectionPortrait } : {}),
         ...(entry.animationContract ? { animationContract: entry.animationContract, artRevision: entry.artRevision } : {}),
         locomotionStyle: entry.accessories.some(item => item.kind === 'wings') ? 'wing-assisted' : 'ground-runner',
     }))),
@@ -71,14 +75,22 @@ const PRODUCTION_ROSTER = Object.freeze([
     ...LEGACY_CHARACTER_SLUGS,
 ]);
 
-export function characterRosterSlugs() {
-    return PRODUCTION_ROSTER;
+export function characterRosterSlugs(practiceRoster) {
+    const candidates = practiceCharactersFor(practiceRoster);
+    if (!candidates.length) return PRODUCTION_ROSTER;
+    const roster = [...PRODUCTION_ROSTER];
+    for (const { slug, after } of candidates) {
+        if (!after && roster.includes(slug)) continue;
+        const position = roster.indexOf(after);
+        if (position < 0 || roster.includes(slug)) throw new Error(`Invalid Practice roster position: ${slug}`);
+        roster.splice(position + 1, 0, slug);
+    }
+    return Object.freeze(roster);
 }
 
-export const ALL_MANIFEST_SLUGS = PRODUCTION_ROSTER;
-
+export const ALL_MANIFEST_SLUGS = characterRosterSlugs();
 export const BUILTIN_CHARACTER_LABELS = Object.freeze(Object.fromEntries(
-    EMBEDDED_ROSTER_SNAPSHOT.characters.map(entry => [entry.slug, entry.displayName])
+    ALL_MANIFEST_SLUGS.map(slug => [slug, characterManifestEntry(slug).displayName])
 ));
 
 /** The slug that should be treated as the default/active character absent any other signal. */
@@ -86,8 +98,10 @@ export const DEFAULT_ACTIVE_SLUG = EMBEDDED_ROSTER_SNAPSHOT.characters.find((c) 
     ?? PRODUCTION_CHARACTER_SLUGS[0]
     ?? 'darya';
 
-export function characterManifestEntry(slug) {
+export function characterManifestEntry(slug, practiceRoster) {
     const normalized = String(slug ?? '').trim().toLowerCase();
+    const candidate = practiceCharactersFor(practiceRoster).find(character => character.slug === normalized);
+    if (candidate) return candidate;
     const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
     if (normalized === 'helia' && isHeliaFinalPreview()) {
         return { ...entry, animationContract: playableHumanAnimation.id, artRevision: HELIA_FINAL_PREVIEW };
@@ -125,9 +139,10 @@ export async function loadRosterManifest(baseUrl = globalThis.document?.baseURI)
         if (!response.ok) throw new Error(`Character manifest request failed (${response.status}).`);
         const json = await response.json();
         if (!Array.isArray(json?.characters)) throw new Error('Character manifest is missing "characters".');
-        return { ...json, characters: json.characters.filter(entry => PRODUCTION_ROSTER.includes(entry?.slug)) };
+        return { ...json, characters: json.characters.filter(entry => ALL_MANIFEST_SLUGS.includes(entry?.slug)) };
     } catch {
-        return EMBEDDED_ROSTER_SNAPSHOT;
+        if (!practiceCharactersFor().length) return EMBEDDED_ROSTER_SNAPSHOT;
+        return { ...EMBEDDED_ROSTER_SNAPSHOT, characters: ALL_MANIFEST_SLUGS.map(slug => characterManifestEntry(slug)) };
     } finally {
         globalThis.clearTimeout(timeout);
     }

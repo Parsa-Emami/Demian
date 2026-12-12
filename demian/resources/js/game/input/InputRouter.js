@@ -59,6 +59,7 @@ export default class InputRouter {
         const stickZone = touchRoot?.querySelector('[data-touch-stick-zone]');
         this.touchStick = stickZone ? new TouchStick(stickZone, this) : null;
         this.analog = this.touchStick?.value ?? { x: 0, z: 0, magnitude: 0 };
+        this.contextTouchSticks = new Map();
         this.device = window.matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'keyboard';
         document.documentElement.dataset.inputDevice = this.device;
         this.applyTouchControls(DEFAULT_TOUCH_CONTROLS);
@@ -111,6 +112,29 @@ export default class InputRouter {
 
         this.contexts.set(name, definition);
         return this;
+    }
+
+    mountContextStick(context, zone) {
+        if (!this.contexts.get(context)?.analog || !zone) {
+            throw new TypeError('An analog control surface is required for the context.');
+        }
+        this.clearTouch();
+        const stick = new TouchStick(zone, this);
+        const stack = this.contextTouchSticks.get(context) ?? [];
+        stack.push(stick);
+        this.contextTouchSticks.set(context, stack);
+        return () => {
+            const index = stack.indexOf(stick);
+            if (index < 0) return;
+            this.clearTouch();
+            stack.splice(index, 1);
+            if (!stack.length) this.contextTouchSticks.delete(context);
+            stick.dispose();
+        };
+    }
+
+    activeTouchStick() {
+        return this.contextTouchSticks?.get(this.contextName)?.at(-1) ?? this.touchStick;
     }
 
     setContext(name) {
@@ -329,6 +353,7 @@ export default class InputRouter {
         this.virtualHeld.clear();
         this.virtualPressed.clear();
         this.touchStick?.reset();
+        for (const stack of this.contextTouchSticks?.values() ?? []) for (const stick of stack) stick.reset();
     }
 
     isHeld(keys) {
@@ -376,9 +401,11 @@ export default class InputRouter {
             snapshot[name] = this.gamepad.action(name, definition.mode, consumePresses) || keyboard;
         });
 
-        const usingTouchStick = this.analog.magnitude > .01;
-        const analog = usingTouchStick ? this.analog : this.gamepad.stick;
-        if (context.analog && analog.magnitude > 0.01) {
+        const scopedStick = this.contextTouchSticks?.get(this.contextName)?.at(-1);
+        const touch = scopedStick?.value ?? this.analog;
+        const usingTouchStick = touch.magnitude > .01 || Boolean(scopedStick?.gesture);
+        const analog = usingTouchStick ? touch : this.gamepad.stick;
+        if (context.analog && (analog.magnitude > 0.01 || scopedStick?.gesture)) {
             snapshot[context.analog.xAxis] = analog.x;
             if (context.analog.zAxis) snapshot[context.analog.zAxis] = analog.z;
 
@@ -464,7 +491,9 @@ export default class InputRouter {
 
         this.orientation?.removeEventListener?.('change', this.clearTouch);
         this.touchRoot?.removeEventListener('sidebar:changed', this.clearTouch);
-        this.touchStick?.dispose();
         this.onBlur();
+        this.touchStick?.dispose();
+        for (const stack of this.contextTouchSticks?.values() ?? []) for (const stick of stack) stick.dispose();
+        this.contextTouchSticks?.clear();
     }
 }

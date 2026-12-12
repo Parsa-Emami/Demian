@@ -30,7 +30,9 @@ function safeStorage() {
 function readStoredSlug(storage) {
     try {
         const value = storage?.getItem?.(STORAGE_KEY);
-        return BUILTIN_CHARACTER_SLUGS.includes(value) ? value : null;
+        if (BUILTIN_CHARACTER_SLUGS.includes(value)) return value;
+        if (value != null) storage?.removeItem?.(STORAGE_KEY);
+        return null;
     } catch {
         return null;
     }
@@ -106,6 +108,8 @@ export default class CharacterVisualService {
 
     runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
+        const minimum = characterManifestEntry(slug)?.minimumGameplayVariant;
+        if (minimum && (!player || variants.active === 'lite')) return minimum;
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
         if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW].includes(preview)) {
             return 'runtime';
@@ -118,6 +122,8 @@ export default class CharacterVisualService {
         { background = false, speculative = false, sideView = false } = {}) {
         if (this.disposed) throw new Error('Sprite service disposed');
         const normalizedSlug = BUILTIN_CHARACTER_SLUGS.includes(slug) ? slug : this.activeSlug;
+        const registration = characterManifestEntry(normalizedSlug);
+        const minimum = registration?.minimumGameplayVariant;
         // A downloaded offline pack deliberately contains the small lite art.
         // Prefer it immediately when disconnected instead of retrying uncached
         // high-resolution PNGs and delaying an offline gameplay launch.
@@ -129,11 +135,14 @@ export default class CharacterVisualService {
         // player detail atlas before the lightweight fully playable variant.
         // Menu speculation must never cascade through multiple large artwork
         // variants: the explicit game launch retains the normal fallback chain.
-        const candidates = orderedSpriteVariants(economicalNetwork
-            ? 'lite' : normalizeSpriteVariant(preferredVariant));
+        const requested = normalizeSpriteVariant(preferredVariant);
+        const first = economicalNetwork || (minimum && ['lite', 'compact'].includes(requested))
+            ? minimum ?? 'lite' : requested;
+        const candidates = orderedSpriteVariants(first)
+            .filter(variant => !minimum || !['lite', 'compact'].includes(variant));
         const dedicatedRunner = sideView && dinoRunCharacterFiles(normalizedSlug);
         if (dedicatedRunner) candidates.unshift('runner');
-        const requiresRunner = sideView && characterManifestEntry(normalizedSlug)?.animationContract;
+        const requiresRunner = sideView && registration?.animationContract;
         const variants = speculative || requiresRunner ? candidates.slice(0, 1) : candidates;
         let lastError = null;
 
@@ -395,7 +404,8 @@ export default class CharacterVisualService {
         const target = variant ?? this.runtimeVariant({ player, slug });
         const options = { background };
         if (sideView) options.sideView = true;
-        const pack = await this.loadPack(slug, variant ?? (player ? 'lite' : target), options);
+        const boot = player ? characterManifestEntry(slug)?.minimumGameplayVariant ?? 'lite' : target;
+        const pack = await this.loadPack(slug, variant ?? boot, options);
         const avatar = new CanvasCharacterAvatar({
             slug,
             image: pack.image,

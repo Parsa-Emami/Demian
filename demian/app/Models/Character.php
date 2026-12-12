@@ -36,9 +36,10 @@ class Character extends Model
         if ($entry === null) return null;
         $slug = $entry['slug'];
         $version = (int) $entry['pack_version'];
+        $format = ($entry['sprite_format'] ?? null) === 'webp' ? 'webp' : 'png';
         return $kind === 'atlas'
             ? "assets/characters/{$slug}/{$slug}-atlas-v{$version}-mobile.json"
-            : "assets/characters/{$slug}/{$slug}-spritesheet-v{$version}-mobile.png";
+            : "assets/characters/{$slug}/{$slug}-spritesheet-v{$version}-mobile.{$format}";
     }
 
     public function spriteUrl(): string

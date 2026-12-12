@@ -130,14 +130,16 @@
     {
       "slug": "zohre",
       "display_name": "ZOHRE / زهره",
-      "production_status": "gold_standard_production",
+      "production_status": "practice_candidate",
       "is_default_active": false,
       "pack_version": 16,
       "locomotion_style": "ground-runner",
-      "manifest": "zohre/manifests/character_manifest_v4-v16.json",
+      "manifest": "zohre/practice-v16/manifests/character_manifest_v4-v16.json",
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
-      "motion_accessories": []
+      "motion_accessories": [],
+      "animation_contract": "playable-human-animation-v1",
+      "art_revision": "16.3-rc1"
     },
     {
       "slug": "kiana",
@@ -150,6 +152,20 @@
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
       "motion_accessories": []
+    },
+    {
+      "slug": "hannaneh",
+      "display_name": "HANNANEH / حنانه",
+      "production_status": "practice_candidate",
+      "is_default_active": false,
+      "pack_version": 16,
+      "locomotion_style": "ground-runner",
+      "manifest": "hannaneh/manifests/character_manifest_v4-v16.json",
+      "has_shipped_assets": true,
+      "motion_family": "female-base-v1",
+      "motion_accessories": [],
+      "animation_contract": "playable-human-animation-v1",
+      "art_revision": "16.8"
     },
     {
       "slug": "amirreza",
@@ -232,6 +248,20 @@
       "motion_accessories": []
     },
     {
+      "slug": "rez",
+      "display_name": "REZ / رز",
+      "production_status": "practice_candidate",
+      "is_default_active": false,
+      "pack_version": 16,
+      "locomotion_style": "ground-runner",
+      "manifest": "rez/manifests/character_manifest_v4-v16.json",
+      "has_shipped_assets": true,
+      "motion_family": "male-base-v1",
+      "motion_accessories": [],
+      "animation_contract": "playable-human-animation-v1",
+      "art_revision": "16.0"
+    },
+    {
       "slug": "mobina",
       "display_name": "MOBINA / مبینا",
       "production_status": "gold_standard_production",
@@ -248,12 +278,15 @@
       "display_name": "NEGAR / نگار",
       "production_status": "gold_standard_production",
       "is_default_active": false,
-      "pack_version": 14,
+      "pack_version": 16,
+      "sprite_format": "webp",
       "locomotion_style": "ground-runner",
-      "manifest": "negar/manifests/character_manifest_v4.json",
+      "manifest": "negar/manifests/character_manifest_v4-v16.json",
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
-      "motion_accessories": []
+      "motion_accessories": [],
+      "animation_contract": "playable-human-animation-v1",
+      "art_revision": "16.0"
     },
     {
       "slug": "dandelox",

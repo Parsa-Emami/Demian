@@ -5,11 +5,15 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
+import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { CAFE_BOUNDS } from '../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 const root = resolve(import.meta.dirname, '../..');
-const out = resolve(root, 'demian/docs/release-v14-negar');
+const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/docs/release-v14-negar'));
 const screenshotDir = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-negar-v14-loading'));
 const playable = resolve(process.env.DEMIAN_BROWSER_RELEASE_DIR ?? resolve(root, 'playable'));
+const negar = characterManifestEntry('negar');
+const initialVariant = negar.minimumGameplayVariant;
+const runtimeImage = new RegExp(String.raw`negar-spritesheet-v${negar.packVersion}-runtime\.webp$`);
 const modulePath = process.env.DEMIAN_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
@@ -38,12 +42,14 @@ try {
             Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => constrained ? 4 : 8 });
             localStorage.setItem('demian.character.slug.v1', 'negar');
         }, { constrained: scenario === 'slow-phone' });
-        if (scenario === 'failed-runtime-image') await context.route(/negar-spritesheet-v14-runtime\.(?:png|webp)(?:\?.*)?$/,
-            (route) => route.fulfill({ status: 503, body: 'deliberately unavailable' }));
+        if (scenario === 'failed-runtime-image') {
+            await context.route(url => runtimeImage.test(url.pathname),
+                route => route.fulfill({ status: 503, body: 'deliberately unavailable' }));
+        }
         const page = await context.newPage(); const errors = [], sheets = [];
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('request', (request) => {
-            if (/spritesheet-v14-.*\.(?:png|webp)(?:\?|$)/.test(request.url())) sheets.push(new URL(request.url()).pathname);
+            if (/spritesheet-v\d+-.*\.(?:png|webp)(?:\?|$)/.test(request.url())) sheets.push(new URL(request.url()).pathname);
         });
         const cdp = await context.newCDPSession(page);
         if (scenario === 'slow-phone') {
@@ -73,22 +79,19 @@ try {
                 decodedCacheBytes: [...game.context.services.characterVisuals.packCache.values()].reduce((sum, pack) =>
                     sum + pack.image.naturalWidth * pack.image.naturalHeight * 4, 0) };
         });
-        assert.equal(state.variant, 'lite'); assert.equal(state.ability, 'smile-bloom');
-        // The checked-in playable/ snapshot deliberately predates the current
-        // FBX rebuild. The real Step 18 CI points at the freshly built _site.
-        const expectedBounds = process.env.DEMIAN_BROWSER_RELEASE_DIR
-            ? CAFE_BOUNDS : { minX: -24, maxX: 24, minZ: -132, maxZ: 36 };
-        assert.deepEqual(state.bounds, expectedBounds, 'scene geometry must match the selected release');
+        const expectedVariant = scenario === 'failed-runtime-image' ? 'mobile' : initialVariant;
+        assert.equal(state.variant, expectedVariant);
+        assert.equal(state.ability, 'smile-bloom');
+        assert.deepEqual(state.bounds, CAFE_BOUNDS, 'scene geometry must match the café layout');
         assert.ok(state.decodedCacheBytes <= 24 * 1024 * 1024);
         assert.ok(!sheets.some((url) => /-(desktop|mobile|compact)\.png/.test(url)));
         assert.deepEqual(errors, []);
         if (scenario === 'failed-runtime-image') {
-            // Runtime sheets are not fetched during the mobile critical path
-            // anymore. Explicitly exercise a later optional upgrade and its
-            // bounded 503 fallback, while keeping the first player frame lite.
-            await page.evaluate(async () => {
-                await window.demianGameApplication.characterVisuals.loadPack('negar', 'runtime');
+            const fallbackVariant = await page.evaluate(async () => {
+                const pack = await window.demianGameApplication.characterVisuals.loadPack('negar', 'runtime');
+                return pack.variant;
             });
+            assert.equal(fallbackVariant, expectedVariant);
             // Simulate two overlapping selections resolving in the opposite order.
             const selected = await page.evaluate(async () => {
                 const app = window.demianGameApplication, manager = app.activeGame.characterManager;
@@ -130,8 +133,7 @@ try {
                 }, { x, z });
                 await page.screenshot({ path: resolve(screenshotDir, `cafe-simple-${area}-390.png`) });
             }
-            const failedFetches = sheets.filter((url) =>
-                /negar-spritesheet-v14-runtime\.(?:png|webp)$/.test(url)).length;
+            const failedFetches = sheets.filter(url => runtimeImage.test(url)).length;
             assert.ok(failedFetches >= 1 && failedFetches <= 2,
                 'HTTP 503 must be bounded by one retry even across selection and NPC hydration');
             results.cases.push({ scenario, coldBootMs, sessionStartMs: elapsedMs, state, sheets, errors, overlappingSelection: selected, cache });

@@ -176,7 +176,13 @@
       "identityContract": "assets/characters/mori/manifests/mori_identity_contract.json"
     }
   },
-  "practiceCandidates": [],
+  "practiceCandidates": ["hannaneh", "rez", "zohre"],
+  "ownerArtActivation": {
+    "negar": {
+      "record": "docs/dcs-v16/negar/owner-activation.json",
+      "sha256": "33fad3eba773b693c16637b4b97a07449281e82b90f3379314d6dccddc3848f3"
+    }
+  },
   "requiredProfiles": [
     "lite",
     "compact",

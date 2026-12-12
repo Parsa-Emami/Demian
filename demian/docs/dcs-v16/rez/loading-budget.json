@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "budgetMs": 3000,
+  "physicalDeviceVerified": false,
+  "liveHostVerified": false,
+  "ranked": false,
+  "network": {
+    "downMbps": 8,
+    "latencyMs": 80,
+    "cpuSlowdown": 2
+  },
+  "evidence": "Fresh Chromium contexts, uncompressed HTTP, Canvas environment draws and frame presentation; no hardware scanout claim.",
+  "baseline": [],
+  "candidate": [
+    {
+      "type": "character-switch",
+      "profile": "phone",
+      "slug": "rez",
+      "menuMs": 1817.1,
+      "navigationAttempts": 1,
+      "durationMs": 2381.1999999999534,
+      "variant": "runtime",
+      "requests": [
+        {
+          "path": "/assets/characters/rez/rez-atlas-v16-runtime.json",
+          "bytes": 352839,
+          "ms": 708.1999999999534
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 580.6000000000931
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-2.webp",
+          "bytes": 7384,
+          "ms": 106
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
+          "bytes": 8974,
+          "ms": 109.20000000018626
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
+          "bytes": 15300,
+          "ms": 127.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
+          "bytes": 4048,
+          "ms": 93.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
+          "bytes": 14730,
+          "ms": 123.4000000001397
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
+          "bytes": 8478,
+          "ms": 106.19999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
+          "bytes": 8070,
+          "ms": 104.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
+          "bytes": 78,
+          "ms": 87.20000000018626
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
+          "bytes": 78,
+          "ms": 83.5
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
+          "bytes": 78,
+          "ms": 82.80000000004657
+        },
+        {
+          "path": "/assets/characters/rez/rez-spritesheet-v16-runtime.webp",
+          "bytes": 1270932,
+          "ms": 1307
+        }
+      ],
+      "passed": true
+    },
+    {
+      "type": "character-switch",
+      "profile": "desktop",
+      "slug": "rez",
+      "menuMs": 1689.1,
+      "navigationAttempts": 1,
+      "durationMs": 2432.9000000001397,
+      "variant": "runtime",
+      "requests": [
+        {
+          "path": "/assets/characters/rez/rez-atlas-v16-runtime.json",
+          "bytes": 352839,
+          "ms": 699.5
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 599.1999999999534
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
+          "bytes": 8974,
+          "ms": 119.30000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
+          "bytes": 15300,
+          "ms": 141.10000000009313
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
+          "bytes": 4048,
+          "ms": 99.30000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
+          "bytes": 14730,
+          "ms": 122.9000000001397
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
+          "bytes": 8478,
+          "ms": 106
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
+          "bytes": 8070,
+          "ms": 104.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
+          "bytes": 78,
+          "ms": 83.60000000009313
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
+          "bytes": 78,
+          "ms": 84.30000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
+          "bytes": 78,
+          "ms": 83.89999999990687
+        },
+        {
+          "path": "/assets/characters/rez/rez-spritesheet-v16-runtime.webp",
+          "bytes": 1270932,
+          "ms": 1302.5
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": []
+}

@@ -46,15 +46,17 @@ final class CharacterPackInspector
         if (($identityDoc['character_key']??null)!==$slug) throw new DomainException('Identity contract mismatch.');
         $prefix=$slug.'/'.$slug;
         $atlasBytes=$this->file($prefix.'-atlas-v'.$pack.'-lite.json',4194304);$atlas=$this->json($atlasBytes);
-        $image=$this->file($prefix.'-spritesheet-v'.$pack.'-lite.png',4194304);
+        $format = ($entry['sprite_format'] ?? null) === 'webp' ? 'webp' : 'png';
+        $imageName = $slug.'-spritesheet-v'.$pack.'-lite.'.$format;
+        $image=$this->file($slug.'/'.$imageName,4194304);
         $preview=$this->file($prefix.'-preview-v'.$pack.'.png',2097152);
         $size=@getimagesizefromstring($image);$portrait=@getimagesizefromstring($preview);
         $meta=$atlas['meta']??[];$w=$meta['size']['w']??null;$h=$meta['size']['h']??null;
         $sha=hash('sha256',$image);
         if (($meta['slug']??null)!==$slug || ($meta['version']??null)!==$pack || ($meta['variant']??null)!=='lite' ||
-            ($meta['image']??null)!==$slug.'-spritesheet-v'.$pack.'-lite.png' ||
+            ($meta['image']??null)!==$imageName ||
             ($meta['imageRevision']??null)!==$sha || ($meta['artIntegrity']??null)!=='valid' ||
-            !$size || $size['mime']!=='image/png' || $size[0]!==$w || $size[1]!==$h || $w<1 || $h<1 || $w>4096 || $h>4096 || $w*$h*4>8388608 ||
+            !$size || $size['mime']!=='image/'.$format || $size[0]!==$w || $size[1]!==$h || $w<1 || $h<1 || $w>4096 || $h>4096 || $w*$h*4>8388608 ||
             !$portrait || $portrait['mime']!=='image/png' || $portrait[0]>1024 || $portrait[1]>1024 ||
             ($atlas['pivot']['x']??null)!==0.5 || ($atlas['pivot']['y']??null)!==0.94 ||
             ($atlas['display']['worldWidth']??null)!==3.75 || ($atlas['display']['worldHeight']??null)!==3.75 ||

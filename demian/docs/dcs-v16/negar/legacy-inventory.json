@@ -1,0 +1,19 @@
+{
+  "character": "negar",
+  "activeVersion": 14,
+  "sourceCommit": "d37c4dda09323c0492838d9fb07b5adcc8ea5140",
+  "playableFiles": {
+    "playable/assets/characters/negar/negar-atlas-v14-compact.json": "fbbf8102cad67b482d24a96cbeaf73e872efc3980a14117501a7a4ce49eb4402",
+    "playable/assets/characters/negar/negar-atlas-v14-detail.json": "c4fb941080a7e86c708c1cf9737fd1dd9e8a92f19cc71e87020ff739d6cf1fe4",
+    "playable/assets/characters/negar/negar-atlas-v14-lite.json": "d8d683d287ed6dc3f000d118b740748cf409fa3cc662dc7ec66047500efda4da",
+    "playable/assets/characters/negar/negar-atlas-v14-mobile.json": "bc9ec57846ed469e557fefd9d8d0ea7e5adb385c7029e76d659920a8022abe14",
+    "playable/assets/characters/negar/negar-atlas-v14-runtime.json": "89947b84fc96d7908b6347b0f39f5d8e82bb68fb76a616f260773a53c8dfce9b",
+    "playable/assets/characters/negar/negar-spritesheet-v14-compact.png": "52098d07eebaca66ba420402c7ab114741164599d88489203ef4f75f6a73bfbd",
+    "playable/assets/characters/negar/negar-spritesheet-v14-detail.webp": "123ac74ca0af389e6ed5739ac93acf7cf5fa7b41dd14f509b899e67dc0c10011",
+    "playable/assets/characters/negar/negar-spritesheet-v14-lite.webp": "24709c86a181d4d9123b6bf26d91317f08a9cfed799d31e09af91f8fcc59b2f8",
+    "playable/assets/characters/negar/negar-spritesheet-v14-mobile.png": "2d8f98086622c7e990de78a529dda73d94019e1bc7916cc4b9f48c892db139a0",
+    "playable/assets/characters/negar/negar-spritesheet-v14-runtime.webp": "86d1b6bf0021dfa329c3538f0adc911d81e8bbafbd10967675a5be46970da3c0",
+    "playable/assets/characters/negar/negar-preview-v14.png": "89fab49a3a126fd5be618d3684b40845f6fe40cf299ee967ca414f846846f14a",
+    "playable/assets/characters/negar/manifests/character_manifest_v4.json": "eb93a29236ee1d4d2730a175c5b0bcdfdff3c923e8632f9bdd816303bb3a662f"
+  }
+}

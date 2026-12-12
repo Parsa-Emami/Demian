@@ -11,6 +11,7 @@ from validate_character_scene_evidence import validate_scene_evidence
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = ROOT / 'resources/game/character-generation-policy-v1.json'
 MOTION_PATH = ROOT / 'resources/game/character-motion.json'
+ART_REGISTRATIONS_PATH = ROOT / 'resources/game/character-art-registrations.json'
 CONTRACT_PATH = ROOT / 'resources/game/playable-human-animation-v1.json'
 ASSETS = 'demian/public/assets/characters/'
 FIELDS = ('packVersion', 'assetManifest', 'artRevision', 'animationContract', 'identityContract')
@@ -24,8 +25,13 @@ def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT.parent), *args])
 
 
-def registrations(motion):
-    return {row['slug']: row for row in motion['characters']}
+def registrations(motion, art=None):
+    rows = {row['slug']: row for row in motion['characters']}
+    for slug, descriptor in (art or {}).items():
+        if slug not in rows or not set(FIELDS).issubset(descriptor):
+            raise ValueError(f'{slug}: art registration requires an installed character and complete pack identity')
+        rows[slug] = {**rows[slug], **descriptor}
+    return rows
 
 
 def signature(row):
@@ -85,8 +91,49 @@ def check_acceptance(root, record, policy, profiles):
                 raise ValueError(f'{gate}: physical device model, OS and browser required')
 
 
-def validate(root, slug, row, policy, contract):
-    pack = root / 'public/assets/characters' / slug
+def check_owner_activation(root, seal_path, record, policy):
+    authorization = policy.get('ownerArtActivation', {}).get(record['character'])
+    if authorization is None:
+        return False
+    path = checked_path(root, authorization['record'])
+    if digest(path) != authorization['sha256']:
+        raise ValueError('owner art activation record digest mismatch')
+    approval = read_json(path)
+    if (approval['character'] != record['character'] or approval['artRevision'] != record['artRevision']
+            or approval['reviewSealSha256'] != digest(seal_path) or approval['scope'] != 'visual-pack-all-modes'
+            or approval['status'] != 'owner-authorized' or not approval['owner'].strip()
+            or set(approval['outstandingEvidence']) != {'independentArt', 'androidPhysical', 'iosPhysical', 'sceneMotion'}):
+        raise ValueError('owner authorization must match the exact reviewed pack and outstanding art checks')
+    if record.get('status') != 'practice-candidate':
+        raise ValueError('owner authorization requires the sealed structural review record')
+    verified = {}
+    for kind in ('browser', 'loadingBudget'):
+        evidence = approval['evidence'][kind]
+        report_path = checked_path(root, evidence['path'])
+        if digest(report_path) != evidence['sha256']:
+            raise ValueError(f'{kind}: owner authorization evidence digest mismatch')
+        verified[kind] = read_json(report_path)
+    browser, budget = verified['browser'], verified['loadingBudget']
+    if (browser.get('status') != 'passed' or browser.get('character') != record['character']
+            or browser.get('candidateRevision') != record['artRevision']
+            or browser.get('sourceCommit') != approval['sourceCommit'] or browser.get('releaseId') != approval['releaseId']):
+        raise ValueError('matching browser gameplay evidence required')
+    viewports = {view['width']: view for view in browser['viewports']}
+    if (set(viewports) != {390, 1440}
+            or any(len(set(view['games'])) != 8 or not view['selectedViaUi'] or view['failures'] for view in viewports.values())
+            or viewports[390]['offlineRunner']['textureRevision'] != record['profiles']['runner']['imageSha256']
+            or viewports[390]['offlineWorld']['variant'] != 'runtime'):
+        raise ValueError('game matrix and offline Negar evidence required')
+    samples = budget['candidate']
+    if (budget.get('status') != 'passed' or {sample['profile'] for sample in samples} != {'phone', 'desktop'}
+            or any(sample['slug'] != record['character'] or sample['passed'] is not True
+                   or not 0 < sample['durationMs'] <= 3000 for sample in samples)):
+        raise ValueError('Negar requires phone and desktop results within the three-second budget')
+    return True
+
+
+def validate(root, slug, row, policy, contract, pack_directory=''):
+    pack = root / 'public/assets/characters' / slug / pack_directory
     manifests = pack / 'manifests'
     manifest_path = manifests / 'character_manifest_v4-v16.json'
     if row:
@@ -104,7 +151,8 @@ def validate(root, slug, row, policy, contract):
             or not isinstance(revision, str) or not re.fullmatch(r'16\.[0-9]+(?:-[a-z0-9.-]+)?', revision)
             or (row and row.get('artRevision') != revision)):
         raise ValueError('character manifest, revision, contract or active registry mismatch')
-    record = read_json(root / policy['acceptanceDirectory'] / f'{slug}.json')
+    seal_path = root / policy['acceptanceDirectory'] / f'{slug}.json'
+    record = read_json(seal_path)
     if (record.get('character') != slug or record.get('artRevision') != revision
             or record.get('contract') != contract['id'] or record.get('reference') != policy['reference']):
         raise ValueError('missing or mismatched RC1-derived review seal')
@@ -133,6 +181,11 @@ def validate(root, slug, row, policy, contract):
         if result['status'] != 'PASS':
             raise ValueError(f'{profile}: {result["issues"][:5]}')
     if row or manifest.get('activation', {}).get('enabled') is True:
+        if row and check_owner_activation(root, seal_path, record, policy):
+            if manifest.get('activation') != {'enabled': True, 'scope': 'all-modes', 'basis': 'owner-authorized-art-release'}:
+                raise ValueError(f'{slug}: missing explicit owner activation on the visual manifest')
+            print(f'{slug}: verified seven-profile structural gate; exact pack authorized by owner')
+            return 'owner-authorized'
         check_acceptance(root, record, policy, profiles)
         scene_path = checked_path(root, record['gates']['sceneMotion']['evidence'])
         validate_scene_evidence(read_json(scene_path), record['sourceCommit'], record['releaseId'], audited)
@@ -150,13 +203,33 @@ def main():
     policy, contract = read_json(POLICY_PATH), read_json(CONTRACT_PATH)
     if policy['reference']['contract'] != contract['id'] or set(policy['requiredProfiles']) != set(contract['geometry']['profileCells']):
         raise ValueError('policy and contract mismatch')
-    current = registrations(read_json(MOTION_PATH))
-    previous = registrations(json.loads(git('show', f'{args.base}:demian/resources/game/character-motion.json')))
+    current = registrations(read_json(MOTION_PATH), read_json(ART_REGISTRATIONS_PATH))
+    old_art_file = f'{args.base}:{ART_REGISTRATIONS_PATH.relative_to(ROOT.parent).as_posix()}'
+    old_art_exists = subprocess.run(['git', '-C', str(ROOT.parent), 'cat-file', '-e', old_art_file],
+                                    capture_output=True, check=False).returncode == 0
+    old_art = json.loads(git('show', old_art_file)) if old_art_exists else None
+    previous = registrations(json.loads(git('show', f'{args.base}:demian/resources/game/character-motion.json')), old_art)
     paths = git('diff', '--name-only', '-z', args.base, 'HEAD', '--').decode().split('\0')
     installed_directories = {path.name for path in (ROOT.parent / ASSETS).iterdir() if path.is_dir()}
     targets = affected(current, previous, paths, policy, installed_directories)
     for slug in sorted(targets):
-        validate(ROOT, slug, current.get(slug), policy, contract)
+        row = current.get(slug)
+        legacy_practice = (slug in policy.get('practiceCandidates', ()) and row is not None
+                           and slug in previous and signature(row) == signature(previous[slug])
+                           and signature(row) == policy['legacyRegistry'].get(slug))
+        pack_directory = ''
+        if legacy_practice:
+            definition = read_json(ROOT / 'resources/game' / f'{slug}-practice.json')
+            pack_directory = definition.get('packDirectory', '')
+            if pack_directory not in ('', 'practice-v16'):
+                raise ValueError(f'{slug}: invalid Practice pack directory')
+            prefix = f'{ASSETS}{slug}/'
+            changed_legacy = [path for path in paths if path.startswith(prefix)
+                              and not (path.startswith(prefix + pack_directory + '/') if pack_directory
+                                       else re.search(r'(?:[-_]v16(?:[-.]|$)|/dino-run-v16/)', path))]
+            if changed_legacy:
+                raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
+        validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory)
     print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
 
 

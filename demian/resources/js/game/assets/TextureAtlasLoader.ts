@@ -91,9 +91,9 @@ export class TextureAtlasLoader {
             return null;
         }
 
-        const manifestDirUrl = this.resolve(`assets/characters/${characterKey}/manifests/`);
+        const manifestUrl = this.resolve(manifestPathFor(characterKey));
         try {
-            const response = await this.fetchImpl(new URL(target.atlas, manifestDirUrl).toString());
+            const response = await this.fetchImpl(new URL(target.atlas, manifestUrl).toString());
             if (!response.ok) {
                 throw new Error(`atlas request failed with status ${response.status}`);
             }
@@ -111,7 +111,6 @@ export class TextureAtlasLoader {
         const manifest = this.registry.getManifest(characterKey);
         const target = manifest?.runtime?.atlas_targets?.[variant];
         if (!target) return null;
-        const manifestDirUrl = this.resolve(`assets/characters/${characterKey}/manifests/`);
-        return new URL(target.image, manifestDirUrl).toString();
+        return new URL(target.image, this.resolve(manifestPathFor(characterKey))).toString();
     }
 }

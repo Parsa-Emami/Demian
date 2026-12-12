@@ -3,10 +3,10 @@ import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-    DARYA_SELECTION_PORTRAIT, DINO_RUN_CHARACTER_SLUGS,
-    characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
+    DARYA_SELECTION_PORTRAIT,
+    characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
@@ -118,7 +118,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false,
+    release, entry, releaseId, viteManifest = null, daryaPreview = false, practiceRoster = false,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -159,21 +159,24 @@ export function buildOfflinePackManifest({
         'assets/lobby/demian-at-dusk.webp',
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
     ];
-    // Offline mode uses the small lite character variants for every NPC and
-    // player. Never silently pull the much larger mobile/detail/desktop atlases.
-    for (const slug of characterRosterSlugs()) {
-        const version = characterPackVersion(slug, daryaPreview);
-        const base = 'assets/characters/' + slug + '/' + slug;
+    // Keep the installed offline pack at the authored gameplay floor.
+    const roster = characterRosterSlugs(practiceRoster);
+    for (const slug of roster) {
+        const version = characterPackVersion(slug, daryaPreview, practiceRoster);
+        const character = characterManifestEntry(slug, practiceRoster);
+        const variant = character.minimumGameplayVariant ?? 'lite';
+        if (character.selectionPortrait) corePaths.push(character.selectionPortrait, character.assetManifest);
+        const base = characterAssetDirectory(slug, practiceRoster) + slug;
         corePaths.push(base + '-preview-v' + version + '.png');
-        corePaths.push(base + '-atlas-v' + version + '-lite.json');
+        corePaths.push(base + '-atlas-v' + version + '-' + variant + '.json');
         // The release-only lossless encoder may replace the lite PNG with an
         // identical RGBA WebP. The offline core must reference the file that
         // actually ships and must not accidentally cache duplicate formats.
-        const png = base + '-spritesheet-v' + version + '-lite.png';
-        const webp = base + '-spritesheet-v' + version + '-lite.webp';
+        const png = base + '-spritesheet-v' + version + '-' + variant + '.png';
+        const webp = base + '-spritesheet-v' + version + '-' + variant + '.webp';
         const hasPng = existsSync(join(release, png));
         const hasWebp = existsSync(join(release, webp));
-        if (hasPng === hasWebp) throw new Error('Missing or ambiguous offline lite atlas: ' + slug);
+        if (hasPng === hasWebp) throw new Error('Missing or ambiguous offline ' + variant + ' atlas: ' + slug);
         corePaths.push(hasWebp ? webp : png);
     }
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
@@ -192,8 +195,7 @@ export function buildOfflinePackManifest({
         'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
-            ...DINO_RUN_CHARACTER_SLUGS
-                .flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview))),
+            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster) ?? {})),
         ],
         'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
         'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],

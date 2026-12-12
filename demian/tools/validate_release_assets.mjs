@@ -2,8 +2,9 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
-import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
@@ -48,7 +49,11 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     const html = join(release, 'index.html');
     const markup = existsSync(html) ? readFileSync(html, 'utf8') : '';
     const daryaPreview = markup.includes(DARYA_ART_PREVIEW);
-    const rosterSlugs = characterRosterSlugs();
+    const practiceRoster = practiceRosterFromMarkup(markup);
+    const rosterSlugs = characterRosterSlugs(practiceRoster);
+    if (practiceRoster.length && !markup.includes('name="demian-arcade-api" content=""')) {
+        errors.push('Practice candidate in a ranked release.');
+    }
     if (daryaPreview) {
         check(DARYA_SELECTION_PORTRAIT);
         for (const asset of Object.values(dinoRunCharacterFiles('darya', true))) check(asset);
@@ -71,14 +76,24 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const row of registry.characters) {
         const slug = row.slug;
-        const version = characterPackVersion(slug, daryaPreview);
-        const rootPath = 'assets/characters/' + slug + '/';
+        const version = characterPackVersion(slug, daryaPreview, practiceRoster);
+        const rootPath = characterAssetDirectory(slug, practiceRoster);
         check(rootPath + slug + '-preview-v' + version + '.png');
         const manifestPath = 'assets/characters/' + row.manifest;
         check(manifestPath);
         const manifestFile = join(release, manifestPath);
         const targets = existsSync(manifestFile) ? readJson(manifestFile).runtime?.atlas_targets : null;
-        for (const variant of RELEASE_SPRITE_VARIANTS) {
+        const registration = characterManifestEntry(slug, practiceRoster);
+        if (registration.selectionPortrait) {
+            check(registration.selectionPortrait);
+            for (const asset of Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster))) check(asset);
+            if (row.pack_version !== version || row.art_revision !== registration.artRevision
+                || manifestPath !== registration.assetManifest) {
+                errors.push('Character pack registration diverged from the runtime: ' + slug);
+            }
+        }
+        const variants = slug === 'negar' ? [...RELEASE_SPRITE_VARIANTS, 'desktop'] : RELEASE_SPRITE_VARIANTS;
+        for (const variant of variants) {
             const prefix = rootPath + slug + '-';
             const atlasName = slug + '-atlas-v' + version + '-' + variant + '.json';
             const atlas = rootPath + atlasName;
@@ -89,7 +104,8 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                 const expectedPng = slug + '-spritesheet-v' + version + '-' + variant + '.png';
                 const expectedWebp = expectedPng.replace(/\.png$/, '.webp');
                 const declared = data.meta?.image;
-                const webp = ['lite', 'runtime', 'detail'].includes(variant) && declared === expectedWebp;
+                const webp = (registration.spriteFormat === 'webp' || ['lite', 'runtime', 'detail'].includes(variant))
+                    && declared === expectedWebp;
                 if (declared !== expectedPng && !webp) {
                     errors.push('Invalid atlas image reference: ' + atlas);
                 } else {
@@ -100,15 +116,15 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
                     }
                     const sealed = row.animation_contract && data.meta.animationContract === row.animation_contract
                         && data.meta.artRevision === row.art_revision;
-                    if (webp && sealed) {
+                    if (sealed && (webp || practiceRoster.some(candidate => candidate.slug === slug))) {
                         const exported = join(release, rootPath + declared);
-                        const original = src && join(src, 'characters', slug, declared);
+                        const original = src && join(src, rootPath.slice('assets/'.length), declared);
                         const digest = path => existsSync(path)
                             && createHash('sha256').update(readFileSync(path)).digest('hex');
                         if (!/^[a-f0-9]{64}$/.test(data.meta.imageRevision ?? '')
                             || digest(exported) !== data.meta.imageRevision
                             || (original && digest(original) !== data.meta.imageRevision)) {
-                            errors.push('Sealed WebP differs from its atlas or source: ' + rootPath + declared);
+                            errors.push('Sealed sprite differs from its atlas or source: ' + rootPath + declared);
                         }
                     } else if (webp) {
                         transformedPngs.add('characters/' + slug + '/' + expectedPng);
@@ -150,7 +166,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
 
-    for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview))) {
+    for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster))) {
         check('assets/' + path);
         const file = join(assetsRoot, path);
         if (existsSync(file) && createHash('sha256').update(readFileSync(file)).digest('hex') !== expected) {
@@ -159,7 +175,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
-        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview });
+        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, practiceRoster });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
     const released = inventoryRelease(release);
@@ -168,7 +184,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = assetDecision(name, { combatPreview, daryaPreview });
+            const decision = assetDecision(name, { combatPreview, daryaPreview, practiceRoster });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

@@ -38,9 +38,10 @@ def optimize_release(release: Path) -> dict:
         slug = row["slug"]
         if not isinstance(slug, str) or not slug.isascii() or not slug.replace("-", "").isalnum() or slug.lower() != slug:
             raise ValueError("Unsafe character slug")
-        base = assets / slug
         manifest_path = assets / manifest_paths.get(slug, f"{slug}/manifests/character_manifest_v4.json")
-        if manifest_path.parent != base / "manifests" or manifest_path.suffix != ".json":
+        base = manifest_path.parent.parent
+        if (base not in (assets / slug, assets / slug / "practice-v16")
+                or manifest_path.parent.name != "manifests" or manifest_path.suffix != ".json"):
             raise ValueError(f"Invalid character manifest path for {slug}")
         for variant in VARIANTS:
             atlases = list(base.glob(f"{slug}-atlas-v*-{variant}.json"))

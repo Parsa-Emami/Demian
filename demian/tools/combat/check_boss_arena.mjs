@@ -197,9 +197,10 @@ try {
     const page = await desktop.newPage();
     await page.addInitScript(() => {
         window.qaPadButtons = null;
+        window.qaPadAxes = [0, 0];
         const realGamepads = navigator.getGamepads.bind(navigator);
         Object.defineProperty(navigator, 'getGamepads', { value: () => window.qaPadButtons === null ? realGamepads() : [{
-            connected: true, mapping: 'standard', index: 0, axes: [0, 0],
+            connected: true, mapping: 'standard', index: 0, axes: window.qaPadAxes,
             buttons: Array.from({ length: 16 }, (_, button) => ({ pressed: window.qaPadButtons.includes(button) })),
         }] });
     });
@@ -290,7 +291,22 @@ try {
     await chargeReady(page);
     await page.evaluate(() => { window.qaPadButtons = []; });
     await chargedAttack(page);
-    await page.evaluate(() => { window.qaPadButtons = null; window.demianGameApplication.showMenu(); });
+    await page.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.attack);
+    const padBefore = await page.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
+    await page.evaluate(() => { window.qaPadAxes = [-1, 0]; window.qaPadButtons = []; });
+    await page.waitForFunction(x => window.demianGameApplication.activeGame.model.player.x < x - 10, padBefore);
+    await page.evaluate(() => { window.qaPadButtons = [1]; });
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation?.sample().id === 'dodge-roll');
+    await page.evaluate(() => { window.qaPadAxes = [0, 0]; window.qaPadButtons = []; });
+    await page.waitForFunction(() => {
+        const game = window.demianGameApplication.activeGame;
+        return game.model.tick >= game.model.player.dodgeUntil && game.model.tick >= game.model.player.hurtUntil;
+    });
+    await page.evaluate(() => { window.qaPadAxes = [1, 0]; window.qaPadButtons = [0]; });
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation?.sample().id === 'jump');
+    await page.evaluate(() => { window.qaPadAxes = [0, 0]; window.qaPadButtons = null; });
+    await page.waitForFunction(() => window.demianGameApplication.input.gamepad.stick.magnitude === 0);
+    await page.evaluate(() => window.demianGameApplication.showMenu());
     await menu(page);
 
     const fixture = id => readFile(new URL('../../tests/js/combat/fixtures/' + id + '.json', import.meta.url), 'utf8').then(JSON.parse);
@@ -348,25 +364,56 @@ try {
     assert.equal(await phone.locator('[data-character-manager]').getAttribute('data-touch-ui'), 'on');
     assert.equal(await phone.locator('[data-control-surface="world"]').isVisible(), false);
     await touch.locator('[data-input-press="parry"]').tap({ trial: true });
-    const right = await touch.locator('[data-input-hold="right"]').boundingBox();
+    const stick = await touch.locator('[data-virtual-stick]').boundingBox();
     const light = await touch.locator('[data-input-press="light"]').boundingBox();
-    assert.ok(right.width >= 44 && right.height >= 44);
+    assert.ok(stick.width >= 64 && stick.height >= 64);
+    const center = { x: stick.x + stick.width / 2, y: stick.y + stick.height / 2, id: 1 };
+    const right = { ...center, x: center.x + stick.width * .34 };
+    const left = { ...center, x: center.x - stick.width * .34 };
+    for (const button of await touch.locator('button').all()) {
+        const box = await button.boundingBox();
+        assert.ok(box.width >= 44 && box.height >= 44, 'Action target is too small');
+        assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844, 'Action target outside portrait viewport');
+    }
     const session = await mobile.newCDPSession(phone);
     await touchCharge(phone, session, 'touchCancel');
     await phone.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.charge);
     assert.equal(await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.skillCooldowns.charged), undefined);
     const initialX = await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
     await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: right.x + right.width / 2, y: right.y + right.height / 2, id: 1 }],
+        type: 'touchStart', touchPoints: [center],
     });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [right] });
     await phone.waitForFunction(x => window.demianGameApplication.activeGame.model.player.x > x + 25, initialX);
     await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: right.x + right.width / 2, y: right.y + right.height / 2, id: 1 },
+        type: 'touchStart', touchPoints: [right,
             { x: light.x + light.width / 2, y: light.y + light.height / 2, id: 2 }],
     });
     await phone.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation?.sample().id === 'light-1');
     await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     assert.equal(await phone.evaluate(() => window.demianGameApplication.input.virtualHeld.size), 0);
+    assert.equal(await phone.evaluate(() => window.demianGameApplication.input.activeTouchStick().value.magnitude), 0);
+    await phone.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.attack);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [left] });
+    await phone.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation.direction === 'left');
+    const dodge = await touch.locator('[data-input-press="dodge"]').boundingBox();
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [left,
+        { x: dodge.x + dodge.width / 2, y: dodge.y + dodge.height / 2, id: 3 }] });
+    await phone.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation?.sample().id === 'dodge-roll');
+    await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await phone.waitForFunction(() => {
+        const game = window.demianGameApplication.activeGame;
+        return game.model.tick >= game.model.player.dodgeUntil && game.model.tick >= game.model.player.hurtUntil;
+    });
+    const jump = await touch.locator('[data-input-press="jump"]').boundingBox();
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [right] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right,
+        { x: jump.x + jump.width / 2, y: jump.y + jump.height / 2, id: 4 }] });
+    await phone.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation?.sample().id === 'jump');
+    await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    assert.equal(await phone.evaluate(() => window.demianGameApplication.input.activeTouchStick().value.magnitude), 0);
     await screenshot(phone, 'mobile-portrait');
     await phone.setViewportSize({ width: 844, height: 390 });
     await phone.waitForFunction(() => window.innerWidth === 844);
@@ -400,7 +447,7 @@ try {
     await phone.waitForFunction(() => window.demianGameApplication.activeGame.model.tick > 10);
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '390×844 → 844×390', kind: 'emulated Android-sized Chromium/software',
-        characterArt: mobileArt, simultaneousTouch: true, touchCancellation: true, defeat: true, offlineReload: true,
+        characterArt: mobileArt, simultaneousTouch: true, joystickReversal: true, joystickAttackDodgeJump: true, touchCancellation: true, defeat: true, offlineReload: true,
         cancelledChargeSpentNothing: true, offlineCharge: true, offlineVariant: 'lite',
         cachedDirectionalGuardianArt: true, reducedMotion: true });
     await mobile.close();

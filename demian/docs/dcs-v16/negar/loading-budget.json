@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "budgetMs": 3000,
+  "physicalDeviceVerified": false,
+  "liveHostVerified": false,
+  "ranked": false,
+  "network": {
+    "downMbps": 8,
+    "latencyMs": 80,
+    "cpuSlowdown": 2
+  },
+  "evidence": "Fresh Chromium contexts, uncompressed HTTP, Canvas environment draws and frame presentation; no hardware scanout claim.",
+  "baseline": [],
+  "candidate": [
+    {
+      "type": "character-switch",
+      "profile": "phone",
+      "slug": "negar",
+      "menuMs": 1637.6,
+      "navigationAttempts": 1,
+      "durationMs": 2408,
+      "variant": "runtime",
+      "requests": [
+        {
+          "path": "/assets/characters/negar/negar-atlas-v16-runtime.json",
+          "bytes": 360932,
+          "ms": 721.9000000000233
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
+          "bytes": 8974,
+          "ms": 108.30000000004657
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 572.4000000000233
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
+          "bytes": 15300,
+          "ms": 131.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
+          "bytes": 4048,
+          "ms": 97
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
+          "bytes": 14730,
+          "ms": 122.5
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
+          "bytes": 8478,
+          "ms": 106.20000000006985
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
+          "bytes": 8070,
+          "ms": 107.5
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
+          "bytes": 78,
+          "ms": 91.69999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
+          "bytes": 78,
+          "ms": 82.80000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
+          "bytes": 78,
+          "ms": 83.40000000002328
+        },
+        {
+          "path": "/assets/characters/negar/negar-spritesheet-v16-runtime.webp",
+          "bytes": 1427174,
+          "ms": 1442.9000000000233
+        }
+      ],
+      "passed": true
+    },
+    {
+      "type": "character-switch",
+      "profile": "desktop",
+      "slug": "negar",
+      "menuMs": 1613,
+      "navigationAttempts": 1,
+      "durationMs": 2385.5,
+      "variant": "runtime",
+      "requests": [
+        {
+          "path": "/assets/characters/negar/negar-atlas-v16-runtime.json",
+          "bytes": 360932,
+          "ms": 709.4000000000233
+        },
+        {
+          "path": "/assets/companions/pishi-v16/pishi.webp",
+          "bytes": 223758,
+          "ms": 575.7999999999302
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/12-0.webp",
+          "bytes": 8974,
+          "ms": 113.39999999990687
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-1.webp",
+          "bytes": 15300,
+          "ms": 134.30000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-2.webp",
+          "bytes": 4048,
+          "ms": 99.69999999995343
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/13-0.webp",
+          "bytes": 14730,
+          "ms": 134.30000000004657
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-2.webp",
+          "bytes": 8478,
+          "ms": 114.39999999990687
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/11-0.webp",
+          "bytes": 8070,
+          "ms": 106.70000000006985
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-1.webp",
+          "bytes": 78,
+          "ms": 84.90000000002328
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-2.webp",
+          "bytes": 78,
+          "ms": 86.59999999997672
+        },
+        {
+          "path": "/assets/environments/demian-fbx/polished-v1/lod-1536/14-0.webp",
+          "bytes": 78,
+          "ms": 84.70000000006985
+        },
+        {
+          "path": "/assets/characters/negar/negar-spritesheet-v16-runtime.webp",
+          "bytes": 1427174,
+          "ms": 1446.4000000000233
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": []
+}
