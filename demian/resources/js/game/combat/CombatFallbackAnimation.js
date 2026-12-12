@@ -1,0 +1,43 @@
+import { PLAYER } from './CombatRules.js';
+
+const clamp = value => Math.max(0, Math.min(1, value));
+const timed = (clip, age, duration, alternative) => ({ clip, alternative, progress: clamp(age / Math.max(1, duration - 1)) });
+
+export function combatFallbackPose({ player: p, tick, status, rules }) {
+    if (status === 'win') return { clip: 'celebrate', alternative: 'win' };
+    if (status !== 'playing') return { clip: 'idle' };
+    if (tick < p.dodgeUntil) {
+        return timed('dodge', tick - (p.dodgeUntil - PLAYER.dodgeTicks), PLAYER.dodgeTicks, 'slide');
+    }
+    if (p.y > 0 || p.vy > 0) return null;
+    if (tick < p.hurtUntil) {
+        return timed('crouch', tick - (p.hurtUntil - PLAYER.hurtTicks), PLAYER.hurtTicks, 'ready');
+    }
+    if (p.attack) {
+        const { move, startedAt } = p.attack;
+        const age = tick - startedAt;
+        if (age < move.windup) return timed('ready', age, move.windup, 'idle');
+        if (age < move.windup + move.active) {
+            const heavy = ['heavy', 'charged', 'special', 'ultimate', 'finisher'].includes(move.id);
+            return timed(heavy ? 'dash' : 'wave', age - move.windup, move.active, heavy ? 'run' : 'ready');
+        }
+        return timed('stop', age - move.windup - move.active, move.recovery, 'ready');
+    }
+    if (tick < p.landingUntil) {
+        return timed('land', tick - (p.landingUntil - PLAYER.landTicks), PLAYER.landTicks, 'jump');
+    }
+    if (p.charge) return timed('ready', tick - p.charge.startedAt, rules.charge.minimumTicks, 'idle');
+    if (p.guard) return { clip: 'crouch', alternative: 'ready' };
+    return null;
+}
+
+export function combatFallbackClip(animator, pose) {
+    if (!pose) return undefined;
+    return [pose.clip, pose.alternative].find(name => name && animator.has(name)) ?? 'idle';
+}
+
+export function sampleCombatFallback(animator, pose) {
+    if (!pose) return;
+    animator.play(combatFallbackClip(animator, pose));
+    if (pose.progress !== undefined) animator.seek(pose.progress);
+}

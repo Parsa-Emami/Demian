@@ -11,6 +11,7 @@ import BossArenaHud from './BossArenaHud.js';
 import BossArenaRenderer from './BossArenaRenderer.js';
 import GuardianAudio from './GuardianAudio.js';
 import { GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
+import { combatFallbackClip, combatFallbackPose, sampleCombatFallback } from '../../combat/CombatFallbackAnimation.js';
 
 async function loadImage(path) {
     const source = new Image();
@@ -89,6 +90,7 @@ export default class BossArenaGame extends BaseGame {
             onStart: choices => { void this.begin(choices); },
             fromWorld: this.fromWorld,
         });
+        this.unmountStick = context.input.mountContextStick('BOSS_ARENA', this.hud.stickZone);
         document.addEventListener('visibilitychange', () => {
             this.audio.setHidden(document.hidden);
         }, { signal: this.abort.signal });
@@ -174,17 +176,14 @@ export default class BossArenaGame extends BaseGame {
             this.referenceAnimation.sync(this.model, events, command);
             return;
         }
-        const { player: p, tick, status } = this.model;
-        let motionState;
-        if (status === 'win') motionState = 'celebrate';
-        else if (p.y === 0 && tick < p.dodgeUntil) motionState = 'dodge';
-        else if (p.y === 0 && tick < p.landingUntil) motionState = 'land';
-        else if (p.y === 0 && (p.attack || p.charge || p.guard || tick < p.hurtUntil || status !== 'playing')) motionState = 'idle';
+        const { player: p } = this.model;
+        const pose = combatFallbackPose(this.model);
         this.avatar.sync({
-            position: { x: p.x / 44, z: 0 }, forward: { x: p.facing, z: 0 },
+            position: { x: p.x / 44, z: 0 }, forward: { x: p.attack?.direction ?? p.facing, z: 0 },
             speed: p.speed * 1.15, grounded: p.y === 0, jumpVelocity: p.vy / 2.5,
-            jumpForce: 6.4, motionState,
+            jumpForce: 6.4, motionState: combatFallbackClip(this.avatar.animator, pose),
         }, dt);
+        sampleCombatFallback(this.avatar.animator, pose);
     }
 
     fixedUpdate(dt, input) {
@@ -273,6 +272,7 @@ export default class BossArenaGame extends BaseGame {
     dispose() {
         this.generation++;
         this.abort.abort();
+        this.unmountStick?.();
         this.hud?.dispose();
         this.audio.dispose();
         this.renderer = null;

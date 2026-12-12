@@ -153,13 +153,70 @@
     align-items: end;
     gap: .45rem;
     opacity: var(--touch-opacity, 1);
+    --arena-stick-size: clamp(68px, calc(104px * var(--touch-stick-scale, 1)), 124px);
+    --arena-stick-inset: min(var(--touch-stick-inset, 0px), 2vw);
+    --arena-button-inset: min(var(--touch-button-inset, 0px), 2vw);
 }
 
 [data-touch-ui="on"][data-session-state="playing"] .boss-arena__touch:not([hidden]) { display: flex; }
 [data-touch-hand="left"] .boss-arena__touch { flex-direction: row-reverse; }
-.boss-arena__movement, .boss-arena__combat { display: grid; grid-template-columns: repeat(3, max-content); gap: .25rem; }
-.boss-arena__combat { grid-template-columns: repeat(4, max-content); }
-.boss-arena__touch button { touch-action: none; font-size: .72rem; }
+.boss-arena__movement {
+    margin-inline-start: var(--arena-stick-inset);
+    margin-block-end: var(--touch-stick-lift, 0px);
+    flex: 0 0 auto;
+}
+.boss-arena__stick-zone {
+    display: grid;
+    place-items: center;
+    width: calc(var(--arena-stick-size) + 12px);
+    height: calc(var(--arena-stick-size) + 12px);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+}
+.boss-arena__stick {
+    --stick-x: 0px;
+    --stick-y: 0px;
+    --stick-force: 0;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--arena-stick-size);
+    aspect-ratio: 1;
+    border: 1px solid #cba675;
+    border-radius: 50%;
+    background: radial-gradient(circle, #4a463caa 0 32%, #172832ed 33% 68%, #b88b5940 69%);
+    box-shadow: 0 0 0 4px #10171da0, inset 0 0 12px #0a1016;
+    transform: translate(var(--stick-origin-x, 0px), var(--stick-origin-y, 0px));
+}
+.boss-arena__stick-arrows { position: absolute; font-size: 1.4rem; color: #f0c98e; pointer-events: none; }
+.boss-arena__knob {
+    width: 44%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #f0c98e;
+    background: radial-gradient(circle at 30% 25%, #dbbd8f, #775e42 75%);
+    box-shadow: 0 2px 6px #0a1016;
+    transform: translate(var(--stick-x), var(--stick-y));
+    pointer-events: none;
+}
+.boss-arena__stick.is-active { border-color: #fff0d3; }
+.boss-arena__combat {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    gap: .25rem;
+    margin-inline-end: var(--arena-button-inset);
+    margin-block-end: var(--touch-button-lift, 0px);
+    max-width: min(64%, 19rem);
+}
+[data-touch-hand="left"] .boss-arena__movement { margin-inline-start: 0; margin-inline-end: var(--arena-stick-inset); }
+[data-touch-hand="left"] .boss-arena__combat { margin-inline-end: 0; margin-inline-start: var(--arena-button-inset); }
+.boss-arena__touch button {
+    touch-action: none;
+    min-height: max(44px, calc(46px * var(--touch-button-scale, 1)));
+    padding-inline: .28rem;
+    font-size: .72rem;
+}
 .boss-arena__touch button.is-pressed { background: #f0c98e; color: #121b20; }
 
 @media (max-width: 560px) {
@@ -170,18 +227,28 @@
     .boss-arena__bar { padding: .35rem .45rem; }
     .boss-arena__bar div { gap: .2rem; }
     .boss-arena__bar strong { font-size: .82rem; }
-    .boss-arena__touch { flex-wrap: wrap; }
-    .boss-arena__movement { grid-template-columns: repeat(2, max-content); }
-    .boss-arena__movement button:last-child { grid-column: 1 / 3; grid-row: 1; }
+    .boss-arena__touch {
+        --arena-stick-size: clamp(68px, calc(88px * var(--touch-stick-scale, 1)), 104px);
+    }
 }
 
 @media (max-width: 359px) {
-    .boss-arena__combat { grid-template-columns: repeat(3, max-content); }
+    .boss-arena__touch {
+        --arena-stick-size: clamp(64px, calc(80px * var(--touch-stick-scale, 1)), 90px);
+        --arena-stick-inset: 0px;
+        --arena-button-inset: 0px;
+        gap: .25rem;
+    }
+    .boss-arena__combat { grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: .2rem; }
+    .boss-arena__touch button { padding-inline: .1rem; font-size: .69rem; }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
     .boss-arena__status { max-width: min(65%, 36rem); }
-    .boss-arena__touch [data-input-press] { padding-inline: .33rem; }
+    .boss-arena__touch {
+        --arena-stick-size: clamp(68px, calc(94px * var(--touch-stick-scale, 1)), 112px);
+    }
+    .boss-arena__touch button { padding-inline: .33rem; }
 }
 
 [data-active-game="boss-arena"] :is([data-world-ui], [data-control-surface="world"], .play-toolbar) {
