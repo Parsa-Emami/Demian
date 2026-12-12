@@ -111,7 +111,11 @@ export default class BossArenaRenderer {
         ctx.translate(x, -y);
         ctx.imageSmoothingEnabled = false;
         if (referenceAnimation) {
-            const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight } = referenceAnimation.sample();
+            const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight, pet } = referenceAnimation.sample();
+            if (pet) {
+                const size = 18 * pet.rect[2] / pet.rect[3];
+                ctx.drawImage(pet.image, ...pet.rect, pet.offset - size / 2, y - 18, size, 18);
+            }
             const scale = model.player.bodyHeight / bodyHeight;
             ctx.drawImage(image, sx, sy, w, h, (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
         } else {

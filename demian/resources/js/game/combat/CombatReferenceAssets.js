@@ -26,8 +26,14 @@ export function directionalJumpFiles(character, profile) {
     };
 }
 
+export const ROSTER_FILES = Object.freeze({
+    manifest: 'assets/combat/roster-v1/rigs.json',
+    page: 'assets/combat/roster-v1/layers.webp',
+    digest: 'b063f33f887a550e55981753176a7b2303cfe0c2217956a79c79798e7afe6b50',
+});
+
 export function combatReferencePaths(profiles) {
-    return [...new Set(COMBAT_REFERENCE_CHARACTERS.flatMap(character => profiles.flatMap(profile => {
+    return [ROSTER_FILES.manifest, ROSTER_FILES.page, ...new Set(COMBAT_REFERENCE_CHARACTERS.flatMap(character => profiles.flatMap(profile => {
         const { manifest, atlas, pages } = combatReferenceFiles(character, profile);
         const jump = directionalJumpFiles(character, profile);
         return [manifest, atlas, ...Object.values(pages), jump.manifest, jump.atlas, ...Object.values(jump.pages)];
