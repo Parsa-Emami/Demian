@@ -1,0 +1,1114 @@
+{
+  "tiam": {
+    "palette": [
+      "23223e",
+      "a73261",
+      "f9ebe0",
+      "f5b378"
+    ],
+    "cut": "plaid",
+    "build": 1.12,
+    "sleeve": 0.4,
+    "stance": "spring",
+    "face": {
+      "style": "wave",
+      "hair": "382328",
+      "iris": "40221c",
+      "jaw": 3,
+      "eyewear": "round",
+      "beard": 0
+    },
+    "crown": 53,
+    "trail": 22,
+    "form": {
+      "lead": 30,
+      "step": 12,
+      "sink": 4,
+      "pivot": 1,
+      "lift": 2,
+      "sweep": 8,
+      "line": 4,
+      "drive": 10,
+      "evade": 2,
+      "recoil": 8,
+      "tuck": 11,
+      "rise": 5,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "hook",
+      "light-3": "sweep",
+      "heavy": "drive",
+      "jump-attack": "drop",
+      "counter": "rise",
+      "special": "double",
+      "charged": "burst",
+      "ultimate": "fan"
+    }
+  },
+  "setayesh": {
+    "palette": [
+      "242424",
+      "39332d",
+      "ede4d6",
+      "ebaa75"
+    ],
+    "cut": "tee",
+    "build": 1.07,
+    "sleeve": 0.36,
+    "stance": "spring",
+    "face": {
+      "style": "cloud",
+      "hair": "962e1b",
+      "iris": "582615",
+      "jaw": 2,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 61,
+    "trail": 7,
+    "form": {
+      "lead": 34,
+      "step": 17,
+      "sink": 2,
+      "pivot": 4,
+      "lift": 1,
+      "sweep": 6,
+      "line": -2,
+      "drive": 7,
+      "evade": 13,
+      "recoil": 5,
+      "tuck": 12,
+      "rise": 7,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "palm",
+      "light-2": "rising",
+      "light-3": "round",
+      "heavy": "arc",
+      "jump-attack": "drop",
+      "counter": "palm",
+      "special": "double",
+      "charged": "wave",
+      "ultimate": "fan"
+    }
+  },
+  "uzudi": {
+    "palette": [
+      "353437",
+      "705540",
+      "424142",
+      "bd7954"
+    ],
+    "cut": "cargo",
+    "build": 1.07,
+    "sleeve": 0.43,
+    "wings": "222a37",
+    "stance": "high",
+    "face": {
+      "style": "crop",
+      "hair": "281c20",
+      "iris": "241918",
+      "jaw": 3,
+      "eyewear": "stud",
+      "beard": 2
+    },
+    "crown": 56,
+    "trail": 0,
+    "form": {
+      "lead": 26,
+      "step": 11,
+      "sink": 7,
+      "pivot": 2,
+      "lift": 3,
+      "sweep": 13,
+      "line": 6,
+      "drive": 11,
+      "evade": 14,
+      "recoil": 4,
+      "tuck": 15,
+      "rise": 3,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "cross",
+      "light-2": "straight",
+      "light-3": "drive",
+      "heavy": "slam",
+      "jump-attack": "dive",
+      "counter": "hook",
+      "special": "wave",
+      "charged": "burst",
+      "ultimate": "comet"
+    }
+  },
+  "elaheh": {
+    "palette": [
+      "2c2126",
+      "595060",
+      "f0e3dc",
+      "f2b283"
+    ],
+    "cut": "denim",
+    "build": 1.06,
+    "sleeve": 0.94,
+    "stance": "close",
+    "face": {
+      "style": "curls",
+      "hair": "472d29",
+      "iris": "553025",
+      "jaw": 2,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 55,
+    "trail": 5,
+    "form": {
+      "lead": 20,
+      "step": 15,
+      "sink": 5,
+      "pivot": 1,
+      "lift": -1,
+      "sweep": 7,
+      "line": 3,
+      "drive": 16,
+      "evade": 1,
+      "recoil": 7,
+      "tuck": 16,
+      "rise": 4,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "flick",
+      "light-2": "rise",
+      "light-3": "hook",
+      "heavy": "pivot",
+      "jump-attack": "thrust",
+      "counter": "cross",
+      "special": "burst",
+      "charged": "spear",
+      "ultimate": "wave"
+    }
+  },
+  "marjan": {
+    "palette": [
+      "2a1e19",
+      "4a372f",
+      "d6bba1",
+      "e4a77a"
+    ],
+    "cut": "knit",
+    "build": 0.94,
+    "sleeve": 0.84,
+    "stance": "high",
+    "face": {
+      "style": "swept",
+      "hair": "55342c",
+      "iris": "553021",
+      "jaw": 1,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 50,
+    "trail": 26,
+    "form": {
+      "lead": 18,
+      "step": 13,
+      "sink": 3,
+      "pivot": 0,
+      "lift": 0,
+      "sweep": 9,
+      "line": -4,
+      "drive": 6,
+      "evade": 9,
+      "recoil": 9,
+      "tuck": 17,
+      "rise": 6,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "palm",
+      "light-2": "cross",
+      "light-3": "drive",
+      "heavy": "rise",
+      "jump-attack": "drop",
+      "counter": "straight",
+      "special": "spear",
+      "charged": "wave",
+      "ultimate": "fan"
+    }
+  },
+  "mohana": {
+    "palette": [
+      "222132",
+      "2f2525",
+      "efe2d0",
+      "f0b083"
+    ],
+    "cut": "tee",
+    "build": 0.92,
+    "sleeve": 0.37,
+    "watch": "left",
+    "stance": "spring",
+    "face": {
+      "style": "wave",
+      "hair": "68392b",
+      "iris": "65362a",
+      "jaw": 2,
+      "eyewear": "red",
+      "beard": 0
+    },
+    "crown": 53,
+    "trail": 32,
+    "form": {
+      "lead": 28,
+      "step": 16,
+      "sink": 6,
+      "pivot": 3,
+      "lift": 3,
+      "sweep": 12,
+      "line": 7,
+      "drive": 15,
+      "evade": 5,
+      "recoil": 8,
+      "tuck": 14,
+      "rise": 7,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "pivot",
+      "light-3": "round",
+      "heavy": "drive",
+      "jump-attack": "dive",
+      "counter": "palm",
+      "special": "wave",
+      "charged": "double",
+      "ultimate": "comet"
+    }
+  },
+  "zohre": {
+    "palette": [
+      "be173b",
+      "372d2e",
+      "231c1f",
+      "f0b184"
+    ],
+    "cut": "pullover",
+    "build": 0.94,
+    "sleeve": 0.94,
+    "stance": "high",
+    "face": {
+      "style": "fringe",
+      "hair": "412525",
+      "iris": "371e17",
+      "jaw": 1,
+      "eyewear": "square",
+      "beard": 0
+    },
+    "crown": 49,
+    "trail": 15,
+    "form": {
+      "lead": 21,
+      "step": 11,
+      "sink": 2,
+      "pivot": 2,
+      "lift": -3,
+      "sweep": 6,
+      "line": -5,
+      "drive": 8,
+      "evade": 12,
+      "recoil": 3,
+      "tuck": 20,
+      "rise": 9,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "flick",
+      "light-2": "straight",
+      "light-3": "sweep",
+      "heavy": "highkick",
+      "jump-attack": "drop",
+      "counter": "rise",
+      "special": "double",
+      "charged": "spear",
+      "ultimate": "fan"
+    }
+  },
+  "kiana": {
+    "palette": [
+      "291c23",
+      "30232a",
+      "392b2d",
+      "e4a577"
+    ],
+    "cut": "hood",
+    "build": 0.97,
+    "sleeve": 1,
+    "stance": "close",
+    "face": {
+      "style": "straight",
+      "hair": "2c1d26",
+      "iris": "432324",
+      "jaw": 1,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 47,
+    "trail": 56,
+    "form": {
+      "lead": 26,
+      "step": 18,
+      "sink": 7,
+      "pivot": 4,
+      "lift": -1,
+      "sweep": 12,
+      "line": -8,
+      "drive": 7,
+      "evade": 5,
+      "recoil": 7,
+      "tuck": 18,
+      "rise": 5,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "palm",
+      "light-2": "hook",
+      "light-3": "highkick",
+      "heavy": "slam",
+      "jump-attack": "dive",
+      "counter": "pivot",
+      "special": "spear",
+      "charged": "burst",
+      "ultimate": "wave"
+    }
+  },
+  "hannaneh": {
+    "palette": [
+      "282023",
+      "33282a",
+      "362828",
+      "f4bc8d"
+    ],
+    "cut": "hood",
+    "build": 0.86,
+    "sleeve": 1,
+    "stance": "spring",
+    "face": {
+      "style": "streak",
+      "hair": "3b292b",
+      "iris": "451c13",
+      "jaw": 1,
+      "eyewear": "square",
+      "beard": 0
+    },
+    "crown": 52,
+    "trail": 6,
+    "form": {
+      "lead": 24,
+      "step": 15,
+      "sink": 4,
+      "pivot": 3,
+      "lift": -2,
+      "sweep": 8,
+      "line": 5,
+      "drive": 12,
+      "evade": 11,
+      "recoil": 4,
+      "tuck": 17,
+      "rise": 8,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "hook",
+      "light-2": "straight",
+      "light-3": "round",
+      "heavy": "arc",
+      "jump-attack": "drop",
+      "counter": "cross",
+      "special": "burst",
+      "charged": "double",
+      "ultimate": "fan"
+    }
+  },
+  "amirreza": {
+    "palette": [
+      "284b94",
+      "263041",
+      "d6c1ac",
+      "df955b"
+    ],
+    "cut": "button",
+    "build": 1.09,
+    "sleeve": 0.58,
+    "wings": "eee6d9",
+    "watch": "left",
+    "stance": "high",
+    "face": {
+      "style": "taper",
+      "hair": "31211d",
+      "iris": "321b14",
+      "jaw": 2,
+      "eyewear": "none",
+      "beard": 1
+    },
+    "crown": 55,
+    "trail": 0,
+    "form": {
+      "lead": 27,
+      "step": 13,
+      "sink": 3,
+      "pivot": 2,
+      "lift": -3,
+      "sweep": 11,
+      "line": -2,
+      "drive": 16,
+      "evade": 6,
+      "recoil": 9,
+      "tuck": 13,
+      "rise": 4,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "rise",
+      "light-3": "drive",
+      "heavy": "slam",
+      "jump-attack": "thrust",
+      "counter": "palm",
+      "special": "wave",
+      "charged": "spear",
+      "ultimate": "comet"
+    }
+  },
+  "hanna": {
+    "palette": [
+      "211f29",
+      "25232c",
+      "181720",
+      "db995d"
+    ],
+    "cut": "dress",
+    "build": 0.94,
+    "sleeve": 0.88,
+    "stance": "spring",
+    "face": {
+      "style": "swept",
+      "hair": "38221e",
+      "iris": "3a1f14",
+      "jaw": 1,
+      "eyewear": "shades",
+      "beard": 0
+    },
+    "crown": 48,
+    "trail": 36,
+    "form": {
+      "lead": 31,
+      "step": 12,
+      "sink": 5,
+      "pivot": 0,
+      "lift": 1,
+      "sweep": 4,
+      "line": 7,
+      "drive": 9,
+      "evade": 14,
+      "recoil": 6,
+      "tuck": 18,
+      "rise": 5,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "palm",
+      "light-2": "flick",
+      "light-3": "sweep",
+      "heavy": "pivot",
+      "jump-attack": "dive",
+      "counter": "hook",
+      "special": "double",
+      "charged": "wave",
+      "ultimate": "fan"
+    }
+  },
+  "ainaz": {
+    "palette": [
+      "f6e4c7",
+      "f4ddb9",
+      "eac295",
+      "f4bc90"
+    ],
+    "cut": "wrap",
+    "build": 0.99,
+    "sleeve": 0.78,
+    "stance": "high",
+    "face": {
+      "style": "straight",
+      "hair": "5e392c",
+      "iris": "593425",
+      "jaw": 1,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 51,
+    "trail": 32,
+    "form": {
+      "lead": 23,
+      "step": 16,
+      "sink": 2,
+      "pivot": 3,
+      "lift": -2,
+      "sweep": 5,
+      "line": -5,
+      "drive": 15,
+      "evade": 6,
+      "recoil": 4,
+      "tuck": 21,
+      "rise": 7,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "flick",
+      "light-2": "palm",
+      "light-3": "highkick",
+      "heavy": "drive",
+      "jump-attack": "drop",
+      "counter": "cross",
+      "special": "spear",
+      "charged": "double",
+      "ultimate": "comet"
+    }
+  },
+  "sadro": {
+    "palette": [
+      "514143",
+      "4c3736",
+      "bc9c89",
+      "db946e"
+    ],
+    "cut": "zip",
+    "build": 1.04,
+    "sleeve": 0.93,
+    "stance": "close",
+    "face": {
+      "style": "curls",
+      "hair": "45302c",
+      "iris": "351a14",
+      "jaw": 2,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 54,
+    "trail": 2,
+    "form": {
+      "lead": 32,
+      "step": 14,
+      "sink": 6,
+      "pivot": 1,
+      "lift": 3,
+      "sweep": 9,
+      "line": 8,
+      "drive": 15,
+      "evade": 2,
+      "recoil": 7,
+      "tuck": 12,
+      "rise": 6,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "cross",
+      "light-3": "round",
+      "heavy": "slam",
+      "jump-attack": "thrust",
+      "counter": "rise",
+      "special": "wave",
+      "charged": "burst",
+      "ultimate": "fan"
+    }
+  },
+  "mojtaba": {
+    "palette": [
+      "242021",
+      "292526",
+      "b39777",
+      "b98159"
+    ],
+    "cut": "tee",
+    "build": 1.02,
+    "sleeve": 0.4,
+    "watch": "left",
+    "stance": "close",
+    "face": {
+      "style": "coils",
+      "hair": "251e21",
+      "iris": "231718",
+      "jaw": 2,
+      "eyewear": "round",
+      "beard": 3
+    },
+    "crown": 53,
+    "trail": 0,
+    "form": {
+      "lead": 19,
+      "step": 13,
+      "sink": 2,
+      "pivot": 0,
+      "lift": -1,
+      "sweep": 4,
+      "line": -8,
+      "drive": 10,
+      "evade": 6,
+      "recoil": 6,
+      "tuck": 16,
+      "rise": 9,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "cross",
+      "light-2": "hook",
+      "light-3": "drive",
+      "heavy": "rise",
+      "jump-attack": "dive",
+      "counter": "palm",
+      "special": "double",
+      "charged": "wave",
+      "ultimate": "comet"
+    }
+  },
+  "rez": {
+    "palette": [
+      "30282a",
+      "80604b",
+      "f7ecdc",
+      "d58656"
+    ],
+    "cut": "cargo",
+    "build": 0.89,
+    "sleeve": 0.94,
+    "stance": "spring",
+    "face": {
+      "style": "tousled",
+      "hair": "392421",
+      "iris": "2e1712",
+      "jaw": 1,
+      "eyewear": "narrow",
+      "beard": 0
+    },
+    "crown": 50,
+    "trail": 4,
+    "form": {
+      "lead": 23,
+      "step": 17,
+      "sink": 5,
+      "pivot": 4,
+      "lift": 1,
+      "sweep": 10,
+      "line": -6,
+      "drive": 14,
+      "evade": 4,
+      "recoil": 3,
+      "tuck": 14,
+      "rise": 8,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "hook",
+      "light-2": "pivot",
+      "light-3": "highkick",
+      "heavy": "arc",
+      "jump-attack": "thrust",
+      "counter": "straight",
+      "special": "spear",
+      "charged": "wave",
+      "ultimate": "fan"
+    }
+  },
+  "mobina": {
+    "palette": [
+      "302222",
+      "402c2b",
+      "e3ccb5",
+      "eca37b"
+    ],
+    "cut": "print",
+    "build": 1,
+    "sleeve": 0.9,
+    "stance": "close",
+    "face": {
+      "style": "curls",
+      "hair": "792234",
+      "iris": "411c1e",
+      "jaw": 2,
+      "eyewear": "shades",
+      "beard": 0
+    },
+    "crown": 54,
+    "trail": 4,
+    "form": {
+      "lead": 33,
+      "step": 13,
+      "sink": 4,
+      "pivot": 0,
+      "lift": 2,
+      "sweep": 8,
+      "line": 3,
+      "drive": 10,
+      "evade": 10,
+      "recoil": 7,
+      "tuck": 15,
+      "rise": 5,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "palm",
+      "light-3": "round",
+      "heavy": "pivot",
+      "jump-attack": "dive",
+      "counter": "rise",
+      "special": "burst",
+      "charged": "spear",
+      "ultimate": "comet"
+    }
+  },
+  "negar": {
+    "palette": [
+      "f3bb28",
+      "35292a",
+      "f4e6c0",
+      "e8a068"
+    ],
+    "cut": "tee",
+    "build": 0.89,
+    "sleeve": 0.42,
+    "watch": "left",
+    "stance": "spring",
+    "face": {
+      "style": "kerchief",
+      "hair": "392223",
+      "iris": "362019",
+      "jaw": 1,
+      "eyewear": "shades",
+      "beard": 0
+    },
+    "crown": 50,
+    "trail": 9,
+    "form": {
+      "lead": 25,
+      "step": 15,
+      "sink": 3,
+      "pivot": 4,
+      "lift": -1,
+      "sweep": 5,
+      "line": -7,
+      "drive": 9,
+      "evade": 2,
+      "recoil": 5,
+      "tuck": 18,
+      "rise": 8,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "flick",
+      "light-2": "rising",
+      "light-3": "sweep",
+      "heavy": "drive",
+      "jump-attack": "drop",
+      "counter": "palm",
+      "special": "wave",
+      "charged": "double",
+      "ultimate": "fan"
+    }
+  },
+  "dandelox": {
+    "palette": [
+      "422725",
+      "442c29",
+      "2a1c1a",
+      "e7ae82"
+    ],
+    "cut": "pleat",
+    "build": 0.93,
+    "sleeve": 0.96,
+    "stance": "high",
+    "face": {
+      "style": "bob",
+      "hair": "392223",
+      "iris": "321815",
+      "jaw": 1,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 54,
+    "trail": 7,
+    "form": {
+      "lead": 29,
+      "step": 18,
+      "sink": 6,
+      "pivot": 1,
+      "lift": 0,
+      "sweep": 12,
+      "line": 4,
+      "drive": 6,
+      "evade": 14,
+      "recoil": 8,
+      "tuck": 12,
+      "rise": 7,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "palm",
+      "light-2": "straight",
+      "light-3": "hook",
+      "heavy": "arc",
+      "jump-attack": "thrust",
+      "counter": "pivot",
+      "special": "double",
+      "charged": "burst",
+      "ultimate": "wave"
+    }
+  },
+  "iman": {
+    "palette": [
+      "292932",
+      "28272d",
+      "252329",
+      "c98256"
+    ],
+    "cut": "print",
+    "build": 1.17,
+    "sleeve": 0.42,
+    "watch": "left",
+    "stance": "close",
+    "face": {
+      "style": "coils",
+      "hair": "2a2020",
+      "iris": "221614",
+      "jaw": 4,
+      "eyewear": "none",
+      "beard": 3
+    },
+    "crown": 57,
+    "trail": 0,
+    "form": {
+      "lead": 27,
+      "step": 18,
+      "sink": 8,
+      "pivot": 2,
+      "lift": 4,
+      "sweep": 11,
+      "line": 8,
+      "drive": 14,
+      "evade": 9,
+      "recoil": 9,
+      "tuck": 13,
+      "rise": 3,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "cross",
+      "light-2": "hook",
+      "light-3": "slam",
+      "heavy": "drive",
+      "jump-attack": "drop",
+      "counter": "rise",
+      "special": "burst",
+      "charged": "double",
+      "ultimate": "comet"
+    }
+  },
+  "amin": {
+    "palette": [
+      "0aa99d",
+      "343338",
+      "292727",
+      "d98453"
+    ],
+    "cut": "polo",
+    "build": 1.16,
+    "sleeve": 0.43,
+    "watch": "left",
+    "stance": "spring",
+    "face": {
+      "style": "fade",
+      "hair": "201a1e",
+      "iris": "301711",
+      "jaw": 4,
+      "eyewear": "none",
+      "beard": 2
+    },
+    "crown": 58,
+    "trail": 0,
+    "form": {
+      "lead": 30,
+      "step": 14,
+      "sink": 6,
+      "pivot": 4,
+      "lift": 2,
+      "sweep": 13,
+      "line": -7,
+      "drive": 13,
+      "evade": 12,
+      "recoil": 5,
+      "tuck": 14,
+      "rise": 6,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "cross",
+      "light-3": "sweep",
+      "heavy": "slam",
+      "jump-attack": "dive",
+      "counter": "hook",
+      "special": "double",
+      "charged": "spear",
+      "ultimate": "wave"
+    }
+  },
+  "hossein": {
+    "palette": [
+      "282733",
+      "302f35",
+      "211f20",
+      "de915e"
+    ],
+    "cut": "button",
+    "build": 1.09,
+    "sleeve": 0.94,
+    "stance": "close",
+    "face": {
+      "style": "fade",
+      "hair": "241d21",
+      "iris": "321c1b",
+      "jaw": 3,
+      "eyewear": "shades",
+      "beard": 3
+    },
+    "crown": 57,
+    "trail": 0,
+    "form": {
+      "lead": 18,
+      "step": 16,
+      "sink": 7,
+      "pivot": 2,
+      "lift": 1,
+      "sweep": 10,
+      "line": 5,
+      "drive": 11,
+      "evade": 9,
+      "recoil": 8,
+      "tuck": 16,
+      "rise": 4,
+      "finish": 0
+    },
+    "score": {
+      "light-1": "hook",
+      "light-2": "rising",
+      "light-3": "drive",
+      "heavy": "slam",
+      "jump-attack": "thrust",
+      "counter": "straight",
+      "special": "burst",
+      "charged": "wave",
+      "ultimate": "fan"
+    }
+  },
+  "yalda": {
+    "palette": [
+      "30384a",
+      "57535a",
+      "e9ded0",
+      "f1b489"
+    ],
+    "cut": "denim",
+    "build": 0.96,
+    "sleeve": 0.92,
+    "stance": "high",
+    "face": {
+      "style": "bob",
+      "hair": "4a2b23",
+      "iris": "53251e",
+      "jaw": 2,
+      "eyewear": "none",
+      "beard": 0
+    },
+    "crown": 54,
+    "trail": 8,
+    "form": {
+      "lead": 29,
+      "step": 11,
+      "sink": 3,
+      "pivot": 1,
+      "lift": -2,
+      "sweep": 8,
+      "line": -5,
+      "drive": 15,
+      "evade": 3,
+      "recoil": 5,
+      "tuck": 19,
+      "rise": 8,
+      "finish": 2
+    },
+    "score": {
+      "light-1": "flick",
+      "light-2": "cross",
+      "light-3": "round",
+      "heavy": "rise",
+      "jump-attack": "drop",
+      "counter": "pivot",
+      "special": "wave",
+      "charged": "spear",
+      "ultimate": "comet"
+    }
+  },
+  "mori": {
+    "palette": [
+      "3d4f7b",
+      "414563",
+      "dac5ad",
+      "e4b083"
+    ],
+    "cut": "zip",
+    "build": 0.95,
+    "sleeve": 0.93,
+    "stance": "spring",
+    "face": {
+      "style": "puff",
+      "hair": "382620",
+      "iris": "3e2118",
+      "jaw": 2,
+      "eyewear": "square",
+      "beard": 2
+    },
+    "crown": 51,
+    "trail": 1,
+    "form": {
+      "lead": 21,
+      "step": 17,
+      "sink": 5,
+      "pivot": 0,
+      "lift": 0,
+      "sweep": 7,
+      "line": 5,
+      "drive": 12,
+      "evade": 7,
+      "recoil": 4,
+      "tuck": 15,
+      "rise": 9,
+      "finish": 1
+    },
+    "score": {
+      "light-1": "straight",
+      "light-2": "pivot",
+      "light-3": "sweep",
+      "heavy": "arc",
+      "jump-attack": "dive",
+      "counter": "palm",
+      "special": "spear",
+      "charged": "double",
+      "ultimate": "fan"
+    }
+  }
+}
