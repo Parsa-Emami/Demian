@@ -8,6 +8,12 @@
   },
   "practiceGoldenReference": {
     "character": "helia",
+    "revision": "16.8",
+    "contract": "playable-human-animation-v1",
+    "seal": "docs/character-standards/cqa-01/helia-v168.json"
+  },
+  "previousPracticeReference": {
+    "character": "helia",
     "revision": "16.7",
     "contract": "playable-human-animation-v1",
     "seal": "docs/character-standards/cqa-01/helia-v167.json"

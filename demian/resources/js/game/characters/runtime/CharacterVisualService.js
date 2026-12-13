@@ -10,7 +10,7 @@ import {
     characterSpriteRevisionUrl,
     resolveCharacterAssetUrl,
 } from '../CharacterVisualContract.js';
-import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 import { orderedSpriteVariants, characterRuntimeVariants, CHARACTER_ASSET_TIMEOUT_MS } from './CharacterRuntimePolicy.js';
 import {
     SpriteLoadGate, spriteCacheBudgetBytes, cachedSpriteBytes, trimSpriteCache,
@@ -111,7 +111,7 @@ export default class CharacterVisualService {
         const minimum = characterManifestEntry(slug)?.minimumGameplayVariant;
         if (minimum && (!player || variants.active === 'lite')) return minimum;
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
-        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(preview)) {
+        if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(preview)) {
             return 'runtime';
         }
         if (player && slug === 'darya' && variants.active === 'lite' && isDaryaArtPreview()) return 'runtime';
@@ -301,7 +301,7 @@ export default class CharacterVisualService {
             const atlas = await response.json();
             if (controller.signal.aborted || this.disposed) throw abortedError();
             const registration = characterManifestEntry(slug);
-            if (slug === 'helia' && [HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas?.meta?.artRevision)
+            if (slug === 'helia' && [HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas?.meta?.artRevision)
                 && registration.artRevision !== atlas.meta.artRevision) {
                 const error = new Error('Helia Final atlas received outside its review build.');
                 error.code = 'ASSET_INTEGRITY';

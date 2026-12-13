@@ -21,7 +21,8 @@ import { practiceCharactersFor } from './PracticeCharacterRoster.js';
 
 const MANIFEST_URL_PATH = 'assets/characters/character-manifest-v4.json';
 const FETCH_TIMEOUT_MS = 5000;
-export const HELIA_GOLDEN_PREVIEW = '16.7';
+export const HELIA_RIG_PREVIEW = '16.7';
+export const HELIA_GOLDEN_PREVIEW = '16.8';
 export const HELIA_FINAL_PREVIEW = '16.6-final-rc1';
 
 export function isHeliaFinalPreview() {
@@ -106,7 +107,7 @@ export function characterManifestEntry(slug, practiceRoster) {
     const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
     if (normalized === 'helia') {
         const artRevision = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
-        if ([HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(artRevision)) {
+        if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(artRevision)) {
             return { ...entry, animationContract: playableHumanAnimation.id, artRevision };
         }
     }

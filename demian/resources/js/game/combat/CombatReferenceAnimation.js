@@ -1,4 +1,4 @@
-import { characterManifestEntry, HELIA_GOLDEN_PREVIEW } from '../characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_RIG_PREVIEW } from '../characters/manifests/CharacterManifestRegistry.js';
 import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
     COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_DIRECTIONS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles, directionalJumpFiles,
@@ -86,7 +86,7 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
 }
 
 export async function loadCombatReference(character, desiredProfile, signal) {
-    if (character === 'helia' && characterManifestEntry(character).artRevision !== HELIA_GOLDEN_PREVIEW) return null;
+    if (character === 'helia' && characterManifestEntry(character).artRevision !== HELIA_RIG_PREVIEW) return null;
     if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return null;
     const connection = globalThis.navigator?.connection;
     const useLite = globalThis.navigator?.onLine === false || connection?.saveData

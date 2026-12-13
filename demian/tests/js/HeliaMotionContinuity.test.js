@@ -6,7 +6,7 @@ import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
 import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
-import { HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
 const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
@@ -259,7 +259,7 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
 });
 
 if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts on every actual gait frame and leaves the jump responsive', () => {
-    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
+    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
     assert.equal(world.motion.phaseAwareGroundStops, true);
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
@@ -277,7 +277,7 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts o
     }
 });
 
-if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
+if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
     const poses = (clip, direction) => world.animations[clip].framesByDirection[direction].map(name => world.frames[name]);
     for (const direction of Object.keys(world.animations.sprint.framesByDirection)) {
         const sprint = poses('sprint', direction);
@@ -299,7 +299,7 @@ if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.m
     }
 });
 
-if (['16.6', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
+if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
     const targets = { turn: 6, crouch: 6, 'crawl-idle': 4, slide: 8, dodge: 8, wave: 8, celebrate: 12, win: 12 };
     for (const profile of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
         const atlas = JSON.parse(readFileSync(candidateFile(`helia-atlas-v16-${profile}.json`)));
@@ -359,6 +359,46 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia starts each gait handoff fro
                     finishTransition(animator, after);
                     assert.equal(animator.animationName, after);
                 }
+            }
+        }
+    }
+});
+
+if (runner.meta.artRevision === HELIA_GOLDEN_PREVIEW) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
+    assert.equal(runner.motion.phaseAwareGaitTransitions, true);
+    for (const [from, to] of [['run', 'sprint'], ['sprint', 'run']]) {
+        for (const [direction, frames] of Object.entries(runner.animations[from].framesByDirection)) {
+            assert.equal(frames.length, 32);
+            for (const [index, frame] of frames.entries()) {
+                const animator = start(runner, from);
+                animator.setDirection(direction);
+                animator.locomotionPhase = index / frames.length;
+                animator.seekLoop(animator.locomotionPhase);
+                const contact = index > 0 && index <= 16 ? 16 : 0;
+                const steps = (contact - index + frames.length) % frames.length;
+                for (let tick = 0; tick <= steps; tick++) {
+                    advance(animator, to);
+                    const expected = tick === 0 ? frame : frames[(index + tick) % frames.length];
+                    assert.deepEqual(runner.frames[animator.currentFrameName()], runner.frames[expected],
+                        `${direction}/${from}/${index} + ${tick}`);
+                    if (tick === 0) {
+                        const jump = new FrameAnimator(runner);
+                        jump.adoptPlaybackFrom(animator);
+                        assert.equal(advance(jump, 'takeoff', dt, { jumpVelocity: 6.5 }), 'takeoff');
+                        assert.equal(jump.spriteMotionTransition, null);
+                    }
+                }
+                assert.equal(animator.animationName, contact ? 'run-to-sprint-b' : 'run-to-sprint');
+                const reversed = new FrameAnimator(runner);
+                reversed.adoptPlaybackFrom(animator);
+                advance(reversed, to);
+                advance(reversed, to);
+                const pose = reversed.currentFrameName();
+                advance(reversed, from);
+                assert.equal(reversed.currentFrameName(), pose);
+                finishTransition(animator, to);
+                assert.equal(animator.animationName, to);
+                assert.equal(animator.direction, direction);
             }
         }
     }
