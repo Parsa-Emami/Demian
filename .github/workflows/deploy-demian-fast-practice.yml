@@ -25,6 +25,7 @@ jobs:
   release-acceptance:
     uses: ./.github/workflows/dea57-release-acceptance.yml
   build:
+    name: fast-practice-build
     needs: [supply-chain, release-acceptance]
     env:
       VITE_DEMIAN_COMBAT_PREVIEW: '1'
