@@ -1,0 +1,7 @@
+{
+  "actors": 23,
+  "distinctDirectionalSequences": 46,
+  "decodedCells": 20470,
+  "maxVerticalSupportErrorPx": 1,
+  "indexSha256": "442416d416d647befc7d26d9e92c4f54efde2ab6cf749e8293d41c5d2a985a2b"
+}
