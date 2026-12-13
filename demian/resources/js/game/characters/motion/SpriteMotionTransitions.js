@@ -121,7 +121,7 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
     if (animator.requestedAnimationName !== active.clip) animator.play(active.clip);
     animator.setPlaybackRate(1);
     animator.seek(active.reverse ? 1 - active.elapsed / active.duration : active.elapsed / active.duration);
-    if (motion.phaseAwareGroundStops) active.sampledElapsed = active.elapsed;
+    if (motion.phaseAwareGroundStops || motion.phaseAwareGaitTransitions) active.sampledElapsed = active.elapsed;
     if (active.elapsed >= active.duration) {
         if (active.targetPhase !== null) {
             animator.locomotionPhase = Math.floor(animator.locomotionPhase) + active.targetPhase;

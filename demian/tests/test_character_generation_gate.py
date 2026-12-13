@@ -1,3 +1,4 @@
+import json
 import shutil
 import sys
 import tempfile
@@ -5,7 +6,8 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
-from check_helia_v167 import verify_baseline, verify_site
+from check_helia_v167 import verify_baseline
+from check_helia_v168 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -35,6 +37,34 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
             texture.write_bytes(b'wrong pixels')
             with self.assertRaisesRegex(ValueError, 'helia-spritesheet-v16-mobile'):
                 verify_site(root)
+
+    def test_runner_keeps_the_166_pose_order_timing_and_both_contact_phases(self):
+        profile = read_json(SEAL)['profiles']['runner']
+        verify_motion(reference.PRACTICE, 'runner', profile)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / 'dino-run-v16'
+            folder.mkdir()
+            path = folder / 'atlas.json'
+            source = reference.PRACTICE / 'dino-run-v16/atlas.json'
+            for change in ['pose', 'trim', 'timing', 'contact', 'handoff']:
+                with self.subTest(change=change):
+                    atlas = read_json(source)
+                    run = atlas['animations']['run']
+                    route = run['framesByDirection']['w']
+                    if change == 'pose':
+                        route[5], route[6] = route[6], route[5]
+                    elif change == 'trim':
+                        atlas['frames'][route[4]]['trim']['x'] += 1
+                    elif change == 'timing':
+                        run['fps'] += 1
+                    elif change == 'contact':
+                        run['contactFrames'][1] -= 1
+                    else:
+                        atlas['motion']['phaseAwareGaitTransitions'] = False
+                    path.write_text(json.dumps(atlas))
+                    with self.assertRaisesRegex(ValueError, '16.6 poses|stride handoff'):
+                        verify_motion(root, 'runner', profile)
 
     def test_pair_rejects_retimed_clips_missing_headings_and_changed_contacts(self):
         clip = dict(fps=24, loop=True, frames=['a', 'b'], contactFrames=[0, 1],

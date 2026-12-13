@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import golden from '../../docs/character-standards/cqa-01/helia-rc1.json' with { type: 'json' };
-import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { dinoRunCharacterFiles } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { CHARACTER_MOVEMENT_SETTINGS, CHARACTER_JUMP_TUNING, groundLocomotionState } from '../../resources/js/game/characters/CharacterLocomotionModel.js';
 import { IMPULSE_ACTIONS } from '../../resources/js/game/characters/CharacterActionBuffer.js';
@@ -29,13 +29,13 @@ test('CQA-01 maps the exact RC1 opt-in, Practice and the complete consumer list'
         if (previous === undefined) delete globalThis.document;
         else globalThis.document = previous;
     });
-    for (const revision of [undefined, '16.6', '16.6-final-rc1-other', '16.7-other', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW]) {
+    for (const revision of [undefined, '16.6', '16.6-final-rc1-other', '16.7-other', '16.8-other', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW]) {
         globalThis.document = { querySelector: selector => selector === 'meta[name="demian-helia-preview"]'
             ? { content: revision } : null };
         const entry = characterManifestEntry('helia');
         assert.equal(entry.packVersion, 16);
-        assert.equal(entry.artRevision, [HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision) ? revision : undefined);
-        assert.equal(entry.animationContract, [HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision) ? golden.contract : undefined);
+        assert.equal(entry.artRevision, [HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision) ? revision : undefined);
+        assert.equal(entry.animationContract, [HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision) ? golden.contract : undefined);
         assert.deepEqual(dinoRunCharacterFiles('helia'), {
             atlas: 'assets/characters/helia/dino-run-v16/atlas.json',
             sprite: 'assets/characters/helia/dino-run-v16/sprites.webp',
@@ -45,7 +45,7 @@ test('CQA-01 maps the exact RC1 opt-in, Practice and the complete consumer list'
         new Set(['open-world', 'dino-run', 'cafe-rush', 'after-hours', 'cafe-critters', 'coffee-crash', 'cafe-drift', 'boss-arena']));
 });
 
-test('Helia dedicated combat is isolated from RC1, unmarked and unknown releases', async t => {
+test('Helia 16.8 keeps the 16.6 full-body arena path isolated from the 16.7 rig', async t => {
     const previous = globalThis.document;
     const fetch = globalThis.fetch;
     t.after(() => {
@@ -55,7 +55,7 @@ test('Helia dedicated combat is isolated from RC1, unmarked and unknown releases
     });
     let requests = 0;
     globalThis.fetch = async () => { requests++; throw Error('Unexpected combat request'); };
-    for (const content of [undefined, '16.6', HELIA_FINAL_PREVIEW, '16.7-next']) {
+    for (const content of [undefined, '16.6', HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW, '16.7-next']) {
         globalThis.document = { querySelector: () => ({ content }) };
         assert.equal(await loadCombatReference('helia', 'lite'), null);
     }
