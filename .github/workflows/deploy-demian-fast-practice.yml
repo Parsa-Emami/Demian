@@ -68,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Build unranked Practice only
-        run: npm run build:static -- --helia-v16-8-preview
+        run: npm run build:static -- --helia-v16-9-preview
         env:
           DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
           DEMIAN_PAGES_CUSTOM_DOMAIN: ${{ vars.DEMIAN_PAGES_CUSTOM_DOMAIN || '' }}
@@ -93,8 +93,8 @@ jobs:
       - run: node tools/check_lazy_pwa_manifest.mjs
       - name: Exact Practice motion gate
         run: |
-          test "${EXPECTED_HELIA}" = 16.8
-          python tools/check_helia_v168.py --site _site
+          test "${EXPECTED_HELIA}" = 16.9
+          python tools/check_helia_v169.py --site _site
           DEMIAN_QA_HELIA_ASSETS=_site/assets/characters/helia node --test tests/js/HeliaMotionContinuity.test.js
         env:
           EXPECTED_HELIA: ${{ steps.welcome_release.outputs.helia }}

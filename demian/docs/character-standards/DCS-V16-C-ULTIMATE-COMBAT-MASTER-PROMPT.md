@@ -56,3 +56,5 @@ Boss Arena Practice is the foundation pilot for these gates before adding new re
 ## Helia Practice comparison
 
 [Helia 16.8](cqa-01/helia-v168.md) restores the published 16.6 full-body poses in Boss Arena. Verify both facings on the world atlas, including the wave and dash attack mappings. The [16.7 dedicated clips](cqa-01/helia-v167.md) remain available for historical comparison. For subsequent characters compare both directions with the matching profile, then verify the exact frame sampled at contact and the outcome at the last in-range and first out-of-range positions. Exercise forward, vertical and backward jumps through ascent, apex and descent. Keep move windows, reach, energy and damage in the simulation. Record any fallback shown while art loads. Test a new pack on its own identity and evidence.
+
+[Helia 16.9](cqa-01/helia-v169.md) supplies the new directional gait cycles for the Practice world atlas. Keep the 16.8 whole-body Boss Arena route and its existing wave and dash mappings. Verify both facings, takeoff, landing and the first frame back in locomotion. The animation clock cannot change active ticks or simulation range.

@@ -53,7 +53,7 @@ def verify_baseline(pack):
 
 def verify_pack(pack):
     record = read_json(SEAL)
-    same(read_json(POLICY)['previousPracticeReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['archivedRigReference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['revision'], REVISION, 'golden art')
     same(record['character'], 'helia', 'golden character')

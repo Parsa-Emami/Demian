@@ -90,8 +90,9 @@ export default class CanvasCharacterAvatar {
             this.previousState = this.state;
             this.state = nextState;
             this.stateTime = 0;
-            const groundTransition = this.atlas.motion?.phaseAwareGroundStops
-                && ['idle', 'walk', 'run', 'sprint'].includes(nextState);
+            const motion = this.atlas.motion;
+            const groundTransition = (motion?.phaseAwareGroundStops && ['idle', 'walk', 'run', 'sprint'].includes(nextState))
+                || (motion?.phaseAwareGaitTransitions && sharesLocomotionPhase(this.previousState, nextState));
             if (!groundTransition) {
                 this.animator.play(nextState, {
                     preservePhase: sharesLocomotionPhase(this.previousState, nextState),
