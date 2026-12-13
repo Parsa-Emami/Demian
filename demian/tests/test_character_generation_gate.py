@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
-from check_helia_v168 import SEAL, verify_motion, verify_site
+from check_helia_v169 import SEAL, verify_motion, verify_site, verify_slide
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -38,7 +38,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'helia-spritesheet-v16-mobile'):
                 verify_site(root)
 
-    def test_runner_keeps_the_166_pose_order_timing_and_both_contact_phases(self):
+    def test_runner_keeps_the_169_pose_order_timing_and_both_contact_phases(self):
         profile = read_json(SEAL)['profiles']['runner']
         verify_motion(reference.PRACTICE, 'runner', profile)
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,8 +63,56 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                     else:
                         atlas['motion']['phaseAwareGaitTransitions'] = False
                     path.write_text(json.dumps(atlas))
-                    with self.assertRaisesRegex(ValueError, '16.6 poses|stride handoff'):
+                    with self.assertRaisesRegex(ValueError, '16.9 poses|stride handoff'):
                         verify_motion(root, 'runner', profile)
+
+    def test_slide_rig_uses_unit_transforms_and_preserves_both_leg_segments(self):
+        from math import dist
+        from unittest.mock import patch
+
+        import cv2
+        import helia_v169_slide as rig
+        from build_helia_v164 import unpack
+        from PIL import Image
+
+        folder = reference.PRACTICE / 'dino-run-v16'
+        atlas = read_json(folder / 'atlas.json')
+        with Image.open(folder / atlas['meta']['image']) as img:
+            art = unpack(atlas, img.convert('RGBA'))
+        solve = rig.bend
+        joints = []
+
+        def measure(hip, ankle, thigh, shin):
+            knee = solve(hip, ankle, thigh, shin)
+            self.assertAlmostEqual(dist(hip, knee), thigh)
+            self.assertAlmostEqual(dist(knee, ankle), shin)
+            joints.append(knee)
+            return knee
+
+        with patch.object(rig, 'bend', measure), patch.object(
+                cv2, 'getRotationMatrix2D', wraps=cv2.getRotationMatrix2D) as rotations:
+            for d in ('e', 'w'):
+                run = art[atlas['animations']['run']['framesByDirection'][d][0]]
+                slide = art[atlas['animations']['slide']['framesByDirection']['e'][0]]
+                model = rig.RunnerSlide(run, slide, d)
+                for key in (*rig.SLIDE, *rig.RISE):
+                    model.pose(*key)
+        self.assertGreaterEqual(len(joints), 32)
+        self.assertGreater(rotations.call_count, len(joints))
+        self.assertTrue(all(call.args[2] == 1 for call in rotations.call_args_list))
+
+    def test_slide_rejects_an_altered_face_even_when_the_canvas_and_pivot_are_unchanged(self):
+        from PIL import Image
+        folder = reference.PRACTICE / 'dino-run-v16'
+        atlas = read_json(folder / 'atlas.json')
+        with Image.open(folder / atlas['meta']['image']) as img:
+            sheet = img.convert('RGBA')
+        verify_slide(atlas, sheet)
+        key = atlas['animations']['slide-exit']['framesByDirection']['e'][3]
+        r = atlas['frames'][key]
+        sheet.paste((255, 0, 255, 255), (r['x'], r['y'] + 9, r['x'] + r['w'], r['y'] + 12))
+        with self.assertRaisesRegex(ValueError, 'run face changed'):
+            verify_slide(atlas, sheet)
 
     def test_pair_rejects_retimed_clips_missing_headings_and_changed_contacts(self):
         clip = dict(fps=24, loop=True, frames=['a', 'b'], contactFrames=[0, 1],

@@ -120,7 +120,12 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
 
     if (animator.requestedAnimationName !== active.clip) animator.play(active.clip);
     animator.setPlaybackRate(1);
-    animator.seek(active.reverse ? 1 - active.elapsed / active.duration : active.elapsed / active.duration);
+    let progress = active.elapsed / active.duration;
+    if (animator.animation.uniformExposures) {
+        const count = animator.currentFrames().length;
+        progress = Math.min(1, (progress * count + 1e-8) / Math.max(1, count - 1));
+    }
+    animator.seek(active.reverse ? 1 - progress : progress);
     if (motion.phaseAwareGroundStops || motion.phaseAwareGaitTransitions) active.sampledElapsed = active.elapsed;
     if (active.elapsed >= active.duration) {
         if (active.targetPhase !== null) {

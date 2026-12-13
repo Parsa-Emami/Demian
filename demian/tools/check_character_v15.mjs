@@ -9,7 +9,7 @@ import {
     DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
     characterAssetDirectory, characterPackVersion, characterReferenceBodyHeightRatio,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
@@ -41,7 +41,7 @@ const candidateRevision = character === 'helia'
     : candidate ? candidate.artRevision : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0'
         : daryaCandidate ? DARYA_ART_REVISION : undefined;
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
-const restoredHelia = character === 'helia' && candidateRevision === HELIA_GOLDEN_PREVIEW;
+const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const heliaV166Actions = restoredHelia || rigHelia || ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
@@ -51,7 +51,7 @@ const compare = process.env.DEMIAN_QA_CQA02 === 'true';
 if (compare) assert.ok(['helia', 'rez', 'zohre'].includes(character) && (candidate || heliaV166Actions));
 const auditGames = heliaAudit || compare;
 const traceEnabled = Boolean(finalReview || compare);
-const sealPath = restoredHelia ? 'cqa-01/helia-v168.json'
+const sealPath = restoredHelia ? `cqa-01/helia-v${candidateRevision.replace('.', '')}.json`
     : compare && candidate ? 'acceptance/' + character + '.json' : null;
 const candidateSeals = sealPath && JSON.parse(await readFile(
     resolve(project, 'docs/character-standards', sealPath), 'utf8')).profiles;

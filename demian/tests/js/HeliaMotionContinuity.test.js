@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
 import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
-import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
 const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
@@ -259,7 +260,7 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
 });
 
 if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts on every actual gait frame and leaves the jump responsive', () => {
-    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
+    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
     assert.equal(world.motion.phaseAwareGroundStops, true);
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
@@ -277,14 +278,15 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts o
     }
 });
 
-if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
+if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
     const poses = (clip, direction) => world.animations[clip].framesByDirection[direction].map(name => world.frames[name]);
     for (const direction of Object.keys(world.animations.sprint.framesByDirection)) {
         const sprint = poses('sprint', direction);
         const idle = poses('idle', direction);
-        assert.equal(new Set(sprint.map(frame => JSON.stringify(frame))).size, 16, direction);
+        assert.equal(new Set(sprint.map(frame => JSON.stringify(frame))).size,
+            world.meta.artRevision === HELIA_GOLDEN_PREVIEW ? 32 : 16, direction);
         assert.equal(poses('crawl', direction).length, 8, direction);
-        for (const [suffix, index] of [['', 0], ['-b', 8]]) {
+        for (const [suffix, index] of [['', 0], ['-b', sprint.length / 2]]) {
             for (const state of ['walk', 'run']) {
                 const route = poses(state + '-to-sprint' + suffix, direction);
                 assert.deepEqual(route[0], poses(state, direction)[index]);
@@ -299,7 +301,7 @@ if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIE
     }
 });
 
-if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
+if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
     const targets = { turn: 6, crouch: 6, 'crawl-idle': 4, slide: 8, dodge: 8, wave: 8, celebrate: 12, win: 12 };
     for (const profile of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
         const atlas = JSON.parse(readFileSync(candidateFile(`helia-atlas-v16-${profile}.json`)));
@@ -364,7 +366,7 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia starts each gait handoff fro
     }
 });
 
-if (runner.meta.artRevision === HELIA_GOLDEN_PREVIEW) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
+if ([HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(runner.meta.artRevision)) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
     assert.equal(runner.motion.phaseAwareGaitTransitions, true);
     for (const [from, to] of [['run', 'sprint'], ['sprint', 'run']]) {
         for (const [direction, frames] of Object.entries(runner.animations[from].framesByDirection)) {
@@ -403,3 +405,59 @@ if (runner.meta.artRevision === HELIA_GOLDEN_PREVIEW) test('Helia Runner preserv
         }
     }
 });
+
+if (runner.meta.artRevision === HELIA_GOLDEN_PREVIEW) {
+    function player(direction, state, index) {
+        const avatar = new CanvasCharacterAvatar({ slug: 'helia', atlas: runner, sideView: true, player: true, image: {} });
+        const actor = { grounded: true, forward: { x: direction === 'e' ? 1 : -1, z: 0 }, speed: 6, travelledDistance: 0 };
+        const step = (motionState, time = dt) => avatar.sync({ ...actor, motionState }, time);
+        step(state, 0);
+        const animator = avatar.animator;
+        animator.locomotionPhase = index / animator.currentFrames().length;
+        animator.seekLoop(animator.locomotionPhase);
+        assert.equal(animator.currentFrameName(), runner.animations[state].framesByDirection[direction][index]);
+        return { animator, step, pose: () => runner.frames[animator.currentFrameName()] };
+    }
+
+    test('Dino Run retains the displayed pose before changing speed through CanvasCharacterAvatar', () => {
+        for (const d of ['e', 'w']) {
+            for (const [from, to] of [['run', 'sprint'], ['sprint', 'run']]) {
+                for (let index = 0; index < 32; index++) {
+                    const { step, pose, animator } = player(d, from, index);
+                    const departure = pose();
+                    step(to);
+                    assert.deepEqual(pose(), departure, d + '/' + from + '/' + index);
+                    for (let tick = 0; tick < 30 && animator.animationName !== to; tick++) step(to);
+                    assert.equal(animator.animationName, to);
+                    step('slide-enter');
+                    assert.equal(animator.animationName, 'slide-enter');
+                    assert.equal(animator.spriteMotionTransition, null);
+                }
+            }
+        }
+    });
+
+    test('Dino Run can leave any entry or held slide on its actual pose and reach the original run contact', () => {
+        for (const d of ['e', 'w']) {
+            for (const from of ['slide-enter', 'slide']) {
+                for (const index of runner.animations[from].framesByDirection[d].keys()) {
+                    const { step, pose, animator } = player(d, from, index);
+                    const departure = pose();
+                    const route = runner.motion.slideExitClips[index];
+                    const keys = runner.animations[route].framesByDirection[d];
+                    assert.equal(keys.length, 10);
+                    assert.equal(animator.duration(route), 1 / 6);
+                    step('slide-exit');
+                    assert.equal(animator.animationName, route);
+                    assert.deepEqual(pose(), departure);
+                    for (let tick = 1; tick < 10; tick++) {
+                        step('slide-exit');
+                        assert.deepEqual(pose(), runner.frames[keys[tick]]);
+                    }
+                    step('run');
+                    assert.deepEqual(pose(), runner.frames[runner.animations.run.framesByDirection[d][0]]);
+                }
+            }
+        }
+    });
+}

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { assertPlayableHumanAtlas, characterFrameWorldSize } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
-import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { createHash } from 'node:crypto';
 import { checkDrawGeometry } from './character_draw_geometry.mjs';
 import { PRACTICE_CHARACTERS } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
@@ -15,9 +15,9 @@ const gaits = ['walk', 'run', 'sprint'];
 const [pack, slug = 'helia', output, heliaRevision = HELIA_FINAL_PREVIEW] = process.argv.slice(2);
 const target = PRACTICE_CHARACTERS.find(row => row.slug === slug);
 assert.ok(slug === 'helia' || ['rez', 'zohre'].includes(slug) && target);
-assert.ok([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(heliaRevision));
+assert.ok([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(heliaRevision));
 const revision = target?.artRevision ?? heliaRevision;
-const currentHelia = slug === 'helia' && [HELIA_RIG_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
+const currentHelia = slug === 'helia' && [HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
 const profiles = {};
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const seals = target ? JSON.parse(readFileSync(new URL(
@@ -68,7 +68,7 @@ function auditWorld(atlas, headings) {
                 actor.setDirection(to);
                 advance(actor, gait, 0, 3.4);
                 assert.equal(actor.locomotionPhase, .375);
-                assert.equal(actor.currentFrameName(), atlas.animations[gait].framesByDirection[to][6]);
+                assert.equal(actor.currentFrameName(), atlas.animations[gait].framesByDirection[to][actor.currentFrames().length * .375]);
                 totals.directions++;
             }
             const actor = start(atlas, from, 'walk');
@@ -113,7 +113,8 @@ for (const profile of Object.keys(golden.profiles)) {
     ]) {
         assert.throws(() => assertPlayableHumanAtlas(invalid, slug, profile, registration), { code: 'ASSET_INTEGRITY' });
     }
-    const strideHandoff = runner && slug === 'helia' && revision === HELIA_GOLDEN_PREVIEW;
+    const directional = slug === 'helia' && revision === HELIA_GOLDEN_PREVIEW;
+    const strideHandoff = runner && slug === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
     assert.deepEqual(atlas.motion, strideHandoff ? { ...mode.motion, phaseAwareGaitTransitions: true } : mode.motion);
     assert.deepEqual(Object.keys(atlas.animations).sort(), Object.keys(mode.clips).sort());
     for (const direction of mode.directions) {
@@ -123,9 +124,11 @@ for (const profile of Object.keys(golden.profiles)) {
             animator.play(name);
             assert.equal(animator.animationName, name);
             assert.deepEqual(animator.currentFrames(), atlas.animations[name].framesByDirection[direction]);
-            assert.equal(animator.currentFrames().length, expected.frames);
+            const stride = directional && gaits.includes(name);
+            const rise = directional && runner && mode.motion.slideExitClips.includes(name);
+            assert.equal(animator.currentFrames().length, stride ? 32 : rise ? 10 : expected.frames, name);
             assert.equal(animator.animation.loop, expected.loop);
-            assert.deepEqual(animator.animation.contactFrames ?? [], expected.contacts);
+            assert.deepEqual(animator.animation.contactFrames ?? [], stride ? [0, 16] : expected.contacts, name);
             assert.ok(Math.abs(animator.duration(name) * 1000 - expected.nominalMs) < .0001, name);
             totals.clips++;
         }

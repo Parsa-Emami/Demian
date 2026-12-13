@@ -1,0 +1,1 @@
+import{t as e}from"./app-DO0cZVcc.js";e();
