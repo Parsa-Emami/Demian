@@ -270,6 +270,8 @@ try {
     assert.equal(finish.phase, 3);
     await page.waitForFunction(() => window.demianGameApplication.activeGame.outro >= 6);
     await results.waitFor({ state: 'visible' });
+    const victory = await page.evaluate(()=>window.demianGameApplication.activeGame.referenceAnimation?.sample().frame);
+    assert.equal(victory,15);
     assert.match(await results.locator('[data-results-title]').textContent(), /چالش کامل شد/);
     await screenshot(page, 'desktop-victory');
     const replay = await page.evaluate(() => window.demianGameApplication.shell.resultsScreen.payload.replay);
@@ -422,6 +424,9 @@ try {
     const loss = phone.locator('[data-screen="results"]');
     await loss.waitFor({ state: 'visible', timeout: 45000 });
     assert.equal(await phone.evaluate(() => window.demianGameApplication.activeGame.model.status), 'loss');
+    const defeat=await phone.evaluate(()=>window.demianGameApplication.activeGame.referenceAnimation?.sample().frame);
+    assert.equal(defeat,13);
+    report.terminalFrames={victory,defeat};
     assert.match(await loss.locator('[data-results-title]').textContent(), /هدف چالش کامل نشد/);
     networkAvailable = false;
     await mobile.setOffline(true);
@@ -447,11 +452,26 @@ try {
     });
     assert.equal(uncachedReachable, false);
     await phone.waitForFunction(() => window.demianGameApplication.activeGame.model.tick > 10);
+    const offlineRoster = await phone.evaluate(async () => {
+        const app=window.demianGameApplication, game=app.activeGame;
+        app.runtime.pause({notifyGame:false});
+        try {
+            await game.startSession({seed:42});
+            await game.begin({slug:'tiam',choice:'story',mode:'practice',bossId:'clockwork-guardian'});
+            if (!game.running || !game.referenceAnimation?.pack.rig) throw Error('Offline fighter unavailable');
+            for(let tick=0;tick<=5;tick++) game.fixedUpdate(1/60,{x:1,light:tick===0});
+            game.render(1);
+            const sample=game.referenceAnimation.sample();
+            return {slug:game.avatar.slug,profile:game.referenceAnimation.pack.profile,action:sample.id,frame:sample.frame};
+        } finally { app.runtime.resume({notifyGame:false}); }
+    });
+    assert.deepEqual(offlineRoster,{slug:'tiam',profile:'lite',action:'light-1',frame:3});
+    await screenshot(phone, 'mobile-offline-roster');
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '390×844 → 844×390', kind: 'emulated Android-sized Chromium/software',
         characterArt: mobileArt, simultaneousTouch: true, joystickReversal: true, joystickAttackDodgeJump: true, touchCancellation: true, defeat: true, offlineReload: true,
         cancelledChargeSpentNothing: true, offlineCharge: true, offlineVariant: 'lite',
-        cachedDirectionalGuardianArt: true, reducedMotion: true });
+        cachedDirectionalGuardianArt: true, offlineRoster, reducedMotion: true });
     await mobile.close();
     networkAvailable = true;
     report.directionalJumps = await checkDirectionalJumps(browser, url, output);

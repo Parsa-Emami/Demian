@@ -1,10 +1,11 @@
 import { characterManifestEntry, HELIA_GOLDEN_PREVIEW } from '../characters/manifests/CharacterManifestRegistry.js';
 import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
-    COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_DIRECTIONS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles, directionalJumpFiles,
+    COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_DIRECTIONS, COMBAT_REFERENCE_PROFILES, combatReferenceFiles, directionalJumpFiles, runtimeCombatManifest,
 } from './CombatReferenceAssets.js';
 import { ATTACK_CLIPS, REFERENCE_CLIPS, REFERENCE_TRANSITIONS, frameDurations } from './CombatReferenceContract.js';
 import { combatSkillFrameTiming, combatSkillRules } from './CombatSkillRegistry.js';
+import { loadRosterRig } from './CombatRosterRig.js';
 import CombatAirMotion from './CombatAirMotion.js';
 import { prepareDirectionalJump } from './CombatDirectionalJump.js';
 
@@ -79,7 +80,14 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
                 || !frames.every(rect => frameBox(rect, width, height, canvas))) {
                 throw new Error('Invalid combat reference clip: ' + id + '/' + direction);
             }
-            clips[direction][id] = { frames, durations, ticks: tickCount(contract), loop: contract.loop };
+            const points = timing.effectSocket?.points;
+            if (!Array.isArray(points) || points.length !== durations.length
+                || ![points, [timing.pivot]].every(list => list.every(point =>
+                    Array.isArray(point) && point.length === 2 && point.every(n=>Number.isFinite(n) && Math.abs(n)<=256)))) {
+                throw new Error('Invalid combat effect anchor');
+            }
+            const anchors = points.map(point => point.map((n,i)=>n-timing.pivot[i]));
+            clips[direction][id] = { frames, durations, ticks: tickCount(contract), loop: contract.loop, anchors };
         }
     }
     return { character, profile, pivot, bodyHeight, clips, images, sourceHash: manifest.sourceHash };
@@ -87,14 +95,14 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
 
 export async function loadCombatReference(character, desiredProfile, signal) {
     if (character === 'helia' && characterManifestEntry(character).artRevision !== HELIA_GOLDEN_PREVIEW) return null;
-    if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return null;
     const connection = globalThis.navigator?.connection;
     const useLite = globalThis.navigator?.onLine === false || connection?.saveData
         || ['2g', 'slow-2g'].includes(connection?.effectiveType);
     const profiles = !useLite && desiredProfile !== 'lite' && COMBAT_REFERENCE_PROFILES.includes(desiredProfile)
         ? [desiredProfile, 'lite'] : ['lite'];
+    if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return loadRosterRig(character, profiles[0], signal);
     try {
-        const manifest = await loadJson(combatReferenceFiles(character, 'lite').manifest, signal);
+        const manifest = await loadJson(runtimeCombatManifest(character), signal);
         for (const profile of profiles) {
             const files = combatReferenceFiles(character, profile);
             try {
@@ -216,8 +224,23 @@ export default class CombatReferenceAnimation {
         this.bridgeElapsed = this.bridge ? tick - this.bridge.tick : 0;
     }
 
+    advanceOutro(ticks, duration, reducedMotion) {
+        if (this.id !== 'victory' && this.id !== 'defeat') return;
+        const last = tickCount(REFERENCE_CLIPS[this.id])-1;
+        this.elapsed = reducedMotion ? last : Math.min(last, Math.floor(ticks*last/(duration-1)));
+    }
+
     sample() {
         const id = this.bridge?.id ?? this.id;
+        if (this.pack.rig) {
+            const flight = id === 'jump' && this.air;
+            const key = flight ? flight.variant : id;
+            const timing = this.timing ?? this.pack.clips[this.direction][key];
+            const age = flight ? flight.age : this.bridge ? this.bridgeElapsed : this.elapsed;
+            const frame = this.frame ?? ((timing.offset ?? 0) + combatReferenceFrame(timing, age));
+            return { id, frame, direction: this.direction, ...this.pack.rig.frame(this.direction, key, frame),
+                ...(flight ? { variant: flight.variant, phase: flight.phase } : {}) };
+        }
         if (id === 'jump' && this.air && this.pack.directionalJump) {
             const { variant, phase, age } = this.air;
             const clip = this.pack.directionalJump.clips[this.direction][variant];
@@ -232,6 +255,7 @@ export default class CombatReferenceAnimation {
             + combatReferenceFrame(timing, id === 'jump' && this.air ? this.air.age : this.bridge ? this.bridgeElapsed : this.elapsed));
         return {
             id, frame, direction: this.direction, image: this.pack.images[this.direction],
+            sockets: { effect: clip.anchors[frame] },
             ...(id === 'jump' && this.air ? { variant: this.air.variant, phase: this.air.phase } : {}),
             rect: clip.frames[frame], pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight,
         };

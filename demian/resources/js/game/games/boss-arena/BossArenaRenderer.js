@@ -34,11 +34,15 @@ export default class BossArenaRenderer {
         this.shake = null;
     }
 
-    addEvents(events, reducedMotion) {
+    addEvents(events, reducedMotion, animation, player) {
         for (const event of events) {
             if (event.type === 'slash' || Object.hasOwn(IMPACT_COLORS, event.type)) {
                 if (this.effects.length === 16) this.effects.shift();
-                this.effects.push(event);
+                const socket = event.type==='slash' && animation && player?.attack
+                    ? animation.sample().sockets?.effect : null;
+                const scale = socket ? player.bodyHeight/140 : 0;
+                this.effects.push(socket ? { ...event, startX:event.x+socket[0]*scale,
+                    startY:socket[1]*scale-player.y } : event);
             }
             if (!reducedMotion && ['boss-hit', 'player-hit', 'perfect-parry', 'guard-break'].includes(event.type)) {
                 this.shake = event;
@@ -69,9 +73,11 @@ export default class BossArenaRenderer {
 
         const clock = model.tick + alpha;
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
-        const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
+        const shake = reducedMotion || outro || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
+        if (model.status !== 'playing') alpha = 1;
         const playerX = lerp(model.previous.playerX, model.player.x, alpha);
-        const playerY = lerp(model.previous.playerY, model.player.y, alpha);
+        const settle = Math.max(0,1-outro/12);
+        const playerY = lerp(model.previous.playerY, model.player.y, alpha)*settle;
         const bossX = lerp(model.previous.bossX, model.boss.x, alpha);
         ctx.save();
         ctx.translate(stageLeft + shake * scale, floor);
@@ -85,7 +91,7 @@ export default class BossArenaRenderer {
         this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation);
         this.drawBoss(ctx, presentation, bossX);
         this.drawProjectile(ctx, model);
-        this.drawEffects(ctx, clock, reducedMotion);
+        this.drawEffects(ctx, clock+outro, reducedMotion);
         ctx.restore();
         surface.present();
     }
@@ -111,7 +117,11 @@ export default class BossArenaRenderer {
         ctx.translate(x, -y);
         ctx.imageSmoothingEnabled = false;
         if (referenceAnimation) {
-            const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight } = referenceAnimation.sample();
+            const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight, pet } = referenceAnimation.sample();
+            if (pet) {
+                const size = 18 * pet.rect[2] / pet.rect[3];
+                ctx.drawImage(pet.image, ...pet.rect, pet.offset - size / 2, y - 18, size, 18);
+            }
             const scale = model.player.bodyHeight / bodyHeight;
             ctx.drawImage(image, sx, sy, w, h, (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
         } else {
@@ -121,7 +131,7 @@ export default class BossArenaRenderer {
             const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
             if (frame) drawCharacterFrame(ctx, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
         }
-        if (model.player.guard) {
+        if (model.status === 'playing' && model.player.guard) {
             ctx.lineWidth = 2;
             ctx.strokeStyle = model.tick - model.player.parryAt < model.difficulty.parryTicks ? '#f5e5ad' : '#92c8e1';
             ctx.beginPath();
@@ -129,7 +139,7 @@ export default class BossArenaRenderer {
             ctx.ellipse(facing * 12, -28, 17, 26, 0, facing > 0 ? -1.25 : 1.9, facing > 0 ? 1.25 : 4.4);
             ctx.stroke();
         }
-        if (model.player.charge) {
+        if (model.status === 'playing' && model.player.charge) {
             const progress = Math.min(1, (model.tick - model.player.charge.startedAt + 1) / model.rules.charge.minimumTicks);
             ctx.strokeStyle = progress === 1 ? '#ffe9a7' : '#cbb074';
             ctx.lineWidth = 2;
@@ -222,8 +232,11 @@ export default class BossArenaRenderer {
                 ctx.strokeStyle = SKILL_COLORS[effect.move] ?? '#f7dda4';
                 ctx.lineWidth = effect.move === 'ultimate' ? 5 : 3;
                 ctx.beginPath();
-                ctx.ellipse(effect.x + effect.direction * effect.reach * .45, -effect.y,
-                    effect.reach * .42, 16, -effect.direction * .27, 0, Math.PI);
+                const tip = effect.x + effect.direction * effect.reach;
+                const x = effect.startX ?? effect.x;
+                const y = effect.startY ?? -effect.y;
+                ctx.moveTo(x,y);
+                ctx.quadraticCurveTo((x+tip)*.5, (y-effect.y)*.5 + (reducedMotion ? 4 : 17), tip, -effect.y);
                 ctx.stroke();
             } else {
                 ctx.globalAlpha = Math.min(1, (30 - age) / 8);

@@ -164,6 +164,7 @@ export default class BossArenaGame extends BaseGame {
     startRound(seed, difficulty) {
         this.difficulty = difficulty;
         this.model = new CombatSimulation({ seed, difficulty, version: this.replay?.version });
+        this.outro = null;
         this.renderer.reset();
         this.referenceAnimation?.reset();
         this.airMotion.reset();
@@ -195,6 +196,7 @@ export default class BossArenaGame extends BaseGame {
         if (!this.running) return;
         if (this.outro !== null) {
             this.outro++;
+            this.referenceAnimation?.advanceOutro(this.outro, GUARDIAN_OUTRO_TICKS, this.reducedMotion);
             if (this.outro >= GUARDIAN_OUTRO_TICKS) this.finishRound();
             return;
         }
@@ -207,15 +209,16 @@ export default class BossArenaGame extends BaseGame {
             this.objectives.observe({ moved, events });
         }
         this.syncAvatar(dt, events, command);
-        this.renderer.addEvents(events, this.reducedMotion);
+        this.renderer.addEvents(events, this.reducedMotion, this.referenceAnimation, this.model.player);
         if (!this.replay) this.audio.react(events, this.model);
         if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) {
             this.hud.update(this.model, this.replay, this.objectives);
         }
 
         if (this.objectives.tutorialComplete) this.finishRound();
-        else if (this.model.status === 'win') {
+        else if (this.model.status === 'win' || (this.model.status === 'loss' && this.referenceAnimation)) {
             this.outro = 0;
+            this.referenceAnimation?.advanceOutro(0, GUARDIAN_OUTRO_TICKS, this.reducedMotion);
             this.audio.setGame(null);
         } else if (this.model.status !== 'playing') this.finishRound();
     }
