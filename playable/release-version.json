@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.20.1",
+  "version": "2.21.0",
   "major": 2,
-  "minor": 20,
-  "patch": 1,
-  "sourceCommit": "9d0415208d8aa454b14978ddeb5dca253b3c86bd",
+  "minor": 21,
+  "patch": 0,
+  "sourceCommit": "5c386e9aa0e7c3a8b5d9ab2fe684d67853beb648",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1130,29 +1130,45 @@
     },
     {
       "version": "2.20.1",
-      "sourceCommit": "9d0415208d8aa454b14978ddeb5dca253b3c86bd",
+      "sourceCommit": "b03f7b8117e6ab657511bba90802ad17fb984f99",
       "bumpType": "patch",
-      "integratedAt": "2026-12-12T14:14:06Z",
+      "integratedAt": "2026-12-12T14:51:31Z",
+      "includedPRs": [
+        279
+      ],
+      "features": [],
+      "characterUpdates": [
+        "fix(qa): audit Rez and Zohre against Helia RC1 and correct Practice manifest targets (#279)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.21.0",
+      "sourceCommit": "5c386e9aa0e7c3a8b5d9ab2fe684d67853beb648",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-12T19:43:25Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(qa): audit Rez and Zohre against Helia RC1 and correct Practice manifest targets"
+        "feat(art): rebuild Helia 16.7 as the Practice golden reference across eight games"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "d6e68c8a42a6aa77",
+  "releaseId": "d338bbf1ddb21d9d",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.6",
+    "helia": "16.7",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-12T14:14:06Z"
+  "buildTimestamp": "2026-12-12T19:43:25Z"
 }

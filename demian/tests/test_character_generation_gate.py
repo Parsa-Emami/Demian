@@ -1,3 +1,4 @@
+import shutil
 import sys
 import tempfile
 import unittest
@@ -28,7 +29,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                 if original.is_file():
                     target = fighter / original.relative_to(reference.PRACTICE)
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    target.hardlink_to(original)
+                    shutil.copyfile(original, target)
             texture = fighter / 'helia-spritesheet-v16-mobile.png'
             texture.unlink()
             texture.write_bytes(b'wrong pixels')

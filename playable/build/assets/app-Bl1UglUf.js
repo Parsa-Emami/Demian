@@ -1,0 +1,1 @@
+import{t as e}from"./app-RBT0m0ws.js";e();
