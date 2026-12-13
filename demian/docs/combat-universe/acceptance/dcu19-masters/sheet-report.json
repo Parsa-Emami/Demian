@@ -3,5 +3,22 @@
   "distinctDirectionalSequences": 46,
   "decodedCells": 20470,
   "maxVerticalSupportErrorPx": 1,
+  "worstVertical": {
+    "actor": "ainaz",
+    "direction": "left",
+    "clip": "combat-idle",
+    "frame": 0,
+    "cell": 0
+  },
+  "groundedAttackFrames": 5704,
+  "rearAnchorDriftPx": 0,
+  "maxRearSoleHorizontalGapPx": 0,
+  "worstRear": {
+    "actor": "ainaz",
+    "direction": "left",
+    "clip": "light-1",
+    "frame": 0,
+    "cell": 44
+  },
   "indexSha256": "442416d416d647befc7d26d9e92c4f54efde2ab6cf749e8293d41c5d2a985a2b"
 }
