@@ -137,7 +137,26 @@ export async function checkDirectionalJumps(browser, url, output) {
                             throw Error(slug+' invalid jump '+variant);
                         observations.push({variant,distinctFrames:frames.size,phases:[...phases]});
                     }
-                    rows.push({slug,independentJumpArt:Boolean(game.referenceAnimation?.pack.directionalJump),observations});
+                    const actions={};
+                    const legacy=slug==='helia'&&!game.referenceAnimation;
+                    for (const [name,input] of [['light-1',{light:true}],['heavy',{heavy:true}],
+                        ['dodge-roll',{dodge:true}],['guard-idle',{guard:true}],['jump-attack',{light:true}]]) {
+                        if(legacy) break;
+                        game.startRound(42,'story');
+                        if(name==='jump-attack') game.fixedUpdate(1/60,{jump:true});
+                        const frames=new Set();
+                        for(let tick=0;tick<14;tick++){
+                            game.fixedUpdate(1/60,tick===0||name==='guard-idle'?{...input,x:-1}:{x:-1});
+                            const sample=game.referenceAnimation?.sample();
+                            if(sample?.id!==name || sample.direction!=='left') throw Error(slug+' wrong left action '+name);
+                            frames.add(sample.frame);
+                            game.render(1);
+                        }
+                        if(frames.size<2) throw Error(slug+' static action '+name);
+                        actions[name]=frames.size;
+                    }
+                    rows.push({slug,actions,independentJumpArt:Boolean(game.referenceAnimation?.pack.directionalJump),
+                        articulated:Boolean(game.referenceAnimation?.pack.rig),observations});
                 }
             }finally{app.runtime.resume({notifyGame:false});}
             return rows;
@@ -146,6 +165,8 @@ export async function checkDirectionalJumps(browser, url, output) {
         const helia = await page.evaluate(() => document.querySelector('meta[name="demian-helia-preview"]')?.content);
         assert.deepEqual(report.roster.filter(row => row.independentJumpArt).map(row => row.slug).sort(),
             helia === '16.7' ? ['arsal', 'darya', 'helia'] : ['arsal', 'darya']);
+        assert.equal(report.roster.filter(row=>row.articulated).length,23);
+        assert.ok(report.roster.filter(row=>row.articulated||row.independentJumpArt).every(row=>row.observations.every(arc=>arc.distinctFrames===12)));
         assert.deepEqual(errors,[]);
         return report;
     } finally { await desktop.close(); await mobile.close(); }

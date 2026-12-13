@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.21.0",
+  "version": "2.23.0",
   "major": 2,
-  "minor": 21,
+  "minor": 23,
   "patch": 0,
-  "sourceCommit": "5c386e9aa0e7c3a8b5d9ab2fe684d67853beb648",
+  "sourceCommit": "b4f0d23f6888c418c0ef7ed36a2cebe2df2e0b73",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1146,20 +1146,50 @@
     },
     {
       "version": "2.21.0",
-      "sourceCommit": "5c386e9aa0e7c3a8b5d9ab2fe684d67853beb648",
+      "sourceCommit": "3ec82732ef5f8f57f4521ff57077bd0d4b9cc861",
       "bumpType": "minor",
-      "integratedAt": "2026-12-12T19:43:25Z",
-      "includedPRs": [],
+      "integratedAt": "2026-12-13T03:15:14Z",
+      "includedPRs": [
+        281
+      ],
       "features": [],
       "characterUpdates": [
-        "feat(art): rebuild Helia 16.7 as the Practice golden reference across eight games"
+        "feat(art): rebuild Helia 16.7 as the Practice golden reference across eight games (#281)"
       ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.22.0",
+      "sourceCommit": "814d09597bb64e80e40f25d2570a2adfc839e5e5",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-13T04:46:26Z",
+      "includedPRs": [],
+      "features": [
+        "feat(art): author directional combat portraits and motion scores for 23 Practice fighters"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.23.0",
+      "sourceCommit": "b4f0d23f6888c418c0ef7ed36a2cebe2df2e0b73",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-13T04:51:32Z",
+      "includedPRs": [],
+      "features": [
+        "feat(combat): animate individual attacks, contacts and round endings across the Practice roster"
+      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "d338bbf1ddb21d9d",
+  "releaseId": "640a69306ccb7f28",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1170,5 +1200,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-12T19:43:25Z"
+  "buildTimestamp": "2026-12-13T04:51:32Z"
 }

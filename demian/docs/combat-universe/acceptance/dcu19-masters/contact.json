@@ -1,0 +1,174 @@
+{
+  "roster": [
+    "darya",
+    "arsal",
+    "helia",
+    "ainaz",
+    "amin",
+    "amirreza",
+    "dandelox",
+    "elaheh",
+    "hanna",
+    "hannaneh",
+    "hossein",
+    "iman",
+    "kiana",
+    "marjan",
+    "mobina",
+    "mohana",
+    "mojtaba",
+    "mori",
+    "negar",
+    "rez",
+    "sadro",
+    "setayesh",
+    "tiam",
+    "uzudi",
+    "yalda",
+    "zohre"
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "results": {
+    "clockwork-practice-v1": {
+      "trials": 728,
+      "moves": {
+        "light": {
+          "clip": "light-1",
+          "tick": 5,
+          "frame": 3,
+          "distance": 89,
+          "damage": 11,
+          "firstMiss": 90
+        },
+        "follow-up": {
+          "clip": "light-2",
+          "tick": 5,
+          "frame": 3,
+          "distance": 98,
+          "damage": 14,
+          "firstMiss": 99
+        },
+        "finisher": {
+          "clip": "light-3",
+          "tick": 8,
+          "frame": 4,
+          "distance": 109,
+          "damage": 20,
+          "firstMiss": 110
+        },
+        "heavy": {
+          "clip": "heavy",
+          "tick": 13,
+          "frame": 5,
+          "distance": 120,
+          "damage": 28,
+          "firstMiss": 121
+        },
+        "air": {
+          "clip": "jump-attack",
+          "tick": 6,
+          "frame": 4,
+          "distance": 90,
+          "damage": 15,
+          "firstMiss": 91
+        },
+        "counter": {
+          "clip": "counter",
+          "tick": 4,
+          "frame": 3,
+          "distance": 136,
+          "damage": 30,
+          "firstMiss": 137
+        },
+        "special": {
+          "clip": "special",
+          "tick": 10,
+          "frame": 6,
+          "distance": 170,
+          "damage": 42,
+          "firstMiss": 171
+        }
+      }
+    },
+    "clockwork-practice-v2": {
+      "trials": 936,
+      "moves": {
+        "light": {
+          "clip": "light-1",
+          "tick": 5,
+          "frame": 3,
+          "distance": 89,
+          "damage": 11,
+          "firstMiss": 90
+        },
+        "follow-up": {
+          "clip": "light-2",
+          "tick": 5,
+          "frame": 3,
+          "distance": 98,
+          "damage": 14,
+          "firstMiss": 99
+        },
+        "finisher": {
+          "clip": "light-3",
+          "tick": 8,
+          "frame": 4,
+          "distance": 109,
+          "damage": 20,
+          "firstMiss": 110
+        },
+        "heavy": {
+          "clip": "heavy",
+          "tick": 13,
+          "frame": 5,
+          "distance": 120,
+          "damage": 28,
+          "firstMiss": 121
+        },
+        "air": {
+          "clip": "jump-attack",
+          "tick": 6,
+          "frame": 4,
+          "distance": 90,
+          "damage": 15,
+          "firstMiss": 91
+        },
+        "counter": {
+          "clip": "counter",
+          "tick": 4,
+          "frame": 3,
+          "distance": 136,
+          "damage": 30,
+          "firstMiss": 137
+        },
+        "special": {
+          "clip": "special",
+          "tick": 10,
+          "frame": 6,
+          "distance": 170,
+          "damage": 42,
+          "firstMiss": 171
+        },
+        "charged": {
+          "clip": "charged",
+          "tick": 12,
+          "frame": 10,
+          "distance": 134,
+          "damage": 34,
+          "firstMiss": 135
+        },
+        "ultimate": {
+          "clip": "ultimate",
+          "tick": 18,
+          "frame": 11,
+          "distance": 177,
+          "damage": 62,
+          "firstMiss": 178
+        }
+      }
+    }
+  }
+}

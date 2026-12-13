@@ -1,0 +1,4059 @@
+{
+  "assetVersion": "roster-v2",
+  "standardVersion": "DCS-V16-C",
+  "profile": "lite",
+  "cell": [
+    117,
+    108
+  ],
+  "columns": 30,
+  "pivot": [
+    58,
+    87
+  ],
+  "anchor": [
+    58,
+    87
+  ],
+  "bodyHeight": 60,
+  "frameFields": [
+    "cell",
+    "nearX",
+    "nearY",
+    "farX",
+    "farY",
+    "effectX",
+    "effectY",
+    "...groundContact"
+  ],
+  "timelines": {
+    "clockwork-practice-v1": {
+      "combat-idle": {
+        "animationId": "combat-idle",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8
+        ],
+        "offset": 0,
+        "ticks": 60,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 60,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "combat-idle",
+            "to": "combat-walk",
+            "via": "start-walk",
+            "cancel": null
+          },
+          {
+            "from": "combat-idle",
+            "to": "combat-run",
+            "via": "start-run",
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "combat-walk": {
+        "animationId": "combat-walk",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 34,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 34,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "combat-walk",
+            "to": "combat-run",
+            "via": "walk-to-run",
+            "cancel": null
+          },
+          {
+            "from": "combat-walk",
+            "to": "combat-idle",
+            "via": "settle",
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "combat-run": {
+        "animationId": "combat-run",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 24,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 24,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "combat-run",
+            "to": "combat-walk",
+            "via": "run-to-walk",
+            "cancel": null
+          },
+          {
+            "from": "combat-run",
+            "to": "combat-idle",
+            "via": "settle",
+            "cancel": null
+          },
+          {
+            "from": "combat-run",
+            "to": "light-1",
+            "via": null,
+            "cancel": null
+          },
+          {
+            "from": "combat-run",
+            "to": "dodge-roll",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "guard-idle": {
+        "animationId": "guard-idle",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "offset": 0,
+        "ticks": 40,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 40,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "guard-idle",
+            "to": "parry",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "light-1": {
+        "animationId": "light-1",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 20,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 5,
+            "until": 8,
+            "origin": "ground-clearance",
+            "reach": 57,
+            "height": 42
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 5,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "light",
+            "next": "follow-up",
+            "from": 13,
+            "until": 20,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 20,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "light-1",
+            "to": "light-2",
+            "via": null,
+            "cancel": {
+              "cancel": "light",
+              "from": 13
+            }
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "light-2": {
+        "animationId": "light-2",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 20,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 5,
+            "until": 8,
+            "origin": "ground-clearance",
+            "reach": 66,
+            "height": 46
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 5,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "light",
+            "next": "finisher",
+            "from": 13,
+            "until": 20,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 20,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "light-2",
+            "to": "light-3",
+            "via": null,
+            "cancel": {
+              "cancel": "light",
+              "from": 13
+            }
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "light-3": {
+        "animationId": "light-3",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 8,
+            "until": 12,
+            "origin": "ground-clearance",
+            "reach": 77,
+            "height": 50
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 8,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "heavy": {
+        "animationId": "heavy",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 41,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 13,
+            "until": 17,
+            "origin": "ground-clearance",
+            "reach": 88,
+            "height": 52
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 13,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 41,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "heavy",
+            "to": "recovery",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "charged": {
+        "animationId": "charged",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 42,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "jump-attack": {
+        "animationId": "jump-attack",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 26,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 6,
+            "until": 12,
+            "origin": "air-clearance",
+            "reach": 58,
+            "height": 78
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 6,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 26,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "jump-attack",
+            "to": "landing",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "downward-attack": {
+        "animationId": "downward-attack",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 25,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "air-dash": {
+        "animationId": "air-dash",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 19,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "dodge-roll": {
+        "animationId": "dodge-roll",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 19,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "dodge"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 19,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [
+          {
+            "from": 0,
+            "until": 10
+          }
+        ],
+        "transitionRules": [
+          {
+            "from": "dodge-roll",
+            "to": "light-1",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "ground-dash": {
+        "animationId": "ground-dash",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 14,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "ground-dash",
+            "to": "light-1",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "parry": {
+        "animationId": "parry",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 15,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "parry"
+          },
+          {
+            "tickSource": "player.parryAt",
+            "event": "parry-input",
+            "guardWindowTicks": {
+              "story": 10,
+              "standard": 8,
+              "expert": 6
+            }
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 15,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "parry",
+            "to": "counter",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "perfect-parry": {
+        "animationId": "perfect-parry",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 17,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "perfect-parry"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 17,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "perfect-parry",
+            "to": "counter",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "counter": {
+        "animationId": "counter",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 22,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 4,
+            "until": 8,
+            "origin": "ground-clearance",
+            "reach": 104,
+            "height": 54
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 4,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 22,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "block-reaction": {
+        "animationId": "block-reaction",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 15,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "block"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 15,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "hit-reaction": {
+        "animationId": "hit-reaction",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 17,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "player-hit"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 17,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "hit-reaction",
+            "to": "stagger",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "heavy-hit-reaction": {
+        "animationId": "heavy-hit-reaction",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 17,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "player-hit"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 17,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "knockback": {
+        "animationId": "knockback",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 16,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "stagger": {
+        "animationId": "stagger",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 25,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "stagger",
+            "to": "knockdown",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "guard-break": {
+        "animationId": "guard-break",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          3,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4
+        ],
+        "offset": 0,
+        "ticks": 43,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "guard-break"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 43,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "knockdown": {
+        "animationId": "knockdown",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 27,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "knockdown",
+            "to": "get-up",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "get-up": {
+        "animationId": "get-up",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 26,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "get-up",
+            "to": "combat-idle",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "heal": {
+        "animationId": "heal",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4
+        ],
+        "offset": 0,
+        "ticks": 38,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "special": {
+        "animationId": "special",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 20,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 41,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 10,
+            "until": 16,
+            "origin": "ground-clearance",
+            "reach": 138,
+            "height": 70
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 10,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 41,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "ultimate": {
+        "animationId": "ultimate",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 24,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 66,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "defeat": {
+        "animationId": "defeat",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 33,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "loss"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 33,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "victory": {
+        "animationId": "victory",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 44,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "win"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 44,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "victory",
+            "to": "combat-idle",
+            "via": "ready",
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "jump": {
+        "animationId": "jump",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4
+        ],
+        "offset": 0,
+        "ticks": 31,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 31,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "jump",
+            "to": "jump-attack",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "landing": {
+        "animationId": "landing",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 4,
+        "frameDurations": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "offset": 0,
+        "ticks": 4,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "land"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 4,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "landing",
+            "to": "combat-idle",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "ready": {
+        "animationId": "ready",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 5,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 7,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 7,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "start-walk": {
+        "animationId": "start-walk",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 5,
+        "frameDurations": [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 6,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 6,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "start-run": {
+        "animationId": "start-run",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 5,
+        "frameDurations": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "offset": 0,
+        "ticks": 5,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 5,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "walk-to-run": {
+        "animationId": "walk-to-run",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 8,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 8,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "run-to-walk": {
+        "animationId": "run-to-walk",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 8,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 8,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "settle": {
+        "animationId": "settle",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 9,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 9,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "recovery": {
+        "animationId": "recovery",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 12,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 12,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "vertical": {
+        "animationId": "vertical",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "forward": {
+        "animationId": "forward",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "backward": {
+        "animationId": "backward",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v1",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      }
+    },
+    "clockwork-practice-v2": {
+      "combat-idle": {
+        "animationId": "combat-idle",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8
+        ],
+        "offset": 0,
+        "ticks": 60,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 60,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "combat-idle",
+            "to": "combat-walk",
+            "via": "start-walk",
+            "cancel": null
+          },
+          {
+            "from": "combat-idle",
+            "to": "combat-run",
+            "via": "start-run",
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "combat-walk": {
+        "animationId": "combat-walk",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 34,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 34,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "combat-walk",
+            "to": "combat-run",
+            "via": "walk-to-run",
+            "cancel": null
+          },
+          {
+            "from": "combat-walk",
+            "to": "combat-idle",
+            "via": "settle",
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "combat-run": {
+        "animationId": "combat-run",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 24,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 24,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "combat-run",
+            "to": "combat-walk",
+            "via": "run-to-walk",
+            "cancel": null
+          },
+          {
+            "from": "combat-run",
+            "to": "combat-idle",
+            "via": "settle",
+            "cancel": null
+          },
+          {
+            "from": "combat-run",
+            "to": "light-1",
+            "via": null,
+            "cancel": null
+          },
+          {
+            "from": "combat-run",
+            "to": "dodge-roll",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "guard-idle": {
+        "animationId": "guard-idle",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "offset": 0,
+        "ticks": 40,
+        "loop": true,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 40,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "guard-idle",
+            "to": "parry",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "light-1": {
+        "animationId": "light-1",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 20,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 5,
+            "until": 8,
+            "origin": "ground-clearance",
+            "reach": 57,
+            "height": 42
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 5,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "light",
+            "next": "follow-up",
+            "from": 13,
+            "until": 20,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 20,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "light-1",
+            "to": "light-2",
+            "via": null,
+            "cancel": {
+              "cancel": "light",
+              "from": 13
+            }
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "light-2": {
+        "animationId": "light-2",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 20,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 5,
+            "until": 8,
+            "origin": "ground-clearance",
+            "reach": 66,
+            "height": 46
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 5,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "light",
+            "next": "finisher",
+            "from": 13,
+            "until": 20,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 20,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "light-2",
+            "to": "light-3",
+            "via": null,
+            "cancel": {
+              "cancel": "light",
+              "from": 13
+            }
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "light-3": {
+        "animationId": "light-3",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 8,
+            "until": 12,
+            "origin": "ground-clearance",
+            "reach": 77,
+            "height": 50
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 8,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "special",
+            "next": "special",
+            "from": 22,
+            "until": 32,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "heavy": {
+        "animationId": "heavy",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 41,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 13,
+            "until": 17,
+            "origin": "ground-clearance",
+            "reach": 88,
+            "height": 52
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 13,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "dodge",
+            "next": "dodge",
+            "from": 30,
+            "until": 41,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 41,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "heavy",
+            "to": "recovery",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "charged": {
+        "animationId": "charged",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          2,
+          2,
+          3,
+          2,
+          3,
+          1,
+          2,
+          2,
+          7,
+          7,
+          7
+        ],
+        "offset": 5,
+        "ticks": 38,
+        "loop": false,
+        "preview": {
+          "minimumTicks": 24,
+          "maximumTicks": 90,
+          "previewFrames": 6
+        },
+        "hitboxTimeline": [
+          {
+            "from": 12,
+            "until": 17,
+            "origin": "ground-clearance",
+            "reach": 102,
+            "height": 56
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 12,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "dodge",
+            "next": "dodge",
+            "from": 29,
+            "until": 38,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 38,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "jump-attack": {
+        "animationId": "jump-attack",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 26,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 6,
+            "until": 12,
+            "origin": "air-clearance",
+            "reach": 58,
+            "height": 78
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 6,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 26,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "jump-attack",
+            "to": "landing",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "downward-attack": {
+        "animationId": "downward-attack",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 25,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "air-dash": {
+        "animationId": "air-dash",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 19,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "dodge-roll": {
+        "animationId": "dodge-roll",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 19,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "dodge"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 19,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [
+          {
+            "from": 0,
+            "until": 10
+          }
+        ],
+        "transitionRules": [
+          {
+            "from": "dodge-roll",
+            "to": "light-1",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "ground-dash": {
+        "animationId": "ground-dash",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 14,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "ground-dash",
+            "to": "light-1",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "parry": {
+        "animationId": "parry",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 15,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "parry"
+          },
+          {
+            "tickSource": "player.parryAt",
+            "event": "parry-input",
+            "guardWindowTicks": {
+              "story": 10,
+              "standard": 8,
+              "expert": 6
+            }
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 15,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "parry",
+            "to": "counter",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "perfect-parry": {
+        "animationId": "perfect-parry",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 17,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "perfect-parry"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 17,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "perfect-parry",
+            "to": "counter",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "counter": {
+        "animationId": "counter",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 22,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 4,
+            "until": 8,
+            "origin": "ground-clearance",
+            "reach": 104,
+            "height": 54
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 4,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "special",
+            "next": "special",
+            "from": 14,
+            "until": 22,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 22,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "block-reaction": {
+        "animationId": "block-reaction",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 15,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "block"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 15,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "hit-reaction": {
+        "animationId": "hit-reaction",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 17,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "player-hit"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 17,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "hit-reaction",
+            "to": "stagger",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "heavy-hit-reaction": {
+        "animationId": "heavy-hit-reaction",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 17,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "player-hit"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 17,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "knockback": {
+        "animationId": "knockback",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 8,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 16,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "stagger": {
+        "animationId": "stagger",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 25,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "stagger",
+            "to": "knockdown",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "guard-break": {
+        "animationId": "guard-break",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          3,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4
+        ],
+        "offset": 0,
+        "ticks": 43,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "guard-break"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 43,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "knockdown": {
+        "animationId": "knockdown",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 27,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "knockdown",
+            "to": "get-up",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "get-up": {
+        "animationId": "get-up",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 26,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "get-up",
+            "to": "combat-idle",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "heal": {
+        "animationId": "heal",
+        "gameplay": "art-only",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4
+        ],
+        "offset": 0,
+        "ticks": 38,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "special": {
+        "animationId": "special",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 20,
+        "frameDurations": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 41,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 10,
+            "until": 16,
+            "origin": "ground-clearance",
+            "reach": 138,
+            "height": 70
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 10,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [
+          {
+            "input": "dodge",
+            "next": "dodge",
+            "from": 32,
+            "until": 41,
+            "bufferTicks": 7
+          }
+        ],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 41,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "ultimate": {
+        "animationId": "ultimate",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 24,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          4,
+          5,
+          4,
+          5,
+          4,
+          5,
+          5
+        ],
+        "offset": 0,
+        "ticks": 57,
+        "loop": false,
+        "hitboxTimeline": [
+          {
+            "from": 18,
+            "until": 25,
+            "origin": "ground-clearance",
+            "reach": 145,
+            "height": 75
+          }
+        ],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "swing"
+          },
+          {
+            "tick": 18,
+            "event": "slash"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 57,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "defeat": {
+        "animationId": "defeat",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 14,
+        "frameDurations": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          3
+        ],
+        "offset": 0,
+        "ticks": 33,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "loss"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 33,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "victory": {
+        "animationId": "victory",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 16,
+        "frameDurations": [
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 44,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "win"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 44,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "victory",
+            "to": "combat-idle",
+            "via": "ready",
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "jump": {
+        "animationId": "jump",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 10,
+        "frameDurations": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4
+        ],
+        "offset": 0,
+        "ticks": 31,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 31,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "jump",
+            "to": "jump-attack",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "landing": {
+        "animationId": "landing",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 4,
+        "frameDurations": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "offset": 0,
+        "ticks": 4,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "land"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 4,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [
+          {
+            "from": "landing",
+            "to": "combat-idle",
+            "via": null,
+            "cancel": null
+          }
+        ],
+        "rootMotion": "simulation"
+      },
+      "ready": {
+        "animationId": "ready",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 5,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 7,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 7,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "start-walk": {
+        "animationId": "start-walk",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 5,
+        "frameDurations": [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 6,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 6,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "start-run": {
+        "animationId": "start-run",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 5,
+        "frameDurations": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "offset": 0,
+        "ticks": 5,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 5,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "walk-to-run": {
+        "animationId": "walk-to-run",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 8,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 8,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "run-to-walk": {
+        "animationId": "run-to-walk",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 8,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 8,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "settle": {
+        "animationId": "settle",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "offset": 0,
+        "ticks": 9,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 9,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "recovery": {
+        "animationId": "recovery",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 6,
+        "frameDurations": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "offset": 0,
+        "ticks": 12,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 12,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "vertical": {
+        "animationId": "vertical",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "forward": {
+        "animationId": "forward",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      },
+      "backward": {
+        "animationId": "backward",
+        "gameplay": "enabled",
+        "rulesVersion": "clockwork-practice-v2",
+        "tickRate": 60,
+        "frameCount": 12,
+        "frameDurations": [
+          2,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "offset": 0,
+        "ticks": 32,
+        "loop": false,
+        "hitboxTimeline": [],
+        "eventTimeline": [
+          {
+            "tick": 0,
+            "event": "jump"
+          }
+        ],
+        "cancelWindows": [],
+        "hurtboxTimeline": [
+          {
+            "from": 0,
+            "until": 32,
+            "halfWidth": 17,
+            "height": 60,
+            "origin": "simulation-player",
+            "tickRate": 60
+          }
+        ],
+        "invulnerabilityWindows": [],
+        "transitionRules": [],
+        "rootMotion": "simulation"
+      }
+    }
+  },
+  "actors": {
+    "ainaz": {
+      "file": "ainaz.json",
+      "sha256": "48329a9359cb22556d677fca72ca03c412515ba4fd56676c6d535b48ec2e934a"
+    },
+    "amin": {
+      "file": "amin.json",
+      "sha256": "5c8115aefe31f75dfd109b48b0357f2cded16eeaa616c36efa52dd31e15f5c0e"
+    },
+    "amirreza": {
+      "file": "amirreza.json",
+      "sha256": "6f1efefbf7d8f2d54178c2b99e5d7211a37f38ccd9404ca2335def03bb56aa48"
+    },
+    "dandelox": {
+      "file": "dandelox.json",
+      "sha256": "6dfefbcd608b087de510b280fab09a1776047f5eff3941ae7e5b6085bf8fe943"
+    },
+    "elaheh": {
+      "file": "elaheh.json",
+      "sha256": "837b1ab7d10e94fbb4a852e2f73457a09d8b85da4196dd3391292e49e26eebd6"
+    },
+    "hanna": {
+      "file": "hanna.json",
+      "sha256": "4705aeda3b4d2dbac5e9afb82d61c8fc03c80fe0a9822b07f449c8404ef92d4a"
+    },
+    "hannaneh": {
+      "file": "hannaneh.json",
+      "sha256": "2bce2db66c167584ffa3a586218efee79c1b019c4a888920a5b207637a8f768a"
+    },
+    "hossein": {
+      "file": "hossein.json",
+      "sha256": "f9c20ffde85132bd91d39c8b22f00ce6c91f6ee7d40ec7c5e172cc9bc19a79f2"
+    },
+    "iman": {
+      "file": "iman.json",
+      "sha256": "45afa836d2a4d86052e9e1519e5b30dfb24aa19e51633e8d867fd4be18ee70df"
+    },
+    "kiana": {
+      "file": "kiana.json",
+      "sha256": "b5262a473fe5e8dece472c7f7a1faf26e1f8fa9a41a408b405d7cf85bd6d81b5"
+    },
+    "marjan": {
+      "file": "marjan.json",
+      "sha256": "d45769d8021740ac995700249327d7155981f1911306b5727fada02d60b3c39d"
+    },
+    "mobina": {
+      "file": "mobina.json",
+      "sha256": "0482889408135ee77955a75adbf2b8ebe3010c1635957071f2c7aa6a2cae82c8"
+    },
+    "mohana": {
+      "file": "mohana.json",
+      "sha256": "c3c1cda3bca8a79decc77b072b8492d7478e05c5a4bfe3326d1035851ca723d0"
+    },
+    "mojtaba": {
+      "file": "mojtaba.json",
+      "sha256": "1dd5bfcfcfe20bb6568c7e1f49f23a5de7fe5aaab4d35aba703091693cf3abf2"
+    },
+    "mori": {
+      "file": "mori.json",
+      "sha256": "b58c35c8ff6909b8225f9bc57be74b5ec46b2c11c600e67bf8e0c440c1302dd8"
+    },
+    "negar": {
+      "file": "negar.json",
+      "sha256": "ba51c805334a3131a83808b8a6933b04c6e518c9d32079a23631e9506359d263"
+    },
+    "rez": {
+      "file": "rez.json",
+      "sha256": "2f958ffa39034914dd9e1023cdd8f63847caeb33cabc2537553a6d5ac08df974"
+    },
+    "sadro": {
+      "file": "sadro.json",
+      "sha256": "ee55d8a8b25bd056813e2aac943c542a6cc3a384740acaca6668ac81f9d44ffb"
+    },
+    "setayesh": {
+      "file": "setayesh.json",
+      "sha256": "33932e89fce14134e4ec4e667a2052bf5b893516fd5e7e6522a779526a6b84b4"
+    },
+    "tiam": {
+      "file": "tiam.json",
+      "sha256": "29747f4e681c4b12875519c4ccc49cd2c847a14b7acf139a7a0847d2735d4574"
+    },
+    "uzudi": {
+      "file": "uzudi.json",
+      "sha256": "dbf0679f8a6d73de96435331b66b5f1143a62f6ac88d11cc78085d63614d49d5"
+    },
+    "yalda": {
+      "file": "yalda.json",
+      "sha256": "7882e8d30761f7549206375e4f5f3081e0038f594498661c0c640a95531f0c4d"
+    },
+    "zohre": {
+      "file": "zohre.json",
+      "sha256": "e85b1bca224a03eb03e668778c2e97f353bc9d1eb1c90efcfef96d064de14a4d"
+    }
+  }
+}
