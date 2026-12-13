@@ -27,7 +27,26 @@ ARSAL_JOINTS = {
     'se': ((88, 140, 88, 163, 86, 181, 87, 105, 80, 125, 82, 142),
            (110, 140, 113, 163, 115, 181, 111, 105, 119, 124, 113, 136)),
 }
+HELIA_JOINTS = {
+    's': ((90, 139, 90, 162, 89, 182, 87, 105, 83, 121, 81, 135),
+          (110, 139, 111, 162, 113, 182, 114, 105, 118, 121, 120, 135)),
+    'se': ((91, 139, 91, 162, 90, 182, 88, 105, 84, 121, 82, 135),
+           (109, 139, 112, 162, 114, 182, 112, 105, 116, 121, 119, 134)),
+    'e': ((101, 139, 100, 162, 100, 182, 101, 105, 100, 121, 102, 135),
+          (108, 139, 110, 162, 110, 182, 110, 105, 111, 121, 111, 135)),
+    'ne': ((91, 139, 90, 162, 89, 182, 87, 105, 83, 121, 82, 135),
+           (109, 139, 110, 162, 113, 182, 111, 105, 114, 121, 116, 134)),
+    'n': ((90, 139, 89, 162, 88, 182, 86, 105, 83, 121, 81, 135),
+          (110, 139, 111, 162, 112, 182, 113, 105, 117, 121, 119, 135)),
+    'nw': ((91, 139, 90, 162, 87, 182, 89, 105, 86, 121, 84, 134),
+           (110, 139, 110, 162, 112, 182, 113, 105, 117, 121, 118, 135)),
+    'w': ((92, 139, 90, 162, 90, 182, 90, 105, 89, 121, 89, 135),
+          (99, 139, 100, 162, 100, 182, 99, 105, 100, 121, 98, 135)),
+    'sw': ((91, 139, 88, 162, 86, 182, 88, 105, 84, 121, 81, 134),
+           (109, 139, 109, 162, 110, 182, 112, 105, 116, 121, 118, 135)),
+}
 FIST_CROPS = {
+    ('helia', 'e'): (495, 224, 548, 287), ('helia', 'w'): (654, 224, 705, 287),
     ('darya', 'e'): (202, 134, 243, 174), ('darya', 'w'): (103, 741, 141, 781),
     ('arsal', 'e'): (193, 149, 229, 194), ('arsal', 'w'): (91, 707, 130, 753),
 }
@@ -40,6 +59,11 @@ def file_hash(path):
 
 
 def sources(root, slug):
+    if slug == 'helia':
+        base = root / 'sources/helia-v167'
+        return {'layout': base / 'layout.json', 'turnaround': base / 'turnaround.png',
+                'masterFace': base / 'portrait.png', 'poseStudies': base / 'combat.png',
+                'reference': base / 'helia.webp'}
     base = root / 'sources' / TURNAROUND_DIR[slug]
     result = {
         'candidate': base / 'candidate.json',
@@ -69,6 +93,21 @@ def turnaround_poses(slug, files):
     crops = {}
     columns, rows = sheet['grid']
     cell = sheet['cell']
+    if slug == 'helia':
+        import cv2
+        import numpy as np
+        width, height = cell
+        if image.size != (columns * width, rows * height) or set(layout['directions']) != set(DIRECTIONS):
+            raise ValueError('Helia turnaround grid mismatch')
+        for index, direction in enumerate(layout['directions']):
+            x, y = index % columns * width, index // columns * height
+            sprite = image.crop((x, y, x + width, y + height))
+            mask = (np.asarray(sprite.getchannel('A')) >= 128).astype('uint8')
+            _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+            body = 1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])
+            sprite.putalpha(Image.fromarray((labels == body).astype('uint8') * 255))
+            crops[direction] = sprite.crop(sprite.getbbox())
+        return crops
     if (columns * cell, rows * cell) != image.size or set(layout['directions']) != set(DIRECTIONS):
         raise ValueError('Arsal source turnaround differs from the declared grid')
     for index, direction in enumerate(layout['directions']):
@@ -99,7 +138,7 @@ class CombatRig:
         self.near = FRONT_ARM[direction]
         self.slug = slug
         self.cell = normalize(source)
-        base = JOINTS if slug == 'darya' else ARSAL_JOINTS
+        base = {'darya': JOINTS, 'arsal': ARSAL_JOINTS, 'helia': HELIA_JOINTS}[slug]
         self.joints = [tuple(zip(row[::2], row[1::2], strict=True)) for row in base[direction]]
         self.side = direction in ('e', 'w')
         x = sum(joints[0][0] for joints in self.joints) / 2
@@ -114,6 +153,22 @@ class CombatRig:
         torso = cloth.copy() if slug == 'darya' else self.cell
         self.torso = masked(torso, [(shoulder_left - 5, neck_y - 1), (shoulder_right + 6, neck_y - 1),
                                     (shoulder_right + 6, 116), (x + 12, 144), (x - 12, 144), (shoulder_left - 4, 116)])
+        if slug == 'helia':
+            self.torso = masked(self.cell, [(x - 12, 98), (x + 12, 98), (x + 12, 121),
+                                            (x + 14, 142), (x - 14, 142), (x - 12, 121)])
+            if self.side:
+                self.torso = masked(cloth, [(x - 10, 106), (x + 12, 106), (x + 12, 142), (x - 11, 142)])
+                self.torso.alpha_composite(region(self.cell, 0, 98, CELL, 112))
+                underlay = Image.new('RGBA', self.cell.size)
+                ImageDraw.Draw(underlay).rectangle((x - 9, 112, x + 9, 140), (30, 25, 30, 255))
+                self.torso = Image.alpha_composite(underlay, self.torso)
+            self.closed = self.head.copy()
+            eyes = {'s': ((93, 79), (107, 79)), 'se': ((99, 79), (112, 79)), 'e': ((113, 79),),
+                    'w': ((87, 79),), 'sw': ((88, 79), (101, 79))}
+            for px, py in eyes.get(direction, ()):
+                pen = ImageDraw.Draw(self.closed)
+                pen.rounded_rectangle((px - 4, py - 4, px + 4, py + 4), 3, (239, 167, 112, 255))
+                pen.line([(px - 3, py), (px, py + 1), (px + 3, py)], (51, 30, 22, 255))
         self.layers = []
         self.fist = skin_patch(study, slug, direction) if study is not None else None
         for index, (hip, knee, ankle, shoulder, elbow, hand) in enumerate(self.joints):
@@ -122,6 +177,15 @@ class CombatRig:
             shoes = self.cell if self.side else region(self.cell, flank[0], 174, flank[1], CELL)
             sleeves = region(self.cell, 0, 105, CELL, 132 if slug == 'darya' else 142)
             forearms = region(arms if slug == 'darya' else self.cell, 0, 119, CELL, 146)
+            if slug == 'helia':
+                if self.side:
+                    shoes = region(shoes, ankle[0] - (8 if self.heading > 0 else 14), 175,
+                                   ankle[0] + (14 if self.heading > 0 else 8), CELL)
+                sleeves = region(self.cell, 0, 104, CELL, 131)
+                forearms = region(cloth if self.fist else self.cell, 0, 118, CELL, 141)
+                if self.side and not self.fist:
+                    near_hand = self.joints[self.near][-1]
+                    forearms = translate(forearms, hand[0] - near_hand[0], hand[1] - near_hand[1])
             shade = 1 if index == self.near else .76
             parts = (limb(lower, hip, knee, 10, 4), limb(lower, knee, ankle, 9, 4),
                      region(shoes, 0, 175, CELL, CELL), limb(sleeves, shoulder, elbow, 6, 2),
@@ -141,6 +205,8 @@ class CombatRig:
                     tuple(legs), tuple(arms), pose.clearance)
 
     def bend(self, index):
+        if self.slug == 'helia':
+            return self.heading or .22 * (2 * index - 1)
         return (1 if self.heading > 0 else -1) if self.heading else 2 * index - 1
 
     def render(self, pose):
@@ -161,6 +227,8 @@ class CombatRig:
             draw = ImageDraw.Draw(image)
             dark, light = ((29, 28, 27, 255), (47, 45, 40, 255)) if self.slug == 'arsal' else (
                 (40, 37, 33, 255), (55, 52, 47, 255))
+            if self.slug == 'helia':
+                dark, light = (26, 22, 27, 255), (37, 32, 38, 255)
             capsule(draw, joint, mid, 16, dark)
             capsule(draw, mid, foot, 13, light if index == self.near else dark)
             image.alpha_composite(orient(thigh, hip, knee, joint, mid))
@@ -183,7 +251,7 @@ class CombatRig:
             coat = (38, 34, 29, 255) if self.slug == 'arsal' else (30, 29, 34, 255)
             skin = (193, 126, 81, 255) if index == self.near else (143, 88, 55, 255)
             capsule(draw, joint, mid, 10, coat)
-            capsule(draw, mid, wrist, 8, coat if self.slug == 'arsal' else skin)
+            capsule(draw, mid, wrist, 8, skin if self.slug == 'darya' else coat)
             image.alpha_composite(orient(upper, shoulder, elbow, joint, mid))
             image.alpha_composite(orient(lower, elbow, hand, mid, wrist))
             if self.fist:
@@ -193,7 +261,7 @@ class CombatRig:
 
         head_angle = clamp(.68 * tilt, -.7, .7)
         neck = move(self.neck, self.root, root, tilt)
-        image.alpha_composite(rotate_layer(self.head, self.neck, neck, head_angle))
+        image.alpha_composite(rotate_layer(self.closed if self.slug == 'helia' and pose.blink else self.head, self.neck, neck, head_angle))
         dy = round(GROUND - image.getchannel('A').getbbox()[3] - pose.clearance)
         image = translate(image, 0, dy)
         sockets = {name: [round(hands[index][0]), round(hands[index][1] + dy)]

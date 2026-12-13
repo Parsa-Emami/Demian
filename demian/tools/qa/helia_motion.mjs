@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { assertPlayableHumanAtlas, characterFrameWorldSize } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
-import { HELIA_FINAL_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { createHash } from 'node:crypto';
 import { checkDrawGeometry } from './character_draw_geometry.mjs';
 import { PRACTICE_CHARACTERS } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
@@ -12,14 +12,17 @@ import golden from '../../docs/character-standards/cqa-01/helia-rc1.json' with {
 
 const dt = 1 / 60;
 const gaits = ['walk', 'run', 'sprint'];
-const [pack, slug = 'helia', output] = process.argv.slice(2);
+const [pack, slug = 'helia', output, heliaRevision = HELIA_FINAL_PREVIEW] = process.argv.slice(2);
 const target = PRACTICE_CHARACTERS.find(row => row.slug === slug);
 assert.ok(slug === 'helia' || ['rez', 'zohre'].includes(slug) && target);
-const revision = target?.artRevision ?? HELIA_FINAL_PREVIEW;
+assert.ok([HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(heliaRevision));
+const revision = target?.artRevision ?? heliaRevision;
+const currentHelia = slug === 'helia' && revision === HELIA_GOLDEN_PREVIEW;
 const profiles = {};
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const seals = target ? JSON.parse(readFileSync(new URL(
-    `../../docs/character-standards/acceptance/${slug}.json`, import.meta.url))).profiles : golden.profiles;
+    `../../docs/character-standards/acceptance/${slug}.json`, import.meta.url))).profiles : currentHelia ? JSON.parse(readFileSync(new URL(
+    '../../docs/character-standards/cqa-01/helia-v167.json', import.meta.url))).profiles : golden.profiles;
 assert.ok(pack, 'Usage: node tools/qa/helia_motion.mjs PACK');
 const totals = { bridges: 0, directions: 0, clips: 0 };
 
@@ -94,6 +97,8 @@ for (const profile of Object.keys(golden.profiles)) {
         assert.deepEqual(atlas.meta.motionReference, {
             artRevision: golden.artRevision, atlasSha256: golden.profiles[profile].atlasSha256,
         });
+    }
+    if (target || currentHelia) {
         profiles[profile] = checkDrawGeometry(atlas, profile, seal);
     }
     const registration = { animationContract: golden.contract, artRevision: revision };
@@ -148,4 +153,4 @@ for (const profile of Object.keys(golden.profiles)) {
 }
 assert.deepEqual(totals, { bridges: 1480, directions: 1536, clips: 2236 });
 if (output) writeFileSync(output, JSON.stringify({ slug, revision, totals, profiles }, null, 2) + '\n');
-console.log(slug, 'RC1 animator replay', totals);
+console.log(slug, revision, 'animator replay', totals);

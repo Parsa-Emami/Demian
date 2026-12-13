@@ -3,12 +3,12 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision } from './release_asset_policy.mjs';
 
 const refinementTools = {
     '16.4': 'build_helia_v164.py', '16.5': 'build_helia_v165.py', '16.6': 'build_helia_v166.py',
-    [HELIA_FINAL_PREVIEW]: 'build_helia_v166_final.py',
+    [HELIA_FINAL_PREVIEW]: 'build_helia_v166_final.py', [HELIA_GOLDEN_PREVIEW]: 'build_helia_v167.py',
 };
 
 export function exportHeliaPagesPreview(project, output, refinement) {
@@ -46,7 +46,7 @@ export function exportHeliaPagesPreview(project, output, refinement) {
             // The actual public export intentionally omits unused desktop art.
             // In review CI only, retain the complete generated pack separately
             // for all-seven-profile measurements, without shipping extra assets.
-            if (refinement === HELIA_FINAL_PREVIEW && process.env.DEMIAN_HELIA_REVIEW_PACK_DIR) {
+            if ([HELIA_FINAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(refinement) && process.env.DEMIAN_HELIA_REVIEW_PACK_DIR) {
                 const destination = process.env.DEMIAN_HELIA_REVIEW_PACK_DIR;
                 mkdirSync(destination, { recursive: true });
                 cpSync(candidate, destination, { recursive: true });

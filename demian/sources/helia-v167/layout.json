@@ -1,0 +1,33 @@
+{
+  "character": "helia",
+  "artRevision": "16.7",
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "sheets": {
+    "turnaround": {
+      "grid": [
+        4,
+        2
+      ],
+      "cell": [
+        384,
+        512
+      ],
+      "sha256": "94473b835bb132ddcad8bb7eabc2b5835fbb1d66807130b88f4581f50b675793"
+    }
+  },
+  "masters": {
+    "combat.png": "acd258f32ebce3bda5d68956842626aa1fd6d8f8eb9e2c15ae8124511fd5219b",
+    "helia.webp": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+    "portrait.png": "0c46575c408d54288f3ca433c8e3fb38d5b2cddce82aad58c7ec837c7da323c4",
+    "turnaround.png": "94473b835bb132ddcad8bb7eabc2b5835fbb1d66807130b88f4581f50b675793"
+  }
+}

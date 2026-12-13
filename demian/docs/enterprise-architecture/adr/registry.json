@@ -513,6 +513,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-058",
+      "title": "Patch the locked Laravel Pint development tool",
+      "decision": "Use laravel/pint 1.32.3 to address GHSA-x3fj-vxgr-g763 reported by release acceptance. The formatter supports the existing PHP 8.3 minimum and the current Composer constraint.",
+      "consequence": "DEP-005 changes one development package. Runtime packages, npm locks and audit settings remain unchanged. Recheck the locked install and both dependency audits before release.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

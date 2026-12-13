@@ -27,7 +27,7 @@ PROFILES = {
     'desktop': (148, 1536, 30, 240), 'detail': (168, 1792, 36, 256),
 }
 FACINGS = {'right': 'e', 'left': 'w'}
-CHARACTERS = ('darya', 'arsal')
+CHARACTERS = ('darya', 'arsal', 'helia')
 SELECTION_FILES = ('combat_reference_rig.py', 'combat_reference_poses.py')
 
 
