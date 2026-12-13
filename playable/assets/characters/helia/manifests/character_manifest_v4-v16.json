@@ -1,6 +1,6 @@
 {
   "character_key": "helia",
-  "display_name": "Helia V16.7 / هلیا",
+  "display_name": "Helia V16.8 / هلیا",
   "production_status": "candidate",
   "pack_version": 16,
   "source_of_truth": {
@@ -35,24 +35,7 @@
     "hop",
     "hover",
     "dodge",
-    "salute",
-    "run-start",
-    "sprint-start",
-    "stop-b",
-    "run-stop",
-    "run-stop-b",
-    "sprint-stop",
-    "sprint-stop-b",
-    "walk-to-run",
-    "walk-to-run-b",
-    "walk-to-sprint",
-    "walk-to-sprint-b",
-    "run-to-sprint",
-    "run-to-sprint-b",
-    "land-walk",
-    "land-run",
-    "land-sprint",
-    "hard-landing"
+    "salute"
   ],
   "runtime": {
     "identity_manifest": "helia_identity_contract_v16.json",
@@ -92,7 +75,7 @@
       "image": "../dino-run-v16/sprites.webp"
     }
   },
-  "art_revision": "16.7",
+  "art_revision": "16.8",
   "activation": {
     "enabled": true,
     "fallback": "character_manifest_v4-v16.json",
@@ -105,6 +88,6 @@
     "scope": "github-pages-preview",
     "basis": "explicit-release-request"
   },
-  "baselineArtRevision": "16.6-final-rc1",
+  "baselineArtRevision": "16.6",
   "animation_contract": "playable-human-animation-v1"
 }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.21.0",
+  "version": "2.21.1",
   "major": 2,
   "minor": 21,
-  "patch": 0,
-  "sourceCommit": "5c386e9aa0e7c3a8b5d9ab2fe684d67853beb648",
+  "patch": 1,
+  "sourceCommit": "0dcc30950e0ab3764b36bfe42c69bf533fd9c887",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1146,29 +1146,45 @@
     },
     {
       "version": "2.21.0",
-      "sourceCommit": "5c386e9aa0e7c3a8b5d9ab2fe684d67853beb648",
+      "sourceCommit": "3ec82732ef5f8f57f4521ff57077bd0d4b9cc861",
       "bumpType": "minor",
-      "integratedAt": "2026-12-12T19:43:25Z",
+      "integratedAt": "2026-12-13T03:15:14Z",
+      "includedPRs": [
+        281
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(art): rebuild Helia 16.7 as the Practice golden reference across eight games (#281)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.21.1",
+      "sourceCommit": "0dcc30950e0ab3764b36bfe42c69bf533fd9c887",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-13T04:04:42Z",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(art): rebuild Helia 16.7 as the Practice golden reference across eight games"
+        "fix(art): restore Helia 16.6 poses and smooth Runner stride changes in 16.8"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "d338bbf1ddb21d9d",
+  "releaseId": "28a05c3ccb61fef7",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.7",
+    "helia": "16.8",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-12T19:43:25Z"
+  "buildTimestamp": "2026-12-13T04:04:42Z"
 }
