@@ -15,6 +15,74 @@ from enforce_character_generation import (
 )
 
 class HeliaGoldenReferenceTest(unittest.TestCase):
+    def test_world_rig_keeps_two_fixed_length_segments_and_swaps_support(self):
+        from math import dist
+        from stride_cycle import GAITS, cycle, solve_leg
+
+        for gait, spec in GAITS.items():
+            knees = []
+            for tick in range(32):
+                pose = cycle(gait, tick)
+                step = pose.legs[0]
+                self.assertEqual(step, cycle(gait, tick + 16).legs[1])
+                joint, heel = solve_leg(pose.height, step)
+                knees.append(joint)
+                self.assertAlmostEqual(dist((0, 0), joint), 21)
+                self.assertAlmostEqual(dist(joint, heel), 21)
+                if tick <= spec.contact:
+                    self.assertEqual(step.clearance, 0)
+                if tick in (0, 16):
+                    front, back = pose.legs[::1 if tick == 0 else -1]
+                    self.assertGreater(front.reach, 0)
+                    self.assertLess(back.reach, 0)
+                    self.assertLess(front.shoulder, back.shoulder)
+                    self.assertEqual(front.clearance, 0)
+            self.assertLess(max(dist(joint, knees[i - 1]) for i, joint in enumerate(knees)), 8.5)
+
+    def test_world_profiles_match_the_current_seal_and_both_feet_are_visible(self):
+        import numpy as np
+        from PIL import Image
+        from audit_playable_human_animation import logical_frame
+
+        for profile, seal in read_json(SEAL)['profiles'].items():
+            if profile not in ('desktop', 'runner'):
+                verify_motion(reference.PRACTICE, profile, seal)
+        path = reference.PRACTICE / 'helia-atlas-v16-runtime.json'
+        atlas = read_json(path)
+        with Image.open(path.with_name(atlas['meta']['image'])) as source:
+            sheet = source.convert('RGBA')
+        cell = atlas['meta']['frameSize']['w']
+        for gait in ('walk', 'run', 'sprint'):
+            for direction in ('n', 's'):
+                names = atlas['animations'][gait]['framesByDirection'][direction]
+                positions = []
+                for i in (4, 20):
+                    frame = logical_frame(sheet, atlas['frames'][names[i]], cell)
+                    alpha = np.asarray(frame.getchannel('A'))
+                    sole = alpha[round(.94 * cell) - 2:round(.94 * cell)]
+                    positions.append(np.where(sole > 80)[1].mean())
+                self.assertGreater(abs(positions[0] - positions[1]), .05 * cell, (direction, gait, positions))
+
+    def test_new_world_art_rejects_repeated_poses_and_bad_contacts(self):
+        from audit_playable_human_animation import CONTRACT, audit_atlas
+        from enforce_character_generation import check_world_locomotion
+
+        policy, contract = read_json(POLICY_PATH), read_json(CONTRACT)
+        path = reference.PRACTICE / 'helia-atlas-v16-lite.json'
+        atlas = read_json(path)
+        report = audit_atlas(path, contract, 'helia', '16.10', 'lite')
+        check_world_locomotion(atlas, report, policy, contract)
+        for gait in ('walk', 'run', 'sprint'):
+            row = report['frames'][gait]['nw']
+            row['distinct'] = 31
+            with self.assertRaisesRegex(ValueError, '32 distinct'):
+                check_world_locomotion(atlas, report, policy, contract)
+            row['distinct'] = 32
+            atlas['animations'][gait]['contactFrames'] = [0, 8]
+            with self.assertRaisesRegex(ValueError, 'alternating support'):
+                check_world_locomotion(atlas, report, policy, contract)
+            atlas['animations'][gait]['contactFrames'] = [0, 16]
+
     def test_isolated_rc1_rebuild_matches_the_reviewed_seven_profiles(self):
         def check_dependents(pack):
             verify_baseline(pack)
