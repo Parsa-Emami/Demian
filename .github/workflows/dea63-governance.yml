@@ -19,6 +19,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 demian/tools/architecture/test_governance.py
+          python3 demian/tools/architecture/dcqg.py
+          python3 -m unittest discover -s demian/tools/architecture -p test_dcqg.py
           python3 demian/tools/architecture/governance.py --as-of "$(date -u +%F)" --output "$RUNNER_TEMP/dea63/governance.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
