@@ -4,8 +4,8 @@
   "candidateRevision": "16.10",
   "browser": "158.0.8127.0",
   "physicalPhoneMeasured": false,
-  "releaseId": "52ee0433b690222b",
-  "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
+  "releaseId": "283ef6cb0dc6a347",
+  "sourceCommit": "f370daa9098b8327030b29f3e7b97cb2fe9aac67",
   "viewports": [
     {
       "width": 390,
@@ -57,6 +57,7 @@
           "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
           "frames": [
             "side_run_e_001",
+            "side_run_e_002",
             "side_run_e_003",
             "side_run_e_004",
             "side_run_e_005",
@@ -86,8 +87,7 @@
             "side_run_e_029",
             "side_run_e_030",
             "side_run_e_031",
-            "side_run_e_000",
-            "side_run_e_002"
+            "side_run_e_000"
           ],
           "distinctRegions": 32
         },
@@ -102,6 +102,8 @@
           "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
           "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
           "frames": [
+            "side_run_w_001",
+            "side_run_w_002",
             "side_run_w_003",
             "side_run_w_004",
             "side_run_w_005",
@@ -131,9 +133,7 @@
             "side_run_w_029",
             "side_run_w_030",
             "side_run_w_031",
-            "side_run_w_000",
-            "side_run_w_001",
-            "side_run_w_002"
+            "side_run_w_000"
           ],
           "distinctRegions": 32
         },
@@ -150,36 +150,36 @@
           "frames": [
             "side_sprint_e_016",
             "side_sprint_e_017",
+            "side_sprint_e_018",
             "side_sprint_e_019",
             "side_sprint_e_020",
             "side_sprint_e_021",
             "side_sprint_e_022",
+            "side_sprint_e_023",
             "side_sprint_e_024",
             "side_sprint_e_025",
             "side_sprint_e_026",
             "side_sprint_e_027",
+            "side_sprint_e_028",
             "side_sprint_e_029",
             "side_sprint_e_030",
             "side_sprint_e_031",
             "side_sprint_e_000",
+            "side_sprint_e_001",
             "side_sprint_e_002",
             "side_sprint_e_003",
             "side_sprint_e_004",
             "side_sprint_e_005",
+            "side_sprint_e_006",
             "side_sprint_e_007",
             "side_sprint_e_008",
             "side_sprint_e_009",
             "side_sprint_e_010",
+            "side_sprint_e_011",
             "side_sprint_e_012",
-            "side_sprint_e_013",
             "side_sprint_e_014",
             "side_sprint_e_015",
-            "side_sprint_e_018",
-            "side_sprint_e_023",
-            "side_sprint_e_028",
-            "side_sprint_e_001",
-            "side_sprint_e_006",
-            "side_sprint_e_011"
+            "side_sprint_e_013"
           ],
           "distinctRegions": 32
         }
@@ -217,7 +217,6 @@
           "side_takeoff_e_003",
           "side_takeoff_e_004",
           "side_jump_e_001",
-          "side_jump_e_002",
           "side_jump_e_005",
           "side_jump_e_006",
           "side_fall_e_000",
@@ -225,7 +224,8 @@
           "side_fall_e_002",
           "side_fall_e_003",
           "side_fall_e_004",
-          "side_land_e_000"
+          "side_land_e_000",
+          "side_land_e_001"
         ],
         "distinctRegions": 15
       },
@@ -240,7 +240,7 @@
         "runHandoffRatio": 1.0064935064935066,
         "airborneRatio": 0.8116883116883118,
         "frameWorldHeight": 5.357142857142858,
-        "currentWorldHeight": 3.8961038961038965,
+        "currentWorldHeight": 3.8352272727272734,
         "bodyScale": 1,
         "variant": "runtime",
         "pixelRatio": 0.016233766233766236
@@ -559,23 +559,27 @@
             "world_s_walk-v1610-01",
             "world_s_walk-v1610-02",
             "world_s_walk-v1610-03",
+            "world_w_walk-v1610-04",
             "world_sw_walk-v1610-04",
             "world_sw_walk-v1610-05",
             "world_sw_walk-v1610-06",
+            "world_sw_walk-v1610-07",
             "world_w_walk-v1610-07",
             "world_w_walk-v1610-08",
-            "world_nw_walk-v1610-09",
-            "world_nw_walk-v1610-10",
+            "world_w_walk-v1610-09",
+            "world_w_walk-v1610-10",
             "world_nw_walk-v1610-11",
             "world_nw_walk-v1610-12",
-            "world_n_walk-v1610-13",
-            "world_n_walk-v1610-14",
+            "world_nw_walk-v1610-13",
+            "world_nw_walk-v1610-14",
             "world_n_walk-v1610-15",
-            "world_ne_walk-v1610-16",
-            "world_ne_walk-v1610-17",
-            "world_ne_walk-v1610-18"
+            "world_n_walk-v1610-16",
+            "world_n_walk-v1610-17",
+            "world_ne_walk-v1610-18",
+            "world_ne_walk-v1610-19",
+            "world_ne_walk-v1610-20"
           ],
-          "distinctRegions": 19
+          "distinctRegions": 23
         },
         "dino-run": {
           "slug": "helia",
@@ -615,7 +619,6 @@
             "world_e_walk-v1610-00",
             "world_e_walk-v1610-01",
             "world_e_walk-v1610-02",
-            "world_e_walk-v1610-03",
             "world_e_walk-v1610-04",
             "world_w_walk-v1610-04",
             "world_w_walk-v1610-16",
@@ -642,14 +645,13 @@
             "world_e_walk-v1610-01",
             "world_e_walk-v1610-02",
             "world_e_walk-v1610-03",
-            "world_e_walk-v1610-04",
-            "world_w_walk-v1610-04",
+            "world_w_walk-v1610-03",
             "world_w_walk-v1610-16",
             "world_w_run-v1610-16",
             "world_e_run-v1610-16",
             "world_e_sprint-v1610-16"
           ],
-          "distinctRegions": 13
+          "distinctRegions": 12
         },
         "boss-arena": {
           "slug": "helia",
@@ -663,12 +665,9 @@
           "textureRevision": "61dae28521ba3b79b55b4f61639a5874dd6dd6e659475bcb145121146f4acd33",
           "frames": [
             "world_e_idle",
-            "world_e_idle-01",
-            "world_e_idle-03",
-            "world_e_idle-05",
-            "world_e_wave-v166-03"
+            "world_e_wave-v166-00"
           ],
-          "distinctRegions": 5
+          "distinctRegions": 1
         }
       },
       "crawlDirections": [
@@ -783,7 +782,10 @@
           "world_e_takeoff-04",
           "world_e_jump-00",
           "world_e_jump-01",
+          "world_e_jump-03",
+          "world_e_jump-04",
           "world_e_jump-05",
+          "world_e_jump-06",
           "world_e_fall-00",
           "world_e_fall-01",
           "world_e_fall-02",
@@ -793,11 +795,12 @@
           "world_e_land-01",
           "world_e_land-02",
           "world_e_land-03",
+          "world_e_land-04",
           "world_e_land-05",
           "world_e_land-06",
           "world_e_idle"
         ],
-        "distinctRegions": 21
+        "distinctRegions": 25
       },
       "offlineRunner": {
         "slug": "helia",
@@ -977,13 +980,11 @@
             "side_run_w_006",
             "side_run_w_007",
             "side_run_w_008",
-            "side_run_w_009",
             "side_run_w_010",
             "side_run_w_011",
             "side_run_w_012",
             "side_run_w_013",
             "side_run_w_014",
-            "side_run_w_015",
             "side_run_w_016",
             "side_run_w_017",
             "side_run_w_018",
@@ -1000,7 +1001,9 @@
             "side_run_w_029",
             "side_run_w_030",
             "side_run_w_031",
-            "side_run_w_000"
+            "side_run_w_000",
+            "side_run_w_009",
+            "side_run_w_015"
           ],
           "distinctRegions": 32
         },
@@ -1015,6 +1018,18 @@
           "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
           "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
           "frames": [
+            "side_sprint_e_000",
+            "side_sprint_e_001",
+            "side_sprint_e_003",
+            "side_sprint_e_004",
+            "side_sprint_e_005",
+            "side_sprint_e_006",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_010",
+            "side_sprint_e_013",
+            "side_sprint_e_014",
+            "side_sprint_e_015",
             "side_sprint_e_016",
             "side_sprint_e_017",
             "side_sprint_e_018",
@@ -1031,22 +1046,10 @@
             "side_sprint_e_029",
             "side_sprint_e_030",
             "side_sprint_e_031",
-            "side_sprint_e_000",
-            "side_sprint_e_001",
             "side_sprint_e_002",
-            "side_sprint_e_003",
-            "side_sprint_e_004",
-            "side_sprint_e_005",
-            "side_sprint_e_006",
             "side_sprint_e_007",
-            "side_sprint_e_008",
-            "side_sprint_e_009",
-            "side_sprint_e_010",
             "side_sprint_e_011",
-            "side_sprint_e_012",
-            "side_sprint_e_013",
-            "side_sprint_e_014",
-            "side_sprint_e_015"
+            "side_sprint_e_012"
           ],
           "distinctRegions": 32
         }
@@ -1084,7 +1087,6 @@
           "side_takeoff_e_003",
           "side_takeoff_e_004",
           "side_jump_e_000",
-          "side_jump_e_002",
           "side_jump_e_003",
           "side_jump_e_004",
           "side_jump_e_005",
@@ -1096,7 +1098,7 @@
           "side_fall_e_004",
           "side_land_e_000"
         ],
-        "distinctRegions": 17
+        "distinctRegions": 16
       },
       "walkScale": {
         "ratios": {
@@ -1152,12 +1154,13 @@
         "textureRevision": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
         "frames": [
           "world_e_idle",
+          "world_e_start-v1610-01",
           "world_e_start-v1610-02",
-          "world_e_start-v1610-04",
+          "world_e_start-v1610-03",
           "world_e_walk-v1610-00",
           "world_e_stop-v1610-01"
         ],
-        "distinctRegions": 5
+        "distinctRegions": 6
       },
       "worldPhysics": {
         "radius": 0.72,
@@ -1423,28 +1426,30 @@
           "textureRevision": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
           "frames": [
             "world_se_walk-v1610-00",
+            "world_s_walk-v1610-00",
             "world_s_walk-v1610-01",
             "world_s_walk-v1610-02",
-            "world_s_walk-v1610-03",
+            "world_sw_walk-v1610-02",
+            "world_sw_walk-v1610-03",
             "world_sw_walk-v1610-04",
             "world_sw_walk-v1610-05",
-            "world_sw_walk-v1610-06",
-            "world_sw_walk-v1610-07",
+            "world_w_walk-v1610-06",
+            "world_w_walk-v1610-07",
             "world_w_walk-v1610-08",
             "world_w_walk-v1610-09",
-            "world_w_walk-v1610-10",
+            "world_nw_walk-v1610-09",
             "world_nw_walk-v1610-10",
             "world_nw_walk-v1610-11",
             "world_nw_walk-v1610-12",
-            "world_n_walk-v1610-12",
             "world_n_walk-v1610-13",
             "world_n_walk-v1610-14",
             "world_n_walk-v1610-15",
-            "world_ne_walk-v1610-16",
+            "world_n_walk-v1610-16",
             "world_ne_walk-v1610-17",
-            "world_ne_walk-v1610-18"
+            "world_ne_walk-v1610-18",
+            "world_ne_walk-v1610-19"
           ],
-          "distinctRegions": 21
+          "distinctRegions": 23
         },
         "dino-run": {
           "slug": "helia",
@@ -1481,19 +1486,17 @@
           "frames": [
             "world_n_idle",
             "world_e_idle",
+            "world_e_walk-v1610-00",
             "world_e_walk-v1610-01",
             "world_e_walk-v1610-02",
             "world_e_walk-v1610-04",
             "world_w_walk-v1610-04",
             "world_w_walk-v1610-16",
             "world_w_run-v1610-16",
-            "world_w_run-v1610-17",
-            "world_e_run-v1610-17",
-            "world_e_run-v1610-00",
-            "world_e_sprint-v1610-00",
-            "world_e_sprint-v1610-01"
+            "world_e_run-v1610-16",
+            "world_e_sprint-v1610-16"
           ],
-          "distinctRegions": 14
+          "distinctRegions": 11
         },
         "cafe-rush": {
           "slug": "helia",
@@ -1510,16 +1513,15 @@
             "world_e_idle",
             "world_e_walk-v1610-00",
             "world_e_walk-v1610-01",
-            "world_e_walk-v1610-02",
             "world_e_walk-v1610-03",
-            "world_e_walk-v1610-04",
-            "world_w_walk-v1610-04",
+            "world_w_walk-v1610-03",
             "world_w_walk-v1610-16",
-            "world_w_run-v1610-16",
-            "world_e_run-v1610-16",
-            "world_e_sprint-v1610-16"
+            "world_w_run-v1610-17",
+            "world_e_run-v1610-17",
+            "world_e_run-v1610-00",
+            "world_e_sprint-v1610-00"
           ],
-          "distinctRegions": 13
+          "distinctRegions": 11
         },
         "boss-arena": {
           "slug": "helia",
@@ -1533,8 +1535,8 @@
           "textureRevision": "61dae28521ba3b79b55b4f61639a5874dd6dd6e659475bcb145121146f4acd33",
           "frames": [
             "world_e_idle",
-            "world_e_idle-01",
             "world_e_idle-03",
+            "world_e_idle-05",
             "world_e_wave-v166-00"
           ],
           "distinctRegions": 3
@@ -1564,9 +1566,9 @@
           "world_e_crawl-04",
           "world_se_crawl-04",
           "world_s_crawl-04",
+          "world_s_crawl-idle-v166-00",
           "world_sw_crawl-04",
           "world_w_crawl-04",
-          "world_w_crawl-idle-v166-00",
           "world_nw_crawl-04",
           "world_n_crawl-04",
           "world_ne_crawl-04"
@@ -1645,14 +1647,12 @@
         "revision": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
         "textureRevision": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
         "frames": [
-          "world_sw_idle",
           "world_ne_takeoff-00",
           "world_ne_takeoff-01",
           "world_ne_takeoff-02",
           "world_ne_takeoff-03",
           "world_ne_takeoff-04",
           "world_ne_jump-00",
-          "world_ne_jump-02",
           "world_ne_jump-04",
           "world_ne_jump-05",
           "world_ne_jump-06",
@@ -1662,12 +1662,13 @@
           "world_ne_fall-03",
           "world_ne_fall-04",
           "world_ne_land-00",
-          "world_ne_land-01",
+          "world_ne_land-02",
+          "world_ne_land-03",
           "world_ne_land-05",
           "world_ne_land-06",
           "world_ne_idle"
         ],
-        "distinctRegions": 21
+        "distinctRegions": 20
       },
       "heliaReferenceDraw": {
         "slug": "helia",
@@ -1681,7 +1682,6 @@
         "textureRevision": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
         "frames": [
           "world_ne_idle",
-          "world_w_idle",
           "world_nw_idle",
           "world_s_idle",
           "world_s_celebrate-v166-00",
@@ -1694,7 +1694,7 @@
           "world_s_celebrate-v166-07",
           "world_s_celebrate-v166-08"
         ],
-        "distinctRegions": 12
+        "distinctRegions": 11
       },
       "rosterPairWidths": [
         1440

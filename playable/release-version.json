@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.23.1",
+  "version": "2.22.0",
   "major": 2,
-  "minor": 23,
-  "patch": 1,
-  "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
+  "minor": 22,
+  "patch": 0,
+  "sourceCommit": "f370daa9098b8327030b29f3e7b97cb2fe9aac67",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1194,48 +1194,22 @@
     },
     {
       "version": "2.22.0",
-      "sourceCommit": "3108ec968b820cad68ba73fd46abf47bee2dd359",
+      "sourceCommit": "f370daa9098b8327030b29f3e7b97cb2fe9aac67",
       "bumpType": "minor",
-      "integratedAt": "2026-12-14T13:02:58+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-14T13:58:02+03:30",
+      "includedPRs": [
+        285
+      ],
       "features": [],
       "characterUpdates": [
-        "feat(art): articulate Helia's eight directional strides with paired support phases"
+        "feat(art): make Helia 16.10 the world movement reference while preserving Dino Run (#285)"
       ],
       "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.23.0",
-      "sourceCommit": "ae4d3b1ec7cf8a2229bc9283a70f9e517fda8d21",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-14T13:07:25+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "feat(art): ship Helia 16.10 world motion and pin Dino Run to its unchanged 16.9 pack"
-      ],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "2.23.1",
-      "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-14T13:19:26+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(art): preserve analog run between walk and sprint in both café games"
-      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "52ee0433b690222b",
+  "releaseId": "283ef6cb0dc6a347",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1246,5 +1220,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-14T13:19:26+03:30"
+  "buildTimestamp": "2026-12-14T13:58:02+03:30"
 }
