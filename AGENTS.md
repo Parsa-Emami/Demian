@@ -32,6 +32,8 @@ These requirements apply to every Demian task, including planning, art, gameplay
 8. **Uncompromising Quality.** No knowingly broken animations, inconsistent characters, hidden regressions, insecure shortcuts, misleading claims or mediocre experiences passed off as complete. Fix or disclose blockers; a deadline or a green build is not permission to bypass required acceptance.
 
 ### Mandatory execution and acceptance protocol
+Read the [DCQG change checklist](demian/docs/quality-governance/README.md) at the start of each task. Use its control map and the pull request evidence template to carry scope, acceptance and unresolved risks across agents and reviewers. Preserve the existing review, device, staging and production gates. A passing policy check only proves that the governance files are wired correctly; it does not certify the game.
+
 
 - **Before implementation:** define the player or operational outcome, affected modes and contracts, applicable principles, relevant skills, approved references, risk and acceptance evidence. Inspect the existing implementation before replacing anything. Keep scope explicit.
 - **During implementation:** preserve working behavior outside the agreed scope. Follow existing architecture, asset and security contracts. Keep source and derived artifacts consistent when a change actually affects them.
