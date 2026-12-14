@@ -122,8 +122,8 @@ export default class CafeRushGame extends BaseGame {
         });
     }
 
-    syncAvatars(dt) {
-        this.avatars.player.sync(this.model.player, dt);
+    syncAvatars(dt, controls) {
+        this.avatars.player.sync(this.model.player, dt, controls);
         this.avatars.setayesh?.sync(STAFF.setayesh, dt);
         if (dt === 0 || this.model.elapsed >= VIP_AT) this.avatars.uzudi?.sync(STAFF.uzudi, dt);
     }
@@ -188,7 +188,7 @@ export default class CafeRushGame extends BaseGame {
         const controls = this.gameplayChallenge?.prepareInput(input) ?? input;
         this.model.advance(dt, controls);
         this.gameplayChallenge?.tick(controls);
-        this.syncAvatars(dt);
+        this.syncAvatars(dt, controls);
         this.consumeEvents();
         if (this.model.status === 'finished') {
             // A completed shift may earn a legitimate partial score without

@@ -461,3 +461,31 @@ if (runner.meta.artRevision === HELIA_DIRECTIONAL_PREVIEW) {
         }
     });
 }
+
+test('Helia world avatars use all three analog gaits without changing either café simulation or Dino Run', async () => {
+    const atlas = world.meta.artRevision === HELIA_GOLDEN_PREVIEW ? world
+        : JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/helia-atlas-v16-runtime.json', import.meta.url)));
+    const { default: AfterHoursModel } = await import('../../resources/js/game/games/after-hours/AfterHoursModel.js');
+    const { default: CafeRushModel } = await import('../../resources/js/game/games/cafe-rush/CafeRushModel.js');
+    for (const model of [new AfterHoursModel(), new CafeRushModel()]) {
+        const avatar = new CanvasCharacterAvatar({ slug: 'helia', atlas, player: true, image: {} });
+        for (const [x, run, expected] of [[1, false, 'walk'], [.75, true, 'run'], [.83, true, 'run'],
+            [1, true, 'sprint'], [.8, true, 'sprint'], [.73, true, 'run'], [.4, true, 'walk'], [0, false, 'idle']]) {
+            const controls = Object.freeze({ x, z: 0, run });
+            if (model instanceof AfterHoursModel) model.movePlayer(dt, controls);
+            else model.move(dt, controls);
+            const actor = structuredClone(model.player);
+            for (let i = 0; i < 40; i++) avatar.sync(model.player, dt, controls);
+            assert.equal(avatar.animator.animationName, expected, model.constructor.name + '/' + x);
+            assert.deepEqual(model.player, actor);
+        }
+        const diagonal = { x: .7, z: .7, run: true };
+        assert.equal(avatar.chooseLocomotionState({ motionState: 'sprint' }, 10, diagonal), 'sprint');
+        assert.equal(avatar.chooseLocomotionState({ grounded: false, jumpVelocity: 6 }, 10, diagonal), 'takeoff');
+    }
+    const input = { x: .7, z: 0, run: true };
+    for (const [slug, sideView] of [['helia', true], ['darya', false]]) {
+        const avatar = new CanvasCharacterAvatar({ slug, atlas, sideView, image: {} });
+        assert.equal(avatar.chooseLocomotionState({ motionState: 'sprint' }, 8, input), 'sprint');
+    }
+});

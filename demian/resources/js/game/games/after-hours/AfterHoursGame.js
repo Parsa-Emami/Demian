@@ -174,7 +174,7 @@ export default class AfterHoursGame extends BaseGame {
         }
         this.model.advance(dt, controls);
         this.gameplayChallenge?.tick(controls);
-        this.avatar.sync(this.model.player, dt);
+        this.avatar.sync(this.model.player, dt, controls);
         const shadow = this.model.shadow;
         this.shadowSteps += distance(shadow.previous, shadow.position);
         if (this.shadowSteps >= 2.55) {

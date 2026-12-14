@@ -1,3 +1,4 @@
+import { HELIA_GOLDEN_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 import FrameAnimator from './FrameAnimator.js';
 import { directionFromVector } from './DirectionResolver.js';
 import {
@@ -7,7 +8,7 @@ import {
     characterPresentationPose,
 } from './CharacterMotionProfile.js';
 import { CHARACTER_CANONICAL_BODY } from './CharacterVisualContract.js';
-import { groundLocomotionState } from './CharacterLocomotionModel.js';
+import { CHARACTER_MOVEMENT_SETTINGS, groundLocomotionState } from './CharacterLocomotionModel.js';
 import { captureCharacterStep } from './CharacterRenderState.js';
 
 function damp(current, target, smoothing, deltaTime) {
@@ -38,11 +39,18 @@ export default class CanvasCharacterAvatar {
         this.visual = { width: 1, height: 1, bob: 0, tilt: 0, x: 0, y: 0 };
     }
 
-    chooseLocomotionState(actor, speed) {
+    chooseLocomotionState(actor, speed, controls) {
         if (actor?.airborne === true || actor?.grounded === false) {
             return characterJumpPose(actor?.jumpVelocity ?? actor?.velocityY ?? 0, actor?.jumpForce ?? 6.5).state;
         }
         if (actor?.motionState && this.animator.has(actor.motionState)) {
+            if (actor.motionState === 'sprint' && controls?.run && !this.sideView && this.slug === 'helia'
+                && this.atlas.meta?.artRevision === HELIA_GOLDEN_PREVIEW) {
+                const magnitude = Math.hypot(controls.x ?? 0, controls.z ?? 0);
+                return groundLocomotionState(magnitude * CHARACTER_MOVEMENT_SETTINGS.run_speed, this.state, {
+                    sprintAllowed: true,
+                });
+            }
             return actor.motionState;
         }
         return groundLocomotionState(speed, this.state, {
@@ -50,7 +58,7 @@ export default class CanvasCharacterAvatar {
         });
     }
 
-    sync(actor, deltaTime = 0) {
+    sync(actor, deltaTime = 0, controls = null) {
         if (!actor) return this;
         captureCharacterStep(this);
         const previousFrameIndex = this.animator.frameIndex;
@@ -85,7 +93,7 @@ export default class CanvasCharacterAvatar {
             this.animator.setFacing(this.facing);
         }
 
-        const nextState = this.chooseLocomotionState(actor, this.speedValue);
+        const nextState = this.chooseLocomotionState(actor, this.speedValue, controls);
         if (nextState !== this.state) {
             this.previousState = this.state;
             this.state = nextState;
