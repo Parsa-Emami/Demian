@@ -779,7 +779,8 @@ try {
             await page.waitForFunction(gameId => window.demianGameApplication.activeGameId === gameId
                 && window.demianGameApplication.sessionState === 'playing', gameId, {timeout: 45000});
             if (gameId === 'after-hours' || gameId === 'cafe-rush') {
-                await watchAtlasDraws(page, gameId, ['idle', 'walk', 'sprint']);
+                const analogGaits = character === 'helia' && candidateRevision === HELIA_GOLDEN_PREVIEW;
+                await watchAtlasDraws(page, gameId, analogGaits ? ['idle', 'walk', 'run', 'sprint'] : ['idle', 'walk', 'sprint']);
                 await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
                 await press(page.locator('[data-shift-action="confirm"]:visible'));
                 for (const key of ['d', 'a', 'w', 's']) {
@@ -787,6 +788,21 @@ try {
                     await page.waitForTimeout(260);
                     await page.keyboard.up(key);
                     if (await page.evaluate(() => [...window.atlasDraws.seen].some(frame => frame.includes('_walk-')))) break;
+                }
+                if (analogGaits) {
+                    const steer = x => page.evaluate(x => {
+                        const input = window.demianGameApplication.input;
+                        const stick = input.activeTouchStick()?.value ?? input.analog;
+                        Object.assign(stick, { x, z: 0, magnitude: Math.abs(x) });
+                        if (x) input.virtualHeld.add('run');
+                        else input.virtualHeld.delete('run');
+                    }, x);
+                    for (const [x, gait] of [[-.75, 'run'], [1, 'sprint']]) {
+                        await steer(x);
+                        await page.waitForFunction(gait => [...window.atlasDraws.seen]
+                            .some(frame => frame.includes('_' + gait + '-v')), gait, { timeout: 5000 });
+                    }
+                    await steer(0);
                 }
                 const drawing = await page.evaluate(() => window.atlasDraws.stop());
                 assertDrawnAtlas(drawing);

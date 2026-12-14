@@ -12,6 +12,8 @@ The face, hair, shirt and belt come from Helia’s own verified 160 px world-wal
 
 All 24 cycles use a single pose sequence per heading and gait. Six world quality profiles sample that sequence into their own palettes. Reversible starts, stops and speed changes reuse matching regions of the atlas. The existing player, movement simulation, collision, jump and input settings stay in place. Side-view world routes share the east and west cycles.
 
+After Hours and Café Rush still use the original two movement speeds. While the run action is held, Helia’s avatar uses the shared locomotion thresholds on normalized stick travel. At 75% it shows run, at full travel it shows sprint. Sprint starts above 86% and ends at 76% to avoid flicker. Releasing run returns control to the model’s walk or idle state. The avatar never writes to collision, score, noise or tray balance.
+
 | Consumer | Verified path |
 | --- | --- |
 | Open World, After Hours, Café Rush | Full-body world atlas, runtime on emulated phone and detail on desktop |

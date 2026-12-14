@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.23.0",
+  "version": "2.23.1",
   "major": 2,
   "minor": 23,
-  "patch": 0,
-  "sourceCommit": "ae4d3b1ec7cf8a2229bc9283a70f9e517fda8d21",
+  "patch": 1,
+  "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1219,9 +1219,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.23.1",
+      "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-14T13:19:26+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(art): preserve analog run between walk and sprint in both café games"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "ea60c76d80e13810",
+  "releaseId": "52ee0433b690222b",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1232,5 +1246,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-14T13:07:25+03:30"
+  "buildTimestamp": "2026-12-14T13:19:26+03:30"
 }
