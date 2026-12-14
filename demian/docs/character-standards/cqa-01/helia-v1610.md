@@ -23,7 +23,7 @@ After Hours and Café Rush still use the original two movement speeds. While the
 
 ## Measurements
 
-On the 88 px runtime atlas, the largest vertical change of the top visible pixel between neighbors, including 31 → 0, fell from 5 to 1 px for walk, 7 to 2 for run and 9 to 2 for sprint. The measurement uses alpha above 32 over all eight headings. This measures frame continuity, not the quality of a pose.
+On the 88 px runtime atlas, the largest vertical change of the top visible pixel between neighbors, including 31 → 0, fell from 5 to 1 px for walk, 7 to 2 for run and 9 to 2 for sprint. The measurement uses alpha above 32 over all eight headings. The measurement describes frame continuity. All 4,608 world poses across six profiles have one connected silhouette at this threshold, including diagonal pixel neighbors. The build rejects even a single detached pixel in these Helia cycles. This check is specific to Helia’s ground movement. Characters with intentional detached elements require a separate inspection of the body layer.
 
 | Decoded texture | 16.9 MiB | 16.10 MiB | Limit MiB |
 | --- | ---: | ---: | ---: |

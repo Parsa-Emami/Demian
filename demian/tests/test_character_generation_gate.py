@@ -8,13 +8,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
-from check_helia_v1610 import SEAL, verify_motion, verify_site
+from check_helia_v1610 import SEAL, silhouette, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
 )
 
 class HeliaGoldenReferenceTest(unittest.TestCase):
+    def test_helia_silhouette_accepts_diagonal_edges_and_rejects_detached_pixels(self):
+        from PIL import Image
+
+        frame = Image.new('RGBA', (8, 8))
+        with self.assertRaisesRegex(ValueError, 'found 0'):
+            silhouette(frame, 'empty')
+        for i in range(2, 6):
+            frame.putpixel((i, i), (24, 20, 17, 255))
+        frame.putpixel((6, 1), (24, 20, 17, 32))
+        self.assertEqual(silhouette(frame, 'limb'), (2, 2, 6, 6))
+        frame.putpixel((6, 1), (24, 20, 17, 33))
+        with self.assertRaisesRegex(ValueError, 'hand.*found 2'):
+            silhouette(frame, 'hand')
+
     def test_world_rig_keeps_two_fixed_length_segments_and_swaps_support(self):
         from math import dist
         from stride_cycle import GAITS, cycle, solve_leg

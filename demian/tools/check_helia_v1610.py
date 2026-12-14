@@ -1,6 +1,8 @@
 import argparse
 from pathlib import Path
 
+import cv2
+import numpy as np
 from PIL import Image
 
 from audit_playable_human_animation import CONTRACT, ROOT, atlas_path, digest, logical_frame, read_json
@@ -10,6 +12,14 @@ from helia_motion_art import box
 
 REVISION = '16.10'
 SEAL = GOLDEN.with_name('helia-v1610.json')
+
+
+def silhouette(frame, label):
+    alpha = np.asarray(frame.getchannel('A'))
+    components, _ = cv2.connectedComponents((alpha > 32).astype(np.uint8), connectivity=8)
+    if components != 2:
+        raise ValueError(f'{label} expected one connected silhouette, found {components - 1}')
+    return box(frame)
 
 
 def verify_motion(root, profile, expected):
@@ -26,7 +36,8 @@ def verify_motion(root, profile, expected):
     for gait in ('walk', 'run', 'sprint'):
         for direction, route in atlas['animations'][gait]['framesByDirection'].items():
             label = f'{profile}/{gait}/{direction}'
-            bounds = [box(logical_frame(sheet, atlas['frames'][key], cell)) for key in route]
+            bounds = [silhouette(logical_frame(sheet, atlas['frames'][key], cell), f'{label}/{i}')
+                      for i, key in enumerate(route)]
             for i, (x, y, right, bottom) in enumerate(bounds):
                 if not (0 < x < right < cell and 0 < y < bottom <= ground):
                     raise ValueError(f'{label}/{i} clipping or ground penetration')
