@@ -1,0 +1,114 @@
+{
+  "character": "helia",
+  "revision": "16.10",
+  "artRevision": "16.10",
+  "contract": "playable-human-animation-v1",
+  "baselineSha256": "3f0bb7f846cf7e69aa829d79656c225e2558865ebaecddb6554f46ae4eec9f94",
+  "previousSha256": "ff5ac3462a1ee8b3333c68084b470960da16a9ff82ecb9dc230630b5f0cfec6e",
+  "contractSha256": "949dad99146e72ee3f6e5a9f26f6bc0e056f835d02a83e7ad929edf226e44deb",
+  "profiles": {
+    "lite": {
+      "atlasSha256": "a305736ccce742af90b85ee5b5e66c67d2f97f62654b2d51ee529d6514a5b537",
+      "imageSha256": "61dae28521ba3b79b55b4f61639a5874dd6dd6e659475bcb145121146f4acd33",
+      "motionSha256": "94e735eaba0e1bb46bad1ed8055de769d6a59eef8aade35c0a8ec26a6ea05915",
+      "rgbaSha256": "52bb5ca05ec831d5826207f2c70d38eac2c2cd158cb1b8f0f24df243bed77a64"
+    },
+    "compact": {
+      "atlasSha256": "540f7b322784a45e499c3818bc4410d1bd6a88569da01c3ff4df6b941686d656",
+      "imageSha256": "4801fd095b14c4ca0f552dfe5df3be02f1d24f6b43e7dd0ec5f3789e07aa45e1",
+      "motionSha256": "329c6cdae3f77042c2caa0e91d6926ba7296b8b4e2dc326df4f62da3ca7f4d13",
+      "rgbaSha256": "54d2dd6cc5d623de0297d1718bf2136e1348b5cf3940faaad1663b177ade1182"
+    },
+    "runtime": {
+      "atlasSha256": "2c8aae417dfe87f90f222f5c345f138b025fb0eef67b60a8a6f857577056a619",
+      "imageSha256": "d611847718f8b2f597565be71cbf786a6af3177bccb9f151a5cea5b6074bc9eb",
+      "motionSha256": "621c788bd6d4b11cbe8124eb6ff9a05895f7c80e68b3ddfa127844b2cc1e300e",
+      "rgbaSha256": "200a3e03fd835f25231687e86442dd3786cc62336a23fe0dc43b3e92b03ebb42"
+    },
+    "mobile": {
+      "atlasSha256": "ca2892fb7895116ea430f6f242f7ca5fe528d93b6122a26cd136102400fc28d3",
+      "imageSha256": "4bc8ee7541636066119432399532467eb2627addef9c11565c139eac998d30e8",
+      "motionSha256": "9e1f251ee68efe77c19c0c0b5849720b2e115b5bfafb5849b34b11a4afbfb7de",
+      "rgbaSha256": "76264e39c6b72cf24c620757083b19beb2add170dad0e08d42de5e72608c8e9d"
+    },
+    "desktop": {
+      "atlasSha256": "8dbc579ab22bd5be21bdcc1f31219709622c7e273fddfe415240bb382f093782",
+      "imageSha256": "af54bf30c99a08be462b302018238462102dc08a517efcbaec412b231e9a7fb1",
+      "motionSha256": "e0c8334a34272ac5a4b7b5b5a9ab3bfa4a51617c1b7631c5f7ddac6dfea28fd9",
+      "rgbaSha256": "d962dd89eb8a21407dc58f37f2595433e4859a5272cde0fb1f7c82b896fa64e8"
+    },
+    "detail": {
+      "atlasSha256": "5fb27ea29d84eee05ca1fe8bea36634f3bb548e4af4ba8fbaf5caf7181136b3f",
+      "imageSha256": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
+      "motionSha256": "061ccf352e73484afdf653ba0c398fca514937fd1eb34ca00499fb1b0a5f20bf",
+      "rgbaSha256": "d131c3a65d4bedf181ce7b42bc70a183233187597f687b6f17625f94e08f07b2"
+    },
+    "runner": {
+      "atlasSha256": "3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "motionSha256": "1a7b14fdf0c9ec86d2961be331144af7ec3baa7d9dd2f8b997cab3dec0508935",
+      "rgbaSha256": "2eb4494eed2de9244327b693af872699e943744c912ae5ae49912986a3b9a0c9",
+      "stride168Sha256": "9f0ae676cedb97b0826adf340f168c39a96567ff149d4791be33b970abf028b1"
+    }
+  },
+  "pack": {
+    "dino-run-v16/atlas.json": "3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774",
+    "dino-run-v16/sprites.webp": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+    "helia-atlas-v16-compact.json": "540f7b322784a45e499c3818bc4410d1bd6a88569da01c3ff4df6b941686d656",
+    "helia-atlas-v16-desktop.json": "8dbc579ab22bd5be21bdcc1f31219709622c7e273fddfe415240bb382f093782",
+    "helia-atlas-v16-detail.json": "5fb27ea29d84eee05ca1fe8bea36634f3bb548e4af4ba8fbaf5caf7181136b3f",
+    "helia-atlas-v16-lite.json": "a305736ccce742af90b85ee5b5e66c67d2f97f62654b2d51ee529d6514a5b537",
+    "helia-atlas-v16-mobile.json": "ca2892fb7895116ea430f6f242f7ca5fe528d93b6122a26cd136102400fc28d3",
+    "helia-atlas-v16-runtime.json": "2c8aae417dfe87f90f222f5c345f138b025fb0eef67b60a8a6f857577056a619",
+    "helia-preview-v16.png": "41d0ce33918fc1943400dd52ffa5108662232c1b7a7759d86dc8c2dac2173ccf",
+    "helia-spritesheet-v16-compact.png": "4801fd095b14c4ca0f552dfe5df3be02f1d24f6b43e7dd0ec5f3789e07aa45e1",
+    "helia-spritesheet-v16-desktop.png": "af54bf30c99a08be462b302018238462102dc08a517efcbaec412b231e9a7fb1",
+    "helia-spritesheet-v16-detail.png": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
+    "helia-spritesheet-v16-lite.png": "61dae28521ba3b79b55b4f61639a5874dd6dd6e659475bcb145121146f4acd33",
+    "helia-spritesheet-v16-mobile.png": "4bc8ee7541636066119432399532467eb2627addef9c11565c139eac998d30e8",
+    "helia-spritesheet-v16-runtime.png": "d611847718f8b2f597565be71cbf786a6af3177bccb9f151a5cea5b6074bc9eb",
+    "manifests/character_manifest_v4-v16.json": "8ad898b9bc2e407d5fed76edd3dc9574dcccd08ed764edca88d3a3cabb34f024",
+    "manifests/helia_animation_manifest_v16.json": "96a2d8f014a47ece8e2b13ba07f158fe7413064dedfee890ad97029909acd880",
+    "manifests/helia_identity_contract_v16.json": "f0d56be44d97974f34b8a661e71474dd168713a39024c58f8b716394d11cb142",
+    "manifests/helia_qa_status_v16.json": "a3cbb686132c1714001e01edd3cb458d8ab9189b592e5f4ada342e322621cf31"
+  },
+  "practice": {
+    "dino-run-v15/atlas.json": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+    "dino-run-v15/sprites.webp": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+    "dino-run-v16/atlas.json": "3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774",
+    "dino-run-v16/sprites.webp": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+    "helia-atlas-v15-compact.json": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+    "helia-atlas-v15-detail.json": "1f4d29018efaf31bfa6b9c59d5a6a2503be4b7b0338a2f6be1844d8554e7e1e5",
+    "helia-atlas-v15-lite.json": "97a4ef4a2cc84fd67bd518d461ad8020d1113c45e1c073f7eda68c4d97106f12",
+    "helia-atlas-v15-mobile.json": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+    "helia-atlas-v15-runtime.json": "98af2c621f69b2ff82b8810977d84132692d479fc51f3413a0345814c35b894f",
+    "helia-atlas-v16-compact.json": "540f7b322784a45e499c3818bc4410d1bd6a88569da01c3ff4df6b941686d656",
+    "helia-atlas-v16-detail.json": "5fb27ea29d84eee05ca1fe8bea36634f3bb548e4af4ba8fbaf5caf7181136b3f",
+    "helia-atlas-v16-lite.json": "a305736ccce742af90b85ee5b5e66c67d2f97f62654b2d51ee529d6514a5b537",
+    "helia-atlas-v16-mobile.json": "ca2892fb7895116ea430f6f242f7ca5fe528d93b6122a26cd136102400fc28d3",
+    "helia-atlas-v16-runtime.json": "2c8aae417dfe87f90f222f5c345f138b025fb0eef67b60a8a6f857577056a619",
+    "helia-preview-v15.png": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+    "helia-preview-v16.png": "41d0ce33918fc1943400dd52ffa5108662232c1b7a7759d86dc8c2dac2173ccf",
+    "helia-spritesheet-v15-compact.png": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+    "helia-spritesheet-v15-detail.webp": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+    "helia-spritesheet-v15-lite.webp": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+    "helia-spritesheet-v15-mobile.png": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+    "helia-spritesheet-v15-runtime.webp": "e7ec6acbdae345312e6bcc6fba5a6efe5e39decbd95a79eb6687c4b478f5b64b",
+    "helia-spritesheet-v16-compact.png": "4801fd095b14c4ca0f552dfe5df3be02f1d24f6b43e7dd0ec5f3789e07aa45e1",
+    "helia-spritesheet-v16-detail.png": "e781a0f6caf7b8f83eb13b4535fed901c4e16839efd287ba346cde91c55df19f",
+    "helia-spritesheet-v16-lite.png": "61dae28521ba3b79b55b4f61639a5874dd6dd6e659475bcb145121146f4acd33",
+    "helia-spritesheet-v16-mobile.png": "4bc8ee7541636066119432399532467eb2627addef9c11565c139eac998d30e8",
+    "helia-spritesheet-v16-runtime.png": "d611847718f8b2f597565be71cbf786a6af3177bccb9f151a5cea5b6074bc9eb",
+    "manifests/character_manifest_v4-v16.json": "f52583314053921a8340774c1690eb4d53627bb11abf3cff3a7d3a696bfa2d97",
+    "manifests/character_manifest_v4.json": "716207349fdc081f9218addded164e752e12a7f90ee471c4ff75a43795c2760d",
+    "manifests/helia_ability_profile.json": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+    "manifests/helia_animation_manifest_v15.json": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+    "manifests/helia_animation_manifest_v16.json": "96a2d8f014a47ece8e2b13ba07f158fe7413064dedfee890ad97029909acd880",
+    "manifests/helia_identity_contract.json": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+    "manifests/helia_identity_contract_v16.json": "f0d56be44d97974f34b8a661e71474dd168713a39024c58f8b716394d11cb142",
+    "manifests/helia_motion_profile.json": "d2f820de2213ffad88233ee1ac6b88c13c9ee39edf4f99b74c907ce12f775383",
+    "manifests/helia_qa_status.json": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+    "manifests/helia_qa_status_v16.json": "a3cbb686132c1714001e01edd3cb458d8ab9189b592e5f4ada342e322621cf31",
+    "manifests/helia_reference_manifest.json": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e"
+  }
+}

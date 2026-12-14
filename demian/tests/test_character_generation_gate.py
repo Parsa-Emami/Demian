@@ -7,7 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
-from check_helia_v169 import SEAL, verify_motion, verify_site, verify_slide
+from check_helia_v169 import verify_slide
+from check_helia_v1610 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,

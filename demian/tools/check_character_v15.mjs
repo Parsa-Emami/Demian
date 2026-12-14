@@ -9,7 +9,7 @@ import {
     DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
     characterAssetDirectory, characterPackVersion, characterReferenceBodyHeightRatio,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
@@ -41,7 +41,7 @@ const candidateRevision = character === 'helia'
     : candidate ? candidate.artRevision : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0'
         : daryaCandidate ? DARYA_ART_REVISION : undefined;
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
-const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
+const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const heliaV166Actions = restoredHelia || rigHelia || ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
@@ -242,7 +242,7 @@ async function watchAtlasDraws(page, gameId, states) {
                     await window.recordCharacterTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
                 }
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
-                    artRevision: avatar.atlas.meta.artRevision, smoothing: [...smoothing],
+                    artRevision: avatar.atlas.meta.artRevision, variant: avatar.atlas.meta.variant, smoothing: [...smoothing],
                     revision: avatar.atlas.meta.imageRevision,
                     textureRevision: new URL(avatar.texture.image.src).searchParams.get('sprite_rev'),
                     frames: [...seen], ...(candidateRevision ? { distinctRegions: regions.size } : {}) };
@@ -258,7 +258,8 @@ function assertDrawnAtlas(capture) {
     assert.equal(capture.textureRevision, capture.revision);
     assert.ok(capture.frames.length > 0);
     if (capture.artRevision === '16.1' || candidateRevision) assert.deepEqual(capture.smoothing, [false]);
-    if (candidateRevision) assert.equal(capture.artRevision, candidateRevision);
+    if (candidateRevision) assert.equal(capture.artRevision, character === 'helia'
+        ? heliaProfileRevision(candidateRevision, capture.variant) : candidateRevision);
     if (candidateSeals) assert.ok(Object.values(candidateSeals).some(row => row.imageSha256 === capture.revision),
         'Rendered image must match the candidate seal');
     if (finalReview) assert.ok(Object.values(finalReview.shippedAtlases)
@@ -340,7 +341,7 @@ try {
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.avatar.atlas.meta.variant), 'runner');
         }
         const refinedHelia = character === 'helia' && await page.evaluate(revision =>
-            window.demianGameApplication.activeGame.avatar.atlas.meta.artRevision === (revision ?? '16.1'), candidateRevision);
+            window.demianGameApplication.activeGame.avatar.atlas.meta.artRevision === (revision ?? '16.1'), heliaProfileRevision(candidateRevision, 'runner'));
         const runnerProbe = compare || restoredHelia || rigHelia ? await runnerCases(page, character) : undefined;
         const runnerTransitions = refinedHelia || daryaCandidate || candidate;
         const runnerGaits = await page.evaluate(() => {

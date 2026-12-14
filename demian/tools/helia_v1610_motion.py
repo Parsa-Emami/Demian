@@ -86,6 +86,14 @@ def tailoring(canvas, a, b, width, near, sleeve=False):
         line(canvas, at(.76, 4.4), at(.68, -1), 1.1, shine)
 
 
+def sole_depth(forward, roll):
+    angle = radians(roll * forward)
+    toe = 7.5 * forward
+    outsole = 4.5 * cos(angle) + max(-5 * sin(angle), (toe + 4.5) * sin(angle)) + 2.7
+    upper = .8 * cos(angle) + max(-sin(angle), toe * sin(angle)) + 7.5 - 1.1 * forward
+    return max(outsole, upper)
+
+
 def boot(canvas, anchor, forward, depth, step, near):
     angle = radians(step.roll * forward)
 
@@ -152,7 +160,7 @@ def render(direction, pose):
 
         origin = project((0, 1), 5.8)
         joint = project(knee, 6.7)
-        heel = project(ankle, 7)
+        heel = (project(ankle, 7)[0], 149.5 - step.clearance - sole_depth(forward, step.roll))
         z = -sign * forward * 18 + depth * (knee[0] + ankle[0]) * .5
         legs.append((z, index, origin, joint, heel, step))
         root = (pivot[0] + depth * sign * 10 - forward * 2, pivot[1] + 7)
@@ -174,6 +182,6 @@ def render(direction, pose):
     disk(canvas, hip, 10.6, 5.5, PANTS)
     place(canvas, torso, waist, belt, angle)
     draw_arm(arms[1])
-    place(canvas, head, neck, pivot, round(angle / 10) * 2)
+    place(canvas, head, neck, tuple(round(x) + .5 for x in pivot), round(angle / 10) * 2)
     result = Image.fromarray(canvas).resize((160, 160), Image.Resampling.BOX)
     return ImageOps.mirror(result) if mirrored else result
