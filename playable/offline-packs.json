@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "52ee0433b690222b",
+  "release": "283ef6cb0dc6a347",
   "maxPackBytes": 100663296,
   "coreBytes": 22695505,
   "core": [
@@ -527,7 +527,7 @@
     {
       "path": "index.html",
       "bytes": 85179,
-      "sha256": "968051d741fb334055f794fc27e764546dff416a37bf147e83a62465cb59bae7"
+      "sha256": "b2e214d2d41d745ba2024252b8169026260843ba9e08ab82806aa4b627f4ec6a"
     },
     {
       "path": "manifest.webmanifest",
