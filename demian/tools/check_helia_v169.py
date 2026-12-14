@@ -48,21 +48,21 @@ def verify_slide(atlas, sheet):
                     raise ValueError(f'{route}/{facing} run face changed scale or pixels')
 
 
-def verify_motion(root, profile, expected):
+def verify_motion(root, profile, expected, *, revision=REVISION):
     path = atlas_path(root, 'helia', 16, profile)
     atlas = read_json(path)
     meta = atlas['meta']
-    same(meta['artRevision'], REVISION, profile + ' revision')
+    same(meta['artRevision'], revision, profile + ' revision')
     same(meta['variant'], profile, profile + ' variant')
     same(meta['animationContract'], read_json(CONTRACT)['id'], profile + ' contract')
     if profile == 'runner':
         same(atlas['motion'].get('phaseAwareGaitTransitions'), True, 'Runner stride handoff')
-    same(motion_hash(atlas), expected['motionSha256'], profile + ' 16.9 poses, trim and timing')
+    same(motion_hash(atlas), expected['motionSha256'], f'{profile} {revision} poses, trim and timing')
     same(digest(path), expected['atlasSha256'], profile + ' atlas')
     same(meta['imageRevision'], expected['imageSha256'], profile + ' texture revision')
     texture = path.with_name(meta['image'])
     same(digest(texture), meta['imageRevision'], profile + ' texture')
-    same(pixel_hash(texture), expected['rgbaSha256'], profile + ' 16.9 RGBA')
+    same(pixel_hash(texture), expected['rgbaSha256'], f'{profile} {revision} RGBA')
     with Image.open(texture) as source:
         sheet = source.convert('RGBA')
     for gait in ('walk', 'run', 'sprint'):
@@ -80,7 +80,7 @@ def verify_motion(root, profile, expected):
 
 def reference():
     record = read_json(SEAL)
-    same(read_json(POLICY)['practiceGoldenReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['previousPracticeReference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['revision'], REVISION, 'Practice revision')
     same(record['character'], 'helia', 'Practice character')

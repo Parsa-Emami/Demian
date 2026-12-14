@@ -7,7 +7,7 @@ import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
 import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
-import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
 const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
@@ -260,7 +260,7 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
 });
 
 if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts on every actual gait frame and leaves the jump responsive', () => {
-    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
+    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
     assert.equal(world.motion.phaseAwareGroundStops, true);
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
@@ -278,13 +278,13 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts o
     }
 });
 
-if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
+if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
     const poses = (clip, direction) => world.animations[clip].framesByDirection[direction].map(name => world.frames[name]);
     for (const direction of Object.keys(world.animations.sprint.framesByDirection)) {
         const sprint = poses('sprint', direction);
         const idle = poses('idle', direction);
         assert.equal(new Set(sprint.map(frame => JSON.stringify(frame))).size,
-            world.meta.artRevision === HELIA_GOLDEN_PREVIEW ? 32 : 16, direction);
+            [HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision) ? 32 : 16, direction);
         assert.equal(poses('crawl', direction).length, 8, direction);
         for (const [suffix, index] of [['', 0], ['-b', sprint.length / 2]]) {
             for (const state of ['walk', 'run']) {
@@ -301,7 +301,7 @@ if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREV
     }
 });
 
-if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
+if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
     const targets = { turn: 6, crouch: 6, 'crawl-idle': 4, slide: 8, dodge: 8, wave: 8, celebrate: 12, win: 12 };
     for (const profile of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
         const atlas = JSON.parse(readFileSync(candidateFile(`helia-atlas-v16-${profile}.json`)));
@@ -366,7 +366,7 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia starts each gait handoff fro
     }
 });
 
-if ([HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(runner.meta.artRevision)) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
+if ([HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(runner.meta.artRevision)) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
     assert.equal(runner.motion.phaseAwareGaitTransitions, true);
     for (const [from, to] of [['run', 'sprint'], ['sprint', 'run']]) {
         for (const [direction, frames] of Object.entries(runner.animations[from].framesByDirection)) {
@@ -406,7 +406,7 @@ if ([HELIA_RESTORED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(runner.meta.artRevis
     }
 });
 
-if (runner.meta.artRevision === HELIA_GOLDEN_PREVIEW) {
+if (runner.meta.artRevision === HELIA_DIRECTIONAL_PREVIEW) {
     function player(direction, state, index) {
         const avatar = new CanvasCharacterAvatar({ slug: 'helia', atlas: runner, sideView: true, player: true, image: {} });
         const actor = { grounded: true, forward: { x: direction === 'e' ? 1 : -1, z: 0 }, speed: 6, travelledDistance: 0 };
@@ -461,3 +461,31 @@ if (runner.meta.artRevision === HELIA_GOLDEN_PREVIEW) {
         }
     });
 }
+
+test('Helia world avatars use all three analog gaits without changing either café simulation or Dino Run', async () => {
+    const atlas = world.meta.artRevision === HELIA_GOLDEN_PREVIEW ? world
+        : JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/helia-atlas-v16-runtime.json', import.meta.url)));
+    const { default: AfterHoursModel } = await import('../../resources/js/game/games/after-hours/AfterHoursModel.js');
+    const { default: CafeRushModel } = await import('../../resources/js/game/games/cafe-rush/CafeRushModel.js');
+    for (const model of [new AfterHoursModel(), new CafeRushModel()]) {
+        const avatar = new CanvasCharacterAvatar({ slug: 'helia', atlas, player: true, image: {} });
+        for (const [x, run, expected] of [[1, false, 'walk'], [.75, true, 'run'], [.83, true, 'run'],
+            [1, true, 'sprint'], [.8, true, 'sprint'], [.73, true, 'run'], [.4, true, 'walk'], [0, false, 'idle']]) {
+            const controls = Object.freeze({ x, z: 0, run });
+            if (model instanceof AfterHoursModel) model.movePlayer(dt, controls);
+            else model.move(dt, controls);
+            const actor = structuredClone(model.player);
+            for (let i = 0; i < 40; i++) avatar.sync(model.player, dt, controls);
+            assert.equal(avatar.animator.animationName, expected, model.constructor.name + '/' + x);
+            assert.deepEqual(model.player, actor);
+        }
+        const diagonal = { x: .7, z: .7, run: true };
+        assert.equal(avatar.chooseLocomotionState({ motionState: 'sprint' }, 10, diagonal), 'sprint');
+        assert.equal(avatar.chooseLocomotionState({ grounded: false, jumpVelocity: 6 }, 10, diagonal), 'takeoff');
+    }
+    const input = { x: .7, z: 0, run: true };
+    for (const [slug, sideView] of [['helia', true], ['darya', false]]) {
+        const avatar = new CanvasCharacterAvatar({ slug, atlas, sideView, image: {} });
+        assert.equal(avatar.chooseLocomotionState({ motionState: 'sprint' }, 8, input), 'sprint');
+    }
+});

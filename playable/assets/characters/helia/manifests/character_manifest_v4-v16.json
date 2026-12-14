@@ -1,6 +1,6 @@
 {
   "character_key": "helia",
-  "display_name": "Helia V16.9 / هلیا",
+  "display_name": "Helia V16.10 / هلیا",
   "production_status": "candidate",
   "pack_version": 16,
   "source_of_truth": {
@@ -75,7 +75,7 @@
       "image": "../dino-run-v16/sprites.webp"
     }
   },
-  "art_revision": "16.9",
+  "art_revision": "16.10",
   "activation": {
     "enabled": true,
     "fallback": "character_manifest_v4-v16.json",
@@ -88,6 +88,7 @@
     "scope": "github-pages-preview",
     "basis": "explicit-release-request"
   },
-  "baselineArtRevision": "16.8",
-  "animation_contract": "playable-human-animation-v1"
+  "baselineArtRevision": "16.9",
+  "animation_contract": "playable-human-animation-v1",
+  "runnerArtRevision": "16.9"
 }

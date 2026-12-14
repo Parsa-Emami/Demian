@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.21.2",
+  "version": "2.23.1",
   "major": 2,
-  "minor": 21,
-  "patch": 2,
-  "sourceCommit": "4e5b05c28875ca368e0bb535edb0841d1cec618a",
+  "minor": 23,
+  "patch": 1,
+  "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -1178,29 +1178,73 @@
     },
     {
       "version": "2.21.2",
-      "sourceCommit": "4e5b05c28875ca368e0bb535edb0841d1cec618a",
+      "sourceCommit": "0ce3daf69fda8d7c407729ff36f2a79fb6a9ca6d",
       "bumpType": "patch",
-      "integratedAt": "2026-12-13T12:03:01+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-13T16:45:23+03:30",
+      "includedPRs": [
+        284
+      ],
       "features": [],
       "characterUpdates": [
-        "fix(art): match Helia 16.9 directional strides to Dino Run and lock slide proportions"
+        "fix(art): match Helia 16.9 directional strides to Dino Run and lock slide proportions (#284)"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.22.0",
+      "sourceCommit": "3108ec968b820cad68ba73fd46abf47bee2dd359",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-14T13:02:58+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(art): articulate Helia's eight directional strides with paired support phases"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.23.0",
+      "sourceCommit": "ae4d3b1ec7cf8a2229bc9283a70f9e517fda8d21",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-14T13:07:25+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(art): ship Helia 16.10 world motion and pin Dino Run to its unchanged 16.9 pack"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.23.1",
+      "sourceCommit": "e62e0f815c5525fccdc66e6c1b7786c46a43dc65",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-14T13:19:26+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(art): preserve analog run between walk and sprint in both café games"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "98ee52cc04776ad7",
+  "releaseId": "52ee0433b690222b",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.9",
+    "helia": "16.10",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-13T12:03:01+03:30"
+  "buildTimestamp": "2026-12-14T13:19:26+03:30"
 }

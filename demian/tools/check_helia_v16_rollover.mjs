@@ -64,6 +64,10 @@ try {
         return result;
     }
     async function readWorldRevision(expected) {
+        if (character === 'helia') {
+            const release = JSON.parse(await readFile(resolve(site, 'release-version.json'), 'utf8'));
+            expected = release.characterRevisions.helia;
+        }
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
         await page.waitForFunction(revision => {
             const entity = window.demianGameApplication.activeGame?.characterManager?.activeEntity;

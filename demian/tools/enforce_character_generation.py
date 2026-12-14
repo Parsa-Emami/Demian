@@ -38,10 +38,10 @@ def signature(row):
     return {field: row.get(field) for field in FIELDS}
 
 
-def affected(current, previous, paths, policy, installed_directories):
+def affected(current, previous, paths, policy, installed_directories, *, include_existing=True):
     targets = {slug for slug, row in current.items()
                if slug not in previous or signature(row) != signature(previous[slug])
-               or signature(row) != policy['legacyRegistry'].get(slug)}
+               or (include_existing and signature(row) != policy['legacyRegistry'].get(slug))}
     installed = current.keys() | set(policy.get('practiceCandidates', ())) | installed_directories
     for path in paths:
         if not path.startswith(ASSETS):
@@ -132,7 +132,22 @@ def check_owner_activation(root, seal_path, record, policy):
     return True
 
 
-def validate(root, slug, row, policy, contract, pack_directory=''):
+def check_world_locomotion(atlas, report, policy, contract):
+    standard = policy['worldLocomotion']
+    reference = policy['practiceGoldenReference']
+    if (standard['reference'], standard['revision']) != (reference['character'], reference['revision']):
+        raise ValueError('world movement reference mismatch')
+    for gait in standard['gaits']:
+        clip = atlas['animations'][gait]
+        if clip.get('contactFrames') != standard['contacts'] or clip.get('loop') is not True:
+            raise ValueError(f'{gait}: looping gait with alternating support required')
+        for direction in contract['world']['directions']:
+            row = report['frames'][gait][direction]
+            if row['exposures'] != standard['exposures'] or row['distinct'] != standard['distinctDecodedPoses']:
+                raise ValueError(f'{gait}/{direction}: expected 32 distinct world poses')
+
+
+def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion=False):
     pack = root / 'public/assets/characters' / slug / pack_directory
     manifests = pack / 'manifests'
     manifest_path = manifests / 'character_manifest_v4-v16.json'
@@ -180,6 +195,8 @@ def validate(root, slug, row, policy, contract, pack_directory=''):
         audited[profile] = result
         if result['status'] != 'PASS':
             raise ValueError(f'{profile}: {result["issues"][:5]}')
+        if new_motion and profile != 'runner':
+            check_world_locomotion(read_json(atlas_path(pack, slug, 16, profile)), result, policy, contract)
     if row or manifest.get('activation', {}).get('enabled') is True:
         if row and check_owner_activation(root, seal_path, record, policy):
             if manifest.get('activation') != {'enabled': True, 'scope': 'all-modes', 'basis': 'owner-authorized-art-release'}:
@@ -212,6 +229,7 @@ def main():
     paths = git('diff', '--name-only', '-z', args.base, 'HEAD', '--').decode().split('\0')
     installed_directories = {path.name for path in (ROOT.parent / ASSETS).iterdir() if path.is_dir()}
     targets = affected(current, previous, paths, policy, installed_directories)
+    changed = affected(current, previous, paths, policy, installed_directories, include_existing=False)
     for slug in sorted(targets):
         row = current.get(slug)
         legacy_practice = (slug in policy.get('practiceCandidates', ()) and row is not None
@@ -229,7 +247,8 @@ def main():
                                        else re.search(r'(?:[-_]v16(?:[-.]|$)|/dino-run-v16/)', path))]
             if changed_legacy:
                 raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
-        validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory)
+        validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory,
+                 new_motion=slug in changed)
     print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
 
 
