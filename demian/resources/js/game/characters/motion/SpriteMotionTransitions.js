@@ -1,3 +1,5 @@
+import { usesHeliaWorldMotion } from './HeliaWorldMotion.js';
+
 const GAITS = new Set(['walk', 'run', 'sprint']);
 const REST = new Set(['idle', 'ready', 'blink', 'breathe']);
 const AIR = new Set(['takeoff', 'jump', 'fall']);
@@ -28,11 +30,12 @@ function stoppingLead(animator, gait) {
     const start = animator.frameIndex;
     const contact = start === 0 || start > contacts[1] ? 0 : contacts[1];
     const distance = (contact - start + count) % count;
-    return { start, count, phase: contact / count, duration: distance / 60, elapsed: 0 };
+    const duration = usesHeliaWorldMotion(animator.atlas) ? Math.min(distance / 60, .1) : distance / 60;
+    return { start, count, phase: contact / count, distance, duration, elapsed: 0 };
 }
 
 function advanceStoppingLead(animator, gait, lead, deltaTime) {
-    const frame = lead.start + Math.floor(lead.elapsed * 60 + 1e-8);
+    const frame = lead.start + Math.floor(lead.distance * lead.elapsed / lead.duration + 1e-8);
     animator.play(gait);
     const phase = (frame % lead.count) / lead.count;
     animator.seekLoop(phase);
@@ -67,8 +70,9 @@ function startTransition(animator, from, to, previousHeading, movementSpeed, pre
         targetPhase = null;
     }
     if (!clip || !animator.animations[clip]) return null;
+    const groundBridge = usesHeliaWorldMotion(animator.atlas) && (forward || reverse);
     return { from, to, clip, reverse: Boolean(reverse), phase, targetPhase, elapsed: 0,
-        duration: animator.duration(clip), ...(lead ? { lead } : {}) };
+        duration: animator.duration(clip) * (groundBridge ? .75 : 1), ...(lead ? { lead } : {}) };
 }
 
 export function advanceSpriteMotionTransition(animator, state, deltaTime, movementSpeed, previousFrameIndex) {

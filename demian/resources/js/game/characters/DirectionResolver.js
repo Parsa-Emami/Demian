@@ -1,4 +1,4 @@
-const DIRECTIONS = Object.freeze(['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']);
+export const DIRECTIONS = Object.freeze(['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']);
 
 export function directionFromVector(vector, fallback = 'e', hysteresis = 0) {
     const x = Number(vector?.x) || 0;

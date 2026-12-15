@@ -1,6 +1,7 @@
-import { HELIA_GOLDEN_PREVIEW } from './manifests/CharacterManifestRegistry.js';
+import { travelHeading, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
+import { HELIA_GOLDEN_PREVIEW, HELIA_STRIDE_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 import FrameAnimator from './FrameAnimator.js';
-import { directionFromVector } from './DirectionResolver.js';
+import { directionFromVector, directionProfile } from './DirectionResolver.js';
 import {
     advanceCharacterAnimation,
     characterJumpPose,
@@ -45,7 +46,7 @@ export default class CanvasCharacterAvatar {
         }
         if (actor?.motionState && this.animator.has(actor.motionState)) {
             if (actor.motionState === 'sprint' && controls?.run && !this.sideView && this.slug === 'helia'
-                && this.atlas.meta?.artRevision === HELIA_GOLDEN_PREVIEW) {
+                && [HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(this.atlas.meta?.artRevision)) {
                 const magnitude = Math.hypot(controls.x ?? 0, controls.z ?? 0);
                 return groundLocomotionState(magnitude * CHARACTER_MOVEMENT_SETTINGS.run_speed, this.state, {
                     sprintAllowed: true,
@@ -81,19 +82,25 @@ export default class CanvasCharacterAvatar {
             speed = displacement <= 4 ? displacement / dt : 0;
         }
         this.speedValue = Number.isFinite(speed) ? speed : 0;
+        const previous = this.lastPosition;
         this.lastPosition = { x, z };
 
         const forward = actor.forward ?? actor.lastMoveDirection ?? actor.velocity ?? { x: this.facing, z: 0 };
-        const direction = directionFromVector(forward, this.direction, .055);
+        const nextState = this.chooseLocomotionState(actor, this.speedValue, controls);
+        const world = this.slug === 'helia' && usesHeliaWorldMotion(this.atlas, this.sideView);
+        const gait = ['walk', 'run', 'sprint'].includes(nextState);
+        const direction = world && gait && previous
+            ? travelHeading(this.direction, forward, x - previous.x, z - previous.z, dt,
+                sharesLocomotionPhase(this.state, nextState))
+            : world && nextState === 'idle' ? this.direction : directionFromVector(forward, this.direction, .055);
         this.direction = direction;
         this.animator.setDirection(direction);
-        const fx = Number(forward?.x) || 0;
+        const fx = world ? directionProfile(direction).horizontalSign : Number(forward?.x) || 0;
         if (Math.abs(fx) > 0.08) {
             this.facing = fx >= 0 ? 1 : -1;
             this.animator.setFacing(this.facing);
         }
 
-        const nextState = this.chooseLocomotionState(actor, this.speedValue, controls);
         if (nextState !== this.state) {
             this.previousState = this.state;
             this.state = nextState;

@@ -9,7 +9,7 @@ import {
     DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
     characterAssetDirectory, characterPackVersion, characterReferenceBodyHeightRatio,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
@@ -41,7 +41,7 @@ const candidateRevision = character === 'helia'
     : candidate ? candidate.artRevision : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0'
         : daryaCandidate ? DARYA_ART_REVISION : undefined;
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
-const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
+const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const heliaV166Actions = restoredHelia || rigHelia || ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
@@ -779,7 +779,7 @@ try {
             await page.waitForFunction(gameId => window.demianGameApplication.activeGameId === gameId
                 && window.demianGameApplication.sessionState === 'playing', gameId, {timeout: 45000});
             if (gameId === 'after-hours' || gameId === 'cafe-rush') {
-                const analogGaits = character === 'helia' && candidateRevision === HELIA_GOLDEN_PREVIEW;
+                const analogGaits = character === 'helia' && [HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
                 await watchAtlasDraws(page, gameId, analogGaits ? ['idle', 'walk', 'run', 'sprint'] : ['idle', 'walk', 'sprint']);
                 await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
                 await press(page.locator('[data-shift-action="confirm"]:visible'));

@@ -22,11 +22,11 @@ def silhouette(frame, label):
     return box(frame)
 
 
-def verify_motion(root, profile, expected):
+def verify_motion(root, profile, expected, *, revision=REVISION):
     if profile == 'runner':
         same(expected, read_json(PREVIOUS_SEAL)['profiles']['runner'], 'unchanged Dino Run')
         return verify_atlas(root, profile, expected)
-    verify_atlas(root, profile, expected, revision=REVISION)
+    verify_atlas(root, profile, expected, revision=revision)
     path = atlas_path(root, 'helia', 16, profile)
     atlas = read_json(path)
     cell = atlas['meta']['frameSize']['w']
@@ -54,7 +54,7 @@ def verify_motion(root, profile, expected):
 
 def reference():
     record = read_json(SEAL)
-    same(read_json(POLICY)['practiceGoldenReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['previousPracticeReference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['revision'], REVISION, 'Practice revision')
     same(record['artRevision'], REVISION, 'Practice art revision')
@@ -66,16 +66,17 @@ def reference():
     return record
 
 
-def verify_site(site):
-    record = reference()
+def verify_site(site, *, record=None, revision=REVISION):
+    if record is None:
+        record = reference()
     pack = site / 'assets/characters/helia'
     check_files(pack, record['practice'])
-    same(read_json(pack / MANIFEST)['art_revision'], REVISION, 'Practice manifest')
+    same(read_json(pack / MANIFEST)['art_revision'], revision, 'Practice manifest')
     same(read_json(pack / MANIFEST)['runnerArtRevision'], '16.9', 'Dino Run version')
-    same(read_json(site / 'release-version.json')['characterRevisions']['helia'], REVISION, 'Practice loader')
+    same(read_json(site / 'release-version.json')['characterRevisions']['helia'], revision, 'Practice loader')
     for profile in PROFILES:
         if profile != 'desktop':
-            verify_motion(pack, profile, record['profiles'][profile])
+            verify_motion(pack, profile, record['profiles'][profile], revision=revision)
     for library, files in read_json(GOLDEN.with_name('helia-v167.json'))['combat'].items():
         check_files(site / 'assets/combat' / library / 'helia', files)
 
