@@ -25,10 +25,11 @@ export const HELIA_FINAL_PREVIEW = '16.6-final-rc1';
 export const HELIA_RIG_PREVIEW = '16.7';
 export const HELIA_RESTORED_PREVIEW = '16.8';
 export const HELIA_DIRECTIONAL_PREVIEW = '16.9';
-export const HELIA_GOLDEN_PREVIEW = '16.10';
+export const HELIA_STRIDE_PREVIEW = '16.10';
+export const HELIA_GOLDEN_PREVIEW = '16.11';
 
 export function heliaProfileRevision(revision, variant) {
-    return variant === 'runner' && revision === HELIA_GOLDEN_PREVIEW ? HELIA_DIRECTIONAL_PREVIEW : revision;
+    return variant === 'runner' && [HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision) ? HELIA_DIRECTIONAL_PREVIEW : revision;
 }
 
 export function isHeliaFinalPreview() {
@@ -113,7 +114,7 @@ export function characterManifestEntry(slug, practiceRoster) {
     const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
     if (normalized === 'helia') {
         const artRevision = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
-        if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(artRevision)) {
+        if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(artRevision)) {
             return { ...entry, animationContract: playableHumanAnimation.id, artRevision };
         }
     }

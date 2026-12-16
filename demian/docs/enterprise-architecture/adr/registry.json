@@ -522,6 +522,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-059",
+      "title": "Update the locked phpdotenv parser for Practice release acceptance",
+      "decision": "Use vlucas/phpdotenv 5.8.1 with its required graham-campbell/result-type 1.2.0 and phpoption/phpoption 1.10.0. This resolves GHSA-v37r-475v-c294, GHSA-3jfq-76j9-qmgg, GHSA-cj75-hrg2-rf88 and GHSA-9wq6-fmxc-f5rf reported by the locked dependency audit.",
+      "consequence": "DEP-006 records three transitive updates under the existing Laravel and PHP constraints. Composer and npm audits, the locked install and backend verification remain in place.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

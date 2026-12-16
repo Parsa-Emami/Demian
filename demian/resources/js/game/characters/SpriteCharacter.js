@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { travelHeading, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
 import CharacterActionBuffer, { IMPULSE_ACTIONS } from './CharacterActionBuffer.js';
 import CharacterFeedback from '../rendering2d/CharacterFeedback.js';
 import SpriteAnimator from './SpriteAnimator';
@@ -490,6 +491,7 @@ export default class SpriteCharacter {
         const rawMove = cameraRelativeDirection(input.x, input.z, movementBasis);
         const inputMagnitude = THREE.MathUtils.clamp(rawMove.length(), 0, 1);
         const hasMovement = inputMagnitude > 0.06;
+        const world = usesHeliaWorldMotion(this.atlas);
         const hasAction = Boolean(input.ability) || ACTIONS.some(({ name }) => Boolean(input[name]));
 
         if (hasMovement || hasAction || input.jump) {
@@ -509,7 +511,10 @@ export default class SpriteCharacter {
 
         if (this.grounded && this.stateLock <= 0) {
             const buffered = this.actionBuffer.take(this.actionCooldown <= 0);
-            if (buffered) this.handleActionInput({ [buffered]: true });
+            if (buffered) {
+                if (world && hasMovement && IMPULSE_ACTIONS[buffered]) this.lastMoveDirection.copy(rawMove).normalize();
+                this.handleActionInput({ [buffered]: true });
+            }
         }
 
         const actionBlocksMovement = this.stateLock > 0 && (LOCKED_ACTIONS.has(this.state)
@@ -519,17 +524,16 @@ export default class SpriteCharacter {
         if (hasMovement && !actionBlocksMovement) {
             this.moveDirection.copy(rawMove).normalize();
             const directionAlpha = 1 - Math.exp(-18 * deltaTime);
-            this.lastMoveDirection.lerp(this.moveDirection, directionAlpha).normalize();
+            if (world) this.lastMoveDirection.copy(this.moveDirection);
+            else this.lastMoveDirection.lerp(this.moveDirection, directionAlpha).normalize();
             this.actionDirection.copy(this.lastMoveDirection);
 
-            const nextDirection = directionFromVector(this.moveDirection, this.direction, .055);
-            this.setDirection(nextDirection);
- 
-            if (Math.abs(this.moveDirection.x) > 0.12) {
-                this.setFacing(this.moveDirection.x > 0 ? 1 : -1);
+            if (!world || !this.grounded || crawling) {
+                this.setDirection(directionFromVector(this.moveDirection, this.direction, .055));
+                if (Math.abs(this.moveDirection.x) > 0.12) this.setFacing(this.moveDirection.x > 0 ? 1 : -1);
             }
 
-            const sprinting = !crawling && input.run && inputMagnitude > 0.9;
+            const sprinting = !crawling && input.run && this.sprintInput(inputMagnitude);
             const targetSpeed = crawling ? 1.55 : sprinting
                 ? this.sprintSpeed
                 : input.run
@@ -577,7 +581,16 @@ export default class SpriteCharacter {
 
         const previousX = this.group.position.x, previousZ = this.group.position.z;
         this.applyHorizontalMovement(deltaTime);
-        const travelledDistance = Math.hypot(this.group.position.x - previousX, this.group.position.z - previousZ);
+        const dx = this.group.position.x - previousX;
+        const dz = this.group.position.z - previousZ;
+        const travelledDistance = Math.hypot(dx, dz);
+        if (world && hasMovement && !actionBlocksMovement && this.grounded && !crawling) {
+            const moving = sharesLocomotionPhase(this.state, 'walk');
+            const direction = travelHeading(this.direction, this.moveDirection, dx, dz, deltaTime, moving);
+            this.setDirection(direction);
+            const sign = directionProfile(direction).horizontalSign;
+            if (sign) this.setFacing(sign);
+        }
         this.updateJumpPhysics(deltaTime, input.jumpHeld);
         // A buffered press is consumed on the landing tick, before the recovery
         // clip can lock it out and let the short input buffer expire.
@@ -652,6 +665,10 @@ export default class SpriteCharacter {
         this.playLocked(hardLanding && this.animator.has('hard-landing') ? 'hard-landing' : 'land', hardLanding ? .28 : .18);
     }
 
+    sprintInput(magnitude) {
+        return magnitude > (usesHeliaWorldMotion(this.atlas) ? (this.state === 'sprint' ? .76 : .86) : .9);
+    }
+
     selectLocomotionState(input, inputMagnitude, deltaTime, crawling = false) {
         if (!this.grounded) {
             this.setState(characterJumpPose(this.jumpVelocity, this.jumpForce).state);
@@ -665,7 +682,7 @@ export default class SpriteCharacter {
         }
         const gait = groundLocomotionState(planarSpeed, this.state, {
             walkSpeed: this.walkSpeed, runSpeed: this.runSpeed,
-            sprintAllowed: Boolean(input.run) && inputMagnitude > .9,
+            sprintAllowed: Boolean(input.run) && this.sprintInput(inputMagnitude),
         });
         this.setState(gait);
         if (gait !== 'idle') return;

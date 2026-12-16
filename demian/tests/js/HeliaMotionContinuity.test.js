@@ -7,7 +7,7 @@ import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
 import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
-import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
 const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
@@ -260,7 +260,7 @@ test('Darya retains the braking approach when quality changes mid-stride', () =>
 });
 
 if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts on every actual gait frame and leaves the jump responsive', () => {
-    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
+    assert.ok(['16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision));
     assert.equal(world.motion.phaseAwareGroundStops, true);
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [direction, frames] of Object.entries(world.animations[gait].framesByDirection)) {
@@ -278,13 +278,13 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia phase-aware braking starts o
     }
 });
 
-if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
+if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('Helia world sprint transitions share their exact source and target key poses', () => {
     const poses = (clip, direction) => world.animations[clip].framesByDirection[direction].map(name => world.frames[name]);
     for (const direction of Object.keys(world.animations.sprint.framesByDirection)) {
         const sprint = poses('sprint', direction);
         const idle = poses('idle', direction);
         assert.equal(new Set(sprint.map(frame => JSON.stringify(frame))).size,
-            [HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision) ? 32 : 16, direction);
+            [HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision) ? 32 : 16, direction);
         assert.equal(poses('crawl', direction).length, 8, direction);
         for (const [suffix, index] of [['', 0], ['-b', sprint.length / 2]]) {
             for (const state of ['walk', 'run']) {
@@ -301,7 +301,7 @@ if (['16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREV
     }
 });
 
-if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
+if (['16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(world.meta.artRevision)) test('V16.6 action routes are distinct across the shipped quality profiles', () => {
     const targets = { turn: 6, crouch: 6, 'crawl-idle': 4, slide: 8, dodge: 8, wave: 8, celebrate: 12, win: 12 };
     for (const profile of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
         const atlas = JSON.parse(readFileSync(candidateFile(`helia-atlas-v16-${profile}.json`)));
@@ -366,7 +366,7 @@ if (process.env.DEMIAN_QA_HELIA_ASSETS) test('Helia starts each gait handoff fro
     }
 });
 
-if ([HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(runner.meta.artRevision)) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
+if ([HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(runner.meta.artRevision)) test('Helia Runner preserves both feet through all 128 speed changes without delaying jumps', () => {
     assert.equal(runner.motion.phaseAwareGaitTransitions, true);
     for (const [from, to] of [['run', 'sprint'], ['sprint', 'run']]) {
         for (const [direction, frames] of Object.entries(runner.animations[from].framesByDirection)) {

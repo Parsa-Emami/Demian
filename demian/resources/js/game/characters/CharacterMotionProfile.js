@@ -1,3 +1,4 @@
+import { impulseProgress, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
 import { advanceSpriteMotionTransition } from './motion/SpriteMotionTransitions.js';
 import { CHARACTER_STRIDE_LENGTHS } from './CharacterLocomotionModel.js';
 
@@ -95,7 +96,8 @@ export function advanceCharacterAnimation(animator, {
         }
     }
     if (actionDuration > 0 && ['dash', 'slide', 'dodge'].includes(state)) {
-        animator.seek(stateTime / actionDuration);
+        animator.seek(usesHeliaWorldMotion(animator.atlas)
+            ? impulseProgress(state, stateTime, actionDuration) : stateTime / actionDuration);
         syncMasterMotion(animator, state, deltaTime);
         return;
     }

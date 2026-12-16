@@ -8,7 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
-from check_helia_v1610 import SEAL, silhouette, verify_motion, verify_site
+from check_helia_v1610 import silhouette
+from check_helia_v1611 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -53,6 +54,59 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                     self.assertEqual(front.clearance, 0)
             self.assertLess(max(dist(joint, knees[i - 1]) for i, joint in enumerate(knees)), 8.5)
 
+    def test_projected_support_ankle_travels_less_than_1610(self):
+        from math import sqrt
+        from helia_v1611_motion import stride
+        from stride_cycle import cycle
+
+        atlas = read_json(reference.PRACTICE / 'helia-atlas-v16-runtime.json')
+        scale = 160 * .7 / atlas['display']['worldHeight']
+        for gait, end in [('walk', 16), ('run', 10), ('sprint', 8)]:
+            advance = atlas['motion']['locomotionProfile']['strideLengths'][gait] * scale / 32
+
+            def rms(generator):
+                poses = [generator(gait, i) for i in range(end + 1)]
+                x = [p.legs[0].reach - .19 * p.lean + i * advance for i, p in enumerate(poses)]
+                return sqrt(sum((a - b) ** 2 for a, b in zip(x, x[1:])) / end)
+
+            self.assertLess(rms(stride), rms(cycle), gait)
+
+    def test_eight_way_anatomy_and_air_pose_continuity(self):
+        from math import dist
+        from helia_v1611_motion import actions, stride
+        from stride_cycle import solve_leg
+
+        for gait, support in [('walk', 16), ('run', 10), ('sprint', 8)]:
+            knees, reach = [], []
+            for tick in range(32):
+                pose = stride(gait, tick)
+                step = pose.legs[0]
+                self.assertEqual(step, stride(gait, tick + 16).legs[1])
+                knee, ankle = solve_leg(pose.height, step)
+                self.assertAlmostEqual(dist((0, 0), knee), 21)
+                self.assertAlmostEqual(dist(knee, ankle), 21)
+                knees.append(knee)
+                if tick <= support:
+                    self.assertEqual(step.clearance, 0)
+                    reach.append(step.reach)
+                if tick in (0, 16):
+                    front, rear = pose.legs[::1 if tick == 0 else -1]
+                    self.assertGreater(front.reach, 0)
+                    self.assertLess(rear.reach, 0)
+                    self.assertLess(front.shoulder, rear.shoulder)
+            self.assertTrue(all(a > b for a, b in zip(reach, reach[1:])))
+            self.assertLess(max(dist(knee, knees[i - 1]) for i, knee in enumerate(knees)), 8.5)
+        for poses in actions().values():
+            for pose in poses:
+                for step in pose.legs:
+                    solve_leg(pose.height, step)
+        for profile in ('lite', 'compact', 'runtime', 'mobile', 'detail'):
+            atlas = read_json(reference.PRACTICE / f'helia-atlas-v16-{profile}.json')
+            for name, target in [('takeoff', 'jump'), ('jump', 'fall'), ('fall', 'land'), ('fall', 'hard-landing')]:
+                for direction, keys in atlas['animations'][name]['framesByDirection'].items():
+                    following = atlas['animations'][target]['framesByDirection'][direction]
+                    self.assertEqual(atlas['frames'][keys[-1]], atlas['frames'][following[0]])
+
     def test_world_profiles_match_the_current_seal_and_both_feet_are_visible(self):
         import numpy as np
         from PIL import Image
@@ -84,7 +138,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         policy, contract = read_json(POLICY_PATH), read_json(CONTRACT)
         path = reference.PRACTICE / 'helia-atlas-v16-lite.json'
         atlas = read_json(path)
-        report = audit_atlas(path, contract, 'helia', '16.10', 'lite')
+        report = audit_atlas(path, contract, 'helia', '16.11', 'lite')
         check_world_locomotion(atlas, report, policy, contract)
         for gait in ('walk', 'run', 'sprint'):
             row = report['frames'][gait]['nw']

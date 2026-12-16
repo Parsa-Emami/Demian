@@ -9,7 +9,7 @@ import {
     DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
     characterAssetDirectory, characterPackVersion, characterReferenceBodyHeightRatio,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
@@ -41,7 +41,7 @@ const candidateRevision = character === 'helia'
     : candidate ? candidate.artRevision : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0'
         : daryaCandidate ? DARYA_ART_REVISION : undefined;
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
-const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
+const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const heliaV166Actions = restoredHelia || rigHelia || ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
     ? JSON.parse(await readFile(resolve(playable, 'helia-final-review.json'), 'utf8')) : null;
@@ -761,6 +761,39 @@ try {
             assertDrawnAtlas(heliaReferenceDraw);
         }
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
+        let eightWay;
+        if (character === 'helia' && candidateRevision === HELIA_GOLDEN_PREVIEW) {
+            eightWay = await page.evaluate(() => {
+                const live = window.demianGameApplication.characterManager.activeEntity;
+                const entity = new live.constructor({ scene: new live.group.constructor(), character: live.character,
+                    texture: live.texture.clone(), atlas: live.atlas });
+                const step = (x, z, action = {}) => entity.update(1 / 60, { x, z, ...action });
+                try {
+                    const gaits = [];
+                    for (const x of [.75, .89, .79, .73]) {
+                        for (let i = 0; i < 32; i++) step(x, 0, { run: true });
+                        gaits.push(entity.state);
+                    }
+                    const headings = [];
+                    for (let i = 0; i < 8; i++) {
+                        step(-1, 0);
+                        if (entity.direction !== headings.at(-1)) headings.push(entity.direction);
+                    }
+                    const reversal = entity.lastMoveDirection.x;
+                    step(0, -1, { dash: true });
+                    return { gaits, headings, reversal, impulse: entity.state, impulseHeading: entity.direction,
+                        impulseVelocity: entity.velocity.z };
+                } finally {
+                    entity.dispose();
+                }
+            });
+            assert.deepEqual(eightWay.gaits, ['run', 'sprint', 'sprint', 'run']);
+            assert.deepEqual(eightWay.headings, ['e', 'se', 's', 'sw', 'w']);
+            assert.equal(eightWay.reversal, -1);
+            assert.equal(eightWay.impulse, 'dash');
+            assert.equal(eightWay.impulseHeading, 'n');
+            assert.ok(eightWay.impulseVelocity < 0);
+        }
         let worldPhysics, arenaProbe;
         if (auditGames) {
             worldPhysics = await page.evaluate(() => {
@@ -779,7 +812,7 @@ try {
             await page.waitForFunction(gameId => window.demianGameApplication.activeGameId === gameId
                 && window.demianGameApplication.sessionState === 'playing', gameId, {timeout: 45000});
             if (gameId === 'after-hours' || gameId === 'cafe-rush') {
-                const analogGaits = character === 'helia' && candidateRevision === HELIA_GOLDEN_PREVIEW;
+                const analogGaits = character === 'helia' && [HELIA_STRIDE_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
                 await watchAtlasDraws(page, gameId, analogGaits ? ['idle', 'walk', 'run', 'sprint'] : ['idle', 'walk', 'sprint']);
                 await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
                 await press(page.locator('[data-shift-action="confirm"]:visible'));
@@ -926,7 +959,7 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            worldMotionContinuity,worldPhysics,runnerProbe,arenaProbe,
+            worldMotionContinuity,worldPhysics,eightWay,runnerProbe,arenaProbe,
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),

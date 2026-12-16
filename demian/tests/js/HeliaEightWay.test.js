@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
+import { DIRECTIONS } from '../../resources/js/game/characters/DirectionResolver.js';
+import { impulseProgress, travelHeading, usesHeliaWorldMotion } from '../../resources/js/game/characters/motion/HeliaWorldMotion.js';
+import { IMPULSE_ACTIONS } from '../../resources/js/game/characters/CharacterActionBuffer.js';
+
+const pack = profile => JSON.parse(readFileSync(new URL(
+    '../../../playable/assets/characters/helia/helia-atlas-v16-' + profile + '.json', import.meta.url)));
+const atlas = pack('runtime');
+const dt = 1 / 60;
+const vector = index => ({ x: Math.cos(index * Math.PI / 4), z: Math.sin(index * Math.PI / 4) });
+const actor = () => new CanvasCharacterAvatar({ slug: 'helia', atlas, player: true, image: {} });
+
+test('Helia crosses the shortest arc in all 56 moving turns, keeping stride phase and identity', () => {
+    for (const gait of ['walk', 'run', 'sprint']) {
+        for (const [from, heading] of DIRECTIONS.entries()) for (const [to, target] of DIRECTIONS.entries()) {
+            if (from === to) continue;
+            const avatar = actor();
+            let x = 0, z = 0;
+            const step = dir => {
+                const forward = vector(dir);
+                x += forward.x * 4 * dt;
+                z += forward.z * 4 * dt;
+                avatar.sync({ position: { x, z }, forward, speed: 4, travelledDistance: 4 * dt, motionState: gait }, dt);
+            };
+            for (let i = 0; i < 24; i++) step(from);
+            assert.equal(avatar.direction, heading);
+            const count = Math.min(Math.abs(from - to), 8 - Math.abs(from - to));
+            const start = avatar.animator.locomotionPhase;
+            for (let i = 1; i <= count; i++) {
+                const last = DIRECTIONS.indexOf(avatar.direction);
+                step(to);
+                const change = Math.abs(DIRECTIONS.indexOf(avatar.direction) - last);
+                assert.equal(Math.min(change, 8 - change), 1);
+                const expected = start + i * 4 * dt / atlas.motion.locomotionProfile.strideLengths[gait];
+                assert.ok(Math.abs(avatar.animator.locomotionPhase - expected) < 1e-9);
+                assert.ok(avatar.animator.currentFrameName().startsWith('world_' + avatar.direction + '_' + gait + '-'));
+            }
+            assert.equal(avatar.direction, target);
+        }
+    }
+});
+
+test('Helia follows the wall tangent and preserves the last heading on a blocked stick', () => {
+    const avatar = actor();
+    const forward = { x: 1, z: 1 };
+    for (let i = 0; i < 27; i++) {
+        avatar.sync({ x: 0, z: i * .05, speed: 3, forward, motionState: 'walk' }, dt);
+    }
+    assert.equal(avatar.direction, 's');
+    avatar.replaceVisualAssets({}, pack('lite'));
+    for (let i = 0; i < 24; i++) {
+        avatar.sync({ x: 0, z: 1.3, speed: 0, forward: vector(4), motionState: 'idle' }, dt);
+    }
+    assert.equal(avatar.direction, 's');
+    assert.equal(avatar.animator.animationName, 'idle');
+    assert.equal(avatar.animator.direction, 's');
+});
+
+test('Octant deadband rejects boundary chatter and teleports never steer Helia', () => {
+    for (const [i, heading] of DIRECTIONS.entries()) {
+        for (const offset of [-.59, -.48, .49, .57]) {
+            const v = vector(i + offset);
+            assert.equal(travelHeading(heading, v, .1 * v.x, .1 * v.z, dt, true), heading);
+        }
+        assert.equal(travelHeading(heading, vector(i), 30, 9, dt, true), heading);
+        assert.equal(travelHeading(heading, vector(i + 4), 0, 0, 0, false), DIRECTIONS[(i + 4) % 8]);
+    }
+});
+
+test('Release at every gait pose reaches the next foot and settles in under 300 ms', () => {
+    for (const gait of ['walk', 'run', 'sprint']) for (let index = 0; index < 32; index++) {
+        const avatar = actor();
+        const sample = { x: 0, z: 0, speed: 4, travelledDistance: 0, motionState: gait };
+        for (let i = 0; i < 20; i++) avatar.sync(sample, dt);
+        avatar.animator.locomotionPhase = index / 32;
+        avatar.sync(sample, dt);
+        const pose = avatar.animator.currentFrameName();
+        const stop = { ...sample, speed: 0, motionState: 'idle' };
+        avatar.sync(stop, dt);
+        assert.deepEqual(atlas.frames[avatar.animator.currentFrameName()], atlas.frames[pose]);
+        assert.equal(avatar.animator.spriteMotionTransition.phase, index > 0 && index <= 16 ? .5 : 0);
+        for (let i = 1; i < 18; i++) avatar.sync(stop, dt);
+        assert.equal(avatar.animator.animationName, 'idle', gait + '/' + index);
+    }
+});
+
+test('Impulse poses track braking monotonically with unchanged endpoints and isolate the runner', () => {
+    assert.ok(usesHeliaWorldMotion(atlas));
+    assert.equal(usesHeliaWorldMotion(atlas, true), false);
+    for (const [slug, artRevision] of [['darya', '16.11'], ['helia', '16.10'], ['helia', '16.9']]) {
+        assert.equal(usesHeliaWorldMotion({ meta: { slug, artRevision } }), false);
+    }
+    for (const [state, { duration }] of Object.entries(IMPULSE_ACTIONS)) {
+        const steps = Array.from({ length: 101 }, (_, i) => impulseProgress(state, duration * i / 100, duration));
+        assert.equal(steps[0], 0);
+        assert.equal(steps.at(-1), 1);
+        assert.ok(steps.every((value, i) => !i || value > steps[i - 1]));
+        assert.ok(steps[25] > .25);
+    }
+});
