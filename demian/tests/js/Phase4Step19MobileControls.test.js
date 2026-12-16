@@ -217,3 +217,24 @@ test('Step 19: keyboard activation closes tray; context menu is allowed in menus
     ui.onStageContextMenu(mk(false));
     assert.equal(blocked, 1);
 });
+
+test('Runner touch clicks cannot re-latch a released slide or double toggle it', () => {
+    for (const mode of ['hold', 'toggle']) {
+        const input = router(), duck = button('duck');
+        input.touchControls.touchSlideMode = mode;
+        for (const id of [1, 2]) {
+            input.onPointerDown(pointer(duck, id));
+            assert.equal(input.virtualHeld.has('duck'), mode === 'hold' || id === 1);
+            input.onPointerUp(pointer(duck, id, 'pointerup'));
+            input.onClick({ ...pointer(duck, id, 'click'), detail: 0 });
+            const held = mode === 'toggle' && id === 1;
+            assert.equal(input.virtualHeld.has('duck'), held);
+            assert.equal(input.latchedHolds.has('duck'), held);
+        }
+        const accessible = { detail: 0, pointerType: '', target: { closest: () => duck } };
+        input.onClick(accessible);
+        assert.equal(input.virtualHeld.has('duck'), true);
+        input.onClick(accessible);
+        assert.equal(input.virtualHeld.has('duck'), false);
+    }
+});

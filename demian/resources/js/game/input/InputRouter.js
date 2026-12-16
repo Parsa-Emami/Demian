@@ -460,6 +460,7 @@ export default class InputRouter {
     onClick(event) {
         if (event.detail !== 0) return;
         const button = event.target.closest?.('[data-input-press], [data-input-hold]');
+        if (event.pointerType === 'touch' && button?.dataset.inputHold === 'duck') return;
         if (!button || button.disabled || button.hidden || button.getAttribute('aria-disabled') === 'true') return;
         if (button.closest('[data-control-surface]') && this.touchBlocked()) return;
         if (button.dataset.inputPress) {
