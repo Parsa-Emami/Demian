@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.23.0",
+  "version": "2.24.0",
   "major": 2,
-  "minor": 23,
+  "minor": 24,
   "patch": 0,
-  "sourceCommit": "a2f5f44f23f0a532b999ecae6338e877c1bcfae1",
+  "sourceCommit": "dd8b998eb8ccb42d41d04540dd99ffbe8fb252d0",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1209,44 +1209,46 @@
       "breakingChanges": []
     },
     {
-      "version": "2.22.1",
-      "sourceCommit": "ec9cf12685cf338b6fabae05c6f8f24bdaa9351c",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-15T08:13:24+03:30",
-      "includedPRs": [],
+      "version": "2.23.0",
+      "sourceCommit": "09c333259cadf0a1a6de357af0694c4b542c508f",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-16T08:55:30+03:30",
+      "includedPRs": [
+        288
+      ],
       "features": [],
       "characterUpdates": [
-        "ci(practice): select Helia 16.11 in both unranked Pages builds and motion gates"
+        "feat(character): rebuild Helia 16.11 for eight-way travel, turns and landings (#288)"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "2.23.0",
-      "sourceCommit": "a2f5f44f23f0a532b999ecae6338e877c1bcfae1",
+      "version": "2.24.0",
+      "sourceCommit": "dd8b998eb8ccb42d41d04540dd99ffbe8fb252d0",
       "bumpType": "minor",
-      "integratedAt": "2026-12-15T08:18:59+03:30",
+      "integratedAt": "2026-12-16T09:28:29+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(character): rebuild Helia 16.11 for eight-way travel, turns and landings"
+        "feat(character): bring Helia 16.12 sheet views and planted strides to Practice"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "e421a603aac5195f",
+  "releaseId": "b895051f8d439ff1",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.11",
+    "helia": "16.12",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-15T08:18:59+03:30"
+  "buildTimestamp": "2026-12-16T09:28:29+03:30"
 }

@@ -139,3 +139,39 @@ test('Takeoff interrupts a redirected handoff on the input tick and quality swap
     assert.equal(avatar.animator.animationName, 'takeoff');
     assert.equal(avatar.animator.spriteMotionTransition, null);
 });
+
+test('Both café games keep the same distance and pose history at 30, 60 and 120 Hz', async () => {
+    const { default: GameRuntime } = await import('../../resources/js/game/runtime/GameRuntime.js');
+    const { default: CafeRush } = await import('../../resources/js/game/games/cafe-rush/CafeRushModel.js');
+    const { default: AfterHours } = await import('../../resources/js/game/games/after-hours/AfterHoursModel.js');
+    const inputs = [
+        { x: 1, z: 0 }, { x: -.75, z: 0, run: true },
+        { x: 0, z: 1, run: true }, { x: 0, z: 0 },
+    ];
+    function replay(Game, hz) {
+        const model = new Game(), avatar = actor(), trace = [];
+        const move = (model.movePlayer ?? model.move).bind(model);
+        const runtime = new GameRuntime({
+            inputRouter: { snapshot: () => inputs[Math.floor(trace.length / 30)] },
+            requestFrame: () => 1, cancelFrame: () => {}, visibilityTarget: null,
+        });
+        runtime.setGame({
+            fixedUpdate(step, input) {
+                move(step, input);
+                avatar.sync(model.player, step, input);
+                trace.push([model.player.travelledDistance, avatar.direction, avatar.state,
+                    avatar.animator.locomotionPhase, avatar.animator.currentFrameName()]);
+            },
+            update() {}, render() {},
+        });
+        for (let i = 0; i < 2 * hz; i++) runtime.step(1 / hz);
+        runtime.dispose();
+        assert.equal(trace.length, 120);
+        assert.deepEqual([...new Set(trace.map(row => row[2]))].sort(), ['idle', 'run', 'sprint', 'walk']);
+        return trace;
+    }
+    for (const Game of [AfterHours, CafeRush]) {
+        const baseline = replay(Game, 60);
+        for (const hz of [30, 120]) assert.deepEqual(replay(Game, hz), baseline);
+    }
+});

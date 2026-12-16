@@ -14,6 +14,7 @@ import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 import { arenaCases, runnerCases } from './qa/cqa02_scenarios.mjs';
+import { checkAcceleration } from './qa/helia_acceleration.mjs';
 
 const character = process.argv[2] ?? 'arsal';
 const negar = characterManifestEntry('negar');
@@ -566,14 +567,14 @@ try {
             });
             for (const key of keys) await page.keyboard.down(key);
             await page.waitForTimeout(100);
-            await page.waitForFunction(() => {
+            const sample = await page.waitForFunction(() => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
-                return actor.state === 'walk' && actor.animator.currentFrameName()?.startsWith('world_' + actor.direction + '_walk-');
+                const frame = actor.animator.currentFrameName();
+                return actor.state === 'walk' && frame?.startsWith('world_' + actor.direction + '_walk-')
+                    && { direction: actor.direction, frame, version: actor.atlas.meta.version };
             });
-            const { direction, frame, version } = await page.evaluate(() => {
-                const actor = window.demianGameApplication.characterManager.activeEntity;
-                return { direction: actor.direction, frame: actor.animator.currentFrameName(), version: actor.atlas.meta.version };
-            });
+            const { direction, frame, version } = await sample.jsonValue();
+            await sample.dispose();
             assert.equal(version, packVersion);
             assert.ok(frame.startsWith('world_' + direction + '_walk-'), frame);
             observed.add(direction);
@@ -793,6 +794,15 @@ try {
             assert.equal(eightWay.impulse, 'dash');
             assert.equal(eightWay.impulseHeading, 'n');
             assert.ok(eightWay.impulseVelocity < 0);
+            if (candidateRevision === HELIA_GOLDEN_PREVIEW && !mobile && release) {
+                const rows = await checkAcceleration(page);
+                await writeFile(resolve(out, 'helia-acceleration.json'), JSON.stringify({
+                    release: release.releaseId, source: release.sourceCommit, browser: browser.version(),
+                    revision: candidateRevision,
+                    method: 'One second of input on an isolated actor from the exported Open World build. Fixed steps at 60 Hz grouped into synthetic 30, 60 and 120 Hz frame schedules. No collision resolver or physical frame timing.',
+                    rows,
+                }, null, 2) + '\n');
+            }
         }
         let worldPhysics, arenaProbe;
         if (auditGames) {
