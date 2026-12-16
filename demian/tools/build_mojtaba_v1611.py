@@ -27,6 +27,7 @@ LIMITS = {
     'mobile': (4096, 36), 'desktop': (4096, 34), 'detail': (4096, 56), 'runner': (3072, 16),
 }
 GAIT_FPS = {'walk': 36.0, 'run': 52.0, 'sprint': 60.0}
+RUNNER_REFERENCE = ROOT / 'docs/character-standards/cqa-01/helia-rc1.json'
 WORLD_DIRECTIONS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 RUNNER_DIRECTIONS = ('e', 'w')
 
@@ -158,6 +159,7 @@ def retimed(clip, state):
 
 def paint(atlas, cell, group):
     artwork = {}
+    runner_timing = read_json(RUNNER_REFERENCE)['animation']['runner']['clips'] if group == 'runner' else {}
     for state, clip in atlas['animations'].items():
         directions = clip.get('framesByDirection', {})
         sample = next(iter(directions.values()))
@@ -180,7 +182,11 @@ def paint(atlas, cell, group):
         clip['frames'] = routes.get('e') or routes.get('s')
         if state in GAIT_FPS:
             clip['contactFrames'] = [0, 16]
-            clip['fps'] = GAIT_FPS[state]
+            if runner_timing:
+                reference = runner_timing[state]
+                clip['fps'] = reference['fps'] * count / reference['frames']
+            else:
+                clip['fps'] = GAIT_FPS[state]
     if 'sideViewAnimations' in atlas:
         for state, clip in atlas['sideViewAnimations'].items():
             if state in atlas['animations']:
