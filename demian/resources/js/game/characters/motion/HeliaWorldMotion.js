@@ -2,7 +2,7 @@ import { directionFromVector, DIRECTIONS } from '../DirectionResolver.js';
 import { HELIA_GOLDEN_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
 export function usesHeliaWorldMotion(atlas, sideView = false) {
-    return !sideView && atlas?.meta?.slug === 'helia' &&
+    return !sideView && atlas?.meta?.slug === 'helia' && atlas.meta.variant !== 'runner' &&
         [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision);
 }
 

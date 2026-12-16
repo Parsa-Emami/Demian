@@ -179,6 +179,7 @@ test('Both café games keep the same distance and pose history at 30, 60 and 120
 test('Weighted travel is limited to the new Helia world pack and preserves the 16.12 path', async () => {
     const { usesWeightedTravel } = await import('../../resources/js/game/characters/motion/HeliaWorldMotion.js');
     assert.equal(usesWeightedTravel(atlas), true);
+    assert.equal(usesHeliaWorldMotion({ meta: { ...atlas.meta, variant: 'runner' } }), false);
     for (const meta of [{ variant: 'runner' }, { slug: 'mojtaba' }, { artRevision: '16.12' }]) {
         assert.equal(usesWeightedTravel({ meta: { ...atlas.meta, ...meta } }), false);
     }
