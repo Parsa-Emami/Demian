@@ -1,0 +1,15 @@
+{
+  "character_key": "mojtaba",
+  "art_revision": "16.11",
+  "identity": [
+    "short dense black curls, round black glasses, warm tan skin",
+    "full black beard and mustache",
+    "plain black short-sleeved T-shirt, black trousers, dark wristwatch",
+    "black sneakers with off-white soles",
+    "fiery wings and a small purple pixel spirit; hands in pockets at rest; peace sign while celebrating"
+  ],
+  "reference_sha256": "92fde75525bb8257be3cc546f3580d1010ec453f74740e9940bcdd4e105a1b3b",
+  "master_face_sha256": "7f7bf2aba41213a4899419bfdadd7a18db7d438c69f2033380dd0b9e06fd9e22",
+  "turnaround_sha256": "e8c15d8e4806ecb404c3409437460cc80ff773e604d913669841b3cf4916832f",
+  "provenance": "sources/mojtaba-v16-11/layout.json"
+}

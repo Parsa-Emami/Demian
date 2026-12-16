@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.24.0",
+  "version": "2.26.2",
   "major": 2,
-  "minor": 24,
-  "patch": 0,
-  "sourceCommit": "dd8b998eb8ccb42d41d04540dd99ffbe8fb252d0",
+  "minor": 26,
+  "patch": 2,
+  "sourceCommit": "6c4bfead37ed2ab0948e25d8cf39c2b405a74866",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1226,29 +1226,99 @@
     },
     {
       "version": "2.24.0",
-      "sourceCommit": "dd8b998eb8ccb42d41d04540dd99ffbe8fb252d0",
+      "sourceCommit": "3f6b8368d4204aebe900a38d8d3d168855268d63",
       "bumpType": "minor",
-      "integratedAt": "2026-12-16T09:28:29+03:30",
+      "integratedAt": "2026-12-16T14:27:28+03:30",
+      "includedPRs": [
+        289
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): bring Helia 16.12 sheet-based eight-way motion to Practice (#289)",
+        "build(practice): ship Helia 16.12 in Demian 2.24.0 with motion and browser evidence",
+        "feat(character): bring Helia 16.12 sheet views and planted strides to Practice"
+      ],
+      "fixes": [
+        "docs(deps): register the audited Symfony lock in ADR-060 and DEP-007",
+        "fix(deps): update six audited Symfony components to 7.4.27"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.25.0",
+      "sourceCommit": "303d694f660e6b88210d4190ea4062205e7c99cd",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-16T19:17:30+03:30",
+      "includedPRs": [
+        290
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): add Mojtaba 16.11 to unranked Practice (#290)",
+        "fix(practice): align Mojtaba Dino Run timing with Helia RC1",
+        "feat(character): redesign Mojtaba on the Helia 16.11 practice floor"
+      ],
+      "fixes": [
+        "Merge current main into Mojtaba Practice candidate"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.26.0",
+      "sourceCommit": "3684ac9b0640043ffe5cef9af04a1ceb5286751f",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-16T23:12:15+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(character): bring Helia 16.12 sheet views and planted strides to Practice"
+        "feat(character): give Helia 16.13 weighted strides, carried jumps and a Dino Run palette pass"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.26.1",
+      "sourceCommit": "9ba2788c7226223da6126b97581141d426be092c",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-16T23:18:44+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(character): keep Helia Runner on its original contact clock"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.26.2",
+      "sourceCommit": "6c4bfead37ed2ab0948e25d8cf39c2b405a74866",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-16T23:21:11+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(dino-run): ignore duplicate touch clicks after sliding"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "b895051f8d439ff1",
+  "releaseId": "bcc0c639bba1dc78",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.12",
+    "helia": "16.13",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
+    "mojtaba": "16.11",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-16T09:28:29+03:30"
+  "buildTimestamp": "2026-12-16T23:21:11+03:30"
 }

@@ -6,12 +6,12 @@
     "runtime",
     "detail"
   ],
-  "candidates": 63,
-  "converted": 57,
-  "inputBytes": 105615923,
-  "outputBytes": 85567726,
-  "savedBytes": 20048197,
-  "skippedBytes": 1737434,
+  "candidates": 60,
+  "converted": 56,
+  "inputBytes": 104069288,
+  "outputBytes": 84084194,
+  "savedBytes": 19985094,
+  "skippedBytes": 1207574,
   "entries": [
     {
       "slug": "darya",
@@ -287,27 +287,6 @@
       "outputBytes": 1050694
     },
     {
-      "slug": "mojtaba",
-      "variant": "lite",
-      "format": "png",
-      "inputBytes": 148552,
-      "outputBytes": 148552
-    },
-    {
-      "slug": "mojtaba",
-      "variant": "runtime",
-      "format": "png",
-      "inputBytes": 381308,
-      "outputBytes": 381308
-    },
-    {
-      "slug": "mojtaba",
-      "variant": "detail",
-      "format": "webp",
-      "inputBytes": 1016775,
-      "outputBytes": 953672
-    },
-    {
       "slug": "mobina",
       "variant": "lite",
       "format": "webp",
@@ -455,5 +434,5 @@
       "outputBytes": 744146
     }
   ],
-  "savingsFraction": 0.18982
+  "savingsFraction": 0.19204
 }
