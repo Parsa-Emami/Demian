@@ -1,8 +1,8 @@
 import { directionFromVector, DIRECTIONS } from '../DirectionResolver.js';
-import { HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { HELIA_GOLDEN_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
 export function usesHeliaWorldMotion(atlas, sideView = false) {
-    return !sideView && atlas?.meta?.slug === 'helia' && atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW;
+    return !sideView && atlas?.meta?.slug === 'helia' && (atlas.meta.artRevision === HELIA_TRAVEL_PREVIEW || atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW);
 }
 
 export function travelHeading(previous, intent, dx, dz, dt, moving) {

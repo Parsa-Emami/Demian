@@ -1,0 +1,74 @@
+{
+  "slug": "helia",
+  "revision": "16.12",
+  "totals": {
+    "bridges": 1480,
+    "directions": 1536,
+    "clips": 2236
+  },
+  "profiles": {
+    "lite": {
+      "atlasSha256": "c40751365c88a7c65379b658daec4a7d356efb7ef25ff80e3a0d9cafc241ef5e",
+      "imageSha256": "ee1c46476e2b7b1eb687a0e39e67b0633e4beca5d32af8e3a2c1246b0a5af016",
+      "routes": 360,
+      "exposures": 3336,
+      "drawCases": 40032,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14
+    },
+    "compact": {
+      "atlasSha256": "c4824d1a3439519a96b480143cc8656cb116b50c257c737ab03374b2c008dbf9",
+      "imageSha256": "1d6c818ce13c6803b42b21e35ccaa02758ec964c0ca21291bea31dde21293951",
+      "routes": 360,
+      "exposures": 3336,
+      "drawCases": 40032,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14
+    },
+    "runtime": {
+      "atlasSha256": "316e7977bdfcdf067657dc8014a6831c9c238d9619356f13df02d15a5e8eac74",
+      "imageSha256": "7066d1482c6b36105eb2fd6cc720f27a81d4bc33a2946cf5c1ec4f3648fff07b",
+      "routes": 360,
+      "exposures": 3336,
+      "drawCases": 40032,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14
+    },
+    "mobile": {
+      "atlasSha256": "9f8dfd929e9c5bae430266d8438f91463d79e8bc04512c2268499920c0590da8",
+      "imageSha256": "81a69171c9c9b72be0f726895461718073019dfb9f3f90a95ab60df83d489e1e",
+      "routes": 360,
+      "exposures": 3336,
+      "drawCases": 40032,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14
+    },
+    "desktop": {
+      "atlasSha256": "65a8c3cb91c85e2e2587fa6245e6727fe29b78c40a88330e64a441a3751fc86d",
+      "imageSha256": "a1902e12371a7106807489c25e290b00206a7407a76426fa6390888ef8f3a6de",
+      "routes": 360,
+      "exposures": 3336,
+      "drawCases": 40032,
+      "maxAspectError": 5.684341886080802e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14
+    },
+    "detail": {
+      "atlasSha256": "8cdfba51333747c75188a3f6cb9b1778bd949899110c8a65fd7792eb5d6a5fc2",
+      "imageSha256": "acb0c8021e209fed336a568675f1db490ef29db81f620c2b7718195f624d2828",
+      "routes": 360,
+      "exposures": 3336,
+      "drawCases": 40032,
+      "maxAspectError": 2.842170943040401e-14,
+      "maxLogicalScaleError": 2.842170943040401e-14
+    },
+    "runner": {
+      "atlasSha256": "3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "routes": 76,
+      "exposures": 780,
+      "drawCases": 9360,
+      "maxAspectError": 9.094947017729282e-13,
+      "maxLogicalScaleError": 4.547473508864641e-13
+    }
+  }
+}

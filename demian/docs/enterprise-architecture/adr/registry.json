@@ -531,6 +531,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-060",
+      "title": "Patch the six Symfony components flagged during Helia 16.12 release acceptance",
+      "decision": "Lock symfony/error-handler, symfony/http-foundation, symfony/http-kernel, symfony/mailer, symfony/mime and symfony/routing at 7.4.27. The existing Composer manifest and PHP platform constraints support this patch.",
+      "consequence": "DEP-007 records the audited lock for the 25 advisories reported by release acceptance run 49772271458. The other 111 packages remain pinned. Keep the existing install, audit and backend checks.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }
