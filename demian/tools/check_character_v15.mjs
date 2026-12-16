@@ -761,6 +761,39 @@ try {
             assertDrawnAtlas(heliaReferenceDraw);
         }
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
+        let eightWay;
+        if (character === 'helia' && candidateRevision === HELIA_GOLDEN_PREVIEW) {
+            eightWay = await page.evaluate(() => {
+                const live = window.demianGameApplication.characterManager.activeEntity;
+                const entity = new live.constructor({ scene: new live.group.constructor(), character: live.character,
+                    texture: live.texture.clone(), atlas: live.atlas });
+                const step = (x, z, action = {}) => entity.update(1 / 60, { x, z, ...action });
+                try {
+                    const gaits = [];
+                    for (const x of [.75, .89, .79, .73]) {
+                        for (let i = 0; i < 32; i++) step(x, 0, { run: true });
+                        gaits.push(entity.state);
+                    }
+                    const headings = [];
+                    for (let i = 0; i < 8; i++) {
+                        step(-1, 0);
+                        if (entity.direction !== headings.at(-1)) headings.push(entity.direction);
+                    }
+                    const reversal = entity.lastMoveDirection.x;
+                    step(0, -1, { dash: true });
+                    return { gaits, headings, reversal, impulse: entity.state, impulseHeading: entity.direction,
+                        impulseVelocity: entity.velocity.z };
+                } finally {
+                    entity.dispose();
+                }
+            });
+            assert.deepEqual(eightWay.gaits, ['run', 'sprint', 'sprint', 'run']);
+            assert.deepEqual(eightWay.headings, ['e', 'se', 's', 'sw', 'w']);
+            assert.equal(eightWay.reversal, -1);
+            assert.equal(eightWay.impulse, 'dash');
+            assert.equal(eightWay.impulseHeading, 'n');
+            assert.ok(eightWay.impulseVelocity < 0);
+        }
         let worldPhysics, arenaProbe;
         if (auditGames) {
             worldPhysics = await page.evaluate(() => {
@@ -926,7 +959,7 @@ try {
             slide:mobile?'native-touch-passed':'keyboard-passed',birdCleared:true,pack,
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
-            worldMotionContinuity,worldPhysics,runnerProbe,arenaProbe,
+            worldMotionContinuity,worldPhysics,eightWay,runnerProbe,arenaProbe,
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
             ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),

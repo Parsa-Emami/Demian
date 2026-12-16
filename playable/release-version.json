@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.22.0",
+  "version": "2.23.0",
   "major": 2,
-  "minor": 22,
+  "minor": 23,
   "patch": 0,
-  "sourceCommit": "f370daa9098b8327030b29f3e7b97cb2fe9aac67",
+  "sourceCommit": "a2f5f44f23f0a532b999ecae6338e877c1bcfae1",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1207,18 +1207,46 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.22.1",
+      "sourceCommit": "ec9cf12685cf338b6fabae05c6f8f24bdaa9351c",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-15T08:13:24+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "ci(practice): select Helia 16.11 in both unranked Pages builds and motion gates"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "2.23.0",
+      "sourceCommit": "a2f5f44f23f0a532b999ecae6338e877c1bcfae1",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-15T08:18:59+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(character): rebuild Helia 16.11 for eight-way travel, turns and landings"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "283ef6cb0dc6a347",
+  "releaseId": "e421a603aac5195f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.10",
+    "helia": "16.11",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-14T13:58:02+03:30"
+  "buildTimestamp": "2026-12-15T08:18:59+03:30"
 }
