@@ -9,7 +9,7 @@ import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
 from check_helia_v1610 import silhouette
-from check_helia_v1611 import SEAL, verify_motion, verify_site
+from check_helia_v1612 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -54,10 +54,22 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                     self.assertEqual(front.clearance, 0)
             self.assertLess(max(dist(joint, knees[i - 1]) for i, joint in enumerate(knees)), 8.5)
 
-    def test_projected_support_ankle_travels_less_than_1610(self):
+    def test_sheet_and_intermediate_revisions_are_bound_to_the_pack(self):
+        from check_helia_v1612 import SHEET, reference as current
+        from check_helia_v1611 import reference as previous
+        from audit_playable_human_animation import digest
+
+        seal = current()
+        self.assertEqual(seal['profiles']['runner'], previous()['profiles']['runner'])
+        identity = read_json(reference.PRACTICE / 'manifests/helia_identity_contract_v16.json')
+        self.assertEqual(identity['reference_sha256'], digest(SHEET))
+        self.assertEqual(identity['worldReference']['sha256'], digest(SHEET))
+        self.assertEqual(identity['worldReference']['path'], 'demian/' + SHEET.relative_to(ROOT).as_posix())
+
+    def test_projected_support_ankle_travels_less_than_1611(self):
         from math import sqrt
-        from helia_v1611_motion import stride
-        from stride_cycle import cycle
+        from helia_v1612_motion import stride
+        from helia_v1611_motion import stride as previous
 
         atlas = read_json(reference.PRACTICE / 'helia-atlas-v16-runtime.json')
         scale = 160 * .7 / atlas['display']['worldHeight']
@@ -69,11 +81,12 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                 x = [p.legs[0].reach - .19 * p.lean + i * advance for i, p in enumerate(poses)]
                 return sqrt(sum((a - b) ** 2 for a, b in zip(x, x[1:])) / end)
 
-            self.assertLess(rms(stride), rms(cycle), gait)
+            self.assertLess(rms(stride), rms(previous), gait)
+            self.assertLess(rms(stride), {'walk': .12, 'run': .85, 'sprint': .01}[gait])
 
     def test_eight_way_anatomy_and_air_pose_continuity(self):
         from math import dist
-        from helia_v1611_motion import actions, stride
+        from helia_v1612_motion import routes as actions, stride
         from stride_cycle import solve_leg
 
         for gait, support in [('walk', 16), ('run', 10), ('sprint', 8)]:
@@ -138,7 +151,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         policy, contract = read_json(POLICY_PATH), read_json(CONTRACT)
         path = reference.PRACTICE / 'helia-atlas-v16-lite.json'
         atlas = read_json(path)
-        report = audit_atlas(path, contract, 'helia', '16.11', 'lite')
+        report = audit_atlas(path, contract, 'helia', '16.12', 'lite')
         check_world_locomotion(atlas, report, policy, contract)
         for gait in ('walk', 'run', 'sprint'):
             row = report['frames'][gait]['nw']

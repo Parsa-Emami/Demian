@@ -84,8 +84,8 @@ test('Phase 0: opt-in fast Pages is Practice-only and preserves exact-build gate
     assert.match(fast, /DEMIAN_ARCADE_API_URL: ''/);
     assert.match(fast, /DEMIAN_REQUIRE_COMPAT_ARCHIVE: 'true'/);
     for (const check of ['python tests/test_character_generation_gate.py', 'python tools/enforce_character_generation.py',
-        'npm run test:ci', 'npm run validate:motion', 'npm run build:static -- --helia-v16-11-preview',
-        'python tools/check_helia_v1611.py --site _site',
+        'npm run test:ci', 'npm run validate:motion', 'npm run build:static -- --helia-v16-12-preview',
+        'python tools/check_helia_v1612.py --site _site',
         'npm run validate:static-assets', 'npm run validate:build', 'check_lazy_pwa_manifest.mjs',
         'HeliaMotionContinuity.test.js', 'phase11_release_audit.mjs', 'npm run test:helia:browser']) {
         assert.ok(fast.includes(check), 'Missing Practice gate: ' + check);

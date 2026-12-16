@@ -101,3 +101,41 @@ test('Impulse poses track braking monotonically with unchanged endpoints and iso
         assert.ok(steps[25] > .25);
     }
 });
+
+test('A third gait finishes the current support transfer without restarting the source clip', () => {
+    const gaits = ['walk', 'run', 'sprint'];
+    for (const first of gaits) for (const second of gaits.filter(g => g !== first)) {
+        const third = gaits.find(g => g !== first && g !== second);
+        for (const contact of [0, .5]) {
+            const avatar = actor();
+            const tick = motionState => avatar.sync({ x: 0, z: 0, speed: 4, travelledDistance: 0, motionState }, dt);
+            for (let i = 0; i < 24; i++) tick(first);
+            const a = avatar.animator;
+            a.locomotionPhase = contact;
+            tick(first);
+            tick(second);
+            tick(second);
+            const transfer = a.animationName;
+            tick(third);
+            assert.equal(a.animationName, transfer);
+            for (let i = 0; i < 20; i++) tick(third);
+            assert.equal(a.animationName, third);
+            assert.equal(a.locomotionPhase % 1, contact);
+        }
+    }
+});
+
+test('Takeoff interrupts a redirected handoff on the input tick and quality swaps retain the source pose', () => {
+    const avatar = actor();
+    const step = motionState => avatar.sync({ x: 0, z: 0, speed: 5, travelledDistance: 0, motionState }, dt);
+    for (let i = 0; i < 20; i++) step('walk');
+    step('run');
+    step('run');
+    step('sprint');
+    const pose = avatar.animator.currentFrameName();
+    avatar.replaceVisualAssets({}, pack('lite'));
+    assert.equal(avatar.animator.currentFrameName(), pose);
+    avatar.sync({ grounded: false, jumpVelocity: 6.5 }, dt);
+    assert.equal(avatar.animator.animationName, 'takeoff');
+    assert.equal(avatar.animator.spriteMotionTransition, null);
+});

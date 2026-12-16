@@ -44,6 +44,7 @@ const DEFAULT_ANIMATION_FALLBACKS = Object.freeze({
 export default class FrameAnimator {
     constructor(atlas, { sideView = false } = {}) {
         this.atlas = atlas;
+        this.sideView = sideView;
         this.animations = sideView && atlas.sideViewAnimations
             ? { ...atlas.animations, ...atlas.sideViewAnimations }
             : atlas.animations;
