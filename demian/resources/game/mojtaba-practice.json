@@ -1,0 +1,11 @@
+{
+  "slug": "mojtaba",
+  "displayName": "MOJTABA / مجتبی",
+  "packVersion": 16,
+  "artRevision": "16.11",
+  "packDirectory": "practice-v16",
+  "spriteFormat": "webp",
+  "minimumGameplayVariant": "runtime",
+  "family": "male-base-v1",
+  "accessories": []
+}
