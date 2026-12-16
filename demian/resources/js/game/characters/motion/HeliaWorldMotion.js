@@ -1,8 +1,9 @@
 import { directionFromVector, DIRECTIONS } from '../DirectionResolver.js';
-import { HELIA_GOLDEN_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { HELIA_GOLDEN_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
 export function usesHeliaWorldMotion(atlas, sideView = false) {
-    return !sideView && atlas?.meta?.slug === 'helia' && (atlas.meta.artRevision === HELIA_TRAVEL_PREVIEW || atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW);
+    return !sideView && atlas?.meta?.slug === 'helia' &&
+        [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision);
 }
 
 export function travelHeading(previous, intent, dx, dz, dt, moving) {
@@ -26,4 +27,26 @@ export function impulseProgress(state, elapsed, duration) {
     if (state === 'dash') return travel;
     if (state === 'slide') return t < .65 ? .62 * distance(t) / distance(.65) : .62 + .38 * (t - .65) / .35;
     return .5 * (travel + t);
+}
+
+export function usesWeightedTravel(atlas) {
+    return atlas?.meta?.slug === 'helia' && atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW
+        && atlas.meta.variant !== 'runner';
+}
+
+export function approachRate(speed, target, turnDot, sprinting) {
+    if (turnDot < -.25) return 22;
+    const drive = Math.min(1, speed / Math.max(.001, target));
+    return (sprinting ? 11 : 13) + 5 * drive;
+}
+
+export function carriedJumpSpeed(speed, input, walk, sprint) {
+    const push = input > .06 ? Math.min(1, input) * walk : 0;
+    return Math.min(sprint, Math.max(speed, push));
+}
+
+export function steeringRate(verticalSpeed, jumpForce, airControl, turnDot) {
+    const ascent = Math.max(0, Math.min(1, verticalSpeed / jumpForce));
+    const turn = Math.max(0, Math.min(1, (turnDot + 1) / 2));
+    return airControl * (1.4 + 3.2 * (1 - ascent) + 3 * turn);
 }

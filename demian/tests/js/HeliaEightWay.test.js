@@ -175,3 +175,26 @@ test('Both café games keep the same distance and pose history at 30, 60 and 120
         for (const hz of [30, 120]) assert.deepEqual(replay(Game, hz), baseline);
     }
 });
+
+test('Weighted travel is limited to the new Helia world pack and preserves the 16.12 path', async () => {
+    const { usesWeightedTravel } = await import('../../resources/js/game/characters/motion/HeliaWorldMotion.js');
+    assert.equal(usesWeightedTravel(atlas), true);
+    for (const meta of [{ variant: 'runner' }, { slug: 'mojtaba' }, { artRevision: '16.12' }]) {
+        assert.equal(usesWeightedTravel({ meta: { ...atlas.meta, ...meta } }), false);
+    }
+    assert.equal(usesHeliaWorldMotion({ meta: { slug: 'helia', artRevision: '16.12' } }), true);
+});
+
+test('Takeoff keeps earned speed and correction opens on descent', async () => {
+    const { approachRate, carriedJumpSpeed, steeringRate } = await import('../../resources/js/game/characters/motion/HeliaWorldMotion.js');
+    const launch = (speed, stick) => carriedJumpSpeed(speed, stick, 3.55, 7.6);
+    assert.equal(launch(0, .05), 0);
+    assert.equal(launch(0, 1), 3.55);
+    assert.equal(launch(5.52, .8), 5.52);
+    assert.equal(launch(7.6, 0), 7.6);
+    assert.equal(launch(12, 1), 7.6);
+    assert.ok(approachRate(0, 7.6, 1, true) < approachRate(7, 7.6, 1, true));
+    const reverse = vertical => steeringRate(vertical, 6.8, .58, -1);
+    assert.ok(reverse(6.8) < reverse(3.4) && reverse(3.4) < reverse(-2));
+    assert.ok(reverse(6.8) < steeringRate(6.8, 6.8, .58, 1));
+});
