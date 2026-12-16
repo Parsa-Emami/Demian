@@ -23,7 +23,8 @@ async function revisionAt(site, baseline) {
     return meta.artRevision ?? String(meta.version);
 }
 const [baseRevision, candidateRevision] = await Promise.all([revisionAt(base, true), revisionAt(candidate, false)]);
-assert.notEqual(baseRevision, candidateRevision);
+if (worldMotion && !runnerMotion) assert.equal(baseRevision, candidateRevision);
+else assert.notEqual(baseRevision, candidateRevision);
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css',
     '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
     '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -121,7 +122,7 @@ try {
         assert.equal(installed.games['dino-run'], false);
         assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
         const result = await runner(expected);
-        if (expected === candidateRevision) {
+        if (next === candidate) {
             await page.locator('[data-runner-ultimate]').tap();
             await page.waitForFunction(() => window.demianGameApplication.activeGame.run?.mode === 'ultimate'
                 && !window.demianGameApplication.activeGame.starting);
@@ -136,7 +137,7 @@ try {
             assert.deepEqual(facing, { direction: 'e', facing: 1, artRevision: candidateRevision });
             report.ultimate = { ...facing, jumpCount: 2, input: 'touch emulation' };
         }
-        const row = { stage: expected === candidateRevision ? 'upgrade' : 'rollback', release: installed.release, ...result };
+        const row = { stage: next === candidate ? 'upgrade' : 'rollback', release: installed.release, ...result };
         report.updates.push(row);
         await page.evaluate(() => window.demianGameApplication.showMenu());
         await menu();
@@ -154,7 +155,8 @@ try {
     assert.deepEqual(errors, []);
     report.status = 'passed';
     if (output) await writeFile(resolve(output), JSON.stringify(report, null, 2) + '\n');
-    console.log(`${character} ${baseRevision} → ${candidateRevision} → ${baseRevision}: PWA update, selection, sprites and Ultimate double-jump validated.`);
+    const revisions = report.updates.map(row => row.world?.artRevision ?? row.revision);
+    console.log(`${character} ${revisions.join(' → ')}: PWA update, selection, sprites and Ultimate double-jump validated.`);
 } finally {
     await browser.close();
     await new Promise(done => server.close(done));

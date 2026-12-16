@@ -1,3 +1,4 @@
+import { HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 import { usesHeliaWorldMotion } from './HeliaWorldMotion.js';
 
 const GAITS = new Set(['walk', 'run', 'sprint']);
@@ -96,6 +97,10 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
             const elapsed = active.sampledElapsed ?? active.elapsed;
             active = { ...active, from: active.to, to, reverse: !active.reverse,
                 elapsed: active.duration - elapsed, targetPhase: nextGait ? active.phase : null };
+        } else if (nextGait && GAITS.has(active.from) && GAITS.has(active.to)
+            && usesHeliaWorldMotion(animator.atlas, animator.sideView)
+            && animator.atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW) {
+            active.elapsed = Math.min(active.duration, active.elapsed + .5 * Math.max(0, deltaTime));
         } else if (!(nextGait && (active.from === 'idle' || active.to === 'slide-exit'))) {
             active = null;
         }
