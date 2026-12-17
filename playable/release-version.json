@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "2.26.2",
+  "version": "2.26.1",
   "major": 2,
   "minor": 26,
-  "patch": 2,
-  "sourceCommit": "6c4bfead37ed2ab0948e25d8cf39c2b405a74866",
+  "patch": 1,
+  "sourceCommit": "aef49ae3aa626c26107d94e2e80ebc6c93d0af83",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -1267,58 +1267,53 @@
     },
     {
       "version": "2.26.0",
-      "sourceCommit": "3684ac9b0640043ffe5cef9af04a1ceb5286751f",
+      "sourceCommit": "7246d4e705c3a60a0902009fa267cee998455201",
       "bumpType": "minor",
-      "integratedAt": "2026-12-16T23:12:15+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-17T09:15:52+03:30",
+      "includedPRs": [
+        291
+      ],
       "features": [],
       "characterUpdates": [
+        "Merge Helia 16.13 and the Guzzle security fix into main (#291)",
+        "build(practice): ship Helia 16.13 motion and Dino Run in Demian 2.26.2",
+        "fix(character): keep Helia Runner on its original contact clock",
         "feat(character): give Helia 16.13 weighted strides, carried jumps and a Dino Run palette pass"
       ],
-      "fixes": [],
+      "fixes": [
+        "docs(deps): record audited Guzzle lock in ADR-061 and DEP-008",
+        "fix(deps): patch Guzzle proxy header advisory GHSA-jxpx-53gf-mvvw and update required PSR-7",
+        "fix(dino-run): ignore duplicate touch clicks after sliding"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "2.26.1",
-      "sourceCommit": "9ba2788c7226223da6126b97581141d426be092c",
+      "sourceCommit": "aef49ae3aa626c26107d94e2e80ebc6c93d0af83",
       "bumpType": "patch",
-      "integratedAt": "2026-12-16T23:18:44+03:30",
+      "integratedAt": "2026-12-17T21:18:24+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(character): keep Helia Runner on its original contact clock"
+        "fix(helia): soften knees and elbows and match the 16.15 gaits to the supplied sheet"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
-    },
-    {
-      "version": "2.26.2",
-      "sourceCommit": "6c4bfead37ed2ab0948e25d8cf39c2b405a74866",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-16T23:21:11+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(dino-run): ignore duplicate touch clicks after sliding"
-      ],
-      "performance": [],
-      "breakingChanges": []
     }
   ],
-  "releaseId": "bcc0c639bba1dc78",
+  "releaseId": "bb77ec97a4e7d190",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.13",
+    "helia": "16.15",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "mojtaba": "16.11",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-16T23:21:11+03:30"
+  "buildTimestamp": "2026-12-17T21:18:24+03:30"
 }
