@@ -1,3 +1,4 @@
+import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import * as THREE from 'three';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
 import BaseGame from '../../contracts/BaseGame.js';
@@ -517,6 +518,8 @@ export default class OpenWorldGame extends BaseGame {
         const basis = this.cameraController.movementBasis();
         const gameplayInput = this.context?.app?.sessionState === 'playing' && this.context.root.dataset.sidebarState !== 'expanded' && !this.mapOpen ? input : {};
         this.characterManager.update(deltaTime, gameplayInput, basis);
+        emitHeliaContact(this.context, 'open-world', this.characterManager.activeEntity,
+            this.characterManager.activeEntity?.grounded, gameplayInput === input);
         if (this.pishi && this.context.app.sessionState === 'playing' && !this.mapOpen) {
             const darya = this.daryaEntity();
             this.pishi.step(deltaTime, darya?.group.position, darya?.lastMoveDirection);

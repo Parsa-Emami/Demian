@@ -1,8 +1,9 @@
+import { heliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulation.js';
-import { combatInput, COMBAT_TICK_RATE, INPUT } from '../../combat/CombatRules.js';
+import { combatInput, COMBAT_TICK_RATE, INPUT, PLAYER } from '../../combat/CombatRules.js';
 import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
 import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
 import CombatReferenceAnimation, { loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
@@ -11,7 +12,7 @@ import BossArenaHud from './BossArenaHud.js';
 import BossArenaRenderer from './BossArenaRenderer.js';
 import GuardianAudio from './GuardianAudio.js';
 import { GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
-import { combatFallbackClip, combatFallbackPose, sampleCombatFallback } from '../../combat/CombatFallbackAnimation.js';
+import { combatFallbackClip, combatFallbackPose, heliaArenaPose, sampleCombatFallback } from '../../combat/CombatFallbackAnimation.js';
 import CombatAirMotion from '../../combat/CombatAirMotion.js';
 
 async function loadImage(path) {
@@ -50,11 +51,15 @@ export default class BossArenaGame extends BaseGame {
         this.abort = new AbortController();
         this.generation = 0;
         this.airMotion = new CombatAirMotion();
+        this.travelGait = 'walk';
+        this.gaitTicks = 0;
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
-        const { image, atlas } = await visuals.loadPack(slug, 'lite');
-        return new CanvasCharacterAvatar({ slug, image, atlas, player: true });
+        const { image, atlas } = await visuals.loadPack(slug, slug === 'helia' ? 'runtime' : 'lite');
+        const arena = slug === 'helia' && atlas.arenaAnimations;
+        const fighter = arena ? { ...atlas, animations: { ...atlas.animations, ...arena } } : atlas;
+        return new CanvasCharacterAvatar({ slug, image, atlas: fighter, player: true, sideView: Boolean(arena) });
     }
 
     async loadFighter(slug) {
@@ -182,13 +187,33 @@ export default class BossArenaGame extends BaseGame {
         }
         const { player: p } = this.model;
         this.air = this.airMotion.sync(this.model, events, command);
-        const pose = combatFallbackPose(this.model);
+        const unified = Boolean(this.avatar.atlas.arenaAnimations);
+        const pose = unified ? heliaArenaPose(this.model, this.air) : combatFallbackPose(this.model);
+        const travelling = unified && dt > 0 && !pose && !this.air && p.speed >= PLAYER.speed;
+        if (!travelling) {
+            this.travelGait = 'walk';
+            this.gaitTicks = 0;
+        }
+        const gait = travelling ? this.travelGait : undefined;
         this.avatar.sync({
             position: { x: p.x / 44, z: 0 }, forward: { x: p.attack?.direction ?? this.air?.facing ?? p.facing, z: 0 },
             speed: p.speed * 1.15, grounded: p.y === 0, jumpVelocity: p.vy / 2.5,
-            jumpForce: 6.4, motionState: combatFallbackClip(this.avatar.animator, pose),
+            jumpForce: 6.4, motionState: gait ?? combatFallbackClip(this.avatar.animator, pose),
+            travelledDistance: travelling ? p.speed * this.avatar.visualHeight() / p.bodyHeight : undefined,
         }, dt);
         sampleCombatFallback(this.avatar.animator, pose);
+        const animator = this.avatar.animator;
+        if (gait && gait !== 'sprint' && animator.animationName === gait && animator.locomotionFrequency > 0) {
+            this.gaitTicks++;
+            if (this.gaitTicks >= COMBAT_TICK_RATE / 10) {
+                this.travelGait = gait === 'walk' ? 'run' : 'sprint';
+                this.gaitTicks = 0;
+            }
+        }
+        if (unified) {
+            const contact = heliaContact(this.avatar, !this.air, dt > 0 && !this.replay && this.model.status === 'playing');
+            if (contact) this.audio.playContact(contact);
+        }
     }
 
     fixedUpdate(dt, input) {

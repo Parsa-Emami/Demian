@@ -82,6 +82,9 @@ export default class GameFeedbackDirector {
                 this.reset();
                 this.cue('error');
             }),
+            this.eventBus.on('feedback:contact', ({ gameId, kind } = {}) => {
+                if (this.sessionState === 'playing' && gameId === this.activeGameId) this.audio.playContact(kind);
+            }),
             this.eventBus.on('feedback:cue', ({ gameId, kind } = {}) => {
                 if (this.sessionState !== 'playing' || gameId !== this.activeGameId) return;
                 const resolved = KIND_ALIASES[kind] ?? kind;

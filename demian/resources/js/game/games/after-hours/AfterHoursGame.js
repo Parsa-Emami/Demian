@@ -1,3 +1,4 @@
+import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -175,6 +176,8 @@ export default class AfterHoursGame extends BaseGame {
         this.model.advance(dt, controls);
         this.gameplayChallenge?.tick(controls);
         this.avatar.sync(this.model.player, dt, controls);
+        emitHeliaContact(this.context, 'after-hours', this.avatar,
+            true, dt > 0);
         const shadow = this.model.shadow;
         this.shadowSteps += distance(shadow.previous, shadow.position);
         if (this.shadowSteps >= 2.55) {

@@ -9,7 +9,7 @@ import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
 from check_helia_v1610 import silhouette
-from check_helia_v1613 import SEAL, verify_motion, verify_site
+from check_helia_v1614 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -184,7 +184,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         policy, contract = read_json(POLICY_PATH), read_json(CONTRACT)
         path = reference.PRACTICE / 'helia-atlas-v16-lite.json'
         atlas = read_json(path)
-        report = audit_atlas(path, contract, 'helia', '16.13', 'lite')
+        report = audit_atlas(path, contract, 'helia', '16.14', 'lite')
         check_world_locomotion(atlas, report, policy, contract)
         for gait in ('walk', 'run', 'sprint'):
             row = report['frames'][gait]['nw']
@@ -246,7 +246,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                     else:
                         atlas['motion']['phaseAwareGaitTransitions'] = False
                     path.write_text(json.dumps(atlas))
-                    with self.assertRaisesRegex(ValueError, '16.13 poses|stride handoff'):
+                    with self.assertRaisesRegex(ValueError, '16.14 poses|stride handoff'):
                         verify_motion(root, 'runner', profile)
 
     def test_slide_rig_uses_unit_transforms_and_preserves_both_leg_segments(self):

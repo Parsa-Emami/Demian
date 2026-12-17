@@ -20,14 +20,16 @@
   "capabilities": [
     "ground-locomotion",
     "side-view-runner",
-    "social"
+    "social",
+    "arena"
   ],
-  "art_revision": "16.13",
-  "baselineArtRevision": "16.12",
-  "runnerArtRevision": "16.13",
+  "art_revision": "16.14",
+  "baselineArtRevision": "16.13",
+  "runnerArtRevision": "16.14",
   "baseline_reference_sha256": "8b7ef330b4de75af3ef543cfe7422371fa30f4ccd915f9cca17e94e6c4ddf579",
   "worldReference": {
     "path": "demian/sources/helia-v1612/helia.webp",
     "sha256": "8b7ef330b4de75af3ef543cfe7422371fa30f4ccd915f9cca17e94e6c4ddf579"
-  }
+  },
+  "heightCm": 164
 }

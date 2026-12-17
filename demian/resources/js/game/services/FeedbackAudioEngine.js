@@ -1,3 +1,4 @@
+import { footfallBuffer } from './FootfallSound.js';
 import { CAFE_SOUNDTRACKS, cafeMusicFrame } from './CafeSoundtrack.js';
 export const FEEDBACK_TONES = Object.freeze({
     start: [392, 587, .18, .065, 'sine', 180],
@@ -38,6 +39,8 @@ export default class FeedbackAudioEngine {
         this.musicTimer = null;
         this.musicStep = 0;
         this.lastPlayed = new Map();
+        this.contactBuffers = new Map();
+        this.contactIndex = 0;
         this.soundEnabled = true;
         this.musicEnabled = true;
         this.hidden = false;
@@ -138,6 +141,37 @@ export default class FeedbackAudioEngine {
         }
     }
 
+    playContact(kind) {
+        const ctx = this.context;
+        if (this.disposed || this.hidden || this.paused || !this.soundEnabled
+            || ctx?.state !== 'running' || this.voices.size >= 3) return false;
+        const now = this.now();
+        const key = kind === 'land' || kind === 'launch' ? kind : 'step';
+        if (now - (this.lastPlayed.get(key) ?? -Infinity) < 95) return false;
+        let voice;
+        try {
+            const variant = this.contactIndex % 3;
+            const id = kind + variant;
+            const buffer = this.contactBuffers.get(id) ?? footfallBuffer(ctx, kind, variant);
+            if (!buffer) return false;
+            this.contactBuffers.set(id, buffer);
+            const source = ctx.createBufferSource();
+            voice = { osc: source };
+            source.buffer = buffer;
+            source.connect(this.sfxBus);
+            source.onended = () => this.releaseVoice(voice);
+            this.voices.add(voice);
+            source.start();
+            this.lastPlayed.set(key, now);
+            if (kind === 'land') this.lastPlayed.set('step', now);
+            this.contactIndex++;
+            return true;
+        } catch {
+            if (voice) this.releaseVoice(voice);
+            return false;
+        }
+    }
+
     releaseVoice(voice) {
         this.voices.delete(voice);
         disconnect(voice.osc);
@@ -230,6 +264,7 @@ export default class FeedbackAudioEngine {
         this.stopMusic();
         this.stopVoices();
         this.lastPlayed.clear();
+        this.contactBuffers.clear();
         disconnect(this.sfxBus);
         disconnect(this.musicBus);
         disconnect(this.master);

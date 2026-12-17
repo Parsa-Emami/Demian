@@ -122,7 +122,8 @@ def set_clip(clip, routes, *, default='e', contacts=None):
 
 
 def used_frames(atlas):
-    clips = [*atlas['animations'].values(), *atlas.get('sideViewAnimations', {}).values()]
+    clips = [*atlas['animations'].values(), *atlas.get('sideViewAnimations', {}).values(),
+             *atlas.get('arenaAnimations', {}).values()]
     return dict.fromkeys(name for clip in clips
                          for route in (clip['frames'], *clip['framesByDirection'].values()) for name in route)
 

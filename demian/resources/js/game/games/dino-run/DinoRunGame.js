@@ -1,3 +1,4 @@
+import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import { runnerWeek, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
@@ -347,6 +348,8 @@ export default class DinoRunGame extends BaseGame {
         const gait = this.actor.speed === 0 ? 'idle' : this.actor.speed > sprintThreshold ? 'sprint' : 'run';
         this.actor.motionState = this.runnerMotionState(model, gait);
         this.avatar.sync(this.actor, dt);
+        emitHeliaContact(this.context, 'dino-run', this.avatar,
+            this.actor.grounded, !this.playback && model.status === 'running');
         for (const [key, avatar] of this.attackAvatars ?? []) {
             const airborne = key.endsWith(':duck');
             avatar.sync({ position: { x: 0, z: 0 }, forward: { x: -1, z: 0 }, speed: 7.2,

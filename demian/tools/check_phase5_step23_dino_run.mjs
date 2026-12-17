@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { RUNNER_CONFIG } from '../resources/js/game/games/dino-run/DinoRunModel.js';
 
 const root = resolve(import.meta.dirname, '../_site');
-const output = resolve(import.meta.dirname, '../docs/phase5-step23');
+const helia = process.argv.includes('--helia');
+const output = helia ? resolve(import.meta.dirname, '../storage/app/qa/helia/dino')
+    : resolve(import.meta.dirname, '../docs/phase5-step23');
 if (!existsSync(resolve(root, 'index.html'))) throw Error('Build the static release first');
 mkdirSync(output, { recursive: true });
 
@@ -131,8 +133,28 @@ try {
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             await wait(page, () => window.demianGameApplication?.sessionState === 'menu', 30000);
+            if (helia) {
+                const press = async selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
+                await press('.menu-character-button');
+                await page.locator('[data-character-card="builtin-helia"]').scrollIntoViewIfNeeded();
+                await press('[data-select-character="builtin-helia"]');
+                await wait(page, () => window.demianGameApplication.characterVisuals.activeSlug === 'helia');
+                if (!mobile) await page.keyboard.press('Escape');
+                await wait(page, () => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
+            }
             await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 127 }));
             await wait(page, () => window.demianGameApplication?.activeGame?.model?.status === 'ready', 35000);
+            const identity = helia ? await page.evaluate(() => {
+                const { slug, atlas } = window.demianGameApplication.activeGame.avatar;
+                const { artRevision, imageRevision, variant } = atlas.meta;
+                return { slug, artRevision, imageRevision, variant };
+            }) : {};
+            if (helia) {
+                assert.equal(identity.slug, 'helia');
+                assert.equal(identity.variant, 'runner');
+                const release = JSON.parse(readFileSync(resolve(root, 'release-version.json'), 'utf8'));
+                assert.equal(identity.artRevision, release.characterRevisions.helia);
+            }
             const initial = await page.evaluate(() => {
                 const app = window.demianGameApplication, g = app.activeGame;
                 const score = g.hud.getBoundingClientRect();
@@ -290,7 +312,7 @@ try {
             report.deviceTests.push({
                 label, width, height, mobileEmulated: mobile, status: 'passed',
                 controls: mobile ? 'touch + keyboard' : 'keyboard',
-                runMode: initial.mode, serverSubmitted: false,
+                ...identity, runMode: initial.mode, serverSubmitted: false,
                 score: final.score, replayTicks: final.replayTicks, trackWidth: initial.trackWidth,
                 pauseFrozen: true, restartReset: true, inputContext: initial.inputContext, ultimate,
             });
