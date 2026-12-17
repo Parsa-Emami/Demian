@@ -1,0 +1,132 @@
+{
+  "browser": "143.0.7499.0",
+  "releaseId": "0eb3bce012f4d9b5",
+  "sourceCommit": "007fc1e64d83c8f780146c1cb6decc22552a3a65",
+  "method": "Playwright observed calls to the existing playContact methods during a second Helia browser run. Events count requests. Played counts calls that started a Web Audio source. Cooldowns and the voice limit can suppress requests during rapid simulation. Counts are observations, not required frame timings or a listening test.",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "counts": {
+        "dino-run": {
+          "launch": {
+            "events": 3,
+            "played": 3
+          },
+          "land": {
+            "events": 3,
+            "played": 3
+          },
+          "run": {
+            "events": 6,
+            "played": 6
+          },
+          "sprint": {
+            "events": 2,
+            "played": 2
+          }
+        },
+        "open-world": {
+          "walk": {
+            "events": 4,
+            "played": 3
+          },
+          "launch": {
+            "events": 1,
+            "played": 1
+          },
+          "land": {
+            "events": 1,
+            "played": 1
+          }
+        },
+        "after-hours": {
+          "walk": {
+            "events": 1,
+            "played": 1
+          },
+          "sprint": {
+            "events": 1,
+            "played": 1
+          }
+        },
+        "cafe-rush": {
+          "walk": {
+            "events": 1,
+            "played": 1
+          },
+          "sprint": {
+            "events": 1,
+            "played": 1
+          }
+        },
+        "boss-arena": {
+          "launch": {
+            "events": 3,
+            "played": 2
+          }
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "counts": {
+        "dino-run": {
+          "launch": {
+            "events": 2,
+            "played": 2
+          },
+          "land": {
+            "events": 2,
+            "played": 2
+          },
+          "run": {
+            "events": 5,
+            "played": 5
+          },
+          "sprint": {
+            "events": 5,
+            "played": 5
+          }
+        },
+        "open-world": {
+          "walk": {
+            "events": 4,
+            "played": 3
+          },
+          "launch": {
+            "events": 1,
+            "played": 1
+          },
+          "land": {
+            "events": 1,
+            "played": 1
+          }
+        },
+        "after-hours": {
+          "walk": {
+            "events": 1,
+            "played": 1
+          },
+          "sprint": {
+            "events": 1,
+            "played": 1
+          }
+        },
+        "cafe-rush": {
+          "walk": {
+            "events": 1,
+            "played": 1
+          }
+        },
+        "boss-arena": {
+          "launch": {
+            "events": 3,
+            "played": 1
+          }
+        }
+      }
+    }
+  ]
+}
