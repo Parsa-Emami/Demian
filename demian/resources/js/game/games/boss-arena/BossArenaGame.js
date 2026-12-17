@@ -51,6 +51,8 @@ export default class BossArenaGame extends BaseGame {
         this.abort = new AbortController();
         this.generation = 0;
         this.airMotion = new CombatAirMotion();
+        this.travelGait = 'walk';
+        this.gaitTicks = 0;
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
@@ -188,8 +190,11 @@ export default class BossArenaGame extends BaseGame {
         const unified = Boolean(this.avatar.atlas.arenaAnimations);
         const pose = unified ? heliaArenaPose(this.model, this.air) : combatFallbackPose(this.model);
         const travelling = unified && dt > 0 && !pose && !this.air && p.speed >= PLAYER.speed;
-        this.travelTicks = travelling ? (this.travelTicks ?? 0) + 1 : 0;
-        const gait = travelling ? this.travelTicks > 14 ? 'sprint' : this.travelTicks > 4 ? 'run' : 'walk' : undefined;
+        if (!travelling) {
+            this.travelGait = 'walk';
+            this.gaitTicks = 0;
+        }
+        const gait = travelling ? this.travelGait : undefined;
         this.avatar.sync({
             position: { x: p.x / 44, z: 0 }, forward: { x: p.attack?.direction ?? this.air?.facing ?? p.facing, z: 0 },
             speed: p.speed * 1.15, grounded: p.y === 0, jumpVelocity: p.vy / 2.5,
@@ -197,6 +202,14 @@ export default class BossArenaGame extends BaseGame {
             travelledDistance: travelling ? p.speed * this.avatar.visualHeight() / p.bodyHeight : undefined,
         }, dt);
         sampleCombatFallback(this.avatar.animator, pose);
+        const animator = this.avatar.animator;
+        if (gait && gait !== 'sprint' && animator.animationName === gait && animator.locomotionFrequency > 0) {
+            this.gaitTicks++;
+            if (this.gaitTicks >= COMBAT_TICK_RATE / 10) {
+                this.travelGait = gait === 'walk' ? 'run' : 'sprint';
+                this.gaitTicks = 0;
+            }
+        }
         if (unified) {
             const contact = heliaContact(this.avatar, !this.air, dt > 0 && !this.replay && this.model.status === 'playing');
             if (contact) this.audio.playContact(contact);

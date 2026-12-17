@@ -21,7 +21,7 @@ export function heliaContact(actor, grounded, active = true) {
         return grounded ? 'land' : 'launch';
     }
     if (foot === null || last?.animator !== animator) return null;
-    if (last.foot === null ? animator.frameIndex > 1 : last.foot === foot) return null;
+    if (last.foot === null ? animator.frameIndex - contacts[foot] > 1 : last.foot === foot) return null;
     return gait;
 }
 

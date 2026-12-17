@@ -87,6 +87,30 @@ async function fighter() {
     return game;
 }
 
+test('Arena bridges finish before each gait advances and either support foot can sound on entry', async () => {
+    for (const direction of [INPUT.right, INPUT.left]) {
+        const game = await fighter();
+        game.model.player.x = direction === INPUT.right ? 110 : 470;
+        const poses = new Map(), sounds = [];
+        game.audio.playContact = kind => sounds.push(kind);
+        for (let i = 0; i < 60; i++) {
+            game.syncAvatar(dt, game.model.step(direction), direction);
+            const animator = game.avatar.animator;
+            if (animator.locomotionFrequency > 0) {
+                const key = animator.animationName;
+                if (!poses.has(key)) poses.set(key, new Set());
+                poses.get(key).add(animator.currentFrameName());
+            }
+        }
+        assert.deepEqual([...poses.keys()], ['walk', 'run', 'sprint']);
+        assert.ok([...poses.values()].every(frames => frames.size >= 4));
+        assert.deepEqual(sounds, ['walk', 'run', 'sprint']);
+        game.syncAvatar(dt, game.model.step(INPUT.jump), INPUT.jump);
+        assert.equal(sounds.at(-1), 'launch');
+        assert.equal(game.avatar.animator.animationName, 'arena-vertical');
+    }
+});
+
 test('Helia Arena samples distinct jump directions, retains facing and keeps rendered strikes on the damage tick', async () => {
     for (const [command, clip] of [[INPUT.left, 'arena-backward'], [INPUT.right, 'takeoff'], [0, 'arena-vertical']]) {
         const game = await fighter();
