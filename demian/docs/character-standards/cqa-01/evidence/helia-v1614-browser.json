@@ -4,8 +4,8 @@
   "candidateRevision": "16.14",
   "browser": "143.0.7499.0",
   "physicalPhoneMeasured": false,
-  "releaseId": "0eb3bce012f4d9b5",
-  "sourceCommit": "007fc1e64d83c8f780146c1cb6decc22552a3a65",
+  "releaseId": "de5eb77c58ba2157",
+  "sourceCommit": "4959d85e6c6133638e120131ebf291094651b218",
   "viewports": [
     {
       "width": 390,
@@ -56,25 +56,20 @@
           "revision": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",
           "textureRevision": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",
           "frames": [
-            "side_run_e_003",
-            "side_run_e_004",
             "side_run_e_005",
             "side_run_e_006",
             "side_run_e_007",
-            "side_run_e_008",
             "side_run_e_009",
             "side_run_e_010",
             "side_run_e_011",
             "side_run_e_012",
             "side_run_e_013",
-            "side_run_e_014",
             "side_run_e_015",
             "side_run_e_016",
             "side_run_e_017",
             "side_run_e_018",
             "side_run_e_019",
             "side_run_e_020",
-            "side_run_e_021",
             "side_run_e_022",
             "side_run_e_023",
             "side_run_e_024",
@@ -87,7 +82,12 @@
             "side_run_e_031",
             "side_run_e_000",
             "side_run_e_001",
-            "side_run_e_002"
+            "side_run_e_002",
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_008",
+            "side_run_e_014",
+            "side_run_e_021"
           ],
           "distinctRegions": 32
         },
@@ -102,6 +102,18 @@
           "revision": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",
           "textureRevision": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",
           "frames": [
+            "side_run_w_024",
+            "side_run_w_025",
+            "side_run_w_026",
+            "side_run_w_027",
+            "side_run_w_028",
+            "side_run_w_029",
+            "side_run_w_030",
+            "side_run_w_031",
+            "side_run_w_000",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
             "side_run_w_004",
             "side_run_w_005",
             "side_run_w_006",
@@ -114,7 +126,6 @@
             "side_run_w_013",
             "side_run_w_014",
             "side_run_w_015",
-            "side_run_w_016",
             "side_run_w_017",
             "side_run_w_018",
             "side_run_w_019",
@@ -122,18 +133,7 @@
             "side_run_w_021",
             "side_run_w_022",
             "side_run_w_023",
-            "side_run_w_024",
-            "side_run_w_025",
-            "side_run_w_026",
-            "side_run_w_027",
-            "side_run_w_028",
-            "side_run_w_029",
-            "side_run_w_030",
-            "side_run_w_031",
-            "side_run_w_000",
-            "side_run_w_001",
-            "side_run_w_002",
-            "side_run_w_003"
+            "side_run_w_016"
           ],
           "distinctRegions": 32
         },
@@ -148,6 +148,21 @@
           "revision": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",
           "textureRevision": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",
           "frames": [
+            "side_sprint_e_000",
+            "side_sprint_e_001",
+            "side_sprint_e_002",
+            "side_sprint_e_003",
+            "side_sprint_e_004",
+            "side_sprint_e_006",
+            "side_sprint_e_007",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_010",
+            "side_sprint_e_011",
+            "side_sprint_e_012",
+            "side_sprint_e_013",
+            "side_sprint_e_014",
+            "side_sprint_e_015",
             "side_sprint_e_016",
             "side_sprint_e_017",
             "side_sprint_e_018",
@@ -164,22 +179,7 @@
             "side_sprint_e_029",
             "side_sprint_e_030",
             "side_sprint_e_031",
-            "side_sprint_e_000",
-            "side_sprint_e_001",
-            "side_sprint_e_002",
-            "side_sprint_e_003",
-            "side_sprint_e_004",
-            "side_sprint_e_005",
-            "side_sprint_e_006",
-            "side_sprint_e_007",
-            "side_sprint_e_008",
-            "side_sprint_e_009",
-            "side_sprint_e_010",
-            "side_sprint_e_011",
-            "side_sprint_e_013",
-            "side_sprint_e_015",
-            "side_sprint_e_012",
-            "side_sprint_e_014"
+            "side_sprint_e_005"
           ],
           "distinctRegions": 32
         }
@@ -217,6 +217,7 @@
           "side_takeoff_e_003",
           "side_takeoff_e_004",
           "side_jump_e_001",
+          "side_jump_e_002",
           "side_jump_e_005",
           "side_jump_e_006",
           "side_fall_e_000",
@@ -226,7 +227,7 @@
           "side_fall_e_004",
           "side_land_e_000"
         ],
-        "distinctRegions": 14
+        "distinctRegions": 15
       },
       "walkScale": {
         "ratios": {
@@ -283,12 +284,13 @@
         "frames": [
           "world_e_start-v1614-00",
           "world_e_start-v1614-01",
+          "world_e_start-v1614-02",
           "world_e_start-v1614-03",
           "world_e_start-v1614-04",
           "world_e_walk-v1614-00",
           "world_e_stop-v1614-00"
         ],
-        "distinctRegions": 5
+        "distinctRegions": 6
       },
       "worldPhysics": {
         "radius": 0.72,
@@ -577,21 +579,22 @@
             "world_s_walk-v1614-01",
             "world_s_walk-v1614-02",
             "world_s_walk-v1614-03",
-            "world_s_walk-v1614-04",
+            "world_sw_walk-v1614-04",
             "world_sw_walk-v1614-05",
             "world_sw_walk-v1614-06",
-            "world_sw_walk-v1614-07",
-            "world_sw_walk-v1614-08",
+            "world_w_walk-v1614-07",
+            "world_w_walk-v1614-08",
             "world_w_walk-v1614-09",
             "world_nw_walk-v1614-10",
             "world_nw_walk-v1614-11",
-            "world_n_walk-v1614-12",
+            "world_nw_walk-v1614-12",
             "world_n_walk-v1614-13",
             "world_n_walk-v1614-14",
-            "world_ne_walk-v1614-15",
-            "world_ne_walk-v1614-16"
+            "world_n_walk-v1614-15",
+            "world_ne_walk-v1614-16",
+            "world_ne_walk-v1614-17"
           ],
-          "distinctRegions": 18
+          "distinctRegions": 19
         },
         "dino-run": {
           "slug": "helia",
@@ -628,16 +631,24 @@
           "frames": [
             "world_e_idle",
             "world_e_walk-v1614-00",
-            "world_e_walk-v1614-01",
             "world_e_walk-v1614-02",
             "world_e_walk-v1614-03",
             "world_e_walk-v1614-04",
             "world_e_walk-v1614-05",
+            "world_e_walk-v1614-06",
+            "world_se_walk-v1614-06",
+            "world_s_walk-v1614-07",
+            "world_sw_walk-v1614-09",
+            "world_w_walk-v1614-11",
             "world_w_run-v1614-16",
-            "world_e_sprint-v1614-16",
-            "world_e_sprint-v1614-17"
+            "world_w_run-v1614-17",
+            "world_nw_run-v1614-17",
+            "world_n_run-v1614-19",
+            "world_ne_run-v1614-22",
+            "world_e_run-v1614-24",
+            "world_e_sprint-v1614-00"
           ],
-          "distinctRegions": 11
+          "distinctRegions": 18
         },
         "cafe-rush": {
           "slug": "helia",
@@ -653,16 +664,13 @@
             "world_e_idle",
             "world_e_walk-v1614-00",
             "world_e_walk-v1614-01",
-            "world_e_walk-v1614-03",
             "world_e_walk-v1614-04",
-            "world_e_walk-v1614-05",
-            "world_se_walk-v1614-05",
-            "world_sw_walk-v1614-08",
-            "world_w_walk-v1614-10",
+            "world_e_walk-v1614-06",
+            "world_w_walk-v1614-07",
             "world_w_run-v1614-16",
             "world_e_sprint-v1614-16"
           ],
-          "distinctRegions": 12
+          "distinctRegions": 9
         },
         "boss-arena": {
           "slug": "helia",
@@ -703,6 +711,7 @@
         "textureRevision": "90c65f849d47b1c74937a0b5eb032778f56f1fe325d90c5a457530569f6b7fd4",
         "frames": [
           "world_e_crawl-v1614-04",
+          "world_e_crawl-idle-v1614-00",
           "world_se_crawl-v1614-04",
           "world_s_crawl-v1614-04",
           "world_sw_crawl-v1614-04",
@@ -711,7 +720,7 @@
           "world_n_crawl-v1614-04",
           "world_ne_crawl-v1614-04"
         ],
-        "distinctRegions": 8
+        "distinctRegions": 9
       },
       "worldSlideDraw": {
         "slug": "helia",
@@ -791,17 +800,25 @@
           "world_e_takeoff-v1614-03",
           "world_e_takeoff-v1614-04",
           "world_e_jump-v1614-00",
+          "world_e_jump-v1614-01",
+          "world_e_jump-v1614-03",
+          "world_e_jump-v1614-04",
+          "world_e_jump-v1614-05",
+          "world_e_jump-v1614-06",
           "world_e_fall-v1614-00",
           "world_e_fall-v1614-01",
           "world_e_fall-v1614-02",
           "world_e_fall-v1614-03",
           "world_e_fall-v1614-04",
           "world_e_land-v1614-00",
+          "world_e_land-v1614-01",
           "world_e_land-v1614-02",
           "world_e_land-v1614-03",
-          "world_e_land-v1614-05"
+          "world_e_land-v1614-04",
+          "world_e_land-v1614-05",
+          "world_e_land-v1614-06"
         ],
-        "distinctRegions": 15
+        "distinctRegions": 23
       },
       "offlineRunner": {
         "slug": "helia",
@@ -1089,17 +1106,15 @@
           "side_takeoff_e_004",
           "side_jump_e_000",
           "side_jump_e_003",
-          "side_jump_e_004",
           "side_jump_e_005",
           "side_fall_e_000",
           "side_fall_e_001",
           "side_fall_e_002",
           "side_fall_e_003",
           "side_fall_e_004",
-          "side_land_e_000",
-          "side_land_e_001"
+          "side_land_e_000"
         ],
-        "distinctRegions": 16
+        "distinctRegions": 14
       },
       "walkScale": {
         "ratios": {
@@ -1155,6 +1170,7 @@
         "textureRevision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "frames": [
           "world_e_start-v1614-00",
+          "world_e_start-v1614-01",
           "world_e_start-v1614-02",
           "world_e_start-v1614-03",
           "world_e_start-v1614-04",
@@ -2013,29 +2029,26 @@
             "world_se_walk-v1614-02",
             "world_se_walk-v1614-03",
             "world_se_walk-v1614-04",
-            "world_se_walk-v1614-05",
+            "world_s_walk-v1614-05",
             "world_s_walk-v1614-06",
-            "world_s_walk-v1614-07",
             "world_s_walk-v1614-08",
-            "world_s_walk-v1614-09",
+            "world_sw_walk-v1614-08",
+            "world_sw_walk-v1614-09",
             "world_sw_walk-v1614-10",
-            "world_sw_walk-v1614-11",
-            "world_sw_walk-v1614-12",
-            "world_sw_walk-v1614-13",
+            "world_w_walk-v1614-10",
+            "world_w_walk-v1614-11",
+            "world_w_walk-v1614-12",
             "world_w_walk-v1614-13",
             "world_w_walk-v1614-14",
-            "world_w_walk-v1614-15",
-            "world_w_walk-v1614-16",
-            "world_nw_walk-v1614-17",
-            "world_nw_walk-v1614-18",
-            "world_n_walk-v1614-19",
-            "world_n_walk-v1614-20",
-            "world_n_walk-v1614-21",
-            "world_ne_walk-v1614-21",
-            "world_ne_walk-v1614-22",
-            "world_ne_walk-v1614-23"
+            "world_nw_walk-v1614-15",
+            "world_nw_walk-v1614-16",
+            "world_n_walk-v1614-17",
+            "world_n_walk-v1614-18",
+            "world_ne_walk-v1614-19",
+            "world_ne_walk-v1614-20",
+            "world_ne_walk-v1614-21"
           ],
-          "distinctRegions": 26
+          "distinctRegions": 23
         },
         "dino-run": {
           "slug": "helia",
@@ -2073,20 +2086,17 @@
             "world_e_idle",
             "world_e_walk-v1614-00",
             "world_e_walk-v1614-01",
-            "world_e_walk-v1614-02",
-            "world_e_walk-v1614-03",
-            "world_e_walk-v1614-04",
             "world_e_walk-v1614-05",
-            "world_w_walk-v1614-08",
+            "world_e_walk-v1614-06",
+            "world_w_walk-v1614-09",
             "world_w_run-v1614-16",
-            "world_w_run-v1614-17",
-            "world_nw_run-v1614-17",
-            "world_n_run-v1614-19",
-            "world_e_run-v1614-24",
+            "world_nw_run-v1614-18",
+            "world_ne_run-v1614-22",
+            "world_e_run-v1614-25",
             "world_e_sprint-v1614-00",
             "world_e_sprint-v1614-01"
           ],
-          "distinctRegions": 15
+          "distinctRegions": 13
         },
         "cafe-rush": {
           "slug": "helia",
@@ -2106,14 +2116,21 @@
             "world_e_walk-v1614-03",
             "world_e_walk-v1614-04",
             "world_e_walk-v1614-05",
-            "world_se_walk-v1614-05",
-            "world_s_walk-v1614-06",
-            "world_sw_walk-v1614-08",
-            "world_w_walk-v1614-10",
+            "world_e_walk-v1614-06",
+            "world_e_walk-v1614-07",
+            "world_se_walk-v1614-07",
+            "world_s_walk-v1614-08",
+            "world_sw_walk-v1614-10",
+            "world_w_walk-v1614-11",
             "world_w_run-v1614-16",
-            "world_e_sprint-v1614-16"
+            "world_w_run-v1614-17",
+            "world_nw_run-v1614-17",
+            "world_n_run-v1614-19",
+            "world_ne_run-v1614-22",
+            "world_e_run-v1614-24",
+            "world_e_sprint-v1614-00"
           ],
-          "distinctRegions": 13
+          "distinctRegions": 20
         },
         "boss-arena": {
           "slug": "helia",
@@ -2153,18 +2170,23 @@
         "revision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "textureRevision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "frames": [
+          "world_ne_crawl-idle-v1614-00",
           "world_e_crawl-v1614-04",
-          "world_e_crawl-idle-v1614-00",
           "world_se_crawl-v1614-04",
+          "world_se_crawl-idle-v1614-00",
           "world_s_crawl-v1614-04",
-          "world_sw_crawl-v1614-04",
+          "world_s_crawl-idle-v1614-00",
           "world_w_crawl-v1614-04",
+          "world_sw_crawl-v1614-04",
+          "world_sw_crawl-idle-v1614-00",
+          "world_w_crawl-idle-v1614-00",
           "world_nw_crawl-v1614-04",
           "world_nw_crawl-idle-v1614-00",
           "world_n_crawl-v1614-04",
+          "world_n_crawl-idle-v1614-00",
           "world_ne_crawl-v1614-04"
         ],
-        "distinctRegions": 10
+        "distinctRegions": 15
       },
       "worldSlideDraw": {
         "slug": "helia",
@@ -2177,13 +2199,13 @@
         "revision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "textureRevision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "frames": [
-          "world_ne_slide-v1614-00",
-          "world_ne_slide-v1614-01",
-          "world_ne_slide-v1614-02",
-          "world_ne_slide-v1614-03",
-          "world_ne_slide-v1614-04",
-          "world_ne_slide-v1614-05",
-          "world_ne_slide-v1614-06"
+          "world_n_slide-v1614-00",
+          "world_n_slide-v1614-01",
+          "world_n_slide-v1614-02",
+          "world_n_slide-v1614-03",
+          "world_n_slide-v1614-04",
+          "world_n_slide-v1614-05",
+          "world_n_slide-v1614-06"
         ],
         "distinctRegions": 7
       },
@@ -2199,11 +2221,11 @@
           "revision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
           "textureRevision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
           "frames": [
-            "world_sw_dodge-v1614-00",
-            "world_sw_dodge-v1614-01",
-            "world_sw_dodge-v1614-02",
-            "world_sw_dodge-v1614-03",
-            "world_sw_dodge-v1614-04"
+            "world_s_dodge-v1614-00",
+            "world_s_dodge-v1614-01",
+            "world_s_dodge-v1614-02",
+            "world_s_dodge-v1614-03",
+            "world_s_dodge-v1614-04"
           ],
           "distinctRegions": 5
         },
@@ -2218,11 +2240,11 @@
           "revision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
           "textureRevision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
           "frames": [
-            "world_sw_wave-v1614-00",
-            "world_sw_wave-v1614-01",
-            "world_sw_wave-v1614-02",
-            "world_sw_wave-v1614-03",
-            "world_sw_wave-v1614-04"
+            "world_s_wave-v1614-00",
+            "world_s_wave-v1614-01",
+            "world_s_wave-v1614-02",
+            "world_s_wave-v1614-03",
+            "world_s_wave-v1614-04"
           ],
           "distinctRegions": 5
         }
@@ -2238,28 +2260,28 @@
         "revision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "textureRevision": "70f1c5c6cceaa7cd526ceafc7ff4aaae90a7923311e489828410a8228ee7d8d7",
         "frames": [
-          "world_ne_takeoff-v1614-00",
-          "world_ne_takeoff-v1614-01",
-          "world_ne_takeoff-v1614-02",
-          "world_ne_takeoff-v1614-03",
-          "world_ne_takeoff-v1614-04",
-          "world_ne_jump-v1614-00",
-          "world_ne_jump-v1614-02",
-          "world_ne_jump-v1614-04",
-          "world_ne_jump-v1614-05",
-          "world_ne_jump-v1614-06",
-          "world_ne_fall-v1614-00",
-          "world_ne_fall-v1614-01",
-          "world_ne_fall-v1614-02",
-          "world_ne_fall-v1614-03",
-          "world_ne_fall-v1614-04",
-          "world_ne_land-v1614-00",
-          "world_ne_land-v1614-01",
-          "world_ne_land-v1614-02",
-          "world_ne_land-v1614-03",
-          "world_ne_land-v1614-04",
-          "world_ne_land-v1614-05",
-          "world_ne_land-v1614-06"
+          "world_n_takeoff-v1614-00",
+          "world_n_takeoff-v1614-01",
+          "world_n_takeoff-v1614-02",
+          "world_n_takeoff-v1614-03",
+          "world_n_takeoff-v1614-04",
+          "world_n_jump-v1614-00",
+          "world_n_jump-v1614-02",
+          "world_n_jump-v1614-04",
+          "world_n_jump-v1614-05",
+          "world_n_jump-v1614-06",
+          "world_n_fall-v1614-00",
+          "world_n_fall-v1614-01",
+          "world_n_fall-v1614-02",
+          "world_n_fall-v1614-03",
+          "world_n_fall-v1614-04",
+          "world_n_land-v1614-00",
+          "world_n_land-v1614-01",
+          "world_n_land-v1614-02",
+          "world_n_land-v1614-03",
+          "world_n_land-v1614-04",
+          "world_n_land-v1614-05",
+          "world_n_land-v1614-06"
         ],
         "distinctRegions": 22
       },

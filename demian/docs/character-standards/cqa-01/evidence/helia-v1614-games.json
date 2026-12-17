@@ -1,0 +1,486 @@
+{
+  "release": "de5eb77c58ba2157",
+  "source": "4959d85e6c6133638e120131ebf291094651b218",
+  "browser": "143.0.7499.0",
+  "physicalDevicesVerified": false,
+  "results": {
+    "audiovisual-browser": {
+      "schema": 1,
+      "status": "passed",
+      "emulatedDevice": true,
+      "physicalDeviceVerified": false,
+      "frameSample": {
+        "frames": 54,
+        "durationMs": 920,
+        "medianFrameMs": 16.7,
+        "maxFrameMs": 33.4,
+        "maximumAllocatedParticles": 10,
+        "maximumAudioVoices": 1
+      },
+      "feedback": {
+        "gameId": null,
+        "state": "menu",
+        "audioVoices": 0,
+        "musicVoices": 0,
+        "effectNodes": 10,
+        "activeEffects": 0,
+        "soundEnabled": false
+      },
+      "errors": []
+    },
+    "open-world-browser": {
+      "schema": 1,
+      "status": "passed",
+      "physicalDeviceVerified": false,
+      "liveApiScoreVerified": false,
+      "environments": [
+        {
+          "label": "mobile-narrow",
+          "viewport": [
+            320,
+            568
+          ],
+          "mobileEmulated": true,
+          "status": "passed",
+          "firstFrame": true,
+          "walkingInput": true,
+          "initialChunks": 8,
+          "peakLoadedChunks": 8,
+          "peakChunkHandles": 8,
+          "transfers": 7,
+          "exploration": {
+            "target": "cafe-0-10:find",
+            "before": 0,
+            "after": 1,
+            "hud": "۱",
+            "rendered": true
+          },
+          "camera": {
+            "before": "FOLLOW",
+            "after": "OVERVIEW",
+            "final": "FOLLOW",
+            "drawn": true
+          },
+          "rankedLocalCollectionIsolated": true,
+          "resourcesReleased": {
+            "loaded": 0,
+            "handles": 0,
+            "tracked": 0
+          },
+          "beforeDispose": {
+            "loaded": 6,
+            "tracked": 3
+          }
+        },
+        {
+          "label": "mobile-portrait",
+          "viewport": [
+            390,
+            844
+          ],
+          "mobileEmulated": true,
+          "status": "passed",
+          "firstFrame": true,
+          "walkingInput": true,
+          "initialChunks": 8,
+          "peakLoadedChunks": 8,
+          "peakChunkHandles": 8,
+          "transfers": 28,
+          "exploration": {
+            "target": "cafe-1-7:find",
+            "before": 0,
+            "after": 1,
+            "hud": "۰",
+            "rendered": true
+          },
+          "camera": {
+            "before": "FOLLOW",
+            "after": "OVERVIEW",
+            "final": "FOLLOW",
+            "drawn": true
+          },
+          "rankedLocalCollectionIsolated": true,
+          "resourcesReleased": {
+            "loaded": 0,
+            "handles": 0,
+            "tracked": 0
+          },
+          "beforeDispose": {
+            "loaded": 8,
+            "tracked": 3
+          }
+        },
+        {
+          "label": "mobile-landscape",
+          "viewport": [
+            844,
+            390
+          ],
+          "mobileEmulated": true,
+          "status": "passed",
+          "firstFrame": true,
+          "walkingInput": true,
+          "initialChunks": 8,
+          "peakLoadedChunks": 8,
+          "peakChunkHandles": 8,
+          "transfers": 7,
+          "exploration": {
+            "target": "cafe-0-10:find",
+            "before": 0,
+            "after": 1,
+            "hud": "۰",
+            "rendered": true
+          },
+          "camera": {
+            "before": "FOLLOW",
+            "after": "OVERVIEW",
+            "final": "FOLLOW",
+            "drawn": true
+          },
+          "rankedLocalCollectionIsolated": true,
+          "resourcesReleased": {
+            "loaded": 0,
+            "handles": 0,
+            "tracked": 0
+          },
+          "beforeDispose": {
+            "loaded": 6,
+            "tracked": 1
+          }
+        },
+        {
+          "label": "desktop",
+          "viewport": [
+            1440,
+            900
+          ],
+          "mobileEmulated": false,
+          "status": "passed",
+          "firstFrame": true,
+          "walkingInput": true,
+          "initialChunks": 8,
+          "peakLoadedChunks": 8,
+          "peakChunkHandles": 8,
+          "transfers": 7,
+          "exploration": {
+            "target": "cafe-0-10:find",
+            "before": 0,
+            "after": 1,
+            "hud": "۰",
+            "rendered": true
+          },
+          "camera": {
+            "before": "FOLLOW",
+            "after": "OVERVIEW",
+            "final": "FOLLOW",
+            "drawn": true
+          },
+          "rankedLocalCollectionIsolated": true,
+          "resourcesReleased": {
+            "loaded": 0,
+            "handles": 0,
+            "tracked": 0
+          },
+          "beforeDispose": {
+            "loaded": 6,
+            "tracked": 2
+          }
+        }
+      ],
+      "errors": [],
+      "limitations": [
+        "Playwright emulates screen size and touch support; it is not physical iOS Safari/Android Chrome.",
+        "No production API is configured in the static test release; live HTTPS score submission must be separately accepted.",
+        "A local practice-only fast-travel stress path is used to load and evict chunks; it does not constitute a ranked route proof."
+      ]
+    },
+    "after-hours-browser": {
+      "schema": 1,
+      "status": "passed",
+      "views": [
+        {
+          "label": "mobile-320-portrait",
+          "viewport": [
+            320,
+            568
+          ],
+          "emulatedTouch": true,
+          "status": "passed",
+          "selectedDifficulty": "hard",
+          "keyboardMovement": 1.1700000000000002,
+          "pauseClockFrozen": true,
+          "cards": 2,
+          "validEscapeScore": 1478,
+          "invalidPowerRetained": true,
+          "restartReset": true,
+          "timeoutTerminal": true,
+          "runtimeErrors": 0
+        },
+        {
+          "label": "mobile-390-portrait",
+          "viewport": [
+            390,
+            844
+          ],
+          "emulatedTouch": true,
+          "status": "passed",
+          "selectedDifficulty": "hard",
+          "keyboardMovement": 1.7099999999999993,
+          "pauseClockFrozen": true,
+          "cards": 2,
+          "validEscapeScore": 1478,
+          "invalidPowerRetained": true,
+          "restartReset": true,
+          "timeoutTerminal": true,
+          "runtimeErrors": 0
+        },
+        {
+          "label": "mobile-844-landscape",
+          "viewport": [
+            844,
+            390
+          ],
+          "emulatedTouch": true,
+          "status": "passed",
+          "selectedDifficulty": "hard",
+          "keyboardMovement": 1.7099999999999993,
+          "pauseClockFrozen": true,
+          "cards": 2,
+          "validEscapeScore": 1478,
+          "invalidPowerRetained": true,
+          "restartReset": true,
+          "timeoutTerminal": true,
+          "runtimeErrors": 0
+        },
+        {
+          "label": "desktop-1440",
+          "viewport": [
+            1440,
+            900
+          ],
+          "emulatedTouch": false,
+          "status": "passed",
+          "selectedDifficulty": "hard",
+          "keyboardMovement": 1.7999999999999992,
+          "pauseClockFrozen": true,
+          "cards": 2,
+          "validEscapeScore": 1476,
+          "invalidPowerRetained": true,
+          "restartReset": true,
+          "timeoutTerminal": true,
+          "runtimeErrors": 0
+        }
+      ],
+      "errors": [],
+      "emulatedDevices": true,
+      "physicalDeviceVerified": false,
+      "liveApiScoreVerified": false,
+      "limits": [
+        "Real Android/iOS touch latency, lighting readability and 30-minute soak require physical devices.",
+        "This browser test runs practice mode only and cannot authorize server-verified prizes.",
+        "Verified game evidence and score are independently checked by the PHP replay API CI suite.",
+        "50-user concurrent host load and independent fraud testing remain release gates."
+      ]
+    },
+    "cafe-rush-browser": {
+      "schema": 1,
+      "status": "passed",
+      "environments": [
+        {
+          "label": "mobile-320-portrait",
+          "viewport": [
+            320,
+            568
+          ],
+          "emulatedTouch": true,
+          "status": "passed",
+          "keyboardMoved": 1.9199999999999995,
+          "pauseFrozen": true,
+          "simultaneousOrders": 2,
+          "standardService": {
+            "wrongStationIgnored": true,
+            "startedPrep": true,
+            "ready": true,
+            "tray": true,
+            "trayHud": true,
+            "wrongTableRetainsTray": true,
+            "delivered": 1,
+            "score": 100,
+            "combo": 1,
+            "hudScore": "۱۰۰",
+            "replayIsolated": true,
+            "recipe": "tea",
+            "table": 1
+          },
+          "vipService": {
+            "increment": 175,
+            "vipServed": true,
+            "delivered": 2,
+            "combo": 2
+          },
+          "localResult": {
+            "score": 275,
+            "delivered": 2,
+            "quota": 8,
+            "vip": true,
+            "won": false,
+            "status": "finished",
+            "ranked": "idle",
+            "localBest": "275"
+          },
+          "restartReset": true,
+          "expiryTerminal": true,
+          "runtimeErrors": 0
+        },
+        {
+          "label": "mobile-390-portrait",
+          "viewport": [
+            390,
+            844
+          ],
+          "emulatedTouch": true,
+          "status": "passed",
+          "keyboardMoved": 1.813333333333333,
+          "pauseFrozen": true,
+          "simultaneousOrders": 2,
+          "standardService": {
+            "wrongStationIgnored": true,
+            "startedPrep": true,
+            "ready": true,
+            "tray": true,
+            "trayHud": true,
+            "wrongTableRetainsTray": true,
+            "delivered": 1,
+            "score": 100,
+            "combo": 1,
+            "hudScore": "۱۰۰",
+            "replayIsolated": true,
+            "recipe": "tea",
+            "table": 1
+          },
+          "vipService": {
+            "increment": 175,
+            "vipServed": true,
+            "delivered": 2,
+            "combo": 2
+          },
+          "localResult": {
+            "score": 275,
+            "delivered": 2,
+            "quota": 8,
+            "vip": true,
+            "won": false,
+            "status": "finished",
+            "ranked": "idle",
+            "localBest": "275"
+          },
+          "restartReset": true,
+          "expiryTerminal": true,
+          "runtimeErrors": 0
+        },
+        {
+          "label": "mobile-844-landscape",
+          "viewport": [
+            844,
+            390
+          ],
+          "emulatedTouch": true,
+          "status": "passed",
+          "keyboardMoved": 1.9199999999999995,
+          "pauseFrozen": true,
+          "simultaneousOrders": 2,
+          "standardService": {
+            "wrongStationIgnored": true,
+            "startedPrep": true,
+            "ready": true,
+            "tray": true,
+            "trayHud": true,
+            "wrongTableRetainsTray": true,
+            "delivered": 1,
+            "score": 100,
+            "combo": 1,
+            "hudScore": "۱۰۰",
+            "replayIsolated": true,
+            "recipe": "tea",
+            "table": 1
+          },
+          "vipService": {
+            "increment": 175,
+            "vipServed": true,
+            "delivered": 2,
+            "combo": 2
+          },
+          "localResult": {
+            "score": 275,
+            "delivered": 2,
+            "quota": 8,
+            "vip": true,
+            "won": false,
+            "status": "finished",
+            "ranked": "idle",
+            "localBest": "275"
+          },
+          "restartReset": true,
+          "expiryTerminal": true,
+          "runtimeErrors": 0
+        },
+        {
+          "label": "desktop-1440",
+          "viewport": [
+            1440,
+            900
+          ],
+          "emulatedTouch": false,
+          "status": "passed",
+          "keyboardMoved": 1.9199999999999995,
+          "pauseFrozen": true,
+          "simultaneousOrders": 2,
+          "standardService": {
+            "wrongStationIgnored": true,
+            "startedPrep": true,
+            "ready": true,
+            "tray": true,
+            "trayHud": true,
+            "wrongTableRetainsTray": true,
+            "delivered": 1,
+            "score": 100,
+            "combo": 1,
+            "hudScore": "۱۰۰",
+            "replayIsolated": true,
+            "recipe": "tea",
+            "table": 1
+          },
+          "vipService": {
+            "increment": 175,
+            "vipServed": true,
+            "delivered": 2,
+            "combo": 2
+          },
+          "localResult": {
+            "score": 275,
+            "delivered": 2,
+            "quota": 8,
+            "vip": true,
+            "won": false,
+            "status": "finished",
+            "ranked": "idle",
+            "localBest": "275"
+          },
+          "restartReset": true,
+          "expiryTerminal": true,
+          "runtimeErrors": 0
+        }
+      ],
+      "errors": [],
+      "emulatedDevices": true,
+      "physicalDeviceVerified": false,
+      "realApiSubmissionVerified": false,
+      "limitations": [
+        "Chromium mobile emulation is not a physical Android or iOS Safari device.",
+        "Browser scenarios are isolated practice-only acceptance, not ranked or prize proof.",
+        "PHP replay verifier parity is independently exercised in SQLite/MySQL CI.",
+        "Real HTTPS API, 50 concurrent clients, device performance, fraud review and production UAT are outstanding."
+      ]
+    }
+  }
+}

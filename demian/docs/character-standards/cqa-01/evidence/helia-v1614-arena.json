@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "release": "0eb3bce012f4d9b5",
+  "release": "de5eb77c58ba2157",
   "physicalDeviceMeasured": false,
   "screens": [
     {
@@ -104,7 +104,7 @@
       },
       "worldReturn": {
         "entranceZ": -8.226463035745887,
-        "restoration": -8.264189367734843
+        "restoration": -8.294314455702326
       }
     },
     {
@@ -129,7 +129,7 @@
       "reducedMotion": true
     }
   ],
-  "optionalPackBytes": 2027420,
+  "optionalPackBytes": 2027609,
   "practiceOnly": true,
   "browser": "143.0.7499.0",
   "directionalJumps": {

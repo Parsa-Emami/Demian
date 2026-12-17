@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.27.0",
+  "version": "2.27.1",
   "major": 2,
   "minor": 27,
-  "patch": 0,
-  "sourceCommit": "007fc1e64d83c8f780146c1cb6decc22552a3a65",
+  "patch": 1,
+  "sourceCommit": "4959d85e6c6133638e120131ebf291094651b218",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1301,9 +1301,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "2.27.1",
+      "sourceCommit": "4959d85e6c6133638e120131ebf291094651b218",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-17T11:55:49+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(helia): finish each Arena gait transition and sound both support feet"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "0eb3bce012f4d9b5",
+  "releaseId": "de5eb77c58ba2157",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1315,5 +1329,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-17T10:03:35+03:30"
+  "buildTimestamp": "2026-12-17T11:55:49+03:30"
 }

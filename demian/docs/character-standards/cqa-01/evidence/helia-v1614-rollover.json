@@ -20,7 +20,7 @@
     },
     {
       "stage": "upgrade",
-      "release": "0eb3bce012f4d9b5",
+      "release": "de5eb77c58ba2157",
       "slug": "helia",
       "revision": "16.14",
       "imageSha256": "fd770596f9c8b54bf3a72c9b7527893592a501fe3fe62313c116958b3a225a59",

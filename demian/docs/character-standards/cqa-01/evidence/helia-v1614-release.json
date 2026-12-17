@@ -2,16 +2,16 @@
   "schema": 1,
   "phase": 11,
   "status": "passed",
-  "commitSha": "007fc1e64d83c8f780146c1cb6decc22552a3a65",
-  "pwaReleaseId": "0eb3bce012f4d9b5",
+  "commitSha": "4959d85e6c6133638e120131ebf291094651b218",
+  "pwaReleaseId": "de5eb77c58ba2157",
   "runnerRulesVersion": "cafe-runner-v2",
-  "bundleFingerprintSha256": "8985d83990ca90dd3ec738dd35004c36cffbb2c94ab406ef6bef5231ce492c85",
+  "bundleFingerprintSha256": "a58224eac84c8f75a23460ecf86cd2b4cfe70f26bad90c08c0d1a556282ed90c",
   "criticalFileSha256": {
     ".htaccess": "1d0a82728d5c81b6a8ef7f6ac65d39254f6a8acfbde5e5e19106e7c71f80fb75",
-    "index.html": "bae6fd782b4cbbae994ac07c2d8decf867dd64296bcc67e739c294f282605ca8",
+    "index.html": "99efc0e17008de63450cc737e8be63638d92e876cb53bce49181b97c7a98a423",
     "manifest.webmanifest": "f47709c3f287878e0d7dd0366e67c1413b5385644c1ef102b106086bcf88ed0e",
-    "service-worker.js": "57d9e14adcdf97f4049833e6ec49de989e6399352cc182df5c0798d182685f82",
-    "offline-packs.json": "33062e32f043ca1bb443d384c2f4e7eb1b4a2ba670ff6498db1317294b9a8651",
+    "service-worker.js": "0c81abb80aee92fd16e08d5f72b55d7128947f87a531b049d041ea89c29e2e57",
+    "offline-packs.json": "6d96b61c3bebfceafe369b79c24d6fa65368c06a3fc2f61d3fbcfd6caacb8e88",
     "offline.html": "70a0dfa9ee99f28f708287394726da54bc711df99319553d6e34e511c0cbf0bf"
   },
   "checkedGames": [
