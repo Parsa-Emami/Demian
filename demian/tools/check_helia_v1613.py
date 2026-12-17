@@ -20,17 +20,17 @@ def alpha_hash(sheet):
     return hashlib.sha256(sheet.getchannel('A').tobytes()).hexdigest()
 
 
-def verify_motion(root, profile, expected):
+def verify_motion(root, profile, expected, *, revision=REVISION):
     if profile != 'runner':
-        return verify_world(root, profile, expected, revision=REVISION)
+        return verify_world(root, profile, expected, revision=revision)
     path = atlas_path(root, 'helia', 16, profile)
     atlas = read_json(path)
     meta = atlas['meta']
-    same(meta['artRevision'], REVISION, 'Runner revision')
+    same(meta['artRevision'], revision, 'Runner revision')
     same(meta['variant'], profile, 'Runner profile')
     same(meta['animationContract'], read_json(CONTRACT)['id'], 'Runner contract')
     same(atlas['motion']['phaseAwareGaitTransitions'], True, 'Runner stride handoff')
-    same(motion_hash(atlas), expected['motionSha256'], 'Runner 16.13 poses, trim and timing')
+    same(motion_hash(atlas), expected['motionSha256'], f'Runner {revision} poses, trim and timing')
     same(digest(path), expected['atlasSha256'], 'Runner atlas')
     texture = path.with_name(meta['image'])
     same(digest(texture), meta['imageRevision'], 'Runner texture')
@@ -45,7 +45,7 @@ def verify_motion(root, profile, expected):
 
 def reference():
     record = read_json(SEAL)
-    same(read_json(POLICY)['practiceGoldenReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['archivedWeightedReference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['revision'], REVISION, 'Practice revision')
     same(record['artRevision'], REVISION, 'Practice art revision')
