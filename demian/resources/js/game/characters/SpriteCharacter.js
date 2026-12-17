@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { travelHeading, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
+import { approachRate, carriedJumpSpeed, steeringRate, travelHeading, usesHeliaWorldMotion, usesWeightedTravel } from './motion/HeliaWorldMotion.js';
 import CharacterActionBuffer, { IMPULSE_ACTIONS } from './CharacterActionBuffer.js';
 import CharacterFeedback from '../rendering2d/CharacterFeedback.js';
 import SpriteAnimator from './SpriteAnimator';
@@ -492,6 +492,7 @@ export default class SpriteCharacter {
         const inputMagnitude = THREE.MathUtils.clamp(rawMove.length(), 0, 1);
         const hasMovement = inputMagnitude > 0.06;
         const world = usesHeliaWorldMotion(this.atlas);
+        const weighted = usesWeightedTravel(this.atlas);
         const hasAction = Boolean(input.ability) || ACTIONS.some(({ name }) => Boolean(input[name]));
 
         if (hasMovement || hasAction || input.jump) {
@@ -528,7 +529,7 @@ export default class SpriteCharacter {
             else this.lastMoveDirection.lerp(this.moveDirection, directionAlpha).normalize();
             this.actionDirection.copy(this.lastMoveDirection);
 
-            if (!world || !this.grounded || crawling) {
+            if (!world || (!weighted && !this.grounded) || crawling) {
                 this.setDirection(directionFromVector(this.moveDirection, this.direction, .055));
                 if (Math.abs(this.moveDirection.x) > 0.12) this.setFacing(this.moveDirection.x > 0 ? 1 : -1);
             }
@@ -545,10 +546,13 @@ export default class SpriteCharacter {
             const turnDot = currentDirection.lengthSq() > 0.1
                 ? currentDirection.normalize().dot(this.moveDirection)
                 : 1;
-            const groundedAcceleration = turnDot < -0.25 ? 24 : sprinting ? 15 : 18;
+            const groundedAcceleration = weighted && !crawling
+                ? approachRate(this.speed(), targetSpeed * inputMagnitude, turnDot, sprinting)
+                : turnDot < -0.25 ? 24 : sprinting ? 15 : 18;
             const accelerationRate = this.grounded
                 ? groundedAcceleration
-                : THREE.MathUtils.lerp(5.5, 10.5, this.airControl);
+                : weighted ? steeringRate(this.jumpVelocity, this.jumpForce, this.airControl, turnDot)
+                    : THREE.MathUtils.lerp(5.5, 10.5, this.airControl);
             const acceleration = 1 - Math.exp(-accelerationRate * deltaTime);
             this.velocity.lerp(this.desiredVelocity, acceleration);
             this.skidArmed = this.grounded && !crawling;
@@ -560,7 +564,7 @@ export default class SpriteCharacter {
                 ? 25
                 : this.grounded
                     ? 13.5
-                    : 0.72;
+                    : weighted ? .28 : 0.72;
             const braking = 1 - Math.exp(-brakingRate * deltaTime);
             this.velocity.lerp(this.zeroVelocity, braking);
 
@@ -584,8 +588,8 @@ export default class SpriteCharacter {
         const dx = this.group.position.x - previousX;
         const dz = this.group.position.z - previousZ;
         const travelledDistance = Math.hypot(dx, dz);
-        if (world && hasMovement && !actionBlocksMovement && this.grounded && !crawling) {
-            const moving = sharesLocomotionPhase(this.state, 'walk');
+        if (world && hasMovement && !actionBlocksMovement && (this.grounded || weighted) && !crawling) {
+            const moving = !this.grounded || sharesLocomotionPhase(this.state, 'walk');
             const direction = travelHeading(this.direction, this.moveDirection, dx, dz, deltaTime, moving);
             this.setDirection(direction);
             const sign = directionProfile(direction).horizontalSign;
@@ -791,6 +795,10 @@ export default class SpriteCharacter {
             requestedDirection.set(this.facing, 0, 0);
         }
 
+        const weighted = usesWeightedTravel(this.atlas);
+        if (weighted && this.speed() >= this.walkSpeed * .85) {
+            requestedDirection.copy(this.velocity).setY(0);
+        }
         requestedDirection.normalize();
         this.jumpDirection.copy(requestedDirection);
         this.lastMoveDirection.copy(requestedDirection);
@@ -807,7 +815,9 @@ export default class SpriteCharacter {
             this.runSpeed,
             THREE.MathUtils.clamp(inputMagnitude, 0, 1)
         ) : 0;
-        const carrySpeed = Math.max(existingSpeed, requestedSpeed);
+        const carrySpeed = weighted
+            ? carriedJumpSpeed(existingSpeed, inputMagnitude, this.walkSpeed, this.sprintSpeed)
+            : Math.max(existingSpeed, requestedSpeed);
         this.velocity.x = requestedDirection.x * carrySpeed;
         this.velocity.z = requestedDirection.z * carrySpeed;
 

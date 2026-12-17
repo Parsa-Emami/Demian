@@ -540,6 +540,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-061",
+      "title": "Patch the Guzzle CLI proxy header advisory",
+      "decision": "Lock guzzlehttp/guzzle at 7.19.1 and guzzlehttp/psr7 at 2.13.8 under the existing PHP and Laravel constraints to resolve GHSA-jxpx-53gf-mvvw.",
+      "consequence": "DEP-008 records the two package updates required after release acceptance run 49964651431. All other locked versions and existing security gates are preserved.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

@@ -62,3 +62,5 @@ Boss Arena Practice is the foundation pilot for these gates before adding new re
 ## Grounded movement reference for every fighter
 
 Use [Helia 16.12](cqa-01/helia-v1612.md) and [§63.21 of the character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md) for new fighters and redesigns. Match the alternating support, weight transfer, opposite arm swing and contact continuity in both facings. Inspect the first moving frame after recovery, guard release, landing and a direction change. Build each fighter from their own face, stance, body proportions and costume. For a cane, wing or cape, show the attachment and secondary motion separately from the supporting leg. Keep combat ticks, hitboxes, timings and dedicated move art under the combat contract. Dino Run uses its independent 16.9 Helia pack.
+
+For [Helia 16.13](cqa-01/helia-v1613.md), verify the shared east and west stride art against the two Arena facings. Apply launch carry and aerial steering only to the Open World character controller. Keep Arena simulation, attack timings and Dino Run movement independent.

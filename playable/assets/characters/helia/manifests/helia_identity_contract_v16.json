@@ -22,10 +22,10 @@
     "side-view-runner",
     "social"
   ],
-  "art_revision": "16.12",
-  "baselineArtRevision": "16.11",
-  "runnerArtRevision": "16.9",
-  "baseline_reference_sha256": "7eaf96d763b62d8eba6f474ddb6b8d5b529dce8d604e0ae2ba7c9a494f51c88c",
+  "art_revision": "16.13",
+  "baselineArtRevision": "16.12",
+  "runnerArtRevision": "16.13",
+  "baseline_reference_sha256": "8b7ef330b4de75af3ef543cfe7422371fa30f4ccd915f9cca17e94e6c4ddf579",
   "worldReference": {
     "path": "demian/sources/helia-v1612/helia.webp",
     "sha256": "8b7ef330b4de75af3ef543cfe7422371fa30f4ccd915f9cca17e94e6c4ddf579"
