@@ -19,7 +19,7 @@ LIMITS = {'lite': (2048, 6), 'compact': (2048, 8), 'runtime': (2304, 18), 'mobil
           'desktop': (4096, 24), 'detail': (4096, 38), 'runner': (2048, 5)}
 
 
-def measure(atlas, images, previous, baseline):
+def measure(atlas, images, previous, baseline, *, redrawn=()):
     stable = 0
     results = {}
     runner = atlas['meta']['variant'] == 'runner'
@@ -35,7 +35,7 @@ def measure(atlas, images, previous, baseline):
                 frames = [images[k] for k in route]
                 current = [visible_signature(frame) for frame in frames]
                 old = [visible_signature(baseline[k]) for k in before['framesByDirection'][direction]]
-                if (runner and name not in allowed) or (group == 'sideViewAnimations' and name not in GAITS):
+                if name not in redrawn and ((runner and name not in allowed) or (group == 'sideViewAnimations' and name not in GAITS)):
                     same(current, old, label + '/' + direction)
                 stable += sum(a == b for a, b in zip(current, old))
                 bounds = [box(frame) for frame in frames]
