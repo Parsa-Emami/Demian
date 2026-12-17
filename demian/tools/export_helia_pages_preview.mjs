@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision } from './release_asset_policy.mjs';
 
 const refinementTools = {
@@ -13,7 +13,8 @@ const refinementTools = {
     [HELIA_STRIDE_PREVIEW]: 'build_helia_v1610.py',
     [HELIA_TRAVEL_PREVIEW]: 'build_helia_v1611.py',
     [HELIA_SHEET_PREVIEW]: 'build_helia_v1612.py',
-    [HELIA_GOLDEN_PREVIEW]: 'build_helia_v1613.py',
+    [HELIA_WEIGHTED_PREVIEW]: 'build_helia_v1613.py',
+    [HELIA_GOLDEN_PREVIEW]: 'build_helia_v1614.py',
 };
 
 export function exportHeliaPagesPreview(project, output, refinement) {
@@ -51,7 +52,7 @@ export function exportHeliaPagesPreview(project, output, refinement) {
             // The actual public export intentionally omits unused desktop art.
             // In review CI only, retain the complete generated pack separately
             // for all-seven-profile measurements, without shipping extra assets.
-            if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(refinement) && process.env.DEMIAN_HELIA_REVIEW_PACK_DIR) {
+            if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(refinement) && process.env.DEMIAN_HELIA_REVIEW_PACK_DIR) {
                 const destination = process.env.DEMIAN_HELIA_REVIEW_PACK_DIR;
                 mkdirSync(destination, { recursive: true });
                 cpSync(candidate, destination, { recursive: true });

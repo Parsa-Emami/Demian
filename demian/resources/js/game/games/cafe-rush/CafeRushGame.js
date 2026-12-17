@@ -1,3 +1,4 @@
+import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -124,6 +125,8 @@ export default class CafeRushGame extends BaseGame {
 
     syncAvatars(dt, controls) {
         this.avatars.player.sync(this.model.player, dt, controls);
+        emitHeliaContact(this.context, 'cafe-rush', this.avatars.player,
+            true, dt > 0);
         this.avatars.setayesh?.sync(STAFF.setayesh, dt);
         if (dt === 0 || this.model.elapsed >= VIP_AT) this.avatars.uzudi?.sync(STAFF.uzudi, dt);
     }

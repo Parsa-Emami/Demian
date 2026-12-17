@@ -87,8 +87,8 @@ def check_inputs(golden):
         check_files(base, golden['inventory'][key])
     for base, count in [(INSTALLED, 14), (SOURCE / 'runtime', 7), (PRACTICE, 12)]:
         check_atlases(base, count)
-    practice = read_json(DOCS / 'helia-v1613.json')
-    same(practice['revision'], '16.13', 'Practice reference')
+    practice = read_json(DOCS / 'helia-v1614.json')
+    same(practice['revision'], '16.14', 'Practice reference')
     check_files(PRACTICE, practice['practice'])
     same(read_json(PRACTICE / MANIFEST)['art_revision'], practice['revision'], 'Practice art')
     same(read_json(PRACTICE.parents[2] / 'release-version.json')['characterRevisions']['helia'],

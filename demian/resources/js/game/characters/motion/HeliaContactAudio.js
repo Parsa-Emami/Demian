@@ -1,0 +1,31 @@
+import { HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+
+const previous = new WeakMap();
+const steps = new Set(['walk', 'run', 'sprint']);
+
+export function heliaContact(actor, grounded, active = true) {
+    const animator = actor?.animator;
+    const meta = animator?.atlas?.meta;
+    if (meta?.slug !== 'helia' || meta.artRevision !== HELIA_GOLDEN_PREVIEW) return null;
+    if (!active) {
+        previous.delete(actor);
+        return null;
+    }
+    const last = previous.get(actor);
+    const gait = animator.animationName;
+    const moving = grounded && steps.has(gait) && animator.locomotionFrequency > 0;
+    const contacts = animator.animation?.contactFrames;
+    const foot = moving && contacts?.length === 2 ? Number(animator.frameIndex >= contacts[1]) : null;
+    previous.set(actor, { grounded, foot, animator });
+    if ((last?.grounded ?? true) !== grounded) {
+        return grounded ? 'land' : 'launch';
+    }
+    if (foot === null || last?.animator !== animator) return null;
+    if (last.foot === null ? animator.frameIndex > 1 : last.foot === foot) return null;
+    return gait;
+}
+
+export function emitHeliaContact(context, gameId, actor, grounded, active) {
+    const kind = heliaContact(actor, grounded, active);
+    if (kind) context.eventBus.emit('feedback:contact', { gameId, kind });
+}
