@@ -1,7 +1,7 @@
 import advancedManifest from '../../../game/combat/skills-v2.json' with { type: 'json' };
 import {
     ARENA, COMBAT_MOVES, COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION,
-    MAX_ENERGY, MAX_POSTURE, MAX_STAMINA,
+    HELIA_RULES_VERSION, MAX_ENERGY, MAX_POSTURE, MAX_STAMINA, MOONSTEP,
 } from './CombatRules.js';
 import { frameDurations } from './CombatReferenceContract.js';
 
@@ -96,11 +96,14 @@ const legacyCancels = Object.freeze(Object.fromEntries([
     Object.freeze({ input: 'light', next, from: COMBAT_MOVES[id].cancel, until: moveTicks(COMBAT_MOVES[id]) }),
 ])])));
 
+const advanced = compileAdvancedCombatSkills(advancedManifest);
+
 export const COMBAT_SKILL_REGISTRY = Object.freeze({
     [LEGACY_COMBAT_RULES_VERSION]: Object.freeze({
         version: LEGACY_COMBAT_RULES_VERSION, moves: COMBAT_MOVES, cancels: legacyCancels, charge: null, effects: empty,
     }),
-    [COMBAT_RULES_VERSION]: compileAdvancedCombatSkills(advancedManifest),
+    [COMBAT_RULES_VERSION]: advanced,
+    [HELIA_RULES_VERSION]: Object.freeze({ ...advanced, version: HELIA_RULES_VERSION, veil: MOONSTEP }),
 });
 
 export function combatSkillRules(version) {

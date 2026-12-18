@@ -1,5 +1,7 @@
 # DCS-V16-C — Ultimate Combat Character Standard
 
+> **Current Practice reference** — Apply §63.23 of the [character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md) and the combat instructions below for [Helia 16.16](cqa-01/helia-v1616.md). Earlier release comparisons are historical. The 16.6-final-rc1 technical baseline remains in force.
+
 This extension applies [DCS-V16 Ultimate](DCS-V16-ULTIMATE-MASTER-PROMPT.md) to independently authored combat packs. Use the existing identity, ART, ANI, BODY, GEN, TEX, FGT, QA, OPS, FACE, FA and MIG requirements as the release baseline. A combat pack is bound to the exact approved locomotion identity and asset hashes for its character. The active roster and noncombat packs remain governed by their existing registries and approvals.
 
 ## Character direction and motion
@@ -64,3 +66,32 @@ Boss Arena Practice is the foundation pilot for these gates before adding new re
 Use [Helia 16.12](cqa-01/helia-v1612.md) and [§63.21 of the character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md) for new fighters and redesigns. Match the alternating support, weight transfer, opposite arm swing and contact continuity in both facings. Inspect the first moving frame after recovery, guard release, landing and a direction change. Build each fighter from their own face, stance, body proportions and costume. For a cane, wing or cape, show the attachment and secondary motion separately from the supporting leg. Keep combat ticks, hitboxes, timings and dedicated move art under the combat contract. Dino Run uses its independent 16.9 Helia pack.
 
 For [Helia 16.13](cqa-01/helia-v1613.md), verify the shared east and west stride art against the two Arena facings. Apply launch carry and aerial steering only to the Open World character controller. Keep Arena simulation, attack timings and Dino Run movement independent.
+
+## Combat Universe · authoring a new fighter or revising an existing one
+
+Start with the exact installed fighter and its identity hashes. Record the version, fixed tick frequency, input bindings and a replay before editing. Name one readable response to each boss pattern and the skill it tests. Escalate that skill between phases. Compare anticipation, impact and recovery from both facings, at the edge of reach and at the actual phone display size.
+
+### Combat contract
+
+- Specify an immutable move ID, stance, startup, active and recovery ticks, interrupt rules, cancel-in and cancel-out edges, per-tick root delta, resource cost, cooldown, hitbox, hurtbox and victim limit. Include telegraph lead, hitstop, block, parry, stagger, status, death and round-end events. Declare the origin and local forward axis. Use half-open tick intervals. Treat a missing definition as unresolved.
+- Resolve accepted inputs, motion, targeting, collision and outcomes in simulation. Sample presentation against those ticks. A missing atlas, dropped draw, frozen pose, camera shake, zoom, user setting or load order must preserve the same replay outcome. Pin the version, fighter, seed, difficulty and input stream. Recompute old recordings with the original rules.
+- Keep a high-contrast pose and an alternative sound or HUD cue ahead of impact. Use existing semantic actions for remappable keyboard, touch and gamepad controls. Verify hold and toggle behavior where supported. With reduced motion or muted audio, check that the active window and the player's next legal response remain readable.
+- Test the last startup tick, first and last active tick, first recovery tick and both ends of each cancel. Include failure cases for insufficient stamina, cooldown, simultaneous actions, damage on activation, pause, restart and round termination.
+
+### Optional attachments and status effects
+
+Supply a per-stance socket map for each hand, wing root, wing tip and cape clasp. Include anatomical side, local transform, silhouette allowance, occlusion order in each facing, effect event, lifetime, cap and fallback. Keep the watch on the anatomical left wrist. Author crossing arms and overlapping cape and wings explicitly. Use the character's own body proportions and joint constraints. Test idle, guard, charge, directional jump, turn, attack, stagger and fall with the effects both visible and disabled.
+
+| Example design | Required visual check | Explicit simulation decision |
+| --- | --- | --- |
+| Flame on the left fist, ice on the right | Follow the appropriate palm through a cross, parry, cancel and turn. Preserve knuckles and the left watch. Give ice and fire different shapes and sounds. | Document whether burn and chill exist. If enabled, version duration, stack cap, immunity, reapplication, simultaneous-hit order and cleanup. |
+| Burning wing tips and a long cape | Anchor to the tips through fold, spread and recovery. Pin the cape above its hem and keep the path of the striking arm visible. | Define a wing attack or glide separately if intended. A glowing outline cannot extend reach. |
+| Concealed owner with a ground companion | Hide body, shadow, pet, attached particles and position-revealing trails together. Reserve any locator for the owner. Distinguish public hazards that were already launched. | Define acquisition, tracking, committed attacks, reveal events and cooldown. Keep decorative companions outside target lists, collision and replay decisions. |
+
+Measure the worst simultaneous effect load against baseline at each quality tier. Reduce embellishments first. Preserve contact poses and gameplay events. Reject a design if hiding its decorative layer changes a hit or if its effects obscure the next boss cue.
+
+### Helia 16.16 · Moonstep in Clockwork Practice
+
+A successful dodge while ready starts concealment for 90 ticks at 60 Hz. The next activation is available 480 ticks after the start. The existing stamina cost and ten protected dodge ticks remain unchanged. Movement and jumping preserve concealment. Starting an attack, guard or charge, receiving a hit, expiration or finishing the round reveals Helia. The Guardian stops acquiring her during concealment. An attack already in progress can still connect. Show remaining time and cooldown in the HUD. Hide the rabbit with Helia. Use the local floor marker only in the player's own view.
+
+Use `clockwork-practice-helia-v1` for these replays. Preserve v1 and v2 behavior for existing recordings. Run `node --test tests/js/combat/HeliaMoonstep.test.js` and `node tools/combat/check_boss_arena.mjs` on a combat-enabled export. Verify keyboard and native touch in a browser and record physical gamepad and handset observations separately. This Practice rule grants no ranked approval.

@@ -169,6 +169,40 @@ function driveUsingKeyboard() {
     });
 }
 
+async function checkMoonstep(browser, url, touch) {
+    const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+    const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch,
+        reducedMotion: touch ? 'reduce' : 'no-preference' });
+    const page = await context.newPage();
+    const errors = [];
+    const gesture = touch ? 'tap' : 'click';
+    const name = touch ? 'phone' : 'desktop';
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto(url);
+        await menu(page);
+        await selectBossArena(page, gesture);
+        await entry(page).locator('[name="character"]').selectOption('helia');
+        assert.match(await entry(page).locator('[data-boss-mode-help]').innerText(), /پنهان/);
+        await start(page, 'story', 'helia', gesture);
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.model.tick >= 10);
+        await screenshot(page, name + '-helia-rabbit');
+        if (touch) await page.locator('[data-boss-touch] [data-input-press="dodge"]').tap();
+        else await page.keyboard.press('c');
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.model.invisible);
+        const effects = page.locator('[data-boss-effects]');
+        assert.match(await effects.innerText(), /نامرئی/);
+        await screenshot(page, name + '-helia-hidden');
+        await page.waitForFunction(() => !window.demianGameApplication.activeGame.model.invisible);
+        assert.match(await effects.innerText(), /پنهان‌کاری/);
+        await screenshot(page, name + '-helia-return');
+        assert.deepEqual(errors, []);
+        return { viewport, input: gesture === 'tap' ? 'touch' : 'keyboard', reducedMotion: touch, revealed: true };
+    } finally {
+        await context.close();
+    }
+}
+
 const pack = JSON.parse(await readFile(resolve(root, 'offline-packs.json'), 'utf8'));
 const { characterRevisions } = JSON.parse(await readFile(resolve(root, 'release-version.json'), 'utf8'));
 const combatPack = pack.games.find(game => game.id === BOSS_ARENA_ID);
@@ -190,6 +224,9 @@ try {
         args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'],
     });
     report.browser = browser.version();
+    if (characterRevisions.helia === '16.16') {
+        report.moonstep = [await checkMoonstep(browser, url, false), await checkMoonstep(browser, url, true)];
+    }
 
     const desktop = await browser.newContext({
         viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference',

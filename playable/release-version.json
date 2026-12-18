@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "major": 3,
-  "minor": 0,
+  "minor": 1,
   "patch": 0,
-  "sourceCommit": "d85528df55c942a30a9d01f89b4217e7ebe82f22",
+  "sourceCommit": "d9aa92629e14c7f5fb002502ebbf1d5ccaf704a0",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "major",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1310,33 +1310,51 @@
     },
     {
       "version": "3.0.0",
-      "sourceCommit": "d85528df55c942a30a9d01f89b4217e7ebe82f22",
+      "sourceCommit": "de4e508d5af8b46e2aec1c4770102604a9ff469c",
       "bumpType": "major",
-      "integratedAt": "2026-12-17T22:28:45+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-18T08:48:59+03:30",
+      "includedPRs": [
+        293
+      ],
       "features": [],
       "characterUpdates": [
+        "build(practice): ship Demian 3.0.0 with Helia 16.15 and offline update checks",
         "build(practice): refresh Helia 16.15 sprites and verify movement",
         "fix(helia): soften knees and elbows and match the 16.15 gaits to the supplied sheet"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": [
+        "Merge Demian 3.0.0 with Helia 16.15 into main (#293)",
         "feat(helia): release Demian 3.0.0 with Helia 16.15 movement and character art"
       ]
+    },
+    {
+      "version": "3.1.0",
+      "sourceCommit": "d9aa92629e14c7f5fb002502ebbf1d5ccaf704a0",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-18T16:26:48+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): rebuild eight-way animation with a rabbit companion and Moonstep"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "ceea9299e9ea5e4d",
+  "releaseId": "18a372c6ca2647c1",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.15",
+    "helia": "16.16",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "mojtaba": "16.11",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-17T22:28:45+03:30"
+  "buildTimestamp": "2026-12-18T16:26:48+03:30"
 }

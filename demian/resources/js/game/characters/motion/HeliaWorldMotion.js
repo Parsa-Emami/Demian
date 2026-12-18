@@ -1,9 +1,9 @@
 import { directionFromVector, DIRECTIONS } from '../DirectionResolver.js';
-import { HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
 export function usesHeliaWorldMotion(atlas, sideView = false) {
     return !sideView && atlas?.meta?.slug === 'helia' && atlas.meta.variant !== 'runner' &&
-        [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision);
+        [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision);
 }
 
 export function travelHeading(previous, intent, dx, dz, dt, moving) {
@@ -30,7 +30,7 @@ export function impulseProgress(state, elapsed, duration) {
 }
 
 export function usesWeightedTravel(atlas) {
-    return atlas?.meta?.slug === 'helia' && [HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision)
+    return atlas?.meta?.slug === 'helia' && [HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision)
         && atlas.meta.variant !== 'runner';
 }
 

@@ -58,7 +58,8 @@ export default class CafeRushRenderer {
         // signs, which must always remain legible above moving characters.
         for (const avatar of cast.filter(Boolean)) this.scene.queue.add({
             layer: 20, y: avatar.position?.z ?? 0,
-            draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: false }),
+            draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: false,
+                companion: avatar === avatars.player, reducedMotion: this.context.settings.resolvedReducedMotion() }),
         });
         // Optional staff art can arrive later. While it is missing, the
         // placeholder still participates in the SAME Z-order and foot shadow

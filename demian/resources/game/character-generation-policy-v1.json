@@ -8,6 +8,12 @@
   },
   "practiceGoldenReference": {
     "character": "helia",
+    "revision": "16.16",
+    "contract": "playable-human-animation-v1",
+    "seal": "docs/character-standards/cqa-01/helia-v1616.json"
+  },
+  "archived1615Reference": {
+    "character": "helia",
     "revision": "16.15",
     "contract": "playable-human-animation-v1",
     "seal": "docs/character-standards/cqa-01/helia-v1615.json"
@@ -26,7 +32,7 @@
   },
   "worldLocomotion": {
     "reference": "helia",
-    "revision": "16.15",
+    "revision": "16.16",
     "appliesTo": "new and redesigned playable humans in all world profiles",
     "gaits": ["walk", "run", "sprint"],
     "exposures": 32,

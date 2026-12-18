@@ -24,7 +24,7 @@ if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_SHA !== version.
 }
 const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slice(6) ?? '_site');
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
-const heliaRefinements = ['16.4', '16.5', '16.6', '16.7', '16.8', '16.9', '16.10', '16.11', '16.12', '16.13', '16.14', '16.15'].filter(revision =>
+const heliaRefinements = ['16.4', '16.5', '16.6', '16.7', '16.8', '16.9', '16.10', '16.11', '16.12', '16.13', '16.14', '16.15', '16.16'].filter(revision =>
     process.argv.includes(`--helia-v${revision.replace('.', '-')}-preview`));
 if (process.argv.includes('--helia-v16-6-final-preview')) heliaRefinements.push(HELIA_FINAL_PREVIEW);
 if (heliaRefinements.length > 1) throw new Error('Select one Helia practice revision.');
