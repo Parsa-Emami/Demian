@@ -1,6 +1,8 @@
 export const COMBAT_TICK_RATE = 60;
 export const LEGACY_COMBAT_RULES_VERSION = 'clockwork-practice-v1';
 export const COMBAT_RULES_VERSION = 'clockwork-practice-v2';
+export const HELIA_RULES_VERSION = 'clockwork-practice-helia-v1';
+export const MOONSTEP = Object.freeze({ durationTicks: 90, cooldownTicks: 480 });
 export const ARENA = Object.freeze({ width: 800, left: 36, right: 764, startX: 255, bossX: 545 });
 export const MAX_COMBAT_TICKS = COMBAT_TICK_RATE * 180;
 export const MAX_STAMINA = 100;
@@ -30,7 +32,7 @@ export function combatInput(input) {
 }
 
 export function isCombatInput(mask, version = COMBAT_RULES_VERSION) {
-    const limit = version === COMBAT_RULES_VERSION ? INPUT_MASK
+    const limit = version === COMBAT_RULES_VERSION || version === HELIA_RULES_VERSION ? INPUT_MASK
         : version === LEGACY_COMBAT_RULES_VERSION ? LEGACY_INPUT_MASK : -1;
     return Number.isInteger(mask) && mask >= 0 && mask <= limit
         && (mask & (INPUT.left | INPUT.right)) !== (INPUT.left | INPUT.right)

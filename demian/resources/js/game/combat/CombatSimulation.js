@@ -1,6 +1,6 @@
 import seededRandom from '../shared/random/seededRandom.js';
 import {
-    ARENA, COMBAT_RULES_VERSION, COMBAT_TICK_RATE, DIFFICULTIES, INPUT, isCombatInput,
+    ARENA, COMBAT_RULES_VERSION, COMBAT_TICK_RATE, DIFFICULTIES, HELIA_RULES_VERSION, INPUT, isCombatInput,
     MAX_COMBAT_TICKS, MAX_ENERGY, MAX_POSTURE, MAX_STAMINA, PLAYER,
 } from './CombatRules.js';
 import { boundX, faceToward, intersectsStrike, separateFighters } from './CombatGeometry.js';
@@ -15,9 +15,10 @@ export function combatDifficulty(value) {
 }
 
 export default class CombatSimulation {
-    constructor({ seed, difficulty, version = COMBAT_RULES_VERSION }) {
+    constructor({ seed, difficulty, character, version = character === 'helia' ? HELIA_RULES_VERSION : COMBAT_RULES_VERSION }) {
         if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Invalid combat seed');
         this.rules = combatSkillRules(version);
+        if (this.rules.veil && character !== 'helia') throw new RangeError('Moonstep requires Helia');
         this.version = this.rules.version;
         this.seed = seed;
         this.difficultyId = combatDifficulty(difficulty);
@@ -33,6 +34,7 @@ export default class CombatSimulation {
             dodgeUntil: 0, invulnerableUntil: 0, dodgeDirection: 1,
             parryAt: -100, parryReadyAt: 0, counterUntil: 0, guard: false,
         };
+        if (this.rules.veil) this.player.veil = { until: 0, readyAt: 0 };
         this.boss = {
             x: ARENA.bossX, y: 0, facing: -1, hp: this.difficulty.bossHealth,
             halfWidth: CLOCKWORK_GUARDIAN.halfWidth, bodyHeight: CLOCKWORK_GUARDIAN.bodyHeight,
@@ -57,6 +59,16 @@ export default class CombatSimulation {
         this.events.push({ type, x, tick: this.tick, ...details });
     }
 
+    get invisible() {
+        return this.tick < (this.player.veil?.until ?? 0);
+    }
+
+    reveal(reason) {
+        if (!this.player.veil?.until) return;
+        this.player.veil.until = 0;
+        this.emit('veil-end', this.player.x, { reason });
+    }
+
     step(mask) {
         if (!isCombatInput(mask, this.version)) throw new RangeError('Invalid combat input');
         this.events.length = 0;
@@ -64,6 +76,7 @@ export default class CombatSimulation {
         const { player, boss } = this;
 
         this.tick += 1;
+        if (player.veil?.until === this.tick) this.reveal('expired');
         if (this.rules.charge) {
             expireStatusEffects(player, this.tick);
             expireStatusEffects(boss, this.tick);
@@ -73,7 +86,8 @@ export default class CombatSimulation {
         this.previous.bossX = boss.x;
         const side = Math.sign(player.x - boss.x);
         this.stepPlayer(mask);
-        const pattern = stepGuardian(boss, player, this.tick, this.difficulty, this.random);
+        if (player.guard || player.charge || player.attack) this.reveal('action');
+        const pattern = stepGuardian(boss, player, this.tick, this.difficulty, this.random, this.invisible);
         if (pattern) this.emit('telegraph', boss.x, { pattern: pattern.id });
         separateFighters(player, boss, side);
         player.speed = Math.abs(player.x - this.previous.playerX);
@@ -208,6 +222,11 @@ export default class CombatSimulation {
         p.dodgeUntil = tick + PLAYER.dodgeTicks;
         p.invulnerableUntil = tick + PLAYER.dodgeInvulnerable;
         this.emit('dodge', p.x);
+        if (p.veil && tick >= p.veil.readyAt) {
+            p.veil.until = tick + this.rules.veil.durationTicks;
+            p.veil.readyAt = tick + this.rules.veil.cooldownTicks;
+            this.emit('veil-start', p.x, { until: p.veil.until });
+        }
     }
 
     emitCancel(previous, next) {
@@ -341,6 +360,7 @@ export default class CombatSimulation {
             this.emit('evade', p.x);
             return;
         }
+        this.reveal('hit');
         const facing = faceToward(p.x, origin, p.facing) === p.facing;
         const parryAge = tick - p.parryAt;
         if (p.guard && facing && pattern.parryable && parryAge >= 0 && parryAge < this.difficulty.parryTicks) {
@@ -389,6 +409,7 @@ export default class CombatSimulation {
     }
 
     finish(status) {
+        this.reveal('finish');
         this.status = status;
         this.projectile = null;
         this.emit(status, status === 'win' ? this.boss.x : this.player.x);

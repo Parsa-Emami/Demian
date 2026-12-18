@@ -22,6 +22,7 @@ import ChunkManager from './streaming/ChunkManager.js';
 import OpenWorldChunkRenderer from './render/OpenWorldChunkRenderer.js';
 import OpenWorldPixelRenderer from './render/OpenWorldPixelRenderer.js';
 import AiBudgetScheduler from './entities/AiBudgetScheduler.js';
+import GroundCompanion from './entities/GroundCompanion.js';
 import PishiCompanion from './entities/PishiCompanion.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import WorldDiscovery from './world/WorldDiscovery.js';
@@ -521,6 +522,15 @@ export default class OpenWorldGame extends BaseGame {
         emitHeliaContact(this.context, 'open-world', this.characterManager.activeEntity,
             this.characterManager.activeEntity?.grounded, gameplayInput === input);
         if (this.pishi && this.context.app.sessionState === 'playing' && !this.mapOpen) {
+            const active = this.characterManager.activeEntity;
+            if (active?.character.slug === 'helia') {
+                const position = active.group.position;
+                this.rabbit ??= new GroundCompanion(this.navigationGrid, this.manifest.spawn, position);
+                this.rabbit.previousRenderPose = this.rabbit.position;
+                this.rabbit.step(deltaTime, position, active.lastMoveDirection);
+            } else {
+                this.rabbit = null;
+            }
             const darya = this.daryaEntity();
             this.pishi.step(deltaTime, darya?.group.position, darya?.lastMoveDirection);
         }
@@ -609,6 +619,7 @@ export default class OpenWorldGame extends BaseGame {
             const rendered = this.pixelRenderer.render({
                 characterManager: this.characterManager,
                 pishi: this.pishi?.avatar,
+                rabbit: this.characterManager.activeEntity?.character.slug === 'helia' ? this.rabbit : null,
                 loadedChunks: this.chunkManager?.loaded ?? new Map(),
                 activeChunkIds,
                 discovery: this.discovery,
@@ -669,6 +680,7 @@ export default class OpenWorldGame extends BaseGame {
         this.uiFrameBudget.reset();
         this.pishiLoad?.abort();
         this.pishi = null;
+        this.rabbit = null;
         this.routeChallenge?.stop();
         this.setMapOpen(false);
         this.abilityHud?.dispose();

@@ -1,3 +1,4 @@
+import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 import { characterFrameWorldSize } from '../characters/CharacterVisualContract.js';
 import { cssColor, PIXEL_PALETTE as P } from './PixelPalette.js';
@@ -134,6 +135,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     eliminated = false,
     alpha = 1,
     reducedMotion = false,
+    companion = false,
 } = {}) {
     const image = entity?.texture?.image ?? entity?.texture?.source?.data;
     const sample = entity?.animator?.sample?.(alpha);
@@ -161,6 +163,12 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));
     if (eliminated) ctx.globalAlpha *= 0.48;
+    if (companion && entity.slug === 'helia' && !eliminated) {
+        const facing = entity.direction?.includes('w') ? -1 : 1;
+        const moving = ['walk', 'run', 'sprint', 'dash'].includes(entity.state);
+        drawHeliaRabbit(ctx, metrics.screen.x - metrics.bodyHeight * .42 * facing, metrics.screen.y,
+            metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
+    }
     drawCafeGroundShadow(ctx, { x: metrics.screen.x, y: metrics.screen.y,
         bodyWidth: Math.max(12, metrics.bodyWidth * .68), bodyHeight: metrics.frameHeight,
         elevation: metrics.jumpHeight });

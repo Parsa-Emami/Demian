@@ -1,5 +1,5 @@
 import CombatSimulation from './CombatSimulation.js';
-import { DIFFICULTIES, isCombatInput, MAX_COMBAT_TICKS } from './CombatRules.js';
+import { DIFFICULTIES, HELIA_RULES_VERSION, isCombatInput, MAX_COMBAT_TICKS } from './CombatRules.js';
 import { combatSkillRules } from './CombatSkillRegistry.js';
 
 export function recordCombatInput(runs, mask) {
@@ -29,7 +29,12 @@ export function parseCombatReplay(value) {
         previousMask = mask;
     }
     if (duration !== ticks) throw new Error('Combat replay duration mismatch');
-    return { version, seed, difficulty, ticks, runs: commands };
+    const replay = { version, seed, difficulty, ticks, runs: commands };
+    if (version === HELIA_RULES_VERSION) {
+        if (value.character !== 'helia') throw new Error('Invalid character for Moonstep replay');
+        replay.character = value.character;
+    }
+    return replay;
 }
 
 export function* replayCombatInputs(replay) {

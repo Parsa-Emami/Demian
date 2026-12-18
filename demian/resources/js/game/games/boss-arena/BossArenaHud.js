@@ -132,6 +132,7 @@ export default class BossArenaHud {
         this.skillLabels = [...this.skills.querySelectorAll('[data-skill]')];
         this.effects = this.skills.querySelector('[data-boss-effects]');
         this.character = this.form.elements.namedItem('character');
+        this.character.addEventListener('change', () => this.updateMode());
         this.difficulty = this.form.elements.namedItem('difficulty');
         for (const character of characters) {
             this.character.add(new Option(character.name, character.slug, false, slug === character.slug));
@@ -160,6 +161,9 @@ export default class BossArenaHud {
         const mode = this.mode.value;
         this.difficulty.disabled = active || mode === 'tutorial';
         this.modeHelp.textContent = (BOSS_ARENA_MODES[mode] ?? BOSS_ARENA_MODES.practice).help;
+        if (this.character.value === 'helia') {
+            this.modeHelp.textContent += ' با جاخالی، هلیا ۱٫۵ ثانیه از دید نگهبان پنهان می‌شود. هر ۸ ثانیه یک بار. حمله، شارژ، گارد یا ضربه‌خوردن او را آشکار می‌کند. حمله‌های قبلی هنوز خطر دارند.';
+        }
         this.start.textContent = mode === 'tutorial' ? 'شروع آموزش' : 'شروع مبارزه';
     }
 
@@ -229,6 +233,12 @@ export default class BossArenaHud {
         }
         const effects = [...activeStatusEffects(player, tick), ...activeStatusEffects(boss, tick)]
             .map(({ effect, expiresAt }) => (EFFECT_NAMES[effect.id] ?? effect.id) + ' ' + secondsLeft(expiresAt - tick));
+        if (player.veil) {
+            const { until, readyAt } = player.veil;
+            if (tick < until) effects.unshift('نامرئی ' + secondsLeft(until - tick));
+            else if (tick < readyAt) effects.push('پنهان‌کاری ' + secondsLeft(readyAt - tick));
+            else effects.push('جاخالی نامرئی آماده');
+        }
         this.effects.hidden = effects.length === 0;
         updateValue(this.effects, effects.join(' · '));
     }

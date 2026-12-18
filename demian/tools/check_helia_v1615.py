@@ -13,11 +13,11 @@ REVISION = '16.15'
 SEAL = GOLDEN.with_name('helia-v1615.json')
 
 
-def verify_motion(root, profile, expected):
-    verify_profile(root, profile, expected, revision=REVISION)
+def verify_motion(root, profile, expected, *, revision=REVISION, sheet=SHEET):
+    verify_profile(root, profile, expected, revision=revision)
     path = atlas_path(root, 'helia', 16, profile)
     atlas = read_json(path)
-    same(atlas['meta']['referenceSha256'], digest(SHEET), profile + ' sheet')
+    same(atlas['meta']['referenceSha256'], digest(sheet), profile + ' sheet')
     cell = atlas['meta']['frameSize']['w']
     ground = round(cell * atlas['pivot']['y'])
     clips = atlas['animations']
@@ -70,7 +70,7 @@ def verify_motion(root, profile, expected):
 
 def reference():
     record = read_json(SEAL)
-    same(read_json(POLICY)['practiceGoldenReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['archived1615Reference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['character'], 'helia', 'Practice character')
     same(record['revision'], REVISION, 'Practice revision')

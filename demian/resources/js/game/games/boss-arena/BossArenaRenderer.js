@@ -1,3 +1,4 @@
+import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { ARENA } from '../../combat/CombatRules.js';
@@ -78,16 +79,41 @@ export default class BossArenaRenderer {
         ctx.scale(scale, scale);
 
         this.drawTelegraph(ctx, model, clock, reducedMotion);
-        this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
+        if (!model.invisible) this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
         this.drawShadow(ctx, bossX, 57);
         const presentation = guardianPresentation(model, clock, outro, reducedMotion);
         this.drawGuardianLight(ctx, model, presentation.clip, bossX);
-        this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation);
+        if (model.invisible) {
+            this.drawVeilMarker(ctx, playerX, playerY, model, reducedMotion);
+        } else {
+            if (avatar.slug === 'helia') {
+                const facing = bossX < playerX ? -1 : 1;
+                const x = Math.min(ARENA.right, Math.max(ARENA.left, playerX - facing * 36));
+                drawHeliaRabbit(ctx, x, 0, 21, facing, clock / 60, model.player.speed > 0, reducedMotion);
+            }
+            this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation);
+        }
         this.drawBoss(ctx, presentation, bossX);
         this.drawProjectile(ctx, model);
         this.drawEffects(ctx, clock, reducedMotion);
         ctx.restore();
         surface.present();
+    }
+
+    drawVeilMarker(ctx, x, y, model, reducedMotion) {
+        const remaining = (model.player.veil.until - model.tick) / model.rules.veil.durationTicks;
+        ctx.save();
+        ctx.translate(x, -y - 5);
+        ctx.strokeStyle = '#f9bbeb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15, 4, 0, -.5 * Math.PI, (remaining * 2 - .5) * Math.PI);
+        ctx.stroke();
+        ctx.fillStyle = '#fff4da';
+        const height = reducedMotion ? -9 : -9 + Math.sin(model.tick / 6) * 2;
+        ctx.fillRect(-1, height - 4, 2, 8);
+        ctx.fillRect(-4, height - 1, 8, 2);
+        ctx.restore();
     }
 
     drawShadow(ctx, x, radius) {

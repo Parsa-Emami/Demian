@@ -1,3 +1,4 @@
+import { strikePose } from '../characters/motion/DemianMotionCore.js';
 import { JUMP_AIR_TICKS } from './CombatAirMotion.js';
 import { PLAYER } from './CombatRules.js';
 
@@ -53,9 +54,7 @@ export function heliaArenaPose(model, flight) {
         const clip = move.id === 'air' ? 'arena-aerial'
             : move.id === 'light' ? 'arena-jab'
                 : ['follow-up', 'counter'].includes(move.id) ? 'arena-cross' : 'arena-power';
-        const recovery = age - move.windup - move.active;
-        const frame = age < move.windup ? Math.floor(4 * age / move.windup)
-            : recovery < 0 ? 4 : 5 + Math.floor(4 * clamp(recovery / Math.max(1, move.recovery - 1)));
+        const frame = strikePose(move, age);
         return { clip, progress: frame / 9 };
     }
     if (flight && flight.variant !== 'forward') {

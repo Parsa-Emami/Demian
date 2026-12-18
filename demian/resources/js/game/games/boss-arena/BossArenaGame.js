@@ -168,7 +168,7 @@ export default class BossArenaGame extends BaseGame {
 
     startRound(seed, difficulty) {
         this.difficulty = difficulty;
-        this.model = new CombatSimulation({ seed, difficulty, version: this.replay?.version });
+        this.model = new CombatSimulation({ seed, difficulty, character: this.avatar.slug, version: this.replay?.version });
         this.renderer.reset();
         this.referenceAnimation?.reset();
         this.airMotion.reset();

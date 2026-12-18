@@ -47,7 +47,7 @@ export function selectGuardianPattern({ phase, distance, tick, lastPattern, cool
     return pool.at(-1);
 }
 
-export function stepGuardian(boss, player, tick, difficulty, random) {
+export function stepGuardian(boss, player, tick, difficulty, random, targetHidden = false) {
     if (boss.attack) {
         const { pattern, windup, startedAt, direction, origin } = boss.attack;
         const age = tick - startedAt;
@@ -65,7 +65,7 @@ export function stepGuardian(boss, player, tick, difficulty, random) {
         return null;
     }
 
-    if (tick < boss.readyAt || tick < boss.staggerUntil) return null;
+    if (targetHidden || tick < boss.readyAt || tick < boss.staggerUntil) return null;
     const direction = faceToward(boss.x, player.x, boss.facing);
     boss.facing = direction;
     const distance = Math.abs(player.x - boss.x);

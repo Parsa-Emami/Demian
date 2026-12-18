@@ -1,3 +1,4 @@
+import { drawHeliaRabbit } from '../../../characters/HeliaRabbit.js';
 import CharacterFollowRig from '../../../rendering2d/CharacterFollowRig.js';
 import PixelCamera2D from '../../../rendering2d/PixelCamera2D.js';
 import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
@@ -125,7 +126,7 @@ export default class OpenWorldPixelRenderer {
         }
     }
 
-    render({ characterManager, pishi, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
+    render({ characterManager, pishi, rabbit, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
         const logical = this.context.renderer.logicalDimensions();
         const scale = this.camera.targetPixelsPerUnit;
         const padX = this.mode === 'FOLLOW' ? logical.width * .15 / scale : 0;
@@ -174,6 +175,18 @@ export default class OpenWorldPixelRenderer {
                     reducedMotion,
                     label: entity === characterManager.activeEntity ? '' : (entity.character?.name ?? entity.character?.slug ?? id),
                 }),
+            });
+        }
+        if (rabbit?.position) {
+            const position = characterRenderPose(rabbit, alpha);
+            const point = this.camera.worldToScreen(position);
+            const owner = characterManager.activeEntity;
+            const facing = rabbit.moving ? rabbit.forward.x : owner.group.position.x - position.x;
+            this.queue.add({
+                layer: 20,
+                y: position.z,
+                draw: () => drawHeliaRabbit(ctx, point.x, point.y, this.camera.pixelsPerUnit * 1.12,
+                    facing, owner.presentationTime, rabbit.moving, reducedMotion),
             });
         }
         if (pishi) this.queue.add({

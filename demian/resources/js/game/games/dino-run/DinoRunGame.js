@@ -1,3 +1,4 @@
+import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import { runnerWeek, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
@@ -488,6 +489,11 @@ export default class DinoRunGame extends BaseGame {
             if ((!gapBelow || onPlatform) && frame.y >= 0) {
                 ctx.fillStyle = `rgba(35,48,32,${.18 * (1 - lift * .65)})`;
                 ctx.beginPath(); ctx.ellipse(x, surface, (25 - lift * 7) * s, (3 + lift) * s, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            if (avatar.slug === 'helia' && frame.y >= 0) {
+                drawHeliaRabbit(ctx, x - RUNNER_CONFIG.bodyHeight * .64 * s, y,
+                    RUNNER_CONFIG.bodyHeight * .35 * s, 1, this.model.time, this.model.status === 'running',
+                    this.environment.reducedMotion);
             }
             ctx.save(); ctx.translate(x, y);
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
