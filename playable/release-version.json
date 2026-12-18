@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.1.0",
+  "version": "3.2.0",
   "major": 3,
-  "minor": 1,
+  "minor": 2,
   "patch": 0,
-  "sourceCommit": "d9aa92629e14c7f5fb002502ebbf1d5ccaf704a0",
+  "sourceCommit": "6259945d0c9d33067697d4ff0348704b3a384f3d",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1331,30 +1331,48 @@
     },
     {
       "version": "3.1.0",
-      "sourceCommit": "d9aa92629e14c7f5fb002502ebbf1d5ccaf704a0",
+      "sourceCommit": "0ad812ac77328d2bb130c662c083d9e8bfce88e6",
       "bumpType": "minor",
-      "integratedAt": "2026-12-18T16:26:48+03:30",
+      "integratedAt": "2026-12-18T17:31:35+03:30",
+      "includedPRs": [
+        294
+      ],
+      "features": [],
+      "characterUpdates": [
+        "Merge Demian 3.1.0 with Helia 16.16, rabbit companion and Moonstep (#294)",
+        "build(practice): ship Demian 3.1.0, update character prompts and record Helia 16.16 QA",
+        "feat(helia): rebuild eight-way animation with a rabbit companion and Moonstep"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.2.0",
+      "sourceCommit": "6259945d0c9d33067697d4ff0348704b3a384f3d",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-18T18:34:19+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(helia): rebuild eight-way animation with a rabbit companion and Moonstep"
+        "feat(helia): restore the 16.9 Runner and extend its movement across Practice"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "18a372c6ca2647c1",
+  "releaseId": "52454bd3270db3ce",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.16",
+    "helia": "16.17",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "mojtaba": "16.11",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-18T16:26:48+03:30"
+  "buildTimestamp": "2026-12-18T18:34:19+03:30"
 }
