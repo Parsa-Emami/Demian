@@ -9,7 +9,7 @@ import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
 from check_helia_v1610 import silhouette
-from check_helia_v1615 import SEAL, verify_motion, verify_site
+from check_helia_v1616 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -73,6 +73,38 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         self.assertEqual(identity['worldReference']['sha256'], digest(SHEET))
         self.assertEqual(identity['worldReference']['path'], 'demian/' + SHEET.relative_to(ROOT).as_posix())
         self.assertEqual(identity['runnerReference'], identity['worldReference'])
+
+    def test_helia_1616_all_adapters_respect_joint_lengths_and_poles(self):
+        from math import dist
+        from helia_v1616_motion import SUPPORT, arm, leg, routes, speed, stride
+
+        for runner in (False, True):
+            for name, poses in routes(runner, range(8) if runner else []).items():
+                for pose in poses:
+                    for step in pose.legs:
+                        for (mid, tip), upper, lower, pole in (
+                            (leg(pose.height, step), 21, 21, 1), (arm(step), 15, 14, -1)
+                        ):
+                            self.assertAlmostEqual(dist((0, 0), mid), upper, msg=name)
+                            self.assertAlmostEqual(dist(mid, tip), lower, msg=name)
+                            self.assertGreater((mid[0] * tip[1] - mid[1] * tip[0]) * pole, 0, name)
+        for gait, (end, *_) in SUPPORT.items():
+            knees, elbows, wrists, plant = [], [], [], []
+            for t in range(32):
+                pose = stride(gait, t)
+                step = pose.legs[0]
+                self.assertEqual(step, stride(gait, (t + 16) % 32).legs[1])
+                knee, ankle = leg(pose.height, step)
+                elbow, wrist = arm(step)
+                knees.append(knee)
+                elbows.append(elbow)
+                wrists.append(wrist)
+                if t <= end:
+                    self.assertEqual(step.clearance, 0)
+                    plant.append(ankle[0] - .2 * pose.lean + t * speed(gait))
+            self.assertLess(max(plant) - min(plant), 1e-8, gait)
+            for points, limit in ((knees, 7.5), (elbows, 3), (wrists, 6)):
+                self.assertLess(max(dist(p, points[i - 1]) for i, p in enumerate(points)), limit, gait)
 
     def test_helia_1615_preserves_bend_direction_length_and_planted_ankles(self):
         from math import dist
@@ -227,7 +259,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         policy, contract = read_json(POLICY_PATH), read_json(CONTRACT)
         path = reference.PRACTICE / 'helia-atlas-v16-lite.json'
         atlas = read_json(path)
-        report = audit_atlas(path, contract, 'helia', '16.15', 'lite')
+        report = audit_atlas(path, contract, 'helia', '16.16', 'lite')
         check_world_locomotion(atlas, report, policy, contract)
         for gait in ('walk', 'run', 'sprint'):
             row = report['frames'][gait]['nw']
@@ -289,7 +321,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                     else:
                         atlas['motion']['phaseAwareGaitTransitions'] = False
                     path.write_text(json.dumps(atlas))
-                    with self.assertRaisesRegex(ValueError, '16.15 poses|stride handoff'):
+                    with self.assertRaisesRegex(ValueError, '16.16 poses|stride handoff'):
                         verify_motion(root, 'runner', profile)
 
     def test_slide_rig_uses_unit_transforms_and_preserves_both_leg_segments(self):

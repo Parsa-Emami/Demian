@@ -1,4 +1,5 @@
-import { HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { nextFootContact } from './DemianMotionCore.js';
+import { HELIA_GOLDEN_PREVIEW, HELIA_PORTRAIT_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 import { usesHeliaWorldMotion } from './HeliaWorldMotion.js';
 
 const GAITS = new Set(['walk', 'run', 'sprint']);
@@ -26,13 +27,12 @@ function turnSize(from, to) {
 function stoppingLead(animator, gait) {
     if (animator.animationName !== gait) return null;
     const count = animator.currentFrames().length;
-    const contacts = animator.animation.contactFrames;
-    if (contacts?.length !== 2 || contacts[0] !== 0 || contacts[1] !== count / 2) return null;
     const start = animator.frameIndex;
-    const contact = start === 0 || start > contacts[1] ? 0 : contacts[1];
-    const distance = (contact - start + count) % count;
+    const next = nextFootContact(animator.animation, start, count);
+    if (!next) return null;
+    const { phase, distance } = next;
     const duration = usesHeliaWorldMotion(animator.atlas) ? Math.min(distance / 60, .1) : distance / 60;
-    return { start, count, phase: contact / count, distance, duration, elapsed: 0 };
+    return { start, count, phase, distance, duration, elapsed: 0 };
 }
 
 function advanceStoppingLead(animator, gait, lead, deltaTime) {
@@ -99,7 +99,7 @@ export function advanceSpriteMotionTransition(animator, state, deltaTime, moveme
                 elapsed: active.duration - elapsed, targetPhase: nextGait ? active.phase : null };
         } else if (nextGait && GAITS.has(active.from) && GAITS.has(active.to)
             && usesHeliaWorldMotion(animator.atlas, animator.sideView)
-            && [HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(animator.atlas.meta.artRevision)) {
+            && [HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_PORTRAIT_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(animator.atlas.meta.artRevision)) {
             active.elapsed = Math.min(active.duration, active.elapsed + .5 * Math.max(0, deltaTime));
         } else if (!(nextGait && (active.from === 'idle' || active.to === 'slide-exit'))) {
             active = null;

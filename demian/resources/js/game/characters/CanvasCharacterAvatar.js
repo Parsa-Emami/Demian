@@ -1,5 +1,5 @@
 import { travelHeading, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
-import { HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW } from './manifests/CharacterManifestRegistry.js';
+import { HELIA_GOLDEN_PREVIEW, HELIA_PORTRAIT_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 import FrameAnimator from './FrameAnimator.js';
 import { directionFromVector, directionProfile } from './DirectionResolver.js';
 import {
@@ -46,7 +46,7 @@ export default class CanvasCharacterAvatar {
         }
         if (actor?.motionState && this.animator.has(actor.motionState)) {
             if (actor.motionState === 'sprint' && controls?.run && !this.sideView && this.slug === 'helia'
-                && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(this.atlas.meta?.artRevision)) {
+                && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_PORTRAIT_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(this.atlas.meta?.artRevision)) {
                 const magnitude = Math.hypot(controls.x ?? 0, controls.z ?? 0);
                 return groundLocomotionState(magnitude * CHARACTER_MOVEMENT_SETTINGS.run_speed, this.state, {
                     sprintAllowed: true,

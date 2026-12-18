@@ -1,4 +1,5 @@
-import { HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { supportAt } from './DemianMotionCore.js';
+import { HELIA_ARENA_PREVIEW, HELIA_PORTRAIT_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
 const previous = new WeakMap();
 const steps = new Set(['walk', 'run', 'sprint']);
@@ -6,7 +7,7 @@ const steps = new Set(['walk', 'run', 'sprint']);
 export function heliaContact(actor, grounded, active = true) {
     const animator = actor?.animator;
     const meta = animator?.atlas?.meta;
-    if (meta?.slug !== 'helia' || ![HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(meta.artRevision)) return null;
+    if (meta?.slug !== 'helia' || ![HELIA_ARENA_PREVIEW, HELIA_PORTRAIT_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(meta.artRevision)) return null;
     if (!active) {
         previous.delete(actor);
         return null;
@@ -22,6 +23,7 @@ export function heliaContact(actor, grounded, active = true) {
     }
     if (foot === null || last?.animator !== animator) return null;
     if (last.foot === null ? animator.frameIndex - contacts[foot] > 1 : last.foot === foot) return null;
+    if (animator.animation.contactEvents && !supportAt(animator.animation, animator.frameIndex)) return null;
     return gait;
 }
 

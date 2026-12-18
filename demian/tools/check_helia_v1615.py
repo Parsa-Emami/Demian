@@ -13,8 +13,8 @@ REVISION = '16.15'
 SEAL = GOLDEN.with_name('helia-v1615.json')
 
 
-def verify_motion(root, profile, expected):
-    verify_profile(root, profile, expected, revision=REVISION)
+def verify_motion(root, profile, expected, *, revision=REVISION, arena_factory=None):
+    verify_profile(root, profile, expected, revision=revision)
     path = atlas_path(root, 'helia', 16, profile)
     atlas = read_json(path)
     same(atlas['meta']['referenceSha256'], digest(SHEET), profile + ' sheet')
@@ -25,9 +25,10 @@ def verify_motion(root, profile, expected):
         pixels = source.convert('RGBA')
     if profile != 'runner':
         from helia_v1614_motion import arena_clips
+        actions = (arena_factory or arena_clips)()
         arena = atlas['arenaAnimations']
-        same(set(arena), {'arena-' + name for name in arena_clips()}, profile + ' Arena actions')
-        for state, poses in arena_clips().items():
+        same(set(arena), {'arena-' + name for name in actions}, profile + ' Arena actions')
+        for state, poses in actions.items():
             clip = arena['arena-' + state]
             same(clip['fps'], 30, state + ' timing')
             for facing in ('e', 'w'):
@@ -70,7 +71,7 @@ def verify_motion(root, profile, expected):
 
 def reference():
     record = read_json(SEAL)
-    same(read_json(POLICY)['practiceGoldenReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['archivedPortraitReference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['character'], 'helia', 'Practice character')
     same(record['revision'], REVISION, 'Practice revision')
