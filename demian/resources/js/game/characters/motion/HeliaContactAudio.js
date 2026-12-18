@@ -1,4 +1,4 @@
-import { HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
 const previous = new WeakMap();
 const steps = new Set(['walk', 'run', 'sprint']);
@@ -6,7 +6,7 @@ const steps = new Set(['walk', 'run', 'sprint']);
 export function heliaContact(actor, grounded, active = true) {
     const animator = actor?.animator;
     const meta = animator?.atlas?.meta;
-    if (meta?.slug !== 'helia' || meta.artRevision !== HELIA_GOLDEN_PREVIEW) return null;
+    if (meta?.slug !== 'helia' || ![HELIA_ARENA_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(meta.artRevision)) return null;
     if (!active) {
         previous.delete(actor);
         return null;

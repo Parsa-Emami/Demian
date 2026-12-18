@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "2.27.1",
-  "major": 2,
-  "minor": 27,
-  "patch": 1,
-  "sourceCommit": "4959d85e6c6133638e120131ebf291094651b218",
+  "version": "3.0.0",
+  "major": 3,
+  "minor": 0,
+  "patch": 0,
+  "sourceCommit": "d85528df55c942a30a9d01f89b4217e7ebe82f22",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "major",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1290,12 +1290,18 @@
     },
     {
       "version": "2.27.0",
-      "sourceCommit": "007fc1e64d83c8f780146c1cb6decc22552a3a65",
+      "sourceCommit": "7d0e20e51963a84c3b7867b9042f5ac06d09577d",
       "bumpType": "minor",
-      "integratedAt": "2026-12-17T10:03:35+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-17T12:06:58+03:30",
+      "includedPRs": [
+        292
+      ],
       "features": [],
       "characterUpdates": [
+        "Merge Helia 16.14 movement, Arena strikes and contact audio into main (#292)",
+        "build(practice): refresh Helia 16.14 Arena playback and verification",
+        "fix(helia): finish each Arena gait transition and sound both support feet",
+        "build(practice): ship Helia 16.14 in Demian 2.27.0 with motion and audio checks",
         "feat(character): unify Helia 16.14 motion, Arena strikes and contact audio"
       ],
       "fixes": [],
@@ -1303,31 +1309,34 @@
       "breakingChanges": []
     },
     {
-      "version": "2.27.1",
-      "sourceCommit": "4959d85e6c6133638e120131ebf291094651b218",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-17T11:55:49+03:30",
+      "version": "3.0.0",
+      "sourceCommit": "d85528df55c942a30a9d01f89b4217e7ebe82f22",
+      "bumpType": "major",
+      "integratedAt": "2026-12-17T22:28:45+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(helia): finish each Arena gait transition and sound both support feet"
+        "build(practice): refresh Helia 16.15 sprites and verify movement",
+        "fix(helia): soften knees and elbows and match the 16.15 gaits to the supplied sheet"
       ],
       "fixes": [],
       "performance": [],
-      "breakingChanges": []
+      "breakingChanges": [
+        "feat(helia): release Demian 3.0.0 with Helia 16.15 movement and character art"
+      ]
     }
   ],
-  "releaseId": "de5eb77c58ba2157",
+  "releaseId": "ceea9299e9ea5e4d",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
     "darya": "16.3",
-    "helia": "16.14",
+    "helia": "16.15",
     "zohre": "16.4-rc1",
     "hannaneh": "16.8",
     "mojtaba": "16.11",
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-17T11:55:49+03:30"
+  "buildTimestamp": "2026-12-17T22:28:45+03:30"
 }
