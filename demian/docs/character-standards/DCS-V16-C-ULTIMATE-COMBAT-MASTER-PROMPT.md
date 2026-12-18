@@ -1,6 +1,6 @@
 # DCS-V16-C — Ultimate Combat Character Standard
 
-> **Current Practice reference** — Apply §63.23 of the [character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md) and the combat instructions below for [Helia 16.16](cqa-01/helia-v1616.md). Earlier release comparisons are historical. The 16.6-final-rc1 technical baseline remains in force.
+> **Current Practice reference** — Apply §§63.23–63.24 of the [character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md). Use [Helia 16.9 Dino Run](cqa-01/helia-v169.md) for locomotion and [16.17](cqa-01/helia-v1617.md) for integrated Arena actions. Keep 16.6-final-rc1 as the technical baseline. This selection supersedes earlier motion comparisons in every combat prompt.
 
 This extension applies [DCS-V16 Ultimate](DCS-V16-ULTIMATE-MASTER-PROMPT.md) to independently authored combat packs. Use the existing identity, ART, ANI, BODY, GEN, TEX, FGT, QA, OPS, FACE, FA and MIG requirements as the release baseline. A combat pack is bound to the exact approved locomotion identity and asset hashes for its character. The active roster and noncombat packs remain governed by their existing registries and approvals.
 
@@ -90,8 +90,16 @@ Supply a per-stance socket map for each hand, wing root, wing tip and cape clasp
 
 Measure the worst simultaneous effect load against baseline at each quality tier. Reduce embellishments first. Preserve contact poses and gameplay events. Reject a design if hiding its decorative layer changes a hit or if its effects obscure the next boss cue.
 
-### Helia 16.16 · Moonstep in Clockwork Practice
+### Helia 16.17 · Moonstep in Clockwork Practice
 
 A successful dodge while ready starts concealment for 90 ticks at 60 Hz. The next activation is available 480 ticks after the start. The existing stamina cost and ten protected dodge ticks remain unchanged. Movement and jumping preserve concealment. Starting an attack, guard or charge, receiving a hit, expiration or finishing the round reveals Helia. The Guardian stops acquiring her during concealment. An attack already in progress can still connect. Show remaining time and cooldown in the HUD. Hide the rabbit with Helia. Use the local floor marker only in the player's own view.
 
 Use `clockwork-practice-helia-v1` for these replays. Preserve v1 and v2 behavior for existing recordings. Run `node --test tests/js/combat/HeliaMoonstep.test.js` and `node tools/combat/check_boss_arena.mjs` on a combat-enabled export. Verify keyboard and native touch in a browser and record physical gamepad and handset observations separately. This Practice rule grants no ranked approval.
+
+### Required movement comparison for each new fighter or redesign
+
+Use the original [16.9 Runner seal](cqa-01/helia-v169.json) and the [16.17 world and Arena seal](cqa-01/helia-v1617.json). Compare both facings at the same ground line and actual game scale. Record the fighter's own proportions, limb limits, leading hand, pivot, stance and attachment sockets. Reuse the reference timing and contact logic while preserving each fighter's visual identity.
+
+1. Drive travel phase from displacement. Keep facing independent of travel during a retreat. For a grounded human, author 32 distinct poses per gait and view. Test both contacts at 0 and 16 and interrupt from every displayed frame. Compare the impulse, opposite-arm swing, foot clearance and return to support with Helia. Use the same lateral frames for side-view locomotion. Preserve the dedicated guard, recoil, jab, cross, power, aerial, vertical and backward actions.
+2. During a strike, the first active simulation tick selects pose 4. The windup, active duration, recovery, cancellation and hitboxes come from the move rules. Replay the same input at multiple display rates and quality tiers. Check that dodge, hitstop, knockback and the next attack stay on their original ticks. Keep the eight phase-specific slide exits in the separate Runner.
+3. Record paired captures with the cape folded and extended, wings spread and tucked, and any elemental hand or wing layers on and off. Check the anatomical left wrist in both facings. Compare cue visibility, silhouette and targeting at concealment entry and reveal. Test Helia with her rabbit visible, concealed and restored. Preserve collision and damage results in each run.

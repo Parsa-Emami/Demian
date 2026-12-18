@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
+import { heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { RUNNER_CONFIG } from '../resources/js/game/games/dino-run/DinoRunModel.js';
 
 const root = resolve(import.meta.dirname, '../_site');
@@ -153,7 +154,7 @@ try {
                 assert.equal(identity.slug, 'helia');
                 assert.equal(identity.variant, 'runner');
                 const release = JSON.parse(readFileSync(resolve(root, 'release-version.json'), 'utf8'));
-                assert.equal(identity.artRevision, release.characterRevisions.helia);
+                assert.equal(identity.artRevision, heliaProfileRevision(release.characterRevisions.helia, identity.variant));
             }
             const initial = await page.evaluate(() => {
                 const app = window.demianGameApplication, g = app.activeGame;

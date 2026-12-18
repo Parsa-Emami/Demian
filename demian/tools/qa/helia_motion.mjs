@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { assertPlayableHumanAtlas, characterFrameWorldSize } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
-import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_GOLDEN_PREVIEW, heliaProfileRevision } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { createHash } from 'node:crypto';
 import { checkDrawGeometry } from './character_draw_geometry.mjs';
 import { PRACTICE_CHARACTERS } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
@@ -15,9 +15,9 @@ const gaits = ['walk', 'run', 'sprint'];
 const [pack, slug = 'helia', output, heliaRevision = HELIA_FINAL_PREVIEW] = process.argv.slice(2);
 const target = PRACTICE_CHARACTERS.find(row => row.slug === slug);
 assert.ok(slug === 'helia' || ['rez', 'zohre'].includes(slug) && target);
-assert.ok([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(heliaRevision));
+assert.ok([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(heliaRevision));
 const revision = target?.artRevision ?? heliaRevision;
-const currentHelia = slug === 'helia' && [HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
+const currentHelia = slug === 'helia' && [HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
 const profiles = {};
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const seals = target ? JSON.parse(readFileSync(new URL(
@@ -58,6 +58,38 @@ function bridge(atlas, direction, from, to, clip, { phase = 0, reverse = false, 
     assert.equal(animator.presentedMotionState, to, label);
     assert.equal(animator.currentFrameName(), reverse ? route[0] : route.at(-1), label);
     totals.bridges++;
+}
+
+function auditEveryGaitChange(atlas, headings) {
+    let count = 0;
+    for (const direction of headings) {
+        for (const from of gaits) {
+            for (const to of gaits) {
+                if (from === to) continue;
+                const route = atlas.animations[from].framesByDirection[direction];
+                for (const [index, frame] of route.entries()) {
+                    const actor = start(atlas, direction, from, index / route.length);
+                    const label = [atlas.meta.variant, direction, from, to, index].join('/');
+                    advance(actor, to);
+                    assert.deepEqual(atlas.frames[actor.currentFrameName()], atlas.frames[frame], label);
+                    const support = index === 0 || index > 16 ? 0 : 16;
+                    for (let tick = 0; actor.spriteMotionTransition && tick < 24; tick++) advance(actor, to);
+                    assert.equal(actor.spriteMotionTransition, null, label);
+                    assert.equal(actor.presentedMotionState, to, label);
+                    const target = atlas.animations[to].framesByDirection[direction][support];
+                    assert.deepEqual(atlas.frames[actor.currentFrameName()], atlas.frames[target], label);
+                    const interrupt = start(atlas, direction, from, index / route.length);
+                    advance(interrupt, to);
+                    advance(interrupt, 'takeoff');
+                    assert.equal(interrupt.animationName, 'takeoff', label);
+                    assert.equal(interrupt.spriteMotionTransition, null, label);
+                    count++;
+                }
+            }
+        }
+    }
+    assert.equal(count, 1536);
+    return count;
 }
 
 function auditWorld(atlas, headings) {
@@ -114,8 +146,8 @@ for (const profile of Object.keys(golden.profiles)) {
     ]) {
         assert.throws(() => assertPlayableHumanAtlas(invalid, slug, profile, registration), { code: 'ASSET_INTEGRITY' });
     }
-    const directional = slug === 'helia' && [HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
-    const strideHandoff = runner && slug === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
+    const directional = slug === 'helia' && [HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
+    const strideHandoff = runner && slug === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
     assert.deepEqual(atlas.motion, strideHandoff ? { ...mode.motion, phaseAwareGaitTransitions: true } : mode.motion);
     assert.deepEqual(Object.keys(atlas.animations).sort(), Object.keys(mode.clips).sort());
     for (const direction of mode.directions) {
@@ -155,6 +187,9 @@ for (const profile of Object.keys(golden.profiles)) {
         }
     }
     if (!runner) auditWorld(atlas, mode.directions);
+    if (!runner && slug === 'helia' && revision === HELIA_GOLDEN_PREVIEW) {
+        profiles[profile].gaitChangesAndInterrupts = auditEveryGaitChange(atlas, mode.directions);
+    }
 }
 assert.deepEqual(totals, { bridges: 1480, directions: 1536, clips: 2236 });
 if (output) writeFileSync(output, JSON.stringify({ slug, revision, totals, profiles }, null, 2) + '\n');
