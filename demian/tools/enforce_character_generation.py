@@ -137,6 +137,10 @@ def check_world_locomotion(atlas, report, policy, contract):
     reference = policy['practiceGoldenReference']
     if (standard['reference'], standard['revision']) != (reference['character'], reference['revision']):
         raise ValueError('world movement reference mismatch')
+    if standard.get('runnerReference') != policy['archivedDirectionalReference']['revision']:
+        raise ValueError('16.9 Runner reference mismatch')
+    if atlas.get('motion', {}).get('phaseAwareGaitTransitions') is not True:
+        raise ValueError('gait changes must start from the displayed stride')
     for gait in standard['gaits']:
         clip = atlas['animations'][gait]
         if clip.get('contactFrames') != standard['contacts'] or clip.get('loop') is not True:

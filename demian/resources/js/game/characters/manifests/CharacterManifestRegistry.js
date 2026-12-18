@@ -31,10 +31,11 @@ export const HELIA_SHEET_PREVIEW = '16.12';
 export const HELIA_WEIGHTED_PREVIEW = '16.13';
 export const HELIA_ARENA_PREVIEW = '16.14';
 export const HELIA_1615_PREVIEW = '16.15';
-export const HELIA_GOLDEN_PREVIEW = '16.16';
+export const HELIA_1616_PREVIEW = '16.16';
+export const HELIA_GOLDEN_PREVIEW = '16.17';
 
 export function heliaProfileRevision(revision, variant) {
-    return variant === 'runner' && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW].includes(revision) ? HELIA_DIRECTIONAL_PREVIEW : revision;
+    return variant === 'runner' && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision) ? HELIA_DIRECTIONAL_PREVIEW : revision;
 }
 
 export function isHeliaFinalPreview() {
@@ -119,7 +120,7 @@ export function characterManifestEntry(slug, practiceRoster) {
     const entry = EMBEDDED_ROSTER_SNAPSHOT.characters.find((character) => character.slug === normalized);
     if (normalized === 'helia') {
         const artRevision = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
-        if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(artRevision)) {
+        if ([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(artRevision)) {
             return { ...entry, animationContract: playableHumanAnimation.id, artRevision };
         }
     }

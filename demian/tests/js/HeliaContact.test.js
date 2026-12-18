@@ -157,3 +157,19 @@ test('Each Practice attack holds its authored extension through its active windo
         assert.equal(frames.lastIndexOf(4), move.windup + move.active - 1);
     }
 });
+
+test('Original 16.9 Runner contacts survive the split Practice version and a suspended tab', () => {
+    const runner = JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/dino-run-v16/atlas.json', import.meta.url)));
+    assert.equal(runner.meta.artRevision, '16.9');
+    const animator = { atlas: runner, animation: runner.animations.run, animationName: 'run', locomotionFrequency: 1 };
+    const actor = { animator };
+    function sample(index, active = true) {
+        animator.frameIndex = index;
+        return heliaContact(actor, true, active);
+    }
+    assert.deepEqual([15, 16, 16, 31, 0, 0].map(index => sample(index)), [null, 'run', null, null, 'run', null]);
+    assert.equal(sample(1, false), null);
+    assert.equal(sample(16), null);
+    animator.atlas = { meta: { ...runner.meta, variant: 'mobile' } };
+    assert.equal(sample(0), null);
+});
