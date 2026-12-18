@@ -30,6 +30,7 @@
     --z-shell-toast: 3;
 
     /* Feature-local layers inside an isolated host */
+    --z-local-underlay: -1;
     --z-local-base: 0;
     --z-local-raised: 1;
     --z-local-control: 2;

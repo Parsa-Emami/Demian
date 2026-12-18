@@ -9,7 +9,7 @@ import check_helia_reference as reference
 from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
 from check_helia_v1610 import silhouette
-from check_helia_v1617 import SEAL, verify_motion, verify_site
+from check_helia_v1618 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
@@ -54,10 +54,36 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                     self.assertEqual(front.clearance, 0)
             self.assertLess(max(dist(joint, knees[i - 1]) for i, joint in enumerate(knees)), 8.5)
 
+    def test_helia_1618_bends_and_joint_travel_across_both_half_cycles(self):
+        from math import dist
+        from build_helia_v1618 import read_lift, world_poses
+        from helia_v1617_motion import arm, lower_chain, GAITS
+
+        poses = world_poses(read_lift(reference.PRACTICE))
+        for gait in GAITS:
+            for side in (0, 1):
+                joints = []
+                for pose in poses[gait]:
+                    step = pose.legs[side]
+                    knee, ankle = lower_chain(pose.height, step)
+                    elbow, hand = arm(step)
+                    self.assertAlmostEqual(dist((0, 0), knee), 21)
+                    self.assertAlmostEqual(dist(knee, ankle), 21)
+                    self.assertAlmostEqual(dist((0, 0), elbow), 15)
+                    self.assertAlmostEqual(dist(elbow, hand), 14)
+                    self.assertGreater(knee[0] * ankle[1] - knee[1] * ankle[0], 0)
+                    self.assertLess(elbow[0] * hand[1] - elbow[1] * hand[0], 0)
+                    self.assertLess(step.flexion, 100)
+                    joints.append((knee, ankle, elbow, hand))
+                self.assertEqual(len(joints), 32)
+                for track, limit in zip(zip(*joints), (7.5, 7, 3, 5.2)):
+                    self.assertLess(max(dist(point, track[i - 1]) for i, point in enumerate(track)), limit, (gait, side))
+
     def test_sheet_and_intermediate_revisions_are_bound_to_the_pack(self):
         from check_helia_v1613 import reference as current
         from check_helia_v1616 import SHEET as old_sheet, reference as prior_pack
-        from check_helia_v1617 import SHEET, reference as latest
+        from check_helia_v1617 import reference as previous_world
+        from check_helia_v1618 import SHEET, reference as latest
         from check_helia_v1612 import reference as previous
         from audit_playable_human_animation import digest
 
@@ -70,7 +96,8 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         self.assertEqual(prior_pack()['previousSha256'], digest(reference.DOCS / 'helia-v1613.json'))
         self.assertEqual(prior_pack()['referenceSha256'], digest(old_sheet))
         self.assertEqual(latest()['previousSha256'], digest(reference.DOCS / 'helia-v169.json'))
-        self.assertEqual(latest()['rollbackSha256'], digest(reference.DOCS / 'helia-v1616.json'))
+        self.assertEqual(previous_world()['rollbackSha256'], digest(reference.DOCS / 'helia-v1616.json'))
+        self.assertEqual(latest()['rollbackSha256'], digest(reference.DOCS / 'helia-v1617.json'))
         self.assertEqual(latest()['referenceSha256'], digest(SHEET))
         identity = read_json(reference.PRACTICE / 'manifests/helia_identity_contract_v16.json')
         self.assertEqual(identity['reference_sha256'], digest(SHEET))
@@ -231,7 +258,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         policy, contract = read_json(POLICY_PATH), read_json(CONTRACT)
         path = reference.PRACTICE / 'helia-atlas-v16-lite.json'
         atlas = read_json(path)
-        report = audit_atlas(path, contract, 'helia', '16.17', 'lite')
+        report = audit_atlas(path, contract, 'helia', '16.18', 'lite')
         check_world_locomotion(atlas, report, policy, contract)
         atlas['motion']['phaseAwareGaitTransitions'] = False
         with self.assertRaisesRegex(ValueError, 'displayed stride'):

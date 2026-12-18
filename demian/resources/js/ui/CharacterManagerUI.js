@@ -1,3 +1,4 @@
+import { heliaSelectionPortrait } from './HeliaSelectionPortrait.js';
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
 import {
@@ -30,6 +31,7 @@ export default class CharacterManagerUI {
         this.qualityLabels = [...document.querySelectorAll('[data-quality-label]')];
         this.npcLabels = [...document.querySelectorAll('[data-npc-label]')];
         this.selectedAnnouncement = root.querySelector('[data-character-selection-live]');
+        this.rosterCount = root.querySelector('[data-roster-count]');
         this.selectionHero = root.querySelector('[data-selection-hero]');
         this.selectionArt = root.querySelector('[data-selection-art]');
         this.selectionName = root.querySelector('[data-selection-name]');
@@ -127,6 +129,9 @@ export default class CharacterManagerUI {
             }, { root: this.listElement, rootMargin: '0px 120px', threshold: 0 })
             : null;
 
+        if (this.rosterCount) this.rosterCount.textContent = characters.length.toLocaleString('fa-IR');
+        const focused = this.listElement.contains(document.activeElement)
+            ? document.activeElement?.closest('[data-character-card]')?.dataset.characterCard : null;
         this.listElement.innerHTML = '';
 
         characters.forEach((character) => {
@@ -226,6 +231,7 @@ export default class CharacterManagerUI {
             }
 
             this.listElement.appendChild(card);
+            if (focused === card.dataset.characterCard) card.querySelector('button')?.focus({ preventScroll: true });
             const previewCanvas = card.querySelector('[data-character-preview]');
             if (previewCanvas) {
                 const selectionPortrait = character.slug === 'darya' && isDaryaArtPreview()
@@ -470,9 +476,19 @@ export default class CharacterManagerUI {
         const lobbyName = lobby?.querySelector('[data-lobby-active-name]');
         const slug = String(record.slug ?? '').trim().toLowerCase();
         const builtin = BUILTIN_CHARACTER_SLUGS.includes(slug);
+        this.displayedSlug = slug;
+        const figure = lobby?.querySelector('[data-lobby-figure]');
+        if (figure) {
+            figure.hidden = !builtin;
+            if (builtin) {
+                const url = builtinCharacterPreviewUrl(slug);
+                if (figure.src !== url) figure.src = url;
+            }
+        }
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;
             if (builtin) {
+                this.selectionHero.dataset.selectedSlug = slug;
                 this.selectionName.textContent = localizedName;
                 this.selectionLatin.textContent = latinName === localizedName ? '' : latinName;
                 const hero = characterManifestEntry(slug)?.selectionHero;
@@ -491,6 +507,13 @@ export default class CharacterManagerUI {
             const url = builtinCharacterPreviewUrl('darya');
             if (avatar.src !== url) avatar.src = url;
             delete avatar.dataset.lobbyActiveSlug;
+        }
+        if (builtin && slug === 'helia') {
+            heliaSelectionPortrait().then(face => {
+                if (!face || this.displayedSlug !== slug) return;
+                if (this.selectionArt) this.selectionArt.src = face;
+                if (avatar) avatar.src = face;
+            });
         }
         const support = ['negar', 'tiam', 'darya', 'arsal'].filter(value => value !== (builtin ? slug : 'darya'));
         lobby?.querySelectorAll('[data-lobby-support-avatar]').forEach((image, index) => {

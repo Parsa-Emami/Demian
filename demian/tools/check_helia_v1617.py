@@ -25,11 +25,11 @@ def native_hash(atlas, images):
     return result.hexdigest()
 
 
-def verify_motion(root, profile, expected):
+def verify_motion(root, profile, expected, *, revision=REVISION):
     if profile == 'runner':
         same(expected, read_json(TEMPLATE)['profiles']['runner'], '16.9 Runner lock')
         return verify_original(root, profile, expected)
-    verify_original(root, profile, expected, revision=REVISION)
+    verify_original(root, profile, expected, revision=revision)
     path = atlas_path(root, 'helia', 16, profile)
     atlas = read_json(path)
     same(atlas['pivot'], {'x': .5, 'y': .94}, profile + ' pivot')
@@ -39,7 +39,8 @@ def verify_motion(root, profile, expected):
     ground = round(.94 * cell)
     with Image.open(path.with_name(atlas['meta']['image'])) as source:
         images = unpack(atlas, source.convert('RGBA'))
-    same(native_hash(atlas, images), expected['native169Sha256'], profile + ' lateral 16.9 pixels')
+    if revision == REVISION:
+        same(native_hash(atlas, images), expected['native169Sha256'], profile + ' lateral 16.9 pixels')
     bounds = {}
     for key, frame in images.items():
         x, y, right, bottom = bounds[key] = silhouette(frame, key)
@@ -65,7 +66,7 @@ def verify_motion(root, profile, expected):
             for i, key in enumerate(names):
                 if i % 16 == 0:
                     same(bounds[key][3], ground, key + ' contact')
-                if direction not in SIDES:
+                if revision != REVISION or direction not in SIDES:
                     if abs(bounds[key][1] - bounds[names[i - 1]][1]) > 3:
                         raise ValueError(key + ' vertical discontinuity')
                     lifted = gait != 'walk' and 10 <= i % 16 <= 14 and round(cell / 96) > 0
@@ -95,7 +96,7 @@ def verify_motion(root, profile, expected):
 def reference():
     record = read_json(SEAL)
     same(read_json(POLICY)['worldLocomotion']['runnerReference'], '16.9', 'motion benchmark')
-    same(read_json(POLICY)['practiceGoldenReference'], dict(character='helia', revision=REVISION,
+    same(read_json(POLICY)['archived1617Reference'], dict(character='helia', revision=REVISION,
          contract=read_json(CONTRACT)['id'], seal=SEAL.relative_to(ROOT).as_posix()), 'Practice policy')
     same(record['character'], 'helia', 'Practice character')
     same(record['revision'], REVISION, 'Practice revision')
@@ -111,16 +112,19 @@ def reference():
 
 
 def verify_site(site):
-    record = reference()
+    verify_export(site, reference(), REVISION, verify_motion)
+
+
+def verify_export(site, record, revision, verify):
     pack = site / 'assets/characters/helia'
     check_files(pack, record['practice'])
     manifest = read_json(pack / MANIFEST)
-    same(manifest['art_revision'], REVISION, 'Practice manifest')
+    same(manifest['art_revision'], revision, 'Practice manifest')
     same(manifest['runnerArtRevision'], '16.9', 'Runner version')
-    same(read_json(site / 'release-version.json')['characterRevisions']['helia'], REVISION, 'Practice loader')
+    same(read_json(site / 'release-version.json')['characterRevisions']['helia'], revision, 'Practice loader')
     for profile in PROFILES:
         if profile != 'desktop':
-            verify_motion(pack, profile, record['profiles'][profile])
+            verify(pack, profile, record['profiles'][profile])
     for library, files in read_json(GOLDEN.with_name('helia-v167.json'))['combat'].items():
         check_files(site / 'assets/combat' / library / 'helia', files)
 

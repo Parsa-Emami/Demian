@@ -224,7 +224,7 @@ try {
         args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'],
     });
     report.browser = browser.version();
-    if (['16.16', '16.17'].includes(characterRevisions.helia)) {
+    if (['16.16', '16.17', '16.18'].includes(characterRevisions.helia)) {
         report.moonstep = [await checkMoonstep(browser, url, false), await checkMoonstep(browser, url, true)];
     }
 
