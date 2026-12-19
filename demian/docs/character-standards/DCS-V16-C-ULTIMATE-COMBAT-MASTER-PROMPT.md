@@ -1,6 +1,6 @@
 # DCS-V16-C — Ultimate Combat Character Standard
 
-> **Current Practice reference** — Apply §§63.23–63.24 of the [character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md). Use [Helia 16.9 Dino Run](cqa-01/helia-v169.md) for locomotion and [16.17](cqa-01/helia-v1617.md) for integrated Arena actions. Keep 16.6-final-rc1 as the technical baseline. This selection supersedes earlier motion comparisons in every combat prompt.
+> **Current Practice reference** — Apply §§63.23–63.24 of the [character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md). Use [Helia 16.9 Dino Run](cqa-01/helia-v169.md) for locomotion and [16.18](cqa-01/helia-v1618.md) for eight-direction movement and integrated Arena actions. Keep 16.6-final-rc1 as the technical baseline. This selection supersedes earlier motion comparisons in every combat prompt.
 
 This extension applies [DCS-V16 Ultimate](DCS-V16-ULTIMATE-MASTER-PROMPT.md) to independently authored combat packs. Use the existing identity, ART, ANI, BODY, GEN, TEX, FGT, QA, OPS, FACE, FA and MIG requirements as the release baseline. A combat pack is bound to the exact approved locomotion identity and asset hashes for its character. The active roster and noncombat packs remain governed by their existing registries and approvals.
 
@@ -98,7 +98,7 @@ Use `clockwork-practice-helia-v1` for these replays. Preserve v1 and v2 behavior
 
 ### Required movement comparison for each new fighter or redesign
 
-Use the original [16.9 Runner seal](cqa-01/helia-v169.json) and the [16.17 world and Arena seal](cqa-01/helia-v1617.json). Compare both facings at the same ground line and actual game scale. Record the fighter's own proportions, limb limits, leading hand, pivot, stance and attachment sockets. Reuse the reference timing and contact logic while preserving each fighter's visual identity.
+Use the original [16.9 Runner seal](cqa-01/helia-v169.json) and the [16.18 world and Arena seal](cqa-01/helia-v1618.json). Compare both facings at the same ground line and actual game scale. Record the fighter's own proportions, limb limits, leading hand, pivot, stance and attachment sockets. Reuse the reference timing and contact logic while preserving each fighter's visual identity.
 
 1. Drive travel phase from displacement. Keep facing independent of travel during a retreat. For a grounded human, author 32 distinct poses per gait and view. Test both contacts at 0 and 16 and interrupt from every displayed frame. Compare the impulse, opposite-arm swing, foot clearance and return to support with Helia. Use the same lateral frames for side-view locomotion. Preserve the dedicated guard, recoil, jab, cross, power, aerial, vertical and backward actions.
 2. During a strike, the first active simulation tick selects pose 4. The windup, active duration, recovery, cancellation and hitboxes come from the move rules. Replay the same input at multiple display rates and quality tiers. Check that dodge, hitstop, knockback and the next attack stay on their original ticks. Keep the eight phase-specific slide exits in the separate Runner.

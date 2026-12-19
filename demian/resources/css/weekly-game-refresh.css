@@ -1,73 +1,162 @@
+.manager-shell[data-manager-shell][data-sidebar-state="expanded"] .manager-sidebar {
+    --cast-gold: #ffce84;
+    --cast-line: #f3c38042;
+    --cast-paper: #fff1d9;
+    --cast-padding: clamp(12px, 3.5vw, 24px);
+    border: 1px solid var(--cast-line);
+    background: radial-gradient(ellipse at 10% 12%, #52362766, transparent 65%), #191715;
+    color: var(--cast-paper);
+    box-shadow: 0 0 82px #070403b0;
+}
+
+.manager-shell[data-sidebar-state="expanded"] .manager-sidebar__scroll {
+    height: 100%;
+    max-height: 100%;
+    padding: 0 var(--cast-padding) max(16px, env(safe-area-inset-bottom));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: auto;
+    scrollbar-color: #916d45 transparent;
+    scroll-padding-top: 76px;
+}
+
+.manager-shell .character-selection__header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-local-sticky);
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 0 12px;
+    background: linear-gradient(#1b1815 70%, #1b181500);
+}
+
 .manager-shell .character-selection__title {
-    margin: 0 0 .65rem;
-    color: #f7eedb;
-    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--cast-paper);
+    font-size: clamp(1.05rem, 3vw, 1.35rem);
     font-weight: 850;
+}
+
+.manager-shell [data-roster-count] {
+    padding: 1px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--cast-line);
+    background: #e3ae5a12;
+    color: var(--cast-gold);
+    font-size: .83rem;
+}
+
+.manager-shell .character-sheet-close {
+    margin: 0;
+    border: 1px solid var(--cast-line);
+    border-radius: 50%;
+    background: #30261f;
+    color: var(--cast-paper);
+}
+
+.manager-shell .arcade-panel.character-selection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
 }
 
 .manager-shell .character-selection__hero:not([hidden]) {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(88px, 44%);
+    grid-template-columns: 44% 56%;
     align-items: center;
-    min-height: 132px;
     margin: 0;
     overflow: hidden;
-    border: 1px solid #6b7659;
-    border-radius: 17px;
-    background:
-        radial-gradient(ellipse at 24% 43%, #b4a07c 0%, #68775a 30%, transparent 64%),
-        linear-gradient(120deg, #263d31, #182820 74%);
+    border: 1px solid #e6ad626e;
+    border-radius: 20px;
+    background: radial-gradient(ellipse at 26% 76%, #f6b96792, transparent 48%),
+        linear-gradient(115deg, #96633b, #59341f 49%, #2c201a);
+}
+
+.character-selection__hero::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid #ffe6b336;
+    border-radius: 15px;
+    background: repeating-conic-gradient(from 6deg at 27% 68%, #ffce8412 0deg 8deg, transparent 8deg 18deg);
+    mask-image: linear-gradient(90deg, black, transparent 94%);
 }
 
 .manager-shell .character-selection__caption {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-local-raised);
     display: grid;
-    gap: .18rem;
+    gap: .3rem;
     min-width: 0;
-    padding: .8rem 1rem .8rem 0;
+    padding-inline-start: clamp(14px, 5vw, 26px);
     overflow-wrap: anywhere;
+}
+
+.character-selection__caption small {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--cast-gold);
+    font-size: .74rem;
+    font-weight: 700;
 }
 
 .manager-shell .character-selection__caption strong {
     color: #fff3da;
-    font-size: clamp(1.25rem, 5.6vw, 1.8rem);
-    line-height: 1.2;
+    font-size: clamp(1.5rem, 6vw, 2.45rem);
+    line-height: 1.23;
 }
 
 .manager-shell .character-selection__caption span {
     justify-self: start;
-    color: #e4d7b6;
-    font: 700 .68rem/1.35 system-ui, sans-serif;
-    letter-spacing: .12em;
+    color: #f6d5aa;
+    font: 750 .67rem/1.35 system-ui, sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
 }
 
 .manager-shell .character-selection__stage {
-    display: grid;
-    place-items: center;
-    height: clamp(130px, 22dvh, 185px);
-    padding: 8px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    height: clamp(136px, 22dvh, 194px);
+    min-width: 0;
 }
 
 .manager-shell .character-selection__stage img {
     width: 100%;
-    height: 100%;
-    min-height: 0;
+    height: 112%;
+    max-width: none;
     object-fit: contain;
     object-position: center bottom;
-    filter: drop-shadow(0 8px 8px #11180f99);
+    filter: drop-shadow(0 6px 6px #29120f80);
 }
+
+.manager-shell [data-selected-slug="helia"] .character-selection__stage img { height: 98%; }
 
 .manager-shell [data-character-list].character-portrait-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-flow: row;
     grid-template-rows: none;
-    margin-inline: 0;
+    margin: 0;
     direction: rtl;
-    gap: 6px;
+    gap: clamp(6px, 1.8vw, 10px);
     padding: 3px;
     overflow-x: hidden;
     scroll-snap-type: none;
@@ -75,49 +164,66 @@
 }
 
 .manager-shell .character-portrait-grid .character-card--portrait {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     min-height: 0;
     content-visibility: visible;
-    contain-intrinsic-size: auto 86px;
     max-width: none;
     width: 100%;
     padding: 0;
-    border-radius: 14px;
-    background: #213429;
+    border: 1px solid #ffdcaf2e;
+    border-radius: 13px;
+    background: #2c2723;
+    box-shadow: inset 0 1px #fff3d60d;
+    overflow: hidden;
 }
 
 .manager-shell .character-portrait-grid .character-card--portrait.is-active {
-    background: #354c32;
-    border-color: #dbe9ac;
-    box-shadow: inset 0 0 0 1px #dbe9ac;
+    background: var(--cast-gold);
+    border-color: var(--cast-gold);
+    box-shadow: 0 0 0 2px #f4ba664d;
 }
 
 .manager-shell .character-card--portrait [data-select-character] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: 3px;
+    gap: 5px;
     align-content: center;
     min-width: 0;
     min-height: 68px;
     width: 100%;
-    padding: 5px 3px;
-    color: #fff0d5;
-    font-size: clamp(.67rem, 2.75vw, .92rem);
+    padding: 3px 3px 6px;
+    color: var(--cast-paper);
+    font-size: clamp(.72rem, 2.85vw, .86rem);
     line-height: 1.25;
+    cursor: pointer;
+}
+
+.manager-shell .character-card--portrait [aria-pressed="true"] { color: #26160a; font-weight: 850; }
+.manager-shell .character-card--portrait [aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cast-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8 3 3 5-6' fill='none' stroke='%2326160a' stroke-width='2'/%3E%3C/svg%3E") center/95% no-repeat;
 }
 
 .manager-shell .character-portrait-grid .character-card--portrait .character-card__preview {
-    width: min(100%, 66px);
+    width: 100%;
     min-width: 0;
     height: auto;
     aspect-ratio: 1;
-    border-radius: 12px 12px 10px 10px;
-    border: 1px solid #879777;
-    background: radial-gradient(ellipse at 46% 28%, #c4c6a0, #718773 90%);
+    border-radius: 10px;
+    border: none;
+    background: radial-gradient(ellipse at 50% 84%, #cd9c72, #674535);
     overflow: hidden;
+    box-shadow: none;
 }
 
 .manager-shell .character-card--portrait .character-card__preview-canvas {
@@ -132,6 +238,61 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.manager-shell .character-card--portrait:focus-within { outline: 2px solid #fff4d8; outline-offset: 1px; }
+@media (hover: hover) {
+    .manager-shell .character-portrait-grid .character-card--portrait:hover {
+        transform: none;
+        border-color: var(--cast-gold);
+    }
+}
+
+@media (min-width: 720px) {
+    .manager-shell[data-manager-shell][data-shell-screen="cafe-menu"][data-sidebar-state="expanded"] .manager-sidebar {
+        inset: 50% auto auto 50%;
+        width: min(94vw, 864px);
+        height: min(90dvh, 720px);
+        border-radius: 26px;
+        transform: translate(-50%, -50%);
+    }
+
+    .manager-shell[data-shell-screen="cafe-menu"][data-sidebar-state="expanded"] .manager-sidebar-backdrop {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+        background: #0e0b09bf;
+    }
+
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: start;
+        gap: 22px;
+    }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:not([hidden]) {
+        position: sticky;
+        top: 72px;
+        grid-area: 1 / 2;
+        grid-template: minmax(0, 1fr) auto / 100%;
+        height: min(90dvh - 100px, 620px);
+        background: radial-gradient(ellipse at 50% 35%, #f2bf75, #764424 48%, #2c1b15 85%);
+    }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero::before {
+        background: repeating-conic-gradient(from 6deg at 50% 35%, #ffdc9b19 0deg 8deg, transparent 8deg 18deg);
+        mask-image: linear-gradient(black, transparent 95%);
+    }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__stage { grid-area: 1 / 1; height: 100%; }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__stage img { height: 100%; }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption {
+        justify-items: center;
+        padding: 2dvh 12px 4dvh;
+        width: 100%;
+        text-align: center;
+    }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption span { justify-self: center; }
+    .manager-shell[data-shell-screen="cafe-menu"] [data-selected-slug="helia"] img {
+        mask-image: linear-gradient(black 88%, transparent);
+    }
 }
 
 .manager-shell:not([data-hud-contrast="high"]) .shift-hud .game-readout__rail { --readout-game-panel: #152438db; }

@@ -249,12 +249,15 @@
                 </div>
 
                 <div class="sidebar-expanded-content">
-                    <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن انتخاب کاراکتر">×</button>
-                    <section class="arcade-panel mt-4 rounded-[28px] p-4">
-                        <h2 class="character-selection__title">انتخاب کاراکتر</h2>
+                    <header class="character-selection__header">
+                        <h2 class="character-selection__title">انتخاب کاراکتر <span data-roster-count></span></h2>
+                        <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن انتخاب کاراکتر">×</button>
+                    </header>
+                    <section class="arcade-panel character-selection">
                         <p data-character-selection-live class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
                         <figure class="character-selection__hero" data-selection-hero hidden>
                             <figcaption class="character-selection__caption">
+                                <small>بازیکن شما</small>
                                 <strong data-selection-name></strong>
                                 <span data-selection-latin dir="ltr"></span>
                             </figcaption>
@@ -460,9 +463,13 @@
                         </div>
                         <div class="lobby__hero">
                             <img data-environment-art class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
+                            <div class="lobby__player" aria-hidden="true">
+                                <img data-lobby-figure alt="" width="256" height="256" decoding="async" hidden>
+                            </div>
                             <div class="lobby__intro">
+                                <div class="lobby__edition" dir="ltr" aria-hidden="true"><i></i>DEMIAN ARCADE<i></i></div>
                                 <h1>شبِ بازی <span>در دمیان</span></h1>
-                                <p>از گشت‌وگذار در کافه تا رقابت برای رکورد هفتگی.</p>
+                                <p>توی کافه بگرد یا رکورد هفته رو بزن.</p>
                                 <div class="cafe-menu__actions lobby__actions">
                                     <button type="button" data-shell-action="play" data-screen-autofocus class="lobby-button lobby-button--primary">
                                         انتخاب بازی
@@ -480,7 +487,7 @@
                             <ul data-showcase-list></ul>
                         </section>
                         <div class="lobby__shortcuts">
-                            <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button">
+                            <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button" aria-controls="character-manager-sidebar">
                                 <span class="lobby-tile__portraits" aria-hidden="true">
                                     <span><img data-lobby-support-avatar src="assets/characters/negar/negar-selection-v16.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                     <span><img data-lobby-active-avatar src="assets/characters/darya/darya-preview-v15.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>

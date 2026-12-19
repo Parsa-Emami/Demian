@@ -1,0 +1,184 @@
+{
+  "status": "passed",
+  "physicalDeviceVerified": false,
+  "profiles": [
+    {
+      "width": 320,
+      "height": 480,
+      "mobile": true,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 464,
+        "scrollHeight": 691,
+        "horizontalOverflow": false,
+        "featuredWidth": 292,
+        "regularWidth": 143
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 828,
+        "scrollHeight": 828,
+        "horizontalOverflow": false,
+        "featuredWidth": 358.625,
+        "regularWidth": 175.8125
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 374,
+        "scrollHeight": 615,
+        "horizontalOverflow": false,
+        "featuredWidth": 785.375,
+        "regularWidth": 257.125
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "mobile": false,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 752,
+        "scrollHeight": 752,
+        "horizontalOverflow": false,
+        "featuredWidth": 368.65625,
+        "regularWidth": 177.328125
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    }
+  ],
+  "errors": [],
+  "scope": "Game lobby and selection actionability, responsive geometry and explicit PWA update."
+}

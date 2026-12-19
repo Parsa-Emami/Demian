@@ -13,12 +13,12 @@
       "_rolldown-runtime-B0lUwjiP.js"
     ]
   },
-  "_CafeGameRenderer2D-CjaW78g5.js": {
-    "file": "assets/CafeGameRenderer2D-CjaW78g5.js",
+  "_CafeGameRenderer2D-VcMrfcW3.js": {
+    "file": "assets/CafeGameRenderer2D-VcMrfcW3.js",
     "name": "CafeGameRenderer2D",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_PixelRenderQueue-exslq8yB.js"
+      "_PixelRenderQueue-BvoxoYxe.js"
     ]
   },
   "_CafeWalkthroughPalette-ChXFuEJh.js": {
@@ -28,40 +28,40 @@
       "_rolldown-runtime-B0lUwjiP.js"
     ]
   },
-  "_HeliaRabbit-D-8qHvkb.js": {
-    "file": "assets/HeliaRabbit-D-8qHvkb.js",
+  "_HeliaRabbit-DAG_wS10.js": {
+    "file": "assets/HeliaRabbit-DAG_wS10.js",
     "name": "HeliaRabbit",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js"
+      "_app-bxAVT5MI.js"
     ]
   },
-  "_PixelRenderQueue-exslq8yB.js": {
-    "file": "assets/PixelRenderQueue-exslq8yB.js",
+  "_PixelRenderQueue-BvoxoYxe.js": {
+    "file": "assets/PixelRenderQueue-BvoxoYxe.js",
     "name": "PixelRenderQueue",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
+      "_app-bxAVT5MI.js",
       "_CafeWalkthroughPalette-ChXFuEJh.js"
     ]
   },
-  "_RankedGameplayChallenge-CJlZ4tnP.js": {
-    "file": "assets/RankedGameplayChallenge-CJlZ4tnP.js",
+  "_RankedGameplayChallenge-C49U96Nm.js": {
+    "file": "assets/RankedGameplayChallenge-C49U96Nm.js",
     "name": "RankedGameplayChallenge",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_PixelRenderQueue-exslq8yB.js"
+      "_app-bxAVT5MI.js",
+      "_PixelRenderQueue-BvoxoYxe.js"
     ]
   },
-  "_TouchInteractionLabel-B5ZDM8ZV.js": {
-    "file": "assets/TouchInteractionLabel-B5ZDM8ZV.js",
+  "_TouchInteractionLabel-WsClxKHP.js": {
+    "file": "assets/TouchInteractionLabel-WsClxKHP.js",
     "name": "TouchInteractionLabel",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_HeliaRabbit-D-8qHvkb.js",
-      "_PixelRenderQueue-exslq8yB.js"
+      "_app-bxAVT5MI.js",
+      "_HeliaRabbit-DAG_wS10.js",
+      "_PixelRenderQueue-BvoxoYxe.js"
     ]
   },
   "_UiFrameBudget-D1uNyN0N.js": {
@@ -71,12 +71,12 @@
       "_rolldown-runtime-B0lUwjiP.js"
     ]
   },
-  "_app-BanHU3CQ.css": {
-    "file": "assets/app-BanHU3CQ.css",
-    "src": "_app-BanHU3CQ.css"
+  "_app-CEfFegcJ.css": {
+    "file": "assets/app-CEfFegcJ.css",
+    "src": "_app-CEfFegcJ.css"
   },
-  "_app-C7aDEn0n.js": {
-    "file": "assets/app-C7aDEn0n.js",
+  "_app-bxAVT5MI.js": {
+    "file": "assets/app-bxAVT5MI.js",
     "name": "app",
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js"
@@ -94,9 +94,10 @@
       "resources/js/game/performance/PwaUpdateController.js"
     ],
     "css": [
-      "assets/app-BanHU3CQ.css"
+      "assets/app-CEfFegcJ.css"
     ],
     "assets": [
+      "assets/helia-Cclt_j4i.webp",
       "assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2",
       "assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2",
       "assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2",
@@ -165,67 +166,67 @@
     "src": "resources/fonts/vazirmatn-latin-900-normal.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DcojY3BT.js",
+    "file": "assets/app-DMXxF1fC.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_app-C7aDEn0n.js"
+      "_app-bxAVT5MI.js"
     ]
   },
   "resources/js/game/games/after-hours/AfterHoursGame.js": {
-    "file": "assets/AfterHoursGame-Bjhf_wv5.js",
+    "file": "assets/AfterHoursGame-DH85lO2l.js",
     "name": "AfterHoursGame",
     "src": "resources/js/game/games/after-hours/AfterHoursGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_HeliaRabbit-D-8qHvkb.js",
+      "_app-bxAVT5MI.js",
+      "_HeliaRabbit-DAG_wS10.js",
       "_BaseGame-B3oZRaw3.js",
       "_CafeCueAudio-BCiGh_YR.js",
-      "_PixelRenderQueue-exslq8yB.js",
-      "_RankedGameplayChallenge-CJlZ4tnP.js",
-      "_CafeGameRenderer2D-CjaW78g5.js",
-      "_TouchInteractionLabel-B5ZDM8ZV.js"
+      "_PixelRenderQueue-BvoxoYxe.js",
+      "_RankedGameplayChallenge-C49U96Nm.js",
+      "_CafeGameRenderer2D-VcMrfcW3.js",
+      "_TouchInteractionLabel-WsClxKHP.js"
     ]
   },
   "resources/js/game/games/boss-arena/BossArenaGame.js": {
-    "file": "assets/BossArenaGame-C3pof9pK.js",
+    "file": "assets/BossArenaGame-DrPh1YkI.js",
     "name": "BossArenaGame",
     "src": "resources/js/game/games/boss-arena/BossArenaGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_HeliaRabbit-D-8qHvkb.js",
+      "_app-bxAVT5MI.js",
+      "_HeliaRabbit-DAG_wS10.js",
       "_BaseGame-B3oZRaw3.js",
       "_UiFrameBudget-D1uNyN0N.js",
       "_seededRandom-D5XN2dCx.js"
     ]
   },
   "resources/js/game/games/cafe-critters/CafeCrittersGame.js": {
-    "file": "assets/CafeCrittersGame-C6MeDa_u.js",
+    "file": "assets/CafeCrittersGame-DdamMa_q.js",
     "name": "CafeCrittersGame",
     "src": "resources/js/game/games/cafe-critters/CafeCrittersGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
+      "_app-bxAVT5MI.js",
       "_BaseGame-B3oZRaw3.js",
       "_CafeCueAudio-BCiGh_YR.js",
-      "_PixelRenderQueue-exslq8yB.js",
-      "_CafeGameRenderer2D-CjaW78g5.js"
+      "_PixelRenderQueue-BvoxoYxe.js",
+      "_CafeGameRenderer2D-VcMrfcW3.js"
     ]
   },
   "resources/js/game/games/cafe-drift/CafeDriftGame.js": {
-    "file": "assets/CafeDriftGame-DPo-0IVd.js",
+    "file": "assets/CafeDriftGame-myGEURFK.js",
     "name": "CafeDriftGame",
     "src": "resources/js/game/games/cafe-drift/CafeDriftGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
+      "_app-bxAVT5MI.js",
       "_BaseGame-B3oZRaw3.js",
       "_CafeCueAudio-BCiGh_YR.js",
       "_CafeWalkthroughPalette-ChXFuEJh.js"
@@ -235,63 +236,63 @@
     ]
   },
   "resources/js/game/games/cafe-rush/CafeRushGame.js": {
-    "file": "assets/CafeRushGame-xRbZSdtR.js",
+    "file": "assets/CafeRushGame-DUey04we.js",
     "name": "CafeRushGame",
     "src": "resources/js/game/games/cafe-rush/CafeRushGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_HeliaRabbit-D-8qHvkb.js",
+      "_app-bxAVT5MI.js",
+      "_HeliaRabbit-DAG_wS10.js",
       "_BaseGame-B3oZRaw3.js",
       "_CafeCueAudio-BCiGh_YR.js",
-      "_PixelRenderQueue-exslq8yB.js",
-      "_RankedGameplayChallenge-CJlZ4tnP.js",
+      "_PixelRenderQueue-BvoxoYxe.js",
+      "_RankedGameplayChallenge-C49U96Nm.js",
       "_CafeWalkthroughPalette-ChXFuEJh.js",
-      "_CafeGameRenderer2D-CjaW78g5.js",
-      "_TouchInteractionLabel-B5ZDM8ZV.js"
+      "_CafeGameRenderer2D-VcMrfcW3.js",
+      "_TouchInteractionLabel-WsClxKHP.js"
     ]
   },
   "resources/js/game/games/coffee-crash/CoffeeCrashGame.js": {
-    "file": "assets/CoffeeCrashGame-C49X8aUn.js",
+    "file": "assets/CoffeeCrashGame-DClA1ufD.js",
     "name": "CoffeeCrashGame",
     "src": "resources/js/game/games/coffee-crash/CoffeeCrashGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
+      "_app-bxAVT5MI.js",
       "_BaseGame-B3oZRaw3.js",
       "_CafeCueAudio-BCiGh_YR.js",
-      "_PixelRenderQueue-exslq8yB.js",
-      "_CafeGameRenderer2D-CjaW78g5.js"
+      "_PixelRenderQueue-BvoxoYxe.js",
+      "_CafeGameRenderer2D-VcMrfcW3.js"
     ]
   },
   "resources/js/game/games/dino-run/DinoRunGame.js": {
-    "file": "assets/DinoRunGame-BqTu2tlg.js",
+    "file": "assets/DinoRunGame-C8ChEF73.js",
     "name": "DinoRunGame",
     "src": "resources/js/game/games/dino-run/DinoRunGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_HeliaRabbit-D-8qHvkb.js",
+      "_app-bxAVT5MI.js",
+      "_HeliaRabbit-DAG_wS10.js",
       "_BaseGame-B3oZRaw3.js",
       "_CafeWalkthroughPalette-ChXFuEJh.js",
       "_seededRandom-D5XN2dCx.js"
     ]
   },
   "resources/js/game/games/open-world/OpenWorldGame.js": {
-    "file": "assets/OpenWorldGame-DBVc374V.js",
+    "file": "assets/OpenWorldGame-CUZqTQpp.js",
     "name": "OpenWorldGame",
     "src": "resources/js/game/games/open-world/OpenWorldGame.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js",
-      "_app-C7aDEn0n.js",
-      "_HeliaRabbit-D-8qHvkb.js",
+      "_app-bxAVT5MI.js",
+      "_HeliaRabbit-DAG_wS10.js",
       "_BaseGame-B3oZRaw3.js",
-      "_PixelRenderQueue-exslq8yB.js",
-      "_TouchInteractionLabel-B5ZDM8ZV.js",
+      "_PixelRenderQueue-BvoxoYxe.js",
+      "_TouchInteractionLabel-WsClxKHP.js",
       "_UiFrameBudget-D1uNyN0N.js"
     ]
   },
@@ -312,5 +313,9 @@
     "imports": [
       "_rolldown-runtime-B0lUwjiP.js"
     ]
+  },
+  "sources/helia-v1615/helia.webp": {
+    "file": "assets/helia-Cclt_j4i.webp",
+    "src": "sources/helia-v1615/helia.webp"
   }
 }

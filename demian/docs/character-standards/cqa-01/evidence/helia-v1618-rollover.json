@@ -1,0 +1,62 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "updates": [
+    {
+      "stage": "baseline",
+      "release": "52454bd3270db3ce",
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "world": {
+        "artRevision": "16.17",
+        "imageRevision": "9c5298d000b47779f917e615e23bfff624a36950d87bc9d2f040844cbddd7e6f",
+        "variant": "lite",
+        "slug": "helia",
+        "spriteRevision": "9c5298d000b47779f917e615e23bfff624a36950d87bc9d2f040844cbddd7e6f",
+        "file": "assets/characters/helia/helia-atlas-v16-lite.json"
+      }
+    },
+    {
+      "stage": "upgrade",
+      "release": "f12d887a4ab49bf9",
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "world": {
+        "artRevision": "16.18",
+        "imageRevision": "1551ba91de299de3cb4e6b7c61573e672013684f6d352ed1b70506bb43759047",
+        "variant": "lite",
+        "slug": "helia",
+        "spriteRevision": "1551ba91de299de3cb4e6b7c61573e672013684f6d352ed1b70506bb43759047",
+        "file": "assets/characters/helia/helia-atlas-v16-lite.json"
+      }
+    },
+    {
+      "stage": "rollback",
+      "release": "52454bd3270db3ce",
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "world": {
+        "artRevision": "16.17",
+        "imageRevision": "9c5298d000b47779f917e615e23bfff624a36950d87bc9d2f040844cbddd7e6f",
+        "variant": "lite",
+        "slug": "helia",
+        "spriteRevision": "9c5298d000b47779f917e615e23bfff624a36950d87bc9d2f040844cbddd7e6f",
+        "file": "assets/characters/helia/helia-atlas-v16-lite.json"
+      }
+    }
+  ],
+  "ultimate": {
+    "direction": "e",
+    "facing": 1,
+    "artRevision": "16.9",
+    "jumpCount": 2,
+    "input": "touch emulation"
+  },
+  "status": "passed"
+}

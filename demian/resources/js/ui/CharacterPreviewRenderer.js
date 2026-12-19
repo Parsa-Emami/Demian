@@ -1,3 +1,4 @@
+import { heliaSelectionPortrait } from './HeliaSelectionPortrait.js';
 import { drawCharacterFrame } from '../game/characters/CharacterFrame.js';
 import { resolvePortraitFrame } from './CharacterPortraitStandard.js';
 
@@ -89,16 +90,17 @@ export default class CharacterPreviewRenderer {
         try {
             if (character.preview_url) {
                 try {
-                    const image = await this.loadImage(resolveUrl(character.preview_url));
+                    const face = character.portrait && character.slug === 'helia' ? await heliaSelectionPortrait() : null;
+                    const image = await this.loadImage(face || resolveUrl(character.preview_url));
                     if (canvas.dataset.previewRenderId !== renderId) return;
                     const width = Number(image.naturalWidth || image.width);
                     const height = Number(image.naturalHeight || image.height);
                     if (!(width > 0 && height > 0)) throw new Error('Character poster has no decoded dimensions.');
                     this.prepareCanvas(canvas);
-                    const crop = character.portrait && !character.portraitFramed && resolvePortraitFrame(character.slug, width, height);
+                    const crop = character.portrait && !face && !character.portraitFramed && resolvePortraitFrame(character.slug, width, height);
                     const frame = crop || { x: 0, y: 0, w: width, h: height };
-                    if (character.portrait) canvas.dataset.portraitStandard = crop || character.portraitFramed ? 'v2' : 'uncalibrated';
-                    this.drawFrame(canvas, image, frame);
+                    if (character.portrait) canvas.dataset.portraitStandard = face || crop || character.portraitFramed ? 'v2' : 'uncalibrated';
+                    this.drawFrame(canvas, image, frame, Boolean(face));
                     canvas.dataset.previewState = 'ready';
                     return;
                 } catch (error) {
@@ -158,11 +160,12 @@ export default class CharacterPreviewRenderer {
         context?.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    drawFrame(canvas, image, frame) {
+    drawFrame(canvas, image, frame, smooth = false) {
         const context = canvas.getContext('2d');
         if (!context) return;
 
-        context.imageSmoothingEnabled = false;
+        context.imageSmoothingEnabled = smooth;
+        if (smooth) context.imageSmoothingQuality = 'high';
         context.clearRect(0, 0, canvas.width, canvas.height);
 
         // Preserve the square cell contract and leave a tiny optical inset so
