@@ -1,0 +1,1 @@
+import{t as e}from"./app-BSi1ILOD.js";e();
