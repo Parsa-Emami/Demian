@@ -2,7 +2,7 @@
 
 ## Scope and truthful implementation status
 
-The roadmap requires independently verifiable scores for **five games beyond Dino Run**. Café Critters and Coffee Crash are already backend-replayed. After Hours and Café Rush now include **new versioned original-game 60Hz input replayers** (shadow AI, power and original cards; full tray/ticket/spill physics respectively) with authenticated, fail-closed API integration. Open World uses an explicit finite three-checkpoint time trial, `open-world-route-v2`, not unrestricted exploration. **All new ranked modes remain disabled by default. None of these three games is eligible for financial coupon awards.** Full physical staging/anti-bot/operator acceptance is separate from implementation.
+Café Critters and Coffee Crash have independent replay verification. After Hours and Café Rush include gated 60 Hz replayers for their original gameplay. Open World keeps local discoveries and free travel. Physical staging and operator approval remain separate.
 
 | Game | Status | Evidence / limitation |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The roadmap requires independently verifiable scores for **five games beyond Din
 | Coffee Crash | Implemented, gated OFF by default | Server-issued seed, actual 7x8 board, xorshift32, swaps, cascades, specials, undo, score and level-1 terminal proof; PHP scorer compared with real JS model across multiple seeds |
 | After Hours | **Original 60Hz PHP shadow/gameplay verifier implemented, OFF by default** | Source JS vs independent PHP AI/navigation/physics parity; verified authentic escape, signed version `after-hours-frames-v1` and authenticated ledger replay. Unranked until staging approval. |
 | Café Rush | **Original 60Hz PHP ticket/tray/score verifier implemented, OFF by default** | Original source JS vs PHP parity in three difficulties, versioned `cafe-rush-frames-v1`, authenticated score recording and duplicate protection. Live UI and financial UAT pending. |
-| Open World | **Finite time-trial v2, OFF by default; exploration remains unranked** | Three physically ordered save-point interactions, swept FBX movement and LOS, bounded ticks, locally saved progression / fast-travel isolated from ranked trial. |
+| Open World | Free exploration | Save points and travel are local. | No ranking or prizes |
 
 ## Server-authoritative contract
 
@@ -56,19 +56,18 @@ Never turn these on merely because a CI run is green. On first enable, both the 
 
 The original After Hours shadow/score engine and Café Rush 60Hz tray/ticket
 simulations now have independently versioned PHP verifiers and corresponding
-recorded frontend input transports. Open World has a finite v2 objective,
-default-disabled with no local save/teleport score sources. See
+recorded frontend input transports. See
 `STEP_09_ORIGINAL_GAME_PROGRESS.md` for exact tests, external UAT gates and
 anti-bot limitations.
 
 Do not enable live ranked flags or vouchers merely because CI is green.
 The standing verification boundary remains: authentic physical-device UAT,
 50-user host-specific concurrency/latency acceptance, operator fairness approval
-for Open World and independent bot/fraud review have not been certified by
-source-code tests. All three financial prize gates are hard-locked FALSE.
+and independent bot/fraud review have not been certified by
+source-code tests. Financial prize gates stay closed.
 
 ## Next phase after finishing Step 09
 
 **Phase 2 · Step 10 — General Anti-Cheat.** Once all five original-game replay verifiers are complete and their tests pass: add audited suspicious activity reports (`CheatReports` or existing equivalent), bounded per-account/IP velocity detection, anomaly scoring with documented false-positive policy, controlled quarantine and review/appeal workflows, replay evidence retention, abuse dashboards, rate limits and incident alerts. Never auto-revoke a verified score or real coupon on an unreviewed heuristic alone.
 
-**Step 09 exit criteria (still unmet):** headless deterministic original-game rules for After Hours and Café Rush with JS/PHP parity across difficulties; an explicitly product-approved finite original Open World competition; replay invalidation and concurrency tests; QA and authorized anti-bot acceptance; operator approval before enabling financial prizes. GitHub Pages publishing a frontend is NOT proof of live Laravel hosting, real MySQL production acceptance, or anti-bot fairness.
+**Step 09 exit criteria** include JS/PHP parity for After Hours and Café Rush, replay invalidation and concurrency testing, host validation and operator approval for prizes.

@@ -97,11 +97,11 @@ def wings(canvas, neck, forward, depth, pose, behind):
     for side in (-1, 1):
         if forward == 1 and side == 1:
             continue
-        width = .30 - .04 * forward
+        width = .30 - .04 * forward + .074 * fold * forward
         width *= 1 - forward * (.58 if side == 1 else .02)
-        anchor = neck[0] - forward * (5 + 9 * fold) + side * abs(depth) * 2, neck[1] + 8
-        angle = -side * (2 + beat - 4 * fold) + 10 * forward - fold * forward * 17
-        place(canvas, feathers(), (2, 121), anchor, angle, side * width, .266 - .088 * fold)
+        anchor = neck[0] - forward * (5 + 8 * fold) + side * abs(depth) * 2, neck[1] + 8 - 4 * fold
+        angle = -side * (2 + beat - 4 * fold) + 10 * forward + fold * forward * 32
+        place(canvas, feathers(), (2, 121), anchor, angle, side * width, .266 - .146 * fold)
 
 
 def sneaker(canvas, heel, forward, step, near):
@@ -244,3 +244,21 @@ def project(direction, pose, cell, airborne=False, gesture='', *, runner=False):
         frame.putalpha(alpha)
         frame.paste((0, 0, 0, 0), mask=alpha.point([255] + [0] * 255))
     return ImageOps.mirror(frame) if direction in MIRRORS else frame
+
+
+def lobby_preview():
+    x, y = 491, 263
+    layer = cut((x, y, 736, 670))
+    soles = [
+        [(561, 624), (605, 624), (607, 652), (605, 654), (590, 657), (576, 662), (568, 663),
+         (548, 663), (540, 660), (538, 656), (538, 650), (543, 644), (559, 637)],
+        [(631, 624), (674, 624), (675, 636), (682, 646), (683, 657), (681, 661), (673, 664),
+         (657, 664), (646, 663), (633, 654)],
+    ]
+    feet = cv2.fillPoly(np.zeros(layer.shape[:2], np.uint8), [np.int32(row) - [x, y] for row in soles], 255)
+    layer[645 - y:, :, 3] = feet[645 - y:]
+    _, labels, stats, _ = cv2.connectedComponentsWithStats((layer[:, :, 3] > 32).astype(np.uint8))
+    layer[labels != 1 + stats[1:, cv2.CC_STAT_AREA].argmax()] = 0
+    panel = Image.new('RGBA', (448, 448))
+    panel.paste(Image.fromarray(layer), (101, 14))
+    return panel.resize((224, 224), Image.Resampling.LANCZOS)

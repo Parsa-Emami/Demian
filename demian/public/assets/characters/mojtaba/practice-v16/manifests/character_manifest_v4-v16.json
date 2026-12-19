@@ -3,7 +3,7 @@
   "display_name": "MOJTABA / مجتبی",
   "production_status": "practice_candidate",
   "pack_version": 16,
-  "art_revision": "16.11",
+  "art_revision": "16.18",
   "animation_contract": "playable-human-animation-v1",
   "identity_contract": "mojtaba_identity_contract_v16.json",
   "activation": {

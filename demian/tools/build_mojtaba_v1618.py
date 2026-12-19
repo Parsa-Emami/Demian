@@ -10,7 +10,7 @@ from build_helia_v1618 import read_lift, world_poses
 from check_helia_reference import PRACTICE
 from enforce_character_generation import check_world_locomotion
 from helia_v1617_motion import AIR, GAITS, choreography, sequence
-from mojtaba_v1618_art import SHEET, SOURCE, project
+from mojtaba_v1618_art import SHEET, SOURCE, lobby_preview, project
 
 REVISION = '16.18'
 SLUG = 'mojtaba'
@@ -85,8 +85,7 @@ def build_profile(output, profile, contract, world):
 
 
 def write_masters(output, world):
-    preview = project('s', world['idle'][0], 300, gesture='pockets')
-    preview.crop((38, 64, 262, 288)).save(output / 'mojtaba-preview-v16.png')
+    lobby_preview().save(output / 'mojtaba-preview-v16.png')
     with Image.open(SHEET) as sheet:
         face = sheet.crop((125, 132, 419, 426)).convert('RGB')
     border = ImageDraw.Draw(face)

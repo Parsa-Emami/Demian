@@ -2,10 +2,10 @@
 
 ## Scope and objective
 
-Step 09 verifies **five additional** games beyond Dino Run. Café Critters and
+Café Critters and
 Coffee Crash already have independent verifiers. This change adds original
-After Hours and original Café Rush input-frame replays and strengthens the
-finite Open World time trial. Free exploration has no globally comparable score.
+After Hours and original Café Rush input-frame replays.
+Open World uses local exploration and has no comparable score.
 
 **Implementation is versioned, server-authoritative and feature-gated OFF by
 default.** The three games are **hard-excluded from coupon awards** in
@@ -19,7 +19,7 @@ production or cash-equivalent prize approval based on CI alone.
 | --- | --- | --- | --- |
 | After Hours | Canonical FBX circle collision and shadow pathfinding; server-created shadow patrol/hearing/visibility/investigate/chase/capture, grace, power/lit circuit, step noise, card collection, locker/relic, exit, timeout and result scoring. Original player axes simulated at a fixed 60Hz. | \`frames: [[tick,axisX,axisZ,run,interact,powerSelection], ...]\` | \`after-hours-frames-v1\` |
 | Café Rush | Full 60Hz game physics and velocity, original FBX geometry, genuine station reach/LOS, seeded ticket schedule, standard/easy/hard recipe patience, preparation, VIP priority, pickup, tray risk, puddles/spills, wrong table, combo, quota, 120s end and computed score. Non-winning shifts can have legitimate *partial* scores if they served at least one order. | \`frames: [[tick,axisX,axisZ,run,interact], ...]\` | \`cafe-rush-frames-v1\` |
-| Open World | Approved finite *candidate* competition: canonical entrance → counter save point → lounge save point → arcade save point. Server-issued seed and fixed order, bounded 240s proof, canonical swept FBX traversal, maximum speed, interaction distance and LOS; no arbitrary discovery/save number. Ranked UI disallows fast travel/map/quick-save, recording transient checkpoint proof instead of local saves. | \`actions: [{tick,kind,x,z,target}, ...]\` (route-specific) | \`open-world-route-v2\` |
+| Open World | Local exploration with saved discoveries, map access and fast travel |
 
 The client records only original normalized control inputs for After Hours and
 Café Rush, not claimed position, score, AI state, ticket state or tray status.
@@ -28,8 +28,7 @@ Server replays independent PHP game models and records an immutable evidence
 hash under a DB-transactional run.
 
 Historical \`*-route-v1\` results are not silently rewritten or merged into
-\`*-frames-v1\` leaderboards. \`open-world-route-v1\` is superseded by \`-v2\`
-and must be released at a season boundary.
+`*-frames-v1` leaderboards.
 
 ## Server boundaries
 
@@ -59,9 +58,9 @@ and must be released at a season boundary.
 | \`CafeRushFullFrameParityTest\` | Original JS shift score, delivery, VIP, recipe, expiry, combo, spill counts vs 60Hz PHP in easy/standard/hard and explicit spill stress |
 | \`OriginalGameplayRankedApiTest\` | Authenticated successful scores, owner checks, idempotent completions, modified replay 409, early time 422, disabled flags 503, no coupon prizes |
 | \`OriginalGameplayConcurrentCompletionTest\` | Actual competing independent PHP processes on MySQL/InnoDB, one DB replay, three period entries, same result; skipped on SQLite/pCNTL-unavailable runners |
-| \`RankedWorldIsolation.test.js\` | Ranked-world saves and fast travel don't create checkpoint proof or alter local progression |
+| `check_phase5_step24_open_world.mjs` | Map, free exploration and local save checks |
 | \`RankedGameplayChallenge.test.js\`, \`VerifiedGameplayFrameTransport.test.js\` | Version/seed/shape, input recording and durable HTTP transport; no user-submitted score |
-| Existing \`CafeRouteChallengeReplayTest\` | Open World route-v2 route/collision/score and cross-account/incomplete proofs |
+| `CafeRouteChallengeReplayTest` | Collision checks, ownership and incomplete evidence for the two legacy games |
 | Entire \`vendor/bin/phpunit\`, \`npm run test:js\` + frontend/browser build | Regression gates across SQLite/MySQL and browser |
 
 Test success means source-model software equivalence **for tested traces**,
@@ -73,11 +72,9 @@ and operator load tests must still be recorded before enabling live ranked mode.
 \`\`\`dotenv
 DEMIAN_AFTER_HOURS_GAMEPLAY_RANKED=false
 DEMIAN_CAFE_RUSH_GAMEPLAY_RANKED=false
-DEMIAN_OPEN_WORLD_ROUTE_RANKED=false
 DEMIAN_ARCADE_WEEKLY_SETTLEMENT_ENABLED=false
 DEMIAN_AFTER_HOURS_ROUTE_PRIZES=false
 DEMIAN_CAFE_RUSH_ROUTE_PRIZES=false
-DEMIAN_OPEN_WORLD_ROUTE_PRIZES=false
 \`\`\`
 
 The legacy After Hours/Café Rush route-ranked flags should remain false when
