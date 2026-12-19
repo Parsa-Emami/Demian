@@ -30,7 +30,6 @@ final class LeaderboardService
                 ? WeeklyContent::effectiveVersion($gameId, AfterHoursFrameReplayVerifier::VERSION, $at, config('demian-arcade.weekly_content_at')) : CafeRouteReplayVerifier::VERSIONS[$gameId],
             'cafe-rush' => config('demian-arcade.gameplay_ranked_enabled.cafe-rush')
                 ? WeeklyContent::effectiveVersion($gameId, CafeRushFrameReplayVerifier::VERSION, $at, config('demian-arcade.weekly_content_at')) : CafeRouteReplayVerifier::VERSIONS[$gameId],
-            'open-world' => WeeklyContent::effectiveVersion($gameId, CafeRouteReplayVerifier::VERSIONS[$gameId], $at, config('demian-arcade.weekly_content_at')),
             default => app(RunnerReplayVerifier::class)->versionAt($at),
         };
     }

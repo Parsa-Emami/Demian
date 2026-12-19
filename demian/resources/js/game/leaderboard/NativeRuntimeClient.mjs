@@ -130,7 +130,7 @@ export class NativeTurnRehearsalAdapter {
     }
     async start(game,gameplay=false){
         this.#guard();
-        if(this.#run||this.#proof||typeof gameplay!=='boolean'||!['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash','open-world'].includes(game))throw Error('Invalid rehearsal game.');
+        if(this.#run||this.#proof||typeof gameplay!=='boolean'||!['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash'].includes(game))throw Error('Invalid rehearsal game.');
         if(this.#start&&(this.#start.game!==game||this.#start.gameplay!==gameplay))throw Error('Conflicting start retry.');
         this.#start??={game,gameplay,request:crypto.randomUUID()};
         this.#busy=true;

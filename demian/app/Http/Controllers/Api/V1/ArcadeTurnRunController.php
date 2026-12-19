@@ -66,12 +66,11 @@ final class ArcadeTurnRunController extends Controller
     {
         $run = $service->start($request->attributes->get('arcade_player'),
             $request->validated());
-        $isWeeklyWorld = $run->rules_version === WeeklyContent::version('open-world');
         $contentWeek = WeeklyContent::index($run->started_at);
         $legacyRoute = (\App\Services\Arcade\CafeRouteReplayVerifier::VERSIONS[$run->game_id] ?? null) === $run->rules_version;
-        $challenge = $isWeeklyWorld || $legacyRoute
+        $challenge = $legacyRoute
             ? app(\App\Services\Arcade\CafeRouteReplayVerifier::class)
-                ->goals($run->game_id, (int) $run->seed, $isWeeklyWorld ? $contentWeek : null) : null;
+                ->goals($run->game_id, (int) $run->seed) : null;
         return response()->json([
             'run_id' => $run->id, 'game_id' => $run->game_id,
             'rules_version' => $run->rules_version,

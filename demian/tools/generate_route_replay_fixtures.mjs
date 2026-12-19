@@ -1,5 +1,4 @@
 import { createCafeGround } from '../resources/js/game/shared/cafe/CafeGround.js';
-import { CAFE_BOUNDS } from '../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 import { SHIFT_BOUNDS } from '../resources/js/game/games/after-hours/AfterHoursMap.js';
 import { RUSH_BOUNDS } from '../resources/js/game/games/cafe-rush/CafeRushMap.js';
 import { cafeRouteGoals } from '../resources/js/game/leaderboard/CafeRouteGoalCatalog.js';
@@ -9,7 +8,6 @@ import { cafeRouteGoals } from '../resources/js/game/leaderboard/CafeRouteGoalCa
 const GAMES = Object.freeze({
     'after-hours': { bounds: SHIFT_BOUNDS, origin: { x: -1.2, z: -6.5 } },
     'cafe-rush': { bounds: RUSH_BOUNDS, origin: { x: -.35, z: -25.3 } },
-    'open-world': { bounds: CAFE_BOUNDS, origin: { x: .36, z: -4.68 } },
 });
 const seed = Number(process.argv[3] ?? 7);
 const games = process.argv[2] ? [process.argv[2]] : Object.keys(GAMES);

@@ -12,14 +12,15 @@ const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url),
 const standard = readJson('../../resources/game/game-design-standard-v1.json');
 const briefing = readJson('../../resources/game/game-design-briefing-v1.json');
 
-test('Phase 1: each active game, engine module, scorer and design brief has exactly one matching ID', () => {
+test('Phase 1: each active game, engine module and design brief has exactly one matching ID', () => {
     const ids = GAME_CATALOG.map(game => game.id);
     assert.equal(ids.length, 7);
     for (const source of [GAME_EXPERIENCE_IDS, Object.keys(GAME_DEFINITIONS),
-        RECORD_GAMES, standard.games.map(game => game.id), briefing.games.map(game => game.id)]) {
+        standard.games.map(game => game.id), briefing.games.map(game => game.id)]) {
         assert.equal(source.length, ids.length);
         assert.deepEqual(new Set(source), new Set(ids));
     }
+    assert.deepEqual(new Set(RECORD_GAMES), new Set(ids.filter(id => id !== 'open-world')));
     assert.equal(briefing.schemaVersion, 1);
     assert.equal(briefing.standardId, standard.standardId);
     assert.equal(briefing.phase, 1);
@@ -44,12 +45,19 @@ test('Phase 1: all seven games have explicit goal, teachable steps, accessible c
 
 test('Phase 1: no client-level score, time or character selection can authorize a financial reward', () => {
     const metrics = {
-        'open-world': 'time', 'dino-run': 'score', 'after-hours': 'time',
+        'dino-run': 'score', 'after-hours': 'time',
         'cafe-rush': 'orders', 'cafe-critters': 'time',
         'coffee-crash': 'score', 'cafe-drift': 'score',
     };
     for (const { id } of GAME_CATALOG) {
         const game = gameExperience(id);
+        if (id === 'open-world') {
+            assert.equal(game.competitive, 'free-exploration-no-prizes');
+            assert.equal(game.modes.prizeStatus, 'disabled');
+            assert.deepEqual(game.score, { metric: null, direction: null, authority: null, clientClaimsAllowed: false });
+            assert.equal(deviceMetric(id, { score: 100, ticks: 600 }), null);
+            continue;
+        }
         assert.equal(game.score.metric, metrics[id], id);
         assert.equal(game.score.direction, metrics[id] === 'time' ? 'lower' : 'higher', id);
         assert.equal(game.score.authority, 'server-replay', id);

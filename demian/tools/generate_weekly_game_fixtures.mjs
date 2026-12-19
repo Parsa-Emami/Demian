@@ -1,4 +1,4 @@
-import { runnerWeek, coffeeScoreStage, coffeeStageSpec, critterPack, weeklyShiftCards, weeklyRushOrder, weeklyWorldRoute } from '../resources/js/game/content/WeeklyContent.js';
+import { runnerWeek, coffeeScoreStage, coffeeStageSpec, critterPack, weeklyShiftCards, weeklyRushOrder } from '../resources/js/game/content/WeeklyContent.js';
 import DinoRunModel, { RUNNER_CONFIG } from '../resources/js/game/games/dino-run/DinoRunModel.js';
 import RunnerReplay from '../resources/js/game/games/dino-run/RunnerReplay.js';
 import CoffeeCrashModel from '../resources/js/game/games/coffee-crash/CoffeeCrashModel.js';
@@ -40,7 +40,7 @@ const fixtures = weeks.map(week => {
     }
     return { week, seed, character, profiles: { runner: profile, coffee: coffeeStageSpec(week, 1),
         critters: critterPack(week), after: weeklyShiftCards(week),
-        rush: Array.from({ length: 6 }, (_, i) => weeklyRushOrder(week, i)), world: weeklyWorldRoute(week) },
+        rush: Array.from({ length: 6 }, (_, i) => weeklyRushOrder(week, i)) },
     replays: {
         runner: { ...proof.payload(), score: runner.score, passed: runner.passed },
         coffee, coffeeScore,

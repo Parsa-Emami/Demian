@@ -34,7 +34,6 @@ final class WeeklyGameContentTest extends TestCase
             $this->assertSame($profiles['critters'], WeeklyContent::critters($week));
             $this->assertSame($profiles['after'], WeeklyContent::shiftCards($week));
             $this->assertSame($profiles['rush'], array_map(fn (int $i) => WeeklyContent::rushOrder($week, $i), range(0, 5)));
-            $this->assertSame($profiles['world'], WeeklyContent::worldRoute($week));
             $r = $replays['runner'];
             $this->assertSame(['score' => $r['score'], 'ticks' => $r['ticks'], 'passed' => $r['passed']],
                 $runner->verify($seed, 420, $r['ticks'], $r['transitions'], $week, $character));

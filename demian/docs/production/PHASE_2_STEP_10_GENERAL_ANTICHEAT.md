@@ -126,7 +126,6 @@ decision and NOT a probability that a human cheated.
     DEMIAN_ARCADE_WEEKLY_SETTLEMENT_ENABLED=false
     DEMIAN_AFTER_HOURS_GAMEPLAY_RANKED=false
     DEMIAN_CAFE_RUSH_GAMEPLAY_RANKED=false
-    DEMIAN_OPEN_WORLD_ROUTE_RANKED=false
     DEMIAN_COUPONS_ISSUE_ENABLED=false
 
 **Only the code and CI can be signed off in GitHub.** Real production load,

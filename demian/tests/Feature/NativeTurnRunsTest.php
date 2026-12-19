@@ -46,8 +46,8 @@ final class NativeTurnRunsTest extends TestCase
         $this->command($a,$ta,'turn-catalog')->assertForbidden();
         config(['dea-native-turn.fixture_enabled'=>true]);
         $catalog=$this->command($a,$ta,'turn-catalog')->assertOk()->assertJsonPath('reward_eligible',false)->json('contracts');
-        self::assertCount(8,$catalog);
-        self::assertSame(['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash','open-world'],array_values(array_unique(array_column($catalog,'game_id'))));
+        self::assertCount(7,$catalog);
+        self::assertSame(['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash'],array_values(array_unique(array_column($catalog,'game_id'))));
         $start=['game'=>'cafe-drift','gameplay'=>false,'request'=>(string)Str::uuid()];
         $this->command($b,$ta,'turn-start',$start)->assertForbidden();
         $this->command($a,$ta,'turn-start',array_replace($start,['game'=>'boss-arena']))->assertForbidden();
@@ -73,7 +73,7 @@ final class NativeTurnRunsTest extends TestCase
         self::assertSame(0,DB::table('dea_analytics_events')->where('tenant_id',$b->tenantId->value)->where('type','practice.run.verified')->count());
         $this->noLegacyOrFinancialWrites();
     }
-    public function test_actual_critters_actions_and_open_world_route_use_distinct_verifiers(): void
+    public function test_critters_actions_verify_and_open_world_cannot_issue_trials(): void
     {
         $clock=$this->enableGames();[$a,$owner]=F::tenant(1);$token=$this->nativePlayerSession($a,$owner);
         $run=$this->command($a,$token,'turn-start',['game'=>'cafe-critters','gameplay'=>false,'request'=>(string)Str::uuid()])->assertOk()->json();
@@ -86,12 +86,8 @@ final class NativeTurnRunsTest extends TestCase
         $clock->at=$clock->at->modify('+6 seconds');
         $proof=['run'=>$run['run_id'],'ticks'=>241,'actions'=>$events];
         $this->command($a,$token,'turn-complete',$proof)->assertOk()->assertJsonPath('score',17159)->assertJsonPath('reward_eligible',false);
-        $world=$this->command($a,$token,'turn-start',['game'=>'open-world','gameplay'=>false,'request'=>(string)Str::uuid()])->assertOk()->assertJsonPath('scope','route-trial')->json();
-        $process=new Process(['node',base_path('tools/generate_route_replay_fixtures.mjs'),'open-world',(string)$world['seed']]);$process->setTimeout(30);$process->mustRun();
-        $case=json_decode($process->getOutput(),true,512,JSON_THROW_ON_ERROR)[0];
-        $clock->at=$clock->at->modify('+'.(int)(ceil($case['ticks']/60)+1).' seconds');
-        $this->command($a,$token,'turn-complete',['run'=>$world['run_id'],'ticks'=>$case['ticks'],'actions'=>$case['actions']])->assertOk()->assertJsonPath('passed',count($case['goals']))->assertJsonPath('reward_eligible',false);
-        self::assertSame(2,DB::table('dea_native_turn_runs')->where('state','verified')->count());
+        $this->command($a,$token,'turn-start',['game'=>'open-world','gameplay'=>false,'request'=>(string)Str::uuid()])->assertForbidden();
+        self::assertSame(1,DB::table('dea_native_turn_runs')->where('state','verified')->count());
         $this->noLegacyOrFinancialWrites();
     }
 

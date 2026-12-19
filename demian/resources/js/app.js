@@ -5,7 +5,6 @@ import '../css/arcade-minigames.css';
 import '../css/mobile-release.css';
 import '../css/touch-controls.css';
 import '../css/game-hud.css';
-import '../css/ranked-route-challenge.css';
 import '../css/device-qa.css';
 import '../css/mobile-05-touch.css';
 import '../css/pwa-update.css';

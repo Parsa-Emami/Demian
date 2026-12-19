@@ -150,18 +150,18 @@
         "maxSeconds": 600
       },
       "skill": "navigation",
-      "failure": "no punitive failure in free exploration; route trial has explicit rules",
+      "failure": "discovery persists across visits",
       "progression": "local discoveries and optional authored quests",
-      "competitive": "route-trial-opt-in-no-prizes",
+      "competitive": "free-exploration-no-prizes",
       "risks": [
         "empty travel",
         "unclear objective",
-        "local progress mistaken for ranked score"
+        "lost discoveries on return"
       ],
       "acceptance": [
         "first meaningful discovery within 60 seconds",
         "all critical routes reachable",
-        "practice collectibles never alter ranked result"
+        "save and restore collected items locally"
       ]
     },
     {

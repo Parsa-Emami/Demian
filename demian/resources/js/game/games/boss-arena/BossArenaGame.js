@@ -1,3 +1,4 @@
+import { usesMojtabaMotion } from '../../characters/motion/HeliaWorldMotion.js';
 import { heliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
@@ -56,8 +57,8 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
-        const { image, atlas } = await visuals.loadPack(slug, slug === 'helia' ? 'runtime' : 'lite');
-        const arena = slug === 'helia' && atlas.arenaAnimations;
+        const { image, atlas } = await visuals.loadPack(slug, ['helia', 'mojtaba'].includes(slug) ? 'runtime' : 'lite');
+        const arena = (slug === 'helia' || usesMojtabaMotion(atlas)) && atlas.arenaAnimations;
         const fighter = arena ? { ...atlas, animations: { ...atlas.animations, ...arena } } : atlas;
         return new CanvasCharacterAvatar({ slug, image, atlas: fighter, player: true, sideView: Boolean(arena) });
     }

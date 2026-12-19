@@ -93,8 +93,3 @@ export function weeklyRushOrder(week, order) {
     const tableMask = Math.floor(variation / 6);
     return { recipe: recipeOrder[order % 3], table: 1 + ((tableMask >> (order % 6)) & 1) };
 }
-
-export function weeklyWorldRoute(week) {
-    return orderedChoice(config.worldPoints, (week % 120) * 73 % 120, 4)
-        .map(([id, x, z]) => ({ id, x, z }));
-}

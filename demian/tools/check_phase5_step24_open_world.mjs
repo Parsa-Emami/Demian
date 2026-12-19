@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../_site');
-const output = resolve(import.meta.dirname, '../docs/phase5-step24');
+const output = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(import.meta.dirname, '../docs/phase5-step24'));
 if (!existsSync(resolve(root, 'index.html'))) throw Error('Static release must be built');
 mkdirSync(output, { recursive: true });
 
@@ -30,7 +30,7 @@ const report = {
     limitations: [
         'Playwright emulates screen size and touch support; it is not physical iOS Safari/Android Chrome.',
         'No production API is configured in the static test release; live HTTPS score submission must be separately accepted.',
-        'A local practice-only fast-travel stress path is used to load and evict chunks; it does not constitute a ranked route proof.',
+        'A local practice-only fast-travel stress path is used to load and evict chunks.',
     ],
 };
 let browser;
@@ -39,6 +39,7 @@ try {
     const { chromium } = await import('playwright');
     browser = await chromium.launch({
         headless: true,
+        ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {}),
         args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     });
     const address = 'http://127.0.0.1:' + server.address().port + '/';
@@ -135,7 +136,6 @@ try {
 
             const exploration = await page.evaluate(async () => {
                 const g = window.demianGameApplication.activeGame;
-                if (g.routeChallenge?.state !== 'idle') throw Error('QA can only collect during local exploration');
                 let target = null;
                 for (const chunk of g.manifest.chunks) {
                     const item = g.chunkManager.loaded.get(chunk.id)?.handle?.find;
@@ -192,16 +192,16 @@ try {
             assert.equal(camera.before, camera.final);
             assert.equal(camera.drawn, true);
 
-            const rankedGuard = await page.evaluate(async () => {
+            const saveAndMap = await page.evaluate(() => {
                 const g = window.demianGameApplication.activeGame;
-                const count = g.finds.count();
-                g.routeChallenge.state = 'running';
-                g.fixedUpdate(1 / 60, {});
-                const intact = g.finds.count() === count;
-                g.routeChallenge.state = 'idle';
-                return { intact, count };
+                g.fixedUpdate(1 / 60, { toggleMap: true });
+                const opened = g.mapOpen;
+                g.fixedUpdate(1 / 60, { toggleMap: true });
+                g.fixedUpdate(1 / 60, { quickSave: true });
+                return opened && !g.mapOpen && !('routeChallenge' in g)
+                    && !document.querySelector('.ranked-route-challenge') && Boolean(g.savePoints.restore());
             });
-            assert.equal(rankedGuard.intact, true);
+            assert.equal(saveAndMap, true);
             if (label === 'mobile-portrait') {
                 await page.screenshot({
                     path: resolve(output, 'open-world-390.png'), animations: 'disabled',
@@ -236,7 +236,7 @@ try {
                 peakLoadedChunks: Math.max(...stress.map(x => x.loaded)),
                 peakChunkHandles: Math.max(...stress.map(x => x.handles)),
                 transfers: stress.length, exploration, camera,
-                rankedLocalCollectionIsolated: rankedGuard.intact,
+                freeExplorationAndQuickSave: saveAndMap,
                 resourcesReleased: cleanup, beforeDispose: old,
             });
         } finally {

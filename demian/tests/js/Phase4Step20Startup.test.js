@@ -66,7 +66,7 @@ test('Step 20: loading and boot overlays add zero fixed 320/160ms waits', async 
     assert.deepEqual(durations, [0, 0, 0, 0]);
 });
 
-test('Step 20: all games use explicit deferred launch; ranked routes still gate their starting chunks', () => {
+test('Step 20: all games use explicit deferred launch; fast travel waits for destination geometry', () => {
     const boot = app.slice(app.indexOf('    async boot() {'), app.indexOf('\n    showMenu(options'));
     assert.doesNotMatch(boot, /menuBackdrop: true/);
     const idx = world.indexOf("this.discovery.unlockSavePoint('save-entrance')");
@@ -77,8 +77,8 @@ test('Step 20: all games use explicit deferred launch; ranked routes still gate 
     assert.doesNotMatch(world.slice(idx, bootAt), /chunkManager\.update\(this\.manifest\.spawn\)/);
     assert.match(world.slice(bootAt, readyAt), /this\.updateStreaming\(true\)/,
         'Initial chunk streaming begins after the essential player, before gameplay.');
-    assert.match(world, /await this\.chunkManager\.ensureAround\(this\.manifest\.spawn\)/,
-        'Ranked World Route must still await its starting geometry.');
+    assert.match(world, /await this\.chunkManager\.ensureAround\(target\)/,
+        'Fast travel must await its destination geometry.');
     assert.match(crash, /preload\(\)\s*\{\s*[\s\S]*?void preloadFbxCafeArt\(\)/);
     assert.doesNotMatch(crash, /preload\(\)\s*\{\s*return preloadFbxCafeArt\(\)/);
 });

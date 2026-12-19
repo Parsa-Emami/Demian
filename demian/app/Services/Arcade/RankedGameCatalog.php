@@ -26,7 +26,7 @@ final class RankedGameCatalog
                 'ranked_scope' => isset(CafeRouteReplayVerifier::VERSIONS[$id])
                     && config('demian-arcade.gameplay_ranked_enabled.'.$id) !== true
                     ? 'route-trial' : 'original-game',
-                ...(in_array($id, ['cafe-critters', 'coffee-crash', 'after-hours', 'cafe-rush', 'open-world', 'cafe-drift'], true) && $this->supportsRanked($id)
+                ...(in_array($id, ['cafe-critters', 'coffee-crash', 'after-hours', 'cafe-rush', 'cafe-drift'], true) && $this->supportsRanked($id)
                     ? ['ranked' => true, 'verification' => 'server-replay'] : [])],
             array_keys(self::GAMES),
             array_values(self::GAMES),

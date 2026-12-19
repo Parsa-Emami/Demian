@@ -10,7 +10,7 @@ final class DynamicWinnerAllocation
     public const VERSION = 'dynamic-first-time-v1';
     public const CAPS = [
         'after-hours' => 5, 'cafe-critters' => 5, 'cafe-drift' => 10,
-        'cafe-rush' => 8, 'coffee-crash' => 8, 'dino-run' => 10, 'open-world' => 4,
+        'cafe-rush' => 8, 'coffee-crash' => 8, 'dino-run' => 10,
     ];
 
     public static function policy(): array

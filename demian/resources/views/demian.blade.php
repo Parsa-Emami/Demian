@@ -773,7 +773,6 @@
                                 <option value="cafe-drift">Café Drift</option>
                                 <option value="after-hours">After Hours</option>
                                 <option value="cafe-rush">Café Rush</option>
-                                <option value="open-world">Open World</option>
                             </select>
                         </label>
                         <label>بازهٔ رکوردها

@@ -397,7 +397,7 @@ export default class ArcadeLeaderboardService {
     async startTurnRun(gameId = 'cafe-critters', { gameplay = false } = {}) {
         const practice = { mode: 'practice', reason: 'این بازی در حالت تمرینی اجرا می‌شود.' };
         if (!['cafe-critters', 'coffee-crash',
-            'after-hours', 'cafe-rush', 'open-world', 'cafe-drift'].includes(gameId) || !this.connected
+            'after-hours', 'cafe-rush', 'cafe-drift'].includes(gameId) || !this.connected
             || (gameplay && !['after-hours', 'cafe-rush'].includes(gameId))) return practice;
         if (this.needsAccountRestore) return { ...practice,
             reason: 'برای ارسال امتیاز آنلاین ابتدا حساب اصلی را بازیابی کن.' };
@@ -418,9 +418,8 @@ export default class ArcadeLeaderboardService {
                 'cafe-critters': 'cafe-critters-replay-v1',
                 'after-hours': 'after-hours-route-v1',
                 'cafe-rush': 'cafe-rush-route-v1',
-                'open-world': 'open-world-route-v2',
             })[gameId];
-            const expectedVersion = gameplay || ['coffee-crash', 'cafe-critters', 'open-world'].includes(gameId)
+            const expectedVersion = gameplay || ['coffee-crash', 'cafe-critters'].includes(gameId)
                 ? weeklyVersion(gameId, legacyVersion) : legacyVersion;
             const response = await this.request('/turn-runs', {
                 method: 'POST', authenticated: true,
@@ -448,7 +447,7 @@ export default class ArcadeLeaderboardService {
         })[run?.game_id];
         if (run?.mode !== 'ranked'
             || !['cafe-critters', 'coffee-crash',
-                'after-hours', 'cafe-rush', 'open-world', 'cafe-drift'].includes(run.game_id)
+                'after-hours', 'cafe-rush', 'cafe-drift'].includes(run.game_id)
             || !Array.isArray(actions) || !Number.isInteger(ticks)
             || !['actions', 'frames'].includes(proofKind)
             || (proofKind === 'frames' && run.rules_version !== gameplayVersion

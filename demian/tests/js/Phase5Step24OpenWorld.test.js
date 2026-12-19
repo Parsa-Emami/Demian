@@ -111,9 +111,9 @@ test('Step 24 multi-hour streaming simulation retains a strict chunk and find me
     factory.dispose();
 });
 
-test('Step 24 ranked proofs and world collision remain isolated from exploration state', () => {
+test('Step 24 free exploration collects and saves without a timed trial', () => {
     const source = readFileSync(new URL('../../resources/js/game/games/open-world/OpenWorldGame.js', import.meta.url), 'utf8');
-    assert.match(source, /!this\.worldChallengeLocked\(\)/);
+    assert.doesNotMatch(source, /routeChallenge|worldChallengeLocked|startTurnRun/);
     assert.match(source, /this\.finds\.collect\(this\.characterManager\.position\(\), this\.chunkManager\.loaded\)/);
     assert.match(source, /finds: this\.finds\.snapshot\(\)/);
     assert.match(source, /this\.finds\.restore\(state\.finds\)/);

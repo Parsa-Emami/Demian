@@ -52,7 +52,7 @@ final class MultiGamePrizeReadinessTest extends TestCase
     public function test_route_trials_never_inherit_original_game_financial_eligibility(): void
     {
         $catalog = app(RankedGameCatalog::class);
-        foreach (['after-hours', 'cafe-rush', 'open-world'] as $game) {
+        foreach (['after-hours', 'cafe-rush'] as $game) {
             config()->set('demian-arcade.route_ranked_enabled.'.$game, true);
             config()->set('demian-arcade.route_prizes_enabled.'.$game, true);
             config()->set('demian-arcade.gameplay_ranked_enabled.'.$game, false);
@@ -87,7 +87,7 @@ final class MultiGamePrizeReadinessTest extends TestCase
         $this->assertFalse($gate->evidenceValid($game, $version, $e, $hashes, $now, 'weekly:tehran:2026-11-14'));
         $this->assertFalse($gate->evidenceValid($game, Gate::GAMES[$game]['legacy'], $e, $hashes, $now));
         $this->assertFalse($gate->evidenceValid('coffee-crash', WeeklyContent::version('coffee-crash'), $e, $hashes, $now));
-        $this->assertFalse($gate->evidenceValid('open-world', WeeklyContent::version('open-world'), $e, $hashes, $now));
+        $this->assertFalse($gate->evidenceValid('open-world', $version, $e, $hashes, $now));
         $this->assertFalse($gate->evidenceValid($game, $version, [...$e, 'scope' => 'route-trial'], $hashes, $now));
         $this->assertFalse($gate->evidenceValid($game, $version, [...$e, 'checks' => [...$e['checks'], 'game_specific_automation_risk' => false]], $hashes, $now));
         $this->assertFalse($gate->evidenceValid($game, $version, [...$e, 'independent_pilot_participants' => 19], $hashes, $now));

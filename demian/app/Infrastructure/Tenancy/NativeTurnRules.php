@@ -15,7 +15,7 @@ use Domain\Arcade\WeeklyContent;
 /** Deterministic proof contract, separate from all Legacy persistence and financial eligibility. */
 final class NativeTurnRules
 {
-    public const GAMES=['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash','open-world'];
+    public const GAMES=['after-hours','cafe-critters','cafe-drift','cafe-rush','coffee-crash'];
     public function describe(string $game,bool $gameplay,DateTimeInterface $at): array
     {
         if (!in_array($game,self::GAMES,true) || ($gameplay && !in_array($game,['after-hours','cafe-rush'],true))) throw new ContextDenied();
@@ -25,9 +25,8 @@ final class NativeTurnRules
             'coffee-crash'=>CoffeeCrashReplayVerifier::VERSION,
             'after-hours'=>$gameplay?AfterHoursFrameReplayVerifier::VERSION:CafeRouteReplayVerifier::VERSIONS[$game],
             'cafe-rush'=>$gameplay?CafeRushFrameReplayVerifier::VERSION:CafeRouteReplayVerifier::VERSIONS[$game],
-            'open-world'=>CafeRouteReplayVerifier::VERSIONS[$game],
         };
-        $version=$gameplay || in_array($game,['cafe-critters','coffee-crash','open-world'],true)
+        $version=$gameplay || in_array($game,['cafe-critters','coffee-crash'],true)
             ?WeeklyContent::effectiveVersion($game,$base,$at,config('demian-arcade.weekly_content_at')):$base;
         $frames=$game==='cafe-drift'||$gameplay;
         $maxTicks=match($game) {
@@ -42,7 +41,6 @@ final class NativeTurnRules
             'coffee-crash'=>CoffeeCrashReplayVerifier::MAX_ACTIONS,
             'after-hours'=>$gameplay?AfterHoursFrameReplayVerifier::MAX_TRANSITIONS:CafeRouteReplayVerifier::MAX_ACTIONS,
             'cafe-rush'=>$gameplay?CafeRushFrameReplayVerifier::MAX_TRANSITIONS:CafeRouteReplayVerifier::MAX_ACTIONS,
-            'open-world'=>CafeRouteReplayVerifier::MAX_ACTIONS,
         };
         $week=$game!=='cafe-drift' && ($version===WeeklyContent::version($game) || ($game==='coffee-crash' && $version===WeeklyContent::coffeeScoreRules()['version']))?WeeklyContent::index($at):null;
         return ['game_id'=>$game,'gameplay'=>$gameplay,'rules_version'=>$version,'proof_kind'=>$frames?'frames':'actions','max_ticks'=>$maxTicks,'max_proof'=>$maxProof,'content_week'=>$week,'scope'=>isset(CafeRouteReplayVerifier::VERSIONS[$game])&&!$gameplay?'route-trial':'original-game'];
@@ -114,7 +112,6 @@ final class NativeTurnRules
             'coffee-crash'=>app(CoffeeCrashReplayVerifier::class)->verify($seed,$ticks,$proof,$version===WeeklyContent::coffeeScoreRules()['version']?WeeklyContent::coffeeScoreStage($week):($week===null?null:WeeklyContent::coffee($week,1))),
             'after-hours'=>$d['gameplay']?app(AfterHoursFrameReplayVerifier::class)->verify($seed,$ticks,$proof,week:$week):app(CafeRouteReplayVerifier::class)->verify($game,$seed,$ticks,$proof),
             'cafe-rush'=>$d['gameplay']?app(CafeRushFrameReplayVerifier::class)->verify($seed,$ticks,$proof,assisted:$week!==null,week:$week):app(CafeRouteReplayVerifier::class)->verify($game,$seed,$ticks,$proof),
-            'open-world'=>app(CafeRouteReplayVerifier::class)->verify($game,$seed,$ticks,$proof,$week),
             default=>throw new ContextDenied(),
         };
         if (!is_int($result['score']??null) || $result['score']<0 || $result['score']>4294967295 || ($result['ticks']??null)!==$ticks || !is_int($result['passed']??null) || $result['passed']<0 || $result['passed']>4294967295) throw new ContextDenied();
