@@ -7,7 +7,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Conservative, independent location/time/interaction verifier for new
  * *finite route-trial modes*. This never certifies casual After Hours shadow
- * AI, Cafe Rush tray physics or unrestricted Open World exploration scores.
+ * AI, Cafe Rush tray physics.
  *
  * Score is only for the explicitly labeled challenge mode, from bounded
  * server-checked movement evidence and prescribed checkpoints.
@@ -17,7 +17,6 @@ final class CafeRouteReplayVerifier
     public const VERSIONS = [
         'after-hours' => 'after-hours-route-v1',
         'cafe-rush' => 'cafe-rush-route-v1',
-        'open-world' => 'open-world-route-v2',
     ];
     public const MAX_ACTIONS = 6500;
 
@@ -27,7 +26,6 @@ final class CafeRouteReplayVerifier
     {
         return match ($game) {
             'after-hours' => 300, 'cafe-rush' => 120,
-            'open-world' => 240,
             default => throw new \InvalidArgumentException('Unknown trial'),
         };
     }
@@ -37,21 +35,15 @@ final class CafeRouteReplayVerifier
         return match ($game) {
             'after-hours' => ['x' => -1.2, 'z' => -6.5],
             'cafe-rush' => ['x' => -0.35, 'z' => -25.3],
-            'open-world' => ['x' => 0.36, 'z' => -4.68],
             default => throw new \InvalidArgumentException('Unknown trial'),
         };
     }
 
-    public function goals(string $game, int $seed, ?int $week = null): array
+    public function goals(string $game, int $seed): array
     {
         return match ($game) {
             'after-hours' => $this->afterHoursGoals($seed),
             'cafe-rush' => $this->cafeRushGoals($seed),
-            'open-world' => $week !== null ? \Domain\Arcade\WeeklyContent::worldRoute($week) : [
-                ['id' => 'save-counter', 'x' => 3.24, 'z' => -30.6],
-                ['id' => 'save-lounge', 'x' => 0.36, 'z' => -68.76],
-                ['id' => 'save-arcade', 'x' => 3.96, 'z' => -88.92],
-            ],
             default => throw new \InvalidArgumentException('Unknown trial'),
         };
     }
@@ -101,14 +93,14 @@ final class CafeRouteReplayVerifier
         throw ValidationException::withMessages(['replay' => $text]);
     }
 
-    public function verify(string $game, int $seed, int $ticks, array $actions, ?int $week = null): array
+    public function verify(string $game, int $seed, int $ticks, array $actions): array
     {
         if (! isset(self::VERSIONS[$game])) $this->invalid('Unknown route rules.');
         if ($ticks < 60 || $ticks > $this->seconds($game)*60
             || count($actions) < 5 || count($actions) > self::MAX_ACTIONS) {
             $this->invalid('Route evidence length is invalid.');
         }
-        $goals = $this->goals($game, $seed, $week);
+        $goals = $this->goals($game, $seed);
         $goalIndex = 0;
         $origin = $this->origin($game);
         $position = $origin;
@@ -154,10 +146,8 @@ final class CafeRouteReplayVerifier
                 }
                 $goal = $goals[$goalIndex];
                 if (hypot($position['x'] - $goal['x'],
-                    $position['z'] - $goal['z']) >= 2.25
-                    || ($game === 'open-world'
-                        && ! $this->geometry->canSee($position, $goal))) {
-                    $this->invalid('Cannot claim an out-of-reach or occluded checkpoint.');
+                    $position['z'] - $goal['z']) >= 2.25) {
+                    $this->invalid('Cannot claim an out-of-reach checkpoint.');
                 }
                 $goalTick = $entry['tick'];
                 $goalIndex++;

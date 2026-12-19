@@ -16,7 +16,7 @@ final class CafeRouteChallengeReplayTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const GAMES = ['after-hours', 'cafe-rush', 'open-world'];
+    private const GAMES = ['after-hours', 'cafe-rush'];
 
     protected function setUp(): void
     {
@@ -82,7 +82,7 @@ final class CafeRouteChallengeReplayTest extends TestCase
             app(CafeRouteGeometry::class)->identity()['source_sha256']);
     }
 
-    public function test_all_three_routes_match_real_js_collision_navigation_fixtures(): void
+    public function test_both_routes_match_real_js_collision_navigation_fixtures(): void
     {
         foreach (self::GAMES as $game) {
             $fixture = $this->fixture($game, 7);
@@ -130,8 +130,8 @@ final class CafeRouteChallengeReplayTest extends TestCase
                 'id' => $run['run_id'], 'status' => 'verified', 'game_id' => $game,
             ]);
         }
-        $this->assertDatabaseCount('arcade_replays', 3);
-        $this->assertDatabaseCount('arcade_leaderboard_entries', 9);
+        $this->assertDatabaseCount('arcade_replays', count(self::GAMES));
+        $this->assertDatabaseCount('arcade_leaderboard_entries', 3 * count(self::GAMES));
     }
 
     public function test_disabled_routes_and_prize_flags_are_fail_closed_by_default(): void
@@ -173,11 +173,11 @@ final class CafeRouteChallengeReplayTest extends TestCase
 
     public function test_teleport_through_geometry_and_impossible_speed_are_rejected(): void
     {
-        $fixture = $this->fixture('open-world', 7);
+        $fixture = $this->fixture('after-hours', 7);
         $tampered = $fixture['actions'];
         $tampered[0]['x'] += 25;
         try {
-            app(CafeRouteReplayVerifier::class)->verify('open-world', 7,
+            app(CafeRouteReplayVerifier::class)->verify('after-hours', 7,
                 $fixture['ticks'], $tampered);
             $this->fail('Impossible teleport accepted.');
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -186,7 +186,7 @@ final class CafeRouteChallengeReplayTest extends TestCase
         $tampered = $fixture['actions'];
         $tampered[1]['tick'] = $tampered[0]['tick'];
         $this->expectException(\Illuminate\Validation\ValidationException::class);
-        app(CafeRouteReplayVerifier::class)->verify('open-world', 7,
+        app(CafeRouteReplayVerifier::class)->verify('after-hours', 7,
             $fixture['ticks'], $tampered);
     }
 
@@ -213,8 +213,8 @@ final class CafeRouteChallengeReplayTest extends TestCase
     {
         $owner = $this->player();
         $other = $this->player('Another World Guest');
-        $run = $this->start($owner, 'open-world');
-        $fixture = $this->fixture('open-world', $run['seed']);
+        $run = $this->start($owner, 'after-hours');
+        $fixture = $this->fixture('after-hours', $run['seed']);
         $this->travel((int) ceil($fixture['ticks']/60)+1)->seconds();
         $this->withToken($other['token'])->postJson(
             '/api/v1/arcade/turn-runs/'.$run['run_id'].'/complete',
@@ -226,8 +226,8 @@ final class CafeRouteChallengeReplayTest extends TestCase
     public function test_early_completion_is_rejected_by_wall_clock_even_with_correct_geometry(): void
     {
         $owner = $this->player();
-        $run = $this->start($owner, 'open-world');
-        $fixture = $this->fixture('open-world', $run['seed']);
+        $run = $this->start($owner, 'after-hours');
+        $fixture = $this->fixture('after-hours', $run['seed']);
         $this->withToken($owner['token'])->postJson(
             '/api/v1/arcade/turn-runs/'.$run['run_id'].'/complete',
             ['ticks'=>$fixture['ticks'], 'actions'=>$fixture['actions']]

@@ -36,7 +36,7 @@ final readonly class NativeTurnRuns
     private function publicStart(object $r,array $d): array
     {
         $out=['run_id'=>$r->id,'game_id'=>$r->game_id,'seed'=>(int)$r->seed,'rules_version'=>$r->rules_version,'proof_kind'=>$r->proof_kind,'content_week'=>$d['content_week'],'expires_at'=>$r->expires_at,'scope'=>$d['scope'],'reward_eligible'=>false,'production_authorized'=>false];
-        if ($d['scope']==='route-trial') $out['goals']=app(\App\Services\Arcade\CafeRouteReplayVerifier::class)->goals($r->game_id,(int)$r->seed,$d['content_week']);
+        if ($d['scope']==='route-trial') $out['goals']=app(\App\Services\Arcade\CafeRouteReplayVerifier::class)->goals($r->game_id,(int)$r->seed);
         return $out;
     }
     public function catalog(): array

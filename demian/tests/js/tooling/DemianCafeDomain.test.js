@@ -42,7 +42,7 @@ test('cPanel production and staging examples are domain-isolated and prize-safe'
     for (const env of [prod, staging]) {
         assert.match(env, /^APP_DEBUG=false$/m);
         assert.match(env, /^DEMIAN_ARCADE_API_ONLY=true$/m);
-        assert.match(env, /^DEMIAN_OPEN_WORLD_ROUTE_PRIZES=false$/m);
+        assert.doesNotMatch(env, /DEMIAN_OPEN_WORLD_ROUTE_/);
     }
 });
 

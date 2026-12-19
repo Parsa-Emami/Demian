@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { weeklyIndex, weeklyVersion, runnerWeek, weeklyShiftCards, weeklyRushOrder, weeklyWorldRoute } from '../../../resources/js/game/content/WeeklyContent.js';
+import { weeklyIndex, weeklyVersion, runnerWeek, weeklyShiftCards, weeklyRushOrder } from '../../../resources/js/game/content/WeeklyContent.js';
 import { BUILTIN_CHARACTER_SLUGS } from '../../../resources/js/game/characters/CharacterVisualContract.js';
 import { RUNNER_CONFIG } from '../../../resources/js/game/games/dino-run/DinoRunModel.js';
 import { weeklyCritters, cluesFor, TABLE_FIELDS } from '../../../resources/js/game/games/cafe-critters/CafeCrittersData.js';
@@ -13,7 +13,6 @@ import { RUSH_SPOTS } from '../../../resources/js/game/games/cafe-rush/CafeRushM
 import PixelCamera2D from '../../../resources/js/game/rendering2d/PixelCamera2D.js';
 import { formatGameRecord, recordHeading } from '../../../resources/js/game/leaderboard/GameRecord.js';
 import ArcadeLeaderboardService from '../../../resources/js/game/leaderboard/ArcadeLeaderboardService.js';
-import { DEMIAN_REFERENCE_CAFE_MANIFEST } from '../../../resources/js/game/games/open-world/data/DemianReferenceCafeManifest.js';
 
 const weeks = Array.from({ length: 106 }, (_, index) => index);
 const key = value => JSON.stringify(value);
@@ -33,15 +32,10 @@ test('weekly content changes Saturday at midnight Tehran and uses distinct game 
     }
     assert.equal(new Set(weeks.map(week => key(weeklyShiftCards(week)))).size, weeks.length);
     assert.equal(new Set(weeks.map(week => key(Array.from({ length: 6 }, (_, i) => weeklyRushOrder(week, i))))).size, weeks.length);
-    assert.equal(new Set(weeks.map(week => key(weeklyWorldRoute(week)))).size, weeks.length);
     const ground = createShiftTerrain();
     for (const point of new Map(weeks.flatMap(weeklyShiftCards).map(point => [key(point), point])).values()) {
         assert.ok(ground.canStand(point), key(point));
         assert.ok(ground.grid.findPath(SHIFT_START, point, { smooth: false }).length > 1, key(point));
-    }
-    for (const goal of weeks.flatMap(weeklyWorldRoute)) {
-        const point = DEMIAN_REFERENCE_CAFE_MANIFEST.savePoints.find(candidate => candidate.id === goal.id);
-        assert.deepEqual(point.position, { x: goal.x, z: goal.z });
     }
 });
 
@@ -102,13 +96,13 @@ test('weekly puzzle progress is isolated and the leaderboard reads only the chos
     boards.recordDevice('coffee-crash', { score: 360, stage: 3 });
     boards.recordDevice('after-hours', { ticks: 600, score: 1800 });
     boards.recordDevice('open-world', { ticks: 1200, passed: 4 });
+    await assert.rejects(boards.list('device', 'open-world'), /Unknown ranked game/);
     const headings = {
         'dino-run': ['امتیاز', '۱۲۰'],
         'cafe-critters': ['زمان حل سرنخ‌ها', '۰۰:۱۰٫۱'],
         'cafe-rush': ['تحویل سفارش', '۳ سفارش · ۳۲۵ امتیاز'],
         'coffee-crash': ['امتیاز', '۳۶۰ · مرحلهٔ ۳'],
         'after-hours': ['زمان خروج', '۰۰:۱۰٫۰'],
-        'open-world': ['زمان مسیر', '۰۰:۲۰٫۰'],
     };
     for (const [game, [heading, value]] of Object.entries(headings)) {
         const { data: [best] } = await boards.list('device', game);

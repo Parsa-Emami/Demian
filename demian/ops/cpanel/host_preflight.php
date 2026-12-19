@@ -186,7 +186,6 @@ if ($target === 'staging') {
         'DEMIAN_COUPONS_POLICY_APPROVED',
         'DEMIAN_AFTER_HOURS_ROUTE_PRIZES',
         'DEMIAN_CAFE_RUSH_ROUTE_PRIZES',
-        'DEMIAN_OPEN_WORLD_ROUTE_PRIZES',
         'DEMIAN_WEEKLY_SETTLEMENT_ENABLED',
     ]);
     foreach ($stagingForbidden as $flag) {

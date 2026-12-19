@@ -133,12 +133,6 @@ final class WeeklyContent
         return ['recipe' => $recipes[$order % 3], 'table' => 1 + ((intdiv($variation, 6) >> ($order % 6)) & 1)];
     }
 
-    public static function worldRoute(int $week): array
-    {
-        return array_map(static fn (array $spot): array => ['id' => $spot[0], 'x' => $spot[1], 'z' => $spot[2]],
-            self::orderedChoice(self::catalog()['worldPoints'], ($week % 120) * 73 % 120, 4));
-    }
-
     public static function rushReach(): float
     {
         return self::catalog()['rushStationReach'];

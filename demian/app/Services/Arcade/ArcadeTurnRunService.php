@@ -46,10 +46,6 @@ final class ArcadeTurnRunService
             return config('demian-arcade.route_ranked_enabled.'.$game)===true
                 &&$version===CafeRouteReplayVerifier::VERSIONS[$game];
         }
-        if ($game==='open-world') {
-            return config('demian-arcade.route_ranked_enabled.open-world')===true
-                && $version === WeeklyContent::effectiveVersion($game, CafeRouteReplayVerifier::VERSIONS[$game], $at, config('demian-arcade.weekly_content_at'));
-        }
         return false;
     }
 
@@ -116,7 +112,7 @@ final class ArcadeTurnRunService
         $run = ArcadeRun::query()->findOrFail($run->id);
         abort_unless($run->player_id === $player->id
             && in_array($run->game_id, [CafeCrittersReplayVerifier::GAME_ID,
-                CoffeeCrashReplayVerifier::GAME_ID, CafeDriftReplayVerifier::GAME_ID, 'after-hours', 'cafe-rush', 'open-world'], true), 404);
+                CoffeeCrashReplayVerifier::GAME_ID, CafeDriftReplayVerifier::GAME_ID, 'after-hours', 'cafe-rush'], true), 404);
         abort_unless(app(RankedGameCatalog::class)->supportsRanked($run->game_id),
             503, 'This game has not passed ranked verification gates.');
         $frameProof = in_array($run->rules_version, [
@@ -159,8 +155,6 @@ final class ArcadeTurnRunService
                 $this->rushFrames->verify((int) $run->seed, $data['ticks'], $data['frames'], assisted: true, week: $week),
             WeeklyContent::version('after-hours') =>
                 $this->afterFrames->verify((int) $run->seed, $data['ticks'], $data['frames'], week: $week),
-            WeeklyContent::version('open-world') =>
-                $this->routes->verify($run->game_id, (int) $run->seed, $data['ticks'], $data['actions'], $week),
             AfterHoursFrameReplayVerifier::VERSION =>
                 $this->afterFrames->verify((int) $run->seed, $data['ticks'], $data['frames']),
             CafeRushFrameReplayVerifier::VERSION =>

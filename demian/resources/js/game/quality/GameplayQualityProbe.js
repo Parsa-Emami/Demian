@@ -1,8 +1,8 @@
-import { RECORD_GAMES } from '../leaderboard/GameRecord.js';
+import { GAME_CATALOG } from '../catalog/GameCatalog.js';
 
 // Opt-in, in-memory QA metrics for *actual* playtests. No network, account
 // identity, input trace, phone, IP, score, client token or persistent storage.
-const known = new Set(RECORD_GAMES);
+const known = new Set(GAME_CATALOG.map(game => game.id));
 const fresh = () => ({ starts: 0, completions: 0, wins: 0, exits: 0,
     retries: 0, droppedFrameSeconds: 0, elapsedSessionMs: 0 });
 const safeTime = clock => {
@@ -13,7 +13,7 @@ const safeTime = clock => {
 export default class GameplayQualityProbe {
     constructor({ eventBus, clock = () => globalThis.performance?.now?.() ?? Date.now() }) {
         this.clock = clock;
-        this.stats = new Map(RECORD_GAMES.map(id => [id, fresh()]));
+        this.stats = new Map(Array.from(known, id => [id, fresh()]));
         this.session = null;
         this.lastCompleted = null;
         this.unsubscribers = [

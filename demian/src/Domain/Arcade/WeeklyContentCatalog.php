@@ -12,8 +12,7 @@ final class WeeklyContentCatalog
     "cafe-critters": "cafe-critters-weekly-v2",
     "coffee-crash": "coffee-crash-weekly-v2",
     "cafe-rush": "cafe-rush-frames-v2",
-    "after-hours": "after-hours-frames-v2",
-    "open-world": "open-world-route-weekly-v3"
+    "after-hours": "after-hours-frames-v2"
   },
   "coffeeScoreAttack": {
     "version": "coffee-crash-weekly-score-v3",
@@ -146,33 +145,6 @@ final class WeeklyContentCatalog
       ]
     ]
   },
-  "worldPoints": [
-    [
-      "save-entrance",
-      0.36,
-      -4.68
-    ],
-    [
-      "save-counter",
-      3.24,
-      -30.6
-    ],
-    [
-      "save-lounge",
-      0.36,
-      -68.76
-    ],
-    [
-      "save-arcade",
-      3.96,
-      -88.92
-    ],
-    [
-      "save-restroom",
-      6.12,
-      -119.16
-    ]
-  ],
   "coffeeSeedOffsets": {
     "29": 1,
     "77": 1,
