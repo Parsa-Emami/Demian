@@ -13,11 +13,14 @@ const dt = 1 / 60;
 const vector = index => ({ x: Math.cos(index * Math.PI / 4), z: Math.sin(index * Math.PI / 4) });
 const actor = () => new CanvasCharacterAvatar({ slug: 'helia', atlas, player: true, image: {} });
 
-test('Helia crosses the shortest arc in all 56 moving turns, keeping stride phase and identity', () => {
+const mojtaba = JSON.parse(readFileSync(new URL(
+    '../../public/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-runtime.json', import.meta.url)));
+
+for (const pack of [atlas, mojtaba]) test(pack.meta.slug + ' crosses the shortest arc in all 56 moving turns, keeping stride phase and identity', () => {
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [from, heading] of DIRECTIONS.entries()) for (const [to, target] of DIRECTIONS.entries()) {
             if (from === to) continue;
-            const avatar = actor();
+            const avatar = new CanvasCharacterAvatar({ slug: pack.meta.slug, atlas: pack, player: true, image: {} });
             let x = 0, z = 0;
             const step = dir => {
                 const forward = vector(dir);
@@ -34,7 +37,7 @@ test('Helia crosses the shortest arc in all 56 moving turns, keeping stride phas
                 step(to);
                 const change = Math.abs(DIRECTIONS.indexOf(avatar.direction) - last);
                 assert.equal(Math.min(change, 8 - change), 1);
-                const expected = start + i * 4 * dt / atlas.motion.locomotionProfile.strideLengths[gait];
+                const expected = start + i * 4 * dt / pack.motion.locomotionProfile.strideLengths[gait];
                 assert.ok(Math.abs(avatar.animator.locomotionPhase - expected) < 1e-9);
                 assert.ok(avatar.animator.currentFrameName().startsWith('world_' + avatar.direction + '_' + gait + '-'));
             }
@@ -176,9 +179,11 @@ test('Both café games keep the same distance and pose history at 30, 60 and 120
     }
 });
 
-test('Weighted travel is limited to the new Helia world pack and preserves the 16.12 path', async () => {
+test('Weighted travel recognises the sealed winged rig and preserves the Helia 16.12 path', async () => {
     const { usesWeightedTravel } = await import('../../resources/js/game/characters/motion/HeliaWorldMotion.js');
     assert.equal(usesWeightedTravel(atlas), true);
+    assert.equal(usesWeightedTravel(mojtaba), true);
+    assert.equal(usesHeliaWorldMotion(mojtaba, true), false);
     assert.equal(usesHeliaWorldMotion({ meta: { ...atlas.meta, variant: 'runner' } }), false);
     for (const meta of [{ variant: 'runner' }, { slug: 'mojtaba' }, { artRevision: '16.12' }]) {
         assert.equal(usesWeightedTravel({ meta: { ...atlas.meta, ...meta } }), false);

@@ -14,9 +14,10 @@ const dt = 1 / 60;
 const gaits = ['walk', 'run', 'sprint'];
 const [pack, slug = 'helia', output, heliaRevision = HELIA_FINAL_PREVIEW] = process.argv.slice(2);
 const target = PRACTICE_CHARACTERS.find(row => row.slug === slug);
-assert.ok(slug === 'helia' || ['rez', 'zohre'].includes(slug) && target);
+assert.ok(slug === 'helia' || ['rez', 'zohre', 'mojtaba'].includes(slug) && target);
 assert.ok([HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(heliaRevision));
 const revision = target?.artRevision ?? heliaRevision;
+const mojtaba = slug === 'mojtaba' && revision === HELIA_GOLDEN_PREVIEW;
 const currentHelia = slug === 'helia' && [HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
 const profiles = {};
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -126,7 +127,15 @@ for (const profile of Object.keys(golden.profiles)) {
     const seal = seals[profile];
     assert.equal(hash(join(pack, path)), seal.atlasSha256);
     assert.equal(hash(join(pack, runner ? 'dino-run-v16' : '', atlas.meta.image)), seal.imageSha256);
-    if (target) {
+    if (mojtaba) {
+        assert.equal(atlas.meta.motionSourceRevision, '16.9');
+        assert.equal(atlas.meta.slug, 'mojtaba');
+        const baseline = JSON.parse(readFileSync(new URL(
+            '../../docs/character-standards/cqa-01/helia-v1618.json', import.meta.url))).profiles[profile];
+        assert.deepEqual(atlas.meta.motionReference, {
+            artRevision: runner ? '16.9' : HELIA_GOLDEN_PREVIEW, atlasSha256: baseline.atlasSha256,
+        });
+    } else if (target) {
         assert.deepEqual(atlas.meta.motionReference, {
             artRevision: golden.artRevision, atlasSha256: golden.profiles[profile].atlasSha256,
         });
@@ -146,8 +155,8 @@ for (const profile of Object.keys(golden.profiles)) {
     ]) {
         assert.throws(() => assertPlayableHumanAtlas(invalid, slug, profile, registration), { code: 'ASSET_INTEGRITY' });
     }
-    const directional = slug === 'helia' && [HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
-    const strideHandoff = runner && slug === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
+    const directional = (mojtaba || slug === 'helia') && [HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
+    const strideHandoff = runner && (mojtaba || slug === 'helia') && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision);
     assert.deepEqual(atlas.motion, strideHandoff ? { ...mode.motion, phaseAwareGaitTransitions: true } : mode.motion);
     assert.deepEqual(Object.keys(atlas.animations).sort(), Object.keys(mode.clips).sort());
     for (const direction of mode.directions) {
@@ -187,7 +196,7 @@ for (const profile of Object.keys(golden.profiles)) {
         }
     }
     if (!runner) auditWorld(atlas, mode.directions);
-    if (!runner && slug === 'helia' && [HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision)) {
+    if (!runner && (mojtaba || slug === 'helia') && [HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(revision)) {
         profiles[profile].gaitChangesAndInterrupts = auditEveryGaitChange(atlas, mode.directions);
     }
 }

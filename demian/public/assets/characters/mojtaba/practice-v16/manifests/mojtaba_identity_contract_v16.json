@@ -1,15 +1,13 @@
 {
   "character_key": "mojtaba",
-  "art_revision": "16.11",
+  "art_revision": "16.18",
   "identity": [
-    "short dense black curls, round black glasses, warm tan skin",
-    "full black beard and mustache",
-    "plain black short-sleeved T-shirt, black trousers, dark wristwatch",
-    "black sneakers with off-white soles",
-    "fiery wings and a small purple pixel spirit; hands in pockets at rest; peace sign while celebrating"
+    "black curls, warm skin, full beard and moustache, black glasses",
+    "black tee and trousers, cream-soled black sneakers, watch on anatomical left wrist",
+    "shoulder-bound flame wings, ember punches, violet Pixel Spirit and victory sign"
   ],
-  "reference_sha256": "92fde75525bb8257be3cc546f3580d1010ec453f74740e9940bcdd4e105a1b3b",
-  "master_face_sha256": "7f7bf2aba41213a4899419bfdadd7a18db7d438c69f2033380dd0b9e06fd9e22",
-  "turnaround_sha256": "e8c15d8e4806ecb404c3409437460cc80ff773e604d913669841b3cf4916832f",
-  "provenance": "sources/mojtaba-v16-11/layout.json"
+  "reference_sha256": "ebc9d197389b74e617610d385318755f30184588773ac1289bc2dbee457bde32",
+  "master_face_sha256": "2d39a430ac9d43e035ca87c23f2cbe2235de330704d050c811ec7bd76c4c2b47",
+  "turnaround_sha256": "5552f4dcb061b019420420a6bb61072b8a3fdd8cf6c3ec034c2c4e58898350d0",
+  "provenance": "sources/mojtaba-v1618/layout.json"
 }

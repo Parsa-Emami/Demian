@@ -485,14 +485,17 @@ export default class CharacterManagerUI {
                 if (figure.src !== url) figure.src = url;
             }
         }
+        const entry = builtin ? characterManifestEntry(slug) : null;
+        const portrait = slug === 'mojtaba' && entry?.selectionPortrait
+            ? resolveCharacterAssetUrl(entry.selectionPortrait) : null;
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;
             if (builtin) {
                 this.selectionHero.dataset.selectedSlug = slug;
                 this.selectionName.textContent = localizedName;
                 this.selectionLatin.textContent = latinName === localizedName ? '' : latinName;
-                const hero = characterManifestEntry(slug)?.selectionHero;
-                const url = hero ? resolveCharacterAssetUrl(hero) : builtinCharacterPreviewUrl(slug);
+                const hero = entry?.selectionHero;
+                const url = portrait ?? (hero ? resolveCharacterAssetUrl(hero) : builtinCharacterPreviewUrl(slug));
                 if (this.selectionArt.src !== url) this.selectionArt.src = url;
             }
         }
@@ -500,7 +503,7 @@ export default class CharacterManagerUI {
             lobbyName.textContent = builtin ? localizedName : 'شخصیتت را انتخاب کن';
         }
         if (avatar && builtin) {
-            const url = builtinCharacterPreviewUrl(slug);
+            const url = portrait ?? builtinCharacterPreviewUrl(slug);
             if (avatar.src !== url) avatar.src = url;
             avatar.dataset.lobbyActiveSlug = slug;
         } else if (avatar) {

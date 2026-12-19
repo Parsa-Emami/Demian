@@ -41,7 +41,8 @@ const candidateRevision = character === 'helia'
     ? process.env.DEMIAN_QA_HELIA_ART_REVISION ?? pagesPreview
     : candidate ? candidate.artRevision : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0'
         : daryaCandidate ? DARYA_ART_REVISION : undefined;
-const unifiedHelia = character === 'helia' && [HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
+const mojtaba = character === 'mojtaba' && candidateRevision === HELIA_GOLDEN_PREVIEW;
+const unifiedHelia = mojtaba || character === 'helia' && [HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const actionVersion = unifiedHelia ? 'v' + candidateRevision.replace('.', '') : 'v166';
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
 const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
@@ -52,10 +53,10 @@ const heliaAudit = character === 'helia' && (process.env.DEMIAN_QA_HELIA_ALL_GAM
     || (heliaV166Actions && process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1'));
 const compare = process.env.DEMIAN_QA_CQA02 === 'true';
 if (compare) assert.ok(['helia', 'rez', 'zohre'].includes(character) && (candidate || heliaV166Actions));
-const auditGames = heliaAudit || compare;
+const auditGames = heliaAudit || compare || (mojtaba && process.env.VITE_DEMIAN_COMBAT_PREVIEW === '1');
 const traceEnabled = Boolean(finalReview || compare);
 const sealPath = restoredHelia ? `cqa-01/helia-v${candidateRevision.replace('.', '')}.json`
-    : compare && candidate ? 'acceptance/' + character + '.json' : null;
+    : (compare || mojtaba) && candidate ? 'acceptance/' + character + '.json' : null;
 const candidateSeals = sealPath && JSON.parse(await readFile(
     resolve(project, 'docs/character-standards', sealPath), 'utf8')).profiles;
 const release = candidate || finalReview || auditGames
@@ -334,6 +335,17 @@ try {
         }
         await press(page.locator(`[data-select-character="${id}"]`));
         await page.waitForFunction(slug => window.demianGameApplication.characterVisuals.activeSlug === slug, character);
+        if (mojtaba) {
+            await page.waitForFunction(() => {
+                const hero = document.querySelector('[data-selection-hero][data-selected-slug="mojtaba"] [data-selection-art]');
+                const avatar = document.querySelector('[data-lobby-active-slug="mojtaba"]');
+                const player = document.querySelector('[data-lobby-figure]');
+                return hero?.naturalWidth === 224 && hero.src.includes('mojtaba-selection-v16.png')
+                    && avatar?.src === hero.src && avatar.complete && avatar.naturalWidth === 224
+                    && player?.src.includes('/mojtaba/') && player.naturalHeight > 0 && !player.hidden;
+            });
+            await page.screenshot({path: resolve(screenshots, 'mojtaba-lobby-' + width + '.png')});
+        }
         if (character === 'helia' && candidateRevision === '16.18') {
             await page.waitForFunction(() => {
                 const hero = document.querySelector('[data-selection-hero][data-selected-slug="helia"] [data-selection-art]');
@@ -357,7 +369,7 @@ try {
         }
         const refinedHelia = character === 'helia' && await page.evaluate(revision =>
             window.demianGameApplication.activeGame.avatar.atlas.meta.artRevision === (revision ?? '16.1'), heliaProfileRevision(candidateRevision, 'runner'));
-        const runnerProbe = compare || restoredHelia || rigHelia ? await runnerCases(page, character) : undefined;
+        const runnerProbe = mojtaba || compare || restoredHelia || rigHelia ? await runnerCases(page, character) : undefined;
         const runnerTransitions = refinedHelia || daryaCandidate || candidate;
         const runnerGaits = await page.evaluate(() => {
             const { animations } = window.demianGameApplication.activeGame.avatar.animator;
@@ -375,7 +387,7 @@ try {
             assert.ok(Math.abs(runnerGaits[state].frames / runnerGaits[state].fps - referenceCount / fps) < 1e-9);
         }
         const runnerBodyScale = await visibleBodyScale(page, 'runner');
-        if (daryaCandidate || arsalGaitRefinement) {
+        if (mojtaba || daryaCandidate || arsalGaitRefinement) {
             assert.equal(runnerBodyScale.jumpRecoveryRatio, runnerBodyScale.runHandoffRatio,
                 'Runner landing must finish in the initial running contact pose');
         }
@@ -573,20 +585,20 @@ try {
         assert.equal(walkScale.frameWorldHeight,runScale.frameWorldHeight);
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
         await watchAtlasDraws(page, 'open-world', ['walk']);
+        const headings = { d: 'e', ds: 'se', s: 's', as: 'sw', a: 'w', aw: 'nw', w: 'n', dw: 'ne' };
         const observed = new Set();
-        for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
+        for (const [keys, expected] of Object.entries(headings)) {
             await page.evaluate(() => {
                 const game = window.demianGameApplication.activeGame;
                 game.characterManager.setPosition(game.manifest.spawn);
             });
             for (const key of keys) await page.keyboard.down(key);
-            await page.waitForTimeout(100);
-            const sample = await page.waitForFunction(() => {
+            const sample = await page.waitForFunction(heading => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
                 const frame = actor.animator.currentFrameName();
-                return actor.state === 'walk' && frame?.startsWith('world_' + actor.direction + '_walk-')
+                return actor.state === 'walk' && actor.direction === heading && frame?.startsWith('world_' + heading + '_walk-')
                     && { direction: actor.direction, frame, version: actor.atlas.meta.version };
-            });
+            }, expected);
             const { direction, frame, version } = await sample.jsonValue();
             await sample.dispose();
             assert.equal(version, packVersion);
@@ -625,19 +637,19 @@ try {
         await watchAtlasDraws(page, 'open-world', ['crawl', 'crawl-idle']);
         await page.keyboard.down('z');
         const crawled = new Set();
-        for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
+        for (const [keys, expected] of Object.entries(headings)) {
             await page.evaluate(() => {
                 const game = window.demianGameApplication.activeGame;
                 game.characterManager.setPosition(game.manifest.spawn);
             });
             for (const key of keys) await page.keyboard.down(key);
-            await page.waitForTimeout(110);
-            const direction = await page.evaluate(() => {
+            const crawl = await page.waitForFunction(heading => {
                 const actor = window.demianGameApplication.activeGame.characterManager.activeEntity;
-                return actor.state === 'crawl' && actor.animator.currentFrameName().startsWith('world_' + actor.direction + '_crawl')
-                    ? actor.direction : null;
-            });
-            if (direction) crawled.add(direction);
+                return actor.state === 'crawl' && actor.direction === heading
+                    && actor.animator.currentFrameName().startsWith('world_' + heading + '_crawl') && actor.direction;
+            }, expected);
+            crawled.add(await crawl.jsonValue());
+            await crawl.dispose();
             for (const key of keys) await page.keyboard.up(key);
         }
         assert.deepEqual([...crawled].sort(), ['e', 'n', 'ne', 'nw', 's', 'se', 'sw', 'w']);
@@ -680,11 +692,11 @@ try {
                 await press(button);
             } else await page.keyboard.press('g');
             await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                candidate || rigHelia ? '_slide-04' : heliaV166Actions ? `_slide-${actionVersion}-04`
+                (candidate && !mojtaba) || rigHelia ? '_slide-04' : heliaV166Actions || mojtaba ? `_slide-${actionVersion}-04`
                     : daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide');
             if (checksAirAndSlideExtension) {
                 await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                    candidate || rigHelia ? '_slide-06' : heliaV166Actions ? `_slide-${actionVersion}-06`
+                    (candidate && !mojtaba) || rigHelia ? '_slide-06' : heliaV166Actions || mojtaba ? `_slide-${actionVersion}-06`
                         : daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend');
                 await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
             }
@@ -704,7 +716,7 @@ try {
                 } else await page.keyboard.press(key);
                 await page.waitForFunction(suffix => [...window.atlasDraws.seen]
                     .some(frame => frame.endsWith(suffix) || frame.endsWith(suffix + '-final')),
-                    candidate || rigHelia ? `_${state}-04` : `_${state}-${actionVersion}-04`);
+                    (candidate && !mojtaba) || rigHelia ? `_${state}-04` : `_${state}-${actionVersion}-04`);
                 const draw = await page.evaluate(() => window.atlasDraws.stop());
                 assertDrawnAtlas(draw);
                 assert.ok(draw.frames.length >= 3, state);
@@ -777,7 +789,7 @@ try {
         }
         await page.screenshot({path:resolve(screenshots, `${character}-world-${width}.png`)});
         let eightWay;
-        if (character === 'helia' && [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision)) {
+        if ((mojtaba || character === 'helia') && [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision)) {
             eightWay = await page.evaluate(() => {
                 const live = window.demianGameApplication.characterManager.activeEntity;
                 const entity = new live.constructor({ scene: new live.group.constructor(), character: live.character,
@@ -811,7 +823,7 @@ try {
             if ([HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision) && !mobile && release) {
                 const rows = await checkAcceleration(page);
                 eightWay.jumps = await checkWeightedJumps(page);
-                await writeFile(resolve(out, 'helia-acceleration.json'), JSON.stringify({
+                await writeFile(resolve(out, character + '-acceleration.json'), JSON.stringify({
                     release: release.releaseId, source: release.sourceCommit, browser: browser.version(),
                     revision: candidateRevision,
                     method: 'One second of input on an isolated actor from the exported Open World build. Fixed steps at 60 Hz grouped into synthetic 30, 60 and 120 Hz frame schedules. No collision resolver or physical frame timing.',
@@ -837,7 +849,7 @@ try {
             await page.waitForFunction(gameId => window.demianGameApplication.activeGameId === gameId
                 && window.demianGameApplication.sessionState === 'playing', gameId, {timeout: 45000});
             if (gameId === 'after-hours' || gameId === 'cafe-rush') {
-                const analogGaits = character === 'helia' && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
+                const analogGaits = (mojtaba || character === 'helia') && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
                 await watchAtlasDraws(page, gameId, analogGaits ? ['idle', 'walk', 'run', 'sprint'] : ['idle', 'walk', 'sprint']);
                 await page.waitForFunction(() => window.atlasDraws.seen.size > 0);
                 await press(page.locator('[data-shift-action="confirm"]:visible'));
@@ -927,7 +939,7 @@ try {
             else assertDrawnAtlas(combat);
             renderedAtlases['boss-arena'] = combat;
             await page.screenshot({path:resolve(screenshots, `${character}-boss-arena-${width}.png`)});
-            if (compare || restoredHelia || rigHelia) arenaProbe = await arenaCases(page, character, rigHelia);
+            if (mojtaba || compare || restoredHelia || rigHelia) arenaProbe = await arenaCases(page, character, rigHelia);
             games.push('boss-arena');
         } else if (candidate && await page.evaluate(() => window.demianGameApplication.registry.has('boss-arena'))) {
             await page.evaluate(() => window.demianGameApplication.launchGame('boss-arena'));

@@ -82,7 +82,14 @@ final class CafeCrittersRankedReplayTest extends TestCase
     {
         $player = $this->player();
         $this->assertTrue(app(RankedGameCatalog::class)->supportsRanked('cafe-critters'));
-        foreach (['open-world', 'after-hours', 'cafe-rush', 'coffee-crash'] as $game) {
+        config()->set('demian-arcade.route_ranked_enabled.open-world', true);
+        $this->assertFalse(app(RankedGameCatalog::class)->supportsRanked('open-world'));
+        $this->withToken($player['token'])->postJson('/api/v1/arcade/turn-runs', [
+            'request_id' => (string) Str::uuid(), 'game_id' => 'open-world',
+            'rules_version' => 'open-world-route-weekly-v3',
+        ])->assertUnprocessable()->assertJsonValidationErrors('game_id');
+        $this->getJson('/api/v1/arcade/leaderboards/open-world')->assertNotFound();
+        foreach (['after-hours', 'cafe-rush', 'coffee-crash'] as $game) {
             $this->assertFalse(app(RankedGameCatalog::class)->supportsRanked($game));
             $this->withToken($player['token'])
                 ->postJson('/api/v1/arcade/turn-runs', [
