@@ -16,6 +16,7 @@ import {
     SpriteLoadGate, spriteCacheBudgetBytes, cachedSpriteBytes, trimSpriteCache,
 } from './SpriteMemoryPolicy.js';
 import { abortedError, isAborted, isTransientAssetError, withTransientRetry } from './MobileNetworkPolicy.js';
+import { fetchCharacterAtlas } from './CharacterAtlasTransport.js';
 
 const STORAGE_KEY = 'demian.character.slug.v1';
 const LOAD_TIMEOUT_MS = CHARACTER_ASSET_TIMEOUT_MS;
@@ -285,20 +286,7 @@ export default class CharacterVisualService {
             controller.abort();
         }, LOAD_TIMEOUT_MS);
         try {
-            const response = await fetch(pair.atlasUrl, {
-                // Revalidate JSON before selecting its exact pixel-identical
-                // PNG or WebP sibling. Do not mix revisions on atomic deploys.
-                cache: 'no-cache',
-                credentials: 'same-origin',
-                headers: { Accept: 'application/json' },
-                signal: controller.signal,
-            });
-            if (!response.ok) {
-                const error = new Error(`Atlas load failed (${response.status}) for ${slug}/${variant}.`);
-                error.status = response.status;
-                throw error;
-            }
-            const atlas = await response.json();
+            const atlas = await fetchCharacterAtlas(pair.atlasUrl, slug, variant, controller.signal);
             if (controller.signal.aborted || this.disposed) throw abortedError();
             const entry = characterManifestEntry(slug);
             const registration = slug === 'helia'

@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterAssetRelativePath, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
@@ -139,7 +140,15 @@ if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {
 if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
-for (const candidate of practiceRoster) html = html.replace('</head>', `    ${practiceCharacterMeta(candidate)}\n</head>`);
+for (const candidate of practiceRoster) {
+    html = html.replace('</head>', `    ${practiceCharacterMeta(candidate)}\n</head>`);
+    if (!candidate.compressedRuntimeAtlas) continue;
+    const path = join(out, characterAssetRelativePath(candidate.slug, 'runtime', 'atlas', daryaPreview, practiceRoster));
+    const compressed = gzipSync(readFileSync(path), { level: 9 });
+    const integrity = 'sha256-' + createHash('sha256').update(compressed).digest('base64');
+    writeFileSync(path + '.gz', compressed);
+    html = html.replace('</head>', `    <meta name="demian-${candidate.slug}-runtime-gzip" content="${integrity}">\n</head>`);
+}
 if (daryaPreview) {
     html = html.replace('</head>', `    ${DARYA_ART_PREVIEW}\n</head>`)
         .replaceAll('assets/characters/darya/darya-preview-v15.png',

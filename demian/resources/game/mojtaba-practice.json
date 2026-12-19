@@ -6,6 +6,7 @@
   "packDirectory": "practice-v16",
   "spriteFormat": "webp",
   "minimumGameplayVariant": "runtime",
+  "compressedRuntimeAtlas": true,
   "family": "male-base-v1",
   "accessories": []
 }

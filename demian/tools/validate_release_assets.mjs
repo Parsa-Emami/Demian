@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
@@ -112,6 +113,16 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
             const sprite = prefix + 'spritesheet-v' + version + '-' + variant + '.png';
             check(atlas);
             if (existsSync(join(release, atlas))) {
+                if (variant === 'runtime' && practiceRoster.some(row => row.slug === slug && row.compressedRuntimeAtlas)) {
+                    check(atlas + '.gz');
+                    const compressed = readFileSync(join(release, atlas + '.gz'));
+                    const original = readFileSync(join(release, atlas));
+                    const integrity = 'sha256-' + createHash('sha256').update(compressed).digest('base64');
+                    if (!markup.includes(`name="demian-${slug}-runtime-gzip" content="${integrity}"`)
+                        || compressed.length >= original.length || !gunzipSync(compressed).equals(original)) {
+                        errors.push('Compressed runtime atlas differs from release: ' + slug);
+                    }
+                }
                 const data = readJson(join(release, atlas));
                 const expectedPng = slug + '-spritesheet-v' + version + '-' + variant + '.png';
                 const expectedWebp = expectedPng.replace(/\.png$/, '.webp');
