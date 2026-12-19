@@ -1,7 +1,7 @@
 {
   "character": "mojtaba",
   "status": "practice-candidate",
-  "artRevision": "16.11",
+  "artRevision": "16.18",
   "contract": "playable-human-animation-v1",
   "reference": {
     "character": "helia",
@@ -11,46 +11,46 @@
   },
   "identity": {
     "masterFace": {
-      "path": "sources/mojtaba-v16-11/face-native.webp",
-      "sha256": "7f7bf2aba41213a4899419bfdadd7a18db7d438c69f2033380dd0b9e06fd9e22"
+      "path": "sources/mojtaba-v1618/face-native.webp",
+      "sha256": "2d39a430ac9d43e035ca87c23f2cbe2235de330704d050c811ec7bd76c4c2b47"
     },
     "turnaround": {
-      "path": "sources/mojtaba-v16-11/turnaround-native.webp",
-      "sha256": "e8c15d8e4806ecb404c3409437460cc80ff773e604d913669841b3cf4916832f"
+      "path": "sources/mojtaba-v1618/turnaround-native.webp",
+      "sha256": "5552f4dcb061b019420420a6bb61072b8a3fdd8cf6c3ec034c2c4e58898350d0"
     },
     "poseProvenance": {
-      "path": "sources/mojtaba-v16-11/layout.json",
-      "sha256": "ddaf4e10e7af31147793d94d631f695523acab670a07b2baa8e63b224a69ec72"
+      "path": "sources/mojtaba-v1618/layout.json",
+      "sha256": "7d1ac57e3e7da05a32d9b494a60daeb384ad776e8371530b0db3af3c23f4015c"
     }
   },
   "profiles": {
     "lite": {
-      "atlasSha256": "9c677ac0f4cd22e11e02f7ae980f41ca354bf97298a1717aca8b535a114abb57",
-      "imageSha256": "f45f5f6ab6c7b176618a712f3beb2cf95b7edbc6ce025047af98909ae470e979"
+      "atlasSha256": "76763ca1256058591e191dd6e712d8203a855b9e916db3b797bda5c40be99a7e",
+      "imageSha256": "b118b0ce4539400de970f61f141fdf2c26ff22cbd46df8a2bf8ee20a4803b9f8"
     },
     "compact": {
-      "atlasSha256": "23ea664f32ee62eb8316df89009efbdd5f376dc21bafdd6c73b30207818c650f",
-      "imageSha256": "58e779b5c19da36b36f84d441976436c4fe646b6746a414eed724ed22c165169"
+      "atlasSha256": "93de7de4deaf13324b486a8666138ea304194b4b648fbf11a4f268f6cd74b528",
+      "imageSha256": "30fd7b431b85a7f32337593221d043ddeff6b4ce8171b16556302b8590f62b81"
     },
     "runtime": {
-      "atlasSha256": "123e50ba4efb31f0451ed23a20c132a730aebcb7764d958e38a48ce570e7e630",
-      "imageSha256": "48d6a4dff2dc1e8a6d71f71e414e1d51b1ef375ce4cb6cee79bdb5b387a8d436"
+      "atlasSha256": "5cea41e39a8b00c31f3d825c2e6f73b56331c7d0da668a24e6333b3e6aec464b",
+      "imageSha256": "a9a71ce8a6b5f8be10e12f52c5152ea7450b659c16b45e203077373b58aab54f"
     },
     "mobile": {
-      "atlasSha256": "37aea834cd23028bd1053c38023758f06f96a6658acf23d47b05f1e8e204d73f",
-      "imageSha256": "2a01936a34b5e7ad791c378f0c69fe10145748ba937e0d5a6ce2a3f3bb008ab4"
+      "atlasSha256": "c9babb615736aa1f21bd0621bc8052eb6e8d7de05042716fd5b63c8d481fb557",
+      "imageSha256": "6bad53f11bae7b6f3c25176a199355ae28f514187104ddc11894631c7649ce26"
     },
     "desktop": {
-      "atlasSha256": "461732dcf47272bd7294f74edf77a035d9e62f8e1aee5c261ebc0f713f689f3f",
-      "imageSha256": "49462a3b9797218d63e450fb1261aa3cd77e42b25c5b94577e91064b3cdcd68c"
+      "atlasSha256": "fe283651daa004eecb4df2f936e0d858b8e79fef04d77feb1771338b8ce36bc1",
+      "imageSha256": "1fd3209824afc1e7bb9eb471bd129483e8a0ee95253bef1d204b4ebe164bb7ff"
     },
     "detail": {
-      "atlasSha256": "f4eae0e018f18c67ea94c30505ca7d148723f6e82bbfbe3ff303f7e4ab743f8b",
-      "imageSha256": "8a372750c06cd0ea3a33aadee2ff242a45590da352536e7fea4997ca4a293b38"
+      "atlasSha256": "fb34bd2aca97ad9f9310434066ad94c541da7561a3df5429dc068b76e196b186",
+      "imageSha256": "ce6184cc2a7840d6cb4ee3abf247e1064b1f4e1a065c1afe81852c04c706f73c"
     },
     "runner": {
-      "atlasSha256": "c4e028a523ef46cc6a7e7039230a3d5d238de39836c391e788483b997f3cb804",
-      "imageSha256": "eb556145e28f49066c60e6ce35bdea96eff9768073260c1d85dffceca2a555fc"
+      "atlasSha256": "233ee2f77c512a0e10f477f83d7a0bb8a71a0b2bfd82a01481e95184be0c3e65",
+      "imageSha256": "d9775fdaadebc93add53fc122a4aa614dc24acb50d6e7195839cc9021414371b"
     }
   }
 }

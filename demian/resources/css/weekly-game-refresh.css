@@ -147,7 +147,7 @@
     filter: drop-shadow(0 6px 6px #29120f80);
 }
 
-.manager-shell [data-selected-slug="helia"] .character-selection__stage img { height: 98%; }
+.manager-shell :is([data-selected-slug="helia"], [data-selected-slug="mojtaba"]) .character-selection__stage img { height: 98%; }
 
 .manager-shell [data-character-list].character-portrait-grid {
     display: grid;
@@ -290,7 +290,7 @@
         text-align: center;
     }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption span { justify-self: center; }
-    .manager-shell[data-shell-screen="cafe-menu"] [data-selected-slug="helia"] img {
+    .manager-shell[data-shell-screen="cafe-menu"] :is([data-selected-slug="helia"], [data-selected-slug="mojtaba"]) img {
         mask-image: linear-gradient(black 88%, transparent);
     }
 }

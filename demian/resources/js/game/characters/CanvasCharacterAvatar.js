@@ -1,4 +1,4 @@
-import { travelHeading, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
+import { travelHeading, usesHeliaWorldMotion, usesMojtabaMotion } from './motion/HeliaWorldMotion.js';
 import { HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 import FrameAnimator from './FrameAnimator.js';
 import { directionFromVector, directionProfile } from './DirectionResolver.js';
@@ -45,7 +45,8 @@ export default class CanvasCharacterAvatar {
             return characterJumpPose(actor?.jumpVelocity ?? actor?.velocityY ?? 0, actor?.jumpForce ?? 6.5).state;
         }
         if (actor?.motionState && this.animator.has(actor.motionState)) {
-            if (actor.motionState === 'sprint' && controls?.run && !this.sideView && this.slug === 'helia'
+            if (actor.motionState === 'sprint' && controls?.run && !this.sideView
+                && (this.slug === 'helia' || (usesMojtabaMotion(this.atlas) && this.atlas.meta.variant !== 'runner'))
                 && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(this.atlas.meta?.artRevision)) {
                 const magnitude = Math.hypot(controls.x ?? 0, controls.z ?? 0);
                 return groundLocomotionState(magnitude * CHARACTER_MOVEMENT_SETTINGS.run_speed, this.state, {
@@ -87,7 +88,7 @@ export default class CanvasCharacterAvatar {
 
         const forward = actor.forward ?? actor.lastMoveDirection ?? actor.velocity ?? { x: this.facing, z: 0 };
         const nextState = this.chooseLocomotionState(actor, this.speedValue, controls);
-        const world = this.slug === 'helia' && usesHeliaWorldMotion(this.atlas, this.sideView);
+        const world = usesHeliaWorldMotion(this.atlas, this.sideView);
         const gait = ['walk', 'run', 'sprint'].includes(nextState);
         const direction = world && gait && previous
             ? travelHeading(this.direction, forward, x - previous.x, z - previous.z, dt,

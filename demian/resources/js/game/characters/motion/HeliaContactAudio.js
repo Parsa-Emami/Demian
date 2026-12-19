@@ -1,4 +1,5 @@
 import { HELIA_DIRECTIONAL_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
+import { usesMojtabaMotion } from './HeliaWorldMotion.js';
 
 const previous = new WeakMap();
 const steps = new Set(['walk', 'run', 'sprint']);
@@ -6,7 +7,7 @@ const steps = new Set(['walk', 'run', 'sprint']);
 export function heliaContact(actor, grounded, active = true) {
     const animator = actor?.animator;
     const meta = animator?.atlas?.meta;
-    if (meta?.slug !== 'helia') return null;
+    if (meta?.slug !== 'helia' && !usesMojtabaMotion(animator?.atlas)) return null;
     const runner = meta.variant === 'runner' && meta.artRevision === HELIA_DIRECTIONAL_PREVIEW;
     if (!runner && ![HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(meta.artRevision)) return null;
     if (!active) {
