@@ -6,6 +6,8 @@ import { checkD2DBoundaries } from '../../tools/validation/d2dBoundaries.mjs';
 
 const root = resolve(import.meta.dirname, '../../resources/js');
 const kernel = 'game/runtime/d2d/';
+const reExport = path => 'export * from ' + JSON.stringify(path);
+const lazyImport = path => 'import(' + JSON.stringify(path) + ')';
 
 test('D2D is self-contained, simulation stays headless and Three.js imports stay confined', () => {
     const sources = readdirSync(root, { recursive: true })
@@ -19,7 +21,7 @@ test('D2D rejects browser, canvas, storage and dependencies outside its own laye
     for (const source of [
         'document.createElement("canvas")', 'ctx.drawImage(image, 0, 0)', 'new OffscreenCanvas(2, 2)',
         'globalThis["localStorage"]', 'sessionStorage.clear()', 'requestAnimationFrame(step)',
-        'import "node:fs"', 'export * from "../GameRuntime.js"', 'import(path)',
+        'import "node:fs"', reExport('../GameRuntime.js'), 'import(path)',
     ]) {
         assert.throws(() => checkD2DBoundaries([[kernel + 'step.js', source]]),
             /host dependency|external dependency|outside D2D|computed module/, source);
@@ -39,8 +41,8 @@ test('new Three.js imports fail even through re-exports, dynamic imports and leg
 
 test('replay checks follow helpers and cycles without treating strings or local parameters as globals', () => {
     const chain = [
-        ['game/RunnerReplay.js', 'export * from "./helper.js"'],
-        ['game/helper.js', 'import "./RunnerReplay.js"; import("./leaf.js")'],
+        ['game/RunnerReplay.js', reExport('./helper.js')],
+        ['game/helper.js', 'import "./RunnerReplay.js"; ' + lazyImport('./leaf.js')],
     ];
     checkD2DBoundaries([...chain, ['game/leaf.js', 'const contact = window => window.from + "document"']]);
     assert.throws(() => checkD2DBoundaries([...chain, ['game/leaf.js', 'window.alert()']]), /RunnerReplay.*helper.*leaf.*window/);

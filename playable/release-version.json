@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.5.0",
+  "version": "3.6.0",
   "major": 3,
-  "minor": 5,
+  "minor": 6,
   "patch": 0,
-  "sourceCommit": "8d771d4e5b3f9ac2e91d894e0b012050168693ac",
+  "sourceCommit": "59bc2adfe3d0917e165a6dc42fe960abe043ebd5",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1407,12 +1407,32 @@
     },
     {
       "version": "3.5.0",
-      "sourceCommit": "8d771d4e5b3f9ac2e91d894e0b012050168693ac",
+      "sourceCommit": "4ae81846c725f90c762905c0cfbcc4b2fc398c4f",
       "bumpType": "minor",
-      "integratedAt": "2026-12-20T12:57:11+03:30",
+      "integratedAt": "2026-12-20T17:55:58+03:30",
+      "includedPRs": [
+        298
+      ],
+      "features": [
+        "feat(open-world): record D2D-01 and light the Magnolia Café (#298)",
+        "feat(open-world): record D2D-01 and light the Magnolia Café"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "test(cafe): verify failed asset responses through the service worker",
+        "build(practice): export Demian 3.5.0 and record D2D-01 verification"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.6.0",
+      "sourceCommit": "59bc2adfe3d0917e165a6dc42fe960abe043ebd5",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-20T23:08:44+03:30",
       "includedPRs": [],
       "features": [
-        "feat(open-world): record D2D-01 and light the Magnolia Café"
+        "feat(runtime): enforce the D2D-02 pure 2D gameplay contract"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -1420,7 +1440,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "b268d8ec70fdc060",
+  "releaseId": "26716bf8710ed20a",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1432,5 +1452,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-20T12:57:11+03:30"
+  "buildTimestamp": "2026-12-20T23:08:44+03:30"
 }

@@ -32,3 +32,20 @@ A completed start or restart allocates a fresh session after the shell transitio
 Run from demian with the locked dependencies. Run node --test tests/js/D2D*.test.js and npm run test:ci. The Vite parser checks local dependencies transitively in the kernel, model, simulation, replay, collision and navigation modules. Existing Three.js imports are explicitly scoped to legacy files. Removing those model dependencies belongs to D2D-03 and vector consolidation to D2D-04. This phase preserves the existing animation and art references.
 
 Serve an isolated combat-preview static build. Run node tools/d2d/check-runtime.mjs --url http://127.0.0.1:4290/ --out runtime.json for desktop and emulated touch. Run the D2D-01 capture scripts against each release into separate world and arcade directories. Run node tools/d2d/compare.mjs AFTER SITE for the original baseline and append BEFORE for the previous release. Run node tools/d2d/baseline.mjs with --verify and --compare in a full checkout.
+
+## 3.6.0 practice verification
+
+Source [59bc2adf](https://github.com/Parsa-Emami/Demian/commit/59bc2adfe3d0917e165a6dc42fe960abe043ebd5) produced release `26716bf8710ed20a`. The adjacent reports were collected from that static export. The checked-in playable directory also retains earlier versioned chunks.
+
+The project routing, scene setup and performance guidance informed the single clock, adapter boundary, retained Three.js 0.185.1 integration and cached board checks. Existing collision geometry, animation assets, model timing and renderer ownership were preserved. The 63-path D2D-01 check found zero changes in the protected art and gameplay groups. CharacterRenderState and PixelCamera2D now delegate the same arithmetic to World2D.
+
+| Check | Observed result |
+| --- | --- |
+| JavaScript | 1,142 tests passed, zero skipped. Separate run of 39 release, atomic bundle and Helia continuity checks passed against the export. |
+| Source validation | 77 project guides and 207 pinned files verified. Motion, UI layers, cafe presentation, final and Phase 8 checks passed. |
+| Assets and PWA | 699 runtime references validated. Six retained generations, eight entry/game files, lazy game styles, Helia 16.18 and offline manifest checks passed. |
+| [Session checks](runtime.json) | All eight games launched, entered gameplay, advanced, paused and exited on desktop and emulated touch. The board and table tests resize the viewport to trigger a real presentation. |
+| [Open World](open-world-browser.json) | All four layouts passed movement, streaming, discovery, camera switching, save and cleanup checks. Rapid scripted travel can temporarily stack notifications over the scene. |
+| [Darya](darya-browser-checks.json) | Passed at 390 × 844 and 1440 × 900. The prior [mobile build](https://github.com/Parsa-Emami/Demian/actions/runs/50637251356/job/156249589891) could release the key after a simulation change before a matching canvas draw. Reproduced on 3.5.0. The probe now requires a matching draw for each walk and crawl heading. The stronger probe passed on both releases. |
+
+Software-rendered Chromium 158 used the practice roster and combat preview. Captures and counters establish behavior only. Real Android and iPhone performance, independent art review, live ranked submission and commercial acceptance remain unverified.

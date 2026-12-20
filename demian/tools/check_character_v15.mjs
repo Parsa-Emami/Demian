@@ -199,6 +199,7 @@ async function watchAtlasDraws(page, gameId, states) {
                 ? names.has(currentFrame) && key(observedAtlas.frames[currentFrame]) === rect && currentFrame
                 : frames.get(rect);
             if (frame) {
+                window.atlasDraws.last = frame;
                 seen.add(frame);
                 regions.add(rect);
                 smoothing.add(this.imageSmoothingEnabled);
@@ -591,12 +592,14 @@ try {
             await page.evaluate(() => {
                 const game = window.demianGameApplication.activeGame;
                 game.characterManager.setPosition(game.manifest.spawn);
+                window.atlasDraws.last = null;
             });
             for (const key of keys) await page.keyboard.down(key);
             const sample = await page.waitForFunction(heading => {
                 const actor = window.demianGameApplication.characterManager.activeEntity;
                 const frame = actor.animator.currentFrameName();
                 return actor.state === 'walk' && actor.direction === heading && frame?.startsWith('world_' + heading + '_walk-')
+                    && window.atlasDraws.last?.startsWith('world_' + heading + '_walk-')
                     && { direction: actor.direction, frame, version: actor.atlas.meta.version };
             }, expected);
             const { direction, frame, version } = await sample.jsonValue();
@@ -641,12 +644,14 @@ try {
             await page.evaluate(() => {
                 const game = window.demianGameApplication.activeGame;
                 game.characterManager.setPosition(game.manifest.spawn);
+                window.atlasDraws.last = null;
             });
             for (const key of keys) await page.keyboard.down(key);
             const crawl = await page.waitForFunction(heading => {
                 const actor = window.demianGameApplication.activeGame.characterManager.activeEntity;
                 return actor.state === 'crawl' && actor.direction === heading
-                    && actor.animator.currentFrameName().startsWith('world_' + heading + '_crawl') && actor.direction;
+                    && actor.animator.currentFrameName().startsWith('world_' + heading + '_crawl')
+                    && window.atlasDraws.last?.startsWith('world_' + heading + '_crawl') && actor.direction;
             }, expected);
             crawled.add(await crawl.jsonValue());
             await crawl.dispose();
