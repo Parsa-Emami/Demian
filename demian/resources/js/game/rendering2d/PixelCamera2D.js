@@ -33,8 +33,8 @@ export default class PixelCamera2D {
         return this;
     }
 
-    setZoom(pixelsPerUnit, { immediate = false, minimum = 4 } = {}) {
-        this.targetPixelsPerUnit = clamp(Number(pixelsPerUnit) || 10, Math.max(.25, minimum), 32);
+    setZoom(pixelsPerUnit, { immediate = false, minimum = 4, maximum = 32 } = {}) {
+        this.targetPixelsPerUnit = clamp(Number(pixelsPerUnit) || 10, Math.max(.25, minimum), maximum);
         if (immediate) this.pixelsPerUnit = this.targetPixelsPerUnit;
         this.clampTarget();
         return this;
@@ -62,9 +62,10 @@ export default class PixelCamera2D {
     update(deltaTime = 1 / 60) {
         const dt = Number.isFinite(deltaTime) ? Math.min(0.15, Math.max(0, deltaTime)) : 0;
         const alpha = 1 - Math.exp(-this.smoothing * dt);
-        this.position.x += (this.target.x - this.position.x) * alpha;
-        this.position.z += (this.target.z - this.position.z) * alpha;
         this.pixelsPerUnit += (this.targetPixelsPerUnit - this.pixelsPerUnit) * alpha;
+        const screenSpaceBlend = alpha * this.targetPixelsPerUnit / this.pixelsPerUnit;
+        this.position.x += (this.target.x - this.position.x) * screenSpaceBlend;
+        this.position.z += (this.target.z - this.position.z) * screenSpaceBlend;
         return this;
     }
 

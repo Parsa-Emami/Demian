@@ -1,0 +1,1698 @@
+{
+  "schema": 1,
+  "browser": "158.0.8127.0",
+  "hardwareMeasured": false,
+  "performanceBenchmark": false,
+  "recording": "Software rendering, emulated touch on mobile profiles, stepped browser clock.",
+  "release": "3.4.0",
+  "releaseManifestSha256": "ea5d3bbac3dc3b3186491d96ae4c06a9e64ce772df77cd31baeb1eeee2d98f03",
+  "games": [
+    {
+      "game": "dino-run",
+      "name": "dino-run",
+      "width": 1280,
+      "height": 720,
+      "slug": "helia",
+      "mobile": false,
+      "reduced": false,
+      "video": "dino-run.mp4",
+      "fps": 20,
+      "frames": 92,
+      "durationSeconds": 4.6,
+      "sha256": {
+        "dino-run.png": "b8d6e0b1df248104cca28acc8c50580d17fcefd27150e1de1b88da1b5666257f",
+        "dino-run.mp4": "c235ec4b3e06d51b0845e8c77b33c99905e9aeed7d15214af829d12cb64b4304"
+      },
+      "identity": {
+        "slug": "helia",
+        "variant": "runner",
+        "artRevision": "16.9",
+        "imageRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "mode": "practice",
+        "seed": 1797768000000,
+        "profile": "cafe-runner-practice-v1"
+      },
+      "route": [
+        [
+          7,
+          "Space"
+        ],
+        [
+          21
+        ],
+        [
+          12,
+          "ArrowDown"
+        ],
+        [
+          19
+        ],
+        [
+          11,
+          "Space"
+        ],
+        [
+          22
+        ]
+      ],
+      "still": "dino-run.png",
+      "samples": [
+        {
+          "frame": "side_takeoff_e_000",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 3,
+          "height": 29.583333333333336,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_001",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 6,
+          "height": 54.79166666666668,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_002",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 9,
+          "height": 75.62500000000001,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_003",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 12,
+          "height": 92.08333333333336,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_004",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 15,
+          "height": 104.16666666666669,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_004",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 17,
+          "height": 109.79166666666669,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_jump_e_002",
+          "state": "jump",
+          "direction": "e",
+          "tick": 21,
+          "height": 115.30320509496788,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_jump_e_005",
+          "state": "jump",
+          "direction": "e",
+          "tick": 24,
+          "height": 113.5541651302087,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_000",
+          "state": "fall",
+          "direction": "e",
+          "tick": 27,
+          "height": 107.43012516544952,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_001",
+          "state": "fall",
+          "direction": "e",
+          "tick": 30,
+          "height": 96.93108520069035,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_002",
+          "state": "fall",
+          "direction": "e",
+          "tick": 33,
+          "height": 82.05704523593117,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_003",
+          "state": "fall",
+          "direction": "e",
+          "tick": 36,
+          "height": 62.80800527117199,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_005",
+          "state": "fall",
+          "direction": "e",
+          "tick": 39,
+          "height": 39.18396530641281,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_005",
+          "state": "fall",
+          "direction": "e",
+          "tick": 41,
+          "height": 21.00404977435113,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_land_e_001",
+          "state": "land",
+          "direction": "e",
+          "tick": 45,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_land_e_003",
+          "state": "land",
+          "direction": "e",
+          "tick": 48,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_land_e_005",
+          "state": "land",
+          "direction": "e",
+          "tick": 51,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_000",
+          "state": "run",
+          "direction": "e",
+          "tick": 54,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_002",
+          "state": "run",
+          "direction": "e",
+          "tick": 57,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_003",
+          "state": "run",
+          "direction": "e",
+          "tick": 60,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_005",
+          "state": "run",
+          "direction": "e",
+          "tick": 63,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_006",
+          "state": "run",
+          "direction": "e",
+          "tick": 65,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_008",
+          "state": "run",
+          "direction": "e",
+          "tick": 69,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_010",
+          "state": "run",
+          "direction": "e",
+          "tick": 72,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_011",
+          "state": "run",
+          "direction": "e",
+          "tick": 75,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_013",
+          "state": "run",
+          "direction": "e",
+          "tick": 78,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_015",
+          "state": "run",
+          "direction": "e",
+          "tick": 81,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_016",
+          "state": "run",
+          "direction": "e",
+          "tick": 84,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide-enter_e_v169_001",
+          "state": "slide-enter",
+          "direction": "e",
+          "tick": 87,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide-enter_e_v169_002",
+          "state": "slide-enter",
+          "direction": "e",
+          "tick": 89,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_003",
+          "state": "slide",
+          "direction": "e",
+          "tick": 93,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_003",
+          "state": "slide",
+          "direction": "e",
+          "tick": 96,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_004",
+          "state": "slide",
+          "direction": "e",
+          "tick": 99,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_004",
+          "state": "slide",
+          "direction": "e",
+          "tick": 102,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_005",
+          "state": "slide",
+          "direction": "e",
+          "tick": 105,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_005",
+          "state": "slide",
+          "direction": "e",
+          "tick": 108,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_006",
+          "state": "slide",
+          "direction": "e",
+          "tick": 111,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_006",
+          "state": "slide",
+          "direction": "e",
+          "tick": 113,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_007",
+          "state": "slide",
+          "direction": "e",
+          "tick": 117,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide_e_v169_007",
+          "state": "slide",
+          "direction": "e",
+          "tick": 120,
+          "height": 0,
+          "duck": true,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide-exit_e_v169_002",
+          "state": "slide-exit",
+          "direction": "e",
+          "tick": 123,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide-exit_e_v169_005",
+          "state": "slide-exit",
+          "direction": "e",
+          "tick": 126,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_slide-exit_e_v169_008",
+          "state": "slide-exit",
+          "direction": "e",
+          "tick": 129,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_000",
+          "state": "run",
+          "direction": "e",
+          "tick": 132,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_002",
+          "state": "run",
+          "direction": "e",
+          "tick": 135,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_003",
+          "state": "run",
+          "direction": "e",
+          "tick": 137,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_005",
+          "state": "run",
+          "direction": "e",
+          "tick": 141,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_007",
+          "state": "run",
+          "direction": "e",
+          "tick": 144,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_008",
+          "state": "run",
+          "direction": "e",
+          "tick": 147,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_010",
+          "state": "run",
+          "direction": "e",
+          "tick": 150,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_011",
+          "state": "run",
+          "direction": "e",
+          "tick": 153,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_013",
+          "state": "run",
+          "direction": "e",
+          "tick": 156,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_015",
+          "state": "run",
+          "direction": "e",
+          "tick": 159,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_016",
+          "state": "run",
+          "direction": "e",
+          "tick": 161,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_018",
+          "state": "run",
+          "direction": "e",
+          "tick": 165,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_020",
+          "state": "run",
+          "direction": "e",
+          "tick": 168,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_021",
+          "state": "run",
+          "direction": "e",
+          "tick": 171,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_023",
+          "state": "run",
+          "direction": "e",
+          "tick": 174,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_run_e_025",
+          "state": "run",
+          "direction": "e",
+          "tick": 177,
+          "height": 0,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_000",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 180,
+          "height": 29.583333333333336,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_001",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 183,
+          "height": 54.79166666666668,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_002",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 185,
+          "height": 69.16666666666669,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_003",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 189,
+          "height": 92.08333333333336,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_004",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 192,
+          "height": 104.16666666666669,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_takeoff_e_004",
+          "state": "takeoff",
+          "direction": "e",
+          "tick": 195,
+          "height": 111.87500000000001,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_jump_e_002",
+          "state": "jump",
+          "direction": "e",
+          "tick": 198,
+          "height": 115.30320509496788,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_jump_e_004",
+          "state": "jump",
+          "direction": "e",
+          "tick": 201,
+          "height": 115.34372120941792,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_jump_e_006",
+          "state": "jump",
+          "direction": "e",
+          "tick": 204,
+          "height": 112.32092942228344,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_000",
+          "state": "fall",
+          "direction": "e",
+          "tick": 207,
+          "height": 105.3193966826867,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_001",
+          "state": "fall",
+          "direction": "e",
+          "tick": 209,
+          "height": 98.22204048693602,
+          "duck": false,
+          "passed": 0
+        },
+        {
+          "frame": "side_fall_e_002",
+          "state": "fall",
+          "direction": "e",
+          "tick": 213,
+          "height": 78.19399476210134,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_fall_e_004",
+          "state": "fall",
+          "direction": "e",
+          "tick": 216,
+          "height": 58.068793801808646,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_fall_e_005",
+          "state": "fall",
+          "direction": "e",
+          "tick": 219,
+          "height": 33.56859284151595,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_fall_e_006",
+          "state": "fall",
+          "direction": "e",
+          "tick": 222,
+          "height": 4.693391881223265,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_land_e_002",
+          "state": "land",
+          "direction": "e",
+          "tick": 225,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_land_e_004",
+          "state": "land",
+          "direction": "e",
+          "tick": 228,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_land_e_006",
+          "state": "land",
+          "direction": "e",
+          "tick": 231,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_000",
+          "state": "run",
+          "direction": "e",
+          "tick": 233,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_002",
+          "state": "run",
+          "direction": "e",
+          "tick": 237,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_004",
+          "state": "run",
+          "direction": "e",
+          "tick": 240,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_006",
+          "state": "run",
+          "direction": "e",
+          "tick": 243,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_007",
+          "state": "run",
+          "direction": "e",
+          "tick": 246,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_009",
+          "state": "run",
+          "direction": "e",
+          "tick": 249,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_011",
+          "state": "run",
+          "direction": "e",
+          "tick": 252,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_012",
+          "state": "run",
+          "direction": "e",
+          "tick": 255,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_013",
+          "state": "run",
+          "direction": "e",
+          "tick": 257,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_015",
+          "state": "run",
+          "direction": "e",
+          "tick": 261,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_017",
+          "state": "run",
+          "direction": "e",
+          "tick": 264,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_019",
+          "state": "run",
+          "direction": "e",
+          "tick": 267,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_020",
+          "state": "run",
+          "direction": "e",
+          "tick": 270,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_022",
+          "state": "run",
+          "direction": "e",
+          "tick": 273,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        },
+        {
+          "frame": "side_run_e_024",
+          "state": "run",
+          "direction": "e",
+          "tick": 276,
+          "height": 0,
+          "duck": false,
+          "passed": 1
+        }
+      ]
+    },
+    {
+      "game": "after-hours",
+      "name": "after-hours",
+      "width": 1280,
+      "height": 720,
+      "slug": "helia",
+      "mobile": false,
+      "reduced": false,
+      "video": "after-hours.mp4",
+      "fps": 20,
+      "frames": 94,
+      "durationSeconds": 4.7,
+      "sha256": {
+        "after-hours.png": "b8ba367c354cce0291ca57c1961450d64b74703977c295596994578916f28c8d",
+        "after-hours.mp4": "049566b6020d3a6e3db80f9e99de0e4f0fdd4fb9704e9951049ca5790324a284"
+      },
+      "identity": {
+        "slug": "helia",
+        "variant": "lite",
+        "artRevision": "16.18",
+        "imageRevision": "1551ba91de299de3cb4e6b7c61573e672013684f6d352ed1b70506bb43759047",
+        "mode": "practice",
+        "challengeState": "idle",
+        "contentWeek": 4
+      },
+      "route": [
+        [
+          18,
+          "ArrowLeft"
+        ],
+        [
+          12,
+          "ArrowDown"
+        ],
+        [
+          18,
+          "ArrowRight"
+        ],
+        [
+          20,
+          "ArrowUp",
+          "ArrowRight"
+        ],
+        [
+          20,
+          "ArrowUp"
+        ],
+        [
+          6
+        ]
+      ],
+      "still": "after-hours.png",
+      "samples": [
+        {
+          "frame": "world_w_start-v1618-00",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.03333333333333333,
+          "x": -1.3800000000000001,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_start-v1618-02",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.08333333333333333,
+          "x": -1.6500000000000004,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_start-v1618-04",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.13333333333333333,
+          "x": -1.9200000000000006,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-01",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.18333333333333332,
+          "x": -2.1900000000000004,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-04",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.2333333333333333,
+          "x": -2.46,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-06",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.2833333333333333,
+          "x": -2.7299999999999995,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-09",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.35,
+          "x": -3.089999999999999,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-12",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.39999999999999997,
+          "x": -3.3599999999999985,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-14",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.4333333333333333,
+          "x": -3.5399999999999983,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-16",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.4833333333333333,
+          "x": -3.809999999999998,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-19",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.5333333333333333,
+          "x": -4.079999999999997,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-21",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.5833333333333335,
+          "x": -4.349999999999997,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-23",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.6333333333333336,
+          "x": -4.6199999999999966,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-26",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.6833333333333338,
+          "x": -4.889999999999996,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-29",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.7500000000000007,
+          "x": -5.249999999999996,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-00",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.8000000000000008,
+          "x": -5.519999999999995,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-01",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.8333333333333343,
+          "x": -5.699999999999995,
+          "z": -6.5
+        },
+        {
+          "frame": "world_w_walk-v1618-04",
+          "state": "walk",
+          "direction": "w",
+          "elapsed": 0.8833333333333344,
+          "x": -5.969999999999994,
+          "z": -6.5
+        },
+        {
+          "frame": "world_s_walk-v1618-06",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 0.9333333333333346,
+          "x": -5.969999999999994,
+          "z": -6.23
+        },
+        {
+          "frame": "world_s_walk-v1618-09",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 0.9833333333333347,
+          "x": -5.969999999999994,
+          "z": -5.960000000000001
+        },
+        {
+          "frame": "world_s_walk-v1618-11",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.0333333333333345,
+          "x": -5.969999999999994,
+          "z": -5.690000000000001
+        },
+        {
+          "frame": "world_s_walk-v1618-14",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.0833333333333344,
+          "x": -5.969999999999994,
+          "z": -5.420000000000002
+        },
+        {
+          "frame": "world_s_walk-v1618-17",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.1500000000000008,
+          "x": -5.969999999999994,
+          "z": -5.060000000000002
+        },
+        {
+          "frame": "world_s_walk-v1618-20",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.2000000000000006,
+          "x": -5.969999999999994,
+          "z": -4.790000000000003
+        },
+        {
+          "frame": "world_s_walk-v1618-21",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.2333333333333338,
+          "x": -5.969999999999994,
+          "z": -4.610000000000003
+        },
+        {
+          "frame": "world_s_walk-v1618-24",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.2833333333333337,
+          "x": -5.969999999999994,
+          "z": -4.340000000000003
+        },
+        {
+          "frame": "world_s_walk-v1618-26",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.3333333333333335,
+          "x": -5.969999999999994,
+          "z": -4.070000000000004
+        },
+        {
+          "frame": "world_s_walk-v1618-29",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.3833333333333333,
+          "x": -5.969999999999994,
+          "z": -3.8000000000000043
+        },
+        {
+          "frame": "world_s_walk-v1618-31",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.4333333333333331,
+          "x": -5.969999999999994,
+          "z": -3.5300000000000047
+        },
+        {
+          "frame": "world_s_walk-v1618-02",
+          "state": "walk",
+          "direction": "s",
+          "elapsed": 1.483333333333333,
+          "x": -5.969999999999994,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-05",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.5499999999999994,
+          "x": -5.609999999999995,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-07",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.5999999999999992,
+          "x": -5.339999999999995,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-09",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.6333333333333324,
+          "x": -5.159999999999996,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-12",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.6833333333333322,
+          "x": -4.889999999999996,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-14",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.733333333333332,
+          "x": -4.6199999999999966,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-17",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.7833333333333319,
+          "x": -4.349999999999997,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-19",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.8333333333333317,
+          "x": -4.079999999999997,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-21",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.8833333333333315,
+          "x": -3.809999999999998,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-25",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.949999999999998,
+          "x": -3.4499999999999984,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-27",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 1.9999999999999978,
+          "x": -3.179999999999999,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-29",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.033333333333331,
+          "x": -2.999999999999999,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-31",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.083333333333331,
+          "x": -2.7299999999999995,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-02",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.1333333333333306,
+          "x": -2.46,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-04",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.1833333333333305,
+          "x": -2.1900000000000004,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-07",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.2333333333333303,
+          "x": -1.9200000000000006,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-09",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.28333333333333,
+          "x": -1.6500000000000004,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-13",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.3499999999999965,
+          "x": -1.29,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_e_walk-v1618-15",
+          "state": "walk",
+          "direction": "e",
+          "elapsed": 2.3999999999999964,
+          "x": -1.0199999999999998,
+          "z": -3.260000000000005
+        },
+        {
+          "frame": "world_ne_walk-v1618-17",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.4333333333333296,
+          "x": -0.8927207793864211,
+          "z": -3.3872792206135838
+        },
+        {
+          "frame": "world_ne_walk-v1618-19",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.4833333333333294,
+          "x": -0.7018019484660531,
+          "z": -3.5781980515339518
+        },
+        {
+          "frame": "world_ne_walk-v1618-22",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.533333333333329,
+          "x": -0.5108831175456852,
+          "z": -3.7691168824543198
+        },
+        {
+          "frame": "world_ne_walk-v1618-24",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.583333333333329,
+          "x": -0.31996428662531734,
+          "z": -3.9600357133746877
+        },
+        {
+          "frame": "world_ne_walk-v1618-27",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.633333333333329,
+          "x": -0.12904545570494952,
+          "z": -4.150954544295056
+        },
+        {
+          "frame": "world_ne_walk-v1618-29",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.6833333333333287,
+          "x": 0.0618733752154183,
+          "z": -4.341873375215424
+        },
+        {
+          "frame": "world_ne_walk-v1618-00",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.749999999999995,
+          "x": 0.3164318164425754,
+          "z": -4.596431816442581
+        },
+        {
+          "frame": "world_ne_walk-v1618-03",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.799999999999995,
+          "x": 0.5073506473629432,
+          "z": -4.787350647362949
+        },
+        {
+          "frame": "world_ne_walk-v1618-05",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.833333333333328,
+          "x": 0.6346298679765219,
+          "z": -4.914629867976528
+        },
+        {
+          "frame": "world_ne_walk-v1618-07",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.883333333333328,
+          "x": 0.8255486988968899,
+          "z": -5.105548698896896
+        },
+        {
+          "frame": "world_ne_walk-v1618-10",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.933333333333328,
+          "x": 1.0164675298172579,
+          "z": -5.296467529817264
+        },
+        {
+          "frame": "world_ne_walk-v1618-12",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 2.9833333333333276,
+          "x": 1.2073863607376258,
+          "z": -5.487386360737632
+        },
+        {
+          "frame": "world_ne_walk-v1618-15",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.0333333333333274,
+          "x": 1.3983051916579938,
+          "z": -5.678305191658
+        },
+        {
+          "frame": "world_ne_walk-v1618-17",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.0833333333333273,
+          "x": 1.5892240225783618,
+          "z": -5.869224022578368
+        },
+        {
+          "frame": "world_ne_walk-v1618-20",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.1499999999999937,
+          "x": 1.8437824638055191,
+          "z": -6.123782463805525
+        },
+        {
+          "frame": "world_ne_walk-v1618-23",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.1999999999999935,
+          "x": 2.034701294725887,
+          "z": -6.314701294725893
+        },
+        {
+          "frame": "world_ne_walk-v1618-24",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.2333333333333267,
+          "x": 2.1619805153394656,
+          "z": -6.441980515339472
+        },
+        {
+          "frame": "world_ne_walk-v1618-27",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.2833333333333266,
+          "x": 2.3528993462598335,
+          "z": -6.63289934625984
+        },
+        {
+          "frame": "world_ne_walk-v1618-29",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.3333333333333264,
+          "x": 2.5438181771802015,
+          "z": -6.823818177180208
+        },
+        {
+          "frame": "world_ne_walk-v1618-00",
+          "state": "walk",
+          "direction": "ne",
+          "elapsed": 3.383333333333326,
+          "x": 2.7347370081005695,
+          "z": -7.0147370081005755
+        },
+        {
+          "frame": "world_n_walk-v1618-02",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.433333333333326,
+          "x": 2.7347370081005695,
+          "z": -7.284737008100575
+        },
+        {
+          "frame": "world_n_walk-v1618-05",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.483333333333326,
+          "x": 2.7347370081005695,
+          "z": -7.554737008100575
+        },
+        {
+          "frame": "world_n_walk-v1618-08",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.5499999999999923,
+          "x": 2.7347370081005695,
+          "z": -7.914737008100574
+        },
+        {
+          "frame": "world_n_walk-v1618-11",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.599999999999992,
+          "x": 2.7347370081005695,
+          "z": -8.184737008100575
+        },
+        {
+          "frame": "world_n_walk-v1618-12",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.6333333333333253,
+          "x": 2.7347370081005695,
+          "z": -8.364737008100574
+        },
+        {
+          "frame": "world_n_walk-v1618-15",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.683333333333325,
+          "x": 2.7347370081005695,
+          "z": -8.634737008100574
+        },
+        {
+          "frame": "world_n_walk-v1618-17",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.733333333333325,
+          "x": 2.7347370081005695,
+          "z": -8.904737008100573
+        },
+        {
+          "frame": "world_n_walk-v1618-20",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.7833333333333248,
+          "x": 2.7347370081005695,
+          "z": -9.174737008100573
+        },
+        {
+          "frame": "world_n_walk-v1618-22",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.8333333333333246,
+          "x": 2.7347370081005695,
+          "z": -9.444737008100573
+        },
+        {
+          "frame": "world_n_walk-v1618-25",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.8833333333333244,
+          "x": 2.7347370081005695,
+          "z": -9.714737008100572
+        },
+        {
+          "frame": "world_n_walk-v1618-28",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.949999999999991,
+          "x": 2.7347370081005695,
+          "z": -10.074737008100572
+        },
+        {
+          "frame": "world_n_walk-v1618-30",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 3.9999999999999907,
+          "x": 2.7347370081005695,
+          "z": -10.344737008100571
+        },
+        {
+          "frame": "world_n_walk-v1618-00",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.033333333333324,
+          "x": 2.7347370081005695,
+          "z": -10.524737008100571
+        },
+        {
+          "frame": "world_n_walk-v1618-03",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.083333333333324,
+          "x": 2.7347370081005695,
+          "z": -10.79473700810057
+        },
+        {
+          "frame": "world_n_walk-v1618-05",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.133333333333324,
+          "x": 2.7347370081005695,
+          "z": -11.06473700810057
+        },
+        {
+          "frame": "world_n_walk-v1618-08",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.183333333333324,
+          "x": 2.7347370081005695,
+          "z": -11.33473700810057
+        },
+        {
+          "frame": "world_n_walk-v1618-10",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.233333333333324,
+          "x": 2.7347370081005695,
+          "z": -11.60473700810057
+        },
+        {
+          "frame": "world_n_walk-v1618-13",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.2833333333333234,
+          "x": 2.7347370081005695,
+          "z": -11.874737008100569
+        },
+        {
+          "frame": "world_n_walk-v1618-16",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.34999999999999,
+          "x": 2.7347370081005695,
+          "z": -12.234737008100568
+        },
+        {
+          "frame": "world_n_walk-v1618-18",
+          "state": "walk",
+          "direction": "n",
+          "elapsed": 4.39999999999999,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        },
+        {
+          "frame": "world_n_walk-v1618-20",
+          "state": "idle",
+          "direction": "n",
+          "elapsed": 4.433333333333323,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        },
+        {
+          "frame": "world_n_walk-v1618-27",
+          "state": "idle",
+          "direction": "n",
+          "elapsed": 4.483333333333323,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        },
+        {
+          "frame": "world_n_stop-v1618-00",
+          "state": "idle",
+          "direction": "n",
+          "elapsed": 4.533333333333323,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        },
+        {
+          "frame": "world_n_stop-v1618-02",
+          "state": "idle",
+          "direction": "n",
+          "elapsed": 4.583333333333322,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        },
+        {
+          "frame": "world_n_stop-v1618-04",
+          "state": "idle",
+          "direction": "n",
+          "elapsed": 4.633333333333322,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        },
+        {
+          "frame": "world_n_idle-v1618-00",
+          "state": "idle",
+          "direction": "n",
+          "elapsed": 4.683333333333322,
+          "x": 2.7347370081005695,
+          "z": -12.504737008100568
+        }
+      ]
+    }
+  ]
+}

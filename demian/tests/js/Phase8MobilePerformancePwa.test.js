@@ -31,6 +31,7 @@ function fixture(t) {
         'assets/companions/pishi/atlas.json', 'assets/companions/pishi/pishi.webp', 'assets/companions/pishi/portrait.webp',
         'assets/environments/cafe-runner-v1/wordmark.png','assets/environments/cafe-runner-v1/interior.webp',
         'assets/environments/demian-fbx/polished-v1/preview.webp',
+        'assets/environments/magnolia-v1/canal.webp', 'assets/environments/magnolia-v1/runner.webp', 'assets/environments/magnolia-v1/planter.webp',
         'assets/lobby/demian-at-dusk.webp', ...OFFLINE_GAME_IDS.map(id=>'assets/lobby/'+id+'.webp'),
         'assets/environments/demian-fbx/floorplan.webp',
         'assets/environments/demian-fbx/floorplan-detail.webp'])write(path);
