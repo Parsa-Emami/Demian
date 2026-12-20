@@ -21,6 +21,16 @@ The reference is the 3.4.0 export in [084be19](https://github.com/Parsa-Emami/De
 
 See the [recording protocol](README.md) to compare player movement and contact in five practice routes across three games. Ambient NPCs can move differently across runs. Compare world coordinates as well as screenshots because a camera change can move the same actor on screen.
 
+## Browser observations
+
+All five [recording comparisons](comparison.json) passed against the committed reference. Each version has 652 captured frames across 32.6 seconds. The maximum measured differences were 0 world units on Helia desktop, 0.134 on portrait and 0.114 on Mojtaba landscape when rounded up to three decimals. The Runner difference was at most one tick. After Hours stayed within 0.224 world units.
+
+The existing Open World browser suite passed in four layouts. Six touch and orientation cases passed, including simultaneous input, cancellation, narrow HUD hit targets and losing focus. Mobile-09 also verified selected offline packs, cached practice and cleanup.
+
+The browser loaded the same 2824 × 1544 Mojtaba 16.18 runtime image with normal gzip, an integrity mismatch and a missing decompressor. Both fallback cases fetched the canonical JSON.
+
+The café smoke test serves HTTP 503 at the local origin for the unavailable-model and unavailable-floorplan cases. Both cases must observe the failure in the browser. The test also distinguishes a request from a successful model response. Desktop and phone use software WebGL for the optional model inspector.
+
 ## Loading
 
 The practice export offers integrity-checked gzip copies of the default Darya lite atlas and the minimum runtime atlases for the practice roster. Offline clients and browsers without decompression support keep the canonical JSON path. Existing atlas validation, sprite revisions and pixel quality still apply. The transfer for Mojtaba decreased from 475,567 to 41,871 bytes.
