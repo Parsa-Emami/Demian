@@ -1,3 +1,4 @@
+import CafeGarden, { drawPetals } from './CafeGarden.js';
 import { drawHeliaRabbit } from '../../../characters/HeliaRabbit.js';
 import CharacterFollowRig from '../../../rendering2d/CharacterFollowRig.js';
 import PixelCamera2D from '../../../rendering2d/PixelCamera2D.js';
@@ -32,7 +33,8 @@ export default class OpenWorldPixelRenderer {
         // repainted on cache misses; actor animation is never baked into it.
         const tier = context.services?.performanceProfile?.tier ?? 'balanced';
         this.environmentPalette = 'reference';
-        this.sceneCache = new StaticSceneCache((ctx, camera) => this.cafe.draw(ctx, camera, { prepared: true, environmentPalette: this.environmentPalette }),
+        this.garden = new CafeGarden();
+        this.sceneCache = new StaticSceneCache((ctx, camera) => this.garden.drawRoom(ctx, camera, this.cafe, this.environmentPalette),
             { maxPixels: tier === 'high' ? 2200000 : tier === 'performance' ? 950000 : 1600000 });
         this.queue = new PixelRenderQueue();
         this.visualElapsed = 0;
@@ -43,10 +45,11 @@ export default class OpenWorldPixelRenderer {
     }
 
     setMode(mode, target, { immediate = false } = {}) {
+        immediate ||= this.context.settings?.resolvedReducedMotion?.() ?? false;
         this.mode = mode === 'FOLLOW' ? 'FOLLOW' : 'OVERVIEW';
         this.followRig.reset(target);
         if (this.mode === 'FOLLOW') {
-            this.camera.setZoom(this.followZoom(), { immediate });
+            this.camera.setZoom(this.followZoom(), { immediate, maximum: 48 });
             this.camera.follow(target, { immediate });
         } else {
             const logical = this.context.renderer.logicalDimensions();
@@ -59,7 +62,7 @@ export default class OpenWorldPixelRenderer {
         const logical = this.context.renderer.logicalDimensions();
         this.camera.resize(logical.width, logical.height);
         if (this.mode === 'OVERVIEW') this.camera.fitBounds(CAFE_RENDER_BOUNDS, 10);
-        else this.camera.setZoom(this.followZoom(), { immediate: true });
+        else this.camera.setZoom(this.followZoom(), { immediate: true, maximum: 48 });
     }
 
     followZoom() {
@@ -116,13 +119,25 @@ export default class OpenWorldPixelRenderer {
         for (const point of this.manifest.savePoints) {
             const p = this.camera.worldToScreen(point.position);
             const unlocked = discovery?.isSavePointUnlocked?.(point.id);
-            ctx.strokeStyle = unlocked ? '#4ade80' : '#64748b';
-            ctx.lineWidth = unlocked ? 2 : 1;
-            ctx.strokeRect(p.x - 4, p.y - 4, 8, 8);
+            const scale = Math.max(.58, Math.min(1.6, this.camera.pixelsPerUnit / 24));
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.scale(scale, scale * .54);
+            ctx.fillStyle = unlocked ? '#195655' : '#363342';
+            ctx.strokeStyle = unlocked ? '#ffe1a2' : '#c2b7ac';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.rotate(Math.PI / 4);
             if (unlocked) {
-                ctx.fillStyle = '#4ade80';
-                ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+                ctx.fillStyle = '#fff0c4';
+                ctx.fillRect(-3.6, -3.6, 7.2, 7.2);
+            } else {
+                ctx.strokeRect(-3.6, -3.6, 7.2, 7.2);
             }
+            ctx.restore();
         }
     }
 
@@ -150,17 +165,17 @@ export default class OpenWorldPixelRenderer {
         const ctx = this.context.renderer.beginFrame(P.voidBlue);
         this.cafe.prepare(this.camera, 96);
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
-        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}`);
+        const quality = this.cafe.stream.profile.quality;
+        const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
+        this.garden.drawExterior(ctx, this.camera, reducedMotion);
+        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}`);
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
-        drawCafeAmbientMotes(ctx, this.camera, {
-            time: this.visualElapsed, quality: this.cafe.stream.profile.quality,
-            reducedMotion: this.context.settings?.resolvedReducedMotion?.() ?? false,
-        });
+        drawCafeAmbientMotes(ctx, this.camera, { time: this.visualElapsed, quality, reducedMotion });
+        drawPetals(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
         if (this.context.app?.options?.debug) this.drawChunks(ctx, loadedChunks, activeChunkIds);
         this.drawWorldFinds(ctx, loadedChunks, finds);
         this.drawSavePoints(ctx, discovery);
         const feedback = characterManager?.activeEntity?.feedback;
-        const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
         feedback?.draw(ctx, this.camera, { reducedMotion });
 
         for (const [id, entity] of characterManager?.entities ?? []) {
@@ -171,6 +186,7 @@ export default class OpenWorldPixelRenderer {
                 y: position?.z ?? 0,
                 draw: () => drawSpriteCharacter(ctx, this.camera, entity, {
                     player: entity === characterManager.activeEntity,
+                    cafeLight: quality,
                     alpha,
                     reducedMotion,
                     label: entity === characterManager.activeEntity ? '' : (entity.character?.name ?? entity.character?.slug ?? id),
@@ -208,5 +224,5 @@ export default class OpenWorldPixelRenderer {
         return this.context.renderer.present();
     }
 
-    dispose() { this.cafe.dispose(); this.sceneCache.dispose(); this.queue.items.length = 0; }
+    dispose() { this.garden.dispose(); this.cafe.dispose(); this.sceneCache.dispose(); this.queue.items.length = 0; }
 }

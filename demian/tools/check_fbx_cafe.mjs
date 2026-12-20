@@ -9,11 +9,17 @@ const site=resolve(process.env.DEMIAN_SITE_ROOT??resolve(root,'_site'));
 const output=resolve(process.env.DEMIAN_FBX_QA_DIR??resolve(root,'docs/fbx-cafe'));
 const {chromium}=await import(process.env.DEMIAN_PLAYWRIGHT_MODULE?pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href:'playwright');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
+let unavailable = null;
 const server=createServer(async(req,res)=>{
     try {
         let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
         // Exercise deployment below a repository prefix, exactly like GitHub Pages.
         if(!path.startsWith('/Demian/'))throw new Error('Unknown base');
+        if (path === unavailable) {
+            res.writeHead(503, { 'Cache-Control': 'no-store' });
+            res.end('test unavailable');
+            return;
+        }
         path=path.slice('/Demian'.length);if(path.endsWith('/'))path+='index.html';
         const file=resolve(site,`.${path}`);if(!file.startsWith(site+'/'))throw new Error('Outside site');
         res.setHeader('Content-Type',mime[extname(file)]??'application/octet-stream');res.end(await readFile(file));
@@ -33,8 +39,15 @@ try {
         console.log('CASE',scenario.name);
         const requests=[],errors=[];const page=await context.newPage();
         page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
-        if(scenario.modelFailure)await page.route('**/cafe.glb.gz?*',r=>r.fulfill({status:503,body:'test unavailable'}));
-        if(scenario.artFailure)await page.route('**/polished-v1/preview.webp?*',r=>r.fulfill({status:503,body:'test unavailable'}));
+        const assets = '/Demian/assets/environments/demian-fbx/';
+        unavailable = scenario.modelFailure ? assets + 'cafe.glb.gz'
+            : scenario.artFailure ? assets + 'polished-v1/preview.webp' : null;
+        let failedResponses = 0, modelDownloaded = false;
+        page.on('response', response => {
+            const path = new URL(response.url()).pathname;
+            if (path === unavailable && response.status() === 503) failedResponses++;
+            if (path === assets + 'cafe.glb.gz' && response.ok()) modelDownloaded = true;
+        });
         await page.goto(`http://127.0.0.1:${server.address().port}/Demian/`);
         await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu',null,{timeout:60000});
         await page.evaluate(()=>window.demianGameApplication.launchGame('open-world'));
@@ -78,7 +91,10 @@ try {
             await page.locator('[data-fbx-close]').click({timeout:120000});assert.equal(await page.locator('.fbx-cafe-inspector').count(),0);
             await page.locator('[data-map-close]').click();
         }
-        assert.deepEqual(errors,[]);report.cases.push({name:scenario.name,passed:true,state,modelDownloaded:requests.some(u=>u.includes('.glb.gz'))});
+        if (unavailable) assert.ok(failedResponses > 0, 'Expected a browser-visible HTTP 503 for ' + unavailable);
+        assert.equal(modelDownloaded, !unavailable);
+        assert.deepEqual(errors,[]);
+        report.cases.push({name:scenario.name,passed:true,state,modelDownloaded,failedResponses});
         await context.close();
     }
     await writeFile(resolve(output,'browser-qa.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

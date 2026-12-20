@@ -1,0 +1,37 @@
+{
+  "version": "3.5.0",
+  "sourceCommit": "8d771d4e5b3f9ac2e91d894e0b012050168693ac",
+  "releaseId": "b268d8ec70fdc060",
+  "cases": [
+    {
+      "name": "helia-desktop",
+      "frames": 226,
+      "videoSha256": "f6f5d7f7957d7aeb4a4a004b558a113cd511c4d2e20bea3d85e7ecd90c8aa67c",
+      "maxPositionDelta": 0
+    },
+    {
+      "name": "helia-portrait",
+      "frames": 120,
+      "videoSha256": "65db7007ed745855379daae35d72f16cba3a045a7cbc196117ea12e2a01a4405",
+      "maxPositionDelta": 0.13336262164689397
+    },
+    {
+      "name": "mojtaba-landscape",
+      "frames": 120,
+      "videoSha256": "9163e0ee9429087b5c84f3099cb4cc3d57191561038c35fd9ff4cad5312a1748",
+      "maxPositionDelta": 0.11338080349041886
+    },
+    {
+      "name": "dino-run",
+      "frames": 92,
+      "videoSha256": "4353f9d32d077d7076647458a421e104c8c45af409c602b1868865c70980f531",
+      "maxTickDelta": 1
+    },
+    {
+      "name": "after-hours",
+      "frames": 94,
+      "videoSha256": "547e9e1327fb543d96a10992c2560defb378e091dd62d4669424792220e05020",
+      "maxPositionDelta": 0.2235838551630145
+    }
+  ]
+}

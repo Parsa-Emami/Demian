@@ -2,6 +2,8 @@ import MiniMap from './MiniMap.js';
 import WorldMap from './WorldMap.js';
 import { UI_LAYER, assignUiLayer } from '../../../ui/UiLayer.js';
 
+const countFormat = new Intl.NumberFormat('fa-IR');
+
 export default class OpenWorldHud {
     constructor({ host, overlayHost = host, manifest, discovery, onFastTravel, onMapClosed } = {}) {
         this.host = host;
@@ -30,7 +32,7 @@ export default class OpenWorldHud {
         this.worldMap.mount();
     }
 
-    update({ position, forward, chunkStats, aiStats, district, target, activeChunkIds = [], findsCount = 0 } = {}) {
+    update({ position, forward, chunkStats, aiStats, district, activeChunkIds = [], findsCount = 0 } = {}) {
         if (position) this.lastPosition = { x: position.x, z: position.z };
         const chunks = this.root?.querySelector('[data-world-chunks]');
         const ai = this.root?.querySelector('[data-world-ai]');
@@ -39,9 +41,9 @@ export default class OpenWorldHud {
         if (ai) ai.textContent = String(aiStats?.frameUpdates ?? 0);
         if (districtLabel) districtLabel.textContent = district?.label ?? 'حاشیه کافه';
         const found = this.root?.querySelector('[data-world-finds]');
-        if (found) found.textContent = new Intl.NumberFormat('fa-IR').format(findsCount);
-        const objective = target ? `تعامل · ${target.label}`
-            : district?.label ? `اکنون در ${district.label}` : 'کافه را بگرد و بازی‌ها را پیدا کن';
+        const count = countFormat.format(findsCount);
+        if (found && found.textContent !== count) found.textContent = count;
+        const objective = (district?.label || 'کافه دمیان') + '  ·  ' + count + ' یافته';
         if (this.objectiveText && this.objectiveText.textContent !== objective) this.objectiveText.textContent = objective;
         this.miniMap.update({ position, forward, activeChunkIds });
 

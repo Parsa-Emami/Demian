@@ -14,6 +14,7 @@ import { retainedCharacterAssets, shouldExportAsset, practiceReleaseManifest } f
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
+import { compressPracticeAtlases } from './compress_practice_atlases.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
 import { exportHeliaPagesPreview } from './export_helia_pages_preview.mjs';
 import { releaseCredit, resolvePublicRelease, validatePublicRelease } from './release_version.mjs';
@@ -148,7 +149,6 @@ if (daryaPreview) {
 if (brandProfile !== null) html = html.replace('name="theme-color" content="#111b19"',
     'name="theme-color" content="' + pwa.theme_color + '"');
 html = releaseCredit(html, version.version);
-writeFileSync(join(out, 'index.html'), html);
 // Three self-contained Persian legal pages share the release fingerprint.
 buildLegalPages(out);
 // Do not claim the custom domain or change old Pages routing before DNS is verified.
@@ -183,6 +183,8 @@ for (const [path, bytes] of retainedCharacters) {
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, bytes);
 }
+html = compressPracticeAtlases(out, html, practiceRoster, daryaPreview);
+writeFileSync(join(out, 'index.html'), html);
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
     releaseId: '0000000000000000', daryaPreview, practiceRoster });
 // Hash the actual offline-critical assets as well as the atomic app bundle.

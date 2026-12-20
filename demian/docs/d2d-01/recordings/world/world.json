@@ -1,0 +1,860 @@
+{
+  "schema": 1,
+  "browser": "158.0.8127.0",
+  "hardwareMeasured": false,
+  "performanceBenchmark": false,
+  "recording": "Software rendering, emulated touch on mobile profiles, stepped browser clock.",
+  "release": "3.4.0",
+  "releaseManifestSha256": "ea5d3bbac3dc3b3186491d96ae4c06a9e64ce772df77cd31baeb1eeee2d98f03",
+  "profiles": [
+    {
+      "name": "helia-desktop",
+      "slug": "helia",
+      "width": 1280,
+      "height": 720,
+      "mobile": false,
+      "reduced": false,
+      "video": "helia-desktop.mp4",
+      "fps": 20,
+      "frames": 226,
+      "durationSeconds": 11.3,
+      "sha256": {
+        "helia-desktop-spawn.png": "84d71bae66cfaa7308bf01895e877bb40dd147d246a54377f5af3bb94ea994f2",
+        "helia-desktop-w.png": "53b63791f2618c1c2e7c6018b301e0b99f32389ad4ff5517eeeb67e37cd12c0a",
+        "helia-desktop-nw.png": "bb22c033c9d94c6f0705d9e4c8f75a6ee29930eb5fedc84701bc9fc68882f700",
+        "helia-desktop-n.png": "e1b44089c498f1ad5a818b9e3594d2bf8d45c4e1a40b7153f4168fd85bedc7b6",
+        "helia-desktop-ne.png": "87aafd3de856f1011dfa82c8b4b0743d868012ccd995d8aaa615be3dd91fd2f8",
+        "helia-desktop-e.png": "f45f24c84aa279c70cdc7de7f89a4bf7ec9346a8a26ccf2e782591e5a090c492",
+        "helia-desktop-se.png": "4f311998aa46b46d0212b18532ad013200d2f1c48fbc03935ba8ac452609a115",
+        "helia-desktop-s.png": "9bcab792e4fb907c339ae31c8a36b051a62f0413c6f8a929e9becba736cec546",
+        "helia-desktop-sw.png": "198f503c5e150ff28ae5a29bf9282b07eaa36215bbab66d5419084d922b8207e",
+        "helia-desktop-stop.png": "69a5562496a7aee324f1081ea3dc2c2db6b38261384f829d3167883745a67cee",
+        "helia-desktop-overview.png": "e0ed0743d1fecb2e05be27b424d604d42095cd0f41996f2ba095a89bcd7bd86d",
+        "helia-desktop-follow.png": "c1ee49582b12299747f52e478e3057d3f4e086ff752d48dd39860e5ee0e75bad",
+        "helia-desktop-run.png": "1402337265506c1b2b0ae374b108bd377399e4331fb8811d41af82e37d1118d6",
+        "helia-desktop-jump.png": "1ce1cf4ec11b82dd5f61d973e42789edb0cde8253214825d95dc264963abdbed",
+        "helia-desktop-aisle.png": "192e9449d3cc1b6101a2a1f91ff51e2b8a92e9855054240b4562265ed5cc26f3",
+        "helia-desktop-rest.png": "05321410aa37fde7833166d3fc55e5af43d3e1c26d06ffc1b1f4d85203e248ec",
+        "helia-desktop.mp4": "f5d308ee09f2323a9d494291dc7059ce11da492aba63a76b2cb4f353c3560017"
+      },
+      "input": "keyboard",
+      "actor": {
+        "slug": "helia",
+        "artRevision": "16.18",
+        "imageRevision": "1551ba91de299de3cb4e6b7c61573e672013684f6d352ed1b70506bb43759047",
+        "variant": "lite",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.94
+        },
+        "reducedMotion": false,
+        "quality": "high",
+        "deviceScaleFactor": 1
+      },
+      "samples": [
+        {
+          "label": "spawn",
+          "frame": 12,
+          "still": "helia-desktop-spawn.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.36,
+            "z": -4.68
+          },
+          "zoom": 24,
+          "x": 0.36,
+          "z": -4.68,
+          "state": "ready",
+          "direction": "e",
+          "sprite": "world_e_ready-v1618-03",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "w",
+          "frame": 24,
+          "still": "helia-desktop-w.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.1458254197782565,
+            "z": -4.68
+          },
+          "zoom": 24,
+          "x": -1.6214567937960702,
+          "z": -4.68,
+          "state": "walk",
+          "direction": "w",
+          "sprite": "world_w_walk-v1618-15",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "nw",
+          "frame": 36,
+          "still": "helia-desktop-nw.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.4902844133088955,
+            "z": -5.725382006994308
+          },
+          "zoom": 24,
+          "x": -3.1359602887815274,
+          "z": -6.023089933279648,
+          "state": "walk",
+          "direction": "nw",
+          "sprite": "world_nw_walk-v1618-02",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "n",
+          "frame": 48,
+          "still": "helia-desktop-n.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.4933097970614264,
+            "z": -7.890758440079483
+          },
+          "zoom": 24,
+          "x": -3.2571734269646133,
+          "z": -8.162045591271355,
+          "state": "walk",
+          "direction": "n",
+          "sprite": "world_n_walk-v1618-22",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "ne",
+          "frame": 60,
+          "still": "helia-desktop-ne.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.4933331268338315,
+            "z": -9.221405360964551
+          },
+          "zoom": 24,
+          "x": -2.0893051023508584,
+          "z": -9.492417501511783,
+          "state": "walk",
+          "direction": "ne",
+          "sprite": "world_ne_walk-v1618-08",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "e",
+          "frame": 72,
+          "still": "helia-desktop-e.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -0.3590846929435008,
+            "z": -9.544126968207634
+          },
+          "zoom": 24,
+          "x": 0.04902007840992581,
+          "z": -9.613144585776771,
+          "state": "walk",
+          "direction": "e",
+          "sprite": "world_e_walk-v1618-28",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "se",
+          "frame": 84,
+          "still": "helia-desktop-se.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 1.1731115774831928,
+            "z": -8.566905722530377
+          },
+          "zoom": 24,
+          "x": 1.563526407331276,
+          "z": -8.270056224932576,
+          "state": "walk",
+          "direction": "se",
+          "sprite": "world_se_walk-v1618-16",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "s",
+          "frame": 96,
+          "still": "helia-desktop-s.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 1.4908506655013543,
+            "z": -6.402410818306166
+          },
+          "zoom": 24,
+          "x": 1.68473954559238,
+          "z": -6.131100566980817,
+          "state": "walk",
+          "direction": "s",
+          "sprite": "world_s_walk-v1618-04",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "sw",
+          "frame": 108,
+          "still": "helia-desktop-sw.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.7772568489574445,
+            "z": -4.857049289231321
+          },
+          "zoom": 24,
+          "x": 0.34165119012319417,
+          "z": -4.616594228134858,
+          "state": "walk",
+          "direction": "sw",
+          "sprite": "world_sw_walk-v1618-23",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "stop",
+          "frame": 120,
+          "still": "helia-desktop-stop.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.4127215878837384,
+            "z": -4.519727598272574
+          },
+          "zoom": 24,
+          "x": 0.1758880337919148,
+          "z": -4.450824341405053,
+          "state": "idle",
+          "direction": "sw",
+          "sprite": "world_sw_idle-v1618-02",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "overview",
+          "frame": 139,
+          "still": "helia-desktop-overview.png",
+          "session": "playing",
+          "mode": "OVERVIEW",
+          "camera": {
+            "x": 0,
+            "z": -80.10000000000001
+          },
+          "zoom": 3.678789152827412,
+          "x": 0.1758478463596013,
+          "z": -4.450784152341031,
+          "state": "idle",
+          "direction": "sw",
+          "sprite": "world_sw_idle-v1618-02",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "follow",
+          "frame": 161,
+          "still": "helia-desktop-follow.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.17581866954449152,
+            "z": -4.463335930652102
+          },
+          "zoom": 23.9966282884666,
+          "x": 0.17584784622408836,
+          "z": -4.450784152205511,
+          "state": "idle",
+          "direction": "sw",
+          "sprite": "world_sw_idle-v1618-03",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "run",
+          "frame": 177,
+          "still": "helia-desktop-run.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.17584779788065194,
+            "z": -9.700810754826495
+          },
+          "zoom": 23.99999439770818,
+          "x": 0.17584784622408836,
+          "z": -10.00982340334557,
+          "state": "sprint",
+          "direction": "n",
+          "sprite": "world_n_sprint-v1618-19",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "jump",
+          "frame": 184,
+          "still": "helia-desktop-jump.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.17584784380695737,
+            "z": -12.53263065621126
+          },
+          "zoom": 23.999999705013067,
+          "x": 0.17584784622408836,
+          "z": -12.796483446822595,
+          "state": "fall",
+          "direction": "n",
+          "sprite": "world_n_fall-v1618-01",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "aisle",
+          "frame": 208,
+          "still": "helia-desktop-aisle.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.17584784635942843,
+            "z": -21.65782607830978
+          },
+          "zoom": 23.99999999998002,
+          "x": 0.17584784622408836,
+          "z": -21.916482366697345,
+          "state": "sprint",
+          "direction": "n",
+          "sprite": "world_n_sprint-v1618-02",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "rest",
+          "frame": 226,
+          "still": "helia-desktop-rest.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.17584784635960116,
+            "z": -22.584376750162875
+          },
+          "zoom": 23.999999999999986,
+          "x": 0.17584784622408836,
+          "z": -22.213701764831757,
+          "state": "idle",
+          "direction": "n",
+          "sprite": "world_n_idle-v1618-04",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "helia-portrait",
+      "slug": "helia",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "reduced": false,
+      "video": "helia-portrait.mp4",
+      "fps": 20,
+      "frames": 120,
+      "durationSeconds": 6,
+      "sha256": {
+        "helia-portrait-spawn.png": "af239f5f8f89805b65e101cf5846f12970713f99bad18bc1151e8ff295fd06a3",
+        "helia-portrait-w.png": "8430da94f6061df1b87f2cadd8f0a4f254fdad855ba426b39461b5a7961af986",
+        "helia-portrait-nw.png": "2094ccc7c86b7279797ee7014e846fbf0714d4c68a3b0b4ca0844fcd30672e99",
+        "helia-portrait-n.png": "9133379a8985943921228c4ffb2b36d7113979664463b8343a198a1d8921525f",
+        "helia-portrait-ne.png": "9e12e985d26c59abb65be688e3841aa1b3bd85f602180df12e6a938893481458",
+        "helia-portrait-e.png": "3e29d0ae0349dfb4a319c9bdeb53828f5e4360906e43115b5f902282f3bfe25c",
+        "helia-portrait-se.png": "ee0c2781aa02271035b31e338d7808a41c4c29094ba2d486da3f39b3bcb64553",
+        "helia-portrait-s.png": "65ef623912191127cf1196d0da7b5b4ab2769d0b1800cd46cfa616d0058a5dcb",
+        "helia-portrait-sw.png": "0f000bccf6fea3e94ceaaa35188d75347ce90d7caffae3c6ad3250ddfddb1625",
+        "helia-portrait-stop.png": "0105c2bc7be5e3ecb2fabe29def0d153d3ce41cab9262c93589c487aef008ae9",
+        "helia-portrait.mp4": "b26084fb83e80084b888fe761f28957f78dff65f32e4543298cb4979bb3a0846"
+      },
+      "input": "touch joystick",
+      "actor": {
+        "slug": "helia",
+        "artRevision": "16.18",
+        "imageRevision": "21f6facc3dca32902f51e8ee0aaaca084f3f83830b03fb53f6cf03f78c44d446",
+        "variant": "runtime",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.94
+        },
+        "reducedMotion": false,
+        "quality": "balanced",
+        "deviceScaleFactor": 2
+      },
+      "samples": [
+        {
+          "label": "spawn",
+          "frame": 12,
+          "still": "helia-portrait-spawn.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.36,
+            "z": -4.68
+          },
+          "zoom": 32,
+          "x": 0.36,
+          "z": -4.68,
+          "state": "ready",
+          "direction": "e",
+          "sprite": "world_e_ready-v1618-03",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "w",
+          "frame": 24,
+          "still": "helia-portrait-w.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -0.36280268147469136,
+            "z": -4.68
+          },
+          "zoom": 32,
+          "x": -0.8264277256491502,
+          "z": -4.68,
+          "state": "walk",
+          "direction": "w",
+          "sprite": "world_w_walk-v1618-09",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "nw",
+          "frame": 36,
+          "still": "helia-portrait-nw.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.3348441754487457,
+            "z": -5.094530919649544
+          },
+          "zoom": 32,
+          "x": -1.764387709078248,
+          "z": -5.409047410459833,
+          "state": "walk",
+          "direction": "nw",
+          "sprite": "world_nw_walk-v1618-20",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "n",
+          "frame": 48,
+          "still": "helia-portrait-n.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.5969507263346583,
+            "z": -6.356480344064401
+          },
+          "zoom": 32,
+          "x": -1.9121174496552187,
+          "z": -6.658647998297366,
+          "state": "walk",
+          "direction": "n",
+          "sprite": "world_n_walk-v1618-00",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "ne",
+          "frame": 60,
+          "still": "helia-portrait-ne.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.5420136526037436,
+            "z": -7.3063445564758265
+          },
+          "zoom": 32,
+          "x": -1.158023844369156,
+          "z": -7.586233509481683,
+          "state": "walk",
+          "direction": "ne",
+          "sprite": "world_ne_walk-v1618-12",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "e",
+          "frame": 72,
+          "still": "helia-portrait-e.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -0.34853590666234696,
+            "z": -7.544074080375308
+          },
+          "zoom": 32,
+          "x": 0.10195482925468341,
+          "z": -7.708912852459305,
+          "state": "walk",
+          "direction": "e",
+          "sprite": "world_e_walk-v1618-24",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "se",
+          "frame": 84,
+          "still": "helia-portrait-se.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.6111746334401831,
+            "z": -7.280370051082614
+          },
+          "zoom": 32,
+          "x": 1.039916175928461,
+          "z": -6.979867457516038,
+          "state": "walk",
+          "direction": "se",
+          "sprite": "world_se_walk-v1618-04",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "s",
+          "frame": 96,
+          "still": "helia-portrait-s.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.8236234453974575,
+            "z": -6.009696718763526
+          },
+          "zoom": 32,
+          "x": 1.1375460288168553,
+          "z": -5.7095149195922135,
+          "state": "walk",
+          "direction": "s",
+          "sprite": "world_s_walk-v1618-16",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "sw",
+          "frame": 108,
+          "still": "helia-portrait-sw.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.7505233395951538,
+            "z": -5.073125430690486
+          },
+          "zoom": 32,
+          "x": 0.3584014660043562,
+          "z": -4.792304771305981,
+          "state": "walk",
+          "direction": "sw",
+          "sprite": "world_sw_walk-v1618-27",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "stop",
+          "frame": 120,
+          "still": "helia-portrait-stop.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.6018802560915002,
+            "z": -4.874561210163394
+          },
+          "zoom": 32,
+          "x": 0.2591492134626792,
+          "z": -4.693047034166215,
+          "state": "idle",
+          "direction": "sw",
+          "sprite": "world_sw_idle-v1618-03",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "mojtaba-landscape",
+      "slug": "mojtaba",
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "reduced": true,
+      "video": "mojtaba-landscape.mp4",
+      "fps": 20,
+      "frames": 120,
+      "durationSeconds": 6,
+      "sha256": {
+        "mojtaba-landscape-spawn.png": "95a29ae68b812af7022c3ea518790867e74161299a7ac1878722481e5db736c3",
+        "mojtaba-landscape-w.png": "cd826a70354c5f8809814b101a57aad575ba462d8394a5fabbfdffc61b189ad2",
+        "mojtaba-landscape-nw.png": "88e1a897b39049d9be60765aa409d199765760e3f2eda900c3d0c37dd664323c",
+        "mojtaba-landscape-n.png": "51d18cf83e1b17041e609570af90015c714dbda2eae61cbd1e5d434479f85e16",
+        "mojtaba-landscape-ne.png": "385bc6e34a9bdfbc375d104637869f0b454f599156c91ea011a09c54f36c498b",
+        "mojtaba-landscape-e.png": "bbe7108ac55984c8777695092ca7b50cc9e61f488fb2f2a386e53d25435223c7",
+        "mojtaba-landscape-se.png": "52a2a55d851b9f4cd046ddc8ae3e6a438bdf8b3b79f7f60d1886f0e5244d3d68",
+        "mojtaba-landscape-s.png": "9a4cfef9c04bbe7390f225f82c3ed4a63a340cb75832b97452a844436f79618c",
+        "mojtaba-landscape-sw.png": "2c516f5d8628ffd5cb374f09f582a24bc08ca716345ab1c6f4cdc4280314acdf",
+        "mojtaba-landscape-stop.png": "c12dcf8372a481984669b9f6b05ea3157a0a55e974c58f3d202ee5b74bbbd2ef",
+        "mojtaba-landscape.mp4": "23550d047a9323c4247debcef2a392c5c6f8e3abd0b447299236bbd3f5180668"
+      },
+      "input": "touch joystick",
+      "actor": {
+        "slug": "mojtaba",
+        "artRevision": "16.18",
+        "imageRevision": "b55fa3ec4b0895bd90daa2a3f4d7210849597b5c7008fdef8afc6e89716e83d6",
+        "variant": "runtime",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.94
+        },
+        "reducedMotion": true,
+        "quality": "performance",
+        "deviceScaleFactor": 2
+      },
+      "samples": [
+        {
+          "label": "spawn",
+          "frame": 12,
+          "still": "mojtaba-landscape-spawn.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.36,
+            "z": -4.68
+          },
+          "zoom": 24,
+          "x": 0.36,
+          "z": -4.68,
+          "state": "ready",
+          "direction": "e",
+          "sprite": "world_e_ready-v1618-02",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "w",
+          "frame": 24,
+          "still": "mojtaba-landscape-w.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -0.0433657728834469,
+            "z": -4.68
+          },
+          "zoom": 24,
+          "x": -0.7910015537965525,
+          "z": -4.68,
+          "state": "walk",
+          "direction": "w",
+          "sprite": "world_w_walk-v1618-08",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "nw",
+          "frame": 36,
+          "still": "mojtaba-landscape-nw.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.0745738888656424,
+            "z": -4.926959501869814
+          },
+          "zoom": 24,
+          "x": -1.754011953247353,
+          "z": -5.434096710891799,
+          "state": "walk",
+          "direction": "nw",
+          "sprite": "world_nw_walk-v1618-20",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "n",
+          "frame": 48,
+          "still": "mojtaba-landscape-n.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.3977379130546803,
+            "z": -6.029001406046411
+          },
+          "zoom": 24,
+          "x": -1.9017401554821536,
+          "z": -6.648273715908286,
+          "state": "walk",
+          "direction": "n",
+          "sprite": "world_n_walk-v1618-00",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "ne",
+          "frame": 60,
+          "still": "mojtaba-landscape-ne.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -1.4017110614721653,
+            "z": -7.081680867519573
+          },
+          "zoom": 24,
+          "x": -1.1476475013008296,
+          "z": -7.611286057537843,
+          "state": "walk",
+          "direction": "ne",
+          "sprite": "world_ne_walk-v1618-12",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "e",
+          "frame": 72,
+          "still": "mojtaba-landscape-e.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": -0.6772094801559533,
+            "z": -7.355847725877356
+          },
+          "zoom": 24,
+          "x": 0.08728049905015756,
+          "z": -7.708914808870596,
+          "state": "walk",
+          "direction": "e",
+          "sprite": "world_e_walk-v1618-24",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "se",
+          "frame": 84,
+          "still": "mojtaba-landscape-se.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.3605416563640031,
+            "z": -7.3397353594664025
+          },
+          "zoom": 24,
+          "x": 1.0399171275157124,
+          "z": -6.9297704186660996,
+          "state": "walk",
+          "direction": "se",
+          "sprite": "world_se_walk-v1618-04",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "s",
+          "frame": 96,
+          "still": "mojtaba-landscape-s.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.6836432085927234,
+            "z": -6.334012192469183
+          },
+          "zoom": 24,
+          "x": 1.1876448947693483,
+          "z": -5.715592424818213,
+          "state": "walk",
+          "direction": "s",
+          "sprite": "world_s_walk-v1618-15",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "sw",
+          "frame": 108,
+          "still": "mojtaba-landscape-sw.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.6876143118368714,
+            "z": -5.302568971076111
+          },
+          "zoom": 24,
+          "x": 0.3834527643265248,
+          "z": -4.773332003269168,
+          "state": "walk",
+          "direction": "sw",
+          "sprite": "world_sw_walk-v1618-27",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        },
+        {
+          "label": "stop",
+          "frame": 120,
+          "still": "mojtaba-landscape-stop.png",
+          "session": "playing",
+          "mode": "FOLLOW",
+          "camera": {
+            "x": 0.6876449343768396,
+            "z": -5.0276308271579495
+          },
+          "zoom": 24,
+          "x": 0.2842055865224373,
+          "z": -4.674080750958699,
+          "state": "idle",
+          "direction": "sw",
+          "sprite": "world_sw_idle-v1618-02",
+          "chunks": 8,
+          "budget": 8,
+          "overflow": false
+        }
+      ]
+    }
+  ]
+}
