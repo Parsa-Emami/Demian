@@ -87,7 +87,10 @@ try {
         await page.locator('[data-bind-reset]').click(); assert.equal(await page.evaluate(() => window.demianGameApplication.input.bindings.bindings.dash), 'x');
         await page.locator('[data-screen="settings"] [data-shell-action="close-modal"]').click(); await page.evaluate(() => window.demianGameApplication.resumeGame());
         if (profile.name === 'mobile') {
-            await ready(); await page.locator('[data-mobile-actions-toggle]').click(); const button = page.locator('[data-input-press="dodge"]');
+            await ready();
+            await page.touchscreen.tap(profile.width / 2, profile.height / 2);
+            await page.locator('[data-mobile-actions-toggle]').tap();
+            const button = page.locator('[data-mobile-actions-tray] [data-input-press="dodge"]');
             await button.waitFor({ state: 'visible' }); await button.tap(); await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'dodge');
         }
         const rosterActions = [];
@@ -104,7 +107,7 @@ try {
         }
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run'));
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.model?.status === 'ready');
-        await page.locator('.runner-ready button').click();
+        await page.locator('.runner-ready [data-input-press="jump"]').click();
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.status === 'running');
         await page.evaluate(() => { const m = window.demianGameApplication.activeGame.model; m.spawnIn = 999; m.obstacles = []; window.testPadButtons = []; });
         await page.waitForFunction(() => !window.demianGameApplication.input.gamepad.gated && window.demianGameApplication.input.gamepad.buttons.size === 0);

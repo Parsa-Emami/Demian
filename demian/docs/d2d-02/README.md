@@ -49,3 +49,9 @@ The project routing, scene setup and performance guidance informed the single cl
 | [Darya](darya-browser-checks.json) | Passed at 390 × 844 and 1440 × 900. The prior [mobile build](https://github.com/Parsa-Emami/Demian/actions/runs/50637251356/job/156249589891) could release the key after a simulation change before a matching canvas draw. Reproduced on 3.5.0. The probe now requires a matching draw for each walk and crawl heading. The stronger probe passed on both releases. |
 
 Software-rendered Chromium 158 used the practice roster and combat preview. Captures and counters establish behavior only. Real Android and iPhone performance, independent art review, live ranked submission and commercial acceptance remain unverified.
+
+## Comparison with previous practice releases
+
+The [3.4.0 baseline](comparison-3.4.0.json) and [3.5.0 comparison](comparison-3.5.0.json) passed for five scenarios totaling 652 recorded frames per release. Against 3.5.0, the largest sampled position differences were 0.00013 world units for desktop Helia, 0.0411 for portrait Helia, 0.0543 for landscape Mojtaba and 0.1327 for After Hours, rounded up. Dino Run differed by at most one tick with the same final obstacle count. The comparison checks the motion samples and recording integrity. Particle placement and video bytes can vary between runs.
+
+All 40 Python character and trace tests passed. The [mobile touch report](mobile-touch-qa.json) covers six scenarios including two simultaneous touches, cancellation and rotated hit targets. The character controls probe selects the practice jump action explicitly so the mode and lesson buttons cannot start a different session.
