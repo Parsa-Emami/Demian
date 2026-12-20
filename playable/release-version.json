@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.4.0",
+  "version": "3.5.0",
   "major": 3,
-  "minor": 4,
+  "minor": 5,
   "patch": 0,
-  "sourceCommit": "bdcc7da488e5c44843817cf20c58b9c6f734f5b0",
+  "sourceCommit": "8d771d4e5b3f9ac2e91d894e0b012050168693ac",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1384,49 +1384,43 @@
       "breakingChanges": []
     },
     {
-      "version": "3.3.1",
-      "sourceCommit": "b14bf1429b4ac5dfe68077fe1ee53ad259cb5f61",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-19T09:30:21+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
+      "version": "3.4.0",
+      "sourceCommit": "084be19e6ff317f4536d5d0d9637c4a357a4c35e",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-19T10:03:38+03:30",
+      "includedPRs": [
+        297
+      ],
+      "features": [
+        "Merge Demian 3.4.0 with Mojtaba 16.18 and free exploration (#297)"
+      ],
+      "characterUpdates": [
+        "feat(mojtaba): ship eight-way Helia 16.18 motion and 16.9 runner contacts",
+        "build(mojtaba): author flame wings and a left-wrist rig from the character sheet"
+      ],
       "fixes": [
+        "build(practice): refresh Demian 3.4.0 and verify Mojtaba in all eight games",
         "fix(open-world): retire weekly time trials and restore free exploration"
       ],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "3.3.2",
-      "sourceCommit": "d267ec7eb57231bea56742203f8d186d6545702f",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-19T09:32:06+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "build(mojtaba): author flame wings and a left-wrist rig from the character sheet"
-      ],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.4.0",
-      "sourceCommit": "bdcc7da488e5c44843817cf20c58b9c6f734f5b0",
+      "version": "3.5.0",
+      "sourceCommit": "8d771d4e5b3f9ac2e91d894e0b012050168693ac",
       "bumpType": "minor",
-      "integratedAt": "2026-12-19T09:45:08+03:30",
+      "integratedAt": "2026-12-20T12:57:11+03:30",
       "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "feat(mojtaba): ship eight-way Helia 16.18 motion and 16.9 runner contacts"
+      "features": [
+        "feat(open-world): record D2D-01 and light the Magnolia Café"
       ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "b2fb9b447dfe6b50",
+  "releaseId": "b268d8ec70fdc060",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1438,5 +1432,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-19T09:45:08+03:30"
+  "buildTimestamp": "2026-12-20T12:57:11+03:30"
 }
