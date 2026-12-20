@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const [after, release] = process.argv.slice(2);
+const [after, release, referenceDir] = process.argv.slice(2);
 assert(after && release, 'Pass capture directory and served static release directory.');
-const before = resolve(import.meta.dirname, '../../docs/d2d-01/recordings');
+const before = referenceDir ? resolve(referenceDir) : resolve(import.meta.dirname, '../../docs/d2d-01/recordings');
 const json = file => JSON.parse(readFileSync(file));
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const releaseFile = join(release, 'release-version.json');
@@ -15,6 +15,12 @@ const report = { version, sourceCommit, releaseId, cases: [] };
 for (const kind of ['world', 'arcade']) {
     const original = json(join(before, kind, kind + '.json'));
     const candidate = json(join(after, kind, kind + '.json'));
+    if (referenceDir) {
+        assert.match(original.releaseManifestSha256, /^[a-f0-9]{64}$/);
+        assert.notEqual(original.releaseManifestSha256, candidate.releaseManifestSha256);
+        report.referenceManifestSha256 ??= original.releaseManifestSha256;
+        assert.equal(report.referenceManifestSha256, original.releaseManifestSha256);
+    }
     assert.equal(candidate.releaseManifestSha256, hash(releaseFile));
     const rows = candidate.profiles ?? candidate.games;
     const base = original.profiles ?? original.games;

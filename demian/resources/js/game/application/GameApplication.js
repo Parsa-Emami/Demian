@@ -1,3 +1,5 @@
+import { connectRuntime2D } from '../runtime/Runtime2DAdapter.js';
+import { SIMULATION_HZ } from '../runtime/d2d/Runtime2D.js';
 import EventBus from '../core/EventBus';
 import PerformanceProfile from '../core/PerformanceProfile';
 import RenderQuality from '../performance/RenderQuality.js';
@@ -103,14 +105,18 @@ export default class GameApplication {
         this.controlLayouts = new ControlLayoutService({ root: this.root, eventTarget: document });
         this.registry = new GameRegistry(GAME_DEFINITIONS);
         this.firstPlayableFrame = new FirstPlayableFrame();
+        const { runtime, inputRouter } = connectRuntime2D(this);
+        this.runtime2D = runtime;
         this.runtime = new GameRuntime({
-            inputRouter: this.input,
+            fixedStep: 1 / SIMULATION_HZ,
+            inputRouter,
             eventBus: this.eventBus,
             canRender: () => this.rendererService.isAvailable(),
             observeFrame: (seconds) => {
                 if (this.sessionState === SESSION_STATES.PLAYING && this.renderQuality.observe(seconds)) this.applyRenderQuality();
             },
             observeRender: timestamp => {
+                this.runtime2D.presented(this.rendererService.presentedFrames);
                 this.deviceQa?.rendered(timestamp);
                 this.startupDiagnostics?.rendered(timestamp);
                 if (this.firstPlayableFrame.pending) {
@@ -263,6 +269,7 @@ export default class GameApplication {
         // Leaving a game invalidates all optional NPC/attacker artwork. Do not
         // let late decodes compete with the next foreground game launch.
         this.characterVisuals.cancelBackgroundLoads();
+        this.runtime2D.end();
         this.runtime.setGame(null);
         this.activeGame = null;
         this.activeGameId = null;
@@ -370,6 +377,7 @@ export default class GameApplication {
         this.applyRenderQuality();
         this.activeGame.resize?.();
         await this.shell.hideAll('playing');
+        this.runtime2D.begin(this.activeGameId, this.rendererService.presentedFrames);
         this.runtime.resume({ notifyGame: false });
         this.eventBus.emit('game:session-started', {
             gameId: this.activeGameId,
@@ -476,6 +484,7 @@ export default class GameApplication {
             root: this.root,
             options: Object.freeze({ ...this.options }),
             definition,
+            contract2D: this.runtime2D.profile(definition.id),
             eventBus: this.eventBus,
             input: this.input,
             renderer: this.rendererService,
@@ -635,6 +644,7 @@ export default class GameApplication {
         this.unsubscribeRuntimeFatal?.();
         this.deviceQa?.dispose();
         this.startupDiagnostics?.dispose();
+        this.runtime2D.end();
         this.runtime.dispose();
 
         if (this.activeGame) {
