@@ -1,0 +1,105 @@
+import { posix as path } from 'node:path';
+import { parseSync } from 'vite';
+
+const kernel = 'game/runtime/d2d/';
+const simulation = /(?:Model|Simulation|Replay)\.js$|^game\/(?:shared\/(?:collision|navigation)\/|security\/ReplayIntegrity\.js|games\/tetris\/(?:domain|replay)\/)/;
+const presentation = /\/(?:rendering[23]d|render|ui|shell|persistence|assets|settings|network)\/|(?:Renderer|Canvas|Ui|Hud|Store|Audio)\.js$/;
+const canvasMethods = new Set(['getContext', 'drawImage', 'fillRect', 'clearRect', 'fillText', 'getImageData']);
+const browser = new Set([
+    'THREE', 'window', 'self', 'globalThis', 'document', 'navigator', 'HTMLElement', 'HTMLCanvasElement',
+    'CanvasRenderingContext2D', 'OffscreenCanvas', 'Image', 'ImageData', 'Audio', 'AudioContext',
+    'Path2D', 'ImageBitmap', 'createImageBitmap', 'WebGLRenderingContext', 'Worker', 'matchMedia',
+    'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'localStorage', 'sessionStorage',
+    'indexedDB', 'caches', 'fetch', 'WebSocket', 'XMLHttpRequest', 'addEventListener', 'setInterval', 'setTimeout',
+]);
+
+const threeOwners = new Map([
+    ['Character meshes and textures', [
+        'characters/CharacterEffects.js', 'characters/CharacterSpeechBubble.js', 'characters/SpriteAnimator.js',
+        'characters/SpriteCharacter.js', 'characters/runtime/CharacterAssetLoader.js', 'managers/CharacterManager.js',
+    ]],
+    ['Scene, camera and NPC vectors', [
+        'core/CameraController.js', 'core/PostProcessingPipeline.js', 'npc/NpcBrain.js',
+        'games/open-world/OpenWorldGame.js', 'games/open-world/world/EnvironmentSystem.js',
+    ]],
+    ['Tetris blocks and effects', ['games/tetris/render/BlockPool.js', 'games/tetris/render/TetrisEffects.js']],
+    ['Optional FBX café inspector', ['rendering3d/FbxCafeInspector.js']],
+].flatMap(([reason, files]) => files.map(file => ['game/' + file, reason])));
+
+const addons = new Map([
+    ['game/core/PostProcessingPipeline.js', [
+        'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js',
+        'postprocessing/UnrealBloomPass.js', 'postprocessing/OutputPass.js',
+    ]],
+    ['game/rendering3d/FbxCafeInspector.js', [
+        'loaders/GLTFLoader.js', 'controls/OrbitControls.js', 'libs/fflate.module.js',
+    ]],
+]);
+
+function inspect(file, source) {
+    const { program, errors } = parseSync(file, source);
+    if (errors.length) throw Error(file + ': ' + errors[0].message);
+    const imports = new Set();
+    const host = new Set();
+
+    function visit(node, parent, locals) {
+        if (!node?.type) return;
+        if (Array.isArray(node.params)) locals = new Set([...locals, ...node.params.map(param => param.name)]);
+        const request = node.type === 'CallExpression' && node.callee.name === 'require'
+            ? node.arguments[0] : node.source;
+        if (request?.type) {
+            const name = request.type === 'TemplateLiteral' && !request.expressions.length
+                ? request.quasis[0].value.cooked : request.value;
+            if (typeof name !== 'string') throw Error(file + ': computed module dependency');
+            imports.add(name);
+        }
+        if (node.type === 'Identifier' && browser.has(node.name) && !locals.has(node.name)
+            && (parent.computed || (parent.property !== node && parent.key !== node))) host.add(node.name);
+        if (node.type === 'MemberExpression' && canvasMethods.has(node.property.name ?? node.property.value)) {
+            host.add('Canvas API');
+        }
+        for (const child of Object.values(node)) {
+            if (Array.isArray(child)) child.forEach(item => visit(item, node, locals));
+            else if (child?.type) visit(child, node, locals);
+        }
+    }
+
+    visit(program, null, new Set());
+    return { imports, host };
+}
+
+export function checkD2DBoundaries(sources) {
+    const graph = new Map();
+    for (const [file, source] of sources) {
+        const module = inspect(file, source);
+        graph.set(file, module);
+        for (const specifier of module.imports) {
+            if (!/(^|\/)three(?:[/?#]|$)/.test(specifier)) continue;
+            if (specifier === 'three' && threeOwners.has(file)) continue;
+            if (addons.get(file)?.some(addon => specifier === 'three/addons/' + addon)) continue;
+            const reason = threeOwners.get(file);
+            throw Error(file + ': unexpected Three.js dependency ' + specifier + (reason ? ' (' + reason + ')' : ''));
+        }
+    }
+
+    const visited = new Set();
+    function check(file, chain) {
+        if (visited.has(file)) return;
+        visited.add(file);
+        const module = graph.get(file);
+        if (file.startsWith(kernel) && !file.endsWith('.js')) throw Error(chain + ': expected plain JavaScript');
+        if (!module || presentation.test(file)) throw Error(chain + ': outside simulation');
+        if (module.host.size) throw Error(chain + ': host dependency ' + [...module.host].join(', '));
+        for (const specifier of module.imports) {
+            const target = path.join(path.dirname(file), specifier);
+            const next = chain + ' -> ' + specifier;
+            if (!/^\.\.?\//.test(specifier)) throw Error(next + ': external dependency');
+            if (file.startsWith(kernel) && !target.startsWith(kernel)) throw Error(next + ': outside D2D');
+            if (!file.startsWith(kernel) && target.endsWith('.json')) continue;
+            check(target, next);
+        }
+    }
+    for (const file of graph.keys()) {
+        if (file.startsWith(kernel) || simulation.test(file)) check(file, file);
+    }
+}

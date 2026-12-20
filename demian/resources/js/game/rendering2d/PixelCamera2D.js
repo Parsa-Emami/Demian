@@ -1,3 +1,4 @@
+import { project, unproject } from '../runtime/d2d/World2D.js';
 function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 function point(value = {}) { return { x: Number(value.x) || 0, z: Number(value.z) || 0 }; }
 
@@ -81,18 +82,11 @@ export default class PixelCamera2D {
     }
 
     worldToScreen(world) {
-        const sample = this.pixelSnap ? Math.round : (value) => value;
-        return {
-            x: sample(this.viewportWidth / 2 + ((Number(world?.x) || 0) - this.position.x) * this.pixelsPerUnit),
-            y: sample(this.playfieldCenterY + ((Number(world?.z) || 0) - this.position.z) * this.pixelsPerUnit),
-        };
+        return project(this, world);
     }
 
     screenToWorld(screen) {
-        return {
-            x: this.position.x + ((Number(screen?.x) || 0) - this.viewportWidth / 2) / this.pixelsPerUnit,
-            z: this.position.z + ((Number(screen?.y) || 0) - this.playfieldCenterY) / this.pixelsPerUnit,
-        };
+        return unproject(this, screen);
     }
 
     worldRect(position, halfExtents) {
