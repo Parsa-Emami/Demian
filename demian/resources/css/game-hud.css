@@ -241,3 +241,30 @@ dialog.open-world-map:not([open]) { display: none; }
     .open-world-map__canvas-wrap { padding: 5px; }
     .open-world-map__zoom { bottom: 8px; left: 8px; }
 }
+
+.manager-shell[data-active-game="open-world"] :is(.world-objective, .interaction-prompt) {
+    color: #fff4d9;
+    border: 1px solid #cda575;
+    background: linear-gradient(110deg, #132d32f5, #14232cf5);
+    box-shadow: 0 3px 14px #19102447, inset 0 0 0 3px #efc68612;
+}
+
+.manager-shell[data-active-game="open-world"] .interaction-prompt__key {
+    color: #ffebbc;
+    border-color: #ba915c;
+    background: #2e5654;
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+    .manager-shell[data-active-game="open-world"] .interaction-prompt {
+        bottom: max(calc(env(safe-area-inset-bottom) + 18px), 12vh);
+        max-width: min(285px, 49vw);
+        padding: 5px 10px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 360px) {
+    .manager-shell[data-active-game="open-world"] .interaction-prompt__copy small {
+        display: none;
+    }
+}

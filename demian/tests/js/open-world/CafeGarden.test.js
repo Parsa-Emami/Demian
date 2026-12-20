@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import CafeGarden, { cafeSilhouette, drawPetals } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
+import { GARDEN_ART } from '../../../resources/js/game/games/open-world/render/GardenArt.js';
+import { CAFE_FBX } from '../../../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
+import { drawCafeCast } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
+
+test('the exterior cutout exactly follows the FBX floor including the terrace gap', () => {
+    const { floorRows, bounds, cellSize } = CAFE_FBX;
+    for (const [index, row] of floorRows.entries()) {
+        const z = bounds.minZ + (index + .5) * cellSize;
+        for (let i = 0; i < row.length; i++) {
+            const x = bounds.minX + (i + .5) * cellSize;
+            const visible = cafeSilhouette.some(b => x > b.left && x < b.right && z > b.top && z < b.bottom);
+            assert.equal(visible, row[i] === '1');
+        }
+    }
+});
+
+test('art stays below 480 KiB and the static scene tolerates missing and late images', () => {
+    let bytes = 0;
+    for (const path of Object.values(GARDEN_ART)) {
+        const image = readFileSync(new URL('../../../public/' + path, import.meta.url));
+        assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+        bytes += image.length;
+    }
+    assert.ok(bytes < 480 * 1024);
+    const requests = [];
+    const garden = new CafeGarden(class {
+        constructor() { requests.push(this); }
+        removeAttribute(name) { delete this[name]; }
+    });
+    assert.equal(requests.length, 3);
+    requests[0].onload();
+    requests[1].onerror();
+    assert.equal(garden.revision, 1);
+    const late = requests[2].onload;
+    garden.dispose();
+    late();
+    assert.equal(garden.images.size, 0);
+    assert.equal(garden.pending.size, 0);
+});
+
+test('reduced motion, overview and performance mode have no moving petals', () => {
+    const camera = { pixelsPerUnit: 24, position: { x: .36, z: -4.68 }, viewportWidth: 390, viewportHeight: 844 };
+    assert.equal(drawPetals(null, camera, 1, 'high', true), 0);
+    assert.equal(drawPetals(null, camera, 1, 'performance', false), 0);
+    assert.equal(drawPetals(null, { pixelsPerUnit: 5 }, 1, 'high', false), 0);
+    const ctx = { save() {}, restore() {}, beginPath() {}, ellipse() {}, fill() {} };
+    assert.equal(drawPetals(ctx, camera, 1, 'balanced', false), 9);
+    assert.equal(drawPetals(ctx, camera, 1, 'high', false), 16);
+});
+
+test('the projected shadow follows foot contact, reuses one small mask and skips low quality', () => {
+    const transforms = [];
+    let paints = 0, allocations = 0;
+    const ink = { createLinearGradient: () => ({ addColorStop() {} }), clearRect() {}, drawImage() { paints++; }, fillRect() {} };
+    const ctx = {
+        globalAlpha: 1, canvas: { ownerDocument: { createElement() { allocations++; return { getContext: () => ink }; } } },
+        save() {}, restore() {}, transform(...matrix) { transforms.push(matrix); }, rotate() {}, drawImage() {},
+    };
+    const pose = { anchorX: 120, anchorY: 175, screen: { y: 175 }, frameWidth: 95, frameHeight: 95,
+        bodyHeight: 90, pivotX: .5, pivotY: .94, rotation: 0, jumpHeight: 0 };
+    const image = {}, frame = { x: 0, y: 0, w: 72, h: 72 };
+    assert.equal(drawCafeCast(ctx, image, frame, pose, 'performance'), null);
+    assert.equal(allocations, 0);
+    const mask = drawCafeCast(ctx, image, frame, pose, 'high');
+    assert.equal(mask.width * mask.height * 4, 128 * 1024);
+    assert.deepEqual(transforms[0].slice(4), [120, 175]);
+    drawCafeCast(ctx, image, frame, { ...pose, anchorY: 145, jumpHeight: 1 }, 'balanced');
+    assert.ok(transforms[1][4] > 120 && transforms[1][5] > 175);
+    assert.equal(allocations, 1);
+    assert.equal(paints, 2);
+});

@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "commit": "084be19e6ff317f4536d5d0d9637c4a357a4c35e",
+  "tree": "3120a6f4b33773be4a1cc4ee7bb1e249710b56c1",
+  "release": {
+    "version": "3.4.0",
+    "sourceCommit": "bdcc7da488e5c44843817cf20c58b9c6f734f5b0",
+    "releaseId": "b2fb9b447dfe6b50",
+    "deploymentChannel": "practice"
+  },
+  "modes": [
+    "after-hours",
+    "boss-arena",
+    "cafe-critters",
+    "cafe-drift",
+    "cafe-rush",
+    "coffee-crash",
+    "dino-run",
+    "open-world"
+  ],
+  "hz": 60,
+  "revisions": {
+    "helia": {
+      "lite": "16.18",
+      "compact": "16.18",
+      "mobile": "16.18",
+      "runtime": "16.18",
+      "detail": "16.18",
+      "runner": "16.9"
+    },
+    "mojtaba": {
+      "lite": "16.18",
+      "compact": "16.18",
+      "mobile": "16.18",
+      "runtime": "16.18",
+      "detail": "16.18",
+      "runner": "16.18"
+    }
+  },
+  "cafe": {
+    "bounds": {
+      "minX": -20.16,
+      "maxX": 20.16,
+      "minZ": -174.24,
+      "maxZ": 14.04
+    },
+    "colliderCount": 317,
+    "collision": "f0ecec789528598e0ca44ed9d1194e1ddb05a1582ef9815f5f293950cba0d525",
+    "floor": "82f5290c45f0f3996868334af1c6fa97209c4d906231f020e117cccb71833e09"
+  },
+  "sha256": {
+    "gameplay": {
+      "demian/resources/js/game/runtime/GameRuntime.js": "5763fb08f8101d2f10484b11c65545adf334692bfd8471348d53a8fa6db5163b",
+      "demian/resources/js/game/characters/CharacterLocomotionModel.js": "c620a1aaed54585b6ecb5ad770d284a379ddaf71d101a269a00e61c9f64ac358",
+      "demian/resources/js/game/characters/SpriteCharacter.js": "e8c954c4f3af79c6f46cdb4111504c179c0a9d99703a6e92a09499a2dd439d2e",
+      "demian/resources/js/game/characters/manifests/CharacterManifestRegistry.js": "74fbda1ba0d27524f3c0fa5dbcb5fc5b0eb4ddbe30cded7b032805dde899a8f5",
+      "demian/resources/js/game/characters/motion/HeliaWorldMotion.js": "0d5664abd70f9a44475fe6f939337e806da900e06c83a98156e771964caef34a",
+      "demian/resources/js/game/shared/cafe/FbxCafeData.js": "80cebeeb1de80a65f97177cddff87e65c4c04ac9502af423f4d6515a0c598889",
+      "demian/resources/js/game/shared/cafe/CafeWalkthroughScene.js": "85ee4665690d8b70176b3b14dd66422a58f421e6eacc1f080287252cf8ee3d86",
+      "demian/resources/js/game/shared/cafe/CafeReferenceLayout.js": "c8acc8d501fb0ed55cbedd6f035d7a92a5c4e887a7cf8429300c52644da8393d",
+      "demian/resources/js/game/shared/collision/CollisionWorld.js": "85ec5134d5afa5bb832b550467950a6417152dab19658daec5f40ffc09e243e6",
+      "demian/resources/js/game/shared/collision/CollisionMath.js": "26bf6757b5b78b8fc5b801078986a0b8a9adb2ebe9351bf56f6bf4df46580cbb",
+      "demian/resources/js/game/shared/navigation/NavigationGrid.js": "df999b5c61de6f182c12d8e6468e195aff49563f4e6a357938153201023c61d8",
+      "demian/resources/js/game/games/open-world/data/DemianReferenceCafeManifest.js": "0b595933643ef25652e613f67bccd9521641f2f2cd47f28987fd45c24922a75f",
+      "demian/resources/js/game/games/open-world/persistence/OpenWorldSaveStore.js": "b08b1780dc77ce51dd802769e26af12e7b4e13f4d133fbcf2b8de984771b6127",
+      "demian/resources/js/game/games/open-world/world/CafeTravelSafety.js": "3c037317c0a97b4454b233eeac52ebc110abe272373a8c499c354e97c597da2b",
+      "demian/resources/js/game/games/dino-run/DinoRunModel.js": "1c9029ba21f51c5cdbea0c48508408c67c58877b26f11ebf1c643ae2aae3eb28",
+      "demian/resources/js/game/games/dino-run/RunnerReplay.js": "b41c98bc222ca7a0e9ac9d950826c161ea0194be730ad8bcd02f61f4e155c9ad",
+      "demian/resources/js/game/security/ReplayIntegrity.js": "f9b9c0385586f0bb650e5efd93b074082db1a08c5c3f26e1e44c749a551d0785"
+    },
+    "art": {
+      "demian/resources/js/game/characters/helia-rabbit.png": "6086ed0205179e62d3863900106327af989fa41d8876e032e307fdbee38766b7",
+      "playable/assets/characters/helia/helia-atlas-v16-lite.json": "5a89413071ba2909e4df8a9ddf0de2a092eb146d34422184f3d61c57c838ecf0",
+      "playable/assets/characters/helia/helia-spritesheet-v16-lite.png": "1551ba91de299de3cb4e6b7c61573e672013684f6d352ed1b70506bb43759047",
+      "playable/assets/characters/helia/helia-atlas-v16-compact.json": "cea1ca8b59f8acff197281b882528a2196471f68ffabb92bd6491f3d7aa74369",
+      "playable/assets/characters/helia/helia-spritesheet-v16-compact.png": "c70cdb02ee4afd778c4f754236098bb12f02f84317303f6ee967eed2b91ae5e9",
+      "playable/assets/characters/helia/helia-atlas-v16-mobile.json": "1d4b133987215d061ee8c044ce9103982f34cb2df1a93443a771c43a9963189c",
+      "playable/assets/characters/helia/helia-spritesheet-v16-mobile.png": "52e60ae5f93f5fdb11f3803e17d83397cffcf03e8c4a441ee686f83865d62d28",
+      "playable/assets/characters/helia/helia-atlas-v16-runtime.json": "dda4f3333f8dca59fec477e0c595551d0a667f4042b7f3297d6306ce90f740ac",
+      "playable/assets/characters/helia/helia-spritesheet-v16-runtime.png": "21f6facc3dca32902f51e8ee0aaaca084f3f83830b03fb53f6cf03f78c44d446",
+      "playable/assets/characters/helia/helia-atlas-v16-detail.json": "0f4dce2efaf545ee49a6779c2cb201576471e983456b8a17e38c7a5f8123fe22",
+      "playable/assets/characters/helia/helia-spritesheet-v16-detail.png": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+      "playable/assets/characters/helia/dino-run-v16/atlas.json": "3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774",
+      "playable/assets/characters/helia/dino-run-v16/sprites.webp": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-lite.json": "de96f0b7950ad4564ab01ca220b0e49b5511eeadee6035d6d5154196ea3c1409",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-spritesheet-v16-lite.webp": "0ff3b868a4d62188f604b5ae3fcca0a32f8098aa26e215a14c1c70dbf1d6ec0e",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-compact.json": "2d0e51829b9fea40a4959165ce64965948b0bfa670ee7f7c7f7f6b4dddbe7419",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-spritesheet-v16-compact.webp": "1709329d28ab796652b01efb930d17877b53077c853e47422be41ad6044d5ce2",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-mobile.json": "6f66016ea588ce4434dc05e5bc3effd7b63d6c8e1cf722fcfc811ff7b4cfcce7",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-spritesheet-v16-mobile.webp": "1ca6abe10750d006c6cd3368f0bf2c4b54505186406a27a2b437b295c54b97c1",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-runtime.json": "1285186630d3db0d3d902d2fe46c9b2debd436c1b38e70df0b1223c013ef59d2",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-spritesheet-v16-runtime.webp": "b55fa3ec4b0895bd90daa2a3f4d7210849597b5c7008fdef8afc6e89716e83d6",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-detail.json": "824635eaacbd8971f87605ed0f63903fb5f2e58891fef707101e4d49e116755f",
+      "playable/assets/characters/mojtaba/practice-v16/mojtaba-spritesheet-v16-detail.webp": "bb71ce91bea211a4c12e31245f9483ecf5ac4d2c9f1c71286f32b7aa5bc579b4",
+      "playable/assets/characters/mojtaba/practice-v16/dino-run-v16/atlas.json": "1fbe72bfdeab7b2f6ccde2ec0a799cd893456d4f7b734f7cf4c69b3d44f96a51",
+      "playable/assets/characters/mojtaba/practice-v16/dino-run-v16/sprites.webp": "fbe7cfafa5f80d020f9eeb63b451d0de2cfd54e7dbd7d192c0468563c3499c6f"
+    },
+    "entrypoints": {
+      "demian/resources/js/app.js": "b2792dc42d843dc76fa2bda985bdef1c535d8885c7861bcc5b39ec4057d518e0",
+      "demian/resources/js/game/registry/GameDefinitions.js": "e0625d84a7de9681b6a7647840ade620568ffe1d29ef90ea87f66d6d32d3e0b2",
+      "demian/resources/js/game/games/after-hours/AfterHoursGame.js": "c2e4c620df541e27182bd425fc07c610b2dd4a1b05236c3b86f5182d89c7fb43",
+      "demian/resources/js/game/games/boss-arena/BossArenaGame.js": "239fb8df72e4707f96d2b0753a988120e840dca70639bc40c830d72b03fd0761",
+      "demian/resources/js/game/games/cafe-critters/CafeCrittersGame.js": "bd1f9138b7bedc16c25cd0784144ad60705584cae855294c2911b4adcd9a9339",
+      "demian/resources/js/game/games/cafe-drift/CafeDriftGame.js": "e30f56cfb347781e016bcfe3a033fa10dd7c06646aff12d0bc07a6a68b525bf1",
+      "demian/resources/js/game/games/cafe-rush/CafeRushGame.js": "02f921a960ff8ea5b0c280e4b54cf34dd000ad6757639c685ef2fee570fdcf83",
+      "demian/resources/js/game/games/coffee-crash/CoffeeCrashGame.js": "d8a7b2e8ba9548883a2c3965564af181fbf0b612732a1419d340c45951edf94d",
+      "demian/resources/js/game/games/dino-run/DinoRunGame.js": "4942818abe7ff0bbe77b1f745922f7965e4b4e6cc1b67658dbe7d8f42fd98e56",
+      "demian/resources/js/game/games/open-world/OpenWorldGame.js": "f62a6e2741faef64ac5258ec4d5e3e8c85e6057bbc5fa426dc2cdcc399784608"
+    },
+    "presentation": {
+      "demian/resources/js/game/core/CameraController.js": "cd71e457cbded1d084b1a4cd845797422d75eaaba7c3ba572a81432b98921780",
+      "demian/resources/js/game/rendering2d/PixelCamera2D.js": "d186684922918098f082186a5af2644f86558738da12798721f539ac4aead4b7",
+      "demian/resources/js/game/rendering2d/CharacterFollowRig.js": "93ca45f9cf523bd9ea7d8f75e3338cce8f3b2b83b3d3061bf696b1dc462ce915",
+      "demian/resources/js/game/rendering2d/CafePixelRenderer.js": "f0757bc01973613256c3f8846a945c7aa7b545c7e87c7b53a22ff42fb3a872ca",
+      "demian/resources/js/game/rendering2d/CafeAtmosphere2D.js": "0bb4b9adfef1cf89c7e4d1e5bdedb5b1d2b051422a436fabd0bfe34e3d0140b7",
+      "demian/resources/js/game/rendering2d/PixelActorRenderer.js": "251331b6681d5e50a0e8828e8e4999217c0740af23348672d4291da2b6927355",
+      "demian/resources/js/game/games/open-world/render/OpenWorldPixelRenderer.js": "9bf1901d44a2e6248381122e6356f5ca8eef6beac4ef9e9ec1875d7f1cfac44c",
+      "demian/resources/js/game/characters/CharacterRenderState.js": "a0f29d9e5e764b786c118c9c14aeb2661f04338cd112e8ebc8a4466f4cf68366",
+      "demian/resources/js/game/characters/HeliaRabbit.js": "b122a31a1b8067a4de3dc9b51bbbcecaf79de1798131ca1c2ea269ec7feb0b5b",
+      "playable/assets/environments/demian-fbx/floorplan.webp": "8b6dbcf7488ac4cd2a82064f9c6e56563542e13bde60b2f1b13af11db0fa697c",
+      "playable/assets/environments/demian-fbx/floorplan-detail.webp": "8a61dd99b0871923ef8ccfb715fe86fa4cacb4d0230d854dc1a24d973fb58f47"
+    },
+    "export": {
+      "playable/index.html": "92201f693007b6adf2b8cc7edb5155e2391bde9c0b7e9f1c8977804b815b8dd7",
+      "playable/release-version.json": "ea5d3bbac3dc3b3186491d96ae4c06a9e64ce772df77cd31baeb1eeee2d98f03",
+      "playable/build/manifest.json": "e0642b08ff84b5ae1bcc7270b33665098c9b0fb6dda53848b866f60bd6798b0f",
+      "playable/build/assets/app-C2rBLXfU.js": "8620f0476f660567e09f3a6c57096a7ed0d07c88295ef93f8b6491a6d9386d03",
+      "playable/build/assets/AfterHoursGame-Cx9PfrlN.js": "b87d7ca8066025a6c5694d5baaeb157522f2d8a29fbf964f666f9ea2d2a40093",
+      "playable/build/assets/BossArenaGame-BcWw__y8.js": "9fdf446a9f1b7c5ca4338bb04fe4de3a4de0c0a92363c05cb3f311e29d83e84f",
+      "playable/build/assets/CafeCrittersGame-CmNf7kYu.js": "9ea00844dbe3f32d11302f394e89ab53004e19aa9e2b0f44e3ed8479b382f89f",
+      "playable/build/assets/CafeDriftGame-CHZQDe8D.js": "685afcff03aacc24e9e1ebc8d8ae803042e4b30fea29eff70a0e9199e00a4a3e",
+      "playable/build/assets/CafeRushGame-6B-Jf1zE.js": "4321aced3faf27d908d7a01fb5f28a803e5d3d4cb8c71a897d000c1e1e00c6cf",
+      "playable/build/assets/CoffeeCrashGame-V4_jG1C6.js": "661485d08b995ca0bfdb801350330de06074cb8c6131054a5db8edc7f87b126b",
+      "playable/build/assets/DinoRunGame-CU2bD02c.js": "c659682db74d609ad97c5d9b244ffc9a7b86b9912d86db5313b52a8fa18db98f",
+      "playable/build/assets/OpenWorldGame-ZQwiZDO9.js": "362f862d28e47f8032d6108d6cf5db6125370cc5f19f8e093081968cdc05a9e9"
+    }
+  }
+}

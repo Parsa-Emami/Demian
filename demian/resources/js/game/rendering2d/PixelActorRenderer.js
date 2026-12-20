@@ -3,6 +3,7 @@ import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 import { characterFrameWorldSize } from '../characters/CharacterVisualContract.js';
 import { cssColor, PIXEL_PALETTE as P } from './PixelPalette.js';
 import { drawCharacterAbility } from '../characters/abilities/CharacterAbilityRenderer.js';
+import { drawCafeCast, drawCafeRim } from './CafeActorLight.js';
 import { drawCafeGroundShadow } from './CafeAtmosphere2D.js';
 import { characterRenderPose } from '../characters/CharacterRenderState.js';
 
@@ -136,6 +137,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     alpha = 1,
     reducedMotion = false,
     companion = false,
+    cafeLight,
 } = {}) {
     const image = entity?.texture?.image ?? entity?.texture?.source?.data;
     const sample = entity?.animator?.sample?.(alpha);
@@ -169,15 +171,22 @@ export function drawSpriteCharacter(ctx, camera, entity, {
         drawHeliaRabbit(ctx, metrics.screen.x - metrics.bodyHeight * .42 * facing, metrics.screen.y,
             metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
     }
+    const litPlayer = player && cafeLight && !eliminated;
+    const mask = litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight);
     drawCafeGroundShadow(ctx, { x: metrics.screen.x, y: metrics.screen.y,
         bodyWidth: Math.max(12, metrics.bodyWidth * .68), bodyHeight: metrics.frameHeight,
-        elevation: metrics.jumpHeight });
+        elevation: metrics.jumpHeight, quality: cafeLight });
 
     if (player) {
-        ctx.strokeStyle = P.cyan;
-        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.ellipse(metrics.screen.x, metrics.screen.y + 1, shadowWidth * 0.58, Math.max(3, shadowHeight * 0.9), 0, 0, Math.PI * 2);
+        if (litPlayer) {
+            ctx.strokeStyle = 'rgba(31,24,48,.55)';
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+        }
+        ctx.strokeStyle = litPlayer ? '#ffe2a4' : P.cyan;
+        ctx.lineWidth = litPlayer ? 1.15 : 1.5;
         ctx.stroke();
     }
 
@@ -185,6 +194,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;
     const destY = -metrics.pivotY * metrics.frameHeight;
+    if (mask) drawCafeRim(ctx, mask, destX, destY, metrics.frameWidth, metrics.frameHeight);
     drawCharacterFrame(ctx, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight);
 
     // Opt-in sub-frame smoothing: characters whose atlas sets

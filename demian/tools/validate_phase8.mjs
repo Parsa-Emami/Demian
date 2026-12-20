@@ -56,9 +56,9 @@ required.forEach((file) => assert(existsSync(join(root, file)), `Missing ${file}
 
 const manifestErrors = validateWorldManifest(DEMIAN_CITY_MANIFEST_DEFINITION);
 assert(manifestErrors.length === 0, `Invalid bundled world manifest: ${manifestErrors.join('; ')}`);
-assert(manifest.chunks.length === 12, `Expected 12 café chunks, got ${manifest.chunks.length}.`);
-assert(manifest.districts.length === 4, `Expected 4 café districts, got ${manifest.districts.length}.`);
-assert(manifest.savePoints.length === 4, `Expected 4 save points, got ${manifest.savePoints.length}.`);
+assert(manifest.chunks.length === 64, `Expected 64 café chunks, got ${manifest.chunks.length}.`);
+assert(manifest.districts.length === 5, `Expected 5 café districts, got ${manifest.districts.length}.`);
+assert(manifest.savePoints.length === 5, `Expected 5 save points, got ${manifest.savePoints.length}.`);
 const partition = new WorldPartition(manifest);
 for (const point of manifest.savePoints) {
     assert(partition.chunkAt(point.position)?.id === point.chunkId, `Save point ${point.id} is outside its declared chunk.`);
@@ -114,7 +114,11 @@ const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 assert(packageJson.scripts?.['validate:phase8'] === 'node tools/validate_phase8.mjs', 'validate:phase8 script missing.');
 assert(testRunnerCoversGroup(root, packageJson, 'open-world'), 'Open World tests omitted from test:js.');
 const workflow = readFileSync(resolve(root, '../.github/workflows/deploy-demian-pages.yml'), 'utf8');
-assert(workflow.includes('npm run validate:phase8'), 'CI does not run validate:phase8.');
+const testsInCi = /^\s*- run: npm run test:ci\s*$/m.test(workflow)
+    && packageJson.scripts?.['test:ci'] === packageJson.scripts?.['test:js']
+    && testRunnerCoversGroup(root, packageJson, 'open-world')
+    && existsSync(join(root, 'tests/js/open-world/WorldManifest.test.js'));
+assert(testsInCi, 'CI must run the Open World manifest regression suite.');
 const lock = readFileSync(join(root, 'package-lock.json'), 'utf8');
 assert(!/mirror-npm|runflare/i.test(lock), 'package-lock references a private mirror.');
 

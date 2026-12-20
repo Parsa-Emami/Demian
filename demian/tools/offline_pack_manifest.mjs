@@ -1,3 +1,4 @@
+import { GARDEN_ART } from '../resources/js/game/games/open-world/render/GardenArt.js';
 /** Mobile-09: deterministic, bounded, portable optional offline game packages. */
 import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -192,7 +193,8 @@ export function buildOfflinePackManifest({
     // Game-specific packages are small additions to a shared core. The cafe
     // preview remains playable when optional high-resolution tiles are absent.
     const extras = {
-        'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)],
+        'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview),
+            ...Object.values(GARDEN_ART)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
             ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster) ?? {})),
