@@ -57,7 +57,9 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
-        const { image, atlas } = await visuals.loadPack(slug, ['helia', 'mojtaba'].includes(slug) ? 'runtime' : 'lite');
+        const floor = ['helia', 'mojtaba'].includes(slug) ? 'runtime' : 'lite';
+        const detail = slug === 'helia' && visuals.openingVariant?.(slug) === 'detail';
+        const { image, atlas } = await visuals.loadPack(slug, detail ? 'detail' : floor);
         const arena = (slug === 'helia' || usesMojtabaMotion(atlas)) && atlas.arenaAnimations;
         const fighter = arena ? { ...atlas, animations: { ...atlas.animations, ...arena } } : atlas;
         return new CanvasCharacterAvatar({ slug, image, atlas: fighter, player: true, sideView: Boolean(arena) });

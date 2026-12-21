@@ -1,3 +1,4 @@
+import { drawActorFrame, nearestHeliaPose } from './HeliaNocturne.js';
 import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 import { characterFrameWorldSize } from '../characters/CharacterVisualContract.js';
@@ -131,7 +132,7 @@ export function drawCharacterSpeech(ctx, camera, entity, { alpha = 1, cssScale =
 
 export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPose(entity, alpha)) {
     const image = entity?.texture?.image ?? entity?.texture?.source?.data;
-    const sample = entity?.animator?.sample?.(alpha);
+    const sample = nearestHeliaPose(entity, entity?.animator?.sample?.(alpha));
     const frameName = sample?.frameName ?? entity?.animator?.currentFrameName?.();
     const frame = entity?.atlas?.frames?.[frameName];
     const metrics = isDrawableImage(image) && frame ? spriteDrawMetrics(camera, entity, frame, pose) : null;
@@ -172,7 +173,7 @@ export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics },
     const destX = -metrics.pivotX * metrics.frameWidth;
     const destY = -metrics.pivotY * metrics.frameHeight;
     if (mask) drawCafeRim(ctx, mask, destX, destY, metrics.frameWidth, metrics.frameHeight);
-    drawCharacterFrame(ctx, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight);
+    drawActorFrame(ctx, entity, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight);
 
     // Opt-in sub-frame smoothing: characters whose atlas sets
     // render.frameBlend cross-fade in a sliver of the upcoming frame,

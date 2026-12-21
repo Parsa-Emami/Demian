@@ -20,6 +20,7 @@ import '../css/phase1-game-experience.css';
 import '../css/phase7-ux-audio.css';
 import '../css/phase9-identity.css';
 import '../css/demian-lobby.css';
+import '../css/caspian-nocturne.css';
 import '../css/tenant-branding.css';
 import '../css/environment-presentation.css';
 import '../css/tenant-character-showcase.css';

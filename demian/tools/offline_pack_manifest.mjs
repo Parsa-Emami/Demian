@@ -158,6 +158,9 @@ export function buildOfflinePackManifest({
         'assets/environments/cafe-runner-v1/interior.webp',
         'assets/environments/demian-fbx/polished-v1/preview.webp',
         'assets/lobby/demian-at-dusk.webp',
+        'assets/lobby/helia/nocturne.webp',
+        'assets/lobby/helia/portrait.webp',
+        'assets/lobby/nocturne.mp3',
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
     ];
     // Keep the installed offline pack at the authored gameplay floor.

@@ -53,7 +53,7 @@ function renderGameCard(game, featured) {
                     <img src="${escape(game.cover ?? 'assets/environments/cafe-runner-v1/interior.webp')}" alt=""
                         width="${featured ? '960' : '400'}" height="${featured ? '600' : '250'}"
                         loading="${featured ? 'eager' : 'lazy'}" decoding="async">
-                    ${featured ? '<span class="demian-game__capture-label">نمای داخل بازی</span>' : ''}
+                    ${featured ? '<span class="demian-game__capture-label">پیشنهاد دمیان</span>' : ''}
                     <span class="demian-game__play">
                         ${game.available
                             ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 6v12l9-6z"/></svg>'

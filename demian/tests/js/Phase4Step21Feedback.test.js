@@ -157,7 +157,7 @@ test('Step 21 feedback director isolates six games, pauses and clears state', ()
     const host = fakeHost();
     const handlers = new Map();
     const root = {
-        querySelector() { return host; },
+        querySelector(selector) { return selector === '[data-game-feedback-host]' ? host : null; },
         addEventListener(name, fn) { handlers.set(name, fn); },
         removeEventListener(name) { handlers.delete(name); },
     };

@@ -1,3 +1,4 @@
+import { criticalSpriteVariant } from '../../performance/GameAssetWarmup.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
 import BaseGame from '../../contracts/BaseGame.js';
@@ -142,7 +143,7 @@ export default class OpenWorldGame extends BaseGame {
         this.bindCameraControls();
         const preferredSlug = context.services.characterVisuals.activeSlug;
         await this.characterManager.boot({
-            preferredSlug, rosterPromise, initialVariant: 'lite',
+            preferredSlug, rosterPromise, initialVariant: criticalSpriteVariant('open-world', context.services.characterVisuals),
         });
         this.characterManager.setPosition(this.manifest.spawn);
         if (params.source === 'combat-return') await this.restoreSession({ keepCharacter: true });

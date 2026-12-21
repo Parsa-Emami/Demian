@@ -48,7 +48,7 @@ test('initial boot and character switches select lite before optional quality up
     assert.match(manager, /variant: this\.visualService\?\.runtimeVariant\?\.\(\{ player: true, slug: active\.slug \}\)\s*\?\? this\.runtimeVariants\.active,\s*background/);
 });
 
-test('Open World renders the cafe before boot; streaming and visual upgrades follow the lite player', () => {
+test('Open World renders the cafe before boot; streaming and visual upgrades follow the selected player', () => {
     const world = readFileSync(new URL('../../../resources/js/game/games/open-world/OpenWorldGame.js',
         import.meta.url), 'utf8');
     const app = readFileSync(new URL('../../../resources/js/game/application/GameApplication.js',
@@ -63,7 +63,7 @@ test('Open World renders the cafe before boot; streaming and visual upgrades fol
     assert.ok(roster >= 0 && systems > roster && bootstrap > systems
         && boot > bootstrap && streaming > boot && ready > streaming && upgrade > ready);
     assert.doesNotMatch(world.slice(roster, boot), /chunkManager\.update\(this\.manifest\.spawn\)/);
-    assert.match(world, /initialVariant: 'lite'/);
+    assert.match(world, /initialVariant: criticalSpriteVariant\('open-world', context\.services\.characterVisuals\)/);
     assert.match(app, /criticalSpriteVariant\(gameId, this\.characterVisuals\)/);
 });
 
