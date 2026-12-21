@@ -1,7 +1,7 @@
 export function limitedStartupBandwidth(timings = globalThis.performance) {
     const scripts = timings?.getEntriesByType?.('resource') ?? [];
     for (const entry of scripts) {
-        if (entry.encodedBodySize < 192 * 1024 || !entry.transferSize
+        if (!entry.transferSize || !entry.encodedBodySize || (entry.decodedBodySize || entry.encodedBodySize) < 192 * 1024
             || !/\/assets\/app-[\w-]+\.js(?:\?|$)/.test(entry.name)) continue;
         const duration = entry.responseEnd - entry.responseStart;
         return duration > 100 && entry.encodedBodySize / duration < 3000;

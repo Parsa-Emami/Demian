@@ -11,6 +11,16 @@ import CharacterVisualService from '../../resources/js/game/characters/runtime/C
 const script = { name: 'https://example.test/Demian/build/assets/app-abc123.js', transferSize: 524000,
     encodedBodySize: 523700, responseStart: 140, responseEnd: 720 };
 
+test('a compressed app is identified by its decoded size but timed using the bytes transferred', () => {
+    const limited = row => limitedStartupBandwidth({ getEntriesByType: () => [row] });
+    const gzip = { ...script, encodedBodySize: 145300, decodedBodySize: 546000, transferSize: 145600, responseEnd: 284 };
+    assert.equal(limited(gzip), true);
+    assert.equal(limited({ ...gzip, encodedBodySize: 456000 }), false);
+    assert.equal(limited({ ...gzip, transferSize: 0 }), false);
+    assert.equal(limited({ ...gzip, encodedBodySize: 0 }), false);
+    assert.equal(limited({ ...gzip, decodedBodySize: 156000 }), false);
+});
+
 test('only a measured slow app transfer delays Detail, without changing the saved preference', t => {
     const limited = row => limitedStartupBandwidth({ getEntriesByType: () => [row] });
     assert.equal(limited(script), true);
