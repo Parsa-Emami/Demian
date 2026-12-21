@@ -1,0 +1,143 @@
+{
+  "browser": "156.0.8078.79",
+  "physicalDevice": false,
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "latencyMs": 80,
+  "downloadBytesPerSecond": 1048576,
+  "serviceWorkers": "blocked",
+  "trials": [
+    {
+      "game": "open-world",
+      "firstPlayableMs": 2508.6,
+      "app": {
+        "decoded": 546045,
+        "encoded": 144375,
+        "downloadMs": 695
+      },
+      "start": {
+        "slug": "helia",
+        "variant": "lite",
+        "art": "16.19",
+        "sheet": "entry.webp",
+        "frame": 4,
+        "clock": 0.55,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0.06666666666666662
+      },
+      "before": {
+        "slug": "helia",
+        "variant": "lite",
+        "art": "16.19",
+        "sheet": "entry.webp",
+        "frame": 5,
+        "clock": 2.8166666666666615,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0.10833333333333305
+      },
+      "after": {
+        "slug": "helia",
+        "variant": "detail",
+        "art": "16.19",
+        "sheet": "detail.webp",
+        "frame": 5,
+        "clock": 2.8166666666666615,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0.10833333333333295
+      },
+      "retained": true
+    },
+    {
+      "game": "cafe-rush",
+      "firstPlayableMs": 1801.3,
+      "app": {
+        "decoded": 546045,
+        "encoded": 144375,
+        "downloadMs": 675
+      },
+      "start": {
+        "slug": "helia",
+        "variant": "lite",
+        "art": "16.19",
+        "sheet": "entry.webp",
+        "frame": 0,
+        "clock": 0,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0
+      },
+      "before": {
+        "slug": "helia",
+        "variant": "lite",
+        "art": "16.19",
+        "sheet": "entry.webp",
+        "frame": 0,
+        "clock": 0,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0
+      },
+      "after": {
+        "slug": "helia",
+        "variant": "detail",
+        "art": "16.19",
+        "sheet": "detail.webp",
+        "frame": 0,
+        "clock": 0,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0
+      },
+      "retained": true
+    },
+    {
+      "game": "after-hours",
+      "firstPlayableMs": 1782.8,
+      "app": {
+        "decoded": 546045,
+        "encoded": 144375,
+        "downloadMs": 694
+      },
+      "start": {
+        "slug": "helia",
+        "variant": "lite",
+        "art": "16.19",
+        "sheet": "entry.webp",
+        "frame": 0,
+        "clock": 0,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0
+      },
+      "before": {
+        "slug": "helia",
+        "variant": "lite",
+        "art": "16.19",
+        "sheet": "entry.webp",
+        "frame": 0,
+        "clock": 0,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0
+      },
+      "after": {
+        "slug": "helia",
+        "variant": "detail",
+        "art": "16.19",
+        "sheet": "detail.webp",
+        "frame": 0,
+        "clock": 0,
+        "dir": "e",
+        "scale": 0.7,
+        "poseTime": 0
+      },
+      "retained": true
+    }
+  ]
+}

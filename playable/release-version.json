@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.16.1",
+  "version": "3.16.2",
   "major": 3,
   "minor": 16,
-  "patch": 1,
-  "sourceCommit": "f7a117d10933b635873bced9e622e048245dad02",
+  "patch": 2,
+  "sourceCommit": "0d7ee558031ab9456734fec4379f59137718bc35",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -1647,20 +1647,39 @@
     },
     {
       "version": "3.16.1",
-      "sourceCommit": "f7a117d10933b635873bced9e622e048245dad02",
+      "sourceCommit": "ba4baa8f9ec079d420e84960c76fc7ba1f122be5",
       "bumpType": "patch",
-      "integratedAt": "2026-12-21T20:00:41+03:30",
+      "integratedAt": "2026-12-21T20:15:55+03:30",
+      "includedPRs": [
+        311
+      ],
+      "features": [],
+      "characterUpdates": [
+        "perf(runner): load Helia and the café without hidden portrait or lobby audio contention (#311)",
+        "perf(runner): load Helia and the café without hidden portrait or lobby audio contention"
+      ],
+      "fixes": [
+        "build(practice): publish 3.16.1 and record cold runner launch comparisons"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.16.2",
+      "sourceCommit": "0d7ee558031ab9456734fec4379f59137718bc35",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-21T20:54:57+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "perf(runner): load Helia and the café without hidden portrait or lobby audio contention"
+        "perf(helia): stream Detail after the first frame on constrained links"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "3b1c2fe9b348636b",
+  "releaseId": "e44dd8843ac43610",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1675,5 +1694,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T20:00:41+03:30"
+  "buildTimestamp": "2026-12-21T20:54:57+03:30"
 }
