@@ -1,8 +1,10 @@
 import hashes from './HeliaStarlightHashes.json' with { type: 'json' };
+import { fetchPracticeAtlas } from './runtime/PracticeAtlas.js';
 import { HELIA_GOLDEN_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 
 export const HELIA_PRESENTATION = '16.19';
 export const HELIA_ART_ROOT = 'assets/starlight/helia/' + HELIA_PRESENTATION + '/';
+export const startupMotionPath = variant => HELIA_ART_ROOT + 'world/motion-' + variant + '.json';
 
 export function useStarlight(revision) {
     return revision === HELIA_GOLDEN_PREVIEW
@@ -20,6 +22,11 @@ export async function starlightAsset(path, signal) {
     const integrity = hashes[path.slice(HELIA_ART_ROOT.length)];
     if (!path.startsWith(HELIA_ART_ROOT) || !integrity) throw Error('Unknown Helia presentation asset');
     const url = new URL(path, document.baseURI);
+    if (path.endsWith('.json') && path.startsWith(HELIA_ART_ROOT + 'world/')) {
+        const name = path.split('/').pop().slice(0, -5);
+        const packed = await fetchPracticeAtlas(url.href, 'helia-world', name, signal, integrity);
+        if (packed) return packed;
+    }
     const response = await fetch(url, { signal, integrity, credentials: 'same-origin' });
     if (!response.ok) throw Error('Helia presentation asset unavailable');
     if (path.endsWith('.json')) return response.json();
@@ -96,9 +103,10 @@ export function bindFaceArt(atlas, index, image) {
     return atlas;
 }
 
-export async function loadWorldArt(atlas, signal) {
-    const files = starlightFiles('world', atlas.meta.variant);
+export async function loadWorldArt(atlas, signal, entry = false) {
+    const files = starlightFiles('world', entry ? 'entry' : atlas.meta.variant);
     const [index, image, faces, heads] = await Promise.all(files.map(path => starlightAsset(path, signal)));
     const world = bindFaceArt(bindWorldArt(atlas, index, image), faces, heads);
+    if (entry) world.meta.image = 'entry.webp';
     return { atlas: world, image, spriteUrl: files[1], indexUrl: files[0] };
 }

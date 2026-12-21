@@ -1,4 +1,5 @@
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
+import { limitedStartupBandwidth } from '../../characters/runtime/MobileNetworkPolicy.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import { runnerWeek, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
@@ -43,10 +44,12 @@ export default class DinoRunGame extends BaseGame {
     constructor() { super(); this.supportsInPlaceRestart = true; this.model = new DinoRunModel(); this.best = readBest(); this.finished = false; this.uiTime = 0; }
     async preload(context) {
         this.environment = new DinoRunEnvironment(context.services.performanceProfile);
-        void this.environment.load();
+        const playerFirst = context.services.characterVisuals.activeSlug === 'helia' && limitedStartupBandwidth();
+        if (!playerFirst) void this.environment.load();
         // Only the player is on the first-playable-frame path. Two additional
         // attacker atlases previously blocked the entire runner launch.
         this.avatar = await context.services.characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
+        if (playerFirst) void this.environment.load();
         this.attackAvatars = new Map();
     }
     hydrateAttackers(context, attackers) {
