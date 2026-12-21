@@ -35,7 +35,6 @@ export default class ArcadeWorld {
 
     ensureAttached() { this.root.parent = this.scene; return true; }
     update(deltaTime = 0) { this.elapsed += Math.max(0, Number(deltaTime) || 0); }
-    updateCameraVisibility() { return true; }
     renderStats() { return { backend: 'canvas2d-pixel', colliders: this.colliders.length, cabinets: this.cabinets.length, streamingMode: this.streamingMode }; }
     dispose() { this.root.parent = null; this.scene = null; }
 }

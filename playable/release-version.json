@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.8.0",
+  "version": "3.9.0",
   "major": 3,
-  "minor": 8,
+  "minor": 9,
   "patch": 0,
-  "sourceCommit": "82eb3fe01461176971c66a7170464071c2ffa39c",
+  "sourceCommit": "a2fd2ae2b705b81c7cfbc2fa5e625d61a12a72bb",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1466,12 +1466,32 @@
     },
     {
       "version": "3.8.0",
-      "sourceCommit": "82eb3fe01461176971c66a7170464071c2ffa39c",
+      "sourceCommit": "b90600d6c51421803c5097feaf598604a9f90a54",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T08:25:18+03:30",
+      "integratedAt": "2026-12-21T09:53:13+03:30",
+      "includedPRs": [
+        302
+      ],
+      "features": [
+        "feat(world): unify D2D-04 ground movement, collision and navigation (#302)",
+        "feat(world): unify D2D-04 ground movement, collision and navigation"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "test(cafe): hold the rendered frame during Chromium screenshot capture",
+        "build(practice): export Demian 3.8.0 and verify the D2D-04 café routes"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.9.0",
+      "sourceCommit": "a2fd2ae2b705b81c7cfbc2fa5e625d61a12a72bb",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T10:07:23+03:30",
       "includedPRs": [],
       "features": [
-        "feat(world): unify D2D-04 ground movement, collision and navigation"
+        "feat(camera): unify D2D-05 Open World framing and zoom"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -1479,7 +1499,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "6c14f997cdea6c80",
+  "releaseId": "9f921c90f8d2e897",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1491,5 +1511,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T08:25:18+03:30"
+  "buildTimestamp": "2026-12-21T10:07:23+03:30"
 }

@@ -32,11 +32,14 @@ const browser = new Set([
     'indexedDB', 'caches', 'fetch', 'WebSocket', 'XMLHttpRequest', 'addEventListener', 'setInterval', 'setTimeout',
 ]);
 
+const cameras = new Set([
+    'game/core/CameraController.js', 'game/core/CameraGestures.js',
+    'game/rendering2d/PixelCamera2D.js', 'game/rendering2d/CharacterFollowRig.js',
+    'game/games/open-world/render/OpenWorldPixelRenderer.js',
+]);
+
 const threeOwners = new Map([
-    ['Scene and camera', [
-        'core/CameraController.js', 'core/PostProcessingPipeline.js',
-        'games/open-world/OpenWorldGame.js', 'games/open-world/world/EnvironmentSystem.js',
-    ]],
+    ['Legacy post-processing', ['core/PostProcessingPipeline.js']],
     ['Tetris blocks and effects', ['games/tetris/render/BlockPool.js', 'games/tetris/render/TetrisEffects.js']],
     ['Optional FBX café inspector', ['rendering3d/FbxCafeInspector.js']],
 ].flatMap(([reason, files]) => files.map(file => ['game/' + file, reason])));
@@ -108,7 +111,7 @@ export function checkD2DBoundaries(sources) {
         if (visited.has(key)) return;
         visited.add(key);
         const module = graph.get(file);
-        const headless = scope !== 'character';
+        const headless = scope !== 'presentation';
         const allowed = scope === 'actor' ? previewAccess.get(file) ?? [] : [];
         if (file.startsWith(kernel) && !file.endsWith('.js')) throw Error(chain + ': expected plain JavaScript');
         if (!module || (headless && presentation.test(file))) throw Error(chain + ': outside simulation');
@@ -127,6 +130,6 @@ export function checkD2DBoundaries(sources) {
     for (const file of graph.keys()) {
         if (file.startsWith(kernel) || simulation.test(file) || spatial.has(file)) check(file, file, 'simulation');
         if (actors.has(file)) check(file, file, 'actor');
-        else if (character.test(file)) check(file, file, 'character');
+        else if (character.test(file) || cameras.has(file)) check(file, file, 'presentation');
     }
 }

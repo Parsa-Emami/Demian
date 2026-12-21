@@ -39,10 +39,12 @@ test('new Three.js imports fail even through re-exports, dynamic imports and leg
     ]) assert.throws(() => checkD2DBoundaries([[file, source]]), /unexpected Three.js/, source);
 });
 
-test('character models and adapters cannot reach Three.js through retained scene modules', () => {
-    const camera = ['game/core/CameraController.js', 'import "three"'];
-    checkD2DBoundaries([camera]);
+test('character and camera adapters cannot reach Three.js through retained scene modules', () => {
+    const postFX = ['game/core/PostProcessingPipeline.js', 'import "three"'];
+    checkD2DBoundaries([postFX]);
     for (const owner of [
+        'core/CameraController.js', 'core/CameraGestures.js', 'rendering2d/CharacterFollowRig.js',
+        'rendering2d/PixelCamera2D.js', 'games/open-world/render/OpenWorldPixelRenderer.js',
         'characters/SpriteCharacter.js', 'characters/SpriteAnimator.js', 'characters/FrameAnimator.js',
         'characters/CharacterSpeechBubble.js', 'characters/runtime/CharacterAssetLoader.js',
         'characters/motion/MasterMotionController.js', 'managers/CharacterManager.js', 'npc/NpcBrain.js',
@@ -51,8 +53,8 @@ test('character models and adapters cannot reach Three.js through retained scene
         const helper = '../'.repeat(owner.split('/').length - 1) + 'helper.js';
         assert.throws(() => checkD2DBoundaries([[file, 'import "three"']]), /unexpected Three.js/, owner);
         assert.throws(() => checkD2DBoundaries([[file, lazyImport(helper)],
-            ['game/helper.js', reExport('./core/CameraController.js')], camera,
-        ]), /helper.*CameraController.*(THREE|three)/, owner);
+            ['game/helper.js', reExport('./core/PostProcessingPipeline.js')], postFX,
+        ]), /helper.*PostProcessingPipeline.*(THREE|three)/, owner);
         assert.throws(() => checkD2DBoundaries([[file, 'new globalThis.THREE.Vector3()']]), /host dependency.*THREE/, owner);
     }
 });

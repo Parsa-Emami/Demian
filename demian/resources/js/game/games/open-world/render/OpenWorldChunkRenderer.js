@@ -2,9 +2,8 @@
 import { generateWorldFind } from '../world/WorldFindCollection.js';
 
 export default class OpenWorldChunkRenderer {
-    constructor({ manifest, environment, navigationGrid } = {}) {
+    constructor({ manifest, navigationGrid } = {}) {
         this.manifest = manifest;
-        this.environment = environment;
         this.navigationGrid = navigationGrid;
         this.handles = new Map();
     }

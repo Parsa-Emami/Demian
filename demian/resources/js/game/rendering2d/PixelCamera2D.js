@@ -1,3 +1,4 @@
+import { safeCameraDamping } from '../core/CameraDamping.js';
 import { project, unproject } from '../runtime/d2d/World2D.js';
 function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 function point(value = {}) { return { x: Number(value.x) || 0, z: Number(value.z) || 0 }; }
@@ -41,13 +42,13 @@ export default class PixelCamera2D {
         return this;
     }
 
-    fitBounds(bounds = this.bounds, padding = 12) {
+    fitBounds(bounds = this.bounds, padding = 12, { immediate = true } = {}) {
         const worldWidth = Math.max(1, bounds.maxX - bounds.minX);
         const worldHeight = Math.max(1, bounds.maxZ - bounds.minZ);
         const scaleX = (this.viewportWidth - padding * 2) / worldWidth;
         const scaleY = (this.viewportHeight - padding * 2) / worldHeight;
-        this.setZoom(Math.max(.25, Math.min(scaleX, scaleY)), { immediate: true, minimum: .25 });
-        this.jumpTo({ x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 });
+        this.setZoom(Math.max(.25, Math.min(scaleX, scaleY)), { immediate, minimum: .25 });
+        this.follow({ x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 }, { immediate });
         return this;
     }
 
@@ -61,8 +62,7 @@ export default class PixelCamera2D {
     jumpTo(target) { return this.follow(target, { immediate: true }); }
 
     update(deltaTime = 1 / 60) {
-        const dt = Number.isFinite(deltaTime) ? Math.min(0.15, Math.max(0, deltaTime)) : 0;
-        const alpha = 1 - Math.exp(-this.smoothing * dt);
+        const alpha = safeCameraDamping(this.smoothing, deltaTime);
         this.pixelsPerUnit += (this.targetPixelsPerUnit - this.pixelsPerUnit) * alpha;
         const screenSpaceBlend = alpha * this.targetPixelsPerUnit / this.pixelsPerUnit;
         this.position.x += (this.target.x - this.position.x) * screenSpaceBlend;

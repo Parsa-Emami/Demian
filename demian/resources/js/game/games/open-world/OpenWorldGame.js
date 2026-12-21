@@ -1,8 +1,7 @@
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
-import * as THREE from 'three';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
 import BaseGame from '../../contracts/BaseGame.js';
-import CameraController from '../../core/CameraController.js';
+import CameraGestures from '../../core/CameraGestures.js';
 import CharacterRepository from '../../data/CharacterRepository.js';
 import CharacterManager from '../../managers/CharacterManager.js';
 import ArcadeWorld from '../../world/ArcadeWorld.js';
@@ -15,7 +14,6 @@ import { CAFE_CHARACTER_SPAWNS } from '../../shared/cafe/CafeWalkthroughScene.js
 import { safeCafeTravelPosition, reconcileCafeDiscovery, cafeRestorePlan } from './world/CafeTravelSafety.js';
 import DEMIAN_REFERENCE_CAFE_MANIFEST from './data/DemianReferenceCafeManifest.js';
 import WorldPartition from './world/WorldPartition.js';
-import EnvironmentSystem from './world/EnvironmentSystem.js';
 import ChunkLoader from './streaming/ChunkLoader.js';
 import ChunkUnloader from './streaming/ChunkUnloader.js';
 import ChunkManager from './streaming/ChunkManager.js';
@@ -39,11 +37,8 @@ export default class OpenWorldGame extends BaseGame {
     constructor() {
         super();
         this.context = null;
-        this.scene = null;
-        this.camera = null;
         this.cameraController = null;
         this.world = null;
-        this.environment = null;
         this.repository = null;
         this.characterManager = null;
         this.firstFrameRendered = false;
@@ -104,21 +99,19 @@ export default class OpenWorldGame extends BaseGame {
         context.container.dataset.performanceTier = performanceProfile.tier;
 
         assertCafeWorldManifest(this.manifest);
-        // Three remains only as the character simulation container; visible output is Canvas2D.
-        this.scene = new THREE.Scene();
-        this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 220);
-        this.cameraController = new CameraController(this.camera, context.renderer.canvas);
-        this.world = new ArcadeWorld(this.scene, { performanceProfile, streamingMode: true });
+        this.world = new ArcadeWorld(null, { streamingMode: true });
         this.pixelRenderer = new OpenWorldPixelRenderer(context, this.manifest);
+        this.cameraController = this.pixelRenderer.camera;
+        this.cameraGestures = new CameraGestures(context.renderer.canvas, this.cameraController,
+            () => context.app.sessionState === 'playing' && !this.mapOpen && context.root.dataset.sidebarState !== 'expanded',
+            () => context.settings?.resolvedReducedMotion?.() ?? false);
         this.setupWorldServices();
-        this.environment = new EnvironmentSystem({ scene: this.scene, performanceProfile });
         this.setupStreaming();
 
         // The café must be visible independently from API, sprite and chunk loading.
         // Render one direct frame immediately so GitHub Pages never shows a blank
         // Open World while the heavier character assets are still being prepared.
-        this.resize({ reframe: false });
-        this.cameraController.overview({ immediate: true });
+        this.resize();
         this.pixelRenderer.setMode('OVERVIEW', this.manifest.spawn, { immediate: true });
         this.renderScene({ phase: 'bootstrap', strict: false });
 
@@ -192,10 +185,8 @@ export default class OpenWorldGame extends BaseGame {
 
     setupStreaming() {
         this.chunkRenderer = new OpenWorldChunkRenderer({
-            scene: this.scene,
             collisionScope: this.collisionScope,
             navigationGrid: this.navigationGrid,
-            environment: this.environment,
             manifest: this.manifest,
             eventBus: this.context.eventBus,
         });
@@ -386,9 +377,6 @@ export default class OpenWorldGame extends BaseGame {
         this.unsubscribeCharacterSelected = this.context.eventBus.on('character:selected', ({ record }) => {
             this.currentCharacterLabel = this.shortCharacterName(record);
             this.updateCameraButtons(this.cameraController.mode);
-            requestAnimationFrame(() => {
-                if (this.cameraController?.mode === 'FOLLOW') this.focusCharacter({ close: true });
-            });
         });
     }
 
@@ -396,25 +384,26 @@ export default class OpenWorldGame extends BaseGame {
     onCameraReset() { this.focusCharacter({ close: true }); }
 
     onKeyboardShortcut(event) {
-        if (this.context?.app?.sessionState !== 'playing') return;
+        if (this.context?.app?.sessionState !== 'playing' || this.mapOpen || this.context.root.dataset.sidebarState === 'expanded') return;
         const target = event.target;
         const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target?.isContentEditable;
-        if (isTyping || event.repeat) return;
+        if (isTyping || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
         const key = event.key.toLowerCase();
         if (key === 'f') this.toggleCamera();
         if (key === 'r') this.focusCharacter({ close: true });
     }
 
     toggleCamera() {
-        const mode = this.cameraController.toggle(this.characterManager.focusPoint());
-        this.pixelRenderer?.setMode(mode, this.characterManager.position(), { immediate: false });
-        this.updateCameraButtons(mode);
-        this.context.eventBus.emit('camera:mode', mode);
+        this.setCameraMode(this.cameraController.mode === 'FOLLOW' ? 'OVERVIEW' : 'FOLLOW');
     }
 
     focusCharacter({ close = true, follow = true } = {}) {
-        const mode = this.cameraController.focus(this.characterManager.focusPoint(), { close, follow });
-        this.pixelRenderer?.setMode(mode, this.characterManager.position(), { immediate: close });
+        this.setCameraMode(follow ? 'FOLLOW' : this.cameraController.mode, { immediate: close, resetZoom: true });
+    }
+
+    setCameraMode(mode, options) {
+        this.cameraGestures.cancel();
+        this.pixelRenderer.setMode(mode, this.characterManager.position(), options);
         this.updateCameraButtons(mode);
         this.context.eventBus.emit('camera:mode', mode);
     }
@@ -432,6 +421,7 @@ export default class OpenWorldGame extends BaseGame {
     setMapOpen(open) {
         if (this.mapOpen === open) return;
         this.mapOpen = open;
+        this.cameraGestures?.cancel();
         this.context.root.dataset.touchMapOpen = String(open);
         this.context.input.clearTouch();
     }
@@ -477,13 +467,10 @@ export default class OpenWorldGame extends BaseGame {
             }
         }
         this.world.update(deltaTime);
-        this.environment.update(deltaTime, this.characterManager.position());
         this.chunkManager.loaded.forEach((record) => record.handle?.update?.(deltaTime));
     }
 
     update(deltaTime) {
-        this.cameraController.update(this.characterManager.focusPoint(), deltaTime);
-        this.world.updateCameraVisibility(this.camera);
         // HUD DOM, minimap and studio summaries are presentation only.
         // Do not throttle fixedUpdate(), collision, scoring or renderScene().
         if (!this.uiFrameBudget.shouldRefresh(deltaTime)) return;
@@ -542,7 +529,7 @@ export default class OpenWorldGame extends BaseGame {
             const rendered = this.pixelRenderer.render({
                 characterManager: this.characterManager,
                 pishi: this.pishi?.avatar,
-                rabbit: this.characterManager.activeEntity?.character.slug === 'helia' ? this.rabbit : null,
+                rabbit: this.characterManager?.activeEntity?.character.slug === 'helia' ? this.rabbit : null,
                 loadedChunks: this.chunkManager?.loaded ?? new Map(),
                 activeChunkIds,
                 discovery: this.discovery,
@@ -573,7 +560,7 @@ export default class OpenWorldGame extends BaseGame {
         }
     }
 
-    resize({ reframe = true } = {}) {
+    resize() {
         if (!this.context?.renderer || !this.cameraController) return { width: 1, height: 1 };
         const profile = this.context.renderer.quality;
         this.pixelRenderer?.cafe.setQuality(profile?.quality);
@@ -583,19 +570,9 @@ export default class OpenWorldGame extends BaseGame {
             this.pixelRatio = nextRatio;
             this.context.eventBus.emit('studio:quality', { pixelRatio: this.pixelRatio, label: profile?.quality.toUpperCase() });
         }
-        this.cameraController.resize(width, height);
-        this.pixelRenderer?.resize();
+        this.cameraGestures.cancel();
+        this.pixelRenderer.resize();
         this.hud?.worldMap.setQuality(profile);
-
-        if (reframe) {
-            const mode = this.cameraController?.mode ?? 'OVERVIEW';
-            if (mode === 'FOLLOW' && this.characterManager) this.focusCharacter({ close: true });
-            else {
-                this.cameraController.overview({ immediate: true });
-                this.pixelRenderer?.setMode('OVERVIEW', this.manifest.spawn, { immediate: true });
-            }
-        }
-
         return { width, height };
     }
 
@@ -614,17 +591,16 @@ export default class OpenWorldGame extends BaseGame {
         globalThis.removeEventListener('keydown', this.onKeyboardShortcut);
         this.interactionPrompt?.dispose();
         this.hud?.dispose();
+        this.cameraGestures?.dispose();
         await this.chunkManager?.dispose();
         this.chunkRenderer?.dispose();
         this.aiBudget.clear();
-        this.cameraController?.dispose();
         this.pixelRenderer?.dispose();
         this.characterManager?.dispose();
-        this.environment?.dispose();
         this.world?.dispose();
         this.interactionScope?.dispose();
         this.collisionScope?.dispose();
         this.navigationScope?.dispose();
-        this.scene?.clear();
+        this.cameraController = null;
     }
 }

@@ -1,214 +1,104 @@
-import * as THREE from 'three';
-import { WORLD_CONFIG } from '../world/WorldConfig';
-import { safeCameraDamping } from './CameraDamping.js';
+import PixelCamera2D from '../rendering2d/PixelCamera2D.js';
+import CharacterFollowRig from '../rendering2d/CharacterFollowRig.js';
+import { clamp, finiteNumber, point2 } from '../runtime/d2d/GroundVector.js';
 
-const DESKTOP_FOLLOW_SPAN = WORLD_CONFIG.camera.desktopFollowSpan;
-const DESKTOP_OVERVIEW_SPAN = WORLD_CONFIG.camera.desktopOverviewSpan;
+const BASIS = Object.freeze({
+    right: Object.freeze({ x: 1, z: 0 }),
+    forward: Object.freeze({ x: 0, z: -1 }),
+});
 
-export default class CameraController {
-    constructor(camera, domElement) {
-        if (!(camera instanceof THREE.OrthographicCamera)) {
-            throw new Error('The 2D arcade camera must be orthographic.');
-        }
+function defaultFollowScale(logicalWidth, cssWidth) {
+    return 24 * logicalWidth / Math.max(1, cssWidth);
+}
 
-        this.camera = camera;
-        this.domElement = domElement;
+export default class CameraController extends PixelCamera2D {
+    constructor(bounds, overviewBounds, spawn) {
+        super({ bounds, smoothing: 10, pixelSnap: false });
+        this.worldBounds = bounds;
+        this.overviewBounds = overviewBounds;
         this.mode = 'OVERVIEW';
-        this.aspect = 1;
-        this.currentSpan = DESKTOP_OVERVIEW_SPAN;
-        this.targetSpan = DESKTOP_OVERVIEW_SPAN;
-        this.followPoint = new THREE.Vector3(0, 1.55, 0);
-        this.currentTarget = this.followPoint.clone();
-        this.overviewTarget = new THREE.Vector3(0, 1.35, 0);
-        this.cameraOffset = new THREE.Vector3(0, 13.5, 16.5);
-        this.lookTarget = new THREE.Vector3();
-        this.activePointers = new Map();
-        this.pinchDistance = 0;
-        this.pinchStartSpan = 0;
-
-        this.onWheel = this.onWheel.bind(this);
-        this.onPointerDown = this.onPointerDown.bind(this);
-        this.onPointerMove = this.onPointerMove.bind(this);
-        this.onPointerUp = this.onPointerUp.bind(this);
-
-        this.domElement.addEventListener('wheel', this.onWheel, { passive: false });
-        this.domElement.addEventListener('pointerdown', this.onPointerDown);
-        this.domElement.addEventListener('pointermove', this.onPointerMove);
-        this.domElement.addEventListener('pointerup', this.onPointerUp);
-        this.domElement.addEventListener('pointercancel', this.onPointerUp);
-
-        this.applyPose(this.overviewTarget);
-        this.updateProjection();
+        this.zoomFactor = 1;
+        this.rig = new CharacterFollowRig();
+        this.focus = point2(spawn);
+        this.rig.reset(this.focus);
     }
 
-    followSpan() {
-        return this.aspect < 0.72 ? WORLD_CONFIG.camera.mobileFollowSpan : DESKTOP_FOLLOW_SPAN;
+    movementBasis() { return BASIS; }
+
+    configureView(logical, css, hud = {}) {
+        this.resize(logical.width, logical.height);
+        const height = Math.max(1, css.height);
+        const portrait = height > css.width;
+        this.density = this.viewportWidth / Math.max(1, css.width);
+        this.top = clamp(finiteNumber(hud.top), 0, height * .22) * this.density;
+        this.bottom = clamp(finiteNumber(hud.bottom), 0, height * (portrait ? .34 : .18)) * this.density;
+        const available = this.viewportHeight - this.top - this.bottom;
+        this.baseScale = Math.min(defaultFollowScale(this.viewportWidth, css.width), available / 7);
+        this.frame(true);
     }
 
-    overviewSpan() {
-        return this.aspect < 0.72 ? WORLD_CONFIG.camera.mobileOverviewSpan : DESKTOP_OVERVIEW_SPAN;
-    }
-
-    update(focusPoint, deltaTime = 1 / 60) {
-        this.followPoint.copy(focusPoint);
-        const desiredTarget = this.mode === 'FOLLOW' ? this.followPoint : this.overviewTarget;
-        const targetAlpha = safeCameraDamping(7.5, deltaTime);
-        const zoomAlpha = safeCameraDamping(6.5, deltaTime);
-
-        this.currentTarget.lerp(desiredTarget, targetAlpha);
-        this.currentSpan = THREE.MathUtils.lerp(this.currentSpan, this.targetSpan, zoomAlpha);
-        this.applyPose(this.currentTarget);
-        this.updateProjection();
-    }
-
-    applyPose(target) {
-        this.camera.position.copy(target).add(this.cameraOffset);
-        this.lookTarget.copy(target);
-        this.lookTarget.y -= 0.1;
-        this.camera.lookAt(this.lookTarget);
-        this.camera.updateMatrixWorld();
-    }
-
-    movementBasis() {
-        return {
-            right: new THREE.Vector3(1, 0, 0),
-            forward: new THREE.Vector3(0, 0, -1),
-        };
-    }
-
-    setMode(mode, focusPoint = this.followPoint) {
+    setMode(mode, position, { immediate = false, resetZoom = false } = {}) {
         this.mode = mode === 'FOLLOW' ? 'FOLLOW' : 'OVERVIEW';
+        if (resetZoom) this.zoomFactor = 1;
+        if (position) this.focus = point2(position);
+        this.rig.reset(this.focus);
+        this.frame(immediate);
+        return this.mode;
+    }
 
+    followZoom() { return this.baseScale * this.zoomFactor; }
+
+    setMagnification(factor, immediate = false) {
+        if (this.mode !== 'FOLLOW' || !Number.isFinite(factor)) return;
+        this.zoomFactor = clamp(factor, .82, 1.25);
+        this.frame(immediate);
+    }
+
+    frame(immediate) {
+        if (this.mode === 'OVERVIEW') {
+            this.bounds = this.overviewBounds;
+            this.fitBounds(this.bounds, Math.min(10 * this.density, this.viewportHeight * .05), { immediate });
+            return;
+        }
+        const scale = this.followZoom();
+        const w = this.viewportWidth;
+        const h = this.viewportHeight;
+        const body = 3.75 * scale;
+        const foot = (h + this.top - this.bottom + body) / 2;
+        this.offset = (foot - h / 2) / scale;
+        const north = Math.min(foot, this.top + body + scale);
+        const south = Math.min(h - foot, this.bottom + scale);
+        const side = w * .24 / scale;
+        const b = this.worldBounds;
+        this.bounds = {
+            minX: b.minX - side, maxX: b.maxX + side,
+            minZ: b.minZ - north / scale, maxZ: b.maxZ + south / scale,
+        };
+        this.setZoom(scale, { immediate, minimum: .25, maximum: 60 });
+        this.followAnchor(this.rig.anchor, immediate);
+    }
+
+    followAnchor(anchor, immediate) {
+        this.follow({ x: anchor.x, z: anchor.z - this.offset }, { immediate });
+    }
+
+    advance(position, dt, { reducedMotion = false, changedActor = false } = {}) {
+        this.focus = point2(position);
         if (this.mode === 'FOLLOW') {
-            this.followPoint.copy(focusPoint);
-            this.targetSpan = this.followSpan();
-        } else {
-            this.overviewTarget.copy(focusPoint);
-            this.targetSpan = this.overviewSpan();
+            if (changedActor) this.rig.reset(this.focus);
+            const anchor = this.rig.sample(this.focus, dt, {
+                reducedMotion,
+                viewportWidth: this.viewportWidth,
+                viewportHeight: this.viewportHeight - this.top - this.bottom,
+                pixelsPerUnit: this.targetPixelsPerUnit,
+            });
+            const snap = reducedMotion || changedActor || anchor.immediate;
+            if (snap) this.pixelsPerUnit = this.targetPixelsPerUnit;
+            this.followAnchor(anchor, snap);
+        } else if (reducedMotion) {
+            this.pixelsPerUnit = this.targetPixelsPerUnit;
+            this.position = { ...this.target };
         }
-
-        return this.mode;
-    }
-
-    toggle(focusPoint) {
-        return this.setMode(this.mode === 'FOLLOW' ? 'OVERVIEW' : 'FOLLOW', focusPoint);
-    }
-
-    focus(focusPoint, { close = true, follow = true } = {}) {
-        this.followPoint.copy(focusPoint);
-
-        if (follow) {
-            this.mode = 'FOLLOW';
-            this.targetSpan = this.followSpan();
-        }
-
-        if (close) {
-            this.currentTarget.copy(focusPoint);
-            this.currentSpan = this.followSpan();
-            this.applyPose(this.currentTarget);
-            this.updateProjection();
-        }
-
-        return this.mode;
-    }
-
-    overview({ immediate = false } = {}) {
-        this.mode = 'OVERVIEW';
-        this.targetSpan = this.overviewSpan();
-
-        if (immediate) {
-            this.currentTarget.copy(this.overviewTarget);
-            this.currentSpan = this.overviewSpan();
-            this.applyPose(this.currentTarget);
-            this.updateProjection();
-        }
-
-        return this.mode;
-    }
-
-    resize(width, height) {
-        const previousAspect = this.aspect;
-        this.aspect = Math.max(width, 1) / Math.max(height, 1);
-
-        if ((previousAspect < 0.72) !== (this.aspect < 0.72)) {
-            this.targetSpan = this.mode === 'FOLLOW' ? this.followSpan() : this.overviewSpan();
-        }
-        this.updateProjection();
-    }
-
-    updateProjection() {
-        const halfHeight = this.currentSpan * 0.5;
-        const halfWidth = halfHeight * this.aspect;
-
-        this.camera.left = -halfWidth;
-        this.camera.right = halfWidth;
-        this.camera.top = halfHeight;
-        this.camera.bottom = -halfHeight;
-        this.camera.near = 0.1;
-        this.camera.far = 180;
-        this.camera.updateProjectionMatrix();
-    }
-
-    zoomBy(delta) {
-        const base = this.mode === 'FOLLOW' ? this.followSpan() : this.overviewSpan();
-        const minimum = this.mode === 'FOLLOW' ? base * 0.78 : base * 0.76;
-        const maximum = this.mode === 'FOLLOW' ? base * 1.36 : base * 1.2;
-        this.targetSpan = THREE.MathUtils.clamp(this.targetSpan + delta, minimum, maximum);
-    }
-
-    onWheel(event) {
-        event.preventDefault();
-        const direction = Math.sign(event.deltaY);
-        const base = this.mode === 'FOLLOW' ? this.followSpan() : this.overviewSpan();
-        this.zoomBy(direction * base * 0.07);
-    }
-
-    onPointerDown(event) {
-        if (event.pointerType !== 'touch') {
-            return;
-        }
-
-        this.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-        this.domElement.setPointerCapture?.(event.pointerId);
-
-        if (this.activePointers.size === 2) {
-            const [first, second] = [...this.activePointers.values()];
-            this.pinchDistance = Math.hypot(second.x - first.x, second.y - first.y);
-            this.pinchStartSpan = this.targetSpan;
-        }
-    }
-
-    onPointerMove(event) {
-        if (!this.activePointers.has(event.pointerId)) {
-            return;
-        }
-
-        this.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-        if (this.activePointers.size !== 2 || this.pinchDistance <= 0) {
-            return;
-        }
-
-        event.preventDefault();
-        const [first, second] = [...this.activePointers.values()];
-        const distance = Math.hypot(second.x - first.x, second.y - first.y);
-        const ratio = THREE.MathUtils.clamp(this.pinchDistance / Math.max(distance, 1), 0.65, 1.5);
-        this.targetSpan = this.pinchStartSpan * ratio;
-        this.zoomBy(0);
-    }
-
-    onPointerUp(event) {
-        this.activePointers.delete(event.pointerId);
-        if (this.activePointers.size < 2) {
-            this.pinchDistance = 0;
-        }
-    }
-
-    dispose() {
-        this.domElement.removeEventListener('wheel', this.onWheel);
-        this.domElement.removeEventListener('pointerdown', this.onPointerDown);
-        this.domElement.removeEventListener('pointermove', this.onPointerMove);
-        this.domElement.removeEventListener('pointerup', this.onPointerUp);
-        this.domElement.removeEventListener('pointercancel', this.onPointerUp);
-        this.activePointers.clear();
+        this.update(dt);
     }
 }

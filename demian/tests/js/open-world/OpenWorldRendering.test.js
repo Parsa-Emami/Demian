@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import CameraController from '../../../resources/js/game/core/CameraController.js';
+import manifest from '../../../resources/js/game/games/open-world/data/DemianReferenceCafeManifest.js';
 import OpenWorldPixelRenderer from '../../../resources/js/game/games/open-world/render/OpenWorldPixelRenderer.js';
 
 const url = (path) => new URL(`../../../${path}`, import.meta.url);
@@ -81,17 +83,19 @@ test('Open World finishes the scene after actors and uses a density-aware follow
     const queue = source.indexOf('this.queue.flush(ctx)');
     const effects = source.indexOf('drawPixelSceneEffects(ctx');
     assert.ok(queue >= 0 && effects > queue);
-    assert.match(source, /setZoom\(this\.followZoom\(\)/);
 });
 
 test('the follow camera preserves character screen size across backbuffer densities', () => {
-    const renderer = Object.create(OpenWorldPixelRenderer.prototype);
     for (const density of [.5, 1, 1.35, 1.5, 2]) {
-        renderer.context = { renderer: {
-            logicalDimensions: () => ({ width: 390 * density }),
-            dimensions: () => ({ width: 390 }),
-        } };
-        assert.ok(Math.abs(renderer.followZoom() * 3.75 / density - 90) < .01);
+        const renderer = new OpenWorldPixelRenderer({ renderer: {
+            logicalDimensions: () => ({ width: 390 * density, height: 844 * density }),
+            dimensions: () => ({ width: 390, height: 844 }),
+        } }, manifest);
+        assert.ok(renderer.camera instanceof CameraController);
+        renderer.setMode('FOLLOW', manifest.spawn, { immediate: true });
+        assert.equal(renderer.camera.pixelsPerUnit, renderer.followZoom());
+        assert.ok(Math.abs(renderer.camera.pixelsPerUnit * 3.75 / density - 90) < .01);
+        renderer.dispose();
     }
 });
 
