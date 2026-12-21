@@ -8,7 +8,7 @@ The existing 16.18 animation clock, pivot, floor contacts and 16.19 art descript
 
 Run `node tools/helia19/turnaround.mjs` with the local art toolchain, @napi-rs/canvas and ImageMagick to rebuild the lossless WebP and pins from the two sources. Run `node tools/helia19/checkTurnaround.mjs` to check connected silhouettes and packed bounds. This checks one logical resolution for disconnected regions larger than five pixels at alpha 110 or greater. It projects the measured bounds into five profiles. Human review still covers posture, likeness, foot sliding, fabric motion and pose transitions.
 
-The extra texture and contour table load asynchronously. The entry sheet remains playable during transfer. Data Saver or an unavailable texture can leave the prior presentation visible. The release includes the new texture in its offline core. The slower-network startup path fetches the four entry resources together with the motion table and lets the player load before optional café decoration.
+The extra texture and contour table load asynchronously. The entry sheet remains playable during transfer. The lightweight path in 3.18.1 keeps the pose correction when the supplemental image fails to load, provided the joint table is available. The release includes the new texture in its offline core. The slower-network startup path fetches the four entry resources together with the motion table and lets the player load before optional café decoration.
 
 ## Ultimate rules v3
 
@@ -64,3 +64,30 @@ The [release audit](audit.json) covers the local 3.18.0 export. The published bu
 The local JavaScript suite passed 1,260 tests with zero skips. The generation and human animation suites passed 33 and 3 tests respectively. Motion, UI layers, skill integrity, offline packs, static assets and the atomic release bundle also passed. Project guidance covered scene setup, camera systems, level design, procedural generation and game assets. These tests used software-rendered Chromium and emulated mobile viewports. No physical iPhone or Android, public host or real rewards were tested locally.
 
 The [simulated 4G launch check](startup-and-game-loading.json) used 8 Mbps with 80 ms latency. The first playable frames took 1,758.8 ms in Dino Run, 1,529.1 ms in Café Rush and 908.9 ms in Open World. These are separate from the desktop first launch timings.
+
+## Mobile refinement in 3.18.1
+
+![Helia on the same Data Saver touch route, before and after the patch](save-data.webp)
+
+On 3.18.0, enabling Data Saver skipped the joints and reference sheet. Helia reverted to a small raster with bent knees in profile. The [patch](https://github.com/Parsa-Emami/Demian/commit/6eb720b5bdb72843bfd15807bad626349bfbf226) pairs the smaller entry sheet with the compressed joints and reference artwork when the browser supports decompression and both integrity pins are available. The character remains playable while those two resources arrive. Browsers without compressed support can still use the original lite path. Offline play uses the installed pack. Data Saver still limits optional NPC loads.
+
+The renderer chooses a scale per world profile so that a small input frame can still resolve the eyes, curls and trouser edges. It keeps both the 768-pixel work surface and the 1,048,576-pixel crop cache limit. The detail profile retains its original sampling. A missing turnaround image now uses the corrected joints with the previously loaded head. If the motion table is unavailable the base sheet remains playable.
+
+### Measurements
+
+The test used software-rendered Chromium at 390 × 844 CSS pixels and 2× density with Data Saver enabled and 2 GB reported device memory. The two rows use the same touch commands, including a return to idle. The counts cover response bodies for the Helia world assets. They exclude headers, UI, environment, lobby portraits and connection overhead.
+
+| Helia world asset | 3.18.0 bytes | 3.18.1 bytes |
+| --- | ---: | ---: |
+| Motion, face index and face artwork | 174,948 | 174,948 |
+| Packed body index | 32,542 | 32,546 |
+| Base sheet | 1,038,742 | 517,374 |
+| Compressed joints | 0 | 232,940 |
+| Turnaround WebP | 0 | 279,512 |
+| Total | 1,246,232 | 1,237,320 |
+
+Run `node tools/helia19/checkTurnaround.mjs --without-turnaround` to test the alternate head. Run the same command without the flag to check the supplied artwork. Both passes covered 4,226 poses and 21,130 projected crops each. The largest measured extensions beyond the old packed crop were 0.81 and 4.44 logical units respectively. For upgrades between builds with identical turnaround art, use `node tools/check_helia_v16_rollover.mjs helia --world-motion --retain-turnaround` with the baseline and candidate site directories.
+
+The [earlier](mobile/before.json), [patched](mobile/after.json) and [normal quality](mobile/normal.json) routes cover each of the eight headings at walk, run and sprint. Each movement returned to a stationary pose after release. The [network change check](mobile/save-data-resume.json) showed one foreground actor before the network change and resumed optional character loading afterwards. The [upgrade check](mobile/rollover.json) compared the installed turnaround hashes and restored the previous release. The [game routes](mobile/playtest.json) and [bundle audit](mobile/audit.json) ran against the patched export.
+
+The updated suite passed 1,263 JavaScript tests including tests using the exported Helia pack. The mobile review used the project guidance on game assets, camera framing and scene setup. The automated tests do not establish device performance or human approval of the likeness.
