@@ -154,6 +154,12 @@ function bakeWorld() {
         const { page: image, coords } = page(library, file + '.webp', cell, true);
         store(file + '.json', { revision: '16.19', rig: '16.18', variant, cell, image,
             physicalFrames: library.sprites.length, frames: coords });
+        if (variant === 'lite') {
+            const bytes = execFileSync('magick', [join(target, file + '.webp'), '+dither', '-colors', '24',
+                '-define', 'webp:lossless=true', '-define', 'webp:method=5', 'webp:-']);
+            const sha256 = store('world/entry.webp', bytes);
+            store('world/entry.json', { ...json(join(target, file + '.json')), image: { ...image, sha256 } });
+        }
     }
 }
 

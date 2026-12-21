@@ -3,13 +3,23 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { characterAssetRelativePath } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { HELIA_ART_ROOT } from '../resources/js/game/characters/HeliaStarlight.js';
 
-export function compressPracticeAtlases(root, html, roster, daryaPreview = false) {
+export function compressPracticeAtlases(root, html, roster, daryaPreview = false, starlight = false) {
     const targets = roster.map(({ slug, minimumGameplayVariant }) => [slug, minimumGameplayVariant]);
     if (daryaPreview && roster.length) targets.push(['darya', 'lite']);
-    for (const [slug, variant] of targets) {
+    if (starlight) {
+        for (const profile of ['lite', 'detail']) {
+            targets.push(['helia', profile, `assets/characters/helia/helia-atlas-v16-${profile}.json`]);
+            targets.push(['helia-world', profile, HELIA_ART_ROOT + 'world/' + profile + '.json']);
+        }
+        targets.push(['helia-world', 'faces', HELIA_ART_ROOT + 'world/faces.json']);
+        targets.push(['helia-world', 'entry', HELIA_ART_ROOT + 'world/entry.json']);
+        targets.push(['helia', 'runner', 'assets/characters/helia/dino-run-v16/atlas.json']);
+    }
+    for (const [slug, variant, explicit] of targets) {
         if (!variant) continue;
-        const path = join(root, characterAssetRelativePath(slug, variant, 'atlas', daryaPreview, roster));
+        const path = join(root, explicit ?? characterAssetRelativePath(slug, variant, 'atlas', daryaPreview, roster));
         const bytes = readFileSync(path);
         const packed = gzipSync(bytes, { level: 9 });
         if (packed.length >= bytes.length) continue;
