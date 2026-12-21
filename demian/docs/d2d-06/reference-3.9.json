@@ -1,0 +1,214 @@
+{
+  "version": "3.9.0",
+  "releaseId": "9f921c90f8d2e897",
+  "sourceCommit": "a2fd2ae2b705b81c7cfbc2fa5e625d61a12a72bb",
+  "reference": true,
+  "browser": "158.0.8127.0",
+  "method": "Software Chromium, emulated touch, Helia selected through the menu. Canvas only, paused simulation, isolated actor, fixed scene time and direct placements including the separated terrace. Static samples hash 96 by 64 thumbnails of the cached scene.",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 720,
+      "mobile": false,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "canal",
+        "planter",
+        "runner"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "desktop-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 640,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2488,
+          "staticSampleSha256": "6357e186b1d0e582b3719e2f68990b450f42703d98e712f5c55a4e0fb6a2e809"
+        },
+        {
+          "file": "desktop-library.png",
+          "x": -1.8,
+          "z": -13.32,
+          "footX": 640,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2665,
+          "staticSampleSha256": "f7d8366e9a26e24d47dff08dd429c09c4ac6a7f041bc9d42c59fc431b5c6183e"
+        },
+        {
+          "file": "desktop-terrace.png",
+          "x": 0.36,
+          "z": 6.12,
+          "footX": 640,
+          "footY": 453.91999999999996,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 1968,
+          "staticSampleSha256": "c8ce38f8dc9ebe061b1dbfe334869f93efcafde8a46963ebebbab2ce09a8de1b"
+        },
+        {
+          "file": "desktop-lounge.png",
+          "x": 0.36,
+          "z": -68.76,
+          "footX": 640,
+          "footY": 405.59374999999994,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2537,
+          "staticSampleSha256": "696ace4d781654d5436795a0a1246092ea2616fa01b44bc55912e7e722cd7525"
+        }
+      ]
+    },
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "canal",
+        "planter",
+        "runner"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "portrait-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4243,
+          "staticSampleSha256": "4f0d4d81872fe9a1db9d79b740bbb96c7a68f1fb71aca74856fd974a2f5aa594"
+        },
+        {
+          "file": "portrait-library.png",
+          "x": -1.8,
+          "z": -13.32,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4508,
+          "staticSampleSha256": "8177cbd36833e33ab5c0311bc3fd833a66d7fa6ee2e158a780b1b5280da24144"
+        },
+        {
+          "file": "portrait-terrace.png",
+          "x": 0.36,
+          "z": 6.12,
+          "footX": 195,
+          "footY": 444.15957425541984,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3319,
+          "staticSampleSha256": "2df6ac652f035c1eb1820dcc47b17c01b450cb440489bb7c91452928201513ca"
+        },
+        {
+          "file": "portrait-lounge.png",
+          "x": 0.36,
+          "z": -68.76,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3957,
+          "staticSampleSha256": "74e85b87caffae612609132b80b399cdd3ba8ce9da6d748a6cbb2e8721d6b403"
+        }
+      ]
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": true,
+      "images": [
+        "canal",
+        "planter",
+        "runner"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "landscape-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3425,
+          "staticSampleSha256": "3716783eb42a65280df0cb8ed772872b29cb1fababb536ee7af3a1ecf3fcd048"
+        },
+        {
+          "file": "landscape-library.png",
+          "x": -1.8,
+          "z": -13.32,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3251,
+          "staticSampleSha256": "00609d2460f7f776e7d5f26323d5fc9741d1c97a91a989ee8b8b3a7e393c7e35"
+        },
+        {
+          "file": "landscape-terrace.png",
+          "x": 0.36,
+          "z": 6.12,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2430,
+          "staticSampleSha256": "42dbc7c390feb57f11644c61c2bf0beed1795a84ec61ac808dd7c37b3b748e1b"
+        },
+        {
+          "file": "landscape-lounge.png",
+          "x": 0.36,
+          "z": -68.76,
+          "footX": 422,
+          "footY": 240.5937499999999,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3237,
+          "staticSampleSha256": "0ee1df800099dc6aaec8a47510e463ef4dfdb59a82a4e32de32f184a463a5007"
+        }
+      ]
+    }
+  ]
+}

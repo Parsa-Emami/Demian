@@ -1,0 +1,55 @@
+{
+  "collection": "Demian · D2D-06 magnolia reading salon",
+  "origin": "Original text-to-image artwork generated for Demian with OpenAI image generation. No third-party textures, branded characters or reference game assets were imported.",
+  "distribution": "Only encoded WebP game assets ship. PNG fingerprints identify the source renders. Generation is stochastic.",
+  "images": [
+    {
+      "file": "public/assets/environments/foyer-v1/parquet.webp",
+      "bytes": 231982,
+      "width": 1024,
+      "height": 1024,
+      "sha256": "2f237694e75fb1054760398adb891df99ef6eee7141b512131db3fe7ab03325c",
+      "sourcePng": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "3e542588cf590bce1d29093a5064f07639274982072d4a6aa48b1530a7d2caa1"
+      },
+      "encoder": "magick parquet.png -resize 1024x1024 -quality 79 -define webp:method=6 -define webp:alpha-quality=45 parquet.webp",
+      "prompt": "Create an ORIGINAL game production texture. A SQUARE seamless-looking full bleed picture of ONLY the polished floor surface of a magical Caspian Persian cafe's reading salon, as seen exactly from overhead orthographic. As if the camera is a flatbed scanner of a great floor. No vanishing point. The square image will be used as the entire floor in a handcrafted 2D fantasy game, keep bold shapes readable at small scale. The artwork direction is a luxurious hand painted gouache background with controlled broken brushwork, believable materials, cinematic romantic chiaroscuro, fine jewel highlights and strong art nouveau architecture. It must feel expensive and have tactile irregularities, muted not oversaturated. The base floor is medium dark hazelnut and burnt amber, made of hundreds of individual slim planks of aged walnut laid in beautiful herringbone parquet. Individual planks have clearly visible streaks of woodgrain and worn edges and patches of patina. On this parquet, at exact x=50%, y=59% is ONE spectacular round mosaic inlaid directly INTO the wood, diameter 40% of the image width, an astronomical clockwork compass rose made from a graceful magnolia flower with large pearly ivory and muted turquoise petals. Around it 3 fine concentric bright brass rings, ornamental star points, inky deep petrol teal ceramic, lapis and emerald tesserae. The flower should be clear, simple, poetic, symmetrical and iconic, lightly worn with golden seams catching light. The bottom quarter beneath the medallion remains mostly plain parquet, open space for the character to stand. Narrow long inlaid gold lines and art nouveau vine scrolls trace along the left and right perimeter of the wood floor. Cool petrol blue shadows across the right and left edges, scattered small pale and coral magnolia petals in two or three loose trails; gentle warm western sunlight from the upper left reflected along the floor with a few wide diagonal patches of cool leafy shadow. Every edge and corner is a continuation of the floor, NO walls, NO furniture, NO objects on top, NO people or animals, NO interface, NO text, no numerals, no frame, no border, no logos, NO perspective distortion. Make it atmospheric and legible."
+    },
+    {
+      "file": "public/assets/environments/foyer-v1/salon.webp",
+      "bytes": 235998,
+      "width": 1024,
+      "height": 1024,
+      "sha256": "93338ceefc4ede3bdfb1589dd9cad118c7ad47894082c65e75ec380b74f71bd9",
+      "sourcePng": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "70cd5f814b592cedd5f67f0342425e7e24c4ad7e10ee7607bcaedc86e2372f44"
+      },
+      "encoder": "magick salon.png -resize 1024x1024 -quality 79 -define webp:method=6 -define webp:alpha-quality=45 salon.webp",
+      "prompt": "Create an ORIGINAL sprite atlas with TRUE transparent background for an exquisite 2D fantasy RPG. SQUARE canvas. 3 distinct cut-out furniture assets arranged in a precise grid. Each is its own isolated object with a neat silhouette. Straight orthographic three-quarter RPG view from high above, camera angled down 55 degrees, aligned to the square grid, no isometric rotation or vanishing point. Assets horizontal or vertical, every leg facing directly south. Sophisticated French art nouveau meets Persian tea salon on the Caspian sea. Lush tactile gouache painted with ornate cool blue shadows, warm golden sunlight from upper left. Rich dark-polished black walnut, finely engraved burnished brass, deep peacock teal velvet, glowing amber stained glass. Crystal clear distinct large shapes. Visually enchanting, painterly, not vector. No scenery or flooring, no drop shadows, no contact shadows outside silhouettes, no labels, no text or characters.\nLAYOUT CRITICAL! Each item has empty transparent gap from neighbors and outer edge.\nLEFT HALF: One very long VERTICAL rectangular reading table with FOUR carved teal tufted upholstered chairs on its left and FOUR on its right long edge, pushed in snugly. Table and all chairs combined form ONE long north-south group, twice as tall as wide, filling left half only, from 4% to 96% canvas height. Old wooden library tabletop with exquisite brass fine inlaid scrolls around edges. On top one luminous art nouveau green banker's lamp with warm pool of light, scattered leatherbound books, one open cream book, a ceramic espresso and saucer and a pink flower in a small vase. Cozy and inviting.\nUPPER RIGHT quadrant: ONE wide HORIZONTAL antique espresso service counter, frontal, complete and isolated with an elaborate carved teal and walnut fluted front with brass trim panels, cream marble top, gorgeous brass vintage industrial barista coffee machine on top, cups and pastry cloche, ruby peonies. Fits entirely inside right upper quadrant with wide margins. About twice as wide as tall. No stools.\nLOWER RIGHT quadrant: One large exuberant ornamental small magnolia TREE in a single ornate blue ceramic and gold planter. Thick curved real tree trunk, airy foliage, coral pink and ivory blossoms, rounded silhouette. Fits entirely inside bottom right quadrant.\nDo not include anything else, EXACTLY three freestanding groups. Each group totally separate with margins. True transparent backdrop."
+    },
+    {
+      "file": "public/assets/environments/foyer-v1/loggia.webp",
+      "bytes": 129680,
+      "width": 1056,
+      "height": 704,
+      "sha256": "cb190c63734979e5ea513a2d6d6f1db3df23e88bc0b9243c994874bf87113368",
+      "sourcePng": {
+        "size": [
+          1536,
+          1024
+        ],
+        "sha256": "443f1eb26411bdbad5d4251f15fff01de241b311f8ee83c32a6c48e644900f0c"
+      },
+      "encoder": "magick loggia.png -resize 1056x704 -quality 81 -define webp:method=6 -define webp:alpha-quality=45 loggia.webp",
+      "prompt": "Make a landscape 3:2 game sprite atlas of exactly two isolated wide, horizontal building trim sprites, stacked on a TRUE TRANSPARENT BACKGROUND. Original hand-painted art nouveau Persian teahouse on the Caspian Sea, elegant Belle Époque metal ornament, lively fine gouache accents, strong readable silhouettes, amber backlighting, deep atmospheric peacock turquoise, copper and warm honey-gold, magic hour. Orthographic elevation, straight lines parallel with the image, perfectly flat frontal, no rotation, no perspective, no floor. For a highly crafted 2D game.\nTOP ROW (upper 46 percent): a single wide horizontal straight low antique balcony railing made of sculpted dark walnut and inlaid gold. Framed turquoise stained glass sunburst fan motifs repeat across the front of the rail. Two ornate brass filigree posts topped with glowing glass golden onion lamps at each end, front facing. Ivory magnolias, coral roses and tiny glossy ivy leaves spill over both ends, fine dark leaves trailing below. Beautiful compact connected shape four times as wide as tall. The flowers decorate the edges only. The central uninterrupted broad section of this railing is low and unobstructed. Fully visible with air on all sides. No arch overhead.\nBOTTOM ROW (lower 46 percent): one wholly separate wide horizontal ornamental canopy of an elegant curving dark magnolia tree branch loaded with smaller pink and cream blossoms, coral buds, rich deep green leaves on trailing vines and two delicate filigree glowing Moroccan teardrop shaped lanterns hanging from golden chains, isolated, branches very lush on one side and tapering to a point on the other. All hung from the same horizontal branch. No ground, no walls, no pots or vases.\nExactly two clearly isolated sprites one ABOVE the other with a completely empty transparent horizontal gutter separating the two rows. No loose shapes, no additional objects, no characters, no type, no rectangular background, no labels, no drop shadow, no border. Do not cut any part off the canvas."
+    }
+  ]
+}
