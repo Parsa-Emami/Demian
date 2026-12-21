@@ -82,7 +82,7 @@ function render(focus, options = {}) {
             calls.push([image.name, this.globalAlpha, ...coords]);
         },
         createRadialGradient: () => ({ addColorStop() {} }),
-        translate() {}, scale() {}, fillRect() {}, beginPath() {}, moveTo() {}, stroke() {},
+        translate() {}, scale() {}, rect() {}, clip() {}, fillRect() {}, beginPath() {}, moveTo() {}, stroke() {},
         bezierCurveTo(...coords) { calls.push(['steam', ...coords]); },
     };
     const images = new Map([['salon', { name: 'salon', naturalWidth: 1024 }], ['loggia', { name: 'trim', naturalWidth: 1056 }]]);
@@ -94,13 +94,13 @@ function render(focus, options = {}) {
     return calls;
 }
 
-test('the rail fades over the player, sorts by ground depth and is culled in the north lounge', () => {
-    for (const [x, z, behind, fade] of [[0, -1.2, true, true], [0, 1, false, false], [0, -4.68, true, false]]) {
+test('the rail preserves its opacity, sorts by ground depth and is culled in the north lounge', () => {
+    for (const [x, z, behind] of [[0, -1.2, true], [0, 1, false], [0, -4.68, true]]) {
         const calls = render({ x, z });
         const rail = calls.findIndex(([name, , left, top]) => name === 'trim' && left === 0 && top === 0);
         assert.ok(rail >= 0);
         assert.equal(rail > calls.findIndex(([name]) => name === 'player'), behind);
-        assert.equal(calls[rail][1] < 1, fade);
+        assert.equal(calls[rail][1], 1);
     }
     assert.deepEqual(render({ x: 0, z: -68.76 }), [['player', 1]]);
 });

@@ -129,50 +129,20 @@ export function drawCharacterSpeech(ctx, camera, entity, { alpha = 1, cssScale =
     return true;
 }
 
-export function drawSpriteCharacter(ctx, camera, entity, {
-    label = '',
-    player = entity?.isPlayerControlled,
-    opacity = 1,
-    eliminated = false,
-    alpha = 1,
-    reducedMotion = false,
-    companion = false,
-    cafeLight,
-} = {}) {
+export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPose(entity, alpha)) {
     const image = entity?.texture?.image ?? entity?.texture?.source?.data;
     const sample = entity?.animator?.sample?.(alpha);
     const frameName = sample?.frameName ?? entity?.animator?.currentFrameName?.();
     const frame = entity?.atlas?.frames?.[frameName];
-    if (!isDrawableImage(image) || !frame) {
-        drawPixelActor(ctx, camera, entity, {
-            player,
-            label,
-            color: entity?.character?.settings?.accent_color ?? P.cyan,
-            size: 1.15,
-            hidden: Number(opacity) < 0.72,
-            eliminated,
-        });
-        return false;
-    }
+    const metrics = isDrawableImage(image) && frame ? spriteDrawMetrics(camera, entity, frame, pose) : null;
+    return { image, sample, frame, metrics, pose };
+}
 
-    const metrics = spriteDrawMetrics(camera, entity, frame, characterRenderPose(entity, alpha));
+export function drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer = player && cafeLight) {
     const elevation = Math.min(1, metrics.jumpHeight / 3.2);
     const shadowWidth = Math.max(12, metrics.bodyWidth * 0.68) * (1 - elevation * 0.28);
     const shadowHeight = Math.max(2, metrics.frameHeight * 0.055);
 
-    ctx.save();
-    ctx.imageSmoothingEnabled = Boolean(entity?.atlas?.render?.smoothSampling);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));
-    if (eliminated) ctx.globalAlpha *= 0.48;
-    if (companion && entity.slug === 'helia' && !eliminated) {
-        const facing = entity.direction?.includes('w') ? -1 : 1;
-        const moving = ['walk', 'run', 'sprint', 'dash'].includes(entity.state);
-        drawHeliaRabbit(ctx, metrics.screen.x - metrics.bodyHeight * .42 * facing, metrics.screen.y,
-            metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
-    }
-    const litPlayer = player && cafeLight && !eliminated;
-    const mask = litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight);
     drawCafeGroundShadow(ctx, { x: metrics.screen.x, y: metrics.screen.y,
         bodyWidth: Math.max(12, metrics.bodyWidth * .68), bodyHeight: metrics.frameHeight,
         elevation: metrics.jumpHeight, quality: cafeLight });
@@ -189,7 +159,14 @@ export function drawSpriteCharacter(ctx, camera, entity, {
         ctx.lineWidth = litPlayer ? 1.15 : 1.5;
         ctx.stroke();
     }
+}
 
+export function setSpriteSampling(ctx, entity) {
+    ctx.imageSmoothingEnabled = Boolean(entity?.atlas?.render?.smoothSampling);
+    ctx.imageSmoothingQuality = 'high';
+}
+
+export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics }, mask = null) {
     ctx.translate(metrics.anchorX, metrics.anchorY);
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;
@@ -217,19 +194,64 @@ export function drawSpriteCharacter(ctx, camera, entity, {
             ctx.globalAlpha = baseAlpha;
         }
     }
+}
+
+export function drawSpriteCharacter(ctx, camera, entity, {
+    label = '',
+    player = entity?.isPlayerControlled,
+    opacity = 1,
+    eliminated = false,
+    alpha = 1,
+    reducedMotion = false,
+    companion = false,
+    cafeLight,
+    sprite = sampleSprite(camera, entity, alpha),
+    ground = true,
+    rim,
+} = {}) {
+    const { image, frame, metrics } = sprite;
+    if (!metrics) {
+        drawPixelActor(ctx, camera, { ...sprite.pose, forward: entity?.forward ?? entity?.lastMoveDirection }, {
+            player,
+            label,
+            color: entity?.character?.settings?.accent_color ?? P.cyan,
+            size: 1.15,
+            hidden: Number(opacity) < 0.72,
+            eliminated,
+        });
+        return false;
+    }
+
+    ctx.save();
+    setSpriteSampling(ctx, entity);
+    ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));
+    if (eliminated) ctx.globalAlpha *= 0.48;
+    if (companion && entity.slug === 'helia' && !eliminated) {
+        const facing = entity.direction?.includes('w') ? -1 : 1;
+        const moving = ['walk', 'run', 'sprint', 'dash'].includes(entity.state);
+        drawHeliaRabbit(ctx, metrics.screen.x - metrics.bodyHeight * .42 * facing, metrics.screen.y,
+            metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
+    }
+    const litPlayer = player && cafeLight && !eliminated;
+    const mask = ground ? litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight) : rim;
+    if (ground) drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer);
+
+    drawSpriteFrames(ctx, entity, sprite, mask);
     ctx.restore();
 
     drawCharacterAbility(ctx, metrics, entity?.abilityController?.visualState?.(), reducedMotion);
 
-    if (label) {
-        ctx.save();
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#1c1917';
-        ctx.fillText(label, metrics.screen.x + 1, metrics.labelY + 1);
-        ctx.fillStyle = P.white;
-        ctx.fillText(label, metrics.screen.x, metrics.labelY);
-        ctx.restore();
-    }
+    if (label) drawSpriteLabel(ctx, metrics, label);
     return true;
+}
+
+export function drawSpriteLabel(ctx, metrics, label) {
+    ctx.save();
+    ctx.font = '9px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#1c1917';
+    ctx.fillText(label, metrics.screen.x + 1, metrics.labelY + 1);
+    ctx.fillStyle = P.white;
+    ctx.fillText(label, metrics.screen.x, metrics.labelY);
+    ctx.restore();
 }

@@ -1,5 +1,5 @@
 import { FOYER } from './FoyerLayout.js';
-import { box, glow, paint, enqueue, veil, steam } from './SalonCanvas.js';
+import { box, glow, paint, enqueue, steam } from './SalonCanvas.js';
 
 const north = FOYER.returnCounter.z;
 const south = 13.32;
@@ -11,8 +11,8 @@ const magnolia = [1254, 590, 478, 661, 738];
 const rail = [1536, 0, 0, 1536, 506];
 const garland = [1536, 0, 510, 1536, 514];
 const canopies = [
-    { x: -16.2, z: -8.5, width: 10.2, height: 3.41, depth: -5.09 },
-    { x: 6, z: -13.8, width: 10.2, height: 3.41, depth: -10.39 },
+    { overhead: true, id: 'foyer-canopy-west', x: -16.2, z: -8.5, width: 10.2, height: 3.41, depth: -5.09 },
+    { overhead: true, id: 'foyer-canopy-east', x: 6, z: -13.8, width: 10.2, height: 3.41, depth: -10.39 },
 ];
 
 function groundShadows(ctx) {
@@ -185,32 +185,28 @@ export function drawFoyerFloor(ctx, camera, images) {
     ctx.restore();
 }
 
-export function queueFoyer(queue, camera, images, { focus, time, quality, reducedMotion }) {
+export function queueFoyer(queue, camera, images, { time, quality, reducedMotion }) {
     if (!intersects(camera)) return;
     const props = images.get('salon');
     const trim = images.get('loggia');
     const animate = !reducedMotion && quality !== 'performance';
     const pulse = animate ? 1 + .04 * Math.sin(time * 1.93) : 1;
     enqueue(queue, camera, FOYER.table, 1.96, 1, (ctx, w, h, scale) => {
-        ctx.globalAlpha = veil(focus, FOYER.table, 1.96);
         paint(ctx, props, table, 0, 0, w, h);
         glow(ctx, w * .52, h * .325, 2.3 * scale * pulse, 2.3 * scale * pulse, '#ffb22d62');
         if (animate) steam(ctx, w * .65, h * .46, scale, time);
     });
     enqueue(queue, camera, FOYER.counter, 3.5, 1, (ctx, w, h, scale) => {
-        ctx.globalAlpha = veil(focus, FOYER.counter, 3.5);
         paint(ctx, props, bar, 0, 0, w, h);
         if (animate) steam(ctx, w * .69, h * .48, scale, time + .4);
     });
     enqueue(queue, camera, FOYER.railing, 4.42, 2.4, (ctx, w, h, scale) => {
-        ctx.globalAlpha = veil(focus, FOYER.railing, Math.abs(focus.x) > 9.65 ? 4.42 : 1.06);
         paint(ctx, trim, rail, -.04 * w, 0, 1.08 * w, 1.15 * h);
         for (const u of [.06, .94]) glow(ctx, u * w, h * .25, scale * 2.6 * pulse, scale * 2.6 * pulse, '#ffbc4599');
     });
     for (const [index, p] of FOYER.planters.entries()) {
         const height = index < 2 ? 1.65 : 3.3;
         enqueue(queue, camera, p, height, 2, (ctx, w, h, scale) => {
-            ctx.globalAlpha = veil(focus, p, height);
             ctx.translate(w / 2, h);
             if (index % 2) ctx.scale(-1, 1);
             if (index < 2 && images.has('planter')) {
@@ -222,7 +218,6 @@ export function queueFoyer(queue, camera, images, { focus, time, quality, reduce
     }
     for (const b of canopies) {
         enqueue(queue, camera, b, 0, 1, (ctx, w, h, scale) => {
-            ctx.globalAlpha = veil(focus, b, 0);
             if (b.x > 0) {
                 ctx.translate(w, 0);
                 ctx.scale(-1, 1);

@@ -120,13 +120,13 @@ function draw(x, z, options = {}) {
     return calls;
 }
 
-test('ordering and fade use contact depth, and props outside the view are culled', () => {
+test('ordering uses contact depth without dimming entire furnishings, and props outside the view are culled', () => {
     for (const [z, behind] of [[-41.9, true], [-38.1, false]]) {
         const calls = draw(6, z);
         const counter = calls.findIndex(([name, , left]) => name === 'salon' && left > 450);
         assert.ok(counter >= 0);
         assert.equal(counter > calls.findIndex(([name]) => name === 'actor'), behind);
-        assert.equal(calls[counter][1] < 1, behind);
+        assert.equal(calls[counter][1], 1);
         assert.ok(!calls.some(([name]) => name === 'banquette'));
     }
     assert.deepEqual(draw(0, 9), [['actor', 1]]);

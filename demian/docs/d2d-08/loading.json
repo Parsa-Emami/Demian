@@ -1,0 +1,326 @@
+{
+  "sourceCommit": "f6b7c6fe967d2690d0e1b1f8c2089748c292a090",
+  "releaseId": "2144af4bda57053e",
+  "method": "Two focused local runs of tools/check_loading_budget.mjs using just Open World and selections of Mojtaba, Negar and Helia. Each run checks two cold and warm launches per profile and one immediate switch per actor. Software Chromium, fresh contexts and blocked service workers. Environment time measures the initial playable preview. Optional decoration loads later.",
+  "runs": [
+    {
+      "run": 1,
+      "status": "failed",
+      "launches": [
+        {
+          "profile": "phone",
+          "sample": 0,
+          "menuMs": 2055.3,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 2679.4,
+            "environmentMs": 2679.4
+          },
+          "warm": {
+            "firstMs": 203.4,
+            "environmentMs": 332.3
+          },
+          "coldStagesMs": {
+            "moduleMs": 2234.6,
+            "assetsMs": 3.9,
+            "sceneMs": 290.7,
+            "sessionMs": 87.7
+          }
+        },
+        {
+          "profile": "phone",
+          "sample": 1,
+          "menuMs": 1865,
+          "navigationAttempts": 1,
+          "passed": false,
+          "cold": {
+            "firstMs": 3016.4,
+            "environmentMs": 3016.4
+          },
+          "warm": {
+            "firstMs": 469.5,
+            "environmentMs": 469.5
+          },
+          "coldStagesMs": {
+            "moduleMs": 1222.8,
+            "assetsMs": 1.2,
+            "sceneMs": 1618.5,
+            "sessionMs": 91.9
+          }
+        },
+        {
+          "profile": "desktop",
+          "sample": 0,
+          "menuMs": 1617.9,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 2759.8,
+            "environmentMs": 2759.8
+          },
+          "warm": {
+            "firstMs": 340.3,
+            "environmentMs": 340.3
+          },
+          "coldStagesMs": {
+            "moduleMs": 1952.4,
+            "assetsMs": 3.8,
+            "sceneMs": 607.3,
+            "sessionMs": 103.3
+          }
+        },
+        {
+          "profile": "desktop",
+          "sample": 1,
+          "menuMs": 1694.9,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 2870.6,
+            "environmentMs": 2870.6
+          },
+          "warm": {
+            "firstMs": 282.8,
+            "environmentMs": 402.1
+          },
+          "coldStagesMs": {
+            "moduleMs": 2104.4,
+            "assetsMs": 1.6,
+            "sceneMs": 590.2,
+            "sessionMs": 85.4
+          }
+        }
+      ],
+      "switches": [
+        {
+          "profile": "phone",
+          "slug": "mojtaba",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": false,
+          "durationMs": 4197.2,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "phone",
+          "slug": "negar",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": false,
+          "durationMs": 4005.8,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "phone",
+          "slug": "helia",
+          "variant": "lite",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2131.8,
+          "completedDecorations": 2
+        },
+        {
+          "profile": "desktop",
+          "slug": "mojtaba",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2602.2,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "desktop",
+          "slug": "negar",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2643.1,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "desktop",
+          "slug": "helia",
+          "variant": "lite",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 1449.6,
+          "completedDecorations": 0
+        }
+      ],
+      "failures": [
+        {
+          "type": "game",
+          "profile": "phone",
+          "game": "open-world",
+          "sample": 1
+        },
+        {
+          "type": "character-switch",
+          "profile": "phone",
+          "slug": "mojtaba"
+        },
+        {
+          "type": "character-switch",
+          "profile": "phone",
+          "slug": "negar"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "status": "passed",
+      "launches": [
+        {
+          "profile": "phone",
+          "sample": 0,
+          "menuMs": 1884.7,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 1782.2,
+            "environmentMs": 1782.2
+          },
+          "warm": {
+            "firstMs": 311.9,
+            "environmentMs": 381.9
+          },
+          "coldStagesMs": {
+            "moduleMs": 1203,
+            "assetsMs": 0.8,
+            "sceneMs": 410.1,
+            "sessionMs": 79.5
+          }
+        },
+        {
+          "profile": "phone",
+          "sample": 1,
+          "menuMs": 1639.6,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 1678,
+            "environmentMs": 1678
+          },
+          "warm": {
+            "firstMs": 302.5,
+            "environmentMs": 566
+          },
+          "coldStagesMs": {
+            "moduleMs": 1215.8,
+            "assetsMs": 0.7,
+            "sceneMs": 290.3,
+            "sessionMs": 82.7
+          }
+        },
+        {
+          "profile": "desktop",
+          "sample": 0,
+          "menuMs": 1663.9,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 2722.2,
+            "environmentMs": 2722.2
+          },
+          "warm": {
+            "firstMs": 312.6,
+            "environmentMs": 334.6
+          },
+          "coldStagesMs": {
+            "moduleMs": 2113,
+            "assetsMs": 0.7,
+            "sceneMs": 450,
+            "sessionMs": 76.3
+          }
+        },
+        {
+          "profile": "desktop",
+          "sample": 1,
+          "menuMs": 1648.7,
+          "navigationAttempts": 1,
+          "passed": true,
+          "cold": {
+            "firstMs": 2426.7,
+            "environmentMs": 2426.7
+          },
+          "warm": {
+            "firstMs": 311.3,
+            "environmentMs": 331.4
+          },
+          "coldStagesMs": {
+            "moduleMs": 1923.9,
+            "assetsMs": 1.1,
+            "sceneMs": 295.9,
+            "sessionMs": 90.7
+          }
+        }
+      ],
+      "switches": [
+        {
+          "profile": "phone",
+          "slug": "mojtaba",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2506.4,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "phone",
+          "slug": "negar",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2358.7,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "phone",
+          "slug": "helia",
+          "variant": "lite",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 1386.7,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "desktop",
+          "slug": "mojtaba",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2581.6,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "desktop",
+          "slug": "negar",
+          "variant": "runtime",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 2433.1,
+          "completedDecorations": 0
+        },
+        {
+          "profile": "desktop",
+          "slug": "helia",
+          "variant": "lite",
+          "navigationAttempts": 1,
+          "passed": true,
+          "durationMs": 1357.7,
+          "completedDecorations": 0
+        }
+      ],
+      "failures": []
+    }
+  ],
+  "budgetMs": 3000,
+  "network": {
+    "downMbps": 8,
+    "latencyMs": 80,
+    "cpuSlowdown": 2
+  },
+  "physicalDeviceVerified": false,
+  "liveHostVerified": false
+}

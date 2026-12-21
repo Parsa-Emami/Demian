@@ -1,0 +1,1298 @@
+{
+  "version": "3.12.0",
+  "sourceCommit": "f6b7c6fe967d2690d0e1b1f8c2089748c292a090",
+  "releaseId": "2144af4bda57053e",
+  "browser": "158.0.8127.0",
+  "method": "Software Chromium with emulated mobile profiles. Paused placements at fixed visual time. Four passes independently toggle the prop or baked cover and the Helia body draw, preserving the ground shadow. Pixel counts use RGB deltas in the logical buffer. Partial blocks salon art. Legacy blocks optional garden, foyer and salon art and switches offline after startup.",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 720,
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "detail",
+      "reduced": false,
+      "blocked": [],
+      "scenery": {
+        "positions": 200,
+        "differences": [],
+        "peakBytes": 360000
+      },
+      "pairs": [
+        {
+          "name": "counter",
+          "id": "foyer-counter",
+          "x": 9.72,
+          "behind": -21.24,
+          "front": -16.19,
+          "depth": -16.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 732,
+                "covered": 666,
+                "retained": 466,
+                "distant": 21098,
+                "spill": 0,
+                "reveal": 818,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -16.19,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1254,
+                "covered": 124,
+                "retained": 1248,
+                "distant": 21439,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 732,
+                "covered": 666,
+                "retained": 466,
+                "distant": 21098,
+                "spill": 0,
+                "reveal": 818,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "dining",
+          "id": "dining-north",
+          "x": 0.54,
+          "behind": -76.15,
+          "front": -69.84,
+          "depth": -70.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -76.15,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 163,
+                "covered": 163,
+                "retained": 83,
+                "distant": 4926,
+                "spill": 0,
+                "reveal": 1629,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -69.84,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1073,
+                "covered": 135,
+                "retained": 1066,
+                "distant": 4924,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -76.15,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 163,
+                "covered": 163,
+                "retained": 83,
+                "distant": 4926,
+                "spill": 0,
+                "reveal": 1629,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "basin",
+          "id": "basin-west",
+          "x": 2.6,
+          "behind": -128.16,
+          "front": -125.28,
+          "depth": -126.36,
+          "results": [
+            {
+              "side": "behind",
+              "z": -128.16,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 570,
+                "covered": 567,
+                "retained": 319,
+                "distant": 2767,
+                "spill": 0,
+                "reveal": 365,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -125.28,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1433,
+                "covered": 198,
+                "retained": 1411,
+                "distant": 2767,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -128.16,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 570,
+                "covered": 567,
+                "retained": 319,
+                "distant": 2767,
+                "spill": 0,
+                "reveal": 365,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "gallery",
+          "id": "shelves-",
+          "x": -7.2,
+          "behind": -143.7,
+          "front": -141.36,
+          "depth": -142.2,
+          "results": [
+            {
+              "side": "behind",
+              "z": -143.7,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 815,
+                "covered": 806,
+                "retained": 500,
+                "distant": 21200,
+                "spill": 0,
+                "reveal": 593,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -141.36,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1567,
+                "covered": 179,
+                "retained": 1558,
+                "distant": 21095,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -143.7,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 815,
+                "covered": 806,
+                "retained": 500,
+                "distant": 21200,
+                "spill": 0,
+                "reveal": 593,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "garland",
+          "id": "garland-",
+          "x": -9.62,
+          "behind": -151.8,
+          "front": -150.6,
+          "depth": -151.2,
+          "overhead": true,
+          "results": [
+            {
+              "side": "behind",
+              "z": -151.8,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 680,
+                "covered": 626,
+                "retained": 604,
+                "distant": 7637,
+                "spill": 0,
+                "reveal": 681,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -150.6,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 676,
+                "covered": 539,
+                "retained": 642,
+                "distant": 7645,
+                "spill": 0,
+                "reveal": 769,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -151.8,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 680,
+                "covered": 626,
+                "retained": 604,
+                "distant": 7637,
+                "spill": 0,
+                "reveal": 681,
+                "leak": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "runtime",
+      "reduced": false,
+      "blocked": [],
+      "pairs": [
+        {
+          "name": "counter",
+          "id": "foyer-counter",
+          "x": 9.72,
+          "behind": -21.24,
+          "front": -16.19,
+          "depth": -16.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1350,
+                "covered": 1242,
+                "retained": 867,
+                "distant": 38528,
+                "spill": 0,
+                "reveal": 1557,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -16.19,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 2348,
+                "covered": 268,
+                "retained": 2327,
+                "distant": 39295,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1350,
+                "covered": 1242,
+                "retained": 867,
+                "distant": 38528,
+                "spill": 0,
+                "reveal": 1557,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "dining",
+          "id": "dining-north",
+          "x": 0.54,
+          "behind": -76.15,
+          "front": -69.84,
+          "depth": -70.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -76.15,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 331,
+                "covered": 331,
+                "retained": 168,
+                "distant": 8961,
+                "spill": 0,
+                "reveal": 3036,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -69.84,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1998,
+                "covered": 281,
+                "retained": 1989,
+                "distant": 8969,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -76.15,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 331,
+                "covered": 331,
+                "retained": 168,
+                "distant": 8961,
+                "spill": 0,
+                "reveal": 3036,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "basin",
+          "id": "basin-west",
+          "x": 2.6,
+          "behind": -128.16,
+          "front": -125.28,
+          "depth": -126.36,
+          "results": [
+            {
+              "side": "behind",
+              "z": -128.16,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1085,
+                "covered": 1076,
+                "retained": 598,
+                "distant": 5010,
+                "spill": 0,
+                "reveal": 687,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -125.28,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 2652,
+                "covered": 425,
+                "retained": 2621,
+                "distant": 5009,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -128.16,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1085,
+                "covered": 1076,
+                "retained": 598,
+                "distant": 5010,
+                "spill": 0,
+                "reveal": 687,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "gallery",
+          "id": "shelves-",
+          "x": -7.2,
+          "behind": -143.7,
+          "front": -141.36,
+          "depth": -142.2,
+          "results": [
+            {
+              "side": "behind",
+              "z": -143.7,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1548,
+                "covered": 1529,
+                "retained": 922,
+                "distant": 38463,
+                "spill": 0,
+                "reveal": 1091,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -141.36,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 2959,
+                "covered": 442,
+                "retained": 2932,
+                "distant": 38474,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -143.7,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1548,
+                "covered": 1529,
+                "retained": 922,
+                "distant": 38463,
+                "spill": 0,
+                "reveal": 1091,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "garland",
+          "id": "garland-",
+          "x": -9.62,
+          "behind": -151.8,
+          "front": -150.6,
+          "depth": -151.2,
+          "overhead": true,
+          "results": [
+            {
+              "side": "behind",
+              "z": -151.8,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1293,
+                "covered": 1193,
+                "retained": 1103,
+                "distant": 13924,
+                "spill": 0,
+                "reveal": 1315,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -150.6,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1281,
+                "covered": 1008,
+                "retained": 1202,
+                "distant": 13902,
+                "spill": 0,
+                "reveal": 1380,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -151.8,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1293,
+                "covered": 1193,
+                "retained": 1103,
+                "distant": 13924,
+                "spill": 0,
+                "reveal": 1315,
+                "leak": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "runtime",
+      "reduced": true,
+      "blocked": [],
+      "pairs": [
+        {
+          "name": "counter",
+          "id": "foyer-counter",
+          "x": 9.72,
+          "behind": -21.24,
+          "front": -16.19,
+          "depth": -16.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 695,
+                "covered": 633,
+                "retained": 468,
+                "distant": 21466,
+                "spill": 0,
+                "reveal": 870,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -16.19,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1178,
+                "covered": 83,
+                "retained": 1174,
+                "distant": 21805,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 695,
+                "covered": 633,
+                "retained": 468,
+                "distant": 21466,
+                "spill": 0,
+                "reveal": 870,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "dining",
+          "id": "dining-north",
+          "x": 0.54,
+          "behind": -76.15,
+          "front": -69.84,
+          "depth": -70.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -76.15,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 177,
+                "covered": 177,
+                "retained": 86,
+                "distant": 4925,
+                "spill": 0,
+                "reveal": 1630,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -69.84,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 961,
+                "covered": 37,
+                "retained": 958,
+                "distant": 4923,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -76.15,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 177,
+                "covered": 177,
+                "retained": 86,
+                "distant": 4925,
+                "spill": 0,
+                "reveal": 1630,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "basin",
+          "id": "basin-west",
+          "x": 2.6,
+          "behind": -128.16,
+          "front": -125.28,
+          "depth": -126.36,
+          "results": [
+            {
+              "side": "behind",
+              "z": -128.16,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 549,
+                "covered": 544,
+                "retained": 318,
+                "distant": 2769,
+                "spill": 0,
+                "reveal": 375,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -125.28,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1382,
+                "covered": 185,
+                "retained": 1380,
+                "distant": 2767,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -128.16,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 549,
+                "covered": 544,
+                "retained": 318,
+                "distant": 2769,
+                "spill": 0,
+                "reveal": 375,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "gallery",
+          "id": "shelves-",
+          "x": -7.2,
+          "behind": -143.7,
+          "front": -141.36,
+          "depth": -142.2,
+          "results": [
+            {
+              "side": "behind",
+              "z": -143.7,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 788,
+                "covered": 782,
+                "retained": 509,
+                "distant": 21299,
+                "spill": 0,
+                "reveal": 628,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -141.36,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1505,
+                "covered": 181,
+                "retained": 1486,
+                "distant": 21188,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -143.7,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 788,
+                "covered": 782,
+                "retained": 509,
+                "distant": 21299,
+                "spill": 0,
+                "reveal": 628,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "garland",
+          "id": "garland-",
+          "x": -9.62,
+          "behind": -151.8,
+          "front": -150.6,
+          "depth": -151.2,
+          "overhead": true,
+          "results": [
+            {
+              "side": "behind",
+              "z": -151.8,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 668,
+                "covered": 610,
+                "retained": 602,
+                "distant": 7646,
+                "spill": 0,
+                "reveal": 739,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -150.6,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 656,
+                "covered": 517,
+                "retained": 642,
+                "distant": 7640,
+                "spill": 0,
+                "reveal": 774,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -151.8,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 668,
+                "covered": 610,
+                "retained": 602,
+                "distant": 7646,
+                "spill": 0,
+                "reveal": 739,
+                "leak": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "partial",
+      "width": 390,
+      "height": 844,
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "runtime",
+      "reduced": false,
+      "blocked": [
+        "arcade.webp",
+        "banquette.webp",
+        "counterwork.webp",
+        "mosaic.webp",
+        "skyline.webp"
+      ],
+      "pairs": [
+        {
+          "name": "counter",
+          "id": "foyer-counter",
+          "x": 9.72,
+          "behind": -21.24,
+          "front": -16.19,
+          "depth": -16.92,
+          "results": [
+            {
+              "side": "behind",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1350,
+                "covered": 1242,
+                "retained": 867,
+                "distant": 42585,
+                "spill": 0,
+                "reveal": 1557,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -16.19,
+              "stats": {
+                "order": [
+                  "prop",
+                  "player",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 2348,
+                "covered": 268,
+                "retained": 2327,
+                "distant": 43380,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -21.24,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "opacity": 1,
+                "overlap": 1350,
+                "covered": 1242,
+                "retained": 867,
+                "distant": 42585,
+                "spill": 0,
+                "reveal": 1557,
+                "leak": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "espresso",
+          "id": "espresso",
+          "x": 8.66,
+          "behind": -27.36,
+          "front": -25.92,
+          "depth": -26.64,
+          "baked": {
+            "left": 4.32,
+            "right": 7.92,
+            "top": -35.04
+          },
+          "results": [
+            {
+              "side": "behind",
+              "z": -27.36,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "overlap": 180,
+                "covered": 123,
+                "retained": 131,
+                "distant": 25500,
+                "spill": 0,
+                "reveal": 152,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -25.92,
+              "stats": {
+                "order": [
+                  "player",
+                  "reveal"
+                ],
+                "overlap": 184,
+                "covered": 0,
+                "retained": 184,
+                "distant": 20808,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -27.36,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "overlap": 180,
+                "covered": 123,
+                "retained": 131,
+                "distant": 25500,
+                "spill": 0,
+                "reveal": 152,
+                "leak": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "legacy",
+      "width": 390,
+      "height": 844,
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "runtime",
+      "reduced": false,
+      "blocked": [
+        "canal.webp",
+        "loggia.webp",
+        "parquet.webp",
+        "planter.webp",
+        "runner.webp",
+        "salon.webp"
+      ],
+      "pairs": [
+        {
+          "name": "espresso",
+          "id": "espresso",
+          "x": 8.66,
+          "behind": -27.36,
+          "front": -25.92,
+          "depth": -26.64,
+          "baked": {
+            "left": 4.32,
+            "right": 7.92,
+            "top": -35.04
+          },
+          "results": [
+            {
+              "side": "behind",
+              "z": -27.36,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "overlap": 180,
+                "covered": 123,
+                "retained": 131,
+                "distant": 25500,
+                "spill": 0,
+                "reveal": 152,
+                "leak": 0
+              }
+            },
+            {
+              "side": "front",
+              "z": -25.92,
+              "stats": {
+                "order": [
+                  "player",
+                  "reveal"
+                ],
+                "overlap": 184,
+                "covered": 0,
+                "retained": 184,
+                "distant": 20808,
+                "spill": 0,
+                "reveal": 0,
+                "leak": 0
+              }
+            },
+            {
+              "side": "return",
+              "z": -27.36,
+              "stats": {
+                "order": [
+                  "player",
+                  "prop",
+                  "reveal"
+                ],
+                "overlap": 180,
+                "covered": 123,
+                "retained": 131,
+                "distant": 25500,
+                "spill": 0,
+                "reveal": 152,
+                "leak": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

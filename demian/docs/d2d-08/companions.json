@@ -1,0 +1,95 @@
+{
+  "npc": "darya",
+  "rows": [
+    {
+      "kind": "rabbit",
+      "z": -21.56,
+      "order": [
+        "rabbit",
+        "scenery"
+      ],
+      "total": 242,
+      "visible": 0,
+      "covered": 242
+    },
+    {
+      "kind": "pishi",
+      "z": -21.56,
+      "order": [
+        "pishi",
+        "scenery"
+      ],
+      "total": 289,
+      "visible": 0,
+      "covered": 289
+    },
+    {
+      "kind": "actor",
+      "z": -21.56,
+      "order": [
+        "actor",
+        "scenery"
+      ],
+      "total": 2211,
+      "visible": 1150,
+      "covered": 1154
+    },
+    {
+      "kind": "find",
+      "z": -21.56,
+      "order": [
+        "find",
+        "scenery"
+      ],
+      "total": 184,
+      "visible": 0,
+      "covered": 184
+    },
+    {
+      "kind": "rabbit",
+      "z": -16.09,
+      "order": [
+        "scenery",
+        "rabbit"
+      ],
+      "total": 237,
+      "visible": 237,
+      "covered": 0
+    },
+    {
+      "kind": "pishi",
+      "z": -16.09,
+      "order": [
+        "scenery",
+        "pishi"
+      ],
+      "total": 322,
+      "visible": 315,
+      "covered": 3
+    },
+    {
+      "kind": "actor",
+      "z": -16.09,
+      "order": [
+        "scenery",
+        "actor"
+      ],
+      "total": 2483,
+      "visible": 2427,
+      "covered": 0
+    },
+    {
+      "kind": "find",
+      "z": -16.09,
+      "order": [
+        "scenery",
+        "find"
+      ],
+      "total": 186,
+      "visible": 186,
+      "covered": 0
+    }
+  ],
+  "errors": [],
+  "release": "2144af4bda57053e"
+}
