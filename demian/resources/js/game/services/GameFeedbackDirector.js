@@ -1,3 +1,4 @@
+import MenuMusic from './MenuMusic.js';
 import FeedbackAudioEngine from './FeedbackAudioEngine.js';
 import FeedbackBurstPool from './FeedbackBurstPool.js';
 
@@ -29,6 +30,7 @@ export default class GameFeedbackDirector {
         this.eventBus = eventBus;
         this.settings = settings;
         this.audio = audio;
+        this.menuMusic = new MenuMusic();
         this.now = now;
         this.visual = null;
         this.subscriptions = [];
@@ -44,6 +46,7 @@ export default class GameFeedbackDirector {
     boot() {
         if (this.booted || this.disposed || !this.root) return;
         this.booted = true;
+        this.menuMusic.mount(this.root.querySelector('[data-menu-music]'));
         this.visual = new FeedbackBurstPool({
             host: this.root.querySelector('[data-game-feedback-host]'),
             now: this.now,
@@ -56,6 +59,7 @@ export default class GameFeedbackDirector {
 
         this.subscriptions.push(
             this.eventBus.on('game:session-started', ({ gameId }) => {
+                this.menuMusic.sync({ inMenu: false });
                 this.activeGameId = gameId;
                 this.sessionState = 'playing';
                 this.audio.setGame(gameId);
@@ -76,7 +80,7 @@ export default class GameFeedbackDirector {
                 this.sessionState = 'playing';
                 this.audio.setPaused(false);
             }),
-            this.eventBus.on('game:loading', () => this.reset()),
+            this.eventBus.on('game:loading', () => this.reset(false)),
             this.eventBus.on('application:menu-shown', () => this.reset()),
             this.eventBus.on('game:load-failed', () => {
                 this.reset();
@@ -105,15 +109,21 @@ export default class GameFeedbackDirector {
 
     configure(settings, { reducedMotion = false, economy = false } = {}) {
         this.audio.configure(settings);
+        this.menuMusic.sync({ enabled: settings.musicEnabled });
         this.visual?.configure({ reducedMotion, economy });
     }
 
     onInteraction(event) {
         if (event.type === 'keydown' && (event.repeat || event.altKey || event.ctrlKey || event.metaKey)) return;
         this.audio.unlock();
+        if (!event.target?.closest?.('[data-menu-music]')) this.menuMusic.sync({ gesture: true });
     }
 
     onClick(event) {
+        if (event.target?.closest?.('[data-menu-music]')) {
+            this.menuMusic.toggle(this.settings);
+            return;
+        }
         if (event.target?.closest?.('[data-shell-action], [data-game-launch]')) {
             this.audio.play('ui');
         }
@@ -122,6 +132,7 @@ export default class GameFeedbackDirector {
     onVisibility() {
         const hidden = Boolean(globalThis.document?.hidden);
         this.audio.setHidden(hidden);
+        this.menuMusic.sync({ hidden });
         if (hidden) this.visual?.clear();
     }
 
@@ -131,7 +142,8 @@ export default class GameFeedbackDirector {
         this.visual?.burst(kind);
     }
 
-    reset() {
+    reset(inMenu = true) {
+        this.menuMusic.sync({ inMenu });
         this.activeGameId = null;
         this.sessionState = 'menu';
         this.audio.setGame(null);
@@ -160,6 +172,7 @@ export default class GameFeedbackDirector {
         for (const unsubscribe of this.subscriptions) unsubscribe();
         this.subscriptions = [];
         this.visual?.dispose();
+        this.menuMusic.dispose();
         this.audio.dispose();
         this.visual = null;
     }

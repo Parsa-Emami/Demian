@@ -100,7 +100,7 @@ try {
                     scrollable: screen.scrollHeight > screen.clientHeight,
                     actions: [...screen.querySelectorAll('button')]
                         .map(button => ({ action: button.dataset.shellAction ??
-                            (button.hasAttribute('data-sidebar-toggle') ? 'character' : 'unknown'),
+                            (button.hasAttribute('data-menu-music') ? 'music' : button.hasAttribute('data-sidebar-toggle') ? 'character' : 'unknown'),
                             width: button.getBoundingClientRect().width,
                             height: button.getBoundingClientRect().height,
                             enabled: !button.disabled && button.getAttribute('aria-disabled') !== 'true' })),
@@ -108,9 +108,9 @@ try {
             });
             assert.ok(geometry.documentWidth <= view.width + 2, JSON.stringify(geometry));
             assert.ok(geometry.contentWidth <= geometry.menuWidth + 2, JSON.stringify(geometry));
-            const expectedActions = ['settings', 'play', 'continue', 'character', 'leaderboard', 'rewards'];
+            const expectedActions = ['music', 'settings', 'play', 'continue', 'character', 'leaderboard', 'rewards'];
             assert.deepEqual(geometry.actions.map(item => item.action), expectedActions,
-                'Six distinct welcome controls must be present in the authored order');
+                'Seven distinct welcome controls must be present in the authored order');
             assert.ok(geometry.actions.every(action => action.width >= 44 && action.height >= 44 && action.enabled),
                 JSON.stringify(geometry.actions));
             const actionResults = {};

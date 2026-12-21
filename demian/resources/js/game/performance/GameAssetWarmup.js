@@ -11,8 +11,9 @@ export function criticalSpriteSlug(gameId, visuals) {
         ? visuals.activeSlug ?? null : null;
 }
 
-export function criticalSpriteVariant() {
-    return 'lite';
+export function criticalSpriteVariant(gameId, visuals) {
+    if (gameId === 'dino-run') return 'lite';
+    return visuals?.openingVariant?.() ?? 'lite';
 }
 
 export function prewarmCriticalGameSprite(gameId, visuals, { networkPolicy = optionalAssetPolicy } = {}) {
