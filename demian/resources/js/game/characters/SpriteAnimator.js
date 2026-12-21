@@ -1,6 +1,12 @@
 import FrameAnimator from './FrameAnimator.js';
 
 export default class SpriteAnimator extends FrameAnimator {
+    adoptPlaybackFrom(previous) {
+        const name = super.adoptPlaybackFrom(previous);
+        this.worldLocomotion = previous?.worldLocomotion;
+        return name;
+    }
+
     applyCurrentFrame() {
         if (!this.animation) return;
         const name = this.currentFrameName();

@@ -79,6 +79,11 @@ export function advanceCharacterAnimation(animator, {
     physicsOwnsJumpHeight = false, movementSpeed = null, travelledDistance = null, stateTime = 0, actionDuration = 0, previousFrameIndex = 0,
 } = {}) {
     const previousState = animator.motionState;
+    if (animator.worldLocomotion?.advance(animator, state, deltaTime, travelledDistance)) {
+        animator.motionState = state;
+        syncMasterMotion(animator, state, deltaTime);
+        return;
+    }
     const transitioning = advanceSpriteMotionTransition(animator, state, deltaTime, movementSpeed, previousFrameIndex);
     animator.motionState = state;
     animator.locomotionFrequency = 0;

@@ -6,6 +6,14 @@ const steps = new Set(['walk', 'run', 'sprint']);
 
 export function heliaContact(actor, grounded, active = true) {
     const animator = actor?.animator;
+    if (animator?.worldLocomotion) {
+        const last = previous.get(actor);
+        const contact = animator.worldLocomotion.contact;
+        previous.set(actor, { grounded, contact, active });
+        if (!active || !last?.active) return null;
+        if (last.grounded !== grounded) return grounded ? 'land' : 'launch';
+        return grounded && contact && contact !== last.contact ? contact.gait : null;
+    }
     const meta = animator?.atlas?.meta;
     if (meta?.slug !== 'helia' && !usesMojtabaMotion(animator?.atlas)) return null;
     const runner = meta.variant === 'runner' && meta.artRevision === HELIA_DIRECTIONAL_PREVIEW;

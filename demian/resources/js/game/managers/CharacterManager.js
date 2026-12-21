@@ -2,6 +2,7 @@ import { clampGroundPoint, GroundVector, point2 } from '../runtime/d2d/GroundVec
 import CharacterSpeechBubble from '../characters/CharacterSpeechBubble.js';
 import CharacterFeedback from '../rendering2d/CharacterFeedback.js';
 import SpriteCharacter from '../characters/SpriteCharacter.js';
+import WorldLocomotion from '../characters/motion/WorldLocomotion.js';
 import NpcBrain from '../npc/NpcBrain.js';
 import CharacterAssetLoader from '../characters/runtime/CharacterAssetLoader.js';
 import { WORLD_CONFIG } from '../world/WorldConfig.js';
@@ -374,6 +375,7 @@ export default class CharacterManager {
             atlas,
             controlled: false,
         });
+        entity.animator.worldLocomotion = new WorldLocomotion(entity);
         entity.runtimeSpriteVariant = assets.fallback ? 'fallback' : (assets.variant ?? variant);
         entity.setWorldBounds(this.worldBounds);
 

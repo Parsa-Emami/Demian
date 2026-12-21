@@ -1,0 +1,258 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import SpriteCharacter from '../../../resources/js/game/characters/SpriteCharacter.js';
+import { DIRECTIONS } from '../../../resources/js/game/characters/DirectionResolver.js';
+import WorldLocomotion from '../../../resources/js/game/characters/motion/WorldLocomotion.js';
+import { heliaContact } from '../../../resources/js/game/characters/motion/HeliaContactAudio.js';
+import CharacterFeedback from '../../../resources/js/game/rendering2d/CharacterFeedback.js';
+
+const root = resolve(import.meta.dirname, '../../../../playable');
+const read = path => JSON.parse(readFileSync(resolve(root, path.replace(/^\//, '')), 'utf8'));
+const roster = read('characters.json').data.map(character => ({ character, atlas: read(character.atlas_url) }));
+const helia = roster.find(({ character }) => character.slug === 'helia');
+const dt = 1 / 60;
+const rest = { x: 0, z: 0 };
+const gaits = ['walk', 'run', 'sprint'];
+const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-8, x + ' != ' + y);
+const frames = (actor, input, count) => { for (let i = 0; i < count; i++) actor.update(dt, input); };
+
+function input(gait, heading = 0) {
+    const magnitude = gait === 'run' ? .74 : 1;
+    return { x: magnitude * Math.cos(heading * Math.PI / 4), z: magnitude * Math.sin(heading * Math.PI / 4), run: gait !== 'walk' };
+}
+
+function create(record, world = true, feedback = null) {
+    const actor = new SpriteCharacter({ ...record, controlled: true, feedback });
+    if (world) actor.animator.worldLocomotion = new WorldLocomotion(actor);
+    actor.setWorldBounds({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 });
+    return actor;
+}
+
+function checkLoop(actor, gait, direction) {
+    const m = actor.animator;
+    assert.equal(actor.direction, direction);
+    assert.equal(m.direction, direction);
+    assert.equal(m.animationName, gait);
+    assert.equal(m.currentFrames(), m.animation.framesByDirection[direction]);
+    const cycles = m.animation.cycleCount ?? 1;
+    close((m.frameIndex + m.frameProgress()) / m.currentFrames().length, m.locomotionPhase / cycles % 1);
+    assert.ok(actor.atlas.frames[m.sample(.5).frameName]);
+    assert.ok(actor.atlas.render.lockBodyScale);
+    assert.deepEqual(actor.atlas.pivot, { x: .5, y: .94 });
+}
+
+test('every ordered turn in all three gaits follows measured travel by at most one sector per tick', () => {
+    assert.equal(roster.length, 26);
+    for (const record of roster) for (const gait of gaits) for (let from = 0; from < 8; from++) {
+        for (let to = 0; to < 8; to++) {
+            if (from === to) continue;
+            const actor = create(record);
+            frames(actor, input(gait, from), 24);
+            checkLoop(actor, gait, DIRECTIONS[from]);
+            for (let i = 0; i < 24; i++) {
+                const before = DIRECTIONS.indexOf(actor.direction);
+                actor.update(dt, input(gait, to));
+                const change = Math.abs(DIRECTIONS.indexOf(actor.direction) - before);
+                assert.ok(change <= 1 || change === 7, record.character.slug + ' ' + from + ' to ' + to);
+            }
+            checkLoop(actor, gait, DIRECTIONS[to]);
+        }
+    }
+});
+
+test('all directed gait changes retain cadence, support, crop, physics and both cycles', () => {
+    for (const record of roster) for (let dir = 0; dir < 8; dir++) {
+        const actor = create(record), original = create(record, false);
+        const m = actor.animator;
+        let support = null;
+        for (const gait of ['walk', 'run', 'sprint', 'walk', 'sprint', 'run', 'walk']) {
+            const command = input(gait, dir);
+            for (let tick = 0; tick < 36; tick++) {
+                const phase = m.locomotionPhase;
+                const x = actor.position.x, z = actor.position.z;
+                actor.update(dt, command);
+                original.update(dt, command);
+                assert.equal(actor.position.x, original.position.x);
+                assert.equal(actor.position.z, original.position.z);
+                assert.equal(actor.state, original.state);
+                const delta = Math.hypot(actor.position.x - x, actor.position.z - z);
+                const advance = (m.locomotionPhase - phase + 8) % 8;
+                close(advance, Math.min(delta / m.worldLocomotion.stride, dt * 1.55));
+                assert.ok(advance > 0);
+                assert.ok(record.atlas.frames[m.currentFrameName()]);
+                const crossed = Math.floor(phase * 2) !== Math.floor(m.locomotionPhase * 2);
+                const event = m.worldLocomotion.contact;
+                assert.equal(!!event, crossed);
+                if (event) {
+                    assert.notEqual(event.support, support);
+                    support = event.support;
+                }
+            }
+            checkLoop(actor, gait, DIRECTIONS[dir]);
+            close(m.worldLocomotion.stride, record.atlas.motion.locomotionProfile.strideLengths[gait]);
+        }
+    }
+});
+
+test('wall glide, fully blocked input and relocation cannot stutter, step in place or flip the actor', () => {
+    for (const record of roster) {
+        const actor = create(record, true, new CharacterFeedback());
+        actor.setMovementResolver(({ from, target }) => ({ position: { x: from.x, z: target.z }, blockedX: true }));
+        frames(actor, input('sprint', 1), 42);
+        assert.equal(actor.direction, 's');
+        const phase = actor.animator.locomotionPhase;
+        actor.setMovementResolver(({ from }) => ({ position: from, blockedX: true, blockedZ: true }));
+        for (let i = 0; i < 45; i++) {
+            actor.update(dt, input('sprint', i % 8));
+            assert.equal(actor.direction, 's');
+            close(actor.animator.locomotionPhase, phase);
+            assert.equal(heliaContact(actor, true), null);
+            assert.equal(actor.animator.worldLocomotion.contact, null);
+        }
+        assert.equal(actor.animator.animationName, 'idle');
+        assert.equal(actor.feedback.items.length, 0);
+        actor.setMovementResolver(() => ({ position: { x: 120, z: 140 } }));
+        actor.update(dt, input('sprint'));
+        close(actor.animator.locomotionPhase, phase);
+        assert.equal(actor.animator.worldLocomotion.contact, null);
+    }
+});
+
+test('full and half support bridges can reverse without resetting or stalling the distance clock', () => {
+    const authored = roster.filter(record => record.atlas.motion.transitionClips);
+    assert.ok(authored.length >= 7);
+    for (const record of authored) for (const phase of [.97, .47]) for (const from of gaits) for (const to of gaits) {
+        if (from === to) continue;
+        const actor = create(record), m = actor.animator, driver = m.worldLocomotion;
+        frames(actor, input(from), 28);
+        m.locomotionPhase = phase;
+        const move = gait => {
+            actor.previousRenderPose = { x: actor.position.x, z: 0 };
+            const delta = driver.stride * dt;
+            actor.position.x += delta;
+            driver.advance(m, gait, dt, delta);
+        };
+        move(to);
+        const clip = m.animationName;
+        assert.ok(driver.transfer, from + ' to ' + to);
+        assert.equal(clip.endsWith('-b'), phase < .5);
+        move(to);
+        const progress = m.continuousProgress(), before = m.locomotionPhase;
+        move(from);
+        assert.equal(m.animationName, clip);
+        assert.ok(m.locomotionPhase > before);
+        assert.ok(Math.abs(m.continuousProgress() - progress) < .20);
+        for (let i = 0; i < 10; i++) move(from);
+        checkLoop(actor, from, 'e');
+    }
+});
+
+test('one support event feeds audio and bounded dust through reversal, hydration and phase wrap', () => {
+    for (const record of roster) {
+        const actor = create(record, true, new CharacterFeedback());
+        frames(actor, input('sprint'), 42);
+        actor.animator.locomotionPhase = 7.98;
+        let contacts = 0;
+        heliaContact(actor, true);
+        for (let i = 0; i < 170; i++) {
+            actor.update(dt, input('sprint', i < 55 ? 0 : 4));
+            const event = actor.animator.worldLocomotion.contact;
+            const emitted = heliaContact(actor, true);
+            assert.equal(emitted, event?.gait ?? null);
+            assert.equal(heliaContact(actor, true), null);
+            if (!event) continue;
+            if (contacts++ === 0) {
+                assert.equal(event.support, 0);
+                assert.ok(actor.animator.locomotionPhase < .05);
+                const phase = actor.animator.locomotionPhase;
+                actor.replaceVisualAssets({ dispose() {} }, record.atlas);
+                close(actor.animator.locomotionPhase, phase);
+                assert.equal(heliaContact(actor, true), null);
+            }
+            if (event.gait !== 'walk') {
+                const puff = actor.feedback.items.at(-1);
+                close(puff.x, event.x);
+                close(puff.z, event.z);
+                assert.ok(Math.hypot(event.x - actor.position.x, event.z - actor.position.z) < .25);
+            }
+            assert.equal(heliaContact(actor, true, false), null);
+            assert.equal(heliaContact(actor, true), null);
+        }
+        assert.ok(contacts >= 6);
+        actor.update(dt, { ...input('sprint'), jump: true });
+        assert.equal(heliaContact(actor, false), 'launch');
+        for (let tick = 0; !actor.grounded && tick < 120; tick++) {
+            assert.equal(actor.animator.worldLocomotion.contact, null);
+            actor.update(dt, { ...input('sprint'), jumpHeld: true });
+            assert.equal(heliaContact(actor, actor.grounded), actor.grounded ? 'land' : null);
+        }
+        assert.ok(actor.grounded);
+        frames(actor, rest, 75);
+        assert.equal(actor.animator.animationName, 'idle');
+        assert.equal(actor.animator.worldLocomotion.transfer, null);
+    }
+});
+
+test('an interruption takes precedence over startup and a recovered stride can stop cleanly', () => {
+    for (const name of ['jump', 'slide', 'dodge', 'dash', 'crawl', 'wave']) {
+        const actor = create(helia);
+        frames(actor, input('walk'), 3);
+        assert.ok(actor.animator.worldLocomotion.transfer);
+        actor.update(dt, { ...input('walk'), [name]: true });
+        assert.equal(actor.animator.worldLocomotion.transfer, null, name);
+        assert.equal(actor.animator.worldLocomotion.contact, null);
+        assert.ok(!gaits.includes(actor.animator.animationName));
+        frames(actor, input('run'), 120);
+        checkLoop(actor, 'run', 'e');
+        frames(actor, rest, 60);
+        assert.equal(actor.animator.animationName, 'idle');
+    }
+});
+
+test('no stick chatter at the sector boundary or temporal drift with identical distances', () => {
+    for (const hz of [30, 60, 120]) {
+        const actor = create(helia);
+        const m = actor.animator;
+        let hits = 0;
+        for (let i = 0; i < hz * 3; i++) {
+            const angle = i === 0 ? 0 : Math.PI / 8 + (i % 2 ? .04 : -.04);
+            const distance = 3.2 / hz;
+            actor.previousRenderPose = { x: actor.position.x, z: actor.position.z };
+            actor.position.x += Math.cos(angle) * distance;
+            actor.position.z += Math.sin(angle) * distance;
+            m.worldLocomotion.advance(m, 'walk', 1 / hz, distance);
+            if (m.worldLocomotion.contact) hits++;
+            assert.equal(actor.direction, 'e');
+        }
+        close(m.locomotionPhase, 9.6 / 3.4);
+        assert.equal(hits, 5);
+    }
+});
+
+test('swapping each shipped tier mid-stride preserves direction, phase, scale and independent east and west poses', () => {
+    for (const record of roster) {
+        const actor = create(record);
+        frames(actor, input('walk'), 24);
+        const metrics = [actor.bodyWorldWidth, actor.bodyWorldHeight];
+        for (const tier of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
+            const atlas = read(record.character.atlas_url.replace('-mobile.', '-' + tier + '.'));
+            assert.equal(atlas.meta.variant, tier);
+            const { direction, locomotionPhase, worldLocomotion } = actor.animator;
+            actor.replaceVisualAssets({ dispose() {} }, atlas);
+            assert.equal(actor.animator.direction, direction);
+            assert.equal(actor.animator.worldLocomotion, worldLocomotion);
+            close(actor.animator.locomotionPhase, locomotionPhase);
+            assert.deepEqual([actor.bodyWorldWidth, actor.bodyWorldHeight], metrics);
+            for (const gait of gaits) {
+                const { e, w } = atlas.animations[gait].framesByDirection;
+                assert.notDeepEqual(e, w);
+                for (let i = 0; i < 8; i++) {
+                    frames(actor, input(gait, i), 24);
+                    checkLoop(actor, gait, DIRECTIONS[i]);
+                }
+            }
+        }
+    }
+});

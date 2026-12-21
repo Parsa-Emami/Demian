@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.13.0",
+  "version": "3.14.0",
   "major": 3,
-  "minor": 13,
+  "minor": 14,
   "patch": 0,
-  "sourceCommit": "7df38918e8d0ba7e066cae7b3a59c1f424825c9f",
+  "sourceCommit": "7bcc8b4f69c602389c50b3a70aa2b68849d9d428",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1570,20 +1570,39 @@
     },
     {
       "version": "3.13.0",
-      "sourceCommit": "7df38918e8d0ba7e066cae7b3a59c1f424825c9f",
+      "sourceCommit": "f5b765a3757f5d5bda754929f1cbcd7285c75d0b",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T14:36:53+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-21T14:55:32+03:30",
+      "includedPRs": [
+        307
+      ],
       "features": [],
       "characterUpdates": [
+        "feat(world): stabilize Helia and soften D2D-09 depth crossings (#307)",
         "feat(world): stabilize Helia and soften D2D-09 depth crossings"
       ],
+      "fixes": [
+        "build(practice): export Demian 3.13.0 with D2D-09 verification"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.14.0",
+      "sourceCommit": "7bcc8b4f69c602389c50b3a70aa2b68849d9d428",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T15:35:02+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(world): synchronize eight-way locomotion and gait transitions for D2D-10"
+      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "7637c1362746233b",
+  "releaseId": "c89981c6337babd0",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1595,5 +1614,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T14:36:53+03:30"
+  "buildTimestamp": "2026-12-21T15:35:02+03:30"
 }

@@ -1,0 +1,33 @@
+{
+  "test": "Mobile-09",
+  "headlessChromium": true,
+  "physicalDeviceVerified": false,
+  "status": "passed",
+  "errors": [],
+  "playableOfflineModes": [
+    "open-world",
+    "dino-run",
+    "after-hours",
+    "cafe-rush",
+    "cafe-critters",
+    "coffee-crash",
+    "cafe-drift",
+    "boss-arena"
+  ],
+  "offlineGameplay": "passed",
+  "offlineFallbackAfterDelete": "passed",
+  "scope": "/relocated/demian/",
+  "cachedKeys": [
+    "demian-offline-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0",
+    "demian-core-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-open-world",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-dino-run",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-after-hours",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-cafe-rush",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-cafe-critters",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-coffee-crash",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-cafe-drift",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A34971%2Frelocated%2Fdemian%2F|c89981c6337babd0-boss-arena"
+  ],
+  "browser": "158.0.8127.0"
+}
