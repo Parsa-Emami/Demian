@@ -85,6 +85,7 @@ try {
             const src = entity.texture.image.src;
             const face = presentationRevision && entity.atlas.frames[entity.atlas.animations.idle.frames[0]].face?.image;
             return { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug,
+                startup: entity.atlas.meta.image === 'entry.webp',
                 faceRevision: face?.complete ? await window.heliaTextures.get(face.src) : undefined,
                 spriteRevision: presentationRevision ? await window.heliaTextures.get(src)
                     : new URL(src).searchParams.get('sprite_rev') };
@@ -96,7 +97,7 @@ try {
         const atlas = JSON.parse(await readFile(resolve(site, file), 'utf8'));
         if (presentation) {
             const directory = resolve(site, 'assets/starlight/helia', presentation, 'world');
-            const index = JSON.parse(await readFile(resolve(directory, snapshot.variant + '.json'), 'utf8'));
+            const index = JSON.parse(await readFile(resolve(directory, snapshot.startup ? 'entry.json' : snapshot.variant + '.json'), 'utf8'));
             assert.equal(index.revision, presentation);
             assert.equal(index.rig, expected);
             assert.equal(index.variant, snapshot.variant);

@@ -61,8 +61,9 @@ try {
     assert.equal(heads.length, 12);
     assert.ok(heads.every(count => count > 1000));
     const results = [];
-    for (const profile of ['lite', 'compact', 'runtime', 'mobile', 'desktop', 'detail']) {
+    for (const profile of ['entry', 'lite', 'compact', 'runtime', 'mobile', 'desktop', 'detail']) {
         for (const group of ['world', 'combat', 'jump']) {
+            if (profile === 'entry' && group !== 'world') continue;
             if (group === 'world' && profile === 'desktop') continue;
             for (const side of group === 'world' ? [null] : ['left', 'right']) {
                 const result = await page.evaluate(inspect, { ...options, group, profile, side });
@@ -72,7 +73,7 @@ try {
             }
         }
     }
-    assert.equal(results.length, 29);
+    assert.equal(results.length, 30);
     const count = key => results.reduce((sum, item) => sum + item[key], 0);
     const summary = { browser: browser.version(), revision: HELIA_PRESENTATION,
         headDetails: heads.length, pages: results.length, exposures: count('exposures'), crops: count('crops') };
