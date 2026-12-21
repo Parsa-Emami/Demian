@@ -24,6 +24,27 @@ const report = {
     physicalDeviceMeasured:false, testProfiles:profiles, scenes:[],
 };
 await mkdir(out,{recursive:true});
+
+async function captureFrame(page, path) {
+    await page.waitForFunction(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const runtime = window.demianGameApplication.runtime;
+        if (!runtime.running || runtime.faulted) throw Error('Expected a running game before capture');
+        runtime.stop();
+        return true;
+    });
+    try {
+        return await page.screenshot({ path, animations: 'disabled' });
+    } finally {
+        await page.evaluate(() => {
+            const runtime = window.demianGameApplication.runtime;
+            runtime.start();
+            if (!runtime.running || runtime.faulted) throw Error('Game failed to resume after capture');
+        });
+    }
+}
+
 const server=createServer(async(request,response)=>{
     try {
         let uri = decodeURIComponent(new URL(request.url,'http://localhost').pathname);
@@ -93,7 +114,8 @@ try {
             assert.deepEqual(detail.runtimeErrors,[],id+' simulation errors');
             assert.deepEqual(errors,[],id+' browser errors');
             const filename=`phase06-${width}x${height}-${id}.png`;
-            const bytes=await page.screenshot({path:resolve(out,filename),animations:'disabled'});
+            const bytes=await captureFrame(page, resolve(out,filename));
+            assert.deepEqual(errors,[],id+' capture errors');
             assert.ok(bytes.length>3000,id+' suspiciously empty screenshot');
             report.scenes.push({viewport:{width,height},light,file:filename,bytes:bytes.length,...detail});
         }

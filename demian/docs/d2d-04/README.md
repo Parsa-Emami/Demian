@@ -38,3 +38,5 @@ Source commit `82eb3fe01461176971c66a7170464071c2ffa39c` produced release `6c14f
 Browser tests used software-rendered Chromium and emulated touch. These results cover the static practice build. They do not certify physical devices, live score submission or production deployment.
 
 The [session checks](runtime.json) passed all eight modes on desktop and emulated touch. The [Open World runs](open-world-browser.json) covered four viewports, camera modes, free exploration and quick save. All reported zero loaded chunks, handles and tracked NPCs after disposal.
+
+The Helia browser gate passed at 390 × 844 and 1440 × 900, and Boss Arena passed its separate Chromium checks. For the Phase 6 screenshots the harness waits for fonts and an animation frame, stops the simulation only during capture and verifies restart in a finally block. This avoids continuous rendering during software readback. The final local run captured all 13 images in 26.7 seconds with the original timeouts and viewport assertions. This timing describes the test harness on one machine, not game performance.
