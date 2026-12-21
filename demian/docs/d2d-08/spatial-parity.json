@@ -1,7 +1,7 @@
 {
   "reference": "3.11.0",
   "candidate": "3.12.0",
-  "candidateRelease": "2144af4bda57053e",
+  "candidateRelease": "a29a89fbe42ba9a7",
   "browser": "158.0.8127.0",
   "checks": {
     "geometry": {

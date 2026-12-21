@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 12,
   "patch": 0,
-  "sourceCommit": "f6b7c6fe967d2690d0e1b1f8c2089748c292a090",
+  "sourceCommit": "b7b7318e1df3372b4d5094657a643a7571763ca7",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1547,20 +1547,25 @@
     },
     {
       "version": "3.12.0",
-      "sourceCommit": "f6b7c6fe967d2690d0e1b1f8c2089748c292a090",
+      "sourceCommit": "b7b7318e1df3372b4d5094657a643a7571763ca7",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T13:45:01+03:30",
+      "integratedAt": "2026-12-21T13:58:25+03:30",
       "includedPRs": [],
       "features": [
+        "Merge D2D-08 rendering updates for the 3.12.0 practice build",
         "feat(world): unify D2D-08 ground depth and occlusion"
       ],
-      "characterUpdates": [],
-      "fixes": [],
+      "characterUpdates": [
+        "fix(world): match reveal sampling and blended frames to each character"
+      ],
+      "fixes": [
+        "build(practice): export Demian 3.12.0 and verify D2D-08 occlusion"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "2144af4bda57053e",
+  "releaseId": "a29a89fbe42ba9a7",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1572,5 +1577,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T13:45:01+03:30"
+  "buildTimestamp": "2026-12-21T13:58:25+03:30"
 }

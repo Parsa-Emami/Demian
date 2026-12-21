@@ -1,7 +1,7 @@
 {
   "version": "3.12.0",
-  "releaseId": "2144af4bda57053e",
-  "sourceCommit": "f6b7c6fe967d2690d0e1b1f8c2089748c292a090",
+  "releaseId": "a29a89fbe42ba9a7",
+  "sourceCommit": "b7b7318e1df3372b4d5094657a643a7571763ca7",
   "reference": false,
   "browser": "158.0.8127.0",
   "method": "Software Chromium with emulated touch. Helia selected in menu, simulation paused. Direct placements on the surveyed route and rear room. Canvas only, isolated actor, fixed scene time. Static samples hash 128 by 96 thumbnails of the cached scene.",

@@ -19,9 +19,9 @@
         "pishi",
         "scenery"
       ],
-      "total": 289,
+      "total": 260,
       "visible": 0,
-      "covered": 289
+      "covered": 260
     },
     {
       "kind": "actor",
@@ -30,9 +30,9 @@
         "actor",
         "scenery"
       ],
-      "total": 2211,
-      "visible": 1150,
-      "covered": 1154
+      "total": 1983,
+      "visible": 1030,
+      "covered": 1036
     },
     {
       "kind": "find",
@@ -63,9 +63,9 @@
         "scenery",
         "pishi"
       ],
-      "total": 322,
-      "visible": 315,
-      "covered": 3
+      "total": 275,
+      "visible": 274,
+      "covered": 0
     },
     {
       "kind": "actor",
@@ -74,8 +74,8 @@
         "scenery",
         "actor"
       ],
-      "total": 2483,
-      "visible": 2427,
+      "total": 2426,
+      "visible": 2356,
       "covered": 0
     },
     {
@@ -91,5 +91,5 @@
     }
   ],
   "errors": [],
-  "release": "2144af4bda57053e"
+  "release": "a29a89fbe42ba9a7"
 }
