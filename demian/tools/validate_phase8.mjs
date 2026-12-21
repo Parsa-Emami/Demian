@@ -85,7 +85,7 @@ for (const marker of [
     'new WorldPartition', 'new ChunkManager', 'new ChunkLoader', 'new ChunkUnloader',
     'new AiBudgetScheduler', 'new WorldDiscovery', 'new OpenWorldSaveStore', 'new SavePointSystem',
     'new OpenWorldHud', 'ensureAround', 'fastTravel', 'buildSaveState', 'restoreSession',
-    "createScope('open-world')", 'streamingMode: true',
+    "createScope('open-world')", 'streamingMode: true', 'this.cameraController = this.pixelRenderer.camera', 'new CameraGestures',
 ]) assert(game.includes(marker), `OpenWorldGame integration missing: ${marker}`);
 
 const renderer = readFileSync(join(root, 'resources/js/game/games/open-world/render/OpenWorldChunkRenderer.js'), 'utf8');
@@ -94,7 +94,10 @@ for (const marker of ['Data-only chunk factory', 'setTier', 'dispose', 'handles'
 }
 assert(!renderer.includes("from 'three'"), 'Chunk renderer must not import Three.js.');
 const pixelRenderer = readFileSync(join(root, 'resources/js/game/games/open-world/render/OpenWorldPixelRenderer.js'), 'utf8');
-for (const marker of ['PixelCamera2D', 'CafePixelRenderer', 'drawSpriteCharacter', 'context.renderer.present']) {
+const camera = readFileSync(join(root, 'resources/js/game/core/CameraController.js'), 'utf8');
+assert(camera.includes('extends PixelCamera2D') && camera.includes('new CharacterFollowRig'), 'Follow rig must use the 2D camera.');
+assert(!game.includes("from 'three'"), 'Open World must not maintain a parallel Three.js camera.');
+for (const marker of ['new CameraController', 'this.camera.advance', 'CafePixelRenderer', 'drawSpriteCharacter', 'context.renderer.present']) {
     assert(pixelRenderer.includes(marker), `Pixel Open World renderer missing: ${marker}`);
 }
 const manager = readFileSync(join(root, 'resources/js/game/games/open-world/streaming/ChunkManager.js'), 'utf8');
