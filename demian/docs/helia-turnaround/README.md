@@ -25,3 +25,42 @@ Dino Run opens in Ultimate. The ten waves begin at 0, 10, 25, 45, 75, 110, 155, 
 ## Design references
 
 The animation review compares poses across headings and checks where movement changes, informed by [the GDC motion matching talk](https://www.gdcvault.com/play/1026472/ML-Tutorial-Day-From-Motion). It uses the project’s fixed pose library. [Thomas Vasseur’s Dead Cells breakdown](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-) informed the separation of pose data and final pixel rendering. [Sandfall’s art direction interview](https://www.unrealengine.com/developer-interviews/inside-the-development-journey-of-clair-obscur-expedition-33?lang=en-US) informed the review of visual identity. All runtime artwork comes from Demian or the character reference.
+
+## Runtime checks for 3.18.0
+
+![Eight pairs of standing and running poses captured on the touch route](eight-directions.webp)
+
+The [touch samples](poses.json) used a 390 by 844 CSS pixel viewport at 2× with software-rendered Chromium. Each direction was entered with the touch stick, held to reach the intended gait and released. The route covered 24 combinations of direction and gait with 24 stops. The [source](https://github.com/Parsa-Emami/Demian/commit/c0b5b0aea2cd01436b812e001b7b15572504e405) rendered 4,226 world frames. The raster check found one connected silhouette per frame under its stated threshold. All 21,130 projected crops fit the padded surface. The largest measured extension outside a legacy crop was 4.44 logical units.
+
+![Same-size comparison of east, west, rear sprint and front poses](comparison.webp)
+
+Both releases used the same route, camera scale and crop. The upper row shows 3.17.0, the lower row 3.18.0. Animation sampling and particles can differ by a frame.
+
+### Course measurements
+
+The [simulation report](courses.json) compares [the previous release](../helia-ultimate/courses.json) on the same twelve seeds. The count includes obstacles and gaps the player cleared. A series of three obstacles counts as three. Individual minutes vary by seed.
+
+| Mean count | 3.17.0 | 3.18.0 |
+| --- | ---: | ---: |
+| First minute | 38.92 | 70.25 |
+| Fifth minute | 96.83 | 199.25 |
+| Tenth minute | 106.67 | 219.42 |
+| Full 15 minutes | 1,433.42 | 2,905.42 |
+
+A second pass ran each seed at all five input offsets from two ticks early to two ticks late. It mapped the commands through the live input function and played each recording back. All 60 runs reached 54,000 ticks. Final score, hazards passed, end reason and render state matched in every replay. The maximum was 3,165 input transitions and five active encounter groups. This checks reachability with scripted controls. Human reaction time and physical phone performance need independent playtesting.
+
+### Release checks
+
+The [release audit](audit.json) covers the local 3.18.0 export. The published build can have a different release ID because Pages rebuilds from the merged commit. The course uses local Ultimate v3. The audit’s café runner v2 label describes the unchanged shared rules file.
+
+| Area | Observations |
+| --- | --- |
+| [Game routes](playtest.json) and [character checks](helia-browser-checks.json) | Exercised all eight entries on desktop and a phone viewport. Checked the selected art and the offline runner. |
+| [Camera](camera.json) | Idle drift below 0.001 CSS pixels on desktop and in both phone orientations. |
+| [Dino Run](dino-run-browser.json) | Exercised touch and keyboard along with the approved 16.9 character. |
+| [Boss Arena](browser-report.json) and [combat rendering](starlight.json) | Tested touch cancellation, simultaneous inputs, offline reload and directional jumps across 26 characters. |
+| [Upgrade and rollback](rollover.json) | Loaded 3.17.0, installed 3.18.0, verified the new pose texture and rolled back. |
+
+The local JavaScript suite passed 1,260 tests with zero skips. The generation and human animation suites passed 33 and 3 tests respectively. Motion, UI layers, skill integrity, offline packs, static assets and the atomic release bundle also passed. Project guidance covered scene setup, camera systems, level design, procedural generation and game assets. These tests used software-rendered Chromium and emulated mobile viewports. No physical iPhone or Android, public host or real rewards were tested locally.
+
+The [simulated 4G launch check](startup-and-game-loading.json) used 8 Mbps with 80 ms latency. The first playable frames took 1,758.8 ms in Dino Run, 1,529.1 ms in Café Rush and 908.9 ms in Open World. These are separate from the desktop first launch timings.

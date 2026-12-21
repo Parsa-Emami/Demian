@@ -1,0 +1,187 @@
+{
+  "chromium": "software",
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "controls": "CDP touch stick and run button",
+  "physicalDevice": false,
+  "records": [
+    {
+      "heading": "n",
+      "gait": "run",
+      "moving": "world_n_run-v1618-13",
+      "atRest": "world_n_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "s",
+      "gait": "run",
+      "moving": "world_s_run-v1618-13",
+      "atRest": "world_s_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "ne",
+      "gait": "run",
+      "moving": "world_ne_run-v1618-13",
+      "atRest": "world_ne_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "sw",
+      "gait": "run",
+      "moving": "world_sw_run-v1618-13",
+      "atRest": "world_sw_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "nw",
+      "gait": "run",
+      "moving": "world_nw_run-v1618-13",
+      "atRest": "world_nw_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "se",
+      "gait": "run",
+      "moving": "world_se_run-v1618-13",
+      "atRest": "world_se_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "e",
+      "gait": "run",
+      "moving": "world_e_run-v1618-13",
+      "atRest": "world_e_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "w",
+      "gait": "run",
+      "moving": "world_w_run-v1618-13",
+      "atRest": "world_w_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "n",
+      "gait": "sprint",
+      "moving": "world_n_sprint-v1618-15",
+      "atRest": "world_n_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "s",
+      "gait": "sprint",
+      "moving": "world_s_sprint-v1618-16",
+      "atRest": "world_s_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "ne",
+      "gait": "sprint",
+      "moving": "world_ne_sprint-v1618-16",
+      "atRest": "world_ne_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "sw",
+      "gait": "sprint",
+      "moving": "world_sw_sprint-v1618-15",
+      "atRest": "world_sw_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "nw",
+      "gait": "sprint",
+      "moving": "world_nw_sprint-v1618-16",
+      "atRest": "world_nw_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "se",
+      "gait": "sprint",
+      "moving": "world_se_sprint-v1618-16",
+      "atRest": "world_se_blink-v1618-01",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "e",
+      "gait": "sprint",
+      "moving": "world_e_sprint-v1618-15",
+      "atRest": "world_e_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "w",
+      "gait": "sprint",
+      "moving": "world_w_sprint-v1618-16",
+      "atRest": "world_w_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "n",
+      "gait": "walk",
+      "moving": "world_n_walk-v1618-07",
+      "atRest": "world_n_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "s",
+      "gait": "walk",
+      "moving": "world_s_walk-v1618-08",
+      "atRest": "world_s_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "ne",
+      "gait": "walk",
+      "moving": "world_ne_walk-v1618-08",
+      "atRest": "world_ne_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "sw",
+      "gait": "walk",
+      "moving": "world_sw_walk-v1618-08",
+      "atRest": "world_sw_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "nw",
+      "gait": "walk",
+      "moving": "world_nw_walk-v1618-08",
+      "atRest": "world_nw_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "se",
+      "gait": "walk",
+      "moving": "world_se_walk-v1618-08",
+      "atRest": "world_se_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "e",
+      "gait": "walk",
+      "moving": "world_e_walk-v1618-08",
+      "atRest": "world_e_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    },
+    {
+      "heading": "w",
+      "gait": "walk",
+      "moving": "world_w_walk-v1618-08",
+      "atRest": "world_w_idle-v1618-02",
+      "cameraPixelsPerUnit": 68
+    }
+  ],
+  "errors": [],
+  "geometry": {
+    "frames": 4226,
+    "crops": 21130,
+    "maxOverhang": 4.440000000000001,
+    "raster": "Skia Canvas 2D at 160 logical units"
+  }
+}
