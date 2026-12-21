@@ -18,6 +18,9 @@ export function trackHeliaCrops() {
         const sampled = new WeakMap();
         context.prototype.drawImage = function (source, ...args) {
             const result = drawImage.call(this, source, ...args);
+            if (this.globalCompositeOperation === 'destination-in' && crops.has(this.canvas)) {
+                crops.get(this.canvas).tailored = true;
+            }
             if (source instanceof HTMLImageElement && args.length === 8 && args[4] === 0 && args[5] === 0) {
                 sampled.set(this, { source, box: args.slice(0, 4) });
             } else {
@@ -36,17 +39,18 @@ export function trackHeliaCrops() {
             const result = putImageData.call(this, data, ...args);
             const sample = pending;
             pending = null;
-            if (sample && data.width === sample.result.width * 2 && data.height === sample.result.height * 2) {
+            const factor = sample && data.width / sample.result.width;
+            if ((factor === 2 || factor === 3) && data.height === sample.result.height * factor) {
                 let changed = 0;
                 for (let i = 3; i < data.data.length; i += 4) {
                     const x = (i >> 2) % data.width;
                     const y = Math.floor((i >> 2) / data.width);
-                    const offset = ((y >> 1) * sample.result.width + (x >> 1)) * 4;
+                    const offset = (Math.floor(y / factor) * sample.result.width + Math.floor(x / factor)) * 4;
                     if (data.data[i] !== sample.result.data[offset + 3]) throw Error('Helia coverage mismatch');
                     if (data.data[i] && data.data[i - 1] !== sample.result.data[offset + 2]) changed++;
                 }
                 if (!changed) throw Error('Unlit character crop');
-                crops.set(this.canvas, { source: sample.source, box: sample.box });
+                crops.set(this.canvas, { source: sample.source, box: sample.box, factor });
             }
             return result;
         };

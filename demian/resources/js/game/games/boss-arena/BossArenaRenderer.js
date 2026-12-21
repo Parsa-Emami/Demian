@@ -1,3 +1,4 @@
+import { combatContour } from '../../combat/CombatReferenceAnimation.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { drawActorFrame } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
@@ -17,6 +18,20 @@ const ATTACK_MARKS = Object.freeze({
 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const FA_DIGITS = new Intl.NumberFormat('fa-IR');
+
+export function duelCamera(width, height, playerX, bossX, reducedMotion) {
+    const overview = Math.min(width / ARENA.width, height / 304);
+    if (reducedMotion || width >= height * .95) {
+        return { scale: overview, left: (width - ARENA.width * overview) / 2 };
+    }
+    const distance = Math.abs(playerX - bossX);
+    const span = Math.max(344, distance + 156);
+    const scale = Math.min(width / span, height / 376);
+    const half = width / (2 * scale);
+    const middle = (playerX + bossX) / 2;
+    const center = Math.max(half - 42, Math.min(ARENA.width + 42 - half, middle));
+    return { scale, left: width / 2 - center * scale };
+}
 
 export default class BossArenaRenderer {
     constructor(surface, art) {
@@ -51,14 +66,16 @@ export default class BossArenaRenderer {
         const { surface } = this;
         const ctx = surface.beginFrame('#090e14');
         const { width, height } = surface.logicalDimensions();
-        const scale = Math.min(width / ARENA.width, height / 304);
+        const playerX = lerp(model.previous.playerX, model.player.x, alpha);
+        const playerY = lerp(model.previous.playerY, model.player.y, alpha);
+        const bossX = lerp(model.previous.bossX, model.boss.x, alpha);
+        const { scale, left: stageLeft } = duelCamera(width, height, playerX, bossX, reducedMotion);
         const stageWidth = ARENA.width * scale;
         const portrait = width / height < .95;
         const compact = surface.size.height <= 480;
         const floor = height * (portrait ? .65 : compact ? .67 : .77);
         const stageHeight = portrait ? height * .86 : stageWidth * 2 / 3;
         const backdropWidth = stageHeight * 1.5;
-        const stageLeft = (width - stageWidth) / 2;
         const backdropLeft = (width - backdropWidth) / 2;
         ctx.drawImage(this.art.background, backdropLeft, floor - stageHeight * .755, backdropWidth, stageHeight);
         const edge = ctx.createLinearGradient(0, floor - stageHeight * .75, 0, floor + 85 * scale);
@@ -71,9 +88,6 @@ export default class BossArenaRenderer {
         const clock = model.tick + alpha;
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
         const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
-        const playerX = lerp(model.previous.playerX, model.player.x, alpha);
-        const playerY = lerp(model.previous.playerY, model.player.y, alpha);
-        const bossX = lerp(model.previous.bossX, model.boss.x, alpha);
         ctx.save();
         ctx.translate(stageLeft + shake * scale, floor);
         ctx.scale(scale, scale);
@@ -137,9 +151,10 @@ export default class BossArenaRenderer {
         ctx.translate(x, -y);
         ctx.imageSmoothingEnabled = false;
         if (referenceAnimation) {
-            const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight } = referenceAnimation.sample();
+            const { image, rect, pivot, bodyHeight } = referenceAnimation.sample();
+            const [sx, sy, w, h, dx, dy] = rect;
             const scale = model.player.bodyHeight / bodyHeight;
-            drawActorFrame(ctx, avatar, image, { x: sx, y: sy, w, h },
+            drawActorFrame(ctx, avatar, image, { x: sx, y: sy, w, h, fighter: combatContour(rect) },
                 (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
         } else {
             const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];

@@ -15,15 +15,15 @@ function scene(width, height, density, reducedMotion = false) {
     }, manifest);
 }
 
-test('Open World preserves its 90 CSS pixel body at supported densities and after resize', () => {
+test('Open World preserves its 127.5 CSS pixel body at supported densities and after resize', () => {
     for (const density of [.8, 1, 1.35, 1.75, 2]) {
         const world = scene(390, 844, density);
         const { camera } = world;
         const bodySize = () => 3.75 * camera.pixelsPerUnit * 390 / camera.viewportWidth;
         world.setMode('FOLLOW', manifest.spawn, { immediate: true });
-        assert.ok(Math.abs(bodySize() - 90) < .01);
+        assert.ok(Math.abs(bodySize() - 127.5) < .01);
         world.resize();
-        assert.ok(Math.abs(bodySize() - 90) < .01);
+        assert.ok(Math.abs(bodySize() - 127.5) < .01);
         world.dispose();
     }
     assert.equal(new PixelCamera2D().setZoom(48).targetPixelsPerUnit, 32);

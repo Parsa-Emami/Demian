@@ -146,6 +146,7 @@ export default class GameShell {
         const name = BUILTIN_CHARACTER_LABELS[slug];
         portrait.hidden = !PORTRAIT_GAMES.has(gameId) || !name;
         if (portrait.hidden) return;
+        portrait.dataset.character = slug;
         portrait.alt = name.split('/').at(-1).trim();
         const preview = builtinCharacterPreviewUrl(slug);
         portrait.onerror = slug === 'helia' ? () => {

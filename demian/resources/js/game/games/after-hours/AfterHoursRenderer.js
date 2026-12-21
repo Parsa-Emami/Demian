@@ -54,8 +54,8 @@ export default class AfterHoursRenderer {
         const size = this.scene.resize();
         const { logicalWidth: width, logicalHeight: height } = size;
         const zoom = width < height
-            ? Math.max(width / 32, height / 65)
-            : Math.max(width / 62, height / 49);
+            ? Math.max(width / 19, height / 40)
+            : Math.max(width / 50, height / 38);
         this.measureInsets();
         this.scene.camera.setZoom(zoom, { immediate: true, minimum: 6 });
         if (position) this.scene.camera.jumpTo(position);

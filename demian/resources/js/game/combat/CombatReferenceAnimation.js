@@ -86,6 +86,9 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
     return { character, profile, pivot, bodyHeight, clips, images, sourceHash: manifest.sourceHash };
 }
 
+const contourByRect = new WeakMap();
+export const combatContour = rect => contourByRect.get(rect);
+
 export function bindCombatIntervals(pack, atlas) {
     if (atlas.revision !== HELIA_PRESENTATION) throw Error('Invalid Helia combat edition');
     for (const direction of COMBAT_REFERENCE_DIRECTIONS) {
@@ -98,6 +101,13 @@ export function bindCombatIntervals(pack, atlas) {
                 throw Error('Invalid Helia combat interval ' + id);
             }
             clip.midpoints = poses;
+            const group = id === 'vertical' || id === 'backward' || id === 'forward' ? 'jump' : 'combat';
+            const scale = atlas.canvas[0] / 160;
+            clip.frames.forEach((rect, i) => {
+                const key = id + '_' + i;
+                contourByRect.set(rect, { group, direction, key, scale });
+                if (poses[i]) contourByRect.set(poses[i], { group, direction, key: key + '~', scale });
+            });
         }
     }
     pack.presentationRevision = atlas.revision;

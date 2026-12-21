@@ -7,8 +7,9 @@ const BASIS = Object.freeze({
     forward: Object.freeze({ x: 0, z: -1 }),
 });
 
-function defaultFollowScale(logicalWidth, cssWidth) {
-    return 24 * logicalWidth / Math.max(1, cssWidth);
+export function defaultFollowScale(width, height) {
+    const target = height > width ? Math.min(34, width / 11.4) : Math.min(38, height / 16.25);
+    return Math.max(24, target);
 }
 
 export default class CameraController extends PixelCamera2D {
@@ -33,7 +34,7 @@ export default class CameraController extends PixelCamera2D {
         this.top = clamp(finiteNumber(hud.top), 0, height * .22) * this.density;
         this.bottom = clamp(finiteNumber(hud.bottom), 0, height * (portrait ? .34 : .18)) * this.density;
         const available = this.viewportHeight - this.top - this.bottom;
-        this.baseScale = Math.min(defaultFollowScale(this.viewportWidth, css.width), available / 7);
+        this.baseScale = Math.min(defaultFollowScale(css.width, height) * this.density, available / 7);
         this.frame(true);
     }
 
@@ -74,7 +75,7 @@ export default class CameraController extends PixelCamera2D {
             minX: b.minX - side, maxX: b.maxX + side,
             minZ: b.minZ - north / scale, maxZ: b.maxZ + south / scale,
         };
-        this.setZoom(scale, { immediate, minimum: .25, maximum: 60 });
+        this.setZoom(scale, { immediate, minimum: .25, maximum: Math.max(60, this.baseScale * 1.25) });
         this.followAnchor(this.rig.anchor, immediate);
     }
 

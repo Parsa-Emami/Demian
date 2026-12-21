@@ -115,6 +115,7 @@ try {
             if (id === 'dino-run') {
                 if (mobile) await press('.runner-ready [data-input-press="jump"]');
                 else await page.keyboard.press('Space');
+                await page.waitForFunction(() => window.demianGameApplication.activeGame.model.tick >= 10);
             } else if (start) await press(start);
             if (id === 'boss-arena') {
                 await page.waitForFunction(() => window.demianGameApplication.activeGame.running);
@@ -131,20 +132,27 @@ try {
                 await page.evaluate(() => {
                     const ctx = window.demianGameApplication.activeGame.context.renderer.bufferContext;
                     const draw = ctx.drawImage;
-                    window.nocturneDraws = { lit: 0, direct: 0 };
+                    window.nocturneDraws = { lit: 0, direct: 0, tailored: 0 };
                     window.restoreDraw = () => { ctx.drawImage = draw; };
                     ctx.drawImage = function (image, ...args) {
                         const game = window.demianGameApplication.activeGame;
                         const avatar = game.characterManager?.activeEntity ?? game.avatar ?? game.avatars?.player;
-                        const source = window.heliaCrops.get(image)?.source;
+                        const crop = window.heliaCrops.get(image);
+                        const source = crop?.source;
                         const expected = game.referenceAnimation?.sample().image ?? avatar?.texture.image;
-                        if (source && source === expected) window.nocturneDraws.lit++;
+                        if (source && source === expected) {
+                            window.nocturneDraws.lit++;
+                            if (crop.tailored) {
+                                window.nocturneDraws.tailored++;
+                                window.nocturneDraws.density = crop.factor;
+                            }
+                        }
                         if (avatar && image === avatar.texture.image) window.nocturneDraws.direct++;
                         return draw.call(this, image, ...args);
                     };
                 });
                 await page.waitForFunction(id => id === 'dino-run' ? window.nocturneDraws.direct > 2
-                    : window.nocturneDraws.lit > 2, id, { timeout: 8000 });
+                    : window.nocturneDraws.tailored > 2, id, { timeout: 8000 });
                 const row = await page.evaluate(() => {
                     window.restoreDraw();
                     const game = window.demianGameApplication.activeGame;
@@ -162,6 +170,7 @@ try {
                     if (expected === 'detail') assert.equal(row.variant, 'detail');
                     assert.equal(row.revision, '16.18');
                     assert.equal(row.presentation, '16.19');
+                    assert.equal(row.density, id === 'boss-arena' ? 2 : 3);
                     if (id !== 'boss-arena') assert(row.groundTravel);
                 }
                 report.push({ width, id, ...row });

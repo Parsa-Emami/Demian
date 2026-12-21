@@ -83,15 +83,15 @@ test('Step 23 rendering fields track only model state, never change score or rep
     game.passedNode = node();
     game.best = 800;
     game.model.status = 'running';
-    game.model.time = 12.9;
+    game.model.tick = 774;
     game.model.score = 395;
     game.model.passed = 4;
-    game.model.obstacles = [];
+    game.model.course = [];
     game.updateHud();
     assert.equal(game.timeNode.textContent, new Intl.NumberFormat('fa-IR').format(12));
     assert.equal(game.passedNode.textContent, new Intl.NumberFormat('fa-IR').format(4));
     assert.equal(game.model.score, 395);
-    assert.equal(game.model.tick, 0);
+    assert.equal(game.model.tick, 774);
     game.lessonStep = 'jump';
     game.updateHud();
     assert.equal(game.passedNode.textContent, new Intl.NumberFormat('fa-IR').format(0));

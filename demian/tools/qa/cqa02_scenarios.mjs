@@ -6,15 +6,15 @@ export async function runnerCases(page, slug) {
         if (avatar.slug !== expected) throw Error('Wrong runner selection');
         const tests = {};
         for (const action of ['stand', 'slide', 'tap', 'hold']) {
-            const run = new model.constructor({ seed: 271 });
-            run.spawnIn = 999;
+            const run = new model.constructor(271);
+            run.nextEncounter = Infinity;
             run.status = 'running';
-            run.obstacles = ['stand', 'slide'].includes(action)
-                ? [{ x: 122, y: 44, h: 25, w: 40, appearance: 'bird' }] : [];
+            run.course = ['stand', 'slide'].includes(action)
+                ? [{ anchor: 6, pickups: [], hazards: [{ x: 36, y: 44, h: 25, w: 40, anchor: 6, appearance: 'pendant', response: 'duck' }] }] : [];
             let peak = 0, landing = null, bounds;
             for (let tick = 0; tick < 60 && run.status !== 'over'; tick++) {
                 run.step(1 / 60, {
-                    slide: action === 'slide',
+                    duck: action === 'slide',
                     jump: tick === 0 && (action === 'tap' || action === 'hold'),
                     jumpHeld: action === 'hold',
                 });

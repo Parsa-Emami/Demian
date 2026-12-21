@@ -12,9 +12,9 @@ export const GAME_CATALOG = Object.freeze([
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,
     }),
     Object.freeze({
-        id: 'dino-run', title: 'DINO RUN', subtitle: 'یک پرش دیگر…',
+        id: 'dino-run', title: 'DINO RUN', subtitle: 'Ultimate · هشت موج',
         cover: 'assets/lobby/dino-run.webp',
-        description: 'در کافه بدو، از صندلی‌ها بپر، زیر چراغ‌ها سر بخور و رکورد بزن. تمرین از سختی ۲؛ مسابقه رسمی از سختی ۶.',
+        description: 'با پرش دوم از شکاف‌های بلند رد شو، زیر تابلوها سر بخور و در هشت موج رکورد بزن.',
         icon: '↗', phase: 12, status: 'available', available: true,
         orientation: 'any', accent: 'amber',
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,

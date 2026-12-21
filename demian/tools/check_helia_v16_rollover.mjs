@@ -145,7 +145,6 @@ try {
         assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
         const result = await runner(expected);
         if (next === candidate) {
-            await page.locator('[data-runner-ultimate]').tap();
             await page.waitForFunction(() => window.demianGameApplication.activeGame.run?.mode === 'ultimate'
                 && !window.demianGameApplication.activeGame.starting);
             await page.locator('.runner-ready [data-input-press="jump"]').tap();

@@ -433,7 +433,7 @@ try {
         }
         await press(page.locator('.runner-ready:not(.runner-lesson) [data-input-press="jump"]'));
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.status === 'running');
-        await page.evaluate(() => { const model = window.demianGameApplication.activeGame.model; model.spawnIn = 999; model.obstacles = []; });
+        await page.evaluate(() => { const model = window.demianGameApplication.activeGame.model; model.nextEncounter = Infinity; model.course = []; });
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y === 0);
         const runnerDraws = {};
         if (runnerTransitions) {
@@ -463,8 +463,8 @@ try {
         if (runnerTransitions) {
             const originalTime = await page.evaluate(() => {
                 const { model } = window.demianGameApplication.activeGame;
-                const prior = model.time;
-                model.time = 30;
+                const prior = model.tick;
+                model.tick = 30 * model.profile.tickRate;
                 return prior;
             });
             await watchAtlasDraws(page, 'dino-run', ['sprint']);
@@ -472,7 +472,7 @@ try {
             runnerDraws.sprint = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(runnerDraws.sprint);
             assert.ok(runnerDraws.sprint.frames.every(name => name.startsWith('side_sprint_e_')));
-            await page.evaluate(time => { window.demianGameApplication.activeGame.model.time = time; }, originalTime);
+            await page.evaluate(time => { window.demianGameApplication.activeGame.model.tick = time; }, originalTime);
         }
         let runnerAirDraw;
         if (checksRunnerAir) await watchAtlasDraws(page, 'dino-run', ['takeoff', 'jump', 'fall', 'land']);
@@ -508,10 +508,11 @@ try {
         const slideDraw = await page.evaluate(() => window.atlasDraws.stop());
         assertDrawnAtlas(slideDraw);
         await page.evaluate(low => {
-            window.demianGameApplication.activeGame.model.obstacles = [
-                { id: 1, type: 'bird', appearance: low ? 'serving-tray' : 'pendant',
-                    x: 116, previousX: 116, y: low ? 42 : 46, w: 58, h: 22, scored: false },
-            ];
+            const { model } = window.demianGameApplication.activeGame;
+            model.course = [{ anchor: model.tick, pickups: [], hazards: [{
+                anchor: model.tick, response: 'duck', appearance: low ? 'serving-tray' : 'pendant',
+                x: model.distance + 30, y: low ? 42 : 46, w: 58, h: 22,
+            }] }];
         }, checksLowSlide || arsalCandidate);
         await page.waitForFunction(() => {
             const { model } = window.demianGameApplication.activeGame;

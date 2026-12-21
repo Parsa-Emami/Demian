@@ -94,7 +94,7 @@ test('the follow camera preserves character screen size across backbuffer densit
         assert.ok(renderer.camera instanceof CameraController);
         renderer.setMode('FOLLOW', manifest.spawn, { immediate: true });
         assert.equal(renderer.camera.pixelsPerUnit, renderer.followZoom());
-        assert.ok(Math.abs(renderer.camera.pixelsPerUnit * 3.75 / density - 90) < .01);
+        assert.ok(Math.abs(renderer.camera.pixelsPerUnit * 3.75 / density - 127.5) < .01);
         renderer.dispose();
     }
 });

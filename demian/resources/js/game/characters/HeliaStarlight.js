@@ -97,10 +97,34 @@ export function bindFaceArt(atlas, index, image) {
         if (!index.anchors[id] || ![dx, dy, roll].every(Number.isFinite) || Math.abs(side) !== 1) {
             throw Error('Invalid Helia head anchor');
         }
+        frame.contourName = name;
         frame.face = { image, source: index.anchors[id], scale: scale / index.scale,
             x: dx * scale / 100, y: frame.h + dy * scale / 100, roll: roll / 1000, side };
     }
     return atlas;
+}
+
+export const HELIA_CONTOURS = HELIA_ART_ROOT + 'world/contours.json';
+let detail;
+
+export function bindContours(atlas, data, heads, anchors) {
+    if (data.version !== 1 || !Array.isArray(data.joints) || data.joints.length > 6000
+        || !data.joints.every(row => row.length === 41 && ['s', 'se', 'e', 'ne', 'n'].includes(row[0])
+            && row.slice(1).every(Number.isSafeInteger))
+        || !Object.keys(atlas.frames).every(name => data.joints[data.world[name]])) {
+        throw Error('Invalid Helia joint set');
+    }
+    atlas.contours = { data, heads, anchors };
+}
+
+function requestContours(atlas, heads, anchors) {
+    detail ??= starlightAsset(HELIA_CONTOURS).catch(() => {
+        detail = null;
+        return null;
+    });
+    detail.then(data => {
+        if (data) bindContours(atlas, data, heads, anchors);
+    }).catch(() => { detail = null; });
 }
 
 export async function loadWorldArt(atlas, signal, entry = false) {
@@ -108,5 +132,6 @@ export async function loadWorldArt(atlas, signal, entry = false) {
     const [index, image, faces, heads] = await Promise.all(files.map(path => starlightAsset(path, signal)));
     const world = bindFaceArt(bindWorldArt(atlas, index, image), faces, heads);
     if (entry) world.meta.image = 'entry.webp';
+    else if (!globalThis.navigator?.connection?.saveData) requestContours(world, heads, faces.anchors);
     return { atlas: world, image, spriteUrl: files[1], indexUrl: files[0] };
 }

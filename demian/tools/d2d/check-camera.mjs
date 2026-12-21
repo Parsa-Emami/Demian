@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { defaultFollowScale } from '../../resources/js/game/core/CameraController.js';
 import { chromium } from 'playwright';
 
 const { values: { url, out, reference } } = parseArgs({ options: {
@@ -121,7 +122,8 @@ async function check(page, { name, mobile, reduced, resize }) {
     }
 
     const start = await sample('start', 320);
-    assert(Math.abs(start.zoom * 3.75 - 90) < .1, name + ' default body scale');
+    const expected = s => reference ? 24 : defaultFollowScale(s.width, s.height);
+    assert(Math.abs(start.zoom - expected(start)) < .03, name + ' default body scale');
     const release = await beginWalk(page, cdp);
     const motion = [start];
     for (let i = 1; i <= 12; i++) motion.push(await sample(i === 12 ? 'moving' : null, 80));
@@ -129,7 +131,7 @@ async function check(page, { name, mobile, reduced, resize }) {
     const end = motion.at(-1);
     assert(start.z - end.z > 1 && start.cameraZ - end.cameraZ > .5, name + ' northward follow');
     const steps = motion.slice(1).map((s, i) => (motion[i].cameraZ - s.cameraZ) * start.zoom);
-    assert(Math.min(...steps) >= -1 && Math.max(...steps) < 22, name + ' follow discontinuity');
+    assert(Math.min(...steps) >= -1 && Math.max(...steps) / start.zoom < 22 / 24, name + ' follow discontinuity');
     const stop = await sample('stop', 1120);
     const idle = await sample(null, 320);
     const drift = Math.hypot(stop.cameraX - idle.cameraX, stop.cameraZ - idle.cameraZ) * stop.zoom;
@@ -167,7 +169,7 @@ async function check(page, { name, mobile, reduced, resize }) {
     assert(Math.abs(reset.cameraZ - relocated.cameraZ) > 80, 'Camera trailed a teleport');
     await page.setViewportSize(resize);
     const resized = await sample('resize', 608);
-    assert(Math.abs(resized.footX / resized.width - .5) < .4 && Math.abs(resized.zoom * 3.75 - 90) < .1);
+    assert(Math.abs(resized.footX / resized.width - .5) < .4 && Math.abs(resized.zoom - expected(resized)) < .03);
     assert.deepEqual(errors, []);
     return { name, input: mobile ? 'stick and pinch' : 'keyboard and wheel', reduced, frames,
         playerTravel: start.z - end.z, cameraTravel: start.cameraZ - end.cameraZ, maxStepCss: Math.max(...steps),

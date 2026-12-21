@@ -1,13 +1,13 @@
 import { seededRandom } from './DinoRunModel.js';
-import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimateDistance, ultimateSpeed } from './RunnerUltimateRules.js';
+import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimateDistance, ultimateSpeed, ultimatePressure } from './RunnerUltimateRules.js';
 import { advanceRunnerBody, newRunnerBody, sweptOverlap, ultimateBodyBounds } from './RunnerUltimatePhysics.js';
-import { hazardBounds, hazardPose, nextEncounterTick, nextRunnerEncounter, platformHeight, runnerSurfaces } from './RunnerUltimateCourse.js';
+import { hazardBounds, hazardPose, lessonEncounter, nextEncounterTick, nextRunnerEncounter, platformHeight, runnerSurfaces } from './RunnerUltimateCourse.js';
 import RunnerUltimateScore from './RunnerUltimateScore.js';
 
 const mix = (a, b, alpha) => a + (b - a) * alpha;
 
 export default class RunnerUltimateModel {
-    constructor(seed) {
+    constructor(seed, lesson = null) {
         this.seed = seed >>> 0;
         this.random = seededRandom(this.seed);
         this.profile = rules;
@@ -23,10 +23,17 @@ export default class RunnerUltimateModel {
         this.course = [];
         this.nextEncounter = rules.leadTicks;
         this.previousKind = null;
+        this.sequence = 0;
+        if (lesson) {
+            this.status = 'running';
+            this.nextEncounter = Infinity;
+            this.course.push(lessonEncounter(lesson));
+        }
         this.previousY = 0;
         this.landingTime = 0;
     }
 
+    get difficulty() { return ultimatePressure(this.tick); }
     get time() { return this.tick * RUNNER_TICK; }
     get speed() { return ultimateSpeed(this.tick); }
     get distance() { return ultimateDistance(this.tick); }
@@ -44,7 +51,7 @@ export default class RunnerUltimateModel {
             const encounter = nextRunnerEncounter(this.nextEncounter, this.random, this.previousKind);
             this.course.push(encounter);
             this.previousKind = encounter.kind;
-            this.nextEncounter = nextEncounterTick(this.nextEncounter, this.random);
+            this.nextEncounter = nextEncounterTick(this.nextEncounter, this.random, encounter.kind, ++this.sequence);
         }
     }
 
@@ -78,7 +85,8 @@ export default class RunnerUltimateModel {
                 const hitbox = hazardBounds(hazard, this.tick);
                 if (sweptOverlap(player, next, previous, hitbox)) {
                     this.hitObstacle = { appearance: hazard.appearance, response: hazard.response };
-                    this.end('collision');
+                    this.hitBy = hazard.attacker ?? null;
+                    this.end(this.hitBy ? 'attack' : 'collision');
                     return;
                 }
                 if (next.x < hitbox.x + hitbox.w && next.x + next.w > hitbox.x) {
