@@ -170,7 +170,7 @@ export default class OpenWorldPixelRenderer {
         }
         const body = { layer: 20, kind, id, y: pose.z, bounds, draw: ctx => {
             drawSpriteCharacter(ctx, this.camera, entity, options);
-            if (player) this.reveal.capture(ctx, sprite, body, this.queue.items);
+            if (player) this.reveal.capture(ctx, entity, sprite, body, this.queue.items);
         } };
         this.queue.add(body);
         if (label && metrics) {

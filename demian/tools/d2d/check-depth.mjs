@@ -58,7 +58,7 @@ function measure({ id, depth, x, z, baked, save }) {
     const renderer = game.pixelRenderer;
     const { queue, camera } = renderer;
     const actor = game.characterManager.activeEntity;
-    const manager = { activeEntity: actor, entities: new Map([['helia', actor]]) };
+    const manager = { activeEntity: actor, entities: new Map([[actor.character.slug, actor]]) };
     const context = app.rendererService.bufferContext;
     const scale = camera.pixelsPerUnit;
     const feet = camera.worldToScreen({ x, z });
@@ -69,11 +69,24 @@ function measure({ id, depth, x, z, baked, save }) {
     const add = queue.add;
     const order = [];
     const snapshot = () => context.getImageData(left, top, width, height);
-    let before, after, opacity;
+    let before, after, opacity, silhouette;
     function render(player, piece) {
         queue.add = function(item) {
             const target = Math.abs(item.y - depth) < .01 && (item.id === id || (id.endsWith('-') && item.id?.startsWith(id)));
             if ((target && !piece) || (item.kind === 'player' && !player)) return false;
+            if (player && !piece && item.kind === 'player') {
+                return add.call(this, { ...item, draw: ctx => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = ctx.canvas.width;
+                    canvas.height = ctx.canvas.height;
+                    const transparent = canvas.getContext('2d');
+                    transparent.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
+                    transparent.imageSmoothingQuality = ctx.imageSmoothingQuality;
+                    item.draw(transparent);
+                    silhouette = transparent.getImageData(left, top, width, height);
+                    item.draw(ctx);
+                } });
+            }
             if (!player || !piece || (!target && !['player', 'reveal'].includes(item.kind))) return add.call(this, item);
             return add.call(this, { ...item, draw: ctx => {
                 order.push(target ? 'prop' : item.kind);
@@ -117,12 +130,12 @@ function measure({ id, depth, x, z, baked, save }) {
         const dy = (feet.y - (Math.floor(i / 4 / width) + top)) / scale;
         if (delta(before, after, i) > 5) {
             reveal++;
-            if (dx > 1.2 || dy < .4 || dy > 4.3) leak++;
+            if (silhouette.data[i + 3] === 0) leak++;
         }
         const onProp = baked ? x + offset >= baked.left && x + offset < baked.right && z - dy >= baked.top && z - dy < depth
             : delta(furniture, empty, i) >= 18;
         if (!onProp) continue;
-        if (dx > 1.2 && delta(hero, empty, i) < 3) {
+        if (silhouette.data[i + 3] === 0 && delta(hero, empty, i) < 3) {
             distant++;
             if (delta(scene, furniture, i) > 8) spill++;
         }
@@ -142,7 +155,7 @@ function measure({ id, depth, x, z, baked, save }) {
     return { order, opacity, overlap, covered, retained, distant, spill, reveal, leak, png };
 }
 
-async function pair(page, name, probe) {
+async function pair(page, name, probe, save = true) {
     const results = [];
     for (const side of ['behind', 'front', 'return']) {
         const z = side === 'front' ? probe.front : probe.behind;
@@ -156,7 +169,7 @@ async function pair(page, name, probe) {
             const { stream } = window.demianGameApplication.activeGame.pixelRenderer.cafe;
             return !stream.active.size && !stream.queue.length;
         });
-        const { png, ...stats } = await page.evaluate(measure, { ...probe, z, save: side !== 'return' });
+        const { png, ...stats } = await page.evaluate(measure, { ...probe, z, save: save && side !== 'return' });
         const label = [name, probe.name, side].join('-');
         if (png) await writeFile(join(output, label + '.png'), Buffer.from(png.split(',')[1], 'base64'));
         const front = side === 'front' && !probe.overhead;
@@ -164,7 +177,8 @@ async function pair(page, name, probe) {
         assert.deepEqual(stats.order, [...draws, 'reveal'], label);
         if (!probe.baked) assert.equal(stats.opacity, 1, label + ' whole prop faded');
         assert(stats.overlap > 40 && stats.distant > 40, label + ' insufficient real overlap');
-        assert.equal(stats.spill + stats.leak, 0, label + ' changed pixels outside actor');
+        assert.equal(stats.spill, 0, label + ' changed furniture outside actor');
+        assert.equal(stats.leak, 0, label + ' changed pixels outside actor');
         if (front) {
             assert.equal(stats.reveal, 0, label + ' unnecessary reveal in front');
             assert(stats.retained > stats.overlap * .85 && stats.covered < stats.overlap * .25, label + ' player hidden in front');
@@ -175,6 +189,28 @@ async function pair(page, name, probe) {
         results.push({ side, z, stats });
     }
     return { ...probe, results };
+}
+
+async function checkRoster(page) {
+    const records = await page.evaluate(() => window.demianGameApplication.activeGame.characterManager.characters
+        .map(({ id, slug }) => ({ id, slug })));
+    assert(records.length > 1);
+    const results = [];
+    for (const record of records) {
+        const variant = await page.evaluate(async ({ id, slug }) => {
+            const manager = window.demianGameApplication.activeGame.characterManager;
+            const preferred = manager.visualService.runtimeVariant({ player: true, slug });
+            const actor = await manager.select(id, { hydrateRoster: false, variant: preferred });
+            if (actor?.character.slug !== slug || !actor.texture.image.naturalWidth) throw new Error('Missing sprite ' + slug);
+            actor.animator.play('idle', { restart: true });
+            actor.presentationTime = 2;
+            actor.previousRenderPose = null;
+            return actor.runtimeSpriteVariant;
+        }, record);
+        const { results: samples } = await pair(page, record.slug, probes[0], false);
+        results.push({ slug: record.slug, variant, samples });
+    }
+    return results;
 }
 
 async function sweep(page) {
@@ -262,11 +298,12 @@ async function check(browser, name, width, height) {
         const pairs = [];
         for (const probe of legacy ? [espresso] : partial ? [probes[0], espresso] : probes) pairs.push(await pair(page, name, probe));
         const scenery = name === 'desktop' ? await sweep(page) : undefined;
+        const roster = name === 'desktop' ? await checkRoster(page) : undefined;
         assert.deepEqual(errors, []);
         assert.deepEqual(await page.evaluate(() => [...window.demianGameApplication.runtime.errorCounts]), []);
         assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.pixelRenderer.cafe.stream.failed.size), 0);
         console.log(name, pairs.map(p => p.name).join(' '));
-        return { name, width, height, ...actor, blocked: [...blocked].sort(), scenery, pairs };
+        return { name, width, height, ...actor, blocked: [...blocked].sort(), scenery, pairs, roster };
     } finally {
         await page.close();
     }

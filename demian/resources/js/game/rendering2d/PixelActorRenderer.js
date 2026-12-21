@@ -161,47 +161,12 @@ export function drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer = pl
     }
 }
 
-export function drawSpriteCharacter(ctx, camera, entity, {
-    label = '',
-    player = entity?.isPlayerControlled,
-    opacity = 1,
-    eliminated = false,
-    alpha = 1,
-    reducedMotion = false,
-    companion = false,
-    cafeLight,
-    sprite = sampleSprite(camera, entity, alpha),
-    ground = true,
-    rim,
-} = {}) {
-    const { image, sample, frame, metrics } = sprite;
-    if (!metrics) {
-        drawPixelActor(ctx, camera, { ...sprite.pose, forward: entity?.forward ?? entity?.lastMoveDirection }, {
-            player,
-            label,
-            color: entity?.character?.settings?.accent_color ?? P.cyan,
-            size: 1.15,
-            hidden: Number(opacity) < 0.72,
-            eliminated,
-        });
-        return false;
-    }
-
-    ctx.save();
+export function setSpriteSampling(ctx, entity) {
     ctx.imageSmoothingEnabled = Boolean(entity?.atlas?.render?.smoothSampling);
     ctx.imageSmoothingQuality = 'high';
-    ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));
-    if (eliminated) ctx.globalAlpha *= 0.48;
-    if (companion && entity.slug === 'helia' && !eliminated) {
-        const facing = entity.direction?.includes('w') ? -1 : 1;
-        const moving = ['walk', 'run', 'sprint', 'dash'].includes(entity.state);
-        drawHeliaRabbit(ctx, metrics.screen.x - metrics.bodyHeight * .42 * facing, metrics.screen.y,
-            metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
-    }
-    const litPlayer = player && cafeLight && !eliminated;
-    const mask = ground ? litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight) : rim;
-    if (ground) drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer);
+}
 
+export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics }, mask = null) {
     ctx.translate(metrics.anchorX, metrics.anchorY);
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;
@@ -229,6 +194,49 @@ export function drawSpriteCharacter(ctx, camera, entity, {
             ctx.globalAlpha = baseAlpha;
         }
     }
+}
+
+export function drawSpriteCharacter(ctx, camera, entity, {
+    label = '',
+    player = entity?.isPlayerControlled,
+    opacity = 1,
+    eliminated = false,
+    alpha = 1,
+    reducedMotion = false,
+    companion = false,
+    cafeLight,
+    sprite = sampleSprite(camera, entity, alpha),
+    ground = true,
+    rim,
+} = {}) {
+    const { image, frame, metrics } = sprite;
+    if (!metrics) {
+        drawPixelActor(ctx, camera, { ...sprite.pose, forward: entity?.forward ?? entity?.lastMoveDirection }, {
+            player,
+            label,
+            color: entity?.character?.settings?.accent_color ?? P.cyan,
+            size: 1.15,
+            hidden: Number(opacity) < 0.72,
+            eliminated,
+        });
+        return false;
+    }
+
+    ctx.save();
+    setSpriteSampling(ctx, entity);
+    ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));
+    if (eliminated) ctx.globalAlpha *= 0.48;
+    if (companion && entity.slug === 'helia' && !eliminated) {
+        const facing = entity.direction?.includes('w') ? -1 : 1;
+        const moving = ['walk', 'run', 'sprint', 'dash'].includes(entity.state);
+        drawHeliaRabbit(ctx, metrics.screen.x - metrics.bodyHeight * .42 * facing, metrics.screen.y,
+            metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
+    }
+    const litPlayer = player && cafeLight && !eliminated;
+    const mask = ground ? litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight) : rim;
+    if (ground) drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer);
+
+    drawSpriteFrames(ctx, entity, sprite, mask);
     ctx.restore();
 
     drawCharacterAbility(ctx, metrics, entity?.abilityController?.visualState?.(), reducedMotion);

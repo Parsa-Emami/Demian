@@ -1,4 +1,4 @@
-import { drawCharacterFrame } from '../../../characters/CharacterFrame.js';
+import { drawSpriteFrames, setSpriteSampling } from '../../../rendering2d/PixelActorRenderer.js';
 import { compareContacts, intersects, SpriteSurface } from './WorldDepth.js';
 
 export default class PlayerReveal {
@@ -11,10 +11,10 @@ export default class PlayerReveal {
         this.region = null;
     }
 
-    capture(ctx, sprite, player, items) {
-        const { metrics, image, frame } = sprite;
+    capture(ctx, entity, sprite, player, items) {
+        const { metrics } = sprite;
         if (!metrics || !ctx.canvas) return;
-        const { anchorX, anchorY, bodyHeight, pivotX, pivotY, frameWidth, frameHeight, rotation } = metrics;
+        const { anchorY, bodyHeight, frameHeight } = metrics;
         const height = Math.min(bodyHeight, frameHeight);
         const left = Math.max(0, player.bounds.left);
         const right = Math.min(ctx.canvas.width, player.bounds.right);
@@ -31,9 +31,9 @@ export default class PlayerReveal {
         if (!ink) return;
         ink.clearRect(0, 0, width, rows);
         ink.save();
-        ink.translate(anchorX - left, anchorY - top);
-        ink.rotate(rotation);
-        drawCharacterFrame(ink, image, frame, -pivotX * frameWidth, -pivotY * frameHeight, frameWidth, frameHeight);
+        setSpriteSampling(ink, entity);
+        ink.translate(-left, -top);
+        drawSpriteFrames(ink, entity, sprite);
         ink.restore();
 
         ink.save();
