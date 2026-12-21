@@ -1,5 +1,5 @@
 import hashes from './HeliaStarlightHashes.json' with { type: 'json' };
-import { fetchPracticeAtlas } from './runtime/PracticeAtlas.js';
+import { fetchPracticeAtlas, practiceAtlasPin } from './runtime/PracticeAtlas.js';
 import { HELIA_GOLDEN_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 
 export const HELIA_PRESENTATION = '16.19';
@@ -121,17 +121,25 @@ export function bindContours(atlas, data, heads, anchors, turnaround) {
     atlas.contours = { data, heads, anchors, turnaround };
 }
 
-function requestContours(atlas, heads, anchors) {
+export function useCompactWorldEntry() {
+    return globalThis.navigator?.connection?.saveData === true
+        && Boolean(practiceAtlasPin('helia-world', 'contours') && practiceAtlasPin('helia-world', 'entry'));
+}
+
+function requestContours(atlas, heads, anchors, compressedOnly) {
     detail ??= Promise.all([
-        starlightAsset(HELIA_CONTOURS),
+        compressedOnly
+            ? fetchPracticeAtlas(new URL(HELIA_CONTOURS, document.baseURI).href, 'helia-world', 'contours',
+                undefined, hashes['world/contours.json'])
+            : starlightAsset(HELIA_CONTOURS),
         starlightAsset(HELIA_TURNAROUND).catch(() => null),
     ]).catch(() => {
         detail = null;
         return null;
     });
     detail.then(result => {
-        if (result) bindContours(atlas, result[0], heads, anchors, result[1]);
-        if (!result?.[1]) detail = null;
+        if (result?.[0]) bindContours(atlas, result[0], heads, anchors, result[1]);
+        if (!result?.[0] || !result[1]) detail = null;
     }).catch(() => { detail = null; });
 }
 
@@ -144,6 +152,7 @@ export async function loadWorldArt(atlas, signal, entry = false, preload = null)
     const [index, image, faces, heads] = (entry && await preload) || await Promise.all(files.map(path => starlightAsset(path, signal)));
     const world = bindFaceArt(bindWorldArt(atlas, index, image), faces, heads);
     if (entry) world.meta.image = 'entry.webp';
-    if (!globalThis.navigator?.connection?.saveData) requestContours(world, heads, faces.anchors);
+    const saving = globalThis.navigator?.connection?.saveData && globalThis.navigator?.onLine !== false;
+    if (!saving || entry) requestContours(world, heads, faces.anchors, saving);
     return { atlas: world, image, spriteUrl: files[1], indexUrl: files[0] };
 }

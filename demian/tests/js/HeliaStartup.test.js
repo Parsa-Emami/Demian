@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { fetchPracticeAtlas } from '../../resources/js/game/characters/runtime/PracticeAtlas.js';
 import { limitedStartupBandwidth } from '../../resources/js/game/characters/runtime/MobileNetworkPolicy.js';
-import { HELIA_ART_ROOT } from '../../resources/js/game/characters/HeliaStarlight.js';
+import { HELIA_ART_ROOT, useCompactWorldEntry } from '../../resources/js/game/characters/HeliaStarlight.js';
 import CharacterVisualService from '../../resources/js/game/characters/runtime/CharacterVisualService.js';
 
 const script = { name: 'https://example.test/Demian/build/assets/app-abc123.js', transferSize: 524000,
@@ -55,6 +55,41 @@ test('every startup pose shares its geometry, pivot and timing with the offline 
     entry.image.sha256 = lite.image.sha256;
     assert.deepEqual(entry, lite);
     assert.ok(read('entry.webp').length < read('lite.webp').length * .6);
+});
+
+test('compressed entry, pose table and reference fit the existing Save-Data body budget', () => {
+    const read = name => readFileSync(new URL('../../public/' + HELIA_ART_ROOT + 'world/' + name, import.meta.url));
+    const packed = name => gzipSync(read(name + '.json'), { level: 9 }).length;
+    const lite = read('lite.webp').length + packed('lite');
+    const entry = read('entry.webp').length + packed('entry') + packed('contours') + read('turnaround.webp').length;
+    assert.ok(entry <= lite, `${entry} exceeds ${lite}`);
+});
+
+test('Save-Data entry needs both compressed assets online and respects offline pack selection', t => {
+    const pins = new Map();
+    const previous = globalThis.document;
+    const connection = { saveData: true };
+    const online = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    const network = Object.getOwnPropertyDescriptor(navigator, 'connection');
+    t.after(() => {
+        if (previous) globalThis.document = previous; else delete globalThis.document;
+        if (online) Object.defineProperty(navigator, 'onLine', online); else delete navigator.onLine;
+        if (network) Object.defineProperty(navigator, 'connection', network); else delete navigator.connection;
+    });
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: connection });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    globalThis.document = { querySelector: key => pins.get(key) };
+    const pin = { content: 'sha256-' + 'A'.repeat(43) + '=' };
+    assert.equal(useCompactWorldEntry(), false);
+    pins.set('meta[name="demian-gzip-helia-world-contours"]', pin);
+    assert.equal(useCompactWorldEntry(), false);
+    pins.set('meta[name="demian-gzip-helia-world-entry"]', pin);
+    assert.equal(useCompactWorldEntry(), true);
+    connection.saveData = false;
+    assert.equal(useCompactWorldEntry(), false);
+    connection.saveData = true;
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    assert.equal(useCompactWorldEntry(), false);
 });
 
 test('compressed startup data still requires the source integrity pin after decoding', async t => {

@@ -175,7 +175,7 @@ export function paintContour(ctx, row, face, factor, combat, world) {
     }
     if (world) {
         const adjusted = projectWorldPose(pose, world.name, world.lateral);
-        paintTurnaround(ctx, adjusted, world.art, { path, stroke, ramp, box, local, shoe, glove });
+        paintTurnaround(ctx, adjusted, world.art, { path, stroke, ramp, box, local, shoe, glove, head });
         ctx.restore();
         return;
     }

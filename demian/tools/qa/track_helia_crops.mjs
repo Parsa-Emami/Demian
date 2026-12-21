@@ -40,7 +40,7 @@ export function trackHeliaCrops() {
             const sample = pending;
             pending = null;
             const factor = sample && data.width / sample.result.width;
-            if ((factor === 2 || factor === 3) && data.height === sample.result.height * factor) {
+            if (Number.isInteger(factor) && factor >= 2 && factor <= 8 && data.height === sample.result.height * factor) {
                 let changed = 0;
                 for (let i = 3; i < data.data.length; i += 4) {
                     const x = (i >> 2) % data.width;

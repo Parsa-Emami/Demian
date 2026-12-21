@@ -71,7 +71,7 @@ function reference(ctx, pose, art, staticPose) {
 export function paintTurnaround(ctx, pose, art, brushes) {
     const { hip, view, arms, legs, frontal, rear, angle } = pose;
     const { path, stroke, ramp, box, local, shoe, glove } = brushes;
-    if (pose.standing) return reference(ctx, pose, art, true);
+    if (pose.standing && art) return reference(ctx, pose, art, true);
     const profile = view === 'e';
 
     function cloth(a, joint, b, near, sleeve) {
@@ -191,5 +191,6 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     legs.sort((a, b) => a[0] - b[0]).forEach(leg);
     body();
     arms.filter(a => !behind(a)).forEach(arm);
-    reference(ctx, pose, art, false);
+    if (art) reference(ctx, pose, art, false);
+    else brushes.head();
 }

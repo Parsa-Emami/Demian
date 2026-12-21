@@ -10,7 +10,9 @@ const read = file => JSON.parse(readFileSync(new URL(file + '.json', dir)));
 const profiles = ['detail', 'compact', 'mobile', 'runtime', 'lite'].map(read);
 const { anchors, frames } = read('faces');
 const data = read('contours');
-const art = await loadImage(readFileSync(new URL('turnaround.webp', dir)));
+const fallback = process.argv.includes('--without-turnaround');
+const art = fallback ? null : await loadImage(readFileSync(new URL('turnaround.webp', dir)));
+const image = fallback ? await loadImage(readFileSync(new URL('faces.webp', dir))) : null;
 const size = 224;
 const ctx = createCanvas(size, size).getContext('2d', { willReadFrequently: true });
 const queue = new Uint32Array(size * size);
@@ -46,7 +48,7 @@ const report = { frames: 0, crops: 0, maxOverhang: 0, raster: 'Skia Canvas 2D at
 for (const [name, id] of Object.entries(data.world)) {
     const [head, dx, dy, roll, side] = frames[name];
     const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
-    const face = { x: 112, y: 90, side, roll: roll / 1000, scale: 1 / 2.25, source: anchors[head] };
+    const face = { x: 112, y: 90, side, roll: roll / 1000, scale: 1 / 2.25, source: anchors[head], image };
     ctx.clearRect(0, 0, size, size);
     paintContour(ctx, data.joints[id], face, 1, false, { name, art, lateral });
     const { left, right, top, bottom, pieces } = silhouette();
