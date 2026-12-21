@@ -18,9 +18,10 @@ export default class CharacterFeedback {
         const delta = Math.max(0, Math.min(.05, dt));
         for (const item of this.items) { item.age += delta; item.x += item.vx * delta; item.z += item.vz * delta; item.h = Math.max(0, item.h + item.vh * delta); item.vh -= delta * 2; }
         this.items = this.items.filter(item => item.age < item.life);
-        const phase = Math.floor((entity?.animator?.locomotionPhase ?? 0) * 2);
-        if (phase !== this.footPhase && entity?.isPlayerControlled && entity.grounded && ['run', 'sprint'].includes(entity.state)) {
-            const p = entity.group.position;
+        const motion = entity?.animator?.worldLocomotion;
+        const phase = motion ? motion.contact : Math.floor((entity?.animator?.locomotionPhase ?? 0) * 2);
+        if (phase !== null && phase !== this.footPhase && entity?.isPlayerControlled && entity.grounded && ['run', 'sprint'].includes(entity.state)) {
+            const p = motion?.contact ?? entity.group.position;
             this.add({ x: p.x, z: p.z, h: .02, vx: 0, vz: 0, vh: .2, life: .24, age: 0, kind: 'dust', color: '#dfd2bd', size: .08 });
         }
         this.footPhase = phase;
