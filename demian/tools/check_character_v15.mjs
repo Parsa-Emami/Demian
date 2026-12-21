@@ -785,9 +785,14 @@ try {
 
         let worldAirDraw;
         if (checksAirAndSlideExtension) await watchAtlasDraws(page, 'open-world', ['takeoff', 'jump', 'fall', 'land']);
+        await page.waitForFunction(() => {
+            const actor = window.demianGameApplication.characterManager.activeEntity;
+            return actor.grounded && actor.stateLock <= 0 && actor.state === 'idle';
+        });
+        const airborne = page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
         if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
         else await page.keyboard.down('Space');
-        await page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
+        await airborne;
         if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
         if (checksAirAndSlideExtension) {
