@@ -39,6 +39,47 @@ test('new Three.js imports fail even through re-exports, dynamic imports and leg
     ]) assert.throws(() => checkD2DBoundaries([[file, source]]), /unexpected Three.js/, source);
 });
 
+test('character models and adapters cannot reach Three.js through retained scene modules', () => {
+    const camera = ['game/core/CameraController.js', 'import "three"'];
+    checkD2DBoundaries([camera]);
+    for (const owner of [
+        'characters/SpriteCharacter.js', 'characters/SpriteAnimator.js', 'characters/FrameAnimator.js',
+        'characters/CharacterSpeechBubble.js', 'characters/runtime/CharacterAssetLoader.js',
+        'characters/motion/MasterMotionController.js', 'managers/CharacterManager.js', 'npc/NpcBrain.js',
+    ]) {
+        const file = 'game/' + owner;
+        const helper = '../'.repeat(owner.split('/').length - 1) + 'helper.js';
+        assert.throws(() => checkD2DBoundaries([[file, 'import "three"']]), /unexpected Three.js/, owner);
+        assert.throws(() => checkD2DBoundaries([[file, lazyImport(helper)],
+            ['game/helper.js', reExport('./core/CameraController.js')], camera,
+        ]), /helper.*CameraController.*(THREE|three)/, owner);
+        assert.throws(() => checkD2DBoundaries([[file, 'new globalThis.THREE.Vector3()']]), /host dependency.*THREE/, owner);
+    }
+});
+
+test('a browser adapter reachable by the manager stays outside actor updates', () => {
+    const adapter = [
+        ['game/managers/CharacterManager.js', lazyImport('../characters/CharacterSpeechBubble.js')],
+        ['game/characters/CharacterSpeechBubble.js', 'document.createElement("canvas")'],
+    ];
+    checkD2DBoundaries(adapter);
+    for (const entry of ['characters/SpriteCharacter.js', 'characters/SpriteAnimator.js', 'npc/NpcBrain.js']) {
+        assert.throws(() => checkD2DBoundaries([...adapter,
+            ['game/' + entry, reExport('../characters/CharacterSpeechBubble.js')],
+        ]), /CharacterSpeechBubble.*host dependency.*document/, entry);
+    }
+});
+
+test('roster preview permissions are limited to existing metadata APIs and actor dependencies', () => {
+    const actor = ['game/characters/FrameAnimator.js', reExport('./CharacterVisualContract.js')];
+    const metadata = ['game/characters/CharacterVisualContract.js', 'globalThis.document?.baseURI'];
+    checkD2DBoundaries([actor, metadata]);
+    assert.throws(() => checkD2DBoundaries([actor, [metadata[0], 'globalThis.localStorage']]), /localStorage/);
+    assert.throws(() => checkD2DBoundaries([actor, metadata,
+        ['game/characters/CharacterLocomotionModel.js', actor[1]],
+    ]), /CharacterLocomotionModel.*host dependency/);
+});
+
 test('replay checks follow helpers and cycles without treating strings or local parameters as globals', () => {
     const chain = [
         ['game/RunnerReplay.js', reExport('./helper.js')],

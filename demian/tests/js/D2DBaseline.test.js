@@ -2,9 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import reference from '../../docs/d2d-01/baseline.json' with { type: 'json' };
 
 const folder = new URL('../../docs/d2d-01/recordings/', import.meta.url);
+
+test('D2D-03 pins the migrated character while the historical comparison still rejects it', () => {
+    const script = fileURLToPath(new URL('../../tools/d2d/baseline.mjs', import.meta.url));
+    const character = 'demian/resources/js/game/characters/SpriteCharacter.js';
+    const compare = (action, status) => {
+        const run = spawnSync(process.execPath, [script, action], { encoding: 'utf8' });
+        assert.equal(run.status, status, run.stderr || run.stdout);
+        const report = JSON.parse(run.stdout);
+        assert.equal(report.commit, reference.commit);
+        assert.equal(report.checked, 63);
+        assert.deepEqual(report.changed.art, []);
+        return report;
+    };
+    const original = compare('--compare', 1);
+    assert.deepEqual(original.changed.gameplay, [character]);
+    const current = compare('--compare-d2d-03', 0);
+    assert.equal(current.phase, 'D2D-03');
+    assert.deepEqual(Object.keys(current.reviewed), [character]);
+    const source = readFileSync(new URL('../../../' + character, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    assert.equal(current.reviewed[character], createHash('sha256').update(source).digest('hex'));
+    assert.deepEqual(current.changed, { ...original.changed, gameplay: [] });
+});
 
 test('D2D-01 baseline identifies the original simulation and exported Helia and Mojtaba art', () => {
     assert.equal(reference.commit, '084be19e6ff317f4536d5d0d9637c4a357a4c35e');

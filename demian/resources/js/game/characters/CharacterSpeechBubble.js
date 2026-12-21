@@ -1,8 +1,7 @@
-import * as THREE from 'three';
+import CharacterImage from './runtime/CharacterImage.js';
 
 export default class CharacterSpeechBubble {
-    constructor(owner, config = {}) {
-        this.owner = owner;
+    constructor(config = {}) {
         this.messages = Array.isArray(config.messages)
             ? config.messages.filter((message) => String(message).trim())
             : [];
@@ -10,18 +9,8 @@ export default class CharacterSpeechBubble {
         this.remaining = 0;
         this.lastIndex = -1;
         this.texture = null;
-
-        
-        this.material = new THREE.SpriteMaterial({
-            transparent: true,
-            depthWrite: false,
-            toneMapped: false,
-            opacity: 0,
-        });
-        this.sprite = new THREE.Sprite(this.material);
-        this.sprite.visible = false;
-        this.sprite.renderOrder = 60;
-        this.owner.group.add(this.sprite);
+        this.sprite = { visible: false };
+        this.material = { opacity: 0 };
     }
 
     showRandom() {
@@ -100,12 +89,7 @@ export default class CharacterSpeechBubble {
             context.fillText(line, canvas.width / 2, centerY + index * lineHeight);
         });
 
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.magFilter = THREE.LinearFilter;
-        texture.minFilter = THREE.LinearFilter;
-        texture.generateMipmaps = false;
-        texture.needsUpdate = true;
+        const texture = new CharacterImage(canvas);
         return texture;
     }
 
@@ -152,8 +136,6 @@ export default class CharacterSpeechBubble {
     replaceTexture(texture) {
         this.texture?.dispose();
         this.texture = texture;
-        this.material.map = texture;
-        this.material.needsUpdate = true;
     }
 
     update(deltaTime) {
@@ -166,15 +148,7 @@ export default class CharacterSpeechBubble {
         const enter = Math.min(elapsed / 0.18, 1);
         const exit = Math.min(this.remaining / 0.35, 1);
         const opacity = Math.min(enter, exit);
-        const pulse = 1 + Math.sin(elapsed * 4.8) * 0.015;
-
         this.material.opacity = opacity;
-        this.sprite.scale.set(6.5 * pulse, 2.03 * pulse, 1);
-        this.sprite.position.set(
-            0,
-            this.owner.bodyRoot.position.y + this.owner.baseHeight + 1.12 + Math.sin(elapsed * 3.2) * 0.05,
-            0.08
-        );
 
         if (this.remaining <= 0) {
             this.sprite.visible = false;
@@ -183,8 +157,9 @@ export default class CharacterSpeechBubble {
     }
 
     dispose() {
-        this.owner.group.remove(this.sprite);
         this.texture?.dispose();
-        this.material.dispose();
+        this.texture = null;
+        this.sprite.visible = false;
+        this.remaining = 0;
     }
 }

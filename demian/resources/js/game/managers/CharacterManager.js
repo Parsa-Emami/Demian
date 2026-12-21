@@ -1,8 +1,10 @@
-import * as THREE from 'three';
-import SpriteCharacter from '../characters/SpriteCharacter';
-import NpcBrain from '../npc/NpcBrain';
+import { GroundVector } from '../runtime/d2d/GroundVector.js';
+import CharacterSpeechBubble from '../characters/CharacterSpeechBubble.js';
+import CharacterFeedback from '../rendering2d/CharacterFeedback.js';
+import SpriteCharacter from '../characters/SpriteCharacter.js';
+import NpcBrain from '../npc/NpcBrain.js';
 import CharacterAssetLoader from '../characters/runtime/CharacterAssetLoader.js';
-import { WORLD_CONFIG } from '../world/WorldConfig';
+import { WORLD_CONFIG } from '../world/WorldConfig.js';
 import { CHARACTER_MOVEMENT_SETTINGS } from '../characters/CharacterLocomotionModel.js';
 import {
     characterRuntimeVariants,
@@ -60,7 +62,6 @@ export default class CharacterManager {
     }
 
     constructor({
-        scene,
         repository,
         eventBus,
         performanceProfile = null,
@@ -71,7 +72,6 @@ export default class CharacterManager {
         spawnPoints = WORLD_CONFIG.spawnPoints,
         aiBudget = null,
     }) {
-        this.scene = scene;
         this.repository = repository;
         this.eventBus = eventBus;
         this.performanceProfile = performanceProfile;
@@ -367,7 +367,8 @@ export default class CharacterManager {
 
         const { texture, atlas } = assets;
         const entity = new SpriteCharacter({
-            scene: this.scene,
+            speech: new CharacterSpeechBubble(atlas.speech),
+            feedback: new CharacterFeedback(),
             character: record,
             texture,
             atlas,
@@ -377,8 +378,7 @@ export default class CharacterManager {
         entity.setWorldBounds(this.worldBounds);
 
         const spawn = this.spawnPoints[spawnIndex % this.spawnPoints.length];
-        entity.group.position.set(spawn.x, 0, spawn.z);
-        this.scene.add(entity.group);
+        entity.position.set(spawn.x, spawn.z);
 
         this.entities.set(key, entity);
         this.brains.set(key, new NpcBrain(entity, spawnIndex, {
@@ -397,7 +397,7 @@ export default class CharacterManager {
         const localId = `character-${key}`;
         this.collisionScope.addDynamicCircle(
             localId,
-            entity.group.position,
+            entity.position,
             this.characterRadius,
             { userData: { kind: 'character', characterId: key, entity } }
         );
@@ -420,7 +420,7 @@ export default class CharacterManager {
     syncCollision(key, entity) {
         const localId = this.colliderKeys.get(key);
         if (localId && this.collisionScope) {
-            this.collisionScope.sync(localId, entity.group.position);
+            this.collisionScope.sync(localId, entity.position);
         }
     }
 
@@ -445,15 +445,15 @@ export default class CharacterManager {
         const nextEntity = await this.ensureEntity(record, this.entities.size, { variant });
         if (this.disposed || generation !== this.selectionGeneration) return null;
         const previousEntity = this.activeEntity;
-        const previousPosition = previousEntity?.group.position.clone();
-        const nextNpcPosition = nextEntity.group.position.clone();
+        const previousPosition = previousEntity?.position.clone();
+        const nextNpcPosition = nextEntity.position.clone();
 
         if (previousEntity && previousEntity !== nextEntity) {
             previousEntity.setPlayerControlled(false);
             this.bindMovementResolver(String(previousEntity.character.id), previousEntity);
             if (preservePosition && previousPosition) {
-                previousEntity.group.position.copy(nextNpcPosition);
-                nextEntity.group.position.copy(previousPosition);
+                previousEntity.position.copy(nextNpcPosition);
+                nextEntity.position.copy(previousPosition);
                 this.syncCollision(String(previousEntity.character.id), previousEntity);
                 this.syncCollision(String(nextEntity.character.id), nextEntity);
             }
@@ -474,7 +474,7 @@ export default class CharacterManager {
 
         this.eventBus.emit('character:selected', {
             record,
-            position: nextEntity.group.position.clone(),
+            position: nextEntity.position.clone(),
             height: nextEntity.visualHeight(),
         });
         this.eventBus.emit('characters:changed', this.characters);
@@ -491,7 +491,6 @@ export default class CharacterManager {
                 return;
             }
 
-            this.scene.remove(entity.group);
             entity.dispose();
             this.entities.delete(key);
             this.brains.delete(key);
@@ -598,7 +597,7 @@ export default class CharacterManager {
                 return;
             }
 
-            const distance = entity.group.position.distanceTo(this.activeEntity.group.position);
+            const distance = entity.position.distanceTo(this.activeEntity.position);
             const budget = this.aiBudget?.take(key, deltaTime, distance, { visible: entity.group.visible }) ?? {
                 update: true,
                 deltaTime,
@@ -634,7 +633,7 @@ export default class CharacterManager {
     }
 
     position() {
-        return this.activeEntity?.group.position ?? new THREE.Vector3();
+        return this.activeEntity?.position ?? new GroundVector();
     }
 
 
@@ -642,14 +641,14 @@ export default class CharacterManager {
         if (!this.activeEntity) return false;
         const x = Math.max(this.worldBounds.minX, Math.min(this.worldBounds.maxX, Number(position?.x) || 0));
         const z = Math.max(this.worldBounds.minZ, Math.min(this.worldBounds.maxZ, Number(position?.z) || 0));
-        this.activeEntity.group.position.set(x, Number(position?.y) || 0, z);
+        this.activeEntity.position.set(x, z);
         if (sync) this.syncCollision(String(this.activeRecord?.id), this.activeEntity);
         return true;
     }
 
     focusPoint() {
         if (!this.activeEntity) {
-            return new THREE.Vector3(0, 1.75, 0);
+            return { x: 0, y: 1.75, z: 0 };
         }
 
         return this.activeEntity.focusPoint();
@@ -682,7 +681,6 @@ export default class CharacterManager {
             return;
         }
 
-        this.scene.remove(entity.group);
         entity.dispose();
         this.entities.delete(key);
         this.brains.delete(key);

@@ -1,16 +1,13 @@
-import * as THREE from 'three';
+import { GroundVector, clamp, lerp } from '../runtime/d2d/GroundVector.js';
 import { approachRate, carriedJumpSpeed, steeringRate, travelHeading, usesHeliaWorldMotion, usesWeightedTravel } from './motion/HeliaWorldMotion.js';
 import CharacterActionBuffer, { IMPULSE_ACTIONS } from './CharacterActionBuffer.js';
-import CharacterFeedback from '../rendering2d/CharacterFeedback.js';
-import SpriteAnimator from './SpriteAnimator';
-import CharacterEffects from './CharacterEffects';
-import CharacterSpeechBubble from './CharacterSpeechBubble';
+import SpriteAnimator from './SpriteAnimator.js';
 import CharacterAbilityController from './abilities/CharacterAbilityController.js';
 import {
     directionFromVector,
     directionProfile,
-} from './DirectionResolver';
-import { WORLD_CONFIG } from '../world/WorldConfig';
+} from './DirectionResolver.js';
+import { WORLD_CONFIG } from '../world/WorldConfig.js';
 import { characterFrameWorldSize } from './CharacterVisualContract.js';
 import { captureCharacterStep } from './CharacterRenderState.js';
 import { CHARACTER_JUMP_TUNING, characterGravity, groundLocomotionState, isInterruptibleRecovery } from './CharacterLocomotionModel.js';
@@ -64,42 +61,36 @@ const ACTIONS = Object.freeze([
 
 const IDLE_VARIANTS = Object.freeze(['blink', 'breathe', 'ready']);
 function damp(current, target, smoothing, deltaTime) {
-    return THREE.MathUtils.damp(current, target, smoothing, deltaTime);
+    return lerp(current, target, 1 - Math.exp(-smoothing * deltaTime));
 }
 
-function cameraRelativeDirection(inputX, inputZ, basis) {
-    const right = basis?.right?.clone?.() ?? new THREE.Vector3(1, 0, 0);
-    const forward = basis?.forward?.clone?.() ?? new THREE.Vector3(0, 0, -1);
-
-    right.y = 0;
-    forward.y = 0;
-    right.normalize();
-    forward.normalize();
-
+function cameraRelativeDirection(inputX, inputZ, basis, right, forward) {
+    right.set(basis?.right?.x ?? 1, basis?.right?.z ?? 0).normalize();
+    forward.set(basis?.forward?.x ?? 0, basis?.forward?.z ?? -1).normalize();
     return right.multiplyScalar(inputX).add(forward.multiplyScalar(-inputZ));
 }
 
 export default class SpriteCharacter {
-    constructor({ scene, character, texture, atlas, controlled = false }) {
-        this.scene = scene;
+    constructor({ character, texture = null, atlas, controlled = false, feedback = null, speech = null }) {
         this.character = character;
         this.atlas = atlas;
         this.abilityController = new CharacterAbilityController(atlas);
-        this.group = new THREE.Group();
-        this.group.name = `Character:${character.slug}`;
-        this.bodyRoot = new THREE.Group();
-        this.bodyRoot.name = `CharacterBody:${character.slug}`;
-
-        this.velocity = new THREE.Vector3();
-        this.desiredVelocity = new THREE.Vector3();
-        this.moveDirection = new THREE.Vector3();
-        this.lastMoveDirection = new THREE.Vector3(1, 0, 0);
-        this.actionDirection = new THREE.Vector3(1, 0, 0);
-        this.jumpDirection = new THREE.Vector3(1, 0, 0);
-        this.zeroVelocity = new THREE.Vector3();
+        this.position = new GroundVector();
+        this.group = { position: this.position, visible: true };
+        this.bodyRoot = { position: { y: 0 } };
+        this.inputRight = new GroundVector();
+        this.inputForward = new GroundVector();
+        this.steering = new GroundVector();
+        this.speech = speech;
+        this.feedback = feedback;
+        this.velocity = new GroundVector();
+        this.desiredVelocity = new GroundVector();
+        this.moveDirection = new GroundVector();
+        this.lastMoveDirection = new GroundVector(1, 0);
+        this.actionDirection = new GroundVector(1, 0);
+        this.jumpDirection = new GroundVector(1, 0);
+        this.zeroVelocity = new GroundVector();
         this.isPlayerControlled = Boolean(controlled);
-        this.feedback?.clear();
-        this.actionBuffer?.clear();
         this.movementResolver = null;
         this.colliderRadius = 0.72;
 
@@ -124,7 +115,6 @@ export default class SpriteCharacter {
         this.actionCooldown = 0;
         this.actionDuration = 0;
         this.actionBuffer = new CharacterActionBuffer();
-        this.feedback = new CharacterFeedback();
 
         this.introClock = 0;
         this.introStep = 0;
@@ -147,111 +137,8 @@ export default class SpriteCharacter {
         this.minimumJumpSpeed = Number(settings.minimum_jump_speed ?? this.walkSpeed * 0.9);
 
         this.texture = texture;
-        this.texture.needsUpdate = true;
-
-        this.material = new THREE.SpriteMaterial({
-            map: this.texture,
-            transparent: true,
-            alphaTest: 0.025,
-            depthWrite: false,
-            toneMapped: false,
-        });
-
-        this.sprite = new THREE.Sprite(this.material);
         this.applyAtlasVisualMetrics(atlas);
-        const pivot = atlas.pivot ?? { x: 0.5, y: 0.96 };
-
-        this.sprite.center.set(
-            Number(pivot.x ?? 0.5),
-            THREE.MathUtils.clamp(1 - Number(pivot.y ?? 0.96), 0, 1)
-        );
-        this.sprite.scale.set(this.baseWidth, this.baseHeight, 1);
-        this.sprite.position.y = 0.02;
-        this.sprite.renderOrder = 20;
-
-        this.shadowMaterial = new THREE.MeshBasicMaterial({
-            color: 0x000000,
-            transparent: true,
-            opacity: 0.38,
-            depthWrite: false,
-        });
-        this.shadow = new THREE.Mesh(
-            new THREE.CircleGeometry(0.82 * this.scaleFactor, 32),
-            this.shadowMaterial
-        );
-        this.shadow.rotation.x = -Math.PI / 2;
-        this.shadow.position.y = 0.045;
-        this.shadow.scale.set(1.4, 0.62, 1);
-        this.shadow.renderOrder = 2;
-
-        const selectionRingColor = {
-            ainaz: 0xe9d9b6,
-            amirreza: 0x67e8f9,
-            hanna: 0xd6ab67,
-            parsa: 0xfbbf24,
-            uzudi: 0x8b5cf6,
-        }[character.slug] ?? 0xff66d9;
-
-        this.ringMaterial = new THREE.MeshBasicMaterial({
-            color: selectionRingColor,
-            transparent: true,
-            opacity: 0.72,
-            depthWrite: false,
-            toneMapped: false,
-        });
-        this.selectionRing = new THREE.Mesh(
-            new THREE.RingGeometry(0.9 * this.scaleFactor, 1.08 * this.scaleFactor, 48),
-            this.ringMaterial
-        );
-        this.selectionRing.rotation.x = -Math.PI / 2;
-        this.selectionRing.position.y = 0.055;
-        this.selectionRing.renderOrder = 3;
-        this.selectionRing.visible = this.isPlayerControlled;
-
-        this.locatorMaterial = new THREE.SpriteMaterial({
-            map: this.createLocatorTexture(),
-            transparent: true,
-            depthWrite: false,
-            toneMapped: false,
-        });
-        this.locator = new THREE.Sprite(this.locatorMaterial);
-        this.locator.scale.setScalar(0.46 * this.scaleFactor);
-        this.locator.position.y = this.bodyWorldHeight + 0.42;
-        this.locator.renderOrder = 25;
-        this.locator.visible = this.isPlayerControlled;
-
-        this.bodyRoot.add(this.sprite, this.locator);
-        this.group.add(this.shadow, this.selectionRing, this.bodyRoot);
-
-        this.animator = new SpriteAnimator(this.texture, atlas);
-
-        // A second sprite samples the upcoming frame when the atlas opts into
-        // frame blending. This mirrors the 2D canvas renderer's sub-frame blend
-        // path, so Darya remains smooth in both Three.js and pixel-rendered games.
-        this.blendTexture = this.texture.clone();
-        this.blendTexture.wrapS = THREE.ClampToEdgeWrapping;
-        this.blendTexture.wrapT = THREE.ClampToEdgeWrapping;
-        this.blendTexture.magFilter = THREE.NearestFilter;
-        this.blendTexture.minFilter = THREE.NearestFilter;
-        this.blendTexture.generateMipmaps = false;
-        this.blendTexture.colorSpace = THREE.SRGBColorSpace;
-        this.blendMaterial = new THREE.SpriteMaterial({
-            map: this.blendTexture,
-            transparent: true,
-            alphaTest: 0.025,
-            depthWrite: false,
-            toneMapped: false,
-            opacity: 0,
-        });
-        this.blendSprite = new THREE.Sprite(this.blendMaterial);
-        this.blendSprite.center.copy(this.sprite.center);
-        this.blendSprite.scale.copy(this.sprite.scale);
-        this.blendSprite.position.copy(this.sprite.position);
-        this.blendSprite.renderOrder = this.sprite.renderOrder + 1;
-        this.bodyRoot.add(this.blendSprite);
-
-        this.effects = new CharacterEffects(scene, this);
-        this.speech = new CharacterSpeechBubble(this, atlas.speech ?? {});
+        this.animator = new SpriteAnimator(atlas);
         this.animator.play('idle');
 
         this.visual = {
@@ -262,8 +149,6 @@ export default class SpriteCharacter {
             x: 0,
             y: 0,
         };
-        this.sizeSprite(this.sprite, atlas.frames[this.animator.currentFrameName()], this.baseWidth, this.baseHeight);
-        this.applySpawnPose(0);
     }
 
     applyAtlasVisualMetrics(atlas) {
@@ -277,8 +162,6 @@ export default class SpriteCharacter {
         this.bodyWorldHeight = metrics.bodyHeight;
         this.baseWidth = metrics.frameWidth;
         this.baseHeight = metrics.frameHeight;
-        if (this.sprite) this.sprite.scale.set(this.baseWidth, this.baseHeight, 1);
-        if (this.locator) this.locator.position.y = this.bodyWorldHeight + 0.42;
         return metrics;
     }
 
@@ -287,43 +170,14 @@ export default class SpriteCharacter {
             throw new TypeError('Character visual assets require a texture and atlas.');
         }
 
+        const next = new SpriteAnimator(atlas);
+        next.adoptPlaybackFrom(this.animator);
         const previousTexture = this.texture;
-        const previousAnimator = this.animator;
-        const animationName = this.state ?? 'idle';
-
-        this.texture = texture;
-        this.texture.needsUpdate = true;
-        this.atlas = atlas;
-        this.material.map = this.texture;
-        this.material.needsUpdate = true;
-
-        const pivot = atlas.pivot ?? { x: 0.5, y: 0.96 };
-        this.sprite.center.set(
-            Number(pivot.x ?? 0.5),
-            THREE.MathUtils.clamp(1 - Number(pivot.y ?? 0.96), 0, 1)
-        );
         this.applyAtlasVisualMetrics(atlas);
-
-        this.animator = new SpriteAnimator(this.texture, atlas);
-        if (this.blendTexture) this.blendTexture.dispose();
-        this.blendTexture = this.texture.clone();
-        this.blendTexture.wrapS = THREE.ClampToEdgeWrapping;
-        this.blendTexture.wrapT = THREE.ClampToEdgeWrapping;
-        this.blendTexture.magFilter = THREE.NearestFilter;
-        this.blendTexture.minFilter = THREE.NearestFilter;
-        this.blendTexture.generateMipmaps = false;
-        this.blendTexture.colorSpace = THREE.SRGBColorSpace;
-        if (this.blendMaterial) {
-            this.blendMaterial.map = this.blendTexture;
-            this.blendMaterial.opacity = 0;
-            this.blendMaterial.needsUpdate = true;
-        }
-        if (previousAnimator) this.animator.adoptPlaybackFrom(previousAnimator);
-        else this.animator.play(animationName, { restart: true });
-
-        if (previousTexture && previousTexture !== this.texture) {
-            previousTexture.dispose();
-        }
+        this.atlas = atlas;
+        this.animator = next;
+        this.texture = texture;
+        if (previousTexture !== texture) previousTexture?.dispose();
     }
 
     setPlayerControlled(controlled, { playIntro = false } = {}) {
@@ -332,12 +186,6 @@ export default class SpriteCharacter {
         this.actionBuffer?.clear();
         this.movementResolver = null;
         this.colliderRadius = 0.72;
-        this.locator.visible = this.isPlayerControlled;
-        this.selectionRing.visible = this.isPlayerControlled;
-        this.effects?.setIntensity(this.isPlayerControlled ? 1 : 0.28);
-        // Role changes never alter the character dimensions. This also clears
-        // any incomplete spawn scale left by a very fast character switch.
-        this.bodyRoot.scale.setScalar(1);
         this.presentationTime = Math.max(this.presentationTime, 0.62);
 
         if (!this.isPlayerControlled) {
@@ -376,15 +224,15 @@ export default class SpriteCharacter {
     }
 
     applyHorizontalMovement(deltaTime) {
-        const start = { x: this.group.position.x, z: this.group.position.z };
+        const start = { x: this.position.x, z: this.position.z };
         const target = {
             x: start.x + this.velocity.x * deltaTime,
             z: start.z + this.velocity.z * deltaTime,
         };
 
         if (!this.movementResolver) {
-            this.group.position.x = target.x;
-            this.group.position.z = target.z;
+            this.position.x = target.x;
+            this.position.z = target.z;
             this.constrainToWorld();
             return;
         }
@@ -397,37 +245,17 @@ export default class SpriteCharacter {
         });
 
         if (!result?.position) {
-            this.group.position.x = target.x;
-            this.group.position.z = target.z;
+            this.position.x = target.x;
+            this.position.z = target.z;
             this.constrainToWorld();
             return;
         }
 
-        this.group.position.x = result.position.x;
-        this.group.position.z = result.position.z;
+        this.position.x = result.position.x;
+        this.position.z = result.position.z;
         if (result.blockedX) this.velocity.x = 0;
         if (result.blockedZ) this.velocity.z = 0;
         this.constrainToWorld();
-    }
-
-    createLocatorTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 64;
-        canvas.height = 64;
-        const context = canvas.getContext('2d');
-        context.imageSmoothingEnabled = false;
-        context.fillStyle = '#7cf8ff';
-        context.fillRect(27, 6, 10, 42);
-        context.fillRect(18, 26, 28, 12);
-        context.fillStyle = '#ffffff';
-        context.fillRect(29, 10, 6, 34);
-        context.fillRect(22, 29, 20, 6);
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.magFilter = THREE.NearestFilter;
-        texture.minFilter = THREE.NearestFilter;
-        texture.generateMipmaps = false;
-        return texture;
     }
 
     initialSignatureActionDelay() {
@@ -485,11 +313,11 @@ export default class SpriteCharacter {
         }
 
         if (input.speak) {
-            this.speech.showRandom();
+            this.speech?.showRandom();
         }
 
-        const rawMove = cameraRelativeDirection(input.x, input.z, movementBasis);
-        const inputMagnitude = THREE.MathUtils.clamp(rawMove.length(), 0, 1);
+        const rawMove = cameraRelativeDirection(input.x, input.z, movementBasis, this.inputRight, this.inputForward);
+        const inputMagnitude = clamp(rawMove.length(), 0, 1);
         const hasMovement = inputMagnitude > 0.06;
         const world = usesHeliaWorldMotion(this.atlas);
         const weighted = usesWeightedTravel(this.atlas);
@@ -542,7 +370,7 @@ export default class SpriteCharacter {
                     : this.walkSpeed;
 
             this.desiredVelocity.copy(this.moveDirection).multiplyScalar(targetSpeed * inputMagnitude);
-            const currentDirection = this.velocity.clone().setY(0);
+            const currentDirection = this.steering.copy(this.velocity);
             const turnDot = currentDirection.lengthSq() > 0.1
                 ? currentDirection.normalize().dot(this.moveDirection)
                 : 1;
@@ -552,7 +380,7 @@ export default class SpriteCharacter {
             const accelerationRate = this.grounded
                 ? groundedAcceleration
                 : weighted ? steeringRate(this.jumpVelocity, this.jumpForce, this.airControl, turnDot)
-                    : THREE.MathUtils.lerp(5.5, 10.5, this.airControl);
+                    : lerp(5.5, 10.5, this.airControl);
             const acceleration = 1 - Math.exp(-accelerationRate * deltaTime);
             this.velocity.lerp(this.desiredVelocity, acceleration);
             this.skidArmed = this.grounded && !crawling;
@@ -576,17 +404,16 @@ export default class SpriteCharacter {
             ) {
                 this.skidArmed = false;
                 this.playLocked('skid', 0.24);
-                this.effects.skid?.();
             }
         }
 
         this.horizontalMotion = damp(this.horizontalMotion, this.lastMoveDirection.x, 12, deltaTime);
         this.depthMotion = damp(this.depthMotion, this.lastMoveDirection.z, 12, deltaTime);
 
-        const previousX = this.group.position.x, previousZ = this.group.position.z;
+        const previousX = this.position.x, previousZ = this.position.z;
         this.applyHorizontalMovement(deltaTime);
-        const dx = this.group.position.x - previousX;
-        const dz = this.group.position.z - previousZ;
+        const dx = this.position.x - previousX;
+        const dz = this.position.z - previousZ;
         const travelledDistance = Math.hypot(dx, dz);
         if (world && hasMovement && !actionBlocksMovement && (this.grounded || weighted) && !crawling) {
             const moving = !this.grounded || sharesLocomotionPhase(this.state, 'walk');
@@ -606,7 +433,7 @@ export default class SpriteCharacter {
             this.maybePerformSignatureAction(deltaTime);
         }
 
-        const movementRatio = THREE.MathUtils.clamp(this.speed() / Math.max(this.runSpeed, 0.01), 0, 1.5);
+        const movementRatio = clamp(this.speed() / Math.max(this.runSpeed, 0.01), 0, 1.5);
         const braking = this.atlas.motion?.phaseAwareGroundStops && !hasMovement
             && this.grounded && ['walk', 'run', 'sprint', 'skid'].includes(this.state);
         advanceCharacterAnimation(this.animator, {
@@ -616,24 +443,22 @@ export default class SpriteCharacter {
             movementSpeed: deltaTime > 0 ? travelledDistance / deltaTime : 0,
             travelledDistance, stateTime: this.stateTime, actionDuration: this.actionDuration,
         });
-        this.updateFrameBlend();
-        this.effects.update(deltaTime, this.speed());
-        this.feedback.update(deltaTime, this);
-        this.speech.update(deltaTime);
+        this.feedback?.update(deltaTime, this);
+        this.speech?.update(deltaTime);
         this.updatePresentation(deltaTime);
     }
 
     constrainToWorld() {
-        const previousX = this.group.position.x;
-        const previousZ = this.group.position.z;
+        const previousX = this.position.x;
+        const previousZ = this.position.z;
 
-        this.group.position.x = THREE.MathUtils.clamp(this.group.position.x, this.bounds.minX, this.bounds.maxX);
-        this.group.position.z = THREE.MathUtils.clamp(this.group.position.z, this.bounds.minZ, this.bounds.maxZ);
+        this.position.x = clamp(this.position.x, this.bounds.minX, this.bounds.maxX);
+        this.position.z = clamp(this.position.z, this.bounds.minZ, this.bounds.maxZ);
 
-        if (this.group.position.x !== previousX) {
+        if (this.position.x !== previousX) {
             this.velocity.x = 0;
         }
-        if (this.group.position.z !== previousZ) {
+        if (this.position.z !== previousZ) {
             this.velocity.z = 0;
         }
     }
@@ -653,18 +478,17 @@ export default class SpriteCharacter {
         }
 
         this.jumpVelocity -= characterGravity(this.jumpVelocity, this.jumpForce, this.gravity, held) * deltaTime;
-        this.bodyRoot.position.y += this.jumpVelocity * deltaTime;
+        this.jumpHeight += this.jumpVelocity * deltaTime;
 
-        if (this.bodyRoot.position.y > 0) {
+        if (this.jumpHeight > 0) {
             return;
         }
 
         const impact = Math.abs(this.jumpVelocity);
-        this.bodyRoot.position.y = 0;
+        this.jumpHeight = 0;
         this.jumpVelocity = 0;
         this.grounded = true;
         this.coyoteTimer = CHARACTER_JUMP_TUNING.coyoteSeconds;
-        this.effects.landing(impact);
         const hardLanding = impact > this.jumpForce * 1.25;
         this.playLocked(hardLanding && this.animator.has('hard-landing') ? 'hard-landing' : 'land', hardLanding ? .28 : .18);
     }
@@ -706,9 +530,9 @@ export default class SpriteCharacter {
         if (input.ability) {
             const ability = this.abilityController.activate({ grounded: this.grounded, locked: this.stateLock > 0 });
             if (ability) {
-                this.velocity.set(0, 0, 0);
+                this.velocity.set(0, 0);
                 this.playLocked(ability.animation, ability.duration);
-                this.feedback.emit('ability', this);
+                this.feedback?.emit('ability', this);
                 return;
             }
         }
@@ -733,7 +557,7 @@ export default class SpriteCharacter {
         this.actionDirection.copy(this.lastMoveDirection);
 
         if (this.actionDirection.lengthSq() < 0.01) {
-            this.actionDirection.set(this.facing, 0, 0);
+            this.actionDirection.set(this.facing, 0);
         }
 
         if (reverse) {
@@ -782,22 +606,21 @@ export default class SpriteCharacter {
     }
 
     performJump(rawMove = null, inputMagnitude = 0) {
-        const requestedDirection = rawMove?.clone?.() ?? new THREE.Vector3();
-        requestedDirection.y = 0;
+        const requestedDirection = this.steering.copy(rawMove ?? this.zeroVelocity);
 
         if (requestedDirection.lengthSq() < 0.004) {
-            requestedDirection.copy(this.velocity).setY(0);
+            requestedDirection.copy(this.velocity);
         }
         if (requestedDirection.lengthSq() < 0.004) {
-            requestedDirection.copy(this.lastMoveDirection).setY(0);
+            requestedDirection.copy(this.lastMoveDirection);
         }
         if (requestedDirection.lengthSq() < 0.004) {
-            requestedDirection.set(this.facing, 0, 0);
+            requestedDirection.set(this.facing, 0);
         }
 
         const weighted = usesWeightedTravel(this.atlas);
         if (weighted && this.speed() >= this.walkSpeed * .85) {
-            requestedDirection.copy(this.velocity).setY(0);
+            requestedDirection.copy(this.velocity);
         }
         requestedDirection.normalize();
         this.jumpDirection.copy(requestedDirection);
@@ -810,10 +633,10 @@ export default class SpriteCharacter {
         }
 
         const existingSpeed = this.speed();
-        const requestedSpeed = inputMagnitude > .06 ? THREE.MathUtils.lerp(
+        const requestedSpeed = inputMagnitude > .06 ? lerp(
             this.minimumJumpSpeed,
             this.runSpeed,
-            THREE.MathUtils.clamp(inputMagnitude, 0, 1)
+            clamp(inputMagnitude, 0, 1)
         ) : 0;
         const carrySpeed = weighted
             ? carriedJumpSpeed(existingSpeed, inputMagnitude, this.walkSpeed, this.sprintSpeed)
@@ -852,7 +675,6 @@ export default class SpriteCharacter {
                 preservePhase: !restart && sharesLocomotionPhase(previousState, state),
             });
         }
-        this.effects.onStateChanged(state, this.facing);
     }
 
     setDirection(direction) {
@@ -874,13 +696,6 @@ export default class SpriteCharacter {
         this.animator.setFacing(nextFacing);
     }
 
-    applySpawnPose() {
-        // Keep player and NPC sprites at exactly the same world scale from the
-        // first rendered frame. Spawn personality is handled by animation and
-        // particles instead of changing the body dimensions.
-        this.bodyRoot.scale.setScalar(1);
-    }
-
     targetPresentation() {
         return characterPresentationPose({
             state: this.state,
@@ -895,35 +710,6 @@ export default class SpriteCharacter {
             depthMotion: this.depthMotion,
             horizontalMotion: this.horizontalMotion,
         });
-    }
-
-    updateFrameBlend() {
-        if (!this.blendMaterial || !this.blendTexture) return;
-
-        const render = this.atlas?.render ?? {};
-        if (!render.frameBlend) {
-            this.blendMaterial.opacity = 0;
-            return;
-        }
-
-        const nextFrameName = this.animator?.nextFrameName?.();
-        const nextFrame = nextFrameName ? this.atlas?.frames?.[nextFrameName] : null;
-        const width = Number(this.atlas?.meta?.size?.w);
-        const height = Number(this.atlas?.meta?.size?.h);
-        if (!nextFrame || !width || !height) {
-            this.blendMaterial.opacity = 0;
-            return;
-        }
-
-        this.blendTexture.repeat.set(nextFrame.w / width, nextFrame.h / height);
-        this.blendTexture.offset.set(nextFrame.x / width, 1 - (nextFrame.y + nextFrame.h) / height);
-        this.blendTexture.updateMatrix();
-
-        const progress = THREE.MathUtils.clamp(this.animator.frameProgress?.() ?? 0, 0, 1);
-        const maxAlpha = THREE.MathUtils.clamp(Number(render.frameBlendMaxAlpha) || 0.3, 0, 0.65);
-        // Smoothstep removes the visual pop at the start of each frame interval.
-        const eased = progress * progress * (3 - 2 * progress);
-        this.blendMaterial.opacity = eased * maxAlpha;
     }
 
     updatePresentation(deltaTime) {
@@ -951,72 +737,14 @@ export default class SpriteCharacter {
         this.visual.x = damp(this.visual.x, target.x, 20, deltaTime);
         this.visual.y = damp(this.visual.y, target.y, 20, deltaTime);
 
-        const atlasHandlesFacing = this.animator.usesDirectionalFrames();
-        const facingScale = atlasHandlesFacing ? 1 : this.facing;
-        const spinSign = this.state === 'spin'
-            ? Math.sign(Math.cos(this.animator.progress() * Math.PI * 4) || 1)
-            : 1;
-
-        const frame = this.atlas.frames[this.animator.currentFrameName()];
-        const width = this.baseWidth * this.visual.width * facingScale * spinSign;
-        const height = this.baseHeight * this.visual.height;
-        this.sizeSprite(this.sprite, frame, width, height);
-        this.sprite.position.x = this.visual.x;
-        this.sprite.position.y = 0.02 + this.visual.bob + this.visual.y;
-        this.sprite.material.rotation = this.visual.tilt;
-        if (this.blendSprite) {
-            const next = this.atlas.frames[this.animator.nextFrameName()];
-            this.sizeSprite(this.blendSprite, next, width, height);
-            this.blendSprite.position.copy(this.sprite.position);
-            this.blendSprite.material.rotation = this.visual.tilt;
-        }
-
-        const spawnProgress = THREE.MathUtils.clamp(this.presentationTime / 0.62, 0, 1);
-        this.applySpawnPose(spawnProgress);
-
-        const jumpHeight = Math.max(this.bodyRoot.position.y, 0);
-        const jumpRatio = THREE.MathUtils.clamp(jumpHeight / 3.2, 0, 1);
-        const movementSpeed = this.speed();
-        this.shadow.scale.set(
-            1.4 * (1 - jumpRatio * 0.38) * (1 + Math.abs(this.depthMotion) * 0.03),
-            0.62 * (1 - jumpRatio * 0.22),
-            1
-        );
-        this.shadowMaterial.opacity = 0.38 - jumpRatio * 0.24;
-
-        const time = this.presentationTime;
-        const locatorPulse = 1 + Math.sin(time * 5.4) * 0.13;
-        this.locator.scale.setScalar(0.46 * this.scaleFactor * locatorPulse);
-        this.locator.position.y = this.bodyWorldHeight + 0.42 + Math.sin(time * 3.4) * 0.08;
-        this.locatorMaterial.opacity = 0.72 + Math.sin(time * 5.4) * 0.2;
-
-        const ringPulse = 1 + Math.sin(time * 4.2) * 0.07;
-        this.selectionRing.scale.setScalar(ringPulse);
-        this.ringMaterial.opacity =
-            0.5 +
-            Math.sin(time * 4.2) * 0.15 +
-            THREE.MathUtils.clamp(movementSpeed / this.runSpeed, 0, 1) * 0.14;
-    }
-
-    sizeSprite(sprite, frame, width, height) {
-        const pivot = this.atlas.pivot ?? { x: .5, y: .96 };
-        const trim = frame?.trim;
-        if (trim) {
-            sprite.center.set((pivot.x * trim.w - trim.x) / frame.w, 1 - (pivot.y * trim.h - trim.y) / frame.h);
-            sprite.scale.set(width * frame.w / trim.w, height * frame.h / trim.h, 1);
-        } else {
-            sprite.center.set(Number(pivot.x ?? .5), THREE.MathUtils.clamp(1 - Number(pivot.y ?? .96), 0, 1));
-            sprite.scale.set(width, height, 1);
-        }
     }
 
     focusPoint() {
-        return new THREE.Vector3(
-            this.group.position.x,
-            this.bodyRoot.position.y + this.bodyWorldHeight * 0.52,
-            this.group.position.z
-        );
+        return { x: this.position.x, y: this.jumpHeight + this.bodyWorldHeight * 0.52, z: this.position.z };
     }
+
+    get jumpHeight() { return this.bodyRoot.position.y; }
+    set jumpHeight(value) { this.bodyRoot.position.y = value; }
 
     visualHeight() {
         return this.bodyWorldHeight;
@@ -1029,18 +757,9 @@ export default class SpriteCharacter {
     dispose() {
         this.abilityController.cancel();
         this.movementResolver = null;
-        this.feedback.clear();
-        this.speech.dispose();
-        this.effects.dispose();
-        this.texture.dispose();
-        this.material.dispose();
-        this.blendTexture?.dispose();
-        this.blendMaterial?.dispose();
-        this.shadow.geometry.dispose();
-        this.shadowMaterial.dispose();
-        this.selectionRing.geometry.dispose();
-        this.ringMaterial.dispose();
-        this.locatorMaterial.map?.dispose();
-        this.locatorMaterial.dispose();
+        this.feedback?.clear();
+        this.speech?.dispose();
+        this.texture?.dispose();
+        this.texture = null;
     }
 }

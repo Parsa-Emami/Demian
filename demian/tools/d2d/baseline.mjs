@@ -11,6 +11,12 @@ const blob = path => git('show', commit + ':' + path);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const hashes = paths => Object.fromEntries(paths.map(path => [path, digest(blob(path))]));
 const sources = names => names.map(name => 'demian/resources/js/game/' + name + '.js');
+const d2d03 = {
+    phase: 'D2D-03',
+    reviewed: {
+        'demian/resources/js/game/characters/SpriteCharacter.js': '66b8f512132be887ab32c08496bc63a19cdcdfaa633cdd50970ce4cbeb5e7f1b',
+    },
+};
 
 function snapshot() {
     const { version, sourceCommit, releaseId, deploymentChannel } = JSON.parse(blob('playable/release-version.json'));
@@ -68,7 +74,13 @@ function snapshot() {
     };
 }
 
-function compare(reference) {
+function compare(reference, phase = {}) {
+    const reviewed = phase.reviewed ?? {};
+    for (const [path, hash] of Object.entries(reviewed)) {
+        assert.ok(Object.hasOwn(reference.sha256.gameplay, path), 'Unknown gameplay path ' + path);
+        assert.match(hash, /^[a-f0-9]{64}$/);
+        assert.notEqual(hash, reference.sha256.gameplay[path]);
+    }
     let checked = 0;
     const changed = {};
     for (const [group, files] of Object.entries(reference.sha256)) {
@@ -77,25 +89,27 @@ function compare(reference) {
         for (const [path, expected] of Object.entries(files)) {
             const bytes = readFileSync(resolve(root, path));
             const content = /\.(js|json)$/.test(path) ? bytes.toString().replaceAll('\r\n', '\n') : bytes;
-            if (digest(content) !== expected) changed[group].push(path);
+            const target = group === 'gameplay' ? reviewed[path] ?? expected : expected;
+            if (digest(content) !== target) changed[group].push(path);
             checked++;
         }
     }
-    console.log(JSON.stringify({ commit, checked, changed }, null, 2));
+    console.log(JSON.stringify({ commit, ...phase, checked, changed }, null, 2));
     if (changed.gameplay.length || changed.art.length) process.exitCode = 1;
 }
 
 const action = process.argv[2];
 if (action === '--print') {
     console.log(JSON.stringify(snapshot(), null, 2));
-} else if (action === '--verify' || action === '--compare') {
+} else if (['--verify', '--compare', '--compare-d2d-03'].includes(action)) {
     const reference = JSON.parse(readFileSync(resolve(root, 'demian/docs/d2d-01/baseline.json')));
     assert.equal(reference.commit, commit);
     if (action === '--compare') compare(reference);
+    else if (action === '--compare-d2d-03') compare(reference, d2d03);
     else {
         assert.deepEqual(snapshot(), reference);
         console.log('D2D-01 source and preview verified against ' + commit);
     }
 } else {
-    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare');
+    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03');
 }

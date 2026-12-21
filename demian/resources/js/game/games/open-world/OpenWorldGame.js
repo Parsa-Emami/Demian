@@ -128,7 +128,6 @@ export default class OpenWorldGame extends BaseGame {
         // updateStreaming(true) below still starts the exact same bounded LOD
         // streaming after the player is playable.
         this.characterManager = new CharacterManager({
-            scene: this.scene,
             repository: this.repository,
             eventBus: context.eventBus,
             performanceProfile,

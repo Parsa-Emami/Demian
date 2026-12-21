@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
 import CharacterAssetLoader from '../../../resources/js/game/characters/runtime/CharacterAssetLoader.js';
 
 test('entities share decoded art but own independent disposable texture views', async () => {
@@ -12,8 +11,9 @@ test('entities share decoded art but own independent disposable texture views', 
     const second = await loader.loadCharacterAssets({ slug: 'darya' });
     assert.notEqual(first.texture, second.texture);
     assert.equal(first.texture.image, second.texture.image);
-    assert.equal(first.texture.magFilter, THREE.NearestFilter);
+    assert.equal(first.texture.image, image);
     first.texture.dispose();
+    assert.equal(first.texture.image, null);
     assert.equal(second.texture.image, image);
     loader.dispose();
 });
@@ -26,7 +26,7 @@ test('atlas integrity failure stops before decoding a sprite', async () => {
     assert.equal(requests, 0);
 });
 
-test('a late texture callback after timeout disposes its unused GPU resource', async () => {
+test('a late texture callback after timeout disposes its unused image view', async () => {
     let deliver, disposed = 0;
     const loader = new CharacterAssetLoader({ timeoutMs: 5, textureLoader: { load: (_, success) => { deliver = success; } } });
     await assert.rejects(loader.loadTexture('/slow.png'), /timed out/);
