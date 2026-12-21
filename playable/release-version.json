@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.9.0",
+  "version": "3.10.0",
   "major": 3,
-  "minor": 9,
+  "minor": 10,
   "patch": 0,
-  "sourceCommit": "a2fd2ae2b705b81c7cfbc2fa5e625d61a12a72bb",
+  "sourceCommit": "40e50b2987f41914206e5d2427b07640e52f05b9",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1486,12 +1486,31 @@
     },
     {
       "version": "3.9.0",
-      "sourceCommit": "a2fd2ae2b705b81c7cfbc2fa5e625d61a12a72bb",
+      "sourceCommit": "98514a75b239fb6fef3776a8f48caa537747ff13",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T10:07:23+03:30",
+      "integratedAt": "2026-12-21T12:19:36+03:30",
+      "includedPRs": [
+        303
+      ],
+      "features": [
+        "feat(camera): unify D2D-05 Open World framing and zoom (#303)",
+        "feat(camera): unify D2D-05 Open World framing and zoom"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "build(practice): export Demian 3.9.0 and verify D2D-05 framing"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.10.0",
+      "sourceCommit": "40e50b2987f41914206e5d2427b07640e52f05b9",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T12:33:06+03:30",
       "includedPRs": [],
       "features": [
-        "feat(camera): unify D2D-05 Open World framing and zoom"
+        "feat(world): paint the D2D-06 magnolia reading salon"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -1499,7 +1518,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "9f921c90f8d2e897",
+  "releaseId": "c65513ab616d58b6",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1511,5 +1530,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T10:07:23+03:30"
+  "buildTimestamp": "2026-12-21T12:33:06+03:30"
 }

@@ -1,0 +1,263 @@
+{
+  "version": "3.10.0",
+  "releaseId": "c65513ab616d58b6",
+  "sourceCommit": "40e50b2987f41914206e5d2427b07640e52f05b9",
+  "reference": false,
+  "browser": "158.0.8127.0",
+  "method": "Software Chromium, emulated touch, Helia selected through the menu. Canvas only, paused simulation, isolated actor, fixed scene time and direct placements including the separated terrace. Static samples hash 96 by 64 thumbnails of the cached scene.",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 720,
+      "mobile": false,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "canal",
+        "loggia",
+        "parquet",
+        "planter",
+        "runner",
+        "salon"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "desktop-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 640,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2722,
+          "staticSampleSha256": "97d9f4aa6f37bf602bba6feeea0578b35d3846d8eef2d4ba22e75dc07beafdcd"
+        },
+        {
+          "file": "desktop-library.png",
+          "x": -1.8,
+          "z": -13.32,
+          "footX": 640,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2882,
+          "staticSampleSha256": "140efdb5081528f74dd61b57457d553907409f8d21685c9fa1b4f1abb13bf790"
+        },
+        {
+          "file": "desktop-terrace.png",
+          "x": 0.36,
+          "z": 6.12,
+          "footX": 640,
+          "footY": 453.91999999999996,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2118,
+          "staticSampleSha256": "baa9bc9c63f8f2f93eb41594cb6fe2e1372cf09b35af72ad7e30f45224aa8672"
+        },
+        {
+          "file": "desktop-lounge.png",
+          "x": 0.36,
+          "z": -68.76,
+          "footX": 640,
+          "footY": 405.59374999999994,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2537,
+          "staticSampleSha256": "696ace4d781654d5436795a0a1246092ea2616fa01b44bc55912e7e722cd7525"
+        }
+      ]
+    },
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "canal",
+        "loggia",
+        "parquet",
+        "planter",
+        "runner",
+        "salon"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "portrait-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 5052,
+          "staticSampleSha256": "fea3080233d02b0e8b22e1a517ef511d134af31f908d43d6df226b1b8e7c306d"
+        },
+        {
+          "file": "portrait-library.png",
+          "x": -1.8,
+          "z": -13.32,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 5438,
+          "staticSampleSha256": "9c2c57a5cad1ae4583deac6ca30d3e5ce30cf116a4897e147d7315a50d5be301"
+        },
+        {
+          "file": "portrait-terrace.png",
+          "x": 0.36,
+          "z": 6.12,
+          "footX": 195,
+          "footY": 444.15957425541984,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3778,
+          "staticSampleSha256": "e94e0ee5fca5574043c690d77e28053727417cca4e9ca95a724ba8b636ef1764"
+        },
+        {
+          "file": "portrait-lounge.png",
+          "x": 0.36,
+          "z": -68.76,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3957,
+          "staticSampleSha256": "74e85b87caffae612609132b80b399cdd3ba8ce9da6d748a6cbb2e8721d6b403"
+        }
+      ]
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": true,
+      "images": [
+        "canal",
+        "loggia",
+        "parquet",
+        "planter",
+        "runner",
+        "salon"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "landscape-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4057,
+          "staticSampleSha256": "1480e5b90edb8d5f8aa892487d8ce4555ea166a3b3e907c54b75130df6934cae"
+        },
+        {
+          "file": "landscape-library.png",
+          "x": -1.8,
+          "z": -13.32,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3906,
+          "staticSampleSha256": "2b8241e47230ce7631d0848c58ef8807e11117ca7c34cc571e0872326cf41096"
+        },
+        {
+          "file": "landscape-terrace.png",
+          "x": 0.36,
+          "z": 6.12,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3100,
+          "staticSampleSha256": "520a3980dd275a94c2fb2c4149c74e01e747e772d711dd771f556cb92c93d329"
+        },
+        {
+          "file": "landscape-lounge.png",
+          "x": 0.36,
+          "z": -68.76,
+          "footX": 422,
+          "footY": 240.5937499999999,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3237,
+          "staticSampleSha256": "0ee1df800099dc6aaec8a47510e463ef4dfdb59a82a4e32de32f184a463a5007"
+        }
+      ]
+    },
+    {
+      "name": "fallback",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "canal",
+        "planter",
+        "runner"
+      ],
+      "blocked": [
+        "loggia.webp",
+        "parquet.webp",
+        "salon.webp"
+      ],
+      "frames": [
+        {
+          "file": "fallback-entrance.png",
+          "x": 0.36,
+          "z": -4.68,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4243,
+          "staticSampleSha256": "4f0d4d81872fe9a1db9d79b740bbb96c7a68f1fb71aca74856fd974a2f5aa594"
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "referenceRelease": "9f921c90f8d2e897",
+    "unchangedFallback": true,
+    "changedEntranceAndLibrary": true,
+    "unchangedLounge": true,
+    "sameFramingAndCacheBytes": true
+  }
+}

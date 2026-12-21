@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "9f921c90f8d2e897",
+  "release": "c65513ab616d58b6",
   "maxPackBytes": 100663296,
-  "coreBytes": 25233475,
+  "coreBytes": 25233476,
   "core": [
     {
       "path": "assets/characters/ainaz/ainaz-atlas-v14-lite.json",
@@ -461,14 +461,14 @@
       "sha256": "12d236917ab325abcf84658ffef73a4348fa71dd573532b966735b36ef8f16dd"
     },
     {
-      "path": "build/assets/app-CBM9zf3m.js",
-      "bytes": 42,
-      "sha256": "e1f1d6129ea2649d56fdf51ca31117c1d129dc9d29a755902b741bb31c19ccf4"
+      "path": "build/assets/app-CrmqtvA3.js",
+      "bytes": 526884,
+      "sha256": "ec6321341bd9c8e14485a4c218471b161f17a21518986ef4aa869d7aefad14d7"
     },
     {
-      "path": "build/assets/app-CsM3I0sx.js",
-      "bytes": 526884,
-      "sha256": "30a808d4818748a2095d1b727c92664c60a8cc788a18a882b83301dc36d62c66"
+      "path": "build/assets/app-DC-NgYW_.js",
+      "bytes": 42,
+      "sha256": "572720e6db7da1fe63897336f177a4961e6aa0c76a283b71250e2761cd54bc54"
     },
     {
       "path": "build/assets/helia-Cclt_j4i.webp",
@@ -539,8 +539,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 86244,
-      "sha256": "8592d5fbdbe165e79c7d7ea4f59a5ac2d5b521174fd5da071248de59e914d56e"
+      "bytes": 86245,
+      "sha256": "bdbd3c400a70d2058e014517bf0538eb3f588f9bea22eafa5287774630e67c08"
     },
     {
       "path": "manifest.webmanifest",
@@ -561,8 +561,8 @@
   "games": [
     {
       "id": "open-world",
-      "bytes": 1726245,
-      "totalBytes": 26959720,
+      "bytes": 2332009,
+      "totalBytes": 27565485,
       "files": [
         {
           "path": "assets/companions/pishi-v16/atlas.json",
@@ -654,6 +654,18 @@
           "bytes": 2074
         },
         {
+          "path": "assets/environments/foyer-v1/loggia.webp",
+          "bytes": 129680
+        },
+        {
+          "path": "assets/environments/foyer-v1/parquet.webp",
+          "bytes": 231982
+        },
+        {
+          "path": "assets/environments/foyer-v1/salon.webp",
+          "bytes": 235998
+        },
+        {
           "path": "assets/environments/magnolia-v1/canal.webp",
           "bytes": 322196
         },
@@ -676,24 +688,24 @@
           "sha256": "8b51b1987f1c2957337f10f21f0af6f78ff8cd7ba5e3ce1509f9961c92d14d03"
         },
         {
-          "path": "build/assets/HeliaRabbit-BWPGWA8o.js",
+          "path": "build/assets/HeliaRabbit-D7UKzG9V.js",
           "bytes": 36556,
-          "sha256": "03e3512ee7c83b463b03fd2e2f7087682a9bee6994a4508f558641d1abfe0d49"
+          "sha256": "d222ae5178fb42f2b82269eceba2f0e37e19139cd7180079bc12df7aed23c809"
         },
         {
-          "path": "build/assets/OpenWorldGame-DnuTBdpi.js",
-          "bytes": 775181,
-          "sha256": "24e77b101ff44afbedd638b07128a26c2d39de6e4862aec70ba6755953ec40a1"
+          "path": "build/assets/OpenWorldGame-rVNgws8N.js",
+          "bytes": 783285,
+          "sha256": "c0441c97a6aa2dca757beade1fbbbf1d80d5afb15e798c0a9aa5f73c8d7dc24b"
         },
         {
-          "path": "build/assets/PixelRenderQueue-s8qeo0Xz.js",
+          "path": "build/assets/PixelRenderQueue-BqNQ8rVE.js",
           "bytes": 16120,
-          "sha256": "0688609d6b0b326f98d8835d569f89f7d3e06fc953d9c9138adcf28ec766c065"
+          "sha256": "45e60ed5547d0c350680a24bc395e45ddc7243952bdcb60f929fe612e276e949"
         },
         {
-          "path": "build/assets/TouchInteractionLabel-D9vl9EDr.js",
+          "path": "build/assets/TouchInteractionLabel-CWHFBbrH.js",
           "bytes": 9863,
-          "sha256": "9cbf885bfa507d89ab18bed417d1d243f214c7fe79b9e8e9596090639078f477"
+          "sha256": "0b1d3b1b5e745abe2b775c3c41ff682e3948d3e1c3f6a44e81d7c56792de676a"
         },
         {
           "path": "build/assets/UiFrameBudget-D1uNyN0N.js",
@@ -705,7 +717,7 @@
     {
       "id": "dino-run",
       "bytes": 6334960,
-      "totalBytes": 31568435,
+      "totalBytes": 31568436,
       "files": [
         {
           "path": "assets/characters/darya/dino-run-v16/atlas.json",
@@ -794,14 +806,14 @@
           "sha256": "8b51b1987f1c2957337f10f21f0af6f78ff8cd7ba5e3ce1509f9961c92d14d03"
         },
         {
-          "path": "build/assets/DinoRunGame-j3J-6ikC.js",
+          "path": "build/assets/DinoRunGame-CCp5Mzqk.js",
           "bytes": 51096,
-          "sha256": "bb5155437db76c8f576fb9d659681e4c4245a526cb7519d76c8d060e9298351a"
+          "sha256": "f763689944768c9362df4b7a079516f67695dd8fb15fde2a2758b41a4d76cbef"
         },
         {
-          "path": "build/assets/HeliaRabbit-BWPGWA8o.js",
+          "path": "build/assets/HeliaRabbit-D7UKzG9V.js",
           "bytes": 36556,
-          "sha256": "03e3512ee7c83b463b03fd2e2f7087682a9bee6994a4508f558641d1abfe0d49"
+          "sha256": "d222ae5178fb42f2b82269eceba2f0e37e19139cd7180079bc12df7aed23c809"
         },
         {
           "path": "build/assets/phase5-step23-dino-run-TdDJw2kK.css",
@@ -818,16 +830,16 @@
     {
       "id": "after-hours",
       "bytes": 535710,
-      "totalBytes": 25769185,
+      "totalBytes": 25769186,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
           "bytes": 423068
         },
         {
-          "path": "build/assets/AfterHoursGame-CECssK2Q.js",
+          "path": "build/assets/AfterHoursGame-s0cGZ2sW.js",
           "bytes": 31142,
-          "sha256": "82fb78503cec3bb32dd46116428f214feda970cd6c29f7f2a1099bbd05300b17"
+          "sha256": "7d1b019db4269b7f42717d0de8a1c4ed2c21692110fbff18bee1a7834e42f9eb"
         },
         {
           "path": "build/assets/BaseGame-B3oZRaw3.js",
@@ -840,9 +852,9 @@
           "sha256": "e192761c768abdda42bd2e9739bbaf3bc2f2222d9324798bee5688bba654faab"
         },
         {
-          "path": "build/assets/CafeGameRenderer2D-onSAspd_.js",
+          "path": "build/assets/CafeGameRenderer2D-BT43beAm.js",
           "bytes": 1786,
-          "sha256": "cda2439cd11895d5ac4bb9cec60cb7d9630a9e71d79c11a8d9b39ce76d4da58d"
+          "sha256": "d0ec8a53e48f3253dff040826176cae3b33bfc1b0215a420bc37a1e89fc8fb44"
         },
         {
           "path": "build/assets/CafeWalkthroughPalette-ChXFuEJh.js",
@@ -850,24 +862,24 @@
           "sha256": "8b51b1987f1c2957337f10f21f0af6f78ff8cd7ba5e3ce1509f9961c92d14d03"
         },
         {
-          "path": "build/assets/HeliaRabbit-BWPGWA8o.js",
+          "path": "build/assets/HeliaRabbit-D7UKzG9V.js",
           "bytes": 36556,
-          "sha256": "03e3512ee7c83b463b03fd2e2f7087682a9bee6994a4508f558641d1abfe0d49"
+          "sha256": "d222ae5178fb42f2b82269eceba2f0e37e19139cd7180079bc12df7aed23c809"
         },
         {
-          "path": "build/assets/PixelRenderQueue-s8qeo0Xz.js",
+          "path": "build/assets/PixelRenderQueue-BqNQ8rVE.js",
           "bytes": 16120,
-          "sha256": "0688609d6b0b326f98d8835d569f89f7d3e06fc953d9c9138adcf28ec766c065"
+          "sha256": "45e60ed5547d0c350680a24bc395e45ddc7243952bdcb60f929fe612e276e949"
         },
         {
-          "path": "build/assets/RankedGameplayChallenge-D1s8fyux.js",
+          "path": "build/assets/RankedGameplayChallenge-CJUWJIhd.js",
           "bytes": 7216,
-          "sha256": "a8acfe1b7a8a8d82bf0b8772d1142b409da642cf50a66ea6c8f902a5a48622bb"
+          "sha256": "abe35d4a11676a261ed04d41749caf967859bf7b6613ae134a3f0375ba13fe77"
         },
         {
-          "path": "build/assets/TouchInteractionLabel-D9vl9EDr.js",
+          "path": "build/assets/TouchInteractionLabel-CWHFBbrH.js",
           "bytes": 9863,
-          "sha256": "9cbf885bfa507d89ab18bed417d1d243f214c7fe79b9e8e9596090639078f477"
+          "sha256": "0b1d3b1b5e745abe2b775c3c41ff682e3948d3e1c3f6a44e81d7c56792de676a"
         },
         {
           "path": "build/assets/after-hours-DiDDeeN7.css",
@@ -879,7 +891,7 @@
     {
       "id": "cafe-rush",
       "bytes": 541361,
-      "totalBytes": 25774836,
+      "totalBytes": 25774837,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan-detail.webp",
@@ -896,14 +908,14 @@
           "sha256": "e192761c768abdda42bd2e9739bbaf3bc2f2222d9324798bee5688bba654faab"
         },
         {
-          "path": "build/assets/CafeGameRenderer2D-onSAspd_.js",
+          "path": "build/assets/CafeGameRenderer2D-BT43beAm.js",
           "bytes": 1786,
-          "sha256": "cda2439cd11895d5ac4bb9cec60cb7d9630a9e71d79c11a8d9b39ce76d4da58d"
+          "sha256": "d0ec8a53e48f3253dff040826176cae3b33bfc1b0215a420bc37a1e89fc8fb44"
         },
         {
-          "path": "build/assets/CafeRushGame-B24IWZVf.js",
+          "path": "build/assets/CafeRushGame-Cgp0z8Fm.js",
           "bytes": 31494,
-          "sha256": "cd99415f5eb4549237922b8d8d10fe443a9b007a1ff6231fd67888c5bebcf95b"
+          "sha256": "ea60e977fbca4f382cea8df123bcebe8d1bb926ff2601e184fae23b2a3ded58b"
         },
         {
           "path": "build/assets/CafeWalkthroughPalette-ChXFuEJh.js",
@@ -911,24 +923,24 @@
           "sha256": "8b51b1987f1c2957337f10f21f0af6f78ff8cd7ba5e3ce1509f9961c92d14d03"
         },
         {
-          "path": "build/assets/HeliaRabbit-BWPGWA8o.js",
+          "path": "build/assets/HeliaRabbit-D7UKzG9V.js",
           "bytes": 36556,
-          "sha256": "03e3512ee7c83b463b03fd2e2f7087682a9bee6994a4508f558641d1abfe0d49"
+          "sha256": "d222ae5178fb42f2b82269eceba2f0e37e19139cd7180079bc12df7aed23c809"
         },
         {
-          "path": "build/assets/PixelRenderQueue-s8qeo0Xz.js",
+          "path": "build/assets/PixelRenderQueue-BqNQ8rVE.js",
           "bytes": 16120,
-          "sha256": "0688609d6b0b326f98d8835d569f89f7d3e06fc953d9c9138adcf28ec766c065"
+          "sha256": "45e60ed5547d0c350680a24bc395e45ddc7243952bdcb60f929fe612e276e949"
         },
         {
-          "path": "build/assets/RankedGameplayChallenge-D1s8fyux.js",
+          "path": "build/assets/RankedGameplayChallenge-CJUWJIhd.js",
           "bytes": 7216,
-          "sha256": "a8acfe1b7a8a8d82bf0b8772d1142b409da642cf50a66ea6c8f902a5a48622bb"
+          "sha256": "abe35d4a11676a261ed04d41749caf967859bf7b6613ae134a3f0375ba13fe77"
         },
         {
-          "path": "build/assets/TouchInteractionLabel-D9vl9EDr.js",
+          "path": "build/assets/TouchInteractionLabel-CWHFBbrH.js",
           "bytes": 9863,
-          "sha256": "9cbf885bfa507d89ab18bed417d1d243f214c7fe79b9e8e9596090639078f477"
+          "sha256": "0b1d3b1b5e745abe2b775c3c41ff682e3948d3e1c3f6a44e81d7c56792de676a"
         },
         {
           "path": "build/assets/after-hours-DiDDeeN7.css",
@@ -945,7 +957,7 @@
     {
       "id": "cafe-critters",
       "bytes": 314077,
-      "totalBytes": 25547552,
+      "totalBytes": 25547553,
       "files": [
         {
           "path": "assets/companions/pishi-v16/portrait.webp",
@@ -1037,9 +1049,9 @@
           "sha256": "c27d29c1e8971cdb1aabcf84841c812d26a7396496ce90789c3505c81f5f15b7"
         },
         {
-          "path": "build/assets/CafeCrittersGame-DKDZnXzR.js",
+          "path": "build/assets/CafeCrittersGame-DLThG2-Z.js",
           "bytes": 44751,
-          "sha256": "603e1b6a69befe04c3952d36f48efc9b19e32f02f6fe9fb16fb1ca9b33715691"
+          "sha256": "13b311959fc513922a10b511ef1f518d56c8a2100e17293c33c4f001f8c4df68"
         },
         {
           "path": "build/assets/CafeCueAudio-BCiGh_YR.js",
@@ -1047,9 +1059,9 @@
           "sha256": "e192761c768abdda42bd2e9739bbaf3bc2f2222d9324798bee5688bba654faab"
         },
         {
-          "path": "build/assets/CafeGameRenderer2D-onSAspd_.js",
+          "path": "build/assets/CafeGameRenderer2D-BT43beAm.js",
           "bytes": 1786,
-          "sha256": "cda2439cd11895d5ac4bb9cec60cb7d9630a9e71d79c11a8d9b39ce76d4da58d"
+          "sha256": "d0ec8a53e48f3253dff040826176cae3b33bfc1b0215a420bc37a1e89fc8fb44"
         },
         {
           "path": "build/assets/CafeWalkthroughPalette-ChXFuEJh.js",
@@ -1057,9 +1069,9 @@
           "sha256": "8b51b1987f1c2957337f10f21f0af6f78ff8cd7ba5e3ce1509f9961c92d14d03"
         },
         {
-          "path": "build/assets/PixelRenderQueue-s8qeo0Xz.js",
+          "path": "build/assets/PixelRenderQueue-BqNQ8rVE.js",
           "bytes": 16120,
-          "sha256": "0688609d6b0b326f98d8835d569f89f7d3e06fc953d9c9138adcf28ec766c065"
+          "sha256": "45e60ed5547d0c350680a24bc395e45ddc7243952bdcb60f929fe612e276e949"
         },
         {
           "path": "build/assets/after-hours-DiDDeeN7.css",
@@ -1076,7 +1088,7 @@
     {
       "id": "coffee-crash",
       "bytes": 185599,
-      "totalBytes": 25419074,
+      "totalBytes": 25419075,
       "files": [
         {
           "path": "assets/environments/demian-fbx/floorplan.webp",
@@ -1093,9 +1105,9 @@
           "sha256": "e192761c768abdda42bd2e9739bbaf3bc2f2222d9324798bee5688bba654faab"
         },
         {
-          "path": "build/assets/CafeGameRenderer2D-onSAspd_.js",
+          "path": "build/assets/CafeGameRenderer2D-BT43beAm.js",
           "bytes": 1786,
-          "sha256": "cda2439cd11895d5ac4bb9cec60cb7d9630a9e71d79c11a8d9b39ce76d4da58d"
+          "sha256": "d0ec8a53e48f3253dff040826176cae3b33bfc1b0215a420bc37a1e89fc8fb44"
         },
         {
           "path": "build/assets/CafeWalkthroughPalette-ChXFuEJh.js",
@@ -1103,14 +1115,14 @@
           "sha256": "8b51b1987f1c2957337f10f21f0af6f78ff8cd7ba5e3ce1509f9961c92d14d03"
         },
         {
-          "path": "build/assets/CoffeeCrashGame-NLo-Eoq_.js",
+          "path": "build/assets/CoffeeCrashGame-B8aXpF70.js",
           "bytes": 28058,
-          "sha256": "774670f5467454fa93ae3c7de88093e94fac445af0b745fd93206a593fb00cc0"
+          "sha256": "46fe05047f90da04365552abf795a84b6902a29e7bcbd3c6a7b22347064af1be"
         },
         {
-          "path": "build/assets/PixelRenderQueue-s8qeo0Xz.js",
+          "path": "build/assets/PixelRenderQueue-BqNQ8rVE.js",
           "bytes": 16120,
-          "sha256": "0688609d6b0b326f98d8835d569f89f7d3e06fc953d9c9138adcf28ec766c065"
+          "sha256": "45e60ed5547d0c350680a24bc395e45ddc7243952bdcb60f929fe612e276e949"
         },
         {
           "path": "build/assets/coffee-crash-CIqtHRJi.css",
@@ -1122,7 +1134,7 @@
     {
       "id": "cafe-drift",
       "bytes": 22346,
-      "totalBytes": 25255821,
+      "totalBytes": 25255822,
       "files": [
         {
           "path": "build/assets/BaseGame-B3oZRaw3.js",
@@ -1135,9 +1147,9 @@
           "sha256": "e192761c768abdda42bd2e9739bbaf3bc2f2222d9324798bee5688bba654faab"
         },
         {
-          "path": "build/assets/CafeDriftGame-BEfHeAvV.js",
+          "path": "build/assets/CafeDriftGame-CGqUtfXQ.js",
           "bytes": 15591,
-          "sha256": "1971a784576200a1936e590e655c9f35a3ef8dd338c0c42fb2fe3f67e5fbc461"
+          "sha256": "2ed40dad39d6aca181ecb6263ae52190501a1f7038fa8f940f75b56168ff08d7"
         },
         {
           "path": "build/assets/CafeDriftGame-DLn2R-NB.css",
@@ -1154,7 +1166,7 @@
     {
       "id": "boss-arena",
       "bytes": 2065521,
-      "totalBytes": 27298996,
+      "totalBytes": 27298997,
       "files": [
         {
           "path": "assets/combat/boss-arena/foundry-v1.webp",
@@ -1292,14 +1304,14 @@
           "sha256": "c27d29c1e8971cdb1aabcf84841c812d26a7396496ce90789c3505c81f5f15b7"
         },
         {
-          "path": "build/assets/BossArenaGame-Bya079BI.js",
+          "path": "build/assets/BossArenaGame-C8dXaZZS.js",
           "bytes": 69603,
-          "sha256": "c5a9df1f6319492f5bd6a9a079f64b9e1cf7257055e9bd25ebb5d7da9cc35bbc"
+          "sha256": "66cb044ded22c6f34c8dcd887cd015c40545db8f8416390a89ddc64cf6ef8fd0"
         },
         {
-          "path": "build/assets/HeliaRabbit-BWPGWA8o.js",
+          "path": "build/assets/HeliaRabbit-D7UKzG9V.js",
           "bytes": 36556,
-          "sha256": "03e3512ee7c83b463b03fd2e2f7087682a9bee6994a4508f558641d1abfe0d49"
+          "sha256": "d222ae5178fb42f2b82269eceba2f0e37e19139cd7180079bc12df7aed23c809"
         },
         {
           "path": "build/assets/UiFrameBudget-D1uNyN0N.js",

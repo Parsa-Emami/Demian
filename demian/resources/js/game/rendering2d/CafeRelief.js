@@ -262,25 +262,30 @@ function piece(draw, ...ids) {
     return { draw, x, z, width, height };
 }
 
-const pieces = [
+const commonPieces = [
     piece(coffeeTable, 114), piece(dining, 107),
     piece(dining, 154), piece(dining, 161),
     piece(coffeeTable, 169), piece(dining, 173), piece(dining, 184),
     piece((ctx, w, h, detail) => libraryTable(ctx, w, h, detail, 2), 211, 213, 217, 219),
-    piece(counter, 222), piece(espresso, 223, 237), piece(counter, 244), piece(counter, 251),
+    piece(counter, 222), piece(espresso, 223, 237),
+].filter(Boolean);
+
+const pieces = [
+    ...commonPieces,
+    piece(counter, 244), piece(counter, 251),
     piece((ctx, w, h, detail) => libraryTable(ctx, w, h, detail, 4), 239, 241, 266),
     piece((ctx, w, h, detail) => entrance(ctx, w, detail), 283, 284),
     piece(planter, 286, 291, 297), piece(planter, 287, 293, 298),
     piece(planter, 301, 304, 310), piece(planter, 302, 306, 311),
 ].filter(Boolean);
 
-export function drawCafeRelief(ctx, camera, { quality = 'balanced', planterImage } = {}) {
+export function drawCafeRelief(ctx, camera, { quality = 'balanced', planterImage, foyer = false } = {}) {
     const scale = camera.pixelsPerUnit;
     if (!Number.isFinite(scale) || scale < 8) return 0;
     const detail = quality !== 'performance' && scale >= 14;
     const margin = scale * 3;
     let draws = 0;
-    for (const piece of pieces) {
+    for (const piece of foyer ? commonPieces : pieces) {
         const point = camera.worldToScreen(piece);
         if (point.x > camera.viewportWidth + margin || point.y > camera.viewportHeight + margin
             || point.x + piece.width * scale < -margin || point.y + piece.height * scale < -margin) continue;
