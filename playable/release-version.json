@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.14.0",
+  "version": "3.15.0",
   "major": 3,
-  "minor": 14,
+  "minor": 15,
   "patch": 0,
-  "sourceCommit": "7bcc8b4f69c602389c50b3a70aa2b68849d9d428",
+  "sourceCommit": "04adb75a1b2f7f7f941952223418119b1327843d",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1589,20 +1589,41 @@
     },
     {
       "version": "3.14.0",
-      "sourceCommit": "7bcc8b4f69c602389c50b3a70aa2b68849d9d428",
+      "sourceCommit": "fff444f5d753f512cb42b21e05a1dae9bd6e5e9a",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T15:35:02+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-21T15:51:54+03:30",
+      "includedPRs": [
+        308
+      ],
       "features": [
+        "feat(world): synchronize eight-way locomotion and gait transitions for D2D-10 (#308)",
         "feat(world): synchronize eight-way locomotion and gait transitions for D2D-10"
       ],
       "characterUpdates": [],
+      "fixes": [
+        "build(practice): export Demian 3.14.0 with D2D-10 verification"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.15.0",
+      "sourceCommit": "04adb75a1b2f7f7f941952223418119b1327843d",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T17:17:35+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(lobby): center the arrival message and show Helia before hydration",
+        "fix(render): stabilize filtered foot placement and compare matching Helia profiles",
+        "feat(presentation): bring Helia and the Caspian Nocturne lobby to Demian"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "c89981c6337babd0",
+  "releaseId": "895d9d852ed2afe0",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1614,5 +1635,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T15:35:02+03:30"
+  "buildTimestamp": "2026-12-21T17:17:35+03:30"
 }

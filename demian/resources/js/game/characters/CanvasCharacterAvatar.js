@@ -1,3 +1,4 @@
+import WorldLocomotion from './motion/WorldLocomotion.js';
 import { travelHeading, usesHeliaWorldMotion, usesMojtabaMotion } from './motion/HeliaWorldMotion.js';
 import { HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 import FrameAnimator from './FrameAnimator.js';
@@ -38,6 +39,23 @@ export default class CanvasCharacterAvatar {
         this.lastPosition = null;
         this.speedValue = 0;
         this.visual = { width: 1, height: 1, bob: 0, tilt: 0, x: 0, y: 0 };
+    }
+
+    followGroundTravel() {
+        if (this.slug === 'helia' && !this.sideView && usesHeliaWorldMotion(this.atlas)
+            && this.atlas.motion?.locomotionProfile) {
+            this.animator.worldLocomotion = new WorldLocomotion(this);
+        }
+    }
+
+    setDirection(direction) {
+        this.direction = direction;
+        this.animator.setDirection(direction);
+    }
+
+    setFacing(facing) {
+        this.facing = facing;
+        this.animator.setFacing(facing);
     }
 
     chooseLocomotionState(actor, speed, controls) {
@@ -90,16 +108,17 @@ export default class CanvasCharacterAvatar {
         const nextState = this.chooseLocomotionState(actor, this.speedValue, controls);
         const world = usesHeliaWorldMotion(this.atlas, this.sideView);
         const gait = ['walk', 'run', 'sprint'].includes(nextState);
-        const direction = world && gait && previous
-            ? travelHeading(this.direction, forward, x - previous.x, z - previous.z, dt,
-                sharesLocomotionPhase(this.state, nextState))
-            : world && nextState === 'idle' ? this.direction : directionFromVector(forward, this.direction, .055);
-        this.direction = direction;
-        this.animator.setDirection(direction);
-        const fx = world ? directionProfile(direction).horizontalSign : Number(forward?.x) || 0;
-        if (Math.abs(fx) > 0.08) {
-            this.facing = fx >= 0 ? 1 : -1;
-            this.animator.setFacing(this.facing);
+        this.grounded = actor.grounded !== false && !actor.airborne;
+        this.moveDirection = forward;
+        const tracked = this.grounded && this.animator.worldLocomotion && (gait || nextState === 'idle');
+        if (!tracked) {
+            const direction = world && gait && previous
+                ? travelHeading(this.direction, forward, x - previous.x, z - previous.z, dt,
+                    sharesLocomotionPhase(this.state, nextState))
+                : world && nextState === 'idle' ? this.direction : directionFromVector(forward, this.direction, .055);
+            this.setDirection(direction);
+            const fx = world ? directionProfile(direction).horizontalSign : Number(forward?.x) || 0;
+            if (Math.abs(fx) > 0.08) this.setFacing(fx >= 0 ? 1 : -1);
         }
 
         if (nextState !== this.state) {
@@ -124,7 +143,8 @@ export default class CanvasCharacterAvatar {
             jumpVelocity: actor.jumpVelocity ?? actor.velocityY ?? 0,
             jumpForce: actor.jumpForce ?? 6.5,
             physicsOwnsJumpHeight: Boolean(this.atlas.render?.physicsOwnsJumpHeight),
-            movementSpeed: this.speedValue, travelledDistance: actor.travelledDistance ?? null,
+            movementSpeed: this.speedValue,
+            travelledDistance: actor.travelledDistance ?? (tracked && previous ? Math.hypot(x - previous.x, z - previous.z) : null),
             stateTime: this.stateTime, previousFrameIndex,
         });
 
@@ -157,6 +177,7 @@ export default class CanvasCharacterAvatar {
         const previous = this.animator;
         const next = new FrameAnimator(atlas, { sideView: this.sideView });
         next.adoptPlaybackFrom(previous);
+        next.worldLocomotion = previous.worldLocomotion;
         this.texture = { image };
         this.atlas = atlas;
         this.animator = next;

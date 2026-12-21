@@ -1,0 +1,127 @@
+{
+  "browser": "158.0.8127.0",
+  "quality": "auto",
+  "original": 8968,
+  "current": 1152,
+  "before": {
+    "version": "3.12.0",
+    "sourceCommit": "b7b7318e1df3372b4d5094657a643a7571763ca7",
+    "actor": {
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "runtime",
+      "reduced": false
+    },
+    "contacts": [
+      {
+        "id": "table",
+        "changed": 1341,
+        "sum": 93299
+      },
+      {
+        "id": "counter",
+        "changed": 1509,
+        "sum": 96477
+      },
+      {
+        "id": "gallery",
+        "changed": 1486,
+        "sum": 95278
+      },
+      {
+        "id": "basin",
+        "changed": 1515,
+        "sum": 101390
+      },
+      {
+        "id": "dining",
+        "changed": 1267,
+        "sum": 75359
+      },
+      {
+        "id": "lamp",
+        "changed": 313,
+        "sum": 19484
+      },
+      {
+        "id": "service",
+        "changed": 469,
+        "sum": 35047
+      },
+      {
+        "id": "post",
+        "changed": 29,
+        "sum": 2724
+      },
+      {
+        "id": "planter",
+        "changed": 1039,
+        "sum": 68946
+      }
+    ]
+  },
+  "after": {
+    "version": "3.15.0",
+    "sourceCommit": "04adb75a1b2f7f7f941952223418119b1327843d",
+    "actor": {
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "runtime",
+      "reduced": false
+    },
+    "contacts": [
+      {
+        "id": "table",
+        "changed": 124,
+        "sum": 10056
+      },
+      {
+        "id": "counter",
+        "changed": 150,
+        "sum": 11195
+      },
+      {
+        "id": "gallery",
+        "changed": 177,
+        "sum": 12460
+      },
+      {
+        "id": "basin",
+        "changed": 129,
+        "sum": 9955
+      },
+      {
+        "id": "dining",
+        "changed": 205,
+        "sum": 13558
+      },
+      {
+        "id": "lamp",
+        "changed": 217,
+        "sum": 13383
+      },
+      {
+        "id": "service",
+        "changed": 0,
+        "sum": 21
+      },
+      {
+        "id": "post",
+        "changed": 0,
+        "sum": 25
+      },
+      {
+        "id": "planter",
+        "changed": 150,
+        "sum": 11233
+      }
+    ],
+    "poses": 360,
+    "elevated": 24,
+    "zooms": [
+      24,
+      30,
+      20.4
+    ]
+  }
+}

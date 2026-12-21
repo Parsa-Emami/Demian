@@ -17,7 +17,7 @@ import { orderedSpriteVariants, characterRuntimeVariants, CHARACTER_ASSET_TIMEOU
 import {
     SpriteLoadGate, spriteCacheBudgetBytes, cachedSpriteBytes, trimSpriteCache,
 } from './SpriteMemoryPolicy.js';
-import { abortedError, isAborted, isTransientAssetError, withTransientRetry } from './MobileNetworkPolicy.js';
+import { optionalAssetPolicy, abortedError, isAborted, isTransientAssetError, withTransientRetry } from './MobileNetworkPolicy.js';
 
 const STORAGE_KEY = 'demian.character.slug.v1';
 const LOAD_TIMEOUT_MS = CHARACTER_ASSET_TIMEOUT_MS;
@@ -41,12 +41,13 @@ function readStoredSlug(storage) {
 }
 
 export default class CharacterVisualService {
-    constructor({ eventBus, performanceProfile = null, storage = safeStorage(), diagnosticsEnabled = false } = {}) {
+    constructor({ eventBus, performanceProfile = null, storage = safeStorage(), initialSlug, diagnosticsEnabled = false } = {}) {
         this.eventBus = eventBus;
         this.performanceProfile = performanceProfile;
         this.diagnosticsEnabled = diagnosticsEnabled === true;
         this.storage = storage;
-        this.activeSlug = readStoredSlug(storage) ?? DEFAULT_ACTIVE_SLUG;
+        this.activeSlug = readStoredSlug(storage)
+            ?? (BUILTIN_CHARACTER_SLUGS.includes(initialSlug) ? initialSlug : DEFAULT_ACTIVE_SLUG);
         this.packPromises = new Map();
         this.pendingLoadMeta = new Map();
         this.packCache = new Map();
@@ -108,8 +109,17 @@ export default class CharacterVisualService {
         return roster[Math.abs(Number(index) || 0) % Math.max(roster.length, 1)] ?? this.activeSlug;
     }
 
+    openingVariant(slug = this.activeSlug) {
+        if (slug === 'helia' && this.quality === 'high'
+            && this.performanceProfile?.tier !== 'performance'
+            && this.performanceProfile?.maxTextureSize >= 4096
+            && optionalAssetPolicy().reason === 'normal') return 'detail';
+        return characterManifestEntry(slug)?.minimumGameplayVariant ?? 'lite';
+    }
+
     runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
+        if (player && slug === 'helia' && this.openingVariant(slug) === 'detail') return 'detail';
         const minimum = characterManifestEntry(slug)?.minimumGameplayVariant;
         if (minimum && (!player || variants.active === 'lite')) return minimum;
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
@@ -419,7 +429,7 @@ export default class CharacterVisualService {
         const target = variant ?? this.runtimeVariant({ player, slug });
         const options = { background };
         if (sideView) options.sideView = true;
-        const boot = player ? characterManifestEntry(slug)?.minimumGameplayVariant ?? 'lite' : target;
+        const boot = player && !sideView ? this.openingVariant(slug) : player ? 'lite' : target;
         const pack = await this.loadPack(slug, variant ?? boot, options);
         const avatar = new CanvasCharacterAvatar({
             slug,
@@ -428,6 +438,7 @@ export default class CharacterVisualService {
             player,
             sideView,
         });
+        if (player) avatar.followGroundTravel();
         if (player && variant === null && pack.variant !== 'runner' && target !== pack.variant) {
             this.canvasHydrator.stage(avatar, target);
         }

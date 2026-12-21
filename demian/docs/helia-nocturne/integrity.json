@@ -1,0 +1,64 @@
+{
+  "version": "3.15.0",
+  "sourceCommit": "04adb75a1b2f7f7f941952223418119b1327843d",
+  "releaseId": "895d9d852ed2afe0",
+  "files": 1040,
+  "changed": 35,
+  "mismatches": [],
+  "baseline": "3.14.0",
+  "heliaPackFilesUnchanged": 37,
+  "unchangedRunner": {
+    "assets/characters/helia/dino-run-v16/atlas.json": "3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774",
+    "assets/characters/helia/dino-run-v16/sprites.webp": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad"
+  },
+  "presentation": {
+    "assets/lobby/after-hours.webp": {
+      "bytes": 54000,
+      "sha256": "297e8fba0c7d58487b52b747ff3f1bb43e4fff083e8155eb9d40a7703b7083f2"
+    },
+    "assets/lobby/boss-arena.webp": {
+      "bytes": 67124,
+      "sha256": "a246e87d14d5ece46459b6f365be44ec9ae24bfa2dfd88fd4707fcaaccc94e96"
+    },
+    "assets/lobby/cafe-critters.webp": {
+      "bytes": 68910,
+      "sha256": "96116093aa9f0b578cb21b3d957f3c2582e37e6eacf68c564b66a62cef7f4cc9"
+    },
+    "assets/lobby/cafe-drift.webp": {
+      "bytes": 72284,
+      "sha256": "926b921e9577844e554cfc0605b0252d3e82664f441293ed4fbfa47957b45d1c"
+    },
+    "assets/lobby/cafe-rush.webp": {
+      "bytes": 61484,
+      "sha256": "9b5248adf03b09ab9df7a05e4738fb73680f8898f5335adeaca883f5899ca1a9"
+    },
+    "assets/lobby/coffee-crash.webp": {
+      "bytes": 69452,
+      "sha256": "c561f695ddd7a2ac004fb276dab5e8f5bc2ea5ef3ab7922f9b9c271162bec66b"
+    },
+    "assets/lobby/demian-at-dusk.webp": {
+      "bytes": 383080,
+      "sha256": "f82665782fcd4d8bee3737332e2ddaeaa52f8f7b52edbc74b2e62fd88d47267f"
+    },
+    "assets/lobby/dino-run.webp": {
+      "bytes": 67572,
+      "sha256": "5a22acd65f2c10f8f07ab3eb7e254aaaa0a84c119b338425095d48036169222d"
+    },
+    "assets/lobby/helia/nocturne.webp": {
+      "bytes": 135290,
+      "sha256": "f71694ac84907aac3187eabdaa42dc91e9abc077570503da55538df2b04052c5"
+    },
+    "assets/lobby/helia/portrait.webp": {
+      "bytes": 49710,
+      "sha256": "3232d5e2f9e8c26fa0ebb259d8bf2e1cd64dc33fa7362f6ab2ae556b89aed41a"
+    },
+    "assets/lobby/nocturne.mp3": {
+      "bytes": 640821,
+      "sha256": "e5195122b6164be538808820c80df540e7457993449a2d27811fa575359c7a43"
+    },
+    "assets/lobby/open-world.webp": {
+      "bytes": 63988,
+      "sha256": "47cec620a472e34382791f2b654c9fc5cae09093d15c67d2fcdc693843e2347d"
+    }
+  }
+}

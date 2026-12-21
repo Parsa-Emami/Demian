@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "browser": "158.0.8127.0",
+  "hardwareMeasured": false,
+  "profiles": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "emulatedTouch": false,
+      "sessions": [
+        {
+          "gameId": "open-world",
+          "sessionId": 1,
+          "simulationHz": 60,
+          "space": "world",
+          "inputContext": "OPEN_WORLD",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 18,
+          "frames": 14
+        },
+        {
+          "gameId": "dino-run",
+          "sessionId": 2,
+          "simulationHz": 60,
+          "space": "runner",
+          "inputContext": "DINO_RUN",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 22,
+          "frames": 18
+        },
+        {
+          "gameId": "after-hours",
+          "sessionId": 3,
+          "simulationHz": 60,
+          "space": "world",
+          "inputContext": "AFTER_HOURS",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 30,
+          "frames": 25
+        },
+        {
+          "gameId": "cafe-rush",
+          "sessionId": 4,
+          "simulationHz": 60,
+          "space": "world",
+          "inputContext": "CAFE_RUSH",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 30,
+          "frames": 25
+        },
+        {
+          "gameId": "cafe-critters",
+          "sessionId": 5,
+          "simulationHz": 60,
+          "space": "table",
+          "inputContext": "CAFE_CRITTERS",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 24,
+          "frames": 9
+        },
+        {
+          "gameId": "coffee-crash",
+          "sessionId": 6,
+          "simulationHz": 60,
+          "space": "grid",
+          "inputContext": "COFFEE_CRASH",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 15,
+          "frames": 5
+        },
+        {
+          "gameId": "cafe-drift",
+          "sessionId": 7,
+          "simulationHz": 60,
+          "space": "track",
+          "inputContext": "CAFE_DRIFT",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 21,
+          "frames": 21
+        },
+        {
+          "gameId": "boss-arena",
+          "sessionId": 8,
+          "simulationHz": 60,
+          "space": "arena",
+          "inputContext": "BOSS_ARENA",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 25,
+          "frames": 21
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "emulatedTouch": true,
+      "sessions": [
+        {
+          "gameId": "open-world",
+          "sessionId": 1,
+          "simulationHz": 60,
+          "space": "world",
+          "inputContext": "OPEN_WORLD",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 29,
+          "frames": 20
+        },
+        {
+          "gameId": "dino-run",
+          "sessionId": 2,
+          "simulationHz": 60,
+          "space": "runner",
+          "inputContext": "DINO_RUN",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 34,
+          "frames": 30
+        },
+        {
+          "gameId": "after-hours",
+          "sessionId": 3,
+          "simulationHz": 60,
+          "space": "world",
+          "inputContext": "AFTER_HOURS",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 41,
+          "frames": 28
+        },
+        {
+          "gameId": "cafe-rush",
+          "sessionId": 4,
+          "simulationHz": 60,
+          "space": "world",
+          "inputContext": "CAFE_RUSH",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 49,
+          "frames": 29
+        },
+        {
+          "gameId": "cafe-critters",
+          "sessionId": 5,
+          "simulationHz": 60,
+          "space": "table",
+          "inputContext": "CAFE_CRITTERS",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 41,
+          "frames": 13
+        },
+        {
+          "gameId": "coffee-crash",
+          "sessionId": 6,
+          "simulationHz": 60,
+          "space": "grid",
+          "inputContext": "COFFEE_CRASH",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 27,
+          "frames": 5
+        },
+        {
+          "gameId": "cafe-drift",
+          "sessionId": 7,
+          "simulationHz": 60,
+          "space": "track",
+          "inputContext": "CAFE_DRIFT",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 23,
+          "frames": 22
+        },
+        {
+          "gameId": "boss-arena",
+          "sessionId": 8,
+          "simulationHz": 60,
+          "space": "arena",
+          "inputContext": "BOSS_ARENA",
+          "renderer": "shared-canvas2d-pixel",
+          "ticks": 18,
+          "frames": 16
+        }
+      ]
+    }
+  ]
+}

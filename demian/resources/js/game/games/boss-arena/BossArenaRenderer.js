@@ -1,5 +1,5 @@
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
-import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
+import { drawActorFrame } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { ARENA } from '../../combat/CombatRules.js';
 import { guardianPresentation } from './GuardianPresentation.js';
@@ -139,13 +139,14 @@ export default class BossArenaRenderer {
         if (referenceAnimation) {
             const { image, rect: [sx, sy, w, h, dx, dy], pivot, bodyHeight } = referenceAnimation.sample();
             const scale = model.player.bodyHeight / bodyHeight;
-            ctx.drawImage(image, sx, sy, w, h, (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
+            drawActorFrame(ctx, avatar, image, { x: sx, y: sy, w, h },
+                (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
         } else {
             const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];
             const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .82 });
             const size = model.player.bodyHeight / ratio;
             const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
-            if (frame) drawCharacterFrame(ctx, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
+            if (frame) drawActorFrame(ctx, avatar, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
         }
         if (model.player.guard) {
             ctx.lineWidth = 2;
