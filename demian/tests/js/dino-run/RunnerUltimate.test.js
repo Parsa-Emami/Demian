@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { buildChain, chains } from '../../../resources/js/game/games/dino-run/RunnerUltimateChains.js';
 import { seededRandom } from '../../../resources/js/game/games/dino-run/DinoRunModel.js';
 import { canTraverse, encounterInput, nextEncounterTick, nextRunnerEncounter } from '../../../resources/js/game/games/dino-run/RunnerUltimateCourse.js';
 import RunnerUltimateModel from '../../../resources/js/game/games/dino-run/RunnerUltimateModel.js';
 import { advanceRunnerBody, newRunnerBody, sweptOverlap } from '../../../resources/js/game/games/dino-run/RunnerUltimatePhysics.js';
 import RunnerUltimateReplay, { playUltimateReplay, ultimateInput, validUltimateReplay } from '../../../resources/js/game/games/dino-run/RunnerUltimateReplay.js';
-import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimatePressure } from '../../../resources/js/game/games/dino-run/RunnerUltimateRules.js';
+import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimateDistance, ultimatePressure } from '../../../resources/js/game/games/dino-run/RunnerUltimateRules.js';
 import RunnerUltimateScore from '../../../resources/js/game/games/dino-run/RunnerUltimateScore.js';
 
 const level = [{ id: 'ground', y: 0, previousY: 0 }];
@@ -89,8 +90,8 @@ test('Ultimate constructs traversable seeded encounters across the entire speed 
             tick = later;
         }
     }
-    assert.deepEqual([...patterns].sort(), ['canopy', 'cart', 'charge', 'convoy', 'crate', 'double-gap',
-        'drop', 'hurdles', 'lift', 'overhead', 'pair', 'pit', 'pounce', 'swing', 'triple', 'tunnel']);
+    assert.deepEqual([...patterns].sort(), [...Object.keys(chains), 'canopy', 'cart', 'charge', 'convoy', 'crate', 'double-gap',
+        'drop', 'hurdles', 'lift', 'overhead', 'pair', 'pit', 'pounce', 'swing', 'triple', 'tunnel'].sort());
 });
 
 test('Ultimate completes twelve seeded courses with the generated paths and bounded active objects', () => {
@@ -107,8 +108,8 @@ test('Ultimate completes twelve seeded courses with the generated paths and boun
         assert.equal(model.endReason, 'time-limit', `seed ${seed}`);
         assert.equal(model.tick, rules.maxTicks);
         assert.equal(model.score, Math.floor(model.distance / 10) + model.scoring.bonus);
-        assert.ok(model.passed > 1300);
-        assert.ok(model.scoring.pickups > 1600);
+        assert.ok(model.passed > 2700);
+        assert.ok(model.scoring.pickups > 1800);
     }
 });
 
@@ -176,7 +177,7 @@ test('Ultimate replay records a distinct fast-fall bit and exactly reproduces te
     }
 });
 
-test('eight pressure levels compress cadence with explicit recovery and no impossible rapid jumps', () => {
+test('ten pressure levels compress cadence with explicit recovery and no impossible rapid jumps', () => {
     const levels = new Set();
     let previous = Infinity;
     for (let tick = 0; tick < rules.maxTicks; tick++) {
@@ -185,8 +186,8 @@ test('eight pressure levels compress cadence with explicit recovery and no impos
         assert.ok(interval + spread <= previous);
         previous = interval + spread;
     }
-    assert.equal(levels.size, 8);
-    assert.ok(previous < 60);
+    assert.equal(levels.size, 10);
+    assert.ok(previous <= 50);
     assert.equal(nextEncounterTick(30000, () => 0, 'crate', 9) - 30000, 68);
     assert.equal(nextEncounterTick(30000, () => 0, 'double-gap') - 30000, 89);
 });
@@ -227,7 +228,7 @@ test('a full seeded Ultimate recording covers the long gaps, moving props and bo
     }
     assert.equal(model.endReason, 'time-limit');
     assert.ok(gaps > 30);
-    assert.equal(props.size, 17);
+    assert.equal(props.size, 21);
     assert.deepEqual(attackers, new Set(rules.attackers));
     const replay = recording.payload();
     assert.equal(playUltimateReplay({ ...replay, rulesVersion: 'demian-runner-ultimate-v1' }), null);
@@ -236,4 +237,41 @@ test('a full seeded Ultimate recording covers the long gaps, moving props and bo
     for (let i = 0; i < player.ticks; i++) step(watched, player.inputAt(i));
     assert.deepEqual([watched.tick, watched.score, watched.passed], [rules.maxTicks, model.score, model.passed]);
     assert.deepEqual(watched.snapshot(), model.snapshot());
+});
+
+test('every compound course has five verified input timings through the final hazard before handoff', () => {
+    for (const anchor of [4500, 36000]) {
+        for (const [kind, course] of Object.entries(chains)) {
+            const encounter = buildChain({ anchor, kind, hazards: [], pickups: [] }, course, ultimateDistance);
+            for (let offset = -2; offset <= 2; offset++) {
+                assert.ok(canTraverse(encounter, offset), kind + ' at ' + anchor + ' with offset ' + offset);
+            }
+        }
+    }
+});
+
+test('green gates demand an upright stride and the new chains distinguish hops, air jumps and fast drops', () => {
+    const attempt = (kind, change) => {
+        const model = new RunnerUltimateModel(1);
+        model.status = 'running';
+        model.tick = 10000;
+        const entry = buildChain({ anchor: 10030, kind, hazards: [], pickups: [] }, chains[kind], ultimateDistance);
+        model.course = [entry];
+        model.nextEncounter = Infinity;
+        for (let t = -29; t < 84 && model.status === 'running'; t++) {
+            const keys = change(encounterInput(entry, entry.anchor + t), t);
+            step(model, ultimateInput({ ...keys, duck: keys.duck || keys.fastFall }, model.grounded));
+        }
+        return model;
+    };
+    for (const kind of ['passage', 'hop', 'vault', 'plunge', 'spring', 'airlock', 'switchback', 'rhythm', 'skyline']) {
+        const clean = attempt(kind, input => input);
+        assert.equal(clean.status, 'running', kind);
+        assert.equal(clean.passed, chains[kind].sequence.length);
+    }
+    assert.equal(attempt('passage', () => ({ duck: true })).hitObstacle.response, 'run');
+    assert.equal(attempt('passage', (_, t) => ({ jump: t === -7 })).hitObstacle.response, 'run');
+    assert.equal(attempt('hop', keys => ({ ...keys, jumpHeld: true })).hitObstacle.appearance, 'awning');
+    assert.equal(attempt('vault', (keys, t) => t === 2 ? {} : keys).hitObstacle.appearance, 'stack');
+    assert.equal(attempt('plunge', (keys, t) => t > 9 ? {} : keys).hitObstacle.appearance, 'shutter');
 });

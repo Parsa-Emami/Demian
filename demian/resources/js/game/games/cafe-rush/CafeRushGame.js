@@ -1,3 +1,4 @@
+import { limitedStartupBandwidth } from '../../characters/runtime/MobileNetworkPolicy.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
@@ -69,8 +70,11 @@ export default class CafeRushGame extends BaseGame {
     }
 
     async preload(context) {
-        void preloadFbxCafeArt();
-        const player = await context.services.characterVisuals.createCanvasAvatar('player', { player: true });
+        const visuals = context.services.characterVisuals;
+        const playerFirst = visuals.activeSlug === 'helia' && limitedStartupBandwidth();
+        if (!playerFirst) void preloadFbxCafeArt();
+        const player = await visuals.createCanvasAvatar('player', { player: true });
+        if (playerFirst) void preloadFbxCafeArt();
         // Optional staff art must never block entry into the round.
         this.avatars = { player, setayesh: null, uzudi: null };
     }

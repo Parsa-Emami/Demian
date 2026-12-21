@@ -21,6 +21,7 @@ const statDigits = new Intl.NumberFormat('fa-IR');
 const OBSTACLE_LABELS = Object.freeze({
     'coffee-crate': 'جعبهٔ قهوه', chair: 'صندلی', suitcase: 'چمدان', 'traffic-cone': 'مخروط',
     'plant-pot': 'گلدان', 'book-stack': 'دستهٔ کتاب', barrel: 'بشکه', 'floor-fan': 'پنکه',
+    stack: 'برج جعبه‌ها', awning: 'سایبان', shutter: 'کرکره', stride: 'دروازهٔ سبز',
     cart: 'چرخ‌دستی کافه', swing: 'تابلوی متحرک', drop: 'فنجان افتاده',
     pendant: 'چراغ آویز', 'hanging-sign': 'تابلو آویز', 'serving-tray': 'سینی', pipe: 'لوله',
 });
@@ -33,7 +34,31 @@ function collisionGuide(model) {
     if (!model.hitObstacle) return 'زمان این دور تمام شد.';
     const { appearance, response } = model.hitObstacle;
     const name = model.hitBy ? `حملهٔ ${ATTACKER_LABELS[model.hitBy]}` : OBSTACLE_LABELS[appearance] ?? 'برخورد با مانع';
+    if (response === 'run') return 'از دروازهٔ سبز با پای روی زمین رد شو. اسلاید و پرش را رها کن.';
+    if (response === 'double') return 'برای رد شدن از برج، قبل از جعبه بپر و در هوا دوباره پرش را بزن.';
+    if (response === 'short') return 'برای عبور از زیر سایبان، دکمهٔ پرش را سریع رها کن.';
     return `${name} · ${response === 'jump' ? 'برای خطر زمینی، کمی پیش از برخورد بپر.' : 'برای خطر هوایی، اسلاید را تا عبور ادامه بده.'}`;
+}
+
+const prompts = { run: 'بدَو', short: 'پرش کوتاه', double: 'دو پرش', duck: 'اسلاید', jump: 'پرش' };
+
+export function runnerCue(obstacles, body) {
+    const [first] = obstacles;
+    if (first.double) return '↑↑ شکاف بلند · دو بار بپر';
+    if (first.type === 'gap') return '↑ شکاف مسیر · پرش';
+    const steps = [];
+    for (const obstacle of obstacles) {
+        if (obstacle.type === 'gap' || steps.length === 3) break;
+        if (obstacle.response !== steps.at(-1)) steps.push(obstacle.response);
+    }
+    const labels = steps.map(key => prompts[key]);
+    if (steps[0] === 'duck' && body?.surface === null) labels[0] = 'فرود سریع';
+    if (labels.length > 1) return labels.join(' ← ');
+    if (first.response === 'run') return '⇥ ایستاده بدَو';
+    if (first.response === 'short') return '↥ پرش کوتاه';
+    if (first.response === 'double') return '↑↑ برج · دو بار بپر';
+    if (first.appearance === 'drop') return '↑ فنجان در حال سقوط · پرش';
+    return first.response === 'jump' ? '↑ زمینی · پرش' : body?.surface === null ? '↓ فرود سریع و اسلاید' : '↓ هوایی · اسلاید';
 }
 
 export default class DinoRunGame extends BaseGame {
@@ -105,7 +130,7 @@ export default class DinoRunGame extends BaseGame {
         this.ready.innerHTML = `
             <span dir="ltr">DINO RUN · ULTIMATE</span>
             <h2>از شکاف‌ها بپر، زیر تابلوها سُر بخور.</h2>
-            <p>با هر موج، مانع‌ها به هم نزدیک‌تر می‌شن. دانه‌های قهوه رو پشت سر هم بگیر تا امتیازت چند برابر بشه.</p>
+            <p>از دروازهٔ سبز ایستاده رد شو، زیر کرکره سُر بخور و برای برج‌ها دو بار بپر. زیر سایبان پرش رو زود رها کن.</p>
             <button type="button" data-input-press="jump" data-input-hold="jumpHeld">شروع Ultimate <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
             <small data-runner-keyboard-guide>Space یا ↑ برای پرش، دوباره برای پرش دوم · ↓ برای اسلاید یا فرود سریع</small>
             <small data-runner-touch-guide>پرش رو نگه دار و برای پرش دوم دوباره بزن. برای فرود سریع انگشتت رو به پایین بکش.</small>
@@ -343,16 +368,14 @@ export default class DinoRunGame extends BaseGame {
             this.comboNode.textContent = model.scoring.combo ? `×${statDigits.format(model.scoring.combo)}` : '—';
             this.comboTimer.value = Math.max(0, model.scoring.expires - model.tick);
         }
-        const obstacle = model.status === 'running' && (!this.lessonStep || this.lessonActive)
-            ? model.obstacles.find((entry) => !entry.scored && entry.x + entry.w >= RUNNER_CONFIG.playerX
+        const upcoming = model.status === 'running' && (!this.lessonStep || this.lessonActive)
+            ? model.obstacles.filter(entry => !entry.scored && entry.x + entry.w >= RUNNER_CONFIG.playerX
                 && entry.x - RUNNER_CONFIG.playerX < model.speed * 1.4)
-            : null;
+            : [];
+        const [obstacle] = upcoming;
         this.threat.hidden = !obstacle;
         if (obstacle) {
-            const cue = obstacle.double ? '↑↑ شکاف بلند · دو بار بپر'
-                : obstacle.type === 'gap' ? '↑ شکاف مسیر · پرش'
-                : obstacle.appearance === 'drop' ? '↑ فنجان در حال سقوط · پرش'
-                    : obstacle.response === 'jump' ? '↑ زمینی · پرش' : '↓ هوایی · اسلاید';
+            const cue = runnerCue(upcoming, model.body);
             this.threat.dataset.response = obstacle.response;
             if (this.threat.textContent !== cue) this.threat.textContent = cue;
         }

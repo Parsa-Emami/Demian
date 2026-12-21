@@ -1,7 +1,7 @@
 import rules from '../../../../game/runner-rules.json' with { type: 'json' };
 
 export const ULTIMATE_RULES = Object.freeze({
-    version: 'demian-runner-ultimate-v2',
+    version: 'demian-runner-ultimate-v3',
     tickRate: rules.tickRate,
     maxTicks: rules.maxTicks,
     maxTransitions: rules.maxTransitions,
@@ -10,8 +10,8 @@ export const ULTIMATE_RULES = Object.freeze({
     bodyHeight: rules.bodyHeight,
     duckHeight: rules.duckHeight,
     startSpeed: 355,
-    maxSpeed: 665,
-    speedRamp: 3.9,
+    maxSpeed: 730,
+    speedRamp: 5.2,
     jumpSpeed: rules.jumpSpeed,
     gravity: rules.gravity,
     coyoteTicks: 6,
@@ -23,7 +23,7 @@ export const ULTIMATE_RULES = Object.freeze({
     fallLimit: -108,
     attackers: Object.freeze([...rules.attackers]),
     leadTicks: 150,
-    exitTicks: 90,
+    exitTicks: 84,
     comboTicks: 180,
     maxCombo: 8,
     nearMissDistance: 12,
@@ -45,8 +45,8 @@ export function ultimateDistance(tick) {
 }
 
 const pace = [
-    [0, 120, 21], [15, 103, 18], [35, 91, 16], [65, 77, 14],
-    [110, 67, 12], [180, 59, 10], [300, 54, 8], [480, 50, 6],
+    [0, 102, 17], [10, 89, 15], [25, 78, 14], [45, 71, 12], [75, 64, 10],
+    [110, 59, 9], [155, 55, 8], [220, 51, 7], [320, 48, 5], [480, 46, 4],
 ];
 
 export function ultimatePressure(tick) {
