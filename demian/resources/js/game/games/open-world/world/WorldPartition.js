@@ -1,6 +1,4 @@
-function point2(value = {}) {
-    return { x: Number(value.x) || 0, z: Number(value.z) || 0 };
-}
+import { clampGroundPoint, point2 } from '../../../runtime/d2d/GroundVector.js';
 
 export default class WorldPartition {
     constructor(manifest) {
@@ -44,11 +42,6 @@ export default class WorldPartition {
     }
 
     clampPosition(position, margin = 0.75) {
-        const point = point2(position);
-        const bounds = this.manifest.bounds;
-        return {
-            x: Math.max(bounds.minX + margin, Math.min(bounds.maxX - margin, point.x)),
-            z: Math.max(bounds.minZ + margin, Math.min(bounds.maxZ - margin, point.z)),
-        };
+        return clampGroundPoint(position, this.manifest.bounds, margin);
     }
 }

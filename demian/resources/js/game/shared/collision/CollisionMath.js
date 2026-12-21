@@ -1,34 +1,31 @@
+import { clamp, finiteNumber, point2 } from '../../runtime/d2d/GroundVector.js';
+
+export { finiteNumber, point2 };
+
 const EPSILON = 1e-8;
 
-export function finiteNumber(value, fallback = 0) {
-    const number = Number(value);
-    return Number.isFinite(number) ? number : fallback;
-}
-
-export function point2(value = {}) {
-    return { x: finiteNumber(value.x), z: finiteNumber(value.z) };
-}
-
-export function aabbFromCenter(center, halfExtents) {
-    const point = point2(center);
+export function aabbFromCenter(center = {}, halfExtents) {
+    const x = finiteNumber(center.x);
+    const z = finiteNumber(center.z);
     const halfX = Math.max(EPSILON, finiteNumber(halfExtents?.x, 0.5));
     const halfZ = Math.max(EPSILON, finiteNumber(halfExtents?.z, 0.5));
     return {
-        minX: point.x - halfX,
-        maxX: point.x + halfX,
-        minZ: point.z - halfZ,
-        maxZ: point.z + halfZ,
+        minX: x - halfX,
+        maxX: x + halfX,
+        minZ: z - halfZ,
+        maxZ: z + halfZ,
     };
 }
 
-export function circleAabb(center, radius) {
-    const point = point2(center);
+export function circleAabb(center = {}, radius) {
+    const x = finiteNumber(center.x);
+    const z = finiteNumber(center.z);
     const resolvedRadius = Math.max(EPSILON, finiteNumber(radius, 0.5));
     return {
-        minX: point.x - resolvedRadius,
-        maxX: point.x + resolvedRadius,
-        minZ: point.z - resolvedRadius,
-        maxZ: point.z + resolvedRadius,
+        minX: x - resolvedRadius,
+        maxX: x + resolvedRadius,
+        minZ: z - resolvedRadius,
+        maxZ: z + resolvedRadius,
     };
 }
 
@@ -58,16 +55,16 @@ export function circlesOverlap(aCenter, aRadius, bCenter, bRadius) {
 }
 
 export function circleIntersectsAabb(center, radius, aabb) {
-    const x = Math.max(aabb.minX, Math.min(center.x, aabb.maxX));
-    const z = Math.max(aabb.minZ, Math.min(center.z, aabb.maxZ));
+    const x = clamp(center.x, aabb.minX, aabb.maxX);
+    const z = clamp(center.z, aabb.minZ, aabb.maxZ);
     const dx = center.x - x;
     const dz = center.z - z;
     return dx * dx + dz * dz <= radius * radius;
 }
 
 export function circleVsAabbPenetration(center, radius, aabb) {
-    const nearestX = Math.max(aabb.minX, Math.min(center.x, aabb.maxX));
-    const nearestZ = Math.max(aabb.minZ, Math.min(center.z, aabb.maxZ));
+    const nearestX = clamp(center.x, aabb.minX, aabb.maxX);
+    const nearestZ = clamp(center.z, aabb.minZ, aabb.maxZ);
     let dx = center.x - nearestX;
     let dz = center.z - nearestZ;
     const distanceSquared = dx * dx + dz * dz;

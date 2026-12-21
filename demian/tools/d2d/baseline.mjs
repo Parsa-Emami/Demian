@@ -18,6 +18,16 @@ const d2d03 = {
     },
 };
 
+const d2d04 = {
+    phase: 'D2D-04',
+    reviewed: {
+        ...d2d03.reviewed,
+        'demian/resources/js/game/shared/collision/CollisionWorld.js': 'be2f1ff5b5af4edc8e2dc0366143ef0803f032cc0a06ce3e956e8372b2837ce8',
+        'demian/resources/js/game/shared/collision/CollisionMath.js': '068e866bc4a0a52c122b9c9394885124ba73fce420a0620fd0b8e3d17310d433',
+        'demian/resources/js/game/shared/navigation/NavigationGrid.js': '372d6d4094e6bf5fe15b9b674748ef873c2e0ee3167582af026354ec9504764c',
+    },
+};
+
 function snapshot() {
     const { version, sourceCommit, releaseId, deploymentChannel } = JSON.parse(blob('playable/release-version.json'));
     const build = JSON.parse(blob('playable/build/manifest.json'));
@@ -101,15 +111,16 @@ function compare(reference, phase = {}) {
 const action = process.argv[2];
 if (action === '--print') {
     console.log(JSON.stringify(snapshot(), null, 2));
-} else if (['--verify', '--compare', '--compare-d2d-03'].includes(action)) {
+} else if (['--verify', '--compare', '--compare-d2d-03', '--compare-d2d-04'].includes(action)) {
     const reference = JSON.parse(readFileSync(resolve(root, 'demian/docs/d2d-01/baseline.json')));
     assert.equal(reference.commit, commit);
     if (action === '--compare') compare(reference);
+    else if (action === '--compare-d2d-04') compare(reference, d2d04);
     else if (action === '--compare-d2d-03') compare(reference, d2d03);
     else {
         assert.deepEqual(snapshot(), reference);
         console.log('D2D-01 source and preview verified against ' + commit);
     }
 } else {
-    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03');
+    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03 | --compare-d2d-04');
 }

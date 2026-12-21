@@ -8,7 +8,7 @@ import reference from '../../docs/d2d-01/baseline.json' with { type: 'json' };
 
 const folder = new URL('../../docs/d2d-01/recordings/', import.meta.url);
 
-test('D2D-03 pins the migrated character while the historical comparison still rejects it', () => {
+test('D2D-04 pins the three spatial migrations without changing earlier comparisons', () => {
     const script = fileURLToPath(new URL('../../tools/d2d/baseline.mjs', import.meta.url));
     const character = 'demian/resources/js/game/characters/SpriteCharacter.js';
     const compare = (action, status) => {
@@ -20,13 +20,20 @@ test('D2D-03 pins the migrated character while the historical comparison still r
         assert.deepEqual(report.changed.art, []);
         return report;
     };
+    const spatial = ['collision/CollisionWorld', 'collision/CollisionMath', 'navigation/NavigationGrid']
+        .map(name => 'demian/resources/js/game/shared/' + name + '.js');
     const original = compare('--compare', 1);
-    assert.deepEqual(original.changed.gameplay, [character]);
-    const current = compare('--compare-d2d-03', 0);
-    assert.equal(current.phase, 'D2D-03');
-    assert.deepEqual(Object.keys(current.reviewed), [character]);
-    const source = readFileSync(new URL('../../../' + character, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-    assert.equal(current.reviewed[character], createHash('sha256').update(source).digest('hex'));
+    assert.deepEqual(original.changed.gameplay, [character, ...spatial]);
+    const previous = compare('--compare-d2d-03', 1);
+    assert.deepEqual(previous.changed.gameplay, spatial);
+    const current = compare('--compare-d2d-04', 0);
+    assert.equal(current.phase, 'D2D-04');
+    assert.deepEqual(Object.keys(current.reviewed), [character, ...spatial]);
+    assert.equal(previous.reviewed[character], current.reviewed[character]);
+    for (const file of Object.keys(current.reviewed)) {
+        const source = readFileSync(new URL('../../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+        assert.equal(current.reviewed[file], createHash('sha256').update(source).digest('hex'));
+    }
     assert.deepEqual(current.changed, { ...original.changed, gameplay: [] });
 });
 

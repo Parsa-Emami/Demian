@@ -1,9 +1,8 @@
 import { COLLISION_LAYERS } from '../collision/CollisionLayers.js';
-import { point2 } from '../collision/CollisionMath.js';
+import { point2 } from '../../runtime/d2d/GroundVector.js';
 
 function normalizeForward(forward) {
-    const x = Number(forward?.x) || 0;
-    const z = Number(forward?.z) || 0;
+    const { x, z } = point2(forward ?? {});
     const length = Math.hypot(x, z);
     return length > 0.0001 ? { x: x / length, z: z / length } : { x: 0, z: 0 };
 }

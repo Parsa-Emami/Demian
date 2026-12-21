@@ -1,6 +1,32 @@
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const lerp = (a, b, t) => (1 - t) * a + t * b;
 
+export function finiteNumber(value, fallback = 0) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+}
+
+export function point2(value = {}) {
+    return writePoint2({}, value);
+}
+
+export function writePoint2(target, value = {}) {
+    target.x = finiteNumber(value.x);
+    target.z = finiteNumber(value.z);
+    return target;
+}
+
+export function groundDistance(a, b) {
+    return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+export function clampGroundPoint(value, bounds, margin = 0) {
+    return {
+        x: clamp(finiteNumber(value?.x), bounds.minX + margin, bounds.maxX - margin),
+        z: clamp(finiteNumber(value?.z), bounds.minZ + margin, bounds.maxZ - margin),
+    };
+}
+
 export class GroundVector {
     constructor(x = 0, z = 0) {
         this.x = x;

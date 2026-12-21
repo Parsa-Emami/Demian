@@ -1,3 +1,4 @@
+import { GroundVector, point2 } from '../../runtime/d2d/GroundVector.js';
 import Collider from './Collider.js';
 import SpatialHash from './SpatialHash.js';
 import { COLLISION_LAYERS } from './CollisionLayers.js';
@@ -9,7 +10,6 @@ import {
     circleVsCirclePenetration,
     circlesOverlap,
     mergeAabbs,
-    point2,
     segmentAabbIntersection,
     segmentCircleIntersection,
 } from './CollisionMath.js';
@@ -242,17 +242,16 @@ export default class CollisionWorld {
 
         const start = { ...collider.position };
         const destination = point2(target);
-        const dx = destination.x - start.x;
-        const dz = destination.z - start.z;
-        const distance = Math.hypot(dx, dz);
+        const displacement = new GroundVector().copy(destination).sub(start);
+        const distance = Math.hypot(displacement.x, displacement.z);
         const stepLength = Math.max(0.05, Number(maxSubstep) || collider.radius * 0.5);
         const steps = Math.max(1, Math.ceil(distance / stepLength));
         const collisions = new Map();
         let blockedX = false;
         let blockedZ = false;
 
-        const stepX = dx / steps;
-        const stepZ = dz / steps;
+        const stepX = displacement.x / steps;
+        const stepZ = displacement.z / steps;
         for (let step = 1; step <= steps; step += 1) {
             collider.position.x += stepX;
             collider.position.z += stepZ;
@@ -292,7 +291,7 @@ export default class CollisionWorld {
             start,
             requested: destination,
             position: { ...collider.position },
-            delta: { x: collider.position.x - start.x, z: collider.position.z - start.z },
+            delta: { ...displacement.copy(collider.position).sub(start) },
             blockedX,
             blockedZ,
             collisions: [...collisions.values()],

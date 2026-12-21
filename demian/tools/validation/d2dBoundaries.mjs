@@ -4,6 +4,13 @@ import { parseSync } from 'vite';
 const kernel = 'game/runtime/d2d/';
 const simulation = /(?:Model|Simulation|Replay)\.js$|^game\/(?:shared\/(?:collision|navigation)\/|security\/ReplayIntegrity\.js|games\/tetris\/(?:domain|replay)\/)/;
 const character = /^game\/(?:characters\/|managers\/CharacterManager\.js|combat\/.*Animation\.js|core\/AnimationRegistry\.ts)/;
+const spatial = new Set([
+    'game/games/open-world/world/CafeSpatialModel.js',
+    'game/games/open-world/world/CafeTravelSafety.js',
+    'game/games/open-world/world/WorldPartition.js',
+    'game/games/open-world/entities/GroundCompanion.js',
+    'game/shared/interaction/InteractionService.js',
+]);
 const actors = new Set([
     'game/characters/SpriteCharacter.js', 'game/characters/SpriteAnimator.js',
     'game/characters/FrameAnimator.js', 'game/npc/NpcBrain.js',
@@ -118,7 +125,7 @@ export function checkD2DBoundaries(sources) {
         }
     }
     for (const file of graph.keys()) {
-        if (file.startsWith(kernel) || simulation.test(file)) check(file, file, 'simulation');
+        if (file.startsWith(kernel) || simulation.test(file) || spatial.has(file)) check(file, file, 'simulation');
         if (actors.has(file)) check(file, file, 'actor');
         else if (character.test(file)) check(file, file, 'character');
     }

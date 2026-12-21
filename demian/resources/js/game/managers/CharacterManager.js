@@ -1,4 +1,4 @@
-import { GroundVector } from '../runtime/d2d/GroundVector.js';
+import { clampGroundPoint, GroundVector, point2 } from '../runtime/d2d/GroundVector.js';
 import CharacterSpeechBubble from '../characters/CharacterSpeechBubble.js';
 import CharacterFeedback from '../rendering2d/CharacterFeedback.js';
 import SpriteCharacter from '../characters/SpriteCharacter.js';
@@ -628,7 +628,7 @@ export default class CharacterManager {
     forward() {
         const direction = this.activeEntity?.lastMoveDirection;
         return direction
-            ? { x: direction.x, z: direction.z }
+            ? point2(direction)
             : { x: 0, z: 1 };
     }
 
@@ -639,9 +639,7 @@ export default class CharacterManager {
 
     setPosition(position, { sync = true } = {}) {
         if (!this.activeEntity) return false;
-        const x = Math.max(this.worldBounds.minX, Math.min(this.worldBounds.maxX, Number(position?.x) || 0));
-        const z = Math.max(this.worldBounds.minZ, Math.min(this.worldBounds.maxZ, Number(position?.z) || 0));
-        this.activeEntity.position.set(x, z);
+        this.activeEntity.position.copy(clampGroundPoint(position, this.worldBounds));
         if (sync) this.syncCollision(String(this.activeRecord?.id), this.activeEntity);
         return true;
     }

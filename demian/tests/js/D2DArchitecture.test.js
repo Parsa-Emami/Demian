@@ -91,3 +91,13 @@ test('replay checks follow helpers and cycles without treating strings or local 
         ['game/leaf.js', 'import "./ui/Panel.js"'], ['game/ui/Panel.js', 'export const panel = 1'],
     ]), /Panel.js.*outside simulation/);
 });
+
+test('D2D-04 keeps spatial setup, steering and movement independent of rendering', () => {
+    for (const file of ['games/open-world/world/CafeSpatialModel', 'games/open-world/world/WorldPartition',
+        'games/open-world/entities/GroundCompanion', 'shared/interaction/InteractionService',
+        'shared/collision/CollisionWorld', 'shared/navigation/NavigationGrid']) {
+        assert.throws(() => checkD2DBoundaries([
+            ['game/' + file + '.js', 'import "/view.js"'],
+        ]), /external dependency|outside simulation/);
+    }
+});

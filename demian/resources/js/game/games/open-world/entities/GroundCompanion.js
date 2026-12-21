@@ -1,18 +1,16 @@
+import { groundDistance as distance, point2 } from '../../../runtime/d2d/GroundVector.js';
+
 const ROAM_OFFSETS = [[2.7, .8], [3, -2.6], [-2.3, -3.2], [-3.4, 1.5], [.4, 3.4]];
 const FOLLOW_OFFSETS = [[0, 1.65], [-1.65, 0], [1.65, 0], [0, -1.65]];
 const PATH_INTERVAL = .22;
 
-function distance(a, b) {
-    return Math.hypot(a.x - b.x, a.z - b.z);
-}
-
 export default class GroundCompanion {
     constructor(grid, home, owner = null) {
         this.grid = grid;
-        this.home = { x: home.x, z: home.z };
+        this.home = point2(home);
         const spawn = owner ?? home;
         this.position = this.walkablePoint({ x: spawn.x + 1.25, z: spawn.z + .9 });
-        this.lastOwner = owner ? { x: owner.x, z: owner.z } : null;
+        this.lastOwner = owner ? point2(owner) : null;
         this.forward = { x: 0, z: 1 };
         this.route = [];
         this.nextRoam = 0;
@@ -72,7 +70,7 @@ export default class GroundCompanion {
             this.wait = 1.25;
             this.following = false;
         }
-        this.lastOwner = owner ? { x: owner.x, z: owner.z } : null;
+        this.lastOwner = owner ? point2(owner) : null;
         const gap = owner ? distance(this.position, owner) : 0;
         const obscured = owner && Math.abs(this.position.x - owner.x) < .9 && this.position.z - owner.z < .55;
         this.following = Boolean(owner) && (obscured || gap > (this.following ? 1.55 : 2.05));

@@ -1,5 +1,6 @@
+import { finiteNumber, point2, writePoint2 } from '../../runtime/d2d/GroundVector.js';
 import { COLLISION_LAYERS } from './CollisionLayers.js';
-import { aabbFromCenter, circleAabb, finiteNumber, point2 } from './CollisionMath.js';
+import { aabbFromCenter, circleAabb } from './CollisionMath.js';
 
 const TYPES = new Set(['static', 'dynamic', 'trigger']);
 const SHAPES = new Set(['aabb', 'circle']);
@@ -47,9 +48,7 @@ export default class Collider {
     }
 
     setPosition(position) {
-        const next = point2(position);
-        this.position.x = next.x;
-        this.position.z = next.z;
+        writePoint2(this.position, position);
         return this;
     }
 

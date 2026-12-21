@@ -9,8 +9,8 @@ import ArcadeWorld from '../../world/ArcadeWorld.js';
 import { BOSS_ARENA_ID } from '../../combat/CombatPreview.js';
 import { findGameCatalogEntry } from '../../catalog/GameCatalog.js';
 import InteractionPrompt from '../../shared/interaction/ui/InteractionPrompt.js';
-import { COLLISION_LAYERS } from '../../shared/collision/CollisionLayers.js';
-import { CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
+import { createCafeSpatialModel } from './world/CafeSpatialModel.js';
+import { groundDistance, point2 } from '../../runtime/d2d/GroundVector.js';
 import { CAFE_CHARACTER_SPAWNS } from '../../shared/cafe/CafeWalkthroughScene.js';
 import { safeCafeTravelPosition, reconcileCafeDiscovery, cafeRestorePlan } from './world/CafeTravelSafety.js';
 import DEMIAN_REFERENCE_CAFE_MANIFEST from './data/DemianReferenceCafeManifest.js';
@@ -181,40 +181,9 @@ export default class OpenWorldGame extends BaseGame {
         this.navigationScope = navigation.createScope('open-world');
         this.interactionActorId = `${this.interactionScope.owner}:player`;
 
-        this.staticColliders = CAFE_STATIC_COLLIDERS.map((definition) => this.collisionScope.addStaticAabb(
-            definition.id,
-            definition.position,
-            definition.halfExtents,
-            {
-                layer: COLLISION_LAYERS.WORLD,
-                mask: COLLISION_LAYERS.CHARACTER,
-                userData: { kind: definition.kind },
-            }
-        ));
-
-        const bounds = this.manifest.bounds;
-        const thickness = 0.8;
-        const boundaryDefinitions = [
-            { id: 'cafe-north', position: { x: (bounds.minX + bounds.maxX) / 2, z: bounds.minZ - thickness / 2 }, halfExtents: { x: (bounds.maxX - bounds.minX) / 2 + 1, z: thickness / 2 } },
-            { id: 'cafe-south', position: { x: (bounds.minX + bounds.maxX) / 2, z: bounds.maxZ + thickness / 2 }, halfExtents: { x: (bounds.maxX - bounds.minX) / 2 + 1, z: thickness / 2 } },
-            { id: 'cafe-west', position: { x: bounds.minX - thickness / 2, z: (bounds.minZ + bounds.maxZ) / 2 }, halfExtents: { x: thickness / 2, z: (bounds.maxZ - bounds.minZ) / 2 + 1 } },
-            { id: 'cafe-east', position: { x: bounds.maxX + thickness / 2, z: (bounds.minZ + bounds.maxZ) / 2 }, halfExtents: { x: thickness / 2, z: (bounds.maxZ - bounds.minZ) / 2 + 1 } },
-        ];
-        boundaryDefinitions.forEach((definition) => {
-            this.staticColliders.push(this.collisionScope.addStaticAabb(
-                definition.id,
-                definition.position,
-                definition.halfExtents,
-                { layer: COLLISION_LAYERS.WORLD, mask: COLLISION_LAYERS.CHARACTER, userData: { kind: 'world-boundary' } }
-            ));
-        });
-
-        this.navigationGrid = this.navigationScope.createGrid('demian-reference-cafe', {
-            ...bounds,
-            cellSize: .72,
-            allowDiagonal: true,
-        });
-        this.navigationGrid.rasterizeColliders(this.staticColliders, { padding: 0.68 });
+        const model = createCafeSpatialModel(this.manifest.bounds, this.collisionScope, this.navigationScope);
+        this.staticColliders = model.staticColliders;
+        this.navigationGrid = model.navigationGrid;
         this.context.eventBus.emit('world:spatial-services-ready', {
             collision: this.context.services.collision.stats(),
             navigation: this.navigationGrid.stats(),
@@ -389,9 +358,9 @@ export default class OpenWorldGame extends BaseGame {
     updateStreaming(force = false) {
         if (!this.characterManager || !this.chunkManager) return;
         const position = this.characterManager.position();
-        const moved = Math.hypot(position.x - this.lastStreamingUpdate.x, position.z - this.lastStreamingUpdate.z);
+        const moved = groundDistance(position, this.lastStreamingUpdate);
         if (!force && moved < 2.5) return;
-        this.lastStreamingUpdate = { x: position.x, z: position.z };
+        this.lastStreamingUpdate = point2(position);
         this.chunkManager.update(position);
         const chunk = this.partition.chunkAt(position);
         if (chunk?.id !== this.currentChunk?.id) {
@@ -483,7 +452,7 @@ export default class OpenWorldGame extends BaseGame {
         if (this.pishi && this.context.app.sessionState === 'playing' && !this.mapOpen) {
             const active = this.characterManager.activeEntity;
             if (active?.character.slug === 'helia') {
-                const position = active.group.position;
+                const position = active.position;
                 this.rabbit ??= new GroundCompanion(this.navigationGrid, this.manifest.spawn, position);
                 this.rabbit.previousRenderPose = this.rabbit.position;
                 this.rabbit.step(deltaTime, position, active.lastMoveDirection);
@@ -491,7 +460,7 @@ export default class OpenWorldGame extends BaseGame {
                 this.rabbit = null;
             }
             const darya = this.daryaEntity();
-            this.pishi.step(deltaTime, darya?.group.position, darya?.lastMoveDirection);
+            this.pishi.step(deltaTime, darya?.position, darya?.lastMoveDirection);
         }
         this.abilityHud?.update(this.characterManager.activeEntity);
         this.actionHud?.update(this.characterManager.activeEntity);
@@ -558,7 +527,7 @@ export default class OpenWorldGame extends BaseGame {
             this.characterManager.startBackgroundHydration();
             this.pishiLoad = new AbortController();
             const { signal } = this.pishiLoad;
-            this.pishi = new PishiCompanion(this.navigationGrid, this.manifest.spawn, this.daryaEntity()?.group.position);
+            this.pishi = new PishiCompanion(this.navigationGrid, this.manifest.spawn, this.daryaEntity()?.position);
             void this.pishi.load(signal).catch(error => {
                 if (!signal.aborted) console.warn('[Open World] Pishi art unavailable.', error);
             });
