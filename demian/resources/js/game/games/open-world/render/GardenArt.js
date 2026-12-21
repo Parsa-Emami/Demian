@@ -9,3 +9,11 @@ export const FOYER_ART = Object.freeze({
     salon: 'assets/environments/foyer-v1/salon.webp',
     loggia: 'assets/environments/foyer-v1/loggia.webp',
 });
+
+export const SALON_ART = Object.freeze({
+    mosaic: 'assets/environments/salon-v1/mosaic.webp',
+    banquette: 'assets/environments/salon-v1/banquette.webp',
+    arcade: 'assets/environments/salon-v1/arcade.webp',
+    counterwork: 'assets/environments/salon-v1/counterwork.webp',
+    skyline: 'assets/environments/salon-v1/skyline.webp',
+});

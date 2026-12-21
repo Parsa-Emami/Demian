@@ -1,7 +1,9 @@
 import { optionalAssetPolicy } from '../../../characters/runtime/MobileNetworkPolicy.js';
 import { CAFE_FBX } from '../../../shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeRelief } from '../../../rendering2d/CafeRelief.js';
-import { FOYER_ART, GARDEN_ART } from './GardenArt.js';
+import { FOYER_ART, GARDEN_ART, SALON_ART } from './GardenArt.js';
+import { drawSalonFloor } from './SalonFloor.js';
+import { drawSkyline } from './SalonAtmosphere.js';
 import { drawFoyerFloor } from './FoyerPresentation.js';
 
 const tau = 2 * Math.PI;
@@ -149,23 +151,43 @@ export function drawPetals(ctx, camera, time, quality, reducedMotion) {
 export default class CafeGarden {
     constructor(ImageClass = globalThis.Image, network = optionalAssetPolicy()) {
         this.revision = 0;
+        this.salonReady = false;
         this.images = new Map();
         this.pending = new Set();
         if (typeof ImageClass !== 'function' || (network.deferBackground && network.reason !== 'offline')) return;
         const art = network.reason === 'limited-3g' ? GARDEN_ART : { ...FOYER_ART, ...GARDEN_ART };
-        for (const [name, path] of Object.entries(art)) {
-            if (name === 'canal' && network.reason === 'limited-3g') continue;
+        const load = (name, path, complete) => {
             const image = new ImageClass();
             this.pending.add(image);
             image.decoding = 'async';
             image.fetchPriority = 'low';
-            image.onload = () => {
+            const finish = ok => {
                 if (!this.pending.delete(image)) return;
-                this.images.set(name, image);
-                this.revision++;
+                image.onload = image.onerror = null;
+                if (ok) complete(name, image);
             };
-            image.onerror = () => this.pending.delete(image);
+            image.onload = () => finish(true);
+            image.onerror = () => finish(false);
             image.src = path;
+        };
+        const next = new Map();
+        const promote = (name, image) => {
+            next.set(name, image);
+            if (next.size !== Object.keys(SALON_ART).length) return;
+            for (const [key, value] of next) this.images.set(key, value);
+            this.salonReady = true;
+            this.revision++;
+        };
+        let missing = Object.keys(FOYER_ART).length;
+        for (const [name, path] of Object.entries(art)) {
+            if (name === 'canal' && network.reason === 'limited-3g') continue;
+            load(name, path, (key, image) => {
+                this.images.set(key, image);
+                this.revision++;
+                if (Object.hasOwn(FOYER_ART, key) && --missing === 0) {
+                    for (const [id, url] of Object.entries(SALON_ART)) load(id, url, promote);
+                }
+            });
         }
     }
 
@@ -174,6 +196,7 @@ export default class CafeGarden {
         const covered = cafeSilhouette.some(b => position.x - w / (2 * p) > b.left && position.x + w / (2 * p) < b.right
             && position.z - h / (2 * p) > b.top && position.z + h / (2 * p) < b.bottom);
         if (covered) return;
+        if (this.salonReady) return drawSkyline(ctx, camera, this.images, reducedMotion);
         const image = this.images.get('canal');
         if (!image) return;
         ctx.save();
@@ -196,6 +219,12 @@ export default class CafeGarden {
         const { quality } = cafe.stream.profile;
         ctx.save();
         clipBuilding(ctx, camera);
+        if (this.salonReady) {
+            drawSalonFloor(ctx, camera, this.images, quality);
+            drawFoyerFloor(ctx, camera, this.images);
+            ctx.restore();
+            return;
+        }
         cafe.draw(ctx, camera, { prepared: true, environmentPalette });
         const foyer = this.foyerReady(camera);
         const rug = !foyer && this.images.get('runner');
@@ -219,6 +248,7 @@ export default class CafeGarden {
             image.onload = image.onerror = null;
             image.removeAttribute('src');
         }
+        this.salonReady = false;
         this.pending.clear();
         this.images.clear();
     }
