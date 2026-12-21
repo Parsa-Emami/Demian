@@ -1,6 +1,6 @@
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
-import { loadWorldArt, startupMotionPath, useStarlight } from '../HeliaStarlight.js';
+import { fetchEntryArt, loadWorldArt, startupMotionPath, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -317,6 +317,8 @@ export default class CharacterVisualService {
         try {
             const entry = characterManifestEntry(slug);
             const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
+            const preload = startup && slug === 'helia' && variant === 'lite' && useStarlight(entry.artRevision)
+                ? fetchEntryArt(controller.signal) : null;
             const transfer = integrity ? resolveCharacterAssetUrl(startupMotionPath(variant)) : pair.atlasUrl;
             let atlas = await fetchPracticeAtlas(transfer, slug, variant, controller.signal, integrity);
             if (!atlas) {
@@ -360,7 +362,7 @@ export default class CharacterVisualService {
             }
             if (slug === 'helia' && variant !== 'runner' && useStarlight(atlas.meta.artRevision)) {
                 try {
-                    const presentation = await loadWorldArt(atlas, controller.signal, startup).catch(error => {
+                    const presentation = await loadWorldArt(atlas, controller.signal, startup, preload).catch(error => {
                         if (!startup || controller.signal.aborted) throw error;
                         return loadWorldArt(atlas, controller.signal);
                     });

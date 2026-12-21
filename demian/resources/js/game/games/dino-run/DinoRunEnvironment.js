@@ -97,7 +97,9 @@ export default class DinoRunEnvironment {
             if (o.attacker || o.x + o.w < -12 || o.x > ctx.canvas.width / s + 12) continue;
             const x = o.x, y = -o.y - o.h;
             ctx.fillStyle = 'rgba(12,18,17,.30)'; ctx.beginPath(); ctx.ellipse(x + o.w / 2, 2, o.w * .72, 3, 0, 0, TAU); ctx.fill();
-            if (o.appearance === 'cart') {
+            if (['stride', 'shutter', 'stack', 'awning'].includes(o.appearance)) {
+                drawGate(ctx, o, x, y);
+            } else if (o.appearance === 'cart') {
                 ctx.fillStyle = '#476257'; ctx.fillRect(x + 2, y + 4, o.w - 4, o.h - 11);
                 ctx.fillStyle = '#c79656'; ctx.fillRect(x, y, o.w, 5);
                 ctx.strokeStyle = '#263b35'; ctx.lineWidth = 2; ctx.strokeRect(x + 5, y + 10, o.w - 10, 10);
@@ -199,4 +201,67 @@ export default class DinoRunEnvironment {
         ctx.globalAlpha = 1;
     }
     dispose() { this.disposed = true; this.image = null; }
+}
+
+function drawGate(ctx, { appearance, w, h }, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    const stride = appearance === 'stride', tower = appearance === 'stack';
+    const trim = stride ? '#b5ffbd' : tower ? '#ffdd91' : '#ffc3ad';
+    const edge = (x, y, width, height, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, width, height);
+    };
+    if (stride) {
+        for (const dx of [0, w - 5]) {
+            edge(dx, 0, 5, h, '#194038');
+            edge(dx + 1, 1, 2, h - 1, '#62e4a4');
+            edge(dx - 2, h - 4, 9, 4, '#dfc38a');
+        }
+        edge(-2, -2, w + 4, 19, '#173f36');
+        edge(0, 15, w, 2, trim);
+        edge(5, 18, w - 10, h - 18, '#60e8a227');
+    } else if (tower) {
+        const height = h / 3;
+        for (let i = 0; i < 3; i++) {
+            const top = height * i;
+            edge(0, top, w, height, '#472f28');
+            edge(2, top + 2, w - 4, height - 4, '#a35b36');
+            edge(3, top + 3, w - 6, 3, '#d78a56');
+            edge(4, top + height - 8, w - 8, 5, '#713721');
+            for (const dx of [6, w - 11]) {
+                edge(dx, top + 1, 5, height - 2, '#4e3a32');
+                edge(dx + 1, top + 4, 2, 2, trim);
+            }
+        }
+        edge(14, 8, w - 28, 28, '#552e25');
+    } else if (appearance === 'awning') {
+        edge(0, 0, w, h, '#672f2b');
+        for (let i = 0; i < 7; i++) edge(i * w / 7, 2, w / 7, h - 6, i % 2 ? '#f5cb91' : '#bc523f');
+        edge(0, h - 4, w, 2, '#ffdda3');
+    } else {
+        edge(0, 0, w, h, '#422630');
+        for (let i = 3; i < h - 29; i += 9) {
+            edge(4, i, w - 8, 8, '#973e39');
+            edge(4, i, w - 8, 2, '#cf7059');
+        }
+        edge(3, h - 25, w - 6, 21, '#752c2e');
+        edge(0, h - 5, w, 4, trim);
+    }
+    if (appearance !== 'awning') {
+        ctx.lineWidth = 2.7;
+        ctx.strokeStyle = trim;
+        ctx.lineJoin = 'round';
+        ctx.translate(w / 2, stride ? 7 : tower ? 22 : h - 15);
+        if (stride) ctx.rotate(Math.PI / 2);
+        if (!tower && !stride) ctx.rotate(Math.PI);
+        for (const dy of tower || stride ? [-4, 4] : [0]) {
+            ctx.beginPath();
+            ctx.moveTo(-5, dy + 3);
+            ctx.lineTo(0, dy - 3);
+            ctx.lineTo(5, dy + 3);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
 }

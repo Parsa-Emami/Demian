@@ -2,6 +2,8 @@
 
 > **Current Practice reference** — Apply §§63.23–63.24 of the [character master](DCS-V16-ULTIMATE-MASTER-PROMPT.md). Use [Helia 16.9 Dino Run](cqa-01/helia-v169.md) for locomotion and [16.18](cqa-01/helia-v1618.md) for eight-direction movement and integrated Arena actions. Keep 16.6-final-rc1 as the technical baseline. This selection supersedes earlier motion comparisons in every combat prompt.
 
+> **Character sheet fidelity** — For every new character and redesign, derive the face, shoulder line, waist, garment widths and leg length from that character’s own approved sheet. Keep the sheet hash with the art. Compare all eight headings at equal sole alignment, identify any newly drawn angles, and preserve the anatomical side of each asymmetric detail. Inspect profile stops for unintended knee bend and rear strides for wrist crossings. Review shoulder, elbow, waist, knee and boot continuity in walk, run, sprint, takeoff and landing. Use [the Helia turnaround checks](../helia-turnaround/README.md) for the review method. Retain the existing motion reference, independent review and device requirements.
+
 This extension applies [DCS-V16 Ultimate](DCS-V16-ULTIMATE-MASTER-PROMPT.md) to independently authored combat packs. Use the existing identity, ART, ANI, BODY, GEN, TEX, FGT, QA, OPS, FACE, FA and MIG requirements as the release baseline. A combat pack is bound to the exact approved locomotion identity and asset hashes for its character. The active roster and noncombat packs remain governed by their existing registries and approvals.
 
 ## Character direction and motion

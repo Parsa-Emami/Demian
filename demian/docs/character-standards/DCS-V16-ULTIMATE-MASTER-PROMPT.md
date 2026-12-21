@@ -2,6 +2,8 @@
 
 > **Current motion standard · §63.24** — Compare every new or redesigned playable character with [Helia 16.9 Dino Run](cqa-01/helia-v169.md). Use the [16.18 integration](cqa-01/helia-v1618.md) for all game views, [16.17](cqa-01/helia-v1617.md) for rollback and 16.6-final-rc1 for structural checks. §63.24 governs motion reference selection throughout this file, including the copyable prompts. Keep every character's own identity and all independent acceptance requirements.
 
+> **Character sheet fidelity** — For every new character and redesign, derive the face, shoulder line, waist, garment widths and leg length from that character’s own approved sheet. Keep the sheet hash with the art. Compare all eight headings at equal sole alignment, identify any newly drawn angles, and preserve the anatomical side of each asymmetric detail. Inspect profile stops for unintended knee bend and rear strides for wrist crossings. Review shoulder, elbow, waist, knee and boot continuity in walk, run, sprint, takeoff and landing. Use [the Helia turnaround checks](../helia-turnaround/README.md) for the review method. Retain the existing motion reference, independent review and device requirements.
+
 ## Universal Character Generation, Full Animation, Redesign, Runtime Integration & Production Acceptance Master Prompt
 
 **Standard:** DCS-V16-U | **Version:** V16 Ultimate — Helia Motion Foundation Edition | **Target:** World-class production-grade 2D characters  

@@ -11,7 +11,7 @@ import { characterManifestEntry, characterRosterSlugs } from '../resources/js/ga
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
-import { HELIA_CONTOURS, starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
+import { HELIA_CONTOURS, HELIA_TURNAROUND, starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 
@@ -186,7 +186,7 @@ export function buildOfflinePackManifest({
     }
     const worldArt = starlightFiles('world', 'lite');
     const starlight = existsSync(join(release, worldArt[0]));
-    if (starlight) corePaths.push(...worldArt, HELIA_CONTOURS);
+    if (starlight) corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND);
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';

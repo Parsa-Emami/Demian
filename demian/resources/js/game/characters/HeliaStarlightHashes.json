@@ -51,5 +51,7 @@
   "jump/desktop.json": "sha256-ND6GJ+Ua34VJNed1Z6WUWT0gQ0f2Zba0DOA/5xOWI90=",
   "jump/detail.json": "sha256-wvG2rZ0aMkWs9+knLsL23w77IrfZCKsS/LSOxERgKr8=",
   "jump/manifest.json": "sha256-bf82zts+XGMLNpv9ehnWGye17voplhq+P2cSJzeDC/w=",
-  "world/contours.json": "sha256-ViMWeajqIvcFVZPCdhAZA3CtpjuxNPayiO9Yh6ZJiBM="
+  "world/contours.json": "sha256-ViMWeajqIvcFVZPCdhAZA3CtpjuxNPayiO9Yh6ZJiBM=",
+  "world/turnaround.webp": "sha256-rARRaDH3qB0/YZD+tOjH2ssyDkHY3Avhyirv6bkUyPY=",
+  "world/turnaround.json": "sha256-RZW5Axem4IJbePmshJMngscYpMdfBh1UXEi6s+mk7+0="
 }

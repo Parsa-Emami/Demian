@@ -1,3 +1,6 @@
+import { projectWorldPose } from './HeliaWorldPose.js';
+import { paintTurnaround } from './HeliaTurnaround.js';
+
 const ink = '#130f16';
 const paths = new Map();
 const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -12,8 +15,9 @@ export function decodeContour(row) {
     };
 }
 
-export function paintContour(ctx, row, face, factor, combat) {
-    const { angle, hip, view, arms, legs } = decodeContour(row);
+export function paintContour(ctx, row, face, factor, combat, world) {
+    const pose = decodeContour(row);
+    const { angle, hip, view, arms, legs } = pose;
     const profile = view === 'e', rear = view.startsWith('n');
     const tilt = profile ? 1 : view.length === 2 ? .72 : 0;
     ctx.save();
@@ -110,19 +114,22 @@ export function paintContour(ctx, row, face, factor, combat) {
             fabric(elbow, cuff, 4.45, near, true, outline);
         }
         local(hand, turn, () => {
-            const skin = near ? ['#ef8c55','#ffcf98','#ed945b','#a84e39'] : ['#cd7445','#f8aa6a','#b15838','#8e4934'];
-            path('M-2.6 -7 L2.6 -7 L3.2 1 Q3 5 -1.5 3.8 L-3.1 1.8Z', ramp(-3, 3.4, skin), ink, 1.15);
-            path('M-2.7 -1 Q-4.4 2 -2 2 L-.4 .2', near ? '#f9ba82' : '#d87b4c', '#773329', .8);
-            stroke('M1 3 L1 2 M2.35 2.4 L2.3 1.5', '#983f32', .51);
-            if (watch) {
-                box(-3.5, -5, 7, 3.4, '#161724');
-                box(-1.9, -5.2, 3.9, 3.8, '#d7bd99');
-                box(-1.3, -4.6, 2.8, 2.6, '#2b2838');
-                box(-1, -4.4, 1, 1, '#fff3d4');
-            }
-            path('M-4.3 -8 L4.2 -8 L3.9 -5.6 Q0 -4.8 -4 -5.8Z', '#342935', ink, .8);
-            stroke('M-3.9 -7 L-.7 -6.5', '#8e6255', .75);
+            glove(near, watch);
         });
+    }
+    function glove(near, watch) {
+        const skin = near ? ['#ef8c55','#ffcf98','#ed945b','#a84e39'] : ['#cd7445','#f8aa6a','#b15838','#8e4934'];
+        path('M-2.6 -7 L2.6 -7 L3.2 1 Q3 5 -1.5 3.8 L-3.1 1.8Z', ramp(-3, 3.4, skin), ink, 1.15);
+        path('M-2.7 -1 Q-4.4 2 -2 2 L-.4 .2', near ? '#f9ba82' : '#d87b4c', '#773329', .8);
+        stroke('M1 3 L1 2 M2.35 2.4 L2.3 1.5', '#983f32', .51);
+        if (watch) {
+            box(-3.5, -5, 7, 3.4, '#161724');
+            box(-1.9, -5.2, 3.9, 3.8, '#d7bd99');
+            box(-1.3, -4.6, 2.8, 2.6, '#2b2838');
+            box(-1, -4.4, 1, 1, '#fff3d4');
+        }
+        path('M-4.3 -8 L4.2 -8 L3.9 -5.6 Q0 -4.8 -4 -5.8Z', '#342935', ink, .8);
+        stroke('M-3.9 -7 L-.7 -6.5', '#8e6255', .75);
     }
     function torso() {
         local(hip, angle, () => {
@@ -165,6 +172,12 @@ export function paintContour(ctx, row, face, factor, combat) {
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(face.image, sx, sy, w, h, -ax * unit, -ay * unit - 2.54, w * unit, h * unit);
         });
+    }
+    if (world) {
+        const adjusted = projectWorldPose(pose, world.name, world.lateral);
+        paintTurnaround(ctx, adjusted, world.art, { path, stroke, ramp, box, local, shoe, glove });
+        ctx.restore();
+        return;
     }
     const behind = a => a[0] < 0 && tilt;
     arms.filter(behind).forEach(arm);
