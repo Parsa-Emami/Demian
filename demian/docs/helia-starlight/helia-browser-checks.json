@@ -1,0 +1,2393 @@
+{
+  "character": "helia",
+  "packVersion": 16,
+  "candidateRevision": "16.18",
+  "browser": "156.0.8078.79",
+  "physicalPhoneMeasured": false,
+  "releaseId": "ce6c0e623b48bea7",
+  "sourceCommit": "bce8096f6195e219dfc5378b4eacec0881e62884",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "native-touch-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "runner",
+        "version": 16,
+        "actualRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "expectedRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 32,
+          "fps": 40,
+          "cycleCount": 1
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 46,
+          "cycleCount": 1
+        }
+      },
+      "runnerDraws": {
+        "e": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_005",
+            "side_run_e_006",
+            "side_run_e_007",
+            "side_run_e_008",
+            "side_run_e_009",
+            "side_run_e_010",
+            "side_run_e_011",
+            "side_run_e_012",
+            "side_run_e_013",
+            "side_run_e_014",
+            "side_run_e_015",
+            "side_run_e_016",
+            "side_run_e_017",
+            "side_run_e_018",
+            "side_run_e_019",
+            "side_run_e_020",
+            "side_run_e_021",
+            "side_run_e_022",
+            "side_run_e_023",
+            "side_run_e_024",
+            "side_run_e_025",
+            "side_run_e_026",
+            "side_run_e_027",
+            "side_run_e_028",
+            "side_run_e_029",
+            "side_run_e_030",
+            "side_run_e_031",
+            "side_run_e_000",
+            "side_run_e_001",
+            "side_run_e_002"
+          ],
+          "distinctRegions": 32
+        },
+        "w": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_run_w_004",
+            "side_run_w_005",
+            "side_run_w_006",
+            "side_run_w_007",
+            "side_run_w_008",
+            "side_run_w_009",
+            "side_run_w_010",
+            "side_run_w_011",
+            "side_run_w_012",
+            "side_run_w_013",
+            "side_run_w_014",
+            "side_run_w_015",
+            "side_run_w_016",
+            "side_run_w_017",
+            "side_run_w_018",
+            "side_run_w_019",
+            "side_run_w_020",
+            "side_run_w_021",
+            "side_run_w_022",
+            "side_run_w_023",
+            "side_run_w_024",
+            "side_run_w_025",
+            "side_run_w_026",
+            "side_run_w_027",
+            "side_run_w_028",
+            "side_run_w_029",
+            "side_run_w_030",
+            "side_run_w_031",
+            "side_run_w_000",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003"
+          ],
+          "distinctRegions": 32
+        },
+        "sprint": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_sprint_e_017",
+            "side_sprint_e_018",
+            "side_sprint_e_019",
+            "side_sprint_e_020",
+            "side_sprint_e_021",
+            "side_sprint_e_022",
+            "side_sprint_e_023",
+            "side_sprint_e_024",
+            "side_sprint_e_025",
+            "side_sprint_e_028",
+            "side_sprint_e_029",
+            "side_sprint_e_030",
+            "side_sprint_e_031",
+            "side_sprint_e_002",
+            "side_sprint_e_003",
+            "side_sprint_e_004",
+            "side_sprint_e_005",
+            "side_sprint_e_007",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_012",
+            "side_sprint_e_013",
+            "side_sprint_e_014",
+            "side_sprint_e_027",
+            "side_sprint_e_000",
+            "side_sprint_e_001",
+            "side_sprint_e_006",
+            "side_sprint_e_010",
+            "side_sprint_e_015",
+            "side_sprint_e_026",
+            "side_sprint_e_011",
+            "side_sprint_e_016"
+          ],
+          "distinctRegions": 32
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9970238095238095,
+          "walk": 1.011904761904762,
+          "run": 0.9821428571428572,
+          "sprint": 0.9895833333333333
+        },
+        "jumpRecoveryRatio": 1.0267857142857144,
+        "runHandoffRatio": 1.0267857142857144,
+        "airborneRatio": 0.8035714285714286,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "runner",
+        "pixelRatio": 0.014880952380952384
+      },
+      "runnerAirDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.9",
+        "variant": "runner",
+        "smoothing": [
+          false
+        ],
+        "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "frames": [
+          "side_takeoff_e_000",
+          "side_takeoff_e_001",
+          "side_takeoff_e_002",
+          "side_takeoff_e_003",
+          "side_takeoff_e_004",
+          "side_jump_e_001",
+          "side_jump_e_005",
+          "side_jump_e_006",
+          "side_fall_e_000",
+          "side_fall_e_001",
+          "side_fall_e_002",
+          "side_fall_e_003",
+          "side_fall_e_004",
+          "side_land_e_000",
+          "side_land_e_001",
+          "side_land_e_002"
+        ],
+        "distinctRegions": 16
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 0.9709821428571429,
+          "walk": 0.9375000000000001,
+          "run": 0.9151785714285715,
+          "sprint": 0.8984375000000001
+        },
+        "jumpRecoveryRatio": 0.9709821428571429,
+        "runHandoffRatio": 0.9040178571428572,
+        "airborneRatio": 0.78125,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.557477678571429,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011160714285714286
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 0.9709821428571429,
+          "walk": 0.9375000000000001,
+          "run": 0.9151785714285715,
+          "sprint": 0.8984375000000001
+        },
+        "jumpRecoveryRatio": 0.9709821428571429,
+        "runHandoffRatio": 0.9040178571428572,
+        "airborneRatio": 0.78125,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.4737723214285716,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011160714285714286
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "worldMotionContinuity": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_e_start-v1618-00",
+          "world_e_start-v1618-01",
+          "world_e_start-v1618-02",
+          "world_e_start-v1618-03",
+          "world_e_start-v1618-04",
+          "world_e_walk-v1618-02",
+          "world_e_walk-v1618-02~",
+          "world_e_stop-v1618-00",
+          "world_e_stop-v1618-01",
+          "world_e_stop-v1618-03"
+        ],
+        "distinctRegions": 8
+      },
+      "worldPhysics": {
+        "radius": 0.72,
+        "walk": 3.55,
+        "run": 6.9,
+        "sprint": 7.6,
+        "gravity": 17.5,
+        "jump": 6.8,
+        "airControl": 0.58,
+        "scale": 1
+      },
+      "eightWay": {
+        "gaits": [
+          "run",
+          "sprint",
+          "sprint",
+          "run"
+        ],
+        "headings": [
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w"
+        ],
+        "reversal": -1,
+        "impulse": "dash",
+        "impulseHeading": "n",
+        "impulseVelocity": -12.15546064057417
+      },
+      "runnerProbe": {
+        "stand": {
+          "bounds": {
+            "x": 72,
+            "y": 3,
+            "w": 28,
+            "h": 54
+          },
+          "peak": 0,
+          "landing": null,
+          "status": "over",
+          "tick": 4,
+          "score": 3,
+          "passed": 0,
+          "end": "collision"
+        },
+        "slide": {
+          "bounds": {
+            "x": 72,
+            "y": 3,
+            "w": 28,
+            "h": 31
+          },
+          "peak": 0,
+          "landing": null,
+          "status": "running",
+          "tick": 60,
+          "score": 45,
+          "passed": 1,
+          "end": null
+        },
+        "tap": {
+          "bounds": {
+            "x": 72,
+            "y": 13.03125,
+            "w": 28,
+            "h": 54
+          },
+          "peak": 67.84375,
+          "landing": 30,
+          "status": "running",
+          "tick": 60,
+          "score": 45,
+          "passed": 0,
+          "end": null
+        },
+        "hold": {
+          "bounds": {
+            "x": 72,
+            "y": 13.347222222222223,
+            "w": 28,
+            "h": 54
+          },
+          "peak": 115.65073006662435,
+          "landing": 46,
+          "status": "running",
+          "tick": 60,
+          "score": 45,
+          "passed": 0,
+          "end": null
+        }
+      },
+      "arenaProbe": {
+        "body": {
+          "hp": 100,
+          "halfWidth": 17,
+          "height": 60
+        },
+        "jumps": [
+          {
+            "x": -1,
+            "dx": -128,
+            "peak": 136,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ],
+            "variants": [
+              "backward"
+            ],
+            "distinct": 12
+          },
+          {
+            "x": 0,
+            "dx": 0,
+            "peak": 136,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ],
+            "variants": [
+              "vertical"
+            ],
+            "distinct": 12
+          },
+          {
+            "x": 1,
+            "dx": 128,
+            "peak": 136,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ],
+            "variants": [
+              "forward"
+            ],
+            "distinct": 12
+          }
+        ],
+        "hits": [
+          {
+            "move": "light",
+            "facing": -1,
+            "offset": -1,
+            "changes": [
+              [
+                5,
+                11
+              ]
+            ],
+            "stamina": 91,
+            "energy": 11
+          },
+          {
+            "move": "light",
+            "facing": -1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "light",
+            "facing": -1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "light",
+            "facing": 1,
+            "offset": -1,
+            "changes": [
+              [
+                5,
+                11
+              ]
+            ],
+            "stamina": 91,
+            "energy": 11
+          },
+          {
+            "move": "light",
+            "facing": 1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "light",
+            "facing": 1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": -1,
+            "offset": -1,
+            "changes": [
+              [
+                13,
+                28
+              ]
+            ],
+            "stamina": 77,
+            "energy": 11
+          },
+          {
+            "move": "heavy",
+            "facing": -1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": -1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": 1,
+            "offset": -1,
+            "changes": [
+              [
+                13,
+                28
+              ]
+            ],
+            "stamina": 77,
+            "energy": 11
+          },
+          {
+            "move": "heavy",
+            "facing": 1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": 1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          }
+        ]
+      },
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_e_walk-v1618-02",
+            "world_e_walk-v1618-03",
+            "world_e_walk-v1618-04",
+            "world_se_walk-v1618-06",
+            "world_se_walk-v1618-07",
+            "world_se_walk-v1618-08",
+            "world_se_walk-v1618-09",
+            "world_s_walk-v1618-10~",
+            "world_s_walk-v1618-11",
+            "world_s_walk-v1618-12",
+            "world_sw_walk-v1618-13",
+            "world_sw_walk-v1618-14",
+            "world_sw_walk-v1618-14~",
+            "world_sw_walk-v1618-15",
+            "world_sw_walk-v1618-16",
+            "world_w_walk-v1618-18",
+            "world_w_walk-v1618-19",
+            "world_w_walk-v1618-19~",
+            "world_nw_walk-v1618-21~",
+            "world_nw_walk-v1618-22~",
+            "world_nw_walk-v1618-23~",
+            "world_nw_walk-v1618-24",
+            "world_n_walk-v1618-26~",
+            "world_n_walk-v1618-27~",
+            "world_ne_walk-v1618-29",
+            "world_ne_walk-v1618-29~",
+            "world_ne_walk-v1618-30~",
+            "world_ne_walk-v1618-31",
+            "world_ne_walk-v1618-00"
+          ],
+          "distinctRegions": 29
+        },
+        "dino-run": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_slide_e_v169_003",
+            "side_slide_e_v169_004",
+            "side_slide_e_v169_005",
+            "side_slide_e_v169_006",
+            "side_slide_e_v169_007",
+            "side_slide_e_v169_000",
+            "side_slide_e_v169_001",
+            "side_slide_e_v169_002"
+          ],
+          "distinctRegions": 8
+        },
+        "after-hours": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_e_idle-v1618-00",
+            "world_e_walk-v1618-06",
+            "world_e_walk-v1618-07",
+            "world_e_walk-v1618-09",
+            "world_e_walk-v1618-10~",
+            "world_e_walk-v1618-12",
+            "world_e_walk-v1618-14",
+            "world_w_run-v1618-20",
+            "world_n_run-v1618-22",
+            "world_e_sprint-v1618-24",
+            "world_e_sprint-v1618-26"
+          ],
+          "distinctRegions": 11
+        },
+        "cafe-rush": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_e_idle-v1618-00",
+            "world_e_walk-v1618-06",
+            "world_e_walk-v1618-08",
+            "world_e_walk-v1618-08~",
+            "world_e_walk-v1618-10",
+            "world_e_walk-v1618-12",
+            "world_e_walk-v1618-12~",
+            "world_w_run-v1618-18~",
+            "world_w_run-v1618-19",
+            "world_ne_run-v1618-22",
+            "world_e_sprint-v1618-23~",
+            "world_e_sprint-v1618-25"
+          ],
+          "distinctRegions": 12
+        },
+        "boss-arena": {
+          "character": "helia",
+          "profile": "detail",
+          "frames": [
+            "ready/right/4",
+            "combat-idle/right/0",
+            "combat-idle/right/1",
+            "light-1/right/1",
+            "light-1/right/3",
+            "light-1/right/4",
+            "light-1/right/5",
+            "light-1/right/6"
+          ],
+          "presentation": "16.19"
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_ne_crawl-idle-v1618-00",
+          "world_e_crawl-v1618-00",
+          "world_e_crawl-idle-v1618-00",
+          "world_se_crawl-v1618-00",
+          "world_s_crawl-v1618-00",
+          "world_s_crawl-idle-v1618-00",
+          "world_w_crawl-v1618-00",
+          "world_sw_crawl-v1618-00",
+          "world_w_crawl-idle-v1618-00",
+          "world_nw_crawl-v1618-00",
+          "world_n_crawl-v1618-00",
+          "world_n_crawl-idle-v1618-00",
+          "world_ne_crawl-v1618-00"
+        ],
+        "distinctRegions": 8
+      },
+      "worldSlideDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_e_slide-v1618-00",
+          "world_e_slide-v1618-01",
+          "world_e_slide-v1618-02",
+          "world_e_slide-v1618-03",
+          "world_e_slide-v1618-04",
+          "world_e_slide-v1618-05",
+          "world_e_slide-v1618-06"
+        ],
+        "distinctRegions": 7
+      },
+      "worldActionDraws": {
+        "dodge": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_w_dodge-v1618-00",
+            "world_w_dodge-v1618-01",
+            "world_w_dodge-v1618-02",
+            "world_w_dodge-v1618-03",
+            "world_w_dodge-v1618-04"
+          ],
+          "distinctRegions": 5
+        },
+        "wave": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_w_wave-v1618-00",
+            "world_w_wave-v1618-01",
+            "world_w_wave-v1618-02",
+            "world_w_wave-v1618-03",
+            "world_w_wave-v1618-04"
+          ],
+          "distinctRegions": 5
+        }
+      },
+      "worldAirDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_e_takeoff-v1618-00",
+          "world_e_takeoff-v1618-01",
+          "world_e_takeoff-v1618-02",
+          "world_e_takeoff-v1618-03",
+          "world_e_jump-v1618-00",
+          "world_e_jump-v1618-01",
+          "world_e_jump-v1618-04",
+          "world_e_fall-v1618-00",
+          "world_e_fall-v1618-01",
+          "world_e_fall-v1618-02",
+          "world_e_fall-v1618-03",
+          "world_e_fall-v1618-04",
+          "world_e_land-v1618-00",
+          "world_e_land-v1618-01",
+          "world_e_land-v1618-02",
+          "world_e_land-v1618-03",
+          "world_e_land-v1618-04",
+          "world_e_land-v1618-06"
+        ],
+        "distinctRegions": 18
+      },
+      "offlineRunner": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.9",
+        "variant": "runner",
+        "smoothing": [
+          false
+        ],
+        "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "frames": [
+          "side_idle_e_000",
+          "side_idle_e_001",
+          "side_run_e_000"
+        ],
+        "distinctRegions": 3
+      },
+      "offlineWorld": {
+        "slug": "helia",
+        "variant": "lite",
+        "pixels": 50
+      },
+      "heliaReferenceDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_e_idle-v1618-00",
+          "world_ne_idle-v1618-00",
+          "world_nw_idle-v1618-00",
+          "world_s_idle-v1618-00",
+          "world_s_celebrate-v1618-00",
+          "world_s_celebrate-v1618-01",
+          "world_s_celebrate-v1618-02",
+          "world_s_celebrate-v1618-03",
+          "world_s_celebrate-v1618-04",
+          "world_s_celebrate-v1618-05",
+          "world_s_celebrate-v1618-06",
+          "world_s_celebrate-v1618-07",
+          "world_s_celebrate-v1618-08"
+        ],
+        "distinctRegions": 12
+      },
+      "rosterPairWidths": [
+        390,
+        360
+      ],
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/lobby/helia/portrait.webp",
+          "name": "هلیا"
+        },
+        "coffee-crash": {
+          "path": "/assets/lobby/helia/portrait.webp",
+          "name": "هلیا"
+        },
+        "cafe-drift": {
+          "path": "/assets/lobby/helia/portrait.webp",
+          "name": "هلیا"
+        }
+      },
+      "nativeForwardFacing": "e",
+      "runnerSlideTransitions": [
+        "slide-enter",
+        "slide",
+        "slide-exit"
+      ],
+      "errors": [],
+      "failures": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "selectedViaUi": true,
+      "previewLoaded": true,
+      "runnerJump": "passed",
+      "slide": "keyboard-passed",
+      "birdCleared": true,
+      "pack": {
+        "variant": "runner",
+        "version": 16,
+        "actualRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "expectedRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad"
+      },
+      "cafeMovement": "passed",
+      "cafeJump": "passed",
+      "cafeCelebrate": "passed",
+      "selectionSurvivesReload": true,
+      "companion": {
+        "atlas": "pishi",
+        "separate": true,
+        "selectable": false,
+        "inCharacterEntities": false,
+        "walkable": true
+      },
+      "runnerGaits": {
+        "run": {
+          "frames": 32,
+          "fps": 40,
+          "cycleCount": 1
+        },
+        "sprint": {
+          "frames": 32,
+          "fps": 46,
+          "cycleCount": 1
+        }
+      },
+      "runnerDraws": {
+        "e": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_run_e_003",
+            "side_run_e_004",
+            "side_run_e_005",
+            "side_run_e_006",
+            "side_run_e_007",
+            "side_run_e_008",
+            "side_run_e_009",
+            "side_run_e_010",
+            "side_run_e_012",
+            "side_run_e_013",
+            "side_run_e_014",
+            "side_run_e_015",
+            "side_run_e_016",
+            "side_run_e_017",
+            "side_run_e_018",
+            "side_run_e_019",
+            "side_run_e_020",
+            "side_run_e_021",
+            "side_run_e_022",
+            "side_run_e_023",
+            "side_run_e_024",
+            "side_run_e_025",
+            "side_run_e_026",
+            "side_run_e_027",
+            "side_run_e_028",
+            "side_run_e_029",
+            "side_run_e_030",
+            "side_run_e_031",
+            "side_run_e_000",
+            "side_run_e_001",
+            "side_run_e_002",
+            "side_run_e_011"
+          ],
+          "distinctRegions": 32
+        },
+        "w": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_run_w_014",
+            "side_run_w_015",
+            "side_run_w_016",
+            "side_run_w_017",
+            "side_run_w_018",
+            "side_run_w_019",
+            "side_run_w_020",
+            "side_run_w_021",
+            "side_run_w_022",
+            "side_run_w_023",
+            "side_run_w_024",
+            "side_run_w_025",
+            "side_run_w_026",
+            "side_run_w_027",
+            "side_run_w_028",
+            "side_run_w_029",
+            "side_run_w_031",
+            "side_run_w_000",
+            "side_run_w_001",
+            "side_run_w_002",
+            "side_run_w_003",
+            "side_run_w_004",
+            "side_run_w_005",
+            "side_run_w_006",
+            "side_run_w_007",
+            "side_run_w_008",
+            "side_run_w_009",
+            "side_run_w_010",
+            "side_run_w_011",
+            "side_run_w_012",
+            "side_run_w_013",
+            "side_run_w_030"
+          ],
+          "distinctRegions": 32
+        },
+        "sprint": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_sprint_e_001",
+            "side_sprint_e_004",
+            "side_sprint_e_005",
+            "side_sprint_e_006",
+            "side_sprint_e_008",
+            "side_sprint_e_009",
+            "side_sprint_e_010",
+            "side_sprint_e_011",
+            "side_sprint_e_013",
+            "side_sprint_e_014",
+            "side_sprint_e_015",
+            "side_sprint_e_016",
+            "side_sprint_e_018",
+            "side_sprint_e_019",
+            "side_sprint_e_020",
+            "side_sprint_e_023",
+            "side_sprint_e_024",
+            "side_sprint_e_025",
+            "side_sprint_e_026",
+            "side_sprint_e_028",
+            "side_sprint_e_029",
+            "side_sprint_e_030",
+            "side_sprint_e_031",
+            "side_sprint_e_002",
+            "side_sprint_e_003",
+            "side_sprint_e_007",
+            "side_sprint_e_012",
+            "side_sprint_e_021",
+            "side_sprint_e_027",
+            "side_sprint_e_000",
+            "side_sprint_e_017",
+            "side_sprint_e_022"
+          ],
+          "distinctRegions": 32
+        }
+      },
+      "runnerBodyScale": {
+        "ratios": {
+          "idle": 0.9970238095238095,
+          "walk": 1.011904761904762,
+          "run": 0.9821428571428572,
+          "sprint": 0.9895833333333333
+        },
+        "jumpRecoveryRatio": 1.0267857142857144,
+        "runHandoffRatio": 1.0267857142857144,
+        "airborneRatio": 0.8035714285714286,
+        "frameWorldHeight": null,
+        "currentWorldHeight": null,
+        "bodyScale": 1,
+        "variant": "runner",
+        "pixelRatio": 0.014880952380952384
+      },
+      "runnerAirDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.9",
+        "variant": "runner",
+        "smoothing": [
+          false
+        ],
+        "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+        "frames": [
+          "side_takeoff_e_000",
+          "side_takeoff_e_001",
+          "side_takeoff_e_002",
+          "side_takeoff_e_003",
+          "side_takeoff_e_004",
+          "side_jump_e_001",
+          "side_jump_e_002",
+          "side_jump_e_003",
+          "side_jump_e_004",
+          "side_jump_e_005",
+          "side_fall_e_000",
+          "side_fall_e_001",
+          "side_fall_e_002",
+          "side_fall_e_003",
+          "side_fall_e_004",
+          "side_fall_e_005",
+          "side_land_e_000",
+          "side_land_e_001",
+          "side_land_e_002"
+        ],
+        "distinctRegions": 19
+      },
+      "walkScale": {
+        "ratios": {
+          "idle": 0.9709821428571429,
+          "walk": 0.9375000000000001,
+          "run": 0.9151785714285715,
+          "sprint": 0.8984375000000001
+        },
+        "jumpRecoveryRatio": 0.9709821428571429,
+        "runHandoffRatio": 0.9040178571428572,
+        "airborneRatio": 0.78125,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.5156250000000004,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011160714285714286
+      },
+      "runScale": {
+        "ratios": {
+          "idle": 0.9709821428571429,
+          "walk": 0.9375000000000001,
+          "run": 0.9151785714285715,
+          "sprint": 0.8984375000000001
+        },
+        "jumpRecoveryRatio": 0.9709821428571429,
+        "runHandoffRatio": 0.9040178571428572,
+        "airborneRatio": 0.78125,
+        "frameWorldHeight": 5.357142857142858,
+        "currentWorldHeight": 3.3900669642857144,
+        "bodyScale": 1,
+        "variant": "detail",
+        "pixelRatio": 0.011160714285714286
+      },
+      "directions": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "worldMotionContinuity": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_e_start-v1618-00",
+          "world_e_start-v1618-01",
+          "world_e_start-v1618-02",
+          "world_e_start-v1618-03",
+          "world_e_start-v1618-04",
+          "world_e_walk-v1618-02",
+          "world_e_walk-v1618-03",
+          "world_e_stop-v1618-02",
+          "world_e_stop-v1618-03",
+          "world_e_stop-v1618-04"
+        ],
+        "distinctRegions": 7
+      },
+      "worldPhysics": {
+        "radius": 0.72,
+        "walk": 3.55,
+        "run": 6.9,
+        "sprint": 7.6,
+        "gravity": 17.5,
+        "jump": 6.8,
+        "airControl": 0.58,
+        "scale": 1
+      },
+      "eightWay": {
+        "gaits": [
+          "run",
+          "sprint",
+          "sprint",
+          "run"
+        ],
+        "headings": [
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w"
+        ],
+        "reversal": -1,
+        "impulse": "dash",
+        "impulseHeading": "n",
+        "impulseVelocity": -12.15546064057417,
+        "jumps": [
+          {
+            "heading": "e",
+            "gait": "idle",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 0,
+            "travel": 0,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "e",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.484347991739159,
+            "travel": 2.5503389484145953,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "e",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.965597379159166,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "e",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.459879663965686,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "e",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056246,
+            "travel": 4.874976671096154,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "se",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.4843479917391593,
+            "travel": 2.5503389484145997,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "se",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.9655973791591617,
+            "drift": -2.220446049250313e-16,
+            "landed": true
+          },
+          {
+            "heading": "se",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.4598796639656895,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "se",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056245,
+            "travel": 4.874976671096155,
+            "drift": -4.440892098500626e-16,
+            "landed": true
+          },
+          {
+            "heading": "s",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.484347991739159,
+            "travel": 2.5503389484145953,
+            "drift": -7.395570986446986e-32,
+            "landed": true
+          },
+          {
+            "heading": "s",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.965597379159166,
+            "drift": 1.9721522630525295e-31,
+            "landed": true
+          },
+          {
+            "heading": "s",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.459879663965686,
+            "drift": 1.4791141972893971e-31,
+            "landed": true
+          },
+          {
+            "heading": "s",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056246,
+            "travel": 4.874976671096154,
+            "drift": -4.930380657631324e-32,
+            "landed": true
+          },
+          {
+            "heading": "sw",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.4843479917391593,
+            "travel": 2.5503389484145997,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "sw",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.9655973791591617,
+            "drift": -2.220446049250313e-16,
+            "landed": true
+          },
+          {
+            "heading": "sw",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.4598796639656895,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "sw",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056245,
+            "travel": 4.874976671096155,
+            "drift": -4.440892098500626e-16,
+            "landed": true
+          },
+          {
+            "heading": "w",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.484347991739159,
+            "travel": 2.5503389484145953,
+            "drift": -1.4791141972893971e-31,
+            "landed": true
+          },
+          {
+            "heading": "w",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.965597379159166,
+            "drift": 3.944304526105059e-31,
+            "landed": true
+          },
+          {
+            "heading": "w",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.459879663965686,
+            "drift": 2.9582283945787943e-31,
+            "landed": true
+          },
+          {
+            "heading": "w",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056246,
+            "travel": 4.874976671096154,
+            "drift": -9.860761315262648e-32,
+            "landed": true
+          },
+          {
+            "heading": "nw",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.4843479917391593,
+            "travel": 2.550338948414599,
+            "drift": 2.220446049250313e-16,
+            "landed": true
+          },
+          {
+            "heading": "nw",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.4179156353742295,
+            "travel": 3.965597379159162,
+            "drift": -4.440892098500626e-16,
+            "landed": true
+          },
+          {
+            "heading": "nw",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884859,
+            "travel": 5.45987966396569,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "nw",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056249,
+            "travel": 4.874976671096156,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "n",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.484347991739159,
+            "travel": 2.5503389484145953,
+            "drift": 0,
+            "landed": true
+          },
+          {
+            "heading": "n",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.965597379159166,
+            "drift": 9.860761315262648e-32,
+            "landed": true
+          },
+          {
+            "heading": "n",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.459879663965686,
+            "drift": -1.9721522630525295e-31,
+            "landed": true
+          },
+          {
+            "heading": "n",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056246,
+            "travel": 4.874976671096154,
+            "drift": 5.9164567891575885e-31,
+            "landed": true
+          },
+          {
+            "heading": "ne",
+            "gait": "walk",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 3.4843479917391593,
+            "travel": 2.5503389484145984,
+            "drift": 4.440892098500626e-16,
+            "landed": true
+          },
+          {
+            "heading": "ne",
+            "gait": "run",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 5.417915635374229,
+            "travel": 3.9655973791591617,
+            "drift": -8.881784197001252e-16,
+            "landed": true
+          },
+          {
+            "heading": "ne",
+            "gait": "sprint",
+            "reverse": false,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 7.459447989884858,
+            "travel": 5.45987966396569,
+            "drift": -4.440892098500626e-16,
+            "landed": true
+          },
+          {
+            "heading": "ne",
+            "gait": "sprint",
+            "reverse": true,
+            "ticks": 48,
+            "peak": 1.2685018604151244,
+            "phases": [
+              "takeoff",
+              "jump",
+              "fall",
+              "land"
+            ],
+            "earlySpeed": 6.609262463056245,
+            "travel": 4.874976671096155,
+            "drift": 8.881784197001252e-16,
+            "landed": true
+          }
+        ]
+      },
+      "runnerProbe": {
+        "stand": {
+          "bounds": {
+            "x": 72,
+            "y": 3,
+            "w": 28,
+            "h": 54
+          },
+          "peak": 0,
+          "landing": null,
+          "status": "over",
+          "tick": 4,
+          "score": 3,
+          "passed": 0,
+          "end": "collision"
+        },
+        "slide": {
+          "bounds": {
+            "x": 72,
+            "y": 3,
+            "w": 28,
+            "h": 31
+          },
+          "peak": 0,
+          "landing": null,
+          "status": "running",
+          "tick": 60,
+          "score": 45,
+          "passed": 1,
+          "end": null
+        },
+        "tap": {
+          "bounds": {
+            "x": 72,
+            "y": 13.03125,
+            "w": 28,
+            "h": 54
+          },
+          "peak": 67.84375,
+          "landing": 30,
+          "status": "running",
+          "tick": 60,
+          "score": 45,
+          "passed": 0,
+          "end": null
+        },
+        "hold": {
+          "bounds": {
+            "x": 72,
+            "y": 13.347222222222223,
+            "w": 28,
+            "h": 54
+          },
+          "peak": 115.65073006662435,
+          "landing": 46,
+          "status": "running",
+          "tick": 60,
+          "score": 45,
+          "passed": 0,
+          "end": null
+        }
+      },
+      "arenaProbe": {
+        "body": {
+          "hp": 100,
+          "halfWidth": 17,
+          "height": 60
+        },
+        "jumps": [
+          {
+            "x": -1,
+            "dx": -128,
+            "peak": 136,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ],
+            "variants": [
+              "backward"
+            ],
+            "distinct": 12
+          },
+          {
+            "x": 0,
+            "dx": 0,
+            "peak": 136,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ],
+            "variants": [
+              "vertical"
+            ],
+            "distinct": 12
+          },
+          {
+            "x": 1,
+            "dx": 128,
+            "peak": 136,
+            "phases": [
+              "ascent",
+              "apex",
+              "descent"
+            ],
+            "variants": [
+              "forward"
+            ],
+            "distinct": 12
+          }
+        ],
+        "hits": [
+          {
+            "move": "light",
+            "facing": -1,
+            "offset": -1,
+            "changes": [
+              [
+                5,
+                11
+              ]
+            ],
+            "stamina": 91,
+            "energy": 11
+          },
+          {
+            "move": "light",
+            "facing": -1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "light",
+            "facing": -1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "light",
+            "facing": 1,
+            "offset": -1,
+            "changes": [
+              [
+                5,
+                11
+              ]
+            ],
+            "stamina": 91,
+            "energy": 11
+          },
+          {
+            "move": "light",
+            "facing": 1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "light",
+            "facing": 1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 91,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": -1,
+            "offset": -1,
+            "changes": [
+              [
+                13,
+                28
+              ]
+            ],
+            "stamina": 77,
+            "energy": 11
+          },
+          {
+            "move": "heavy",
+            "facing": -1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": -1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": 1,
+            "offset": -1,
+            "changes": [
+              [
+                13,
+                28
+              ]
+            ],
+            "stamina": 77,
+            "energy": 11
+          },
+          {
+            "move": "heavy",
+            "facing": 1,
+            "offset": 0,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          },
+          {
+            "move": "heavy",
+            "facing": 1,
+            "offset": 1,
+            "changes": [],
+            "stamina": 77,
+            "energy": 0
+          }
+        ]
+      },
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "renderedAtlases": {
+        "open-world": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_e_walk-v1618-02~",
+            "world_e_walk-v1618-03~",
+            "world_e_walk-v1618-04~",
+            "world_se_walk-v1618-06~",
+            "world_se_walk-v1618-07",
+            "world_s_walk-v1618-09~",
+            "world_s_walk-v1618-10~",
+            "world_s_walk-v1618-11",
+            "world_sw_walk-v1618-12~",
+            "world_sw_walk-v1618-13~",
+            "world_sw_walk-v1618-14~",
+            "world_sw_walk-v1618-15~",
+            "world_w_walk-v1618-17",
+            "world_w_walk-v1618-18",
+            "world_w_walk-v1618-18~",
+            "world_w_walk-v1618-20",
+            "world_nw_walk-v1618-20~",
+            "world_nw_walk-v1618-21",
+            "world_nw_walk-v1618-22",
+            "world_nw_walk-v1618-23",
+            "world_n_walk-v1618-24",
+            "world_n_walk-v1618-25",
+            "world_n_walk-v1618-26",
+            "world_ne_walk-v1618-28~",
+            "world_ne_walk-v1618-30",
+            "world_ne_walk-v1618-31~",
+            "world_ne_walk-v1618-00~"
+          ],
+          "distinctRegions": 27
+        },
+        "dino-run": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.9",
+          "variant": "runner",
+          "smoothing": [
+            false
+          ],
+          "revision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "textureRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+          "frames": [
+            "side_slide_e_v169_003",
+            "side_slide_e_v169_004",
+            "side_slide_e_v169_005",
+            "side_slide_e_v169_006",
+            "side_slide_e_v169_007",
+            "side_slide_e_v169_000",
+            "side_slide_e_v169_001",
+            "side_slide_e_v169_002"
+          ],
+          "distinctRegions": 8
+        },
+        "after-hours": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_e_idle-v1618-00",
+            "world_e_walk-v1618-06",
+            "world_e_walk-v1618-07",
+            "world_e_walk-v1618-09",
+            "world_e_walk-v1618-10~",
+            "world_e_walk-v1618-12",
+            "world_e_walk-v1618-13~",
+            "world_w_run-v1618-19~",
+            "world_w_run-v1618-21~",
+            "world_n_sprint-v1618-23~",
+            "world_e_sprint-v1618-25~",
+            "world_e_sprint-v1618-26~"
+          ],
+          "distinctRegions": 12
+        },
+        "cafe-rush": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_e_idle-v1618-00",
+            "world_e_walk-v1618-06",
+            "world_e_walk-v1618-07",
+            "world_e_walk-v1618-08",
+            "world_e_walk-v1618-09~",
+            "world_e_walk-v1618-10~",
+            "world_e_walk-v1618-12",
+            "world_e_walk-v1618-13",
+            "world_w_run-v1618-19",
+            "world_w_run-v1618-20",
+            "world_n_run-v1618-22",
+            "world_ne_run-v1618-22~",
+            "world_e_run-v1618-23~",
+            "world_e_sprint-v1618-24~",
+            "world_e_sprint-v1618-25~"
+          ],
+          "distinctRegions": 15
+        },
+        "boss-arena": {
+          "character": "helia",
+          "profile": "detail",
+          "frames": [
+            "ready/right/4",
+            "combat-idle/right/0",
+            "light-1/right/0",
+            "light-1/right/1",
+            "light-1/right/2"
+          ],
+          "presentation": "16.19"
+        }
+      },
+      "crawlDirections": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "crawlDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_ne_crawl-idle-v1618-00",
+          "world_e_crawl-v1618-00",
+          "world_e_crawl-idle-v1618-00",
+          "world_se_crawl-v1618-00",
+          "world_s_crawl-v1618-00",
+          "world_s_crawl-idle-v1618-00",
+          "world_w_crawl-v1618-00",
+          "world_sw_crawl-v1618-00",
+          "world_w_crawl-idle-v1618-00",
+          "world_nw_crawl-v1618-00",
+          "world_n_crawl-v1618-00",
+          "world_n_crawl-idle-v1618-00",
+          "world_ne_crawl-v1618-00"
+        ],
+        "distinctRegions": 8
+      },
+      "worldSlideDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_n_slide-v1618-00",
+          "world_n_slide-v1618-01",
+          "world_n_slide-v1618-02",
+          "world_n_slide-v1618-03",
+          "world_n_slide-v1618-04",
+          "world_n_slide-v1618-05",
+          "world_n_slide-v1618-06"
+        ],
+        "distinctRegions": 7
+      },
+      "worldActionDraws": {
+        "dodge": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_s_dodge-v1618-00",
+            "world_s_dodge-v1618-01",
+            "world_s_dodge-v1618-02",
+            "world_s_dodge-v1618-03",
+            "world_s_dodge-v1618-04"
+          ],
+          "distinctRegions": 5
+        },
+        "wave": {
+          "slug": "helia",
+          "version": 16,
+          "artRevision": "16.18",
+          "variant": "detail",
+          "smoothing": [
+            true
+          ],
+          "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "presentation": "16.19",
+          "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+          "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+          "frames": [
+            "world_s_wave-v1618-00",
+            "world_s_wave-v1618-01",
+            "world_s_wave-v1618-02",
+            "world_s_wave-v1618-03",
+            "world_s_wave-v1618-04"
+          ],
+          "distinctRegions": 5
+        }
+      },
+      "worldAirDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_n_takeoff-v1618-00",
+          "world_n_takeoff-v1618-01",
+          "world_n_takeoff-v1618-02",
+          "world_n_takeoff-v1618-03",
+          "world_n_takeoff-v1618-04",
+          "world_n_jump-v1618-01",
+          "world_n_jump-v1618-03",
+          "world_n_jump-v1618-04",
+          "world_n_jump-v1618-06",
+          "world_n_fall-v1618-00",
+          "world_n_fall-v1618-01",
+          "world_n_fall-v1618-02",
+          "world_n_fall-v1618-03",
+          "world_n_fall-v1618-04",
+          "world_n_fall-v1618-05",
+          "world_n_land-v1618-00",
+          "world_n_land-v1618-02",
+          "world_n_land-v1618-03",
+          "world_n_land-v1618-04",
+          "world_n_land-v1618-06"
+        ],
+        "distinctRegions": 20
+      },
+      "heliaReferenceDraw": {
+        "slug": "helia",
+        "version": 16,
+        "artRevision": "16.18",
+        "variant": "detail",
+        "smoothing": [
+          true
+        ],
+        "revision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "presentation": "16.19",
+        "motionImage": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "textureRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "frames": [
+          "world_n_idle-v1618-00",
+          "world_ne_idle-v1618-00",
+          "world_nw_idle-v1618-00",
+          "world_s_idle-v1618-00",
+          "world_s_celebrate-v1618-00",
+          "world_s_celebrate-v1618-01",
+          "world_s_celebrate-v1618-02",
+          "world_s_celebrate-v1618-03",
+          "world_s_celebrate-v1618-04",
+          "world_s_celebrate-v1618-05",
+          "world_s_celebrate-v1618-06",
+          "world_s_celebrate-v1618-07",
+          "world_s_celebrate-v1618-08",
+          "world_s_celebrate-v1618-09"
+        ],
+        "distinctRegions": 13
+      },
+      "rosterPairWidths": [
+        1440
+      ],
+      "renderedPortraits": {
+        "cafe-critters": {
+          "path": "/assets/lobby/helia/portrait.webp",
+          "name": "هلیا"
+        },
+        "coffee-crash": {
+          "path": "/assets/lobby/helia/portrait.webp",
+          "name": "هلیا"
+        },
+        "cafe-drift": {
+          "path": "/assets/lobby/helia/portrait.webp",
+          "name": "هلیا"
+        }
+      },
+      "nativeForwardFacing": "e",
+      "runnerSlideTransitions": [
+        "slide-enter",
+        "slide",
+        "slide-exit"
+      ],
+      "errors": [],
+      "failures": []
+    }
+  ],
+  "status": "passed"
+}

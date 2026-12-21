@@ -1,0 +1,199 @@
+{
+  "report": [
+    {
+      "width": 1440,
+      "id": "open-world",
+      "lit": 3,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": true
+    },
+    {
+      "width": 1440,
+      "id": "dino-run",
+      "lit": 0,
+      "direct": 4,
+      "variant": "runner",
+      "revision": "16.9",
+      "groundTravel": false
+    },
+    {
+      "width": 1440,
+      "id": "after-hours",
+      "lit": 4,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": true
+    },
+    {
+      "width": 1440,
+      "id": "cafe-rush",
+      "lit": 3,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": true
+    },
+    {
+      "width": 1440,
+      "id": "cafe-critters",
+      "portrait": 688
+    },
+    {
+      "width": 1440,
+      "id": "coffee-crash",
+      "portrait": 688
+    },
+    {
+      "width": 1440,
+      "id": "cafe-drift",
+      "portrait": 688
+    },
+    {
+      "width": 1440,
+      "id": "boss-arena",
+      "lit": 3,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": false
+    },
+    {
+      "width": 390,
+      "id": "open-world",
+      "lit": 3,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": true
+    },
+    {
+      "width": 390,
+      "id": "dino-run",
+      "lit": 0,
+      "direct": 3,
+      "variant": "runner",
+      "revision": "16.9",
+      "groundTravel": false
+    },
+    {
+      "width": 390,
+      "id": "after-hours",
+      "lit": 4,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": true
+    },
+    {
+      "width": 390,
+      "id": "cafe-rush",
+      "lit": 4,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": true
+    },
+    {
+      "width": 390,
+      "id": "cafe-critters",
+      "portrait": 688
+    },
+    {
+      "width": 390,
+      "id": "coffee-crash",
+      "portrait": 688
+    },
+    {
+      "width": 390,
+      "id": "cafe-drift",
+      "portrait": 688
+    },
+    {
+      "width": 390,
+      "id": "boss-arena",
+      "lit": 3,
+      "direct": 0,
+      "variant": "detail",
+      "revision": "16.18",
+      "presentation": "16.19",
+      "groundTravel": false
+    }
+  ],
+  "arrivals": [
+    {
+      "width": 320,
+      "height": 568,
+      "player": {
+        "x": 10,
+        "y": 58,
+        "width": 300,
+        "height": 203.984375
+      },
+      "text": {
+        "x": 84,
+        "y": 185.765625,
+        "width": 152,
+        "height": 24
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "player": {
+        "x": 11.6875,
+        "y": 73.1875,
+        "width": 366.625,
+        "height": 361.796875
+      },
+      "text": {
+        "x": 119,
+        "y": 285.359375,
+        "width": 152,
+        "height": 24
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "player": {
+        "x": 25.3125,
+        "y": 58,
+        "width": 428.4375,
+        "height": 213
+      },
+      "text": {
+        "x": 163.53125,
+        "y": 180.125,
+        "width": 152,
+        "height": 24
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "player": {
+        "x": 38.390625,
+        "y": 79.34375,
+        "width": 649.75,
+        "height": 478.75
+      },
+      "text": {
+        "x": 287.265625,
+        "y": 349,
+        "width": 152,
+        "height": 24
+      }
+    }
+  ],
+  "errors": []
+}
