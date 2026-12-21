@@ -6,10 +6,8 @@ export async function checkAcceleration(page) {
         const live = window.demianGameApplication.characterManager.activeEntity;
         const samples = [];
         function replay(gait, stick, limit, index, hz) {
-            const actor = new live.constructor({
-                scene: new live.group.constructor(), character: live.character,
-                texture: live.texture.clone(), atlas: live.atlas,
-            });
+            // The fixed-step sample does not render or own the live texture.
+            const actor = new live.constructor({ character: live.character, atlas: live.atlas });
             const angle = index * Math.PI / 4;
             const input = { x: stick * Math.cos(angle), z: stick * Math.sin(angle), run: gait !== 'walk' };
             let speed = 0, travel = 0, ticks = 0, budget = 0, monotone = true;
@@ -60,10 +58,8 @@ export async function checkWeightedJumps(page) {
     const rows = await page.evaluate(directions => {
         const live = window.demianGameApplication.characterManager.activeEntity;
         function jump(index, gait, stick, reverse = false) {
-            const actor = new live.constructor({
-                scene: new live.group.constructor(), character: live.character,
-                texture: live.texture.clone(), atlas: live.atlas,
-            });
+            // The fixed-step sample does not render or own the live texture.
+            const actor = new live.constructor({ character: live.character, atlas: live.atlas });
             const angle = index * Math.PI / 4;
             const x = Math.cos(angle), z = Math.sin(angle);
             const input = { x: stick * x, z: stick * z, run: gait === 'run' || gait === 'sprint' };
