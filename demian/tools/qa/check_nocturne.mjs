@@ -43,7 +43,7 @@ try {
             assert.equal(await page.locator('[data-lobby-active-avatar]').evaluate(async img => {
                 await img.decode();
                 return img.naturalWidth;
-            }), 344);
+            }), 688);
             const bounds = await page.evaluate(async () => {
                 await document.fonts.ready;
                 const read = selector => {
@@ -116,12 +116,17 @@ try {
                 if (mobile) await press('.runner-ready [data-input-press="jump"]');
                 else await page.keyboard.press('Space');
             } else if (start) await press(start);
+            if (id === 'boss-arena') {
+                await page.waitForFunction(() => window.demianGameApplication.activeGame.running);
+                assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.referenceAnimation
+                    ?.pack.directionalJump?.presentationRevision), '16.19');
+            }
             assert.equal(await page.evaluate(() => window.demianGameApplication.feedback.menuMusic.track.paused), true);
             const portrait = ['cafe-critters', 'coffee-crash', 'cafe-drift'].includes(id);
             if (portrait) {
                 const picture = page.locator('[data-player-character-portrait]');
                 await picture.waitFor({ state: 'visible' });
-                assert.equal(await picture.evaluate(async img => { await img.decode(); return img.naturalWidth; }), 344);
+                assert.equal(await picture.evaluate(async img => { await img.decode(); return img.naturalWidth; }), 688);
             } else {
                 await page.evaluate(() => {
                     const ctx = window.demianGameApplication.activeGame.context.renderer.bufferContext;
@@ -131,7 +136,9 @@ try {
                     ctx.drawImage = function (image, ...args) {
                         const game = window.demianGameApplication.activeGame;
                         const avatar = game.characterManager?.activeEntity ?? game.avatar ?? game.avatars?.player;
-                        if (avatar && window.heliaCrops.get(image)?.source === avatar.texture.image) window.nocturneDraws.lit++;
+                        const source = window.heliaCrops.get(image)?.source;
+                        const expected = game.referenceAnimation?.sample().image ?? avatar?.texture.image;
+                        if (source && source === expected) window.nocturneDraws.lit++;
                         if (avatar && image === avatar.texture.image) window.nocturneDraws.direct++;
                         return draw.call(this, image, ...args);
                     };
@@ -143,6 +150,7 @@ try {
                     const game = window.demianGameApplication.activeGame;
                     const a = game.characterManager?.activeEntity ?? game.avatar ?? game.avatars?.player;
                     return { ...window.nocturneDraws, variant: a.atlas.meta.variant, revision: a.atlas.meta.artRevision,
+                        presentation: game.referenceAnimation?.pack.presentationRevision ?? a.atlas.meta.presentationRevision,
                         groundTravel: Boolean(a.animator.worldLocomotion) };
                 });
                 if (id === 'dino-run') {
@@ -153,11 +161,12 @@ try {
                     const expected = await page.evaluate(() => window.demianGameApplication.characterVisuals.openingVariant());
                     if (expected === 'detail') assert.equal(row.variant, 'detail');
                     assert.equal(row.revision, '16.18');
+                    assert.equal(row.presentation, '16.19');
                     if (id !== 'boss-arena') assert(row.groundTravel);
                 }
                 report.push({ width, id, ...row });
             }
-            if (portrait) report.push({ width, id, portrait: 344 });
+            if (portrait) report.push({ width, id, portrait: 688 });
             await capture(id);
             console.log(width, id, 'ok');
             await page.evaluate(() => window.demianGameApplication.exitGame());

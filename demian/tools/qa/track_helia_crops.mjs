@@ -2,6 +2,16 @@ export function trackHeliaCrops() {
     const crops = new WeakMap();
     let pending = null;
     window.heliaCrops = crops;
+    const createUrl = URL.createObjectURL;
+    window.heliaTextures = new Map();
+    URL.createObjectURL = function (blob) {
+        const url = createUrl.call(this, blob);
+        if (blob instanceof Blob && blob.type.includes('webp')) {
+            window.heliaTextures.set(url, blob.arrayBuffer().then(buffer => crypto.subtle.digest('SHA-256', buffer))
+                .then(digest => Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')));
+        }
+        return url;
+    };
     for (const context of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
         if (!context) continue;
         const { drawImage, getImageData, putImageData } = context.prototype;

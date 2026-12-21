@@ -11,6 +11,7 @@ import { characterManifestEntry, characterRosterSlugs } from '../resources/js/ga
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
+import { starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 
@@ -183,6 +184,9 @@ export function buildOfflinePackManifest({
         if (hasPng === hasWebp) throw new Error('Missing or ambiguous offline ' + variant + ' atlas: ' + slug);
         corePaths.push(hasWebp ? webp : png);
     }
+    const worldArt = starlightFiles('world', 'lite');
+    const starlight = existsSync(join(release, worldArt[0]));
+    if (starlight) corePaths.push(...worldArt);
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
@@ -207,7 +211,8 @@ export function buildOfflinePackManifest({
         'cafe-critters': [...smallTiles, pishiAssetPath('portrait.webp', daryaPreview)],
         'coffee-crash': ['assets/environments/demian-fbx/floorplan.webp'],
         'cafe-drift': [],
-        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'])],
+        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'], starlight ? ['arsal', 'darya'] : undefined),
+            ...(starlight ? [...starlightFiles('combat', 'lite'), ...starlightFiles('jump', 'lite')] : [])],
     };
     const coreBytes = core.reduce((sum, asset) => sum + asset.bytes, 0);
     const games = Object.keys(chunks.games).map(id => {

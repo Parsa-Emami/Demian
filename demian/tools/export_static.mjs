@@ -12,6 +12,7 @@ import { buildTenantPwa } from './tenant_pwa.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
 import { retainedCharacterAssets, shouldExportAsset, practiceReleaseManifest } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
+import { HELIA_PRESENTATION } from '../resources/js/game/characters/HeliaStarlight.js';
 import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { compressPracticeAtlases } from './compress_practice_atlases.mjs';
@@ -27,6 +28,7 @@ const out = resolve(root, process.argv.find((a) => a.startsWith('--out='))?.slic
 const arcadeApi = process.env.DEMIAN_ARCADE_API_URL?.trim() ?? '';
 const heliaRefinements = ['16.4', '16.5', '16.6', '16.7', '16.8', '16.9', '16.10', '16.11', '16.12', '16.13', '16.14', '16.15', '16.16', '16.17', '16.18'].filter(revision =>
     process.argv.includes(`--helia-v${revision.replace('.', '-')}-preview`));
+if (process.argv.includes('--helia-v16-19-preview')) heliaRefinements.push('16.18');
 if (process.argv.includes('--helia-v16-6-final-preview')) heliaRefinements.push(HELIA_FINAL_PREVIEW);
 if (heliaRefinements.length > 1) throw new Error('Select one Helia practice revision.');
 const [heliaRefinement] = heliaRefinements;
@@ -57,9 +59,10 @@ mkdirSync(out, { recursive: true });
 rmSync(join(out, 'assets'), { recursive: true, force: true });
 // Keep source art and historical sprite packs in Git, never in the deploy artifact.
 const sourceAssets = join(root, 'public/assets');
+const starlight = heliaPreview && heliaRefinement === '16.18';
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
     filter: source => shouldExportAsset(sourceAssets, source, {
-        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, practiceRoster,
+        combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, practiceRoster, starlight,
     }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
     rmSync(join(out, 'assets/characters', slug), { recursive: true, force: true });
@@ -140,6 +143,9 @@ if (process.env.DEMIAN_OPS_CLIENT_TELEMETRY === 'true' && arcadeApi) {
 if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
+if (starlight) {
+    html = html.replace('</head>', `    <meta name="demian-helia-presentation" content="${HELIA_PRESENTATION}">\n</head>`);
+}
 for (const candidate of practiceRoster) html = html.replace('</head>', `    ${practiceCharacterMeta(candidate)}\n</head>`);
 if (daryaPreview) {
     html = html.replace('</head>', `    ${DARYA_ART_PREVIEW}\n</head>`)
@@ -209,6 +215,7 @@ const releaseMetadata = {
     deploymentChannel: process.env.GITHUB_EVENT_NAME === 'pull_request' ? 'pull-request'
         : heliaRefinement === HELIA_FINAL_PREVIEW ? 'final-review'
             : heliaPreview ? 'practice' : arcadeApi ? 'ranked-pages' : 'portable',
+    ...(starlight ? { characterPresentationRevisions: { helia: HELIA_PRESENTATION } } : {}),
     characterRevisions: Object.fromEntries(shippedRoster.characters.flatMap(({ slug, manifest }) => {
         const path = join(out, 'assets/characters', manifest);
         const revision = existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).art_revision;
