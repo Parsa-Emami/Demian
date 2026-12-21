@@ -1,0 +1,31 @@
+{
+  "releaseId": "895d9d852ed2afe0",
+  "browser": "158.0.8127.0",
+  "results": [
+    {
+      "variant": "lite",
+      "samples": 832,
+      "pixels": 1988224
+    },
+    {
+      "variant": "compact",
+      "samples": 832,
+      "pixels": 2516188
+    },
+    {
+      "variant": "runtime",
+      "samples": 832,
+      "pixels": 6351144
+    },
+    {
+      "variant": "mobile",
+      "samples": 832,
+      "pixels": 8879236
+    },
+    {
+      "variant": "detail",
+      "samples": 832,
+      "pixels": 13391896
+    }
+  ]
+}

@@ -122,10 +122,10 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="build/assets/app-BfexQH83.css">
-<link rel="modulepreload" href="build/assets/app-DTt9-iMF.js">
+    <link rel="stylesheet" href="build/assets/app-CP12mJl5.css">
+<link rel="modulepreload" href="build/assets/app-kCln2KVz.js">
 <link rel="modulepreload" href="build/assets/rolldown-runtime-B0lUwjiP.js">
-<script type="module" src="build/assets/app-DhoAj9gF.js"></script>
+<script type="module" src="build/assets/app-DSmc6LL_.js"></script>
 
     <style id="demian-shell-viewport" data-shell-layout="safe-navigation-v1">
         /* One bounded scroll owner per screen. The header remains in the
@@ -426,6 +426,18 @@
 
 
             <div data-game-shell data-ui-layer="shell" class="game-shell absolute inset-0" dir="rtl">
+                <svg width="0" height="0" aria-hidden="true" class="absolute">
+                    <defs>
+                        <g id="nocturne-star">
+                            <path d="M2 50h103m70 0h103M21 45h70l7-6h10m64 0h10l7 6h70M49 55h40l8 6h12m62 0h12l8-6h40" opacity=".65"/>
+                            <path d="M140 1v85M98 44h84m-68-26 52 52m-52 0 52-52" stroke-width=".6"/>
+                            <circle cx="140" cy="44" r="32"/><circle cx="140" cy="44" r="27" stroke-dasharray="1 3" stroke-width="2"/>
+                            <ellipse cx="140" cy="44" rx="43" ry="12" transform="rotate(-25 140 44)"/>
+                            <path fill="currentColor" d="M140 9Q143 41 163 44Q143 47 140 79Q137 47 117 44Q137 41 140 9M6 47l5 3-5 3-5-3zm268 0 5 3-5 3-5-3z"/>
+                            <path fill="#23213b" d="M140 30l5 14-5 14-5-14z"/>
+                        </g>
+                    </defs>
+                </svg>
                 <div data-shell-toast-host data-ui-notice="passive" data-ui-layer="shell-toast" class="shell-toast-host" aria-live="polite" aria-atomic="false"></div>
                 <p data-shell-network-status data-ui-notice="passive" data-ui-layer="shell-toast" class="shell-network-status" role="status" aria-live="polite" hidden></p>
                  <p data-shell-announcer class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -435,10 +447,12 @@
                     class="shell-screen shell-screen--boot"
                     aria-label="راه‌اندازی دمیان"
                 >
+                    <img class="demian-backdrop" src="assets/lobby/demian-at-dusk.webp" width="1672" height="941" alt="" decoding="async">
                     <div class="boot-console">
+                        <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
                         <img class="boot-console__logo" src="assets/environments/cafe-runner-v1/wordmark.png" width="1637" height="553" alt="دمیان · DEMIAN" fetchpriority="high" decoding="async">
                         <h1 class="sr-only">کافه دمیان</h1>
-                        <p data-boot-message class="boot-console__message">در حال راه‌اندازی هسته‌ی دمیان…</p>
+                        <p data-boot-message class="boot-console__message">در حال آماده‌سازی کافه…</p>
                         <div data-boot-progress-bar class="shell-progress shell-progress--boot" role="progressbar" aria-label="پیشرفت بارگذاری دمیان" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                             <span></span>
                         </div>
@@ -462,6 +476,12 @@
                     <div class="lobby">
                         <header class="lobby__header">
                             <img class="lobby__wordmark" src="assets/environments/cafe-runner-v1/wordmark.png" width="1637" height="553" alt="دمیان">
+                            <button type="button" class="lobby-button nocturne-music" data-menu-music aria-label="پخش موسیقی لابی" aria-pressed="false" disabled>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M9 17V6l11-3v11M9 9l11-3"/><ellipse cx="6" cy="17" rx="3" ry="2.4"/><ellipse cx="17" cy="14" rx="3" ry="2.4"/>
+                                    <path class="nocturne-mute" d="M3 3l18 18"/>
+                                </svg>
+                            </button>
                             <button type="button" data-shell-action="settings" class="lobby-button lobby__settings">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--lobby-surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--lobby-surface)"/></svg>
                                 تنظیمات
@@ -473,12 +493,23 @@
                             <span class="brand__caption">Demian</span>
                         </div>
                         <div class="lobby__hero">
-                            <img data-environment-art class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1400" height="933" alt="" decoding="async">
+                            <img data-environment-art class="lobby__art" src="assets/lobby/demian-at-dusk.webp" width="1672" height="941" alt="" fetchpriority="high" decoding="async">
+                            <div class="nocturne-embers" aria-hidden="true"><i></i><i></i><i></i></div>
+                            <div class="nocturne-arrival" role="status">
+                                <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
+                                <span>در حال آماده‌سازی کافه…</span>
+                            </div>
                             <div class="lobby__player" aria-hidden="true">
                                 <img data-lobby-figure alt="" width="256" height="256" decoding="async" hidden>
                             </div>
                             <div class="lobby__intro">
-                                <div class="lobby__edition" dir="ltr" aria-hidden="true"><i></i>DEMIAN ARCADE<i></i></div>
+                                <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
+                                <svg viewBox="0 0 498 92" class="nocturne-title" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M2 7h33q44 0 44 38T35 83H2v-2q11 0 11-8V17Q13 9 2 9zm21 4v56q0 12 14 12 31 0 31-34 0-35-35-35z"/>
+                                    <path d="M92 7h54l2 15h-2q-2-11-14-11h-19v30h15q9 0 10-10h2v24h-2q-1-10-10-10h-15v26q0 8 9 8h12q11 0 17-15h2l-5 19H92v-2q11 0 11-8V17q0-8-11-8zM164 81q10-1 11-13l6-55-11-5V7h18l32 60 28-60h18v1l-10 5 6 55q1 12 12 13v2h-33v-2q11-1 10-11l-5-49-30 65-32-63-4 47q-1 10 10 11v2h-26zM284 7h32v2q-11 0-11 8v56q0 8 11 8v2h-32v-2q11 0 11-8V17q0-8-11-8z"/>
+                                    <path fill-rule="evenodd" d="M320 83v-2q9-1 13-11l30-69 29 69q4 10 13 11v2h-32v-2q12 0 7-11l-7-16h-28l-7 16q-5 11 8 11v2zm27-33h24l-12-29z"/>
+                                    <path d="M409 7h17l55 59V19q0-10-12-10V7h28v2q-11 0-11 10v68l-62-67v51q0 10 12 10v2h-28v-2q11 0 11-10V15l-10-6z"/>
+                                </svg>
                                 <h1>شبِ بازی <span>در دمیان</span></h1>
                                 <p>توی کافه بگرد یا رکورد هفته رو بزن.</p>
                                 <div class="cafe-menu__actions lobby__actions">
@@ -501,12 +532,12 @@
                             <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button" aria-controls="character-manager-sidebar">
                                 <span class="lobby-tile__portraits" aria-hidden="true">
                                     <span><img data-lobby-support-avatar src="assets/characters/negar/negar-selection-v16.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
-                                    <span><img data-lobby-active-avatar src="assets/characters/darya/darya-preview-v16.png?art_rev=16.3" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
+                                    <span><img data-lobby-active-avatar src="assets/lobby/helia/portrait.webp" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                     <span><img data-lobby-support-avatar src="assets/characters/tiam/tiam-preview-v14.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                 </span>
                                 <span class="lobby-tile__label">
                                     <strong>انتخاب کاراکتر</strong>
-                                    <small data-lobby-active-name>دریا</small>
+                                    <small data-lobby-active-name>هلیا</small>
                                 </span>
                             </button>
                             <button type="button" data-shell-action="leaderboard" class="lobby-tile">
@@ -526,7 +557,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
-                                <bdi data-public-game-version dir="ltr">v3.14.0</bdi>
+                                <bdi data-public-game-version dir="ltr">v3.15.0</bdi>
                             </div>
                         </footer>
                     </div>
@@ -562,12 +593,14 @@
                     dir="rtl"
                     hidden
                 >
+                    <img class="demian-backdrop" src="assets/lobby/demian-at-dusk.webp" width="1672" height="941" alt="" decoding="async">
                     <div class="shell-page demian-library">
                         <header class="demian-library__header" data-shell-nav-header>
                             <div>
                                 <h2 id="demian-library-title">انتخاب بازی</h2>
                                 <span data-game-library-count></span>
                             </div>
+                            <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
                             <button type="button" data-shell-action="back-cafe" data-screen-autofocus class="lobby-button" aria-label="بازگشت به لابی">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                                 لابی
@@ -585,8 +618,10 @@
                     aria-hidden="true"
                     hidden
                 >
+                    <img class="demian-backdrop" src="assets/lobby/demian-at-dusk.webp" width="1672" height="941" alt="" decoding="async">
                     <div class="loading-console loading-experience" dir="rtl">
                         <div class="loading-experience__ambient" aria-hidden="true"></div>
+                        <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
                         <div class="loading-experience__orb" aria-hidden="true">
                             <span class="loading-experience__orb-ring"></span>
                             <span class="loading-experience__orb-core">D</span>

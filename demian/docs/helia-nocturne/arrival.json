@@ -1,0 +1,62 @@
+[
+  {
+    "width": 1280,
+    "height": 720,
+    "art": "detail",
+    "perf": [
+      [
+        "first-paint",
+        284
+      ],
+      [
+        "first-contentful-paint",
+        284
+      ]
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "art": "detail",
+    "perf": [
+      [
+        "first-paint",
+        188
+      ],
+      [
+        "first-contentful-paint",
+        188
+      ]
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "art": "detail",
+    "perf": [
+      [
+        "first-paint",
+        152
+      ],
+      [
+        "first-contentful-paint",
+        152
+      ]
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "art": "detail",
+    "perf": [
+      [
+        "first-paint",
+        128
+      ],
+      [
+        "first-contentful-paint",
+        128
+      ]
+    ]
+  }
+]

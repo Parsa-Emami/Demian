@@ -1,0 +1,1286 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "emulatedDevices": true,
+  "physicalDeviceVerified": false,
+  "serverAuthVerifiedHere": false,
+  "realBackendAndPrizesVerifiedHere": false,
+  "entries": [
+    {
+      "name": "phone-320-portrait",
+      "width": 320,
+      "height": 568,
+      "status": "passed",
+      "rosterCards": 26,
+      "checkedPortraits": 26,
+      "portraitGrid": {
+        "columns": 3,
+        "rows": 9,
+        "portraitCount": 26,
+        "width": 294,
+        "scrollWidth": 294,
+        "framesFit": true
+      },
+      "geometry": {
+        "viewport": 320,
+        "documentWidth": 320,
+        "menuWidth": 320,
+        "contentWidth": 300,
+        "scrollable": false,
+        "actions": [
+          {
+            "action": "music",
+            "width": 44,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "settings",
+            "width": 110,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "play",
+            "width": 158.046875,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "continue",
+            "width": 133.953125,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "character",
+            "width": 96,
+            "height": 71.109375,
+            "enabled": true
+          },
+          {
+            "action": "leaderboard",
+            "width": 96,
+            "height": 71.109375,
+            "enabled": true
+          },
+          {
+            "action": "rewards",
+            "width": 96,
+            "height": 71.109375,
+            "enabled": true
+          }
+        ]
+      },
+      "actionResults": {
+        "play": "passed",
+        "settings": "passed",
+        "leaderboard": "passed",
+        "rewards": "passed",
+        "character": "passed"
+      },
+      "navigationGeometry": {
+        "game-selection": {
+          "before": {
+            "width": 75,
+            "height": 44,
+            "left": 26,
+            "right": 101,
+            "top": 14,
+            "bottom": 58,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 10,
+              "right": 310,
+              "top": 8,
+              "bottom": 560
+            },
+            "panel": {
+              "left": 10,
+              "right": 310,
+              "top": 8,
+              "bottom": 560
+            },
+            "scrollTop": 0,
+            "scrollHeight": 552,
+            "clientHeight": 552,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 75,
+            "height": 44,
+            "left": 26,
+            "right": 101,
+            "top": 14,
+            "bottom": 58,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 10,
+              "right": 310,
+              "top": 8,
+              "bottom": 560
+            },
+            "panel": {
+              "left": 10,
+              "right": 310,
+              "top": 8,
+              "bottom": 560
+            },
+            "scrollTop": 0,
+            "scrollHeight": 552,
+            "clientHeight": 552,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "settings": {
+          "before": {
+            "width": 44,
+            "height": 44,
+            "left": 29,
+            "right": 73,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "panel": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "scrollTop": 0,
+            "scrollHeight": 1667,
+            "clientHeight": 538,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 44,
+            "height": 44,
+            "left": 29,
+            "right": 73,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "panel": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "scrollTop": 1129,
+            "scrollHeight": 1667,
+            "clientHeight": 538,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "leaderboard": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "panel": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "scrollTop": 0,
+            "scrollHeight": 2090,
+            "clientHeight": 538,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "panel": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "scrollTop": 1552,
+            "scrollHeight": 2090,
+            "clientHeight": 538,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "coupon-wallet": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "panel": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 214.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 201,
+            "clientHeight": 201,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 320,
+              "height": 568
+            },
+            "safe": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 552
+            },
+            "panel": {
+              "left": 14,
+              "right": 306,
+              "top": 12,
+              "bottom": 214.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 201,
+            "clientHeight": 201,
+            "outerScroll": 0,
+            "hit": true
+          }
+        }
+      },
+      "javascriptErrors": []
+    },
+    {
+      "name": "phone-390-portrait",
+      "width": 390,
+      "height": 844,
+      "status": "passed",
+      "rosterCards": 26,
+      "checkedPortraits": 26,
+      "portraitGrid": {
+        "columns": 4,
+        "rows": 7,
+        "portraitCount": 26,
+        "width": 361,
+        "scrollWidth": 361,
+        "framesFit": true
+      },
+      "geometry": {
+        "viewport": 390,
+        "documentWidth": 390,
+        "menuWidth": 390,
+        "contentWidth": 367,
+        "scrollable": false,
+        "actions": [
+          {
+            "action": "music",
+            "width": 44,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "settings",
+            "width": 110,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "play",
+            "width": 194.109375,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "continue",
+            "width": 164.515625,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "character",
+            "width": 118.203125,
+            "height": 99.328125,
+            "enabled": true
+          },
+          {
+            "action": "leaderboard",
+            "width": 118.203125,
+            "height": 99.328125,
+            "enabled": true
+          },
+          {
+            "action": "rewards",
+            "width": 118.21875,
+            "height": 99.328125,
+            "enabled": true
+          }
+        ]
+      },
+      "actionResults": {
+        "play": "passed",
+        "settings": "passed",
+        "leaderboard": "passed",
+        "rewards": "passed",
+        "continue": "passed",
+        "character": "passed"
+      },
+      "navigationGeometry": {
+        "game-selection": {
+          "before": {
+            "width": 75,
+            "height": 44,
+            "left": 27.6875,
+            "right": 102.6875,
+            "top": 14,
+            "bottom": 58,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 11.7,
+              "right": 378.3,
+              "top": 8,
+              "bottom": 836
+            },
+            "panel": {
+              "left": 11.6875,
+              "right": 378.3125,
+              "top": 8,
+              "bottom": 836
+            },
+            "scrollTop": 0,
+            "scrollHeight": 828,
+            "clientHeight": 828,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 75,
+            "height": 44,
+            "left": 27.6875,
+            "right": 102.6875,
+            "top": 14,
+            "bottom": 58,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 11.7,
+              "right": 378.3,
+              "top": 8,
+              "bottom": 836
+            },
+            "panel": {
+              "left": 11.6875,
+              "right": 378.3125,
+              "top": 8,
+              "bottom": 836
+            },
+            "scrollTop": 0,
+            "scrollHeight": 828,
+            "clientHeight": 828,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "settings": {
+          "before": {
+            "width": 44,
+            "height": 44,
+            "left": 29,
+            "right": 73,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "panel": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "scrollTop": 0,
+            "scrollHeight": 1656,
+            "clientHeight": 814,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 44,
+            "height": 44,
+            "left": 29,
+            "right": 73,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "panel": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "scrollTop": 842,
+            "scrollHeight": 1656,
+            "clientHeight": 814,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "leaderboard": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "panel": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "scrollTop": 0,
+            "scrollHeight": 2001,
+            "clientHeight": 814,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "panel": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "scrollTop": 1187,
+            "scrollHeight": 2001,
+            "clientHeight": 814,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "coupon-wallet": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "panel": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 214.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 201,
+            "clientHeight": 201,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 29,
+            "right": 79,
+            "top": 23,
+            "bottom": 67,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "safe": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 828
+            },
+            "panel": {
+              "left": 14,
+              "right": 376,
+              "top": 12,
+              "bottom": 214.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 201,
+            "clientHeight": 201,
+            "outerScroll": 0,
+            "hit": true
+          }
+        }
+      },
+      "javascriptErrors": []
+    },
+    {
+      "name": "phone-844-landscape",
+      "width": 844,
+      "height": 390,
+      "status": "passed",
+      "rosterCards": 26,
+      "checkedPortraits": 26,
+      "portraitGrid": {
+        "columns": 4,
+        "rows": 7,
+        "portraitCount": 26,
+        "width": 393,
+        "scrollWidth": 393,
+        "framesFit": true
+      },
+      "geometry": {
+        "viewport": 844,
+        "documentWidth": 844,
+        "menuWidth": 844,
+        "contentWidth": 793,
+        "scrollable": false,
+        "actions": [
+          {
+            "action": "music",
+            "width": 44,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "settings",
+            "width": 110,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "play",
+            "width": 192.5,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "continue",
+            "width": 163.15625,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "character",
+            "width": 257.421875,
+            "height": 55,
+            "enabled": true
+          },
+          {
+            "action": "leaderboard",
+            "width": 257.421875,
+            "height": 55,
+            "enabled": true
+          },
+          {
+            "action": "rewards",
+            "width": 257.4375,
+            "height": 55,
+            "enabled": true
+          }
+        ]
+      },
+      "actionResults": {
+        "play": "passed",
+        "settings": "passed",
+        "leaderboard": "passed",
+        "rewards": "passed",
+        "character": "passed"
+      },
+      "navigationGeometry": {
+        "game-selection": {
+          "before": {
+            "width": 75,
+            "height": 44,
+            "left": 48,
+            "right": 123,
+            "top": 31.625,
+            "bottom": 75.625,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "scrollTop": 0,
+            "scrollHeight": 352,
+            "clientHeight": 350,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 75,
+            "height": 44,
+            "left": 48,
+            "right": 123,
+            "top": 31.625,
+            "bottom": 75.625,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "scrollTop": 2,
+            "scrollHeight": 352,
+            "clientHeight": 350,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "settings": {
+          "before": {
+            "width": 44,
+            "height": 44,
+            "left": 112,
+            "right": 156,
+            "top": 31,
+            "bottom": 75,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 97,
+              "right": 747,
+              "top": 20,
+              "bottom": 370
+            },
+            "scrollTop": 0,
+            "scrollHeight": 1168,
+            "clientHeight": 348,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 44,
+            "height": 44,
+            "left": 112,
+            "right": 156,
+            "top": 31,
+            "bottom": 75,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 97,
+              "right": 747,
+              "top": 20,
+              "bottom": 370
+            },
+            "scrollTop": 820,
+            "scrollHeight": 1168,
+            "clientHeight": 348,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "leaderboard": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 177,
+            "right": 227,
+            "top": 31,
+            "bottom": 75,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 162,
+              "right": 682,
+              "top": 20,
+              "bottom": 370
+            },
+            "scrollTop": 0,
+            "scrollHeight": 1885,
+            "clientHeight": 348,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 177,
+            "right": 227,
+            "top": 31,
+            "bottom": 75,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 162,
+              "right": 682,
+              "top": 20,
+              "bottom": 370
+            },
+            "scrollTop": 1537,
+            "scrollHeight": 1885,
+            "clientHeight": 348,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "coupon-wallet": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 87,
+            "right": 137,
+            "top": 31,
+            "bottom": 75,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 72,
+              "right": 772,
+              "top": 20,
+              "bottom": 222.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 201,
+            "clientHeight": 201,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 87,
+            "right": 137,
+            "top": 31,
+            "bottom": 75,
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "safe": {
+              "left": 32,
+              "right": 812,
+              "top": 20,
+              "bottom": 370
+            },
+            "panel": {
+              "left": 72,
+              "right": 772,
+              "top": 20,
+              "bottom": 222.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 201,
+            "clientHeight": 201,
+            "outerScroll": 0,
+            "hit": true
+          }
+        }
+      },
+      "javascriptErrors": []
+    },
+    {
+      "name": "desktop-1360",
+      "width": 1360,
+      "height": 900,
+      "status": "passed",
+      "rosterCards": 26,
+      "checkedPortraits": 26,
+      "portraitGrid": {
+        "columns": 4,
+        "rows": 7,
+        "portraitCount": 26,
+        "width": 432,
+        "scrollWidth": 432,
+        "framesFit": true
+      },
+      "geometry": {
+        "viewport": 1360,
+        "documentWidth": 1360,
+        "menuWidth": 1360,
+        "contentWidth": 1216,
+        "scrollable": false,
+        "actions": [
+          {
+            "action": "music",
+            "width": 44,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "settings",
+            "width": 110,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "play",
+            "width": 213.828125,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "continue",
+            "width": 181.21875,
+            "height": 44,
+            "enabled": true
+          },
+          {
+            "action": "character",
+            "width": 394.65625,
+            "height": 84,
+            "enabled": true
+          },
+          {
+            "action": "leaderboard",
+            "width": 394.671875,
+            "height": 84,
+            "enabled": true
+          },
+          {
+            "action": "rewards",
+            "width": 394.65625,
+            "height": 84,
+            "enabled": true
+          }
+        ]
+      },
+      "actionResults": {
+        "play": "passed",
+        "settings": "passed",
+        "leaderboard": "passed",
+        "rewards": "passed",
+        "character": "passed"
+      },
+      "navigationGeometry": {
+        "game-selection": {
+          "before": {
+            "width": 75,
+            "height": 44,
+            "left": 130,
+            "right": 205,
+            "top": 49.984375,
+            "bottom": 93.984375,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 40,
+              "right": 1320,
+              "top": 8,
+              "bottom": 892
+            },
+            "panel": {
+              "left": 104,
+              "right": 1256,
+              "top": 8,
+              "bottom": 892
+            },
+            "scrollTop": 0,
+            "scrollHeight": 884,
+            "clientHeight": 884,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 75,
+            "height": 44,
+            "left": 130,
+            "right": 205,
+            "top": 49.984375,
+            "bottom": 93.984375,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 40,
+              "right": 1320,
+              "top": 8,
+              "bottom": 892
+            },
+            "panel": {
+              "left": 104,
+              "right": 1256,
+              "top": 8,
+              "bottom": 892
+            },
+            "scrollTop": 0,
+            "scrollHeight": 884,
+            "clientHeight": 884,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "settings": {
+          "before": {
+            "width": 44,
+            "height": 44,
+            "left": 370,
+            "right": 414,
+            "top": 25,
+            "bottom": 69,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 14,
+              "right": 1346,
+              "top": 12,
+              "bottom": 884
+            },
+            "panel": {
+              "left": 355,
+              "right": 1005,
+              "top": 12,
+              "bottom": 884
+            },
+            "scrollTop": 0,
+            "scrollHeight": 1172,
+            "clientHeight": 870,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 44,
+            "height": 44,
+            "left": 370,
+            "right": 414,
+            "top": 25,
+            "bottom": 69,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 14,
+              "right": 1346,
+              "top": 12,
+              "bottom": 884
+            },
+            "panel": {
+              "left": 355,
+              "right": 1005,
+              "top": 12,
+              "bottom": 884
+            },
+            "scrollTop": 302,
+            "scrollHeight": 1172,
+            "clientHeight": 870,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "leaderboard": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 435,
+            "right": 485,
+            "top": 25,
+            "bottom": 69,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 14,
+              "right": 1346,
+              "top": 12,
+              "bottom": 884
+            },
+            "panel": {
+              "left": 420,
+              "right": 940,
+              "top": 12,
+              "bottom": 884
+            },
+            "scrollTop": 0,
+            "scrollHeight": 1895,
+            "clientHeight": 870,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 435,
+            "right": 485,
+            "top": 25,
+            "bottom": 69,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 14,
+              "right": 1346,
+              "top": 12,
+              "bottom": 884
+            },
+            "panel": {
+              "left": 420,
+              "right": 940,
+              "top": 12,
+              "bottom": 884
+            },
+            "scrollTop": 1025,
+            "scrollHeight": 1895,
+            "clientHeight": 870,
+            "outerScroll": 0,
+            "hit": true
+          }
+        },
+        "coupon-wallet": {
+          "before": {
+            "width": 50,
+            "height": 44,
+            "left": 345,
+            "right": 395,
+            "top": 25,
+            "bottom": 69,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 14,
+              "right": 1346,
+              "top": 12,
+              "bottom": 884
+            },
+            "panel": {
+              "left": 330,
+              "right": 1030,
+              "top": 12,
+              "bottom": 218.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 205,
+            "clientHeight": 205,
+            "outerScroll": 0,
+            "hit": true
+          },
+          "after": {
+            "width": 50,
+            "height": 44,
+            "left": 345,
+            "right": 395,
+            "top": 25,
+            "bottom": 69,
+            "viewport": {
+              "width": 1360,
+              "height": 900
+            },
+            "safe": {
+              "left": 14,
+              "right": 1346,
+              "top": 12,
+              "bottom": 884
+            },
+            "panel": {
+              "left": 330,
+              "right": 1030,
+              "top": 12,
+              "bottom": 218.953125
+            },
+            "scrollTop": 0,
+            "scrollHeight": 205,
+            "clientHeight": 205,
+            "outerScroll": 0,
+            "hit": true
+          }
+        }
+      },
+      "javascriptErrors": []
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Chromium emulation is not a physical Android or iOS acceptance run.",
+    "This UI check runs on the statically exported practice build and never issues prizes.",
+    "All-six-game browser tests and PHP SQLite/MySQL auth/replay/coupon tests are independent CI gates.",
+    "A real production host, 50-user concurrency and independent red-team review remain release gates."
+  ]
+}
