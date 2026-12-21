@@ -1,0 +1,275 @@
+{
+  "phase": 6,
+  "status": "passed",
+  "machineVerified": true,
+  "humanVisualApproval": false,
+  "physicalDeviceMeasured": false,
+  "testProfiles": [
+    {
+      "width": 320,
+      "height": 568
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "scenes": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "light": "day",
+      "file": "phase06-320x568-cafe-rush.png",
+      "bytes": 352190,
+      "gameId": "cafe-rush",
+      "quality": "performance",
+      "logicalWidth": 320,
+      "logicalHeight": 568,
+      "canvasCss": {
+        "width": 320,
+        "height": 568
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "light": "night",
+      "file": "phase06-320x568-after-hours.png",
+      "bytes": 298097,
+      "gameId": "after-hours",
+      "quality": "performance",
+      "logicalWidth": 320,
+      "logicalHeight": 568,
+      "canvasCss": {
+        "width": 320,
+        "height": 568
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "day",
+      "file": "phase06-390x844-cafe-rush.png",
+      "bytes": 476657,
+      "gameId": "cafe-rush",
+      "quality": "performance",
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "night",
+      "file": "phase06-390x844-after-hours.png",
+      "bytes": 393723,
+      "gameId": "after-hours",
+      "quality": "performance",
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "game-default",
+      "file": "phase06-390x844-open-world.png",
+      "bytes": 787983,
+      "gameId": "open-world",
+      "quality": "performance",
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "game-default",
+      "file": "phase06-390x844-dino-run.png",
+      "bytes": 562653,
+      "gameId": "dino-run",
+      "quality": null,
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "game-default",
+      "file": "phase06-390x844-cafe-critters.png",
+      "bytes": 527345,
+      "gameId": "cafe-critters",
+      "quality": "performance",
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "game-default",
+      "file": "phase06-390x844-coffee-crash.png",
+      "bytes": 197074,
+      "gameId": "coffee-crash",
+      "quality": "performance",
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "light": "game-default",
+      "file": "phase06-390x844-cafe-drift.png",
+      "bytes": 437817,
+      "gameId": "cafe-drift",
+      "quality": null,
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "canvasCss": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "light": "day",
+      "file": "phase06-768x1024-cafe-rush.png",
+      "bytes": 292249,
+      "gameId": "cafe-rush",
+      "quality": "high",
+      "logicalWidth": 768,
+      "logicalHeight": 1024,
+      "canvasCss": {
+        "width": 768,
+        "height": 1024
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "light": "night",
+      "file": "phase06-768x1024-after-hours.png",
+      "bytes": 268577,
+      "gameId": "after-hours",
+      "quality": "high",
+      "logicalWidth": 768,
+      "logicalHeight": 1024,
+      "canvasCss": {
+        "width": 768,
+        "height": 1024
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "light": "day",
+      "file": "phase06-1440x900-cafe-rush.png",
+      "bytes": 287774,
+      "gameId": "cafe-rush",
+      "quality": "high",
+      "logicalWidth": 1440,
+      "logicalHeight": 900,
+      "canvasCss": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "light": "night",
+      "file": "phase06-1440x900-after-hours.png",
+      "bytes": 352069,
+      "gameId": "after-hours",
+      "quality": "high",
+      "logicalWidth": 1440,
+      "logicalHeight": 900,
+      "canvasCss": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "runtimeErrors": []
+    }
+  ],
+  "browser": "158.0.8127.0"
+}

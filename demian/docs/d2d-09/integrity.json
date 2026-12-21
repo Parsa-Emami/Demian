@@ -1,0 +1,53 @@
+{
+  "browser": "158.0.8127.0",
+  "good": [
+    {
+      "variant": "runner",
+      "revision": "16.9",
+      "decoded": true
+    },
+    {
+      "variant": "lite",
+      "revision": "16.18",
+      "decoded": true
+    },
+    {
+      "variant": "compact",
+      "revision": "16.18",
+      "decoded": true
+    },
+    {
+      "variant": "mobile",
+      "revision": "16.18",
+      "decoded": true
+    },
+    {
+      "variant": "runtime",
+      "revision": "16.18",
+      "decoded": true
+    },
+    {
+      "variant": "detail",
+      "revision": "16.18",
+      "decoded": true
+    }
+  ],
+  "tamper": [
+    {
+      "variant": "runner",
+      "rejected": true,
+      "error": "TypeError"
+    },
+    {
+      "variant": "mobile",
+      "rejected": true,
+      "error": "TypeError"
+    }
+  ],
+  "cleanReload": true,
+  "inspectorRequests": [
+    "/build/assets/FbxCafeInspector-BEpshCmz.js"
+  ],
+  "closeAndReopen": true,
+  "errors": []
+}
