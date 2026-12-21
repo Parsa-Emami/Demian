@@ -32,6 +32,8 @@ function fixture() {
         'assets/companions/pishi/atlas.json', 'assets/companions/pishi/pishi.webp', 'assets/companions/pishi/portrait.webp',
         'assets/environments/cafe-runner-v1/wordmark.png',
         'assets/environments/magnolia-v1/canal.webp', 'assets/environments/magnolia-v1/runner.webp', 'assets/environments/magnolia-v1/planter.webp',
+        'assets/environments/salon-v1/skyline.webp', 'assets/environments/salon-v1/mosaic.webp',
+        'assets/environments/salon-v1/arcade.webp', 'assets/environments/salon-v1/banquette.webp', 'assets/environments/salon-v1/counterwork.webp',
         'assets/environments/foyer-v1/parquet.webp', 'assets/environments/foyer-v1/salon.webp', 'assets/environments/foyer-v1/loggia.webp',
         'assets/environments/cafe-runner-v1/interior.webp',
         'assets/environments/demian-fbx/polished-v1/preview.webp',
@@ -60,6 +62,9 @@ test('six portable offline bundles share one complete core and contain no creden
     const { root } = fixture(); t.after(() => rmSync(root, { recursive: true, force: true }));
     const manifest = buildOfflinePackManifest({ release: root, entry, releaseId: version });
     assert.equal(manifest.release, version);
+    const salon = f => f.path.includes('/salon-v1/');
+    assert.equal(manifest.core.some(salon), false);
+    for (const pack of manifest.games) assert.equal(pack.files.filter(salon).length, pack.id === 'open-world' ? 5 : 0);
     const foyer = f => f.path.includes('/foyer-v1/');
     assert.equal(manifest.core.some(foyer), false);
     for (const pack of manifest.games) assert.equal(pack.files.filter(foyer).length, pack.id === 'open-world' ? 3 : 0);

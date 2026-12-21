@@ -1,0 +1,89 @@
+{
+  "collection": "Demian · D2D-07 Magnolia halls and Caspian observatory",
+  "origin": "Original artwork generated for Demian with OpenAI image generation. All scenery and furnishings use original designs.",
+  "distribution": "The game loads the encoded WebPs only. The original PNG fingerprints record the source renders. Generation is stochastic.",
+  "transferBytes": 1097426,
+  "decodedRgbaBytes": 18841920,
+  "images": [
+    {
+      "file": "public/assets/environments/salon-v1/mosaic.webp",
+      "bytes": 256026,
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9c8fc278131ebbba8b5360bb657b73bd23be5f272af8d78e25e90f7ec94af02a",
+      "sourcePng": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "7425f4010b52f45b740da0b968b50fc40b81330dbc2eebbfc4e2b80cbaa5d0c1"
+      },
+      "encoder": "magick mosaic.png -resize 1024x -quality 80 -define webp:method=6 -define webp:alpha-quality=50 mosaic.webp",
+      "prompt": "Original production environment art for \"Demian\", a sumptuous hand-painted 2D fantasy café in a floating Caspian city. Persian floral marquetry and Art Nouveau ironwork. Sophisticated tactile gouache, very clear rich silhouettes, luminous amber highlights, petrol teal and blue-violet shadows, real polished walnut, aged gilded metal, restrained painterly edges. Fine intricate hand-painted details like a treasured illustrated storybook. No writing, logos, text, people, numbers, captions, or framing. A SQUARE MATERIAL ATLAS exactly divided in FOUR equal square quadrants, TWO by TWO. Each quadrant filled entirely to its precise edges with ONLY a beautiful floor surface seen EXACTLY from vertically overhead, orthographic, no distortion. Four different floor materials. No gaps or whitespace or dividers. Make the quadrants individually usable square video game floor tiles. The decorative motifs must be integrated flat IN THE MATERIAL, the floors are all empty and unoccupied. Warm highlights from upper left but even lighting. Subtle low-contrast material grain, avoid high noise. \nUPPER LEFT tile: rich medium amber chestnut parquet with individual boards fitted in geometric chevrons and a sparse linear gilded lozenge grid, grain and small natural streaks of copper. NO central medallion.\nUPPER RIGHT tile: jewel petrol teal and midnight blue polished ceramic Persian zellige tile, tessellating eight pointed star and cross geometry, very thin gold and ivory grout. Restrained low-contrast variations, elegant. NO central medallion.\nLOWER LEFT tile: beautiful aged ornate rectangular Persian garden carpet, seen from perfectly above, muted burgundy pomegranate field, floral dark midnight navy border with fine old gold, ivory magnolia leaves and antique rose motifs, a restrained small central gold and turquoise diamond ornament. Fills entire quarter edge to edge. \nLOWER RIGHT tile: an astounding round golden celestial astrolabe inlaid delicately into a floor of very deep lapis lazuli marble. Fine curved brass orbits, turquoise enamel details, tiny scattered gilded stars and planets. A single great ivory crescent moon with warm pearly sheen at center, under a large radiant eight-pointed sun star. This perfect circle fills the square tile. No text, no digits. \nFOUR equidistant quadrants precisely. No walls, furniture, loose props, frames, letters, candles, or shadows of objects."
+    },
+    {
+      "file": "public/assets/environments/salon-v1/banquette.webp",
+      "bytes": 167684,
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9da49eabeee2a8f4ecbb52754081e4dd08220074877fe348a9df6bdfbdc61090",
+      "sourcePng": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "7d15aac361ce4391708f0e574d1c37485f7f5962060f6b9d486269fa30d68990"
+      },
+      "encoder": "magick banquette.png -resize 1024x -quality 83 -define webp:method=6 -define webp:alpha-quality=50 banquette.webp",
+      "prompt": "Original production environment art for \"Demian\", a sumptuous hand-painted 2D fantasy café in a floating Caspian city. Persian floral marquetry and Art Nouveau ironwork. Sophisticated tactile gouache, very clear rich silhouettes, luminous amber highlights, petrol teal and blue-violet shadows, real polished walnut, aged gilded metal, restrained painterly edges. Fine intricate hand-painted details like a treasured illustrated storybook. No writing, logos, text, people, numbers, captions, or framing. Create a SQUARE isolated sprite sheet on a genuinely TRANSPARENT canvas, no scenery, no flooring, no cast shadows beyond the silhouettes. Consistent orthographic high-angle RPG view looking downward at 56 degrees, objects aligned exactly on the square grid, no isometric rotation. Soft warm sunlight from upper left. EXACTLY FOUR DIFFERENT freestanding sprites in a precise TWO BY TWO grid, one in the center of each quadrant. No overlap. A clearly transparent empty gutter at x=50% and y=50%. Keep generous 5% padding within each cell. Keep full objects in frame.  \nTOP LEFT quadrant: ONE SQUARE opulent walnut tea table laid with white porcelain teapot, two teacups, a gold tray of pastries. Four matching deep peacock teal and gilt velvet café dining chairs, one on EACH side, pulled close. All four chairs with richly curved gilded backs. Make the tops of the table, dishes and seats readable. \nTOP RIGHT quadrant: one lavish and plump single wingback armchair, facing straight at viewer, tufted garnet-red velvet with gold piping and detailed carved brass feet and arms, tasselled cushion embroidered with an ivory magnolia.\nBOTTOM LEFT quadrant: one long comfortable three-seat sofa. Tall VERTICAL composition, length of the sofa runs NORTH TO SOUTH with curved teal tufted backrest along the far RIGHT edge of this sprite. Seat faces to the LEFT (west), armrests at north and south ends. Lots of cushions in contrasting rust, ivory and gold silk. Carved walnut and brass, tasseled, inviting.\nBOTTOM RIGHT quadrant: one rectangular coffee table, slightly longer vertically than horizontally, ornate elegant curved legs, luminous warm walnut polished top, a vase full of coral pink roses, two small books bound in peacock blue, a plate of small biscuits. NO chairs with this one. \nPrecisely four separated sprites. No additional objects between the sprites."
+    },
+    {
+      "file": "public/assets/environments/salon-v1/arcade.webp",
+      "bytes": 211612,
+      "width": 1344,
+      "height": 573,
+      "sha256": "5444ccc68822b1c8cc55c4a2f98f459d0d3adab564d9fa06caadc6cf6d922d05",
+      "sourcePng": {
+        "size": [
+          1921,
+          819
+        ],
+        "sha256": "bf662398a5f46b743fe07c82cf731bed682be02d5b5a08e90491ad2f7c7e6950"
+      },
+      "encoder": "magick arcade.png -resize 1344x -quality 83 -define webp:method=6 -define webp:alpha-quality=50 arcade.webp",
+      "prompt": "Original production environment art for \"Demian\", a sumptuous hand-painted 2D fantasy café in a floating Caspian city. Persian floral marquetry and Art Nouveau ironwork. Sophisticated tactile gouache, very clear rich silhouettes, luminous amber highlights, petrol teal and blue-violet shadows, real polished walnut, aged gilded metal, restrained painterly edges. Fine intricate hand-painted details like a treasured illustrated storybook. No writing, logos, text, people, numbers, captions, or framing. A SQUARE production atlas with a genuinely TRANSPARENT background. TWO long HORIZONTAL building sprites, each fills one HALF of the image. Center each sprite within its half. Completely clear strip of transparent space between the two rows. View BOTH architectural elevations from the front, straight on and symmetrical, NO perspective. All bases horizontal. Width of each sprite at least 2.3 times its height. No exterior shadow. Fit entire silhouettes with generous margin.\nTOP HALF: One exquisitely grand observatory window, a single freestanding Art Nouveau triptych. Three joined, luminous, soaring Moorish stained glass arches like a conservatory. Middle arch highest with a delicate glowing brass orrery of several concentric rings and crescent moon at its center, lovely golden stars hanging by thin chains. Through panes see deep peacock night sky, distant pale snowy peaks, stars, teal clouds. Two curved arches on either side with bright glowing ivory and pale turquoise magnolia stained glass patterns, amethyst vines, tiny brass lamps, ornate gold and dark walnut pillars. All joined on a single solid narrow base. Visually resplendent, radiant blue and gold.\nLOWER HALF: One long freestanding seamless horizontal wall module of an old Persian café library. Tall arched mahogany bookshelves filled with jewel-like books. A row of FOUR repeated bays. Dense old leather spines, emerald, oxblood, ultramarine, scattered brass objects and porcelain, elegant rattan carved walnut cabinets below. Thin intricate antique brass rails and three warm amber art nouveau globe lamps between bays, lush trailing green vines draping the left and right ends. Completely flat base. \nEXACTLY TWO separate long isolated objects on transparent canvas, no walls beyond these objects, no ground, no scattered shapes, no letters."
+    },
+    {
+      "file": "public/assets/environments/salon-v1/counterwork.webp",
+      "bytes": 142498,
+      "width": 896,
+      "height": 896,
+      "sha256": "14478827081a70b01a363dd06d2bf3147640eebd0bf1d8c757e33a2f3e1e0cad",
+      "sourcePng": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "80b952ab7e99e9355dca595b554274683c2a66b488c299f047205f3e2867afed"
+      },
+      "encoder": "magick counterwork.png -resize 896x -quality 81 -define webp:method=6 -define webp:alpha-quality=50 counterwork.webp",
+      "prompt": "Original production environment art for \"Demian\", a sumptuous hand-painted 2D fantasy café in a floating Caspian city. Persian floral marquetry and Art Nouveau ironwork. Sophisticated tactile gouache, very clear rich silhouettes, luminous amber highlights, petrol teal and blue-violet shadows, real polished walnut, aged gilded metal, restrained painterly edges. Fine intricate hand-painted details like a treasured illustrated storybook. No writing, logos, text, people, numbers, captions, or framing. Create a SQUARE isolated sprite sheet on a genuinely TRANSPARENT canvas, no scenery, no flooring, no cast shadows beyond the silhouettes. Consistent orthographic high-angle RPG view looking downward at 56 degrees, objects aligned exactly on the square grid, no isometric rotation. Soft warm sunlight from upper left. EXACTLY FOUR DIFFERENT freestanding sprites in a precise TWO BY TWO grid, one in the center of each quadrant. No overlap. A clearly transparent empty gutter at x=50% and y=50%. Keep generous 5% padding within each cell. Keep full objects in frame. \nTOP LEFT quadrant: a long narrow café pastry display cabinet oriented precisely VERTICAL, long side runs from north to south. Looking across from above, case faces west. Three levels of small raspberry tarts, honey cakes and golden croissants behind a glistening curved glass case, brass framing, warm internal lighting, carved peacock teal and gilt cabinetry, dark walnut top edge. \nTOP RIGHT quadrant: One freestanding magnificent antique brass espresso machine with three bakelite handles, ornate large central pressure dial, little steam trumpets, white teacups stacked on top, standing on a short ivory marble counter, polished black walnut and dark green baroque relief front, shining gold rim. \nBOTTOM LEFT quadrant: One HORIZONTAL wall-mounted wide carved marble sink washstand with two porcelain bowls, two curved old gold taps, two scalloped brass framed oval mirrors reflecting sky blue, and tiny fern, lit by two glowing amber bulbs.\nBOTTOM RIGHT quadrant: One magical freestanding tall narrow Art Nouveau brass lamp post for the interior, with a glowing pear-shaped amber and ivory glass lamp enclosed in sculpted bronze leaf filigree. Cascading clusters of wisteria blossoms and emerald ivy hanging from its elegant curved arm, ornate leaf foot. Full pole visible.\nNO additional sprites, no labels, separated by TRANSPARENT SPACE."
+    },
+    {
+      "file": "public/assets/environments/salon-v1/skyline.webp",
+      "bytes": 319606,
+      "width": 1360,
+      "height": 765,
+      "sha256": "f8870d864678d21d36ade8cbee99d99fd19a65dac235897fa867812692d055eb",
+      "sourcePng": {
+        "size": [
+          1672,
+          941
+        ],
+        "sha256": "89bb7785599988d9d58acbeb9bb6f38c048a1d9c1b234a39a48b2760fa04dfbf"
+      },
+      "encoder": "magick skyline.png -resize 1360x -quality 82 -define webp:method=6 -define webp:alpha-quality=50 skyline.webp",
+      "prompt": "Original production environment art for \"Demian\", a sumptuous hand-painted 2D fantasy café in a floating Caspian city. Persian floral marquetry and Art Nouveau ironwork. Sophisticated tactile gouache, very clear rich silhouettes, luminous amber highlights, petrol teal and blue-violet shadows, real polished walnut, aged gilded metal, restrained painterly edges. Fine intricate hand-painted details like a treasured illustrated storybook. No writing, logos, text, people, numbers, captions, or framing. Wide landscape 16:9 painterly panorama for a game parallax backdrop. Breath-taking Caspian sky gardens suspended in the air at deep blue hour, evening fireflies. Keep the wonder and contrast specifically on BOTH THE LEFT AND RIGHT THIRDS OF THE FRAME because the center will be covered in-game. Luminous teal moonlight, deep indigo distances, a sliver of red sunset clouds, amber windows. View from an outdoor café high on a hillside over a sea of shimmering clouds. Rich emerald vegetation and lilac wisteria climbing ornate brass and wrought iron rails and dome cupolas. FAR LEFT edge a magical gilded planetarium tower with a huge tilted antique armillary sphere catching a sliver of golden sunset atop its verdigris copper dome. At lower left an arched stone bridge vanishes into clouds, brilliant streaks of distant waterfalls on the cliff. RIGHT edge has elegant separate impossible islands with buildings and hanging lamp-lit gardens full of white magnolias, a small crescent moon in the upper right. In the distance a series of cool blue mountain ranges fading away, a few birds flying home. Cinematic layered depth, exquisite glowing highlights and soft atmosphere. Sky fills upper half with stars and glowing azure thin wisps of nebulae. Full-bleed view, NO viewpoint interior, NO framing, no interface. "
+    }
+  ]
+}

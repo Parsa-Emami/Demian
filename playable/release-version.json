@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.10.0",
+  "version": "3.11.0",
   "major": 3,
-  "minor": 10,
+  "minor": 11,
   "patch": 0,
-  "sourceCommit": "40e50b2987f41914206e5d2427b07640e52f05b9",
+  "sourceCommit": "a06615de06dcdc43c7f8bb21255166497674508f",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1505,20 +1505,44 @@
     },
     {
       "version": "3.10.0",
-      "sourceCommit": "40e50b2987f41914206e5d2427b07640e52f05b9",
+      "sourceCommit": "f40188fa73d299a48af31a0fa900a0e410faa6f0",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T12:33:06+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-21T12:46:42+03:30",
+      "includedPRs": [
+        304
+      ],
       "features": [
+        "feat(world): paint the D2D-06 magnolia reading salon (#304)",
         "feat(world): paint the D2D-06 magnolia reading salon"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "build(practice): export Demian 3.10.0 and verify the D2D-06 salon"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.11.0",
+      "sourceCommit": "a06615de06dcdc43c7f8bb21255166497674508f",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T13:12:20+03:30",
+      "includedPRs": [],
+      "features": [
+        "Merge the D2D-07 scenery and foreground loading changes for the 3.11.0 practice build",
+        "feat(world): redesign the D2D-07 Open World café layers"
+      ],
+      "characterUpdates": [
+        "perf(world): prioritize the first playable frame and character switches over café art"
+      ],
+      "fixes": [
+        "build(practice): export Demian 3.11.0 and verify D2D-07 environments"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "c65513ab616d58b6",
+  "releaseId": "b9e3d8e6c437a40e",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1530,5 +1554,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T12:33:06+03:30"
+  "buildTimestamp": "2026-12-21T13:12:20+03:30"
 }
