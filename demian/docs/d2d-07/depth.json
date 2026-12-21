@@ -1,0 +1,1402 @@
+{
+  "version": "3.11.0",
+  "releaseId": "ac3d761fc6de266d",
+  "sourceCommit": "0d6e8033b2e08fbc6bd269c7bd3e3f33459f1ca2",
+  "reference": false,
+  "browser": "158.0.8127.0",
+  "method": "Software Chromium, emulated touch, Helia selected through the menu. Canvas only, paused simulation, isolated actor, fixed scene time and direct placements around the foyer and salon furnishings with drawImage logging. Static samples hash 96 by 64 thumbnails of the cached scene.",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 720,
+      "mobile": false,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "arcade",
+        "banquette",
+        "canal",
+        "counterwork",
+        "loggia",
+        "mosaic",
+        "parquet",
+        "planter",
+        "runner",
+        "salon",
+        "skyline"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "desktop-behind-dining.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "dining",
+              "alpha": 0.6046206896551741
+            }
+          ],
+          "x": -1.75,
+          "z": -76.15,
+          "footX": 640,
+          "footY": 405.59374999999994,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2669,
+          "staticSampleSha256": "6bdc772f57c79f756543f7df6eff4547042cc454c00cb6e800b176d9fb34e4a3"
+        },
+        {
+          "file": "desktop-front-dining.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "dining",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            }
+          ],
+          "x": -1.75,
+          "z": -69.84,
+          "footX": 640,
+          "footY": 405.59374999999994,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2589,
+          "staticSampleSha256": "c0aec12404721f6f4d9dd8d081f0703bfb03dea7445727074851389a9ee1b8d8"
+        },
+        {
+          "file": "desktop-behind-reading.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 0.9782758620689642
+            }
+          ],
+          "x": -7.2,
+          "z": -48.68,
+          "footX": 618.24,
+          "footY": 405.59375000000006,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2531,
+          "staticSampleSha256": "96d2cb5937009e2f958965b4eb16c4f92370a81aa464bc1c8097618205a46310"
+        },
+        {
+          "file": "desktop-front-reading.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -37.13,
+          "footX": 618.24,
+          "footY": 405.59375000000006,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2537,
+          "staticSampleSha256": "9fe91bbedfd4e4ef63f984ee6034b03d675e3a17ee8aceb4d782b23ab91e23e3"
+        },
+        {
+          "file": "desktop-behind-basin.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "basin",
+              "alpha": 0.37
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 2.6,
+          "z": -128.16,
+          "footX": 640,
+          "footY": 405.5937500000002,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2478,
+          "staticSampleSha256": "64d1d1bea7fc915f39689e66fce3137b91eb0546b7419e79593a1a1bdd21a0ad"
+        },
+        {
+          "file": "desktop-front-basin.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "basin",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 2.6,
+          "z": -125.28,
+          "footX": 640,
+          "footY": 405.59374999999994,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2478,
+          "staticSampleSha256": "64d1d1bea7fc915f39689e66fce3137b91eb0546b7419e79593a1a1bdd21a0ad"
+        },
+        {
+          "file": "desktop-behind-counter.png",
+          "layers": [
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 0.37
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            }
+          ],
+          "x": 9.72,
+          "z": -21.24,
+          "footX": 722.24,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2807,
+          "staticSampleSha256": "3bbd2f7c3bdd445530281654931af093df10f2f531a335bd8c633109313499c2"
+        },
+        {
+          "file": "desktop-front-counter.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 9.72,
+          "z": -16.2,
+          "footX": 722.24,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2864,
+          "staticSampleSha256": "a3179e57a5a7967bf474d5b702fa22fbfd1a03172522eae8276c641ad94581bc"
+        },
+        {
+          "file": "desktop-behind-table.png",
+          "layers": [
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 0.7653793103448286
+            }
+          ],
+          "x": -7.2,
+          "z": -24.12,
+          "footX": 618.24,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2752,
+          "staticSampleSha256": "75a6162b3511da011be5c5960859d7c6bd0819150ccacab4ce25b7c8bd5ca95f"
+        },
+        {
+          "file": "desktop-front-table.png",
+          "layers": [
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -7.92,
+          "footX": 618.24,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2804,
+          "staticSampleSha256": "da96b29d278576520eb3e2825f1a796c53f9d869075b4ffbb94ae1074b19d323"
+        },
+        {
+          "file": "desktop-behind-rail.png",
+          "layers": [
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 0.37
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -11.52,
+          "z": -1.8,
+          "footX": 514.56,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2555,
+          "staticSampleSha256": "5bd12094c2b6819418ce805dbe8ced9bed7209694d526319f882fb9a6679ad95"
+        },
+        {
+          "file": "desktop-front-rail.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -11.52,
+          "z": 1.08,
+          "footX": 514.56,
+          "footY": 405.59375,
+          "bodySize": 90,
+          "cacheBytes": 5369856,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2555,
+          "staticSampleSha256": "5bd12094c2b6819418ce805dbe8ced9bed7209694d526319f882fb9a6679ad95"
+        }
+      ]
+    },
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": false,
+      "images": [
+        "arcade",
+        "banquette",
+        "canal",
+        "counterwork",
+        "loggia",
+        "mosaic",
+        "parquet",
+        "planter",
+        "runner",
+        "salon",
+        "skyline"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "portrait-behind-dining.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "dining",
+              "alpha": 0.6046206896551741
+            }
+          ],
+          "x": -1.75,
+          "z": -76.15,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4903,
+          "staticSampleSha256": "66861b5c8c6012820681a1e962e94fd0fb9b590470dbf0fbb4d527401a6759a9"
+        },
+        {
+          "file": "portrait-front-dining.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "dining",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            }
+          ],
+          "x": -1.75,
+          "z": -69.84,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4941,
+          "staticSampleSha256": "e7faa52203343553f03a3c4cf175c32dd80a13e432242ef2278dbe81c567c8c0"
+        },
+        {
+          "file": "portrait-behind-reading.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 0.9782758620689642
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -48.68,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4147,
+          "staticSampleSha256": "9f574dbcabbe16b46d38cce1789ac83d76efce885c451a86af248b51562d22bd"
+        },
+        {
+          "file": "portrait-front-reading.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -37.13,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4532,
+          "staticSampleSha256": "a55ef0ca43401f4952a9bfea7cc9db15982dfbd9a880e9cb08de3c8922f69d00"
+        },
+        {
+          "file": "portrait-behind-basin.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "basin",
+              "alpha": 0.37
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 2.6,
+          "z": -128.16,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4922,
+          "staticSampleSha256": "4c5404a636c089a77183a719e2dd89e1ac4fcbbc718291636ce62ec30330eabb"
+        },
+        {
+          "file": "portrait-front-basin.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "basin",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 2.6,
+          "z": -125.28,
+          "footX": 195,
+          "footY": 425.09189741338554,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4922,
+          "staticSampleSha256": "4c5404a636c089a77183a719e2dd89e1ac4fcbbc718291636ce62ec30330eabb"
+        },
+        {
+          "file": "portrait-behind-counter.png",
+          "layers": [
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 0.37
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 9.72,
+          "z": -21.24,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4039,
+          "staticSampleSha256": "d690adbe9043b2c5bcc6e1e8ac8421db867fe81a2b722340595e3252551faa12"
+        },
+        {
+          "file": "portrait-front-counter.png",
+          "layers": [
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": 9.72,
+          "z": -16.2,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4029,
+          "staticSampleSha256": "fbf29c99dde6450ff5c44a5f9eeba3b5e042b5f6874d34b19e493d82fa1d96eb"
+        },
+        {
+          "file": "portrait-behind-table.png",
+          "layers": [
+            {
+              "kind": "reading",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 0.7653793103448286
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -24.12,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4706,
+          "staticSampleSha256": "8bb6ee8ed79cb89d914b449b54be6852e015486d29f17bfd5133239602eb6ffa"
+        },
+        {
+          "file": "portrait-front-table.png",
+          "layers": [
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -7.92,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 4646,
+          "staticSampleSha256": "150355f17d28859985677fe0c4455d41777c05feb14ea484b245d4954a15f500"
+        },
+        {
+          "file": "portrait-behind-rail.png",
+          "layers": [
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 0.37
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -11.52,
+          "z": -1.8,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3029,
+          "staticSampleSha256": "988448be8c26aa2d32eb53b0f01318fad2b8c3fe0a9167180bb58267cdb9b51d"
+        },
+        {
+          "file": "portrait-front-rail.png",
+          "layers": [
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -11.52,
+          "z": 1.08,
+          "footX": 195,
+          "footY": 425.09189741338565,
+          "bodySize": 90,
+          "cacheBytes": 3822632,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3029,
+          "staticSampleSha256": "988448be8c26aa2d32eb53b0f01318fad2b8c3fe0a9167180bb58267cdb9b51d"
+        }
+      ]
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "revision": "16.18",
+      "reducedMotion": true,
+      "images": [
+        "arcade",
+        "banquette",
+        "canal",
+        "counterwork",
+        "loggia",
+        "mosaic",
+        "parquet",
+        "planter",
+        "runner",
+        "salon",
+        "skyline"
+      ],
+      "blocked": [],
+      "frames": [
+        {
+          "file": "landscape-behind-dining.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "dining",
+              "alpha": 0.6046206896551741
+            }
+          ],
+          "x": -1.75,
+          "z": -76.15,
+          "footX": 422,
+          "footY": 240.5937499999999,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3231,
+          "staticSampleSha256": "6feb6463dcab93e8592555439131d940dc99895764b4b5c50c21f5282ed0243b"
+        },
+        {
+          "file": "landscape-front-dining.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "dining",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            }
+          ],
+          "x": -1.75,
+          "z": -69.84,
+          "footX": 422,
+          "footY": 240.5937499999999,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3189,
+          "staticSampleSha256": "67706a44889c660c7816e2b4503c69b7c45435095e5e2487208081a7e9a00c3e"
+        },
+        {
+          "file": "landscape-behind-reading.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 0.9782758620689642
+            }
+          ],
+          "x": -7.2,
+          "z": -48.68,
+          "footX": 422,
+          "footY": 240.59375000000009,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3041,
+          "staticSampleSha256": "cfb8d60733a9638037fcad27bcbf820fdb92ef2d86c52d14a3d2df0e1372983b"
+        },
+        {
+          "file": "landscape-front-reading.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "head",
+              "alpha": 1
+            },
+            {
+              "kind": "reading",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -37.13,
+          "footX": 422,
+          "footY": 240.59375000000009,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 2981,
+          "staticSampleSha256": "78e19f5fac629d0f2c0354113815771fde5b63d0b9f5d3791f90742893cb843b"
+        },
+        {
+          "file": "landscape-behind-basin.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "basin",
+              "alpha": 0.37
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 2.6,
+          "z": -128.16,
+          "footX": 422,
+          "footY": 240.59375000000023,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3229,
+          "staticSampleSha256": "33eb884bdcbff84510557f477ca3d7f94e957086acf5908a66bee2fb4ac58b3d"
+        },
+        {
+          "file": "landscape-front-basin.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "basin",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": 2.6,
+          "z": -125.28,
+          "footX": 422,
+          "footY": 240.5937499999999,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3229,
+          "staticSampleSha256": "33eb884bdcbff84510557f477ca3d7f94e957086acf5908a66bee2fb4ac58b3d"
+        },
+        {
+          "file": "landscape-behind-counter.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 0.37
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            }
+          ],
+          "x": 9.72,
+          "z": -21.24,
+          "footX": 422,
+          "footY": 240.59374999999997,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3421,
+          "staticSampleSha256": "25bd961cb457af0512fd2b89f7d296c78e7bdd0d95ec71a3fbedfb5b55a1dfd7"
+        },
+        {
+          "file": "landscape-front-counter.png",
+          "layers": [
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            }
+          ],
+          "x": 9.72,
+          "z": -16.2,
+          "footX": 422,
+          "footY": 240.59374999999997,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3482,
+          "staticSampleSha256": "066a4dae654811c89de063381c10bdc8fbeafab49adf773c66833330af97560b"
+        },
+        {
+          "file": "landscape-behind-table.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 0.7653793103448286
+            }
+          ],
+          "x": -7.2,
+          "z": -24.12,
+          "footX": 422,
+          "footY": 240.59374999999997,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3540,
+          "staticSampleSha256": "8283c821f17cce1ada23b9cf41201959c096f7509927097c63a054d2c1b07712"
+        },
+        {
+          "file": "landscape-front-table.png",
+          "layers": [
+            {
+              "kind": "counter",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            }
+          ],
+          "x": -7.2,
+          "z": -7.92,
+          "footX": 422,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3959,
+          "staticSampleSha256": "0059de1901dafd9c6ec254716bcd9106320dd7015d2ad140964415152ed05edc"
+        },
+        {
+          "file": "landscape-behind-rail.png",
+          "layers": [
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 0.37
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -11.52,
+          "z": -1.8,
+          "footX": 409.9200000000001,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3429,
+          "staticSampleSha256": "902db8b420be5303c0a00b3d84bbd992c8021ff4ecf688d987baff47c138b67b"
+        },
+        {
+          "file": "landscape-front-rail.png",
+          "layers": [
+            {
+              "kind": "table",
+              "alpha": 1
+            },
+            {
+              "kind": "branch",
+              "alpha": 1
+            },
+            {
+              "kind": "rail",
+              "alpha": 1
+            },
+            {
+              "kind": "player",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            },
+            {
+              "kind": "tree",
+              "alpha": 1
+            }
+          ],
+          "x": -11.52,
+          "z": 1.08,
+          "footX": 409.9200000000001,
+          "footY": 240.59375,
+          "bodySize": 90,
+          "cacheBytes": 2411808,
+          "reused": true,
+          "failedTiles": 0,
+          "colors": 3429,
+          "staticSampleSha256": "902db8b420be5303c0a00b3d84bbd992c8021ff4ecf688d987baff47c138b67b"
+        }
+      ]
+    }
+  ]
+}

@@ -32,6 +32,8 @@ function fixture(t) {
         'assets/environments/cafe-runner-v1/wordmark.png','assets/environments/cafe-runner-v1/interior.webp',
         'assets/environments/demian-fbx/polished-v1/preview.webp',
         'assets/environments/magnolia-v1/canal.webp', 'assets/environments/magnolia-v1/runner.webp', 'assets/environments/magnolia-v1/planter.webp',
+        'assets/environments/salon-v1/skyline.webp', 'assets/environments/salon-v1/mosaic.webp',
+        'assets/environments/salon-v1/arcade.webp', 'assets/environments/salon-v1/banquette.webp', 'assets/environments/salon-v1/counterwork.webp',
         'assets/environments/foyer-v1/parquet.webp', 'assets/environments/foyer-v1/salon.webp', 'assets/environments/foyer-v1/loggia.webp',
         'assets/lobby/demian-at-dusk.webp', ...OFFLINE_GAME_IDS.map(id=>'assets/lobby/'+id+'.webp'),
         'assets/environments/demian-fbx/floorplan.webp',

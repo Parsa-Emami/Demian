@@ -1,3 +1,5 @@
+import { queueSalon } from './SalonFurnishings.js';
+import { drawSalonAtmosphere } from './SalonAtmosphere.js';
 import { queueFoyer } from './FoyerPresentation.js';
 import CafeGarden, { drawPetals } from './CafeGarden.js';
 import { drawHeliaRabbit } from '../../../characters/HeliaRabbit.js';
@@ -27,7 +29,7 @@ export default class OpenWorldPixelRenderer {
         // repainted on cache misses; actor animation is never baked into it.
         const tier = context.services?.performanceProfile?.tier ?? 'balanced';
         this.environmentPalette = 'reference';
-        this.garden = new CafeGarden();
+        this.garden = new CafeGarden(globalThis.Image, undefined, { paced: true });
         this.sceneCache = new StaticSceneCache((ctx, camera) => this.garden.drawRoom(ctx, camera, this.cafe, this.environmentPalette),
             { maxPixels: tier === 'high' ? 2200000 : tier === 'performance' ? 950000 : 1600000 });
         this.queue = new PixelRenderQueue();
@@ -145,11 +147,17 @@ export default class OpenWorldPixelRenderer {
         this.followEntity = entity;
 
         const ctx = this.context.renderer.beginFrame(P.voidBlue);
-        this.cafe.prepare(this.camera, 96);
+        const salon = this.garden.salonReady;
+        if (!salon) {
+            const { app, services } = this.context;
+            const ready = !app?.firstPlayableFrame?.pending && !services?.characterVisuals?.hasForegroundLoad;
+            this.garden.advanceLoading(ready);
+            if (ready && !this.garden.pending.size) this.cafe.prepare(this.camera, 96);
+        } else if (!this.cafe.stream.disposed) this.cafe.stream.dispose();
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
         const quality = this.cafe.stream.profile.quality;
         this.garden.drawExterior(ctx, this.camera, reducedMotion);
-        const foyer = this.garden.foyerReady(this.camera);
+        const foyer = salon || this.garden.foyerReady(this.camera);
         this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}`);
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         drawCafeAmbientMotes(ctx, this.camera, { time: this.visualElapsed, quality, reducedMotion });
@@ -192,10 +200,13 @@ export default class OpenWorldPixelRenderer {
             y: characterRenderPose(pishi, alpha).z,
             draw: () => drawSpriteCharacter(ctx, this.camera, pishi, { alpha, reducedMotion }),
         });
-        if (foyer) queueFoyer(this.queue, this.camera, this.garden.images, {
-            focus, time: this.visualElapsed, quality, reducedMotion,
-        });
+        if (foyer) {
+            const presentation = { focus, time: this.visualElapsed, quality, reducedMotion };
+            queueFoyer(this.queue, this.camera, this.garden.images, presentation);
+            if (salon) queueSalon(this.queue, this.camera, this.garden.images, presentation);
+        }
         this.queue.flush(ctx);
+        if (salon) drawSalonAtmosphere(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
         const cssScale = this.cssScale;
         for (const entity of characterManager?.entities?.values?.() ?? []) {
             if (entity?.group?.visible !== false) drawCharacterSpeech(ctx, this.camera, entity, { alpha, cssScale });
