@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import CafeGarden, { cafeSilhouette, drawPetals } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
-import { GARDEN_ART } from '../../../resources/js/game/games/open-world/render/GardenArt.js';
+import { FOYER_ART, GARDEN_ART } from '../../../resources/js/game/games/open-world/render/GardenArt.js';
 import { CAFE_FBX } from '../../../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeCast } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
 
@@ -31,7 +31,7 @@ test('art stays below 480 KiB and the static scene tolerates missing and late im
         constructor() { requests.push(this); }
         removeAttribute(name) { delete this[name]; }
     });
-    assert.equal(requests.length, 3);
+    assert.equal(requests.length, Object.keys(GARDEN_ART).length + Object.keys(FOYER_ART).length);
     requests[0].onload();
     requests[1].onerror();
     assert.equal(garden.revision, 1);

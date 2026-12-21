@@ -1,7 +1,8 @@
 import { optionalAssetPolicy } from '../../../characters/runtime/MobileNetworkPolicy.js';
 import { CAFE_FBX } from '../../../shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeRelief } from '../../../rendering2d/CafeRelief.js';
-import { GARDEN_ART } from './GardenArt.js';
+import { FOYER_ART, GARDEN_ART } from './GardenArt.js';
+import { drawFoyerFloor } from './FoyerPresentation.js';
 
 const tau = 2 * Math.PI;
 const petals = ['#f6b1a5', '#c74750', '#ffd598', '#ffddce'];
@@ -146,13 +147,13 @@ export function drawPetals(ctx, camera, time, quality, reducedMotion) {
 }
 
 export default class CafeGarden {
-    constructor(ImageClass = globalThis.Image) {
+    constructor(ImageClass = globalThis.Image, network = optionalAssetPolicy()) {
         this.revision = 0;
         this.images = new Map();
         this.pending = new Set();
-        const network = optionalAssetPolicy();
         if (typeof ImageClass !== 'function' || (network.deferBackground && network.reason !== 'offline')) return;
-        for (const [name, path] of Object.entries(GARDEN_ART)) {
+        const art = network.reason === 'limited-3g' ? GARDEN_ART : { ...FOYER_ART, ...GARDEN_ART };
+        for (const [name, path] of Object.entries(art)) {
             if (name === 'canal' && network.reason === 'limited-3g') continue;
             const image = new ImageClass();
             this.pending.add(image);
@@ -187,12 +188,17 @@ export default class CafeGarden {
         ctx.restore();
     }
 
+    foyerReady(camera) {
+        return camera.pixelsPerUnit >= 8 && this.images.has('parquet') && this.images.has('salon') && this.images.has('loggia');
+    }
+
     drawRoom(ctx, camera, cafe, environmentPalette) {
         const { quality } = cafe.stream.profile;
         ctx.save();
         clipBuilding(ctx, camera);
         cafe.draw(ctx, camera, { prepared: true, environmentPalette });
-        const rug = this.images.get('runner');
+        const foyer = this.foyerReady(camera);
+        const rug = !foyer && this.images.get('runner');
         if (rug && camera.pixelsPerUnit >= 8) {
             const rect = camera.worldRect({ x: .25, z: -10.2 }, { x: 3.82, z: 7.64 });
             if (rect.y < camera.viewportHeight && rect.y + rect.height > 0) {
@@ -202,8 +208,9 @@ export default class CafeGarden {
                 ctx.drawImage(rug, rect.x, rect.y, rect.width, rect.height);
             }
         }
-        drawCafeRelief(ctx, camera, { quality, planterImage: this.images.get('planter') });
+        drawCafeRelief(ctx, camera, { quality, planterImage: this.images.get('planter'), foyer });
         lighting(ctx, camera, quality);
+        if (foyer) drawFoyerFloor(ctx, camera, this.images);
         ctx.restore();
     }
 

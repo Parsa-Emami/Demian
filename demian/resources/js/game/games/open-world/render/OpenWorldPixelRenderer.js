@@ -1,3 +1,4 @@
+import { queueFoyer } from './FoyerPresentation.js';
 import CafeGarden, { drawPetals } from './CafeGarden.js';
 import { drawHeliaRabbit } from '../../../characters/HeliaRabbit.js';
 import CameraController from '../../../core/CameraController.js';
@@ -148,7 +149,8 @@ export default class OpenWorldPixelRenderer {
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
         const quality = this.cafe.stream.profile.quality;
         this.garden.drawExterior(ctx, this.camera, reducedMotion);
-        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}`);
+        const foyer = this.garden.foyerReady(this.camera);
+        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}`);
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         drawCafeAmbientMotes(ctx, this.camera, { time: this.visualElapsed, quality, reducedMotion });
         drawPetals(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
@@ -189,6 +191,9 @@ export default class OpenWorldPixelRenderer {
             layer: 20,
             y: characterRenderPose(pishi, alpha).z,
             draw: () => drawSpriteCharacter(ctx, this.camera, pishi, { alpha, reducedMotion }),
+        });
+        if (foyer) queueFoyer(this.queue, this.camera, this.garden.images, {
+            focus, time: this.visualElapsed, quality, reducedMotion,
         });
         this.queue.flush(ctx);
         const cssScale = this.cssScale;
