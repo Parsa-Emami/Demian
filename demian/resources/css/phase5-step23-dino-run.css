@@ -81,18 +81,6 @@
     }
 }
 
-.runner-ready button.runner-ready__mode {
-    min-height: 44px;
-    margin: 4px 0;
-    padding: 6px 10px;
-    font-size: 12px;
-    line-height: 1.45;
-}
-.runner-ready button.runner-ready__mode:disabled {
-    opacity: .65;
-    cursor: not-allowed;
-}
-
 .runner-hud__ultimate {
     grid-column: 1 / -1;
     display: grid;
@@ -125,4 +113,8 @@
 .runner-hud__ultimate [data-run-replay-badge] {
     grid-column: 1 / -1;
     color: inherit;
+}
+
+.manager-shell[data-active-game="dino-run"] .runner-hud[hidden] {
+    display: none;
 }

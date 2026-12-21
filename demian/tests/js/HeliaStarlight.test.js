@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
-import { bindFaceArt, bindWorldArt, HELIA_ART_ROOT, HELIA_PRESENTATION } from '../../resources/js/game/characters/HeliaStarlight.js';
+import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
+import { bindContours, bindFaceArt, bindWorldArt, HELIA_ART_ROOT, HELIA_PRESENTATION } from '../../resources/js/game/characters/HeliaStarlight.js';
 import hashes from '../../resources/js/game/characters/HeliaStarlightHashes.json' with { type: 'json' };
 import { nearestHeliaPose } from '../../resources/js/game/rendering2d/HeliaNocturne.js';
 import { bindCombatIntervals, combatExposure, combatReferenceFrame, prepareCombatReference }
@@ -19,7 +20,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 const image = ({ width, height }) => ({ naturalWidth: width, naturalHeight: height });
 
 test('all packaged Starlight textures and descriptors match their pinned bytes', () => {
-    assert.equal(Object.keys(hashes).length, 52);
+    assert.equal(Object.keys(hashes).length, 53);
     const pages = new Set();
     for (const [file, pin] of Object.entries(hashes)) {
         const bytes = read(file);
@@ -38,6 +39,41 @@ test('all packaged Starlight textures and descriptors match their pinned bytes',
         pages.add(pin);
     }
     assert.equal(pages.size, 31);
+});
+
+test('full-body drawing follows the face, pivots and anatomical left wrist on both headings', () => {
+    const data = json('world/contours.json');
+    const faces = json('world/faces.json');
+    const atlas = { frames: faces.frames };
+    bindContours(atlas, data, image(faces.image), faces.anchors);
+    assert.deepEqual(Object.keys(data.world).sort(), Object.keys(faces.frames).sort());
+    assert.equal(Object.keys(data.world).length, 4226);
+    for (const [name, id] of Object.entries(data.world)) {
+        const { mirror, arms, legs } = decodeContour(data.joints[id]);
+        assert.equal(mirror, faces.frames[name][4] === -1);
+        assert.deepEqual(arms.map(a => a[5]), [1, 0]);
+        assert.deepEqual(arms.map(a => a[1]), mirror ? [-1, 1] : [1, -1]);
+        for (const [, , root, joint, end] of [...arms, ...legs]) {
+            for (const xy of [root, joint, end]) assert.ok(xy.every(n => Number.isFinite(n) && Math.abs(n) < 140));
+        }
+    }
+    for (const [group, count] of [['combat', 718], ['jump', 69]]) {
+        for (const side of ['left', 'right']) {
+            const rows = Object.values(data[group][side]);
+            assert.equal(rows.length, count);
+            for (const [index, head, dx, dy] of rows) {
+                const { mirror, arms } = decodeContour(data.joints[index]);
+                assert.equal(mirror, side === 'left');
+                assert.deepEqual(arms.map(a => a[5]), mirror ? [0, 1] : [1, 0]);
+                assert.ok(faces.anchors[head] && Number.isFinite(dx + dy));
+            }
+        }
+    }
+    for (const problem of [{ version: 0 }, { world: {} }, { joints: [['s', 0]] }]) {
+        const target = { frames: atlas.frames };
+        assert.throws(() => bindContours(target, { ...data, ...problem }), /Invalid Helia/);
+        assert.equal(target.contours, undefined);
+    }
 });
 
 for (const variant of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {

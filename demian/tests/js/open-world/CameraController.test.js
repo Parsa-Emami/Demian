@@ -52,14 +52,14 @@ test('overview blends out, ignores wheel zoom and reduced motion completes both 
     camera.setMagnification(1.2, true);
     camera.setMode('OVERVIEW');
     camera.advance(origin, 1 / 60);
-    assert.ok(camera.pixelsPerUnit < 28.8 && camera.pixelsPerUnit > camera.targetPixelsPerUnit);
+    assert.ok(camera.pixelsPerUnit < 40.8 && camera.pixelsPerUnit > camera.targetPixelsPerUnit);
     camera.setMagnification(.9);
     camera.advance(origin, 1 / 60, { reducedMotion: true });
     near(camera.pixelsPerUnit, camera.targetPixelsPerUnit);
     assert.deepEqual(camera.position, origin);
     camera.setMode('FOLLOW');
     camera.advance(origin, 1 / 60, { reducedMotion: true });
-    near(camera.pixelsPerUnit, 28.8);
+    near(camera.pixelsPerUnit, 40.8);
     camera.advance({ x: 1, z: 0 }, 1 / 60, { changedActor: true });
     near(camera.position.x, 1);
     assert.deepEqual(camera.rig.lead, origin);
@@ -82,7 +82,7 @@ test('gesture capture respects pause, browser zoom, pointer cancellation, range 
     assert.equal(send('wheel', { deltaY: -10, ctrlKey: true }), false);
     assert.equal(send('wheel', { deltaY: -1, deltaMode: 2 }), true);
     near(camera.zoomFactor, 1.25);
-    near(camera.pixelsPerUnit, 30);
+    near(camera.pixelsPerUnit, 42.5);
     touch('pointerdown', 1, 20);
     touch('pointerdown', 2, 100);
     assert.equal(touch('pointermove', 2, 40), true);

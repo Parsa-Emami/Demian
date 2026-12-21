@@ -3,7 +3,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeF
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { RUNNER_CONFIG } from '../resources/js/game/games/dino-run/DinoRunModel.js';
+import { ULTIMATE_RULES } from '../resources/js/game/games/dino-run/RunnerUltimateRules.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const helia = process.argv.includes('--helia');
@@ -34,11 +34,11 @@ const report = {
     limitations: [
         'Chromium mobile emulation does not establish physical Android or iOS Safari performance.',
         'The static release has no production API credentials; the backend proof verifier is checked independently by PHP CI.',
-        'A deterministic practice-only injected obstacle is used to exercise the game-over screen, not ranked score submission.',
+        'A deterministic local Ultimate injected obstacle is used to exercise the game-over screen, not ranked score submission.',
     ],
 };
 async function checkUltimate(page, context, mobile) {
-    await page.locator('[data-runner-ultimate]').click();
+    assert.equal(await page.locator('[data-runner-ultimate], [data-runner-mode]').count(), 0);
     await wait(page, () => {
         const game = window.demianGameApplication.activeGame;
         return game.run?.mode === 'ultimate' && !game.starting && !game.ultimateHud.hidden;
@@ -167,16 +167,16 @@ try {
                     });
                 return {
                     mode: g.run.mode, profile: g.model.profile.version, difficulty: g.model.difficulty.level, score: g.model.score, time: g.timeNode.textContent,
-                    passed: g.passedNode.textContent, trackWidth: g.model.width,
+                    passed: g.passedNode.textContent, trackWidth: g.trackWidth,
                     screenOverflow: document.documentElement.scrollWidth > innerWidth + 2,
                     hud: { x: score.x, y: score.y, width: score.width, height: score.height },
                     controls, inputContext: app.root.dataset.inputContext,
                     controlLayout: app.root.dataset.controlLayout,
                 };
             });
-            assert.equal(initial.mode, 'practice');
-            assert.equal(initial.profile, 'cafe-runner-practice-v1');
-            assert.equal(initial.difficulty, 2);
+            assert.equal(initial.mode, 'ultimate');
+            assert.equal(initial.profile, ULTIMATE_RULES.version);
+            assert.equal(initial.difficulty, 1);
             assert.equal(initial.score, 0);
             assert.equal(initial.inputContext, 'DINO_RUN');
             assert.equal(initial.controlLayout, 'dino-run');
@@ -203,9 +203,9 @@ try {
             await wait(page, () => window.demianGameApplication.activeGame.model.time > .2, 10000);
             await page.evaluate(() => {
                 const g = window.demianGameApplication.activeGame;
-                if (g.run.mode !== 'practice') throw Error('QA may only isolate practice gameplay');
-                g.model.spawnIn = Infinity;
-                g.model.obstacles = [];
+                if (g.run.mode !== 'ultimate') throw Error('Expected local Ultimate');
+                g.model.nextEncounter = Infinity;
+                g.model.course = [];
             });
             await wait(page, () => {
                 const g = window.demianGameApplication.activeGame;
@@ -271,23 +271,21 @@ try {
                 frozen, { timeout: 10000 },
             );
             await wait(page, () => window.demianGameApplication.activeGame.model.y === 0, 10000);
-            await page.evaluate((playerX) => {
-                const g = window.demianGameApplication.activeGame;
-                if (g.run.mode !== 'practice') throw Error('QA collision only permitted in practice');
-                g.model.spawnIn = Infinity;
-                g.model.obstacles = [{
-                    id: 9999, type: 'cactus', response: 'jump', appearance: 'coffee-crate',
-                    x: playerX + 8, previousX: playerX + 8, y: 0, w: 32, h: 38,
-                    scored: false, attacker: null,
-                }];
-            }, RUNNER_CONFIG.playerX);
+            await page.evaluate(() => {
+                const { model, run } = window.demianGameApplication.activeGame;
+                if (run.mode !== 'ultimate') throw Error('Collision probe requires local Ultimate');
+                model.course = [{ anchor: model.tick, pickups: [], hazards: [{
+                    anchor: model.tick, response: 'jump', appearance: 'coffee-crate',
+                    x: model.distance + 8, y: 0, w: 32, h: 38,
+                }] }];
+            });
             await wait(page, () => window.demianGameApplication?.sessionState === 'results', 10000);
             await page.locator('[data-screen="results"]').waitFor({ state: 'visible', timeout: 10000 });
             const final = await page.evaluate(() => {
                 const g = window.demianGameApplication.activeGame;
                 return {
                     score: g.model.score, passed: g.model.passed, tick: g.model.tick,
-                    endReason: g.model.endReason, replayTicks: g.replay.ticks,
+                    endReason: g.model.endReason, replayTicks: g.replay.payload().ticks,
                     finished: g.finished,
                 };
             });

@@ -15,6 +15,8 @@ const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
 const runnerMotion = process.argv.includes('--runner-motion');
+const detailOnly = process.argv.includes('--contours-only');
+if (detailOnly) assert(character === 'helia' && worldMotion && !runnerMotion);
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
     const html = await readFile(resolve(site, 'index.html'), 'utf8');
@@ -79,12 +81,17 @@ try {
             const entity = window.demianGameApplication.activeGame?.characterManager?.activeEntity;
             return entity?.atlas.meta.artRevision === revision && entity.texture.image.complete;
         }, expected);
+        if (detailOnly) await page.waitForFunction(upgrade => {
+            const atlas = window.demianGameApplication.activeGame?.characterManager?.activeEntity?.atlas;
+            return atlas && atlas.meta.image !== 'entry.webp' && (!upgrade || atlas.contours?.data?.version === 1);
+        }, site === candidate);
         const snapshot = await page.evaluate(async () => {
             const { activeEntity: entity } = window.demianGameApplication.activeGame.characterManager;
             const { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug } = entity.atlas.meta;
             const src = entity.texture.image.src;
             const face = presentationRevision && entity.atlas.frames[entity.atlas.animations.idle.frames[0]].face?.image;
             return { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug,
+                contourCount: entity.atlas.contours?.data.joints.length ?? 0,
                 startup: entity.atlas.meta.image === 'entry.webp',
                 faceRevision: face?.complete ? await window.heliaTextures.get(face.src) : undefined,
                 spriteRevision: presentationRevision ? await window.heliaTextures.get(src)
@@ -145,7 +152,6 @@ try {
         assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), character);
         const result = await runner(expected);
         if (next === candidate) {
-            await page.locator('[data-runner-ultimate]').tap();
             await page.waitForFunction(() => window.demianGameApplication.activeGame.run?.mode === 'ultimate'
                 && !window.demianGameApplication.activeGame.starting);
             await page.locator('.runner-ready [data-input-press="jump"]').tap();
@@ -166,7 +172,18 @@ try {
         if (worldMotion) row.world = await readWorldRevision(expected);
     }
     assert.equal(report.updates[0].imageSha256, report.updates[2].imageSha256);
-    if (worldMotion) {
+    if (detailOnly) {
+        const [before, upgrade, restored] = report.updates;
+        assert.notEqual(before.release, upgrade.release);
+        assert.equal(before.release, restored.release);
+        assert.equal(before.imageSha256, upgrade.imageSha256);
+        assert.deepEqual(before.world, restored.world);
+        assert.equal(before.world.contourCount, 0);
+        assert.equal(upgrade.world.contourCount, 4226);
+        assert.equal(before.world.faceRevision, upgrade.world.faceRevision);
+        assert.equal(before.world.motionImageRevision, upgrade.world.motionImageRevision);
+        assert.equal(before.world.imageRevision, upgrade.world.imageRevision);
+    } else if (worldMotion) {
         const upgrade = report.updates[1];
         const former = JSON.parse(await readFile(resolve(base, upgrade.world.file), 'utf8'));
         assert.notEqual(former.meta.imageRevision, upgrade.world.imageRevision);

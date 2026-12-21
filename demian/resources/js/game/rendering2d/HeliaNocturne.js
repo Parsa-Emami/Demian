@@ -1,3 +1,4 @@
+import { paintContour } from './HeliaContours.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 
 const MAX_PIXELS = 1024 * 1024;
@@ -7,11 +8,13 @@ const unavailable = new WeakSet();
 let sheets = new WeakMap();
 let pixels = 0;
 let sampler;
+let tailoring;
 
 export function clearHeliaMaterials() {
     materials.clear();
     pixels = 0;
     sheets = new WeakMap();
+    tailoring = null;
     sampler = null;
 }
 
@@ -41,7 +44,7 @@ function slope(data, a, i, b) {
     return left * right <= 0 ? 0 : Math.sign(left) * Math.min(20, Math.abs(left), Math.abs(right)) * .24;
 }
 
-export function lightHeliaCrop(data, width, height, output) {
+export function lightHeliaCrop(data, width, height, output, factor = 2) {
     const stride = width * 4;
     for (let y = 0; y < height; y++) {
         const elevation = 1 - y / height;
@@ -70,11 +73,11 @@ export function lightHeliaCrop(data, width, height, output) {
             const cb = blue + detail + 12 * cool - 4 * copper + 14 * rim + 55 * reflected;
             const dx = slope(data, l, i, r);
             const dy = slope(data, u, i, d);
-            for (let row = 0; row < 2; row++) {
-                let p = (2 * y + row) * stride * 2 + x * 8;
-                const vertical = row ? dy : -dy;
-                for (let col = 0; col < 2; col++, p += 4) {
-                    const shade = vertical + (col ? dx : -dx);
+            for (let row = 0; row < factor; row++) {
+                let p = (factor * y + row) * stride * factor + x * 4 * factor;
+                const vertical = (row * 2 / (factor - 1) - 1) * dy;
+                for (let col = 0; col < factor; col++, p += 4) {
+                    const shade = vertical + (col * 2 / (factor - 1) - 1) * dx;
                     output[p] = cr + shade;
                     output[p + 1] = cg + shade;
                     output[p + 2] = cb + shade;
@@ -108,11 +111,43 @@ export function detailHeliaFace(ctx, face) {
     ctx.restore();
 }
 
-function prepare(image, { x, y, w, h, face }) {
+function contourFor(set, frame) {
+    if (!set || typeof Path2D !== 'function') return null;
+    const { data, heads, anchors } = set;
+    if (frame.face) {
+        const row = data.joints[data.world[frame.contourName]];
+        return row && { row, face: frame.face };
+    }
+    if (!frame.fighter) return null;
+    const { group, direction, key, scale } = frame.fighter;
+    const anchor = data[group]?.[direction]?.[key];
+    if (!anchor) return null;
+    const [index, id, dx, dy] = anchor;
+    if (!data.joints[index] || !anchors[id]) return null;
+    return { row: data.joints[index], combat: true, face: {
+        image: heads, source: anchors[id], scale: scale / 2.25, side: direction === 'left' ? -1 : 1,
+        x: dx * scale / 100, y: frame.h + dy * scale / 100,
+    } };
+}
+
+function tailor(context, contour, width, height, density) {
+    tailoring ??= canvas(768, 768).getContext('2d');
+    tailoring.clearRect(0, 0, width, height);
+    paintContour(tailoring, contour.row, contour.face, density, contour.combat);
+    context.globalCompositeOperation = 'destination-in';
+    context.drawImage(tailoring.canvas, 0, 0, width, height, 0, 0, width, height);
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = .94;
+    context.drawImage(tailoring.canvas, 0, 0, width, height, 0, 0, width, height);
+}
+
+function prepare(image, frame, set) {
+    const { x, y, w, h, face } = frame;
     if (!image || unavailable.has(image) || !w || !h || w > 256 || h > 256) return null;
     let crops = sheets.get(image);
     if (!crops) sheets.set(image, crops = new Map());
-    const key = ((y * 65536 + x) * 512 + w) * 512 + h;
+    const contour = contourFor(set, frame);
+    const key = (((y * 65536 + x) * 512 + w) * 512 + h) * 2 + (contour ? 1 : 0);
     const hit = crops.get(key);
     if (hit) {
         materials.delete(hit);
@@ -124,13 +159,15 @@ function prepare(image, { x, y, w, h, face }) {
         sampler.clearRect(0, 0, w, h);
         sampler.drawImage(image, x, y, w, h, 0, 0, w, h);
         const source = sampler.getImageData(0, 0, w, h);
-        const surface = canvas(w * 2, h * 2);
+        const factor = contour && !contour.combat ? 3 : 2;
+        const surface = canvas(w * factor, h * factor);
         const context = surface.getContext('2d');
-        const result = context.createImageData(w * 2, h * 2);
-        lightHeliaCrop(source.data, w, h, result.data);
+        const result = context.createImageData(surface.width, surface.height);
+        lightHeliaCrop(source.data, w, h, result.data, factor);
         context.putImageData(result, 0, 0);
-        if (face) detailHeliaFace(context, face);
-        const crop = { key, canvas: surface, size: w * h * 4 };
+        if (contour) tailor(context, contour, surface.width, surface.height, factor);
+        else if (face) detailHeliaFace(context, face);
+        const crop = { key, canvas: surface, size: surface.width * surface.height };
         while (pixels + crop.size > MAX_PIXELS || materials.size >= MAX_CROPS) {
             const oldest = materials.keys().next().value;
             materials.get(oldest).delete(oldest.key);
@@ -143,13 +180,14 @@ function prepare(image, { x, y, w, h, face }) {
         return surface;
     } catch {
         sampler = null;
+        tailoring = null;
         unavailable.add(image);
         return null;
     }
 }
 
 export function drawActorFrame(ctx, entity, image, frame, x, y, width, height) {
-    const surface = usesHeliaMaterial(entity) ? prepare(image, frame) : null;
+    const surface = usesHeliaMaterial(entity) ? prepare(image, frame, entity.atlas.contours) : null;
     if (!surface) return drawCharacterFrame(ctx, image, frame, x, y, width, height);
     const trim = frame.trim;
     const sx = width / (trim?.w ?? frame.w);

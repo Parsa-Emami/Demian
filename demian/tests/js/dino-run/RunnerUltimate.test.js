@@ -5,7 +5,7 @@ import { canTraverse, encounterInput, nextEncounterTick, nextRunnerEncounter } f
 import RunnerUltimateModel from '../../../resources/js/game/games/dino-run/RunnerUltimateModel.js';
 import { advanceRunnerBody, newRunnerBody, sweptOverlap } from '../../../resources/js/game/games/dino-run/RunnerUltimatePhysics.js';
 import RunnerUltimateReplay, { playUltimateReplay, ultimateInput, validUltimateReplay } from '../../../resources/js/game/games/dino-run/RunnerUltimateReplay.js';
-import { RUNNER_TICK, ULTIMATE_RULES as rules } from '../../../resources/js/game/games/dino-run/RunnerUltimateRules.js';
+import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimatePressure } from '../../../resources/js/game/games/dino-run/RunnerUltimateRules.js';
 import RunnerUltimateScore from '../../../resources/js/game/games/dino-run/RunnerUltimateScore.js';
 
 const level = [{ id: 'ground', y: 0, previousY: 0 }];
@@ -83,12 +83,14 @@ test('Ultimate constructs traversable seeded encounters across the entire speed 
             assert.ok(canTraverse(encounter, encounter.witnessOffset), `seed ${seed} at tick ${tick}`);
             patterns.add(encounter.kind);
             previous = encounter.kind;
-            const later = nextEncounterTick(tick, rng);
-            assert.ok(later - tick > rules.exitTicks + 30);
+            const later = nextEncounterTick(tick, rng, encounter.kind, count + 1);
+            assert.ok(later - tick >= (encounter.kind === 'double-gap' ? 89 : 46));
+            assert.ok(later - tick <= 155);
             tick = later;
         }
     }
-    assert.deepEqual([...patterns].sort(), ['cart', 'crate', 'drop', 'lift', 'overhead', 'pair', 'pit', 'swing']);
+    assert.deepEqual([...patterns].sort(), ['canopy', 'cart', 'charge', 'convoy', 'crate', 'double-gap',
+        'drop', 'hurdles', 'lift', 'overhead', 'pair', 'pit', 'pounce', 'swing', 'triple', 'tunnel']);
 });
 
 test('Ultimate completes twelve seeded courses with the generated paths and bounded active objects', () => {
@@ -97,15 +99,16 @@ test('Ultimate completes twelve seeded courses with the generated paths and boun
         step(model, { jump: true });
         while (model.status === 'running') {
             const next = model.tick + 1;
-            const encounter = model.course.find(entry => Math.abs(entry.anchor - next) <= 55);
-            step(model, encounter ? encounterInput(encounter, next, encounter.witnessOffset) : {});
-            assert.ok(model.course.length <= 2);
+            const encounter = model.course.findLast(entry => entry.anchor <= next + 18);
+            const offset = (seed % 5) - 2;
+            step(model, encounter ? encounterInput(encounter, next, encounter.witnessOffset + offset) : {});
+            assert.ok(model.course.length <= 5);
         }
         assert.equal(model.endReason, 'time-limit', `seed ${seed}`);
         assert.equal(model.tick, rules.maxTicks);
         assert.equal(model.score, Math.floor(model.distance / 10) + model.scoring.bonus);
-        assert.ok(model.passed > 200);
-        assert.ok(model.scoring.pickups > 200);
+        assert.ok(model.passed > 1300);
+        assert.ok(model.scoring.pickups > 1600);
     }
 });
 
@@ -171,4 +174,66 @@ test('Ultimate replay records a distinct fast-fall bit and exactly reproduces te
         { transitions: [{ tick: 0, mask: 1 }, { tick: replay.ticks, mask: 0 }] }]) {
         assert.equal(playUltimateReplay({ ...replay, ...invalid }), null);
     }
+});
+
+test('eight pressure levels compress cadence with explicit recovery and no impossible rapid jumps', () => {
+    const levels = new Set();
+    let previous = Infinity;
+    for (let tick = 0; tick < rules.maxTicks; tick++) {
+        const { level, interval, spread } = ultimatePressure(tick);
+        levels.add(level);
+        assert.ok(interval + spread <= previous);
+        previous = interval + spread;
+    }
+    assert.equal(levels.size, 8);
+    assert.ok(previous < 60);
+    assert.equal(nextEncounterTick(30000, () => 0, 'crate', 9) - 30000, 68);
+    assert.equal(nextEncounterTick(30000, () => 0, 'double-gap') - 30000, 89);
+});
+
+test('both lessons use Ultimate physics and isolate one obstacle', () => {
+    for (const action of ['jump', 'duck']) {
+        for (const correct of [false, true]) {
+            const model = new RunnerUltimateModel(0, action);
+            assert.equal(model.course.length, 1);
+            const encounter = model.course[0];
+            assert.equal(encounter.hazards[0].response, action);
+            for (let tick = 1; tick <= 100; tick++) step(model, correct ? encounterInput(encounter, tick) : {});
+            assert.equal(model.passed, Number(correct));
+            assert.equal(model.status, correct ? 'running' : 'over');
+            assert.equal(model.scoring.pickups, 0);
+        }
+    }
+});
+
+test('a full seeded Ultimate recording covers the long gaps, moving props and both attackers', () => {
+    const model = new RunnerUltimateModel(164);
+    const recording = new RunnerUltimateReplay(model.seed, 'helia');
+    const props = new Set(), attackers = new Set();
+    let gaps = 0;
+    while (model.status !== 'over') {
+        const tick = model.tick + 1;
+        const e = model.course.findLast(entry => entry.anchor <= tick + 18);
+        if (e?.anchor === tick) {
+            for (const h of e.hazards) {
+                props.add(h.appearance);
+                if (h.attacker) attackers.add(h.attacker);
+            }
+            if (e.gap?.double) gaps++;
+        }
+        const input = e ? encounterInput(e, tick, e.witnessOffset) : { jump: tick === 1 };
+        recording.record(input);
+        step(model, input);
+    }
+    assert.equal(model.endReason, 'time-limit');
+    assert.ok(gaps > 30);
+    assert.equal(props.size, 17);
+    assert.deepEqual(attackers, new Set(rules.attackers));
+    const replay = recording.payload();
+    assert.equal(playUltimateReplay({ ...replay, rulesVersion: 'demian-runner-ultimate-v1' }), null);
+    const player = playUltimateReplay(replay);
+    const watched = new RunnerUltimateModel(replay.seed);
+    for (let i = 0; i < player.ticks; i++) step(watched, player.inputAt(i));
+    assert.deepEqual([watched.tick, watched.score, watched.passed], [rules.maxTicks, model.score, model.passed]);
+    assert.deepEqual(watched.snapshot(), model.snapshot());
 });

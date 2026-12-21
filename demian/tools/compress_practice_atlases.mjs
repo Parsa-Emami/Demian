@@ -13,6 +13,7 @@ export function compressPracticeAtlases(root, html, roster, daryaPreview = false
             targets.push(['helia', profile, `assets/characters/helia/helia-atlas-v16-${profile}.json`]);
             targets.push(['helia-world', profile, HELIA_ART_ROOT + 'world/' + profile + '.json']);
         }
+        targets.push(['helia-world', 'contours', HELIA_ART_ROOT + 'world/contours.json']);
         targets.push(['helia-world', 'faces', HELIA_ART_ROOT + 'world/faces.json']);
         targets.push(['helia-world', 'entry', HELIA_ART_ROOT + 'world/entry.json']);
         targets.push(['helia', 'runner', 'assets/characters/helia/dino-run-v16/atlas.json']);

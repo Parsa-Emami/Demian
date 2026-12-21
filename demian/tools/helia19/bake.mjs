@@ -209,3 +209,4 @@ bakeWorld();
 const base = bakeCombat('combat', 'references/v16c-1');
 bakeCombat('jump', 'directional-jump-v1', base);
 writeFileSync(join(root, 'resources/js/game/characters/HeliaStarlightHashes.json'), JSON.stringify(pins, null, 2) + '\n');
+await import('./compileDetail.mjs');

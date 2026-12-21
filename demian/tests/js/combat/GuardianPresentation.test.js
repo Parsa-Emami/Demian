@@ -5,6 +5,22 @@ import { CLOCKWORK_GUARDIAN, GUARDIAN_TIMING } from '../../../resources/js/game/
 import { guardianMusicFrame } from '../../../resources/js/game/games/boss-arena/GuardianAudio.js';
 import { GUARDIAN_OUTRO_TICKS, guardianPresentation } from '../../../resources/js/game/games/boss-arena/GuardianPresentation.js';
 
+import { duelCamera } from '../../../resources/js/game/games/boss-arena/BossArenaRenderer.js';
+
+test('portrait duels keep both fighters and the intervening attack lane visible at all separations', () => {
+    for (const [width, height] of [[320, 568], [390, 844], [768, 1024]]) {
+        for (let a = 36; a <= 764; a += 8) for (let b = 36; b <= 764; b += 8) {
+            const { scale, left } = duelCamera(width, height, a, b, false);
+            assert.ok(left + (Math.min(a, b) - 74) * scale >= -.001);
+            assert.ok(left + (Math.max(a, b) + 74) * scale <= width + .001);
+            assert.ok(scale * 180 < height / 2);
+        }
+        assert.ok(duelCamera(width, height, 255, 545, false).scale > width / 470);
+        assert.equal(duelCamera(width, height, 300, 410, true).scale, width / 800);
+    }
+    assert.equal(duelCamera(1280, 800, 255, 545, false).scale, 1.6);
+});
+
 test('each Guardian attack shows its own contact pose on the first active tick in either direction', () => {
     const model = new CombatSimulation({ seed: 15 });
     const expected = ['punch', 'slam', 'ratchet', 'governor'];

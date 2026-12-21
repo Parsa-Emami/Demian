@@ -73,6 +73,13 @@ body { background: var(--release-bg); }
     background: #17251fec;
     pointer-events: none;
 }
+.play-toolbar__portrait[data-character="helia"] {
+    width: clamp(44px, 7vmin, 58px);
+    height: clamp(44px, 7vmin, 58px);
+    background: radial-gradient(ellipse at 38% 36%, #986545, #38232c 82%);
+    border-color: #d7ae79;
+    box-shadow: inset 0 0 0 2px #332028, 0 2px 6px #100f164d;
+}
 .runner-hud { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); color: #30412f; display: flex; align-items: center; gap: 24px; }
 .runner-hud__title { display: none; }
 .runner-hud__score { display: flex; gap: 16px; }

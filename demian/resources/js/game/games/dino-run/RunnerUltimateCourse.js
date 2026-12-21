@@ -1,12 +1,21 @@
-import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimateDistance } from './RunnerUltimateRules.js';
+import catalog from '../../../../game/runner-rules.json' with { type: 'json' };
+import { ULTIMATE_RULES as rules, ultimateDistance, ultimatePressure } from './RunnerUltimateRules.js';
 import { advanceRunnerBody, newRunnerBody, sweptOverlap, ultimateBodyBounds } from './RunnerUltimatePhysics.js';
 
 const GROUND = Object.freeze({ id: 'ground', y: 0, previousY: 0 });
 const EMPTY_INPUT = Object.freeze({});
 const SWEEP_OFFSETS = [0, -4, 4, -8, 8];
 const TIMING_MARGIN = [-2, -1, 0, 1, 2];
-const EARLY_PATTERNS = ['crate', 'overhead', 'pit'];
-const LATE_PATTERNS = ['crate', 'overhead', 'pit', 'lift', 'cart', 'swing', 'drop', 'pair'];
+const groundProps = catalog.obstacleCatalog.filter(o => !o.y);
+const highProps = catalog.obstacleCatalog.filter(o => o.y);
+const opening = ['crate', 'overhead', 'pit'];
+const moving = [...opening, 'cart', 'swing', 'lift', 'drop', 'pair'];
+const rush = [...moving, 'charge', 'pounce', 'canopy', 'convoy'];
+const peak = [...rush, 'triple', 'double-gap', 'hurdles', 'tunnel'];
+const finale = ['convoy', 'tunnel', 'triple', 'hurdles', 'canopy', 'double-gap', 'pair', 'pounce', 'charge', 'swing', 'lift', 'drop'];
+const patterns = [opening, moving, rush, peak, peak, finale, finale, finale];
+const pick = (items, random) => items[Math.floor(random() * items.length)];
+const isLow = kind => ['overhead', 'swing', 'canopy', 'tunnel', 'pounce'].includes(kind);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const triangle = (tick, period) => 1 - Math.abs(2 * ((((tick % period) + period) % period) / period) - 1);
 
@@ -41,46 +50,70 @@ export function hazardBounds(hazard, tick) {
     return { x: pose.x + 3, y: pose.y + 2, w: pose.w - 6, h: pose.h - 4 };
 }
 
-function createEncounter(anchor, kind, random) {
+function createEncounter(anchor, kind, random, level) {
     const x = ultimateDistance(anchor);
-    const width = 34 + Math.floor(random() * 10);
-    const height = 31 + Math.floor(random() * 13);
-    const hazard = (appearance, at, w, h, y, response) =>
-        ({ appearance, anchor: at, x: ultimateDistance(at), w, h, y, response });
     const encounter = { anchor, x, kind, hazards: [], pickups: [], gap: null, platform: null };
-    const duck = kind === 'overhead' || kind === 'swing';
-    if (kind === 'pit' || kind === 'lift') {
-        const gapWidth = 102 + Math.floor(random() * 36);
-        encounter.gap = { x, w: gapWidth };
-        if (kind === 'lift') encounter.platform = { x: x + 18, w: gapWidth - 31, y: 32, travel: 24, anchor };
+    const duck = isLow(kind);
+    const response = duck ? 'duck' : 'jump';
+    const place = (offset, appearance, w, h, y = 0, attacker) => {
+        const at = anchor + offset;
+        encounter.hazards.push({ appearance, anchor: at, x: ultimateDistance(at), w, h, y, response, attacker });
+    };
+    const prop = (offset, item) => place(offset, item.appearance, item.w, item.h, item.y);
+    const arc = kind === 'double-gap';
+    if (kind === 'pit' || kind === 'lift' || arc) {
+        const span = arc ? 54 : 16 + level + Math.floor(random() * 4);
+        const w = ultimateDistance(anchor + span) - x;
+        encounter.gap = { x, w, double: arc };
+        if (kind === 'lift') encounter.platform = { x: x + 24, w: w - 48, y: 32, travel: 24, anchor };
+    } else if (kind === 'charge' || kind === 'pounce') {
+        place(0, kind, 40, rules.bodyHeight, duck ? 44 : 0, pick(rules.attackers, random));
     } else if (duck) {
-        encounter.hazards.push(hazard(kind === 'swing' ? 'swing' : 'pendant', anchor, 54, 24, 41, 'duck'));
+        if (kind === 'swing') place(0, 'swing', 54, 24, 41);
+        else prop(0, level === 1 ? highProps[0] : pick(highProps, random));
+        if (kind === 'canopy' || kind === 'tunnel') place(12, 'swing', 56, 24, 40);
+        if (kind === 'tunnel') prop(24, pick(highProps, random));
     } else {
-        const appearance = kind === 'cart' || kind === 'drop' ? kind : 'coffee-crate';
-        encounter.hazards.push(hazard(appearance, anchor, width, height, 0, 'jump'));
-        if (kind === 'pair') encounter.hazards.push(hazard('traffic-cone', anchor + 18, 31, 38, 0, 'jump'));
+        if (kind === 'cart' || kind === 'convoy') place(0, 'cart', 46, 39);
+        else if (kind === 'drop' || kind === 'hurdles') place(0, 'drop', 38, 42);
+        else prop(0, level === 1 ? groundProps[0] : pick(groundProps, random));
+        if (kind === 'pair' || kind === 'convoy') prop(13, pick(groundProps, random));
+        if (kind === 'triple' || kind === 'hurdles') {
+            prop(9, pick(groundProps, random));
+            place(18, kind === 'triple' ? 'traffic-cone' : 'cart', 34, 36);
+        }
     }
     const golden = random() < .16;
-    const spacing = 25;
-    for (let i = 0; i < 3; i++) {
-        const airborneY = i === 1 ? 114 : 96;
-        encounter.pickups.push({ x: x + 13 + i * spacing, y: duck ? 15 : airborneY, w: 12, h: 16,
-            value: golden && i === 1 ? 50 : 25, collected: false });
+    const heights = arc ? [76, 110, 154, 183, 162, 104] : duck ? [15, 15, 15] : [96, 114, 96];
+    const step = arc ? 9 : encounter.hazards.length > 1 ? 6 : 3;
+    for (const [i, y] of heights.entries()) {
+        encounter.pickups.push({ x: ultimateDistance(anchor + i * step) + 10, y, w: 12, h: 16,
+            value: golden && i === Math.floor(heights.length / 2) ? 50 : 25, collected: false });
     }
     return encounter;
 }
 
+export function lessonEncounter(action) {
+    const kind = action === 'duck' ? 'overhead' : 'crate';
+    return { ...createEncounter(64, kind, () => .5, 1), pickups: [] };
+}
+
 export function encounterInput(encounter, tick, offset = 0) {
     const time = tick - encounter.anchor - offset;
-    if (encounter.kind === 'overhead' || encounter.kind === 'swing') return { duck: time >= -12 && time <= 25 };
-    if (time < -14 || time > 39) return EMPTY_INPUT;
+    if (isLow(encounter.kind)) return time >= -12 && time <= 18 + encounter.hazards.at(-1).anchor - encounter.anchor
+        ? { duck: true } : EMPTY_INPUT;
+    if (encounter.kind === 'double-gap') {
+        if (time < -6 || time > 59) return EMPTY_INPUT;
+        return { jump: time === -6 || time === 18, jumpHeld: time !== 17 };
+    }
+    if (time < -14 || time > 30) return EMPTY_INPUT;
     return { jump: time === -14, jumpHeld: true };
 }
 
 export function canTraverse(encounter, offset = 0) {
     const body = newRunnerBody();
     const course = [encounter];
-    for (let tick = encounter.anchor - 30; tick <= encounter.anchor + rules.exitTicks; tick++) {
+    for (let tick = encounter.anchor - 30; tick < nextEncounterTick(encounter.anchor, () => 0, encounter.kind) - 16; tick++) {
         const distance = ultimateDistance(tick);
         const previousDistance = ultimateDistance(tick - 1);
         const previousY = body.y;
@@ -94,19 +127,22 @@ export function canTraverse(encounter, offset = 0) {
 }
 
 export function nextRunnerEncounter(anchor, random, previousKind) {
-    const choices = anchor * RUNNER_TICK < 22 ? EARLY_PATTERNS : LATE_PATTERNS;
+    const { level } = ultimatePressure(anchor);
+    const choices = patterns[level - 1];
     let index = Math.floor(random() * choices.length);
     if (choices[index] === previousKind) index = (index + 1) % choices.length;
-    const candidate = createEncounter(anchor, choices[index], random);
+    const candidate = createEncounter(anchor, choices[index], random, level);
     for (const offset of SWEEP_OFFSETS) {
         if (TIMING_MARGIN.every(delta => canTraverse(candidate, offset + delta))) return { ...candidate, witnessOffset: offset };
     }
-    const fallback = createEncounter(anchor, 'overhead', random);
+    const fallback = createEncounter(anchor, 'overhead', random, 1);
     if (TIMING_MARGIN.every(offset => canTraverse(fallback, offset))) return { ...fallback, witnessOffset: 0 };
     throw new Error('Runner course fallback must be traversable.');
 }
 
-export function nextEncounterTick(anchor, random) {
-    const pressure = Math.min(1, anchor / (rules.tickRate * 75));
-    return anchor + 155 + Math.floor((1 - pressure) * 23 + random() * 29);
+export function nextEncounterTick(anchor, random, kind, sequence = 0) {
+    const { interval, spread } = ultimatePressure(anchor);
+    const recovery = kind === 'double-gap' ? 89 : kind === 'tunnel' ? 68 : isLow(kind) ? 46 : 54;
+    const rest = sequence && sequence % 9 === 0 ? 14 : 0;
+    return anchor + Math.max(recovery, Math.round(interval + random() * spread)) + rest;
 }

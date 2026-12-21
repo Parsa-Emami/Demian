@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.16.2",
+  "version": "3.17.0",
   "major": 3,
-  "minor": 16,
-  "patch": 2,
-  "sourceCommit": "0d7ee558031ab9456734fec4379f59137718bc35",
+  "minor": 17,
+  "patch": 0,
+  "sourceCommit": "3a5f48e2deb485603ce2fe6e970da1fbc5715730",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1666,20 +1666,38 @@
     },
     {
       "version": "3.16.2",
-      "sourceCommit": "0d7ee558031ab9456734fec4379f59137718bc35",
+      "sourceCommit": "438c622b02140f05f3dd159f8304539a6085ca07",
       "bumpType": "patch",
-      "integratedAt": "2026-12-21T20:54:57+03:30",
+      "integratedAt": "2026-12-21T21:08:39+03:30",
+      "includedPRs": [
+        313
+      ],
+      "features": [],
+      "characterUpdates": [
+        "perf(helia): stream Detail after the first frame on constrained links (#313)",
+        "build(practice): publish 3.16.2 with Helia startup evidence",
+        "perf(helia): stream Detail after the first frame on constrained links"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.17.0",
+      "sourceCommit": "3a5f48e2deb485603ce2fe6e970da1fbc5715730",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T22:43:43+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "perf(helia): stream Detail after the first frame on constrained links"
+        "feat(helia): refine full-body rendering and make Dino Run Ultimate-only"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "e44dd8843ac43610",
+  "releaseId": "07ec8642176782fa",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1694,5 +1712,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T20:54:57+03:30"
+  "buildTimestamp": "2026-12-21T22:43:43+03:30"
 }

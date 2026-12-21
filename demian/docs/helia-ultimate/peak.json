@@ -1,0 +1,57 @@
+[
+  {
+    "seed": 1379,
+    "tick": 29099,
+    "phase": 8,
+    "score": 294399,
+    "passed": 722,
+    "mode": "ultimate",
+    "status": "running",
+    "warning": "↑ زمینی · پرش",
+    "kind": "convoy"
+  },
+  {
+    "seed": 1379,
+    "tick": 29153,
+    "phase": 8,
+    "score": 295059,
+    "passed": 724,
+    "mode": "ultimate",
+    "status": "running",
+    "warning": "↓ هوایی · اسلاید",
+    "kind": "tunnel"
+  },
+  {
+    "seed": 1379,
+    "tick": 29221,
+    "phase": 8,
+    "score": 295974,
+    "passed": 727,
+    "mode": "ultimate",
+    "status": "running",
+    "warning": "↑↑ شکاف بلند · دو بار بپر",
+    "kind": "double-gap"
+  },
+  {
+    "seed": 1379,
+    "tick": 29310,
+    "phase": 8,
+    "score": 297073,
+    "passed": 728,
+    "mode": "ultimate",
+    "status": "running",
+    "warning": "↑ زمینی · پرش",
+    "kind": "triple"
+  },
+  {
+    "seed": 1379,
+    "tick": 29538,
+    "phase": 8,
+    "score": 299806,
+    "passed": 736,
+    "mode": "ultimate",
+    "status": "running",
+    "warning": "↑ فنجان در حال سقوط · پرش",
+    "kind": "hurdles"
+  }
+]
