@@ -22,7 +22,7 @@ function measure(candidate) {
     const headings = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'];
     const sequence = ['walk', 'run', 'sprint', 'walk', 'sprint', 'run', 'walk'];
     const poses = new Set(), checkpoints = [];
-    let ticks = 0, frozen = 0, overshoot = 0, peak = 0, contacts = 0, rendered = 0;
+    let ticks = 0, stationaryPhase = 0, backwards = 0, overshoot = 0, peak = 0, contacts = 0, rendered = 0;
     let body;
     const add = queue.add;
     const canvas = document.createElement('canvas');
@@ -49,8 +49,8 @@ function measure(candidate) {
     };
     try {
         for (const [index, heading] of headings.entries()) {
-            manager.setPosition({ x: 0, z: -9 });
             const angle = index * Math.PI / 4;
+            manager.setPosition({ x: -10 * Math.cos(angle), z: -12 - 10 * Math.sin(angle) });
             for (const gait of sequence) {
                 const magnitude = gait === 'run' ? .74 : 1;
                 const input = { x: magnitude * Math.cos(angle), z: magnitude * Math.sin(angle), run: gait !== 'walk' };
@@ -58,9 +58,11 @@ function measure(candidate) {
                     const phase = m.locomotionPhase;
                     hero.update(1 / 60, input);
                     ticks++;
-                    const advance = (m.locomotionPhase - phase + 8) % 8;
+                    const difference = m.locomotionPhase - phase;
+                    const advance = difference - Math.round(difference);
                     peak = Math.max(peak, advance);
-                    if (advance < 1e-8) frozen++;
+                    if (Math.abs(advance) < 1e-8) stationaryPhase++;
+                    if (advance < -1e-8) backwards++;
                     if (advance > 1.55 / 60 + 1e-8) overshoot++;
                     if (candidate) {
                         if (m.worldLocomotion.contact) contacts++;
@@ -78,7 +80,7 @@ function measure(candidate) {
         queue.add = add;
     }
     if (app.runtime.errorCounts.size) throw Error('Runtime error');
-    return { ticks, frozen, overshoot, peak, checkpoints, ...(candidate ? { contacts, rendered, poses: poses.size } : {}) };
+    return { ticks, stationaryPhase, backwards, overshoot, peak, checkpoints, ...(candidate ? { contacts, rendered, poses: poses.size } : {}) };
 }
 
 const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE,
@@ -108,7 +110,8 @@ try {
         const { checkpoints: actual, ...report } = await sample(url, ...layout, true);
         assert.deepEqual(actual, checkpoints);
         assert.equal(report.poses, 24);
-        assert.equal(report.frozen, 0);
+        assert.equal(report.stationaryPhase, 0);
+        assert.equal(report.backwards, 0);
         assert.equal(report.overshoot, 0);
         assert.ok(report.contacts > 60);
         assert.equal(report.rendered, 112);

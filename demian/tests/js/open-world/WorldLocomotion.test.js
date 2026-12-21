@@ -183,11 +183,12 @@ test('one support event feeds audio and bounded dust through reversal, hydration
         assert.ok(contacts >= 6);
         actor.update(dt, { ...input('sprint'), jump: true });
         assert.equal(heliaContact(actor, false), 'launch');
-        while (!actor.grounded) {
+        for (let tick = 0; !actor.grounded && tick < 120; tick++) {
             assert.equal(actor.animator.worldLocomotion.contact, null);
             actor.update(dt, { ...input('sprint'), jumpHeld: true });
             assert.equal(heliaContact(actor, actor.grounded), actor.grounded ? 'land' : null);
         }
+        assert.ok(actor.grounded);
         frames(actor, rest, 75);
         assert.equal(actor.animator.animationName, 'idle');
         assert.equal(actor.animator.worldLocomotion.transfer, null);
@@ -227,5 +228,31 @@ test('no stick chatter at the sector boundary or temporal drift with identical d
         }
         close(m.locomotionPhase, 9.6 / 3.4);
         assert.equal(hits, 5);
+    }
+});
+
+test('swapping each shipped tier mid-stride preserves direction, phase, scale and independent east and west poses', () => {
+    for (const record of roster) {
+        const actor = create(record);
+        frames(actor, input('walk'), 24);
+        const metrics = [actor.bodyWorldWidth, actor.bodyWorldHeight];
+        for (const tier of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
+            const atlas = read(record.character.atlas_url.replace('-mobile.', '-' + tier + '.'));
+            assert.equal(atlas.meta.variant, tier);
+            const { direction, locomotionPhase, worldLocomotion } = actor.animator;
+            actor.replaceVisualAssets({ dispose() {} }, atlas);
+            assert.equal(actor.animator.direction, direction);
+            assert.equal(actor.animator.worldLocomotion, worldLocomotion);
+            close(actor.animator.locomotionPhase, locomotionPhase);
+            assert.deepEqual([actor.bodyWorldWidth, actor.bodyWorldHeight], metrics);
+            for (const gait of gaits) {
+                const { e, w } = atlas.animations[gait].framesByDirection;
+                assert.notDeepEqual(e, w);
+                for (let i = 0; i < 8; i++) {
+                    frames(actor, input(gait, i), 24);
+                    checkLoop(actor, gait, DIRECTIONS[i]);
+                }
+            }
+        }
     }
 });

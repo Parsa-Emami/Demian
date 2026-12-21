@@ -1,0 +1,272 @@
+{
+  "browser": "158.0.8127.0",
+  "release": "3.14.0",
+  "releaseManifestSha256": "a08c798d2b4ce245e65613b9eee3243be9eb25a2306c8ace0dbef10ae51d5b4c",
+  "recording": "Software rendering, emulated touch on mobile profiles, stepped browser clock.",
+  "profiles": [
+    {
+      "name": "helia-portrait",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "input": "touch joystick",
+      "actor": {
+        "slug": "helia",
+        "artRevision": "16.18",
+        "imageRevision": "1551ba91de299de3cb4e6b7c61573e672013684f6d352ed1b70506bb43759047",
+        "variant": "lite",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.94
+        },
+        "reducedMotion": false,
+        "quality": "balanced",
+        "deviceScaleFactor": 2
+      },
+      "samples": [
+        {
+          "frame": 12,
+          "session": "playing",
+          "label": "spawn",
+          "direction": "e",
+          "state": "ready",
+          "sprite": "world_e_ready-v1618-02",
+          "x": 0.36,
+          "z": -4.68,
+          "overflow": false
+        },
+        {
+          "frame": 24,
+          "session": "playing",
+          "label": "w",
+          "direction": "w",
+          "state": "walk",
+          "sprite": "world_w_walk-v1618-10",
+          "x": -0.7555756547139365,
+          "z": -4.68,
+          "overflow": false
+        },
+        {
+          "frame": 36,
+          "session": "playing",
+          "label": "nw",
+          "direction": "nw",
+          "state": "walk",
+          "sprite": "world_nw_walk-v1618-22",
+          "x": -1.72288401110618,
+          "z": -5.509246213478456,
+          "overflow": false
+        },
+        {
+          "frame": 48,
+          "session": "playing",
+          "label": "n",
+          "direction": "n",
+          "state": "walk",
+          "sprite": "world_n_walk-v1618-02",
+          "x": -1.820510930196827,
+          "z": -6.708749073748114,
+          "overflow": false
+        },
+        {
+          "frame": 60,
+          "session": "playing",
+          "label": "ne",
+          "direction": "ne",
+          "state": "walk",
+          "sprite": "world_ne_walk-v1618-14",
+          "x": -0.9662174955119871,
+          "z": -7.665684459448288,
+          "overflow": false
+        },
+        {
+          "frame": 72,
+          "session": "playing",
+          "label": "e",
+          "direction": "e",
+          "state": "walk",
+          "sprite": "world_e_walk-v1618-25",
+          "x": 0.23328655756524033,
+          "z": -7.763311245712586,
+          "overflow": false
+        },
+        {
+          "frame": 84,
+          "session": "playing",
+          "label": "se",
+          "direction": "se",
+          "state": "walk",
+          "sprite": "world_se_walk-v1618-06",
+          "x": 1.200597760536099,
+          "z": -6.934067608146204,
+          "overflow": false
+        },
+        {
+          "frame": 96,
+          "session": "playing",
+          "label": "s",
+          "direction": "s",
+          "state": "walk",
+          "sprite": "world_s_walk-v1618-17",
+          "x": 1.2982246796709809,
+          "z": -5.734564747914386,
+          "overflow": false
+        },
+        {
+          "frame": 108,
+          "session": "playing",
+          "label": "sw",
+          "direction": "sw",
+          "state": "walk",
+          "sprite": "world_sw_walk-v1618-29",
+          "x": 0.4689814248852416,
+          "z": -4.767253271705463,
+          "overflow": false
+        },
+        {
+          "frame": 120,
+          "session": "playing",
+          "label": "stop",
+          "direction": "sw",
+          "state": "idle",
+          "sprite": "world_sw_idle-v1618-03",
+          "x": 0.3697411122037005,
+          "z": -4.668009929202612,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "mojtaba-landscape",
+      "width": 844,
+      "height": 390,
+      "reduced": true,
+      "input": "touch joystick",
+      "actor": {
+        "slug": "mojtaba",
+        "artRevision": "16.18",
+        "imageRevision": "b55fa3ec4b0895bd90daa2a3f4d7210849597b5c7008fdef8afc6e89716e83d6",
+        "variant": "runtime",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.94
+        },
+        "reducedMotion": true,
+        "quality": "performance",
+        "deviceScaleFactor": 2
+      },
+      "samples": [
+        {
+          "frame": 12,
+          "session": "playing",
+          "label": "spawn",
+          "direction": "e",
+          "state": "ready",
+          "sprite": "world_e_ready-v1618-01",
+          "x": 0.36,
+          "z": -4.68,
+          "overflow": false
+        },
+        {
+          "frame": 24,
+          "session": "playing",
+          "label": "w",
+          "direction": "w",
+          "state": "walk",
+          "sprite": "world_w_walk-v1618-10",
+          "x": -0.7910015537965525,
+          "z": -4.68,
+          "overflow": false
+        },
+        {
+          "frame": 36,
+          "session": "playing",
+          "label": "nw",
+          "direction": "nw",
+          "state": "walk",
+          "sprite": "world_nw_walk-v1618-22",
+          "x": -1.743636061127291,
+          "z": -5.459146336704974,
+          "overflow": false
+        },
+        {
+          "frame": 48,
+          "session": "playing",
+          "label": "n",
+          "direction": "n",
+          "state": "walk",
+          "sprite": "world_n_walk-v1618-02",
+          "x": -1.8663141917282813,
+          "z": -6.683700237063125,
+          "overflow": false
+        },
+        {
+          "frame": 60,
+          "session": "playing",
+          "label": "ne",
+          "direction": "ne",
+          "state": "walk",
+          "sprite": "world_ne_walk-v1618-14",
+          "x": -1.0370709829746327,
+          "z": -7.615584954725638,
+          "overflow": false
+        },
+        {
+          "frame": 72,
+          "session": "playing",
+          "label": "e",
+          "direction": "e",
+          "state": "walk",
+          "sprite": "world_e_walk-v1618-26",
+          "x": 0.18748331571421625,
+          "z": -7.738262556101312,
+          "overflow": false
+        },
+        {
+          "frame": 84,
+          "session": "playing",
+          "label": "se",
+          "direction": "se",
+          "state": "walk",
+          "sprite": "world_se_walk-v1618-06",
+          "x": 1.1297436576776343,
+          "z": -6.934069037357181,
+          "overflow": false
+        },
+        {
+          "frame": 96,
+          "session": "playing",
+          "label": "s",
+          "direction": "s",
+          "state": "walk",
+          "sprite": "world_s_walk-v1618-17",
+          "x": 1.2273715692915907,
+          "z": -5.699138389099235,
+          "overflow": false
+        },
+        {
+          "frame": 108,
+          "session": "playing",
+          "label": "sw",
+          "direction": "sw",
+          "state": "walk",
+          "sprite": "world_sw_walk-v1618-29",
+          "x": 0.4732771623528958,
+          "z": -4.7361253656806275,
+          "overflow": false
+        },
+        {
+          "frame": 120,
+          "session": "playing",
+          "label": "stop",
+          "direction": "sw",
+          "state": "idle",
+          "sprite": "world_sw_idle-v1618-03",
+          "x": 0.3740323270166361,
+          "z": -4.636873143045846,
+          "overflow": false
+        }
+      ]
+    }
+  ]
+}
