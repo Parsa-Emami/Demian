@@ -1,5 +1,5 @@
-import * as THREE from 'three';
-import { WORLD_CONFIG } from '../world/WorldConfig';
+import { GroundVector, clamp } from '../runtime/d2d/GroundVector.js';
+import { WORLD_CONFIG } from '../world/WorldConfig.js';
 
 const EMPTY_ACTIONS = Object.freeze({
     jump: false,
@@ -36,7 +36,7 @@ export default class NpcBrain {
         this.navigationGrid = navigationGrid;
         this.random = random;
         this.worldBounds = Object.freeze('minX' in worldBounds ? { ...worldBounds } : { minX: -worldBounds.x, maxX: worldBounds.x, minZ: -worldBounds.z, maxZ: worldBounds.z });
-        this.target = new THREE.Vector3();
+        this.target = new GroundVector();
         this.path = [];
         this.pathIndex = 0;
         this.decisionTimer = 0;
@@ -69,7 +69,7 @@ export default class NpcBrain {
         }
 
         selected ??= { x: 0, z: 0 };
-        this.target.set(selected.x, 0, selected.z);
+        this.target.set(selected.x, selected.z);
         this.path = path;
         this.pathIndex = path.length > 1 ? 1 : 0;
         this.decisionTimer = 2.8 + this.random() * 4.5;
@@ -92,7 +92,7 @@ export default class NpcBrain {
             waypoint = this.path[this.pathIndex] ?? this.path.at(-1);
             if (this.pathIndex >= this.path.length - 1) break;
         }
-        return waypoint ? new THREE.Vector3(waypoint.x, 0, waypoint.z) : this.target;
+        return waypoint ? new GroundVector(waypoint.x, waypoint.z) : this.target;
     }
 
     rebuildPath() {
@@ -104,7 +104,7 @@ export default class NpcBrain {
 
     avoidCrowd(direction, neighbours) {
         const position = this.entity.group.position;
-        const separation = new THREE.Vector3();
+        const separation = new GroundVector();
 
         neighbours.forEach((other) => {
             if (!other || other === this.entity) return;
@@ -145,7 +145,7 @@ export default class NpcBrain {
         }
 
         const waypoint = this.currentWaypoint(position);
-        const toTarget = waypoint.clone().sub(position).setY(0);
+        const toTarget = waypoint.clone().sub(position);
         const waypointDistance = toTarget.length();
         const actionInput = { ...EMPTY_ACTIONS };
 
@@ -184,8 +184,8 @@ export default class NpcBrain {
         this.keepInsideWorld(direction);
 
         return {
-            x: THREE.MathUtils.clamp(direction.x, -1, 1),
-            z: THREE.MathUtils.clamp(direction.z, -1, 1),
+            x: clamp(direction.x, -1, 1),
+            z: clamp(direction.z, -1, 1),
             run: this.speedBias > 0.72 || targetDistance > 12,
             ...actionInput,
         };

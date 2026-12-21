@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.6.0",
+  "version": "3.7.0",
   "major": 3,
-  "minor": 6,
+  "minor": 7,
   "patch": 0,
-  "sourceCommit": "59bc2adfe3d0917e165a6dc42fe960abe043ebd5",
+  "sourceCommit": "bfe9ea564bf1727e2566986a617bf8bf26f51fb3",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1427,20 +1427,40 @@
     },
     {
       "version": "3.6.0",
-      "sourceCommit": "59bc2adfe3d0917e165a6dc42fe960abe043ebd5",
+      "sourceCommit": "a2fc8797e0c40579636298bbb524bdcd03facd7b",
       "bumpType": "minor",
-      "integratedAt": "2026-12-20T23:08:44+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-20T23:27:42+03:30",
+      "includedPRs": [
+        299
+      ],
       "features": [
+        "feat(runtime): enforce the D2D-02 pure 2D gameplay contract (#299)",
         "feat(runtime): enforce the D2D-02 pure 2D gameplay contract"
       ],
       "characterUpdates": [],
+      "fixes": [
+        "test(runtime): verify transitions between gamepad, touch and runner practice",
+        "build(practice): export Demian 3.6.0 and verify D2D-02 sessions"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.7.0",
+      "sourceCommit": "bfe9ea564bf1727e2566986a617bf8bf26f51fb3",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T06:57:48+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(characters): decouple D2D-03 character simulation from Three.js"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "26716bf8710ed20a",
+  "releaseId": "034f9970ba6c8c02",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1452,5 +1472,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-20T23:08:44+03:30"
+  "buildTimestamp": "2026-12-21T06:57:48+03:30"
 }

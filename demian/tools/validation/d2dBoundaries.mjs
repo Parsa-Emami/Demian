@@ -3,6 +3,18 @@ import { parseSync } from 'vite';
 
 const kernel = 'game/runtime/d2d/';
 const simulation = /(?:Model|Simulation|Replay)\.js$|^game\/(?:shared\/(?:collision|navigation)\/|security\/ReplayIntegrity\.js|games\/tetris\/(?:domain|replay)\/)/;
+const character = /^game\/(?:characters\/|managers\/CharacterManager\.js|combat\/.*Animation\.js|core\/AnimationRegistry\.ts)/;
+const actors = new Set([
+    'game/characters/SpriteCharacter.js', 'game/characters/SpriteAnimator.js',
+    'game/characters/FrameAnimator.js', 'game/npc/NpcBrain.js',
+]);
+const previewAccess = new Map([
+    ['game/characters/CharacterVisualContract.js', ['globalThis.document']],
+    ['game/characters/manifests/PracticeCharacterRoster.js', ['globalThis.document']],
+    ['game/characters/manifests/CharacterManifestRegistry.js', [
+        'globalThis.document', 'globalThis.setTimeout', 'globalThis.clearTimeout', 'fetch',
+    ]],
+]);
 const presentation = /\/(?:rendering[23]d|render|ui|shell|persistence|assets|settings|network)\/|(?:Renderer|Canvas|Ui|Hud|Store|Audio)\.js$/;
 const canvasMethods = new Set(['getContext', 'drawImage', 'fillRect', 'clearRect', 'fillText', 'getImageData']);
 const browser = new Set([
@@ -14,12 +26,8 @@ const browser = new Set([
 ]);
 
 const threeOwners = new Map([
-    ['Character meshes and textures', [
-        'characters/CharacterEffects.js', 'characters/CharacterSpeechBubble.js', 'characters/SpriteAnimator.js',
-        'characters/SpriteCharacter.js', 'characters/runtime/CharacterAssetLoader.js', 'managers/CharacterManager.js',
-    ]],
-    ['Scene, camera and NPC vectors', [
-        'core/CameraController.js', 'core/PostProcessingPipeline.js', 'npc/NpcBrain.js',
+    ['Scene and camera', [
+        'core/CameraController.js', 'core/PostProcessingPipeline.js',
         'games/open-world/OpenWorldGame.js', 'games/open-world/world/EnvironmentSystem.js',
     ]],
     ['Tetris blocks and effects', ['games/tetris/render/BlockPool.js', 'games/tetris/render/TetrisEffects.js']],
@@ -54,9 +62,14 @@ function inspect(file, source) {
             imports.add(name);
         }
         if (node.type === 'Identifier' && browser.has(node.name) && !locals.has(node.name)
-            && (parent.computed || (parent.property !== node && parent.key !== node))) host.add(node.name);
-        if (node.type === 'MemberExpression' && canvasMethods.has(node.property.name ?? node.property.value)) {
-            host.add('Canvas API');
+            && (parent.computed || (parent.property !== node && parent.key !== node))) {
+            host.add(node.name === 'globalThis' && parent.object === node && !parent.computed
+                ? 'globalThis.' + parent.property.name : node.name);
+        }
+        if (node.type === 'MemberExpression') {
+            const property = node.property.name ?? node.property.value;
+            if (canvasMethods.has(property)) host.add('Canvas API');
+            if (property === 'THREE') host.add('THREE');
         }
         for (const child of Object.values(node)) {
             if (Array.isArray(child)) child.forEach(item => visit(item, node, locals));
@@ -83,23 +96,30 @@ export function checkD2DBoundaries(sources) {
     }
 
     const visited = new Set();
-    function check(file, chain) {
-        if (visited.has(file)) return;
-        visited.add(file);
+    function check(file, chain, scope) {
+        const key = scope + ':' + file;
+        if (visited.has(key)) return;
+        visited.add(key);
         const module = graph.get(file);
+        const headless = scope !== 'character';
+        const allowed = scope === 'actor' ? previewAccess.get(file) ?? [] : [];
         if (file.startsWith(kernel) && !file.endsWith('.js')) throw Error(chain + ': expected plain JavaScript');
-        if (!module || presentation.test(file)) throw Error(chain + ': outside simulation');
-        if (module.host.size) throw Error(chain + ': host dependency ' + [...module.host].join(', '));
+        if (!module || (headless && presentation.test(file))) throw Error(chain + ': outside simulation');
+        const forbidden = [...module.host].filter(name => (headless || name === 'THREE') && !allowed.includes(name));
+        if (forbidden.length) throw Error(chain + ': host dependency ' + forbidden.join(', '));
         for (const specifier of module.imports) {
             const target = path.join(path.dirname(file), specifier);
             const next = chain + ' -> ' + specifier;
             if (!/^\.\.?\//.test(specifier)) throw Error(next + ': external dependency');
             if (file.startsWith(kernel) && !target.startsWith(kernel)) throw Error(next + ': outside D2D');
             if (!file.startsWith(kernel) && target.endsWith('.json')) continue;
-            check(target, next);
+            const resolved = !headless && !path.extname(target) ? target + '.js' : target;
+            check(resolved, next, scope);
         }
     }
     for (const file of graph.keys()) {
-        if (file.startsWith(kernel) || simulation.test(file)) check(file, file);
+        if (file.startsWith(kernel) || simulation.test(file)) check(file, file, 'simulation');
+        if (actors.has(file)) check(file, file, 'actor');
+        else if (character.test(file)) check(file, file, 'character');
     }
 }

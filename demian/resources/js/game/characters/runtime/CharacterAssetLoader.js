@@ -1,11 +1,11 @@
-import * as THREE from 'three';
+import CharacterImage, { browserImages } from './CharacterImage.js';
 import { CHARACTER_ASSET_TIMEOUT_MS, orderedSpriteVariants } from './CharacterRuntimePolicy.js';
 import { BUILTIN_CHARACTER_SLUGS, builtinCharacterAssetPair, characterSpriteRevisionUrl } from '../CharacterVisualContract.js';
 
 const BUILTIN_SLUGS = new Set(BUILTIN_CHARACTER_SLUGS);
 
 export default class CharacterAssetLoader {
-    constructor({ visualService = null, activeVariant = 'lite', textureLoader = new THREE.TextureLoader(),
+    constructor({ visualService = null, activeVariant = 'lite', textureLoader = browserImages,
         fetcher = globalThis.fetch?.bind(globalThis), timeoutMs = CHARACTER_ASSET_TIMEOUT_MS } = {}) {
         this.visualService = visualService;
         this.runtimeVariants = { active: activeVariant };
@@ -103,11 +103,7 @@ export default class CharacterAssetLoader {
             context.fillRect(34, 35, 4, 12);
         }
 
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.magFilter = THREE.NearestFilter;
-        texture.minFilter = THREE.NearestFilter;
-        texture.generateMipmaps = false;
+        const texture = new CharacterImage(canvas);
         const frame = Object.freeze({ x: 0, y: 0, w: 48, h: 64 });
         const animation = Object.freeze({ frames: Object.freeze(['fallback']), fps: 1, loop: true });
         const atlas = Object.freeze({
@@ -142,12 +138,7 @@ export default class CharacterAssetLoader {
     } = {}) {
         if (this.visualService && BUILTIN_SLUGS.has(record.slug)) {
             const pack = await this.visualService.loadPack(record.slug, preferredVariant, { background });
-            const texture = new THREE.Texture(pack.image);
-            texture.colorSpace = THREE.SRGBColorSpace;
-            texture.magFilter = THREE.NearestFilter;
-            texture.minFilter = THREE.NearestFilter;
-            texture.generateMipmaps = false;
-            texture.needsUpdate = true;
+            const texture = new CharacterImage(pack.image);
             return { texture, atlas: pack.atlas, spriteUrl: pack.spriteUrl,
                 atlasUrl: pack.atlasUrl, variant: pack.variant };
         }
@@ -162,7 +153,8 @@ export default class CharacterAssetLoader {
                     this.assetPromises.set(key, pending);
                 }
                 try {
-                    return await pending;
+                    const assets = await pending;
+                    return { ...assets, texture: new CharacterImage(assets.texture.image) };
                 } finally {
                     if (this.assetPromises.get(key) === pending) {
                         this.assetPromises.delete(key);
@@ -243,10 +235,6 @@ export default class CharacterAssetLoader {
                         texture.dispose();
                         return;
                     }
-                    texture.colorSpace = THREE.SRGBColorSpace;
-                    texture.magFilter = THREE.NearestFilter;
-                    texture.minFilter = THREE.NearestFilter;
-                    texture.generateMipmaps = false;
                     finish(resolve, texture);
                 },
                 undefined,
