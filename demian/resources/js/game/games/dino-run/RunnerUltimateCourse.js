@@ -1,3 +1,4 @@
+import { buildChain, chainInput, chains } from './RunnerUltimateChains.js';
 import catalog from '../../../../game/runner-rules.json' with { type: 'json' };
 import { ULTIMATE_RULES as rules, ultimateDistance, ultimatePressure } from './RunnerUltimateRules.js';
 import { advanceRunnerBody, newRunnerBody, sweptOverlap, ultimateBodyBounds } from './RunnerUltimatePhysics.js';
@@ -13,7 +14,16 @@ const moving = [...opening, 'cart', 'swing', 'lift', 'drop', 'pair'];
 const rush = [...moving, 'charge', 'pounce', 'canopy', 'convoy'];
 const peak = [...rush, 'triple', 'double-gap', 'hurdles', 'tunnel'];
 const finale = ['convoy', 'tunnel', 'triple', 'hurdles', 'canopy', 'double-gap', 'pair', 'pounce', 'charge', 'swing', 'lift', 'drop'];
-const patterns = [opening, moving, rush, peak, peak, finale, finale, finale];
+const timing = [...rush, 'passage', 'release', 'underpass', 'volley'];
+const combos = [...peak, 'underpass', 'release', 'spring', 'plunge', 'hop', 'vault'];
+const linked = [...finale, ...Object.keys(chains)];
+const storm = ['tunnel', 'hurdles', 'double-gap', 'pounce', 'charge', 'triple', 'spring', 'plunge',
+    'release', 'underpass', 'squeeze', 'weave', 'slalom', 'vault', 'hop', 'rhythm', 'skyline', 'airlock', 'switchback', 'cascade', 'volley'];
+const surge = ['double-gap', 'tunnel', 'hurdles', 'spring', 'plunge', 'squeeze', 'weave', 'slalom',
+    'switchback', 'skyline', 'airlock', 'hop', 'rhythm', 'volley', 'cascade', 'vault'];
+const climax = ['double-gap', 'weave', 'slalom', 'switchback', 'skyline', 'airlock', 'hop', 'rhythm', 'volley', 'cascade', 'vault'];
+const patterns = [opening, [...moving, 'passage', 'underpass'], timing, combos, linked, storm, surge, climax,
+    [...climax, 'skyline', 'cascade', 'volley'], [...climax, 'cascade', 'volley', 'skyline', 'volley', 'cascade']];
 const pick = (items, random) => items[Math.floor(random() * items.length)];
 const isLow = kind => ['overhead', 'swing', 'canopy', 'tunnel', 'pounce'].includes(kind);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -53,6 +63,7 @@ export function hazardBounds(hazard, tick) {
 function createEncounter(anchor, kind, random, level) {
     const x = ultimateDistance(anchor);
     const encounter = { anchor, x, kind, hazards: [], pickups: [], gap: null, platform: null };
+    if (chains[kind]) return buildChain(encounter, chains[kind], ultimateDistance);
     const duck = isLow(kind);
     const response = duck ? 'duck' : 'jump';
     const place = (offset, appearance, w, h, y = 0, attacker) => {
@@ -100,6 +111,7 @@ export function lessonEncounter(action) {
 
 export function encounterInput(encounter, tick, offset = 0) {
     const time = tick - encounter.anchor - offset;
+    if (chains[encounter.kind]) return chainInput(chains[encounter.kind], time);
     if (isLow(encounter.kind)) return time >= -12 && time <= 18 + encounter.hazards.at(-1).anchor - encounter.anchor
         ? { duck: true } : EMPTY_INPUT;
     if (encounter.kind === 'double-gap') {
@@ -110,10 +122,19 @@ export function encounterInput(encounter, tick, offset = 0) {
     return { jump: time === -14, jumpHeld: true };
 }
 
+export function hitsRunner(player, next, hazard, tick) {
+    if (hazard.appearance === 'stride') {
+        return next.x + next.w > hazard.x + 3 && player.x < hazard.x + hazard.w - 3
+            && (next.y > 3 || next.h < rules.bodyHeight - 4);
+    }
+    return sweptOverlap(player, next, hazardBounds(hazard, tick - 1), hazardBounds(hazard, tick));
+}
+
 export function canTraverse(encounter, offset = 0) {
     const body = newRunnerBody();
     const course = [encounter];
-    for (let tick = encounter.anchor - 30; tick < nextEncounterTick(encounter.anchor, () => 0, encounter.kind) - 16; tick++) {
+    const handoff = nextEncounterTick(encounter.anchor, () => 0, encounter.kind) - 18;
+    for (let tick = encounter.anchor - 18; tick < handoff; tick++) {
         const distance = ultimateDistance(tick);
         const previousDistance = ultimateDistance(tick - 1);
         const previousY = body.y;
@@ -121,9 +142,10 @@ export function canTraverse(encounter, offset = 0) {
         if (body.y < rules.fallLimit) return false;
         const player = ultimateBodyBounds(previousDistance, previousY, body.duck);
         const next = ultimateBodyBounds(distance, body.y, body.duck);
-        if (encounter.hazards.some(hazard => sweptOverlap(player, next, hazardBounds(hazard, tick - 1), hazardBounds(hazard, tick)))) return false;
+        if (encounter.hazards.some(hazard => hitsRunner(player, next, hazard, tick))) return false;
     }
-    return body.surface === 'ground';
+    const tail = ultimateDistance(handoff - 1) - rules.bodyWidth / 2;
+    return body.surface === 'ground' && encounter.hazards.every(h => hazardPose(h, handoff - 1).x + h.w <= tail);
 }
 
 export function nextRunnerEncounter(anchor, random, previousKind) {
@@ -133,6 +155,7 @@ export function nextRunnerEncounter(anchor, random, previousKind) {
     if (choices[index] === previousKind) index = (index + 1) % choices.length;
     const candidate = createEncounter(anchor, choices[index], random, level);
     for (const offset of SWEEP_OFFSETS) {
+        if (offset < -2 && chains[candidate.kind]) continue;
         if (TIMING_MARGIN.every(delta => canTraverse(candidate, offset + delta))) return { ...candidate, witnessOffset: offset };
     }
     const fallback = createEncounter(anchor, 'overhead', random, 1);
@@ -142,7 +165,7 @@ export function nextRunnerEncounter(anchor, random, previousKind) {
 
 export function nextEncounterTick(anchor, random, kind, sequence = 0) {
     const { interval, spread } = ultimatePressure(anchor);
-    const recovery = kind === 'double-gap' ? 89 : kind === 'tunnel' ? 68 : isLow(kind) ? 46 : 54;
+    const recovery = chains[kind]?.recovery ?? (kind === 'double-gap' ? 89 : kind === 'tunnel' ? 68 : isLow(kind) ? 48 : 54);
     const rest = sequence && sequence % 9 === 0 ? 14 : 0;
     return anchor + Math.max(recovery, Math.round(interval + random() * spread)) + rest;
 }

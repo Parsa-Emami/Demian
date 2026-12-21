@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "physicalDeviceVerified": false,
+  "firstMenuMs": 367,
+  "firstMenuAssetRequests": [],
+  "games": [
+    {
+      "game": "coffee-crash",
+      "firstLaunchMs": 175,
+      "status": "passed"
+    },
+    {
+      "game": "open-world",
+      "firstLaunchMs": 2170,
+      "status": "passed"
+    },
+    {
+      "game": "dino-run",
+      "firstLaunchMs": 222,
+      "status": "passed"
+    },
+    {
+      "game": "after-hours",
+      "firstLaunchMs": 2228,
+      "status": "passed"
+    },
+    {
+      "game": "cafe-rush",
+      "firstLaunchMs": 1763,
+      "status": "passed"
+    },
+    {
+      "game": "cafe-critters",
+      "firstLaunchMs": 111,
+      "status": "passed"
+    },
+    {
+      "game": "cafe-drift",
+      "firstLaunchMs": 81,
+      "status": "passed"
+    },
+    {
+      "game": "boss-arena",
+      "firstLaunchMs": 2032,
+      "status": "passed"
+    }
+  ],
+  "mobile4g": {
+    "emulated": true,
+    "physicalPhoneVerified": false,
+    "latencyMs": 80,
+    "throughputMbps": 8,
+    "launches": [
+      {
+        "game": "dino-run",
+        "elapsedMs": 1758.8,
+        "firstRequests": [
+          "/assets/characters/helia/dino-run-v16/sprites.webp",
+          "/assets/characters/helia/helia-preview-v16.png"
+        ]
+      },
+      {
+        "game": "cafe-rush",
+        "elapsedMs": 1529.1,
+        "firstRequests": [
+          "/assets/characters/setayesh/setayesh-atlas-v14-lite.json"
+        ]
+      },
+      {
+        "game": "open-world",
+        "elapsedMs": 908.9,
+        "firstRequests": [
+          "/assets/characters/helia/helia-preview-v16.png"
+        ]
+      }
+    ]
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium emulation does not measure physical iOS Safari or Android Chrome startup.",
+    "On-device GPU memory, PSS/RSS, energy, 15-minute thermal conditions and touch-to-photon remain external gates.",
+    "Offline game packs and PWA updates are checked by Mobile-07/09 suites, not inferred from this test."
+  ],
+  "ux": {
+    "gameCards": 8,
+    "phase1Guides": 8,
+    "keyboardTrap": true,
+    "focusReturn": true,
+    "nestedPauseSettings": true
+  }
+}

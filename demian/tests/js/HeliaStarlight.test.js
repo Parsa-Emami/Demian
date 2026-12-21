@@ -20,7 +20,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 const image = ({ width, height }) => ({ naturalWidth: width, naturalHeight: height });
 
 test('all packaged Starlight textures and descriptors match their pinned bytes', () => {
-    assert.equal(Object.keys(hashes).length, 53);
+    assert.equal(Object.keys(hashes).length, 55);
     const pages = new Set();
     for (const [file, pin] of Object.entries(hashes)) {
         const bytes = read(file);
@@ -38,7 +38,7 @@ test('all packaged Starlight textures and descriptors match their pinned bytes',
         assert.ok(size.width <= 4096 && size.height <= 4096);
         pages.add(pin);
     }
-    assert.equal(pages.size, 31);
+    assert.equal(pages.size, 32);
 });
 
 test('full-body drawing follows the face, pivots and anatomical left wrist on both headings', () => {

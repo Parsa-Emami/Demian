@@ -24,7 +24,7 @@ test('runner sends a real slide state to the shared avatar, then releases it wit
     const game = new DinoRunGame(); let lastActor;
     game.context = { app: { sessionState: 'playing' }, root: { dataset: { sidebarState: 'collapsed' } } };
     game.actor = {}; game.avatar = { sync: (actor) => { lastActor = { ...actor }; } };
-    assert.equal(game.model.profile.version, 'demian-runner-ultimate-v2');
+    assert.equal(game.model.profile.version, 'demian-runner-ultimate-v3');
     game.model.status = 'running';
     game.fixedUpdate(1 / 60, { duck: true }); assert.equal(lastActor.motionState, 'slide');
     game.fixedUpdate(1 / 60, {}); assert.equal(lastActor.motionState, 'run');

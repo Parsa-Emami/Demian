@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.17.0",
+  "version": "3.18.0",
   "major": 3,
-  "minor": 17,
+  "minor": 18,
   "patch": 0,
-  "sourceCommit": "3a5f48e2deb485603ce2fe6e970da1fbc5715730",
+  "sourceCommit": "c0b5b0aea2cd01436b812e001b7b15572504e405",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1684,20 +1684,37 @@
     },
     {
       "version": "3.17.0",
-      "sourceCommit": "3a5f48e2deb485603ce2fe6e970da1fbc5715730",
+      "sourceCommit": "3aa3a1e2a16fb5a1293c887af1e9b6a06b121543",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T22:43:43+03:30",
+      "integratedAt": "2026-12-21T23:00:57+03:30",
+      "includedPRs": [
+        314
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): refine full-body rendering and make Dino Run Ultimate-only (#314)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.18.0",
+      "sourceCommit": "c0b5b0aea2cd01436b812e001b7b15572504e405",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T23:50:31+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(helia): refine full-body rendering and make Dino Run Ultimate-only"
+        "feat(helia): integrate the eight-direction turnaround and keep feet planted during greetings",
+        "feat(helia): restore sheet proportions and chain Ultimate hazards"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "07ec8642176782fa",
+  "releaseId": "c33fc3d5d162750f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1712,5 +1729,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T22:43:43+03:30"
+  "buildTimestamp": "2026-12-21T23:50:31+03:30"
 }

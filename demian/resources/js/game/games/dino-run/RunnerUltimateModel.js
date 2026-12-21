@@ -1,7 +1,7 @@
 import { seededRandom } from './DinoRunModel.js';
 import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimateDistance, ultimateSpeed, ultimatePressure } from './RunnerUltimateRules.js';
 import { advanceRunnerBody, newRunnerBody, sweptOverlap, ultimateBodyBounds } from './RunnerUltimatePhysics.js';
-import { hazardBounds, hazardPose, lessonEncounter, nextEncounterTick, nextRunnerEncounter, platformHeight, runnerSurfaces } from './RunnerUltimateCourse.js';
+import { hazardBounds, hazardPose, hitsRunner, lessonEncounter, nextEncounterTick, nextRunnerEncounter, platformHeight, runnerSurfaces } from './RunnerUltimateCourse.js';
 import RunnerUltimateScore from './RunnerUltimateScore.js';
 
 const mix = (a, b, alpha) => a + (b - a) * alpha;
@@ -81,15 +81,14 @@ export default class RunnerUltimateModel {
         for (const encounter of this.course) {
             for (const hazard of encounter.hazards) {
                 if (hazard.scored) continue;
-                const previous = hazardBounds(hazard, this.tick - 1);
                 const hitbox = hazardBounds(hazard, this.tick);
-                if (sweptOverlap(player, next, previous, hitbox)) {
+                if (hitsRunner(player, next, hazard, this.tick)) {
                     this.hitObstacle = { appearance: hazard.appearance, response: hazard.response };
                     this.hitBy = hazard.attacker ?? null;
                     this.end(this.hitBy ? 'attack' : 'collision');
                     return;
                 }
-                if (next.x < hitbox.x + hitbox.w && next.x + next.w > hitbox.x) {
+                if (hazard.appearance !== 'stride' && next.x < hitbox.x + hitbox.w && next.x + next.w > hitbox.x) {
                     const clearance = Math.max(next.y - hitbox.y - hitbox.h, hitbox.y - next.y - next.h, 0);
                     hazard.clearance = Math.min(hazard.clearance ?? Infinity, clearance);
                 }

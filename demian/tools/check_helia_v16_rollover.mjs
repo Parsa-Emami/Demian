@@ -15,7 +15,8 @@ const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
 const runnerMotion = process.argv.includes('--runner-motion');
-const detailOnly = process.argv.includes('--contours-only');
+const turnaround = process.argv.includes('--turnaround');
+const detailOnly = turnaround || process.argv.includes('--contours-only');
 if (detailOnly) assert(character === 'helia' && worldMotion && !runnerMotion);
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
 async function revisionAt(site, baseline) {
@@ -84,7 +85,7 @@ try {
         if (detailOnly) await page.waitForFunction(upgrade => {
             const atlas = window.demianGameApplication.activeGame?.characterManager?.activeEntity?.atlas;
             return atlas && atlas.meta.image !== 'entry.webp' && (!upgrade || atlas.contours?.data?.version === 1);
-        }, site === candidate);
+        }, turnaround || site === candidate);
         const snapshot = await page.evaluate(async () => {
             const { activeEntity: entity } = window.demianGameApplication.activeGame.characterManager;
             const { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug } = entity.atlas.meta;
@@ -92,6 +93,7 @@ try {
             const face = presentationRevision && entity.atlas.frames[entity.atlas.animations.idle.frames[0]].face?.image;
             return { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug,
                 contourCount: entity.atlas.contours?.data.joints.length ?? 0,
+                turnaroundRevision: await window.heliaTextures?.get(entity.atlas.contours?.turnaround?.src),
                 startup: entity.atlas.meta.image === 'entry.webp',
                 faceRevision: face?.complete ? await window.heliaTextures.get(face.src) : undefined,
                 spriteRevision: presentationRevision ? await window.heliaTextures.get(src)
@@ -178,7 +180,12 @@ try {
         assert.equal(before.release, restored.release);
         assert.equal(before.imageSha256, upgrade.imageSha256);
         assert.deepEqual(before.world, restored.world);
-        assert.equal(before.world.contourCount, 0);
+        assert.equal(before.world.contourCount, turnaround ? 4226 : 0);
+        if (turnaround) {
+            assert.equal(before.world.turnaroundRevision, undefined);
+            const file = resolve(candidate, 'assets/starlight/helia', upgrade.world.presentationRevision, 'world/turnaround.webp');
+            assert.equal(upgrade.world.turnaroundRevision, createHash('sha256').update(await readFile(file)).digest('hex'));
+        }
         assert.equal(upgrade.world.contourCount, 4226);
         assert.equal(before.world.faceRevision, upgrade.world.faceRevision);
         assert.equal(before.world.motionImageRevision, upgrade.world.motionImageRevision);

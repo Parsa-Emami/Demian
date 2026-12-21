@@ -105,33 +105,45 @@ export function bindFaceArt(atlas, index, image) {
 }
 
 export const HELIA_CONTOURS = HELIA_ART_ROOT + 'world/contours.json';
+export const HELIA_TURNAROUND = HELIA_ART_ROOT + 'world/turnaround.webp';
 let detail;
 
-export function bindContours(atlas, data, heads, anchors) {
+export function bindContours(atlas, data, heads, anchors, turnaround) {
+    if (turnaround && (turnaround.naturalWidth !== 960 || turnaround.naturalHeight !== 400)) {
+        throw Error('Invalid Helia turnaround');
+    }
     if (data.version !== 1 || !Array.isArray(data.joints) || data.joints.length > 6000
         || !data.joints.every(row => row.length === 41 && ['s', 'se', 'e', 'ne', 'n'].includes(row[0])
             && row.slice(1).every(Number.isSafeInteger))
         || !Object.keys(atlas.frames).every(name => data.joints[data.world[name]])) {
         throw Error('Invalid Helia joint set');
     }
-    atlas.contours = { data, heads, anchors };
+    atlas.contours = { data, heads, anchors, turnaround };
 }
 
 function requestContours(atlas, heads, anchors) {
-    detail ??= starlightAsset(HELIA_CONTOURS).catch(() => {
+    detail ??= Promise.all([
+        starlightAsset(HELIA_CONTOURS),
+        starlightAsset(HELIA_TURNAROUND).catch(() => null),
+    ]).catch(() => {
         detail = null;
         return null;
     });
-    detail.then(data => {
-        if (data) bindContours(atlas, data, heads, anchors);
+    detail.then(result => {
+        if (result) bindContours(atlas, result[0], heads, anchors, result[1]);
+        if (!result?.[1]) detail = null;
     }).catch(() => { detail = null; });
 }
 
-export async function loadWorldArt(atlas, signal, entry = false) {
+export function fetchEntryArt(signal) {
+    return Promise.all(starlightFiles('world', 'entry').map(path => starlightAsset(path, signal))).catch(() => null);
+}
+
+export async function loadWorldArt(atlas, signal, entry = false, preload = null) {
     const files = starlightFiles('world', entry ? 'entry' : atlas.meta.variant);
-    const [index, image, faces, heads] = await Promise.all(files.map(path => starlightAsset(path, signal)));
+    const [index, image, faces, heads] = (entry && await preload) || await Promise.all(files.map(path => starlightAsset(path, signal)));
     const world = bindFaceArt(bindWorldArt(atlas, index, image), faces, heads);
     if (entry) world.meta.image = 'entry.webp';
-    else if (!globalThis.navigator?.connection?.saveData) requestContours(world, heads, faces.anchors);
+    if (!globalThis.navigator?.connection?.saveData) requestContours(world, heads, faces.anchors);
     return { atlas: world, image, spriteUrl: files[1], indexUrl: files[0] };
 }
