@@ -1,13 +1,24 @@
 import { SALON_PIECES, SALON_WALLS } from './SalonLayout.js';
 import { stamp } from './SalonAtlas.js';
-import { glow, steam, enqueue, veil } from './SalonCanvas.js';
+import { glow, steam, enqueue } from './SalonCanvas.js';
 
 const elevations = {
     dining: 1.08, reading: 1.55, armchair: 1.48, coffee: .73, sofa: 1.23,
-    counter: 1.18, espresso: .69, shelving: 1.83, basin: 3.36, planter: 3.35,
+    counter: 1.18, espresso: .69, shelving: 1.83, bookcase: 0, basin: 3.36, planter: 3.35,
 };
+const furnishings = SALON_PIECES.flatMap(piece => {
+    if (piece.kind !== 'shelving' || piece.id === 'shelving-lounge') return piece;
+    const rise = elevations.shelving;
+    const count = Math.max(1, Math.round((piece.height + rise) / (piece.width * .89)));
+    const height = (piece.height + rise) / count;
+    return Array.from({ length: count }, (_, i) => {
+        const depth = piece.depth - (count - 1 - i) * height;
+        return { ...piece, id: piece.id + '-' + i, kind: 'bookcase', z: depth - height, depth, height };
+    });
+});
+
 const ornament = (name, x, depth, width, height) => ({
-    name, x: x - width / 2, z: depth - .3, depth, width, height: .3, rise: height - .3,
+    overhead: name === 'garland', id: `${name}-${x - width / 2}-${depth}`, name, x: x - width / 2, z: depth - .3, depth, width, height: .3, rise: height - .3,
 });
 const ornaments = [
     ornament('arch', -.05, -167.25, 30.4, 8.95),
@@ -51,10 +62,8 @@ function furnishing(ctx, images, p, width, height, scale, time, animate) {
         const w = width * (diagonal ? .69 : .92);
         const h = height * (diagonal ? .76 : .95);
         draw('armchair', -w / 2, -h / 2, w, h);
-    } else if (kind === 'shelving' && id !== 'shelving-lounge') {
-        const count = Math.max(1, Math.round(height / (width * .89)));
-        const pitch = height / count;
-        for (let i = 0; i < count; i++) draw('bookcase', 0, i * pitch, width, pitch + .5);
+    } else if (kind === 'bookcase') {
+        draw('bookcase', 0, 0, width, height + .5);
     } else if (kind === 'dining') {
         draw('dining');
         if (animate) steam(ctx, width * .47, height * .29, scale * .85, time + p.x * .02 + 1);
@@ -76,13 +85,12 @@ function furnishing(ctx, images, p, width, height, scale, time, animate) {
     }
 }
 
-export function queueSalon(queue, camera, images, { focus, time, quality, reducedMotion }) {
+export function queueSalon(queue, camera, images, { time, quality, reducedMotion }) {
     const detailed = camera.pixelsPerUnit >= 8;
     const animate = detailed && !reducedMotion && quality !== 'performance';
-    for (const piece of SALON_PIECES) {
+    for (const piece of furnishings) {
         const rise = piece.kind === 'dining' ? Math.max(elevations.dining, piece.width - piece.height) : elevations[piece.kind];
         enqueue(queue, camera, piece, rise, 1.25, (ctx, w, h, scale) => {
-            ctx.globalAlpha = veil(focus, piece, rise);
             furnishing(ctx, images, piece, w, h, scale, time, animate);
         });
     }
@@ -90,7 +98,6 @@ export function queueSalon(queue, camera, images, { focus, time, quality, reduce
         const { name, rise } = item;
         if (!detailed && (name === 'lamp' || name === 'garland')) continue;
         enqueue(queue, camera, item, rise, 2, (ctx, w, h, scale) => {
-            ctx.globalAlpha = veil(focus, item, rise);
             if (item.x > 0 && (name === 'garland' || name === 'lamp')) {
                 ctx.translate(w, 0);
                 ctx.scale(-1, 1);
