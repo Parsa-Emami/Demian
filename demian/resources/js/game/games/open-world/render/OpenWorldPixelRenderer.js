@@ -29,7 +29,7 @@ export default class OpenWorldPixelRenderer {
         // repainted on cache misses; actor animation is never baked into it.
         const tier = context.services?.performanceProfile?.tier ?? 'balanced';
         this.environmentPalette = 'reference';
-        this.garden = new CafeGarden();
+        this.garden = new CafeGarden(globalThis.Image, undefined, { paced: true });
         this.sceneCache = new StaticSceneCache((ctx, camera) => this.garden.drawRoom(ctx, camera, this.cafe, this.environmentPalette),
             { maxPixels: tier === 'high' ? 2200000 : tier === 'performance' ? 950000 : 1600000 });
         this.queue = new PixelRenderQueue();
@@ -148,8 +148,12 @@ export default class OpenWorldPixelRenderer {
 
         const ctx = this.context.renderer.beginFrame(P.voidBlue);
         const salon = this.garden.salonReady;
-        if (!salon) this.cafe.prepare(this.camera, 96);
-        else if (!this.cafe.stream.disposed) this.cafe.stream.dispose();
+        if (!salon) {
+            const { app, services } = this.context;
+            const ready = !app?.firstPlayableFrame?.pending && !services?.characterVisuals?.hasForegroundLoad;
+            this.garden.advanceLoading(ready);
+            if (ready && !this.garden.pending.size) this.cafe.prepare(this.camera, 96);
+        } else if (!this.cafe.stream.disposed) this.cafe.stream.dispose();
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
         const quality = this.cafe.stream.profile.quality;
         this.garden.drawExterior(ctx, this.camera, reducedMotion);

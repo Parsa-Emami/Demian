@@ -226,6 +226,13 @@ export default class CharacterVisualService {
         }
     }
 
+    get hasForegroundLoad() {
+        for (const meta of this.pendingLoadMeta.values()) {
+            if (!meta.background && !meta.controller.signal.aborted) return true;
+        }
+        return false;
+    }
+
     cancelBackgroundLoads() {
         let cancelled = 0;
         for (const meta of this.pendingLoadMeta.values()) {

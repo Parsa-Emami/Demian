@@ -149,11 +149,13 @@ export function drawPetals(ctx, camera, time, quality, reducedMotion) {
 }
 
 export default class CafeGarden {
-    constructor(ImageClass = globalThis.Image, network = optionalAssetPolicy()) {
+    constructor(ImageClass = globalThis.Image, network = optionalAssetPolicy(), { paced = false } = {}) {
         this.revision = 0;
         this.salonReady = false;
         this.images = new Map();
         this.pending = new Set();
+        this.waiting = new Map();
+        this.readySince = null;
         if (typeof ImageClass !== 'function' || (network.deferBackground && network.reason !== 'offline')) return;
         const art = network.reason === 'limited-3g' ? GARDEN_ART : { ...FOYER_ART, ...GARDEN_ART };
         const load = (name, path, complete) => {
@@ -168,7 +170,8 @@ export default class CafeGarden {
             };
             image.onload = () => finish(true);
             image.onerror = () => finish(false);
-            image.src = path;
+            if (paced) this.waiting.set(image, path);
+            else image.src = path;
         };
         const next = new Map();
         const promote = (name, image) => {
@@ -188,6 +191,21 @@ export default class CafeGarden {
                     for (const [id, url] of Object.entries(SALON_ART)) load(id, url, promote);
                 }
             });
+        }
+    }
+
+    advanceLoading(playerReady, now = performance.now()) {
+        if (!this.waiting.size) return;
+        if (!playerReady) {
+            this.readySince = null;
+            return;
+        }
+        this.readySince ??= now;
+        if (now - this.readySince < 250) return;
+        for (const [image, path] of this.waiting) {
+            if (this.pending.size - this.waiting.size >= 2) break;
+            this.waiting.delete(image);
+            image.src = path;
         }
     }
 
@@ -249,6 +267,7 @@ export default class CafeGarden {
             image.removeAttribute('src');
         }
         this.salonReady = false;
+        this.waiting.clear();
         this.pending.clear();
         this.images.clear();
     }

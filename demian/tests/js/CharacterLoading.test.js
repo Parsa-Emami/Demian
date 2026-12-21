@@ -49,3 +49,17 @@ test('Dino Run selects its side-view pack and keeps the normal lite pack availab
         ['arsal', 'lite'], ['helia', 'runner'], ['helia', 'lite'],
     ]);
 });
+
+test('environment requests yield when the player promotes a pending background sprite', async t => {
+    const service = new CharacterVisualService({ storage: null });
+    t.after(() => service.dispose());
+    service.loadPair = async (slug, variant) => ({ slug, variant });
+    const npc = service.loadPack('negar', 'runtime', { background: true });
+    assert.equal(service.hasForegroundLoad, false);
+    const player = service.loadPack('negar', 'runtime');
+    assert.equal(service.hasForegroundLoad, true);
+    assert.equal(service.cancelBackgroundLoads(), 0);
+    const [one, two] = await Promise.all([npc, player]);
+    assert.equal(one, two);
+    assert.equal(service.hasForegroundLoad, false);
+});

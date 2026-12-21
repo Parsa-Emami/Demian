@@ -156,3 +156,36 @@ test('the terrace switches at the projected threshold with opaque images and no 
         assert.equal(stack.length, 0);
     }
 });
+
+test('paced art waits for a presented player, pauses between requests and drops its queue on disposal', () => {
+    const started = [];
+    const garden = new CafeGarden(class {
+        set src(path) { started.push(this); }
+        removeAttribute() {}
+    }, optionalAssetPolicy(), { paced: true });
+    garden.advanceLoading(false, 0);
+    garden.advanceLoading(true, 10);
+    garden.advanceLoading(true, 259);
+    assert.equal(started.length, 0);
+    garden.advanceLoading(true, 260);
+    assert.equal(started.length, 2);
+    started[0].onload();
+    garden.advanceLoading(false, 261);
+    garden.advanceLoading(false, 640);
+    assert.equal(started.length, 2);
+    garden.advanceLoading(true, 800);
+    garden.advanceLoading(true, 1100);
+    assert.equal(started.length, 3);
+    started[1].onload();
+    started[2].onload();
+    assert.equal(garden.waiting.size, 8);
+    garden.advanceLoading(true, 1200);
+    assert.equal(started.length, 5);
+    const late = started.at(-1).onload;
+    garden.dispose();
+    late();
+    garden.advanceLoading(true);
+    assert.equal(garden.waiting.size, 0);
+    assert.equal(garden.pending.size, 0);
+    assert.equal(started.length, 5);
+});
