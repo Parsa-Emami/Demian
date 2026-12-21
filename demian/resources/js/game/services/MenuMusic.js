@@ -31,7 +31,8 @@ export default class MenuMusic {
         this.hidden = hidden;
         if (!enabled || !inMenu || hidden || !this.activated) {
             this.attempt++;
-            this.track?.pause();
+            if (!inMenu && this.track?.networkState === 2 && this.track.currentTime === 0) this.release();
+            else this.track?.pause();
             this.render();
             return;
         }
