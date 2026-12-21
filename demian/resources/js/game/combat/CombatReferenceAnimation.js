@@ -1,3 +1,4 @@
+import { HELIA_PRESENTATION, starlightAsset, starlightFiles, useStarlight } from '../characters/HeliaStarlight.js';
 import { characterManifestEntry, HELIA_RIG_PREVIEW } from '../characters/manifests/CharacterManifestRegistry.js';
 import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
@@ -85,14 +86,55 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
     return { character, profile, pivot, bodyHeight, clips, images, sourceHash: manifest.sourceHash };
 }
 
+export function bindCombatIntervals(pack, atlas) {
+    if (atlas.revision !== HELIA_PRESENTATION) throw Error('Invalid Helia combat edition');
+    for (const direction of COMBAT_REFERENCE_DIRECTIONS) {
+        const { width, height } = atlas.pages[direction];
+        for (const [id, clip] of Object.entries(pack.clips[direction])) {
+            const poses = atlas.midpoints?.[direction]?.[id];
+            if (!Array.isArray(poses) || poses.length !== clip.frames.length
+                || !poses.every((rect, i) => clip.durations[i] > 1 && (clip.loop || i + 1 < poses.length)
+                    ? frameBox(rect, width, height, atlas.canvas) : rect === null)) {
+                throw Error('Invalid Helia combat interval ' + id);
+            }
+            clip.midpoints = poses;
+        }
+    }
+    pack.presentationRevision = atlas.revision;
+    return pack;
+}
+
+async function loadFighterArt(group, profile, signal) {
+    const [manifest, atlas, right, left] = await Promise.all(starlightFiles(group, profile)
+        .map(path => starlightAsset(path, signal)));
+    if (manifest.revision !== HELIA_PRESENTATION) throw Error('Incompatible Helia manifest');
+    return [manifest, atlas, { right, left }];
+}
+
+async function loadStarlightFighter(profiles, signal) {
+    for (const profile of profiles) {
+        try {
+            const [core, air] = await Promise.all(['combat', 'jump'].map(group => loadFighterArt(group, profile, signal)));
+            const fighter = bindCombatIntervals(prepareCombatReference('helia', profile, ...core), core[1]);
+            fighter.directionalJump = bindCombatIntervals(prepareDirectionalJump(fighter, ...air), air[1]);
+            return fighter;
+        } catch {
+            if (signal?.aborted) return null;
+        }
+    }
+    return null;
+}
+
 export async function loadCombatReference(character, desiredProfile, signal) {
-    if (character === 'helia' && characterManifestEntry(character).artRevision !== HELIA_RIG_PREVIEW) return null;
+    const revision = character === 'helia' && characterManifestEntry(character).artRevision;
     if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return null;
     const connection = globalThis.navigator?.connection;
     const useLite = globalThis.navigator?.onLine === false || connection?.saveData
         || ['2g', 'slow-2g'].includes(connection?.effectiveType);
     const profiles = !useLite && desiredProfile !== 'lite' && COMBAT_REFERENCE_PROFILES.includes(desiredProfile)
         ? [desiredProfile, 'lite'] : ['lite'];
+    if (useStarlight(revision)) return loadStarlightFighter(profiles, signal);
+    if (character === 'helia' && revision !== HELIA_RIG_PREVIEW) return null;
     try {
         const manifest = await loadJson(combatReferenceFiles(character, 'lite').manifest, signal);
         for (const profile of profiles) {
@@ -162,13 +204,27 @@ function playerMotion(model, reaction, command) {
     return { id: 'combat-idle' };
 }
 
-export function combatReferenceFrame(clip, elapsed) {
+function combatInterval(clip, elapsed) {
     let remaining = clip.loop ? elapsed % clip.ticks : Math.min(elapsed, clip.ticks - 1);
     for (let frame = 0; frame < clip.durations.length; frame++) {
-        remaining -= clip.durations[frame];
-        if (remaining < 0) return frame;
+        const duration = clip.durations[frame];
+        if (remaining < duration) return { frame, middle: remaining * 2 >= duration };
+        remaining -= duration;
     }
-    return clip.durations.length - 1;
+    return { frame: clip.durations.length - 1, middle: false };
+}
+
+export function combatReferenceFrame(clip, elapsed) {
+    return combatInterval(clip, elapsed).frame;
+}
+
+export function combatExposure(clip, timing, elapsed, lockedFrame = null) {
+    if (lockedFrame != null) return { frame: lockedFrame, rect: clip.frames[lockedFrame] };
+    const interval = combatInterval(timing, elapsed);
+    const frame = interval.frame + (timing.offset ?? 0);
+    const next = timing.loop || interval.frame + 1 < timing.durations.length;
+    const rect = next && interval.middle ? clip.midpoints?.[frame] : null;
+    return { frame, rect: rect ?? clip.frames[frame] };
 }
 
 export default class CombatReferenceAnimation {
@@ -221,19 +277,19 @@ export default class CombatReferenceAnimation {
         if (id === 'jump' && this.air && this.pack.directionalJump) {
             const { variant, phase, age } = this.air;
             const clip = this.pack.directionalJump.clips[this.direction][variant];
-            const frame = combatReferenceFrame(clip, age);
+            const { frame, rect } = combatExposure(clip, clip, age);
             return { id, variant, phase, frame, direction: this.direction,
-                image: this.pack.directionalJump.images[this.direction], rect: clip.frames[frame],
+                image: this.pack.directionalJump.images[this.direction], rect,
                 pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight };
         }
         const clip = this.pack.clips[this.direction][id];
         const timing = this.timing ?? clip;
-        const frame = this.frame ?? ((timing.offset ?? 0)
-            + combatReferenceFrame(timing, id === 'jump' && this.air ? this.air.age : this.bridge ? this.bridgeElapsed : this.elapsed));
+        const elapsed = id === 'jump' && this.air ? this.air.age : this.bridge ? this.bridgeElapsed : this.elapsed;
+        const { frame, rect } = combatExposure(clip, timing, elapsed, this.frame);
         return {
             id, frame, direction: this.direction, image: this.pack.images[this.direction],
             ...(id === 'jump' && this.air ? { variant: this.air.variant, phase: this.air.phase } : {}),
-            rect: clip.frames[frame], pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight,
+            rect, pivot: this.pack.pivot, bodyHeight: this.pack.bodyHeight,
         };
     }
 }

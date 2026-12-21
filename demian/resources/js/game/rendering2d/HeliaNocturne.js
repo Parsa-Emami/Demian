@@ -21,10 +21,16 @@ export function usesHeliaMaterial(entity) {
 }
 
 export function nearestHeliaPose(entity, sample) {
-    if (!usesHeliaMaterial(entity) || !(sample?.progress >= .5) || !sample.nextFrameName) return sample;
+    if (!usesHeliaMaterial(entity) || !(sample?.progress >= .25) || !sample.nextFrameName) return sample;
     const gait = entity.animator?.animationName;
     if (gait !== 'walk' && gait !== 'run' && gait !== 'sprint') return sample;
-    if (!entity.atlas.frames[sample.nextFrameName]) return sample;
+    const { frames } = entity.atlas;
+    if (!frames[sample.nextFrameName]) return sample;
+    const middle = sample.frameName + '~';
+    if (frames[sample.frameName]?.intermediateTo === sample.nextFrameName && frames[middle] && sample.progress < .75) {
+        return { ...sample, frameName: middle };
+    }
+    if (sample.progress < .5) return sample;
     return { ...sample, frameName: sample.nextFrameName };
 }
 
