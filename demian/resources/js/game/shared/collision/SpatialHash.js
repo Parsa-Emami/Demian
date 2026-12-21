@@ -1,4 +1,4 @@
-import { finiteNumber } from './CollisionMath.js';
+import { finiteNumber } from '../../runtime/d2d/GroundVector.js';
 
 export default class SpatialHash {
     constructor({ cellSize = 4 } = {}) {

@@ -1,4 +1,4 @@
-import { GroundVector, clamp } from '../runtime/d2d/GroundVector.js';
+import { GroundVector, clamp, groundDistance } from '../runtime/d2d/GroundVector.js';
 import { WORLD_CONFIG } from '../world/WorldConfig.js';
 
 const EMPTY_ACTIONS = Object.freeze({
@@ -37,6 +37,9 @@ export default class NpcBrain {
         this.random = random;
         this.worldBounds = Object.freeze('minX' in worldBounds ? { ...worldBounds } : { minX: -worldBounds.x, maxX: worldBounds.x, minZ: -worldBounds.z, maxZ: worldBounds.z });
         this.target = new GroundVector();
+        this.steering = new GroundVector();
+        this.separation = new GroundVector();
+        this.offset = new GroundVector();
         this.path = [];
         this.pathIndex = 0;
         this.decisionTimer = 0;
@@ -61,7 +64,7 @@ export default class NpcBrain {
                 break;
             }
 
-            path = this.navigationGrid.findPath(this.entity.group.position, point);
+            path = this.navigationGrid.findPath(this.entity.position, point);
             if (path.length > 1) {
                 selected = point;
                 break;
@@ -69,7 +72,7 @@ export default class NpcBrain {
         }
 
         selected ??= { x: 0, z: 0 };
-        this.target.set(selected.x, selected.z);
+        this.target.copy(selected);
         this.path = path;
         this.pathIndex = path.length > 1 ? 1 : 0;
         this.decisionTimer = 2.8 + this.random() * 4.5;
@@ -92,24 +95,24 @@ export default class NpcBrain {
             waypoint = this.path[this.pathIndex] ?? this.path.at(-1);
             if (this.pathIndex >= this.path.length - 1) break;
         }
-        return waypoint ? new GroundVector(waypoint.x, waypoint.z) : this.target;
+        return waypoint ?? this.target;
     }
 
     rebuildPath() {
         if (!this.navigationGrid) return;
-        this.path = this.navigationGrid.findPath(this.entity.group.position, this.target);
+        this.path = this.navigationGrid.findPath(this.entity.position, this.target);
         this.pathIndex = this.path.length > 1 ? 1 : 0;
         this.repathTimer = 1 + this.random() * 0.8;
     }
 
     avoidCrowd(direction, neighbours) {
-        const position = this.entity.group.position;
-        const separation = new GroundVector();
+        const position = this.entity.position;
+        const separation = this.separation.set(0, 0);
 
         neighbours.forEach((other) => {
             if (!other || other === this.entity) return;
-            const offset = position.clone().sub(other.group.position);
-            const distanceSq = offset.x * offset.x + offset.z * offset.z;
+            const offset = this.offset.copy(position).sub(other.position);
+            const distanceSq = offset.lengthSq();
             if (distanceSq > 0.001 && distanceSq < 9) {
                 separation.add(offset.multiplyScalar(1 / distanceSq));
             }
@@ -119,7 +122,7 @@ export default class NpcBrain {
     }
 
     keepInsideWorld(direction) {
-        const position = this.entity.group.position;
+        const position = this.entity.position;
         if (position.x > this.worldBounds.maxX - 4) direction.x -= 1.8;
         if (position.x < this.worldBounds.minX + 4) direction.x += 1.8;
         if (position.z > this.worldBounds.maxZ - 4) direction.z -= 1.8;
@@ -134,8 +137,8 @@ export default class NpcBrain {
         this.actionCooldown = Math.max(0, this.actionCooldown - deltaTime);
         this.jumpCooldown = Math.max(0, this.jumpCooldown - deltaTime);
 
-        const position = this.entity.group.position;
-        const targetDistance = Math.hypot(this.target.x - position.x, this.target.z - position.z);
+        const position = this.entity.position;
+        const targetDistance = groundDistance(this.target, position);
 
         if (targetDistance < 1.5 || this.decisionTimer <= 0) {
             if (this.random() < 0.28) this.pauseTimer = 0.7 + this.random() * 1.8;
@@ -145,7 +148,7 @@ export default class NpcBrain {
         }
 
         const waypoint = this.currentWaypoint(position);
-        const toTarget = waypoint.clone().sub(position);
+        const toTarget = this.steering.copy(waypoint).sub(position);
         const waypointDistance = toTarget.length();
         const actionInput = { ...EMPTY_ACTIONS };
 
@@ -154,8 +157,8 @@ export default class NpcBrain {
             this.pendingAction = null;
         }
 
-        const playerDistance = playerEntity ? position.distanceTo(playerEntity.group.position) : Infinity;
         if (this.actionCooldown <= 0) {
+            const playerDistance = playerEntity ? this.offset.copy(position).distanceTo(playerEntity.position) : Infinity;
             if (playerDistance < 5.5 && this.random() < 0.48) {
                 this.pendingAction = SOCIAL_ACTIONS[Math.floor(this.random() * SOCIAL_ACTIONS.length)];
                 if (this.random() < 0.32) actionInput.speak = true;

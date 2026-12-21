@@ -7,8 +7,8 @@ export async function checkAcceleration(page) {
         const samples = [];
         function replay(gait, stick, limit, index, hz) {
             const actor = new live.constructor({
-                scene: new live.group.constructor(), character: live.character,
-                texture: live.texture.clone(), atlas: live.atlas,
+                character: live.character,
+                atlas: live.atlas,
             });
             const angle = index * Math.PI / 4;
             const input = { x: stick * Math.cos(angle), z: stick * Math.sin(angle), run: gait !== 'walk' };
@@ -19,12 +19,12 @@ export async function checkAcceleration(page) {
                     while (budget >= hz) {
                         budget -= hz;
                         ticks++;
-                        const before = actor.group.position.clone();
+                        const before = actor.position.clone();
                         actor.update(1 / 60, input);
                         const next = actor.speed();
                         if (next + 1e-9 < speed || next > limit + 1e-9) monotone = false;
                         speed = next;
-                        travel += actor.group.position.distanceTo(before);
+                        travel += actor.position.distanceTo(before);
                     }
                 }
                 return {
@@ -61,8 +61,8 @@ export async function checkWeightedJumps(page) {
         const live = window.demianGameApplication.characterManager.activeEntity;
         function jump(index, gait, stick, reverse = false) {
             const actor = new live.constructor({
-                scene: new live.group.constructor(), character: live.character,
-                texture: live.texture.clone(), atlas: live.atlas,
+                character: live.character,
+                atlas: live.atlas,
             });
             const angle = index * Math.PI / 4;
             const x = Math.cos(angle), z = Math.sin(angle);
@@ -71,16 +71,16 @@ export async function checkWeightedJumps(page) {
             let peak = 0, ticks = 0, earlySpeed = Infinity;
             try {
                 if (stick) for (let i = 0; i < 60; i++) actor.update(1 / 60, input);
-                const start = actor.group.position.clone();
+                const start = actor.position.clone();
                 do {
                     const air = reverse && ticks < 5 ? { x: -x, z: -z, run: true } : { x: 0, z: 0 };
                     actor.update(1 / 60, { ...(ticks ? air : input), jump: ticks === 0, jumpHeld: true });
                     if (ticks < 5) earlySpeed = Math.min(earlySpeed, actor.velocity.x * x + actor.velocity.z * z);
-                    peak = Math.max(peak, actor.bodyRoot.position.y);
+                    peak = Math.max(peak, actor.jumpHeight);
                     if (phases.at(-1) !== actor.state) phases.push(actor.state);
                     ticks++;
                 } while (!actor.grounded && ticks < 100);
-                const delta = actor.group.position.clone().sub(start);
+                const delta = actor.position.clone().sub(start);
                 return { heading: directions[index], gait, reverse, ticks, peak, phases, earlySpeed,
                     travel: delta.x * x + delta.z * z, drift: delta.x * z - delta.z * x, landed: actor.grounded };
             } finally {

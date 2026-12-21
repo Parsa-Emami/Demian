@@ -1,5 +1,6 @@
 import PriorityQueue from './PriorityQueue.js';
-import { circleIntersectsAabb, finiteNumber, point2 } from '../collision/CollisionMath.js';
+import { circleIntersectsAabb } from '../collision/CollisionMath.js';
+import { GroundVector, clamp, finiteNumber, groundDistance, point2 } from '../../runtime/d2d/GroundVector.js';
 
 export const NAVIGATION_CELL_TYPES = Object.freeze({
     WALKABLE: 'walkable',
@@ -19,8 +20,12 @@ const DEFAULT_COSTS = Object.freeze({
     interactable: 1,
 });
 
-function key(x, z) {
-    return `${x}:${z}`;
+const CARDINAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const EIGHT_WAY = [...CARDINAL, [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+function cellAxis(value, origin, size, count, bounded = true) {
+    const index = Math.floor((value - origin) / size);
+    return bounded ? clamp(index, 0, count - 1) : index;
 }
 
 function heuristic(a, b) {
@@ -69,15 +74,12 @@ export default class NavigationGrid {
         return z * this.width + x;
     }
 
-    worldToCell(position, { clamp = true } = {}) {
+    worldToCell(position, { clamp: bounded = true } = {}) {
         const point = point2(position);
-        let x = Math.floor((point.x - this.minX) / this.cellSize);
-        let z = Math.floor((point.z - this.minZ) / this.cellSize);
-        if (clamp) {
-            x = Math.max(0, Math.min(this.width - 1, x));
-            z = Math.max(0, Math.min(this.height - 1, z));
-        }
-        return { x, z };
+        return {
+            x: cellAxis(point.x, this.minX, this.cellSize, this.width, bounded),
+            z: cellAxis(point.z, this.minZ, this.cellSize, this.height, bounded),
+        };
     }
 
     cellToWorld(cell) {
@@ -118,14 +120,15 @@ export default class NavigationGrid {
         }
     }
 
-    fillCircle(center, radius, type = NAVIGATION_CELL_TYPES.BLOCKED, padding = 0) {
-        const resolvedRadius = Math.max(0, Number(radius) || 0) + padding;
+    fillCircle(position, radius, type = NAVIGATION_CELL_TYPES.BLOCKED, padding = 0) {
+        const center = point2(position);
+        const resolvedRadius = Math.max(0, finiteNumber(radius)) + padding;
         const min = this.worldToCell({ x: center.x - resolvedRadius, z: center.z - resolvedRadius });
         const max = this.worldToCell({ x: center.x + resolvedRadius, z: center.z + resolvedRadius });
         for (let x = min.x; x <= max.x; x += 1) {
             for (let z = min.z; z <= max.z; z += 1) {
                 const point = this.cellToWorld({ x, z });
-                if (Math.hypot(point.x - center.x, point.z - center.z) <= resolvedRadius + this.cellSize * 0.5) {
+                if (groundDistance(point, center) <= resolvedRadius + this.cellSize * 0.5) {
                     this.setCell(x, z, type);
                 }
             }
@@ -143,12 +146,15 @@ export default class NavigationGrid {
     }
 
     setDynamicBlocker(id, { position, radius = 0.5 } = {}) {
-        const center = this.worldToCell(position);
-        const range = Math.max(0, Math.ceil((Number(radius) || 0.5) / this.cellSize));
+        const point = point2(position);
+        const center = this.worldToCell(point);
+        const extent = Math.max(0, finiteNumber(radius, 0.5));
+        const range = Math.ceil((extent || 0.5) / this.cellSize);
         const cells = new Set();
-        for (let x = center.x - range; x <= center.x + range; x += 1) {
-            for (let z = center.z - range; z <= center.z + range; z += 1) {
-                if (!this.inBounds(x, z)) continue;
+        const maxX = Math.min(this.width - 1, center.x + range);
+        const maxZ = Math.min(this.height - 1, center.z + range);
+        for (let x = Math.max(0, center.x - range); x <= maxX; x += 1) {
+            for (let z = Math.max(0, center.z - range); z <= maxZ; z += 1) {
                 const world = this.cellToWorld({ x, z });
                 const cellBox = {
                     minX: world.x - this.cellSize / 2,
@@ -156,7 +162,7 @@ export default class NavigationGrid {
                     minZ: world.z - this.cellSize / 2,
                     maxZ: world.z + this.cellSize / 2,
                 };
-                if (circleIntersectsAabb(point2(position), radius, cellBox)) cells.add(key(x, z));
+                if (circleIntersectsAabb(point, extent, cellBox)) cells.add(this.index(x, z));
             }
         }
         this.dynamicBlocks.set(String(id), cells);
@@ -167,7 +173,8 @@ export default class NavigationGrid {
     }
 
     isDynamicallyBlocked(x, z) {
-        const cellKey = key(x, z);
+        if (!this.dynamicBlocks.size || !this.inBounds(x, z)) return false;
+        const cellKey = this.index(x, z);
         for (const cells of this.dynamicBlocks.values()) {
             if (cells.has(cellKey)) return true;
         }
@@ -175,9 +182,7 @@ export default class NavigationGrid {
     }
 
     neighbours(cell) {
-        const offsets = this.allowDiagonal
-            ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]
-            : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        const offsets = this.allowDiagonal ? EIGHT_WAY : CARDINAL;
         const result = [];
         offsets.forEach(([dx, dz]) => {
             const x = cell.x + dx;
@@ -216,8 +221,8 @@ export default class NavigationGrid {
         if (!start || !goal) return [];
 
         const open = new PriorityQueue();
-        const startKey = key(start.x, start.z);
-        const goalKey = key(goal.x, goal.z);
+        const startKey = this.index(start.x, start.z);
+        const goalKey = this.index(goal.x, goal.z);
         const cameFrom = new Map();
         const costSoFar = new Map([[startKey, 0]]);
         open.push(start, 0);
@@ -226,11 +231,11 @@ export default class NavigationGrid {
         while (open.size > 0 && iterations < maxIterations) {
             iterations += 1;
             const current = open.pop();
-            const currentKey = key(current.x, current.z);
+            const currentKey = this.index(current.x, current.z);
             if (currentKey === goalKey) break;
 
             this.neighbours(current).forEach((next) => {
-                const nextKey = key(next.x, next.z);
+                const nextKey = this.index(next.x, next.z);
                 const stepCost = this.costAt(next.x, next.z) * (next.diagonal ? Math.SQRT2 : 1);
                 const newCost = costSoFar.get(currentKey) + stepCost;
                 if (newCost >= (costSoFar.get(nextKey) ?? Infinity)) return;
@@ -247,7 +252,7 @@ export default class NavigationGrid {
             const previous = cameFrom.get(cursorKey);
             if (!previous) return [];
             cells.push(previous);
-            cursorKey = key(previous.x, previous.z);
+            cursorKey = this.index(previous.x, previous.z);
         }
         cells.reverse();
         const path = cells.map((cell) => this.cellToWorld(cell));
@@ -261,15 +266,14 @@ export default class NavigationGrid {
     lineWalkable(from, to) {
         const start = point2(from);
         const end = point2(to);
-        const distance = Math.hypot(end.x - start.x, end.z - start.z);
+        const distance = groundDistance(end, start);
         const steps = Math.max(1, Math.ceil(distance / (this.cellSize * 0.35)));
+        const sample = new GroundVector();
         for (let index = 0; index <= steps; index += 1) {
-            const t = index / steps;
-            const cell = this.worldToCell({
-                x: start.x + (end.x - start.x) * t,
-                z: start.z + (end.z - start.z) * t,
-            });
-            if (!this.isWalkable(cell.x, cell.z)) return false;
+            sample.copy(start).lerp(end, index / steps);
+            const x = cellAxis(sample.x, this.minX, this.cellSize, this.width);
+            const z = cellAxis(sample.z, this.minZ, this.cellSize, this.height);
+            if (!this.isWalkable(x, z)) return false;
         }
         return true;
     }
