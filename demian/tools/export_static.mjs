@@ -189,7 +189,7 @@ for (const [path, bytes] of retainedCharacters) {
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, bytes);
 }
-html = compressPracticeAtlases(out, html, practiceRoster, daryaPreview);
+html = compressPracticeAtlases(out, html, practiceRoster, daryaPreview, starlight);
 writeFileSync(join(out, 'index.html'), html);
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
     releaseId: '0000000000000000', daryaPreview, practiceRoster });

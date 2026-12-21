@@ -1,6 +1,6 @@
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
-import { loadWorldArt, useStarlight } from '../HeliaStarlight.js';
+import { loadWorldArt, startupMotionPath, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -18,7 +18,7 @@ import { orderedSpriteVariants, characterRuntimeVariants, CHARACTER_ASSET_TIMEOU
 import {
     SpriteLoadGate, spriteCacheBudgetBytes, cachedSpriteBytes, trimSpriteCache,
 } from './SpriteMemoryPolicy.js';
-import { optionalAssetPolicy, abortedError, isAborted, isTransientAssetError, withTransientRetry } from './MobileNetworkPolicy.js';
+import { optionalAssetPolicy, limitedStartupBandwidth, abortedError, isAborted, isTransientAssetError, withTransientRetry } from './MobileNetworkPolicy.js';
 
 const STORAGE_KEY = 'demian.character.slug.v1';
 const LOAD_TIMEOUT_MS = CHARACTER_ASSET_TIMEOUT_MS;
@@ -110,17 +110,25 @@ export default class CharacterVisualService {
         return roster[Math.abs(Number(index) || 0) % Math.max(roster.length, 1)] ?? this.activeSlug;
     }
 
-    openingVariant(slug = this.activeSlug) {
-        if (slug === 'helia' && this.quality === 'high'
+    prefersDetail(slug) {
+        return slug === 'helia' && this.quality === 'high'
             && this.performanceProfile?.tier !== 'performance'
             && this.performanceProfile?.maxTextureSize >= 4096
-            && optionalAssetPolicy().reason === 'normal') return 'detail';
+            && optionalAssetPolicy().reason === 'normal';
+    }
+
+    openingVariant(slug = this.activeSlug) {
+        if (this.prefersDetail(slug)) {
+            if (!this.packCache.has('helia:detail') && useStarlight(characterManifestEntry(slug).artRevision)
+                && limitedStartupBandwidth()) return 'lite';
+            return 'detail';
+        }
         return characterManifestEntry(slug)?.minimumGameplayVariant ?? 'lite';
     }
 
     runtimeVariant({ player = false, slug = this.activeSlug } = {}) {
         const variants = characterRuntimeVariants(this.performanceProfile);
-        if (player && slug === 'helia' && this.openingVariant(slug) === 'detail') return 'detail';
+        if (player && this.prefersDetail(slug)) return 'detail';
         const minimum = characterManifestEntry(slug)?.minimumGameplayVariant;
         if (minimum && (!player || variants.active === 'lite')) return minimum;
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
@@ -160,7 +168,9 @@ export default class CharacterVisualService {
         let lastError = null;
 
         for (const variant of variants) {
-            const key = `${normalizedSlug}:${variant}`;
+            const entry = normalizedSlug === 'helia' && variant === 'lite' && !sideView
+                && this.prefersDetail(normalizedSlug) && useStarlight(registration.artRevision) && limitedStartupBandwidth();
+            const key = `${normalizedSlug}:${entry ? 'entry' : variant}`;
             const failure = this.failedPairs.get(key);
             if (failure && failure.retryAfter > Date.now()) { lastError = failure.error; continue; }
             if (this.packCache.has(key)) {
@@ -188,7 +198,7 @@ export default class CharacterVisualService {
                 meta = { controller, background, speculative: background && speculative };
                 pending = this.loadGate.run(() => withTransientRetry(
                     () => this.loadPair(normalizedSlug, variant, {
-                        signal: controller.signal, background: meta.background,
+                        signal: controller.signal, background: meta.background, startup: entry,
                     }),
                     {
                         signal: controller.signal,
@@ -287,7 +297,7 @@ export default class CharacterVisualService {
         };
     }
 
-    async loadPair(slug, variant, { signal = null, background = false } = {}) {
+    async loadPair(slug, variant, { signal = null, background = false, startup = false } = {}) {
         if (this.disposed || signal?.aborted) throw abortedError();
         const runner = variant === 'runner' ? dinoRunCharacterFiles(slug) : null;
         const pair = runner ? {
@@ -307,7 +317,8 @@ export default class CharacterVisualService {
         try {
             const entry = characterManifestEntry(slug);
             const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
-            let atlas = integrity ? null : await fetchPracticeAtlas(pair.atlasUrl, slug, variant, controller.signal);
+            const transfer = integrity ? resolveCharacterAssetUrl(startupMotionPath(variant)) : pair.atlasUrl;
+            let atlas = await fetchPracticeAtlas(transfer, slug, variant, controller.signal, integrity);
             if (!atlas) {
                 const response = await fetch(pair.atlasUrl, {
                     integrity,
@@ -349,7 +360,10 @@ export default class CharacterVisualService {
             }
             if (slug === 'helia' && variant !== 'runner' && useStarlight(atlas.meta.artRevision)) {
                 try {
-                    const presentation = await loadWorldArt(atlas, controller.signal);
+                    const presentation = await loadWorldArt(atlas, controller.signal, startup).catch(error => {
+                        if (!startup || controller.signal.aborted) throw error;
+                        return loadWorldArt(atlas, controller.signal);
+                    });
                     if (controller.signal.aborted || this.disposed) throw abortedError();
                     return Object.freeze({ slug, variant, ...pair, ...presentation });
                 } catch (error) {
