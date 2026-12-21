@@ -1,0 +1,22 @@
+{
+  "commit": "084be19e6ff317f4536d5d0d9637c4a357a4c35e",
+  "phase": "D2D-03",
+  "reviewed": {
+    "demian/resources/js/game/characters/SpriteCharacter.js": "66b8f512132be887ab32c08496bc63a19cdcdfaa633cdd50970ce4cbeb5e7f1b"
+  },
+  "checked": 63,
+  "changed": {
+    "gameplay": [],
+    "art": [],
+    "entrypoints": [
+      "demian/resources/js/game/games/open-world/OpenWorldGame.js"
+    ],
+    "presentation": [
+      "demian/resources/js/game/rendering2d/PixelCamera2D.js",
+      "demian/resources/js/game/rendering2d/CharacterFollowRig.js",
+      "demian/resources/js/game/rendering2d/PixelActorRenderer.js",
+      "demian/resources/js/game/games/open-world/render/OpenWorldPixelRenderer.js",
+      "demian/resources/js/game/characters/CharacterRenderState.js"
+    ]
+  }
+}

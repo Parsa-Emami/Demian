@@ -22,3 +22,5 @@ node tools/d2d/check-character-parity.mjs
 ```
 
 The phase comparison pins the new SpriteCharacter source separately. The historical --compare intentionally still reports that migration. The old gameplay, art and release manifests stay intact. The browser comparison uses two separate module graphs, the archived 3.6.0 reference at a2fc8797 and the working tree. It runs each of 26 practice characters on the same recorded inputs, using eight dedicated runner sheets where available. Obstacles are disabled in this isolated runner trace. The separate arcade recording covers obstacle play. Optional DEMIAN_BROWSER_EXECUTABLE selects Chromium.
+
+See the [verification results](verification.md) for measurements and test limits.
