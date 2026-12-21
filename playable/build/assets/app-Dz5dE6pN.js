@@ -1,0 +1,1 @@
+import{t as e}from"./app-B60SK70W.js";e();

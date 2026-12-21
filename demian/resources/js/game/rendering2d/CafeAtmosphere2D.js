@@ -105,7 +105,7 @@ export function drawCafeAmbientMotes(ctx, camera, {
 }
 
 export function drawCafeGroundShadow(ctx, {
-    x, y, bodyWidth, bodyHeight, elevation = 0, quality = 'balanced',
+    x, y, bodyWidth, bodyHeight, elevation = 0, quality = 'balanced', softContact = false,
 } = {}) {
     if (![x,y,bodyWidth,bodyHeight,elevation].every(Number.isFinite)
         || bodyWidth <= 0 || bodyHeight <= 0) return false;
@@ -114,6 +114,20 @@ export function drawCafeGroundShadow(ctx, {
     const depth = Math.max(1.5, Math.min(25, bodyHeight * .055));
     const profile = cafeVisualProfile(quality);
     ctx.save();
+    if (softContact && profile.shadowPasses > 1 && ctx.createRadialGradient) {
+        ctx.translate(x, y + 1);
+        ctx.scale(width * .76, depth * (.86 + lift * .3));
+        const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        shadow.addColorStop(0, 'rgba(18,10,22,.58)');
+        shadow.addColorStop(.33, 'rgba(23,13,28,.32)');
+        shadow.addColorStop(.72, 'rgba(32,18,32,.10)');
+        shadow.addColorStop(1, 'rgba(32,18,32,0)');
+        ctx.globalAlpha *= 1 - lift * .82;
+        ctx.fillStyle = shadow;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+        return true;
+    }
     ctx.fillStyle = `rgba(20,14,12,${(.18 * (1 - .65 * lift)).toFixed(4)})`;
     ctx.beginPath();
     ctx.ellipse(x, y + 1, width * .58, depth * .70, 0, 0, Math.PI * 2);

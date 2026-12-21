@@ -1,3 +1,4 @@
+import ContactBlend from './ContactBlend.js';
 import PlayerReveal from './PlayerReveal.js';
 import { compareContacts, frameBounds, queueBakedCover, SpriteSurface } from './WorldDepth.js';
 import { drawCafeCast } from '../../../rendering2d/CafeActorLight.js';
@@ -11,7 +12,7 @@ import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { environmentPalette } from '../../../rendering2d/EnvironmentPresentation.js';
 import StaticSceneCache from '../../../rendering2d/StaticSceneCache.js';
 import PixelRenderQueue from '../../../rendering2d/PixelRenderQueue.js';
-import { drawSpriteCharacter, drawCharacterSpeech, sampleSprite, drawSpriteGround, drawSpriteLabel } from '../../../rendering2d/PixelActorRenderer.js';
+import { drawSpriteFrames, setSpriteSampling, drawSpriteCharacter, drawCharacterSpeech, sampleSprite, drawSpriteGround, drawSpriteLabel } from '../../../rendering2d/PixelActorRenderer.js';
 import { PIXEL_PALETTE as P } from '../../../rendering2d/PixelPalette.js';
 import { drawPixelSceneEffects } from '../../../rendering2d/PixelSceneEffects.js';
 import { drawCafeAmbientMotes } from '../../../rendering2d/CafeAtmosphere2D.js';
@@ -37,6 +38,7 @@ export default class OpenWorldPixelRenderer {
             { maxPixels: tier === 'high' ? 2200000 : tier === 'performance' ? 950000 : 1600000 });
         this.queue = new PixelRenderQueue(compareContacts);
         this.reveal = new PlayerReveal();
+        this.contacts = new ContactBlend();
         this.underlay = new SpriteSurface();
         this.visualElapsed = 0;
     }
@@ -94,26 +96,27 @@ export default class OpenWorldPixelRenderer {
             if (!item || finds.has(item.id)) continue;
             const p = this.camera.worldToScreen(item.position);
             if (p.x < -16 || p.x > logical.width + 16 || p.y < -16 || p.y > logical.height + 16) continue;
+            const draw = ctx => {
+                ctx.save();
+                ctx.translate(Math.round(p.x), Math.round(p.y));
+                ctx.fillStyle = item.kind === 'coffee-bean' ? '#8a5937' : '#f5c77e';
+                ctx.strokeStyle = '#f8eccc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 5, 8, .35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = '#482b22';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(-2, -4);
+                ctx.quadraticCurveTo(3, 0, 1, 5);
+                ctx.stroke();
+                ctx.restore();
+            };
             this.queue.add({ layer: 20, kind: 'find', id: item.id, y: item.position.z,
                 bounds: { left: p.x - 9, top: p.y - 10, right: p.x + 9, bottom: p.y + 10 },
-                draw: ctx => {
-                    ctx.save();
-                    ctx.translate(Math.round(p.x), Math.round(p.y));
-                    ctx.fillStyle = item.kind === 'coffee-bean' ? '#8a5937' : '#f5c77e';
-                    ctx.strokeStyle = '#f8eccc';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 5, 8, .35, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.strokeStyle = '#482b22';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(-2, -4);
-                    ctx.quadraticCurveTo(3, 0, 1, 5);
-                    ctx.stroke();
-                    ctx.restore();
-                },
+                draw, silhouette: draw,
             });
         }
     }
@@ -164,14 +167,20 @@ export default class OpenWorldPixelRenderer {
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
                 if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight);
-                drawSpriteGround(ctx, metrics, player, cafeLight);
+                drawSpriteGround(ctx, metrics, player, cafeLight, player && cafeLight, true);
                 ctx.restore();
             } });
         }
+        let painted = false;
         const body = { layer: 20, kind, id, y: pose.z, bounds, draw: ctx => {
-            drawSpriteCharacter(ctx, this.camera, entity, options);
-            if (player) this.reveal.capture(ctx, entity, sprite, body, this.queue.items);
+            painted = drawSpriteCharacter(ctx, this.camera, entity, options);
+            if (player) this.reveal.capture(ctx, sprite, body, this.queue.items);
         } };
+        if (metrics) body.silhouette = ctx => {
+            if (!painted) return;
+            setSpriteSampling(ctx, entity);
+            drawSpriteFrames(ctx, entity, sprite);
+        };
         this.queue.add(body);
         if (label && metrics) {
             this.queue.add({ layer: 30, kind: 'label', id, y: pose.z, draw: ctx => drawSpriteLabel(ctx, metrics, label) });
@@ -190,7 +199,7 @@ export default class OpenWorldPixelRenderer {
             draw: ctx => draw(ctx, 'ground') });
         this.queue.add({ layer: 20, kind: 'rabbit', id: 'rabbit', y: position.z,
             bounds: { left: x - size * .55, top: y - size * 1.4, right: x + size * .55, bottom: y + size * .12 },
-            draw: ctx => draw(ctx, 'body') });
+            silhouette: ctx => draw(ctx, 'body'), draw: ctx => draw(ctx, 'body') });
     }
 
     render({ characterManager, pishi, rabbit, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
@@ -233,7 +242,7 @@ export default class OpenWorldPixelRenderer {
         }
         if (rabbit?.position && entity) this.queueRabbit(rabbit, entity, alpha, reducedMotion);
         if (pishi && pishi.group?.visible !== false) {
-            this.queueCharacter(pishi, 'pishi', 'pishi', characterRenderPose(pishi, alpha), alpha, reducedMotion);
+            this.queueCharacter(pishi, 'pishi', 'pishi', characterRenderPose(pishi, alpha), alpha, reducedMotion, quality);
         }
         queueBakedCover(this.queue, this.camera, this.underlay, foyer, salon);
         if (foyer) {
@@ -241,6 +250,7 @@ export default class OpenWorldPixelRenderer {
             queueFoyer(this.queue, this.camera, this.garden.images, presentation);
             if (salon) queueSalon(this.queue, this.camera, this.garden.images, presentation);
         }
+        this.contacts.prepare(this.queue, this.underlay);
         this.reveal.begin();
         this.queue.add({ layer: 25, kind: 'reveal', draw: ctx => this.reveal.present(ctx) });
         this.queue.add({ layer: 26, kind: 'air', draw: ctx => {
@@ -267,6 +277,7 @@ export default class OpenWorldPixelRenderer {
         this.cafe.dispose();
         this.sceneCache.dispose();
         this.reveal.dispose();
+        this.contacts.dispose();
         this.underlay.dispose();
         this.queue.items.length = 0;
     }

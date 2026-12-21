@@ -1,5 +1,6 @@
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
+import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
     BUILTIN_CHARACTER_SLUGS,
@@ -293,9 +294,12 @@ export default class CharacterVisualService {
             controller.abort();
         }, LOAD_TIMEOUT_MS);
         try {
-            let atlas = await fetchPracticeAtlas(pair.atlasUrl, slug, variant, controller.signal);
+            const entry = characterManifestEntry(slug);
+            const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
+            let atlas = integrity ? null : await fetchPracticeAtlas(pair.atlasUrl, slug, variant, controller.signal);
             if (!atlas) {
                 const response = await fetch(pair.atlasUrl, {
+                    integrity,
                     cache: 'no-cache',
                     credentials: 'same-origin',
                     headers: { Accept: 'application/json' },
@@ -309,7 +313,6 @@ export default class CharacterVisualService {
                 atlas = await response.json();
             }
             if (controller.signal.aborted || this.disposed) throw abortedError();
-            const entry = characterManifestEntry(slug);
             const registration = slug === 'helia'
                 ? { ...entry, artRevision: heliaProfileRevision(entry.artRevision, variant) } : entry;
             if (slug === 'helia' && [HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas?.meta?.artRevision)
@@ -338,6 +341,7 @@ export default class CharacterVisualService {
             const spriteUrl = characterSpriteRevisionUrl(spriteSource, atlas);
             const image = await this.loadImage(spriteUrl, controller.signal, { background, variant });
             if (controller.signal.aborted || this.disposed) throw abortedError();
+            if (integrity) assertHeliaSheet(atlas, image);
             return Object.freeze({ slug, variant, atlas, image, ...pair, spriteUrl });
         } catch (error) {
             if (signal?.aborted || this.disposed) throw abortedError();

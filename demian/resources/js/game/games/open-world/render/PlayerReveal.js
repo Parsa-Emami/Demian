@@ -1,5 +1,11 @@
-import { drawSpriteFrames, setSpriteSampling } from '../../../rendering2d/PixelActorRenderer.js';
 import { compareContacts, intersects, SpriteSurface } from './WorldDepth.js';
+
+export function revealHeight({ metrics, frame }) {
+    const { frameHeight, bodyHeight, pivotY } = metrics;
+    const trim = frame.trim;
+    const crown = trim?.h > 0 ? (pivotY - trim.y / trim.h) * frameHeight : bodyHeight;
+    return Math.min(frameHeight, bodyHeight * 1.08, Math.max(bodyHeight * .35, crown));
+}
 
 export default class PlayerReveal {
     constructor() {
@@ -11,11 +17,11 @@ export default class PlayerReveal {
         this.region = null;
     }
 
-    capture(ctx, entity, sprite, player, items) {
+    capture(ctx, sprite, player, items) {
         const { metrics } = sprite;
         if (!metrics || !ctx.canvas) return;
-        const { anchorY, bodyHeight, frameHeight } = metrics;
-        const height = Math.min(bodyHeight, frameHeight);
+        const { anchorY } = metrics;
+        const height = revealHeight(sprite);
         const left = Math.max(0, player.bounds.left);
         const right = Math.min(ctx.canvas.width, player.bounds.right);
         const top = Math.max(0, player.bounds.top);
@@ -31,17 +37,16 @@ export default class PlayerReveal {
         if (!ink) return;
         ink.clearRect(0, 0, width, rows);
         ink.save();
-        setSpriteSampling(ink, entity);
         ink.translate(-left, -top);
-        drawSpriteFrames(ink, entity, sprite);
+        player.silhouette(ink);
         ink.restore();
 
         ink.save();
         ink.globalCompositeOperation = 'destination-in';
         const falloff = ink.createLinearGradient(0, anchorY - top - height, 0, anchorY - top);
         falloff.addColorStop(0, 'rgba(0,0,0,.72)');
-        falloff.addColorStop(.26, 'rgba(0,0,0,.62)');
-        falloff.addColorStop(.53, 'rgba(0,0,0,.31)');
+        falloff.addColorStop(.26, 'rgba(0,0,0,.65)');
+        falloff.addColorStop(.53, 'rgba(0,0,0,.23)');
         falloff.addColorStop(.79, 'rgba(0,0,0,0)');
         ink.fillStyle = falloff;
         ink.fillRect(0, 0, width, rows);
