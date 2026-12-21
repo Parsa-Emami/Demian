@@ -361,9 +361,11 @@ try {
                 const hero = document.querySelector('[data-selection-hero][data-selected-slug="helia"] [data-selection-art]');
                 const avatar = document.querySelector('[data-lobby-active-slug="helia"]');
                 const player = document.querySelector('[data-lobby-figure]');
-                return hero?.naturalWidth === 344 && hero.naturalHeight === 344
+                const preview = document.querySelector('[data-character-card="builtin-helia"] [data-character-preview]');
+                return preview?.dataset.previewState === 'ready'
+                    && hero?.naturalWidth === 344 && hero.naturalHeight === 344
                     && avatar?.src === hero.src && avatar.complete && avatar.naturalWidth === 344
-                    && player?.src.includes('/helia/') && player.naturalHeight > 0 && !player.hidden;
+                    && player?.src.endsWith('/assets/lobby/helia/nocturne.webp') && player.naturalHeight === 1230 && !player.hidden;
             });
             assert.equal(await page.locator('[data-character-card="builtin-helia"] [data-character-preview]')
                 .getAttribute('data-portrait-standard'), 'v2');
@@ -522,11 +524,13 @@ try {
         await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world' && window.demianGameApplication.sessionState === 'playing');
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.pishi?.avatar?.texture.image.complete);
         if (mobile && (pagesPreview || daryaCandidate || candidate)) {
-            await page.waitForFunction(({ revision, minimum }) => {
-                const atlas = window.demianGameApplication.characterManager.activeEntity?.atlas;
-                return atlas?.meta?.artRevision === revision && atlas.meta.variant === 'runtime'
-                    && atlas.meta.frameSize.w >= minimum;
-            }, { revision: candidateRevision, minimum: 88 });
+            await page.waitForFunction(({ revision, slug }) => {
+                const app = window.demianGameApplication;
+                const atlas = app.characterManager.activeEntity?.atlas;
+                const detail = slug === 'helia' && app.characterVisuals.openingVariant(slug) === 'detail';
+                return atlas?.meta?.artRevision === revision && atlas.meta.variant === (detail ? 'detail' : 'runtime')
+                    && atlas.meta.frameSize.w >= (detail ? 128 : 88);
+            }, { revision: candidateRevision, slug: character });
         }
         const companion = await page.evaluate(() => {
             const game = window.demianGameApplication.activeGame;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { clearHeliaMaterials, drawActorFrame, lightHeliaCrop, nearestHeliaPose } from '../../resources/js/game/rendering2d/HeliaNocturne.js';
+import { spriteDrawMetrics } from '../../resources/js/game/rendering2d/PixelActorRenderer.js';
 import { criticalSpriteVariant } from '../../resources/js/game/performance/GameAssetWarmup.js';
 import CharacterVisualService from '../../resources/js/game/characters/runtime/CharacterVisualService.js';
 import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasCharacterAvatar.js';
@@ -88,6 +89,22 @@ test('bounded material cache reuses a single crop without ever sharing one acros
         draw(sheet, { meta });
         assert.deepEqual(ctx.args, [sheet, 1, 1, 2, 2, 0, 0, 4, 4]);
     }
+});
+
+test('filtered Helia anchors stabilize at quarter pixels without shifting screen coordinates or the runner', () => {
+    const screen = { x: 10.36, y: 9.66 };
+    const camera = { pixelSnap: false, worldToScreen: () => screen, pixelsPerUnit: 32.5 };
+    const anchor = (atlas) => {
+        const metrics = spriteDrawMetrics(camera, { atlas }, { w: 128, h: 128 }, { jumpHeight: 0 });
+        assert.deepEqual(metrics.screen, { x: 10.36, y: 9.66 });
+        return [metrics.anchorX, metrics.anchorY];
+    };
+    assert.deepEqual(anchor(detail), [10.25, 9.75]);
+    assert.deepEqual(anchor(runtime), [10.25, 9.75]);
+    assert.deepEqual(anchor({ meta: { slug: 'helia', variant: 'runner' } }), [10.36, 9.66]);
+    assert.deepEqual(anchor({ meta: { slug: 'darya' } }), [10.36, 9.66]);
+    camera.pixelSnap = true;
+    assert.deepEqual(anchor(detail), [10, 10]);
 });
 
 test('actual eight-way travel owns gait phase during turns, reversals, upgrades and blocked input', () => {

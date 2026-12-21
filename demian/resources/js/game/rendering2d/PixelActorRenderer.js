@@ -1,4 +1,4 @@
-import { drawActorFrame, nearestHeliaPose } from './HeliaNocturne.js';
+import { drawActorFrame, nearestHeliaPose, usesHeliaMaterial } from './HeliaNocturne.js';
 import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 import { characterFrameWorldSize } from '../characters/CharacterVisualContract.js';
@@ -24,6 +24,8 @@ export function isDrawableImage(image) {
 export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderPose(entity)) {
     const screen = camera.worldToScreen(pose);
     const snap = camera.pixelSnap === false ? (value) => value : Math.round;
+    const place = camera.pixelSnap === false && usesHeliaMaterial(entity)
+        ? value => Math.round(value * 4) / 4 : snap;
     const atlas = entity?.atlas ?? {};
     const pivot = atlas.pivot ?? { x: 0.5, y: 0.96 };
     const display = atlas.display ?? {};
@@ -61,8 +63,8 @@ export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderP
         bodyHeight,
         frameWidth,
         frameHeight,
-        anchorX: snap(screen.x + worldOffsetX),
-        anchorY: snap(screen.y - worldOffsetY),
+        anchorX: place(screen.x + worldOffsetX),
+        anchorY: place(screen.y - worldOffsetY),
         jumpHeight,
         rotation: Number(visual.tilt) || 0,
         labelY: Math.round(screen.y - bodyHeight - worldOffsetY - 8),
