@@ -7,6 +7,8 @@ import { characterManifestEntry, characterRosterSlugs } from '../resources/js/ga
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
+import { HELIA_ART_ROOT, HELIA_PRESENTATION } from '../resources/js/game/characters/HeliaStarlight.js';
+import starlightHashes from '../resources/js/game/characters/HeliaStarlightHashes.json' with { type: 'json' };
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
 import { assetDecision, RELEASE_SPRITE_VARIANTS, retainedCharacterAssets } from './release_asset_policy.mjs';
 
@@ -61,6 +63,18 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     const buildManifest = join(release, 'build/manifest.json');
     const combatPreview = existsSync(buildManifest) && Boolean(readJson(buildManifest)[BOSS_ARENA_MODULE]);
+    const starlight = markup.includes(`name="demian-helia-presentation" content="${HELIA_PRESENTATION}"`);
+    if (starlight) {
+        for (const [file, pin] of Object.entries(starlightHashes)) {
+            if (!combatPreview && !file.startsWith('world/')) continue;
+            const path = HELIA_ART_ROOT + file;
+            check(path);
+            if (existsSync(join(release, path))
+                && 'sha256-' + createHash('sha256').update(readFileSync(join(release, path))).digest('base64') !== pin) {
+                errors.push('Helia presentation checksum mismatch: ' + path);
+            }
+        }
+    }
     if (combatPreview) {
         for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(COMBAT_REFERENCE_PROFILES)]) check(path);
     }
@@ -187,7 +201,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
-        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, practiceRoster });
+        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, practiceRoster, starlight });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
     const released = inventoryRelease(release);
@@ -196,7 +210,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = assetDecision(name, { combatPreview, daryaPreview, practiceRoster });
+            const decision = assetDecision(name, { combatPreview, daryaPreview, practiceRoster, starlight });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

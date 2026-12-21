@@ -46,6 +46,8 @@ const mojtaba = character === 'mojtaba' && candidateRevision === HELIA_GOLDEN_PR
 const unifiedHelia = mojtaba || character === 'helia' && [HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const actionVersion = unifiedHelia ? 'v' + candidateRevision.replace('.', '') : 'v166';
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
+const starlight = character === 'helia' && index.includes('name="demian-helia-presentation" content="16.19"');
+const dedicatedArena = rigHelia || starlight;
 const restoredHelia = character === 'helia' && [HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const heliaV166Actions = restoredHelia || rigHelia || ['16.6', HELIA_FINAL_PREVIEW].includes(candidateRevision);
 const finalReview = candidateRevision === HELIA_FINAL_PREVIEW
@@ -175,7 +177,8 @@ async function watchAtlasDraws(page, gameId, states) {
         let renderAlpha = 1;
         const render = game.render;
         const capture = traceEnabled && ['open-world', 'dino-run'].includes(gameId);
-        if (capture) game.render = function (alpha, ...rest) {
+        const followPose = avatar.atlas.meta.presentationRevision === '16.19';
+        if (capture || followPose) game.render = function (alpha, ...rest) {
             renderAlpha = Number.isFinite(alpha) ? alpha : 1;
             return render.call(this, alpha, ...rest);
         };
@@ -200,7 +203,17 @@ async function watchAtlasDraws(page, gameId, states) {
                 }
             }
             const rect = args.slice(0, 4).join(',');
-            const currentFrame = avatar.animator.currentFrameName();
+            const sample = followPose && avatar.animator.sample(renderAlpha);
+            let currentFrame = sample?.frameName ?? avatar.animator.currentFrameName();
+            if (sample && names.has(currentFrame)) {
+                const mid = currentFrame + '~';
+                if (observedAtlas.frames[mid] && key(observedAtlas.frames[mid]) === rect) {
+                    names.add(mid);
+                    currentFrame = mid;
+                } else if (sample.nextFrameName && key(observedAtlas.frames[sample.nextFrameName]) === rect) {
+                    currentFrame = sample.nextFrameName;
+                }
+            }
             const frame = candidateRevision
                 ? names.has(currentFrame) && key(observedAtlas.frames[currentFrame]) === rect && currentFrame
                 : frames.get(rect);
@@ -247,7 +260,7 @@ async function watchAtlasDraws(page, gameId, states) {
             regions,
             async stop() {
                 ctx.drawImage = draw;
-                if (capture) game.render = render;
+                if (capture || followPose) game.render = render;
                 if (capture) {
                     // The exposed binding lives in the test process across reloads.
                     await window.recordCharacterTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
@@ -255,7 +268,9 @@ async function watchAtlasDraws(page, gameId, states) {
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
                     artRevision: avatar.atlas.meta.artRevision, variant: avatar.atlas.meta.variant, smoothing: [...smoothing],
                     revision: avatar.atlas.meta.imageRevision,
-                    textureRevision: new URL(avatar.texture.image.src).searchParams.get('sprite_rev'),
+                    presentation: avatar.atlas.meta.presentationRevision, motionImage: avatar.atlas.meta.motionImageRevision,
+                    textureRevision: await window.heliaTextures?.get(avatar.texture.image.src)
+                        ?? new URL(avatar.texture.image.src).searchParams.get('sprite_rev'),
                     frames: [...seen], ...(candidateRevision ? { distinctRegions: regions.size } : {}) };
             },
         };
@@ -273,7 +288,10 @@ function assertDrawnAtlas(capture) {
     }
     if (candidateRevision) assert.equal(capture.artRevision, character === 'helia'
         ? heliaProfileRevision(candidateRevision, capture.variant) : candidateRevision);
-    if (candidateSeals) assert.ok(Object.values(candidateSeals).some(row => row.imageSha256 === capture.revision),
+    if (starlight && capture.variant !== 'runner') {
+        assert.equal(capture.presentation, '16.19');
+        assert.equal(capture.motionImage, candidateSeals[capture.variant].imageSha256);
+    } else if (candidateSeals) assert.ok(Object.values(candidateSeals).some(row => row.imageSha256 === capture.revision),
         'Rendered image must match the candidate seal');
     if (finalReview) assert.ok(Object.values(finalReview.shippedAtlases)
         .some(row => row.imageSha256 === capture.revision), 'Rendered image must belong to the stamped review build');
@@ -363,8 +381,8 @@ try {
                 const player = document.querySelector('[data-lobby-figure]');
                 const preview = document.querySelector('[data-character-card="builtin-helia"] [data-character-preview]');
                 return preview?.dataset.previewState === 'ready'
-                    && hero?.naturalWidth === 344 && hero.naturalHeight === 344
-                    && avatar?.src === hero.src && avatar.complete && avatar.naturalWidth === 344
+                    && hero?.naturalWidth === 688 && hero.naturalHeight === 688
+                    && avatar?.src === hero.src && avatar.complete && avatar.naturalWidth === 688
                     && player?.src.endsWith('/assets/lobby/helia/nocturne.webp') && player.naturalHeight === 1230 && !player.hidden;
             });
             assert.equal(await page.locator('[data-character-card="builtin-helia"] [data-character-preview]')
@@ -906,7 +924,7 @@ try {
                 await page.waitForFunction(size => {
                     const image = document.querySelector('[data-player-character-portrait]');
                     return image.complete && image.naturalWidth === size && image.naturalHeight === size;
-                }, character === 'helia' ? 344 : 224);
+                }, character === 'helia' ? 688 : 224);
                 const preview = await portrait.evaluate(image => ({ path: new URL(image.src).pathname, name: image.alt }));
                 assert.deepEqual(preview, { path: character === 'helia' ? '/assets/lobby/helia/portrait.webp'
                     : `/${characterAssetDirectory(character, Boolean(practiceCandidate))}${character}-preview-v${packVersion}.png`,
@@ -925,8 +943,8 @@ try {
                 && window.demianGameApplication.sessionState === 'playing');
             await press(page.locator('[data-boss-start]'));
             await page.waitForFunction(() => window.demianGameApplication.activeGame.running);
-            assert.equal(await page.evaluate(() => Boolean(window.demianGameApplication.activeGame.referenceAnimation)), rigHelia);
-            if (rigHelia) {
+            assert.equal(await page.evaluate(() => Boolean(window.demianGameApplication.activeGame.referenceAnimation)), dedicatedArena);
+            if (dedicatedArena) {
                 await page.evaluate(() => {
                     const game = window.demianGameApplication.activeGame;
                     const animation = game.referenceAnimation;
@@ -937,13 +955,19 @@ try {
                     ctx.drawImage = function (image, ...args) {
                         draw.call(this, image, ...args);
                         const sample = animation.sample();
+                        const crop = window.heliaCrops?.get(image);
+                        if (crop && args.length === 4) {
+                            image = crop.source;
+                            args = [...crop.box, ...args];
+                        }
                         if (image === sample.image && args.length === 8 && args.slice(0, 4).every((n, i) => n === sample.rect[i])) {
                             seen.add(sample.id + '/' + sample.direction + '/' + sample.frame);
                         }
                     };
                     window.atlasDraws = { seen, stop() {
                         ctx.drawImage = draw;
-                        return { character: animation.pack.character, profile: animation.pack.profile, frames: [...seen] };
+                        return { character: animation.pack.character, profile: animation.pack.profile, frames: [...seen],
+                            presentation: animation.pack.presentationRevision };
                     } };
                 });
             } else await watchAtlasDraws(page, 'boss-arena', unifiedHelia ? ['idle', 'arena-jab', 'arena-guard'] : ['idle', 'ready', 'wave', 'stop']);
@@ -951,13 +975,14 @@ try {
             if (mobile) await press(page.locator('[data-boss-touch] [data-input-press="light"]'));
             else await page.keyboard.press('j');
             await page.waitForFunction(token => [...window.atlasDraws.seen].some(name => name.includes(token)),
-                rigHelia ? 'light-1/' : unifiedHelia ? '_arena-jab-' : '_wave');
+                dedicatedArena ? 'light-1/' : unifiedHelia ? '_arena-jab-' : '_wave');
             const combat = await page.evaluate(() => window.atlasDraws.stop());
-            if (rigHelia) assert.equal(combat.character, 'helia');
+            if (dedicatedArena) assert.equal(combat.character, 'helia');
             else assertDrawnAtlas(combat);
+            if (starlight) assert.equal(combat.presentation, '16.19');
             renderedAtlases['boss-arena'] = combat;
             await page.screenshot({path:resolve(screenshots, `${character}-boss-arena-${width}.png`)});
-            if (mojtaba || compare || restoredHelia || rigHelia) arenaProbe = await arenaCases(page, character, rigHelia);
+            if (mojtaba || compare || restoredHelia || rigHelia) arenaProbe = await arenaCases(page, character, dedicatedArena);
             games.push('boss-arena');
         } else if (candidate && await page.evaluate(() => window.demianGameApplication.registry.has('boss-arena'))) {
             await page.evaluate(() => window.demianGameApplication.launchGame('boss-arena'));
@@ -1004,7 +1029,7 @@ try {
                     return { slug: atlas.meta.slug, variant: atlas.meta.variant, pixels: atlas.meta.frameSize.w };
                 });
                 assert.deepEqual(offlineWorld, character === 'helia'
-                    ? { slug: 'helia', variant: 'lite', pixels: 49 }
+                    ? { slug: 'helia', variant: 'lite', pixels: starlight ? 50 : 49 }
                     : { slug: character, variant: 'runtime', pixels: 88 });
                 assertDrawnAtlas(await page.evaluate(() => window.atlasDraws.stop()));
             }

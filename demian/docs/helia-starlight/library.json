@@ -1,0 +1,384 @@
+{
+  "status": "passed",
+  "physicalDeviceVerified": false,
+  "profiles": [
+    {
+      "width": 320,
+      "height": 480,
+      "mobile": true,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 464,
+        "scrollHeight": 587,
+        "cards": [
+          {
+            "x": 163,
+            "y": 155.59375,
+            "width": 143,
+            "height": 102
+          },
+          {
+            "x": 14,
+            "y": 155.59375,
+            "width": 143,
+            "height": 102
+          },
+          {
+            "x": 163,
+            "y": 263.59375,
+            "width": 143,
+            "height": 102
+          },
+          {
+            "x": 14,
+            "y": 263.59375,
+            "width": 143,
+            "height": 102
+          },
+          {
+            "x": 163,
+            "y": 371.59375,
+            "width": 143,
+            "height": 103.59375
+          },
+          {
+            "x": 14,
+            "y": 371.59375,
+            "width": 143,
+            "height": 102
+          },
+          {
+            "x": 163,
+            "y": 481.1875,
+            "width": 143,
+            "height": 102
+          },
+          {
+            "x": 14,
+            "y": 481.1875,
+            "width": 143,
+            "height": 102
+          }
+        ],
+        "horizontalOverflow": false,
+        "featuredWidth": 143,
+        "regularWidth": 143
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 828,
+        "scrollHeight": 828,
+        "cards": [
+          {
+            "x": 198.5,
+            "y": 162.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 15.6875,
+            "y": 162.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 198.5,
+            "y": 324.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 15.6875,
+            "y": 324.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 198.5,
+            "y": 486.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 15.6875,
+            "y": 486.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 198.5,
+            "y": 648.875,
+            "width": 175.8125,
+            "height": 155
+          },
+          {
+            "x": 15.6875,
+            "y": 648.875,
+            "width": 175.8125,
+            "height": 155
+          }
+        ],
+        "horizontalOverflow": false,
+        "featuredWidth": 175.8125,
+        "regularWidth": 175.8125
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 374,
+        "scrollHeight": 399,
+        "cards": [
+          {
+            "x": 623.59375,
+            "y": 160.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 425.5,
+            "y": 160.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 227.40625,
+            "y": 160.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 29.3125,
+            "y": 160.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 623.59375,
+            "y": 281.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 425.5,
+            "y": 281.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 227.40625,
+            "y": 281.265625,
+            "width": 191.09375,
+            "height": 114
+          },
+          {
+            "x": 29.3125,
+            "y": 281.265625,
+            "width": 191.09375,
+            "height": 114
+          }
+        ],
+        "horizontalOverflow": false,
+        "featuredWidth": 191.09375,
+        "regularWidth": 191.09375
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "mobile": false,
+      "games": [
+        "open-world",
+        "dino-run",
+        "after-hours",
+        "cafe-rush",
+        "cafe-critters",
+        "coffee-crash",
+        "cafe-drift",
+        "boss-arena"
+      ],
+      "geometry": {
+        "height": 752,
+        "scrollHeight": 752,
+        "cards": [
+          {
+            "x": 982,
+            "y": 203,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 695,
+            "y": 203,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 408,
+            "y": 203,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 121,
+            "y": 203,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 982,
+            "y": 472.59375,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 695,
+            "y": 472.59375,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 408,
+            "y": 472.59375,
+            "width": 273,
+            "height": 255.59375
+          },
+          {
+            "x": 121,
+            "y": 472.59375,
+            "width": 273,
+            "height": 255.59375
+          }
+        ],
+        "horizontalOverflow": false,
+        "featuredWidth": 273,
+        "regularWidth": 273
+      },
+      "passive": [
+        {
+          "name": "shell-toast-host",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-toast shell-toast--error",
+          "pointer": "none"
+        },
+        {
+          "name": "shell-network-status",
+          "pointer": "none"
+        },
+        {
+          "name": "arcade-toast is-visible",
+          "pointer": "none"
+        }
+      ],
+      "offlinePanelAbsent": true,
+      "backActionable": true,
+      "modalCloseActionable": true,
+      "explicitUpdateMessage": true
+    }
+  ],
+  "errors": [],
+  "scope": "Game lobby and selection actionability, responsive geometry and explicit PWA update."
+}

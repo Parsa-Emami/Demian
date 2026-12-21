@@ -145,7 +145,7 @@ export async function checkDirectionalJumps(browser, url, output) {
         assert.equal(report.roster.length,26);
         const helia = await page.evaluate(() => document.querySelector('meta[name="demian-helia-preview"]')?.content);
         assert.deepEqual(report.roster.filter(row => row.independentJumpArt).map(row => row.slug).sort(),
-            helia === '16.7' ? ['arsal', 'darya', 'helia'] : ['arsal', 'darya']);
+            ['16.7', '16.18'].includes(helia) ? ['arsal', 'darya', 'helia'] : ['arsal', 'darya']);
         assert.deepEqual(errors,[]);
         return report;
     } finally { await desktop.close(); await mobile.close(); }

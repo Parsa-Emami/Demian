@@ -86,7 +86,7 @@ export function retainedCharacterAssets(daryaPreview = false, practiceRoster = f
 }
 
 export function assetDecision(relativeAssetPath, {
-    directory = false, retained = false, combatPreview = false, daryaPreview = false, practiceRoster = false,
+    directory = false, retained = false, starlight = false, combatPreview = false, daryaPreview = false, practiceRoster = false,
 } = {}) {
     const path = String(relativeAssetPath).replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
     if (!path) return { keep: true, reason: 'root' };
@@ -104,6 +104,12 @@ export function assetDecision(relativeAssetPath, {
         return { keep: false, reason: 'compatible-character-webp-replacement' };
     }
 
+    if (segments[0] === 'starlight') {
+        if (!starlight) return { keep: false, reason: 'inactive-character-presentation' };
+        if (['jump', 'combat'].includes(segments[3]) && !combatPreview) {
+            return { keep: false, reason: 'inactive-combat-preview' };
+        }
+    }
     if (segments[0] === 'combat' && !combatPreview) return { keep: false, reason: 'inactive-combat-preview' };
     if (segments[0] === 'companions' && segments[1] === 'pishi-v16' && !daryaPreview) {
         return { keep: false, reason: 'inactive-companion-preview' };

@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { recomputeCombatResult } from '../../resources/js/game/combat/CombatReplay.js';
 import { COMBAT_RULES_VERSION, LEGACY_COMBAT_RULES_VERSION } from '../../resources/js/game/combat/CombatRules.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../resources/js/game/combat/CombatPreview.js';
+import { starlightFiles } from '../../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../../resources/js/game/combat/CombatReferenceAssets.js';
 import { checkDirectionalJumps } from './check_directional_jump.mjs';
 import { requestWorkerFromPage } from '../../tests/js/helpers/PwaWorkerClient.js';
@@ -204,11 +205,15 @@ async function checkMoonstep(browser, url, touch) {
 }
 
 const pack = JSON.parse(await readFile(resolve(root, 'offline-packs.json'), 'utf8'));
-const { characterRevisions } = JSON.parse(await readFile(resolve(root, 'release-version.json'), 'utf8'));
+const { characterRevisions, characterPresentationRevisions } = JSON.parse(await readFile(resolve(root, 'release-version.json'), 'utf8'));
 const combatPack = pack.games.find(game => game.id === BOSS_ARENA_ID);
 assert.ok(combatPack, 'Build an opt-in combat preview before running browser QA');
 assert.ok(combatPack.bytes < 2 * 1024 * 1024);
-for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'])]) {
+const starlight = characterPresentationRevisions?.helia === '16.19';
+const offlineFighters = starlight
+    ? [...combatReferencePaths(['lite'], ['darya', 'arsal']), ...starlightFiles('combat', 'lite'), ...starlightFiles('jump', 'lite')]
+    : combatReferencePaths(['lite']);
+for (const path of [...Object.values(BOSS_ARENA_ART), ...offlineFighters]) {
     assert.ok(combatPack.files.some(file => file.path === path));
     assert.ok(!pack.core.some(file => file.path === path));
 }

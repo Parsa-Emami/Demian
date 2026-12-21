@@ -1,0 +1,83 @@
+{
+  "browser": "156.0.8078.79",
+  "checkpoints": 56,
+  "before": {
+    "version": "3.15.0",
+    "sourceCommit": "04adb75a1b2f7f7f941952223418119b1327843d",
+    "width": 1280,
+    "height": 720,
+    "actor": {
+      "revision": "16.18",
+      "idle": "world_e_idle-v1618-00",
+      "variant": "detail",
+      "reduced": false
+    },
+    "ticks": 2016,
+    "stationaryPhase": 0,
+    "backwards": 0,
+    "overshoot": 0,
+    "peak": 0.022837475960659326
+  },
+  "after": [
+    {
+      "version": "3.16.0",
+      "sourceCommit": "bce8096f6195e219dfc5378b4eacec0881e62884",
+      "width": 1280,
+      "height": 720,
+      "actor": {
+        "revision": "16.18",
+        "idle": "world_e_idle-v1618-00",
+        "variant": "detail",
+        "reduced": false
+      },
+      "ticks": 2016,
+      "stationaryPhase": 0,
+      "backwards": 0,
+      "overshoot": 0,
+      "peak": 0.022837475960659326,
+      "contacts": 68,
+      "rendered": 112,
+      "poses": 24
+    },
+    {
+      "version": "3.16.0",
+      "sourceCommit": "bce8096f6195e219dfc5378b4eacec0881e62884",
+      "width": 390,
+      "height": 844,
+      "actor": {
+        "revision": "16.18",
+        "idle": "world_e_idle-v1618-00",
+        "variant": "detail",
+        "reduced": false
+      },
+      "ticks": 2016,
+      "stationaryPhase": 0,
+      "backwards": 0,
+      "overshoot": 0,
+      "peak": 0.022837475960659326,
+      "contacts": 68,
+      "rendered": 112,
+      "poses": 24
+    },
+    {
+      "version": "3.16.0",
+      "sourceCommit": "bce8096f6195e219dfc5378b4eacec0881e62884",
+      "width": 844,
+      "height": 390,
+      "actor": {
+        "revision": "16.18",
+        "idle": "world_e_idle-v1618-00",
+        "variant": "runtime",
+        "reduced": true
+      },
+      "ticks": 2016,
+      "stationaryPhase": 0,
+      "backwards": 0,
+      "overshoot": 0,
+      "peak": 0.022837475960659326,
+      "contacts": 68,
+      "rendered": 112,
+      "poses": 24
+    }
+  ]
+}

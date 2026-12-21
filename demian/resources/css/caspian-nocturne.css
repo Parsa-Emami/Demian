@@ -195,6 +195,14 @@
     --tile-art: var(--tile-art-height);
     grid-area: auto;
 }
+[data-pwa-update-host]:has(.demian-pwa-update) + .demian-library__grid:has(> .demian-game:nth-child(8)) {
+    --tile-art-height: clamp(60px, calc(45dvh - 144px), 300px);
+}
+@media (max-width: 780px) and (orientation: portrait), (max-width: 619px) {
+    [data-pwa-update-host]:has(.demian-pwa-update) + .demian-library__grid:has(> .demian-game:nth-child(8)) {
+        --tile-art-height: clamp(48px, calc(25dvh - 110px), 198px);
+    }
+}
 .manager-shell [data-game-shell] .library-screen .demian-game__art > .demian-game__capture-label {
     color: #ffda98;
     background: #171123e8;

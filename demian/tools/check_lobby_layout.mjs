@@ -93,13 +93,31 @@ try {
                 const grid=node.querySelector('[data-game-grid]');
                 const featured=grid.querySelector('.demian-game--featured');
                 const card=grid.querySelector('[data-game-card="open-world"]');
-                return {height:node.clientHeight,scrollHeight:node.scrollHeight,
+                const cards=[...grid.querySelectorAll('[data-game-card]')].map(element=>{
+                    const {x,y,width,height}=element.getBoundingClientRect();
+                    return {x,y,width,height};
+                });
+                return {height:node.clientHeight,scrollHeight:node.scrollHeight,cards,
                     horizontalOverflow:node.scrollWidth>node.clientWidth+1,
                     featuredWidth:featured.getBoundingClientRect().width,
                     regularWidth:card.getBoundingClientRect().width};
             });
             assert.equal(geometry.horizontalOverflow,false);
-            assert.ok(geometry.featuredWidth>geometry.regularWidth*1.9,JSON.stringify(geometry));
+            assert.equal(geometry.cards.length,expectedIds.length);
+            if (expectedIds.includes('boss-arena')) {
+                const columns=width<620 || (width<=780 && height>=width) ? 2 : 4;
+                assert.equal(new Set(geometry.cards.map(card=>Math.round(card.x))).size,columns);
+                assert.equal(new Set(geometry.cards.map(card=>Math.round(card.y))).size,expectedIds.length/columns);
+                for (const [index,card] of geometry.cards.entries()) {
+                    assert.ok(Math.abs(card.width-geometry.regularWidth)<1,JSON.stringify(geometry));
+                    for (const other of geometry.cards.slice(index+1)) {
+                        assert.ok(card.x+card.width<=other.x || other.x+other.width<=card.x ||
+                            card.y+card.height<=other.y || other.y+other.height<=card.y,JSON.stringify(geometry));
+                    }
+                }
+            } else {
+                assert.ok(geometry.featuredWidth>geometry.regularWidth*1.9,JSON.stringify(geometry));
+            }
             assert.ok(geometry.scrollHeight-geometry.height<260,JSON.stringify(geometry));
             if (height>=768) assert.ok(geometry.scrollHeight<=geometry.height+1,JSON.stringify(geometry));
             const launchIds=await screen.locator('[data-game-launch]:not([aria-disabled="true"])').evaluateAll(nodes=>nodes.map(node=>node.dataset.gameLaunch));

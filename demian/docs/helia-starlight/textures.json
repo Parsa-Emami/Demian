@@ -1,0 +1,314 @@
+{
+  "browser": "156.0.8078.79",
+  "revision": "16.19",
+  "headDetails": 12,
+  "pages": 29,
+  "exposures": 30574,
+  "crops": 22858,
+  "heads": [
+    7963,
+    7964,
+    7987,
+    7987,
+    8079,
+    8057,
+    8130,
+    8127,
+    8127,
+    8255,
+    8255,
+    8399
+  ],
+  "results": [
+    {
+      "group": "world",
+      "profile": "lite",
+      "side": null,
+      "width": 1503,
+      "height": 1244,
+      "exposures": 4226,
+      "crops": 2870,
+      "minimumPixels": 255
+    },
+    {
+      "group": "combat",
+      "profile": "lite",
+      "side": "left",
+      "width": 1088,
+      "height": 1044,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 750
+    },
+    {
+      "group": "combat",
+      "profile": "lite",
+      "side": "right",
+      "width": 1088,
+      "height": 1044,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 750
+    },
+    {
+      "group": "jump",
+      "profile": "lite",
+      "side": "left",
+      "width": 351,
+      "height": 345,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 799
+    },
+    {
+      "group": "jump",
+      "profile": "lite",
+      "side": "right",
+      "width": 351,
+      "height": 345,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 800
+    },
+    {
+      "group": "world",
+      "profile": "compact",
+      "side": null,
+      "width": 1631,
+      "height": 1425,
+      "exposures": 4226,
+      "crops": 2870,
+      "minimumPixels": 323
+    },
+    {
+      "group": "combat",
+      "profile": "compact",
+      "side": "left",
+      "width": 1504,
+      "height": 1440,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 1519
+    },
+    {
+      "group": "combat",
+      "profile": "compact",
+      "side": "right",
+      "width": 1504,
+      "height": 1440,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 1521
+    },
+    {
+      "group": "jump",
+      "profile": "compact",
+      "side": "left",
+      "width": 480,
+      "height": 478,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 1623
+    },
+    {
+      "group": "jump",
+      "profile": "compact",
+      "side": "right",
+      "width": 480,
+      "height": 478,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 1624
+    },
+    {
+      "group": "world",
+      "profile": "runtime",
+      "side": null,
+      "width": 2464,
+      "height": 2222,
+      "exposures": 4226,
+      "crops": 2870,
+      "minimumPixels": 773
+    },
+    {
+      "group": "combat",
+      "profile": "runtime",
+      "side": "left",
+      "width": 1792,
+      "height": 1743,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 2234
+    },
+    {
+      "group": "combat",
+      "profile": "runtime",
+      "side": "right",
+      "width": 1791,
+      "height": 1743,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 2233
+    },
+    {
+      "group": "jump",
+      "profile": "runtime",
+      "side": "left",
+      "width": 571,
+      "height": 578,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 2373
+    },
+    {
+      "group": "jump",
+      "profile": "runtime",
+      "side": "right",
+      "width": 571,
+      "height": 578,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 2375
+    },
+    {
+      "group": "world",
+      "profile": "mobile",
+      "side": null,
+      "width": 2911,
+      "height": 2611,
+      "exposures": 4226,
+      "crops": 2870,
+      "minimumPixels": 1075
+    },
+    {
+      "group": "combat",
+      "profile": "mobile",
+      "side": "left",
+      "width": 2012,
+      "height": 1936,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 2774
+    },
+    {
+      "group": "combat",
+      "profile": "mobile",
+      "side": "right",
+      "width": 2012,
+      "height": 1936,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 2783
+    },
+    {
+      "group": "jump",
+      "profile": "mobile",
+      "side": "left",
+      "width": 636,
+      "height": 644,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 2948
+    },
+    {
+      "group": "jump",
+      "profile": "mobile",
+      "side": "right",
+      "width": 634,
+      "height": 644,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 2953
+    },
+    {
+      "group": "combat",
+      "profile": "desktop",
+      "side": "left",
+      "width": 2297,
+      "height": 2242,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 3712
+    },
+    {
+      "group": "combat",
+      "profile": "desktop",
+      "side": "right",
+      "width": 2296,
+      "height": 2242,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 3720
+    },
+    {
+      "group": "jump",
+      "profile": "desktop",
+      "side": "left",
+      "width": 734,
+      "height": 743,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 3937
+    },
+    {
+      "group": "jump",
+      "profile": "desktop",
+      "side": "right",
+      "width": 732,
+      "height": 743,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 3934
+    },
+    {
+      "group": "world",
+      "profile": "detail",
+      "side": null,
+      "width": 3520,
+      "height": 3205,
+      "exposures": 4226,
+      "crops": 2870,
+      "minimumPixels": 1616
+    },
+    {
+      "group": "combat",
+      "profile": "detail",
+      "side": "left",
+      "width": 2716,
+      "height": 2632,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 5166
+    },
+    {
+      "group": "combat",
+      "profile": "detail",
+      "side": "right",
+      "width": 2720,
+      "height": 2630,
+      "exposures": 718,
+      "crops": 640,
+      "minimumPixels": 5169
+    },
+    {
+      "group": "jump",
+      "profile": "detail",
+      "side": "left",
+      "width": 862,
+      "height": 875,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 5459
+    },
+    {
+      "group": "jump",
+      "profile": "detail",
+      "side": "right",
+      "width": 862,
+      "height": 875,
+      "exposures": 69,
+      "crops": 69,
+      "minimumPixels": 5455
+    }
+  ]
+}

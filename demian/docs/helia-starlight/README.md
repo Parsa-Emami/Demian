@@ -1,0 +1,62 @@
+# Helia • Starlight 16.19
+
+Demian Practice 3.16.0 • [Source snapshot](https://github.com/Parsa-Emami/Demian/commit/bce8096f6195e219dfc5378b4eacec0881e62884)
+
+![The eight views on the upper row and selected combat poses below](starlight.webp)
+
+## Character and animation
+
+Helia's supplied sheet and the existing [Nocturne art study](../helia-nocturne/README.md) set the proportions, palette and motion goals. The painted bob, layered curls, dark brown eyes, fine chain, ribbing, cuff folds, left wrist watch, metallic buckle and stacked boots carry across the headings. The lobby figure stays intact. The new 688 px portrait appears in the character picker and in Café Critters, Coffee Crash and Café Drift, where gameplay uses a portrait. Open World, After Hours and Café Rush use the animated world actor.
+
+The Starlight edition binds to the versioned 16.18 choreography after the original atlas passes its integrity checks. The build separately records the visual edition in `characterPresentationRevisions.helia`. The draw path uses one active texture crop with a head anchored at the neck in a bounded canvas cache. The face pass preserves silhouette alpha. A cached surface can be redrawn across frames, while a failed material pass keeps the baked body and face. All assets have fixed paths and integrity pins, including the small shared sheet for facial detail. Dino Run keeps its independent 16.9 data, timing and texture.
+
+A cycle uses 32 keyed poses and 32 extra poses per heading for walk, run and sprint. Intermediate joints use a cubic curve limited to the range between adjacent keys. The sampler never extrapolates across a turn or the end of a clip. Playback selects the nearest exposure for a verified adjacent pair. The simulation owns time, acceleration, collisions, jump height and hit windows. The world sheets carry 4,226 named exposures in 2,870 physical crops per tier. Reuse includes common poses between transitions.
+
+## Combat Universe
+
+The former generic side-view fallback remains available if a matched fighter cannot load. Starlight selects a complete, verified set for the requested profile or retries the Lite set. Every pair of pages shares the same scale and pivot. The 39 clips provide 409 original exposures and 309 intermediate poses per facing. Each facing also has 36 directional jump poses and 33 intermediates across vertical, forward and backward travel. Only multi-tick holds with a successor can use the second drawing. Charge previews, the last frame of a one-shot, parry windows, hit timing, skill offsets and the replay timeline remain under the existing combat rules.
+
+| Profile | World cell | Combat cell | Combat reference body | Four combat pages in bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Lite | 50 | 80 | 56 | 448,532 |
+| Compact | 56 | 112 | 78 | 2,008,882 |
+| Runtime | 88 | 136 | 95 | 2,636,868 |
+| Mobile | 104 | 152 | 106 | 3,102,950 |
+| Desktop | Uses Detail | 176 | 123 | 3,849,150 |
+| Detail | 128 | 208 | 146 | 4,892,190 |
+
+The highest world sheet measures 3,520 × 3,205 pixels. Its RGBA estimate is 43.04 MiB, slightly above the 40 MiB high-tier cache target. The existing eviction policy permits a single oversize active entry. The Lite world sheet uses 7.13 MiB. Estimates exclude other live references, decoder surfaces, GPU copies and the face and material caches. The offline combat download uses a 14-color indexed Lite treatment and excludes the superseded Helia pages. Other fighters retain their existing packs.
+
+## Reproduction
+
+The art tools use the existing Python motion definitions for numeric poses. The compiler draws independent limbs, faces and clothing offline. It needs the repository's Python art dependencies, Node 24, ImageMagick 7.1.1-43 with WebP and a separate installation of `@napi-rs/canvas@1.2.1`. No runtime dependency is needed. From `demian/` with a checkout containing the 16.18 movement reference in `playable/`, run the following.
+
+```sh
+npm install --prefix /tmp/demian-art --no-save @napi-rs/canvas@1.2.1
+NODE_PATH=/tmp/demian-art/node_modules PYTHONDONTWRITEBYTECODE=1 node tools/helia19/bake.mjs
+node --test tests/js/HeliaStarlight.test.js
+VITE_DEMIAN_COMBAT_PREVIEW=1 npm run build:static -- --helia-v16-19-preview
+```
+
+The existing 16.18 Practice build switch also enables this presentation. The ranked channel and the independent review gates for character promotion are unchanged. Keep both the atlas index and the WebP hashes with the same build. Re-render after changing a pose, the source art or the palette.
+
+## Verification
+
+The 16.19 art pass uses a locked foot pivot, pose-to-pose spacing, separate fixed-step physics and visual playback, joint-space inbetweens, precomputed directional shading and a bounded material cache. Tests compare movement to the previous release, check the atlas rectangles passed to the renderer and record offline fallback. Reduced motion uses the existing settings path. The engine, collision layout and dependency versions are unchanged.
+
+- [Release audit](audit.json) and [offline pack check](mobile-09-pwa.json). Combat Universe adds 2,083,071 bytes against a 2 MiB allowance. With the shared core the download totals 30,251,172 bytes. A fresh worker installed and opened all eight modes offline.
+- [Movement comparison](locomotion.json). The recorded route matched Practice 3.15.0 at all 56 checkpoints in three layouts. The run covered 2,016 fixed steps per layout, 24 heading and gait combinations and 68 contacts. See the [acceleration check](helia-acceleration.json) and [gameplay checks](helia-browser-checks.json) for the retained 16.18 motion contract.
+- [Texture coverage](textures.json). Browser decoding verified 22,858 distinct crops for 30,574 named exposures in 29 body sheets across all profiles, plus the 12 head drawings. Each body crop has visible artwork and at least one transparent pixel of separation on all sides.
+- [Game surfaces](playtest.json). The game launched each mode with Helia at 390 × 844 and 1440 × 840. [Combat sessions](boss.json) cover live play, replay and directional jumps. [Draw coverage](frames.json) uses the real fighter renderer with a controlled sample for every sheet entry. It checks all 1,574 draws twice, first with online Detail and again after reloading offline with Lite. It also checks the active light attack through the combat simulation.
+- [Library and controls](library.json). With an update waiting, the eight-card layout uses four columns on desktop and two on narrow phones. The check verifies the card rectangles, controls, guide, modals and update action at four sizes. The classic seven-card layout retains its wide featured-card assertion.
+- The JavaScript suite passed 1,235 tests. The release audit, asset validation, motion checks and static bundle checks passed. The exported Dino Run directory matched the previous release byte for byte.
+
+These captures use software Chromium with emulated viewports. No physical phone measurements, sustained frame-rate guarantee or independent art approval are implied.
+
+![Open World movement](walk.webp)
+
+![Detail combat during a light attack](strike.webp)
+
+![Lite combat after an offline reload](offline.webp)
+
+For the texture and draw tests, serve the combat-enabled static export at a loopback URL and run `node tools/qa/check_starlight_textures.mjs http://127.0.0.1:4388/ /tmp/textures.json` and `node tools/qa/check_helia_starlight.mjs http://127.0.0.1:4388/ /tmp/helia-draws`. For the full checks, run `npm run test:ci`, `node tools/check_lobby_layout.mjs`, `node tools/combat/check_boss_arena.mjs`, `npm run test:helia:browser` and `node tools/check_mobile09_pwa.mjs`.
