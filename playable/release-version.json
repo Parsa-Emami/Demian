@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.7.0",
+  "version": "3.8.0",
   "major": 3,
-  "minor": 7,
+  "minor": 8,
   "patch": 0,
-  "sourceCommit": "bfe9ea564bf1727e2566986a617bf8bf26f51fb3",
+  "sourceCommit": "82eb3fe01461176971c66a7170464071c2ffa39c",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1447,20 +1447,39 @@
     },
     {
       "version": "3.7.0",
-      "sourceCommit": "bfe9ea564bf1727e2566986a617bf8bf26f51fb3",
+      "sourceCommit": "5bfcecd58be3dfde0bce91f503f92800113f07d6",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T06:57:48+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-21T07:08:34+03:30",
+      "includedPRs": [
+        300
+      ],
       "features": [],
       "characterUpdates": [
+        "feat(characters): decouple D2D-03 character simulation from Three.js (#300)",
         "feat(characters): decouple D2D-03 character simulation from Three.js"
       ],
+      "fixes": [
+        "build(practice): export Demian 3.7.0 and record D2D-03 verification"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.8.0",
+      "sourceCommit": "82eb3fe01461176971c66a7170464071c2ffa39c",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T08:25:18+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(world): unify D2D-04 ground movement, collision and navigation"
+      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "034f9970ba6c8c02",
+  "releaseId": "6c14f997cdea6c80",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1472,5 +1491,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T06:57:48+03:30"
+  "buildTimestamp": "2026-12-21T08:25:18+03:30"
 }

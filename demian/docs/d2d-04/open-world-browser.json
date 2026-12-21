@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "physicalDeviceVerified": false,
+  "liveApiScoreVerified": false,
+  "environments": [
+    {
+      "label": "mobile-narrow",
+      "viewport": [
+        320,
+        568
+      ],
+      "mobileEmulated": true,
+      "status": "passed",
+      "firstFrame": true,
+      "walkingInput": true,
+      "initialChunks": 8,
+      "peakLoadedChunks": 8,
+      "peakChunkHandles": 8,
+      "transfers": 7,
+      "exploration": {
+        "target": "cafe-0-10:find",
+        "before": 0,
+        "after": 1,
+        "hud": "۰",
+        "rendered": true
+      },
+      "camera": {
+        "before": "FOLLOW",
+        "after": "OVERVIEW",
+        "final": "FOLLOW",
+        "drawn": true
+      },
+      "freeExplorationAndQuickSave": true,
+      "resourcesReleased": {
+        "loaded": 0,
+        "handles": 0,
+        "tracked": 0
+      },
+      "beforeDispose": {
+        "loaded": 6,
+        "tracked": 3
+      }
+    },
+    {
+      "label": "mobile-portrait",
+      "viewport": [
+        390,
+        844
+      ],
+      "mobileEmulated": true,
+      "status": "passed",
+      "firstFrame": true,
+      "walkingInput": true,
+      "initialChunks": 8,
+      "peakLoadedChunks": 8,
+      "peakChunkHandles": 8,
+      "transfers": 28,
+      "exploration": {
+        "target": "cafe-1-7:find",
+        "before": 0,
+        "after": 1,
+        "hud": "۰",
+        "rendered": true
+      },
+      "camera": {
+        "before": "FOLLOW",
+        "after": "OVERVIEW",
+        "final": "FOLLOW",
+        "drawn": true
+      },
+      "freeExplorationAndQuickSave": true,
+      "resourcesReleased": {
+        "loaded": 0,
+        "handles": 0,
+        "tracked": 0
+      },
+      "beforeDispose": {
+        "loaded": 8,
+        "tracked": 3
+      }
+    },
+    {
+      "label": "mobile-landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "mobileEmulated": true,
+      "status": "passed",
+      "firstFrame": true,
+      "walkingInput": true,
+      "initialChunks": 8,
+      "peakLoadedChunks": 8,
+      "peakChunkHandles": 8,
+      "transfers": 7,
+      "exploration": {
+        "target": "cafe-0-10:find",
+        "before": 0,
+        "after": 1,
+        "hud": "۰",
+        "rendered": true
+      },
+      "camera": {
+        "before": "FOLLOW",
+        "after": "OVERVIEW",
+        "final": "FOLLOW",
+        "drawn": true
+      },
+      "freeExplorationAndQuickSave": true,
+      "resourcesReleased": {
+        "loaded": 0,
+        "handles": 0,
+        "tracked": 0
+      },
+      "beforeDispose": {
+        "loaded": 6,
+        "tracked": 1
+      }
+    },
+    {
+      "label": "desktop",
+      "viewport": [
+        1440,
+        900
+      ],
+      "mobileEmulated": false,
+      "status": "passed",
+      "firstFrame": true,
+      "walkingInput": true,
+      "initialChunks": 8,
+      "peakLoadedChunks": 8,
+      "peakChunkHandles": 8,
+      "transfers": 7,
+      "exploration": {
+        "target": "cafe-0-10:find",
+        "before": 0,
+        "after": 1,
+        "hud": "۱",
+        "rendered": true
+      },
+      "camera": {
+        "before": "FOLLOW",
+        "after": "OVERVIEW",
+        "final": "FOLLOW",
+        "drawn": true
+      },
+      "freeExplorationAndQuickSave": true,
+      "resourcesReleased": {
+        "loaded": 0,
+        "handles": 0,
+        "tracked": 0
+      },
+      "beforeDispose": {
+        "loaded": 6,
+        "tracked": 0
+      }
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Playwright emulates screen size and touch support; it is not physical iOS Safari/Android Chrome.",
+    "No production API is configured in the static test release; live HTTPS score submission must be separately accepted.",
+    "A local practice-only fast-travel stress path is used to load and evict chunks."
+  ]
+}
