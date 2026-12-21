@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.11.0",
+  "version": "3.12.0",
   "major": 3,
-  "minor": 11,
+  "minor": 12,
   "patch": 0,
-  "sourceCommit": "a06615de06dcdc43c7f8bb21255166497674508f",
+  "sourceCommit": "b7b7318e1df3372b4d5094657a643a7571763ca7",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1524,11 +1524,14 @@
     },
     {
       "version": "3.11.0",
-      "sourceCommit": "a06615de06dcdc43c7f8bb21255166497674508f",
+      "sourceCommit": "da38c90bbd65b9ce07b59f1df627a13433ea799a",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T13:12:20+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-21T13:27:46+03:30",
+      "includedPRs": [
+        305
+      ],
       "features": [
+        "feat(world): redesign the D2D-07 Open World café layers (#305)",
         "Merge the D2D-07 scenery and foreground loading changes for the 3.11.0 practice build",
         "feat(world): redesign the D2D-07 Open World café layers"
       ],
@@ -1536,13 +1539,33 @@
         "perf(world): prioritize the first playable frame and character switches over café art"
       ],
       "fixes": [
+        "build(practice): refresh 3.11.0 with verified foreground loading priority",
         "build(practice): export Demian 3.11.0 and verify D2D-07 environments"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.12.0",
+      "sourceCommit": "b7b7318e1df3372b4d5094657a643a7571763ca7",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-21T13:58:25+03:30",
+      "includedPRs": [],
+      "features": [
+        "Merge D2D-08 rendering updates for the 3.12.0 practice build",
+        "feat(world): unify D2D-08 ground depth and occlusion"
+      ],
+      "characterUpdates": [
+        "fix(world): match reveal sampling and blended frames to each character"
+      ],
+      "fixes": [
+        "build(practice): export Demian 3.12.0 and verify D2D-08 occlusion"
       ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "b9e3d8e6c437a40e",
+  "releaseId": "a29a89fbe42ba9a7",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRevisions": {
@@ -1554,5 +1577,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T13:12:20+03:30"
+  "buildTimestamp": "2026-12-21T13:58:25+03:30"
 }

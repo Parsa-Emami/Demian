@@ -1,0 +1,28 @@
+{
+  "reference": "3.11.0",
+  "candidate": "3.12.0",
+  "candidateRelease": "a29a89fbe42ba9a7",
+  "browser": "158.0.8127.0",
+  "checks": {
+    "geometry": {
+      "count": 321,
+      "sha256": "10b1fb7492d093e3b16da6a4f2beede172590ce30f16628655ebd23f61cf8e69"
+    },
+    "cells": {
+      "count": 14672,
+      "sha256": "750f882a68c341b1aec64f09af33d5618a4b934e921e164fb0055494a171b04e"
+    },
+    "routes": {
+      "count": 88,
+      "sha256": "407a74275b5295972ed99674696ac27851655c22001a4bf8e18ef7b652599564"
+    },
+    "moves": {
+      "count": 176,
+      "sha256": "f6338fd15e17909c1f46cc2d41c91b575d3d88315d928069d8771613774e35bd"
+    },
+    "blocked": {
+      "count": 22,
+      "sha256": "5056fcb5df8b06686a5169bd7b46323ff2a431928875904b3d9ec791bda7e50c"
+    }
+  }
+}

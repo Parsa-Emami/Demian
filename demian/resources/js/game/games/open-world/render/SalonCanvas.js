@@ -22,13 +22,6 @@ export function glow(ctx, x, y, rx, ry, color) {
     ctx.restore();
 }
 
-export function veil(focus, piece, elevation) {
-    const edge = Math.min(focus.x - piece.x, piece.x + piece.width - focus.x);
-    const cover = Math.min(edge + 1.5, focus.z - piece.z + elevation);
-    const fade = Math.min(1, (cover - .7) / 1.45, (piece.depth - focus.z) / .85);
-    return 1 - .63 * Math.max(0, fade);
-}
-
 export function steam(ctx, x, y, size, time) {
     ctx.save();
     ctx.translate(x, y);
@@ -52,11 +45,32 @@ export function steam(ctx, x, y, size, time) {
 export function enqueue(queue, camera, piece, elevation, pad, draw) {
     const rect = projectFoyerPiece(camera, piece, elevation, pad);
     if (!rect) return;
-    queue.add({ layer: 20, y: piece.depth, draw: ctx => {
-        ctx.save();
-        ctx.imageSmoothingEnabled = true;
-        ctx.translate(rect.x, rect.y);
-        draw(ctx, rect.width, rect.height, camera.pixelsPerUnit);
-        ctx.restore();
-    } });
+    const margin = pad * camera.pixelsPerUnit;
+    const bounds = {
+        left: rect.x - margin, top: rect.y - margin,
+        right: rect.x + rect.width + margin, bottom: rect.y + rect.height + margin,
+    };
+    const rows = piece.id === 'foyer-table' ? 4 : piece.kind === 'reading' ? 2 : 1;
+    const length = piece.height / rows;
+    let top = bounds.top;
+    for (let i = 1; i <= rows; i++) {
+        const y = i === rows ? piece.depth : piece.z + length * i;
+        const first = top;
+        const bottom = i === rows ? bounds.bottom : Math.round(rect.y + rect.height - (piece.depth - y) * camera.pixelsPerUnit);
+        top = bottom;
+        if (bottom <= 0 || first >= camera.viewportHeight) continue;
+        const section = { left: bounds.left, right: bounds.right, top: first, bottom };
+        queue.add({ layer: piece.overhead ? 22 : 20, y, kind: 'scenery', id: piece.id, bounds: section, draw: ctx => {
+            ctx.save();
+            if (first !== bounds.top || bottom !== bounds.bottom) {
+                ctx.beginPath();
+                ctx.rect(0, first, camera.viewportWidth, bottom - first);
+                ctx.clip();
+            }
+            ctx.imageSmoothingEnabled = true;
+            ctx.translate(rect.x, rect.y);
+            draw(ctx, rect.width, rect.height, camera.pixelsPerUnit);
+            ctx.restore();
+        } });
+    }
 }
