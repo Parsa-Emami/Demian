@@ -23,7 +23,7 @@ Choose **Practice → Open World**, follow Helia north from the magnolia inlay a
 
 ## Loading and cost
 
-The [five WebPs](artwork.json) total 1,097,426 bytes. Their decoded RGBA surfaces would occupy 18,841,920 bytes before browser overhead. The images load at low priority after the three foyer images. Only a complete set promotes the new halls and retires the superseded tile stream. With an incomplete set, the previous renderer stays available. Automatic requests skip Save Data, 2G and 3G. The optional Open World download includes the art for offline play.
+The [five WebPs](artwork.json) total 1,097,426 bytes. Their decoded RGBA surfaces would occupy 18,841,920 bytes before browser overhead. The existing preview draws first. The renderer starts at most two optional requests at a time, after a quarter second without foreground sprite work following the first playable frame. A new selection holds the queue again. The five new images follow the three foyer images. Only a complete set promotes the new halls and retires the superseded tile stream. The fallback tiles wait until the optional queue finishes. With an incomplete set, the previous renderer stays available. Automatic requests skip Save Data, 2G and 3G. The optional Open World download includes the art for offline play.
 
 Offscreen furnishings are culled, room textures are drawn within visible vertical bands, and zooming out below eight logical pixels per world unit omits fine lights, garlands and sparks. Reduced motion suppresses parallax and animated steam, glints and light modulation. Performance quality also omits steam, glints and the new shafts of light. At high quality the new particle pass considers at most 18 sparks per draw.
 
@@ -41,7 +41,7 @@ The harness selects Helia 16.18 in the menu, pauses the simulation and places he
 
 ## What the checks showed
 
-The 3.11.0 practice build `ac3d761fc6de266d` comes from source `0d6e8033`. The [reference](reference-3.10.json) and [new capture report](salon.json) recorded the same actor position, foot projection, body size and cache bytes in all 36 paired views. Each repeat reused the static scene. All 36 cached samples changed. Blocking the new art restored byte-identical PNGs for all three portrait fallback checks.
+The 3.11.0 practice build `b9e3d8e6c437a40e` comes from source `a06615de`. The [reference](reference-3.10.json) and [new capture report](salon.json) recorded the same actor position, foot projection, body size and cache bytes in all 36 paired views. Each repeat reused the static scene. All 36 cached samples changed. Blocking the new art restored byte-identical PNGs for all three portrait fallback checks.
 
 | Chromium 158 viewport | Follow size in CSS pixels | Static cache bytes | Layer checks | Motion |
 | --- | ---: | ---: | ---: | --- |
@@ -58,7 +58,19 @@ A separate [canvas trace](depth.json) records image order and opacity with Helia
 - [Spatial parity](spatial-parity.json) matched 321 colliders, 14,672 navigation cells, 88 routes, 176 moves and 22 blocked probes against 3.10.0. [Camera replay](camera.json) covers follow, zoom, overview, reset, resize and relocation with NPC contacts isolated on the test aisle.
 - [Character replay](character-parity.json) covered 26 characters and 34,164 world ticks. The separate runner replay disabled obstacles. No gameplay or character art changed among 63 paths tracked from D2D-04.
 - [Open World sessions](open-world-browser.json) exercised exploration, map and quick saves at four sizes. All four released their chunks, handles and tracked NPCs. [Runtime checks](runtime.json) opened eight game modes on desktop and again with emulated touch.
-- The [offline run](offline.json) verified all eleven environment images in a disconnected Open World session. It launched all eight modes from cache and checked the fallback after pack removal. The common core remained at 25,233,476 bytes. The total with Open World rose from 27,565,485 to 28,677,706 bytes.
-- The [release audit](release-audit.json) matched the source and bundle fingerprint. The source suite passed 1,183 JavaScript and 40 Python tests. The export passed 39 targeted checks. All 1,032 exported files matched the corresponding playable files. Existing historical assets were retained.
+- The [offline run](offline.json) verified all eleven environment images in a disconnected Open World session. It launched all eight modes from cache and checked the fallback after pack removal. The common core went from 25,233,476 to 25,233,608 bytes. The total with Open World rose from 27,565,485 to 28,678,405 bytes.
+- The [release audit](release-audit.json) matched the source and bundle fingerprint. The source suite passed 1,185 JavaScript and 40 Python tests. The export passed 39 targeted checks. All 1,032 exported files matched the corresponding playable files. Existing historical assets were retained.
+
+## Loading under network throttling
+
+[Both focused runs](loading.json) used 8 Mbps, 80 ms latency and 2× CPU slowdown in software Chromium. The local run was scoped to Open World, with immediate selections of Mojtaba, Negar and Helia. Startup measures the first playable preview. The optional decoration completes later.
+
+| Measurement | Result |
+| --- | --- |
+| Cold scene | 7 of 8 under 3 seconds, peak 3,306.8 ms |
+| Warm scene | 8 of 8 under 3 seconds, peak 578.3 ms |
+| Immediate player switch | 12 of 12 under 3 seconds, peak 2,725.6 ms |
+
+The first desktop cold sample reached 3,306.8 ms. It spent 2,268.3 ms loading the module and 813.8 ms creating the scene. The optional environment queue starts after the first playable frame. A consistent sub-three-second cold start still needs verification on real hardware.
 
 These results cover the software-rendered practice build. They do not measure physical phone frame rates or establish independent visual sign-off, live scoring or production deployment.

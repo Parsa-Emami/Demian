@@ -33,19 +33,19 @@
   },
   "offlineGameplay": "passed",
   "offlineFallbackAfterDelete": "passed",
-  "release": "ac3d761fc6de266d",
+  "release": "b9e3d8e6c437a40e",
   "scope": "/relocated/demian/",
   "cachedKeys": [
-    "demian-offline-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d",
-    "demian-core-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-open-world",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-dino-run",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-after-hours",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-cafe-rush",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-cafe-critters",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-coffee-crash",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-cafe-drift",
-    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A35893%2Frelocated%2Fdemian%2F|ac3d761fc6de266d-boss-arena"
+    "demian-offline-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e",
+    "demian-core-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-open-world",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-dino-run",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-after-hours",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-cafe-rush",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-cafe-critters",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-coffee-crash",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-cafe-drift",
+    "demian-game-v2-http%3A%2F%2F127.0.0.1%3A43073%2Frelocated%2Fdemian%2F|b9e3d8e6c437a40e-boss-arena"
   ],
   "browser": "158.0.8127.0"
 }

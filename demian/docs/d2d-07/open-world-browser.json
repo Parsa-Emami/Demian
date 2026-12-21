@@ -22,7 +22,7 @@
         "target": "cafe-0-10:find",
         "before": 0,
         "after": 1,
-        "hud": "۱",
+        "hud": "۰",
         "rendered": true
       },
       "camera": {
@@ -60,7 +60,7 @@
         "target": "cafe-1-7:find",
         "before": 0,
         "after": 1,
-        "hud": "۰",
+        "hud": "۱",
         "rendered": true
       },
       "camera": {
@@ -115,7 +115,7 @@
       },
       "beforeDispose": {
         "loaded": 6,
-        "tracked": 2
+        "tracked": 0
       }
     },
     {
@@ -153,7 +153,7 @@
       },
       "beforeDispose": {
         "loaded": 6,
-        "tracked": 1
+        "tracked": 2
       }
     }
   ],
