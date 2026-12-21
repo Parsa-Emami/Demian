@@ -1,4 +1,4 @@
-import { heliaSelectionPortrait } from './HeliaSelectionPortrait.js';
+import { HELIA_FIGURE, heliaSelectionPortrait } from './HeliaSelectionPortrait.js';
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
 import {
@@ -481,8 +481,13 @@ export default class CharacterManagerUI {
         if (figure) {
             figure.hidden = !builtin;
             if (builtin) {
-                const url = builtinCharacterPreviewUrl(slug);
-                if (figure.src !== url) figure.src = url;
+                const preview = builtinCharacterPreviewUrl(slug);
+                const url = slug === 'helia' ? HELIA_FIGURE : preview;
+                figure.onerror = slug === 'helia' ? () => {
+                    figure.onerror = null;
+                    figure.src = preview;
+                } : null;
+                if (figure.getAttribute('src') !== url) figure.src = url;
             }
         }
         const entry = builtin ? characterManifestEntry(slug) : null;

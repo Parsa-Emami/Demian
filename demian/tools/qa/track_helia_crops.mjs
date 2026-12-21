@@ -1,0 +1,44 @@
+export function trackHeliaCrops() {
+    const crops = new WeakMap();
+    let pending = null;
+    window.heliaCrops = crops;
+    for (const context of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
+        if (!context) continue;
+        const { drawImage, getImageData, putImageData } = context.prototype;
+        const sampled = new WeakMap();
+        context.prototype.drawImage = function (source, ...args) {
+            const result = drawImage.call(this, source, ...args);
+            if (source instanceof HTMLImageElement && args.length === 8 && args[4] === 0 && args[5] === 0) {
+                sampled.set(this, { source, box: args.slice(0, 4) });
+            } else {
+                sampled.delete(this);
+            }
+            return result;
+        };
+        context.prototype.getImageData = function (...args) {
+            const result = getImageData.apply(this, args);
+            const sample = sampled.get(this);
+            pending = sample && args[0] === 0 && args[1] === 0 && sample.box[2] === result.width
+                && sample.box[3] === result.height ? { ...sample, result } : null;
+            return result;
+        };
+        context.prototype.putImageData = function (data, ...args) {
+            const result = putImageData.call(this, data, ...args);
+            const sample = pending;
+            pending = null;
+            if (sample && data.width === sample.result.width * 2 && data.height === sample.result.height * 2) {
+                let changed = 0;
+                for (let i = 3; i < data.data.length; i += 4) {
+                    const x = (i >> 2) % data.width;
+                    const y = Math.floor((i >> 2) / data.width);
+                    const offset = ((y >> 1) * sample.result.width + (x >> 1)) * 4;
+                    if (data.data[i] !== sample.result.data[offset + 3]) throw Error('Helia coverage mismatch');
+                    if (data.data[i] && data.data[i - 1] !== sample.result.data[offset + 2]) changed++;
+                }
+                if (!changed) throw Error('Unlit character crop');
+                crops.set(this.canvas, { source: sample.source, box: sample.box });
+            }
+            return result;
+        };
+    }
+}

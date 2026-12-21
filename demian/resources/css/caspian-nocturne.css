@@ -1,0 +1,238 @@
+.manager-shell [data-game-shell] :is(.lobby-screen, .library-screen):not([hidden]) {
+    --lobby-surface: #121428;
+    --lobby-line: #eccd876b;
+    --lobby-muted: #e8ddcb;
+    --lobby-gold: #ffda98;
+    --lobby-ink: #fff3d8;
+    background: #0b0c1d;
+}
+
+.lobby__hero::after {
+    background: linear-gradient(0deg,#07091a 0%,#090a1aeb 8%,transparent 29%, transparent 88%,#09081970),
+        linear-gradient(270deg,#08091de6,#0b0d238f 32%,transparent 61%);
+}
+
+.lobby__header .lobby__wordmark {
+    margin-inline-end: auto;
+    filter: brightness(0) invert(93%) sepia(24%) saturate(466%) hue-rotate(326deg) drop-shadow(0 1px 5px #09071b);
+}
+.lobby .lobby-button, .demian-library__header .lobby-button {
+    background: #101126cb;
+    color: var(--lobby-ink);
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 3px #101126aa, inset 0 0 0 4px #dfbc7438;
+}
+.lobby .lobby__header .lobby-button { min-height: 44px; }
+.lobby .nocturne-music { width: 44px; padding: 0; color: var(--lobby-gold); border-radius: 50%; }
+.nocturne-music[aria-pressed=true] .nocturne-mute { display: none; }
+.nocturne-music[aria-pressed=true] { box-shadow: 0 0 16px #f4ba7366, inset 0 0 18px #ffcf832c; }
+.lobby .lobby-button--primary {
+    border-color: #ffe6aa;
+    color: #281918;
+    background: linear-gradient(118deg, #d3994c, #ffe2a0 33%, #f5cb80 73%, #daa154);
+    box-shadow: inset 0 0 0 3px #fada9633, inset 0 0 0 4px #70411f85, 0 5px 26px #f59b441e;
+}
+.lobby .lobby__intro { text-align: center; padding-inline: 5%; }
+.nocturne-seal, .nocturne-title {
+    display: block;
+    margin-inline: auto;
+    color: #ffdb94;
+    filter: drop-shadow(0 0 6px #ffaa4638);
+    pointer-events: none;
+}
+.nocturne-title { width: min(100%, 56dvh); color: #ffedc5; }
+.nocturne-seal { width: min(64%, 32dvh); margin-bottom: 1.6dvh; }
+.lobby .lobby__intro h1 {
+    display: flex;
+    gap: .34em;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: 1.7dvh;
+    font-size: clamp(1.05rem, min(2.2vw, 3.9dvh), 2.45rem);
+    font-weight: 650;
+    line-height: 1.6;
+    color: #f5cf95;
+}
+.lobby .lobby__intro h1::after, .lobby .lobby__intro h1::before {
+    content: "";
+    height: 1px;
+    width: 10%;
+    background: linear-gradient(to right,#ffe19a, transparent);
+}
+.lobby .lobby__intro h1::after { transform: rotate(180deg); }
+.lobby__intro h1 span { color: inherit; }
+.lobby .lobby__actions { margin-inline: auto; }
+.lobby .lobby__player { --foot: 2%; }
+.lobby__player img[src*="helia/nocturne"] {
+    height: min(99%, 48vw, 760px);
+    transform: translate(-49%, 1%);
+    image-rendering: auto;
+    filter: drop-shadow(0 4px 3px #240e1a9e) drop-shadow(0 0 12px #fff3bf40);
+}
+.lobby .lobby__player:has(img:not([hidden]))::before {
+    height: min(4dvh, 3vw);
+    border: 0;
+    background: radial-gradient(ellipse,#0c0810ef 7%,#21111b91 38%,transparent 71%);
+    box-shadow: none;
+}
+
+.manager-shell [data-game-shell] .lobby .lobby-tile {
+    border: solid var(--lobby-line);
+    border-width: 1px 0;
+    border-radius: 0;
+    background: linear-gradient(105deg,#14132c69, #25213dd9 72%, #19172b89);
+    box-shadow: inset 0 3px #151429ad, inset 0 4px #caa36624;
+}
+.lobby .lobby-tile__icon { background: #211e33; color: #f8d08f; }
+.lobby .lobby-tile__label strong { color: var(--lobby-ink); }
+.lobby .lobby-tile__label small { color: var(--lobby-muted); }
+.nocturne-embers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.nocturne-embers i {
+    position: absolute;
+    top: 65%;
+    left: 18%;
+    width: 3px;
+    height: 3px;
+    background: #fff3bd;
+    box-shadow: 0 0 8px 2px #ffbf5d, -6vw 3vh 2px #ffeaba, 19vw 9vh 2px #ffc05c,
+        6vw 11vh 1px #ffdb8d, 25vw -3vh 3px 1px #fff4ad, 41vw -8vh 2px #ffb78d;
+    opacity: 0;
+}
+.nocturne-embers i:nth-child(2) { left: 32%; top: 56%; animation-delay: -3s; }
+.nocturne-embers i:nth-child(3) { left: 10%; top: 76%; animation-delay: -6s; }
+@keyframes nocturne-rise {
+    0% { opacity: 0; transform: translate(-2vw, 0) rotate(0); }
+    38% { opacity: .85; }
+    100% { opacity: 0; transform: translate(4vw, -42vh) rotate(-12deg); }
+}
+@keyframes nocturne-dawn { from { opacity: .24; } to { opacity: 1; } }
+@keyframes nocturne-halo { from { opacity: .64; } to { opacity: 1; } }
+.manager-shell [data-game-shell] .demian-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .24;
+    pointer-events: none;
+}
+.manager-shell [data-game-shell] :is(.shell-screen--boot,.shell-screen--loading):not([hidden]) { background: #080a20; }
+.manager-shell [data-game-shell] :is(.boot-console,.loading-console.loading-experience) {
+    position: relative;
+    border: solid #fbcd7e88;
+    border-width: 1px 0;
+    background: linear-gradient(90deg, transparent, #0d0e25df 19%, #0d0e25df 81%, transparent);
+    border-radius: 0;
+    box-shadow: none;
+    color: #ffedc2;
+}
+.manager-shell [data-game-shell] .loading-experience :is(.loading-experience__orb,.loading-experience__ambient) { display:none; }
+.manager-shell [data-game-shell] :is(.boot-console,.loading-experience) .shell-progress span {
+    background: linear-gradient(90deg, #d5874e, #fff4c2, #f8bf79);
+}
+.manager-shell [data-game-shell] .library-screen .demian-library { position: relative; }
+.demian-library__header { background: linear-gradient(90deg, #100e20db, #17162eee); padding-inline: 12px; }
+.demian-library__header .nocturne-seal { position: absolute; left: 50%; width: min(22%, 18dvh); transform: translateX(-50%); margin: 0; }
+.manager-shell [data-game-shell] .library-screen .demian-game {
+    border-radius: 5px;
+    border-color: #ce985692;
+    box-shadow: 0 6px 20px #0005;
+}
+.library-screen .demian-game__launch { background: linear-gradient(130deg,#14142c,#272139); }
+.manager-shell [data-game-shell] .library-screen .demian-game__art { background: #131328; }
+.library-screen .demian-game__art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(transparent 65%, #141327a6);
+    box-shadow: inset 0 0 0 3px #130e2526, inset 0 0 0 4px #ffe2964a;
+}
+.manager-shell [data-game-shell] .library-screen .demian-game__art > :is(.demian-game__play,.demian-game__capture-label) { background: #14142be6; z-index: 1; }
+.manager-shell [data-game-shell] .library-screen .demian-game .game-card__guide-body { background: #191830; }
+@media (hover: hover) {
+    .manager-shell [data-game-shell] .lobby .lobby-tile:hover,
+    .manager-shell [data-game-shell] .library-screen .demian-game:is(:hover,:focus-within) {
+        background-color: #372b42;
+        border-color: #ffe4ab;
+    }
+    .lobby .lobby-button--primary:hover { background: #ffe7b0; }
+    .lobby .lobby-button:hover { border-color: #ffdb99; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .manager-shell:not([data-motion=reduced]) .nocturne-embers i { animation-name: nocturne-rise; animation-duration: 9s; animation-iteration-count: infinite; }
+    .manager-shell:not([data-motion=reduced]) .lobby__art { animation: nocturne-dawn .85s ease-out; }
+    .manager-shell:not([data-motion=reduced]) :is(.boot-console,.loading-experience) .nocturne-seal { animation: nocturne-halo 1.8s alternate infinite; }
+    .manager-shell:not([data-motion=reduced]) .library-screen .demian-game__art img { transition: transform .48s ease; }
+    .manager-shell:not([data-motion=reduced]) .library-screen .demian-game__launch:is(:hover,:focus-visible) img { transform: scale(1.045); }
+}
+@media (orientation: portrait) and (max-width: 1000px) {
+    .lobby__hero::after { background: linear-gradient(0deg, #090a1a 3%, #0a0a1ae6 29%, #08071d82 43%, transparent 64%,#10102236 88%,#06061aab); }
+    .lobby .lobby__intro { padding-inline: 0; }
+    .lobby .lobby__intro h1 { margin-top: .5dvh; font-size: clamp(1rem, 4.7vw, 1.4rem); }
+    .nocturne-title { width: min(78vw, 40dvh); }
+    .lobby__intro .nocturne-seal { display: none; }
+    .lobby .lobby__player { --foot: 5%; }
+    .lobby__player img[src*="helia/nocturne"] { height: min(99%, 103vw, 600px); }
+    .lobby .lobby__intro p { margin-top: .3dvh; }
+    .lobby .lobby__actions { margin-top: 1.5dvh; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+    .lobby .lobby__intro { padding-inline: 0; }
+    .lobby__intro .nocturne-seal, .lobby__intro p { display: none; }
+    .lobby .lobby__actions { margin-top: 1.5dvh; }
+    .lobby .lobby__intro h1 { margin-top: 1dvh; }
+}
+@media (max-width: 430px), (max-height: 440px) {
+    .demian-library__header .nocturne-seal { display: none; }
+}
+
+.library-screen .demian-library__grid:has(> .demian-game:nth-child(8)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --tile-art-height: clamp(60px, calc(45dvh - 100px), 300px);
+}
+.library-screen .demian-library__grid:has(> .demian-game:nth-child(8)) .demian-game--featured {
+    --tile-art: var(--tile-art-height);
+    grid-area: auto;
+}
+.manager-shell [data-game-shell] .library-screen .demian-game__art > .demian-game__capture-label {
+    color: #ffda98;
+    background: #171123e8;
+}
+.library-screen .demian-game__art { overflow: hidden; }
+@media (orientation: portrait) and (max-width: 1000px) {
+    .lobby__hero .lobby__art { height: 61%; object-position: 31% 50%; }
+    .lobby__hero::after { background: linear-gradient(0deg,#090a1a 39%,transparent 52%,transparent 84%,#090a1a70); }
+    .lobby .lobby__player { --foot: 3%; }
+}
+@media (max-width: 780px) and (orientation: portrait), (max-width: 619px) {
+    .library-screen .demian-library__grid:has(> .demian-game:nth-child(8)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        --tile-art-height: clamp(48px, calc(25dvh - 90px), 198px);
+    }
+}
+@media (max-height: 480px), (max-width: 420px) {
+    .manager-shell [data-game-shell] .library-screen .demian-game__art > .demian-game__capture-label { display: none; }
+}
+
+.nocturne-arrival { display: none; }
+[data-instant-menu="true"] .lobby__hero:not(:has([data-lobby-figure]:not([hidden]))) .nocturne-arrival {
+    grid-area: 1 / 2;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    justify-self: center;
+    width: min(94%, 310px);
+    padding-block: 18px;
+    background: radial-gradient(ellipse, #0d1026eb 15%, transparent 72%);
+    color: #fff3da;
+    text-shadow: 0 1px 5px #0e0a19;
+    pointer-events: none;
+}
+.nocturne-arrival .nocturne-seal { width: min(75%, 40dvh); }
+@media (orientation: portrait) and (max-width: 1000px) {
+    [data-instant-menu="true"] .lobby__hero .nocturne-arrival { grid-area: 1 / 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .nocturne-arrival .nocturne-seal { animation: nocturne-halo 1.3s alternate infinite; }
+}

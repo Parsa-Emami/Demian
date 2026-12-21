@@ -1,5 +1,5 @@
 import { CAFE_ENVIRONMENT_ID, CAFE_REFERENCE_ASSET_ROOT } from '../shared/cafe/CafeEnvironmentContract.js';
-import { COMBAT_PREVIEW, BOSS_ARENA_ID, BOSS_ARENA_ART } from '../combat/CombatPreview.js';
+import { COMBAT_PREVIEW, BOSS_ARENA_ID } from '../combat/CombatPreview.js';
 
 // Release gate: archived games remain in source, but cannot be launched.
 export const GAME_CATALOG = Object.freeze([
@@ -61,7 +61,7 @@ export const GAME_CATALOG = Object.freeze([
     }),
     ...(COMBAT_PREVIEW ? [Object.freeze({
         id: BOSS_ARENA_ID, title: 'BOSS ARENA', subtitle: 'نگهبان کوکی',
-        cover: BOSS_ARENA_ART.background,
+        cover: 'assets/lobby/boss-arena.webp',
         description: 'مبارزه با نگهبان کوکی را یاد بگیر و چالش‌های سرعت و بدون آسیب را امتحان کن.',
         icon: '◈', status: 'preview', available: true, orientation: 'any', accent: 'copper',
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,

@@ -14,6 +14,7 @@ import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 import { arenaCases, runnerCases } from './qa/cqa02_scenarios.mjs';
+import { trackHeliaCrops } from './qa/track_helia_crops.mjs';
 import { checkAcceleration, checkWeightedJumps } from './qa/helia_acceleration.mjs';
 
 const character = process.argv[2] ?? 'arsal';
@@ -180,6 +181,11 @@ async function watchAtlasDraws(page, gameId, states) {
         };
         ctx.drawImage = function (image, ...args) {
             draw.call(this, image, ...args);
+            const crop = window.heliaCrops?.get(image);
+            if (crop && args.length === 4) {
+                image = crop.source;
+                args = [...crop.box, ...args];
+            }
             if (image !== avatar.texture.image || args.length !== 8) return;
             if (observedAtlas !== avatar.atlas) {
                 observedAtlas = avatar.atlas;
@@ -262,7 +268,9 @@ function assertDrawnAtlas(capture) {
     assert.ok(capture.revision);
     assert.equal(capture.textureRevision, capture.revision);
     assert.ok(capture.frames.length > 0);
-    if (capture.artRevision === '16.1' || candidateRevision) assert.deepEqual(capture.smoothing, [false]);
+    if (capture.artRevision === '16.1' || candidateRevision) {
+        assert.deepEqual(capture.smoothing, [character === 'helia' && capture.variant !== 'runner']);
+    }
     if (candidateRevision) assert.equal(capture.artRevision, character === 'helia'
         ? heliaProfileRevision(candidateRevision, capture.variant) : candidateRevision);
     if (candidateSeals) assert.ok(Object.values(candidateSeals).some(row => row.imageSha256 === capture.revision),
@@ -290,6 +298,7 @@ try {
         const context = await browser.newContext({ viewport:{width,height}, isMobile:mobile, hasTouch:mobile,
             deviceScaleFactor: mobile && (pagesPreview || daryaCandidate || candidate) ? 2 : 1 });
         const page = await context.newPage();
+        if (character === 'helia') await page.addInitScript(trackHeliaCrops);
         if (traceEnabled) await page.exposeFunction('recordCharacterTrace', batch => renderTraces.push({width,height,...batch}));
         const press = locator => mobile ? locator.tap() : locator.click();
         const errors = [], failures = [];
@@ -352,9 +361,11 @@ try {
                 const hero = document.querySelector('[data-selection-hero][data-selected-slug="helia"] [data-selection-art]');
                 const avatar = document.querySelector('[data-lobby-active-slug="helia"]');
                 const player = document.querySelector('[data-lobby-figure]');
-                return hero?.naturalWidth === 344 && hero.naturalHeight === 344
+                const preview = document.querySelector('[data-character-card="builtin-helia"] [data-character-preview]');
+                return preview?.dataset.previewState === 'ready'
+                    && hero?.naturalWidth === 344 && hero.naturalHeight === 344
                     && avatar?.src === hero.src && avatar.complete && avatar.naturalWidth === 344
-                    && player?.src.includes('/helia/') && player.naturalHeight > 0 && !player.hidden;
+                    && player?.src.endsWith('/assets/lobby/helia/nocturne.webp') && player.naturalHeight === 1230 && !player.hidden;
             });
             assert.equal(await page.locator('[data-character-card="builtin-helia"] [data-character-preview]')
                 .getAttribute('data-portrait-standard'), 'v2');
@@ -513,11 +524,13 @@ try {
         await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world' && window.demianGameApplication.sessionState === 'playing');
         await page.waitForFunction(() => window.demianGameApplication.activeGame?.pishi?.avatar?.texture.image.complete);
         if (mobile && (pagesPreview || daryaCandidate || candidate)) {
-            await page.waitForFunction(({ revision, minimum }) => {
-                const atlas = window.demianGameApplication.characterManager.activeEntity?.atlas;
-                return atlas?.meta?.artRevision === revision && atlas.meta.variant === 'runtime'
-                    && atlas.meta.frameSize.w >= minimum;
-            }, { revision: candidateRevision, minimum: 88 });
+            await page.waitForFunction(({ revision, slug }) => {
+                const app = window.demianGameApplication;
+                const atlas = app.characterManager.activeEntity?.atlas;
+                const detail = slug === 'helia' && app.characterVisuals.openingVariant(slug) === 'detail';
+                return atlas?.meta?.artRevision === revision && atlas.meta.variant === (detail ? 'detail' : 'runtime')
+                    && atlas.meta.frameSize.w >= (detail ? 128 : 88);
+            }, { revision: candidateRevision, slug: character });
         }
         const companion = await page.evaluate(() => {
             const game = window.demianGameApplication.activeGame;
@@ -890,12 +903,13 @@ try {
                 await press(entry);
                 const portrait = page.locator('.play-toolbar [data-player-character-portrait]');
                 await portrait.waitFor({ state: 'visible' });
-                await page.waitForFunction(checkSquare => {
+                await page.waitForFunction(size => {
                     const image = document.querySelector('[data-player-character-portrait]');
-                    return image.complete && image.naturalWidth === 224 && (!checkSquare || image.naturalHeight === 224);
-                }, daryaCandidate);
+                    return image.complete && image.naturalWidth === size && image.naturalHeight === size;
+                }, character === 'helia' ? 344 : 224);
                 const preview = await portrait.evaluate(image => ({ path: new URL(image.src).pathname, name: image.alt }));
-                assert.deepEqual(preview, { path: `/${characterAssetDirectory(character, Boolean(practiceCandidate))}${character}-preview-v${packVersion}.png`,
+                assert.deepEqual(preview, { path: character === 'helia' ? '/assets/lobby/helia/portrait.webp'
+                    : `/${characterAssetDirectory(character, Boolean(practiceCandidate))}${character}-preview-v${packVersion}.png`,
                     name: candidate ? candidate.displayName.split(' / ')[1] : daryaCandidate ? 'دریا' : arsalCandidate ? 'ارسل' : 'هلیا' });
                 renderedPortraits[gameId] = preview;
                 await page.screenshot({ path: resolve(screenshots, `${character}-${gameId}-${width}.png`) });

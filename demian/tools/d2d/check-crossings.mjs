@@ -4,8 +4,8 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { enter } from './enter-world.mjs';
 
-const { values: { url, baseline, out } } = parseArgs({ options: {
-    url: { type: 'string' }, baseline: { type: 'string' }, out: { type: 'string' },
+const { values: { url, baseline, out, high } } = parseArgs({ options: {
+    url: { type: 'string' }, baseline: { type: 'string' }, out: { type: 'string' }, high: { type: 'boolean' },
 } });
 assert(url && baseline && out, 'Pass --url and --baseline for two local exports and --out for the JSON report');
 
@@ -104,7 +104,10 @@ const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWS
     args: ['--disable-gpu', '--disable-dev-shm-usage'] });
 async function sample(site, candidate) {
     const { version, sourceCommit } = await (await fetch(new URL('release-version.json', site))).json();
-    const page = await browser.newPage({ viewport: { width: 1152, height: 648 }, serviceWorkers: 'block' });
+    const viewport = high ? { width: 1280, height: 720 } : { width: 1152, height: 648 };
+    const page = await browser.newPage({ viewport, serviceWorkers: 'block' });
+    await page.addInitScript(quality => localStorage.setItem('demian.platform.settings.v1', JSON.stringify({ quality })),
+        high ? 'high' : 'auto');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     try {
@@ -134,7 +137,7 @@ try {
     }
     assert.ok(original > 0 && current <= original * .4, 'Expected a clear reduction in abrupt transitions');
     console.log({ original, current, poses: after.poses });
-    await writeFile(out, JSON.stringify({ browser: browser.version(), original, current, before, after }, null, 2) + '\n');
+    await writeFile(out, JSON.stringify({ browser: browser.version(), quality: high ? 'high' : 'auto', original, current, before, after }, null, 2) + '\n');
 } finally {
     await browser.close();
 }

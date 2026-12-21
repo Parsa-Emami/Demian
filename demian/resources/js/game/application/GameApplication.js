@@ -9,6 +9,7 @@ import GameRegistry from '../registry/GameRegistry';
 import { criticalSpriteSlug, criticalSpriteVariant } from '../performance/GameAssetWarmup.js';
 import { GAME_DEFINITIONS } from '../registry/GameDefinitions';
 import GameRuntime from '../runtime/GameRuntime';
+import { clearHeliaMaterials } from '../rendering2d/HeliaNocturne.js';
 import CharacterVisualService from '../characters/runtime/CharacterVisualService.js';
 import MenuCharacterRoster from '../characters/MenuCharacterRoster.js';
 import AnimationService from '../services/AnimationService';
@@ -80,6 +81,7 @@ export default class GameApplication {
         this.renderQuality = new RenderQuality(this.performanceProfile.tier);
         this.root.dataset.performanceTier = this.performanceProfile.tier;
         this.characterVisuals = new CharacterVisualService({
+            initialSlug: 'helia',
             eventBus: this.eventBus,
             performanceProfile: this.performanceProfile,
             diagnosticsEnabled: Boolean(this.startupDiagnostics),
@@ -283,6 +285,7 @@ export default class GameApplication {
         this.root.dataset.gameEnvironment = '';
         this.applyOrientationPreference('any');
         await this.shell.showCafeMenu();
+        clearHeliaMaterials();
         this.eventBus.emit('application:menu-shown', { initial });
         // Cleanup is subsequent to showing the menu, not a condition for it.
         if (previousGame) {
@@ -576,6 +579,7 @@ export default class GameApplication {
         this.root.dataset.motion = this.animation.reducedMotion ? 'reduced' : 'full';
         this.root.dataset.qualityPreference = settings.quality;
         this.renderQuality.setPreference(settings.quality);
+        this.characterVisuals.quality = settings.quality;
         this.applyRenderQuality(settings.frameRate);
         this.root.dataset.hudScale = settings.hudScale;
         this.root.dataset.hudContrast = settings.hudContrast;
@@ -663,6 +667,7 @@ export default class GameApplication {
         this.gameplayQuality?.dispose();
         this.storyJournalSubscriptions?.forEach((unsubscribe) => unsubscribe());
         this.storyJournal.dispose();
+        clearHeliaMaterials();
         this.characterVisuals.dispose();
         this.navigation.dispose();
         this.collision.dispose();
