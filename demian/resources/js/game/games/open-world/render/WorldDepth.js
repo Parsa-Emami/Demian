@@ -3,6 +3,15 @@ import { architectureDepthPieces, legacyDepthPieces } from './LegacyDepth.js';
 const priority = { legacy: 0, architecture: 1, scenery: 2, find: 3, rabbit: 4, pishi: 5, actor: 6, player: 7 };
 const contact = z => Math.round(z * 4096);
 
+export const CROSSING_SPAN = .56;
+
+export function frontWeight(back, front) {
+    const gap = contact(front) - contact(back);
+    if (gap <= 0 || gap >= contact(CROSSING_SPAN)) return 0;
+    const t = gap / contact(CROSSING_SPAN);
+    return 1 - t * t * (3 - 2 * t);
+}
+
 export function compareContacts(a, b) {
     const first = a.behind ?? a, second = b.behind ?? b;
     return compareFeet(first, second) || first.serial - second.serial
@@ -10,7 +19,11 @@ export function compareContacts(a, b) {
 }
 
 function compareFeet(a, b) {
-    const difference = contact(a.y) - contact(b.y) || (priority[a.kind] ?? 0) - (priority[b.kind] ?? 0);
+    return contact(a.y) - contact(b.y) || compareBodyRank(a, b);
+}
+
+export function compareBodyRank(a, b) {
+    const difference = (priority[a.kind] ?? 0) - (priority[b.kind] ?? 0);
     if (difference) return difference;
     if (a.kind === 'scenery') return 0;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -37,11 +50,12 @@ export class SpriteSurface {
 
     acquire(ctx, width, height) {
         if (width <= 0 || height <= 0 || width > 512 || height > 512) return null;
+        const fresh = !this.ink;
         this.ink ??= ctx.canvas?.ownerDocument?.createElement('canvas')?.getContext('2d');
         if (!this.ink) return null;
         const { canvas } = this.ink;
-        if (canvas.width < width) canvas.width = 64 * Math.ceil(width / 64);
-        if (canvas.height < height) canvas.height = 64 * Math.ceil(height / 64);
+        if (fresh || canvas.width < width) canvas.width = 64 * Math.ceil(width / 64);
+        if (fresh || canvas.height < height) canvas.height = 64 * Math.ceil(height / 64);
         return this.ink;
     }
 
@@ -73,6 +87,8 @@ function isolate(body, surface) {
             ctx.rect(origin.x + part.x * scale, origin.y + part.z * scale, part.width * scale, part.height * scale);
         }
         ctx.clip();
+        const weight = frontWeight(body.y, piece.depth);
+        if (weight) ctx.globalAlpha *= 1 - weight;
         const { canvas, width, height } = patch;
         ctx.drawImage(canvas, 0, 0, width, height, left, top, width, height);
         ctx.restore();

@@ -3,7 +3,6 @@ import { PIXEL_PALETTE as P } from '../../../rendering2d/PixelPalette.js';
 import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { preloadFbxCafeArt } from '../../../rendering2d/FbxCafeAssets.js';
 import { cafeMapCamera } from './CafeMapProjection.js';
-import FbxCafeInspector from '../../../rendering3d/FbxCafeInspector.js';
 
 function setText(element, value) {
     if (element) element.textContent = String(value ?? '');
@@ -93,11 +92,7 @@ export default class WorldMap {
             if (this.inspector && !this.inspector.closed) this.inspector.dispose();
             else this.close();
         });
-        this.root.querySelector('[data-map-3d]').addEventListener('click', () => {
-            this.inspector?.dispose();
-            this.inspector = new FbxCafeInspector(this.root, { playerPosition: this.playerPosition, quality: this.profile?.quality });
-            this.inspector.open();
-        });
+        this.root.querySelector('[data-map-3d]').addEventListener('click', event => this.openInspector(event.currentTarget));
         this.closeButton = this.root.querySelector('[data-map-close]');
         this.travelButton = this.root.querySelector('[data-map-travel]');
         this.selectionLabel = this.root.querySelector('[data-map-selection]');
@@ -117,6 +112,32 @@ export default class WorldMap {
         void preloadFbxCafeArt().then(() => this.queueDraw());
     }
 
+    async openInspector(button) {
+        if (button.disabled || !this.isOpen()) return;
+        const request = this.inspectorRequest = {};
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        try {
+            const { default: Inspector } = await import('../../../rendering3d/FbxCafeInspector.js');
+            if (request !== this.inspectorRequest || !this.isOpen()) return;
+            this.inspector?.dispose();
+            button.disabled = false;
+            button.focus();
+            this.inspector = new Inspector(this.root, { playerPosition: this.playerPosition, quality: this.profile?.quality });
+            await this.inspector.open();
+        } catch {
+            if (request !== this.inspectorRequest || !this.isOpen()) return;
+            this.inspector?.dispose();
+            setText(this.statusLabel, 'نمای سه‌بعدی بارگذاری نشد. دوباره تلاش کن.');
+        } finally {
+            if (request === this.inspectorRequest) {
+                this.inspectorRequest = null;
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+            }
+        }
+    }
+
     open(position = null) {
         if (!this.root) this.mount();
         if (position) this.playerPosition = { x: Number(position.x) || 0, z: Number(position.z) || 0 };
@@ -131,6 +152,12 @@ export default class WorldMap {
 
     close() {
         if (!this.root?.open) return;
+        if (this.inspectorRequest) {
+            this.inspectorRequest = null;
+            const button = this.root.querySelector('[data-map-3d]');
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+        }
         this.inspector?.dispose(); this.inspector = null;
         this.root.close();
         this.root.hidden = true;

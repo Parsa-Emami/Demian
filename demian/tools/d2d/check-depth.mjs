@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { enter } from './enter-world.mjs';
 import { chromium } from 'playwright';
 import { FOYER } from '../../resources/js/game/games/open-world/render/FoyerLayout.js';
 import { SALON_PIECES, SALON_WALLS } from '../../resources/js/game/games/open-world/render/SalonLayout.js';
@@ -21,36 +22,6 @@ const probes = [
 ];
 const espresso = { name: 'espresso', id: 'espresso', x: 8.66, behind: -27.36, front: -25.92, depth: -26.64,
     baked: { left: 4.32, right: 7.92, top: -35.04 } };
-
-async function enter(page, mobile) {
-    await page.goto(url);
-    await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
-    const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
-    await press('.menu-character-button');
-    await press('[data-select-character="builtin-helia"]');
-    await page.waitForFunction(() => window.demianGameApplication.characterVisuals.activeSlug === 'helia');
-    if (!mobile) await page.keyboard.press('Escape');
-    await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
-    await press('[data-shell-action="continue"]');
-    await page.waitForFunction(() => {
-        const app = window.demianGameApplication;
-        const game = app.activeGame;
-        if (app.sessionState !== 'playing' || app.activeGameId !== 'open-world' || !game.firstFrameRendered) return false;
-        const actor = game.characterManager.activeEntity;
-        return actor.character.slug === 'helia' && actor.texture.image.naturalWidth && !game.pixelRenderer.garden.pending.size;
-    });
-    return page.evaluate(async () => {
-        const app = window.demianGameApplication;
-        app.runtime.pause({ notifyGame: false });
-        const manager = app.activeGame.characterManager;
-        const variant = manager.visualService.runtimeVariant({ player: true, slug: 'helia' });
-        const actor = await manager.ensureEntity(manager.activeRecord, 0, { variant });
-        actor.animator.play('idle', { restart: true });
-        actor.presentationTime = 2;
-        return { revision: actor.atlas.meta.artRevision, idle: actor.animator.currentFrameName(), variant: actor.runtimeSpriteVariant,
-            reduced: app.settings.resolvedReducedMotion() };
-    });
-}
 
 function measure({ id, depth, x, z, baked, save }) {
     const app = window.demianGameApplication;
@@ -257,7 +228,7 @@ async function sweep(page) {
                     if (delta > 9) changed++;
                 }
                 if (changed) differences.push({ ...point, changed });
-                const bytes = [renderer.underlay, renderer.reveal.surface].reduce((total, surface) => {
+                const bytes = [renderer.underlay, renderer.reveal.surface, renderer.contacts.nested].reduce((total, surface) => {
                     const canvas = surface.ink?.canvas;
                     return total + (canvas ? canvas.width * canvas.height * 4 : 0);
                 }, 0);
@@ -269,7 +240,7 @@ async function sweep(page) {
         return { positions: points.length, differences, peakBytes };
     }, points);
     assert.deepEqual(results.differences, [], 'Empty sprite should not erase scenery');
-    assert(results.peakBytes > 0 && results.peakBytes <= 2 * 512 * 512 * 4);
+    assert(results.peakBytes > 0 && results.peakBytes <= 3 * 512 * 512 * 4);
     return results;
 }
 
@@ -285,7 +256,7 @@ async function check(browser, name, width, height) {
         return route.abort();
     });
     try {
-        const actor = await enter(page, mobile);
+        const actor = await enter(page, mobile, url);
         assert.equal(actor.revision, '16.18');
         assert.equal(actor.reduced, reduced);
         assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.pixelRenderer.garden.salonReady), !(legacy || partial));

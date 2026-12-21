@@ -138,14 +138,14 @@ export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPo
     return { image, sample, frame, metrics, pose };
 }
 
-export function drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer = player && cafeLight) {
+export function drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer = player && cafeLight, softContact = false) {
     const elevation = Math.min(1, metrics.jumpHeight / 3.2);
     const shadowWidth = Math.max(12, metrics.bodyWidth * 0.68) * (1 - elevation * 0.28);
     const shadowHeight = Math.max(2, metrics.frameHeight * 0.055);
 
     drawCafeGroundShadow(ctx, { x: metrics.screen.x, y: metrics.screen.y,
         bodyWidth: Math.max(12, metrics.bodyWidth * .68), bodyHeight: metrics.frameHeight,
-        elevation: metrics.jumpHeight, quality: cafeLight });
+        elevation: metrics.jumpHeight, quality: cafeLight, softContact });
 
     if (player) {
         ctx.beginPath();

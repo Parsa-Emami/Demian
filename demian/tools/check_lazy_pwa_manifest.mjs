@@ -25,6 +25,14 @@ assert.ok(pwa?.isDynamicEntry, 'PWA controller must load after hydration');
 assert.ok(!eager.has('build/' + pwa.file), 'PWA controller included in startup');
 assert.ok(graph.core.includes('build/' + pwa.file), 'PWA absent from offline core');
 assert.ok(offline.core.some(row => row.path === 'build/' + pwa.file), 'PWA absent from emitted offline pack');
+const inspectorKey = 'resources/js/game/rendering3d/FbxCafeInspector.js';
+const inspector = vite[inspectorKey];
+assert.ok(inspector?.isDynamicEntry, 'Map inspector must stay separate from the 2D world');
+const inspectorPath = 'build/' + inspector.file;
+assert.ok(!eager.has(inspectorPath) && !graph.core.includes(inspectorPath), 'Inspector leaked into the shell');
+assert.ok(vite['resources/js/game/games/open-world/OpenWorldGame.js'].dynamicImports.includes(inspectorKey));
+assert.ok(offline.games.find(game => game.id === 'open-world').files.some(file => file.path === inspectorPath),
+    'Saved world is missing the optional inspector');
 const expectedIds = offlineGameIds(vite);
 const games = {
     'open-world': 'open-world/OpenWorldGame.js',
