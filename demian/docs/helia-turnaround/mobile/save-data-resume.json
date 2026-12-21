@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "physicalPhoneMeasured": false,
+  "scenario": "save-data-then-fast-network",
+  "errors": [],
+  "before": {
+    "entities": 1,
+    "activeSlug": "helia",
+    "cache": {
+      "cacheBytesEstimated": 7478928,
+      "cacheBudgetBytes": 8388608,
+      "cacheEntries": 1,
+      "overBudget": false,
+      "inFlightPairs": 0,
+      "optionalInFlight": 0,
+      "pendingControllers": 0,
+      "loader": {
+        "active": 0,
+        "queued": 0,
+        "maxConcurrent": 1,
+        "highWatermark": 1
+      },
+      "hits": 0,
+      "misses": 1,
+      "fallbacks": 0,
+      "evictions": 0,
+      "failedPairs": 0,
+      "transientRetries": 0,
+      "backgroundCancelled": 0,
+      "evidenceType": "decoded-image-strong-reference-estimate"
+    }
+  },
+  "after": {
+    "entities": 2,
+    "cache": {
+      "cacheBytesEstimated": 3912944,
+      "cacheBudgetBytes": 8388608,
+      "cacheEntries": 1,
+      "overBudget": false,
+      "inFlightPairs": 1,
+      "optionalInFlight": 1,
+      "pendingControllers": 1,
+      "loader": {
+        "active": 1,
+        "queued": 0,
+        "maxConcurrent": 1,
+        "highWatermark": 1
+      },
+      "hits": 0,
+      "misses": 4,
+      "fallbacks": 0,
+      "evictions": 2,
+      "failedPairs": 0,
+      "transientRetries": 0,
+      "backgroundCancelled": 0,
+      "evidenceType": "decoded-image-strong-reference-estimate"
+    }
+  }
+}

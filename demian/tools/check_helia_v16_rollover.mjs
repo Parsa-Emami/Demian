@@ -15,7 +15,8 @@ const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
 const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
 const runnerMotion = process.argv.includes('--runner-motion');
-const turnaround = process.argv.includes('--turnaround');
+const retained = process.argv.includes('--retain-turnaround');
+const turnaround = retained || process.argv.includes('--turnaround');
 const detailOnly = turnaround || process.argv.includes('--contours-only');
 if (detailOnly) assert(character === 'helia' && worldMotion && !runnerMotion);
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
@@ -182,7 +183,7 @@ try {
         assert.deepEqual(before.world, restored.world);
         assert.equal(before.world.contourCount, turnaround ? 4226 : 0);
         if (turnaround) {
-            assert.equal(before.world.turnaroundRevision, undefined);
+            assert.equal(before.world.turnaroundRevision, retained ? upgrade.world.turnaroundRevision : undefined);
             const file = resolve(candidate, 'assets/starlight/helia', upgrade.world.presentationRevision, 'world/turnaround.webp');
             assert.equal(upgrade.world.turnaroundRevision, createHash('sha256').update(await readFile(file)).digest('hex'));
         }

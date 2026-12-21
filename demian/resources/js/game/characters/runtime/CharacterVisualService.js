@@ -1,6 +1,6 @@
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
-import { fetchEntryArt, loadWorldArt, startupMotionPath, useStarlight } from '../HeliaStarlight.js';
+import { fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -169,7 +169,8 @@ export default class CharacterVisualService {
 
         for (const variant of variants) {
             const entry = normalizedSlug === 'helia' && variant === 'lite' && !sideView
-                && this.prefersDetail(normalizedSlug) && useStarlight(registration.artRevision) && limitedStartupBandwidth();
+                && useStarlight(registration.artRevision)
+                && ((!background && useCompactWorldEntry()) || (this.prefersDetail(normalizedSlug) && limitedStartupBandwidth()));
             const key = `${normalizedSlug}:${entry ? 'entry' : variant}`;
             const failure = this.failedPairs.get(key);
             if (failure && failure.retryAfter > Date.now()) { lastError = failure.error; continue; }

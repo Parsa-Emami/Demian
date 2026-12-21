@@ -117,7 +117,7 @@ function contourFor(set, frame) {
     if (frame.face) {
         const name = frame.contourName;
         const row = data.joints[data.world[name]];
-        const lateral = turnaround && data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
+        const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
         const world = lateral && { name, lateral, art: turnaround };
         return row && { row, face: frame.face, world };
     }
@@ -147,6 +147,11 @@ function tailor(context, contour, width, height, density, padding) {
     context.drawImage(tailoring.canvas, 0, 0, width, height, 0, 0, width, height);
 }
 
+export function worldCropDensity(scale, span) {
+    const target = Math.round(2.4 / scale);
+    return Math.max(3, Math.min(8, target, Math.floor(768 / span)));
+}
+
 function prepare(image, frame, set) {
     const { x, y, w, h, face } = frame;
     if (!image || unavailable.has(image) || !w || !h || w > 256 || h > 256) return null;
@@ -165,8 +170,10 @@ function prepare(image, frame, set) {
         sampler.clearRect(0, 0, w, h);
         sampler.drawImage(image, x, y, w, h, 0, 0, w, h);
         const source = sampler.getImageData(0, 0, w, h);
-        const factor = contour && !contour.combat ? 3 : 2;
-        const margin = contour?.world ? Math.min(Math.ceil(face.scale * 2.25 * 15), Math.floor((256 - Math.max(w, h)) / 2)) : 0;
+        const span = Math.max(w, h);
+        const margin = contour?.world ? Math.min(Math.ceil(face.scale * 2.25 * 15), Math.floor((256 - span) / 2)) : 0;
+        const factor = contour?.world ? worldCropDensity(face.scale * 2.25, span + 2 * margin)
+            : contour && !contour.combat ? 3 : 2;
         const padding = margin * factor;
         const surface = canvas(w * factor + padding * 2, h * factor + padding * 2);
         const context = surface.getContext('2d');

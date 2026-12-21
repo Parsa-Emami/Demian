@@ -170,7 +170,8 @@ try {
                     if (expected === 'detail') assert.equal(row.variant, 'detail');
                     assert.equal(row.revision, '16.18');
                     assert.equal(row.presentation, '16.19');
-                    assert.equal(row.density, id === 'boss-arena' ? 2 : 3);
+                    const densities = { lite: 8, compact: 7, runtime: 4, mobile: 4, detail: 3 };
+                    assert.equal(row.density, id === 'boss-arena' ? 2 : densities[row.variant]);
                     if (id !== 'boss-arena') assert(row.groundTravel);
                 }
                 report.push({ width, id, ...row });
