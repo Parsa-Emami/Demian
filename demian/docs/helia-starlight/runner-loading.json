@@ -1,0 +1,302 @@
+{
+  "before": "71ff3e447586e560acfe34060368fe5238a1a878",
+  "after": "f7a117d10933b635873bced9e622e048245dad02",
+  "afterVersion": "3.16.1",
+  "method": "Two fresh contexts per profile and character per run. Each pair uses cold launch then a return to the menu and a warm launch. Same session and launch functions as tools/check_loading_budget.mjs, seeded separately with Darya and Helia. Milliseconds rounded to the closest integer.",
+  "browser": "Chromium 156.0.8078.79, software rendering",
+  "physicalDevice": false,
+  "downMbps": 8,
+  "latencyMs": 80,
+  "cpuSlowdown": 2,
+  "fields": [
+    "menu",
+    "coldFirstFrame",
+    "coldEnvironment",
+    "warmFirstFrame",
+    "warmEnvironment"
+  ],
+  "runs": [
+    {
+      "slug": "helia",
+      "viewport": [
+        1366,
+        768
+      ],
+      "before": [
+        [
+          2181,
+          3586,
+          4074,
+          136,
+          565
+        ],
+        [
+          2165,
+          3517,
+          4065,
+          168,
+          480
+        ]
+      ],
+      "afterFirst": [
+        [
+          2145,
+          2497,
+          2602,
+          114,
+          407
+        ],
+        [
+          2195,
+          2488,
+          2663,
+          128,
+          405
+        ]
+      ],
+      "afterAlone": [
+        [
+          2184,
+          2618,
+          2618,
+          159,
+          424
+        ],
+        [
+          2389,
+          2441,
+          2560,
+          131,
+          442
+        ]
+      ]
+    },
+    {
+      "slug": "helia",
+      "viewport": [
+        390,
+        844
+      ],
+      "before": [
+        [
+          2166,
+          2754,
+          3322,
+          161,
+          481
+        ],
+        [
+          2172,
+          2719,
+          3362,
+          112,
+          439
+        ]
+      ],
+      "afterFirst": [
+        [
+          2181,
+          2933,
+          3031,
+          108,
+          456
+        ],
+        [
+          2279,
+          3041,
+          3084,
+          114,
+          438
+        ]
+      ],
+      "afterAlone": [
+        [
+          2115,
+          2653,
+          2706,
+          114,
+          406
+        ],
+        [
+          2207,
+          2767,
+          2870,
+          181,
+          406
+        ]
+      ]
+    },
+    {
+      "slug": "darya",
+      "viewport": [
+        1366,
+        768
+      ],
+      "before": [
+        [
+          2247,
+          2234,
+          2759,
+          173,
+          470
+        ],
+        [
+          2254,
+          2315,
+          2918,
+          165,
+          605
+        ]
+      ],
+      "afterFirst": [
+        [
+          2269,
+          1703,
+          1824,
+          113,
+          347
+        ],
+        [
+          2257,
+          1703,
+          1815,
+          135,
+          353
+        ]
+      ],
+      "afterAlone": [
+        [
+          2277,
+          1960,
+          1967,
+          157,
+          400
+        ],
+        [
+          2124,
+          1643,
+          1796,
+          163,
+          444
+        ]
+      ]
+    },
+    {
+      "slug": "darya",
+      "viewport": [
+        390,
+        844
+      ],
+      "before": [
+        [
+          2185,
+          1814,
+          2444,
+          134,
+          515
+        ],
+        [
+          2232,
+          1872,
+          2334,
+          171,
+          515
+        ]
+      ],
+      "afterFirst": [
+        [
+          2239,
+          1986,
+          2132,
+          137,
+          474
+        ],
+        [
+          2386,
+          1820,
+          1926,
+          131,
+          475
+        ]
+      ],
+      "afterAlone": [
+        [
+          2208,
+          1676,
+          1833,
+          100,
+          409
+        ],
+        [
+          2189,
+          1560,
+          1642,
+          86,
+          396
+        ]
+      ]
+    }
+  ],
+  "picker": [
+    {
+      "width": 1366,
+      "height": 768,
+      "total": 26,
+      "open": {
+        "state": "expanded",
+        "ready": 26,
+        "requests": 8
+      },
+      "closed": {
+        "state": "collapsed",
+        "ready": 0,
+        "requests": 0
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "total": 26,
+      "open": {
+        "state": "expanded",
+        "ready": 26,
+        "requests": 8
+      },
+      "closed": {
+        "state": "collapsed",
+        "ready": 0,
+        "requests": 0
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "total": 26,
+      "open": {
+        "state": "expanded",
+        "ready": 26,
+        "requests": 8
+      },
+      "closed": {
+        "state": "collapsed",
+        "ready": 0,
+        "requests": 0
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "total": 26,
+      "open": {
+        "state": "expanded",
+        "ready": 26,
+        "requests": 8
+      },
+      "closed": {
+        "state": "collapsed",
+        "ready": 0,
+        "requests": 0
+      }
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.16.0",
+  "version": "3.16.1",
   "major": 3,
   "minor": 16,
-  "patch": 0,
-  "sourceCommit": "bce8096f6195e219dfc5378b4eacec0881e62884",
+  "patch": 1,
+  "sourceCommit": "f7a117d10933b635873bced9e622e048245dad02",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1629,20 +1629,38 @@
     },
     {
       "version": "3.16.0",
-      "sourceCommit": "bce8096f6195e219dfc5378b4eacec0881e62884",
+      "sourceCommit": "71ff3e447586e560acfe34060368fe5238a1a878",
       "bumpType": "minor",
-      "integratedAt": "2026-12-21T19:28:04+03:30",
+      "integratedAt": "2026-12-21T19:41:20+03:30",
+      "includedPRs": [
+        310
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): release Starlight 16.19 for Open World and Combat Universe (#310)",
+        "build(practice): export Demian 3.16.0 and verify Helia 16.19 across all games",
+        "feat(helia): release Starlight 16.19 for Open World and Combat Universe"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.16.1",
+      "sourceCommit": "f7a117d10933b635873bced9e622e048245dad02",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-21T20:00:41+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(helia): release Starlight 16.19 for Open World and Combat Universe"
+        "perf(runner): load Helia and the café without hidden portrait or lobby audio contention"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "ce6c0e623b48bea7",
+  "releaseId": "3b1c2fe9b348636b",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1657,5 +1675,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-21T19:28:04+03:30"
+  "buildTimestamp": "2026-12-21T20:00:41+03:30"
 }
