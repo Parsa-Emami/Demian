@@ -797,8 +797,8 @@ try {
         if ((mojtaba || character === 'helia') && [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision)) {
             eightWay = await page.evaluate(() => {
                 const live = window.demianGameApplication.characterManager.activeEntity;
-                const entity = new live.constructor({ scene: new live.group.constructor(), character: live.character,
-                    texture: live.texture.clone(), atlas: live.atlas });
+                // The probe owns an independent simulation, not a copy of the live render asset.
+                const entity = new live.constructor({ character: live.character, atlas: live.atlas });
                 const step = (x, z, action = {}) => entity.update(1 / 60, { x, z, ...action });
                 try {
                     const gaits = [];
