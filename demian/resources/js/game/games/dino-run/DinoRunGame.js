@@ -42,6 +42,8 @@ function collisionGuide(model) {
 export default class DinoRunGame extends BaseGame {
     constructor() { super(); this.supportsInPlaceRestart = true; this.model = new DinoRunModel(); this.best = readBest(); this.finished = false; this.uiTime = 0; }
     async preload(context) {
+        this.environment = new DinoRunEnvironment(context.services.performanceProfile);
+        void this.environment.load();
         // Only the player is on the first-playable-frame path. Two additional
         // attacker atlases previously blocked the entire runner launch.
         this.avatar = await context.services.characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
@@ -73,9 +75,7 @@ export default class DinoRunGame extends BaseGame {
     }
     async enter(context) {
         this.context = context;
-        this.environment = new DinoRunEnvironment(context.services.performanceProfile);
         this.environment.reducedMotion = context.settings.resolvedReducedMotion();
-        void this.environment.load();
         this.actor = { position: { x: RUNNER_CONFIG.playerX, z: 0 }, forward: { x: 1, z: 0 },
             speed: 0, grounded: true, airborne: false, jumpVelocity: 0,
             jumpForce: RUNNER_CONFIG.jumpSpeed / 100, motionState: 'idle' };

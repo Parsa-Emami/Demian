@@ -14,6 +14,7 @@ export default class CharacterManagerUI {
         this.managerProvider = managerProvider;
         this.eventBus = eventBus;
         this.previewRenderer = new CharacterPreviewRenderer();
+        this.onSidebarChanged = () => this.syncPreviewVisibility();
         this.previewObserver = null;
         this.previewRows = new WeakMap();
 
@@ -49,6 +50,7 @@ export default class CharacterManagerUI {
     }
 
     boot() {
+        this.root.addEventListener('sidebar:changed', this.onSidebarChanged);
         this.bindForm();
         this.bindDropZone();
 
@@ -110,6 +112,21 @@ export default class CharacterManagerUI {
     }
 
 
+    syncPreviewVisibility() {
+        this.previewObserver?.disconnect();
+        if (!this.listElement || this.root.dataset.sidebarState === 'collapsed') return;
+        for (const previewCanvas of this.listElement.querySelectorAll('[data-character-preview]')) {
+            const record = this.previewRows.get(previewCanvas);
+            if (!record) continue;
+            if (this.previewObserver) {
+                this.previewObserver.observe(previewCanvas);
+            } else {
+                this.previewRows.delete(previewCanvas);
+                void this.previewRenderer.render(previewCanvas, record);
+            }
+        }
+    }
+
     renderList(characters) {
         if (!this.listElement) return;
 
@@ -119,6 +136,7 @@ export default class CharacterManagerUI {
         this.previewRows = new WeakMap();
         this.previewObserver = typeof IntersectionObserver === 'function'
             ? new IntersectionObserver((entries, observer) => {
+                if (observer !== this.previewObserver || this.root.dataset.sidebarState === 'collapsed') return;
                 for (const entry of entries) {
                     if (!entry.isIntersecting || !entry.target.isConnected) continue;
                     observer.unobserve(entry.target);
@@ -243,17 +261,11 @@ export default class CharacterManagerUI {
                 const record = BUILTIN_CHARACTER_SLUGS.includes(character.slug)
                     ? { ...character, preview_url: previewUrl, portrait: true, portraitFramed: Boolean(selectionPortrait) }
                     : character;
-                if (this.previewObserver) {
-                    this.previewRows.set(previewCanvas, record);
-                    this.previewObserver.observe(previewCanvas);
-                } else {
-                    // IntersectionObserver is optional. The UI remains usable
-                    // on older Safari versions with an eager compatibility path.
-                    void this.previewRenderer.render(previewCanvas, record);
-                }
+                this.previewRows.set(previewCanvas, record);
             }
         });
 
+        this.syncPreviewVisibility();
         this.listElement
             .querySelectorAll('[data-select-character]')
             .forEach((button) => {
@@ -608,6 +620,7 @@ export default class CharacterManagerUI {
     }
 
     dispose() {
+        this.root.removeEventListener('sidebar:changed', this.onSidebarChanged);
         this.previewObserver?.disconnect();
         this.previewObserver = null;
         this.previewRows = new WeakMap();

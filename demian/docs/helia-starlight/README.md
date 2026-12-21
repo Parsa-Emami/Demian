@@ -60,3 +60,11 @@ These captures use software Chromium with emulated viewports. No physical phone 
 ![Lite combat after an offline reload](offline.webp)
 
 For the texture and draw tests, serve the combat-enabled static export at a loopback URL and run `node tools/qa/check_starlight_textures.mjs http://127.0.0.1:4388/ /tmp/textures.json` and `node tools/qa/check_helia_starlight.mjs http://127.0.0.1:4388/ /tmp/helia-draws`. For the full checks, run `npm run test:ci`, `node tools/check_lobby_layout.mjs`, `node tools/combat/check_boss_arena.mjs`, `npm run test:helia:browser` and `node tools/check_mobile09_pwa.mjs`.
+
+## Runner launch follow-up • Practice 3.16.1
+
+The [original mobile CI](https://github.com/Parsa-Emami/Demian/actions/runs/50842848238) reported two cold desktop environment draws at 3.29 and 3.32 seconds on the Darya route. The patch postpones closed picker previews, starts the existing café image alongside the runner avatar, and stops a lobby audio transfer if the game starts before playback begins. A score that has already started can resume. All Starlight and Dino Run sheets are byte-identical to 3.16.0.
+
+[Local launch measurements](runner-loading.json) include Darya, the default used by the loading test, and a separate Helia run. The same 8 Mbps network, 80 ms latency and 2× CPU slowdown settings were applied to both builds. The first patch run started alongside other QA. The second ran separately. Darya passed the three-second budget in both runs. Two Helia phone samples exceeded the target in the first run at 3.031 and 3.084 seconds. Both were below three seconds on the separate run. Across all four patched samples per viewport, Helia's cold environment appeared in 2.56–2.66 seconds on desktop and 2.71–3.08 seconds on the phone viewport. This small sample does not establish a hardware guarantee.
+
+The drawer test checked two open and close cycles per viewport. Both started with no preview canvases painted. All 26 became ready on opening and scrolling, and the sampled portrait URLs did not download again on reopening. The patch passed 1,238 JavaScript tests and the [static bundle audit](runner-audit.json).
