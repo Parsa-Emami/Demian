@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
+import { trackHeliaCrops } from './qa/track_helia_crops.mjs';
 
 const character = process.argv[2] ?? 'helia';
 assert.ok(['helia', 'arsal', 'darya'].includes(character));
@@ -46,6 +48,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
+    if (worldMotion && character === 'helia') await page.addInitScript(trackHeliaCrops);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const report = { browser: browser.version(), physicalDeviceMeasured: false, updates: [] };
@@ -65,26 +68,44 @@ try {
         return result;
     }
     async function readWorldRevision(expected) {
+        let presentation;
         if (character === 'helia') {
             const release = JSON.parse(await readFile(resolve(site, 'release-version.json'), 'utf8'));
             expected = release.characterRevisions.helia;
+            presentation = release.characterPresentationRevisions?.helia;
         }
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
         await page.waitForFunction(revision => {
             const entity = window.demianGameApplication.activeGame?.characterManager?.activeEntity;
             return entity?.atlas.meta.artRevision === revision && entity.texture.image.complete;
         }, expected);
-        const snapshot = await page.evaluate(() => {
+        const snapshot = await page.evaluate(async () => {
             const { activeEntity: entity } = window.demianGameApplication.activeGame.characterManager;
-            const { artRevision, imageRevision, variant, slug } = entity.atlas.meta;
-            return { artRevision, imageRevision, variant, slug,
-                spriteRevision: new URL(entity.texture.image.src).searchParams.get('sprite_rev') };
+            const { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug } = entity.atlas.meta;
+            const src = entity.texture.image.src;
+            const face = presentationRevision && entity.atlas.frames[entity.atlas.animations.idle.frames[0]].face?.image;
+            return { artRevision, imageRevision, motionImageRevision, presentationRevision, variant, slug,
+                faceRevision: face?.complete ? await window.heliaTextures.get(face.src) : undefined,
+                spriteRevision: presentationRevision ? await window.heliaTextures.get(src)
+                    : new URL(src).searchParams.get('sprite_rev') };
         });
         assert.equal(snapshot.slug, character);
+        assert.equal(snapshot.presentationRevision, presentation);
         assert.equal(snapshot.imageRevision, snapshot.spriteRevision);
         const file = `assets/characters/${character}/${character}-atlas-v16-${snapshot.variant}.json`;
         const atlas = JSON.parse(await readFile(resolve(site, file), 'utf8'));
-        assert.equal(snapshot.imageRevision, atlas.meta.imageRevision);
+        if (presentation) {
+            const directory = resolve(site, 'assets/starlight/helia', presentation, 'world');
+            const index = JSON.parse(await readFile(resolve(directory, snapshot.variant + '.json'), 'utf8'));
+            assert.equal(index.revision, presentation);
+            assert.equal(index.rig, expected);
+            assert.equal(index.variant, snapshot.variant);
+            assert.equal(snapshot.motionImageRevision, atlas.meta.imageRevision);
+            assert.equal(snapshot.imageRevision, index.image.sha256);
+            assert.equal(snapshot.faceRevision, createHash('sha256').update(await readFile(resolve(directory, 'faces.webp'))).digest('hex'));
+        } else {
+            assert.equal(snapshot.imageRevision, atlas.meta.imageRevision);
+        }
         assert.equal(snapshot.artRevision, expected);
         await page.evaluate(() => window.demianGameApplication.showMenu());
         await menu();
@@ -148,6 +169,10 @@ try {
         const upgrade = report.updates[1];
         const former = JSON.parse(await readFile(resolve(base, upgrade.world.file), 'utf8'));
         assert.notEqual(former.meta.imageRevision, upgrade.world.imageRevision);
+        if (character === 'helia') {
+            assert.deepEqual(report.updates[0].world, report.updates[2].world);
+            assert.notEqual(report.updates[0].world.imageRevision, upgrade.world.imageRevision);
+        }
         assert.equal(report.updates[0].imageSha256 !== upgrade.imageSha256, runnerMotion);
     } else {
         assert.notEqual(report.updates[0].imageSha256, report.updates[1].imageSha256);
@@ -155,7 +180,7 @@ try {
     assert.deepEqual(errors, []);
     report.status = 'passed';
     if (output) await writeFile(resolve(output), JSON.stringify(report, null, 2) + '\n');
-    const revisions = report.updates.map(row => row.world?.artRevision ?? row.revision);
+    const revisions = report.updates.map(row => row.world?.presentationRevision ?? row.world?.artRevision ?? row.revision);
     console.log(`${character} ${revisions.join(' → ')}: PWA update, selection, sprites and Ultimate double-jump validated.`);
 } finally {
     await browser.close();
