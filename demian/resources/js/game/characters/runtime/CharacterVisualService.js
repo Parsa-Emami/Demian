@@ -1,5 +1,6 @@
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
+import { loadWorldArt, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -345,6 +346,15 @@ export default class CharacterVisualService {
                 const error = new Error('Atlas sprite path mismatch for ' + slug + '/' + variant);
                 error.code = 'ASSET_INTEGRITY';
                 throw error;
+            }
+            if (slug === 'helia' && variant !== 'runner' && useStarlight(atlas.meta.artRevision)) {
+                try {
+                    const presentation = await loadWorldArt(atlas, controller.signal);
+                    if (controller.signal.aborted || this.disposed) throw abortedError();
+                    return Object.freeze({ slug, variant, ...pair, ...presentation });
+                } catch (error) {
+                    if (controller.signal.aborted || this.disposed) throw error;
+                }
             }
             const spriteSource = optimized
                 ? pair.spriteUrl.replace(/\.png(?=[?#]|$)/, '.webp') : pair.spriteUrl;

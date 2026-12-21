@@ -26,8 +26,8 @@ export function directionalJumpFiles(character, profile) {
     };
 }
 
-export function combatReferencePaths(profiles) {
-    return [...new Set(COMBAT_REFERENCE_CHARACTERS.flatMap(character => profiles.flatMap(profile => {
+export function combatReferencePaths(profiles, characters = COMBAT_REFERENCE_CHARACTERS) {
+    return [...new Set(characters.flatMap(character => profiles.flatMap(profile => {
         const { manifest, atlas, pages } = combatReferenceFiles(character, profile);
         const jump = directionalJumpFiles(character, profile);
         return [manifest, atlas, ...Object.values(pages), jump.manifest, jump.atlas, ...Object.values(jump.pages)];

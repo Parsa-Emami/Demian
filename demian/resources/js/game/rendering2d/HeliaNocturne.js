@@ -21,10 +21,16 @@ export function usesHeliaMaterial(entity) {
 }
 
 export function nearestHeliaPose(entity, sample) {
-    if (!usesHeliaMaterial(entity) || !(sample?.progress >= .5) || !sample.nextFrameName) return sample;
+    if (!usesHeliaMaterial(entity) || !(sample?.progress >= .25) || !sample.nextFrameName) return sample;
     const gait = entity.animator?.animationName;
     if (gait !== 'walk' && gait !== 'run' && gait !== 'sprint') return sample;
-    if (!entity.atlas.frames[sample.nextFrameName]) return sample;
+    const { frames } = entity.atlas;
+    if (!frames[sample.nextFrameName]) return sample;
+    const middle = sample.frameName + '~';
+    if (frames[sample.frameName]?.intermediateTo === sample.nextFrameName && frames[middle] && sample.progress < .75) {
+        return { ...sample, frameName: middle };
+    }
+    if (sample.progress < .5) return sample;
     return { ...sample, frameName: sample.nextFrameName };
 }
 
@@ -87,7 +93,22 @@ function canvas(width, height) {
     return surface;
 }
 
-function prepare(image, { x, y, w, h }) {
+export function detailHeliaFace(ctx, face) {
+    const { image, source, x, y, roll, side, scale } = face;
+    const [sx, sy, width, height, ax, ay] = source;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.translate(x * 2, y * 2);
+    ctx.scale(side, 1);
+    ctx.rotate(roll);
+    ctx.scale(scale * 2, scale * 2);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, sx, sy, width, height, -ax, -ay, width, height);
+    ctx.restore();
+}
+
+function prepare(image, { x, y, w, h, face }) {
     if (!image || unavailable.has(image) || !w || !h || w > 256 || h > 256) return null;
     let crops = sheets.get(image);
     if (!crops) sheets.set(image, crops = new Map());
@@ -108,6 +129,7 @@ function prepare(image, { x, y, w, h }) {
         const result = context.createImageData(w * 2, h * 2);
         lightHeliaCrop(source.data, w, h, result.data);
         context.putImageData(result, 0, 0);
+        if (face) detailHeliaFace(context, face);
         const crop = { key, canvas: surface, size: w * h * 4 };
         while (pixels + crop.size > MAX_PIXELS || materials.size >= MAX_CROPS) {
             const oldest = materials.keys().next().value;
