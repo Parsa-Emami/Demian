@@ -2,6 +2,36 @@
 
 The owner [approved Helia in the published 3.18.1 build](../character-standards/cqa-01/helia-3.18.1.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The captures below document technical tests on the candidate build.
 
+## 3.18.3 rendering correction
+
+The [supplied sheet](../../sources/helia-v1615/helia.webp) and the original [3.18.1 decision](../character-standards/cqa-01/helia-3.18.1.json) are unchanged. The four approved renderer files are preserved under [sources/helia-v3181](../../sources/helia-v3181). The gate checks both the original files and the [current rendering revision](../character-standards/cqa-01/helia-world-anatomy.json) independently. This technical revision carries no new owner approval.
+
+The moving body used to change shoulder geometry, clothing and waist construction as soon as the full standing illustration disappeared. The new painter anchors the same view-specific shirt, collar, belt and boots to a rigid torso. It clips away the pocket hands, carries the watch on the anatomical left wrist and joins both sections of each sleeve and trouser leg before shading. The projected passing foot can lift on diagonal starts while the support foot keeps its original height. Arena uses the same construction with its authored head expressions and attack timing. The sheet, rear view, original motion, pivots, collision, camera and Dino Run 16.9 data remain unchanged.
+
+The asset and scene review followed the repository guidance on source identity, joint continuity, camera framing and grounded movement. These checks cover source commit `51c063903c98eb00ce12a55fa3ae9aef8dae1bfa` and practice build `fa44c2ec5ea4e9b9`.
+
+| Evidence | Observed |
+| --- | --- |
+| [Sheet](anatomy/contours.json) and [missing sheet](anatomy/fallback.json) | Each pass checked 4,226 world and 1,574 arena silhouettes against 30,574 crop boxes. No disconnected body or clipped frame was detected. |
+| [Browser movement and stops](anatomy/routes.json) | 24 heading and gait pairs per layout on desktop and emulated phones with and without Save Data. Every stop retained the heading and displayed frame width. |
+| [Locomotion comparison](anatomy/locomotion.json) | Each of three layouts matched 56 position and state checkpoints from 3.18.2 across 2,016 fixed steps. The landscape phone used reduced motion. |
+| [Game routes](anatomy/playtest.json) and [arena](anatomy/arena.json) | Open World, After Hours, Café Rush and Boss Arena used the fitted renderer at both widths. Three portrait games used portraits. The arena exercised 1,574 draws each online and offline. |
+| [PWA upgrade and rollback](anatomy/rollover.json) and [bundle](anatomy/bundle.json) | Identical runner image hashes across the update and rollback. Ultimate accepted the second jump. The release audit passed. |
+
+Reproduce from the demian directory using the local canvas toolchain and a locally served practice export. Set DEMIAN_BROWSER_EXECUTABLE for a custom Chromium installation. The locomotion comparison takes a second local server running 3.18.2.
+
+```sh
+node --test tests/js/HeliaWorldPose.test.js
+node tools/helia19/checkTurnaround.mjs
+node tools/helia19/checkTurnaround.mjs --without-turnaround
+node tools/helia19/checkAnatomy.mjs http://127.0.0.1:8341/ /tmp/helia-routes.json
+node tools/d2d/check-locomotion.mjs --url http://127.0.0.1:8341/ --baseline http://127.0.0.1:8342/ --out /tmp/helia-locomotion.json
+node tools/qa/check_nocturne.mjs --url http://127.0.0.1:8341/ --out /tmp/helia-games
+node tools/qa/check_helia_starlight.mjs http://127.0.0.1:8341/ /tmp/helia-arena
+```
+
+The JavaScript suite passed 1,265 tests. Motion, UI layers, skill integrity, release and atomic bundle validation passed. The browser checks used software Chromium 158, deterministic movement input and emulated touch. Physical Android and iOS, independent visual approval and production deployment remain unverified.
+
 ## Character direction
 
 The supplied sheet is byte-identical to [the project source](../../sources/helia-v1615/helia.webp). Front, side, front three-quarter and back views come from its standing row. The [rear three-quarter drawing](../../sources/helia-v1619/rear-quarter.webp) was generated from the same reference for the two missing angles. Each heading uses a single head throughout the stride. Blinking changes the eyelids. Breathing moves the upper body while the shoes stay planted. A watch follows the anatomical left wrist where visible.

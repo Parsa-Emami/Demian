@@ -464,6 +464,18 @@ class ApprovedHeliaTest(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 verify_approved(ROOT, policy)
 
+    def test_renderer_revision_in_all_three_browser_layouts(self):
+        report = read_json(ROOT / 'docs/helia-turnaround/anatomy/routes.json')
+        for layout in ('desktop', 'normal', 'saveData'):
+            variant = 'lite' if layout == 'saveData' else 'detail'
+            with self.subTest(layout=layout):
+                sample = report[layout]
+                self.assertEqual(sample['variant'], variant)
+                self.assertEqual(sample['saveData'], layout == 'saveData')
+                self.assertEqual(sample['sheet'], 960)
+                atlas = read_json(reference.PRACTICE / f'helia-atlas-v16-{variant}.json')
+                check_route(sample, atlas['animations'])
+
     def test_either_network_requires_every_gait_and_same_heading_stops(self):
         animations = read_json(reference.PRACTICE / 'helia-atlas-v16-lite.json')['animations']
         for index, field, value in ((1, 3, 'w'), (1, 4, 'run'), (1, 6, 30), (0, 5, 'unrelated-pose')):

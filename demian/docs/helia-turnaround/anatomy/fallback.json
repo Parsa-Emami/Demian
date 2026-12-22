@@ -1,0 +1,11 @@
+{
+  "frames": 4226,
+  "crops": 21130,
+  "maxOverhang": 0.9200000000000017,
+  "raster": "Skia Canvas 2D at 160 logical units",
+  "arena": {
+    "frames": 1574,
+    "crops": 9444,
+    "maxOverhang": 0.6000000000000014
+  }
+}
