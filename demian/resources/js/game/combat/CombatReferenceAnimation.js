@@ -1,4 +1,4 @@
-import { HELIA_PRESENTATION, starlightAsset, starlightFiles, useStarlight } from '../characters/HeliaStarlight.js';
+import { HELIA_PRESENTATION, classicEnabled, starlightAsset, starlightFiles, useStarlight } from '../characters/HeliaStarlight.js';
 import { characterManifestEntry, HELIA_RIG_PREVIEW } from '../characters/manifests/CharacterManifestRegistry.js';
 import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
@@ -7,7 +7,9 @@ import {
 import { ATTACK_CLIPS, REFERENCE_CLIPS, REFERENCE_TRANSITIONS, frameDurations } from './CombatReferenceContract.js';
 import { combatSkillFrameTiming, combatSkillRules } from './CombatSkillRegistry.js';
 import CombatAirMotion from './CombatAirMotion.js';
-import { prepareDirectionalJump } from './CombatDirectionalJump.js';
+import { prepareDirectionalJump, prepareDirectionalJumpLayout } from './CombatDirectionalJump.js';
+import { bindClassicCombatArt } from './ClassicCombatRenderer.js';
+export { drawClassicCombatFrame } from './ClassicCombatRenderer.js';
 
 const transitions = new Map(REFERENCE_TRANSITIONS.filter(rule => rule.via).map(rule => [rule.from + '/' + rule.to, rule.via]));
 const eventsToReaction = {
@@ -44,7 +46,7 @@ async function loadImage(path, signal) {
     }
 }
 
-export function prepareCombatReference(character, profile, manifest, atlas, images) {
+function prepareCombatLayout(character, profile, manifest, atlas) {
     const assetVersion = 'v16c-1';
     if (manifest.characterId !== character || manifest.standardVersion !== 'DCS-V16-C'
         || manifest.assetVersion !== assetVersion || manifest.rulesVersion !== LEGACY_COMBAT_RULES_VERSION
@@ -61,9 +63,9 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
     }
     const clips = {};
     for (const direction of COMBAT_REFERENCE_DIRECTIONS) {
-        const { naturalWidth: width, naturalHeight: height } = images[direction];
         const page = atlas.pages?.[direction];
-        if (!width || !height || page?.width !== width || page?.height !== height || !validHash(page.sha256)) {
+        const { width, height } = page ?? {};
+        if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || !validHash(page.sha256)) {
             throw new Error('Invalid combat reference texture');
         }
         clips[direction] = {};
@@ -83,7 +85,19 @@ export function prepareCombatReference(character, profile, manifest, atlas, imag
             clips[direction][id] = { frames, durations, ticks: tickCount(contract), loop: contract.loop };
         }
     }
-    return { character, profile, pivot, bodyHeight, clips, images, sourceHash: manifest.sourceHash };
+    return { character, profile, pivot, bodyHeight, clips, sourceHash: manifest.sourceHash };
+}
+
+export function prepareCombatReference(character, profile, manifest, atlas, images) {
+    const layout = prepareCombatLayout(character, profile, manifest, atlas);
+    for (const direction of COMBAT_REFERENCE_DIRECTIONS) {
+        const page = atlas.pages[direction];
+        const image = images?.[direction];
+        if (image?.naturalWidth !== page.width || image.naturalHeight !== page.height) {
+            throw new Error('Invalid combat reference texture');
+        }
+    }
+    return { ...layout, images };
 }
 
 const contourByRect = new WeakMap();
@@ -114,11 +128,12 @@ export function bindCombatIntervals(pack, atlas) {
     return pack;
 }
 
-async function loadFighterArt(group, profile, signal) {
-    const [manifest, atlas, right, left] = await Promise.all(starlightFiles(group, profile)
+async function loadFighterArt(group, profile, signal, layoutOnly = false) {
+    const paths = starlightFiles(group, profile);
+    const [manifest, atlas, right, left] = await Promise.all((layoutOnly ? paths.slice(0, 2) : paths)
         .map(path => starlightAsset(path, signal)));
     if (manifest.revision !== HELIA_PRESENTATION) throw Error('Incompatible Helia manifest');
-    return [manifest, atlas, { right, left }];
+    return layoutOnly ? [manifest, atlas] : [manifest, atlas, { right, left }];
 }
 
 async function loadStarlightFighter(profiles, signal) {
@@ -135,14 +150,38 @@ async function loadStarlightFighter(profiles, signal) {
     return null;
 }
 
-export async function loadCombatReference(character, desiredProfile, signal) {
-    const revision = character === 'helia' && characterManifestEntry(character).artRevision;
-    if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return null;
+function combatProfiles(desiredProfile) {
     const connection = globalThis.navigator?.connection;
     const useLite = globalThis.navigator?.onLine === false || connection?.saveData
         || ['2g', 'slow-2g'].includes(connection?.effectiveType);
-    const profiles = !useLite && desiredProfile !== 'lite' && COMBAT_REFERENCE_PROFILES.includes(desiredProfile)
+    return !useLite && desiredProfile !== 'lite' && COMBAT_REFERENCE_PROFILES.includes(desiredProfile)
         ? [desiredProfile, 'lite'] : ['lite'];
+}
+
+export async function loadClassicCombatReference(character, desiredProfile, signal, contours) {
+    const shared = Promise.resolve(contours).catch(() => null);
+    if (signal?.aborted) return null;
+    if (character === 'helia' && contours && typeof Path2D === 'function' && classicEnabled()
+        && useStarlight(characterManifestEntry(character).artRevision)) {
+        const [profile] = combatProfiles(desiredProfile);
+        try {
+            const [art, core, air] = await Promise.all([shared,
+                loadFighterArt('combat', profile, signal, true), loadFighterArt('jump', profile, signal, true)]);
+            if (signal?.aborted) return null;
+            const pack = bindCombatIntervals(prepareCombatLayout(character, profile, ...core), core[1]);
+            pack.directionalJump = bindCombatIntervals(prepareDirectionalJumpLayout(pack, ...air), air[1]);
+            return bindClassicCombatArt(pack, art, combatContour);
+        } catch {
+            if (signal?.aborted) return null;
+        }
+    }
+    return loadCombatReference(character, desiredProfile, signal);
+}
+
+export async function loadCombatReference(character, desiredProfile, signal) {
+    const revision = character === 'helia' && characterManifestEntry(character).artRevision;
+    if (!COMBAT_REFERENCE_CHARACTERS.includes(character)) return null;
+    const profiles = combatProfiles(desiredProfile);
     if (useStarlight(revision)) return loadStarlightFighter(profiles, signal);
     if (character === 'helia' && revision !== HELIA_RIG_PREVIEW) return null;
     try {

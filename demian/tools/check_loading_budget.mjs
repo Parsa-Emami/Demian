@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
+import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../resources/js/game/combat/CombatPreview.js';
+import { offlineGameIds } from './offline_pack_manifest.mjs';
 import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
@@ -8,17 +10,24 @@ import { RELEASE_CAST } from '../resources/js/game/characters/ReleaseCast.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/loading-budget');
-const games = GAME_CATALOG.map(game => game.id);
+export const loadingBudgetMs = 3000;
+export const loadingNetwork = Object.freeze({ downMbps: 8, upMbps: 2, latencyMs: 80, cpuSlowdown: 2 });
+export { serve as serveLoadingSite, session as loadingSession, launch as timeGameLaunch };
+export function loadingGameIds(manifest, preview) {
+    const ids = offlineGameIds(manifest);
+    assert.deepEqual(ids.filter(id => id !== BOSS_ARENA_ID), GAME_CATALOG.filter(game => game.available).map(game => game.id));
+    if (['0', '1'].includes(preview)) assert.equal(ids.includes(BOSS_ARENA_ID), preview === '1', 'Unexpected Boss Arena availability');
+    return ids;
+}
 const profiles = [{ name: 'phone', width: 390, height: 844, mobile: true },
     { name: 'desktop', width: 1366, height: 768, mobile: false }];
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
     '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml',
     '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-const report = { schema: 1, status: 'pending', budgetMs: 3000, physicalDeviceVerified: false,
-    liveHostVerified: false, ranked: false, network: { downMbps: 8, latencyMs: 80, cpuSlowdown: 2 },
-    evidence: 'Fresh Chromium contexts, uncompressed HTTP, Canvas environment draws and frame presentation; no hardware scanout claim.',
+const report = { schema: 1, status: 'pending', budgetMs: loadingBudgetMs, physicalDeviceVerified: false,
+    liveHostVerified: false, ranked: false, network: loadingNetwork,
+    evidence: 'Fresh Chromium contexts, uncompressed HTTP, launch press through Canvas presentation. Boss Arena includes pressing Start and rendering a running combat tick. No hardware scanout claim.',
     baseline: [], candidate: [], failures: [] };
-mkdirSync(output, { recursive: true });
 
 function serve(directory) {
     return createServer((req, res) => {
@@ -37,7 +46,7 @@ function serve(directory) {
     });
 }
 
-async function session(browser, origin, profile, initialSlug, operation) {
+async function session(browser, origin, profile, initialSlug, operation, { retryNavigation = true } = {}) {
     const url = origin + '/?startupQa=1';
     const contextOptions = { viewport: { width: profile.width, height: profile.height },
         isMobile: profile.mobile, hasTouch: profile.mobile, deviceScaleFactor: profile.mobile ? 2 : 1,
@@ -48,11 +57,14 @@ async function session(browser, origin, profile, initialSlug, operation) {
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            const cdp = await context.newCDPSession(page);
-            await cdp.send('Network.enable');
-            await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80,
-                downloadThroughput: 8 * 1024 * 1024 / 8, uploadThroughput: 2 * 1024 * 1024 / 8 });
-            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 2 });
+            if (browser.browserType().name() === 'chromium') {
+                const cdp = await context.newCDPSession(page);
+                await cdp.send('Network.enable');
+                await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: loadingNetwork.latencyMs,
+                    downloadThroughput: loadingNetwork.downMbps * 1024 * 1024 / 8,
+                    uploadThroughput: loadingNetwork.upMbps * 1024 * 1024 / 8 });
+                await cdp.send('Emulation.setCPUThrottlingRate', { rate: loadingNetwork.cpuSlowdown });
+            }
             await page.addInitScript(slug => {
                 localStorage.setItem('demian.character.slug.v1', slug);
                 window.__budgetImages = new Map();
@@ -75,7 +87,7 @@ async function session(browser, origin, profile, initialSlug, operation) {
             try {
                 documentResponse = await page.goto(url, { waitUntil: 'commit', timeout: 30000 });
             } catch (error) {
-                const retry = navigationAttempts === 1 && error instanceof playwrightErrors.TimeoutError
+                const retry = retryNavigation && navigationAttempts === 1 && error instanceof playwrightErrors.TimeoutError
                     && !receivedDocument && errors.length === 0;
                 if (!retry) throw error;
                 console.warn('[Loading budget] Startup document did not respond. Retrying in a fresh context.',
@@ -106,42 +118,108 @@ async function session(browser, origin, profile, initialSlug, operation) {
     }
 }
 
+export async function measureGameLaunch(page, game, mobile, timeout) {
+    const button = page.locator('[data-game-card="' + game + '"] [data-game-launch]');
+    const arena = game === BOSS_ARENA_ID;
+    const gesture = mobile ? 'tap' : 'click';
+    const previousSequence = await button.evaluate((element, { game, arena }) => {
+        const app = window.demianGameApplication;
+        const previous = app.firstPlayableFrame.sequence;
+        const times = window.__launchTimes = {};
+        window.__budgetStart = null;
+        element.addEventListener('pointerdown', event => {
+            if (!event.isTrusted) return;
+            window.__budgetStart = performance.now();
+            window.__budgetImages?.clear();
+        }, { capture: true, once: true });
+        const unsubscribe = app.eventBus.on('game:first-playable-frame', frame => {
+            if (frame.gameId !== game || frame.sequence <= previous || window.__budgetStart === null) return;
+            unsubscribe();
+            times.entryMs = performance.now() - window.__budgetStart;
+            if (!arena) {
+                times.firstMs = times.entryMs;
+                return;
+            }
+            const fight = app.activeGame;
+            const start = document.querySelector('[data-boss-entry] [data-boss-start]');
+            start.addEventListener('pointerdown', event => {
+                if (!event.isTrusted) return;
+                times.startPressMs = performance.now() - window.__budgetStart;
+            }, { capture: true, once: true });
+            const render = fight.render;
+            fight.render = function (...args) {
+                const before = app.rendererService.presentedFrames;
+                const rendered = render.apply(this, args);
+                if (rendered !== false && app.rendererService.presentedFrames > before
+                    && Number.isFinite(times.startPressMs) && this.running && this.model.tick > 0
+                    && this.model.status === 'playing' && app.activeGame === this && app.sessionState === 'playing'
+                    && app.shell.loadingScreen.element.hidden && this.hud.form.hidden && !this.hud.status.hidden) {
+                    times.firstMs = performance.now() - window.__budgetStart;
+                    times.combatLoadMs = times.firstMs - times.startPressMs;
+                    times.combatTick = this.model.tick;
+                    this.render = render;
+                }
+                return rendered;
+            };
+        });
+        return previous;
+    }, { game, arena });
+    await button[gesture]({ timeout });
+    const ready = await page.waitForFunction(({ game, previousSequence, arena }) => {
+        const app = window.demianGameApplication;
+        const frame = app.firstPlayableFrame.last;
+        if (frame?.gameId !== game || !(frame.sequence > previousSequence) || app.sessionState !== 'playing'
+            || !app.shell.loadingScreen.element.hidden) return false;
+        if (!arena) return true;
+        const start = document.querySelector('[data-boss-entry] [data-boss-start]');
+        if (!start || start.disabled || !start.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+        const box = start.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
+            start.scrollIntoView({ block: 'center', behavior: 'instant' });
+            return false;
+        }
+        return start.contains(document.elementFromPoint(x, y)) && { x, y };
+    }, { game, previousSequence, arena }, { timeout });
+    if (arena) {
+        const { x, y } = await ready.jsonValue();
+        if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+        await page.waitForFunction(() => window.__launchTimes.combatTick > 0, null, { timeout });
+    }
+    await ready.dispose();
+    const times = await page.evaluate(() => window.__launchTimes);
+    assert.ok(Number.isFinite(times.firstMs) && times.firstMs >= times.entryMs, 'Missing launch-to-presentation timing');
+    return times;
+}
+
 async function launch(page, game, profile, mode) {
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
-    await page.evaluate(() => {
-        window.__budgetStart = performance.now();
-        window.__budgetImages.clear();
-    });
-    const button = page.locator('[data-game-card="' + game + '"] [data-game-launch]');
-    if (profile.mobile) await button.tap(); else await button.click();
-    await page.waitForFunction(game => {
-        const app = window.demianGameApplication;
-        return app.firstPlayableFrame?.last?.gameId === game && app.sessionState === 'playing'
-            && app.shell.loadingScreen.element.hidden;
-    }, game, { timeout: 25000 });
-    const firstMs = await page.evaluate(() => window.demianGameApplication.firstPlayableFrame.last.durationMs);
+    const times = await measureGameLaunch(page, game, profile.mobile, 25000);
     // Café Drift draws its entire course before presenting the first playable frame.
-    const environment = game === 'cafe-drift' ? null
+    const environment = game === BOSS_ARENA_ID ? '/' + BOSS_ARENA_ART.background : game === 'cafe-drift' ? null
         : game === 'dino-run' ? '/cafe-runner-v1/interior.webp' : '/polished-v1/preview.webp';
     if (environment) {
         await page.waitForFunction(suffix => [...window.__budgetImages.keys()].some(path => path.endsWith(suffix)),
             environment, { timeout: 25000 });
     }
-    return page.evaluate(({ environment, firstMs, mode }) => {
+    return page.evaluate(({ environment, times, mode }) => {
         const app = window.demianGameApplication;
         const environmentMs = environment
             ? [...window.__budgetImages].find(([path]) => path.endsWith(environment))[1] - window.__budgetStart
-            : firstMs;
+            : times.firstMs;
         const diagnostic = app.startupDiagnostics.report().gameStarts.at(-1);
-        return { mode, firstMs, environmentMs: Math.max(firstMs, environmentMs),
+        return { mode, ...times, environmentMs: Math.max(times.firstMs, environmentMs),
             stages: diagnostic, qualityTier: app.performanceProfile.tier,
             requests: performance.getEntriesByType('resource').filter(row => row.startTime >= window.__budgetStart)
                 .map(row => ({ path: new URL(row.name).pathname, bytes: row.encodedBodySize, ms: row.duration })) };
-    }, { environment, firstMs, mode });
+    }, { environment, times, mode });
 }
 
 async function measure(browser, directory, label) {
     const server = serve(directory);
+    const manifest = JSON.parse(readFileSync(resolve(directory, 'build/manifest.json'), 'utf8'));
+    const games = loadingGameIds(manifest, label === 'candidate' ? process.env.VITE_DEMIAN_COMBAT_PREVIEW : undefined);
     const slugs = label === 'candidate' ? RELEASE_CAST
         : JSON.parse(readFileSync(resolve(directory, 'characters.json'), 'utf8')).data.map(character => character.slug);
     await new Promise(done => server.listen(0, '127.0.0.1', done));
@@ -160,13 +238,14 @@ async function measure(browser, directory, label) {
                         return { cold, warm };
                     }));
                     row.passed = [row.menuMs, row.cold.firstMs, row.cold.environmentMs,
-                        row.warm.firstMs, row.warm.environmentMs].every(ms => Number.isFinite(ms) && ms < 3000);
+                        row.warm.firstMs, row.warm.environmentMs].every(ms => Number.isFinite(ms) && ms < loadingBudgetMs);
                 } catch (error) { row.passed = false; row.error = String(error); }
                 target.push(row);
                 writeFileSync(resolve(output, 'results.json'), JSON.stringify(report, null, 2) + '\n');
-                console.log('[Loading budget]', label, JSON.stringify({ ...row, cold: row.cold && {
-                    firstMs: row.cold.firstMs, environmentMs: row.cold.environmentMs }, warm: row.warm && {
-                    firstMs: row.warm.firstMs, environmentMs: row.warm.environmentMs } }));
+                const timing = sample => sample && { entryMs: sample.entryMs, startPressMs: sample.startPressMs,
+                    combatLoadMs: sample.combatLoadMs, combatTick: sample.combatTick, firstMs: sample.firstMs,
+                    environmentMs: sample.environmentMs };
+                console.log('[Loading budget]', label, JSON.stringify({ ...row, cold: timing(row.cold), warm: timing(row.warm) }));
             }
             for (const slug of slugs) {
                 const row = { type: 'character-switch', profile: profile.name, slug };
@@ -201,7 +280,7 @@ async function measure(browser, directory, label) {
                                     .map(row => ({ path: new URL(row.name).pathname, bytes: row.encodedBodySize, ms: row.duration })) };
                         }, slug);
                     }));
-                    row.passed = Number.isFinite(row.durationMs) && row.durationMs < 3000;
+                    row.passed = Number.isFinite(row.durationMs) && row.durationMs < loadingBudgetMs;
                 } catch (error) { row.passed = false; row.error = String(error); }
                 target.push(row);
                 writeFileSync(resolve(output, 'results.json'), JSON.stringify(report, null, 2) + '\n');
@@ -209,22 +288,25 @@ async function measure(browser, directory, label) {
             }
         }
     } finally { await new Promise(done => server.close(done)); }
+    assert.equal(target.length, profiles.length * (games.length * 2 + slugs.length));
 }
 
-let browser;
-try {
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
-        ...(process.env.DEMIAN_CHROMIUM_PATH ? { executablePath: process.env.DEMIAN_CHROMIUM_PATH } : {}) });
-    if (process.env.DEMIAN_FIRST_FRAME_BASELINE) await measure(browser, resolve(process.env.DEMIAN_FIRST_FRAME_BASELINE), 'baseline');
-    await measure(browser, root, 'candidate');
-    report.failures = report.candidate.filter(row => !row.passed).map(({ type, profile, game, slug, sample, error }) =>
-        ({ type, profile, game, slug, sample, error }));
-    assert.equal(report.candidate.length, profiles.length * (games.length * 2 + RELEASE_CAST.length));
-    assert.deepEqual(report.failures, [], 'Every cold/warm launch, environment and character switch must be below 3 seconds');
-    report.status = 'passed';
-} catch (error) { report.status = 'failed'; report.error = String(error); process.exitCode = 1; }
-finally {
-    await browser?.close();
-    writeFileSync(resolve(output, 'results.json'), JSON.stringify(report, null, 2) + '\n');
-    console.log('[Loading budget result]', report.status, JSON.stringify(report.failures));
+if (import.meta.filename === resolve(process.argv[1] ?? '.')) {
+    mkdirSync(output, { recursive: true });
+    let browser;
+    try {
+        browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+            ...(process.env.DEMIAN_CHROMIUM_PATH ? { executablePath: process.env.DEMIAN_CHROMIUM_PATH } : {}) });
+        if (process.env.DEMIAN_FIRST_FRAME_BASELINE) await measure(browser, resolve(process.env.DEMIAN_FIRST_FRAME_BASELINE), 'baseline');
+        await measure(browser, root, 'candidate');
+        report.failures = report.candidate.filter(row => !row.passed).map(({ type, profile, game, slug, sample, error }) =>
+            ({ type, profile, game, slug, sample, error }));
+        assert.deepEqual(report.failures, [], 'Every cold/warm launch, environment and character switch must be below 3 seconds');
+        report.status = 'passed';
+    } catch (error) { report.status = 'failed'; report.error = String(error); process.exitCode = 1; }
+    finally {
+        await browser?.close();
+        writeFileSync(resolve(output, 'results.json'), JSON.stringify(report, null, 2) + '\n');
+        console.log('[Loading budget result]', report.status, JSON.stringify(report.failures));
+    }
 }

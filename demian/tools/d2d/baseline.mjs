@@ -30,6 +30,14 @@ const d2d04 = {
     },
 };
 
+const d2d11 = {
+    phase: 'D2D-11',
+    reviewed: {
+        ...d2d04.reviewed,
+        'demian/resources/js/game/runtime/GameRuntime.js': '08f5e0fb16f2b83e9d40fe5ab7a1931e8db3e7e42fbc4c978dbfca16e30d3633',
+    },
+};
+
 function snapshot() {
     const { version, sourceCommit, releaseId, deploymentChannel } = JSON.parse(blob('playable/release-version.json'));
     const build = JSON.parse(blob('playable/build/manifest.json'));
@@ -115,10 +123,11 @@ function compare(reference, phase = {}) {
 const action = process.argv[2];
 if (action === '--print') {
     console.log(JSON.stringify(snapshot(), null, 2));
-} else if (['--verify', '--compare', '--compare-d2d-03', '--compare-d2d-04'].includes(action)) {
+} else if (['--verify', '--compare', '--compare-d2d-03', '--compare-d2d-04', '--compare-d2d-11'].includes(action)) {
     const reference = JSON.parse(readFileSync(resolve(root, 'demian/docs/d2d-01/baseline.json')));
     assert.equal(reference.commit, commit);
     if (action === '--compare') compare(reference);
+    else if (action === '--compare-d2d-11') compare(reference, d2d11);
     else if (action === '--compare-d2d-04') compare(reference, d2d04);
     else if (action === '--compare-d2d-03') compare(reference, d2d03);
     else {
@@ -126,5 +135,5 @@ if (action === '--print') {
         console.log('D2D-01 source and preview verified against ' + commit);
     }
 } else {
-    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03 | --compare-d2d-04');
+    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03 | --compare-d2d-04 | --compare-d2d-11');
 }

@@ -31,6 +31,9 @@ export default class RenderQuality {
 
     get profile() { return LEVELS[this.level]; }
     get economical() { return this.level === 0; }
+    get economicalFeedback() {
+        return LEVELS[this.ceiling] === RENDER_PROFILES.performance || this.profile.quality === 'performance';
+    }
 
     resetMeasurements() {
         this.duration = 0;

@@ -966,6 +966,22 @@ try {
                     ctx.drawImage = function (image, ...args) {
                         draw.call(this, image, ...args);
                         const sample = animation.sample();
+                        if (animation.pack.classicContours) {
+                            const head = window.heliaCombatHeads.get(image);
+                            if (!head || head.source !== sample.image || args.length !== 8) return;
+                            const { a, b, c, d } = head.matrix;
+                            const side = sample.direction === 'right' ? -1 : 1;
+                            if (Math.sign(a * d - b * c) !== side) throw Error('Wrong classic fighter direction');
+                            const [, , width, height, x, y] = sample.rect;
+                            const bodyScale = game.model.player.bodyHeight / sample.bodyHeight;
+                            const margin = Math.min(Math.ceil(sample.pivot[0] * 15 / 80), Math.floor((256 - Math.max(width, height)) / 2));
+                            const w = width + margin * 2, h = height + margin * 2;
+                            const expected = [0, 0, w * 2, h * 2, (x - sample.pivot[0] - margin) * bodyScale,
+                                (y - sample.pivot[1] - margin) * bodyScale, w * bodyScale, h * bodyScale];
+                            if (expected.some((n, i) => Math.abs(n - args[i]) > .001)) throw Error('Wrong classic fighter crop');
+                            seen.add(sample.id + '/' + sample.direction + '/' + sample.frame);
+                            return;
+                        }
                         const crop = window.heliaCrops?.get(image);
                         if (crop && args.length === 4) {
                             image = crop.source;
