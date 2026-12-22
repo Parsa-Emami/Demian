@@ -2,6 +2,42 @@
 
 The owner [approved Helia in the published 3.18.4 build](../character-standards/cqa-01/helia-3.18.4.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The approval covers this exact version. Subsequent motion changes are reviewed separately.
 
+## 3.18.5 motion update
+
+[3.18.4](../character-standards/cqa-01/helia-3.18.4.json) remains the owner-approved reference. The [archived renderer](../../sources/helia-v3184/) reproduces that selection. The [live renderer record](../character-standards/cqa-01/helia-world-anatomy.json) tracks this separate technical update. New characters and redesigns require their own sheet and individual review, including both north and south runs, wrist and sleeve contact and joint motion across speed changes.
+
+The art review used the supplied front, profile and back poses for proportions and the action row for the shape of the fist. At the existing camera scale, a projected forearm can become short while the hand remains visible. The stride now takes hand size from the view and uses forearm length only to fit the cuff. The hands swing in opposite phases. In the back view they clear the legs while the torso can still occlude the wrists. The watch stays on the left wrist. The resting sheet, face, shoulder sockets, foot contacts, game timing and Dino Run 16.9 remain unchanged.
+
+[Hand coverage](stride/hands.json) samples the actual world render at 160 logical units, in a 4.5 unit radius around each hand. The count measures visible skin near the joint and varies with the watch, rotation and overlaps. A zero means no skin was detected in that area. The regression check requires at least 16 qualifying pixels for either hand, including midpoints.
+
+| Walk, run and sprint together | Hands sampled | Below 16 pixels | Zero pixels | Minimum |
+| --- | ---: | ---: | ---: | ---: |
+| 3.18.4 with sheet | 768 | 456 | 128 | 0 |
+| 3.18.5 with sheet | 768 | 0 | 0 | 18 |
+| 3.18.4 fallback | 768 | 471 | 208 | 0 |
+| 3.18.5 fallback | 768 | 0 | 0 | 18 |
+
+[Joint changes](stride/flexion.json) compare successive signed flexion angles for each elbow and knee. The eight directions include both contacts, the loop seam and every available midpoint. The comparison uses the [approved source](https://github.com/Parsa-Emami/Demian/commit/5a41e95fe0cfa3704bf13a347c9b0e80b5f66875) and [candidate source](https://github.com/Parsa-Emami/Demian/commit/b6a9bff57bb93eb419f9428539eee24ca2565421).
+
+| Sample | Maximum elbow change | Maximum knee change |
+| --- | ---: | ---: |
+| 1,536 loop pairs | 9.02° → 8.04° | 14.42° → 13.87° |
+| 632 pairs within 752 transition poses | 38.15° → 34.36° | 36.89° → 33.43° |
+
+The three stricter pose checks failed against the archived projection and passed against the update. Each [sheet](stride/contours.json) and [fallback](stride/fallback.json) pass found a connected silhouette on 4,226 world and 1,574 arena poses and checked 34,800 crop boxes. Run `node --test tests/js/HeliaWorldPose.test.js` for the projection tests. Run `node tools/helia19/checkTurnaround.mjs` once with the default artwork and once with `--without-turnaround` for the raster checks. The raster tool requires `@napi-rs/canvas` in the test environment.
+
+Local checks passed for 1,269 JavaScript tests, 46 generation tests, three human animation tests, the generation gate, motion, UI layers, installed project guidance integrity and release validation.
+
+| Practice build `31412f3b3f82d578` | Result |
+| --- | --- |
+| [Movement and stops](stride/routes.json) | 24 direction and speed pairs on desktop and on portrait phones with normal and Save Data settings. Resting idle captures matched the 3.18.4 images in all eight directions. |
+| [Locomotion](stride/locomotion.json) | 56 checkpoints and 2,016 fixed steps per layout. Desktop, portrait and landscape with reduced motion retained 68 contacts each. |
+| [Games](stride/playtest.json) and [arena](stride/arena.json) | Eight routes at two viewport widths. Boss Arena drew 1,574 poses in each of the online detail and offline lite runs. |
+| [Update and rollback](stride/rollover.json) | The runner sprite hash stayed identical across the update and rollback. Ultimate accepted a second touch jump. |
+| [Startup](stride/startup.json) and [bundle](stride/bundle.json) | The menu appeared in 367 ms. Each of the three simulated 4G launches completed in under two seconds. The matching HTML, offline packs, service worker and game modules passed the atomic bundle audit. |
+
+Replay the browser checks below with the 3.18.4 export on port 8342 and 3.18.5 on port 8341. The checks used software Chromium 158 and emulated mobile input. Physical Android and iOS devices and independent art review remain unverified.
+
 ## 3.18.4 joint continuity
 
 Parsa Emami selected the [published release](https://github.com/Parsa-Emami/Demian/actions/runs/50995434817) at `5a41e95fe0cfa3704bf13a347c9b0e80b5f66875` with release ID `8958dcf75031303e` as the final reference. The [archived renderer](../../sources/helia-v3184/) preserves the reviewed code. The earlier [3.18.1 decision](../character-standards/cqa-01/helia-3.18.1.json) remains available for rollback.
