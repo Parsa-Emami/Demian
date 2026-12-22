@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.18.1",
+  "version": "3.18.2",
   "major": 3,
   "minor": 18,
-  "patch": 1,
-  "sourceCommit": "6eb720b5bdb72843bfd15807bad626349bfbf226",
+  "patch": 2,
+  "sourceCommit": "c5d8df6ba4f5317637874b26da1a35f4c36897c3",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -1716,20 +1716,36 @@
     },
     {
       "version": "3.18.1",
-      "sourceCommit": "6eb720b5bdb72843bfd15807bad626349bfbf226",
+      "sourceCommit": "b42cc524dc4287ece0b1063db31da88e77dfce06",
       "bumpType": "patch",
-      "integratedAt": "2026-12-22T00:14:36+03:30",
+      "integratedAt": "2026-12-22T00:24:29+03:30",
+      "includedPRs": [
+        316
+      ],
+      "features": [],
+      "characterUpdates": [
+        "fix(helia): preserve sheet poses on compact displays and metered connections (#316)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.18.2",
+      "sourceCommit": "c5d8df6ba4f5317637874b26da1a35f4c36897c3",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-22T06:46:44+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(helia): preserve sheet poses on compact displays and metered connections"
+        "build(characters): lock approved Helia 3.18.1 and enforce sheet-based authoring"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "079717d28282cf4f",
+  "releaseId": "c6d6a6e4c006e5ab",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1744,5 +1760,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-22T00:14:36+03:30"
+  "buildTimestamp": "2026-12-22T06:46:44+03:30"
 }
