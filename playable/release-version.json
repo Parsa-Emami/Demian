@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.22.1",
+  "version": "3.23.0",
   "major": 3,
-  "minor": 22,
-  "patch": 1,
-  "sourceCommit": "a2a1037e29a7c09976c2aa8cb3df2dda13c888b8",
+  "minor": 23,
+  "patch": 0,
+  "sourceCommit": "d1e7445a4e9fd273a31873d1783132d286f7a004",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1860,24 +1860,36 @@
     },
     {
       "version": "3.22.1",
-      "sourceCommit": "a2a1037e29a7c09976c2aa8cb3df2dda13c888b8",
+      "sourceCommit": "21172d68914458d70371a257b2a132da726886df",
       "bumpType": "patch",
-      "integratedAt": "2026-12-22T19:53:19+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-22T20:25:47+03:30",
+      "includedPRs": [
+        329
+      ],
       "features": [],
       "characterUpdates": [],
-      "fixes": [
-        "test(combat): verify movement and readiness before the mobile dodge",
-        "build(practice): refresh playable 3.22.1 and document the performance checks"
-      ],
+      "fixes": [],
       "performance": [
-        "perf(runtime): recover short stalls in the integrated Practice build",
-        "perf(runtime): preserve fixed steps and accelerate Boss Arena startup"
+        "perf(runtime): preserve fixed steps and accelerate Boss Arena startup (#329)"
       ],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.23.0",
+      "sourceCommit": "d1e7445a4e9fd273a31873d1783132d286f7a004",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-22T22:13:38+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): refine classic acting, movement, arena feedback and practice retries"
+      ],
+      "fixes": [],
+      "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "4653dce552b2da1f",
+  "releaseId": "77bb0569fc9d90db",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1890,5 +1902,5 @@
   "characterRevisions": {
     "helia": "16.18"
   },
-  "buildTimestamp": "2026-12-22T19:53:19+03:30"
+  "buildTimestamp": "2026-12-22T22:13:38+03:30"
 }
