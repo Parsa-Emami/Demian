@@ -39,6 +39,9 @@ const server = createServer((req, res) => {
     } catch { res.writeHead(404); res.end('not found'); }
 });
 const wait = (page, predicate, timeout = 45000) => page.waitForFunction(predicate, null, { timeout });
+async function launchInPage(gameId) {
+    await window.demianGameApplication.launchGame(gameId);
+}
 const report = {
     schema: 1, status: 'pending', physicalDeviceVerified: false,
     firstMenuMs: null, firstMenuAssetRequests: [], games: [], mobile4g: null, errors: [],
@@ -92,7 +95,7 @@ try {
     for (const game of games) {
         const start = Date.now();
         // Directly await the same public method the game launcher invokes.
-        await page.evaluate(id => window.demianGameApplication.launchGame(id), game);
+        await page.evaluate(launchInPage, game);
         await wait(page, () => window.demianGameApplication?.sessionState === 'playing');
         const elapsed = Date.now() - start;
         report.games.push({ game, firstLaunchMs: elapsed, status: 'passed' });
@@ -109,7 +112,7 @@ try {
     // Step 20 UX acceptance on the actual optimized browser release:
     // navigation, game catalog, focus trapping and nested pause/settings.
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
-    await page.locator('[data-screen="game-selection"]').waitFor({ state: 'visible' });
+    await page.locator('[data-screen="game-selection"][data-screen-state="active"]').waitFor({ state: 'visible' });
     assert.equal(await page.locator('[data-game-card]').count(), expectedIds.length,
         'The shared game selection must present the full current catalog.');
     assert.match(await page.locator('[data-game-library-count]').innerText(),
@@ -137,7 +140,7 @@ try {
     assert.equal(await page.locator('[data-game-design-guide="coffee-crash"] details').evaluate(el => el.open), false);
     assert.equal(await page.evaluate(() => window.demianGameApplication?.sessionState), 'menu');
     await page.locator('[data-screen="game-selection"] [data-shell-action="back-cafe"]').click();
-    await page.locator('[data-screen="cafe-menu"]').waitFor({ state: 'visible' });
+    await page.locator('[data-screen="cafe-menu"][data-screen-state="active"]').waitFor({ state: 'visible' });
     const settingsTrigger = page.locator('[data-screen="cafe-menu"] [data-shell-action="settings"]');
     await settingsTrigger.focus();
     await page.keyboard.press('Enter');
@@ -180,7 +183,7 @@ try {
     assert.equal(restoredFocus.activeAction, 'settings',
         'Closing keyboard-invoked settings must restore its opener: ' + JSON.stringify(restoredFocus));
 
-    await page.evaluate(() => window.demianGameApplication.launchGame('dino-run'));
+    await page.evaluate(launchInPage, 'dino-run');
     await wait(page, () => window.demianGameApplication?.sessionState === 'playing');
     await page.evaluate(() => window.demianGameApplication.pauseGame());
     await page.locator('[data-screen="pause"]').waitFor({ state: 'visible' });
@@ -233,7 +236,7 @@ try {
         for (const game of ['dino-run', 'cafe-rush', 'open-world']) {
             const index = requested.length;
             const started = Date.now();
-            await phone.evaluate(id => window.demianGameApplication.launchGame(id), game);
+            await phone.evaluate(launchInPage, game);
             await phone.waitForFunction(id => {
                 const app = window.demianGameApplication;
                 return app.firstPlayableFrame.last?.gameId === id && app.sessionState === 'playing'
