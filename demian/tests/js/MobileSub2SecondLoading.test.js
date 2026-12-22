@@ -59,33 +59,31 @@ test('Helia upgrade is limited to the player in Helia public previews', () => {
     }
 });
 
-test('Mobile speed: Dino Run only awaits the player, then renders safe visual hazards until attackers hydrate', () => {
+test('Mobile speed: Dino Run only awaits the player and draws clockwork obstacles locally', () => {
     const code = readFileSync(new URL('../../resources/js/game/games/dino-run/DinoRunGame.js', import.meta.url), 'utf8');
     const preload = code.slice(code.indexOf('    async preload(context) {'),
-        code.indexOf('    hydrateAttackers(context) {'));
+        code.indexOf('    async enter(context) {'));
     assert.match(preload, /await .*createCanvasAvatar\('player'/);
     assert.doesNotMatch(preload, /RUNNER_CONFIG\.attackers|Promise\.all/);
-    assert.match(code, /this\.hydrateAttackers\(this\.context, profile\.attackers\)/);
-    assert.match(code, /background: true/);
-    assert.match(code, /if \(this\.context !== context \|\| this\.disposed \|\| generation !== this\.attackerGeneration\) return/);
-    assert.match(code, /if \(!sprite\) \{/);
+    assert.doesNotMatch(code, /hydrateAttackers|attackAvatars|ATTACKER_LABELS/);
+    assert.match(code, /this\.drawClockworks\(ctx, frame\.obstacles\)/);
+    assert.match(code, /response === 'duck' \? 1 : -1/);
     assert.match(code, /this\.disposed = true/);
 });
 
-test('Mobile speed: Café Rush keeps scoring player sprite critical and loads staff asynchronously', () => {
+test('Mobile speed: Café Rush loads only the scoring player and never requests retired staff', () => {
     const code = readFileSync(new URL('../../resources/js/game/games/cafe-rush/CafeRushGame.js', import.meta.url), 'utf8');
     const preload = code.slice(code.indexOf('    async preload(context) {'),
         code.indexOf('    async enter(context) {'));
     assert.match(preload, /await .*createCanvasAvatar\(/);
     assert.doesNotMatch(preload, /Promise\.all/);
-    assert.match(preload, /setayesh: null, uzudi: null/);
-    assert.match(code, /hydrateStaff\(context\)/);
-    assert.match(code, /background: true/);
-    assert.match(code, /this\.avatars\.setayesh\?\.sync/);
+    assert.match(preload, /this\.avatars = \{ player \}/);
+    assert.equal(code.match(/createCanvasAvatar\(/g).length, 1);
+    assert.doesNotMatch(code, /hydrateStaff|setayesh|uzudi/);
     assert.match(code, /this\.disposed = true/);
     const renderer = readFileSync(new URL('../../resources/js/game/games/cafe-rush/CafeRushRenderer.js', import.meta.url), 'utf8');
-    assert.match(renderer, /cast\.filter\(Boolean\)/);
-    assert.match(renderer, /RUSH_GUESTS\[slug\]/);
+    assert.match(renderer, /drawSpriteCharacter\(ctx, camera, avatars\.player/);
+    assert.doesNotMatch(renderer, /RUSH_GUESTS|setayesh|uzudi/);
 });
 
 test('Mobile speed: returning to menu cancels optional downloads without resetting the ranked result', () => {

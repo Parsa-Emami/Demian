@@ -183,7 +183,26 @@ export default class DinoRunEnvironment {
                 ctx.fillStyle = '#a57547'; ctx.fillRect(x, y + 2, o.w, o.h - 2);
                 ctx.fillStyle = '#d0a46a'; ctx.fillRect(x - 1, y, o.w + 2, 4);
                 ctx.fillStyle = '#3b5140'; ctx.fillRect(x + 4, y + 9, o.w - 8, o.h - 16);
-                ctx.fillStyle = '#eed4a4'; ctx.fillRect(x + 7, y + 14, o.w - 14, 4);
+                const tile = ctx.createLinearGradient(x,y,x+o.w,y+o.h);
+                tile.addColorStop(0,'#397069');
+                tile.addColorStop(.48,'#174242');
+                tile.addColorStop(1,'#0d2a31');
+                ctx.fillStyle = tile;
+                ctx.fillRect(x+4,y+6,o.w-8,o.h-13);
+                ctx.strokeStyle = '#e2b776';
+                ctx.lineWidth = 1.15;
+                ctx.strokeRect(x+6,y+8,o.w-12,o.h-17);
+                ctx.save();
+                ctx.translate(x+o.w*.5,y+o.h*.5);
+                const radius = Math.max(1,Math.min(o.w-16,o.h-21)*.38);
+                ctx.fillStyle = '#f7cf8b';
+                for (let petal=0;petal<8;petal++) {
+                    ctx.rotate(Math.PI/4);
+                    ctx.beginPath();
+                    ctx.ellipse(0,radius*.54,radius*.13,radius*.44,0,0,TAU);
+                    ctx.fill();
+                }
+                ctx.restore();
                 ctx.fillStyle = '#725335'; ctx.fillRect(x + 3, y + o.h - 5, o.w - 6, 2);
             }
             ctx.fillStyle = '#ebbe73'; ctx.beginPath(); ctx.moveTo(x + o.w / 2, y - 10);

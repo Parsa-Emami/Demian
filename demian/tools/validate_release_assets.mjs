@@ -1,9 +1,10 @@
+import { LEAD, RELEASE_CAST, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
 /** Mobile-02: fail the release when pruning drops any declared runtime dependency. */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
@@ -52,7 +53,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     const markup = existsSync(html) ? readFileSync(html, 'utf8') : '';
     const daryaPreview = markup.includes(DARYA_ART_PREVIEW);
     const practiceRoster = practiceRosterFromMarkup(markup);
-    const rosterSlugs = characterRosterSlugs(practiceRoster);
+    const rosterSlugs = RELEASE_CAST;
     if (practiceRoster.length && !markup.includes('name="demian-arcade-api" content=""')) {
         errors.push('Practice candidate in a ranked release.');
     }
@@ -76,7 +77,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
     if (combatPreview) {
-        for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(COMBAT_REFERENCE_PROFILES)]) check(path);
+        for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(COMBAT_REFERENCE_PROFILES, rosterSlugs)]) check(path);
     }
 
     const charactersJson = readJson(join(release, 'characters.json'));
@@ -84,6 +85,9 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (JSON.stringify(rows.map(row => row.slug)) !== JSON.stringify(rosterSlugs)) {
         errors.push('Exported character roster diverged from live runtime contract.');
     }
+    if (rows.filter(row=>row.is_active).length !== 1 || !rows.some(row=>row.is_active && row.slug===LEAD)) errors.push('Incorrect lead');
+    const motionRoster = readJson(join(assetsRoot, 'characters/master-motion-v1.json')).characters;
+    if (JSON.stringify(motionRoster.map(row=>row.slug)) !== JSON.stringify(rosterSlugs)) errors.push('Motion cast mismatch');
     const registry = readJson(join(assetsRoot, 'characters/character-manifest-v4.json'));
     if (JSON.stringify(registry.characters.map(x => x.slug)) !== JSON.stringify(rosterSlugs)) {
         errors.push('Public character registry diverged from runtime roster.');
@@ -193,6 +197,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
 
     for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster))) {
+        if (!releasedAsset(path)) continue;
         check('assets/' + path);
         const file = join(assetsRoot, path);
         if (existsSync(file) && createHash('sha256').update(readFileSync(file)).digest('hex') !== expected) {
@@ -201,6 +206,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
+        if (!releasedAsset(file)) errors.push('Non-release character art: '+file);
         const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, practiceRoster, starlight });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
@@ -210,7 +216,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = assetDecision(name, { combatPreview, daryaPreview, practiceRoster, starlight });
+            const decision = !releasedAsset(name) ? {keep:false, reason:'unpublished-cast'} : assetDecision(name, { combatPreview, daryaPreview, practiceRoster, starlight });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

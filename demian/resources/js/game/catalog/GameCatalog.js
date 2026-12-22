@@ -38,7 +38,7 @@ export const GAME_CATALOG = Object.freeze([
     Object.freeze({
         id: 'cafe-critters', title: 'CAFÉ CRITTERS', subtitle: 'مهمان‌های ریز کافه',
         cover: 'assets/lobby/cafe-critters.webp',
-        description: 'با نگار و پیشی سرنخ‌ها را بخوان، میز کنار پنجره را بچین و دفترچهٔ هشت مهمان را کامل کن.',
+        description: 'با هلیا و خرگوش سرنخ‌ها را بخوان، میز کنار پنجره را بچین و دفترچهٔ هشت مهمان را کامل کن.',
         icon: '✦', phase: 17, status: 'available', available: true,
         orientation: 'any', accent: 'sage',
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,

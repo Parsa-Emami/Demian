@@ -66,7 +66,7 @@ try {
             cache: window.demianGameApplication.characterVisuals.memorySnapshot() };
     });
     assert.equal(report.before.entities, 1, 'Save-Data must not hydrate optional NPCs before first play');
-    assert.ok(report.before.activeSlug, 'critical active player must render on slow network');
+    assert.equal(report.before.activeSlug, 'helia', 'critical active player must render on slow network');
     // Speed improves and Save-Data is disabled: resume optional streaming through
     // the live Network Information change event, without restarting the game.
     await page.evaluate(() => {
@@ -75,14 +75,16 @@ try {
         window.__testConnection.dispatchEvent(new Event('change'));
     });
     await page.waitForFunction(() =>
-        window.demianGameApplication.activeGame.characterManager.entities.size > 1,
+        !window.demianGameApplication.activeGame.characterManager.characters.some(c => c.slug !== 'helia')
+        && navigator.connection.effectiveType === '4g' && !navigator.connection.saveData,
     null, { timeout: 90000 });
     report.after = await page.evaluate(() => {
         const manager = window.demianGameApplication.activeGame.characterManager;
         return { entities: manager.entities.size,
             cache: window.demianGameApplication.characterVisuals.memorySnapshot() };
     });
-    assert.ok(report.after.entities > report.before.entities);
+    assert.equal(report.after.entities, 1);
+    assert.deepEqual(await page.evaluate(() => window.demianGameApplication.characterVisuals.rosterSlugs()), ['helia']);
     assert.equal(report.errors.length, 0, 'no uncaught JavaScript errors');
     report.status = 'passed';
 } catch (error) {

@@ -1,10 +1,12 @@
+import { LEAD, RELEASE_CAST, publishedCharacter, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
+import { publishRoster } from './publish_cast.mjs';
 /** MIT. Build a portable static release without PHP or a database. */
 import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { resolve, join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { BUILTIN_CHARACTER_SLUGS, DARYA_ART_PREVIEW, DARYA_ART_REVISION, DARYA_PREVIEW_MANIFEST, RETIRED_CHARACTER_SLUGS, characterAssetRelativePath, characterPackVersion } from '../resources/js/game/characters/CharacterVisualContract.js';
-import { characterManifestEntry, characterRosterSlugs, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { characterManifestEntry, HELIA_FINAL_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { renderStaticTemplate } from './static_template.mjs';
 import { readPublicBrandMedia } from './public_brand_media.mjs';
@@ -34,10 +36,10 @@ if (heliaRefinements.length > 1) throw new Error('Select one Helia practice revi
 const [heliaRefinement] = heliaRefinements;
 if (heliaRefinement && arcadeApi) throw new Error(`Helia ${heliaRefinement} requires a practice build without a ranked API.`);
 const heliaPreview = !arcadeApi && (Boolean(heliaRefinement) || process.argv.includes('--helia-preview'));
-const daryaPreview = !arcadeApi && !process.argv.includes('--no-darya-preview')
+const daryaPreview = publishedCharacter('darya') && !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
-const practiceRoster = heliaPreview ? PRACTICE_CHARACTERS : [];
-const releaseRoster = characterRosterSlugs(practiceRoster);
+const practiceRoster = heliaPreview ? PRACTICE_CHARACTERS.filter(row => publishedCharacter(row.slug)) : [];
+const releaseRoster = RELEASE_CAST;
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
 if (pagesCustomDomain && (pagesCustomDomain !== 'demiancafe.ir' || publicOrigin !== 'https://demiancafe.ir')) {
@@ -48,7 +50,7 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
-const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster)).map(([path, expected]) => {
+const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster)).filter(([path]) => releasedAsset(path)).map(([path, expected]) => {
     const bytes = readFileSync(join(root, '../playable/assets', path));
     if (createHash('sha256').update(bytes).digest('hex') !== expected) {
         throw new Error('Compatible character asset differs from its published revision: ' + path);
@@ -61,7 +63,7 @@ rmSync(join(out, 'assets'), { recursive: true, force: true });
 const sourceAssets = join(root, 'public/assets');
 const starlight = heliaPreview && heliaRefinement === '16.18';
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
-    filter: source => shouldExportAsset(sourceAssets, source, {
+    filter: source => releasedAsset(source.slice(sourceAssets.length + 1).replaceAll('\\','/')) && shouldExportAsset(sourceAssets, source, {
         combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, practiceRoster, starlight,
     }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
@@ -113,6 +115,7 @@ if (daryaPreview) {
     writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }
+publishRoster(join(out,'assets'));
 // Only this build owns the bundle directory. Do not remove unrelated user files.
 rmSync(join(out, 'build'), { recursive: true, force: true });
 cpSync(join(root, 'public/build'), join(out, 'build'), { recursive: true });
@@ -126,7 +129,7 @@ if(gameAvailabilityConfig.length>1024)throw Error('Game availability profile too
 const gameAvailability=JSON.parse(gameAvailabilityConfig);
 const showcaseConfig=readFileSync(join(root,'config/static-character-showcase.json'));
 if(showcaseConfig.length>1024)throw Error('Character showcase too large.');
-const characterShowcase=JSON.parse(showcaseConfig);
+const characterShowcase=RELEASE_CAST.length === 1 ? null : JSON.parse(showcaseConfig);
 const environmentConfig=readFileSync(join(root,'config/static-environment-profile.json'));
 if(environmentConfig.length>512)throw Error('Environment profile too large.');
 const environmentProfile=JSON.parse(environmentConfig);
@@ -171,7 +174,7 @@ if (publicOrigin) {
 // A content-derived service-worker version makes installs deterministic and
 // avoids activating an incompatible cached shell during a live ranked run.
 writeFileSync(join(out, 'characters.json'), JSON.stringify({ data: releaseRoster.map((slug) => ({
-    id: `builtin-${slug}`, name: characterManifestEntry(slug, practiceRoster).displayName, slug, is_builtin: true, is_active: slug === 'darya',
+    id: `builtin-${slug}`, name: characterManifestEntry(slug, practiceRoster).displayName, slug, is_builtin: true, is_active: slug === LEAD,
     sprite_url: characterAssetRelativePath(slug, 'mobile', 'sprite', daryaPreview, practiceRoster),
     atlas_url: characterAssetRelativePath(slug, 'mobile', 'atlas', daryaPreview, practiceRoster),
     settings: { scale: 1, walk_speed: 3.55, run_speed: 6.9, jump_force: 6.8 },
@@ -192,7 +195,7 @@ for (const [path, bytes] of retainedCharacters) {
 html = compressPracticeAtlases(out, html, practiceRoster, daryaPreview, starlight);
 writeFileSync(join(out, 'index.html'), html);
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
-    releaseId: '0000000000000000', daryaPreview, practiceRoster });
+    releaseId: '0000000000000000', daryaPreview, practiceRoster, releaseRoster });
 // Hash the actual offline-critical assets as well as the atomic app bundle.
 // Art-only changes now force a new offline release instead of mixing packs.
 const resourcePaths = [...new Set([
@@ -252,7 +255,7 @@ if (heliaRefinement === HELIA_FINAL_PREVIEW) {
     rmSync(heliaReviewFile, { force: true });
 }
 const compat = mergeCompatibleAssets({
-    release: out, releaseId, epoch: 3,
+    release: out, releaseId, epoch: 4,
     archive: join(root, '.release-asset-archive'),
     requireArchive: process.env.DEMIAN_REQUIRE_COMPAT_ARCHIVE === 'true',
 });

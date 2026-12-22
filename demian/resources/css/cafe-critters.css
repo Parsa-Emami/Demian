@@ -50,7 +50,7 @@
     min-width: 0;
 }
 
-.critters-negar {
+.critters-helia {
     display: block;
     width: 54px;
     height: 54px;
@@ -549,7 +549,7 @@
 
     .critters-header__stats { gap: 5px; }
     .critters-header__stats > * { min-height: 44px; min-width: 60px; padding: 4px 8px; }
-    .critters-negar { width: 43px; height: 43px; }
+    .critters-helia { width: 43px; height: 43px; }
     .critters-grid .critters-page { padding: 8px 10px; }
     .critters-page__top { gap: 7px; margin-block-end: 6px; }
     .critters-page__portrait { width: 43px; height: 43px; }
@@ -562,7 +562,7 @@
 @media (max-height: 480px) and (orientation: landscape) {
     .critters-board { inset-block-start: max(57px, calc(env(safe-area-inset-top) + 48px)); }
     .critters-header { margin-block-end: 7px; }
-    .critters-negar { width: 43px; height: 43px; }
+    .critters-helia { width: 43px; height: 43px; }
     .critters-grid {
         grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
         grid-template-areas: "scene controls" "page controls" "index index";

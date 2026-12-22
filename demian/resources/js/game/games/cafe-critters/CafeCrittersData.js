@@ -5,7 +5,7 @@ export const CRITTER_RULES = freezeCafe({
     calm: { label: 'آرام', level: 2, seconds: null, clue: 'همهٔ انتخاب‌ها در دفترچه' },
     easy: { label: 'آسان', level: 2, seconds: 300, clue: 'هر سه انتخاب در دفترچه' },
     standard: { label: 'استاندارد', level: 4, seconds: 240, clue: 'یک انتخاب از رفتار مهمان' },
-    hard: { label: 'سخت', level: 6, seconds: 180, clue: 'ترکیب نوشته و تصویر پیشی' },
+    hard: { label: 'سخت', level: 6, seconds: 180, clue: 'ترکیب نوشته و تصویر خرگوش' },
 });
 
 export const TABLE_FIELDS = freezeCafe([
@@ -107,7 +107,7 @@ export function cluesFor(guest, difficulty) {
     const foodName = tableLabel('food', food);
     if (difficulty === 'easy' || difficulty === 'calm') return {
         journal: `${lightName}، ${foodName} و ${tableLabel('decor', decor)} را برای این مهمان روی میز بگذار.`,
-        pishi: 'پیشی سه انتخاب را در نقاشی کنارش نشان می‌دهد.',
+        pishi: 'خرگوش سه انتخاب را در نقاشی کنارش نشان می‌دهد.',
         art: [light, food, decor],
     };
     if (difficulty === 'standard') return {
@@ -117,7 +117,7 @@ export function cluesFor(guest, difficulty) {
     };
     return {
         journal: guest.lightClue,
-        pishi: `پیشی ${foodSigns[food]} را کنار ${decorSigns[decor]} دیده است.`,
+        pishi: `خرگوش ${foodSigns[food]} را کنار ${decorSigns[decor]} دیده است.`,
         art: [food, decor],
     };
 }

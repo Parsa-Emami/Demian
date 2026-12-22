@@ -230,7 +230,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
         return false;
     }
 
-    flight?.attach(entity, sprite, deltaTime, reducedMotion);
+    flight?.attach(entity, sprite, deltaTime, reducedMotion, null, cafeLight);
     ctx.save();
     setSpriteSampling(ctx, entity);
     ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));

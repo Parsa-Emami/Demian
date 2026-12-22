@@ -5,15 +5,12 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { CAFE_BOUNDS } from '../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 const root = resolve(import.meta.dirname, '../..');
-const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/docs/release-v14-negar'));
-const screenshotDir = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-negar-v14-loading'));
+const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/storage/app/qa/helia-loading'));
+const screenshotDir = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-helia-loading'));
 const playable = resolve(process.env.DEMIAN_BROWSER_RELEASE_DIR ?? resolve(root, 'playable'));
-const negar = characterManifestEntry('negar');
-const initialVariant = negar.minimumGameplayVariant;
-const runtimeImage = new RegExp(String.raw`negar-spritesheet-v${negar.packVersion}-runtime\.webp$`);
+const runtimeImage = /(?:\/starlight\/helia\/[\d.]+\/world\/runtime\.webp|helia-spritesheet-v\d+-runtime\.(?:webp|png))$/;
 const modulePath = process.env.DEMIAN_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
@@ -49,7 +46,7 @@ try {
         const page = await context.newPage(); const errors = [], sheets = [];
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('request', (request) => {
-            if (/spritesheet-v\d+-.*\.(?:png|webp)(?:\?|$)/.test(request.url())) sheets.push(new URL(request.url()).pathname);
+            if (/\/starlight\/helia\/[\d.]+\/world\/\w+\.webp/.test(request.url()) || /spritesheet-v\d+-.*\.(?:png|webp)(?:\?|$)/.test(request.url())) sheets.push(new URL(request.url()).pathname);
         });
         const cdp = await context.newCDPSession(page);
         if (scenario === 'slow-phone') {
@@ -64,53 +61,43 @@ try {
         const coldBootMs = Date.now() - coldBootStarted;
         const started = Date.now();
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
-        await page.waitForFunction(() => window.demianGameApplication.activeGame?.characterManager?.activeRecord?.slug === 'negar', null, { timeout: 60000 });
+        await page.waitForFunction(() => window.demianGameApplication.activeGame?.characterManager?.activeRecord?.slug === 'helia', null, { timeout: 60000 });
         const elapsedMs = Date.now() - started;
         if (scenario === 'slow-phone') {
             await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
             await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         }
-        await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.entities.size >= 3, null, { timeout: 45000 });
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.entities.size === 1, null, { timeout: 45000 });
         const state = await page.evaluate(() => {
             const app = window.demianGameApplication, game = app.activeGame;
             return { slug: game.characterManager.activeRecord.slug, variant: game.characterManager.activeEntity.runtimeSpriteVariant,
-                ability: game.characterManager.activeEntity.abilityController.primary.id,
+                roster: app.characterVisuals.rosterSlugs(),
                 bounds: game.manifest.bounds, entities: game.characterManager.entities.size,
                 decodedCacheBytes: [...game.context.services.characterVisuals.packCache.values()].reduce((sum, pack) =>
                     sum + pack.image.naturalWidth * pack.image.naturalHeight * 4, 0) };
         });
-        const expectedVariant = scenario === 'failed-runtime-image' ? 'mobile' : initialVariant;
-        assert.equal(state.variant, expectedVariant);
-        assert.equal(state.ability, 'smile-bloom');
+        assert.equal(state.slug, 'helia');
+        assert.deepEqual(state.roster, ['helia']);
+        assert.equal(state.entities, 1);
+        assert.ok(['lite', 'runtime', 'detail'].includes(state.variant), JSON.stringify(state));
         assert.deepEqual(state.bounds, CAFE_BOUNDS, 'scene geometry must match the café layout');
-        assert.ok(state.decodedCacheBytes <= 24 * 1024 * 1024);
+        assert.ok(state.decodedCacheBytes <= (state.variant === 'detail' ? 72 : 24) * 1024 * 1024, JSON.stringify(state));
         assert.ok(!sheets.some((url) => /-(desktop|mobile|compact)\.png/.test(url)));
         assert.deepEqual(errors, []);
         if (scenario === 'failed-runtime-image') {
             const fallbackVariant = await page.evaluate(async () => {
-                const pack = await window.demianGameApplication.characterVisuals.loadPack('negar', 'runtime');
+                const pack = await window.demianGameApplication.characterVisuals.loadPack('helia', 'runtime');
                 return pack.variant;
             });
-            assert.equal(fallbackVariant, expectedVariant);
-            // Simulate two overlapping selections resolving in the opposite order.
+            assert.equal(fallbackVariant, 'lite');
             const selected = await page.evaluate(async () => {
                 const app = window.demianGameApplication, manager = app.activeGame.characterManager;
                 app.runtime.pause();
-                const actual = manager.ensureEntity.bind(manager);
-                manager.ensureEntity = async (record, ...args) => {
-                    await new Promise((done) => setTimeout(done, record.slug === 'setayesh' ? 200 : 10));
-                    return actual(record, ...args);
-                };
-                await Promise.all([manager.select(manager.characters.find((r) => r.slug === 'setayesh').id),
-                    manager.select(manager.characters.find((r) => r.slug === 'uzudi').id)]);
-                manager.ensureEntity = actual;
-                return manager.activeRecord.slug;
+                const results = await Promise.allSettled([manager.select('builtin-negar'), manager.select('builtin-helia')]);
+                return { status: results.map(r => r.status), active: manager.activeRecord.slug,
+                    visual: app.characterVisuals.setActiveSlug('negar'), entities: manager.entities.size };
             });
-            assert.equal(selected, 'uzudi');
-            await page.evaluate(async () => {
-                const game = window.demianGameApplication.activeGame;
-                await game.characterManager.select(game.characterManager.characters.find((r) => r.slug === 'negar').id);
-            });
+            assert.deepEqual(selected, { status: ['rejected', 'fulfilled'], active: 'helia', visual: 'helia', entities: 1 });
             const cache = await page.evaluate(() => {
                 const app = window.demianGameApplication, game = app.activeGame;
                 game.pixelRenderer.setMode('FOLLOW', game.characterManager.position(), { immediate: true });
@@ -133,9 +120,9 @@ try {
                 }, { x, z });
                 await page.screenshot({ path: resolve(screenshotDir, `cafe-simple-${area}-390.png`) });
             }
-            const failedFetches = sheets.filter(url => runtimeImage.test(url)).length;
-            assert.ok(failedFetches >= 1 && failedFetches <= 2,
-                'HTTP 503 must be bounded by one retry even across selection and NPC hydration');
+            const failedFetches = sheets.filter(url => runtimeImage.test(url));
+            assert.ok(failedFetches.length > 0 && failedFetches.every(url => failedFetches.filter(item => item === url).length <= 2),
+                'HTTP 503 must be bounded by one retry per URL even across repeated selection attempts');
             results.cases.push({ scenario, coldBootMs, sessionStartMs: elapsedMs, state, sheets, errors, overlappingSelection: selected, cache });
         } else results.cases.push({ scenario, coldBootMs, sessionStartMs: elapsedMs, state, sheets, errors,
             cpuThrottle: 4, network: '200 KiB/s, 120 ms latency, cold browser cache' });

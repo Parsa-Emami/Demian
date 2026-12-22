@@ -165,7 +165,7 @@ export default class OpenWorldPixelRenderer {
         };
         if (bounds.right < -radius || bounds.left > this.camera.viewportWidth + radius
             || bounds.bottom < -radius || bounds.top > this.camera.viewportHeight + radius) return;
-        if (kind !== 'pishi' && !sprite.flight) this.cast?.attach(entity,sprite,player,deltaTime,reducedMotion,light);
+        if (!sprite.flight) this.cast?.attach(entity,sprite,player,deltaTime,reducedMotion,light);
         const label = kind === 'actor' ? entity.character?.name ?? entity.character?.slug ?? id : '';
         const options = { sprite, alpha, player, cafeLight, reducedMotion, ground: false, label: metrics ? '' : label };
         if (metrics) {
@@ -220,7 +220,7 @@ export default class OpenWorldPixelRenderer {
             silhouette: ctx => draw(ctx, 'body'), draw: ctx => draw(ctx, 'body') });
     }
 
-    render({ characterManager, pishi, rabbit, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
+    render({ characterManager, rabbit, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
         const logical = this.context.renderer.logicalDimensions();
         const layout = this.context.root?.dataset;
         if (logical.width !== this.camera.viewportWidth || logical.height !== this.camera.viewportHeight
@@ -260,9 +260,6 @@ export default class OpenWorldPixelRenderer {
             this.queueCharacter(actor, id, player ? 'player' : 'actor', pose, alpha, reducedMotion, quality, deltaTime);
         }
         if (rabbit?.position && entity) this.queueRabbit(rabbit, entity, alpha, reducedMotion);
-        if (pishi && pishi.group?.visible !== false) {
-            this.queueCharacter(pishi, 'pishi', 'pishi', characterRenderPose(pishi, alpha), alpha, reducedMotion, quality);
-        }
         queueBakedCover(this.queue, this.camera, this.underlay, foyer, salon);
         if (foyer) {
             const presentation = { time: this.visualElapsed, quality, reducedMotion };
