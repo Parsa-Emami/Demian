@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.22.0",
+  "version": "3.22.1",
   "major": 3,
   "minor": 22,
-  "patch": 0,
-  "sourceCommit": "410581639b0c58fc1f8b112575daf2d7f4267493",
+  "patch": 1,
+  "sourceCommit": "5d50015a9f6f7e01607991ce9cec87450b769408",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1844,24 +1844,36 @@
     },
     {
       "version": "3.22.0",
-      "sourceCommit": "410581639b0c58fc1f8b112575daf2d7f4267493",
+      "sourceCommit": "ea6ed7a8c7c9e15354a629f33198d6008f2f094c",
       "bumpType": "minor",
-      "integratedAt": "2026-12-22T17:26:51+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-22T17:42:20+03:30",
+      "includedPRs": [
+        327
+      ],
       "features": [],
       "characterUpdates": [
-        "feat(helia): bring sheet-based classic 2D characters to all Demian games"
+        "feat(helia): bring sheet-based classic 2D characters to all Demian games (#327)"
       ],
-      "fixes": [
-        "chore(playable): export Demian 3.22.0 and record classic verification"
-      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.22.1",
+      "sourceCommit": "5d50015a9f6f7e01607991ce9cec87450b769408",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-22T19:31:47+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [
-        "perf(dino-run): overlap background and avatar decoding on constrained networks"
+        "perf(runtime): preserve fixed steps and accelerate Boss Arena startup"
       ],
       "breakingChanges": []
     }
   ],
-  "releaseId": "dc532b33ebae0d96",
+  "releaseId": "a9be7e724b9747dd",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1874,5 +1886,5 @@
   "characterRevisions": {
     "helia": "16.18"
   },
-  "buildTimestamp": "2026-12-22T17:26:51+03:30"
+  "buildTimestamp": "2026-12-22T19:31:47+03:30"
 }
