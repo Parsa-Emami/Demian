@@ -549,6 +549,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-062",
+      "title": "Resolve the CommonMark advisory during the Helia 3.18.1 reference review",
+      "decision": "Lock league/commonmark at 2.11.1 under the existing Laravel constraint to resolve GHSA-3jp3-hwvj-8g9p after release acceptance run 50962407574.",
+      "consequence": "DEP-009 records the updated Composer lock. The 116 other packages, platform constraints, npm lock and audit requirements stay unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

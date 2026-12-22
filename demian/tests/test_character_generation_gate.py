@@ -11,6 +11,8 @@ from check_helia_v169 import verify_slide
 from check_helia_v1610 import silhouette
 from check_helia_v1618 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
+from approved_helia import APPROVAL, APPROVAL_SHA, check_route, verify_approved
+from character_sheet_review import REVIEWS, OBSERVATIONS, draft, own_source, sheet_targets, verify_sheet
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
 )
@@ -419,6 +421,141 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
         del golden['profiles']['desktop']
         with self.assertRaisesRegex(ValueError, 'golden profiles'):
             reference.check_inputs(golden)
+
+
+class ApprovedHeliaTest(unittest.TestCase):
+    def test_exact_owner_decision_and_reviewed_presentation(self):
+        policy = read_json(POLICY_PATH)
+        decision = verify_approved(ROOT, policy)
+        self.assertEqual(decision['approval']['basis'], 'OWNER_APPROVAL')
+        self.assertEqual(decision['status'], 'PASS')
+        self.assertFalse(decision['approval']['transferable'])
+        self.assertFalse(decision['technicalEvidence']['productionAuthorization'])
+        self.assertLessEqual(set(decision['technicalEvidence']['unverified']), set(policy['requiredAcceptance']))
+        self.assertEqual(policy['sheetWorkflow']['appliesTo'], ['new', 'redesign'])
+        self.assertFalse(policy['redesignPolicy']['ownerApprovalTransfer'])
+        roster = read_json(ROOT / 'docs/character-standards/RC1-MIGRATION-ROSTER.json')
+        self.assertEqual(roster['approvedCharacterReference'], policy['approvedCharacterReference'])
+        approved = [row for row in roster['roster'] if row['status'] == 'owner-approved-reference']
+        self.assertEqual([(row['slug'], row['releaseId']) for row in approved], [('helia', decision['releaseId'])])
+
+    def test_no_silent_repin_or_motion_downgrade(self):
+        for key, field, value in (('approvedCharacterReference', 'sha256', 'f' * 64),
+                                  ('ownerProductAcceptance', 'records', []),
+                                  ('worldLocomotion', 'contacts', [0, 15])):
+            policy = read_json(POLICY_PATH)
+            policy[key][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                verify_approved(ROOT, policy)
+
+    def test_either_network_requires_every_gait_and_same_heading_stops(self):
+        animations = read_json(reference.PRACTICE / 'helia-atlas-v16-lite.json')['animations']
+        for index, field, value in ((1, 3, 'w'), (1, 4, 'run'), (1, 6, 30), (0, 5, 'unrelated-pose')):
+            log = read_json(ROOT / 'docs/helia-turnaround/mobile/after.json')
+            log['log'][index][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_route(log, animations)
+        log = read_json(ROOT / 'docs/helia-turnaround/mobile/normal.json')
+        log['log'][-2:] = log['log'][:2]
+        with self.assertRaises(ValueError):
+            check_route(log, animations)
+
+    def test_overlay_practice_and_removed_review_are_design_changes(self):
+        paths = ['demian/public/assets/starlight/rez/16.19/world/turnaround.webp',
+                 'demian/public/assets/lobby/negar/portrait.webp',
+                 'demian/public/assets/characters/arsal/special.webp',
+                 'demian/public/assets/characters/legacy/source-v15/unused.webp',
+                 'demian/resources/game/zohre-practice.json',
+                 f'demian/{REVIEWS}/mojtaba/review.json', 'demian/public/assets/lobby/open-world.webp']
+        expected = {'rez', 'negar', 'arsal', 'zohre', 'mojtaba'}
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(sheet_targets(Path(tmp), paths, expected | {'legacy'}), expected)
+
+
+class CharacterSheetReviewTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.policy = read_json(POLICY_PATH)
+        self.decision = read_json(ROOT / APPROVAL)
+        self.folder = self.root / REVIEWS / 'rez'
+        self.folder.mkdir(parents=True)
+        sources = self.root / 'sources/rez'
+        sources.mkdir(parents=True)
+        self.seal = read_json(ROOT / self.policy['acceptanceDirectory'] / 'rez.json')
+        for pin in [*self.seal['identity'].values(), self.decision['files']['motion'],
+                    self.decision['files']['presentationIndex']]:
+            path = self.root / pin['path']
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / pin['path'], path)
+        self.sheet = 'sources/rez/sheet.webp'
+        shutil.copyfile(ROOT / 'sources/rez/runner-west.webp', self.root / self.sheet)
+        shutil.copyfile(ROOT / 'sources/rez/runner-east.webp', self.folder / 'comparison.webp')
+        self.pack = ROOT / 'public/assets/characters/rez'
+        art = draft(self.root, 'rez', self.seal, self.sheet, [])['artSha256']
+        for mode, name in [('normal', 'normal'), ('save-data', 'after')]:
+            report = read_json(ROOT / f'docs/helia-turnaround/mobile/{name}.json')
+            profile = 'mobile' if mode == 'normal' else 'lite'
+            clips = read_json(self.pack / f'rez-atlas-v16-{profile}.json')['animations']
+            for sample in report['log']:
+                sample[5] = clips[sample[4]]['framesByDirection'][sample[3]][0]
+            report.update(character='rez', artRevision=self.seal['artRevision'], artSha256=art,
+                          mode=mode, profile=profile)
+            (self.folder / f'{mode}.json').write_text(json.dumps(report))
+        self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+
+    def verify(self):
+        (self.folder / 'review.json').write_text(json.dumps(self.review))
+        verify_sheet(self.root, 'rez', self.policy, self.decision, self.seal, self.pack)
+
+    def test_draft_is_unsigned_and_completed_evidence_is_rechecked(self):
+        self.assertEqual(self.review['referenceSha256'], APPROVAL_SHA)
+        with self.assertRaisesRegex(ValueError, 'reviewer'):
+            self.verify()
+        self.review.update(reviewer='test fixture', observations={k: 'tested ' + k for k in OBSERVATIONS})
+        self.verify()
+        self.assertEqual(sheet_targets(self.root, [], set()), {'rez'})
+        (self.folder / 'save-data.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'evidence mismatch'):
+            self.verify()
+
+    def test_copied_sheet_and_other_character_directory_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'sources/rez'):
+            own_source(ROOT, 'rez', 'sources/helia-v1615/helia.webp')
+        shutil.copyfile(ROOT / self.decision['files']['sheet']['path'], self.root / self.sheet)
+        self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+        with self.assertRaisesRegex(ValueError, 'belongs to Helia'):
+            self.verify()
+
+    def test_supplemental_angle_must_match_the_reviewed_build(self):
+        self.review = draft(self.root, 'rez', self.seal, self.sheet,
+                            [('nw', self.seal['identity']['turnaround']['path'])])
+        self.assertEqual(self.review['views']['nw'], self.seal['identity']['turnaround'])
+        with self.assertRaisesRegex(ValueError, 'different build or mode'):
+            self.verify()
+
+    def test_sheet_tampering_and_missing_view_do_not_pass(self):
+        del self.review['views']['nw']
+        with self.assertRaisesRegex(ValueError, 'all eight'):
+            self.verify()
+        self.review['views']['nw'] = 'sheet'
+        self.review['sheet']['sha256'] = 'a' * 64
+        with self.assertRaisesRegex(ValueError, 'sheet source'):
+            self.verify()
+
+    def test_legacy_or_transferred_receipt_cannot_cover_new_art(self):
+        for key, value in [('character', 'negar'), ('artRevision', '16.999'), ('referenceSha256', '0' * 64)]:
+            self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+            self.review[key] = value
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, 'does not match'):
+                self.verify()
+        self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+        portrait = self.root / 'public/assets/lobby/rez/portrait.webp'
+        portrait.parent.mkdir(parents=True)
+        shutil.copyfile(self.root / self.sheet, portrait)
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            self.verify()
 
 
 class CharacterGenerationGateTest(unittest.TestCase):

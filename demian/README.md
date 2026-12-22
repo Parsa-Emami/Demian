@@ -4,6 +4,10 @@ The active mobile-first catalog contains **seven games**: Open World, Dino Run, 
 
 The authoritative sources are [GameCatalog.js](resources/js/game/catalog/GameCatalog.js), [GameDefinitions.js](resources/js/game/registry/GameDefinitions.js), and the [24-character manifest](public/assets/characters/character-manifest-v4.json). Final visual acceptance is tracked in the [character art backlog](docs/technical-debt/TD-ART-001-ART-REBUILD.fa.md).
 
+## Character authoring
+
+Use the [approved Helia 3.18.1 workflow](docs/character-standards/SHEET-TO-GAME.fa.md) for creation and redesign. The [policy](resources/game/character-generation-policy-v1.json) separates owner acceptance from technical and production evidence.
+
 ## Build and validate
 
 ```sh
