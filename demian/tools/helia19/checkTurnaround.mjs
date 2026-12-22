@@ -34,8 +34,30 @@ function checkLimb(rgba, face, limb, name) {
     }
 }
 
+function checkHands(rgba, pose, face, name, hands) {
+    for (const [, , , , [x, y]] of pose.arms) {
+        const cx = face.x + face.side * x, cy = face.y + y;
+        let pixels = 0;
+        for (let row = Math.floor(cy) - 4; row <= Math.floor(cy) + 4; row++) {
+            for (let col = Math.floor(cx) - 4; col <= Math.floor(cx) + 4; col++) {
+                if (Math.hypot(col + .5 - cx, row + .5 - cy) > 4.5) continue;
+                const i = (row * size + col) * 4;
+                const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+                if (rgba[i + 3] >= 160 && r > 145 && r > 1.3 * g && g > 65 && g > 1.1 * b) pixels++;
+            }
+        }
+        hands.samples++;
+        hands.minSkinPixels = Math.min(hands.minSkinPixels, pixels);
+        hands.maxSkinPixels = Math.max(hands.maxSkinPixels, pixels);
+        assert.ok(pixels >= 16, 'Obscured hand in ' + name + ' at ' + cx + ',' + cy + ' with ' + pixels + ' pixels');
+    }
+}
+
 function silhouette(pose, face, name, counts) {
     const rgba = ctx.getImageData(0, 0, size, size).data;
+    if (/^world_[ns]_(walk|run|sprint)-v/.test(name)) {
+        checkHands(rgba, pose, face, name, counts.hands);
+    }
     if (!pose.standing || !art) {
         for (const limb of [...pose.arms, ...pose.legs]) {
             checkLimb(rgba, face, limb, name);
@@ -66,7 +88,8 @@ function silhouette(pose, face, name, counts) {
     return { left, right, top, bottom, pieces };
 }
 
-const report = { frames: 0, limbs: 0, crops: 0, maxOverhang: 0, raster: 'Skia Canvas 2D at 160 logical units' };
+const hands = { samples: 0, minSkinPixels: Infinity, maxSkinPixels: 0 };
+const report = { hands, frames: 0, limbs: 0, crops: 0, maxOverhang: 0, raster: 'Skia Canvas 2D at 160 logical units' };
 for (const [name, id] of Object.entries(data.world)) {
     const [head, dx, dy, roll, side] = frames[name];
     const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
@@ -88,6 +111,7 @@ for (const [name, id] of Object.entries(data.world)) {
     }
 }
 assert.equal(report.frames, 4226);
+assert.equal(hands.samples, 2 * 3 * 64 * 2);
 const arena = { frames: 0, limbs: 0, crops: 0, maxOverhang: 0 };
 for (const group of ['combat', 'jump']) {
     const sheets = [...variants, 'desktop'].map(profile => read('../' + group + '/' + profile));

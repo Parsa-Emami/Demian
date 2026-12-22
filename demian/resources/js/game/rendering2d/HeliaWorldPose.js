@@ -23,10 +23,11 @@ export function projectArenaPose(pose) {
     return project(pose, 'arena', 0);
 }
 
-function kneeLimit(action, tick) {
+function strideStep(action, tick) {
     const last = action.startsWith('sprint') ? 7 : 5;
-    const step = action.endsWith('start') ? tick : action.includes('stop') ? last - tick : 5;
-    return step < 5 ? .5 * Math.tan(Math.max(0, step) * .24) : 1.49;
+    if (action.endsWith('start')) return tick;
+    if (action.includes('stop')) return last - tick;
+    return 5;
 }
 
 function fitJoint(limb, arm, frontal, stride, maxFlex) {
@@ -46,10 +47,10 @@ function fitJoint(limb, arm, frontal, stride, maxFlex) {
     } else if (stride && !frontal) {
         split = mix(split, .5 + .08 * Math.tanh((along - .5) * 3), stride);
         if (arm) {
-            offset = Math.hypot(2.4, .94 * Math.max(0, bend));
+            offset = Math.hypot(3, .88 * Math.max(0, bend));
         } else {
             const flex = Math.max(0, -bend);
-            offset = -Math.min(18, Math.hypot(flex, Math.max(0, 6 - flex * flex / 20)));
+            offset = -Math.min(18, Math.hypot(5.5, .92 * flex));
         }
         offset = mix(arm ? Math.max(0, bend) : Math.min(0, bend), offset, stride);
     }
@@ -78,8 +79,12 @@ function project(pose, action, tick, lateral) {
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const mount = (x, y) => [hip[0] + x * cos - (y - axis) * sin, hip[1] + x * sin + (y - axis) * cos];
     const collar = mount(0, 0);
-    const tuck = standing ? 1 : /start|stop/.test(action)
-        ? clamp(1 - Math.abs(lateral[29] - lateral[38]) / (32 * 33), 0, 1) : 0;
+    const step = strideStep(action, tick);
+    let tuck = standing ? 1 : 0;
+    if (!standing && /start|stop/.test(action)) {
+        const extension = frontal ? step / 5 : Math.abs(lateral[29] - lateral[38]) / (32 * 33);
+        tuck = 1 - clamp(extension, 0, 1);
+    }
     const stride = stepping ? 1 - tuck : 0;
     for (const [i, arm] of arms.entries()) {
         const [, sign, , elbow, hand] = arm;
@@ -89,14 +94,20 @@ function project(pose, action, tick, lateral) {
         const socket = fit.shoulder[sign > 0 ? 0 : 1];
         const shoulder = mount(socket, 5.8);
         arm[2] = shoulder;
-        if (frontal && (stepping || standing)) {
+        if (frontal && stepping && !standing) {
             const toward = rear ? -swing : swing;
-            elbow[0] = hip[0] + side * (11.4 + 1.05 * Math.abs(swing) + .5 * toward);
-            elbow[1] = clamp(elbow[1] - .8 * toward, shoulder[1] + 8, shoulder[1] + 14.5);
-            hand[0] = hip[0] + side * (11.7 - (rear ? 6.3 : 5.2) * Math.max(0, swing) + 1.8 * Math.max(0, -swing));
-            hand[1] = clamp(hand[1] - (rear ? 3.2 : .8) * Math.max(0, toward), elbow[1] + 4, elbow[1] + 13.6);
+            const lift = swing * swing;
+            elbow[0] = hip[0] + side * (12.55 + 1.55 * lift + .7 * toward);
+            elbow[1] = shoulder[1] + (rear
+                ? 11.6 - 1.8 * swing - 1.25 * lift
+                : 12.2 + 1.25 * swing - 1.4 * lift);
+            const reach = rear ? 14.65 + swing - 1.85 * lift : 12.9 - 3.9 * swing - 1.95 * lift;
+            hand[0] = hip[0] + side * reach;
+            hand[1] = shoulder[1] + (rear
+                ? 22.5 - 4.1 * swing - .9 * lift
+                : 22.25 - 4.8 * swing - 1.4 * lift);
             arm[0] = toward;
-        } else if (stepping && view !== 'e') {
+        } else if (stepping && !standing && view !== 'e') {
             elbow[0] += .9 * side;
             hand[0] = mix(hand[0], elbow[0] + (lateral[k + 6] - lateral[k + 4]) / 45, .55);
             hand[1] = Math.max(elbow[1] - 3.8, hand[1]);
@@ -119,7 +130,7 @@ function project(pose, action, tick, lateral) {
         back[4][1] -= lift;
         back[3][1] -= lift * .5;
     }
-    const maxFlex = kneeLimit(action, tick);
+    const maxFlex = step < 5 ? .5 * Math.tan(Math.max(0, step) * .24) : 1.49;
     for (const leg of legs) {
         const [, , root, knee, foot] = leg;
         if (frontal && stepping && !standing) {
@@ -136,6 +147,6 @@ function project(pose, action, tick, lateral) {
             fitJoint(leg, false, frontal, stride, maxFlex);
         }
     }
-    return { ...pose, standing, rear, frontal, action, collar, axis, tuck,
+    return { ...pose, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
         blink: action === 'blink' && tick >= 2 && tick <= 4 };
 }

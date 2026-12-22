@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "character": "helia",
+  "version": "3.18.4",
+  "artRevision": "16.18",
+  "presentationRevision": "16.19",
+  "runnerRevision": "16.9",
+  "sourceCommit": "5a41e95fe0cfa3704bf13a347c9b0e80b5f66875",
+  "releaseId": "8958dcf75031303e",
+  "policy": "DCS-V16-U-63.16-owner-product-acceptance",
+  "recordedOn": "2026-12-22",
+  "status": "PASS",
+  "approval": {
+    "authority": "project-owner",
+    "owner": "Parsa Emami",
+    "basis": "OWNER_APPROVAL",
+    "scope": "Final Helia product reference for sheet fidelity and animation quality on all new characters and redesigns. Each character uses its own supplied sheet and requires its own review.",
+    "transferable": false
+  },
+  "deployment": "https://github.com/Parsa-Emami/Demian/actions/runs/50995434817",
+  "technicalEvidence": {
+    "reviewBuild": "dbdda038fd4903a580db10d68d8477d29bbcd1b8",
+    "device": "Chromium 158, desktop and emulated phones with normal and Save Data settings",
+    "unverified": [
+      "independentArt",
+      "androidPhysical",
+      "iosPhysical"
+    ],
+    "productionAuthorization": false,
+    "reviewReleaseId": "653dd8f689a955e3"
+  },
+  "files": {
+    "sheet": {
+      "path": "sources/helia-v1615/helia.webp",
+      "sha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e"
+    },
+    "rearQuarter": {
+      "path": "sources/helia-v1619/rear-quarter.webp",
+      "sha256": "c06dcc79e1abd0baa23556904a0eab0b27185c10efca517f21822a1305c60338"
+    },
+    "turnaround": {
+      "path": "public/assets/starlight/helia/16.19/world/turnaround.webp",
+      "sha256": "ac04516831f7a81d3f6190feb4e8c7dacb320e41d8dc0be1ca2aefe9b914c8f6"
+    },
+    "portrait": {
+      "path": "public/assets/lobby/helia/portrait.webp",
+      "sha256": "1201301b20764bb268afca79edc7da2a72ec96957214368a548312072cbb1052"
+    },
+    "lobby": {
+      "path": "public/assets/lobby/helia/nocturne.webp",
+      "sha256": "f71694ac84907aac3187eabdaa42dc91e9abc077570503da55538df2b04052c5"
+    },
+    "motion": {
+      "path": "docs/character-standards/cqa-01/helia-v1618.json",
+      "sha256": "9a9a1e24cf82601f68e1548863c26e84e4a5143e2abc29c3dd6b5d541126f82a"
+    },
+    "runner": {
+      "path": "docs/character-standards/cqa-01/helia-v169.json",
+      "sha256": "ff5ac3462a1ee8b3333c68084b470960da16a9ff82ecb9dc230630b5f0cfec6e"
+    },
+    "presentationIndex": {
+      "path": "resources/js/game/characters/HeliaStarlightHashes.json",
+      "sha256": "82844aedc69e6d65f7d0b8d7f0722316b76ddd2b6d8f09e3dca1ba0dd9a417e4"
+    },
+    "presentation": {
+      "path": "resources/js/game/characters/HeliaStarlight.js",
+      "sha256": "81df356bcc6f41d4640b5e0ec8a0fed8a8c5e15037737c7d9d1142e6703fd87f"
+    },
+    "Turnaround": {
+      "path": "sources/helia-v3184/HeliaTurnaround.js",
+      "sha256": "8b18086b0885d0eaaa96be782f7d49cb5def0cf75ff2cd1fa1410836f859cf81"
+    },
+    "WorldPose": {
+      "path": "sources/helia-v3184/HeliaWorldPose.js",
+      "sha256": "dbcaf64df5ae0c6eaa085a01943e616de5a89a7aadc5f49a9abfbb1c43126e90"
+    },
+    "Contours": {
+      "path": "sources/helia-v3184/HeliaContours.js",
+      "sha256": "40d75bc57b4845c3701048fc2d62b57f939b98eece20c29e2d61359a2200071b"
+    },
+    "Nocturne": {
+      "path": "sources/helia-v3184/HeliaNocturne.js",
+      "sha256": "6f2db4689af5032b5279b25574bcf5fddd830fce0d6757e19d765c96c71cd93f"
+    },
+    "routes": {
+      "path": "docs/helia-turnaround/joints/routes.json",
+      "sha256": "8b820786f3ae04008f28aea2c8168f02294ec8af00769bcb1e712705661a7f50"
+    },
+    "raster": {
+      "path": "docs/helia-turnaround/joints/contours.json",
+      "sha256": "92eb52b4967c620c22bd8b4498e78c22fbd55037b75cae30af983200e2ee70ea"
+    },
+    "fallback": {
+      "path": "docs/helia-turnaround/joints/fallback.json",
+      "sha256": "3ea87f990f7684c03b4f769a653fa36ba6b52c763b6a0454832ef4c99983124c"
+    },
+    "games": {
+      "path": "docs/helia-turnaround/joints/playtest.json",
+      "sha256": "00dc68cdb322c2bbb4a142907e2b6ad9dd41a1bdb613f9a0ac70e3a23dc4d0b3"
+    },
+    "rollover": {
+      "path": "docs/helia-turnaround/joints/rollover.json",
+      "sha256": "4762a106848833cf5e5f739d05836dcb37737a2aea1e5c41e22a165b20fe0743"
+    },
+    "arena": {
+      "path": "docs/helia-turnaround/joints/arena.json",
+      "sha256": "4a71edfc36de25f5fdf502d5f6335e6641e8fafc4ea5d576d4e87bbebd0af16f"
+    },
+    "flexion": {
+      "path": "docs/helia-turnaround/joints/flexion.json",
+      "sha256": "db9413efdf4f245e488f9d5f331cd17d986ada02e45c306c96d7a273bd00d2b5"
+    },
+    "locomotion": {
+      "path": "docs/helia-turnaround/joints/locomotion.json",
+      "sha256": "87eaa121f1ea9e20ab45b4c0994d45070fe38b7f54054d1f33a4c6fd4f953ccf"
+    },
+    "bundle": {
+      "path": "docs/helia-turnaround/joints/bundle.json",
+      "sha256": "68ba09365187a76089bf1561bfed6464972c188704bf5a20b3c79f569b95207a"
+    },
+    "startup": {
+      "path": "docs/helia-turnaround/joints/startup.json",
+      "sha256": "ee1427094d8d547316f23f24bebe524c20f878e7c32b2022bda52c11e094c1fe"
+    },
+    "reviewedRenderer": {
+      "path": "sources/helia-v3184/helia-world-anatomy.json",
+      "sha256": "78022dad4d3d87689bbbd1e876fd7f5360add4145210dd0e21067711e463cab3"
+    }
+  },
+  "supersedes": {
+    "path": "docs/character-standards/cqa-01/helia-3.18.1.json",
+    "sha256": "db9479ccc6da56e4893dbde7caa33ee87444dfc8e951f27e6a16caa4f149d7e1"
+  }
+}

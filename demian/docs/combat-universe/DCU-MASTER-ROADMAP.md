@@ -1,5 +1,7 @@
 # نقشهٔ اجرایی Demian Combat Universe
 
+برای ساخت و بازطراحی شخصیت از [مرجع نهایی هلیا در ۳٫۱۸٫۴](../character-standards/cqa-01/helia-3.18.4.json) و [فرایند شیت تا بازی](../character-standards/SHEET-TO-GAME.fa.md) استفاده کن. تناسبات هر شخصیت از شیت خودش می‌آید. اندازهٔ دست‌ها در دویدن به شمال و جنوب و پیوستگی مفصل‌ها در تغییر سرعت باید جداگانه بررسی شوند.
+
 [ممیزی مبنا](DCU-REPOSITORY-READINESS-AUDIT.md) · [تحقیق](research/DCU-WORLD-CLASS-RD.md) · [معماری](architecture/DCU-ARCHITECTURE.md) · [استاندارد رزمی کاراکتر](../character-standards/DCS-V16-C-ULTIMATE-COMBAT-MASTER-PROMPT.md) · [شواهد و پذیرش](acceptance/DCU-PREVIEW-ACCEPTANCE.md)
 
 هر شماره وضعیت همان مرحله را ثبت می‌کند. TESTED یعنی شواهد آزمونِ پیاده‌سازی فعلی در دسترس است. علامت BLOCKED یعنی پذیرش مرحله به یک پیش‌نیاز مشخص وابسته است. هدف تمام ۱۵ بازی و ۱۰ باس حفظ شده است. مرحله‌های وابسته پس از پذیرش هنر، کنترل و قابلیت بازی Guardian وارد توسعهٔ گسترده می‌شوند.

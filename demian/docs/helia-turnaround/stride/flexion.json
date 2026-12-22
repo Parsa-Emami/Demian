@@ -1,0 +1,62 @@
+{
+  "before": {
+    "transitions": {
+      "frames": 752,
+      "adjacentPairs": 632,
+      "arms": {
+        "maxChangeDegrees": 38.15,
+        "minimumSegment": 7.38,
+        "sideAndDiagonalReversals": 0
+      },
+      "legs": {
+        "maxChangeDegrees": 36.89,
+        "minimumSegment": 5.84,
+        "sideAndDiagonalReversals": 0
+      }
+    },
+    "gaits": {
+      "frames": 1536,
+      "adjacentPairs": 1536,
+      "arms": {
+        "maxChangeDegrees": 9.02,
+        "minimumSegment": 6.37,
+        "sideAndDiagonalReversals": 0
+      },
+      "legs": {
+        "maxChangeDegrees": 14.42,
+        "minimumSegment": 5.84,
+        "sideAndDiagonalReversals": 0
+      }
+    }
+  },
+  "after": {
+    "transitions": {
+      "frames": 752,
+      "adjacentPairs": 632,
+      "arms": {
+        "maxChangeDegrees": 34.36,
+        "minimumSegment": 7.35,
+        "sideAndDiagonalReversals": 0
+      },
+      "legs": {
+        "maxChangeDegrees": 33.43,
+        "minimumSegment": 5.84,
+        "sideAndDiagonalReversals": 0
+      }
+    },
+    "gaits": {
+      "frames": 1536,
+      "adjacentPairs": 1536,
+      "arms": {
+        "maxChangeDegrees": 8.04,
+        "minimumSegment": 7.64,
+        "sideAndDiagonalReversals": 0
+      },
+      "legs": {
+        "maxChangeDegrees": 13.87,
+        "minimumSegment": 5.84,
+        "sideAndDiagonalReversals": 0
+      }
+    }
+  }
+}

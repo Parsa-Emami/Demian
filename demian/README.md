@@ -6,7 +6,7 @@ The authoritative sources are [GameCatalog.js](resources/js/game/catalog/GameCat
 
 ## Character authoring
 
-Use the [approved Helia 3.18.1 workflow](docs/character-standards/SHEET-TO-GAME.fa.md) for creation and redesign. The [policy](resources/game/character-generation-policy-v1.json) separates owner acceptance from technical and production evidence.
+Use the [approved Helia 3.18.4 workflow](docs/character-standards/SHEET-TO-GAME.fa.md) for creation and redesign. The [policy](resources/game/character-generation-policy-v1.json) separates owner acceptance from technical and production evidence.
 
 ## Build and validate
 

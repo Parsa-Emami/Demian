@@ -1,5 +1,7 @@
 # Demian Dino Run Ultimate
 
+For new or redesigned characters, follow the [approved Helia 3.18.4 reference](../character-standards/cqa-01/helia-3.18.4.json) and the [sheet workflow](../character-standards/SHEET-TO-GAME.fa.md). Keep the separate 16.9 Runner, using the subject’s own proportions and checking joints across slide, jump, landing and recovery.
+
 Ultimate is a local Dino Run mode in the café. Its model advances one 60 Hz simulation tick per fixed update. Rendering interpolates between ticks. Track generation, collision, scoring and playback are independent of screen width, frame rate, graphics quality and character choice.
 
 ## Mode contracts

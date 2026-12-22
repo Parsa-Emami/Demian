@@ -38,7 +38,7 @@ function checkStep(pose, next, name, loop) {
             } else if (!pose.standing) {
                 assert.ok(arm ? angle <= .01 : angle >= -.01, id + ' reversed at ' + angle);
             }
-            const limit = loop ? (arm ? 10 : 15) : 40;
+            const limit = loop ? (arm ? 8.25 : 14) : 35;
             assert.ok(Math.min(change, 360 - change) <= limit, id + ' turned by ' + change);
         }
     }
@@ -171,6 +171,26 @@ test('all eight gait loops keep elbows and knees continuous through midpoints an
                 prefix + String(i >> 1).padStart(2, '0') + (i % 2 ? '~' : ''));
             const poses = frames.map(project);
             frames.forEach((name, i) => checkStep(poses[i], poses[(i + 1) % poses.length], name, true));
+        }
+    }
+});
+
+test('front and back strides alternate hands without wrist snaps or a collapsed forearm', () => {
+    for (const heading of ['n', 's']) {
+        for (const gait of gaits) {
+            const prefix = 'world_' + heading + '_' + gait + '-v1618-';
+            const poses = Array.from({ length: 64 }, (_, i) =>
+                project(prefix + String(i >> 1).padStart(2, '0') + (i % 2 ? '~' : '')));
+            const lead = poses.map(p => p.arms[0][4][1] - p.arms[1][4][1]);
+            const excursion = gait === 'walk' ? 5 : 7;
+            assert.ok(Math.max(...lead) > excursion && Math.min(...lead) < -excursion, prefix);
+            poses.forEach((pose, tick) => {
+                const next = poses[(tick + 1) % poses.length];
+                for (const [i, [, , , elbow, hand]] of pose.arms.entries()) {
+                    assert.ok(length(hand, elbow) >= 7.5, prefix + tick);
+                    assert.ok(length(hand, next.arms[i][4]) < 1, prefix + tick);
+                }
+            });
         }
     }
 });

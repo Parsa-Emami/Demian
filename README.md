@@ -33,7 +33,7 @@ See the source manifests for [frontend dependencies](demian/package.json) and [b
 
 ## Character design
 
-[Helia in 3.18.1](demian/docs/character-standards/cqa-01/helia-3.18.1.json) is the owner-approved visual and motion reference. Follow the [sheet-to-game workflow](demian/docs/character-standards/SHEET-TO-GAME.fa.md) for every new character and redesign, using that character’s own sheet.
+[Helia in 3.18.4](demian/docs/character-standards/cqa-01/helia-3.18.4.json) is the owner-approved visual and motion reference. Follow the [sheet-to-game workflow](demian/docs/character-standards/SHEET-TO-GAME.fa.md) for every new character and redesign, using that character’s own sheet.
 
 ## Preview and production are separate
 

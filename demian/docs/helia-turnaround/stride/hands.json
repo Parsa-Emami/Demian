@@ -1,0 +1,213 @@
+{
+  "method": "Helia checkTurnaround 4.5 unit skin probe, 16 pixel floor, two hands per pose including midpoints",
+  "reference": {
+    "version": "3.18.4",
+    "withSheet": {
+      "all": {
+        "samples": 768,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 29,
+        "belowFloor": 456,
+        "noSkinDetected": 128
+      },
+      "n_run": {
+        "samples": 128,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 26,
+        "belowFloor": 91,
+        "noSkinDetected": 38
+      },
+      "n_sprint": {
+        "samples": 128,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 26,
+        "belowFloor": 92,
+        "noSkinDetected": 31
+      },
+      "n_walk": {
+        "samples": 128,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 29,
+        "belowFloor": 96,
+        "noSkinDetected": 59
+      },
+      "s_run": {
+        "samples": 128,
+        "minSkinPixels": 11,
+        "maxSkinPixels": 26,
+        "belowFloor": 56,
+        "noSkinDetected": 0
+      },
+      "s_sprint": {
+        "samples": 128,
+        "minSkinPixels": 10,
+        "maxSkinPixels": 26,
+        "belowFloor": 58,
+        "noSkinDetected": 0
+      },
+      "s_walk": {
+        "samples": 128,
+        "minSkinPixels": 10,
+        "maxSkinPixels": 27,
+        "belowFloor": 63,
+        "noSkinDetected": 0
+      }
+    },
+    "fallback": {
+      "all": {
+        "samples": 768,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 29,
+        "belowFloor": 471,
+        "noSkinDetected": 208
+      },
+      "n_run": {
+        "samples": 128,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 26,
+        "belowFloor": 95,
+        "noSkinDetected": 74
+      },
+      "n_sprint": {
+        "samples": 128,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 26,
+        "belowFloor": 97,
+        "noSkinDetected": 66
+      },
+      "n_walk": {
+        "samples": 128,
+        "minSkinPixels": 0,
+        "maxSkinPixels": 29,
+        "belowFloor": 96,
+        "noSkinDetected": 68
+      },
+      "s_run": {
+        "samples": 128,
+        "minSkinPixels": 11,
+        "maxSkinPixels": 26,
+        "belowFloor": 56,
+        "noSkinDetected": 0
+      },
+      "s_sprint": {
+        "samples": 128,
+        "minSkinPixels": 10,
+        "maxSkinPixels": 26,
+        "belowFloor": 64,
+        "noSkinDetected": 0
+      },
+      "s_walk": {
+        "samples": 128,
+        "minSkinPixels": 10,
+        "maxSkinPixels": 27,
+        "belowFloor": 63,
+        "noSkinDetected": 0
+      }
+    }
+  },
+  "candidate": {
+    "version": "3.18.5",
+    "withSheet": {
+      "all": {
+        "samples": 768,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "n_run": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "n_sprint": {
+        "samples": 128,
+        "minSkinPixels": 19,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "n_walk": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "s_run": {
+        "samples": 128,
+        "minSkinPixels": 19,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "s_sprint": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "s_walk": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      }
+    },
+    "fallback": {
+      "all": {
+        "samples": 768,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "n_run": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "n_sprint": {
+        "samples": 128,
+        "minSkinPixels": 19,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "n_walk": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "s_run": {
+        "samples": 128,
+        "minSkinPixels": 19,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "s_sprint": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      },
+      "s_walk": {
+        "samples": 128,
+        "minSkinPixels": 18,
+        "maxSkinPixels": 36,
+        "belowFloor": 0,
+        "noSkinDetected": 0
+      }
+    }
+  }
+}
