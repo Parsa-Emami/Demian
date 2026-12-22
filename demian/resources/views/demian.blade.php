@@ -274,6 +274,7 @@
                             <div class="helia-orbit__stage">
                                 <canvas width="840" height="960" data-orbit-canvas tabindex="0" aria-label="مدل هلیا، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن"></canvas>
                                 <output data-orbit-angle dir="ltr"></output>
+                                <button type="button" data-orbit-focus aria-pressed="false">نمای چهره</button>
                             </div>
                             <footer>
                                 <p data-orbit-status role="status">در حال آماده‌سازی مدل هلیا…</p>
@@ -698,6 +699,14 @@
                                     <option value="performance">سبک · مصرف کمتر</option>
                                     <option value="balanced">متعادل</option>
                                     <option value="high">جزئیات بیشتر</option>
+                                </select>
+                            </label>
+                            <label class="settings-field">
+                                <span><b>شخصیت‌های جهان آزاد</b><small>خودکار با توجه به توان گرافیک و مصرف داده. حالت کلاسیک، شناوری هلیا را هم در جهان آزاد غیرفعال می‌کند.</small></span>
+                                <select name="worldCharacters">
+                                    <option value="auto">خودکار</option>
+                                    <option value="on">سه‌بعدی با WebGL 2</option>
+                                    <option value="classic">کلاسیک</option>
                                 </select>
                             </label>
                             <label class="settings-field">

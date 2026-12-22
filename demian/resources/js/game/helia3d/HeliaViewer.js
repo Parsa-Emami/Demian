@@ -1,6 +1,7 @@
 import { HELIA_TURNAROUND, starlightAsset } from '../characters/HeliaStarlight.js';
 import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
-import { HeliaSurface } from './HeliaSurface.js';
+import { builtinCharacterPreviewUrl } from '../characters/CharacterVisualContract.js';
+import { HeliaSurface, designs, loadWorldFaces } from './HeliaSurface.js';
 
 const circle = Math.PI * 2;
 const wrap = angle => (angle % circle + circle) % circle;
@@ -49,7 +50,12 @@ function backdrop() {
     return canvas;
 }
 
-export async function showHelia(dialog, settings) {
+export async function showHelia(dialog, settings, slug = 'helia', name = 'هلیا') {
+    const helia = slug === 'helia';
+    const profile = helia ? null : designs[slug];
+    const title = dialog.querySelector('#helia-orbit-title');
+    title.firstChild.textContent = name + ' ';
+    title.querySelector('small').textContent = slug.toUpperCase();
     const get = key => dialog.querySelector('[data-orbit-' + key + ']');
     const canvas = get('canvas'), ctx = canvas.getContext('2d');
     const spin = get('spin'), use = get('use'), status = get('status'), angle = get('angle');
@@ -58,7 +64,17 @@ export async function showHelia(dialog, settings) {
     const listen = (element, type, fn) => element.addEventListener(type, fn, { signal });
     const reduced = Boolean(settings?.resolvedReducedMotion());
     let surface, request, drag, sheet, auto = false, yaw = 0, pitch = .03, phase = 0, last;
-    let dirty = true;
+    const focus = get('focus');
+    let portrait = false, dirty = true;
+    const focusMode = enabled => {
+        portrait = enabled;
+        focus.setAttribute('aria-pressed',String(enabled));
+        focus.textContent = enabled ? 'تمام‌قد' : 'نمای چهره';
+        dirty = true;
+    };
+    focusMode(false);
+    focus.disabled = true;
+    listen(focus,'click',()=>focusMode(!portrait));
     const stopSpin = () => {
         auto = false;
         spin.setAttribute('aria-pressed', 'false');
@@ -66,7 +82,12 @@ export async function showHelia(dialog, settings) {
         dirty = true;
     };
     stopSpin();
-    status.textContent = 'در حال آماده‌سازی مدل هلیا…';
+    canvas.setAttribute('aria-label','مدل ' + name + '، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن');
+    status.textContent = 'در حال آماده‌سازی مدل ' + name + '…';
+    const label = helia ? 'شناوری در بازی' : 'جهان آزاد سه‌بعدی';
+    const active = helia ? 'شناوری فعال است' : 'سه‌بعدی فعال است';
+    use.textContent = label;
+    let preview;
     use.disabled = spin.disabled = true;
     ctx.clearRect(0,0,840,960);
     angle.textContent = '';
@@ -110,39 +131,53 @@ export async function showHelia(dialog, settings) {
     });
     listen(use, 'click', () => {
         if (!surface) return;
-        settings?.update({ heliaTravel: 'float' });
-        status.textContent = 'شناوری فعال شد. از تنظیمات حرکت هلیا می‌توانی به حالت کلاسیک برگردی.';
-        use.textContent = 'شناوری فعال است';
+        settings?.update(helia ? { heliaTravel: 'float', worldCharacters: 'on' } : { worldCharacters: 'on' });
+        status.textContent = 'فعال شد. در تنظیمات می‌توانی به حالت کلاسیک برگردی.';
+        use.textContent = active;
         use.disabled = true;
     });
     try {
-        sheet = await starlightAsset(HELIA_TURNAROUND, signal);
+        if (helia) sheet = await starlightAsset(HELIA_TURNAROUND, signal);
+        else {
+            preview = new Image();
+            preview.src = builtinCharacterPreviewUrl(slug);
+            await preview.decode();
+            if (!signal.aborted) sheet = await loadWorldFaces().catch(()=>null);
+        }
     } catch {
-        if (!signal.aborted) status.textContent = 'تصویر هلیا در دسترس نیست. پس از اتصال دوباره تلاش کن.';
+        if (!signal.aborted) status.textContent = 'تصویر شخصیت در دسترس نیست. پس از اتصال دوباره تلاش کن.';
         return;
     }
     if (signal.aborted || !dialog.open) return;
     const fallback = () => {
         surface?.dispose();
         surface = null;
+        focusMode(false);
+        focus.disabled = true;
         use.disabled = true;
-        status.textContent = 'نمای هشت‌جهتهٔ شیت فعال است. این دستگاه رندر سه‌بعدی را اجرا نکرد.';
+        spin.disabled = !helia;
+        status.textContent = helia ? 'نمای هشت‌جهتهٔ شیت فعال است. این دستگاه رندر سه‌بعدی را اجرا نکرد.' : 'نمای اصلی شخصیت در دسترس است. مدل سه‌بعدی بارگذاری نشد.';
         dirty = true;
     };
     try {
         const model = document.createElement('canvas');
-        model.width = 650;
+        model.width = 732;
         model.height = 880;
-        surface = new HeliaSurface(model, sheet);
-        status.textContent = 'برای چرخاندن هلیا روی تصویر بکش.';
+        if (!sheet || !helia && !profile) throw Error('Missing world model');
+        surface = new HeliaSurface(model, sheet, { profile });
+        focus.disabled = false;
+        status.textContent = 'برای چرخاندن ' + name + ' روی تصویر بکش.';
     } catch {
         fallback();
     }
     const scene = backdrop();
-    spin.disabled = false;
-    const enabled = settings?.snapshot().heliaTravel === 'float';
+    const fade = ctx.createLinearGradient(0,766,0,960);
+    fade.addColorStop(0,'#000');
+    fade.addColorStop(1,'#0000');
+    spin.disabled = !surface && !helia;
+    const enabled = settings?.snapshot().worldCharacters === 'on' && (!helia || settings.snapshot().heliaTravel === 'float');
     use.disabled = !surface || enabled;
-    use.textContent = enabled ? 'شناوری فعال است' : 'شناوری در بازی';
+    use.textContent = enabled ? active : label;
     const render = now => {
         if (signal.aborted || !dialog.open) return;
         request = requestAnimationFrame(render);
@@ -155,11 +190,21 @@ export async function showHelia(dialog, settings) {
         if (!reduced) phase += step * 2.12;
         const rotation = wrap(yaw);
         const sector = Math.round(rotation * 8 / circle) % 8;
-        if (surface && !surface.render(rotation,pitch,phase,.16,0,1,reduced ? 0 : 1)) fallback();
+        if (surface && !surface.render(rotation,pitch,phase,helia ? .16 : 0,0,helia?1:0,reduced ? 0 : 1,helia?null:{grounded:true})) fallback();
         ctx.clearRect(0,0,840,960);
         ctx.drawImage(scene,0,0);
-        const y = reduced ? 0 : -10 * Math.sin(phase);
-        if (surface) ctx.drawImage(surface.canvas,95,0+y);
+        const y = !helia ? 42 : reduced ? 0 : -10 * Math.sin(phase);
+        if (surface && portrait) {
+            const scale = 2.24;
+            const face = (26 + (profile?.chin ?? 133) * .68) * 880/448;
+            ctx.drawImage(surface.canvas,420-366*scale,391-face*scale,732*scale,880*scale);
+            ctx.save();
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.fillStyle = fade;
+            ctx.fillRect(0,0,840,960);
+            ctx.restore();
+        } else if (surface) ctx.drawImage(surface.canvas,54,y);
+        else if (!helia) ctx.drawImage(preview,0,39,840,840);
         else {
             const slot = [0,1,2,4,3,4,2,1][sector];
             ctx.save();
@@ -169,8 +214,8 @@ export async function showHelia(dialog, settings) {
             ctx.drawImage(sheet,slot*192,0,192,400,-188,0,376,784);
             ctx.restore();
         }
-        drawHeliaRabbit(ctx,218,878,149,1,phase,false,reduced);
-        angle.value = String(Math.round((surface ? rotation * 360 / circle : sector * 45)) % 360).padStart(3,'0') + '°';
+        if (helia && !portrait) drawHeliaRabbit(ctx,218,878,149,1,phase,false,reduced);
+        angle.value = !surface && !helia ? '' : String(Math.round((surface ? rotation * 360 / circle : sector * 45)) % 360).padStart(3,'0') + '°';
     };
     request = requestAnimationFrame(render);
 }

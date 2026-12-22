@@ -42,10 +42,13 @@ export default class CharacterManagerUI {
         this.openOrbit = async () => {
             if (!this.orbit || this.orbit.open) return;
             const serial = ++this.orbitSerial;
+            this.orbitSlug = this.displayedSlug;
             this.orbit.showModal();
             try {
                 const { showHelia } = await import('../game/helia3d/HeliaViewer.js');
-                if (serial === this.orbitSerial && this.orbit.open) await showHelia(this.orbit, settings);
+                if (serial === this.orbitSerial && this.orbit.open) {
+                    await showHelia(this.orbit, settings, this.orbitSlug, this.selectionName.textContent);
+                }
             } catch {
                 if (serial === this.orbitSerial) this.orbit.close();
             }
@@ -524,8 +527,8 @@ export default class CharacterManagerUI {
             ? resolveCharacterAssetUrl(entry.selectionPortrait) : null;
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;
-            if (this.orbitButton) this.orbitButton.hidden = !builtin || slug !== 'helia';
-            if (this.orbit?.open && (!builtin || slug !== 'helia')) this.orbit.close();
+            if (this.orbitButton) this.orbitButton.hidden = !builtin;
+            if (this.orbit?.open && (!builtin || slug !== this.orbitSlug)) this.orbit.close();
             if (builtin) {
                 this.selectionHero.dataset.selectedSlug = slug;
                 this.selectionName.textContent = localizedName;

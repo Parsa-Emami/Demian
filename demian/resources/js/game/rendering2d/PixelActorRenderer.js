@@ -170,7 +170,8 @@ export function setSpriteSampling(ctx, entity) {
     ctx.imageSmoothingQuality = 'high';
 }
 
-export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics, flight }, mask = null) {
+export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics, flight, projection }, mask = null) {
+    if (projection) return projection.paint(ctx,metrics);
     if (flight) return flight.paint(ctx, metrics);
     ctx.translate(metrics.anchorX, metrics.anchorY);
     ctx.rotate(metrics.rotation);
