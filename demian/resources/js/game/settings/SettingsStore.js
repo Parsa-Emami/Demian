@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     version: 1,
     motion: 'system',
     quality: 'high',
+    heliaTravel: 'auto',
     frameRate: '60',
     hudVisible: true,
     hudScale: 'standard',
@@ -28,6 +29,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 const ENUMS = Object.freeze({
     hudScale: new Set(['standard', 'large', 'extra']),
     hudContrast: new Set(['standard', 'high']),
+    heliaTravel: new Set(['auto', 'float', 'classic']),
     motion: new Set(['system', 'full', 'reduced']),
     frameRate: new Set(['auto', '30', '60']),
     quality: new Set(['auto', 'performance', 'balanced', 'high']),

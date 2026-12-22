@@ -440,18 +440,20 @@ export default class OpenWorldGame extends BaseGame {
         this.characterManager.update(deltaTime, gameplayInput, basis);
         emitHeliaContact(this.context, 'open-world', this.characterManager.activeEntity,
             this.characterManager.activeEntity?.grounded, gameplayInput === input);
-        if (this.pishi && this.context.app.sessionState === 'playing' && !this.mapOpen) {
+        if (this.context.app.sessionState === 'playing' && !this.mapOpen) {
             const active = this.characterManager.activeEntity;
             if (active?.character.slug === 'helia') {
                 const position = active.position;
-                this.rabbit ??= new GroundCompanion(this.navigationGrid, this.manifest.spawn, position);
+                this.rabbit ??= new GroundCompanion(this.navigationGrid, this.manifest.spawn, position, true);
                 this.rabbit.previousRenderPose = this.rabbit.position;
                 this.rabbit.step(deltaTime, position, active.lastMoveDirection);
             } else {
                 this.rabbit = null;
             }
-            const darya = this.daryaEntity();
-            this.pishi.step(deltaTime, darya?.position, darya?.lastMoveDirection);
+            if (this.pishi) {
+                const darya = this.daryaEntity();
+                this.pishi.step(deltaTime, darya?.position, darya?.lastMoveDirection);
+            }
         }
         this.abilityHud?.update(this.characterManager.activeEntity);
         this.actionHud?.update(this.characterManager.activeEntity);

@@ -8,7 +8,7 @@ import {
 import { characterManifestEntry } from '../game/characters/manifests/CharacterManifestRegistry.js';
 
 export default class CharacterManagerUI {
-    constructor({ root, manager = null, managerProvider = null, eventBus }) {
+    constructor({ root, manager = null, managerProvider = null, settings, eventBus }) {
         this.root = root;
         this.managerRef = manager;
         this.managerProvider = managerProvider;
@@ -34,6 +34,23 @@ export default class CharacterManagerUI {
         this.selectedAnnouncement = root.querySelector('[data-character-selection-live]');
         this.rosterCount = root.querySelector('[data-roster-count]');
         this.selectionHero = root.querySelector('[data-selection-hero]');
+        this.orbit = root.querySelector('[data-helia-orbit]');
+        this.orbitButton = root.querySelector('[data-helia-view]');
+        this.orbitSerial = 0;
+        this.orbitClose = () => this.orbit.close();
+        this.orbit?.querySelector('[data-orbit-close]').addEventListener('click', this.orbitClose);
+        this.openOrbit = async () => {
+            if (!this.orbit || this.orbit.open) return;
+            const serial = ++this.orbitSerial;
+            this.orbit.showModal();
+            try {
+                const { showHelia } = await import('../game/helia3d/HeliaViewer.js');
+                if (serial === this.orbitSerial && this.orbit.open) await showHelia(this.orbit, settings);
+            } catch {
+                if (serial === this.orbitSerial) this.orbit.close();
+            }
+        };
+        this.orbitButton?.addEventListener('click', this.openOrbit);
         this.selectionArt = root.querySelector('[data-selection-art]');
         this.selectionName = root.querySelector('[data-selection-name]');
         this.selectionLatin = root.querySelector('[data-selection-latin]');
@@ -507,6 +524,8 @@ export default class CharacterManagerUI {
             ? resolveCharacterAssetUrl(entry.selectionPortrait) : null;
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;
+            if (this.orbitButton) this.orbitButton.hidden = !builtin || slug !== 'helia';
+            if (this.orbit?.open && (!builtin || slug !== 'helia')) this.orbit.close();
             if (builtin) {
                 this.selectionHero.dataset.selectedSlug = slug;
                 this.selectionName.textContent = localizedName;
@@ -620,6 +639,10 @@ export default class CharacterManagerUI {
     }
 
     dispose() {
+        this.orbitSerial++;
+        this.orbit?.querySelector('[data-orbit-close]').removeEventListener('click', this.orbitClose);
+        this.orbitButton?.removeEventListener('click', this.openOrbit);
+        if (this.orbit?.open) this.orbit.close();
         this.root.removeEventListener('sidebar:changed', this.onSidebarChanged);
         this.previewObserver?.disconnect();
         this.previewObserver = null;

@@ -1,3 +1,4 @@
+import { HeliaTravel } from '../../../helia3d/HeliaTravel.js';
 import ContactBlend from './ContactBlend.js';
 import PlayerReveal from './PlayerReveal.js';
 import { compareContacts, frameBounds, queueBakedCover, SpriteSurface } from './WorldDepth.js';
@@ -26,6 +27,7 @@ export default class OpenWorldPixelRenderer {
         this.manifest = manifest;
         this.camera = new CameraController(manifest.bounds, CAFE_RENDER_BOUNDS, manifest.spawn);
         this.followEntity = null;
+        this.flight = new HeliaTravel(context);
         this.resize();
         this.cafe = new CafePixelRenderer({ bounds: manifest.bounds, colliders: CAFE_STATIC_COLLIDERS,
             quality: context.settings?.snapshot?.().quality, detected: context.services?.performanceProfile?.tier });
@@ -147,9 +149,10 @@ export default class OpenWorldPixelRenderer {
         }
     }
 
-    queueCharacter(entity, id, kind, pose, alpha, reducedMotion, cafeLight) {
+    queueCharacter(entity, id, kind, pose, alpha, reducedMotion, cafeLight, deltaTime = 0) {
         const player = kind === 'player';
         const sprite = sampleSprite(this.camera, entity, alpha, pose);
+        if (player) this.flight?.attach(entity, sprite, deltaTime, reducedMotion);
         const { metrics, frame, image } = sprite;
         const point = metrics?.screen ?? this.camera.worldToScreen(pose);
         const radius = Math.max(8, this.camera.pixelsPerUnit * 1.44);
@@ -166,6 +169,11 @@ export default class OpenWorldPixelRenderer {
                 top: point.y - Math.max(4, metrics.frameHeight * .08), bottom: point.y + Math.max(4, metrics.frameHeight * .36) };
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
+                if (sprite.flight) {
+                    sprite.flight.ground(ctx, metrics, reducedMotion);
+                    ctx.restore();
+                    return;
+                }
                 if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight);
                 drawSpriteGround(ctx, metrics, player, cafeLight, player && cafeLight, true);
                 ctx.restore();
@@ -238,7 +246,7 @@ export default class OpenWorldPixelRenderer {
             if (actor?.group?.visible === false) continue;
             const player = actor === entity;
             const pose = player ? focus : characterRenderPose(actor, alpha);
-            this.queueCharacter(actor, id, player ? 'player' : 'actor', pose, alpha, reducedMotion, quality);
+            this.queueCharacter(actor, id, player ? 'player' : 'actor', pose, alpha, reducedMotion, quality, deltaTime);
         }
         if (rabbit?.position && entity) this.queueRabbit(rabbit, entity, alpha, reducedMotion);
         if (pishi && pishi.group?.visible !== false) {
@@ -273,6 +281,7 @@ export default class OpenWorldPixelRenderer {
     }
 
     dispose() {
+        this.flight?.dispose();
         this.garden.dispose();
         this.cafe.dispose();
         this.sceneCache.dispose();

@@ -79,7 +79,8 @@ export default class AfterHoursRenderer {
         });
         this.scene.queue.add({ layer: 20, y: player.z,
             draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: false,
-                companion: true, reducedMotion: this.context.settings.resolvedReducedMotion() }),
+                companion: true, flight: this.scene.flight, deltaTime: dt,
+                reducedMotion: this.context.settings.resolvedReducedMotion() }),
         });
         this.scene.end(ctx);
     }

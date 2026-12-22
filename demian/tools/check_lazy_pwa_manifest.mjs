@@ -25,6 +25,15 @@ assert.ok(pwa?.isDynamicEntry, 'PWA controller must load after hydration');
 assert.ok(!eager.has('build/' + pwa.file), 'PWA controller included in startup');
 assert.ok(graph.core.includes('build/' + pwa.file), 'PWA absent from offline core');
 assert.ok(offline.core.some(row => row.path === 'build/' + pwa.file), 'PWA absent from emitted offline pack');
+const viewer = vite['resources/js/game/helia3d/HeliaViewer.js'];
+assert.ok(viewer?.isDynamicEntry, 'Helia viewer must load on demand');
+const surface = Object.values(vite).find(row => row.file.startsWith('assets/HeliaSurface-'));
+assert.ok(surface, 'Missing the shared Helia 3D surface');
+for (const part of [viewer, surface]) {
+    const path = 'build/' + part.file;
+    assert.ok(!eager.has(path), 'Helia 3D entered the initial download');
+    assert.ok(graph.core.includes(path) && offline.core.some(row => row.path === path), 'Missing offline ' + path);
+}
 const inspectorKey = 'resources/js/game/rendering3d/FbxCafeInspector.js';
 const inspector = vite[inspectorKey];
 assert.ok(inspector?.isDynamicEntry, 'Map inspector must stay separate from the 2D world');
