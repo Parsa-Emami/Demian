@@ -85,7 +85,9 @@ try {
             const characterButton = menu.locator('.menu-character-button[data-sidebar-toggle]');
             assert.equal(await characterButton.count(), 1);
             await characterButton.waitFor({ state: 'visible' });
-            assert.equal(await characterButton.locator('img').count(), 3);
+            const lobbyPortraits = characterButton.locator('img');
+            assert.equal(await lobbyPortraits.count(), 1, view.name + ': expected just the active portrait');
+            assert.equal(await lobbyPortraits.getAttribute('data-lobby-active-slug'), RELEASE_CAST[0]);
             await page.waitForFunction(() => [...document.querySelectorAll('.lobby-tile__portraits img')]
                 .every(image => image.complete && image.naturalWidth > 0), null, { timeout: 12000 });
             const geometry = await page.evaluate(() => {
