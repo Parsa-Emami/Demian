@@ -81,7 +81,8 @@
     "landingSeconds": 0.16
   },
   "samples": [
-    "helia"
+    "helia",
+    "hannaneh"
   ],
   "characters": [
     {
@@ -94,6 +95,17 @@
       "accessories": [],
       "identityContract": "assets/characters/helia/manifests/helia_identity_contract_v16.json",
       "assetManifest": "assets/characters/helia/manifests/character_manifest_v4-v16.json"
+    },
+    {
+      "slug": "hannaneh",
+      "displayName": "HANNANEH / حنانه",
+      "family": "female-base-v1",
+      "packVersion": 16,
+      "accessories": [],
+      "defaultActive": false,
+      "skin": "hannaneh",
+      "identityContract": "assets/characters/hannaneh/manifests/hannaneh_identity_contract_v16.json",
+      "assetManifest": "assets/characters/hannaneh/manifests/character_manifest_v4-v16.json"
     }
   ],
   "sourceSha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04",
