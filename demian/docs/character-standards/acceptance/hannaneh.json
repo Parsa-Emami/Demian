@@ -1,7 +1,7 @@
 {
   "character": "hannaneh",
   "status": "practice-candidate",
-  "artRevision": "16.8",
+  "artRevision": "16.18",
   "contract": "playable-human-animation-v1",
   "reference": {
     "character": "helia",
@@ -11,46 +11,46 @@
   },
   "identity": {
     "masterFace": {
-      "path": "sources/hannaneh/face-native.webp",
-      "sha256": "a1201e76384c28b60dfcd4b98295701f2422da265be1a0dd25f06453afaf69cd"
+      "path": "sources/hannaneh-v17/key-art.webp",
+      "sha256": "71a2e3551053cce95f96e84c24ec7e3814e564099cda82a2168562a4f6e4b3cc"
     },
     "turnaround": {
-      "path": "sources/hannaneh/turnaround-native.webp",
-      "sha256": "3411514f2a8ce32dc784ea6e6e8d42ef74c4c3d653f7224eccb1c841e2feba8b"
+      "path": "sources/hannaneh-v17/views.webp",
+      "sha256": "5783a905081f8f54dccb29a9c7c083edfd1f2b6272742432e5852efb793e2471"
     },
     "poseProvenance": {
-      "path": "sources/hannaneh/layout.json",
-      "sha256": "74ae02e61cc4c76645387550edbc6074c7b5e7fed8d74ab5c68d859d433c7e37"
+      "path": "sources/hannaneh-v17/layout.json",
+      "sha256": "32c0b6675adab5c56356697504fcbc0a5b63532732a06b8c3eea580e72b39ee0"
     }
   },
   "profiles": {
     "lite": {
-      "atlasSha256": "c6913f9aa4ab3c9dfbe1a4f79054fbd6e302875c4c41a50e1a7daf49818655c8",
-      "imageSha256": "fe3c243125c39c98a422aaf955fe9be9544c710a2033fcaaa7e295a32efbd5d3"
+      "atlasSha256": "707995619805a0b333e438443013d9612fbfb472bc26389f2b66823eb5b09074",
+      "imageSha256": "931ea229b51c193f9a293504e5919525af948cc87c05d39e87beecd6aac80318"
     },
     "compact": {
-      "atlasSha256": "cf825aa4f84ecead75a8096fb164476ddb4e555341188fadfc2e57885fda3893",
-      "imageSha256": "37b13aac2283e4ef670f70d628321021c4549344662503a1d25fa93dab1069c9"
+      "atlasSha256": "d36400ec543a98a959aa8313d86dc3cae943bf3772432621ce9e067906c1a4bf",
+      "imageSha256": "b71eb8d8d2434a75c789a3c19b699add995822fddbf4cd23f6a15013f12d22cc"
     },
     "runtime": {
-      "atlasSha256": "c0198725d7f0437403889cd133f7b1a5e70092b4eacc6080129033eddd1bcc18",
-      "imageSha256": "85e804b82a1f9b7b96334f9797959831d9ea76f4b8f8d61cca7ff7a2a675180e"
+      "atlasSha256": "d99effe4a290de78dbff525232bc5652d1ab04c0254db2b84a853823bbd02c98",
+      "imageSha256": "59f23e0dd31d42863fa7037b7bcf37e6c02d2e3d0b8d71ae0b45e18228652e97"
     },
     "mobile": {
-      "atlasSha256": "49b5e7eb3d1d0db7655cf64f32664191d1296edee686ecb8533a33b4bf0e6bd0",
-      "imageSha256": "338b26e5e9454f1b28b9a09916ef2850032db6b1ab9107a2f8aa12cb672fda05"
+      "atlasSha256": "49a54722ab2039b3622dcfdab808873b85e4e5d3a0f4e2ea389b0158f12fe040",
+      "imageSha256": "c561f72681ec0193c4748ca3b39aed8e249594f5821db1a4d57040e4e2f7911d"
     },
     "desktop": {
-      "atlasSha256": "aed14ad015774ac7d20798a666c93f66c42f4a6cef8f3f8af670f860685a155c",
-      "imageSha256": "386daa1312fe82a21c425b8c779ff62e327467699ba493d7a55d2e1ea08bcdab"
+      "atlasSha256": "dbc5a22de3005921c550ccb12668465deb5be6dccda08af37835304dedfea806",
+      "imageSha256": "caef8542872040c67f621bba3a4d5e94a2736f5d8de8e90a2628e2cdc1ae1c91"
     },
     "detail": {
-      "atlasSha256": "4b96cd5ee6d3d2fdbda4e4d5e3be9d737fb0663b5a38f0367d13dde3f677924a",
-      "imageSha256": "a444ca965dca5086b79d97a81f263c9264c7309d1574f45aef40367c226472bf"
+      "atlasSha256": "2494153e1220b28463310aabbf3f79a375b781df84ea3787f4d1661327d66bdd",
+      "imageSha256": "4dc54795c8c1a4ffb07c65b3e2de9d2de88e77aa700309059bd7dddc0ec207ac"
     },
     "runner": {
-      "atlasSha256": "0d828429df89b02f1d1ecc7b6c6528c0dfce1ca52148f7c56fe33245329e4bca",
-      "imageSha256": "95464e7c8db588e0c2c16cc2754022d8a00b62d05fa36fd4796d94e3f047fa5c"
+      "atlasSha256": "c8658d1cd2e3331eddd2da732fdc78e797c707472151e76846e5f3772fc5bccc",
+      "imageSha256": "e1ec687a413c5e9ae4048650d3d61e1af003693a3eff9792fb5cbd043e4df08c"
     }
   }
 }

@@ -1,7 +1,8 @@
-import { usesMojtabaMotion } from '../../characters/motion/HeliaWorldMotion.js';
+import { followsClassicMotion } from '../../characters/motion/HeliaWorldMotion.js';
+import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { heliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { openingArenaArt } from '../../performance/GameAssetWarmup.js';
-import { HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION, HELIA_PRESENTATION } from '../../characters/HeliaStarlight.js';
+import { HELIA_CLASSIC_PRESENTATION, HELIA_PRESENTATION } from '../../characters/HeliaStarlight.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
@@ -60,10 +61,10 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
-        const floor = ['helia', 'mojtaba'].includes(slug) ? 'runtime' : 'lite';
-        const detail = slug === 'helia' && visuals.openingVariant?.(slug) === 'detail';
+        const floor = (hasClassicSubject(slug) || slug === 'mojtaba') ? 'runtime' : 'lite';
+        const detail = hasClassicSubject(slug) && visuals.openingVariant?.(slug) === 'detail';
         const { image, atlas } = await visuals.loadPack(slug, detail ? 'detail' : floor);
-        const arena = (slug === 'helia' || usesMojtabaMotion(atlas)) && atlas.arenaAnimations;
+        const arena = followsClassicMotion(atlas) && atlas.arenaAnimations;
         const fighter = arena ? {
             ...atlas,
             animations: { ...atlas.animations, ...arena },
@@ -75,6 +76,7 @@ export default class BossArenaGame extends BaseGame {
     async loadFighter(slug) {
         const visuals = this.context.services.characterVisuals;
         const current = slug === this.avatar.slug;
+        if (!current && hasClassicSubject(slug)) return this.openingFighter(visuals, null, slug);
         const [avatar, reference] = await Promise.all([
             current ? this.avatar : this.loadAvatar(slug),
             current && this.referenceAnimation ? this.referenceAnimation.pack
@@ -83,10 +85,9 @@ export default class BossArenaGame extends BaseGame {
         return { avatar, animation: reference ? new CombatReferenceAnimation(reference) : null };
     }
 
-    async openingFighter(visuals, openingArt) {
-        const slug = visuals.activeSlug;
+    async openingFighter(visuals, openingArt, slug = visuals.activeSlug) {
         const { signal } = this.abort;
-        const art = slug === 'helia' ? openingArt ?? openingArenaArt(BOSS_ARENA_ID, slug, signal) : null;
+        const art = openingArt ?? openingArenaArt(BOSS_ARENA_ID, slug, signal);
         if (!art) return { avatar: await this.loadAvatar(slug, visuals), animation: null };
         const profile = visuals.runtimeVariant({ player: true, slug });
         const pack = await loadClassicCombatReference(slug, profile, signal, art);
@@ -94,7 +95,7 @@ export default class BossArenaGame extends BaseGame {
         const animation = pack ? new CombatReferenceAnimation(pack) : null;
         const contours = pack?.classicContours;
         if (!contours) return { avatar: await this.loadAvatar(slug, visuals), animation };
-        const imageRevision = Array.from(atob(HELIA_CLASSIC_INTEGRITY.slice(7)),
+        const imageRevision = Array.from(atob(contours.integrity.slice(7)),
             c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
         const meta = { slug, variant: pack.profile, imageRevision,
             classicRevision: HELIA_CLASSIC_PRESENTATION, presentationRevision: HELIA_PRESENTATION };

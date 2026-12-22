@@ -304,7 +304,7 @@ jobs:
             ${{ runner.temp }}/helia-v164/assets/characters/helia/manifests/helia_qa_status_v16.json
             ${{ runner.temp }}/helia-v164/release-version.json
           if-no-files-found: warn
-      - name: Helia-only release, saved character recovery and blocked legacy requests
+      - name: Classic roster, saved character recovery and blocked legacy requests
         run: timeout --signal=TERM --kill-after=10s 180s node tools/check_helia_release.mjs
         env:
           DEMIAN_QA_SITE: _site

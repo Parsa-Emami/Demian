@@ -95,9 +95,9 @@ export function characterRosterSlugs(practiceRoster) {
     const candidates = practiceCharactersFor(practiceRoster);
     if (!candidates.length) return PRODUCTION_ROSTER;
     const roster = [...PRODUCTION_ROSTER];
-    for (const { slug, after } of candidates) {
+    for (const { slug, after, releaseAfter } of candidates) {
         if (!after && roster.includes(slug)) continue;
-        const position = roster.indexOf(after);
+        const position = roster.indexOf(roster.includes(after) ? after : releaseAfter);
         if (position < 0 || roster.includes(slug)) throw new Error(`Invalid Practice roster position: ${slug}`);
         roster.splice(position + 1, 0, slug);
     }

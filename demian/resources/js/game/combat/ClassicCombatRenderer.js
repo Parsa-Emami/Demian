@@ -1,4 +1,5 @@
-import { paintContour } from '../rendering2d/HeliaContours.js';
+import { paintHannanehContour } from '../rendering2d/HannanehClassic.js';
+import { decodeContour, paintContour } from '../rendering2d/HeliaContours.js';
 import { COMBAT_REFERENCE_DIRECTIONS } from './CombatReferenceAssets.js';
 
 const poses = new WeakMap();
@@ -25,7 +26,7 @@ function bindPose(shared, rect, entry, contours) {
         x: dx * scale / 100, y: rect[3] + dy * scale / 100,
         scale: scale / 2.25, side: direction === 'left' ? -1 : 1,
     };
-    const combat = { art: turnaround, expression: key };
+    const combat = { art: turnaround, expression: key, slug: contours.slug };
     poses.set(rect, { shared, width, height, margin, row, face, combat });
 }
 
@@ -66,7 +67,8 @@ export function drawClassicCombatFrame(ctx, sample, bodyHeight, reducedMotion = 
         target.clearRect(0, 0, width, height);
         target.save();
         target.translate(margin * density, margin * density);
-        paintContour(target, row, face, density, combat);
+        if (combat.slug === 'hannaneh') paintHannanehContour(target, decodeContour(row), face, density, combat);
+        else paintContour(target, row, face, density, combat);
         target.restore();
         shared.current = pose;
     }

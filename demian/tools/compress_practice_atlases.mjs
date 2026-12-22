@@ -2,13 +2,19 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { characterAssetRelativePath } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { characterAssetRelativePath, dinoRunCharacterFiles } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { HELIA_ART_ROOT, startupMotionPath } from '../resources/js/game/characters/HeliaStarlight.js';
 
 export function compressPracticeAtlases(root, html, roster, daryaPreview = false, starlight = false) {
-    const targets = roster.map(({ slug, minimumGameplayVariant }) => [slug, minimumGameplayVariant]);
+    const targets = roster.map(({ slug, minimumGameplayVariant }) => [slug, minimumGameplayVariant ?? 'lite']);
     if (daryaPreview && roster.length) targets.push(['darya', 'lite']);
     if (starlight) {
+        for (const { slug, minimumGameplayVariant } of roster) {
+            for (const variant of ['lite', 'runtime', 'detail']) {
+                if (variant !== (minimumGameplayVariant ?? 'lite')) targets.push([slug, variant]);
+            }
+            targets.push([slug, 'runner', dinoRunCharacterFiles(slug, daryaPreview, roster).atlas]);
+        }
         for (const profile of ['lite', 'detail']) {
             targets.push(['helia', profile, `assets/characters/helia/helia-atlas-v16-${profile}.json`]);
             targets.push(['helia-world', profile, HELIA_ART_ROOT + 'world/' + profile + '.json']);

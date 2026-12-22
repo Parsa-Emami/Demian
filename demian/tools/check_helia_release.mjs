@@ -4,20 +4,20 @@ import { readFile, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
-import { RELEASE_CAST, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
+import { releaseCastForMarkup, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
 
 const site = resolve(process.env.DEMIAN_QA_SITE ?? '_site');
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? 'storage/app/qa/helia-solo');
 const json = async path => JSON.parse(await readFile(resolve(site, path), 'utf8'));
+const cast = releaseCastForMarkup(await readFile(resolve(site, 'index.html'), 'utf8'));
 const clean = path => {
     const name = path.replace(/^\/?assets\//, '');
-    return releasedAsset(name) && !/world-faces|resident-faces|(?:^|\/)pishi[./-]/i.test(name);
+    return releasedAsset(name, cast) && !/world-faces|resident-faces|(?:^|\/)pishi[./-]/i.test(name);
 };
-assert.deepEqual(RELEASE_CAST, ['helia']);
-assert.deepEqual((await json('characters.json')).data.map(r => [r.slug, r.is_active]), [['helia', true]]);
+assert.deepEqual((await json('characters.json')).data.map(r => [r.slug, r.is_active]), cast.map(slug => [slug, slug === 'helia']));
 for (const manifest of ['character-manifest-v4.json', 'master-motion-v1.json']) {
     const data = await json('assets/characters/' + manifest);
-    assert.deepEqual(data.characters.map(c => c.slug), RELEASE_CAST);
+    assert.deepEqual(data.characters.map(c => c.slug), cast);
 }
 for (const path of await readdir(resolve(site, 'assets'), { recursive: true, withFileTypes: true })) {
     if (path.isDirectory()) continue;
@@ -53,7 +53,9 @@ try {
             if (/\/(HeliaSurface|HeliaViewer|WorldFaces|WorldCast|HeliaTravel)-/.test(path)) issues.push(path);
         });
         await page.addInitScript(({slug, mobile}) => {
-            localStorage.setItem('demian.character.slug.v1', slug);
+            if (localStorage.getItem('demian.character.slug.v1') == null) {
+                localStorage.setItem('demian.character.slug.v1', slug);
+            }
             localStorage.setItem('demian.platform.settings.v1', JSON.stringify({
                 worldCharacters: 'on', heliaTravel: 'float', quality: 'high', motion: mobile ? 'reduced' : 'full',
             }));
@@ -111,6 +113,9 @@ try {
             await page.waitForFunction(expected => window.demianGameApplication.activeGame.characterManager
                 .activeEntity.atlas.meta.classicRevision === expected, revision);
         }
+        const expectedActors = mobile ? 1 : cast.length;
+        await page.waitForFunction(count =>
+            window.demianGameApplication.activeGame.characterManager.entities.size === count, expectedActors);
         const state = await page.evaluate(async slug => {
             const app = window.demianGameApplication, game = app.activeGame, manager = game.characterManager;
             const rejected = await manager.select('builtin-' + slug).then(() => false, () => true);
@@ -122,10 +127,37 @@ try {
                 hasFrame: Boolean(manager.activeEntity.atlas.frames[manager.activeEntity.animator.currentFrameName()]),
                 saved: localStorage.getItem('demian.character.slug.v1') };
         }, retired);
-        assert.deepEqual(state, { rejected: true, roster: ['helia'], visual: 'helia', actor: 'helia', count: 1,
+        assert.deepEqual(state, { rejected: true, roster: cast, visual: 'helia', actor: 'helia', count: expectedActors,
             classic: true, hasFrame: true, world: 'classic', travel: 'classic', quality: 'high', webgl: [],
             renderErrors: 0, saved: 'helia' });
         await page.screenshot({ path: resolve(out, 'world-2d-' + width + '.png') });
+        if (cast.includes('hannaneh')) {
+            await page.evaluate(async () => {
+                const manager = window.demianGameApplication.activeGame.characterManager;
+                await manager.select('builtin-hannaneh');
+            });
+            await page.waitForFunction(() => localStorage.getItem('demian.character.slug.v1') === 'hannaneh');
+            await page.reload();
+            await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+            await page.waitForFunction(() => document.querySelector('[data-lobby-active-avatar]').src.endsWith('/hannaneh/17.0/portrait.webp'));
+            await press('.menu-character-button');
+            await press('[data-helia-view]');
+            await page.waitForFunction(expected => document.querySelector('[data-orbit-canvas]').dataset.revision === expected, revision);
+            assert.equal(await page.locator('#helia-orbit-title small').textContent(), 'HANNANEH');
+            for (const direction of ['s','se','e','ne','n','nw','w','sw']) {
+                if (direction !== 's') await page.keyboard.press('ArrowRight');
+                await page.waitForFunction(expected => document.querySelector('[data-orbit-canvas]').dataset.direction === expected, direction);
+            }
+            await page.screenshot({path: resolve(out, 'hannaneh-viewer-' + width + '.png')});
+            await press('[data-orbit-close]');
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
+            await page.evaluate(async () => window.demianGameApplication.launchGame('dino-run'));
+            await page.waitForFunction(() => {
+                const avatar = window.demianGameApplication.activeGame?.avatar;
+                return avatar?.slug === 'hannaneh' && avatar.atlas?.meta?.variant === 'runner';
+            });
+        }
         assert.deepEqual(issues, []);
         report.views.push({ width, height, state, poses, revision, saveData: mobile });
         await page.close();

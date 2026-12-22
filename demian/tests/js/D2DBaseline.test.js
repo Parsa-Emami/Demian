@@ -24,19 +24,25 @@ test('D2D-11 pins bounded simulation catch-up and preserves historical gameplay 
     };
     const spatial = ['collision/CollisionWorld', 'collision/CollisionMath', 'navigation/NavigationGrid']
         .map(name => 'demian/resources/js/game/shared/' + name + '.js');
+    const cast = ['manifests/CharacterManifestRegistry', 'motion/HeliaWorldMotion']
+        .map(name => 'demian/resources/js/game/characters/' + name + '.js');
     const original = compare('--compare', 1);
-    assert.deepEqual(original.changed.gameplay, [runtime, locomotion, character, ...spatial]);
+    assert.deepEqual(original.changed.gameplay, [runtime, locomotion, character, ...cast, ...spatial]);
     const previous = compare('--compare-d2d-03', 1);
-    assert.deepEqual(previous.changed.gameplay, [runtime, locomotion, ...spatial]);
+    assert.deepEqual(previous.changed.gameplay, [runtime, locomotion, ...cast, ...spatial]);
     const d2d04 = compare('--compare-d2d-04', 1);
     assert.equal(d2d04.phase, 'D2D-04');
     assert.deepEqual(Object.keys(d2d04.reviewed), [character, locomotion, ...spatial]);
     assert.equal(previous.reviewed[character], d2d04.reviewed[character]);
-    assert.deepEqual(d2d04.changed, { ...original.changed, gameplay: [runtime] });
-    const current = compare('--compare-d2d-11', 0);
-    assert.equal(current.phase, 'D2D-11');
-    assert.deepEqual(Object.keys(current.reviewed), [character, locomotion, ...spatial, runtime]);
-    assert.deepEqual(current.reviewed, { ...d2d04.reviewed, [runtime]: current.reviewed[runtime] });
+    assert.deepEqual(d2d04.changed, { ...original.changed, gameplay: [runtime, ...cast] });
+    const d2d11 = compare('--compare-d2d-11', 1);
+    assert.equal(d2d11.phase, 'D2D-11');
+    assert.deepEqual(Object.keys(d2d11.reviewed), [character, locomotion, ...spatial, runtime]);
+    assert.deepEqual(d2d11.reviewed, { ...d2d04.reviewed, [runtime]: d2d11.reviewed[runtime] });
+    assert.deepEqual(d2d11.changed, { ...original.changed, gameplay: cast });
+    const current = compare('--compare-classic', 0);
+    assert.equal(current.phase, 'Classic-17');
+    assert.deepEqual(Object.keys(current.reviewed), [...Object.keys(d2d11.reviewed), ...cast]);
     assert.equal(reference.sha256.gameplay[runtime], '5763fb08f8101d2f10484b11c65545adf334692bfd8471348d53a8fa6db5163b');
     for (const file of Object.keys(current.reviewed)) {
         const source = readFileSync(new URL('../../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');

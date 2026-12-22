@@ -1,4 +1,4 @@
-import { heliaSelectionPortrait } from './HeliaSelectionPortrait.js';
+import { selectionPortrait } from './HeliaSelectionPortrait.js';
 import { drawCharacterFrame } from '../game/characters/CharacterFrame.js';
 import { resolvePortraitFrame } from './CharacterPortraitStandard.js';
 
@@ -90,7 +90,7 @@ export default class CharacterPreviewRenderer {
         try {
             if (character.preview_url) {
                 try {
-                    const face = character.portrait && character.slug === 'helia' ? await heliaSelectionPortrait() : null;
+                    const face = character.portrait ? await selectionPortrait(character.slug) : null;
                     const image = await this.loadImage(face || resolveUrl(character.preview_url));
                     if (canvas.dataset.previewRenderId !== renderId) return;
                     const width = Number(image.naturalWidth || image.width);

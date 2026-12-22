@@ -1,3 +1,4 @@
+import { bindPlayerPortrait } from '../../../ui/PlayerPortrait.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import CafeCueAudio from '../../shared/cafe/CafeCueAudio.js';
@@ -36,6 +37,7 @@ export default class CafeDriftGame extends BaseGame {
         section.innerHTML = `
             <div class="drift-hud__pointer" data-drift-pointer></div>
             <div class="drift-hud__stats">
+                <div class="drift-hud__player"><img data-player-portrait hidden alt=""></div>
                 <span><small>امتیاز</small><strong data-drift-score>۰</strong></span>
                 <span><small>کمبو</small><strong data-drift-combo>×۱</strong></span>
                 <span><small>فنجان</small><strong data-drift-cups>۳</strong></span>
@@ -87,6 +89,7 @@ export default class CafeDriftGame extends BaseGame {
     }
 
     startSession() {
+        bindPlayerPortrait(this.hud, this.context.services.characterVisuals.activeSlug);
         // Soft retries need the same clean entry state as a fresh instance.
         this.generation++;
         this.resetPointer();

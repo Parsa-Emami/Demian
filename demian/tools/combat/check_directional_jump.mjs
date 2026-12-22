@@ -47,7 +47,7 @@ async function observeHold(page) {
         .reduce((sum,[count,mask]) => sum + (mask & jump ? count : 0),0), INPUT.jump), 1);
 }
 
-export async function checkDirectionalJumps(browser, url, output) {
+export async function checkDirectionalJumps(browser, url, output, cast) {
     const mobile = await browser.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true,
         deviceScaleFactor:2, reducedMotion:'reduce' });
     const desktop = await browser.newContext({ viewport:{width:1440,height:900} });
@@ -142,8 +142,8 @@ export async function checkDirectionalJumps(browser, url, output) {
             }finally{app.runtime.resume({notifyGame:false});}
             return rows;
         });
-        assert.deepEqual(report.roster.map(row => row.slug), ['helia']);
-        assert.equal(report.roster[0].independentJumpArt, true);
+        assert.deepEqual(report.roster.map(row => row.slug), cast);
+        for (const row of report.roster) assert.equal(row.independentJumpArt, true, row.slug);
         assert.deepEqual(errors,[]);
         return report;
     } finally { await desktop.close(); await mobile.close(); }

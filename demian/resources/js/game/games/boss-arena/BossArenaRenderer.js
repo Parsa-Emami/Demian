@@ -93,7 +93,7 @@ export default class BossArenaRenderer {
         ctx.translate(stageLeft + shake * scale, floor);
         ctx.scale(scale, scale);
 
-        this.drawTelegraph(ctx, model, clock, reducedMotion);
+        this.drawTelegraph(ctx, model, clock, reducedMotion, avatar.slug === 'hannaneh');
         if (!model.invisible) this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
         this.drawShadow(ctx, bossX, 57);
         const presentation = guardianPresentation(model, clock, outro, reducedMotion);
@@ -213,7 +213,7 @@ export default class BossArenaRenderer {
         ctx.restore();
     }
 
-    drawTelegraph(ctx, model, clock, reducedMotion) {
+    drawTelegraph(ctx, model, clock, reducedMotion, insight = false) {
         const attack = model.boss.attack;
         if (!attack) return;
         const { pattern, origin, direction, windup, startedAt } = attack;
@@ -239,6 +239,28 @@ export default class BossArenaRenderer {
         ctx.strokeRect(start, -pattern.height, width, height);
         ctx.setLineDash([]);
         ctx.fillRect(direction > 0 ? start : start + width * (1 - progress), 2, width * progress, 3);
+        if (insight && age < windup) {
+            const x = Math.max(start + 14, Math.min(start + width - 14, model.player.x));
+            ctx.save();
+            ctx.translate(x, -pattern.height - 16);
+            ctx.fillStyle = '#171126';
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = progress > .76 ? '#ff639f' : '#ffda73';
+            ctx.beginPath();
+            ctx.arc(0, 0, 10, -Math.PI * .5, (1.5 - progress * 2) * Math.PI);
+            ctx.stroke();
+            ctx.fillStyle = '#fff2c6';
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(4, 0);
+            ctx.lineTo(0, 6);
+            ctx.lineTo(-4, 0);
+            ctx.fill();
+            ctx.restore();
+        }
         if (pattern.id === 'boiler-slam') {
             for (let x = start + 16; x < start + width - 8; x += 28) {
                 ctx.beginPath();

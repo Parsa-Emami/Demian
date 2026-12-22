@@ -38,6 +38,15 @@ const d2d11 = {
     },
 };
 
+const classic = {
+    phase: 'Classic-17',
+    reviewed: {
+        ...d2d11.reviewed,
+        'demian/resources/js/game/characters/manifests/CharacterManifestRegistry.js': 'ab7d120ed6b0b307a1644b269c42c7bc5d7c10c54774ee80f1fa8c3e62a8bc89',
+        'demian/resources/js/game/characters/motion/HeliaWorldMotion.js': '4846f0220a2ceab53740408f9b0259ad5b38b432827b06f375823370c94f216e',
+    },
+};
+
 function snapshot() {
     const { version, sourceCommit, releaseId, deploymentChannel } = JSON.parse(blob('playable/release-version.json'));
     const build = JSON.parse(blob('playable/build/manifest.json'));
@@ -123,10 +132,11 @@ function compare(reference, phase = {}) {
 const action = process.argv[2];
 if (action === '--print') {
     console.log(JSON.stringify(snapshot(), null, 2));
-} else if (['--verify', '--compare', '--compare-d2d-03', '--compare-d2d-04', '--compare-d2d-11'].includes(action)) {
+} else if (['--verify', '--compare', '--compare-d2d-03', '--compare-d2d-04', '--compare-d2d-11', '--compare-classic'].includes(action)) {
     const reference = JSON.parse(readFileSync(resolve(root, 'demian/docs/d2d-01/baseline.json')));
     assert.equal(reference.commit, commit);
     if (action === '--compare') compare(reference);
+    else if (action === '--compare-classic') compare(reference, classic);
     else if (action === '--compare-d2d-11') compare(reference, d2d11);
     else if (action === '--compare-d2d-04') compare(reference, d2d04);
     else if (action === '--compare-d2d-03') compare(reference, d2d03);
@@ -135,5 +145,5 @@ if (action === '--print') {
         console.log('D2D-01 source and preview verified against ' + commit);
     }
 } else {
-    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03 | --compare-d2d-04 | --compare-d2d-11');
+    throw new Error('Usage: node tools/d2d/baseline.mjs --print | --verify | --compare | --compare-d2d-03 | --compare-d2d-04 | --compare-d2d-11 | --compare-classic');
 }

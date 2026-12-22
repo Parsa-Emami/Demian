@@ -1,3 +1,4 @@
+import { releaseCastForMarkup } from '../resources/js/game/characters/ReleaseCast.js';
 /** Browser regressions for decode failure, slow loading, selection order and scene-cache reuse. */
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -10,6 +11,7 @@ const root = resolve(import.meta.dirname, '../..');
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/storage/app/qa/helia-loading'));
 const screenshotDir = resolve(process.env.DEMIAN_QA_SCREENSHOT_DIR ?? resolve(tmpdir(), 'demian-helia-loading'));
 const playable = resolve(process.env.DEMIAN_BROWSER_RELEASE_DIR ?? resolve(root, 'playable'));
+const cast = releaseCastForMarkup(await readFile(resolve(playable, 'index.html'), 'utf8'));
 const runtimeImage = /(?:\/starlight\/helia\/[\d.]+\/world\/runtime\.webp|helia-spritesheet-v\d+-runtime\.(?:webp|png))$/;
 const modulePath = process.env.DEMIAN_PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
@@ -67,7 +69,7 @@ try {
             await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
             await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         }
-        await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.entities.size === 1, null, { timeout: 45000 });
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.activeEntity != null, null, { timeout: 45000 });
         const state = await page.evaluate(() => {
             const app = window.demianGameApplication, game = app.activeGame;
             return { slug: game.characterManager.activeRecord.slug, variant: game.characterManager.activeEntity.runtimeSpriteVariant,
@@ -77,8 +79,8 @@ try {
                     sum + pack.image.naturalWidth * pack.image.naturalHeight * 4, 0) };
         });
         assert.equal(state.slug, 'helia');
-        assert.deepEqual(state.roster, ['helia']);
-        assert.equal(state.entities, 1);
+        assert.deepEqual(state.roster, cast);
+        assert.ok(state.entities >= 1 && state.entities <= cast.length);
         assert.ok(['lite', 'runtime', 'detail'].includes(state.variant), JSON.stringify(state));
         assert.deepEqual(state.bounds, CAFE_BOUNDS, 'scene geometry must match the café layout');
         assert.ok(state.decodedCacheBytes <= (state.variant === 'detail' ? 72 : 24) * 1024 * 1024, JSON.stringify(state));
@@ -97,7 +99,9 @@ try {
                 return { status: results.map(r => r.status), active: manager.activeRecord.slug,
                     visual: app.characterVisuals.setActiveSlug('negar'), entities: manager.entities.size };
             });
-            assert.deepEqual(selected, { status: ['rejected', 'fulfilled'], active: 'helia', visual: 'helia', entities: 1 });
+            const { entities, ...selection } = selected;
+            assert.deepEqual(selection, { status: ['rejected', 'fulfilled'], active: 'helia', visual: 'helia' });
+            assert.ok(entities >= state.entities && entities <= cast.length);
             const cache = await page.evaluate(() => {
                 const app = window.demianGameApplication, game = app.activeGame;
                 game.pixelRenderer.setMode('FOLLOW', game.characterManager.position(), { immediate: true });

@@ -186,10 +186,10 @@
     },
     {
       "slug": "hannaneh",
-      "revision": "16.8",
+      "revision": "16.18",
       "status": "practice-structural-pass",
       "reviewSeal": "docs/character-standards/acceptance/hannaneh.json",
-      "reviewSealSha256": "c2b71792c903c5a5635afa342bca68b326301aa620f45024d0dd27c9286d488e"
+      "reviewSealSha256": "a1c5641a937e77769d3b00ef3dfa0a128e570c7cc45ea03a5bfd650239dd2db6"
     },
     {
       "slug": "rez",

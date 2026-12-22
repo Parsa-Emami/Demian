@@ -1,3 +1,4 @@
+import { releaseCastForMarkup } from '../../resources/js/game/characters/ReleaseCast.js';
 import assert from 'node:assert/strict';
 import { createReadStream, statSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -69,7 +70,7 @@ async function selectBossArena(page, gesture = 'click') {
 
 async function start(page, difficulty, character, gesture = 'click') {
     await entry(page).locator('[name="difficulty"]').selectOption(difficulty);
-    assert.deepEqual(await entry(page).locator('[name="character"] option').evaluateAll(list => list.map(option => option.value)), ['helia']);
+    assert.deepEqual(await entry(page).locator('[name="character"] option').evaluateAll(list => list.map(option => option.value)), cast);
     if (character) await entry(page).locator('[name="character"]').selectOption(character);
     await entry(page).locator('[data-boss-start]')[gesture]();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.running === true);
@@ -205,6 +206,7 @@ async function checkMoonstep(browser, url, touch) {
     }
 }
 
+const cast = releaseCastForMarkup(await readFile(resolve(root, 'index.html'), 'utf8'));
 const pack = JSON.parse(await readFile(resolve(root, 'offline-packs.json'), 'utf8'));
 const { characterRevisions, characterAtlasRevisions, characterPresentationRevisions } = JSON.parse(await readFile(resolve(root, 'release-version.json'), 'utf8'));
 const combatPack = pack.games.find(game => game.id === BOSS_ARENA_ID);
@@ -510,7 +512,7 @@ try {
         cachedDirectionalGuardianArt: true, reducedMotion: true });
     await mobile.close();
     networkAvailable = true;
-    report.directionalJumps = await checkDirectionalJumps(browser, url, output);
+    report.directionalJumps = await checkDirectionalJumps(browser, url, output, cast);
     report.status = 'passed';
 } catch (error) {
     report.status = 'failed';

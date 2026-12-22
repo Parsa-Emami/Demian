@@ -6,7 +6,7 @@ import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } fr
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { chromium, errors as playwrightErrors } from 'playwright';
-import { RELEASE_CAST } from '../resources/js/game/characters/ReleaseCast.js';
+import { releaseCastForMarkup } from '../resources/js/game/characters/ReleaseCast.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/loading-budget');
@@ -220,7 +220,7 @@ async function measure(browser, directory, label) {
     const server = serve(directory);
     const manifest = JSON.parse(readFileSync(resolve(directory, 'build/manifest.json'), 'utf8'));
     const games = loadingGameIds(manifest, label === 'candidate' ? process.env.VITE_DEMIAN_COMBAT_PREVIEW : undefined);
-    const slugs = label === 'candidate' ? RELEASE_CAST
+    const slugs = label === 'candidate' ? releaseCastForMarkup(readFileSync(resolve(directory, 'index.html'), 'utf8'))
         : JSON.parse(readFileSync(resolve(directory, 'characters.json'), 'utf8')).data.map(character => character.slug);
     await new Promise(done => server.listen(0, '127.0.0.1', done));
     const origin = 'http://127.0.0.1:' + server.address().port;
@@ -228,9 +228,11 @@ async function measure(browser, directory, label) {
     try {
         for (const profile of profiles) {
             for (const game of games) for (let sample = 0; sample < 2; sample++) {
-                const row = { type: 'game', profile: profile.name, game, sample };
+                const slug = slugs[sample % slugs.length];
+                const row = { type: 'game', profile: profile.name, game, sample, slug };
                 try {
-                    Object.assign(row, await session(browser, origin, profile, slugs[0], async page => {
+                    Object.assign(row, await session(browser, origin, profile, slug, async page => {
+                        assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), slug);
                         const cold = await launch(page, game, profile, 'cold');
                         await page.evaluate(() => window.demianGameApplication.showMenu());
                         const warm = await launch(page, game, profile, 'warm');
@@ -250,7 +252,7 @@ async function measure(browser, directory, label) {
             for (const slug of slugs) {
                 const row = { type: 'character-switch', profile: profile.name, slug };
                 try {
-                    Object.assign(row, await session(browser, origin, profile, slug === 'darya' ? 'amirreza' : 'darya', async page => {
+                    Object.assign(row, await session(browser, origin, profile, slugs.find(other => other !== slug) ?? 'darya', async page => {
                         await page.evaluate(async () => {
                             const app = window.demianGameApplication;
                             app.eventBus.on('game:first-playable-frame', () => {

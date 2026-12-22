@@ -1,4 +1,4 @@
-import { LEAD, RELEASE_CAST, publishedCharacter, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
+import { LEAD, RELEASE_CAST, CLASSIC_PRACTICE_CAST, publishedCharacter, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
 import { publishRoster } from './publish_cast.mjs';
 /** MIT. Build a portable static release without PHP or a database. */
 import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
@@ -38,8 +38,9 @@ if (heliaRefinement && arcadeApi) throw new Error(`Helia ${heliaRefinement} requ
 const heliaPreview = !arcadeApi && (Boolean(heliaRefinement) || process.argv.includes('--helia-preview'));
 const daryaPreview = publishedCharacter('darya') && !arcadeApi && !process.argv.includes('--no-darya-preview')
     && (heliaPreview || process.argv.includes('--darya-preview'));
-const practiceRoster = heliaPreview ? PRACTICE_CHARACTERS.filter(row => publishedCharacter(row.slug)) : [];
-const releaseRoster = RELEASE_CAST;
+const starlight = heliaPreview && heliaRefinement === '16.18';
+const releaseRoster = starlight ? CLASSIC_PRACTICE_CAST : RELEASE_CAST;
+const practiceRoster = starlight ? PRACTICE_CHARACTERS.filter(row => releaseRoster.includes(row.slug)) : [];
 const publicOrigin = process.env.DEMIAN_PUBLIC_ORIGIN?.trim() ?? '';
 const pagesCustomDomain = process.env.DEMIAN_PAGES_CUSTOM_DOMAIN?.trim() ?? '';
 if (pagesCustomDomain && (pagesCustomDomain !== 'demiancafe.ir' || publicOrigin !== 'https://demiancafe.ir')) {
@@ -50,7 +51,7 @@ if (out === root || out === join(root, 'public')) throw new Error('Output must b
 const viteManifest = JSON.parse(readFileSync(join(root, 'public/build/manifest.json'), 'utf8'));
 const entry = viteManifest['resources/js/app.js'];
 if (!entry?.file) throw new Error('Run npm run build first.');
-const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster)).filter(([path]) => releasedAsset(path)).map(([path, expected]) => {
+const retainedCharacters = Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster)).filter(([path]) => releasedAsset(path, releaseRoster)).map(([path, expected]) => {
     const bytes = readFileSync(join(root, '../playable/assets', path));
     if (createHash('sha256').update(bytes).digest('hex') !== expected) {
         throw new Error('Compatible character asset differs from its published revision: ' + path);
@@ -61,9 +62,8 @@ mkdirSync(out, { recursive: true });
 rmSync(join(out, 'assets'), { recursive: true, force: true });
 // Keep source art and historical sprite packs in Git, never in the deploy artifact.
 const sourceAssets = join(root, 'public/assets');
-const starlight = heliaPreview && heliaRefinement === '16.18';
 cpSync(sourceAssets, join(out, 'assets'), { recursive: true,
-    filter: source => releasedAsset(source.slice(sourceAssets.length + 1).replaceAll('\\','/')) && shouldExportAsset(sourceAssets, source, {
+    filter: source => releasedAsset(source.slice(sourceAssets.length + 1).replaceAll('\\','/'), releaseRoster) && shouldExportAsset(sourceAssets, source, {
         combatPreview: Boolean(viteManifest[BOSS_ARENA_MODULE]), daryaPreview, practiceRoster, starlight,
     }) });
 for (const slug of RETIRED_CHARACTER_SLUGS) {
@@ -115,7 +115,7 @@ if (daryaPreview) {
     writeFileSync(rosterPath, JSON.stringify(roster, null, 2) + '\n');
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }
-publishRoster(join(out,'assets'));
+publishRoster(join(out, 'assets'), releaseRoster, practiceRoster);
 // Only this build owns the bundle directory. Do not remove unrelated user files.
 rmSync(join(out, 'build'), { recursive: true, force: true });
 cpSync(join(root, 'public/build'), join(out, 'build'), { recursive: true });
@@ -220,8 +220,8 @@ const releaseMetadata = {
             : heliaPreview ? 'practice' : arcadeApi ? 'ranked-pages' : 'portable',
     characterRenderer: 'classic-2d',
     ...(starlight ? {
-        characterPresentationRevisions: { helia: HELIA_CLASSIC_PRESENTATION },
-        characterAtlasRevisions: { helia: HELIA_PRESENTATION },
+        characterPresentationRevisions: Object.fromEntries(releaseRoster.map(slug => [slug, HELIA_CLASSIC_PRESENTATION])),
+        characterAtlasRevisions: Object.fromEntries(releaseRoster.map(slug => [slug, HELIA_PRESENTATION])),
     } : {}),
     characterRevisions: Object.fromEntries(shippedRoster.characters.flatMap(({ slug, manifest }) => {
         const path = join(out, 'assets/characters', manifest);

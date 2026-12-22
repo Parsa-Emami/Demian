@@ -1,4 +1,6 @@
-# Classic characters in Demian 3.22.0
+# Classic characters in Demian
+
+The owner selected [Helia in Demian 3.23.0](cqa-01/helia-3.23.0.json) as the movement and sprite reference across all eight games. Match her contact phase, frame cadence, reaction timing, facial acting and secondary motion. Draw each subject from their own supplied sheet. New art requires a separate [sheet review](SHEET-TO-GAME.fa.md).
 
 Render playable characters through Canvas 2D in every game. The gallery must work with WebGL disabled. Maintain high visual detail by default, readable silhouettes at phone scale, explicit player preferences, grounded feet and fixed-step simulation. The scene inspector and collision geometry are separate from character presentation.
 
@@ -29,3 +31,11 @@ Generate the standalone recognition test with `node tools/helia19/buildRecogniti
 For field observations, start a capture with `?deviceQa=1` on a real device. The exported `practiceVisits` section counts active round models during the capture, excluding arena tutorials, playbacks, ready screens and open world. It records observed runtime faults and browser errors. The same browser profile stores only the version, first observed UTC day and day-one/day-seven observations in `demian.qa.practice.v1`. A version change starts another series. Missing return data is unknown. A capture cannot detect every process kill or prove retention. Keep real-device evidence subject to the existing PR07 field review.
 
 Before enabling another character, verify the supplied sheet for that specific subject. The gate rejects identical archived references or classic textures copied from another character. Existing render sources and historical portraits do not establish an approved new sheet or authorize a new cast.
+
+## Hannaneh
+
+The [supplied sheet](../../sources/hannaneh-v17/hannaneh.webp) defines the espresso bob, pale front locks, dark rib knit, fitted jeans and lace-up boots. The [view record](../../sources/hannaneh-v17/layout.json) identifies the inferred rear quarter and mirrored directions. Keep the original posture, sleeve widths and grounded feet through a turn. Her special is Insight Boost.
+
+From `demian/`, rebuild the classic masters with `node tools/helia19/buildHannanehClassic.mjs`, then the six world sheets and Runner with `node tools/helia19/buildHannaneh.mjs`. Set `DEMIAN_HELIA_1618_PACK` to the verified seven-profile motion reference, including desktop. The compiler uses the same optional Canvas environment as the turnaround checks. It reads Helia’s clip timings and joint coordinates, paints Hannaneh’s own artwork and updates the candidate seal. Keep this seal separate from production activation.
+
+Compare the [sheet and browser captures](sheet-reviews/hannaneh/comparison.webp) at equal scale. To repeat, prepare a review draft as in the sheet workflow and use `node tools/qa/check_sheet_routes.mjs http://127.0.0.1:8080/ hannaneh` against a running static export. It drives fixed-step input through the game in fresh Chromium contexts and records 24 movement and stop pairs per mode. Refresh the evidence digests only after checking the new captures. The recorded 390 × 844 emulation selected detail normally and lite in Save Data. Both passed. The [review](sheet-reviews/hannaneh/review.json) records implementation checks, without claiming physical-device or independent art approval.

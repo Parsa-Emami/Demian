@@ -1,6 +1,6 @@
 import { drawExpression, reaction } from './HeliaExpression.js';
 import { paintContour } from './HeliaContours.js';
-import { drawCharacterFrame } from '../characters/CharacterFrame.js';
+import { clearClassicFrames, drawBoundFrame, drawCharacterFrame } from '../characters/CharacterFrame.js';
 
 const MAX_PIXELS = 1024 * 1024;
 const MAX_CROPS = 96;
@@ -12,6 +12,7 @@ let sampler;
 let tailoring;
 
 export function clearHeliaMaterials() {
+    clearClassicFrames();
     materials.clear();
     pixels = 0;
     sheets = new WeakMap();
@@ -21,7 +22,7 @@ export function clearHeliaMaterials() {
 
 export function usesHeliaMaterial(entity) {
     const meta = entity?.atlas?.meta;
-    return meta?.slug === 'helia' && meta.variant !== 'runner';
+    return (meta?.slug === 'helia' || (meta?.slug === 'hannaneh' && meta.classicRevision)) && meta.variant !== 'runner';
 }
 
 export function nearestHeliaPose(entity, sample) {
@@ -253,6 +254,7 @@ export function drawActorShowcase(ctx, entity, image, frame, x, y, size, reduced
 }
 
 export function drawActorFrame(ctx, entity, image, frame, x, y, width, height, reducedMotion = false) {
+    if (drawBoundFrame(ctx, image, frame, x, y, width, height, reducedMotion)) return;
     const crop = usesHeliaMaterial(entity) ? prepare(image, frame, entity.atlas.contours, null, reducedMotion) : null;
     if (!crop) return drawCharacterFrame(ctx, image, frame, x, y, width, height);
     const trim = frame.trim;
@@ -266,8 +268,9 @@ export function drawActorFrame(ctx, entity, image, frame, x, y, width, height, r
 }
 
 
-export function drawClassicRunner(ctx, avatar, frame, name, x, y, width, height, state = avatar.state) {
+export function drawClassicRunner(ctx, avatar, frame, name, x, y, width, height, state = avatar.state, reducedMotion = false) {
     const image = avatar.texture.image;
+    if (drawBoundFrame(ctx, image, frame, x, y, width, height, reducedMotion, state)) return;
     const art = avatar.atlas.classicRunner;
     const crop = avatar.slug === 'helia' && art && prepare(image, frame, null,
         { name, art, state, east: !/_w(?:[_0-9-]|$)/.test(name) });

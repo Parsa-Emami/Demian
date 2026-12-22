@@ -1,0 +1,452 @@
+{
+  "character": "hannaneh",
+  "artSha256": "ccd1a12066ef961596a8b45c1f5c07120961fd3936daa60c9140b051dfbe854a",
+  "mode": "normal",
+  "browser": "158.0.8127.0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "physicalDeviceMeasured": false,
+  "profile": "detail",
+  "imageRevision": "4dc54795c8c1a4ffb07c65b3e2de9d2de88e77aa700309059bd7dddc0ec207ac",
+  "classicRevision": "17.0",
+  "artRevision": "16.18",
+  "saveData": false,
+  "log": [
+    [
+      "s walk",
+      24,
+      "playing",
+      "s",
+      "walk",
+      "world_s_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "s walk stop",
+      25,
+      "playing",
+      "s",
+      "idle",
+      "world_s_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "sw walk",
+      26,
+      "playing",
+      "sw",
+      "walk",
+      "world_sw_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "sw walk stop",
+      27,
+      "playing",
+      "sw",
+      "idle",
+      "world_sw_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "w walk",
+      28,
+      "playing",
+      "w",
+      "walk",
+      "world_w_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "w walk stop",
+      29,
+      "playing",
+      "w",
+      "idle",
+      "world_w_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "nw walk",
+      30,
+      "playing",
+      "nw",
+      "walk",
+      "world_nw_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "nw walk stop",
+      31,
+      "playing",
+      "nw",
+      "idle",
+      "world_nw_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "n walk",
+      32,
+      "playing",
+      "n",
+      "walk",
+      "world_n_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "n walk stop",
+      33,
+      "playing",
+      "n",
+      "idle",
+      "world_n_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "ne walk",
+      34,
+      "playing",
+      "ne",
+      "walk",
+      "world_ne_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "ne walk stop",
+      35,
+      "playing",
+      "ne",
+      "idle",
+      "world_ne_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "e walk",
+      36,
+      "playing",
+      "e",
+      "walk",
+      "world_e_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "e walk stop",
+      37,
+      "playing",
+      "e",
+      "idle",
+      "world_e_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "se walk",
+      38,
+      "playing",
+      "se",
+      "walk",
+      "world_se_walk-v1618-05",
+      364.28571428571433
+    ],
+    [
+      "se walk stop",
+      39,
+      "playing",
+      "se",
+      "idle",
+      "world_se_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "s run",
+      40,
+      "playing",
+      "s",
+      "run",
+      "world_s_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "s run stop",
+      41,
+      "playing",
+      "s",
+      "idle",
+      "world_s_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "sw run",
+      42,
+      "playing",
+      "sw",
+      "run",
+      "world_sw_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "sw run stop",
+      43,
+      "playing",
+      "sw",
+      "idle",
+      "world_sw_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "w run",
+      44,
+      "playing",
+      "w",
+      "run",
+      "world_w_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "w run stop",
+      45,
+      "playing",
+      "w",
+      "idle",
+      "world_w_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "nw run",
+      46,
+      "playing",
+      "nw",
+      "run",
+      "world_nw_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "nw run stop",
+      47,
+      "playing",
+      "nw",
+      "idle",
+      "world_nw_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "n run",
+      48,
+      "playing",
+      "n",
+      "run",
+      "world_n_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "n run stop",
+      49,
+      "playing",
+      "n",
+      "idle",
+      "world_n_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "ne run",
+      50,
+      "playing",
+      "ne",
+      "run",
+      "world_ne_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "ne run stop",
+      51,
+      "playing",
+      "ne",
+      "idle",
+      "world_ne_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "e run",
+      52,
+      "playing",
+      "e",
+      "run",
+      "world_e_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "e run stop",
+      53,
+      "playing",
+      "e",
+      "idle",
+      "world_e_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "se run",
+      54,
+      "playing",
+      "se",
+      "run",
+      "world_se_run-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "se run stop",
+      55,
+      "playing",
+      "se",
+      "idle",
+      "world_se_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "s sprint",
+      56,
+      "playing",
+      "s",
+      "sprint",
+      "world_s_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "s sprint stop",
+      57,
+      "playing",
+      "s",
+      "idle",
+      "world_s_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "sw sprint",
+      58,
+      "playing",
+      "sw",
+      "sprint",
+      "world_sw_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "sw sprint stop",
+      59,
+      "playing",
+      "sw",
+      "idle",
+      "world_sw_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "w sprint",
+      60,
+      "playing",
+      "w",
+      "sprint",
+      "world_w_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "w sprint stop",
+      61,
+      "playing",
+      "w",
+      "idle",
+      "world_w_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "nw sprint",
+      62,
+      "playing",
+      "nw",
+      "sprint",
+      "world_nw_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "nw sprint stop",
+      63,
+      "playing",
+      "nw",
+      "idle",
+      "world_nw_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "n sprint",
+      64,
+      "playing",
+      "n",
+      "sprint",
+      "world_n_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "n sprint stop",
+      65,
+      "playing",
+      "n",
+      "idle",
+      "world_n_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "ne sprint",
+      66,
+      "playing",
+      "ne",
+      "sprint",
+      "world_ne_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "ne sprint stop",
+      67,
+      "playing",
+      "ne",
+      "idle",
+      "world_ne_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "e sprint",
+      68,
+      "playing",
+      "e",
+      "sprint",
+      "world_e_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "e sprint stop",
+      69,
+      "playing",
+      "e",
+      "idle",
+      "world_e_idle-v1618-00",
+      364.28571428571433
+    ],
+    [
+      "se sprint",
+      70,
+      "playing",
+      "se",
+      "sprint",
+      "world_se_sprint-v1618-07",
+      364.28571428571433
+    ],
+    [
+      "se sprint stop",
+      71,
+      "playing",
+      "se",
+      "idle",
+      "world_se_idle-v1618-00",
+      364.28571428571433
+    ]
+  ],
+  "renderFailures": 0,
+  "errors": []
+}

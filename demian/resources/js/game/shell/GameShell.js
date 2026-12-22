@@ -13,7 +13,7 @@ import ResultsScreen from './screens/ResultsScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen.js';
 import CouponWalletScreen from './screens/CouponWalletScreen.js';
 import { gameLoadRecovery } from '../ui/GameFailureUX.js';
-import { HELIA_PORTRAIT } from '../../ui/HeliaSelectionPortrait.js';
+import { classicArt } from '../../ui/HeliaSelectionPortrait.js';
 import { builtinCharacterPreviewUrl } from '../characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS } from '../characters/manifests/CharacterManifestRegistry.js';
 
@@ -149,11 +149,11 @@ export default class GameShell {
         portrait.dataset.character = slug;
         portrait.alt = name.split('/').at(-1).trim();
         const preview = builtinCharacterPreviewUrl(slug);
-        portrait.onerror = slug === 'helia' ? () => {
+        portrait.onerror = classicArt(slug) ? () => {
             portrait.onerror = null;
             portrait.src = preview;
         } : null;
-        portrait.src = slug === 'helia' ? HELIA_PORTRAIT : preview;
+        portrait.src = classicArt(slug)?.portrait ?? preview;
     }
 
     onNetworkChange() {
