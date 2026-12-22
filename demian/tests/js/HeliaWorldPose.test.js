@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { bindContours } from '../../resources/js/game/characters/HeliaStarlight.js';
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
-import { projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
+import { projectArenaPose, projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 import { worldCropDensity } from '../../resources/js/game/rendering2d/HeliaNocturne.js';
 
 const root = new URL('../../public/assets/starlight/helia/16.19/world/', import.meta.url);
@@ -13,6 +13,36 @@ const sheet = JSON.parse(readFileSync(new URL('turnaround.json', root)));
 const row = name => data.joints[data.world[name]];
 const project = name => projectWorldPose(decodeContour(row(name)), name, row(name.replace(/^world_[a-z]+_/, 'world_e_')));
 const names = Object.keys(data.world);
+const length = ([x, y], [u, v]) => Math.hypot(u - x, v - y);
+const headings = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'];
+const gaits = ['walk', 'run', 'sprint'];
+
+function flexion([, , [a, b], [x, y], [c, d]]) {
+    const cross = (x - a) * (d - y) - (y - b) * (c - x);
+    const dot = (x - a) * (c - x) + (y - b) * (d - y);
+    return Math.atan2(cross, dot) * 180 / Math.PI;
+}
+
+function checkStep(pose, next, name, loop) {
+    for (const part of ['arms', 'legs']) {
+        const arm = part === 'arms';
+        for (const [i, limb] of pose[part].entries()) {
+            const [, , root, joint, tip] = limb;
+            const id = name + ' ' + part + '[' + i + ']';
+            const shortest = Math.min(length(root, joint), length(joint, tip));
+            const angle = flexion(limb);
+            const change = Math.abs(flexion(next[part][i]) - angle);
+            assert.ok(shortest >= (arm ? 6 : 5.5), id + ' collapsed to ' + shortest);
+            if (pose.frontal) {
+                assert.ok(root[1] < joint[1] && joint[1] < tip[1], id);
+            } else if (!pose.standing) {
+                assert.ok(arm ? angle <= .01 : angle >= -.01, id + ' reversed at ' + angle);
+            }
+            const limit = loop ? (arm ? 10 : 15) : 40;
+            assert.ok(Math.min(change, 360 - change) <= limit, id + ' turned by ' + change);
+        }
+    }
+}
 
 test('lightweight profiles maintain comparable face sampling inside the existing surface and pixel caps', () => {
     for (const [profile, expected] of Object.entries({ lite: 8, entry: 8, compact: 7, runtime: 4, mobile: 4, detail: 3 })) {
@@ -98,12 +128,11 @@ test('greetings in profile keep the support leg straight while the hand can stil
 });
 
 test('the collar, shoulders and hip span stay rigid in body space through every gait and turn', () => {
-    const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const measured = pose => {
         const [left, right] = pose.arms.map(a => a[2]);
-        return [distance(pose.hip, pose.collar), distance(left, right),
-            distance(pose.collar, left), distance(pose.collar, right),
-            distance(pose.legs[0][2], pose.legs[1][2])];
+        return [length(pose.hip, pose.collar), length(left, right),
+            length(pose.collar, left), length(pose.collar, right),
+            length(pose.legs[0][2], pose.legs[1][2])];
     };
     for (const name of names.filter(n => /_(walk|run|sprint|start|stop|turn)(-|$)/.test(n))) {
         const baseline = measured(project(name.replace(/^(world_[a-z]+_).+$/, '$1idle-v1618-00')));
@@ -116,9 +145,9 @@ test('the collar, shoulders and hip span stay rigid in body space through every 
 });
 
 test('both foot contacts join the same limb poses when starting and stopping in eight directions', () => {
-    for (const direction of ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']) {
+    for (const direction of headings) {
         const frame = (action, i) => project('world_' + direction + '_' + action + '-v1618-' + String(i).padStart(2, '0'));
-        for (const gait of ['walk', 'run', 'sprint']) {
+        for (const gait of gaits) {
             const prefix = gait === 'walk' ? '' : gait + '-';
             const start = i => frame(prefix + 'start', i);
             assert.equal(start(0).standing, true);
@@ -132,4 +161,57 @@ test('both foot contacts join the same limb poses when starting and stopping in 
             }
         }
     }
+});
+
+test('all eight gait loops keep elbows and knees continuous through midpoints and the wrap', () => {
+    for (const direction of headings) {
+        for (const gait of gaits) {
+            const prefix = 'world_' + direction + '_' + gait + '-v1618-';
+            const frames = Array.from({ length: 64 }, (_, i) =>
+                prefix + String(i >> 1).padStart(2, '0') + (i % 2 ? '~' : ''));
+            const poses = frames.map(project);
+            frames.forEach((name, i) => checkStep(poses[i], poses[(i + 1) % poses.length], name, true));
+        }
+    }
+});
+
+test('starts, stops on either foot and changes of speed keep the same bending direction', () => {
+    const clips = names.filter(n => /-(start|stop|to-sprint|to-run)-|_(start|stop)-/.test(n));
+    const tracks = new Set();
+    for (const name of clips) {
+        const prefix = name.slice(0, -2);
+        tracks.add(prefix);
+        const next = prefix + String(Number(name.slice(-2)) + 1).padStart(2, '0');
+        checkStep(project(name), project(row(next) ? next : name), name, false);
+    }
+    assert.equal(tracks.size, 15 * headings.length);
+});
+
+test('short poses retain a visible joint and arena corrections preserve authored targets', () => {
+    const check = (pose, name) => {
+        for (const limb of [...pose.arms, ...pose.legs]) {
+            const [, , root, joint, end] = limb;
+            assert.ok(Math.min(length(root, joint), length(joint, end)) >= 3, name);
+            const max = length(root, end) < 3 ? 168 : 144;
+            assert.ok(Math.abs(flexion(limb)) <= max, name);
+        }
+    };
+    for (const name of names) check(project(name), name);
+    let seen = 0;
+    for (const group of [data.combat, data.jump]) {
+        for (const rows of Object.values(group)) {
+            for (const [name, [id]] of Object.entries(rows)) {
+                const raw = decodeContour(data.joints[id]);
+                const pose = projectArenaPose(decodeContour(data.joints[id]));
+                check(pose, name);
+                for (const part of ['arms', 'legs']) {
+                    for (const [i, limb] of pose[part].entries()) {
+                        assert.deepEqual(limb.slice(4), raw[part][i].slice(4), name);
+                    }
+                }
+                seen++;
+            }
+        }
+    }
+    assert.equal(seen, 1574);
 });

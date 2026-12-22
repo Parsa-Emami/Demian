@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { paintContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
+import { decodeContour, paintContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
+import { projectArenaPose, projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 
 const { createCanvas, loadImage, Path2D } = createRequire(import.meta.url)('@napi-rs/canvas');
 globalThis.Path2D = Path2D;
 const dir = new URL('../../public/assets/starlight/helia/16.19/world/', import.meta.url);
 const read = file => JSON.parse(readFileSync(new URL(file + '.json', dir)));
 const variants = ['detail', 'compact', 'mobile', 'runtime', 'lite'];
-const profiles = variants.map(read);
+const profiles = ['entry', ...variants].map(read);
 const { anchors, frames } = read('faces');
 const data = read('contours');
 const fallback = process.argv.includes('--without-turnaround');
@@ -19,8 +20,28 @@ const ctx = createCanvas(size, size).getContext('2d', { willReadFrequently: true
 const queue = new Uint32Array(size * size);
 const neighbours = [-4, 4, -size * 4, size * 4];
 
-function silhouette() {
+function checkLimb(rgba, face, limb, name) {
+    for (let bone = 2; bone < 4; bone++) {
+        const [x, y] = limb[bone];
+        const dx = limb[bone + 1][0] - x, dy = limb[bone + 1][1] - y;
+        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy)));
+        for (let i = 0; i <= steps; i++) {
+            const col = Math.floor(face.x + face.side * (x + dx * i / steps));
+            const row = Math.floor(face.y + y + dy * i / steps);
+            const alpha = (row * size + col) * 4 + 3;
+            assert.ok(rgba[alpha] >= 110, 'Uncovered limb in ' + name + ' at ' + col + ',' + row);
+        }
+    }
+}
+
+function silhouette(pose, face, name, counts) {
     const rgba = ctx.getImageData(0, 0, size, size).data;
+    if (!pose.standing || !art) {
+        for (const limb of [...pose.arms, ...pose.legs]) {
+            checkLimb(rgba, face, limb, name);
+            counts.limbs++;
+        }
+    }
     let left = size, right = 0, top = size, bottom = 0, pieces = 0;
     for (let i = 3; i < rgba.length; i += 4) {
         if (rgba[i] < 110) continue;
@@ -45,14 +66,15 @@ function silhouette() {
     return { left, right, top, bottom, pieces };
 }
 
-const report = { frames: 0, crops: 0, maxOverhang: 0, raster: 'Skia Canvas 2D at 160 logical units' };
+const report = { frames: 0, limbs: 0, crops: 0, maxOverhang: 0, raster: 'Skia Canvas 2D at 160 logical units' };
 for (const [name, id] of Object.entries(data.world)) {
     const [head, dx, dy, roll, side] = frames[name];
     const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
     const face = { x: 112, y: 90, side, roll: roll / 1000, scale: 1 / 2.25, source: anchors[head], image };
     ctx.clearRect(0, 0, size, size);
     paintContour(ctx, data.joints[id], face, 1, false, { name, art, lateral });
-    const { left, right, top, bottom, pieces } = silhouette();
+    const pose = projectWorldPose(decodeContour(data.joints[id]), name, lateral);
+    const { left, right, top, bottom, pieces } = silhouette(pose, face, name, report);
     assert.equal(pieces, 1, 'Disconnected or empty silhouette in ' + name);
     report.frames++;
     for (const { cell, frames: crops } of profiles) {
@@ -66,7 +88,7 @@ for (const [name, id] of Object.entries(data.world)) {
     }
 }
 assert.equal(report.frames, 4226);
-const arena = { frames: 0, crops: 0, maxOverhang: 0 };
+const arena = { frames: 0, limbs: 0, crops: 0, maxOverhang: 0 };
 for (const group of ['combat', 'jump']) {
     const sheets = [...variants, 'desktop'].map(profile => read('../' + group + '/' + profile));
     for (const [direction, rows] of Object.entries(data[group])) {
@@ -76,7 +98,8 @@ for (const group of ['combat', 'jump']) {
             const face = { x: 112, y: 90, side, scale: 1 / 2.25, source: anchors[head], image };
             ctx.clearRect(0, 0, size, size);
             paintContour(ctx, data.joints[id], face, 1, { art });
-            const { left, right, top, bottom, pieces } = silhouette();
+            const pose = projectArenaPose(decodeContour(data.joints[id]));
+            const { left, right, top, bottom, pieces } = silhouette(pose, face, direction + '/' + key, arena);
             assert.equal(pieces, 1, 'Disconnected or empty silhouette in ' + direction + '/' + key);
             arena.frames++;
             for (const sheet of sheets) {

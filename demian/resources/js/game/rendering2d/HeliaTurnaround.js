@@ -135,17 +135,24 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     ctx.imageSmoothingQuality = 'high';
     if (pose.standing && art) return resting(ctx, pose, art, brushes);
 
-    function leg([depth, sign, root, knee, foot, turn]) {
+    const support = Math.max(legs[0][4][1], legs[1][4][1]);
+    function leg([depth, sign, root, knee, foot, roll]) {
         const near = depth >= 0 || frontal;
+        const lift = Math.min(1, (support - foot[1]) / 9);
+        const delta = turn(knee, foot) - roll / 1000;
+        const flex = Math.atan2(Math.sin(delta), Math.cos(delta));
+        const follow = lift * Math.sign(flex) * Math.max(0, Math.abs(flex) - .68);
+        const pitch = roll / 1000 + follow;
         const cuff = mix(knee, foot, .92);
-        boot(ctx, pose, art, brushes, foot, turn / 1000, near, sign);
+        boot(ctx, pose, art, brushes, foot, pitch, near, sign);
         cloth(ctx, art, brushes, root, knee, cuff, near, false, sign);
-        local(cuff, turn * .00066, () => {
+        local(cuff, pitch + (flex - follow) * .55, () => {
             path('M-6.5 -6 Q-3 -6 .5 -5 L5.8 -6 L7.2 -2 L6.2 -.3 L6.7 1.6 Q0 1 -6 1.8 L-7 -.4 L-6.2 -2 L-7.4 -3Z',
                 near ? '#231e21' : '#19161b', ink, .78);
             path('M-6 -3 L.4 -5 L6 -2 L4 -.3 L-1 -2 L-6 0Z', '#100e15b3');
             stroke('M-5.4 -2 L-1 -3.5 L2 -2 M-5 .3 L-2 -.8', '#b08a6944', .6);
-            if (view === 'n' && foot[1] - root[1] < 28) {
+            if (view === 'n' && foot[1] - root[1] < 31) {
+                ctx.globalAlpha *= Math.min(1, (31 - foot[1] + root[1]) / 6);
                 path('M-5 5 Q-6 1 0 1 Q6 1 5 5 L4 7 H-4Z', '#322a2a', ink, .95);
                 stroke('M-3.5 3 H3.5 M-3.5 5 H3.5', '#15131b', .82);
             }
@@ -155,10 +162,11 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     function arm([depth, sign, shoulder, elbow, hand, watch]) {
         const near = depth >= 0 || frontal;
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
-        const cuff = mix(hand, elbow, Math.min(.84, 5.6 / Math.max(1, reach)));
+        const handScale = Math.min(.88, Math.max(.60, reach / 9));
+        const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
         cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign);
         local(hand, turn(elbow, hand), () => {
-            ctx.scale(.81, Math.min(.88, Math.max(.60, reach / 9)));
+            ctx.scale(.81, handScale);
             glove(near, watch);
         });
     }

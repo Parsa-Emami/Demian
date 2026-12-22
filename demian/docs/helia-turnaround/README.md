@@ -2,6 +2,30 @@
 
 The owner [approved Helia in the published 3.18.1 build](../character-standards/cqa-01/helia-3.18.1.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The captures below document technical tests on the candidate build.
 
+## 3.18.4 joint continuity
+
+**Owner review is pending.** The [rendering record](../character-standards/cqa-01/helia-world-anatomy.json) pins this candidate separately from the approved 3.18.1 reference. Only an explicit decision from Parsa about this revision can promote it. If approved, apply the same motion and sheet review to every new character and redesign, preserving each subject’s own identity and proportions.
+
+The art and scene review followed the project guidance on proportion, silhouette, camera framing and grounded movement. The projected elbow and knee now sit between the two ends of each limb with a bounded sideways bend. Short guards use a consistent elbow direction. The cuff overlaps the wrist at its displayed size. When the foot lifts, the boot follows an excessive shin angle and the trouser hem turns between the two. The supporting boot retains its original pitch. The standing illustration, animation clock, gameplay, camera and Dino Run assets are unchanged.
+
+The [angle comparison](joints/flexion.json) uses the 3.18.3 renderer at `c9c66844` and the candidate at `dbdda038`. For each elbow and knee, measure the signed angle from the upper segment to the lower one and take the shortest angular change between successive poses. Each of the 24 loops includes 32 frames, their midpoints and the wrap. The 120 transition clips use their own consecutive frames. Counts of opposite elbow bends exclude full standing art and front and back projections.
+
+| Sample | Maximum elbow change | Maximum knee change | Side and diagonal elbows bending the wrong way |
+| --- | --- | --- | --- |
+| 1,536 loop poses | 15.13° → 9.02° | 22.35° → 14.42° | 146 → 0 |
+| 752 transition poses | 52.59° → 38.15° | 58.84° → 36.89° | 112 → 0 |
+
+All three new pose tests reproduced failures on the previous renderer and passed on this build. The full JavaScript suite passed 1,268 tests. The character gate, 44 generation tests, three animation tests, motion, skill integrity, UI layers, café presentation, static release and bundle checks passed.
+
+| Evidence for practice build `653dd8f689a955e3` | Observed |
+| --- | --- |
+| [Turnaround](joints/contours.json) and [fallback](joints/fallback.json) | Both passes checked 4,226 world and 1,574 arena silhouettes across 34,800 crop boxes each. Every sampled point along 45,024 articulated limb paths was covered. Full standing artwork uses the silhouette check. |
+| [Movement](joints/routes.json) and [comparison](joints/locomotion.json) | 24 move and stop pairs per layout. Desktop and both phone layouts matched all 56 previous movement checkpoints over 2,016 fixed steps. The landscape phone used reduced motion. |
+| [Game routes](joints/playtest.json) and [arena](joints/arena.json) | Open World, After Hours, Café Rush and Boss Arena used the revised renderer at both widths. The three portrait games retained their portraits. Both normal and offline arena runs drew 1,574 poses. |
+| [Update and rollback](joints/rollover.json), [startup](joints/startup.json) and [bundle](joints/bundle.json) | The runner sprite hash matched through both changes. Ultimate accepted the second jump. The three simulated 4G launches each took less than two seconds. |
+
+Use the replay commands below with 3.18.3 on port 8342 and 3.18.4 on port 8341. The checks used software Chromium 158 with emulated phone input, including Save Data. Physical device and independent art review remain open.
+
 ## 3.18.3 rendering correction
 
 The [supplied sheet](../../sources/helia-v1615/helia.webp) and the original [3.18.1 decision](../character-standards/cqa-01/helia-3.18.1.json) are unchanged. The four approved renderer files are preserved under [sources/helia-v3181](../../sources/helia-v3181). The gate checks both the original files and the [current rendering revision](../character-standards/cqa-01/helia-world-anatomy.json) independently. This technical revision carries no new owner approval.
