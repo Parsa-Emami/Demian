@@ -83,7 +83,10 @@ try {
         await page.evaluate(() => document.fonts.ready);
         assert.equal(await menu.getAttribute('data-welcome-design'), 'demian-game-room');
         await page.waitForFunction(() => document.querySelector('[data-screen="cafe-menu"]')?.dataset.screenState === 'active', null, { timeout: 15000 });
-        assert.equal(await menu.locator('.lobby-tile__portraits img').count(), 3);
+        const portraits = menu.locator('.lobby-tile__portraits img');
+        assert.equal(await portraits.count(), 1);
+        assert.equal(await portraits.getAttribute('data-lobby-active-slug'), 'helia');
+        assert.equal(await menu.locator('[data-lobby-active-name]').innerText(), 'هلیا');
         await page.waitForFunction(() => [...document.querySelectorAll('.lobby__art, .lobby-tile__portraits img')]
             .every(img => img.complete && img.naturalWidth > 0));
         assert.equal(await menu.locator('.lobby__art').getAttribute('src'), 'assets/lobby/demian-at-dusk.webp');
