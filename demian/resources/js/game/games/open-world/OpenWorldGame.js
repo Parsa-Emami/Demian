@@ -22,7 +22,6 @@ import OpenWorldChunkRenderer from './render/OpenWorldChunkRenderer.js';
 import OpenWorldPixelRenderer from './render/OpenWorldPixelRenderer.js';
 import AiBudgetScheduler from './entities/AiBudgetScheduler.js';
 import GroundCompanion from './entities/GroundCompanion.js';
-import PishiCompanion from './entities/PishiCompanion.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import WorldDiscovery from './world/WorldDiscovery.js';
 import WorldFindCollection from './world/WorldFindCollection.js';
@@ -146,6 +145,9 @@ export default class OpenWorldGame extends BaseGame {
             preferredSlug, rosterPromise, initialVariant: criticalSpriteVariant('open-world', context.services.characterVisuals),
         });
         this.characterManager.setPosition(this.manifest.spawn);
+        if (params.source !== 'combat-return' && this.characterManager.activeEntity?.character?.slug === 'helia') {
+            this.characterManager.activeEntity.setDirection('se');
+        }
         if (params.source === 'combat-return') await this.restoreSession({ keepCharacter: true });
         this.registerWorldInteractions();
         this.mountUi();
@@ -163,8 +165,6 @@ export default class OpenWorldGame extends BaseGame {
         // subsequent frames, but the scene is already visible before the loading
         // screen is removed.
         this.renderScene({ phase: 'ready', strict: false });
-        // Upgrade the active avatar and load NPC art only after the first
-        // renderable lite avatar, full collisions and input are ready.
         this.backgroundHydrationPending = true;
     }
 
@@ -450,10 +450,6 @@ export default class OpenWorldGame extends BaseGame {
             } else {
                 this.rabbit = null;
             }
-            if (this.pishi) {
-                const darya = this.daryaEntity();
-                this.pishi.step(deltaTime, darya?.position, darya?.lastMoveDirection);
-            }
         }
         this.abilityHud?.update(this.characterManager.activeEntity);
         this.actionHud?.update(this.characterManager.activeEntity);
@@ -501,26 +497,11 @@ export default class OpenWorldGame extends BaseGame {
         });
     }
 
-    daryaEntity() {
-        const manager = this.characterManager;
-        if (manager.activeEntity?.character.slug === 'darya') return manager.activeEntity;
-        for (const entity of manager.entities.values()) {
-            if (entity.character.slug === 'darya') return entity;
-        }
-        return undefined;
-    }
-
     render(alpha = 1, deltaTime = 0) {
         const rendered = this.renderScene({ phase: 'frame', strict: true, alpha, deltaTime });
         if (rendered && this.backgroundHydrationPending && this.context.app.sessionState === 'playing') {
             this.backgroundHydrationPending = false;
             this.characterManager.startBackgroundHydration();
-            this.pishiLoad = new AbortController();
-            const { signal } = this.pishiLoad;
-            this.pishi = new PishiCompanion(this.navigationGrid, this.manifest.spawn, this.daryaEntity()?.position);
-            void this.pishi.load(signal).catch(error => {
-                if (!signal.aborted) console.warn('[Open World] Pishi art unavailable.', error);
-            });
         }
         return rendered;
     }
@@ -531,7 +512,6 @@ export default class OpenWorldGame extends BaseGame {
             const activeChunkIds = this.chunkManager?.activeChunkIds() ?? [];
             const rendered = this.pixelRenderer.render({
                 characterManager: this.characterManager,
-                pishi: this.pishi?.avatar,
                 rabbit: this.characterManager?.activeEntity?.character.slug === 'helia' ? this.rabbit : null,
                 loadedChunks: this.chunkManager?.loaded ?? new Map(),
                 activeChunkIds,
@@ -581,8 +561,6 @@ export default class OpenWorldGame extends BaseGame {
 
     async exit() {
         this.uiFrameBudget.reset();
-        this.pishiLoad?.abort();
-        this.pishi = null;
         this.rabbit = null;
         this.setMapOpen(false);
         this.abilityHud?.dispose();

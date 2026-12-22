@@ -163,6 +163,11 @@
     touch-action: pan-y;
 }
 
+.manager-shell [data-character-list].character-portrait-grid:has(> :only-child) {
+    grid-template-columns: minmax(112px, 174px);
+    justify-content: center;
+}
+
 .manager-shell .character-portrait-grid .character-card--portrait {
     position: relative;
     display: grid;

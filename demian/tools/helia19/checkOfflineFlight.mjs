@@ -39,21 +39,16 @@ try {
     assert.equal(flight.online, false);
     assert.equal(flight.glError, 0);
     assert(flight.rabbit);
-    await page.evaluate(async () => {
-        const m = window.demianGameApplication.activeGame.characterManager;
-        await m.select(m.characters.find(v=>v.slug==='negar').id);
+    const cast = await page.evaluate(async () => {
+        const app = window.demianGameApplication;
+        const game = app.activeGame, manager = game.characterManager;
+        const blocked = await manager.select('builtin-negar').then(() => false, () => true);
+        return { blocked, active:manager.activeRecord.slug, entities:manager.entities.size,
+            roster:app.characterVisuals.rosterSlugs(), online:navigator.onLine };
     });
-    await page.waitForFunction(() => {
-        const g = window.demianGameApplication.activeGame;
-        const entry = g.pixelRenderer.cast.projections.get(g.characterManager.activeEntity);
-        return entry?.player && entry.slug==='negar' && entry.frames>1;
-    });
-    const cast = await page.evaluate(() => {
-        const { cast } = window.demianGameApplication.activeGame.pixelRenderer;
-        return { status:cast.status, profiles:Object.keys(cast.api.designs).length,
-            texture:cast.sheet.naturalWidth, glError:cast.surface.gl.getError(), online:navigator.onLine };
-    });
-    assert.deepEqual(cast,{status:'ready',profiles:25,texture:640,glError:0,online:false});
+    assert.deepEqual(cast,{blocked:true,active:'helia',entities:1,roster:['helia'],online:false});
+    await page.evaluate(() => window.demianGameApplication.settings.update({worldCharacters:'classic',heliaTravel:'auto'}));
+    await page.waitForFunction(() => window.demianGameApplication.activeGame.pixelRenderer.flight.status === 'idle');
     assert.deepEqual(errors, []);
     const result = { release: saved.release, browser: browser.version(), flight, cast, errors };
     console.log(result);

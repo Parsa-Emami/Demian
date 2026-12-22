@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.20.0",
+  "version": "3.21.0",
   "major": 3,
-  "minor": 20,
+  "minor": 21,
   "patch": 0,
-  "sourceCommit": "902f1c12119aacc30f3d85a8add421e08535c2cd",
+  "sourceCommit": "260bd3bff1d24d5a742b71fa761d829bb147b955",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1812,33 +1812,47 @@
     },
     {
       "version": "3.20.0",
-      "sourceCommit": "902f1c12119aacc30f3d85a8add421e08535c2cd",
+      "sourceCommit": "a5a2fad780c5d9f0e01de084ffa9909591b5a6a3",
       "bumpType": "minor",
-      "integratedAt": "2026-12-22T13:03:11+03:30",
+      "integratedAt": "2026-12-22T13:16:27+03:30",
+      "includedPRs": [
+        322
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(world): render the full character roster in 3D and refine Helia (#322)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.21.0",
+      "sourceCommit": "260bd3bff1d24d5a742b71fa761d829bb147b955",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-22T14:55:59+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(world): render the full character roster in 3D and refine Helia"
+        "feat(world): finalize Helia presentation with Web Crypto object IDs",
+        "feat(world): integrate Helia solo with grounded motion and bounded float rendering",
+        "test(release): distinguish retired output from rebuilt character art",
+        "chore(playable): refresh the Helia-only 3.21.0 practice build",
+        "feat(world): focus Demian on Helia and refine all eight games"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "742ed786f8276d42",
+  "releaseId": "5c2485d016cbee6c",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
     "helia": "16.19"
   },
   "characterRevisions": {
-    "darya": "16.3",
-    "helia": "16.18",
-    "zohre": "16.4-rc1",
-    "hannaneh": "16.8",
-    "mojtaba": "16.18",
-    "rez": "16.0",
-    "negar": "16.0"
+    "helia": "16.18"
   },
-  "buildTimestamp": "2026-12-22T13:03:11+03:30"
+  "buildTimestamp": "2026-12-22T14:55:59+03:30"
 }

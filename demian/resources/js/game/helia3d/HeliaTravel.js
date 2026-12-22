@@ -19,6 +19,8 @@ export class FlightPose {
     }
 
     reset() {
+        this.grounded = false;
+        this.stride = 0;
         this.yaw = null;
         this.travel = this.bank = this.lift = this.phase = this.time = 0;
         this.crouch = this.flourish = this.wave = this.jump = 0;
@@ -43,6 +45,15 @@ export class FlightPose {
         this.wave += (Number(state === 'wave' || state === 'salute') - this.wave) * k;
         this.jump += (Number(state === 'takeoff' || state === 'jump' || state === 'fall') - this.jump) * k;
         this.lift += (1 - this.lift) * (reduced ? 1 : -Math.expm1(-7 * dt));
+        if (reduced) this.stride = 0;
+        if (this.grounded && !reduced && this.travel > .01) {
+            const phase = actor.animator?.locomotionPhase;
+            if (Number.isFinite(phase) && ['walk','run','sprint','tiptoe'].includes(state)) {
+                this.stride = (phase % 1) * twopi;
+            } else {
+                this.stride = (this.stride + dt * (4.4 + this.travel * 8.2)) % twopi;
+            }
+        }
         this.time += dt;
         if (!reduced) this.phase = (this.phase + dt * (2.12 + .48 * this.travel)) % twopi;
         const budget = fps === 30 ? .03334 : .01667;
@@ -50,7 +61,7 @@ export class FlightPose {
         if (this.over >= 45) this.slow = true;
         if (!this.over) this.slow = false;
         const turning = Math.abs(gap) > .015 || Math.abs(this.bank) > .1;
-        const rate = this.slow ? 20 : turning ? fps : Math.min(fps, 30);
+        const rate = this.slow ? 20 : turning || (this.grounded && this.travel > .15) ? fps : Math.min(fps, 30);
         const stateChanged = this.lastState !== state || this.reduced !== reduced;
         this.lastState = state;
         this.reduced = reduced;
@@ -60,6 +71,7 @@ export class FlightPose {
     }
 
     altitude(height, reduced) {
+        if (this.grounded) return 0;
         const breath = reduced ? 0 : .016 * Math.sin(this.phase);
         return height * (this.lift * (.114 + .033 * this.travel + breath) - .24 * this.crouch);
     }
@@ -71,6 +83,7 @@ export class HeliaTravel {
         this.pose = new FlightPose();
         this.serial = 0;
         this.mode = '';
+        this.auto = false;
         this.status = 'idle';
     }
 
@@ -83,8 +96,8 @@ export class HeliaTravel {
                 const { HeliaSurface, headingAngle } = await this.context.services.loadHeliaSurface();
                 if (serial !== this.serial) return;
                 const canvas = document.createElement('canvas');
-                canvas.width = detail ? 320 : 176;
-                canvas.height = detail ? 384 : 212;
+                canvas.width = detail ? 400 : 216;
+                canvas.height = detail ? 480 : 260;
                 this.surface = new HeliaSurface(canvas, sheet, { auto, detail });
                 this.directions = headingAngle;
                 this.status = 'ready';
@@ -100,28 +113,33 @@ export class HeliaTravel {
         const { metrics } = sprite;
         const settings = this.context?.settings?.snapshot?.();
         const mode = world === 'classic' && settings?.worldCharacters === 'classic' ? 'classic'
-            : world === 'on' && settings?.heliaTravel === 'auto' ? 'float' : settings?.heliaTravel;
-        const auto = mode === 'auto';
+            : settings?.heliaTravel;
+        const auto = mode === 'auto' && world !== 'on';
         const sheet = actor?.atlas?.contours?.turnaround;
         const eligible = actor?.atlas?.meta?.slug === 'helia' && actor.atlas.meta.variant !== 'runner'
-            && wantsFlight(mode, settings?.quality, globalThis.navigator?.connection?.saveData);
+            && (world === 'on' && mode === 'auto' || wantsFlight(mode, settings?.quality, globalThis.navigator?.connection?.saveData));
         if (!eligible || !metrics || !sheet?.naturalWidth) {
             if (this.actor) this.dispose();
             return;
         }
         const tier = this.context.services?.performanceProfile?.tier;
-        const detail = settings.quality === 'high' && tier !== 'performance' && (tier !== 'balanced' || !auto);
-        if (actor !== this.actor || mode !== this.mode || this.detail !== detail) {
+        const detail = settings.quality === 'high' && tier !== 'performance';
+        if (actor !== this.actor || mode !== this.mode || this.detail !== detail || auto !== this.auto) {
             this.dispose();
             this.actor = actor;
+            this.auto = auto;
             this.mode = mode;
             this.detail = detail;
             this.load(sheet, auto, detail);
         }
         if (this.status !== 'ready') return;
         const { pose, surface } = this;
+        pose.grounded = mode !== 'float';
         const move = actor.moveDirection ?? actor.lastMoveDirection;
-        const yaw = speeds[actor.state] && Math.hypot(move?.x, move?.z) > .1
+        const resting = ['idle', 'blink', 'ready', 'celebrate', 'wave', 'salute', 'win'].includes(actor.state)
+            && (actor.direction === 'e' || actor.direction === 'w');
+        const yaw = resting ? (actor.direction === 'e' ? .78 : -.78)
+            : speeds[actor.state] && Math.hypot(move?.x, move?.z) > .1
             ? Math.atan2(move.x, move.z) : this.directions[actor.direction] ?? 0;
         const update = pose.advance(actor, yaw, dt, reduced, settings.frameRate === '30' ? 30 : 60);
         if (surface.gl.isContextLost() || update && !surface.render(pose.yaw, .048, pose.phase, pose.travel, pose.bank,
@@ -129,6 +147,7 @@ export class HeliaTravel {
             this.dispose();
             this.status = 'fallback';
             this.actor = actor;
+            this.auto = auto;
             this.mode = mode;
             this.detail = detail;
             return;
@@ -165,7 +184,7 @@ export class HeliaTravel {
         ctx.fillStyle = wash;
         ctx.fillRect(-r, -r, 2 * r, 2 * r);
         ctx.restore();
-        if (reduced || f.crouch > .1 || f.slow) return;
+        if (f.grounded || reduced || f.crouch > .1 || f.slow) return;
         ctx.save();
         ctx.translate(screen.x, screen.y);
         ctx.fillStyle = '#ffdc9b';

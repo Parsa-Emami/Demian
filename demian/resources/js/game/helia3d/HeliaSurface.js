@@ -11,20 +11,38 @@ in vec2 uv;
 in vec3 influence;
 uniform mat4 bones[${joints.length}];
 uniform mat4 view;
+uniform vec4 inertia;
 uniform vec2 scale;
 uniform float edge;
 out vec3 N;
 out vec4 color;
 out vec2 coords;
 out float head;
+out vec3 profile;
 void main(){
     mat4 skin = bones[int(influence.x)] * (1.0-influence.z) + bones[int(influence.y)] * influence.z;
-    vec3 local = (skin * vec4(position,1.)).xyz - vec3(0.,198.,0.);
+    float id = influence.x;
+    float x = abs(position.x);
+    float y = 396. - position.y;
+    float side = sign(position.x);
+    float tip = float(id == 2.) * smoothstep(66.,141.,y)
+        * max(smoothstep(48.,61.,x), 1.-smoothstep(-27.,-10.,position.z));
+    float fold = float(id == 5. || id == 10. || id == 6. || id == 11.)
+        * smoothstep(288.,330.,y) * (1. - smoothstep(344.,367.,y));
+    float sleeve = float(id == 3. || id == 8.) * smoothstep(166.,195.,y) * (1.-smoothstep(197.,214.,y));
+    vec3 fitted = position;
+    fitted.x += tip * (inertia.y * 3.1 + inertia.z * side);
+    fitted.z -= tip * (inertia.x * 4.3 + inertia.z);
+    fitted += normal * (fold * (inertia.w * side + .32 * inertia.z) + sleeve * .7 * inertia.w * side);
+    vec3 local = (skin * vec4(fitted,1.)).xyz - vec3(0.,198.,0.);
     vec3 p = mat3(view) * local;
     N = normalize(mat3(view * skin) * normal);
     color = shade;
     coords = uv;
     head = float(influence.x==2.);
+    float lateral = abs((mat3(view * skin) * vec3(0.,0.,1.)).x);
+    profile = vec3((472. - position.z) / 960., y/400.,
+        smoothstep(.76,.985,lateral) * smoothstep(10.,32.,abs(position.x)) * smoothstep(4.,18.,position.z));
     gl_Position = vec4((p.xy+N.xy*edge)*scale,-p.z/500.,1.);
 }`;
 
@@ -34,6 +52,7 @@ in vec3 N;
 in vec4 color;
 in vec2 coords;
 in float head;
+in vec3 profile;
 uniform sampler2D sheet;
 uniform vec3 lamp;
 uniform float edge;
@@ -44,11 +63,16 @@ void main(){
     vec3 base = color.rgb;
     if(color.a>.001){
         vec4 tex = texture(sheet,coords,-.36);
-        if (head>.5 && color.a>.45) {
+        if (head>.5 && textureSize(sheet,0).x==960 && profile.z>.001) {
+            vec4 side=texture(sheet,profile.xy,-.42);
+            tex=mix(tex,side,side.a*profile.z);
+            base=mix(base,side.rgb,side.a*profile.z);
+        }
+        if (head>.5 && color.a>.45 && profile.z<.12) {
             vec2 d = vec2(1.2)/vec2(textureSize(sheet,0));
             vec3 blur = texture(sheet,coords+vec2(d.x,0.)).rgb + texture(sheet,coords-vec2(d.x,0.)).rgb
                 + texture(sheet,coords+vec2(0.,d.y)).rgb + texture(sheet,coords-vec2(0.,d.y)).rgb;
-            tex.rgb=clamp(tex.rgb+.38*(tex.rgb-blur*.25),0.,1.);
+            tex.rgb=clamp(tex.rgb+.46*(tex.rgb-blur*.25),0.,1.);
         }
         base=mix(base,tex.rgb,color.a*tex.a);
     }
@@ -63,6 +87,8 @@ void main(){
     vec3 lit=base*light + (.035*cool*vec3(.51,.68,1.)+.052*shine);
     vec3 edgeLight=mix(vec3(1.,.61,.32),vec3(.56,.68,1.),smoothstep(-.4,.85,normal.x));
     lit+=rim*edgeLight*(.08+.31*max(0.,normal.y));
+    float velvet = (1.-smoothstep(.10,.34,base.g)) * (1.-face);
+    lit += velvet * (rim * edgeLight * .135 + vec3(.018,.02,.032) * cool);
     float gloss=smoothstep(.04,.31,base.r-base.b);
     vec3 fill=vec3(.11,.062,.032)*gloss;
     lit+=fill*(1.-warm)*max(0.,normal.z);
@@ -120,7 +146,7 @@ export class HeliaSurface {
         gl.linkProgram(program);
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
         gl.useProgram(program);
-        this.uniform = Object.fromEntries(['bones[0]','view','scale','edge','lamp'].map(key => [key, gl.getUniformLocation(program, key)]));
+        this.uniform = Object.fromEntries(['bones[0]','view','scale','edge','lamp','inertia'].map(key => [key, gl.getUniformLocation(program, key)]));
         gl.enable(gl.DEPTH_TEST);
         gl.enable(gl.CULL_FACE);
     }
@@ -189,6 +215,10 @@ export class HeliaSurface {
         gl.viewport(0, 0, canvas.width * scale, canvas.height * scale);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         rotation.makeRotationX(pitch).multiply(tilt.makeRotationY(yaw));
+        const cycle = action?.grounded ? action.stride : phase;
+        const lag = Math.sin(phase - .84) * .56 + Math.sin(cycle - .63) * speed * 1.35;
+        gl.uniform4f(uniform.inertia, speed * motion, bank * motion, lag * motion,
+            Math.sin(cycle - 1.16) * speed * motion);
         gl.uniform3f(uniform.lamp,light?.x??0,light?.z??0,light?.energy??0);
         gl.uniformMatrix4fv(uniform.view, false, rotation.elements);
         gl.uniformMatrix4fv(uniform['bones[0]'], false, rig.pose(phase, speed, bank, lift, motion, action));

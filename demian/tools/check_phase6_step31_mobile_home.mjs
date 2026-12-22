@@ -1,15 +1,14 @@
+import { RELEASE_CAST } from '../resources/js/game/characters/ReleaseCast.js';
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
-import { characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 const index = resolve(root, 'index.html');
 if (!existsSync(index)) throw Error('Build the static release before Step 31 QA');
-const expectedCards = characterRosterSlugs(practiceRosterFromMarkup(readFileSync(index, 'utf8')))
+const expectedCards = RELEASE_CAST
     .map(slug => `builtin-${slug}`);
 mkdirSync(output, { recursive: true });
 const mime = {
@@ -227,7 +226,7 @@ try {
                 }),
             }));
             assert.equal(portraitGrid.portraitCount, expectedCards.length);
-            assert.equal(portraitGrid.columns, view.width <= 365 ? 3 : 4);
+            assert.equal(portraitGrid.columns, Math.min(expectedCards.length, view.width <= 365 ? 3 : 4));
             const { columns } = portraitGrid;
             assert.equal(portraitGrid.rows, Math.ceil(expectedCards.length / columns), `${view.name}: unexpected grid packing`);
             assert.ok(portraitGrid.scrollWidth <= portraitGrid.width + 2, `${view.name}: ${JSON.stringify(portraitGrid)}`);
@@ -253,9 +252,9 @@ try {
             }
             await page.screenshot({ path: resolve(output, `character-grid-${view.name}.png`), fullPage: false });
             if (view.width === 390) {
-                await page.locator('[data-character-card="builtin-negar"] [data-select-character]').click();
+                await page.locator('[data-character-card="builtin-helia"] [data-select-character]').click();
                 await page.waitForFunction(
-                    () => window.demianGameApplication?.characterVisuals.activeSlug === 'negar',
+                    () => window.demianGameApplication?.characterVisuals.activeSlug === 'helia',
                     null,
                     { timeout: 10000 }
                 );
@@ -267,7 +266,7 @@ try {
                 );
                 assert.equal(await page.evaluate(
                     () => window.demianGameApplication.characterVisuals.activeSlug
-                ), 'negar');
+                ), 'helia');
             }
             assert.deepEqual(pageErrors, [], `Browser exceptions on ${view.name}`);
             report.entries.push({

@@ -8,7 +8,7 @@ import CafeRushModel from './CafeRushModel.js';
 import RankedGameplayChallenge from '../../leaderboard/RankedGameplayChallenge.js';
 import CafeRushRenderer from './CafeRushRenderer.js';
 import CafeRushUi, { rushDigits } from './CafeRushUi.js';
-import { RECIPES, RUSH_GUESTS, RUSH_RULES, VIP_AT } from './CafeRushMap.js';
+import { RECIPES, RUSH_RULES } from './CafeRushMap.js';
 
 const STORAGE = 'demian.cafe-rush.v1.';
 const INTRO = 'برگهٔ سفارش را از پیشخوان بردار. ایستگاه بعدی روی نقشه مشخص می‌شود.';
@@ -25,8 +25,6 @@ const CUES = Object.freeze({
     finished: [391, 583, .34, .10, 'sine'],
 });
 
-const standing = (position) => ({ position, forward: { x: 0, z: 1 }, speed: 0, motionState: 'idle', grounded: true });
-const STAFF = Object.fromEntries(Object.entries(RUSH_GUESTS).map(([id, position]) => [id, standing(position)]));
 
 let variation = Math.floor(Math.random() * 3);
 
@@ -44,7 +42,7 @@ function noticeFor(event) {
     const table = order ? rushDigits.format(order.table) : '';
     switch (event.type) {
         case 'arrival': return `سفارش تازه · ${recipe.name} برای میز ${table}`;
-        case 'vip': return 'اوزودی رسید. برگهٔ ویژه دو نوشیدنی دارد و ۷۵ امتیاز اضافه می‌دهد.';
+        case 'vip': return 'سفارش میز ۲ رسید. برگهٔ ویژه دو نوشیدنی دارد و ۷۵ امتیاز اضافه می‌دهد.';
         case 'accepted': return `${recipe.name} · برو به ${recipe.station === 'bar' ? 'بار نوشیدنی' : 'میز شیرینی'}.`;
         case 'preparing': return `${recipe.name} در حال آماده‌شدن است.`;
         case 'ready': return `${recipe.name} آماده است. از همان ایستگاه بردار.`;
@@ -75,8 +73,7 @@ export default class CafeRushGame extends BaseGame {
         if (!playerFirst) void preloadFbxCafeArt();
         const player = await visuals.createCanvasAvatar('player', { player: true });
         if (playerFirst) void preloadFbxCafeArt();
-        // Optional staff art must never block entry into the round.
-        this.avatars = { player, setayesh: null, uzudi: null };
+        this.avatars = { player };
     }
 
     async enter(context) {
@@ -104,35 +101,12 @@ export default class CafeRushGame extends BaseGame {
         this.gameplayChallenge.mount();
         this.syncAvatars(0);
         this.resize();
-        this.hydrateStaff(context);
-    }
-
-    hydrateStaff(context) {
-        const schedule = globalThis.requestIdleCallback
-            ? callback => globalThis.requestIdleCallback(callback, { timeout: 1200 })
-            : callback => globalThis.setTimeout(callback, 0);
-        schedule(() => {
-            if (this.context !== context || this.disposed) return;
-            for (const slug of ['setayesh', 'uzudi']) {
-                void context.services.characterVisuals.createCanvasAvatar(slug,
-                    { variant: 'lite', background: true }).then(avatar => {
-                    if (this.context !== context || this.disposed) return;
-                    this.avatars[slug] = avatar;
-                    avatar.sync(STAFF[slug], 0);
-                }).catch(() => {
-                    // The staff proxy remains in the scene if network is slow
-                    // or artwork is absent; never block orders or score.
-                });
-            }
-        });
     }
 
     syncAvatars(dt, controls) {
         this.avatars.player.sync(this.model.player, dt, controls);
         emitHeliaContact(this.context, 'cafe-rush', this.avatars.player,
             true, dt > 0);
-        this.avatars.setayesh?.sync(STAFF.setayesh, dt);
-        if (dt === 0 || this.model.elapsed >= VIP_AT) this.avatars.uzudi?.sync(STAFF.uzudi, dt);
     }
 
     startSession() {
@@ -254,7 +228,7 @@ export default class CafeRushGame extends BaseGame {
                 'درجهٔ سختی': this.model.rules.label,
                 'تحویل / هدف': `${rushDigits.format(result.delivered)} / ${rushDigits.format(result.quota)}`,
                 'بهترین زنجیره': rushDigits.format(result.bestCombo),
-                'سفارش ویژهٔ اوزودی': result.vipServed ? 'تحویل شد' : 'باقی ماند',
+                'سفارش ویژهٔ میز ۲': result.vipServed ? 'تحویل شد' : 'باقی ماند',
                 'ریختن سینی / سفارش منقضی': `${rushDigits.format(result.spills)} / ${rushDigits.format(result.expired)}`,
                 'بهترین امتیاز این درجه': rushDigits.format(best),
             },

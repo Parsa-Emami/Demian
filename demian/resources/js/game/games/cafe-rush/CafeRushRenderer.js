@@ -1,9 +1,7 @@
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
-import { drawCafeGroundShadow } from '../../rendering2d/CafeAtmosphere2D.js';
-import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
 import { CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
-import { RECIPES, RUSH_BOUNDS, RUSH_SPOTS, RUSH_GUESTS, VIP_AT, rushObjective } from './CafeRushMap.js';
+import { RECIPES, RUSH_BOUNDS, RUSH_SPOTS, VIP_AT, rushObjective } from './CafeRushMap.js';
 
 const BOARD = {
     position: { x: 0, z: (RUSH_BOUNDS.minZ + RUSH_BOUNDS.maxZ) / 2 },
@@ -17,7 +15,7 @@ export default class CafeRushRenderer {
         this.context = context;
         this.scene = new CafeGameRenderer2D(context, {
             bounds: RUSH_BOUNDS, staticColliders: CAFE_STATIC_COLLIDERS,
-        }, { follow: false });
+        }, { follow: false, furnished: true });
     }
 
     resize() {
@@ -27,13 +25,14 @@ export default class CafeRushRenderer {
     render(model, avatars, cue, alpha, dt) {
         const camera = this.scene.camera;
         const ctx = this.scene.begin({ clear: '#29201c', deltaTime: dt });
+        this.signs = [];
         const board = camera.worldRect(BOARD.position, BOARD.extents);
         if (this.backdropHeight !== camera.viewportHeight) {
             this.backdropHeight = camera.viewportHeight;
             this.backdrop = ctx.createLinearGradient(0, 0, 0, camera.viewportHeight);
-            this.backdrop.addColorStop(0, '#413026');
-            this.backdrop.addColorStop(.54, '#2a201c');
-            this.backdrop.addColorStop(1, '#1b1716');
+            this.backdrop.addColorStop(0, '#14223493');
+            this.backdrop.addColorStop(.54, '#152132b3');
+            this.backdrop.addColorStop(1, '#1e101bea');
         }
         ctx.save();
         ctx.fillStyle = this.backdrop;
@@ -44,6 +43,8 @@ export default class CafeRushRenderer {
         ctx.strokeStyle = '#c99363';
         ctx.lineWidth = 1;
         ctx.strokeRect(board.x, board.y, board.width, board.height);
+        ctx.strokeStyle='#f8dc9e72';
+        ctx.strokeRect(board.x-4,board.y-4,board.width+8,board.height+8);
         ctx.beginPath();
         ctx.rect(board.x, board.y, board.width, board.height);
         ctx.clip();
@@ -52,37 +53,13 @@ export default class CafeRushRenderer {
         model.puddles.forEach((point) => this.drawPuddle(ctx, camera, point));
         ctx.restore();
 
-        const cast = [avatars.player, avatars.setayesh];
-        if (model.elapsed >= VIP_AT) cast.push(avatars.uzudi);
-        // Same depth queue as Open World and After Hours. Flush before UI
-        // signs, which must always remain legible above moving characters.
-        for (const avatar of cast.filter(Boolean)) this.scene.queue.add({
-            layer: 20, y: avatar.position?.z ?? 0,
-            draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: false,
-                companion: avatar === avatars.player, flight: avatar === avatars.player ? this.scene.flight : null,
-                deltaTime: dt, reducedMotion: this.context.settings.resolvedReducedMotion() }),
+        this.scene.queue.add({
+            layer: 20, y: avatars.player.position?.z ?? 0,
+            draw: () => drawSpriteCharacter(ctx, camera, avatars.player, {
+                alpha, player: true, cafeLight: this.scene.actorLamp(model.player.position), companion: true, flight: this.scene.flight,
+                deltaTime: dt, reducedMotion: this.context.settings.resolvedReducedMotion(),
+            }),
         });
-        // Optional staff art can arrive later. While it is missing, the
-        // placeholder still participates in the SAME Z-order and foot shadow
-        // instead of floating in front of every foreground character.
-        for (const slug of model.elapsed >= VIP_AT ? ['setayesh', 'uzudi'] : ['setayesh']) {
-            if (avatars[slug]) continue;
-            const position = RUSH_GUESTS[slug];
-            this.scene.queue.add({ layer: 20, y: position.z, draw: () => {
-                const at = camera.worldToScreen(position);
-                const radius = Math.max(6, camera.pixelsPerUnit * .55);
-                drawCafeGroundShadow(ctx, { x: at.x, y: at.y, bodyWidth: radius * 2,
-                    bodyHeight: radius * 3.5, quality: this.scene.cafe.stream.profile.quality });
-                ctx.save();
-                ctx.fillStyle = M.woodDark;
-                ctx.strokeStyle = M.cream;
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.ellipse(at.x, at.y - radius * 1.5, radius, radius * 1.7, 0, 0, Math.PI * 2);
-                ctx.fill(); ctx.stroke();
-                ctx.restore();
-            }});
-        }
         this.scene.queue.flush(ctx);
         const carried = model.carriedOrder;
         if (carried) this.drawTray(ctx, camera, model, carried);
@@ -166,7 +143,7 @@ export default class CafeRushRenderer {
     }
 
     drawSign(ctx, camera, spot, active, model, reachable) {
-        const at = camera.worldToScreen(spot);
+        const at = { ...camera.worldToScreen(spot) };
         const size = Math.max(10, Math.min(14, camera.pixelsPerUnit * .73));
         const pending = spot.kind === 'station' ? model.stationOrder(spot.id) : null;
         const label = active ? `◆ ${active}` : spot.kind === 'table' ? spot.label : `${spot.sign}  ${spot.label}`;
@@ -176,9 +153,33 @@ export default class CafeRushRenderer {
         ctx.textAlign = 'center';
         ctx.direction = 'rtl';
         const width = ctx.measureText(label).width + 19;
-        const y = at.y + size * .97;
+        const body = camera.worldToScreen(model.player.position);
+        const unit = camera.pixelsPerUnit;
+        const range = Math.max(2.2*unit,16);
+        const bottom = size * (pending || spot.table === 2 ? 2.7 : 1.12);
+        const rows = this.signs;
+        const fits = (x,y) => y-size>0 && y+bottom<camera.viewportHeight
+            && x>width*.5 && x+width*.5<camera.viewportWidth
+            && (Math.abs(x-body.x)>width*.5+range || y+bottom<body.y-unit*4.8 || y-size>body.y+unit*.45)
+            && rows.every(row=>Math.abs(x-row.x)>(width+row.width)*.5+4 || Math.abs(y-row.y)>size*2.4);
+        const ox = at.x;
+        const dx = width*.5 + unit*1.8;
+        const dir = ox < body.x ? -1 : 1;
+        const [x,y] = [[ox,at.y+size],[ox+dir*dx,at.y],[ox-dir*dx,at.y],
+            [ox,at.y-size*2.5],[ox,body.y+size*1.7],[ox,body.y-unit*5-bottom]]
+            .find(([x,y])=>fits(x,y)) ?? [ox,Math.max(size,Math.min(camera.viewportHeight-bottom,body.y+size*1.8))];
+        rows.push({x,y,width});
+        if (x!==ox || Math.abs(y-at.y)>size*1.2) {
+            ctx.strokeStyle = '#ffd696d9';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(ox,at.y);
+            ctx.lineTo(x,y);
+            ctx.stroke();
+        }
+        at.x = x;
         ctx.strokeStyle = reachable ? '#c8eab0' : active ? '#fbce82' : '#996c51';
-        ctx.fillStyle = reachable ? '#27432c' : active ? '#4b2821' : '#382823';
+        ctx.fillStyle = reachable ? '#135548' : active ? '#5c3022' : '#162d33';
         ctx.lineWidth = active ? 2 : 1;
         ctx.beginPath();
         ctx.roundRect(at.x - width / 2, y - size * .75, width, size * 1.52, 6);

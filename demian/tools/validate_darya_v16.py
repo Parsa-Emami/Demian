@@ -1,5 +1,6 @@
 import argparse
 from hashlib import sha256
+from pathlib import Path
 from math import isclose, isfinite
 from statistics import median
 
@@ -163,8 +164,12 @@ def main():
             require(portrait.size == (224, 224) and portrait.getchannel('A').getextrema() == (0, 255),
                     f'{filename}: square portrait with transparent background required')
     inventory = read(ROOT / 'docs/dcs-v16/darya/legacy-inventory.json')
-    for name, expected in (inventory['sourceFiles'] | inventory['playableFiles']).items():
+    for name, expected in inventory['sourceFiles'].items():
         require(digest(ROOT.parent / name) == expected, f'Legacy rollback file changed: {name}')
+    for name, expected in inventory['playableFiles'].items():
+        archived = ROOT / 'sources/darya-v15/rollback' / Path(name).relative_to('playable/assets')
+        require(digest(archived) == expected, f'Archived rollback file changed: {name}')
+        require(not (ROOT.parent / name).exists(), f'Retired artwork shipped: {name}')
     report = {variant: validate_darya(DARYA / ('dino-run-v16/atlas.json' if variant == 'runner' else f'darya-atlas-v16-{variant}.json'),
                                      variant, cap) for variant, (_, cap) in VARIANTS.items()}
     pet, pet_frames, _ = validate_atlas(PISHI / 'atlas.json', 1024, 1024 ** 2)
@@ -175,7 +180,6 @@ def main():
             require(len({pet_frames[name][0] for name in route}) >= (2 if state == 'idle' else 6),
                     f'Pishi {direction}/{state}: too few distinct decoded poses')
     if args.report:
-        from pathlib import Path
         from build_darya_v16 import write
         write(Path(args.report), report)
     print('Darya V16: six world variants, both runner directions, companion, and legacy rollback hashes verified.')

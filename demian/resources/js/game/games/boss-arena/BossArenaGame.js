@@ -144,6 +144,7 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async begin({ slug, choice, mode, bossId }) {
+        if (!this.context.services.characterVisuals.rosterSlugs().includes(slug)) return;
         if (!BOSS_ARENA_BOSSES.some(boss => boss.id === bossId)) return;
         if (this.running || this.pending || this.context.app.sessionState !== 'playing') return;
         this.audio.unlock();

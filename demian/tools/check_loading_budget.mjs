@@ -4,7 +4,7 @@ import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } fr
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { chromium, errors as playwrightErrors } from 'playwright';
-import { BUILTIN_CHARACTER_SLUGS } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { RELEASE_CAST } from '../resources/js/game/characters/ReleaseCast.js';
 
 const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/loading-budget');
@@ -142,7 +142,7 @@ async function launch(page, game, profile, mode) {
 
 async function measure(browser, directory, label) {
     const server = serve(directory);
-    const slugs = label === 'candidate' ? BUILTIN_CHARACTER_SLUGS
+    const slugs = label === 'candidate' ? RELEASE_CAST
         : JSON.parse(readFileSync(resolve(directory, 'characters.json'), 'utf8')).data.map(character => character.slug);
     await new Promise(done => server.listen(0, '127.0.0.1', done));
     const origin = 'http://127.0.0.1:' + server.address().port;
@@ -152,7 +152,7 @@ async function measure(browser, directory, label) {
             for (const game of games) for (let sample = 0; sample < 2; sample++) {
                 const row = { type: 'game', profile: profile.name, game, sample };
                 try {
-                    Object.assign(row, await session(browser, origin, profile, 'darya', async page => {
+                    Object.assign(row, await session(browser, origin, profile, slugs[0], async page => {
                         const cold = await launch(page, game, profile, 'cold');
                         await page.evaluate(() => window.demianGameApplication.showMenu());
                         const warm = await launch(page, game, profile, 'warm');
@@ -219,7 +219,7 @@ try {
     await measure(browser, root, 'candidate');
     report.failures = report.candidate.filter(row => !row.passed).map(({ type, profile, game, slug, sample, error }) =>
         ({ type, profile, game, slug, sample, error }));
-    assert.equal(report.candidate.length, profiles.length * (games.length * 2 + BUILTIN_CHARACTER_SLUGS.length));
+    assert.equal(report.candidate.length, profiles.length * (games.length * 2 + RELEASE_CAST.length));
     assert.deepEqual(report.failures, [], 'Every cold/warm launch, environment and character switch must be below 3 seconds');
     report.status = 'passed';
 } catch (error) { report.status = 'failed'; report.error = String(error); process.exitCode = 1; }

@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from approved_helia import HEADINGS, verify_approved
 from audit_playable_human_animation import audit_atlas, atlas_path, digest, read_json
-from character_sheet_review import REVIEWS, SLUG, sheet_targets, verify_sheet
+from character_sheet_review import REVIEWS, SLUG, SURFACES, sheet_targets, verify_sheet
 from validate_character_scene_evidence import validate_scene_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -219,6 +219,26 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
     print(f'{slug}: verified seven-profile structural gate; active={bool(row)}')
 
 
+def review_paths(playable, paths, deleted):
+    if not deleted:
+        return paths
+    roster = {row['slug'] for row in read_json(playable / 'characters.json')['data']}
+    manifest = read_json(playable / 'assets/characters/character-manifest-v4.json')
+    if not roster or roster != {row['slug'] for row in manifest['characters']}:
+        raise ValueError('published character manifests disagree during removal')
+    retired = set()
+    for path in deleted:
+        for surface in SURFACES:
+            prefix = f'playable/assets/{surface}/'
+            if not path.startswith(prefix):
+                continue
+            slug, _, asset = path[len(prefix):].partition('/')
+            if (asset and SLUG.fullmatch(slug) and slug not in roster
+                    and all(not (playable / 'assets' / folder / slug).exists() for folder in SURFACES)):
+                retired.add(path)
+    return [path for path in paths if path not in retired]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', required=True)
@@ -242,7 +262,10 @@ def main():
     installed_directories = {path.name for path in (ROOT.parent / ASSETS).iterdir() if path.is_dir()}
     targets = affected(current, previous, paths, policy, installed_directories)
     changed = affected(current, previous, paths, policy, installed_directories, include_existing=False)
-    reviews = changed | sheet_targets(ROOT, paths, current.keys() | installed_directories)
+    deleted = set(git('diff', '--name-only', '--no-renames', '--diff-filter=D', '-z', args.base, 'HEAD',
+                      '--', 'playable/assets/').decode().split('\0')) - {''}
+    reviewed = review_paths(ROOT.parent / 'playable', paths, deleted)
+    reviews = changed | sheet_targets(ROOT, reviewed, current.keys() | installed_directories)
     for slug in sorted(targets | reviews):
         if not SLUG.fullmatch(slug):
             raise ValueError('invalid sheet review slug')

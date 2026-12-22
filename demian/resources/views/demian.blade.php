@@ -250,8 +250,8 @@
 
                 <div class="sidebar-expanded-content">
                     <header class="character-selection__header">
-                        <h2 class="character-selection__title">انتخاب کاراکتر <span data-roster-count></span></h2>
-                        <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن انتخاب کاراکتر">×</button>
+                        <h2 class="character-selection__title">نمای هلیا <span data-roster-count></span></h2>
+                        <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن نمای هلیا">×</button>
                     </header>
                     <section class="arcade-panel character-selection">
                         <p data-character-selection-live class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -540,12 +540,10 @@
                         <div class="lobby__shortcuts">
                             <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button" aria-controls="character-manager-sidebar">
                                 <span class="lobby-tile__portraits" aria-hidden="true">
-                                    <span><img data-lobby-support-avatar src="assets/characters/negar/negar-selection-v16.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                     <span><img data-lobby-active-avatar src="assets/lobby/helia/portrait.webp" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
-                                    <span><img data-lobby-support-avatar src="assets/characters/tiam/tiam-preview-v14.png" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                 </span>
                                 <span class="lobby-tile__label">
-                                    <strong>انتخاب کاراکتر</strong>
+                                    <strong>کاراکتر من</strong>
                                     <small data-lobby-active-name>هلیا</small>
                                 </span>
                             </button>
@@ -585,7 +583,6 @@
                             <button type="button" data-motion-toggle class="shell-button">توقف حرکت</button>
                             <button type="button" data-motion-step class="shell-button shell-button--ghost">یک فریم جلو</button>
                             <button type="button" data-motion-reset class="shell-button shell-button--ghost">از ابتدا</button>
-                            <button type="button" data-motion-winged class="shell-button shell-button--ghost">بال‌ها و همراه‌ها</button>
                         </div>
                         <label class="motion-lab__timeline">فاز مشترک <output data-motion-phase-value>0٪</output><input data-motion-phase type="range" min="0" max="99" step="1" value="0" aria-label="فاز مشترک حرکت"></label>
                         <div class="motion-lab__cards" data-motion-cards></div>
@@ -702,7 +699,7 @@
                                 </select>
                             </label>
                             <label class="settings-field">
-                                <span><b>شخصیت‌های جهان آزاد</b><small>خودکار با توجه به توان گرافیک و مصرف داده. حالت کلاسیک، شناوری هلیا را هم در جهان آزاد غیرفعال می‌کند.</small></span>
+                                <span><b>نمای هلیا در جهان آزاد</b><small>خودکار با توجه به توان گرافیک و مصرف داده. حالت کلاسیک، شناوری هلیا را هم در جهان آزاد غیرفعال می‌کند.</small></span>
                                 <select name="worldCharacters">
                                     <option value="auto">خودکار</option>
                                     <option value="on">سه‌بعدی با WebGL 2</option>
@@ -710,9 +707,9 @@
                                 </select>
                             </label>
                             <label class="settings-field">
-                                <span><b>حرکت هلیا</b><small>در جهان آزاد، شیفت شب و کافه راش. در صورت نبود WebGL 2 نمای کلاسیک نمایش داده می‌شود.</small></span>
+                                <span><b>حرکت هلیا</b><small>در حالت خودکار هلیا روی زمین قدم می‌زند. بدون WebGL 2 نمای دوبعدی فعال می‌شود.</small></span>
                                 <select name="heliaTravel">
-                                    <option value="auto">خودکار</option>
+                                    <option value="auto">راه رفتن · خودکار</option>
                                     <option value="float">شناوری سه‌بعدی</option>
                                     <option value="classic">کلاسیک</option>
                                 </select>
@@ -1000,7 +997,7 @@
                                 class="arcade-button arcade-button--small arcade-button--focus"
                                 title="کاراکتر انتخاب‌شده را وسط تصویر قرار بده"
                             >
-                                <span data-focus-character-label>تمرکز دریا</span>
+                                <span data-focus-character-label>تمرکز هلیا</span>
                                 <span class="desktop-key-hint">· R</span>
                             </button>
 
@@ -1047,7 +1044,7 @@
                             <div>
                                 <p class="arcade-label">Player one ready</p>
                                 <h2 class="arcade-title mt-1 text-2xl font-black" data-active-character-name>
-                                    DARYA / دریا
+                                    HELIA / هلیا
                                 </h2>
                                 <p class="mt-1 text-xs text-zinc-400">
                                     120-frame motion · Directional jump · Live NPCs
@@ -1063,7 +1060,7 @@
             </div>
 
             <section data-gameplay-ui data-world-ui data-hud-ui data-ui-layer="hud" class="mobile-status-bar arcade-panel pointer-events-none absolute" aria-label="وضعیت بازی">
-                <span class="mobile-status-bar__player" data-active-character-name>DARYA / دریا</span>
+                <span class="mobile-status-bar__player" data-active-character-name>HELIA / هلیا</span>
                 <span class="mobile-status-chip"><small>STATE</small><b data-state-label>IDLE</b></span>
                 <span class="mobile-status-chip"><small>SPD</small><b data-speed-label>0.00</b></span>
                 <span class="mobile-status-chip"><small>NPC</small><b data-npc-label>2</b></span>
@@ -1177,7 +1174,7 @@
 
             <nav data-gameplay-ui data-ui-layer="controls" class="play-toolbar" aria-label="منوی بازی">
                 <button type="button" data-shell-action="pause" aria-label="توقف بازی">Ⅱ</button>
-                <button type="button" data-sidebar-toggle aria-label="انتخاب کاراکتر">◉ <span>کاراکتر</span></button>
+                <button type="button" data-sidebar-toggle aria-label="نمای هلیا">◉ <span>کاراکتر</span></button>
                 <button type="button" data-input-press="map" class="world-map-toggle" aria-label="نقشهٔ کافه">▦</button>
                 <button type="button" data-mobile-fullscreen class="play-fullscreen" aria-label="تمام‌صفحه">⛶</button>
                 <button type="button" data-shell-action="menu" aria-label="بازگشت به منو">⌂</button>

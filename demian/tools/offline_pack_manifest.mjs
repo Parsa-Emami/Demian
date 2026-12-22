@@ -120,7 +120,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false, practiceRoster = false,
+    release, entry, releaseId, viteManifest = null, daryaPreview = false, practiceRoster = false, releaseRoster = null,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -165,7 +165,7 @@ export function buildOfflinePackManifest({
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
     ];
     // Keep the installed offline pack at the authored gameplay floor.
-    const roster = characterRosterSlugs(practiceRoster);
+    const roster = releaseRoster ?? characterRosterSlugs(practiceRoster);
     for (const slug of roster) {
         const version = characterPackVersion(slug, daryaPreview, practiceRoster);
         const character = characterManifestEntry(slug, practiceRoster);
@@ -199,19 +199,21 @@ export function buildOfflinePackManifest({
     }
     // Game-specific packages are small additions to a shared core. The cafe
     // preview remains playable when optional high-resolution tiles are absent.
+    const furnished = ['assets/environments/demian-fbx/floorplan-detail.webp',
+        ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)];
     const extras = {
-        'open-world': [...smallTiles, pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview),
+        'open-world': [...smallTiles, ...(roster.includes('darya') ? [pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)] : []),
             ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)],
         'dino-run': [
             'assets/environments/demian-fbx/floorplan.webp',
             ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster) ?? {})),
         ],
-        'after-hours': ['assets/environments/demian-fbx/floorplan-detail.webp'],
-        'cafe-rush': ['assets/environments/demian-fbx/floorplan-detail.webp'],
-        'cafe-critters': [...smallTiles, pishiAssetPath('portrait.webp', daryaPreview)],
+        'after-hours': furnished,
+        'cafe-rush': furnished,
+        'cafe-critters': [...smallTiles, SALON_ART.skyline, ...(roster.includes('darya') ? [pishiAssetPath('portrait.webp', daryaPreview)] : [])],
         'coffee-crash': ['assets/environments/demian-fbx/floorplan.webp'],
         'cafe-drift': [],
-        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'], starlight ? ['arsal', 'darya'] : undefined),
+        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'], ['helia','arsal','darya'].filter(slug=>roster.includes(slug) && (!starlight || slug !== 'helia'))),
             ...(starlight ? [...starlightFiles('combat', 'lite'), ...starlightFiles('jump', 'lite')] : [])],
     };
     const coreBytes = core.reduce((sum, asset) => sum + asset.bytes, 0);

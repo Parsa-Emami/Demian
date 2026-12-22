@@ -74,7 +74,7 @@ export default class AfterHoursUi {
                     </div>`).join('')}
                         </div>
                         <div class="shift-hud__radio">
-                            <strong>نگار / بی‌سیم</strong><span data-shift-radio></span>
+                            <strong>بی‌سیم شیفت شب</strong><span data-shift-radio></span>
                         </div>
                     </div>
                 </details>

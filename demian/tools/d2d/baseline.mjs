@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { publishedCharacter } from '../../resources/js/game/characters/ReleaseCast.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -97,7 +98,9 @@ function compare(reference, phase = {}) {
         if (group === 'export') continue;
         changed[group] = [];
         for (const [path, expected] of Object.entries(files)) {
-            const bytes = readFileSync(resolve(root, path));
+            const subject = /^playable\/assets\/characters\/([^/]+)\//.exec(path)?.[1];
+            const source = subject && !publishedCharacter(subject) ? path.replace('playable/', 'demian/public/') : path;
+            const bytes = readFileSync(resolve(root, source));
             const content = /\.(js|json)$/.test(path) ? bytes.toString().replaceAll('\r\n', '\n') : bytes;
             const target = group === 'gameplay' ? reviewed[path] ?? expected : expected;
             if (digest(content) !== target) changed[group].push(path);

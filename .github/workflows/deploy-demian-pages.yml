@@ -304,13 +304,11 @@ jobs:
             ${{ runner.temp }}/helia-v164/assets/characters/helia/manifests/helia_qa_status_v16.json
             ${{ runner.temp }}/helia-v164/release-version.json
           if-no-files-found: warn
-      - name: Darya portrait and animation in all seven practice games
-        if: github.event_name == 'pull_request' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true'
-        run: timeout --signal=TERM --kill-after=10s 180s npm run test:darya:browser
+      - name: Helia-only release, saved character recovery and blocked legacy requests
+        run: timeout --signal=TERM --kill-after=10s 180s node tools/check_helia_release.mjs
         env:
           DEMIAN_QA_SITE: _site
-          DEMIAN_QA_REQUIRE_DARYA_PREVIEW: 'true'
-          DEMIAN_QA_REPORT_DIR: storage/app/qa/darya-pages
+          DEMIAN_QA_REPORT_DIR: storage/app/qa/helia-solo
       - name: Phase 5 Step 24 Open World exploration, streaming and lifecycle acceptance
         run: timeout --signal=TERM --kill-after=10s 240s npm run test:open-world-step24:browser
       - name: Mobile Runtime sustained full-catalog FPS and memory soak
