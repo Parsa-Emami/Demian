@@ -11,7 +11,7 @@ import { characterManifestEntry, characterRosterSlugs } from '../resources/js/ga
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
-import { CLASSIC_LOBBY } from './release_asset_policy.mjs';
+import { CLASSIC_LOBBY, practiceArt } from './release_asset_policy.mjs';
 import { HELIA_CLASSIC_TURNAROUND, HELIA_CONTOURS, HELIA_TURNAROUND, starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
@@ -129,7 +129,7 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const classic = path === HELIA_CLASSIC_TURNAROUND || CLASSIC_LOBBY.includes(path);
+        const classic = path.startsWith('assets/classic/');
         if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
         const mustHash = (classic || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
@@ -186,8 +186,9 @@ export function buildOfflinePackManifest({
     }
     const worldArt = starlightFiles('world', 'lite');
     const starlight = existsSync(join(release, worldArt[0]));
-    if (starlight) corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND);
-    if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
+    if (starlight) {
+        corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND, ...practiceArt(practiceRoster));
+    }
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
     const smallTiles = [];

@@ -161,6 +161,9 @@ export default class BossArenaHud {
         const mode = this.mode.value;
         this.difficulty.disabled = active || mode === 'tutorial';
         this.modeHelp.textContent = (BOSS_ARENA_MODES[mode] ?? BOSS_ARENA_MODES.practice).help;
+        if (this.character.value === 'hannaneh') {
+            this.modeHelp.textContent += ' بینش حنانه زمان باقی‌مانده تا ضربهٔ نگهبان را با حلقهٔ طلایی نشان می‌دهد. پیش از خالی شدن حلقه جاخالی بده.';
+        }
         if (this.character.value === 'helia') {
             this.modeHelp.textContent += ' با جاخالی، هلیا ۱٫۵ ثانیه از دید نگهبان پنهان می‌شود. هر ۸ ثانیه یک بار. حمله، شارژ، گارد یا ضربه‌خوردن او را آشکار می‌کند. حمله‌های قبلی هنوز خطر دارند.';
         }

@@ -21,7 +21,7 @@ test('Practice inserts Hannaneh after Kiana and Rez after Mojtaba', () => {
     assert.ok(!PRODUCTION_CHARACTER_SLUGS.includes(slug));
     assert.equal(characterManifestEntry(slug, false), null);
     assert.equal(characterManifestEntry(slug, true).artRevision, artRevision);
-    assert.equal(characterManifestEntry(slug, true).minimumGameplayVariant, 'runtime');
+    assert.equal(characterManifestEntry(slug, true).minimumGameplayVariant, undefined);
     assert.equal(characterPackVersion(slug, false, true), packVersion);
 });
 

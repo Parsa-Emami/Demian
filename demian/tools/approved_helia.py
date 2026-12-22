@@ -9,6 +9,9 @@ ANATOMY = 'docs/character-standards/cqa-01/helia-world-anatomy.json'
 ANATOMY_SHA = '26ab8f385d2ab956d4ba8b28a5c9eeee599540cd38ccb9aa962576cff7599938'
 CLASSIC_SHA = '29e26046295fbfa32c767fdc434bdf292c17af361c9c90318e4a06f49acad8ea'
 PERFORMANCE_SHA = '990033b9a90a088200a2e8bfe009ad0af8ce9b25a6913d598128fdb54e296a1d'
+SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
+SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
+SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -79,6 +82,10 @@ def verify_rendering(root, decision):
             or set(performance['runtime']) != REVISED | {'Expression'}):
         raise ValueError('invalid Helia performance revision')
     for key, sha in performance['runtime'].items():
+        if key == 'Nocturne':
+            if digest(root / 'sources/helia-v3230/HeliaNocturne.js') != sha:
+                raise ValueError('approved Helia 3.23.0 renderer changed')
+            sha = SHARED_NOCTURNE_SHA
         if digest(root / 'resources/js/game/rendering2d' / f'Helia{key}.js') != sha:
             raise ValueError(f'live Helia renderer changed: {key}')
     for key in REVISED:
@@ -109,6 +116,16 @@ def verify_approved(root, policy):
     if (ref != dict(character='helia', version='3.18.4', record=APPROVAL, sha256=APPROVAL_SHA)
             or digest(root / APPROVAL) != APPROVAL_SHA):
         raise ValueError('Helia 3.18.4 owner decision changed')
+    if (policy.get('spriteReference') != dict(character='helia', version='3.23.0', record=SPRITE, sha256=SPRITE_SHA)
+            or digest(root / SPRITE) != SPRITE_SHA):
+        raise ValueError('Helia 3.23.0 sprite reference changed')
+    sprite = read_json(root / SPRITE)
+    if (sprite['previousDecisionSha256'] != APPROVAL_SHA or sprite['performanceSha256'] != PERFORMANCE_SHA
+            or sprite['classicSha256'] != CLASSIC_SHA or sprite['directions'] != list(HEADINGS)
+            or sprite['gaits'] != list(GAITS) or sprite['contacts'] != [0, 16] or sprite['exposures'] != 32
+            or sprite['approvalTransferable'] is not False or sprite['subjectSheetRequired'] is not True
+            or sprite['priority9'] != 'owner-accepted' or sprite['productionAuthorization'] is not False):
+        raise ValueError('invalid owner sprite reference')
     decision = read_json(root / APPROVAL)
     keys = ('character', 'version', 'artRevision', 'presentationRevision', 'runnerRevision',
             'sourceCommit', 'releaseId')

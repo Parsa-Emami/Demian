@@ -43,6 +43,7 @@ export default class CafeCrittersGame extends BaseGame {
     }
 
     startSession() {
+        this.ui.setPlayer(this.context.services.characterVisuals.activeSlug);
         this.sessionNonce++;
         this.rankRun = null;
         this.rankActions = [];

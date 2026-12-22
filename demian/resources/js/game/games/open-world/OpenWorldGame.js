@@ -1,3 +1,4 @@
+import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { criticalSpriteVariant } from '../../performance/GameAssetWarmup.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -145,7 +146,7 @@ export default class OpenWorldGame extends BaseGame {
             preferredSlug, rosterPromise, initialVariant: criticalSpriteVariant('open-world', context.services.characterVisuals),
         });
         this.characterManager.setPosition(this.manifest.spawn);
-        if (params.source !== 'combat-return' && this.characterManager.activeEntity?.character?.slug === 'helia') {
+        if (params.source !== 'combat-return' && hasClassicSubject(this.characterManager.activeEntity?.character?.slug)) {
             this.characterManager.activeEntity.setDirection('se');
         }
         if (params.source === 'combat-return') await this.restoreSession({ keepCharacter: true });

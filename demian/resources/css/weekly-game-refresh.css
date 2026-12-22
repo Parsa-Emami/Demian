@@ -147,7 +147,7 @@
     filter: drop-shadow(0 6px 6px #29120f80);
 }
 
-.manager-shell :is([data-selected-slug="helia"], [data-selected-slug="mojtaba"]) .character-selection__stage img { height: 98%; }
+.manager-shell :is([data-selected-slug="helia"], [data-selected-slug="hannaneh"], [data-selected-slug="mojtaba"]) .character-selection__stage img { height: 98%; }
 
 .manager-shell [data-character-list].character-portrait-grid {
     display: grid;
@@ -165,6 +165,11 @@
 
 .manager-shell [data-character-list].character-portrait-grid:has(> :only-child) {
     grid-template-columns: minmax(112px, 174px);
+    justify-content: center;
+}
+
+.manager-shell [data-character-list].character-portrait-grid:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 174px));
     justify-content: center;
 }
 
@@ -295,7 +300,7 @@
         text-align: center;
     }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption span { justify-self: center; }
-    .manager-shell[data-shell-screen="cafe-menu"] :is([data-selected-slug="helia"], [data-selected-slug="mojtaba"]) img {
+    .manager-shell[data-shell-screen="cafe-menu"] :is([data-selected-slug="helia"], [data-selected-slug="hannaneh"], [data-selected-slug="mojtaba"]) img {
         mask-image: linear-gradient(black 88%, transparent);
     }
 }

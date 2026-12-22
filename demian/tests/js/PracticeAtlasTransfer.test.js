@@ -21,7 +21,7 @@ test('practice downloads preserve the full atlas and only use the release-bound 
     mkdirSync(dirname(startupFile), { recursive: true });
     writeFileSync(startupFile, readFileSync(new URL('../../public/' + startup, import.meta.url)));
     for (const candidate of PRACTICE_CHARACTERS) {
-        const { slug, minimumGameplayVariant: variant } = candidate;
+        const { slug, minimumGameplayVariant: variant = 'lite' } = candidate;
         const roster = [candidate];
         const path = characterAssetRelativePath(slug, variant, 'atlas', false, roster);
         const source = readFileSync(new URL('../../public/' + path, import.meta.url));

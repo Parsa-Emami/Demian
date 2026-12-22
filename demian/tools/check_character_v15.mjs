@@ -1,3 +1,4 @@
+import { releaseCastForMarkup } from '../resources/js/game/characters/ReleaseCast.js';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -30,6 +31,7 @@ const checksRunnerAir = checksAirAndSlideExtension || arsalCandidate;
 const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const index = await readFile(resolve(playable, 'index.html'), 'utf8');
+const cast = releaseCastForMarkup(index);
 if (practiceCandidate) assert.ok(index.includes(practiceCharacterMeta(practiceCandidate)));
 const daryaCandidate = character === 'darya' && index.includes(DARYA_ART_PREVIEW);
 if (character === 'darya' && process.env.DEMIAN_QA_REQUIRE_DARYA_PREVIEW === 'true') {
@@ -374,11 +376,11 @@ try {
             await cards.first().waitFor({ state: 'visible' });
             for (const testWidth of mobile ? [width, 360] : [width]) {
                 if (testWidth !== width) await page.setViewportSize({ width: testWidth, height });
-                assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(card => card.dataset.characterCard)), ['builtin-helia']);
+                assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(card => card.dataset.characterCard)), cast.map(slug => 'builtin-' + slug));
                 await cards.first().click({ trial: true });
                 const box = await cards.first().boundingBox();
                 assert.ok(box && box.x >= 0 && box.width > 40 && box.x + box.width <= testWidth);
-                assert.deepEqual(await page.evaluate(() => window.demianGameApplication.characterVisuals.rosterSlugs()), ['helia']);
+                assert.deepEqual(await page.evaluate(() => window.demianGameApplication.characterVisuals.rosterSlugs()), cast);
                 rosterWidths.push(testWidth);
             }
             if (mobile) await page.setViewportSize({ width, height });
@@ -593,7 +595,10 @@ try {
                 absent: !game.pishi,
             };
         });
-        assert.deepEqual(companion, { roster: ['helia'], separate: true, entities: ['helia'], walkable: true, absent: true });
+        const { entities, ...worldCast } = companion;
+        assert.deepEqual(worldCast, { roster: cast, separate: true, walkable: true, absent: true });
+        assert.ok(entities.includes(character) && entities.every(slug => cast.includes(slug)));
+        assert.equal(new Set(entities).size, entities.length);
         await page.evaluate(() => window.demianGameApplication.activeGame.focusCharacter({close:true}));
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;

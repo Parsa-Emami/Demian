@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 from PIL import Image
-from approved_helia import APPROVAL_SHA, HEADINGS, check_route, verify_approved
+from approved_helia import APPROVAL_SHA, HEADINGS, SPRITE_SHA, check_route, verify_approved
 from audit_playable_human_animation import ROOT, atlas_path, digest, read_json
 
 REVIEWS = Path('docs/character-standards/sheet-reviews')
@@ -106,7 +106,8 @@ def verify_sheet(root, slug, policy, decision, seal, pack):
         raise ValueError(f'{slug}: missing sheet review. See {policy["sheetWorkflow"]["guide"]}')
     review = read_json(folder / 'review.json')
     if (review.get('character') != slug or seal['character'] != slug
-            or review.get('artRevision') != seal['artRevision'] or review.get('referenceSha256') != APPROVAL_SHA):
+            or review.get('artRevision') != seal['artRevision'] or review.get('referenceSha256') != APPROVAL_SHA
+            or review.get('spriteReferenceSha256') != SPRITE_SHA):
         raise ValueError(f'{slug}: sheet review does not match the character, revision, reference or art')
     views = review['views']
     if set(views) != set(HEADINGS):
@@ -142,6 +143,9 @@ def verify_sheet(root, slug, policy, decision, seal, pack):
         profile = route.get('profile')
         if profile == 'runner' or profile not in seal['profiles']:
             raise ValueError(f'{slug}: {name} requires a world profile')
+        if (route.get('saveData') is not (file.stem == 'save-data')
+                or route.get('imageRevision') != seal['profiles'][profile]['imageSha256']):
+            raise ValueError(f'{slug}: {name} mode or rendered texture mismatch')
         atlas = atlas_path(pack, slug, 16, profile)
         if digest(atlas) != seal['profiles'][profile]['atlasSha256']:
             raise ValueError(f'{slug}: {profile} atlas hash mismatch')
@@ -162,7 +166,7 @@ def draft(root, slug, seal, sheet, drawings):
         views[direction] = own_source(root, slug, path)
     source = own_source(root, slug, sheet)
     return dict(character=slug, artRevision=seal['artRevision'], referenceSha256=APPROVAL_SHA,
-                artSha256=art_hash(root, slug, seal, source, views), sheet=source, views=views,
+                spriteReferenceSha256=SPRITE_SHA, artSha256=art_hash(root, slug, seal, source, views), sheet=source, views=views,
                 evidence={f: digest(folder / f) if (folder / f).is_file() else None
                           for f in ('comparison.webp', 'normal.json', 'save-data.json')},
                 reviewer='', observations=dict.fromkeys(OBSERVATIONS, ''))

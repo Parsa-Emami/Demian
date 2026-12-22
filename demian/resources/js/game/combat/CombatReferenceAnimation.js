@@ -1,4 +1,5 @@
-import { HELIA_PRESENTATION, classicEnabled, starlightAsset, starlightFiles, useStarlight } from '../characters/HeliaStarlight.js';
+import { classicSubjectEnabled } from '../characters/ClassicSubject.js';
+import { HELIA_PRESENTATION, starlightAsset, starlightFiles, useStarlight } from '../characters/HeliaStarlight.js';
 import { characterManifestEntry, HELIA_RIG_PREVIEW } from '../characters/manifests/CharacterManifestRegistry.js';
 import { COMBAT_RULES_VERSION, COMBAT_TICK_RATE, INPUT, LEGACY_COMBAT_RULES_VERSION, PLAYER } from './CombatRules.js';
 import {
@@ -161,15 +162,17 @@ function combatProfiles(desiredProfile) {
 export async function loadClassicCombatReference(character, desiredProfile, signal, contours) {
     const shared = Promise.resolve(contours).catch(() => null);
     if (signal?.aborted) return null;
-    if (character === 'helia' && contours && typeof Path2D === 'function' && classicEnabled()
-        && useStarlight(characterManifestEntry(character).artRevision)) {
+    if (contours && classicSubjectEnabled(character)) {
         const [profile] = combatProfiles(desiredProfile);
         try {
             const [art, core, air] = await Promise.all([shared,
                 loadFighterArt('combat', profile, signal, true), loadFighterArt('jump', profile, signal, true)]);
             if (signal?.aborted) return null;
-            const pack = bindCombatIntervals(prepareCombatLayout(character, profile, ...core), core[1]);
+            if ((art?.slug ?? 'helia') !== character) throw Error('Mismatched fighter artwork');
+            const pack = bindCombatIntervals(prepareCombatLayout('helia', profile, ...core), core[1]);
             pack.directionalJump = bindCombatIntervals(prepareDirectionalJumpLayout(pack, ...air), air[1]);
+            pack.motionReference = pack.character;
+            pack.character = character;
             return bindClassicCombatArt(pack, art, combatContour);
         } catch {
             if (signal?.aborted) return null;

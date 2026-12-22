@@ -1,3 +1,4 @@
+import { bindPlayerPortrait } from '../../../ui/PlayerPortrait.js';
 import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
 import { CRITTERS, CRITTER_RULES, TABLE_FIELDS, cluesFor, tableLabel } from './CafeCrittersData.js';
 import { TABLE_SCENE, guestDrawing, guestIcon, shelfStamps, tableIcon, tableObject } from './CafeCrittersArt.js';
@@ -7,7 +8,7 @@ const paddedDigits = new Intl.NumberFormat('fa-IR', { useGrouping: false, minimu
 const number = (value) => critterDigits.format(value);
 const BRIEFING = `
     <p>در گوشی، نمای عمودی سرنخ‌ها و انتخاب‌های میز را پشت سر هم می‌چیند.</p>
-    <p>هلیا دفترچه‌ای کنار پنجره پیدا کرده است. نوشتهٔ دفترچه و سرنخ خرگوش را بخوان، نور و خوراکی و دکور میز را انتخاب کن و مهمان را دعوت کن.</p>
+    <p><span data-critters-player></span> دفترچه‌ای کنار پنجره پیدا کرده است. نوشتهٔ دفترچه و سرنخ خرگوش را بخوان، نور و خوراکی و دکور میز را انتخاب کن و مهمان را دعوت کن.</p>
     <p>بعد از دو چیدمان اشتباهِ متفاوت، یک سرنخ دقیق‌تر می‌گیری. هر کشف یک صفحه و یک یادگاری به دفترچه اضافه می‌کند.</p>
     <div class="shift-guide__controls">
         <span class="shift-guide__keyboard">جابجایی با <kbd>Tab</kbd> و انتخاب با <kbd>Enter</kbd> یا <kbd>Space</kbd></span>
@@ -63,7 +64,7 @@ export default class CafeCrittersUi {
             <div class="critters-board" data-gamepad-scope>
                 <header class="critters-header">
                     <div class="critters-header__title">
-                        <img class="critters-helia" src="assets/classic/helia/17.0/portrait.webp" alt="هلیا">
+                        <img class="critters-helia" data-player-portrait hidden alt="">
                         <div><span class="critters-kicker" lang="en" dir="ltr">DEMIAN / FIELD NOTES</span><h2>مهمان‌های ریز کافه</h2></div>
                     </div>
                     <div class="critters-header__stats">
@@ -84,7 +85,7 @@ export default class CafeCrittersUi {
                                 <p data-critters-guest-title></p></div>
                         </div>
                         <div class="critters-page__clues" data-critters-clues>
-                            <div class="critters-note"><strong>یادداشت هلیا</strong><p data-critters-journal></p></div>
+                            <div class="critters-note"><strong>یادداشت <span data-critters-player></span></strong><p data-critters-journal></p></div>
                             <div class="critters-note critters-note--pishi">
                                 ${pishiArt()}
                                 <div><strong>سرنخ خرگوش</strong><p data-critters-pishi></p><div class="critters-clue-art" data-critters-clue-art></div></div>
@@ -164,6 +165,11 @@ export default class CafeCrittersUi {
         });
         this.dialog.addEventListener('keydown', (event) => { if (this.dialog.open) event.stopPropagation(); });
         this.dialog.addEventListener('cancel', (event) => { event.preventDefault(); actions.dialog('cancel'); });
+    }
+
+    setPlayer(slug) {
+        const name = bindPlayerPortrait(this.hud, slug);
+        for (const host of [this.hud, this.dialog]) host.querySelector('[data-critters-player]').textContent = name;
     }
 
     selectDifficulty(difficulty) {

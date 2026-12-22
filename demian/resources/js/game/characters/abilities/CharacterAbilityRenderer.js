@@ -1,7 +1,8 @@
 /** Bounded Canvas presentation; no images, timers or particles allocated per frame. */
 export function drawCharacterAbility(ctx, metrics, state, reducedMotion = false) {
     const effect = state?.ability?.effect;
-    const focusAura = effect === 'focus-aura';
+    const insight = effect === 'insight-boost';
+    const focusAura = effect === 'focus-aura' || insight;
     const meowMode = effect === 'meow-mode';
     if (!focusAura && !meowMode && effect !== 'smile-bloom') return;
     const progress = Math.min(1, Math.max(0, state.progress));
@@ -21,7 +22,19 @@ export function drawCharacterAbility(ctx, metrics, state, reducedMotion = false)
         ctx.save();
         ctx.translate(x, y);
         if (!still) ctx.rotate(Math.sin(i + state.elapsed * 2) * .35);
-        if (focusAura) {
+        if (insight) {
+            ctx.fillStyle = i % 2 ? '#ff569b' : '#ffd563';
+            ctx.beginPath();
+            for (let point = 0; point < 8; point++) {
+                const ray = point * Math.PI / 4;
+                const reach = unit * (point % 2 ? .55 : 1.8);
+                ctx.lineTo(Math.cos(ray) * reach, Math.sin(ray) * reach);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fff1be';
+            ctx.fillRect(-unit * .3, -unit * .3, unit * .6, unit * .6);
+        } else if (focusAura) {
             ctx.fillStyle = i % 3 === 0 ? '#ffe2a1' : '#d8a4fa';
             ctx.beginPath();
             ctx.moveTo(0, -unit * 1.8);

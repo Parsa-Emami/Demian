@@ -153,6 +153,18 @@ def check_world_locomotion(atlas, report, policy, contract):
                 raise ValueError(f'{gait}/{direction}: expected 32 distinct world poses')
 
 
+def check_sprite_timing(atlas, baseline):
+    for group in ('animations', 'sideViewAnimations', 'arenaAnimations'):
+        for name, reference in baseline.get(group, {}).items():
+            clip = atlas.get(group, {}).get(name, {})
+            for field in ('fps', 'loop', 'cycleCount', 'contactFrames', 'frameDurations'):
+                if clip.get(field) != reference.get(field):
+                    raise ValueError(f'{group}/{name}: Helia timing mismatch for {field}')
+            for direction, frames in reference['framesByDirection'].items():
+                if len(clip.get('framesByDirection', {}).get(direction, [])) != len(frames):
+                    raise ValueError(f'{group}/{name}/{direction}: Helia exposure count mismatch')
+
+
 def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion=False, decision=None):
     pack = root / 'public/assets/characters' / slug / pack_directory
     manifests = pack / 'manifests'
@@ -195,6 +207,9 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
         raise ValueError('exact seven-profile seal required')
     if new_motion:
         verify_sheet(root, slug, policy, decision, record, pack)
+        reference = root.parent / 'playable/assets/characters/helia'
+        world_reference = read_json(atlas_path(reference, 'helia', 16, 'lite'))
+        runner_reference = read_json(atlas_path(reference, 'helia', 16, 'runner'))
     audited = {}
     for profile, seal in profiles.items():
         if set(seal) != {'atlasSha256', 'imageSha256'} or not all(HASH.fullmatch(v) for v in seal.values()):
@@ -203,8 +218,11 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
         audited[profile] = result
         if result['status'] != 'PASS':
             raise ValueError(f'{profile}: {result["issues"][:5]}')
-        if new_motion and profile != 'runner':
-            check_world_locomotion(read_json(atlas_path(pack, slug, 16, profile)), result, policy, contract)
+        if new_motion:
+            atlas = read_json(atlas_path(pack, slug, 16, profile))
+            check_sprite_timing(atlas, runner_reference if profile == 'runner' else world_reference)
+            if profile != 'runner':
+                check_world_locomotion(atlas, result, policy, contract)
     if row or manifest.get('activation', {}).get('enabled') is True:
         if row and check_owner_activation(root, seal_path, record, policy):
             if manifest.get('activation') != {'enabled': True, 'scope': 'all-modes', 'basis': 'owner-authorized-art-release'}:
@@ -287,7 +305,8 @@ def main():
                 raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
         validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory,
                  new_motion=slug in reviews, decision=decision)
-    print(f'Helia {decision["version"]} owner reference verified, {len(reviews)} sheet reviews, '
+    print(f'Helia {decision["version"]} owner reference and {policy["spriteReference"]["version"]} sprite standard verified, '
+          f'{len(reviews)} sheet reviews, '
           f'{len(targets | reviews)} structural checks. Existing packs receive no new approvals.')
 
 

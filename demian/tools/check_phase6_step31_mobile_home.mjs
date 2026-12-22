@@ -1,4 +1,4 @@
-import { RELEASE_CAST } from '../resources/js/game/characters/ReleaseCast.js';
+import { releaseCastForMarkup } from '../resources/js/game/characters/ReleaseCast.js';
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -8,7 +8,8 @@ const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 const index = resolve(root, 'index.html');
 if (!existsSync(index)) throw Error('Build the static release before Step 31 QA');
-const expectedCards = RELEASE_CAST
+const cast = releaseCastForMarkup(readFileSync(index, 'utf8'));
+const expectedCards = cast
     .map(slug => `builtin-${slug}`);
 mkdirSync(output, { recursive: true });
 const mime = {
@@ -87,7 +88,7 @@ try {
             await characterButton.waitFor({ state: 'visible' });
             const lobbyPortraits = characterButton.locator('img');
             assert.equal(await lobbyPortraits.count(), 1, view.name + ': expected just the active portrait');
-            assert.equal(await lobbyPortraits.getAttribute('data-lobby-active-slug'), RELEASE_CAST[0]);
+            assert.equal(await lobbyPortraits.getAttribute('data-lobby-active-slug'), cast[0]);
             await page.waitForFunction(() => [...document.querySelectorAll('.lobby-tile__portraits img')]
                 .every(image => image.complete && image.naturalWidth > 0), null, { timeout: 12000 });
             const geometry = await page.evaluate(() => {
@@ -254,10 +255,11 @@ try {
             }
             await page.screenshot({ path: resolve(output, `character-grid-${view.name}.png`), fullPage: false });
             if (view.width === 390) {
-                await page.locator('[data-character-card="builtin-helia"] [data-select-character]').click();
+                const slug = cast.at(-1);
+                await page.locator(`[data-character-card="builtin-${slug}"] [data-select-character]`).click();
                 await page.waitForFunction(
-                    () => window.demianGameApplication?.characterVisuals.activeSlug === 'helia',
-                    null,
+                    expected => window.demianGameApplication?.characterVisuals.activeSlug === expected,
+                    slug,
                     { timeout: 10000 }
                 );
                 await page.reload({ waitUntil: 'domcontentloaded' });
@@ -268,7 +270,8 @@ try {
                 );
                 assert.equal(await page.evaluate(
                     () => window.demianGameApplication.characterVisuals.activeSlug
-                ), 'helia');
+                ), slug);
+                await page.waitForFunction(expected => document.querySelector('[data-lobby-active-avatar]').src.endsWith('/' + expected + '/17.0/portrait.webp'), slug);
             }
             assert.deepEqual(pageErrors, [], `Browser exceptions on ${view.name}`);
             report.entries.push({

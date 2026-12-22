@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.23.0",
+  "version": "3.24.0",
   "major": 3,
-  "minor": 23,
+  "minor": 24,
   "patch": 0,
-  "sourceCommit": "d1e7445a4e9fd273a31873d1783132d286f7a004",
+  "sourceCommit": "640e16ddc948bc750a78a47e90e4e86c0f1cc577",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1876,31 +1876,48 @@
     },
     {
       "version": "3.23.0",
-      "sourceCommit": "d1e7445a4e9fd273a31873d1783132d286f7a004",
+      "sourceCommit": "be4fbbf0f2260df318e87e3d3d4b0515ba7e1159",
       "bumpType": "minor",
-      "integratedAt": "2026-12-22T22:13:38+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-22T22:52:19+03:30",
+      "includedPRs": [
+        330
+      ],
       "features": [],
       "characterUpdates": [
-        "feat(helia): refine classic acting, movement, arena feedback and practice retries"
+        "feat(helia): refine classic acting, movement, arena feedback and practice retries (#330)"
       ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.24.0",
+      "sourceCommit": "640e16ddc948bc750a78a47e90e4e86c0f1cc577",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-22T23:42:45+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "77bb0569fc9d90db",
+  "releaseId": "578279fb90e79724",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
   "characterPresentationRevisions": {
-    "helia": "17.0"
+    "helia": "17.0",
+    "hannaneh": "17.0"
   },
   "characterAtlasRevisions": {
-    "helia": "16.19"
+    "helia": "16.19",
+    "hannaneh": "16.19"
   },
   "characterRevisions": {
-    "helia": "16.18"
+    "helia": "16.18",
+    "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-22T22:13:38+03:30"
+  "buildTimestamp": "2026-12-22T23:42:45+03:30"
 }

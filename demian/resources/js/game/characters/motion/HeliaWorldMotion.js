@@ -1,14 +1,21 @@
+import { CLASSIC_PRACTICE_CAST } from '../ReleaseCast.js';
 import { directionFromVector, DIRECTIONS } from '../DirectionResolver.js';
 import { HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_TRAVEL_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 
-export function usesMojtabaMotion(atlas) {
-    return atlas?.meta?.slug === 'mojtaba' && atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW
+export function followsClassicMotion(atlas, slug = atlas?.meta?.slug) {
+    if (!slug || slug !== atlas?.meta?.slug) return false;
+    if (slug === 'helia') return true;
+    return (CLASSIC_PRACTICE_CAST.includes(slug) || slug === 'mojtaba') && atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW
         && atlas.meta.motionSourceRevision === '16.9'
         && atlas.meta.motionReference?.artRevision === (atlas.meta.variant === 'runner' ? '16.9' : HELIA_GOLDEN_PREVIEW);
 }
 
+export function usesMojtabaMotion(atlas) {
+    return followsClassicMotion(atlas, 'mojtaba');
+}
+
 export function usesHeliaWorldMotion(atlas, sideView = false) {
-    return !sideView && (usesMojtabaMotion(atlas) || atlas?.meta?.slug === 'helia') && atlas.meta.variant !== 'runner' &&
+    return !sideView && followsClassicMotion(atlas) && atlas.meta.variant !== 'runner' &&
         [HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision);
 }
 
@@ -36,7 +43,7 @@ export function impulseProgress(state, elapsed, duration) {
 }
 
 export function usesWeightedTravel(atlas) {
-    return (usesMojtabaMotion(atlas) || atlas?.meta?.slug === 'helia') && [HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision)
+    return followsClassicMotion(atlas) && [HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(atlas.meta.artRevision)
         && atlas.meta.variant !== 'runner';
 }
 

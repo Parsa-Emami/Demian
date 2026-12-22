@@ -250,8 +250,8 @@
 
                 <div class="sidebar-expanded-content">
                     <header class="character-selection__header">
-                        <h2 class="character-selection__title">نمای هلیا <span data-roster-count></span></h2>
-                        <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن نمای هلیا">×</button>
+                        <h2 class="character-selection__title">انتخاب شخصیت <span data-roster-count></span></h2>
+                        <button type="button" data-sidebar-toggle class="character-sheet-close" aria-label="بستن انتخاب شخصیت">×</button>
                     </header>
                     <section class="arcade-panel character-selection">
                         <p data-character-selection-live class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -1163,7 +1163,7 @@
 
             <nav data-gameplay-ui data-ui-layer="controls" class="play-toolbar" aria-label="منوی بازی">
                 <button type="button" data-shell-action="pause" aria-label="توقف بازی">Ⅱ</button>
-                <button type="button" data-sidebar-toggle aria-label="نمای هلیا">◉ <span>کاراکتر</span></button>
+                <button type="button" data-sidebar-toggle aria-label="انتخاب شخصیت">◉ <span>کاراکتر</span></button>
                 <button type="button" data-input-press="map" class="world-map-toggle" aria-label="نقشهٔ کافه">▦</button>
                 <button type="button" data-mobile-fullscreen class="play-fullscreen" aria-label="تمام‌صفحه">⛶</button>
                 <button type="button" data-shell-action="menu" aria-label="بازگشت به منو">⌂</button>

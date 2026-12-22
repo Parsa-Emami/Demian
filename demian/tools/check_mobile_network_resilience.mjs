@@ -1,14 +1,16 @@
+import { releaseCastForMarkup } from '../resources/js/game/characters/ReleaseCast.js';
 /** Mobile-04 browser regression: an offline/data-saver phone must load a
  * playable foreground character without hydrating the optional NPC roster.
  * When the connection improves, background NPCs may resume without reload.
  */
 import assert from 'node:assert/strict';
-import { existsSync, createReadStream, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, createReadStream, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = resolve(import.meta.dirname, '../_site');
+const cast = releaseCastForMarkup(readFileSync(resolve(root, 'index.html'), 'utf8'));
 const reportDir = resolve(import.meta.dirname, '../docs/mobile-04/browser');
 if (!existsSync(resolve(root, 'index.html'))) throw new Error('Run npm run build:static first');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -74,17 +76,17 @@ try {
         window.__testConnection.effectiveType = '4g';
         window.__testConnection.dispatchEvent(new Event('change'));
     });
-    await page.waitForFunction(() =>
-        !window.demianGameApplication.activeGame.characterManager.characters.some(c => c.slug !== 'helia')
+    await page.waitForFunction(expected =>
+        window.demianGameApplication.activeGame.characterManager.entities.size === expected
         && navigator.connection.effectiveType === '4g' && !navigator.connection.saveData,
-    null, { timeout: 90000 });
+    cast.length, { timeout: 90000 });
     report.after = await page.evaluate(() => {
         const manager = window.demianGameApplication.activeGame.characterManager;
         return { entities: manager.entities.size,
             cache: window.demianGameApplication.characterVisuals.memorySnapshot() };
     });
-    assert.equal(report.after.entities, 1);
-    assert.deepEqual(await page.evaluate(() => window.demianGameApplication.characterVisuals.rosterSlugs()), ['helia']);
+    assert.equal(report.after.entities, cast.length);
+    assert.deepEqual(await page.evaluate(() => window.demianGameApplication.characterVisuals.rosterSlugs()), cast);
     assert.equal(report.errors.length, 0, 'no uncaught JavaScript errors');
     report.status = 'passed';
 } catch (error) {

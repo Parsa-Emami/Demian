@@ -1,3 +1,4 @@
+import { bindPlayerPortrait } from '../../../ui/PlayerPortrait.js';
 import { coffeeScoreStage, COFFEE_SCORE_ATTACK, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -46,6 +47,7 @@ export default class CoffeeCrashGame extends BaseGame {
         return this.contentWeek === weeklyIndex();
     }
     startSession() {
+        bindPlayerPortrait(this.ui.hud, this.context.services.characterVisuals.activeSlug);
         this.startNonce++;
         this.rankRun = null;
         this.rankActions = [];

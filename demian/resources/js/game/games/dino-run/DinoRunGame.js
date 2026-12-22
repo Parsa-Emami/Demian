@@ -427,7 +427,7 @@ export default class DinoRunGame extends BaseGame {
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';
             drawClassicRunner(ctx, avatar, sprite, sample.frameName,
-                -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize, this.terminalExpression ?? avatar.state);
+                -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize, this.terminalExpression ?? avatar.state, this.environment.reducedMotion);
             ctx.restore();
         }
         ctx.restore();

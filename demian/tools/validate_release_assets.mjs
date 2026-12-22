@@ -1,4 +1,4 @@
-import { LEAD, RELEASE_CAST, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
+import { LEAD, releaseCastForMarkup, releasedAsset } from '../resources/js/game/characters/ReleaseCast.js';
 /** Mobile-02: fail the release when pruning drops any declared runtime dependency. */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -7,7 +7,7 @@ import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterAssetDirectory, c
 import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
-import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
+import { COMBAT_REFERENCE_CHARACTERS, COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import {
     HELIA_ART_ROOT, HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION, HELIA_CLASSIC_TURNAROUND, HELIA_PRESENTATION,
 } from '../resources/js/game/characters/HeliaStarlight.js';
@@ -55,7 +55,10 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     const markup = existsSync(html) ? readFileSync(html, 'utf8') : '';
     const daryaPreview = markup.includes(DARYA_ART_PREVIEW);
     const practiceRoster = practiceRosterFromMarkup(markup);
-    const rosterSlugs = RELEASE_CAST;
+    const rosterSlugs = releaseCastForMarkup(markup);
+    if (JSON.stringify(practiceRoster.map(row => row.slug)) !== JSON.stringify(rosterSlugs.filter(slug => slug !== LEAD))) {
+        errors.push('Practice activation metadata does not match the classic cast.');
+    }
     if (practiceRoster.length && !markup.includes('name="demian-arcade-api" content=""')) {
         errors.push('Practice candidate in a ranked release.');
     }
@@ -71,6 +74,18 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (starlight) {
         if (!markup.includes(`name="demian-helia-classic" content="${HELIA_CLASSIC_PRESENTATION}"`)) {
             errors.push('Classic presentation metadata missing or incompatible');
+        }
+        const hannaneh = {
+            'portrait.webp': 'eb47ae2d55ae9cb49d3af1429603950ce76b8c5f6452ecad6fbf17bd8afd5ad8',
+            'nocturne.webp': '5b85f64ad886569e33a497e859fb55f0ab714e7aa56993c64540371128f23ff4',
+            'turnaround.webp': 'b807c49d8cd8fb339e3073c3c53223a9bbd31fd0718d481daf1ddd9634f41852',
+        };
+        for (const [file, pin] of Object.entries(hannaneh)) {
+            const path = 'assets/classic/hannaneh/17.0/' + file;
+            check(path);
+            if (existsSync(join(release, path)) && createHash('sha256').update(readFileSync(join(release, path))).digest('hex') !== pin) {
+                errors.push('Hannaneh classic checksum mismatch: ' + path);
+            }
         }
         check(HELIA_CLASSIC_TURNAROUND);
         const sheet = join(release, HELIA_CLASSIC_TURNAROUND);
@@ -88,7 +103,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
     if (combatPreview) {
-        for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(COMBAT_REFERENCE_PROFILES, rosterSlugs)]) check(path);
+        for (const path of [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(COMBAT_REFERENCE_PROFILES, rosterSlugs.filter(slug => COMBAT_REFERENCE_CHARACTERS.includes(slug)))]) check(path);
     }
 
     const charactersJson = readJson(join(release, 'characters.json'));
@@ -208,7 +223,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
 
     for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster))) {
-        if (!releasedAsset(path)) continue;
+        if (!releasedAsset(path, rosterSlugs)) continue;
         check('assets/' + path);
         const file = join(assetsRoot, path);
         if (existsSync(file) && createHash('sha256').update(readFileSync(file)).digest('hex') !== expected) {
@@ -217,7 +232,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
-        if (!releasedAsset(file)) errors.push('Non-release character art: '+file);
+        if (!releasedAsset(file, rosterSlugs)) errors.push('Non-release character art: '+file);
         const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, practiceRoster, starlight });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
@@ -227,7 +242,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = !releasedAsset(name) ? {keep:false, reason:'unpublished-cast'} : assetDecision(name, { combatPreview, daryaPreview, practiceRoster, starlight });
+            const decision = !releasedAsset(name, rosterSlugs) ? {keep:false, reason:'unpublished-cast'} : assetDecision(name, { combatPreview, daryaPreview, practiceRoster, starlight });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

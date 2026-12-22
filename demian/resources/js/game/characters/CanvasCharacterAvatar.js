@@ -1,5 +1,5 @@
 import WorldLocomotion from './motion/WorldLocomotion.js';
-import { travelHeading, usesHeliaWorldMotion, usesMojtabaMotion } from './motion/HeliaWorldMotion.js';
+import { followsClassicMotion, travelHeading, usesHeliaWorldMotion } from './motion/HeliaWorldMotion.js';
 import { HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 import FrameAnimator from './FrameAnimator.js';
 import { directionFromVector, directionProfile } from './DirectionResolver.js';
@@ -42,7 +42,7 @@ export default class CanvasCharacterAvatar {
     }
 
     followGroundTravel() {
-        if (this.slug === 'helia' && !this.sideView && usesHeliaWorldMotion(this.atlas)
+        if (this.slug === this.atlas?.meta?.slug && usesHeliaWorldMotion(this.atlas, this.sideView)
             && this.atlas.motion?.locomotionProfile) {
             this.animator.worldLocomotion = new WorldLocomotion(this);
         }
@@ -64,7 +64,7 @@ export default class CanvasCharacterAvatar {
         }
         if (actor?.motionState && this.animator.has(actor.motionState)) {
             if (actor.motionState === 'sprint' && controls?.run && !this.sideView
-                && (this.slug === 'helia' || (usesMojtabaMotion(this.atlas) && this.atlas.meta.variant !== 'runner'))
+                && followsClassicMotion(this.atlas, this.slug) && this.atlas.meta.variant !== 'runner'
                 && [HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(this.atlas.meta?.artRevision)) {
                 const magnitude = Math.hypot(controls.x ?? 0, controls.z ?? 0);
                 return groundLocomotionState(magnitude * CHARACTER_MOVEMENT_SETTINGS.run_speed, this.state, {

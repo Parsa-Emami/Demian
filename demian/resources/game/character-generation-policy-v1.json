@@ -6,6 +6,12 @@
     "record": "docs/character-standards/cqa-01/helia-3.18.4.json",
     "sha256": "fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011"
   },
+  "spriteReference": {
+    "character": "helia",
+    "version": "3.23.0",
+    "record": "docs/character-standards/cqa-01/helia-3.23.0.json",
+    "sha256": "0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb"
+  },
   "sheetWorkflow": {
     "standard": "DCS-V16-U 63.26",
     "appliesTo": [

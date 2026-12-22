@@ -1,3 +1,4 @@
+import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { limitedStartupBandwidth } from '../../characters/runtime/MobileNetworkPolicy.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
@@ -69,7 +70,7 @@ export default class CafeRushGame extends BaseGame {
 
     async preload(context) {
         const visuals = context.services.characterVisuals;
-        const playerFirst = visuals.activeSlug === 'helia' && limitedStartupBandwidth();
+        const playerFirst = hasClassicSubject(visuals.activeSlug) && limitedStartupBandwidth();
         if (!playerFirst) void preloadFbxCafeArt();
         const player = await visuals.createCanvasAvatar('player', { player: true });
         if (playerFirst) void preloadFbxCafeArt();

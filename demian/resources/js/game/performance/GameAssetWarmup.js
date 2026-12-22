@@ -1,5 +1,4 @@
-import { classicEnabled, classicTexture, HELIA_CONTOURS, starlightAsset, useStarlight } from '../characters/HeliaStarlight.js';
-import { characterManifestEntry } from '../characters/manifests/CharacterManifestRegistry.js';
+import { classicSubjectArt, classicSubjectEnabled } from '../characters/ClassicSubject.js';
 import { BOSS_ARENA_ID } from '../combat/CombatPreview.js';
 import { optionalAssetPolicy } from '../characters/runtime/MobileNetworkPolicy.js';
 
@@ -33,8 +32,6 @@ export function prewarmCriticalGameSprite(gameId, visuals, { networkPolicy = opt
 }
 
 export function openingArenaArt(gameId, slug, signal) {
-    if (gameId !== BOSS_ARENA_ID || slug !== 'helia' || typeof Path2D !== 'function'
-        || !classicEnabled() || !useStarlight(characterManifestEntry(slug).artRevision)) return null;
-    return Promise.all([starlightAsset(HELIA_CONTOURS, signal), classicTexture()])
-        .then(([data, turnaround]) => ({ data, turnaround }), () => null);
+    if (gameId !== BOSS_ARENA_ID || !classicSubjectEnabled(slug)) return null;
+    return classicSubjectArt(slug, { signal }).catch(() => null);
 }

@@ -1,3 +1,5 @@
+import { classicSubjectArt, classicSubjectEnabled } from '../ClassicSubject.js';
+import { bindClassicFrames } from '../ClassicFrames.js';
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
 import { classicEnabled, classicTexture, fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
@@ -320,6 +322,8 @@ export default class CharacterVisualService {
         }, LOAD_TIMEOUT_MS);
         try {
             const entry = characterManifestEntry(slug);
+            const subject = slug === 'hannaneh' && classicSubjectEnabled(slug)
+                ? classicSubjectArt(slug, { runner: variant === 'runner' }).catch(() => null) : null;
             const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
             const preload = startup && slug === 'helia' && variant === 'lite' && useStarlight(entry.artRevision)
                 ? fetchEntryArt(controller.signal) : null;
@@ -363,6 +367,17 @@ export default class CharacterVisualService {
                 const error = new Error('Atlas sprite path mismatch for ' + slug + '/' + variant);
                 error.code = 'ASSET_INTEGRITY';
                 throw error;
+            }
+            if (subject) {
+                const art = await subject;
+                if (controller.signal.aborted || this.disposed) throw abortedError();
+                if (art) {
+                    try {
+                        return Object.freeze({ slug, variant, ...pair, ...bindClassicFrames(atlas, art) });
+                    } catch (error) {
+                        console.warn('Using the baked subject atlas.', error);
+                    }
+                }
             }
             if (slug === 'helia' && variant !== 'runner' && useStarlight(atlas.meta.artRevision)) {
                 try {

@@ -1,3 +1,4 @@
+import { releaseCastForMarkup } from '../resources/js/game/characters/ReleaseCast.js';
 // Verify Vite output and real release offline manifest rather than source text.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,7 +36,16 @@ for (const [key, row] of Object.entries(vite)) {
     assert.ok(!key.includes('/helia3d/') && !/^assets\/(?:HeliaViewer|HeliaSurface|WorldFaces|WorldCast)-/.test(row.file),
         'A 3D character module leaked into the classic release: ' + key);
 }
-assert.deepEqual(JSON.parse(readFileSync(resolve(root, '_site/characters.json'), 'utf8')).data.map(row => row.slug), ['helia']);
+const cast = releaseCastForMarkup(readFileSync(resolve(root, '_site/index.html'), 'utf8'));
+assert.deepEqual(JSON.parse(readFileSync(resolve(root, '_site/characters.json'), 'utf8')).data.map(row => row.slug), cast);
+if (cast.includes('hannaneh')) {
+    for (const slug of cast) {
+        for (const file of ['portrait', 'nocturne', 'turnaround']) {
+            const path = `assets/classic/${slug}/17.0/${file}.webp`;
+            assert.ok(offline.core.some(row => row.path === path && row.sha256), 'Missing verified offline ' + path);
+        }
+    }
+}
 const inspectorKey = 'resources/js/game/rendering3d/FbxCafeInspector.js';
 const inspector = vite[inspectorKey];
 assert.ok(inspector?.isDynamicEntry, 'Map inspector must stay separate from the 2D world');
