@@ -603,6 +603,17 @@ class CharacterSheetReviewTest(unittest.TestCase):
                 self.verify()
             self.review['observations'][key] = value
 
+    def test_other_classic_art_and_archived_portraits_are_not_new_source_sheets(self):
+        for name in ['public/assets/characters/arsal/source-v14/reference.jpg',
+                     'public/assets/classic/helia/17.0/turnaround.webp', 'sources/helia-v17/views.webp']:
+            donor = self.root / name
+            donor.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, donor)
+            shutil.copyfile(donor, self.root / self.sheet)
+            self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'belongs to Helia'):
+                self.verify()
+
     def test_copied_sheet_and_other_character_directory_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'sources/rez'):
             own_source(ROOT, 'rez', 'sources/helia-v1615/helia.webp')

@@ -1,3 +1,4 @@
+import { act, drawExpression } from './HeliaExpression.js';
 import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
 
 const ink = '#100d15';
@@ -94,7 +95,7 @@ function segment(path, a, b, start, end, terminal) {
 
 function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter = 0) {
     const { path, stroke, local, ramp } = brushes;
-    const [upper, knee, lower] = sleeve ? [3.7, 3.89, 3.25] : [6.03, 6.64 + .24 * flutter, 6.79 + .38 * flutter];
+    const [upper, knee, lower] = sleeve ? [3.7, 3.89 + .21 * flutter, 3.25 + .31 * flutter] : [6.03, 6.64 + .24 * flutter, 6.79 + .38 * flutter];
     const shape = new Path2D();
     segment(shape, a, joint, upper, knee, false);
     segment(shape, joint, b, knee, lower, true);
@@ -151,6 +152,7 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
 }
 
 export function paintTurnaround(ctx, pose, art, brushes) {
+    if (high(art)) pose = act(pose);
     const { hip, view, arms, legs, frontal, rear, angle, collar, axis } = pose;
     const { path, stroke, local, ramp, box, glove } = brushes;
     const { slot, side, cx, cy, eyes } = cuts[view];
@@ -187,7 +189,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
         const handScale = pose.stepping ? (frontal ? 1 : .9) : Math.min(.88, Math.max(.60, reach / 9));
         const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
-        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign);
+        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign, pose.flutter);
         local(hand, turn(elbow, hand), () => {
             const width = pose.stepping ? (frontal ? 1.04 : .88) : .81;
             ctx.scale(pose.stepping && frontal ? width * (rear ? -sign : sign) : width, handScale);
@@ -238,7 +240,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
 
     function head() {
         if (!art || (pose.action === 'arena' && !high(art))) return brushes.head(collar);
-        local(collar, angle * .27 + pose.follow * (frontal ? .014 : .025), () => {
+        local(collar, (pose.nod ?? 0) + angle * .27 + pose.follow * (frontal ? .014 : .025), () => {
             ctx.scale(side * unit, unit);
             ctx.translate(-cx, -cy);
             const classic = high(art);
@@ -247,12 +249,15 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             if (classic && pose.flutter && (view === 'e' || view === 'se')) {
                 const lift = pose.flutter * 7;
                 local([140, 94], -.05 - .024 * lift, () => {
+                    ctx.globalAlpha *= Math.min(1, pose.flutter * 3);
                     path('M-3 -18 Q32 8 44 -8 Q39 14 1 4Z', '#321e21', ink, 2);
                     stroke('M16 -1 Q32 5 41 -5', '#ae6642', 1.6);
                 });
             }
             patch(ctx, art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
-            if (pose.blink || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
+            if (pose.mood) {
+                drawExpression(ctx, view, pose.mood);
+            } else if (pose.blink || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
                 eyelids(ctx, eyesForView);
             } else if (classic && pose.action === 'arena') {
                 stroke('M54 78 Q68 70 76 72', ink, 3.4);

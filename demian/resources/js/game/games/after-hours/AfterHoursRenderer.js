@@ -78,9 +78,14 @@ export default class AfterHoursRenderer {
             draw: () => this.drawShadow(ctx, camera, shadow, alpha),
         });
         this.scene.queue.add({ layer: 20, y: player.z,
-            draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: true, cafeLight: this.scene.cafe.stream.profile.quality,
-                companion: true, lamp: this.scene.actorLamp(player),
-                reducedMotion: this.context.settings.resolvedReducedMotion() }),
+            draw: () => {
+                const at = camera.worldToScreen(player);
+                const unit = camera.pixelsPerUnit;
+                halo(ctx, at.x, at.y - unit * 1.65, unit * 2.45, '#a4ceff70');
+                drawSpriteCharacter(ctx, camera, avatar, { alpha, player: true, cafeLight: this.scene.cafe.stream.profile.quality,
+                    companion: true, lamp: this.scene.actorLamp(player),
+                    reducedMotion: this.context.settings.resolvedReducedMotion() });
+            },
         });
         this.scene.end(ctx);
     }

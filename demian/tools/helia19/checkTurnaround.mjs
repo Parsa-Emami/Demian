@@ -1,3 +1,4 @@
+import { act } from '../../resources/js/game/rendering2d/HeliaExpression.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -123,8 +124,9 @@ for (const group of ['combat', 'jump']) {
             const [, clip, tick, midpoint] = /^(.*)_(\d+)(~?)$/.exec(key);
             const face = { x: 112, y: 90, side, scale: 1 / 2.25, source: anchors[head], image };
             ctx.clearRect(0, 0, size, size);
-            paintContour(ctx, data.joints[id], face, 1, { art });
-            const pose = projectArenaPose(decodeContour(data.joints[id]));
+            paintContour(ctx, data.joints[id], face, 1, { art, expression: key });
+            const base = projectArenaPose(decodeContour(data.joints[id]), key);
+            const pose = art?.width === 1920 ? act({ ...base, expression: key }) : base;
             const { left, right, top, bottom, pieces } = silhouette(pose, face, direction + '/' + key, arena);
             assert.equal(pieces, 1, 'Disconnected or empty silhouette in ' + direction + '/' + key);
             arena.frames++;

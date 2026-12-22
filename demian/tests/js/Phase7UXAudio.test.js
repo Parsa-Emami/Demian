@@ -169,3 +169,19 @@ test('F7-12: browser regression covers 320 / 390, settings, navigation, retry an
         assert.ok(script.includes(fragment),fragment);
     }
 });
+
+test('each 32-beat score has four different phrases, a breathing space and a resolved cadence', () => {
+    for (const id of catalogIds) {
+        const notes = Array.from({ length: 32 }, (_, i) => cafeMusicFrame(id, i));
+        const phrases = [0, 8, 16, 24].map(offset => notes.slice(offset, offset + 8).map(n => n.leadHz).join());
+        assert.equal(new Set(phrases).size, 4);
+        assert.equal(notes[15].accent, 0);
+        assert.equal(notes[31].leadHz, notes[0].leadHz);
+        assert.deepEqual(cafeMusicFrame(id, 32), notes[0]);
+        for (const note of notes) {
+            assert.ok(note.accent >= 0 && note.accent <= 1);
+            assert.ok(note.beatSeconds * note.sustain > .05 && note.sustain < .91);
+        }
+    }
+    assert.equal(cafeMusicFrame('constructor'), null);
+});

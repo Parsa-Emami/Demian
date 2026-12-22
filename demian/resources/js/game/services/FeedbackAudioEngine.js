@@ -228,11 +228,11 @@ export default class FeedbackAudioEngine {
         try {
             for (const [index, target] of [frame.leadHz, frame.bassHz].entries()) {
                 const { osc, gain } = this.musicNodes[index];
-                const volume = index === 0 ? .034 : .016;
+                const volume = index === 0 ? Math.max(.0001, .034 * (frame.accent ?? 1)) : .016;
                 osc.frequency.setValueAtTime(target, now);
                 gain.gain.setValueAtTime(.0001, now);
                 gain.gain.linearRampToValueAtTime(volume, now + .05);
-                gain.gain.setValueAtTime(volume, now + frame.beatSeconds * .53);
+                gain.gain.setValueAtTime(volume, now + frame.beatSeconds * (index ? .53 : frame.sustain ?? .53));
                 gain.gain.linearRampToValueAtTime(.0001, now + frame.beatSeconds * .91);
             }
             this.musicStep++;

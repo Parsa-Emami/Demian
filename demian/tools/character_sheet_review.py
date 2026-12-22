@@ -86,6 +86,14 @@ def donor_hashes(root, slug, policy, decision):
             other = read_json(path)
             donors.update(v['sha256'] for v in other['identity'].values())
             donors.update(v['imageSha256'] for v in other['profiles'].values())
+    for path in (root / 'public/assets/characters').glob('*/source-*/reference.*'):
+        if path.parents[1].name != slug and path.is_file():
+            donors.add(digest(path))
+    for folder in (root / 'public/assets/classic').glob('*'):
+        if folder.name != slug:
+            donors.update(digest(p) for p in folder.rglob('*') if p.suffix.lower() in ('.png', '.webp', '.avif'))
+    if slug != 'helia':
+        donors.update(digest(p) for p in (root / 'sources/helia-v17').glob('*.webp'))
     for path in (root / REVIEWS).glob('*/review.json'):
         if path.parent.name != slug:
             donors.add(read_json(path)['sheet']['sha256'])

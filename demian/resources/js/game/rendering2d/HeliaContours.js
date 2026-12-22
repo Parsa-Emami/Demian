@@ -103,8 +103,9 @@ export function paintContour(ctx, row, face, factor, combat, world) {
             ctx.drawImage(face.image, sx, sy, w, h, -ax * unit, -ay * unit - 2.54, w * unit, h * unit);
         });
     }
-    const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose);
-    if (world?.reducedMotion) fitted.flutter = fitted.follow = 0;
+    if (combat?.pitch && !combat.reducedMotion) pose.angle += combat.pitch * face.side;
+    const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose, combat?.expression);
+    if (world?.reducedMotion || combat?.reducedMotion) fitted.flutter = fitted.follow = 0;
     if (combat?.expression) fitted.expression = combat.expression;
     paintTurnaround(ctx, fitted, world ? world.art : combat?.art, { path, stroke, ramp, box, local, shoe, glove, head });
     ctx.restore();

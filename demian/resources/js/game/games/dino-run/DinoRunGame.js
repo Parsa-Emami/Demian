@@ -1,3 +1,4 @@
+import { runnerView, subjectLight } from '../../rendering2d/SubjectLight.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
@@ -231,6 +232,7 @@ export default class DinoRunGame extends BaseGame {
             this.actor.airborne = false;
             this.actor.grounded = true;
             this.actor.motionState = 'idle';
+            this.terminalExpression = null;
             this.actor.jumpVelocity = 0;
             this.actor.jumpForce = RUNNER_CONFIG.jumpSpeed / 100;
             this.avatar.sync(this.actor, 0);
@@ -280,7 +282,10 @@ export default class DinoRunGame extends BaseGame {
         if (this.lessonActive) {
             if (model.status === 'over') this.showLesson(this.lessonStep, true);
             else if (model.passed) this.showLesson(this.lessonStep === 'jump' ? 'duck' : 'done');
-        } else if (model.status === 'over') this.finish();
+        } else if (model.status === 'over') {
+            this.render(1);
+            this.finish();
+        }
     }
     runnerMotionState(model, gait) {
         const { animator, state, stateTime } = this.avatar;
@@ -288,6 +293,7 @@ export default class DinoRunGame extends BaseGame {
         const continuing = name => state === name && stateTime < animator.duration(name);
         if (model.status === 'over') {
             const terminal = model.hitObstacle ? 'obstacle-hit' : model.score > this.best ? 'record-break' : 'defeat';
+            this.terminalExpression = terminal;
             if (supports(terminal)) return terminal;
         }
         if (model.duck) {
@@ -366,6 +372,7 @@ export default class DinoRunGame extends BaseGame {
             subtitle: replayValid ? collisionGuide(model) : 'این بازپخش با نتیجهٔ شبیه‌سازی سازگار نیست.',
             score: replayValid ? model.score : undefined,
             won: false,
+            practiceGoal: this.playback ? undefined : `این بار از ${statDigits.format(model.passed + 1)} مانع عبور کن.`,
             ranking: { status: 'practice' },
             replay: !this.playback ? this.replay?.payload() : null,
             stats,
@@ -377,18 +384,21 @@ export default class DinoRunGame extends BaseGame {
         this.context.renderer.resizeSmooth();
         const { width, height } = this.context.renderer.logicalDimensions();
         this.width = width; this.height = height;
-        this.scale = Math.min(height / 430, width / 420);
-        this.trackWidth = Math.round(Math.min(RUNNER_CONFIG.maxWidth, Math.max(RUNNER_CONFIG.minWidth, width / this.scale)));
-        const portrait = width < height;
-        this.ground = portrait ? height * .67 : height * .74;
+        const { scale, shift, ground, trackWidth } = runnerView(width, height);
+        this.scale = scale;
+        this.shift = shift;
+        this.ground = ground;
+        this.trackWidth = Math.round(Math.min(RUNNER_CONFIG.maxWidth, Math.max(RUNNER_CONFIG.minWidth, trackWidth)));
     }
     render(alpha) {
         if (!this.context) return;
         const ctx = this.context.renderer.beginFrame('#eee9dc');
         const { width: w, height: h, scale: s, ground: ground } = this;
         const frame = this.model.snapshot(alpha); const distance = frame.distance;
-        const light = this.environment.draw(ctx, { width: w, height: h, ground, scale: s, distance, time: this.model.time });
-        if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: h, width: w, scale: s, night: light.night });
+        ctx.save();
+        ctx.translate(this.shift, 0);
+        const light = this.environment.draw(ctx, { width: w - this.shift, height: h, ground, scale: s, distance, time: this.model.time });
+        if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: h, width: w - this.shift, scale: s, night: light.night });
         this.environment.drawObstacles(ctx, frame.obstacles, { ground, scale: s, time: this.model.time, night: light.night });
         this.drawClockworks(ctx, frame.obstacles);
         const onPlatform = frame.platforms?.find(platform => platform.anchor === this.model.body.surface);
@@ -413,18 +423,20 @@ export default class DinoRunGame extends BaseGame {
                     this.environment.reducedMotion);
             }
             ctx.save(); ctx.translate(x, y);
+            if (light.night) subjectLight(ctx, 0, -spriteSize * .45, spriteSize * .6, '#ffeac454');
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';
             drawClassicRunner(ctx, avatar, sprite, sample.frameName,
-                -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize);
+                -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize, this.terminalExpression ?? avatar.state);
             ctx.restore();
         }
+        ctx.restore();
         this.context.renderer.present();
     }
     drawClockworks(ctx, obstacles) {
         const s = this.scale;
         for (const { attacker, x, y, w, h, response } of obstacles) {
-            if (!attacker || x * s > this.width || x + w < 0) continue;
+            if (!attacker || x * s + this.shift > this.width || (x + w) * s + this.shift < 0) continue;
             ctx.save();
             ctx.translate((x + w*.5)*s, this.ground - y*s);
             ctx.scale(s,s);

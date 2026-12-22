@@ -1,0 +1,16 @@
+{
+  "character": "helia",
+  "status": "technical-revision",
+  "priorRevisionSha256": "29e26046295fbfa32c767fdc434bdf292c17af361c9c90318e4a06f49acad8ea",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "ownerReview": "pending",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "runtime": {
+    "Contours": "0fc58e359dbad6bb9684c333726b80171e9c60046f46b0e5c223a288cb41f03b",
+    "Nocturne": "04464adaba69e08462e55a504dbcd80baf444df6afc78fd1d04fb608c876dbc5",
+    "Turnaround": "8d5fcb7a3af6a5e7cb0e22e39fb60acf73e90da4cb2e9197ac181c856a982843",
+    "WorldPose": "7e10f3528034f0d1d36f8125128290c3b0bfbbff8941403588c692304c04118e",
+    "Expression": "ab9d0772630de835496949b99cf0c2784519e072722fe0ab51ea41a1ef48a3cd"
+  }
+}

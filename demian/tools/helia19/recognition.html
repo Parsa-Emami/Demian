@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دمیان | آزمون تشخیص حرکت</title>
+<style>
+body { background:#102036; color:#fff1dc; font:16px/1.8 system-ui; margin:0; text-align:center }
+main { margin:auto; max-width:32rem; padding:2rem 1rem }
+canvas { display:block; margin:1rem auto; width:160px; height:auto }
+button { margin:.3rem; padding:.75rem 1.15rem; border:0; border-radius:1rem; background:#ffd277; color:#182337; font:inherit }
+pre { text-align:left; direction:ltr; white-space:pre-wrap }
+</style>
+<main><p id="prompt"></p><canvas width="448" height="384"></canvas><div id="actions"></div><pre id="report"></pre></main>
+<script type="module">
+const trials = __TRIALS__;
+const labels = { victory: 'پیروزی', 'hit-reaction': 'آسیب', defeat: 'شکست', run: 'دویدن', sprint: 'دویدن سریع' };
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const prompt = document.querySelector('#prompt'), actions = document.querySelector('#actions');
+const rows = [];
+let order, choices, answers;
+function shuffle(list) {
+    const array = [...list];
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+function button(label, fn) {
+    const el = document.createElement('button');
+    el.textContent = label;
+    el.onclick = fn;
+    actions.append(el);
+}
+async function show() {
+    actions.replaceChildren();
+    prompt.textContent = '';
+    const index = order.pop(), { frames, period } = trials[index];
+    const images = await Promise.all(frames.map(async src => {
+        const img = new Image();
+        img.src = 'data:image/webp;base64,' + src;
+        await img.decode();
+        return img;
+    }));
+    let start;
+    function frame(time) {
+        start ??= time;
+        const i = Math.floor((time - start) / period);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (i < images.length + 5) {
+            ctx.drawImage(images[Math.min(i, images.length - 1)], 0, 0);
+            requestAnimationFrame(frame);
+            return;
+        }
+        prompt.textContent = 'چه حالتی دیدی؟';
+        for (const key of choices[index < 3 ? 0 : 1]) button(labels[key], () => {
+            answers[index] = key;
+            if (order.length) return show();
+            rows.push(answers);
+            next();
+        });
+    }
+    requestAnimationFrame(frame);
+}
+function next() {
+    actions.replaceChildren();
+    if (rows.length === 20) {
+        prompt.textContent = 'پایان ثبت پاسخ‌های ۲۰ نفر';
+        const scores = trials.map(({ answer }, i) => {
+            const correct = rows.filter(row => row[i] === answer).length;
+            return { answer, heading: i < 3 ? 'e' : i < 5 ? 'n' : 's', correct, percent: correct * 5, meetsTarget: correct >= 17 };
+        });
+        document.querySelector('#report').textContent = JSON.stringify({ scores, rows }, null, 2);
+        return;
+    }
+    prompt.textContent = 'هر نفر فقط یک بار در آزمون شرکت کند. بعد از هر حرکت، نزدیک‌ترین پاسخ را انتخاب کن. با بستن صفحه پاسخ‌ها پاک می‌شوند.';
+    button('شروع برای نفر ' + (rows.length + 1), () => {
+        order = shuffle(trials.keys());
+        answers = [];
+        choices = [shuffle(['victory', 'hit-reaction', 'defeat']), shuffle(['run', 'sprint'])];
+        show();
+    });
+}
+next();
+</script>
+</html>

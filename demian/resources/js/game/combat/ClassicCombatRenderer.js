@@ -55,12 +55,14 @@ export function bindClassicCombatArt(pack, contours, lookup) {
     return pack;
 }
 
-export function drawClassicCombatFrame(ctx, sample, bodyHeight) {
+export function drawClassicCombatFrame(ctx, sample, bodyHeight, reducedMotion = false, pitch = 0) {
     const pose = poses.get(sample.rect);
     if (!pose) return false;
     const { shared, width, height, margin, face, combat, row } = pose;
     const target = shared.context;
-    if (shared.current !== pose) {
+    if (shared.current !== pose || combat.reducedMotion !== reducedMotion || combat.pitch !== pitch) {
+        combat.reducedMotion = reducedMotion;
+        combat.pitch = pitch;
         target.clearRect(0, 0, width, height);
         target.save();
         target.translate(margin * density, margin * density);

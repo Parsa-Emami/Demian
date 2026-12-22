@@ -79,6 +79,9 @@ try {
         assert.equal(downloaded.metadata.deviceLabel, 'Automated Chromium emulation');
         assert.ok(downloaded.markers.some(marker => marker.label === 'pause-resume'));
         assert.equal(downloaded.physicalPhoneVerified, false);
+        assert.equal(downloaded.practiceVisits.observedFault, false);
+        assert.equal(downloaded.practiceVisits.version, await page.locator('[data-public-game-version]').first().textContent()
+            .then(version => version.trim()));
         await page.screenshot({ path: resolve(out, `qa-${width}x${height}.png`) });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         await page.evaluate(async () => {

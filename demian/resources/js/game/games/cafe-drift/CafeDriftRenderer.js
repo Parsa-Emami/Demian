@@ -70,7 +70,7 @@ export default class CafeDriftRenderer {
         ctx.drawImage(this.terrace,cx-plateWidth*.5,0,plateWidth,h);
         const shade = ctx.createLinearGradient(0,0,0,h);
         shade.addColorStop(0,'#0b192580');
-        shade.addColorStop(.25,'#36151000');
+        shade.addColorStop(.25,this.portrait ? '#20223947' : '#36151000');
         shade.addColorStop(.375,'#54230e10');
         shade.addColorStop(.74,'#36182178');
         shade.addColorStop(1,'#140e20cc');
@@ -257,7 +257,7 @@ export default class CafeDriftRenderer {
 
     drawTray(ctx, model, alpha, reduced) {
         const p = this.project(model.previousX + (model.x - model.previousX) * alpha, 1);
-        const scale = p.size / (this.portrait ? 101 : 125);
+        const scale = p.size / (this.portrait ? 92 : 125);
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.scale(scale, scale);

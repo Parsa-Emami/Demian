@@ -19,8 +19,48 @@ export function projectWorldPose(pose, name, lateral) {
     return project(pose, action, Number(tick) + (name.endsWith('~') ? .5 : 0), lateral);
 }
 
-export function projectArenaPose(pose) {
-    return project(pose, 'arena', 0);
+export function projectArenaPose(pose, key = '') {
+    const fitted = project(pose, 'arena', 0);
+    const [, action, frame, half] = /^([a-z0-9-]+)_(\d+)(~?)$/.exec(key) ?? [];
+    if (!action) return fitted;
+    const tick = Number(frame) + (half ? .5 : 0);
+    if (action === 'combat-run' || action === 'combat-walk') {
+        return Object.assign(fitted, cadence(action === 'combat-run' ? .85 : .45,
+            tick * 4 * Math.PI / (action === 'combat-run' ? 16 : 12)));
+    }
+    const recoil = /hit-reaction|knock|guard-break|stagger|defeat/.test(action);
+    if (!recoil && !/^(light-|heavy|charged|jump|counter|special|ultimate|air-dash|ground-dash|dodge|landing|recovery|settle)/.test(action)) return fitted;
+    const span = action === 'landing' ? 3 : /settle|recovery/.test(action) ? 5 : 7;
+    const t = Math.min(1, tick / span);
+    const envelope = Math.sin(t * Math.PI) * (1 - t) * 1.5;
+    fitted.follow = (recoil ? -1 : 1) * envelope * Math.sin(2 * Math.PI * t + .75);
+    fitted.flutter = envelope * (recoil ? .9 : .72);
+    return fitted;
+}
+
+function cadence(speed, phase) {
+    return { follow: speed * Math.sin(phase - .68), flutter: speed * (.5 - .5 * Math.cos(phase - .84)) };
+}
+
+function drape(action, tick) {
+    const [gait, change, next] = action.split('-');
+    const pace = name => name === 'sprint' ? 1 : name === 'run' ? .77 : .42;
+    const speed = pace(gait);
+    if (change === 'stop' || gait === 'stop') {
+        const t = clamp(tick / (gait === 'sprint' ? 7 : 5), 0, 1);
+        const initial = cadence(speed, 0);
+        const spring = (1 - t) ** 2 * Math.exp(-1.2 * t);
+        return {
+            follow: spring * (initial.follow * Math.cos(8 * t) + speed * 1.35 * Math.sin(8 * t)),
+            flutter: (1 - t) ** 2 * (initial.flutter + speed * 4 * t),
+        };
+    }
+    if (change === 'start' || gait === 'start' || change === 'to') {
+        const t = clamp(tick / 5, 0, 1);
+        const force = change === 'to' ? mix(speed, pace(next), t) : t * speed;
+        return cadence(force, (tick - 5) * Math.PI / 8);
+    }
+    return /^(walk|run|sprint)$/.test(action) ? cadence(speed, tick * Math.PI / 8) : { follow: 0, flutter: 0 };
 }
 
 function strideStep(action, tick) {
@@ -68,18 +108,23 @@ function fitJoint(limb, arm, frontal, stride, maxFlex) {
 }
 
 function project(pose, action, tick, lateral) {
-    const { view, hip, arms, legs, angle } = pose;
+    const { view, hip, arms, legs } = pose;
     const frontal = view === 'n' || view === 's';
     const rear = view[0] === 'n';
     const stepping = locomotion.test(action);
     const planted = legs.every(([, , a, , b, turn]) => Math.abs(a[0] - b[0]) <= 2 && b[1] - a[1] > 37 && !turn);
-    const standing = rest.test(action) || (stepping && !angle && planted && arms.every(a => a[4][1] > 34));
+    const standing = rest.test(action) || (stepping && !pose.angle && planted && arms.every(a => a[4][1] > 34));
     const fit = cuts[view];
     const axis = fit.waist - (fit.floor + 6.85 - (396 - fit.cy) * sheetUnit);
+    const step = strideStep(action, tick);
+    const drive = !frontal || standing || !action.includes('sprint') ? 0
+        : clamp(action.includes('stop') ? step / 7 : /start|to-sprint/.test(action) ? tick / 5 : 1, 0, 1);
+    const support = Math.max(legs[0][4][1], legs[1][4][1]);
+    const transfer = clamp((legs[0][4][1] - legs[1][4][1]) / 19, -1, 1);
+    const angle = pose.angle + drive * transfer * (rear ? -.045 : .045);
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const mount = (x, y) => [hip[0] + x * cos - (y - axis) * sin, hip[1] + x * sin + (y - axis) * cos];
     const collar = mount(0, 0);
-    const step = strideStep(action, tick);
     let tuck = standing ? 1 : 0;
     if (!standing && /start|stop/.test(action)) {
         const extension = frontal ? step / 5 : Math.abs(lateral[29] - lateral[38]) / (32 * 33);
@@ -106,6 +151,9 @@ function project(pose, action, tick, lateral) {
             hand[1] = shoulder[1] + (rear
                 ? 22.5 - 4.1 * swing - .9 * lift
                 : 22.25 - 4.8 * swing - 1.4 * lift);
+            elbow[1] -= drive * 1.65;
+            hand[1] -= drive * 3.45;
+            hand[0] -= side * drive * (rear ? -.86 : 1);
             arm[0] = toward;
         } else if (stepping && !standing && view !== 'e') {
             elbow[0] += .9 * side;
@@ -118,6 +166,12 @@ function project(pose, action, tick, lateral) {
             arm[4] = point(hand, mount(width + (view === 'e' ? 4.1 : -1.1 * side), 24.7), tuck);
         }
         if (!standing) fitJoint(arm, true, frontal, stride);
+        if (drive) {
+            const tip = arm[4];
+            const reach = tip[1] - shoulder[1];
+            const bend = 3.4 + 2.8 * clamp((20 - reach) / 8, 0, 1);
+            arm[3] = point(arm[3], [(shoulder[0] + tip[0]) / 2 + side * bend, shoulder[1] + reach * .48], drive);
+        }
     }
     if (tuck && !standing && view.length === 2) {
         const [front, back] = legs[0][4][1] > legs[1][4][1] ? [legs[0], legs[1]] : [legs[1], legs[0]];
@@ -134,6 +188,10 @@ function project(pose, action, tick, lateral) {
     for (const leg of legs) {
         const [, , root, knee, foot] = leg;
         if (frontal && stepping && !standing) {
+            const airborne = clamp((support - foot[1]) / 12, 0, 1);
+            const rise = drive * airborne * clamp(foot[1] - root[1] - 14, 0, 3.8);
+            foot[1] -= rise;
+            knee[1] -= rise * .65;
             const lift = clamp((root[1] + 38 - foot[1]) / 26, 0, 1);
             const outward = Math.sign(root[0] - hip[0]);
             knee[0] += outward * (1.65 + .3 * lift);
@@ -147,10 +205,7 @@ function project(pose, action, tick, lateral) {
             fitJoint(leg, false, frontal, stride, maxFlex);
         }
     }
-    const speed = { walk: .42, run: .77, sprint: 1 }[action] ?? 0;
-    const phase = tick * Math.PI / 8;
-    const follow = speed * Math.sin(phase - .68);
-    const flutter = speed * (.5 - .5 * Math.cos(phase - .84));
-    return { ...pose, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
+    const { follow, flutter } = drape(action, tick);
+    return { ...pose, angle, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
         blink: action === 'blink' && tick >= 2 && tick <= 4 };
 }

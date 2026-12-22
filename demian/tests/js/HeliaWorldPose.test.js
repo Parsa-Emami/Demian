@@ -235,3 +235,40 @@ test('short poses retain a visible joint and arena corrections preserve authored
     }
     assert.equal(seen, 1574);
 });
+
+test('sprint is legible from both ends of the aisle at the same gait phase', () => {
+    for (const heading of ['n', 's']) {
+        let travel = 0;
+        for (let tick = 0; tick < 32; tick++) {
+            const frame = gait => project('world_' + heading + '_' + gait + '-v1618-' + String(tick).padStart(2, '0'));
+            const tips = pose => [...pose.arms, ...pose.legs].map(limb => limb[4]);
+            const run = tips(frame('run'));
+            const sprint = tips(frame('sprint'));
+            for (const [i, tip] of sprint.entries()) travel += length(run[i], tip);
+        }
+        assert.ok(travel / 128 > 2.4, heading);
+    }
+});
+
+test('hair and fabric carry through either brake contact, reverse and settle exactly at rest', () => {
+    for (const heading of headings) for (const gait of gaits) for (const suffix of ['', '-b']) {
+        const frame = (action, i) => project('world_' + heading + '_' + action + '-v1618-' + String(i).padStart(2, '0'));
+        const contact = frame(gait, suffix ? 16 : 0);
+        const brake = i => frame((gait === 'walk' ? '' : gait + '-') + 'stop' + suffix, i);
+        const last = gait === 'sprint' ? 7 : 5;
+        for (const key of ['follow', 'flutter']) {
+            assert.ok(Math.abs(brake(0)[key] - contact[key]) < 1e-10);
+            assert.ok(brake(1)[key] > 0);
+            assert.ok(Math.abs(brake(last)[key]) < 1e-10);
+        }
+    }
+});
+
+test('impulses displace fabric and reverse hair direction on damage without changing hit targets', () => {
+    const row = data.joints[data.combat.left['hit-reaction_1'][0]];
+    const sample = key => projectArenaPose(decodeContour(row), key);
+    const hit = sample('hit-reaction_1~'), swing = sample('light-1_1~');
+    assert.ok(hit.follow < 0 && swing.follow > 0 && hit.flutter > 0);
+    assert.deepEqual(hit.arms, swing.arms);
+    assert.ok(sample('hit-reaction_7').flutter < 1e-10);
+});

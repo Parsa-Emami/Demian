@@ -6,7 +6,7 @@ import RenderQuality from '../performance/RenderQuality.js';
 import { resolveRenderFrameRate } from '../performance/FrameRatePolicy.js';
 import InputRouter from '../input/InputRouter';
 import GameRegistry from '../registry/GameRegistry';
-import { criticalSpriteSlug, criticalSpriteVariant } from '../performance/GameAssetWarmup.js';
+import { criticalSpriteSlug, criticalSpriteVariant, openingArenaArt } from '../performance/GameAssetWarmup.js';
 import { GAME_DEFINITIONS } from '../registry/GameDefinitions';
 import GameRuntime from '../runtime/GameRuntime';
 import { clearHeliaMaterials } from '../rendering2d/HeliaNocturne.js';
@@ -313,6 +313,7 @@ export default class GameApplication {
             const requiresSwitch = this.activeGameId !== gameId || !this.activeGame || params.forceReload;
             const pendingModule = requiresSwitch ? this.registry.load(gameId) : null;
             void pendingModule?.catch(() => undefined);
+            const openingArt = requiresSwitch ? openingArenaArt(gameId, this.characterVisuals?.activeSlug) : null;
             // Join/promote any speculative menu sprite before game:loading
             // cancels unrelated optional work. Overlap the real critical
             // image decode with the loading-screen/module transition.
@@ -333,7 +334,7 @@ export default class GameApplication {
             });
 
             if (requiresSwitch) {
-                await this.performGameSwitch(gameId, params, pendingModule);
+                await this.performGameSwitch(gameId, params, pendingModule, openingArt);
             } else {
                 this.eventBus.emit('game:loading-step', {
                     gameId,
@@ -389,7 +390,7 @@ export default class GameApplication {
         });
     }
 
-    async performGameSwitch(gameId, params = {}, pendingModule = null) {
+    async performGameSwitch(gameId, params = {}, pendingModule = null, openingArt = null) {
         const definition = this.registry.get(gameId);
         assertCafeGameDefinition(gameId, definition);
         const previousGame = this.activeGame;
@@ -420,7 +421,7 @@ export default class GameApplication {
             this.eventBus.emit('game:loading-step', {
                 gameId, progress: 25, step: 'در حال آماده‌سازی تصاویر و منابع ضروری…',
             });
-            await nextGame.preload(context);
+            await nextGame.preload(context, openingArt);
             this.eventBus.emit('game:loading-step', {
                 gameId, progress: 50, step: 'منابع ضروری آماده شدند',
             });
