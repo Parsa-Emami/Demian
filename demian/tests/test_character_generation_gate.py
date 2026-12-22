@@ -3,6 +3,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import hashlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import check_helia_reference as reference
@@ -438,6 +440,20 @@ class ApprovedHeliaTest(unittest.TestCase):
         self.assertEqual(roster['approvedCharacterReference'], policy['approvedCharacterReference'])
         approved = [row for row in roster['roster'] if row['status'] == 'owner-approved-reference']
         self.assertEqual([(row['slug'], row['releaseId']) for row in approved], [('helia', decision['releaseId'])])
+
+    def test_approved_and_live_renderers_are_pinned_separately(self):
+        files = read_json(ROOT / APPROVAL)['files']
+        policy = read_json(POLICY_PATH)
+        for key in ('Contours', 'Nocturne', 'Turnaround', 'WorldPose'):
+            live = ROOT / files[key]['path']
+            original = ROOT / 'sources/helia-v3181' / live.name
+            for target, message in ((live, 'live Helia renderer'), (original, 'approved Helia file')):
+                def changed(path):
+                    return 'f' * 64 if path == target else hashlib.sha256(path.read_bytes()).hexdigest()
+
+                with self.subTest(path=target), patch('approved_helia.digest', side_effect=changed):
+                    with self.assertRaisesRegex(ValueError, message):
+                        verify_approved(ROOT, policy)
 
     def test_no_silent_repin_or_motion_downgrade(self):
         for key, field, value in (('approvedCharacterReference', 'sha256', 'f' * 64),

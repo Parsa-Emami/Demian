@@ -5,6 +5,9 @@ from audit_playable_human_animation import atlas_path, digest, read_json
 
 APPROVAL = 'docs/character-standards/cqa-01/helia-3.18.1.json'
 APPROVAL_SHA = 'db9479ccc6da56e4893dbde7caa33ee87444dfc8e951f27e6a16caa4f149d7e1'
+ANATOMY = 'docs/character-standards/cqa-01/helia-world-anatomy.json'
+ANATOMY_SHA = 'be1b0c3852591d726f2dcba37e14a12d982667a4713c8d1090567b37341f075d'
+REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
 
@@ -27,6 +30,24 @@ def check_route(report, animations):
                 raise ValueError(f'{direction}/{action}: pose missing from the target atlas')
 
 
+def verify_rendering(root, files):
+    if digest(root / ANATOMY) != ANATOMY_SHA:
+        raise ValueError('Helia rendering record changed')
+    record = read_json(root / ANATOMY)
+    if (record['baseDecisionSha256'] != APPROVAL_SHA or record['sourceSheetSha256'] != files['sheet']['sha256']
+            or record['runnerSealSha256'] != files['runner']['sha256'] or set(record['runtime']) != REVISED
+            or record['ownerApprovalTransferred'] is not False or record['status'] != 'technical-revision'):
+        raise ValueError('invalid Helia rendering revision')
+    for name, item in files.items():
+        path = root / item['path']
+        if name in REVISED:
+            if digest(path) != record['runtime'][name]:
+                raise ValueError(f'live Helia renderer changed: {name}')
+            path = root / 'sources/helia-v3181' / path.name
+        if digest(path) != item['sha256']:
+            raise ValueError(f'approved Helia file changed: {name}')
+
+
 def verify_approved(root, policy):
     ref = policy.get('approvedCharacterReference')
     if (ref != dict(character='helia', version='3.18.1', record=APPROVAL, sha256=APPROVAL_SHA)
@@ -39,9 +60,7 @@ def verify_approved(root, policy):
     if {**entry, 'record': APPROVAL} not in policy['ownerProductAcceptance']['records']:
         raise ValueError('missing exact Helia product acceptance')
     files = decision['files']
-    for name, item in files.items():
-        if digest(root / item['path']) != item['sha256']:
-            raise ValueError(f'approved Helia file changed: {name}')
+    verify_rendering(root, files)
     motion = policy['worldLocomotion']
     if (motion['revision'] != decision['artRevision'] or motion['runnerReference'] != decision['runnerRevision']
             or policy['practiceGoldenReference']['seal'] != files['motion']['path']

@@ -1,136 +1,150 @@
-const ink = '#100d15';
-const sheet = {
-    s: [0, 96, 142, 1, [[78, 91, 11], [117, 91, 11]]],
-    se: [1, 90, 142, -1, [[55, 91, 8], [91, 91, 11]]],
-    e: [2, 94, 143, -1, [[61, 90, 8]]],
-    n: [3, 96, 144, 1, []],
-    ne: [4, 97, 143, 1, []],
-};
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const normal = (a, b) => {
-    const length = Math.max(.001, Math.hypot(b[0] - a[0], b[1] - a[1]));
-    return [(b[1] - a[1]) / length, (a[0] - b[0]) / length];
-};
-const add = (p, n, r) => [p[0] + n[0] * r, p[1] + n[1] * r];
+import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
 
-function reference(ctx, pose, art, staticPose) {
-    const [slot, cx, cy, orientation, eyes] = sheet[pose.view];
-    const unit = .282;
-    const floor = pose.legs[0][4][1] + 6.85;
-    const anchor = staticPose ? floor - (396 - cy) * unit : 0;
-    ctx.save();
-    ctx.translate(staticPose ? pose.hip[0] : 0, anchor);
-    ctx.scale(orientation * unit, unit);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    if (staticPose) {
-        const restHeight = { s: 66.9, se: 67.7, n: 64.9, ne: 63.7, e: 66 }[pose.view];
-        const rise = Math.min(3.2, Math.max(-1, (restHeight - pose.legs[0][4][1]) * 2));
-        const split = 222;
-        ctx.drawImage(art, slot * 192, split, 192, 400 - split, -cx, split - cy, 192, 400 - split);
-        ctx.drawImage(art, slot * 192, 0, 192, split + 1, -cx, -cy + rise, 192, split + 1 - rise);
-        const wrist = {
-            s: [135, 216, .12], n: [55, 229, -.1], e: pose.mirror && [81, 227, .48],
-            se: pose.mirror ? [120, 219, .54] : [55, 215, -.12],
-            ne: pose.mirror ? [143, 226, -.27] : [55, 226, -.24],
-        }[pose.view];
-        if (wrist) {
-            ctx.save();
-            ctx.translate(wrist[0] - cx, wrist[1] - cy);
-            ctx.rotate(wrist[2]);
-            ctx.fillStyle = '#18141d';
-            ctx.fillRect(-6, -2, 12, 4);
-            ctx.fillStyle = '#c9ae8b';
-            ctx.fillRect(-3.5, -3.5, 7, 7);
-            ctx.fillStyle = '#27212b';
-            ctx.fillRect(-2, -2, 4, 4);
-            ctx.restore();
-        }
-        ctx.translate(0, rise * (1 - 91 / split));
-    } else {
-        ctx.rotate(orientation * pose.angle * .27);
-        ctx.drawImage(art, slot * 192, 0, 192, cy, -cx, -cy, 192, cy);
+const ink = '#100d15';
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const turn = (a, b) => Math.atan2(a[0] - b[0], b[1] - a[1]);
+const panels = {
+    s: 'M65 131 H127 L133 155 L124 179 L124 208 L132 222 L133 242 L103 250 L96 264 L89 250 L59 242 L60 221 L68 207 L67 173 L59 155Z',
+    n: 'M64 130 H128 L136 157 L121 192 L126 218 L132 245 L99 258 L95 266 L90 258 L58 246 L65 218 L68 192 L57 154Z',
+    se: 'M68 131 H121 L134 152 L115 181 L116 205 L106 217 L108 246 L84 261 L64 245 L65 206 L57 182Z',
+    ne: 'M73 135 H124 L140 157 L124 196 L126 229 L124 248 L97 261 L65 246 L74 214 L69 179 L60 151Z',
+    e: 'M74 130 H108 L114 154 L110 190 L90 210 L67 219 L68 245 L57 252 L53 220 L56 187 L53 172Z',
+};
+const torso = {
+    s: 'M62 154 L74 145 H118 L131 154 L124 206 L130 225 L131 244 L98 267 L61 244 L64 225 L68 201Z',
+    n: 'M60 155 L74 145 H118 L131 154 L124 208 L130 225 L131 244 L96 268 L61 244 L63 225 L69 206Z',
+    se: 'M62 167 L88 143 H118 L125 158 L117 210 L121 226 L123 241 L86 261 L60 241 L64 213Z',
+    ne: 'M60 160 L77 145 H121 L139 159 L129 203 L130 223 L134 241 L92 260 L59 241 L68 223 L74 204Z',
+    e: 'M54 174 L85 145 L109 147 Q120 162 111 210 Q125 231 111 252 L86 254 L59 245 L55 202 Q50 190 54 174Z',
+};
+
+function eyelids(ctx, eyes) {
+    for (const [x, y, radius] of eyes) {
+        ctx.fillStyle = '#ffbc87';
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius + 1.5, 10.8, 0, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(x - radius, y);
+        ctx.quadraticCurveTo(x, y + 6, x + radius, y);
+        ctx.stroke();
     }
+}
+
+function resting(ctx, pose, art, brushes) {
+    const { slot, cx, cy, side, eyes, floor } = cuts[pose.view];
+    const heel = pose.legs[0][4][1];
+    const rise = Math.min(3.2, Math.max(-1, (floor - heel) * 2));
+    ctx.save();
+    ctx.translate(pose.hip[0], heel + 6.85 - (396 - cy) * unit);
+    ctx.scale(side * unit, unit);
+    ctx.translate(-cx, -cy);
+    ctx.drawImage(art, slot * 192, 222, 192, 178, 0, 222, 192, 178);
+    ctx.drawImage(art, slot * 192, 0, 192, 223, 0, rise, 192, 223 - rise);
+    const wrist = {
+        s: [135, 216, .12], n: [55, 229, -.1], e: pose.mirror && [81, 227, .48],
+        se: pose.mirror ? [120, 219, .54] : [55, 215, -.12],
+        ne: pose.mirror ? [143, 226, -.27] : [55, 226, -.24],
+    }[pose.view];
+    if (wrist) brushes.local(wrist.slice(0, 2), wrist[2], () => {
+        brushes.box(-6, -2, 12, 4, '#18141d');
+        brushes.box(-3.5, -3.5, 7, 7, '#c9ae8b');
+        brushes.box(-2, -2, 4, 4, '#27212b');
+    });
     if (pose.blink) {
-        for (const [x, y, radius] of eyes) {
-            ctx.fillStyle = '#ffbc87';
-            ctx.beginPath();
-            ctx.ellipse(x - cx, y - cy, radius + 1.5, 10.8, 0, 0, 2 * Math.PI);
-            ctx.fill();
-            ctx.strokeStyle = ink;
-            ctx.lineWidth = 3.2;
-            ctx.beginPath();
-            ctx.moveTo(x - cx - radius, y - cy);
-            ctx.quadraticCurveTo(x - cx, y - cy + 6, x - cx + radius, y - cy);
-            ctx.stroke();
-        }
+        ctx.translate(0, rise * (1 - 91 / 222));
+        eyelids(ctx, eyes);
     }
     ctx.restore();
 }
 
-export function paintTurnaround(ctx, pose, art, brushes) {
-    const { hip, view, arms, legs, frontal, rear, angle } = pose;
-    const { path, stroke, ramp, box, local, shoe, glove } = brushes;
-    if (pose.standing && art) return reference(ctx, pose, art, true);
-    const profile = view === 'e';
+function segment(path, a, b, start, end, terminal) {
+    const theta = turn(a, b), x = Math.cos(theta), y = Math.sin(theta);
+    const outward = (a, r) => [a[0] + x * r, a[1] + y * r];
+    const mid = mix(a, b, .62), girth = start * .38 + end * .62 + .52;
+    path.moveTo(...outward(a, start));
+    path.quadraticCurveTo(...outward(mid, girth), ...outward(b, end));
+    if (terminal) path.quadraticCurveTo(b[0] - 3 * y, b[1] + 3 * x, ...outward(b, -end));
+    else path.arc(...b, end, theta, theta + Math.PI);
+    path.quadraticCurveTo(...outward(mid, -girth), ...outward(a, -start));
+    path.arc(...a, start, theta + Math.PI, theta + 2 * Math.PI);
+    path.closePath();
+}
 
-    function cloth(a, joint, b, near, sleeve) {
-        const [start, mid, end] = sleeve ? [3.7, 4.12, 3.45] : [6.9, 7.7, 6.8];
-        const u = normal(a, joint), v = normal(joint, b);
-        const midline = normal(a, b);
-        const outer = sign => {
-            const p = add(a, u, sign * start), q = add(b, v, sign * end);
-            const m = add(joint, midline, sign * mid);
-            const first = add(mix(a, joint, .72), u, sign * (mid + .5));
-            const last = add(mix(joint, b, .34), v, sign * (mid + .36));
-            return [p, first, m, last, q];
-        };
-        const left = outer(-1), right = outer(1);
-        const clothPath = new Path2D();
-        clothPath.moveTo(...left[0]);
-        function roundedJoint(points) {
-            const [, before, bend, after, end] = points;
-            clothPath.quadraticCurveTo(...before, ...mix(before, bend, .6));
-            clothPath.quadraticCurveTo(...bend, ...mix(bend, after, .4));
-            clothPath.quadraticCurveTo(...after, ...end);
+function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign) {
+    const { path, stroke, local, ramp } = brushes;
+    const [upper, knee, lower] = sleeve ? [3.7, 3.89, 3.25] : [6.03, 6.64, 6.79];
+    const shape = new Path2D();
+    segment(shape, a, joint, upper, knee, false);
+    segment(shape, joint, b, knee, lower, true);
+    ctx.lineWidth = 1.52;
+    ctx.strokeStyle = ink;
+    ctx.stroke(shape);
+    ctx.fillStyle = near ? '#282226' : '#1d181d';
+    ctx.fill(shape);
+    ctx.save();
+    ctx.clip(shape);
+    local(joint, turn(a, b), () => {
+        if (art) {
+            const panel = sleeve ? [74, 162, 16, 45] : [sign > 0 ? 105 : 49, 253, 33, 73];
+            ctx.drawImage(art, ...panel, -knee * 1.65, -24, knee * 3.3, 48);
         }
-        roundedJoint(left);
-        clothPath.quadraticCurveTo(b[0] - v[1] * 4, b[1] + v[0] * 4, ...right[4]);
-        roundedJoint([...right].reverse());
-        clothPath.quadraticCurveTo(a[0] + u[1] * 6, a[1] - u[0] * 6, ...left[0]);
-        const shade = ctx.createLinearGradient(...left[2], ...right[2]);
-        const tones = near ? sleeve ? ['#694735','#382a2a','#251e22','#1d191e','#131118','#2c2327']
-            : ['#624439','#372d2b','#2d2728','#212025','#19171c','#30292a']
-            : ['#392a29','#292126','#1c191d','#121016','#201d23'];
-        tones.forEach((v, i) => shade.addColorStop(i / (tones.length - 1), v));
-        ctx.lineWidth = 2.15;
-        ctx.strokeStyle = ink;
-        ctx.stroke(clothPath);
-        ctx.fillStyle = shade;
-        ctx.fill(clothPath);
-        ctx.save();
-        ctx.clip(clothPath);
-        local(joint, Math.atan2(midline[1], midline[0]), () => {
-            ctx.scale(mid / 7, sleeve ? .68 : 1);
-            path('M-7 -16 C-4 -5 -5 1 4 5 L-3 3 L-7 -3 M-7 11 Q-2 7 1 7 L-4 12Z', '#0b0a1285');
-            path('M-6 2 Q-2 6 3 6 L-2 6.6Z M-5 -14 L-3 -7 L-5 -9Z', '#c190633d');
-            if (near) stroke('M-6.1 -12 Q-7.5 -4 -6 0', '#d090657d', .56);
-            if (!sleeve) {
-                stroke('M5 -16 Q4 -9 5 1 L4 14', '#a1867033', .45);
-                path('M5 -12 Q3 -6 -3 -1 Q0 -2 5 -9 L3 -5Z', '#0e0b1359');
-            }
-        });
-        ctx.restore();
-    }
+        ctx.fillStyle = ramp(-knee, knee, ['#83574355','#4d353019','#190f1505','#130f1759','#0d0a1287','#43343936']);
+        ctx.fillRect(-32, -40, 64, 80);
+        if (!near) {
+            ctx.fillStyle = '#0c091569';
+            ctx.fillRect(-32, -40, 64, 80);
+        }
+    });
+    local(joint, turn(a, joint), () => {
+        ctx.scale(knee / 6, sleeve ? .72 : 1);
+        path('M-7 2 L-2 -3 L3 -11 L1 -4 L-3 1 L0 -1 L-3 3Z M6 1 L1 -3 L5 -2 L6 -9Z', '#0b090f6b');
+        stroke('M-4.9 -1 Q-2 -3 .8 -9 M4 -7 L5 -14', '#a480683d', .56);
+        stroke('M-5.3 -2 L-5.5 -13', '#d4926350', .42);
+    });
+    local(joint, turn(joint, b), () => {
+        ctx.scale(knee / 6, sleeve ? .66 : 1);
+        path('M-6 7 Q-2 2 4 1 L-2 5 L-5 10Z M6 1 Q5 8 -1 13 L3 11 L5 17Z', '#09081068');
+        stroke('M-5 5 L0 2 M-4 9 L-1 6', '#ac87652e', .55);
+    });
+    ctx.restore();
+}
+
+function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
+    if (!art) return brushes.shoe(foot, turn, near, sign);
+    const [x, y, w, h, start] = {
+        s: [96, 365, 53, 31, 6.9], n: [611, 369, 51, 27, 7.3],
+        e: [430, 365, 63, 31, 6.3], se: [226, 367, 58, 29, 6.5],
+        ne: [866, 371, 56, 25, 7],
+    }[pose.view];
+    brushes.local(foot, turn, () => {
+        if ((pose.frontal && sign < 0) || ['se','e'].includes(pose.view)) ctx.scale(-1, 1);
+        const width = w * unit, height = h * unit;
+        const left = ['se','e'].includes(pose.view) ? start - width : -start;
+        ctx.drawImage(art, x, y, w, h, left, 6.85 - height, width, height);
+    });
+}
+
+export function paintTurnaround(ctx, pose, art, brushes) {
+    const { hip, view, arms, legs, frontal, rear, angle, collar, axis } = pose;
+    const { path, stroke, local, ramp, box, glove } = brushes;
+    const { slot, side, cx, cy, eyes } = cuts[view];
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (pose.standing && art) return resting(ctx, pose, art, brushes);
 
     function leg([depth, sign, root, knee, foot, turn]) {
         const near = depth >= 0 || frontal;
-        const cuff = mix(knee, foot, .93);
-        shoe(foot, turn / 1000, near, sign);
-        cloth(root, knee, cuff, near, false);
-        local(cuff, turn * .00058, () => {
-            path('M-6.7 -3 L-7 -1 L-6 1 Q-2 2 6 1 L7 -1 L6 -3 Q-1 -1 -4 -4Z', '#221e24', ink, .72);
-            stroke('M-6 -1.7 Q-4 .2 3 -.6', '#976e535c', .86);
+        const cuff = mix(knee, foot, .92);
+        boot(ctx, pose, art, brushes, foot, turn / 1000, near, sign);
+        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign);
+        local(cuff, turn * .00066, () => {
+            path('M-6.5 -6 Q-3 -6 .5 -5 L5.8 -6 L7.2 -2 L6.2 -.3 L6.7 1.6 Q0 1 -6 1.8 L-7 -.4 L-6.2 -2 L-7.4 -3Z',
+                near ? '#231e21' : '#19161b', ink, .78);
+            path('M-6 -3 L.4 -5 L6 -2 L4 -.3 L-1 -2 L-6 0Z', '#100e15b3');
+            stroke('M-5.4 -2 L-1 -3.5 L2 -2 M-5 .3 L-2 -.8', '#b08a6944', .6);
             if (view === 'n' && foot[1] - root[1] < 28) {
                 path('M-5 5 Q-6 1 0 1 Q6 1 5 5 L4 7 H-4Z', '#322a2a', ink, .95);
                 stroke('M-3.5 3 H3.5 M-3.5 5 H3.5', '#15131b', .82);
@@ -138,59 +152,72 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         });
     }
 
-    function arm([depth, , shoulder, elbow, hand, watch]) {
+    function arm([depth, sign, shoulder, elbow, hand, watch]) {
         const near = depth >= 0 || frontal;
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
-        const turn = Math.atan2(elbow[0] - hand[0], hand[1] - elbow[1]);
-        const cuff = mix(hand, elbow, Math.min(.78, 6 / Math.max(1, reach)));
-        cloth(shoulder, elbow, cuff, near, true);
-        local(hand, turn, () => {
-            ctx.scale(.92, Math.min(1, Math.max(.68, reach / 9)));
+        const cuff = mix(hand, elbow, Math.min(.84, 5.6 / Math.max(1, reach)));
+        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign);
+        local(hand, turn(elbow, hand), () => {
+            ctx.scale(.81, Math.min(.88, Math.max(.60, reach / 9)));
             glove(near, watch);
         });
     }
 
     function body() {
         local(hip, angle, () => {
-            ctx.scale(profile ? .824 : frontal ? 1 : .945, Math.hypot(...hip) / 27);
-            const center = profile ? 8.3 : frontal ? 0 : 4.2;
-            const top = 'M-10 -3 Q-8 -7 -10 -12 C-11 -17 -14 -22 -8 -24 L-4 -26 Q0 -27 4 -26 L9 -24 C14 -21 11 -16 10 -12 Q8 -7 10 -3 Q2 0 -10 -3Z';
-            path(top, ramp(-12, 12, ['#5b4035','#36292a','#251f23','#19161b','#2b2223']), ink, 1.4);
-            for (let x = -8; x <= 8; x += 1.6) stroke('M' + x + ' -21 q.9 6 -.2 14', '#cf9d7e24', .38);
-            path('M-9 -10 Q-6 -7 3 -9 L-6 -7 L7 -7 L-5 -4 L-9 -5Z', '#121018a6');
-            stroke('M-8 -8 L-5 -7.5 M3 -5 L8 -7', '#bc86693f', .78);
-            if (rear) path('M-3.8 -29 H3.8 L4 -25 Q0 -23 -4 -25Z', '#d48555', ink, .73);
-            if (!rear) local([center, 0], 0, () => {
-                ctx.scale(profile ? .54 : frontal ? 1 : .9, 1);
-                path('M-5 -31 H4 L5 -24 Q4 -22 1 -21 L.5 -18 L-1 -21 Q-5 -22 -6 -24Z',
-                    ramp(-6, 6, ['#c7653e','#ffba7d','#ffcb92']), ink, .88);
-                stroke('M-5 -25 L.6 -22 L4.5 -25', '#4b2a25', .8);
-                path('M-1 -22 l1 2.6 1 -2.6 -1 -.6Z', '#ffdd91', '#633f27', .5);
-                box(.4, -18, 1.8, 9.5, '#14111b');
-                for (const y of [-17, -14, -11]) box(.8, y, 1, .84, '#b59880');
-            });
-            path('M-10 -2 Q-12 1 -11.6 5 Q-9 4 -6 3 L-10 8 Q-4 6 0 9 Q5 6 9 8 L6 2 L11 5 Q12 1 10 -2Z',
-                ramp(-12, 12, ['#443532','#2e2829','#221d23','#241f20']));
-            stroke('M-10 4 L-6 0 M7 0 L10 3', '#81645591', .66);
-            stroke(rear ? 'M0 -1 V7' : 'M1 -.5 L1 5 L-.5 7', '#110d17', .86);
-            path('M-10 -5 Q0 -4 10 -5 L10 -.5 Q0 .4 -10 -.5Z', '#161317', ink, .88);
-            for (const x of [-9, -6, 5, 8]) box(x, -4.5, 1.3, 4.1, '#514041');
-            if (!rear) local([center, -2.4], 0, () => {
-                ctx.scale(profile ? .48 : frontal ? 1 : .86, 1);
-                box(-3.3, -2.3, 6.6, 4.6, '#bdafa3');
-                box(-2.6, -1.6, 5.2, 3.1, '#1b181b');
-                box(-3.1, -2.1, 4.7, .54, '#fff0d4');
-                box(-2.6, -.4, 2.2, .78, '#e8dada');
-            });
+            ctx.scale(side * unit, unit);
+            ctx.translate(-cx, -axis / unit - cy);
+            path(torso[view], ramp(60, 127, ['#2b2325','#251e22','#211c20','#242125']));
+            if (art) {
+                ctx.save();
+                ctx.clip(new Path2D(panels[view]));
+                ctx.drawImage(art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
+                ctx.restore();
+                if (view === 'e') {
+                    path('M68 216 L110 214 L112 229 L68 230Z', '#17151a', ink, 2);
+                    stroke('M70 218 H109 M68 228 H109', '#544745', 1.5);
+                    box(91, 214, 6, 16, '#292527');
+                    stroke('M71 230 L70 248 M107 233 L90 248 L86 253', '#131118', 2.5);
+                    stroke('M107 231 L88 247', '#6e4c3f', 1.8);
+                }
+            } else {
+                path('M84 135 H107 L113 150 Q96 179 78 149Z', '#f9a365', ink, 3);
+                const belt = view === 'e' ? [55, 112] : [65, 123];
+                for (let x = belt[0] + 4; x < belt[1] - 3; x += 6) {
+                    box(x, 170, 1.5, 37, '#9d71572b');
+                }
+                box(belt[0], 214, belt[1] - belt[0], 16, '#100f15');
+                box(belt[0] + 2, 217, belt[1] - belt[0] - 4, 10, '#241e23');
+                for (const x of [belt[0] + 6, belt[1] - 10]) box(x, 214, 4, 16, '#564841');
+                if (!rear) {
+                    const x = view === 'e' ? 63 : view === 'se' ? 81 : 96;
+                    stroke('M75 151 L92 161 L110 151', '#3c2820', 2);
+                    if (view !== 'e') {
+                        box(x - 2, 172, 5, 28, '#100d15');
+                        for (const y of [177, 188]) box(x, y, 2, 2, '#c19c85');
+                        box(90, 160, 5, 6, '#eab576');
+                    }
+                    box(x - 9, 215, 18, 14, '#cabeb0');
+                    box(x - 7, 217, 14, 10, '#1b181b');
+                }
+            }
         });
     }
 
+    function head() {
+        if (!art || pose.action === 'arena') return brushes.head(collar);
+        local(collar, angle * .27, () => {
+            ctx.scale(side * unit, unit);
+            ctx.translate(-cx, -cy);
+            ctx.drawImage(art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
+            if (pose.blink) eyelids(ctx, eyes);
+        });
+    }
     const behind = a => a[0] < 0 && (!frontal || rear);
     arms.filter(behind).forEach(arm);
-    local(hip, angle, () => path('M-9 -3 H9 Q13 1 10 5 Q0 11 -10 5 Q-13 1 -9 -3Z', '#272123', ink, 1.28));
     legs.sort((a, b) => a[0] - b[0]).forEach(leg);
     body();
+    if (pose.action === 'arena') head();
     arms.filter(a => !behind(a)).forEach(arm);
-    if (art) reference(ctx, pose, art, false);
-    else brushes.head();
+    if (pose.action !== 'arena') head();
 }
