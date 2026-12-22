@@ -79,6 +79,17 @@ test('Footfalls use the existing effects bus, leave a voice free and honor pause
     assert.equal(engine.contactBuffers.size, 0);
 });
 
+test('Arena adopts late character detail while keeping its own animation map', async () => {
+    const source = { ...atlas };
+    const game = new BossArenaGame();
+    const avatar = await game.loadAvatar('helia', { loadPack: async () => ({ atlas: source, image: {} }) });
+    assert.notEqual(avatar.atlas.animations, source.animations);
+    assert.equal(avatar.atlas.contours, undefined);
+    source.contours = { turnaround: { naturalWidth: 1920 } };
+    assert.equal(avatar.atlas.contours, source.contours);
+    assert.equal(avatar.atlas.animations['arena-jab'], source.arenaAnimations['arena-jab']);
+});
+
 async function fighter() {
     const game = new BossArenaGame();
     game.avatar = await game.loadAvatar('helia', { loadPack: async () => ({ atlas, image: {} }) });

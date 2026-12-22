@@ -1,0 +1,234 @@
+import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
+
+const ink = '#100d15';
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const turn = (a, b) => Math.atan2(a[0] - b[0], b[1] - a[1]);
+const panels = {
+    s: 'M65 131 H127 L133 155 L124 179 L124 208 L132 222 L133 242 L103 250 L96 264 L89 250 L59 242 L60 221 L68 207 L67 173 L59 155Z',
+    n: 'M64 130 H128 L136 157 L121 192 L126 218 L132 245 L99 258 L95 266 L90 258 L62 246 L66 227 L65 218 L68 192 L57 154Z',
+    se: 'M68 131 H121 L134 152 L115 181 L116 205 L106 217 L108 246 L84 261 L64 245 L65 206 L57 182Z',
+    ne: 'M73 135 H124 L140 157 L124 196 L126 229 L124 248 L97 261 L65 246 L74 214 L69 179 L60 151Z',
+    e: 'M74 130 H108 L114 154 L110 190 L90 210 L67 219 L68 245 L57 252 L53 220 L56 187 L53 172Z',
+};
+const torso = {
+    s: 'M62 154 L74 145 H118 L131 154 L124 206 L130 225 L131 244 L98 267 L61 244 L64 225 L68 201Z',
+    n: 'M60 155 L74 145 H118 L131 154 L124 208 L130 225 L131 244 L96 268 L61 244 L63 225 L69 206Z',
+    se: 'M62 167 L88 143 H118 L125 158 L117 210 L121 226 L123 241 L86 261 L60 241 L64 213Z',
+    ne: 'M60 160 L77 145 H121 L139 159 L129 203 L130 223 L134 241 L92 260 L59 241 L68 223 L74 204Z',
+    e: 'M54 174 L85 145 L109 147 Q120 162 111 210 Q125 231 111 252 L86 254 L59 245 L55 202 Q50 190 54 174Z',
+};
+
+function eyelids(ctx, eyes) {
+    for (const [x, y, radius] of eyes) {
+        ctx.fillStyle = '#ffbc87';
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius + 1.5, 10.8, 0, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(x - radius, y);
+        ctx.quadraticCurveTo(x, y + 6, x + radius, y);
+        ctx.stroke();
+    }
+}
+
+function resting(ctx, pose, art, brushes) {
+    const { slot, cx, cy, side, eyes, floor } = cuts[pose.view];
+    const heel = pose.legs[0][4][1];
+    const rise = Math.min(3.2, Math.max(-1, (floor - heel) * 2));
+    ctx.save();
+    ctx.translate(pose.hip[0], heel + 6.85 - (396 - cy) * unit);
+    ctx.scale(side * unit, unit);
+    ctx.translate(-cx, -cy);
+    ctx.drawImage(art, slot * 192, 222, 192, 178, 0, 222, 192, 178);
+    ctx.drawImage(art, slot * 192, 0, 192, 223, 0, rise, 192, 223 - rise);
+    const wrist = {
+        s: [135, 216, .12], n: [55, 229, -.1], e: pose.mirror && [81, 227, .48],
+        se: pose.mirror ? [120, 219, .54] : [55, 215, -.12],
+        ne: pose.mirror ? [143, 226, -.27] : [55, 226, -.24],
+    }[pose.view];
+    if (wrist) brushes.local(wrist.slice(0, 2), wrist[2], () => {
+        brushes.box(-6, -2, 12, 4, '#18141d');
+        brushes.box(-3.5, -3.5, 7, 7, '#c9ae8b');
+        brushes.box(-2, -2, 4, 4, '#27212b');
+    });
+    if (pose.blink) {
+        ctx.translate(0, rise * (1 - 91 / 222));
+        eyelids(ctx, eyes);
+    }
+    ctx.restore();
+}
+
+function segment(path, a, b, start, end, terminal) {
+    const theta = turn(a, b), x = Math.cos(theta), y = Math.sin(theta);
+    const outward = (a, r) => [a[0] + x * r, a[1] + y * r];
+    const mid = mix(a, b, .62), girth = start * .38 + end * .62 + .52;
+    path.moveTo(...outward(a, start));
+    path.quadraticCurveTo(...outward(mid, girth), ...outward(b, end));
+    if (terminal) path.quadraticCurveTo(b[0] - 3 * y, b[1] + 3 * x, ...outward(b, -end));
+    else path.arc(...b, end, theta, theta + Math.PI);
+    path.quadraticCurveTo(...outward(mid, -girth), ...outward(a, -start));
+    path.arc(...a, start, theta + Math.PI, theta + 2 * Math.PI);
+    path.closePath();
+}
+
+function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign) {
+    const { path, stroke, local, ramp } = brushes;
+    const [upper, knee, lower] = sleeve ? [3.7, 3.89, 3.25] : [6.03, 6.64, 6.79];
+    const shape = new Path2D();
+    segment(shape, a, joint, upper, knee, false);
+    segment(shape, joint, b, knee, lower, true);
+    ctx.lineWidth = 1.52;
+    ctx.strokeStyle = ink;
+    ctx.stroke(shape);
+    ctx.fillStyle = near ? '#282226' : '#1d181d';
+    ctx.fill(shape);
+    ctx.save();
+    ctx.clip(shape);
+    local(joint, turn(a, b), () => {
+        if (art) {
+            const panel = sleeve ? [74, 162, 16, 45] : [sign > 0 ? 105 : 49, 253, 33, 73];
+            ctx.drawImage(art, ...panel, -knee * 1.65, -24, knee * 3.3, 48);
+        }
+        ctx.fillStyle = ramp(-knee, knee, ['#83574355','#4d353019','#190f1505','#130f1759','#0d0a1287','#43343936']);
+        ctx.fillRect(-32, -40, 64, 80);
+        if (!near) {
+            ctx.fillStyle = '#0c091569';
+            ctx.fillRect(-32, -40, 64, 80);
+        }
+    });
+    local(joint, turn(a, joint), () => {
+        ctx.scale(knee / 6, sleeve ? .72 : 1);
+        path('M-7 2 L-2 -3 L3 -11 L1 -4 L-3 1 L0 -1 L-3 3Z M6 1 L1 -3 L5 -2 L6 -9Z', '#0b090f6b');
+        stroke('M-4.9 -1 Q-2 -3 .8 -9 M4 -7 L5 -14', '#a480683d', .56);
+        stroke('M-5.3 -2 L-5.5 -13', '#d4926350', .42);
+    });
+    local(joint, turn(joint, b), () => {
+        ctx.scale(knee / 6, sleeve ? .66 : 1);
+        path('M-6 7 Q-2 2 4 1 L-2 5 L-5 10Z M6 1 Q5 8 -1 13 L3 11 L5 17Z', '#09081068');
+        stroke('M-5 5 L0 2 M-4 9 L-1 6', '#ac87652e', .55);
+    });
+    ctx.restore();
+}
+
+function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
+    if (!art) return brushes.shoe(foot, turn, near, sign);
+    const [x, y, w, h, start] = {
+        s: [96, 365, 53, 31, 6.9], n: [611, 369, 51, 27, 7.3],
+        e: [430, 365, 63, 31, 6.3], se: [226, 367, 58, 29, 6.5],
+        ne: [866, 371, 56, 25, 7],
+    }[pose.view];
+    brushes.local(foot, turn, () => {
+        if ((pose.frontal && sign < 0) || ['se','e'].includes(pose.view)) ctx.scale(-1, 1);
+        const width = w * unit, height = h * unit;
+        const left = ['se','e'].includes(pose.view) ? start - width : -start;
+        ctx.drawImage(art, x, y, w, h, left, 6.85 - height, width, height);
+    });
+}
+
+export function paintTurnaround(ctx, pose, art, brushes) {
+    const { hip, view, arms, legs, frontal, rear, angle, collar, axis } = pose;
+    const { path, stroke, local, ramp, box, glove } = brushes;
+    const { slot, side, cx, cy, eyes } = cuts[view];
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (pose.standing && art) return resting(ctx, pose, art, brushes);
+
+    const support = Math.max(legs[0][4][1], legs[1][4][1]);
+    function leg([depth, sign, root, knee, foot, roll]) {
+        const near = depth >= 0 || frontal;
+        const lift = Math.min(1, (support - foot[1]) / 9);
+        const delta = turn(knee, foot) - roll / 1000;
+        const flex = Math.atan2(Math.sin(delta), Math.cos(delta));
+        const follow = lift * Math.sign(flex) * Math.max(0, Math.abs(flex) - .68);
+        const pitch = roll / 1000 + follow;
+        const cuff = mix(knee, foot, .92);
+        boot(ctx, pose, art, brushes, foot, pitch, near, sign);
+        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign);
+        local(cuff, pitch + (flex - follow) * .55, () => {
+            path('M-6.5 -6 Q-3 -6 .5 -5 L5.8 -6 L7.2 -2 L6.2 -.3 L6.7 1.6 Q0 1 -6 1.8 L-7 -.4 L-6.2 -2 L-7.4 -3Z',
+                near ? '#231e21' : '#19161b', ink, .78);
+            path('M-6 -3 L.4 -5 L6 -2 L4 -.3 L-1 -2 L-6 0Z', '#100e15b3');
+            stroke('M-5.4 -2 L-1 -3.5 L2 -2 M-5 .3 L-2 -.8', '#b08a6944', .6);
+            if (view === 'n' && foot[1] - root[1] < 31) {
+                ctx.globalAlpha *= Math.min(1, (31 - foot[1] + root[1]) / 6);
+                path('M-5 5 Q-6 1 0 1 Q6 1 5 5 L4 7 H-4Z', '#322a2a', ink, .95);
+                stroke('M-3.5 3 H3.5 M-3.5 5 H3.5', '#15131b', .82);
+            }
+        });
+    }
+
+    function arm([depth, sign, shoulder, elbow, hand, watch]) {
+        const near = depth >= 0 || frontal;
+        const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
+        const handScale = pose.stepping ? (frontal ? 1 : .9) : Math.min(.88, Math.max(.60, reach / 9));
+        const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
+        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign);
+        local(hand, turn(elbow, hand), () => {
+            const width = pose.stepping ? (frontal ? 1.04 : .88) : .81;
+            ctx.scale(pose.stepping && frontal ? width * (rear ? -sign : sign) : width, handScale);
+            glove(near, watch, pose.stepping);
+        });
+    }
+
+    function body() {
+        local(hip, angle, () => {
+            ctx.scale(side * unit, unit);
+            ctx.translate(-cx, -axis / unit - cy);
+            path(torso[view], ramp(60, 127, ['#2b2325','#251e22','#211c20','#242125']));
+            if (art) {
+                ctx.save();
+                ctx.clip(new Path2D(panels[view]));
+                ctx.drawImage(art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
+                ctx.restore();
+                if (view === 'e') {
+                    path('M68 216 L110 214 L112 229 L68 230Z', '#17151a', ink, 2);
+                    stroke('M70 218 H109 M68 228 H109', '#544745', 1.5);
+                    box(91, 214, 6, 16, '#292527');
+                    stroke('M71 230 L70 248 M107 233 L90 248 L86 253', '#131118', 2.5);
+                    stroke('M107 231 L88 247', '#6e4c3f', 1.8);
+                }
+            } else {
+                path('M84 135 H107 L113 150 Q96 179 78 149Z', '#f9a365', ink, 3);
+                const belt = view === 'e' ? [55, 112] : [65, 123];
+                for (let x = belt[0] + 4; x < belt[1] - 3; x += 6) {
+                    box(x, 170, 1.5, 37, '#9d71572b');
+                }
+                box(belt[0], 214, belt[1] - belt[0], 16, '#100f15');
+                box(belt[0] + 2, 217, belt[1] - belt[0] - 4, 10, '#241e23');
+                for (const x of [belt[0] + 6, belt[1] - 10]) box(x, 214, 4, 16, '#564841');
+                if (!rear) {
+                    const x = view === 'e' ? 63 : view === 'se' ? 81 : 96;
+                    stroke('M75 151 L92 161 L110 151', '#3c2820', 2);
+                    if (view !== 'e') {
+                        box(x - 2, 172, 5, 28, '#100d15');
+                        for (const y of [177, 188]) box(x, y, 2, 2, '#c19c85');
+                        box(90, 160, 5, 6, '#eab576');
+                    }
+                    box(x - 9, 215, 18, 14, '#cabeb0');
+                    box(x - 7, 217, 14, 10, '#1b181b');
+                }
+            }
+        });
+    }
+
+    function head() {
+        if (!art || pose.action === 'arena') return brushes.head(collar);
+        local(collar, angle * .27, () => {
+            ctx.scale(side * unit, unit);
+            ctx.translate(-cx, -cy);
+            ctx.drawImage(art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
+            if (pose.blink) eyelids(ctx, eyes);
+        });
+    }
+    const backStride = pose.stepping && view === 'n';
+    const behind = a => a[0] < 0 && (!frontal || rear);
+    if (!backStride) arms.filter(behind).forEach(arm);
+    legs.sort((a, b) => a[0] - b[0]).forEach(leg);
+    if (backStride) arms.forEach(arm);
+    body();
+    if (pose.action === 'arena') head();
+    if (!backStride) arms.filter(a => !behind(a)).forEach(arm);
+    if (pose.action !== 'arena') head();
+}

@@ -3,6 +3,9 @@ import { fetchPracticeAtlas, practiceAtlasPin } from './runtime/PracticeAtlas.js
 import { HELIA_GOLDEN_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 
 export const HELIA_PRESENTATION = '16.19';
+export const HELIA_CLASSIC_PRESENTATION = '17.0';
+export const HELIA_CLASSIC_TURNAROUND = 'assets/classic/helia/' + HELIA_CLASSIC_PRESENTATION + '/turnaround.webp';
+export const HELIA_CLASSIC_INTEGRITY = 'sha256-H0e5PvKEbnL/JyGfVePaR9OIJ7aINne0jsGKkw9v5gg=';
 export const HELIA_ART_ROOT = 'assets/starlight/helia/' + HELIA_PRESENTATION + '/';
 export const startupMotionPath = variant => HELIA_ART_ROOT + 'world/motion-' + variant + '.json';
 
@@ -21,6 +24,10 @@ export function starlightFiles(group, profile) {
 export async function starlightAsset(path, signal) {
     const integrity = hashes[path.slice(HELIA_ART_ROOT.length)];
     if (!path.startsWith(HELIA_ART_ROOT) || !integrity) throw Error('Unknown Helia presentation asset');
+    return pinnedArt(path, integrity, signal);
+}
+
+async function pinnedArt(path, integrity, signal) {
     const url = new URL(path, document.baseURI);
     if (path.endsWith('.json') && path.startsWith(HELIA_ART_ROOT + 'world/')) {
         const name = path.split('/').pop().slice(0, -5);
@@ -107,9 +114,30 @@ export function bindFaceArt(atlas, index, image) {
 export const HELIA_CONTOURS = HELIA_ART_ROOT + 'world/contours.json';
 export const HELIA_TURNAROUND = HELIA_ART_ROOT + 'world/turnaround.webp';
 let detail;
+let classic;
+
+export function classicEnabled() {
+    return globalThis.document?.querySelector?.('meta[name="demian-helia-classic"]')?.content === HELIA_CLASSIC_PRESENTATION;
+}
+
+export function classicTexture() {
+    return classic ??= pinnedArt(HELIA_CLASSIC_TURNAROUND, HELIA_CLASSIC_INTEGRITY).then(image => {
+        if (image.naturalWidth !== 1920 || image.naturalHeight !== 800) throw Error('Invalid classic turnaround');
+        return image;
+    }).catch(error => {
+        classic = null;
+        throw error;
+    });
+}
+
+function worldTexture() {
+    const fallback = () => starlightAsset(HELIA_TURNAROUND).catch(() => null);
+    return classicEnabled() ? classicTexture().catch(fallback) : fallback();
+}
 
 export function bindContours(atlas, data, heads, anchors, turnaround) {
-    if (turnaround && (turnaround.naturalWidth !== 960 || turnaround.naturalHeight !== 400)) {
+    if (turnaround && !((turnaround.naturalWidth === 960 && turnaround.naturalHeight === 400)
+        || (turnaround.naturalWidth === 1920 && turnaround.naturalHeight === 800))) {
         throw Error('Invalid Helia turnaround');
     }
     if (data.version !== 1 || !Array.isArray(data.joints) || data.joints.length > 6000
@@ -119,6 +147,7 @@ export function bindContours(atlas, data, heads, anchors, turnaround) {
         throw Error('Invalid Helia joint set');
     }
     atlas.contours = { data, heads, anchors, turnaround };
+    if (atlas.meta && turnaround?.naturalWidth === 1920) atlas.meta.classicRevision = HELIA_CLASSIC_PRESENTATION;
 }
 
 export function useCompactWorldEntry() {
@@ -132,14 +161,14 @@ function requestContours(atlas, heads, anchors, compressedOnly) {
             ? fetchPracticeAtlas(new URL(HELIA_CONTOURS, document.baseURI).href, 'helia-world', 'contours',
                 undefined, hashes['world/contours.json'])
             : starlightAsset(HELIA_CONTOURS),
-        starlightAsset(HELIA_TURNAROUND).catch(() => null),
+        worldTexture(),
     ]).catch(() => {
         detail = null;
         return null;
     });
     detail.then(result => {
         if (result?.[0]) bindContours(atlas, result[0], heads, anchors, result[1]);
-        if (!result?.[0] || !result[1]) detail = null;
+        if (!result?.[0] || !result[1] || (classicEnabled() && result[1].naturalWidth !== 1920)) detail = null;
     }).catch(() => { detail = null; });
 }
 

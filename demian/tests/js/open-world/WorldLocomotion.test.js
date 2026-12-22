@@ -195,6 +195,22 @@ test('one support event feeds audio and bounded dust through reversal, hydration
     }
 });
 
+test('an idle breath yields to movement, a jump or a dash on the first input tick', t => {
+    t.mock.method(Math, 'random', () => .5);
+    for (const [command, state] of [[input('walk'), 'walk'], [{ ...rest, jump: true }, 'takeoff'], [{ ...rest, dash: true }, 'dash']]) {
+        const actor = create(helia);
+        actor.introActive = false;
+        actor.idleVariantTimer = 0;
+        actor.update(dt, rest);
+        assert.equal(actor.animator.animationName, 'breathe');
+        assert.ok(actor.stateLock > dt);
+        actor.update(dt, command);
+        assert.equal(actor.state, state);
+        assert.notEqual(actor.animator.animationName, 'breathe');
+        if (state === 'walk') assert.ok(actor.position.x > 0);
+    }
+});
+
 test('an interruption takes precedence over startup and a recovered stride can stop cleanly', () => {
     for (const name of ['jump', 'slide', 'dodge', 'dash', 'crawl', 'wave']) {
         const actor = create(helia);

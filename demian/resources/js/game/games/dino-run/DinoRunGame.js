@@ -1,7 +1,7 @@
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { limitedStartupBandwidth } from '../../characters/runtime/MobileNetworkPolicy.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
-import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
+import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { RUNNER_CONFIG } from './DinoRunModel.js';
 import DinoRunEnvironment from './DinoRunEnvironment.js';
@@ -417,7 +417,7 @@ export default class DinoRunGame extends BaseGame {
             ctx.save(); ctx.translate(x, y);
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';
-            drawCharacterFrame(ctx, avatar.texture.image, sprite,
+            drawClassicRunner(ctx, avatar, sprite, sample.frameName,
                 -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize);
             ctx.restore();
         }

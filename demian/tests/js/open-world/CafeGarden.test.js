@@ -52,6 +52,22 @@ test('reduced motion, overview and performance mode have no moving petals', () =
     assert.equal(drawPetals(ctx, camera, 1, 'high', false), 16);
 });
 
+test('petals fade over the player without shifting their drift across the scene', () => {
+    const camera = { pixelsPerUnit: 24, position: { x: .36, z: -4.68 }, viewportWidth: 390, viewportHeight: 844 };
+    const render = player => {
+        const petals = [];
+        const ctx = { save() {}, restore() {}, beginPath() {}, fill() {},
+            ellipse(x, y) { petals.push({ x, y, alpha: this.globalAlpha }); } };
+        drawPetals(ctx, camera, 1, 'high', false, player);
+        return petals;
+    };
+    const base = render();
+    const [first, ...others] = render({ anchorX: base[0].x, anchorY: base[0].y + 50, bodyHeight: 100 });
+    assert.ok(base[0].alpha > 0);
+    assert.deepEqual(first, { ...base[0], alpha: 0 });
+    assert.deepEqual(others[0], base[1]);
+});
+
 test('the projected shadow follows foot contact, reuses one small mask and skips low quality', () => {
     const transforms = [];
     let paints = 0, allocations = 0;

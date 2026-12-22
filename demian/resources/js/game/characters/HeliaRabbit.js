@@ -13,7 +13,8 @@ export function drawHeliaRabbit(ctx, x, ground, size, facing, time, moving, redu
         strip = new Image();
         strip.src = new URL('./helia-rabbit.png?inline', import.meta.url).href;
     }
-    if (!strip?.complete || !strip.naturalWidth) return;
+    if (strip && !strip.complete) return false;
+    if (!strip?.naturalWidth) return;
     const { frame, lift } = rabbitPose(time, moving, reducedMotion);
     const side = Math.max(12, Math.round(size));
     ctx.save();

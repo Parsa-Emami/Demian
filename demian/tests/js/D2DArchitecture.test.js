@@ -39,6 +39,15 @@ test('new Three.js imports fail even through re-exports, dynamic imports and leg
     ]) assert.throws(() => checkD2DBoundaries([[file, source]]), /unexpected Three.js/, source);
 });
 
+test('classic games and roster previews cannot load retired character renderers', () => {
+    checkD2DBoundaries([['game/helia3d/HeliaRig.js', 'import "./HeliaSurface.js"']]);
+    for (const [file, source] of [
+        ['game/main.js', 'import "./helia3d/HeliaTravel.js"'],
+        ['game/games/after-hours/AfterHoursRenderer.js', reExport('../../helia3d/WorldCast.js')],
+        ['ui/ClassicCharacterViewer.js', lazyImport('../game/helia3d/HeliaSurface.js')],
+    ]) assert.throws(() => checkD2DBoundaries([[file, source]]), /retired character renderer/, source);
+});
+
 test('character and camera adapters cannot reach Three.js through retained scene modules', () => {
     const postFX = ['game/core/PostProcessingPipeline.js', 'import "three"'];
     checkD2DBoundaries([postFX]);

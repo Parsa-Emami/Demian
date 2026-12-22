@@ -381,7 +381,7 @@ try {
                 return preview?.dataset.previewState === 'ready'
                     && hero?.naturalWidth === 688 && hero.naturalHeight === 688
                     && avatar?.src === hero.src && avatar.complete && avatar.naturalWidth === 688
-                    && player?.src.endsWith('/assets/lobby/helia/nocturne.webp') && player.naturalHeight === 1230 && !player.hidden;
+                    && player?.src.endsWith('/assets/classic/helia/17.0/nocturne.webp') && player.naturalHeight === 1230 && !player.hidden;
             });
             assert.equal(await page.locator('[data-character-card="builtin-helia"] [data-character-preview]')
                 .getAttribute('data-portrait-standard'), 'v2');
@@ -901,7 +901,7 @@ try {
                     return image.complete && image.naturalWidth === size && image.naturalHeight === size;
                 }, character === 'helia' ? 688 : 224);
                 const preview = await portrait.evaluate(image => ({ path: new URL(image.src).pathname, name: image.alt }));
-                assert.deepEqual(preview, { path: character === 'helia' ? '/assets/lobby/helia/portrait.webp'
+                assert.deepEqual(preview, { path: character === 'helia' ? '/assets/classic/helia/17.0/portrait.webp'
                     : `/${characterAssetDirectory(character, Boolean(practiceCandidate))}${character}-preview-v${packVersion}.png`,
                     name: candidate ? candidate.displayName.split(' / ')[1] : daryaCandidate ? 'دریا' : arsalCandidate ? 'ارسل' : 'هلیا' });
                 renderedPortraits[gameId] = preview;

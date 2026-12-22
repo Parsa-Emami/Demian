@@ -405,7 +405,8 @@
 .helia-orbit footer { padding: 8px clamp(8px, 3vw, 22px) 18px; text-align: center; }
 .helia-orbit footer p { margin: 0 0 9px; color: #e7cbaa; font-size: .79rem; }
 .helia-orbit footer button { flex: 1; padding-inline: 5px; }
-.helia-orbit button[data-orbit-use] { flex: 1.65; background: #f5ce90; color: #291a17; }
+.helia-orbit footer div + div { margin-top: 8px; }
+.helia-orbit button[data-orbit-motion][aria-pressed="true"] { background: #f5ce90; color: #291a17; }
 .helia-orbit button[aria-pressed="true"] { border-color: #ffdf9a; background: #563a3c; }
 .helia-orbit button:disabled { opacity: .46; cursor: default; }
 .helia-orbit :focus-visible, .helia-view:focus-visible { outline: 2px solid #ffdfa3; outline-offset: -3px; }
@@ -414,5 +415,5 @@
     .helia-orbit__stage { grid-area: 1 / 2 / span 2; }
     .helia-orbit footer { align-self: center; padding-inline: 10px; }
     .helia-orbit footer div { flex-wrap: wrap; }
-    .helia-orbit footer button[data-orbit-use] { flex-basis: 100%; }
+    .helia-orbit footer button[data-orbit-motion] { flex-basis: 42%; }
 }

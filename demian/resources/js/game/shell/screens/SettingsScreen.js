@@ -63,8 +63,6 @@ export default class SettingsScreen extends BaseScreen {
             ...readTouchControls(data),
             motion: data.get('motion'),
             quality: data.get('quality'),
-            worldCharacters: data.get('worldCharacters'),
-            heliaTravel: data.get('heliaTravel'),
             frameRate: data.get('frameRate'),
             interfaceDensity: data.get('interfaceDensity'),
             hudScale: data.get('hudScale'),

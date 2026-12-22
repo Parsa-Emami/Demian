@@ -8,10 +8,12 @@ import { characterManifestEntry } from '../resources/js/game/characters/manifest
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { COMBAT_REFERENCE_PROFILES, combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
-import { HELIA_ART_ROOT, HELIA_PRESENTATION } from '../resources/js/game/characters/HeliaStarlight.js';
+import {
+    HELIA_ART_ROOT, HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION, HELIA_CLASSIC_TURNAROUND, HELIA_PRESENTATION,
+} from '../resources/js/game/characters/HeliaStarlight.js';
 import starlightHashes from '../resources/js/game/characters/HeliaStarlightHashes.json' with { type: 'json' };
 import { inventoryRelease } from './mobile_benchmark_metrics.mjs';
-import { assetDecision, RELEASE_SPRITE_VARIANTS, retainedCharacterAssets } from './release_asset_policy.mjs';
+import { assetDecision, CLASSIC_LOBBY, RELEASE_SPRITE_VARIANTS, retainedCharacterAssets } from './release_asset_policy.mjs';
 
 function walkFiles(directory) {
     const files = [];
@@ -65,7 +67,16 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     const buildManifest = join(release, 'build/manifest.json');
     const combatPreview = existsSync(buildManifest) && Boolean(readJson(buildManifest)[BOSS_ARENA_MODULE]);
     const starlight = markup.includes(`name="demian-helia-presentation" content="${HELIA_PRESENTATION}"`);
+    for (const file of CLASSIC_LOBBY) check(file);
     if (starlight) {
+        if (!markup.includes(`name="demian-helia-classic" content="${HELIA_CLASSIC_PRESENTATION}"`)) {
+            errors.push('Classic presentation metadata missing or incompatible');
+        }
+        check(HELIA_CLASSIC_TURNAROUND);
+        const sheet = join(release, HELIA_CLASSIC_TURNAROUND);
+        if (existsSync(sheet) && 'sha256-' + createHash('sha256').update(readFileSync(sheet)).digest('base64') !== HELIA_CLASSIC_INTEGRITY) {
+            errors.push('Classic turnaround checksum mismatch');
+        }
         for (const [file, pin] of Object.entries(starlightHashes)) {
             if (!combatPreview && !file.startsWith('world/')) continue;
             const path = HELIA_ART_ROOT + file;

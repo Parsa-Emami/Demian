@@ -47,6 +47,33 @@ test('only a measured slow app transfer delays Detail, without changing the save
     assert.equal(visuals.quality, 'high');
 });
 
+test('classic detail follows graphics settings, texture support and Save Data', t => {
+    const network = Object.getOwnPropertyDescriptor(navigator, 'connection');
+    const connection = { saveData: false };
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: connection });
+    const performanceProfile = { tier: 'high', maxTextureSize: 4096 };
+    const visuals = new CharacterVisualService({ storage: null, initialSlug: 'helia', performanceProfile });
+    t.after(() => {
+        visuals.dispose();
+        if (network) Object.defineProperty(navigator, 'connection', network);
+        else delete navigator.connection;
+    });
+    const variant = () => visuals.runtimeVariant({ player: true });
+    visuals.quality = 'high';
+    assert.equal(variant(), 'detail');
+    visuals.quality = 'balanced';
+    assert.equal(variant(), 'runtime');
+    visuals.quality = 'performance';
+    assert.equal(variant(), 'lite');
+    visuals.quality = 'high';
+    performanceProfile.maxTextureSize = 2048;
+    assert.equal(variant(), 'runtime');
+    performanceProfile.maxTextureSize = 4096;
+    connection.saveData = true;
+    assert.equal(variant(), 'lite');
+    assert.equal(visuals.quality, 'high');
+});
+
 test('every startup pose shares its geometry, pivot and timing with the offline edition', () => {
     const read = name => readFileSync(new URL('../../public/' + HELIA_ART_ROOT + 'world/' + name, import.meta.url));
     const entry = JSON.parse(read('entry.json'));

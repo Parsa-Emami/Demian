@@ -23,6 +23,7 @@ const d2d04 = {
     phase: 'D2D-04',
     reviewed: {
         ...d2d03.reviewed,
+        'demian/resources/js/game/characters/CharacterLocomotionModel.js': 'ef8237d18603a748fbb66a05437e7a383824beddabe15bf9766044202d2a03c2',
         'demian/resources/js/game/shared/collision/CollisionWorld.js': 'be2f1ff5b5af4edc8e2dc0366143ef0803f032cc0a06ce3e956e8372b2837ce8',
         'demian/resources/js/game/shared/collision/CollisionMath.js': '068e866bc4a0a52c122b9c9394885124ba73fce420a0620fd0b8e3d17310d433',
         'demian/resources/js/game/shared/navigation/NavigationGrid.js': '372d6d4094e6bf5fe15b9b674748ef873c2e0ee3167582af026354ec9504764c',

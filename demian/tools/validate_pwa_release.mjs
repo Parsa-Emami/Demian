@@ -4,6 +4,10 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { validatePublicRelease } from './release_version.mjs';
 import { offlineGameIds } from './offline_pack_manifest.mjs';
+import { CLASSIC_LOBBY } from './release_asset_policy.mjs';
+import {
+    HELIA_CLASSIC_PRESENTATION, HELIA_CLASSIC_TURNAROUND, HELIA_PRESENTATION, HELIA_TURNAROUND,
+} from '../resources/js/game/characters/HeliaStarlight.js';
 
 export function validatePwaRelease(release) {
     const root = resolve(release);
@@ -16,6 +20,8 @@ export function validatePwaRelease(release) {
         return readFileSync(join(root, path), 'utf8');
     };
     const html = read('index.html');
+    const atlas = /<meta name="demian-helia-presentation" content="([\d.]+)">/.exec(html)?.[1];
+    const classic = /<meta name="demian-helia-classic" content="([\d.]+)">/.exec(html)?.[1];
     const sw = read('service-worker.js');
     const offline = read('offline.html');
     const manifest = read('manifest.webmanifest');
@@ -27,6 +33,12 @@ export function validatePwaRelease(release) {
         const releaseId = /const RELEASE_ID = '([a-f0-9]{16})'/.exec(sw)?.[1];
         const publicRelease = JSON.parse(read('release-version.json'));
         validatePublicRelease(publicRelease, { html, releaseId });
+        if (publicRelease.characterRenderer !== 'classic-2d'
+            || publicRelease.characterPresentationRevisions?.helia !== classic
+            || publicRelease.characterAtlasRevisions?.helia !== atlas
+            || ((classic || atlas) && (classic !== HELIA_CLASSIC_PRESENTATION || atlas !== HELIA_PRESENTATION))) {
+            failures.push('Classic renderer or art revision differs from release HTML');
+        }
         const helia = /<meta name="demian-helia-preview" content="([\d.]+)">/.exec(html)?.[1];
         if (helia && publicRelease.characterRevisions?.helia !== helia) {
             failures.push('Helia preview metadata differs from release HTML');
@@ -56,6 +68,12 @@ export function validatePwaRelease(release) {
             packs.maxPackBytes > 96 * 1048576) {
             failures.push('Offline packs do not match the current bounded PWA release');
         } else {
+            const images = classic ? [...CLASSIC_LOBBY, HELIA_CLASSIC_TURNAROUND] : CLASSIC_LOBBY;
+            for (const path of images) {
+                const records = packs.core.filter(row => row.path === path);
+                if (records.length !== 1 || !records[0].sha256) failures.push('Missing verified offline artwork: ' + path);
+            }
+            if (classic && !packs.core.some(row => row.path === HELIA_TURNAROUND)) failures.push('Missing offline turnaround fallback');
             const all = [...packs.core, ...packs.games.flatMap(game => game.files ?? [])];
             for (const item of all) {
                 if (!/^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(item.path ?? '') ||

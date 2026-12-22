@@ -56,8 +56,8 @@ export default class CafeRushRenderer {
         this.scene.queue.add({
             layer: 20, y: avatars.player.position?.z ?? 0,
             draw: () => drawSpriteCharacter(ctx, camera, avatars.player, {
-                alpha, player: true, cafeLight: this.scene.actorLamp(model.player.position), companion: true, flight: this.scene.flight,
-                deltaTime: dt, reducedMotion: this.context.settings.resolvedReducedMotion(),
+                alpha, player: true, cafeLight: this.scene.cafe.stream.profile.quality, companion: true,
+                lamp: this.scene.actorLamp(model.player.position), reducedMotion: this.context.settings.resolvedReducedMotion(),
             }),
         });
         this.scene.queue.flush(ctx);

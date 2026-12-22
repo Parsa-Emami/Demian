@@ -19,6 +19,11 @@ async function enterArena(page, offline) {
     await page.locator('[data-boss-entry] [name="character"]').selectOption('helia');
     await page.locator('[data-boss-start]').click();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.running);
+    await page.waitForFunction(() => {
+        if (!document.querySelector('meta[name="demian-helia-classic"]')) return true;
+        const atlas = window.demianGameApplication.activeGame.avatar?.atlas;
+        return atlas?.meta.classicRevision === '17.0' && atlas.contours?.turnaround?.naturalWidth === 1920;
+    });
     const result = await page.evaluate(async () => {
         const app = window.demianGameApplication;
         app.runtime.pause({ notifyGame: false });
@@ -63,6 +68,7 @@ async function enterArena(page, offline) {
         for (let i = 0; i < 6; i++) game.fixedUpdate(1 / 60, { light: i === 0 });
         game.render(1);
         return { profile: pack.profile, world: atlas.meta.variant, edition: pack.presentationRevision,
+            classic: atlas.meta.classicRevision, turnaroundWidth: atlas.contours?.turnaround?.naturalWidth,
             motions, draws, minimumVisiblePixels: least, activeClip: game.referenceAnimation.sample().id };
     });
     assert.equal(result.motions, 84);

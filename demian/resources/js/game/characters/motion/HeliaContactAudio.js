@@ -1,4 +1,3 @@
-import { floatingHeight } from '../../helia3d/HeliaTravel.js';
 import { HELIA_DIRECTIONAL_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 import { usesMojtabaMotion } from './HeliaWorldMotion.js';
 
@@ -39,5 +38,5 @@ export function heliaContact(actor, grounded, active = true) {
 
 export function emitHeliaContact(context, gameId, actor, grounded, active) {
     const kind = heliaContact(actor, grounded, active);
-    if (kind && floatingHeight(actor) <= 0) context.eventBus.emit('feedback:contact', { gameId, kind });
+    if (kind) context.eventBus.emit('feedback:contact', { gameId, kind });
 }
