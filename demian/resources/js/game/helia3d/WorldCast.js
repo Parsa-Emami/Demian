@@ -17,12 +17,7 @@ export class GroundPose extends FlightPose {
         const move = actor.moveDirection ?? actor.lastMoveDirection;
         const yaw = Math.hypot(move?.x, move?.z) > .1 && ['run','walk','sprint','dash','dodge','tiptoe'].includes(actor.state)
             ? Math.atan2(move.x,move.z) : directions[actor.direction] ?? 0;
-        const update = this.advance(actor,yaw,dt,reduced,fps);
-        if (reduced) this.stride = 0;
-        else if (this.travel > .01) {
-            this.stride = (this.stride + Math.min(.075,Math.max(0,dt))*(4.4+10.4*this.travel)) % (Math.PI*2);
-        }
-        return update;
+        return this.advance(actor,yaw,dt,reduced,fps);
     }
 }
 

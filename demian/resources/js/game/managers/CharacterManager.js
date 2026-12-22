@@ -21,7 +21,7 @@ import {
 
 import { BUILTIN_CHARACTER_LABELS as LABELS, characterManifestEntry } from '../characters/manifests/CharacterManifestRegistry.js';
 const BUILTIN_DEFINITIONS = Object.freeze(BUILTIN_CHARACTER_SLUGS.map((slug) => Object.freeze({
-    id: `builtin-${slug}`, name: LABELS[slug], slug, is_active: slug === 'darya',
+    id: `builtin-${slug}`, name: LABELS[slug], slug, is_active: characterManifestEntry(slug).isDefaultActive,
     settings: { ...CHARACTER_MOVEMENT_SETTINGS, asset_pack_version: characterManifestEntry(slug).packVersion,
         production_status: characterManifestEntry(slug).productionStatus,
         locomotion_style: characterManifestEntry(slug).locomotionStyle ?? 'ground-runner',
@@ -151,6 +151,10 @@ export default class CharacterManager {
     }
 
     ensureBuiltinCharacters() {
+        if (BUILTIN_CHARACTER_SLUGS.length === 1) {
+            this.characters = [cloneBuiltin(BUILTIN_DEFINITIONS[0], this.spriteVariant)];
+            return;
+        }
         const existingBySlug = new Map(
             this.characters.map((character) => [character.slug, character])
         );
@@ -551,6 +555,7 @@ export default class CharacterManager {
     }
 
     async create(formData) {
+        if (BUILTIN_CHARACTER_SLUGS.length === 1) throw new Error('در این نسخه فقط هلیا در دسترس است.');
         const created = await this.repository.create(formData);
         await this.reload();
         return created;

@@ -13,7 +13,11 @@ export default class CoffeeCrashRenderer {
         const key = `${width}:${height}:${this.scene.cafe.revision}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#273b30', deltaTime: dt, atmosphere: 'day' });
-        ctx.fillStyle = '#273b30cc';
+        const tint = ctx.createRadialGradient(width*.48,height*.45,height*.08,width*.5,height*.5,Math.hypot(width,height)*.6);
+        tint.addColorStop(0,'#9d624581');
+        tint.addColorStop(.55,'#153537bc');
+        tint.addColorStop(1,'#091826f5');
+        ctx.fillStyle = tint;
         ctx.fillRect(0, 0, width, height);
         this.scene.end(ctx);
         this.frameKey = key;

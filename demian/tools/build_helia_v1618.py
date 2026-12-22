@@ -143,11 +143,16 @@ def build(output):
 
     record = reference()
     cache = os.getenv('DEMIAN_HELIA_169_PACK')
-    if cache:
-        shutil.copytree(cache, output, dirs_exist_ok=True)
+    finished = os.getenv('DEMIAN_HELIA_1618_PACK')
+    if finished:
+        check_files(Path(finished), record['pack'])
+        shutil.copytree(finished, output, dirs_exist_ok=True)
     else:
-        restore(output)
-    upgrade(output)
+        if cache:
+            shutil.copytree(cache, output, dirs_exist_ok=True)
+        else:
+            restore(output)
+        upgrade(output)
     check_files(output, record['pack'])
     for profile in PROFILES:
         verify_motion(output, profile, record['profiles'][profile])

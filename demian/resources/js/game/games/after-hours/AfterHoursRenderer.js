@@ -22,7 +22,7 @@ export default class AfterHoursRenderer {
         this.context = context;
         this.scene = new CafeGameRenderer2D(context, {
             bounds: SHIFT_BOUNDS, staticColliders: CAFE_STATIC_COLLIDERS,
-        }, { atmosphere: 'night' });
+        }, { atmosphere: 'night', furnished: true });
     }
 
     bindHud(hud) {
@@ -54,8 +54,8 @@ export default class AfterHoursRenderer {
         const size = this.scene.resize();
         const { logicalWidth: width, logicalHeight: height } = size;
         const zoom = width < height
-            ? Math.max(width / 19, height / 40)
-            : Math.max(width / 50, height / 38);
+            ? Math.max(width / 18, height / 36)
+            : Math.max(width / 45, height / 33);
         this.measureInsets();
         this.scene.camera.setZoom(zoom, { immediate: true, minimum: 6 });
         if (position) this.scene.camera.jumpTo(position);
@@ -78,7 +78,7 @@ export default class AfterHoursRenderer {
             draw: () => this.drawShadow(ctx, camera, shadow, alpha),
         });
         this.scene.queue.add({ layer: 20, y: player.z,
-            draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: false,
+            draw: () => drawSpriteCharacter(ctx, camera, avatar, { alpha, player: true, cafeLight: this.scene.actorLamp(player),
                 companion: true, flight: this.scene.flight, deltaTime: dt,
                 reducedMotion: this.context.settings.resolvedReducedMotion() }),
         });
@@ -103,10 +103,21 @@ export default class AfterHoursRenderer {
         for (const circuit of CIRCUITS) {
             const rect = sceneRect(camera, circuit.minZ, circuit.maxZ);
             const dark = circuit.id === model.darkCircuit;
-            ctx.fillStyle = dark ? 'rgba(8, 15, 38, .54)' : 'rgba(15, 21, 34, .17)';
+            const level = ctx.createLinearGradient(0,rect.y,0,rect.y+rect.height);
+            level.addColorStop(0,dark ? '#0b1028bb' : '#100f348c');
+            level.addColorStop(.52,dark ? '#0c1e39a8' : '#13244155');
+            level.addColorStop(1,dark ? '#160f33bd' : '#24163494');
+            ctx.fillStyle = level;
             ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
             ctx.fillStyle = dark ? 'rgba(116, 156, 218, .34)' : 'rgba(254, 191, 109, .25)';
             ctx.fillRect(rect.x, rect.y, rect.width, 2);
+            const beacon = camera.pixelsPerUnit;
+            for (const sign of [-1,1]) {
+                const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
+                const y = rect.y + rect.height * .45;
+                halo(ctx,x,y,beacon*5.5,dark ? '#386ad856' : '#ffae5755');
+                halo(ctx,x,y,beacon*1.8,dark ? '#6395d932' : '#ffd87958');
+            }
         }
         const interior = camera.worldRect({ x: 0, z: 0 }, { x: SHIFT_BOUNDS.maxX, z: 1 });
         const left = ctx.createLinearGradient(bounds.x, 0, interior.x, 0);

@@ -12,7 +12,7 @@ async function openArena(page, url, gesture = 'click') {
     await page.locator('[data-boss-entry]').waitFor({ state: 'visible' });
 }
 
-async function newRound(page, slug = 'darya', gesture = 'click') {
+async function newRound(page, slug = 'helia', gesture = 'click') {
     await page.evaluate(async () => window.demianGameApplication.activeGame.startSession({ seed: 42 }));
     await page.locator('[data-boss-entry] [name="mode"]').selectOption('practice');
     await page.locator('[data-boss-entry] [name="difficulty"]').selectOption('story');
@@ -59,7 +59,7 @@ export async function checkDirectionalJumps(browser, url, output) {
         await openArena(phone,url,'tap');
         const session = await mobile.newCDPSession(phone);
         for (const [sign,variant] of variants) {
-            await newRound(phone,'darya','tap');
+            await newRound(phone,'helia','tap');
             const control = phone.locator('[data-boss-touch] [data-virtual-stick]');
             await control.waitFor({ state: 'visible' });
             const stick = await control.boundingBox();
@@ -90,7 +90,7 @@ export async function checkDirectionalJumps(browser, url, output) {
         await openArena(page,url);
         await page.bringToFront();
         for (const [sign,variant] of variants) {
-            await newRound(page,'arsal');
+            await newRound(page,'helia');
             await page.evaluate(()=>Object.assign(window.directionalTestPad,{enabled:true,x:0,z:0}));
             await page.waitForFunction(() => !window.demianGameApplication.input.gamepad.gated);
             const initialX=await page.evaluate(()=>window.demianGameApplication.activeGame.model.player.x);
@@ -101,7 +101,7 @@ export async function checkDirectionalJumps(browser, url, output) {
             await page.waitForFunction(()=>window.demianGameApplication.input.gamepad.gated);
             report.gamepad.push({variant,apex,heldNoRepeat:true});
         }
-        await newRound(page,'arsal');
+        await newRound(page,'helia');
         await page.keyboard.press('ArrowUp');
         await page.waitForFunction(()=>window.demianGameApplication.activeGame.referenceAnimation?.sample().variant==='vertical');
         report.keyboard=true;
@@ -142,10 +142,8 @@ export async function checkDirectionalJumps(browser, url, output) {
             }finally{app.runtime.resume({notifyGame:false});}
             return rows;
         });
-        assert.equal(report.roster.length,26);
-        const helia = await page.evaluate(() => document.querySelector('meta[name="demian-helia-preview"]')?.content);
-        assert.deepEqual(report.roster.filter(row => row.independentJumpArt).map(row => row.slug).sort(),
-            ['16.7', '16.18'].includes(helia) ? ['arsal', 'darya', 'helia'] : ['arsal', 'darya']);
+        assert.deepEqual(report.roster.map(row => row.slug), ['helia']);
+        assert.equal(report.roster[0].independentJumpArt, true);
         assert.deepEqual(errors,[]);
         return report;
     } finally { await desktop.close(); await mobile.close(); }

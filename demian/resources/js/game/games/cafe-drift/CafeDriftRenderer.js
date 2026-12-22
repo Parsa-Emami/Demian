@@ -23,6 +23,7 @@ function roundBox(ctx, x, y, w, h, radius, color) {
 export default class CafeDriftRenderer {
     constructor(surface) {
         this.surface = surface;
+        this.portrait = null;
     }
 
     resize() {
@@ -30,10 +31,20 @@ export default class CafeDriftRenderer {
         const { width, height } = this.surface.logicalDimensions();
         this.width = width;
         this.height = height;
-        this.halfRoad = Math.min(width * .405, height * .55, 430);
+        const portrait = width / height < .86;
+        if (typeof Image === 'function' && this.portrait !== portrait) {
+            this.terrace = new Image();
+            this.terrace.decoding = 'async';
+            this.terrace.src = portrait
+                ? new URL('./art/caspian-portrait.webp', import.meta.url).href
+                : new URL('./art/caspian-terrace.webp', import.meta.url).href;
+        }
+        this.portrait = portrait;
+        this.plateWidth = portrait ? width : Math.max(width, Math.min(height * 1.77, width * 1.30));
+        this.halfRoad = portrait ? width * .443 : Math.min(width * .424, this.plateWidth * .316);
         this.center = width / 2;
-        this.horizon = height * .245;
-        this.playerY = height * .77;
+        this.horizon = height * (portrait ? .381 : .374);
+        this.playerY = height * .765;
     }
 
     target(relativeX) {
@@ -42,7 +53,8 @@ export default class CafeDriftRenderer {
     }
 
     project(x, progress) {
-        const depth = .26 + .74 * progress;
+        const far = this.portrait ? .218 : .29;
+        const depth = far + (1 - far) * progress;
         return {
             x: this.center + this.halfRoad * depth * x / MAX_X,
             y: this.horizon + (this.playerY - this.horizon) * progress,
@@ -50,7 +62,73 @@ export default class CafeDriftRenderer {
         };
     }
 
+    terraceLight(ctx,time) {
+        const { width:w, height:h, center:cx, halfRoad:road, horizon:y, plateWidth } = this;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(this.terrace,cx-plateWidth*.5,0,plateWidth,h);
+        const shade = ctx.createLinearGradient(0,0,0,h);
+        shade.addColorStop(0,'#0b192580');
+        shade.addColorStop(.25,'#36151000');
+        shade.addColorStop(.375,'#54230e10');
+        shade.addColorStop(.74,'#36182178');
+        shade.addColorStop(1,'#140e20cc');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0,0,w,h);
+        const brass = ctx.createLinearGradient(0,y,0,h);
+        brass.addColorStop(0,'#ffebaa4a');
+        brass.addColorStop(.38,'#f9d883b8');
+        brass.addColorStop(.62,'#fff3c3eb');
+        brass.addColorStop(.94,'#dd923caa');
+        ctx.strokeStyle=brass;
+        const span = (h-y)/(this.playerY-y);
+        for (const side of [-1,1]) {
+            for (const scale of [1.05,1.08]) {
+                const far=this.project(side*MAX_X*scale,0), near=this.project(side*MAX_X*scale,span);
+                ctx.beginPath();
+                ctx.moveTo(far.x,far.y);
+                ctx.lineTo(near.x,near.y);
+                ctx.lineWidth=scale===1.05 ? 1.8 : .8;
+                ctx.stroke();
+            }
+            for (let i=0;i<9;i++) {
+                const t=((i+time/17)%9)/9;
+                const p=this.project(side*MAX_X*1.065,t*t*span);
+                const size=1+3*t;
+                ctx.fillStyle=brass;
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y-size*1.6);
+                ctx.lineTo(p.x+size,p.y);
+                ctx.lineTo(p.x,p.y+size*1.6);
+                ctx.lineTo(p.x-size,p.y);
+                ctx.fill();
+            }
+        }
+        for(const x of DRIFT.lanes) {
+            const far = this.project(x,.08), near = this.project(x,span);
+            ctx.beginPath();
+            ctx.moveTo(far.x,far.y);
+            ctx.lineTo(near.x,near.y);
+            ctx.strokeStyle='#ffe1a22e';
+            ctx.lineWidth=1.4;
+            ctx.stroke();
+            ellipse(ctx,this.project(x,1).x,this.playerY,road*.013,road*.0055,'#ffe1a2b5');
+        }
+        if (this.surface.quality?.quality !== 'performance') {
+            ctx.globalCompositeOperation='lighter';
+            for(let i=0;i<24;i++) {
+                const life=(i*.387+time*.0032)%1;
+                const x=cx+Math.sin(58*i+.26*life)*w*.48;
+                const radius=(.6+(i%4)*.46)*Math.sin(Math.PI*life);
+                ellipse(ctx,x,y*(1.4-life),radius,radius,'#ffda8061');
+            }
+        }
+        ctx.restore();
+    }
+
     backdrop(ctx, time) {
+        if (this.terrace?.complete && this.terrace.naturalWidth) return this.terraceLight(ctx,time);
         const { width: w, height: h, center: cx, halfRoad: road, horizon: y } = this;
         const wall = ctx.createLinearGradient(0, 0, 0, h);
         wall.addColorStop(0, M.black);
@@ -129,13 +207,24 @@ export default class CafeDriftRenderer {
             const p = this.project(obstacle.x, progress);
             const width = p.size * .25;
             ellipse(ctx, p.x, p.y + width * .07, width * .57, width * .16, '#2c1f24a0');
-            const color = COLORS[obstacle.style];
+            const color = ctx.createLinearGradient(p.x-width*.4,0,p.x+width*.4,0);
+            color.addColorStop(0,'#61302a');
+            color.addColorStop(.15,'#efa858');
+            color.addColorStop(.29,COLORS[obstacle.style]);
+            color.addColorStop(.86,obstacle.style === 1 ? '#29645a' : '#9a482d');
+            color.addColorStop(1,'#4a221f');
+            ellipse(ctx,p.x,p.y+width*.03,width*.53,width*.08,'#f67d4b4d');
             if (obstacle.style === 0) {
                 roundBox(ctx, p.x - width * .39, p.y - width * .65, width * .78, width * .63, width * .07, color);
                 roundBox(ctx, p.x - width * .31, p.y - width * .52, width * .62, width * .07, width * .02, '#633e35');
                 roundBox(ctx, p.x - width * .31, p.y - width * .21, width * .62, width * .07, width * .02, '#633e35');
+                roundBox(ctx,p.x-width*.41,p.y-width*.68,width*.82,width*.082,width*.04,'#ffcb73');
+                for(const side of [-1,1]) roundBox(ctx,p.x+width*side*.235-width*.028,p.y-width*.61,width*.056,width*.56,width*.02,'#e8ac58');
+                ellipse(ctx,p.x,p.y-width*.33,width*.1,width*.1,'#622a23');
+                ellipse(ctx,p.x,p.y-width*.33,width*.055,width*.055,'#ffd892');
             } else if (obstacle.style === 1) {
-                roundBox(ctx, p.x - width * .32, p.y - width * .41, width * .64, width * .42, width * .08, '#c08a70');
+                roundBox(ctx, p.x - width * .32, p.y - width * .41, width * .64, width * .42, width * .08, color);
+                for (const offset of [.1,.31]) roundBox(ctx,p.x-width*.32,p.y-width*offset,width*.64,width*.038,width*.01,'#ffcb73');
                 ellipse(ctx, p.x - width * .19, p.y - width * .51, width * .23, width * .18, '#497c6e');
                 ellipse(ctx, p.x + width * .17, p.y - width * .62, width * .26, width * .2, color);
                 ellipse(ctx, p.x, p.y - width * .45, width * .24, width * .17, '#6ba086');
@@ -149,7 +238,12 @@ export default class CafeDriftRenderer {
         if (gate.bean !== null && remaining >= -DRIFT.contactTicks) {
             const p = this.project(gate.bean, progress);
             const r = p.size * .062;
+            const radiance=ctx.createRadialGradient(p.x,p.y-r,0,p.x,p.y-r,r*2.3);
+            radiance.addColorStop(0,'#ffeca6cb');
+            radiance.addColorStop(1,'#ffab1600');
+            ellipse(ctx,p.x,p.y-r,2.3*r,2.3*r,radiance);
             ellipse(ctx, p.x, p.y, r * 1.65, r * .53, '#ffe19340');
+            ellipse(ctx,p.x,p.y-r*.75,r*.88,r*1.12,'#6c320f');
             ellipse(ctx, p.x, p.y - r * .75, r * .75, r, '#ffc86d');
             ctx.strokeStyle = '#8b593e';
             ctx.lineWidth = Math.max(1, r * .14);
@@ -163,19 +257,49 @@ export default class CafeDriftRenderer {
 
     drawTray(ctx, model, alpha, reduced) {
         const p = this.project(model.previousX + (model.x - model.previousX) * alpha, 1);
-        const scale = p.size / 125;
+        const scale = p.size / (this.portrait ? 101 : 125);
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.scale(scale, scale);
         ctx.rotate(reduced ? 0 : model.velocity * .0015);
-        ellipse(ctx, 0, 5, 12, 4, '#21191a9e');
-        ellipse(ctx, 0, 0, 12, 5, '#a8e4c0');
-        ellipse(ctx, 0, 0, 9.7, 3.8, '#487f77');
+        const metal = ctx.createLinearGradient(-12,0,12,0);
+        for (const [n,c] of [[0,'#ab5823'],[.15,'#fff1a3'],[.48,'#cf8137'],[.67,'#fff4cf'],[1,'#d88b36']]) metal.addColorStop(n,c);
+        ellipse(ctx,0,3.8,13,4.1,'#200b16aa');
+        ellipse(ctx,0,1,12.8,4.9,'#542818');
+        ellipse(ctx,0,.42,12.8,4.9,metal);
+        ellipse(ctx,0,-.32,12,4.4,'#103736');
+        ellipse(ctx,0,-.28,11.1,3.84,'#328e85');
+        ellipse(ctx,0,-.2,10.45,3.48,'#154541');
+        for (const side of [-1,1]) {
+            ellipse(ctx,side*12.8,-.9,2.45,1.45,metal);
+            ellipse(ctx,side*12.8,-1,1.35,.65,'#452518');
+        }
         for (let cup = 0; cup < model.cups; cup++) {
-            const x = (cup - (model.cups - 1) / 2) * 6.5;
-            ellipse(ctx, x + 2.6, -3.2, 1.5, 1.3, '#fbebcf');
-            roundBox(ctx, x - 2.7, -7, 5.4, 6.7, 1.7, '#fbebcf');
-            ellipse(ctx, x, -6.3, 2.1, .8, '#593726');
+            const x = (cup - (model.cups - 1) / 2) * 6.6;
+            const glaze = ctx.createLinearGradient(x-2.65,0,x+2.65,0);
+            glaze.addColorStop(0,'#d8b88c');
+            glaze.addColorStop(.29,'#fffdf0');
+            glaze.addColorStop(.75,'#fff2cd');
+            glaze.addColorStop(1,'#bc8d5f');
+            ellipse(ctx,x,.35,3.36,1.24,metal);
+            ellipse(ctx,x+.22,.18,2.75,.87,'#efe1bd');
+            ellipse(ctx,x+2.56,-3.82,1.4,1.66,'#f8d99f');
+            ellipse(ctx,x+2.65,-3.82,.8,1.06,'#633219');
+            roundBox(ctx,x-2.5,-6,5,6,1.61,glaze);
+            roundBox(ctx,x-2.46,-3.5,4.92,.53,.15,'#0c6a68');
+            ellipse(ctx,x,-6,2.58,1.08,'#ffdf9c');
+            ellipse(ctx,x,-6,2.25,.8,'#592813');
+            ellipse(ctx,x-.2,-6,1.66,.56,'#bf7640');
+            ellipse(ctx,x-.45,-6.1,.88,.32,'#ffe9c6');
+            if (!reduced) {
+                const t = (model.tick/68 + cup*.35)%1;
+                ctx.strokeStyle=`rgba(255,244,220,${.72*Math.sin(Math.PI*t)})`;
+                ctx.lineWidth=.44;
+                ctx.beginPath();
+                ctx.moveTo(x,-7-t*3);
+                ctx.bezierCurveTo(x-2,-8-t*3,x+2,-9-t*4,x+.25,-11-t*4);
+                ctx.stroke();
+            }
         }
         ctx.restore();
     }

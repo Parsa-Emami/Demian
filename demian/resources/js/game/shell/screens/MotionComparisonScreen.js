@@ -110,11 +110,6 @@ export default class MotionComparisonScreen extends BaseScreen {
             this.cards.forEach(card => card.controller?.reset());
             this.render();
         }
-        if (event.target.closest('[data-motion-winged]')) {
-            const selects = this.element.querySelectorAll('[data-motion-character]');
-            const slugs = ['uzudi', 'amirreza', 'darya', 'tiam'];
-            selects.forEach((select, index) => { select.value = slugs[index]; this.loadCard(index, slugs[index]); });
-        }
     }
 
     onInput(event) {

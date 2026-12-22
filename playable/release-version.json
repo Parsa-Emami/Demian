@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.20.0",
+  "version": "3.21.0",
   "major": 3,
-  "minor": 20,
+  "minor": 21,
   "patch": 0,
-  "sourceCommit": "902f1c12119aacc30f3d85a8add421e08535c2cd",
+  "sourceCommit": "f30ed53b90d1b35254b3a979f25bff54812af696",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1812,33 +1812,43 @@
     },
     {
       "version": "3.20.0",
-      "sourceCommit": "902f1c12119aacc30f3d85a8add421e08535c2cd",
+      "sourceCommit": "a5a2fad780c5d9f0e01de084ffa9909591b5a6a3",
       "bumpType": "minor",
-      "integratedAt": "2026-12-22T13:03:11+03:30",
+      "integratedAt": "2026-12-22T13:16:27+03:30",
+      "includedPRs": [
+        322
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(world): render the full character roster in 3D and refine Helia (#322)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.21.0",
+      "sourceCommit": "f30ed53b90d1b35254b3a979f25bff54812af696",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-22T14:46:23+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(world): render the full character roster in 3D and refine Helia"
+        "feat(world): focus Demian on Helia and refine all eight games"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "742ed786f8276d42",
+  "releaseId": "85bfa02be51b1d64",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
     "helia": "16.19"
   },
   "characterRevisions": {
-    "darya": "16.3",
-    "helia": "16.18",
-    "zohre": "16.4-rc1",
-    "hannaneh": "16.8",
-    "mojtaba": "16.18",
-    "rez": "16.0",
-    "negar": "16.0"
+    "helia": "16.18"
   },
-  "buildTimestamp": "2026-12-22T13:03:11+03:30"
+  "buildTimestamp": "2026-12-22T14:46:23+03:30"
 }

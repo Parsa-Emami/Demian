@@ -13,7 +13,6 @@ import RunnerUltimateReplay, { playUltimateReplay, ultimateInput } from './Runne
 import { ULTIMATE_BEST_KEY, ULTIMATE_RULES } from './RunnerUltimateRules.js';
 import { drawUltimateTrack } from './RunnerUltimateScenery.js';
 import RunnerTouchGesture from './RunnerTouchGesture.js';
-import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 
 const LESSON_KEY = 'demian.dino-run.tutorial.v1';
 const scoreDigits = new Intl.NumberFormat('fa-IR', { useGrouping: false, minimumIntegerDigits: 5 });
@@ -25,7 +24,6 @@ const OBSTACLE_LABELS = Object.freeze({
     cart: 'چرخ‌دستی کافه', swing: 'تابلوی متحرک', drop: 'فنجان افتاده',
     pendant: 'چراغ آویز', 'hanging-sign': 'تابلو آویز', 'serving-tray': 'سینی', pipe: 'لوله',
 });
-const ATTACKER_LABELS = Object.freeze(Object.fromEntries(BUILTIN_CHARACTER_SLUGS.map(slug => [slug, arcadeCharacterLabel(slug)])));
 function readBest(key = ULTIMATE_BEST_KEY) { try { return Math.max(0, Number(localStorage.getItem(key)) || 0); } catch { return 0; } }
 function saveBest(value, key = ULTIMATE_BEST_KEY) { try { localStorage.setItem(key, String(value)); } catch {} }
 
@@ -33,7 +31,7 @@ function collisionGuide(model) {
     if (model.endReason === 'fall') return 'داخل شکاف افتادی. پیش از لبه بپر و برای فاصلهٔ بیشتر دوباره پرش را بزن.';
     if (!model.hitObstacle) return 'زمان این دور تمام شد.';
     const { appearance, response } = model.hitObstacle;
-    const name = model.hitBy ? `حملهٔ ${ATTACKER_LABELS[model.hitBy]}` : OBSTACLE_LABELS[appearance] ?? 'برخورد با مانع';
+    const name = model.hitBy ? 'مانع ساعت‌ساز' : OBSTACLE_LABELS[appearance] ?? 'برخورد با مانع';
     if (response === 'run') return 'از دروازهٔ سبز با پای روی زمین رد شو. اسلاید و پرش را رها کن.';
     if (response === 'double') return 'برای رد شدن از برج، قبل از جعبه بپر و در هوا دوباره پرش را بزن.';
     if (response === 'short') return 'برای عبور از زیر سایبان، دکمهٔ پرش را سریع رها کن.';
@@ -67,32 +65,8 @@ export default class DinoRunGame extends BaseGame {
         this.environment = new DinoRunEnvironment(context.services.performanceProfile);
         const playerFirst = context.services.characterVisuals.activeSlug === 'helia' && limitedStartupBandwidth();
         if (!playerFirst) void this.environment.load();
-        // Only the player is on the first-playable-frame path. Two additional
-        // attacker atlases previously blocked the entire runner launch.
         this.avatar = await context.services.characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
         if (playerFirst) void this.environment.load();
-        this.attackAvatars = new Map();
-    }
-    hydrateAttackers(context, attackers) {
-        const generation = this.attackerGeneration = (this.attackerGeneration ?? 0) + 1;
-        this.attackAvatars.clear();
-        const schedule = globalThis.requestIdleCallback
-            ? callback => globalThis.requestIdleCallback(callback, { timeout: 1200 })
-            : callback => globalThis.setTimeout(callback, 0);
-        schedule(() => {
-            if (this.context !== context || this.disposed || generation !== this.attackerGeneration) return;
-            for (const slug of attackers) {
-                void context.services.characterVisuals.createCanvasAvatar(slug,
-                    { variant: 'lite', background: true, sideView: true }).then(base => {
-                    if (this.context !== context || this.disposed || generation !== this.attackerGeneration) return;
-                    for (const response of ['jump', 'duck']) {
-                        this.attackAvatars.set(`${slug}:${response}`, new CanvasCharacterAvatar({
-                            slug, image: base.texture.image, atlas: base.atlas, sideView: true,
-                        }));
-                    }
-                }).catch(() => {});
-            }
-        });
     }
     async enter(context) {
         this.context = context;
@@ -253,7 +227,6 @@ export default class DinoRunGame extends BaseGame {
             this.replay = playback ? null : new RunnerUltimateReplay(courseSeed, this.avatar.slug);
             this.bestKey = ULTIMATE_BEST_KEY;
             this.best = context.app.nativeRunner ? 0 : readBest(this.bestKey);
-            this.attackersPending = true;
             this.ultimateHud.hidden = false;
             this.replayBadge.hidden = !playback;
             this.actor.speed = 0;
@@ -282,11 +255,6 @@ export default class DinoRunGame extends BaseGame {
         if (!this.lessonStep && this.replay && (model.status !== 'ready' || input.jump)) this.replay.record(input);
         const passedBefore = model.passed;
         model.step(dt, input);
-        if (!this.lessonStep && this.attackersPending && model.difficulty.level >= 2) {
-            this.attackersPending = false;
-            const profile = model.profile;
-            this.hydrateAttackers(this.context, profile.attackers);
-        }
         if (this.playback && ((model.status === 'over') !== (model.tick === this.playback.ticks))) {
             this.finish(false);
             return;
@@ -311,12 +279,6 @@ export default class DinoRunGame extends BaseGame {
         this.avatar.sync(this.actor, dt);
         emitHeliaContact(this.context, 'dino-run', this.avatar,
             this.actor.grounded, !this.playback && model.status === 'running');
-        for (const [key, avatar] of this.attackAvatars ?? []) {
-            const airborne = key.endsWith(':duck');
-            avatar.sync({ position: { x: 0, z: 0 }, forward: { x: -1, z: 0 }, speed: 7.2,
-                travelledDistance: 7.2 * dt, grounded: !airborne, airborne,
-                jumpVelocity: airborne ? -1 : 0, jumpForce: RUNNER_CONFIG.jumpSpeed / 100 }, dt);
-        }
         if (this.lessonActive) {
             if (model.status === 'over') this.showLesson(this.lessonStep, true);
             else if (model.passed) this.showLesson(this.lessonStep === 'jump' ? 'duck' : 'done');
@@ -430,7 +392,7 @@ export default class DinoRunGame extends BaseGame {
         const light = this.environment.draw(ctx, { width: w, height: h, ground, scale: s, distance, time: this.model.time });
         if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: h, width: w, scale: s, night: light.night });
         this.environment.drawObstacles(ctx, frame.obstacles, { ground, scale: s, time: this.model.time, night: light.night });
-        this.drawAttackers(ctx, frame.obstacles, alpha);
+        this.drawClockworks(ctx, frame.obstacles);
         const onPlatform = frame.platforms?.find(platform => platform.anchor === this.model.body.surface);
         const surface = ground - (onPlatform?.y ?? 0) * s;
         const gapBelow = frame.gaps?.some(gap => RUNNER_CONFIG.playerX >= gap.x && RUNNER_CONFIG.playerX < gap.x + gap.w);
@@ -461,54 +423,52 @@ export default class DinoRunGame extends BaseGame {
         }
         this.context.renderer.present();
     }
-    drawAttackers(ctx, obstacles, alpha) {
+    drawClockworks(ctx, obstacles) {
         const s = this.scale;
-        for (const obstacle of obstacles) {
-            if (!obstacle.attacker || obstacle.x > this.width / s + 80 || obstacle.x + obstacle.w < 0) continue;
-            const avatar = this.attackAvatars?.get(`${obstacle.attacker}:${obstacle.response}`);
-            const sprite = avatar?.atlas.frames[avatar.animator.sample(alpha).frameName];
-            if (!sprite) {
-                // Preserve a visible hazard before its optional atlas loads:
-                // scoring, collision geometry and response cues are unchanged.
-                const x = (obstacle.x + obstacle.w / 2) * s, y = this.ground - obstacle.y * s;
-                ctx.save();
-                ctx.fillStyle = '#a84c37';
-                ctx.strokeStyle = '#ffe0ad';
-                ctx.lineWidth = 2 * s;
-                ctx.beginPath();
-                ctx.arc(x, y - 34 * s, 20 * s, 0, Math.PI * 2);
-                ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fff5d8';
-                ctx.font = `700 ${12 * s}px Vazirmatn, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.fillText(ATTACKER_LABELS[obstacle.attacker] ?? '!', x, y - 61 * s);
-                ctx.restore();
-                continue;
-            }
-            const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { sideView: true, fallback: .9 });
-            const size = RUNNER_CONFIG.bodyHeight / ratio * s;
-            const x = (obstacle.x + obstacle.w / 2) * s, y = this.ground - obstacle.y * s;
+        for (const { attacker, x, y, w, h, response } of obstacles) {
+            if (!attacker || x * s > this.width || x + w < 0) continue;
             ctx.save();
-            ctx.fillStyle = 'rgba(55,20,15,.25)'; ctx.beginPath();
-            ctx.ellipse(x, this.ground, 25 * s, 3 * s, 0, 0, Math.PI * 2); ctx.fill();
-            if (!this.environment.reducedMotion) {
-                ctx.strokeStyle = 'rgba(255,139,94,.65)'; ctx.lineWidth = 2 * s;
-                for (let i = 0; i < 3; i++) {
-                    ctx.beginPath(); ctx.moveTo(x + 25 * s, y - (14 + 12 * i) * s);
-                    ctx.lineTo(x + (42 + 9 * i) * s, y - (14 + 12 * i) * s); ctx.stroke();
-                }
+            ctx.translate((x + w*.5)*s, this.ground - y*s);
+            ctx.scale(s,s);
+            ctx.fillStyle = '#20142688';
+            ctx.beginPath();
+            ctx.ellipse(0,y,w*.64,3,0,0,Math.PI*2);
+            ctx.fill();
+            const brass = ctx.createLinearGradient(-w/2,0,w/2,0);
+            for (const [f,tint] of [[0,'#70321f'],[.2,'#f7bf68'],[.35,'#ffedb9'],[.7,'#bd7032'],[1,'#813f22']]) brass.addColorStop(f,tint);
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#702d29';
+            ctx.strokeStyle = brass;
+            ctx.beginPath();
+            ctx.roundRect(1-w*.5,1-h,w-2,h-2,6);
+            ctx.fill();
+            ctx.stroke();
+            const r = Math.min(w*.41,h*.36);
+            ctx.translate(0,-h*.5);
+            ctx.fillStyle = '#122e34';
+            ctx.beginPath();
+            ctx.arc(0,0,r,0,Math.PI*2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.save();
+            if (!this.environment.reducedMotion) ctx.rotate(-x/r);
+            ctx.fillStyle = brass;
+            for(let tooth=0;tooth<12;tooth++){
+                ctx.rotate(Math.PI/6);
+                ctx.fillRect(-1.5,r*.77,3,r*.22);
             }
-            ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
-            ctx.imageSmoothingQuality = 'high';
-            drawCharacterFrame(ctx, avatar.texture.image, sprite,
-                x - size * (avatar.atlas.pivot?.x ?? .5), y - size * (avatar.atlas.pivot?.y ?? .965), size, size);
-            const label = `← ${ATTACKER_LABELS[obstacle.attacker]}`;
-            ctx.direction = 'rtl';
-            ctx.font = `700 ${12 * s}px Vazirmatn, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            const labelWidth = ctx.measureText(label).width + 16 * s;
-            const labelX = Math.min(this.width - labelWidth / 2 - 6 * s, Math.max(labelWidth / 2 + 6 * s, x));
-            ctx.fillStyle = '#722f28'; ctx.fillRect(labelX - labelWidth / 2, y - 82 * s, labelWidth, 20 * s);
-            ctx.fillStyle = '#fff1d7'; ctx.fillText(label, labelX, y - 72 * s);
+            ctx.restore();
+            const d = response === 'duck' ? 1 : -1;
+            ctx.strokeStyle = '#fff2bd';
+            ctx.lineJoin = ctx.lineCap = 'round';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-r*.45,0);
+            ctx.lineTo(0,d*r*.45);
+            ctx.lineTo(r*.45,0);
+            ctx.moveTo(0,d*r*.4);
+            ctx.lineTo(0,-d*r*.42);
+            ctx.stroke();
             ctx.restore();
         }
     }
@@ -518,5 +478,5 @@ export default class DinoRunGame extends BaseGame {
         if (this.environment && this.context) this.environment.reducedMotion = this.context.settings.resolvedReducedMotion();
     }
     async exit() {}
-    dispose() { this.gesture?.dispose(); this.disposed = true; this.hud?.remove(); this.ready?.remove(); this.lessonPanel?.remove(); this.environment?.dispose(); this.attackAvatars?.clear(); this.environment = null; this.hud = null; this.context = null; this.avatar = null; }
+    dispose() { this.gesture?.dispose(); this.disposed = true; this.hud?.remove(); this.ready?.remove(); this.lessonPanel?.remove(); this.environment?.dispose(); this.environment = null; this.hud = null; this.context = null; this.avatar = null; }
 }

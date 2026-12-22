@@ -21,8 +21,8 @@ try {
         await page.goto(url);
         await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu');
         await press('.menu-character-button');
-        await press('[data-select-character="builtin-negar"]');
-        await page.waitForFunction(()=>window.demianGameApplication.characterVisuals.activeSlug==='negar');
+        await press('[data-select-character="builtin-helia"]');
+        await page.waitForFunction(()=>window.demianGameApplication.characterVisuals.activeSlug==='helia');
         const sidebar = page.locator('[data-character-manager]');
         if (phone) await page.waitForFunction(()=>document.querySelector('[data-character-manager]').dataset.sidebarState==='collapsed');
         if (await sidebar.getAttribute('data-sidebar-state')==='collapsed') await press('.menu-character-button');
@@ -33,7 +33,6 @@ try {
         await page.waitForFunction(()=>document.querySelector('[data-orbit-angle]').value==='015°');
         await snap('portrait');
         await press('[data-orbit-focus]');
-        if (!phone) await press('[data-orbit-use]');
         await press('[data-orbit-close]');
         await page.keyboard.press('Escape');
         await page.waitForFunction(()=>document.querySelector('[data-character-manager]').dataset.sidebarState==='collapsed');
@@ -45,41 +44,30 @@ try {
                 const cast = window.demianGameApplication.activeGame.pixelRenderer.cast;
                 return cast.mode==='classic' && !cast.surface;
             }));
-            await page.evaluate(()=>window.demianGameApplication.settings.update({worldCharacters:'on',quality:'balanced'}));
         }
-        await page.waitForFunction(()=>window.demianGameApplication.activeGame.pixelRenderer.cast.surface?.frames>=4);
+        await page.evaluate(()=>window.demianGameApplication.settings.update({worldCharacters:'on',heliaTravel:'auto'}));
+        await page.waitForFunction(()=>{
+            const g=window.demianGameApplication.activeGame;
+            const flight=g.pixelRenderer.flight;
+            return flight.actor===g.characterManager.activeEntity && flight.surface?.frames>=4
+                && flight.pose.grounded && g.characterManager.activeEntity.state==='idle';
+        });
         await snap('world');
         const slugs = await page.evaluate(()=>window.demianGameApplication.activeGame.characterManager.characters.map(c=>c.slug));
-        assert.equal(slugs.length,26);
+        assert.deepEqual(slugs,['helia']);
         const rows = [];
         for (const slug of slugs) {
-            await page.evaluate(async slug=>{
-                const g = window.demianGameApplication.activeGame;
-                const m = g.characterManager;
-                if (m.activeEntity.character.slug!==slug) await m.select(m.characters.find(v=>v.slug===slug).id);
-            },slug);
-            await page.waitForFunction(slug=>{
-                const g = window.demianGameApplication.activeGame;
-                const r = g.pixelRenderer;
-                const a = g.characterManager.activeEntity;
-                const entry = r.cast.projections.get(a);
-                return slug==='helia' ? r.flight.actor===a && r.flight.surface?.frames>2
-                    : entry?.slug===slug && entry.player && entry.frames>1;
-            },slug);
             const row = await page.evaluate(slug=>{
                 const g = window.demianGameApplication.activeGame;
                 const r = g.pixelRenderer, c = r.cast;
-                const helia = slug==='helia';
-                const surface = helia ? r.flight.surface : c.surface;
-                const model = helia ? surface.model : c.models.get(slug+(c.detail?':high':':low'));
+                const surface = r.flight.surface;
                 const { gl, canvas:{ width:w,height:h } } = surface;
                 const pixels = new Uint8Array(w*h*4);
                 const views = [];
-                surface.select(model);
                 for (let i=0;i<8;i++) {
                     const t = i*Math.PI/4;
-                    const action = helia ? null : { grounded:true, stride:t+.45 };
-                    surface.render(t,.052,t,.8,0,helia?1:0,1,action);
+                    const action = { grounded:true, stride:t+.45 };
+                    surface.render(t,.052,t,.8,0,0,1,action);
                     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
                     let size = 0, top = 0, bottom = h;
                     const scan = new Set();
@@ -103,12 +91,12 @@ try {
             console.log(width,slug,row.triangles,row.npc);
         }
         const crowd = Math.max(...rows.map(row=>row.npc));
-        if (!phone) assert(crowd>0);
-        await page.evaluate(()=>window.demianGameApplication.activeGame.pixelRenderer.cast.surface.gl
+        assert.equal(crowd,0);
+        await page.evaluate(()=>window.demianGameApplication.activeGame.pixelRenderer.flight.surface.gl
             .getExtension('WEBGL_lose_context').loseContext());
-        await page.waitForFunction(()=>window.demianGameApplication.activeGame.pixelRenderer.cast.status==='fallback');
+        await page.waitForFunction(()=>window.demianGameApplication.activeGame.pixelRenderer.flight.status==='fallback');
         await page.evaluate(()=>window.demianGameApplication.settings.update({worldCharacters:'classic'}));
-        await page.waitForFunction(()=>window.demianGameApplication.activeGame.pixelRenderer.cast.mode==='classic');
+        await page.waitForFunction(()=>window.demianGameApplication.activeGame.pixelRenderer.flight.status==='idle');
         assert(await page.evaluate(()=>{
             const r = window.demianGameApplication.activeGame.pixelRenderer;
             return !r.cast.models.size && !r.cast.projections.size && !r.flight.surface && !r.cast.surface;

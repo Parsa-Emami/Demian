@@ -1,1 +1,0 @@
-import{t as e}from"./app-D5OXmeTR.js";e();
