@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 22,
   "patch": 1,
-  "sourceCommit": "5d50015a9f6f7e01607991ce9cec87450b769408",
+  "sourceCommit": "a2a1037e29a7c09976c2aa8cb3df2dda13c888b8",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -1860,20 +1860,24 @@
     },
     {
       "version": "3.22.1",
-      "sourceCommit": "5d50015a9f6f7e01607991ce9cec87450b769408",
+      "sourceCommit": "a2a1037e29a7c09976c2aa8cb3df2dda13c888b8",
       "bumpType": "patch",
-      "integratedAt": "2026-12-22T19:31:47+03:30",
+      "integratedAt": "2026-12-22T19:53:19+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "test(combat): verify movement and readiness before the mobile dodge",
+        "build(practice): refresh playable 3.22.1 and document the performance checks"
+      ],
       "performance": [
+        "perf(runtime): recover short stalls in the integrated Practice build",
         "perf(runtime): preserve fixed steps and accelerate Boss Arena startup"
       ],
       "breakingChanges": []
     }
   ],
-  "releaseId": "a9be7e724b9747dd",
+  "releaseId": "4653dce552b2da1f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1886,5 +1890,5 @@
   "characterRevisions": {
     "helia": "16.18"
   },
-  "buildTimestamp": "2026-12-22T19:31:47+03:30"
+  "buildTimestamp": "2026-12-22T19:53:19+03:30"
 }

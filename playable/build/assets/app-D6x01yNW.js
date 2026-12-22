@@ -1,1 +1,0 @@
-import{t as e}from"./app-BM1tr3el.js";e();
