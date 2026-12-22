@@ -1,15 +1,15 @@
+import { paintImpact, paintSlash, strikePose } from './StrikePresentation.js';
 import { combatContour, drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { drawActorFrame } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { ARENA } from '../../combat/CombatRules.js';
-import { guardianPresentation } from './GuardianPresentation.js';
+import { guardianPresentation, GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
 
 const IMPACT_COLORS = Object.freeze({
     'boss-hit': '#ffd08a', 'player-hit': '#ff978b', parry: '#a2f6d0', 'perfect-parry': '#fff3a7',
     block: '#c4e7fc', evade: '#84d9ed', 'guard-break': '#ffa773', stagger: '#ffcb81', phase: '#97e8ff',
 });
-const SKILL_COLORS = Object.freeze({ charged: '#ffcb81', special: '#a2f6d0', ultimate: '#ffe9a7' });
 const ATTACK_MARKS = Object.freeze({
     escapement: { color: '#ffd092', dash: [8, 6] },
     'boiler-slam': { color: '#ff8d97', dash: [3, 5] },
@@ -25,7 +25,7 @@ export function duelCamera(width, height, playerX, bossX, reducedMotion) {
         return { scale: overview, left: (width - ARENA.width * overview) / 2 };
     }
     const distance = Math.abs(playerX - bossX);
-    const span = Math.max(344, distance + 156);
+    const span = Math.max(318, distance + 156);
     const scale = Math.min(width / span, height / 376);
     const half = width / (2 * scale);
     const middle = (playerX + bossX) / 2;
@@ -66,6 +66,7 @@ export default class BossArenaRenderer {
         const { surface } = this;
         const ctx = surface.beginFrame('#090e14');
         const { width, height } = surface.logicalDimensions();
+        if (model.status !== 'playing') alpha = 1;
         const playerX = lerp(model.previous.playerX, model.player.x, alpha);
         const playerY = lerp(model.previous.playerY, model.player.y, alpha);
         const bossX = lerp(model.previous.bossX, model.boss.x, alpha);
@@ -85,7 +86,7 @@ export default class BossArenaRenderer {
         ctx.fillStyle = edge;
         ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
 
-        const clock = model.tick + alpha;
+        const clock = model.tick + alpha + outro;
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
         const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
         ctx.save();
@@ -105,7 +106,7 @@ export default class BossArenaRenderer {
                 const x = Math.min(ARENA.right, Math.max(ARENA.left, playerX - facing * 36));
                 drawHeliaRabbit(ctx, x, 0, 21, facing, clock / 60, model.player.speed > 0, reducedMotion);
             }
-            this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation);
+            this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation, reducedMotion, outro);
         }
         this.drawBoss(ctx, presentation, bossX);
         this.drawProjectile(ctx, model);
@@ -146,36 +147,38 @@ export default class BossArenaRenderer {
         ctx.fillRect(x - 77, -121, 154, 154);
     }
 
-    drawPlayer(ctx, model, avatar, x, y, alpha, referenceAnimation) {
+    drawPlayer(ctx, model, avatar, x, y, alpha, referenceAnimation, reducedMotion, outro = 0) {
         ctx.save();
         ctx.translate(x, -y);
         ctx.imageSmoothingEnabled = false;
         const h = model.player.bodyHeight;
         const glow = ctx.createRadialGradient(0,-h*.45,0,0,-h*.45,h*.64);
-        glow.addColorStop(0, '#ffc56d61');
+        glow.addColorStop(0, '#ffe1a58f');
+        glow.addColorStop(.55, '#ffc87948');
         glow.addColorStop(1, '#ef9f4900');
         ctx.fillStyle = glow;
         ctx.fillRect(-h*.64,-h*1.09,h*1.28,h*1.28);
         ctx.save();
+        const pitch = model.status === 'playing' ? strikePose(model.player.attack, model.tick, reducedMotion) : 0;
         ctx.shadowColor = '#ffe1a5';
         ctx.shadowOffsetX = -1.3;
         ctx.shadowOffsetY = -1;
         ctx.shadowBlur = 2.6;
         if (referenceAnimation) {
-            const sample = referenceAnimation.sample();
-            if (!drawClassicCombatFrame(ctx, sample, h)) {
+            const sample = referenceAnimation.sample(outro / GUARDIAN_OUTRO_TICKS);
+            if (!drawClassicCombatFrame(ctx, sample, h, reducedMotion, pitch)) {
                 const { image, rect, pivot, bodyHeight } = sample;
                 const [sx, sy, w, height, dx, dy] = rect;
                 const scale = h / bodyHeight;
                 drawActorFrame(ctx, avatar, image, { x: sx, y: sy, w, h: height, fighter: combatContour(rect) },
-                    (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, height * scale);
+                    (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, height * scale, reducedMotion);
             }
         } else {
             const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];
             const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .82 });
             const size = model.player.bodyHeight / ratio;
             const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
-            if (frame) drawActorFrame(ctx, avatar, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
+            if (frame) drawActorFrame(ctx, avatar, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size, reducedMotion);
         }
         ctx.restore();
         if (model.player.guard) {
@@ -274,15 +277,9 @@ export default class BossArenaRenderer {
         for (const effect of this.effects) {
             const age = Math.max(0, clock - effect.tick);
             if (effect.type === 'slash') {
-                if (age > 8) continue;
-                ctx.globalAlpha = .9 * (1 - age / 10);
-                ctx.strokeStyle = SKILL_COLORS[effect.move] ?? '#f7dda4';
-                ctx.lineWidth = effect.move === 'ultimate' ? 5 : 3;
-                ctx.beginPath();
-                ctx.ellipse(effect.x + effect.direction * effect.reach * .45, -effect.y,
-                    effect.reach * .42, 16, -effect.direction * .27, 0, Math.PI);
-                ctx.stroke();
+                paintSlash(ctx, effect, age, reducedMotion);
             } else {
+                paintImpact(ctx, effect, age, reducedMotion);
                 ctx.globalAlpha = Math.min(1, (30 - age) / 8);
                 ctx.strokeStyle = IMPACT_COLORS[effect.type];
                 ctx.lineWidth = 2;

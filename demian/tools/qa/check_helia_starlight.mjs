@@ -1,3 +1,4 @@
+import { act } from '../../resources/js/game/rendering2d/HeliaExpression.js';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -24,11 +25,12 @@ async function combatProbes(profile) {
         const unit = atlas.canvas[0] / 160;
         for (const direction of ['right', 'left']) {
             for (const [key, [index, , dx, dy]] of Object.entries(data[group][direction])) {
-                const { angle, collar } = projectArenaPose(decodeContour(data.joints[index]));
+                const sample = projectArenaPose(decodeContour(data.joints[index]), key);
+                const { angle, collar, nod = 0, follow } = act({ ...sample, expression: key });
                 const [id, n] = key.replace('~', '').split('_');
                 const frames = key.endsWith('~') ? atlas.midpoints : atlas.frames;
                 poses[group + '/' + direction + '/' + key] = {
-                    angle, collar, dx, dy, unit, rect: frames[direction][id][Number(n)],
+                    angle: angle * .27 + nod + follow * .025, collar, dx, dy, unit, rect: frames[direction][id][Number(n)],
                 };
             }
         }
@@ -78,7 +80,7 @@ async function enterArena(page, offline) {
                 const matrix = new DOMMatrix()
                     .translate(2 * (margin + pose.dx * pose.unit / 100), 2 * (margin + h + pose.dy * pose.unit / 100))
                     .scale(2 * side * pose.unit, 2 * pose.unit).translate(...pose.collar)
-                    .rotate(pose.angle * .27 * 180 / Math.PI).scale(head.side * .282, .282).translate(-head.cx, -head.cy);
+                    .rotate(pose.angle * 180 / Math.PI).scale(head.side * .282, .282).translate(-head.cx, -head.cy);
                 if (['a','b','c','d','e','f'].some(k => Math.abs(matrix[k] - observed.matrix[k]) > .002)) {
                     throw Error('Incorrect combat pose transform ' + draws);
                 }

@@ -1,15 +1,14 @@
 import { usesMojtabaMotion } from '../../characters/motion/HeliaWorldMotion.js';
 import { heliaContact } from '../../characters/motion/HeliaContactAudio.js';
-import { characterManifestEntry } from '../../characters/manifests/CharacterManifestRegistry.js';
-import { classicEnabled, classicTexture, HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION,
-    HELIA_CONTOURS, HELIA_PRESENTATION, starlightAsset, useStarlight } from '../../characters/HeliaStarlight.js';
+import { openingArenaArt } from '../../performance/GameAssetWarmup.js';
+import { HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION, HELIA_PRESENTATION } from '../../characters/HeliaStarlight.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulation.js';
 import { combatInput, COMBAT_TICK_RATE, INPUT, PLAYER } from '../../combat/CombatRules.js';
 import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
-import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
+import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../combat/CombatPreview.js';
 import CombatReferenceAnimation, { loadClassicCombatReference, loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
 import { BOSS_ARENA_BOSSES, BOSS_ARENA_MODES, BossArenaObjectives } from './BossArenaModes.js';
 import BossArenaHud from './BossArenaHud.js';
@@ -84,16 +83,12 @@ export default class BossArenaGame extends BaseGame {
         return { avatar, animation: reference ? new CombatReferenceAnimation(reference) : null };
     }
 
-    async openingFighter(visuals) {
+    async openingFighter(visuals, openingArt) {
         const slug = visuals.activeSlug;
         const { signal } = this.abort;
-        if (slug !== 'helia' || !classicEnabled() || !useStarlight(characterManifestEntry(slug).artRevision)
-            || typeof Path2D !== 'function') {
-            return { avatar: await this.loadAvatar(slug, visuals), animation: null };
-        }
+        const art = slug === 'helia' ? openingArt ?? openingArenaArt(BOSS_ARENA_ID, slug, signal) : null;
+        if (!art) return { avatar: await this.loadAvatar(slug, visuals), animation: null };
         const profile = visuals.runtimeVariant({ player: true, slug });
-        const art = Promise.all([starlightAsset(HELIA_CONTOURS, signal), classicTexture()])
-            .then(([data, turnaround]) => ({ data, turnaround }));
         const pack = await loadClassicCombatReference(slug, profile, signal, art);
         signal.throwIfAborted();
         const animation = pack ? new CombatReferenceAnimation(pack) : null;
@@ -107,13 +102,13 @@ export default class BossArenaGame extends BaseGame {
         return { avatar, animation };
     }
 
-    async preload(context) {
+    async preload(context, openingArt) {
         const visuals = context.services.characterVisuals;
         const [background, left, right, fighter] = await Promise.all([
             loadImage(BOSS_ARENA_ART.background),
             loadGuardian(BOSS_ARENA_ART.atlas, BOSS_ARENA_ART.sprites, 'left'),
             loadGuardian(BOSS_ARENA_ART.rightAtlas, BOSS_ARENA_ART.rightSprites, 'right'),
-            this.openingFighter(visuals),
+            this.openingFighter(visuals, openingArt),
         ]);
         this.abort.signal.throwIfAborted();
         this.avatar = fighter.avatar;
@@ -284,7 +279,7 @@ export default class BossArenaGame extends BaseGame {
         }
 
         if (this.objectives.tutorialComplete) this.finishRound();
-        else if (this.model.status === 'win') {
+        else if (this.model.status === 'win' || this.model.status === 'loss') {
             this.outro = 0;
             this.audio.setGame(null);
         } else if (this.model.status !== 'playing') this.finishRound();
@@ -324,6 +319,9 @@ export default class BossArenaGame extends BaseGame {
                 ? (won ? 'نگهبان کوکی از کار افتاد' : result.status === 'timeout' ? 'زمان تمرین تمام شد' : 'نگهبان میدان را حفظ کرد')
                 : (won ? 'چالش کامل شد' : 'هدف چالش کامل نشد'),
             subtitle: BOSS_ARENA_MODES[mode].label,
+            practiceGoal: mode !== 'practice' ? undefined : result.perfectParries === 0
+                ? 'نزدیک لحظهٔ برخورد، یک ضربهٔ نگهبان را دفع کن.'
+                : 'پس از دفع دقیق، با ضدحمله زنجیرهٔ ضربه را ادامه بده.',
             won, failed: !won, score: result.score, replay, returnToWorld: this.fromWorld, practiceOnly: true,
             stats: {
                 'درجه': result.rating, 'زمان (ثانیه)': result.seconds, 'مرحله': result.phase,

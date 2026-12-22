@@ -144,7 +144,7 @@ export default class CafeRushRenderer {
 
     drawSign(ctx, camera, spot, active, model, reachable) {
         const at = { ...camera.worldToScreen(spot) };
-        const size = Math.max(10, Math.min(14, camera.pixelsPerUnit * .73));
+        const size = Math.max(active || reachable ? 13 : 11, Math.min(15, camera.pixelsPerUnit * .78));
         const pending = spot.kind === 'station' ? model.stationOrder(spot.id) : null;
         const label = active ? `◆ ${active}` : spot.kind === 'table' ? spot.label : `${spot.sign}  ${spot.label}`;
         ctx.save();
@@ -165,9 +165,10 @@ export default class CafeRushRenderer {
         const ox = at.x;
         const dx = width*.5 + unit*1.8;
         const dir = ox < body.x ? -1 : 1;
-        const [x,y] = [[ox,at.y+size],[ox+dir*dx,at.y],[ox-dir*dx,at.y],
+        const safeX = Math.max(width * .5 + 2, Math.min(camera.viewportWidth - width * .5 - 2, ox));
+        const [x,y] = [[safeX,at.y+size],[ox+dir*dx,at.y],[ox-dir*dx,at.y],
             [ox,at.y-size*2.5],[ox,body.y+size*1.7],[ox,body.y-unit*5-bottom]]
-            .find(([x,y])=>fits(x,y)) ?? [ox,Math.max(size,Math.min(camera.viewportHeight-bottom,body.y+size*1.8))];
+            .find(([x,y])=>fits(x,y)) ?? [safeX,Math.max(size,Math.min(camera.viewportHeight-bottom,body.y+size*1.8))];
         rows.push({x,y,width});
         if (x!==ox || Math.abs(y-at.y)>size*1.2) {
             ctx.strokeStyle = '#ffd696d9';

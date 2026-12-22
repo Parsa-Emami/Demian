@@ -8,6 +8,7 @@ APPROVAL_SHA = 'fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011
 ANATOMY = 'docs/character-standards/cqa-01/helia-world-anatomy.json'
 ANATOMY_SHA = '26ab8f385d2ab956d4ba8b28a5c9eeee599540cd38ccb9aa962576cff7599938'
 CLASSIC_SHA = '29e26046295fbfa32c767fdc434bdf292c17af361c9c90318e4a06f49acad8ea'
+PERFORMANCE_SHA = '990033b9a90a088200a2e8bfe009ad0af8ce9b25a6913d598128fdb54e296a1d'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -67,6 +68,19 @@ def verify_rendering(root, decision):
             or current['runnerSealSha256'] != files['runner']['sha256']
             or set(current['views']) != set(HEADINGS) or current['pivot'] != [.5, .94]):
         raise ValueError('invalid classic Helia reference')
+    performance_path = root / 'docs/character-standards/cqa-01/helia-performance-17.json'
+    if digest(performance_path) != PERFORMANCE_SHA:
+        raise ValueError('Helia performance revision changed')
+    performance = read_json(performance_path)
+    if (performance['priorRevisionSha256'] != CLASSIC_SHA or performance['character'] != 'helia'
+            or performance['status'] != 'technical-revision' or performance['ownerReview'] != 'pending'
+            or performance['ownerApprovalTransferred'] is not False or performance['productionAuthorization'] is not False
+            or performance['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(performance['runtime']) != REVISED | {'Expression'}):
+        raise ValueError('invalid Helia performance revision')
+    for key, sha in performance['runtime'].items():
+        if digest(root / 'resources/js/game/rendering2d' / f'Helia{key}.js') != sha:
+            raise ValueError(f'live Helia renderer changed: {key}')
     for key in REVISED:
         if digest(source / f'previous-{key}.js') != record['runtime'][key]:
             raise ValueError(f'previous Helia runtime changed: {key}')
@@ -85,8 +99,6 @@ def verify_rendering(root, decision):
             path = source / 'previous-Starlight.js'
         if digest(path) != item['sha256']:
             raise ValueError(f'approved Helia file changed: {name}')
-        if name in REVISED and digest(root / 'resources/js/game/rendering2d' / path.name) != current['runtime'][name]:
-            raise ValueError(f'live Helia renderer changed: {name}')
     reviewed = read_json(root / files['reviewedRenderer']['path'])
     if reviewed['runtime'] != {name: files[name]['sha256'] for name in REVISED}:
         raise ValueError('approved Helia renderer does not match the reviewed build')

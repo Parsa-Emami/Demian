@@ -147,3 +147,44 @@ test('high-end game launches prewarm the same lite pack as first play', async ()
     assert.equal(await prewarmCriticalGameSprite('open-world', visuals, { networkPolicy: normal }), true);
     assert.deepEqual(calls, [['negar', 'lite', { background: true, speculative: true, sideView: false }]]);
 });
+
+test('only a selected classic arena requests both pinned fighter assets and can retry a failed launch', async t => {
+    const { openingArenaArt } = await import('../../../resources/js/game/performance/GameAssetWarmup.js');
+    const meta = new Map([
+        ['meta[name="demian-helia-preview"]', '16.18'],
+        ['meta[name="demian-helia-presentation"]', '16.19'],
+    ]);
+    const previous = ['document', 'Path2D', 'Image'].map(key => [key, globalThis[key]]);
+    t.after(() => {
+        for (const [key, value] of previous) {
+            if (value === undefined) delete globalThis[key];
+            else globalThis[key] = value;
+        }
+    });
+    globalThis.document = { baseURI: 'https://example.test/', querySelector: key => ({ content: meta.get(key) }) };
+    globalThis.Path2D = class {};
+    globalThis.Image = class {
+        async decode() { this.naturalWidth = 1920; this.naturalHeight = 800; }
+    };
+    const requests = [];
+    let fail = true;
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+        requests.push({ path: url.pathname, integrity: init.integrity });
+        if (fail) return new Response(null, { status: 503 });
+        return Response.json({ ready: true });
+    });
+    assert.equal(openingArenaArt('boss-arena', 'helia'), null);
+    meta.set('meta[name="demian-helia-classic"]', '17.0');
+    assert.equal(openingArenaArt('boss-arena', 'rose'), null);
+    assert.equal(openingArenaArt('open-world', 'helia'), null);
+    assert.equal(requests.length, 0);
+    assert.equal(await openingArenaArt('boss-arena', 'helia'), null);
+    fail = false;
+    const art = await openingArenaArt('boss-arena', 'helia');
+    assert.equal(art.data.ready, true);
+    assert.equal(art.turnaround.naturalWidth, 1920);
+    assert.equal(requests.length, 4);
+    assert.ok(requests.every(r => /^sha256-/.test(r.integrity)));
+    assert.equal(requests.filter(r => r.path.endsWith('/contours.json')).length, 2);
+    assert.equal(requests.filter(r => r.path.endsWith('/turnaround.webp')).length, 2);
+});

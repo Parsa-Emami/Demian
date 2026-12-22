@@ -17,6 +17,7 @@ export default class ResultsScreen extends BaseScreen {
         this.score = this.element.querySelector('[data-results-score]');
         this.scoreLabel = this.element.querySelector('[data-results-score-label]');
         this.stats = this.element.querySelector('[data-results-stats]');
+        this.restartButton = this.element.querySelector('[data-results-restart]');
         this.replayButton = this.element.querySelector('[data-results-replay]');
         this.returnToWorld = this.element.querySelector('[data-results-return-to-world]');
         this.payload = null;
@@ -47,9 +48,12 @@ export default class ResultsScreen extends BaseScreen {
         if (this.title) this.title.textContent = payload.title ?? 'نتیجه‌ی بازی';
         if (this.subtitle) this.subtitle.textContent = payload.subtitle ?? 'مرحله به پایان رسید.';
         // Inert, game-specific retry coaching. No unverified score is promoted.
-        const tip = gameOutcomeHint(payload.gameId, {
-            success: payload.failed !== true && payload.success !== false,
-        });
+        const success = payload.failed !== true && payload.success !== false && payload.won !== false;
+        const tip = payload.practiceGoal ?? gameOutcomeHint(payload.gameId, { success });
+        if (this.restartButton) this.restartButton.textContent = success ? 'شروع دور بعد' : 'دوباره بازی کن';
+        this.element.scrollTop = 0;
+        const panel = this.element.querySelector('.results-panel');
+        if (panel) panel.scrollTop = 0;
         if (!this.learningTip && this.subtitle?.ownerDocument
             && typeof this.subtitle.after === 'function') {
             this.learningTip = this.subtitle.ownerDocument.createElement('p');

@@ -943,13 +943,13 @@
                         <h2 data-results-title>نتیجه‌ی بازی</h2>
                         <p data-results-subtitle>مرحله به پایان رسید.</p>
                         <div class="results-panel__score"><small data-results-score-label>امتیاز</small><strong data-results-score>0</strong></div>
+                        <button type="button" data-shell-action="restart" data-results-restart class="shell-button shell-button--primary">شروع دور بعد</button>
                         <p data-results-record-note class="results-record-note" role="note">نمایش نتیجه به معنی تأیید آنلاین نیست.</p>
                         <div data-results-stats class="results-panel__stats"></div>
                         <p data-results-ranking role="status" aria-live="polite"></p>
                         <p data-results-reward-note class="results-reward-note" role="note">کوپن فقط پس از تأیید سرور و تخصیص رسمی ایجاد می‌شود.</p>
                         <button type="button" data-shell-action="retry-ranking" data-results-ranking-retry class="shell-button" hidden>تلاش دوباره برای ثبت آنلاین</button>
                         <div class="shell-modal__actions shell-modal__actions--row">
-                            <button type="button" data-shell-action="restart" class="shell-button shell-button--primary">تلاش دوباره</button>
                             <button type="button" data-shell-action="replay" data-results-replay class="shell-button" hidden>بازپخش</button>
                             <button type="button" data-shell-action="return-to-world" data-results-return-to-world class="shell-button" hidden>ادامه در دنیای کافه</button>
                             <button type="button" data-shell-action="exit-game" class="shell-button">بازگشت به کافه</button>

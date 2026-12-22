@@ -1,3 +1,4 @@
+import PracticeVisits from './PracticeVisits.js';
 import DeviceQaSession from './DeviceQaSession.js';
 import RuntimeSoakProfiler from './RuntimeSoakProfiler.js';
 import TouchQaTracker from './TouchQaTracker.js';
@@ -8,6 +9,10 @@ export default class DeviceQaController {
     constructor(app) {
         this.app = app;
         this.session = new DeviceQaSession();
+        this.visits = new PracticeVisits();
+        this.onFault = () => {
+            if (this.session.running) this.visits.fault = true;
+        };
         this.soak = new RuntimeSoakProfiler();
         this.touchQa = new TouchQaTracker();
         this.onInput = event => {
@@ -66,6 +71,7 @@ export default class DeviceQaController {
                 userAgent: navigator.userAgent, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio,
                 runtimeVersion: this.app.root.dataset.runtimeVersion, startedAt: new Date().toISOString(),
                 settings: this.app.settings.snapshot() });
+            this.visits.start(document.querySelector('[data-public-game-version]')?.textContent?.trim() || this.app.root.dataset.runtimeVersion);
             this.soak.start();
             this.touchQa.reset();
             this.sampleMemory();
@@ -80,10 +86,12 @@ export default class DeviceQaController {
         };
         this.panel.querySelector('[data-qa-download]').onclick = () => this.download();
         this.unsubscribe = this.app.eventBus.on('session:changed', change => {
+            if (change.to === 'loading' || change.to === 'results' || change.to === 'menu') this.visits.current = null;
             this.session.boundary(`session:${change.to}:${this.app.activeGameId}`);
             this.soak.boundary();
             this.touchQa.boundary();
         });
+        this.unsubscribeFault = this.app.eventBus.on('runtime:error', this.onFault);
         this.unsubscribeSettings = this.app.settings.subscribe(() => {
             this.session.boundary('settings');
             this.soak.boundary();
@@ -93,6 +101,8 @@ export default class DeviceQaController {
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
             document.addEventListener(type, this.onInput, { capture: true, passive: true });
         document.addEventListener('visibilitychange', this.onVisibility);
+        window.addEventListener('error', this.onFault);
+        window.addEventListener('unhandledrejection', this.onFault);
         window.addEventListener('resize', this.onResize, { passive: true });
     }
 
@@ -109,6 +119,7 @@ export default class DeviceQaController {
     rendered(timestamp) {
         if (this.isPlaying()) {
             const fps = Number(this.app.root.dataset.renderFps);
+            if (this.session.running) this.visits.observe(this.app.activeGameId, this.app.activeGame);
             this.session.frame(timestamp, fps,
                 `${this.app.activeGameId}:${this.app.root.dataset.renderQuality}`);
             this.soak.frame(timestamp, this.app.activeGameId, fps);
@@ -141,6 +152,8 @@ export default class DeviceQaController {
             measuredByHuman:false,
             note:'Manual, unverified observations; not an OS energy or temperature sensor.',
         };
+        report.practiceVisits = this.visits.report();
+        report.limitations.push('Opt-in QA only. UTC return days are local to this version. Missing observations are unknown. Faults exclude process kills.');
         report.runtimeSoak = this.soak.report();
         report.openWorld = this.app.activeGame?.chunkManager?.stats() ?? null;
         report.staticCanvasCache = this.app.activeGame?.pixelRenderer?.sceneCache?.stats() ?? null;
@@ -158,11 +171,15 @@ export default class DeviceQaController {
         this.soak.stop();
         this.unsubscribe?.();
         this.unsubscribeSettings?.();
+        this.unsubscribeFault?.();
         window.clearInterval(this.timer);
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
             document.removeEventListener(type, this.onInput, true);
         this.touchQa.boundary();
         document.removeEventListener('visibilitychange', this.onVisibility);
+        window.removeEventListener('error', this.onFault);
+        window.removeEventListener('unhandledrejection', this.onFault);
+        this.visits.current = null;
         window.removeEventListener('resize', this.onResize);
         this.panel?.remove();
     }

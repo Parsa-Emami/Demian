@@ -276,3 +276,26 @@ html, body { margin: 0; padding: 0; min-width: 0; display: block; }
 .demian-credit p { margin: 0; }
 .demian-credit a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 12px; color: #d7e8a2; text-underline-offset: 4px; font-size: 13px; }
 .demian-credit a:focus-visible { outline: 2px solid #d7e8a2; outline-offset: 4px; }
+
+.manager-shell [data-game-shell] .results-panel [data-results-restart] {
+    display: block;
+    width: min(100%, 22rem);
+    min-height: 48px;
+    margin: 0 auto 1rem;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.manager-shell [data-game-shell] .results-panel .results-learning-tip {
+    color: #ffdfa2;
+    line-height: 1.7;
+}
+
+@media (max-height: 600px), (max-width: 480px) {
+    .manager-shell [data-game-shell] .results-panel .results-panel__score {
+        margin: .55rem auto;
+    }
+    .manager-shell [data-game-shell] .results-panel .results-panel__score strong {
+        font-size: 2rem;
+    }
+}

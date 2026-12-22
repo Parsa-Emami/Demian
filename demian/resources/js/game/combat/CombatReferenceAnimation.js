@@ -321,7 +321,7 @@ export default class CombatReferenceAnimation {
         this.bridgeElapsed = this.bridge ? tick - this.bridge.tick : 0;
     }
 
-    sample() {
+    sample(outroProgress = 0) {
         const id = this.bridge?.id ?? this.id;
         if (id === 'jump' && this.air && this.pack.directionalJump) {
             const { variant, phase, age } = this.air;
@@ -333,7 +333,9 @@ export default class CombatReferenceAnimation {
         }
         const clip = this.pack.clips[this.direction][id];
         const timing = this.timing ?? clip;
-        const elapsed = id === 'jump' && this.air ? this.air.age : this.bridge ? this.bridgeElapsed : this.elapsed;
+        const outcome = id === 'victory' || id === 'defeat';
+        const elapsed = outcome ? Math.max(this.elapsed, Math.floor(outroProgress * (clip.ticks - 1)))
+            : id === 'jump' && this.air ? this.air.age : this.bridge ? this.bridgeElapsed : this.elapsed;
         const { frame, rect } = combatExposure(clip, timing, elapsed, this.frame);
         return {
             id, frame, direction: this.direction, image: this.pack.images[this.direction],

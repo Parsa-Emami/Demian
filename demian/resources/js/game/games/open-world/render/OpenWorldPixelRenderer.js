@@ -1,3 +1,4 @@
+import { shadeTouchZone } from '../../../rendering2d/SubjectLight.js';
 import ContactBlend from './ContactBlend.js';
 import PlayerReveal from './PlayerReveal.js';
 import { compareContacts, frameBounds, queueBakedCover, SpriteSurface } from './WorldDepth.js';
@@ -260,6 +261,7 @@ export default class OpenWorldPixelRenderer {
             if (salon) drawSalonAtmosphere(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
         } });
         this.queue.flush(ctx);
+        if (layout?.controlLayout !== 'keyboard') shadeTouchZone(ctx, logical.width, logical.height);
         const cssScale = this.cssScale;
         for (const entity of characterManager?.entities?.values?.() ?? []) {
             if (entity?.group?.visible !== false) drawCharacterSpeech(ctx, this.camera, entity, { alpha, cssScale });
