@@ -1,0 +1,73 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalPhoneMeasured": false,
+  "release": "2821c135fe8b271bf108d8e3fe7f6746132e7418",
+  "views": [
+    {
+      "width": 390,
+      "height": 844,
+      "state": {
+        "rejected": true,
+        "roster": [
+          "helia"
+        ],
+        "visual": "helia",
+        "actor": "helia",
+        "count": 1,
+        "world": "classic",
+        "travel": "classic",
+        "quality": "high",
+        "webgl": [],
+        "renderErrors": 0,
+        "classic": true,
+        "hasFrame": true,
+        "saved": "helia"
+      },
+      "poses": [
+        "world_s_idle-v1618-00",
+        "world_se_idle-v1618-00",
+        "world_e_idle-v1618-00",
+        "world_ne_idle-v1618-00",
+        "world_n_idle-v1618-00",
+        "world_nw_idle-v1618-00",
+        "world_w_idle-v1618-00",
+        "world_sw_idle-v1618-00"
+      ],
+      "revision": "17.0",
+      "saveData": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "state": {
+        "rejected": true,
+        "roster": [
+          "helia"
+        ],
+        "visual": "helia",
+        "actor": "helia",
+        "count": 1,
+        "world": "classic",
+        "travel": "classic",
+        "quality": "high",
+        "webgl": [],
+        "renderErrors": 0,
+        "classic": true,
+        "hasFrame": true,
+        "saved": "helia"
+      },
+      "poses": [
+        "world_s_idle-v1618-01",
+        "world_se_idle-v1618-02",
+        "world_e_idle-v1618-03",
+        "world_ne_idle-v1618-03",
+        "world_n_idle-v1618-04",
+        "world_nw_idle-v1618-05",
+        "world_w_idle-v1618-05",
+        "world_sw_idle-v1618-06"
+      ],
+      "revision": "17.0",
+      "saveData": false
+    }
+  ]
+}

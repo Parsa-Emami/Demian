@@ -1,0 +1,22 @@
+{
+  "res": {
+    "hands": {
+      "samples": 768,
+      "minSkinPixels": 17,
+      "maxSkinPixels": 37
+    },
+    "frames": 4226,
+    "limbs": 15528,
+    "crops": 25356,
+    "maxOverhang": 3.8481818181818213,
+    "raster": "Skia Canvas 2D at 160 logical units",
+    "arena": {
+      "frames": 1574,
+      "limbs": 6296,
+      "crops": 9444,
+      "maxOverhang": 4.82
+    }
+  },
+  "errors": [],
+  "total": 0
+}
