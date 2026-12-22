@@ -6,7 +6,7 @@ from audit_playable_human_animation import atlas_path, digest, read_json
 APPROVAL = 'docs/character-standards/cqa-01/helia-3.18.1.json'
 APPROVAL_SHA = 'db9479ccc6da56e4893dbde7caa33ee87444dfc8e951f27e6a16caa4f149d7e1'
 ANATOMY = 'docs/character-standards/cqa-01/helia-world-anatomy.json'
-ANATOMY_SHA = 'be1b0c3852591d726f2dcba37e14a12d982667a4713c8d1090567b37341f075d'
+ANATOMY_SHA = '78022dad4d3d87689bbbd1e876fd7f5360add4145210dd0e21067711e463cab3'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -36,7 +36,8 @@ def verify_rendering(root, files):
     record = read_json(root / ANATOMY)
     if (record['baseDecisionSha256'] != APPROVAL_SHA or record['sourceSheetSha256'] != files['sheet']['sha256']
             or record['runnerSealSha256'] != files['runner']['sha256'] or set(record['runtime']) != REVISED
-            or record['ownerApprovalTransferred'] is not False or record['status'] != 'technical-revision'):
+            or record['ownerApprovalTransferred'] is not False or record['status'] != 'technical-revision'
+            or record.get('ownerReview') != 'pending'):
         raise ValueError('invalid Helia rendering revision')
     for name, item in files.items():
         path = root / item['path']

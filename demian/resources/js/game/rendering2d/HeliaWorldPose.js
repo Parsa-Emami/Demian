@@ -2,7 +2,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const point = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
 const rest = /^(idle|breathe|blink|ready)$/;
-const locomotion = /^(walk|run|sprint|start|stop|turn|land|skid|tiptoe)(-|$)/;
+const locomotion = /^(walk|run|sprint|start|stop|turn|land|skid|tiptoe|dash)(-|$)/;
 
 export const cuts = {
     s:  { slot: 0, cx: 96, cy: 142, side: 1,  waist: 28, floor: 66.9, shoulder: [8.8, -8.8], eyes: [[78,91,11], [117,91,11]] },
@@ -23,6 +23,49 @@ export function projectArenaPose(pose) {
     return project(pose, 'arena', 0);
 }
 
+function kneeLimit(action, tick) {
+    const last = action.startsWith('sprint') ? 7 : 5;
+    const step = action.endsWith('start') ? tick : action.includes('stop') ? last - tick : 5;
+    return step < 5 ? .5 * Math.tan(Math.max(0, step) * .24) : 1.49;
+}
+
+function fitJoint(limb, arm, frontal, stride, maxFlex) {
+    const [, , root, joint, end] = limb;
+    const dx = end[0] - root[0], dy = end[1] - root[1];
+    const span = Math.hypot(dx, dy);
+    if (span < .01) return;
+    const x = dx / span, y = dy / span;
+    const u = joint[0] - root[0], v = joint[1] - root[1];
+    const along = (u * x + v * y) / span;
+    const bend = v * x - u * y;
+    let offset = bend;
+    let split = clamp(along, .35, .65);
+    if (frontal && !arm) {
+        split = .5 + .13 * Math.tanh((along - .5) * 2);
+        offset = clamp(bend, -1.6, 1.6);
+    } else if (stride && !frontal) {
+        split = mix(split, .5 + .08 * Math.tanh((along - .5) * 3), stride);
+        if (arm) {
+            offset = Math.hypot(2.4, .94 * Math.max(0, bend));
+        } else {
+            const flex = Math.max(0, -bend);
+            offset = -Math.min(18, Math.hypot(flex, Math.max(0, 6 - flex * flex / 20)));
+        }
+        offset = mix(arm ? Math.max(0, bend) : Math.min(0, bend), offset, stride);
+    }
+    if (arm && span < 11) {
+        const closed = clamp((11 - span) / 5, 0, 1);
+        const guard = closed * closed * (3 - 2 * closed);
+        const pole = frontal ? Math.sign(bend || 1) : 1;
+        split = mix(split, .5, guard);
+        offset = mix(offset, pole * (3.4 + .67 * span), guard);
+    }
+    const limit = arm ? Math.max(3.4, 1.35 * span) : maxFlex * span;
+    offset = clamp(offset, -limit, limit);
+    joint[0] = root[0] + dx * split - y * offset;
+    joint[1] = root[1] + dy * split + x * offset;
+}
+
 function project(pose, action, tick, lateral) {
     const { view, hip, arms, legs, angle } = pose;
     const frontal = view === 'n' || view === 's';
@@ -37,6 +80,7 @@ function project(pose, action, tick, lateral) {
     const collar = mount(0, 0);
     const tuck = standing ? 1 : /start|stop/.test(action)
         ? clamp(1 - Math.abs(lateral[29] - lateral[38]) / (32 * 33), 0, 1) : 0;
+    const stride = stepping ? 1 - tuck : 0;
     for (const [i, arm] of arms.entries()) {
         const [, sign, , elbow, hand] = arm;
         const k = 5 + i * 9;
@@ -62,6 +106,7 @@ function project(pose, action, tick, lateral) {
             arm[3] = point(elbow, mount(width, 17.4), tuck);
             arm[4] = point(hand, mount(width + (view === 'e' ? 4.1 : -1.1 * side), 24.7), tuck);
         }
+        if (!standing) fitJoint(arm, true, frontal, stride);
     }
     if (tuck && !standing && view.length === 2) {
         const [front, back] = legs[0][4][1] > legs[1][4][1] ? [legs[0], legs[1]] : [legs[1], legs[0]];
@@ -74,6 +119,7 @@ function project(pose, action, tick, lateral) {
         back[4][1] -= lift;
         back[3][1] -= lift * .5;
     }
+    const maxFlex = kneeLimit(action, tick);
     for (const leg of legs) {
         const [, , root, knee, foot] = leg;
         if (frontal && stepping && !standing) {
@@ -85,7 +131,10 @@ function project(pose, action, tick, lateral) {
         }
         const neutral = point(root, foot, .5);
         if (planted) leg[3] = neutral;
-        else if (tuck) leg[3] = point(knee, neutral, tuck);
+        else {
+            if (tuck && frontal) leg[3] = point(knee, neutral, tuck);
+            fitJoint(leg, false, frontal, stride, maxFlex);
+        }
     }
     return { ...pose, standing, rear, frontal, action, collar, axis, tuck,
         blink: action === 'blink' && tick >= 2 && tick <= 4 };
