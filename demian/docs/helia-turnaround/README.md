@@ -1,10 +1,10 @@
 # Helia in eight directions and Dino Run Ultimate
 
-The owner [approved Helia in the published 3.18.1 build](../character-standards/cqa-01/helia-3.18.1.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The captures below document technical tests on the candidate build.
+The owner [approved Helia in the published 3.18.4 build](../character-standards/cqa-01/helia-3.18.4.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The approval covers this exact version. Subsequent motion changes are reviewed separately.
 
 ## 3.18.4 joint continuity
 
-**Owner review is pending.** The [rendering record](../character-standards/cqa-01/helia-world-anatomy.json) pins this candidate separately from the approved 3.18.1 reference. Only an explicit decision from Parsa about this revision can promote it. If approved, apply the same motion and sheet review to every new character and redesign, preserving each subject’s own identity and proportions.
+Parsa Emami selected the [published release](https://github.com/Parsa-Emami/Demian/actions/runs/50995434817) at `5a41e95fe0cfa3704bf13a347c9b0e80b5f66875` with release ID `8958dcf75031303e` as the final reference. The [archived renderer](../../sources/helia-v3184/) preserves the reviewed code. The earlier [3.18.1 decision](../character-standards/cqa-01/helia-3.18.1.json) remains available for rollback.
 
 The art and scene review followed the project guidance on proportion, silhouette, camera framing and grounded movement. The projected elbow and knee now sit between the two ends of each limb with a bounded sideways bend. Short guards use a consistent elbow direction. The cuff overlaps the wrist at its displayed size. When the foot lifts, the boot follows an excessive shin angle and the trouser hem turns between the two. The supporting boot retains its original pitch. The standing illustration, animation clock, gameplay, camera and Dino Run assets are unchanged.
 

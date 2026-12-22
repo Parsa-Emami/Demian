@@ -72,11 +72,19 @@ export function paintContour(ctx, row, face, factor, combat, world) {
             }
         });
     }
-    function glove(near, watch) {
+    function glove(near, watch, stride) {
         const skin = near ? ['#ef8c55','#ffcf98','#ed945b','#a84e39'] : ['#cd7445','#f8aa6a','#b15838','#8e4934'];
-        path('M-2.6 -7 L2.6 -7 L3.2 1 Q3 5 -1.5 3.8 L-3.1 1.8Z', ramp(-3, 3.4, skin), ink, 1.15);
-        path('M-2.7 -1 Q-4.4 2 -2 2 L-.4 .2', near ? '#f9ba82' : '#d87b4c', '#773329', .8);
-        stroke('M1 3 L1 2 M2.35 2.4 L2.3 1.5', '#983f32', .51);
+        if (stride) {
+            path('M-2.4 -7 H2.5 L2.8 -1.8 Q4 0 3 2.3 Q2 4.2 -.6 3.9 L-2.7 3 Q-3.8 1.3 -2.9 -.8Z',
+                ramp(-3.2, 3.7, skin), ink, 1.07);
+            path('M-2.5 -1.7 Q-4.6 -.8 -3.4 1.3 Q-2.4 2.1 -.7 -.5', near ? '#ffc58c' : '#db824f', '#803c29', .63);
+            stroke('M-1.6 2.9 L-.9 1.7 M.4 3.5 L.9 2 M2.1 3 L2.4 1.6', '#a0472e', .55);
+            stroke('M-.1 -.4 Q1 -1 1.8 -.5', '#ffe4b6', .57);
+        } else {
+            path('M-2.6 -7 L2.6 -7 L3.2 1 Q3 5 -1.5 3.8 L-3.1 1.8Z', ramp(-3, 3.4, skin), ink, 1.15);
+            path('M-2.7 -1 Q-4.4 2 -2 2 L-.4 .2', near ? '#f9ba82' : '#d87b4c', '#773329', .8);
+            stroke('M1 3 L1 2 M2.35 2.4 L2.3 1.5', '#983f32', .51);
+        }
         if (watch) {
             box(-3.5, -5, 7, 3.4, '#161724');
             box(-1.9, -5.2, 3.9, 3.8, '#d7bd99');

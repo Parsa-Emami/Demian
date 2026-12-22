@@ -429,6 +429,9 @@ class ApprovedHeliaTest(unittest.TestCase):
     def test_exact_owner_decision_and_reviewed_presentation(self):
         policy = read_json(POLICY_PATH)
         decision = verify_approved(ROOT, policy)
+        self.assertEqual(decision['version'], '3.18.4')
+        self.assertEqual(decision['sourceCommit'], '5a41e95fe0cfa3704bf13a347c9b0e80b5f66875')
+        self.assertEqual(decision['releaseId'], '8958dcf75031303e')
         self.assertEqual(decision['approval']['basis'], 'OWNER_APPROVAL')
         self.assertEqual(decision['status'], 'PASS')
         self.assertFalse(decision['approval']['transferable'])
@@ -445,9 +448,12 @@ class ApprovedHeliaTest(unittest.TestCase):
         files = read_json(ROOT / APPROVAL)['files']
         policy = read_json(POLICY_PATH)
         for key in ('Contours', 'Nocturne', 'Turnaround', 'WorldPose'):
-            live = ROOT / files[key]['path']
-            original = ROOT / 'sources/helia-v3181' / live.name
-            for target, message in ((live, 'live Helia renderer'), (original, 'approved Helia file')):
+            approved = ROOT / files[key]['path']
+            live = ROOT / 'resources/js/game/rendering2d' / approved.name
+            previous = ROOT / 'sources/helia-v3181' / approved.name
+            self.assertEqual(approved.parent, ROOT / 'sources/helia-v3184')
+            for target, message in ((live, 'live Helia renderer'), (approved, 'approved Helia file'),
+                                    (previous, 'previously approved Helia file')):
                 def changed(path):
                     return 'f' * 64 if path == target else hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -457,6 +463,7 @@ class ApprovedHeliaTest(unittest.TestCase):
 
     def test_no_silent_repin_or_motion_downgrade(self):
         for key, field, value in (('approvedCharacterReference', 'sha256', 'f' * 64),
+                                  ('approvedCharacterReference', 'version', '3.18.1'),
                                   ('ownerProductAcceptance', 'records', []),
                                   ('worldLocomotion', 'contacts', [0, 15])):
             policy = read_json(POLICY_PATH)
@@ -464,8 +471,20 @@ class ApprovedHeliaTest(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 verify_approved(ROOT, policy)
 
+    def test_all_character_master_prompts_point_to_the_approved_release(self):
+        prompts = list((ROOT / 'docs').rglob('*MASTER-PROMPT.md'))
+        self.assertGreaterEqual(len(prompts), 2)
+        for path in prompts:
+            with self.subTest(path=path):
+                text = path.read_text(encoding='utf8')
+                self.assertIn('cqa-01/' + Path(APPROVAL).name, text)
+                self.assertIn('SHEET-TO-GAME.fa.md', text)
+                self.assertNotIn('helia-3.18.1.json', text)
+
     def test_renderer_revision_in_all_three_browser_layouts(self):
-        report = read_json(ROOT / 'docs/helia-turnaround/anatomy/routes.json')
+        decision = read_json(ROOT / APPROVAL)
+        report = read_json(ROOT / decision['files']['routes']['path'])
+        self.assertEqual(report['version'], decision['version'])
         for layout in ('desktop', 'normal', 'saveData'):
             variant = 'lite' if layout == 'saveData' else 'detail'
             with self.subTest(layout=layout):
@@ -547,6 +566,14 @@ class CharacterSheetReviewTest(unittest.TestCase):
         (self.folder / 'save-data.json').write_text('{}')
         with self.assertRaisesRegex(ValueError, 'evidence mismatch'):
             self.verify()
+
+    def test_missing_hand_and_joint_observations_block_a_new_sheet_or_redesign(self):
+        self.review.update(reviewer='test fixture', observations={k: 'tested ' + k for k in OBSERVATIONS})
+        for key in ('northArmsAndJoints', 'southArmsAndJoints', 'handScaleAndWrist', 'strideAndJointContinuity'):
+            value = self.review['observations'].pop(key)
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                self.verify()
+            self.review['observations'][key] = value
 
     def test_copied_sheet_and_other_character_directory_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'sources/rez'):

@@ -7,9 +7,9 @@
   },
   "approvedCharacterReference": {
     "character": "helia",
-    "version": "3.18.1",
-    "record": "docs/character-standards/cqa-01/helia-3.18.1.json",
-    "sha256": "db9479ccc6da56e4893dbde7caa33ee87444dfc8e951f27e6a16caa4f149d7e1"
+    "version": "3.18.4",
+    "record": "docs/character-standards/cqa-01/helia-3.18.4.json",
+    "sha256": "fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011"
   },
   "roster": [
     {
@@ -33,9 +33,9 @@
       "identity": "public/assets/characters/helia/manifests/helia_identity_contract_v16.json",
       "identitySha256": "42cbb00231915130f066352e111a4698263d898997811a4eff7fca5c4cd07b62",
       "installedStatus": "legacy-installed",
-      "version": "3.18.1",
-      "releaseId": "8a45f785000100d1",
-      "sourceCommit": "b42cc524dc4287ece0b1063db31da88e77dfce06"
+      "version": "3.18.4",
+      "releaseId": "8958dcf75031303e",
+      "sourceCommit": "5a41e95fe0cfa3704bf13a347c9b0e80b5f66875"
     },
     {
       "slug": "setayesh",

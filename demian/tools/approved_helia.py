@@ -3,10 +3,10 @@ import base64
 from itertools import product
 from audit_playable_human_animation import atlas_path, digest, read_json
 
-APPROVAL = 'docs/character-standards/cqa-01/helia-3.18.1.json'
-APPROVAL_SHA = 'db9479ccc6da56e4893dbde7caa33ee87444dfc8e951f27e6a16caa4f149d7e1'
+APPROVAL = 'docs/character-standards/cqa-01/helia-3.18.4.json'
+APPROVAL_SHA = 'fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011'
 ANATOMY = 'docs/character-standards/cqa-01/helia-world-anatomy.json'
-ANATOMY_SHA = '78022dad4d3d87689bbbd1e876fd7f5360add4145210dd0e21067711e463cab3'
+ANATOMY_SHA = '26ab8f385d2ab956d4ba8b28a5c9eeee599540cd38ccb9aa962576cff7599938'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -30,30 +30,43 @@ def check_route(report, animations):
                 raise ValueError(f'{direction}/{action}: pose missing from the target atlas')
 
 
-def verify_rendering(root, files):
+def verify_rendering(root, decision):
+    files = decision['files']
+    previous = decision['supersedes']
+    if digest(root / previous['path']) != previous['sha256']:
+        raise ValueError('previous Helia owner decision changed')
+    for name, item in read_json(root / previous['path'])['files'].items():
+        path = root / item['path']
+        if name in REVISED:
+            path = root / 'sources/helia-v3181' / path.name
+        if digest(path) != item['sha256']:
+            raise ValueError(f'previously approved Helia file changed: {name}')
     if digest(root / ANATOMY) != ANATOMY_SHA:
         raise ValueError('Helia rendering record changed')
     record = read_json(root / ANATOMY)
     if (record['baseDecisionSha256'] != APPROVAL_SHA or record['sourceSheetSha256'] != files['sheet']['sha256']
             or record['runnerSealSha256'] != files['runner']['sha256'] or set(record['runtime']) != REVISED
             or record['ownerApprovalTransferred'] is not False or record['status'] != 'technical-revision'
+            or record['baseRendererCommit'] != decision['sourceCommit']
+            or record['previousRendererSha256'] != files['reviewedRenderer']['sha256']
             or record.get('ownerReview') != 'pending'):
         raise ValueError('invalid Helia rendering revision')
     for name, item in files.items():
         path = root / item['path']
-        if name in REVISED:
-            if digest(path) != record['runtime'][name]:
-                raise ValueError(f'live Helia renderer changed: {name}')
-            path = root / 'sources/helia-v3181' / path.name
         if digest(path) != item['sha256']:
             raise ValueError(f'approved Helia file changed: {name}')
+        if name in REVISED and digest(root / 'resources/js/game/rendering2d' / path.name) != record['runtime'][name]:
+            raise ValueError(f'live Helia renderer changed: {name}')
+    reviewed = read_json(root / files['reviewedRenderer']['path'])
+    if reviewed['runtime'] != {name: files[name]['sha256'] for name in REVISED}:
+        raise ValueError('approved Helia renderer does not match the reviewed build')
 
 
 def verify_approved(root, policy):
     ref = policy.get('approvedCharacterReference')
-    if (ref != dict(character='helia', version='3.18.1', record=APPROVAL, sha256=APPROVAL_SHA)
+    if (ref != dict(character='helia', version='3.18.4', record=APPROVAL, sha256=APPROVAL_SHA)
             or digest(root / APPROVAL) != APPROVAL_SHA):
-        raise ValueError('Helia 3.18.1 owner decision changed')
+        raise ValueError('Helia 3.18.4 owner decision changed')
     decision = read_json(root / APPROVAL)
     keys = ('character', 'version', 'artRevision', 'presentationRevision', 'runnerRevision',
             'sourceCommit', 'releaseId')
@@ -61,7 +74,14 @@ def verify_approved(root, policy):
     if {**entry, 'record': APPROVAL} not in policy['ownerProductAcceptance']['records']:
         raise ValueError('missing exact Helia product acceptance')
     files = decision['files']
-    verify_rendering(root, files)
+    verify_rendering(root, decision)
+    routes = read_json(root / files['routes']['path'])
+    bundle = read_json(root / files['bundle']['path'])
+    evidence = decision['technicalEvidence']
+    if (routes['version'] != decision['version'] or routes['sourceCommit'] != evidence['reviewBuild']
+            or bundle['commitSha'] != evidence['reviewBuild'] or bundle['pwaReleaseId'] != evidence['reviewReleaseId']
+            or bundle['status'] != 'passed'):
+        raise ValueError('invalid Helia review build')
     motion = policy['worldLocomotion']
     if (motion['revision'] != decision['artRevision'] or motion['runnerReference'] != decision['runnerRevision']
             or policy['practiceGoldenReference']['seal'] != files['motion']['path']
@@ -81,9 +101,11 @@ def verify_approved(root, policy):
         atlas = read_json(path)
         if digest(path) != pins['atlasSha256'] or digest(path.parent / atlas['meta']['image']) != pins['imageSha256']:
             raise ValueError(f'approved Helia profile changed: {profile}')
-        if profile in ('lite', 'detail'):
-            mode = 'normal' if profile == 'detail' else 'saveData'
-            check_route(read_json(root / files[mode]['path']), atlas['animations'])
+        for mode in {'detail': ('desktop', 'normal'), 'lite': ('saveData',)}.get(profile, ()):
+            capture = routes[mode]
+            if capture['variant'] != profile or capture['saveData'] != (mode == 'saveData'):
+                raise ValueError(f'invalid Helia browser profile: {mode}')
+            check_route(capture, atlas['animations'])
     index = read_json(root / files['presentationIndex']['path'])
     art = 'assets/starlight/helia/' + decision['presentationRevision']
     for directory in (root / 'public', root.parent / 'playable'):

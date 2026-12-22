@@ -5,7 +5,7 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const turn = (a, b) => Math.atan2(a[0] - b[0], b[1] - a[1]);
 const panels = {
     s: 'M65 131 H127 L133 155 L124 179 L124 208 L132 222 L133 242 L103 250 L96 264 L89 250 L59 242 L60 221 L68 207 L67 173 L59 155Z',
-    n: 'M64 130 H128 L136 157 L121 192 L126 218 L132 245 L99 258 L95 266 L90 258 L58 246 L65 218 L68 192 L57 154Z',
+    n: 'M64 130 H128 L136 157 L121 192 L126 218 L132 245 L99 258 L95 266 L90 258 L62 246 L66 227 L65 218 L68 192 L57 154Z',
     se: 'M68 131 H121 L134 152 L115 181 L116 205 L106 217 L108 246 L84 261 L64 245 L65 206 L57 182Z',
     ne: 'M73 135 H124 L140 157 L124 196 L126 229 L124 248 L97 261 L65 246 L74 214 L69 179 L60 151Z',
     e: 'M74 130 H108 L114 154 L110 190 L90 210 L67 219 L68 245 L57 252 L53 220 L56 187 L53 172Z',
@@ -162,12 +162,13 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     function arm([depth, sign, shoulder, elbow, hand, watch]) {
         const near = depth >= 0 || frontal;
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
-        const handScale = Math.min(.88, Math.max(.60, reach / 9));
+        const handScale = pose.stepping ? (frontal ? 1 : .9) : Math.min(.88, Math.max(.60, reach / 9));
         const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
         cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign);
         local(hand, turn(elbow, hand), () => {
-            ctx.scale(.81, handScale);
-            glove(near, watch);
+            const width = pose.stepping ? (frontal ? 1.04 : .88) : .81;
+            ctx.scale(pose.stepping && frontal ? width * (rear ? -sign : sign) : width, handScale);
+            glove(near, watch, pose.stepping);
         });
     }
 
@@ -221,11 +222,13 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             if (pose.blink) eyelids(ctx, eyes);
         });
     }
+    const backStride = pose.stepping && view === 'n';
     const behind = a => a[0] < 0 && (!frontal || rear);
-    arms.filter(behind).forEach(arm);
+    if (!backStride) arms.filter(behind).forEach(arm);
     legs.sort((a, b) => a[0] - b[0]).forEach(leg);
+    if (backStride) arms.forEach(arm);
     body();
     if (pose.action === 'arena') head();
-    arms.filter(a => !behind(a)).forEach(arm);
+    if (!backStride) arms.filter(a => !behind(a)).forEach(arm);
     if (pose.action !== 'arena') head();
 }

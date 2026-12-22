@@ -10,7 +10,8 @@ from approved_helia import APPROVAL_SHA, HEADINGS, check_route, verify_approved
 from audit_playable_human_animation import ROOT, atlas_path, digest, read_json
 
 REVIEWS = Path('docs/character-standards/sheet-reviews')
-OBSERVATIONS = ('faceAndProportions', 'profileStance', 'northArmsAndJoints', 'asymmetry',
+OBSERVATIONS = ('faceAndProportions', 'profileStance', 'northArmsAndJoints', 'southArmsAndJoints',
+                'handScaleAndWrist', 'strideAndJointContinuity', 'asymmetry',
                 'turnsAndLandings', 'lightweightFallback', 'runner', 'portraitsAndGames')
 SURFACES = ('characters', 'lobby', 'starlight', 'combat/directional-jump-v1')
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
