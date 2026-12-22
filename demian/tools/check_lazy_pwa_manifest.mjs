@@ -88,7 +88,6 @@ for (const [id, name] of Object.entries(games)) {
         // it as a standalone dynamic CSS entry would duplicate downloads.
         assert.ok((row.css ?? []).length, 'Café Drift game-bound CSS missing');
         for (const css of row.css ?? []) {
-    for (const asset of row.assets ?? []) eager.add('build/' + asset);
             const path = 'build/' + css;
             assert.ok(!eager.has(path), 'Café Drift CSS leaked into startup');
             assert.ok(selected.files.some(asset => asset.path === path),
