@@ -122,10 +122,10 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="build/assets/app-DOZA9zrz.css">
-<link rel="modulepreload" href="build/assets/app-FKGLip66.js">
-<link rel="modulepreload" href="build/assets/rolldown-runtime-B0lUwjiP.js">
-<script type="module" src="build/assets/app-D1-U_0RJ.js"></script>
+    <link rel="stylesheet" href="build/assets/app-MkVMOSIJ.css">
+<link rel="modulepreload" href="build/assets/app-DcmKKzr1.js">
+<link rel="modulepreload" href="build/assets/rolldown-runtime-CsN_8e7u.js">
+<script type="module" src="build/assets/app-TfXTxpQn.js"></script>
 
     <style id="demian-shell-viewport" data-shell-layout="safe-navigation-v1">
         /* One bounded scroll owner per screen. The header remains in the
@@ -280,11 +280,30 @@
                                 <small>بازیکن شما</small>
                                 <strong data-selection-name></strong>
                                 <span data-selection-latin dir="ltr"></span>
+                                <button type="button" class="helia-view" data-helia-view aria-haspopup="dialog" hidden>نمای ۳۶۰°</button>
                             </figcaption>
                             <div class="character-selection__stage" aria-hidden="true">
                                 <img data-selection-art alt="" loading="lazy" decoding="async">
                             </div>
                         </figure>
+                        <dialog class="helia-orbit" data-helia-orbit aria-labelledby="helia-orbit-title" dir="rtl">
+                            <header>
+                                <h2 id="helia-orbit-title">هلیا <small lang="en" dir="ltr">HELIA</small></h2>
+                                <button type="button" data-orbit-close aria-label="بستن نمای سه‌بعدی" autofocus>×</button>
+                            </header>
+                            <div class="helia-orbit__stage">
+                                <canvas width="840" height="960" data-orbit-canvas tabindex="0" aria-label="مدل هلیا، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن"></canvas>
+                                <output data-orbit-angle dir="ltr"></output>
+                            </div>
+                            <footer>
+                                <p data-orbit-status role="status">در حال آماده‌سازی مدل هلیا…</p>
+                                <div>
+                                    <button type="button" data-orbit-spin aria-pressed="false">چرخش</button>
+                                    <button type="button" data-orbit-reset>روبه‌رو</button>
+                                    <button type="button" data-orbit-use>شناوری در بازی</button>
+                                </div>
+                            </footer>
+                        </dialog>
 
                         <div
                             data-character-list
@@ -566,7 +585,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
-                                <bdi data-public-game-version dir="ltr">v3.18.5</bdi>
+                                <bdi data-public-game-version dir="ltr">v3.19.0</bdi>
                             </div>
                         </footer>
                     </div>
@@ -699,6 +718,14 @@
                                     <option value="performance">سبک · مصرف کمتر</option>
                                     <option value="balanced">متعادل</option>
                                     <option value="high">جزئیات بیشتر</option>
+                                </select>
+                            </label>
+                            <label class="settings-field">
+                                <span><b>حرکت هلیا</b><small>در جهان آزاد، شیفت شب و کافه راش. در صورت نبود WebGL 2 نمای کلاسیک نمایش داده می‌شود.</small></span>
+                                <select name="heliaTravel">
+                                    <option value="auto">خودکار</option>
+                                    <option value="float">شناوری سه‌بعدی</option>
+                                    <option value="classic">کلاسیک</option>
                                 </select>
                             </label>
                             <label class="settings-field">

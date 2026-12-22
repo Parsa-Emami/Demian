@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.18.5",
+  "version": "3.19.0",
   "major": 3,
-  "minor": 18,
-  "patch": 5,
-  "sourceCommit": "b6a9bff57bb93eb419f9428539eee24ca2565421",
+  "minor": 19,
+  "patch": 0,
+  "sourceCommit": "e42391c0eea89a748ab7588d1000f61916978ee0",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1780,20 +1780,36 @@
     },
     {
       "version": "3.18.5",
-      "sourceCommit": "b6a9bff57bb93eb419f9428539eee24ca2565421",
+      "sourceCommit": "1fe8c806dc5ce829d38b29893b0776811d95e0d8",
       "bumpType": "patch",
-      "integratedAt": "2026-12-22T11:04:37+03:30",
+      "integratedAt": "2026-12-22T11:20:55+03:30",
+      "includedPRs": [
+        320
+      ],
+      "features": [],
+      "characterUpdates": [
+        "fix(helia): pin the approved 3.18.4 reference and smooth hand and joint motion (#320)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.19.0",
+      "sourceCommit": "e42391c0eea89a748ab7588d1000f61916978ee0",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-22T11:56:52+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(helia): pin the approved 3.18.4 reference and smooth hand and joint motion"
+        "feat(helia): add 360-degree 3D flight and a ground-following rabbit"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "31412f3b3f82d578",
+  "releaseId": "f339677e743e6b83",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1808,5 +1824,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-22T11:04:37+03:30"
+  "buildTimestamp": "2026-12-22T11:56:52+03:30"
 }
