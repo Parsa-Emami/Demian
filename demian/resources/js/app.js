@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         await application.boot();
         const ui = new CharacterManagerUI({
+            visuals: application.characterVisuals,
             settings: application.settings,
             root: managerRoot,
             managerProvider: () => application.characterManager ?? application.menuCharacterRoster,

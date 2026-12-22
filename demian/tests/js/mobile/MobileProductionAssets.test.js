@@ -34,6 +34,17 @@ describe('Mobile-02 production asset selection', () => {
         }
     });
 
+    it('ships only the selected classic lobby and active gameplay art', () => {
+        const root = 'classic/helia/17.0/';
+        const options = { starlight: true };
+        for (const asset of ['portrait', 'nocturne']) assert.ok(assetDecision(root + asset + '.webp').keep);
+        assert.ok(!assetDecision(root + 'turnaround.webp').keep);
+        assert.ok(assetDecision(root + 'turnaround.webp', options).keep);
+        for (const path of [root + 'unpublished.webp', 'classic/other/17.0/portrait.webp', 'classic/helia/16.9/portrait.webp']) {
+            assert.ok(!assetDecision(path, options).keep);
+        }
+    });
+
     it('excludes historical, unused desktop and authoring sources without deleting live manifests', () => {
         const excluded = [
             'characters/darya/source-v14/master.png',

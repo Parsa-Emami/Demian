@@ -11,7 +11,8 @@ import { characterManifestEntry, characterRosterSlugs } from '../resources/js/ga
 import {
     BOSS_ARENA_ART, BOSS_ARENA_ID, BOSS_ARENA_MODULE,
 } from '../resources/js/game/combat/CombatPreview.js';
-import { HELIA_CONTOURS, HELIA_TURNAROUND, starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
+import { CLASSIC_LOBBY } from './release_asset_policy.mjs';
+import { HELIA_CLASSIC_TURNAROUND, HELIA_CONTOURS, HELIA_TURNAROUND, starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 
@@ -19,8 +20,6 @@ export const OFFLINE_GAME_IDS = Object.freeze([
     'open-world', 'dino-run', 'after-hours', 'cafe-rush', 'cafe-critters', 'coffee-crash', 'cafe-drift',
 ]);
 export const OFFLINE_MAX_PACK_BYTES = 96 * 1024 * 1024;
-// Hash only executable/config text under 2 MiB. Never duplicate-decode or
-// hash large textures in a mobile Service Worker during an offline install.
 export const OFFLINE_HASH_MAX_BYTES = 2 * 1024 * 1024;
 const CLEAN = /^[a-zA-Z0-9][a-zA-Z0-9/_\-.]*$/;
 
@@ -130,7 +129,9 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const mustHash = (/\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
+        const classic = path === HELIA_CLASSIC_TURNAROUND || CLASSIC_LOBBY.includes(path);
+        if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
+        const mustHash = (classic || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
         return {
             path, bytes,
@@ -159,8 +160,7 @@ export function buildOfflinePackManifest({
         'assets/environments/cafe-runner-v1/interior.webp',
         'assets/environments/demian-fbx/polished-v1/preview.webp',
         'assets/lobby/demian-at-dusk.webp',
-        'assets/lobby/helia/nocturne.webp',
-        'assets/lobby/helia/portrait.webp',
+        ...CLASSIC_LOBBY,
         'assets/lobby/nocturne.mp3',
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
     ];
@@ -186,7 +186,7 @@ export function buildOfflinePackManifest({
     }
     const worldArt = starlightFiles('world', 'lite');
     const starlight = existsSync(join(release, worldArt[0]));
-    if (starlight) corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND);
+    if (starlight) corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND);
     if (daryaPreview) corePaths.push(DARYA_SELECTION_PORTRAIT);
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';

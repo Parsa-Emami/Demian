@@ -1,6 +1,6 @@
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
-import { fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
+import { classicEnabled, classicTexture, fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -111,7 +111,7 @@ export default class CharacterVisualService {
     }
 
     prefersDetail(slug) {
-        return slug === 'helia' && this.quality === 'high'
+        return (slug === 'helia' || Boolean(characterManifestEntry(slug)?.animationContract)) && this.quality === 'high'
             && this.performanceProfile?.tier !== 'performance'
             && this.performanceProfile?.maxTextureSize >= 4096
             && optionalAssetPolicy().reason === 'normal';
@@ -119,7 +119,7 @@ export default class CharacterVisualService {
 
     openingVariant(slug = this.activeSlug) {
         if (this.prefersDetail(slug)) {
-            if (!this.packCache.has('helia:detail') && useStarlight(characterManifestEntry(slug).artRevision)
+            if (!this.packCache.has(slug + ':detail') && (slug !== 'helia' || useStarlight(characterManifestEntry(slug).artRevision))
                 && limitedStartupBandwidth()) return 'lite';
             return 'detail';
         }
@@ -131,6 +131,9 @@ export default class CharacterVisualService {
         if (player && this.prefersDetail(slug)) return 'detail';
         const minimum = characterManifestEntry(slug)?.minimumGameplayVariant;
         if (minimum && (!player || variants.active === 'lite')) return minimum;
+        if (player && (this.quality === 'performance' || optionalAssetPolicy().deferBackground)) return minimum ?? 'lite';
+        if (player && variants.active === 'detail' && (this.quality === 'balanced'
+            || this.performanceProfile?.maxTextureSize < 4096 || optionalAssetPolicy().reason === 'limited-3g')) return 'runtime';
         const preview = globalThis.document?.querySelector?.('meta[name="demian-helia-preview"]')?.content;
         if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(preview)) {
             return 'runtime';
@@ -379,6 +382,11 @@ export default class CharacterVisualService {
             const image = await this.loadImage(spriteUrl, controller.signal, { background, variant });
             if (controller.signal.aborted || this.disposed) throw abortedError();
             if (integrity) assertHeliaSheet(atlas, image);
+            if (slug === 'helia' && variant === 'runner' && atlas.meta.artRevision === HELIA_DIRECTIONAL_PREVIEW && classicEnabled()) {
+                classicTexture().then(texture => {
+                    if (!this.disposed) atlas.classicRunner = texture;
+                }).catch(() => {});
+            }
             return Object.freeze({ slug, variant, atlas, image, ...pair, spriteUrl });
         } catch (error) {
             if (signal?.aborted || this.disposed) throw abortedError();

@@ -90,7 +90,7 @@ try {
         await page.waitForFunction(() => window.demianGameApplication.activeGame.characterManager.activeEntity
             .atlas.contours?.turnaround?.complete);
         const data = await page.evaluate(measure);
-        assert.equal(data.sheet, 960);
+        assert.equal(data.sheet, 1920);
         assert.equal(data.variant, saveData ? 'lite' : 'detail');
         assert.equal(data.log.length, 48);
         assert.deepEqual(errors, []);

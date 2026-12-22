@@ -8,7 +8,7 @@ import {
 import { characterManifestEntry } from '../game/characters/manifests/CharacterManifestRegistry.js';
 
 export default class CharacterManagerUI {
-    constructor({ root, manager = null, managerProvider = null, settings, eventBus }) {
+    constructor({ root, manager = null, managerProvider = null, settings, visuals, eventBus }) {
         this.root = root;
         this.managerRef = manager;
         this.managerProvider = managerProvider;
@@ -45,9 +45,9 @@ export default class CharacterManagerUI {
             this.orbitSlug = this.displayedSlug;
             this.orbit.showModal();
             try {
-                const { showHelia } = await import('../game/helia3d/HeliaViewer.js');
+                const { showClassicCharacter } = await import('./ClassicCharacterViewer.js');
                 if (serial === this.orbitSerial && this.orbit.open) {
-                    await showHelia(this.orbit, settings, this.orbitSlug, this.selectionName.textContent);
+                    await showClassicCharacter(this.orbit, visuals, settings, this.orbitSlug, this.selectionName.textContent);
                 }
             } catch {
                 if (serial === this.orbitSerial) this.orbit.close();

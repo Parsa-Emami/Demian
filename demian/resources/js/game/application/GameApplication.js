@@ -494,7 +494,6 @@ export default class GameApplication {
             animation: this.animation,
             settings: this.settings,
             services: Object.freeze({
-                loadHeliaSurface: () => import('../helia3d/HeliaSurface.js'),
                 performanceProfile: this.performanceProfile,
                 settings: this.settings,
                 collision: this.collision,

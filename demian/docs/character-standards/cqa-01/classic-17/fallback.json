@@ -1,0 +1,45 @@
+{
+  "releaseId": "e9c4c1bf844c8e69",
+  "sourceCommit": "2821c135fe8b271bf108d8e3fe7f6746132e7418",
+  "browser": "158.0.8127.0",
+  "physicalDevice": false,
+  "tests": [
+    {
+      "mode": "missing",
+      "intercepted": 1,
+      "width": 960,
+      "active": "helia",
+      "failed": 0,
+      "art": null,
+      "variant": "detail",
+      "errors": []
+    },
+    {
+      "mode": "corrupt",
+      "intercepted": 1,
+      "width": 960,
+      "active": "helia",
+      "failed": 0,
+      "art": null,
+      "variant": "detail",
+      "errors": []
+    },
+    {
+      "mode": "both",
+      "intercepted": 2,
+      "width": 0,
+      "active": "helia",
+      "failed": 0,
+      "art": null,
+      "variant": "detail",
+      "errors": []
+    },
+    {
+      "mode": "worker",
+      "intercepted": 1,
+      "failedCleanly": true,
+      "successfulRetry": true,
+      "errors": []
+    }
+  ]
+}

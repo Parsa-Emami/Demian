@@ -6,6 +6,8 @@ For every new or redesigned character, follow [the sheet-to-game workflow](demia
 
 The 77 upstream skills are installed unchanged in `.agents/skills/`. Their source commit, hashes and Apache-2.0 attribution are recorded in `third_party/game-dev-skills/skills-lock.json`, `LICENSE` and `NOTICE`. Refresh the pinned copy deliberately after reviewing upstream changes. Preserve attribution and unrelated project skills.
 
+Use classic 2D character rendering in every game, the lobby and character viewer. Start at high detail. Preserve explicit accessibility, Save Data and reduced-motion choices. Every redesign must follow that character’s supplied sheet with reviewed directional poses, materials, expressions and motion. The Helia 17.0 presentation is a technical revision, with the original 3.18.4 decision and its artwork retained separately. See [the classic character guide](demian/docs/character-standards/CLASSIC.md).
+
 The current playable engine uses Canvas 2D, three.js-backed character simulation and collision, and an optional GLB inspector. Check `demian/package-lock.json` for the installed three.js version. Legacy Phaser filenames do not make this a Phaser runtime. Keep the current engine and dependency versions unless a migration is requested; adapt portable skill concepts to this implementation.
 
 Preserve character identities, canonical body proportions, grounded foot pivots and the FBX-derived cafe collision layout. Keep fixed-step physics separate from visual feedback. Use semantic actions for keyboard, touch and standard gamepads. Respect reduced motion and bounded effects and asset budgets. Actions must resolve to shipped artwork or a documented existing animation fallback. Keep retired combat controls removed.

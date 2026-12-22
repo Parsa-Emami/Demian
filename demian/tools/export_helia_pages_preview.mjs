@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { assetDecision } from './release_asset_policy.mjs';
@@ -51,8 +51,22 @@ export function exportHeliaPagesPreview(project, output, refinement) {
         if (!Object.hasOwn(refinementTools, refinement)) throw new Error('Unsupported Helia preview revision.');
         const candidate = mkdtempSync(join(tmpdir(), 'demian-helia-'));
         try {
-            execFileSync('python3', [join(project, 'tools', refinementTools[refinement]), '--out', candidate],
-                { cwd: project, stdio: 'inherit' });
+            const pack = refinement === HELIA_GOLDEN_PREVIEW && process.env.DEMIAN_HELIA_1618_PACK;
+            if (pack) {
+                const seal = JSON.parse(readFileSync(join(project, 'docs/character-standards/cqa-01/helia-v1618.json'), 'utf8'));
+                if (seal.artRevision !== refinement || Object.keys(seal.pack).length !== files.length) throw new Error('Invalid motion seal');
+                for (const { name } of files) {
+                    const bytes = readFileSync(join(pack, name));
+                    if (createHash('sha256').update(bytes).digest('hex') !== seal.pack[name]) {
+                        throw new Error('Helia motion pack differs from sealed file: ' + name);
+                    }
+                    mkdirSync(dirname(join(candidate, name)), { recursive: true });
+                    writeFileSync(join(candidate, name), bytes);
+                }
+            } else {
+                execFileSync('python3', [join(project, 'tools', refinementTools[refinement]), '--out', candidate],
+                    { cwd: project, stdio: 'inherit' });
+            }
             // The actual public export intentionally omits unused desktop art.
             // In review CI only, retain the complete generated pack separately
             // for all-seven-profile measurements, without shipping extra assets.

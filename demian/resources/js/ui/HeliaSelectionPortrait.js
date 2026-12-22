@@ -1,5 +1,5 @@
-export const HELIA_PORTRAIT = 'assets/lobby/helia/portrait.webp';
-export const HELIA_FIGURE = 'assets/lobby/helia/nocturne.webp';
+export const HELIA_PORTRAIT = 'assets/classic/helia/17.0/portrait.webp';
+export const HELIA_FIGURE = 'assets/classic/helia/17.0/nocturne.webp';
 
 let portrait;
 

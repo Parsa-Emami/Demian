@@ -13,7 +13,9 @@ const profiles = ['entry', ...variants].map(read);
 const { anchors, frames } = read('faces');
 const data = read('contours');
 const fallback = process.argv.includes('--without-turnaround');
-const art = fallback ? null : await loadImage(readFileSync(new URL('turnaround.webp', dir)));
+const texture = process.argv.includes('--legacy') ? new URL('turnaround.webp', dir)
+    : new URL('../../public/assets/classic/helia/17.0/turnaround.webp', import.meta.url);
+const art = fallback ? null : await loadImage(readFileSync(texture));
 const image = await loadImage(readFileSync(new URL('faces.webp', dir)));
 const size = 224;
 const ctx = createCanvas(size, size).getContext('2d', { willReadFrequently: true });

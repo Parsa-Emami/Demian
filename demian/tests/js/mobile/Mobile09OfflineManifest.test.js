@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, truncateSync, readFileSync, renameSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { buildOfflinePackManifest, splitOfflineModules, OFFLINE_GAME_IDS, OFFLINE_MAX_PACK_BYTES } from '../../../tools/offline_pack_manifest.mjs';
+import { buildOfflinePackManifest, splitOfflineModules, OFFLINE_GAME_IDS, OFFLINE_MAX_PACK_BYTES, OFFLINE_HASH_MAX_BYTES } from '../../../tools/offline_pack_manifest.mjs';
 import {
     BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
 } from '../../../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry } from '../../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import {
+    HELIA_CLASSIC_TURNAROUND, HELIA_CONTOURS, HELIA_TURNAROUND, starlightFiles,
+} from '../../../resources/js/game/characters/HeliaStarlight.js';
 import { sendPwaMessage } from '../helpers/PwaWorkerClient.js';
 
 const entry = { file: 'assets/app-test.js', css: ['assets/app-test.css'] };
@@ -40,7 +44,7 @@ function fixture() {
         'assets/environments/demian-fbx/floorplan.webp',
         'assets/environments/demian-fbx/floorplan-detail.webp',
         'assets/environments/demian-fbx/polished-v1/lod-1024/0-0.webp',
-        'assets/lobby/helia/nocturne.webp', 'assets/lobby/helia/portrait.webp', 'assets/lobby/nocturne.mp3',
+        'assets/classic/helia/17.0/nocturne.webp', 'assets/classic/helia/17.0/portrait.webp', 'assets/lobby/nocturne.mp3',
         'assets/lobby/demian-at-dusk.webp',
         ...OFFLINE_GAME_IDS.map(id => 'assets/lobby/' + id + '.webp'),
     ]) write(path);
@@ -85,6 +89,27 @@ test('six portable offline bundles share one complete core and contain no creden
     assert.ok(manifest.games.find(g => g.id === 'open-world').files.some(f => f.path === 'assets/companions/pishi/pishi.webp'));
     assert.ok(manifest.games.find(g => g.id === 'cafe-critters').files.some(f => f.path === 'assets/companions/pishi/portrait.webp'));
     assert.ok(manifest.games.find(g => g.id === 'open-world').files.some(f => f.path.includes('lod-1024/')));
+});
+
+test('classic Helia shares verified lobby and turnaround art across all offline games with a legacy fallback', t => {
+    const { root, write } = fixture();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const build = () => buildOfflinePackManifest({ release: root, entry, releaseId: version });
+    assert.ok(!build().core.some(row => row.path === HELIA_CLASSIC_TURNAROUND));
+    for (const file of [...starlightFiles('world', 'lite'), HELIA_CONTOURS, HELIA_TURNAROUND]) write(file);
+    assert.throws(build, /Missing PWA asset: assets\/classic/);
+    const sheet = write(HELIA_CLASSIC_TURNAROUND, 'new turnaround');
+    const { core, games } = build();
+    for (const name of ['nocturne', 'portrait', 'turnaround']) {
+        const path = 'assets/classic/helia/17.0/' + name + '.webp';
+        const records = core.filter(row => row.path === path);
+        assert.equal(records.length, 1);
+        assert.equal(records[0].sha256, createHash('sha256').update(readFileSync(join(root, path))).digest('hex'));
+        assert.ok(!games.some(game => game.files.some(row => row.path === path)));
+    }
+    assert.ok(core.some(row => row.path === HELIA_TURNAROUND));
+    truncateSync(sheet, OFFLINE_HASH_MAX_BYTES + 1);
+    assert.throws(build, /Invalid offline classic image size/);
 });
 
 test('mobile fast release selects actual pixel-exact lite WebP in offline core and rejects duplicate formats', t => {

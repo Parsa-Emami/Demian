@@ -1,4 +1,3 @@
-import { floatingHeight } from '../helia3d/HeliaTravel.js';
 import { drawActorFrame, nearestHeliaPose, usesHeliaMaterial } from './HeliaNocturne.js';
 import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
@@ -124,7 +123,7 @@ export function drawCharacterSpeech(ctx, camera, entity, { alpha = 1, cssScale =
     if (!(width > 0)) return false;
     const height = width * image.height / image.width;
     const x = Math.min(camera.viewportWidth - margin - width, Math.max(margin, metrics.anchorX - width / 2));
-    const y = Math.min(camera.viewportHeight - margin - height, Math.max(margin, metrics.labelY - floatingHeight(entity) - height - margin));
+    const y = Math.min(camera.viewportHeight - margin - height, Math.max(margin, metrics.labelY - height - margin));
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.globalAlpha = Math.min(1, Math.max(0, speech.material?.opacity ?? 1));
@@ -170,15 +169,13 @@ export function setSpriteSampling(ctx, entity) {
     ctx.imageSmoothingQuality = 'high';
 }
 
-export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics, flight, projection }, mask = null) {
-    if (projection) return projection.paint(ctx,metrics);
-    if (flight) return flight.paint(ctx, metrics);
+export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics, lamp }, mask = null, reducedMotion = false) {
     ctx.translate(metrics.anchorX, metrics.anchorY);
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;
     const destY = -metrics.pivotY * metrics.frameHeight;
-    if (mask) drawCafeRim(ctx, mask, destX, destY, metrics.frameWidth, metrics.frameHeight);
-    drawActorFrame(ctx, entity, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight);
+    if (mask) drawCafeRim(ctx, mask, destX, destY, metrics.frameWidth, metrics.frameHeight, lamp);
+    drawActorFrame(ctx, entity, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight, reducedMotion);
 
     // Opt-in sub-frame smoothing: characters whose atlas sets
     // render.frameBlend cross-fade in a sliver of the upcoming frame,
@@ -210,8 +207,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     alpha = 1,
     reducedMotion = false,
     companion = false,
-    flight = null,
-    deltaTime = 0,
+    lamp = null,
     cafeLight,
     sprite = sampleSprite(camera, entity, alpha),
     ground = true,
@@ -230,7 +226,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
         return false;
     }
 
-    flight?.attach(entity, sprite, deltaTime, reducedMotion, null, cafeLight);
+    if (lamp) sprite.lamp = lamp;
     ctx.save();
     setSpriteSampling(ctx, entity);
     ctx.globalAlpha = Math.min(1, Math.max(0.08, Number(opacity) || 0));
@@ -242,11 +238,10 @@ export function drawSpriteCharacter(ctx, camera, entity, {
             metrics.bodyHeight * .31, facing, entity.presentationTime, moving, reducedMotion);
     }
     const litPlayer = player && cafeLight && !eliminated;
-    const mask = ground && !sprite.flight ? litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight) : rim;
-    if (ground && sprite.flight) sprite.flight.ground(ctx, metrics, reducedMotion);
-    else if (ground) drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer);
+    const mask = ground ? litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight, lamp) : rim;
+    if (ground) drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer);
 
-    drawSpriteFrames(ctx, entity, sprite, mask);
+    drawSpriteFrames(ctx, entity, sprite, mask, reducedMotion);
     ctx.restore();
 
     drawCharacterAbility(ctx, metrics, entity?.abilityController?.visualState?.(), reducedMotion);

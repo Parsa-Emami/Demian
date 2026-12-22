@@ -63,7 +63,7 @@
 .lobby__intro h1 span { color: inherit; }
 .lobby .lobby__actions { margin-inline: auto; }
 .lobby .lobby__player { --foot: 2%; }
-.lobby__player img[src*="helia/nocturne"] {
+.lobby__player img[src*="helia/17.0/nocturne"] {
     height: min(99%, 48vw, 760px);
     transform: translate(-49%, 1%);
     image-rendering: auto;
@@ -173,7 +173,7 @@
     .nocturne-title { width: min(78vw, 40dvh); }
     .lobby__intro .nocturne-seal { display: none; }
     .lobby .lobby__player { --foot: 5%; }
-    .lobby__player img[src*="helia/nocturne"] { height: min(99%, 103vw, 600px); }
+    .lobby__player img[src*="helia/17.0/nocturne"] { height: min(99%, 103vw, 600px); }
     .lobby .lobby__intro p { margin-top: .3dvh; }
     .lobby .lobby__actions { margin-top: 1.5dvh; }
 }

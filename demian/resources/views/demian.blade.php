@@ -260,7 +260,7 @@
                                 <small>بازیکن شما</small>
                                 <strong data-selection-name></strong>
                                 <span data-selection-latin dir="ltr"></span>
-                                <button type="button" class="helia-view" data-helia-view aria-haspopup="dialog" hidden>نمای ۳۶۰°</button>
+                                <button type="button" class="helia-view" data-helia-view aria-haspopup="dialog" hidden>نمای هشت‌جهته</button>
                             </figcaption>
                             <div class="character-selection__stage" aria-hidden="true">
                                 <img data-selection-art alt="" loading="lazy" decoding="async">
@@ -269,19 +269,24 @@
                         <dialog class="helia-orbit" data-helia-orbit aria-labelledby="helia-orbit-title" dir="rtl">
                             <header>
                                 <h2 id="helia-orbit-title">هلیا <small lang="en" dir="ltr">HELIA</small></h2>
-                                <button type="button" data-orbit-close aria-label="بستن نمای سه‌بعدی" autofocus>×</button>
+                                <button type="button" data-orbit-close aria-label="بستن نمای شخصیت" autofocus>×</button>
                             </header>
                             <div class="helia-orbit__stage">
-                                <canvas width="840" height="960" data-orbit-canvas tabindex="0" aria-label="مدل هلیا، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن"></canvas>
+                                <canvas width="840" height="960" data-orbit-canvas tabindex="0" aria-label="هلیا، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن"></canvas>
                                 <output data-orbit-angle dir="ltr"></output>
                                 <button type="button" data-orbit-focus aria-pressed="false">نمای چهره</button>
                             </div>
                             <footer>
-                                <p data-orbit-status role="status">در حال آماده‌سازی مدل هلیا…</p>
+                                <p data-orbit-status role="status">در حال آماده‌سازی هلیا…</p>
+                                <div role="group" aria-label="نوع حرکت">
+                                    <button type="button" data-orbit-motion="idle" aria-pressed="true">ایستادن</button>
+                                    <button type="button" data-orbit-motion="walk" aria-pressed="false">راه رفتن</button>
+                                    <button type="button" data-orbit-motion="run" aria-pressed="false">دویدن</button>
+                                    <button type="button" data-orbit-motion="sprint" aria-pressed="false">سرعتی</button>
+                                </div>
                                 <div>
                                     <button type="button" data-orbit-spin aria-pressed="false">چرخش</button>
                                     <button type="button" data-orbit-reset>روبه‌رو</button>
-                                    <button type="button" data-orbit-use>شناوری در بازی</button>
                                 </div>
                             </footer>
                         </dialog>
@@ -540,7 +545,7 @@
                         <div class="lobby__shortcuts">
                             <button type="button" data-sidebar-toggle class="lobby-tile cafe-menu__showcase menu-character-button" aria-controls="character-manager-sidebar">
                                 <span class="lobby-tile__portraits" aria-hidden="true">
-                                    <span><img data-lobby-active-avatar src="assets/lobby/helia/portrait.webp" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
+                                    <span><img data-lobby-active-avatar src="assets/classic/helia/17.0/portrait.webp" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                 </span>
                                 <span class="lobby-tile__label">
                                     <strong>کاراکتر من</strong>
@@ -696,22 +701,6 @@
                                     <option value="performance">سبک · مصرف کمتر</option>
                                     <option value="balanced">متعادل</option>
                                     <option value="high">جزئیات بیشتر</option>
-                                </select>
-                            </label>
-                            <label class="settings-field">
-                                <span><b>نمای هلیا در جهان آزاد</b><small>خودکار با توجه به توان گرافیک و مصرف داده. حالت کلاسیک، شناوری هلیا را هم در جهان آزاد غیرفعال می‌کند.</small></span>
-                                <select name="worldCharacters">
-                                    <option value="auto">خودکار</option>
-                                    <option value="on">سه‌بعدی با WebGL 2</option>
-                                    <option value="classic">کلاسیک</option>
-                                </select>
-                            </label>
-                            <label class="settings-field">
-                                <span><b>حرکت هلیا</b><small>در حالت خودکار هلیا روی زمین قدم می‌زند. بدون WebGL 2 نمای دوبعدی فعال می‌شود.</small></span>
-                                <select name="heliaTravel">
-                                    <option value="auto">راه رفتن · خودکار</option>
-                                    <option value="float">شناوری سه‌بعدی</option>
-                                    <option value="classic">کلاسیک</option>
                                 </select>
                             </label>
                             <label class="settings-field">

@@ -6,6 +6,8 @@ import { gzipSync } from 'node:zlib';
 import { fetchPracticeAtlas } from '../../resources/js/game/characters/runtime/PracticeAtlas.js';
 import { limitedStartupBandwidth } from '../../resources/js/game/characters/runtime/MobileNetworkPolicy.js';
 import { HELIA_ART_ROOT, useCompactWorldEntry } from '../../resources/js/game/characters/HeliaStarlight.js';
+import DinoRunGame from '../../resources/js/game/games/dino-run/DinoRunGame.js';
+import DinoRunEnvironment from '../../resources/js/game/games/dino-run/DinoRunEnvironment.js';
 import CharacterVisualService from '../../resources/js/game/characters/runtime/CharacterVisualService.js';
 
 const script = { name: 'https://example.test/Demian/build/assets/app-abc123.js', transferSize: 524000,
@@ -44,6 +46,33 @@ test('only a measured slow app transfer delays Detail, without changing the save
     assert.equal(visuals.runtimeVariant({ player: true }), 'detail');
     visuals.packCache.set('helia:detail', {});
     assert.equal(visuals.openingVariant(), 'detail');
+    assert.equal(visuals.quality, 'high');
+});
+
+test('classic detail follows graphics settings, texture support and Save Data', t => {
+    const network = Object.getOwnPropertyDescriptor(navigator, 'connection');
+    const connection = { saveData: false };
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: connection });
+    const performanceProfile = { tier: 'high', maxTextureSize: 4096 };
+    const visuals = new CharacterVisualService({ storage: null, initialSlug: 'helia', performanceProfile });
+    t.after(() => {
+        visuals.dispose();
+        if (network) Object.defineProperty(navigator, 'connection', network);
+        else delete navigator.connection;
+    });
+    const variant = () => visuals.runtimeVariant({ player: true });
+    visuals.quality = 'high';
+    assert.equal(variant(), 'detail');
+    visuals.quality = 'balanced';
+    assert.equal(variant(), 'runtime');
+    visuals.quality = 'performance';
+    assert.equal(variant(), 'lite');
+    visuals.quality = 'high';
+    performanceProfile.maxTextureSize = 2048;
+    assert.equal(variant(), 'runtime');
+    performanceProfile.maxTextureSize = 4096;
+    connection.saveData = true;
+    assert.equal(variant(), 'lite');
     assert.equal(visuals.quality, 'high');
 });
 
@@ -105,4 +134,31 @@ test('compressed startup data still requires the source integrity pin after deco
     const request = pin => fetchPracticeAtlas('lite.json', 'helia', 'lite', new AbortController().signal, pin);
     assert.deepEqual(await request(sri(text)), { pose: 21 });
     assert.equal(await request(sri('wrong')), null);
+});
+
+test('on a slow connection the Runner starts both decodes before the actor resolves and never gates play on scenery', async t => {
+    const requested = [];
+    const player = Promise.withResolvers();
+    const scene = Promise.withResolvers();
+    t.mock.method(performance, 'getEntriesByType', () => [script]);
+    t.mock.method(DinoRunEnvironment.prototype, 'load', () => {
+        requested.push('scene');
+        return scene.promise;
+    });
+    const game = new DinoRunGame();
+    const pending = game.preload({ services: { characterVisuals: {
+        activeSlug: 'helia',
+        createCanvasAvatar(name, options) {
+            assert.equal(name, 'player');
+            assert.equal(options.sideView, true);
+            requested.push('runner');
+            return player.promise;
+        },
+    } } });
+    assert.deepEqual(requested, ['runner', 'scene']);
+    const avatar = {};
+    player.resolve(avatar);
+    await pending;
+    assert.equal(game.avatar, avatar);
+    scene.resolve();
 });

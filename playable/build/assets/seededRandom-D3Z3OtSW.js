@@ -1,1 +1,0 @@
-import{t as e}from"./rolldown-runtime-CsN_8e7u.js";function t(e=1){let t=Number(e)>>>0;return()=>(t=Math.imul(t,1664525)+0x3c6ef35f>>>0,t/4294967296)}function n(){return(n=e((()=>{})))()}export{t as n,n as t};

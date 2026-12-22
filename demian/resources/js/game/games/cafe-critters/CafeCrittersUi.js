@@ -63,7 +63,7 @@ export default class CafeCrittersUi {
             <div class="critters-board" data-gamepad-scope>
                 <header class="critters-header">
                     <div class="critters-header__title">
-                        <img class="critters-helia" src="assets/lobby/helia/portrait.webp" alt="هلیا">
+                        <img class="critters-helia" src="assets/classic/helia/17.0/portrait.webp" alt="هلیا">
                         <div><span class="critters-kicker" lang="en" dir="ltr">DEMIAN / FIELD NOTES</span><h2>مهمان‌های ریز کافه</h2></div>
                     </div>
                     <div class="critters-header__stats">

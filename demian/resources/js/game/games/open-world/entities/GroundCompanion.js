@@ -37,6 +37,10 @@ export default class GroundCompanion {
         return true;
     }
 
+    overlapsOwner(point, owner) {
+        return Math.abs(point.x - owner.x) < .9 && point.z - owner.z < (this.trail ? 1.15 : .55);
+    }
+
     chooseTarget(owner, forward) {
         if (owner) {
             const preferredSide = this.position.x < owner.x - .65 ? -1 : 1;
@@ -48,7 +52,8 @@ export default class GroundCompanion {
                 z: behind.z + .55 * Math.abs(forward.x) });
             for (const point of candidates) {
                 const target = this.walkablePoint(point);
-                if (target && distance(target, owner) >= 1.05 && this.setTarget(target)) break;
+                if (!target || (this.trail && this.overlapsOwner(target, owner))) continue;
+                if (distance(target, owner) >= 1.05 && this.setTarget(target)) break;
             }
             return;
         }
@@ -75,7 +80,7 @@ export default class GroundCompanion {
         }
         this.lastOwner = owner ? point2(owner) : null;
         const gap = owner ? distance(this.position, owner) : 0;
-        const obscured = owner && Math.abs(this.position.x - owner.x) < .9 && this.position.z - owner.z < .55;
+        const obscured = owner && this.overlapsOwner(this.position, owner);
         this.following = Boolean(owner) && (obscured || gap > (this.following ? 1.55 : 2.05));
         if (owner && !this.following) this.route = [];
 

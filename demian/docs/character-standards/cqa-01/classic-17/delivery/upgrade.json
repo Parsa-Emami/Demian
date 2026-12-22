@@ -1,0 +1,106 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDeviceMeasured": false,
+  "updates": [
+    {
+      "stage": "baseline",
+      "release": "5c2485d016cbee6c",
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "world": {
+        "artRevision": "16.18",
+        "imageRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "motionImageRevision": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "presentationRevision": "16.19",
+        "variant": "detail",
+        "slug": "helia",
+        "contourCount": 4226,
+        "turnaroundRevision": "ac04516831f7a81d3f6190feb4e8c7dacb320e41d8dc0be1ca2aefe9b914c8f6",
+        "startup": false,
+        "faceRevision": "b555c1059a709533ed1cdf3f371942f151ef8d79d5db741692202c1368efbe41",
+        "spriteRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "file": "assets/characters/helia/helia-atlas-v16-detail.json"
+      }
+    },
+    {
+      "stage": "upgrade",
+      "release": "dc532b33ebae0d96",
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "world": {
+        "artRevision": "16.18",
+        "imageRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "motionImageRevision": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "presentationRevision": "16.19",
+        "classicRevision": "17.0",
+        "variant": "detail",
+        "slug": "helia",
+        "contourCount": 4226,
+        "turnaroundRevision": "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608",
+        "startup": false,
+        "faceRevision": "b555c1059a709533ed1cdf3f371942f151ef8d79d5db741692202c1368efbe41",
+        "spriteRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "file": "assets/characters/helia/helia-atlas-v16-detail.json"
+      }
+    },
+    {
+      "stage": "rollback",
+      "release": "5c2485d016cbee6c",
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "world": {
+        "artRevision": "16.18",
+        "imageRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "motionImageRevision": "c59a9649bafa93dac2dedd81a802a86a4816b97848bc477d3bcd0b75ea2f1e24",
+        "presentationRevision": "16.19",
+        "variant": "detail",
+        "slug": "helia",
+        "contourCount": 4226,
+        "turnaroundRevision": "ac04516831f7a81d3f6190feb4e8c7dacb320e41d8dc0be1ca2aefe9b914c8f6",
+        "startup": false,
+        "faceRevision": "b555c1059a709533ed1cdf3f371942f151ef8d79d5db741692202c1368efbe41",
+        "spriteRevision": "79025ae810b1d1b9943e60e07267b12e80426dc1576ec0d22095e368fb718dab",
+        "file": "assets/characters/helia/helia-atlas-v16-detail.json"
+      }
+    }
+  ],
+  "ultimate": {
+    "direction": "e",
+    "facing": 1,
+    "artRevision": "16.9",
+    "jumpCount": 2,
+    "input": "touch emulation"
+  },
+  "offlineRunner": {
+    "run": {
+      "slug": "helia",
+      "revision": "16.9",
+      "imageSha256": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+      "spriteRevision": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad"
+    },
+    "loaded": "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608",
+    "images": {
+      "assets/classic/helia/17.0/portrait.webp": "243a9318ef9b007382014d22f55d8acbdd2e93908e21941e6ddf87e3450363f4",
+      "assets/classic/helia/17.0/nocturne.webp": "dabbb39e362691f418b7b3db5d67811514ed67241f0ee4993d0457e8cb83a6e2",
+      "assets/classic/helia/17.0/turnaround.webp": "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608",
+      "assets/starlight/helia/16.19/world/turnaround.webp": "ac04516831f7a81d3f6190feb4e8c7dacb320e41d8dc0be1ca2aefe9b914c8f6"
+    },
+    "games": {
+      "open-world": false,
+      "dino-run": true,
+      "after-hours": false,
+      "cafe-rush": false,
+      "cafe-critters": false,
+      "coffee-crash": false,
+      "cafe-drift": false,
+      "boss-arena": false
+    }
+  },
+  "status": "passed"
+}

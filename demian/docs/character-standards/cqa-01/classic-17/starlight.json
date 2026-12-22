@@ -1,0 +1,30 @@
+{
+  "browser": "158.0.8127.0",
+  "physicalDevice": false,
+  "results": [
+    {
+      "offline": false,
+      "profile": "detail",
+      "world": "detail",
+      "edition": "16.19",
+      "classic": "17.0",
+      "turnaroundWidth": 1920,
+      "motions": 84,
+      "draws": 1574,
+      "minimumVisiblePixels": 1147,
+      "activeClip": "light-1"
+    },
+    {
+      "offline": true,
+      "profile": "lite",
+      "world": "lite",
+      "edition": "16.19",
+      "classic": "17.0",
+      "turnaroundWidth": 1920,
+      "motions": 84,
+      "draws": 1574,
+      "minimumVisiblePixels": 1147,
+      "activeClip": "light-1"
+    }
+  ]
+}
