@@ -16,6 +16,7 @@ function follow(key, visited = new Set()) {
     assert.ok(row?.file, 'Invalid eager dependency: ' + key);
     eager.add('build/' + row.file);
     for (const css of row.css ?? []) eager.add('build/' + css);
+    for (const asset of row.assets ?? []) eager.add('build/' + asset);
     for (const child of row.imports ?? []) follow(child, visited);
 }
 follow('resources/js/app.js');
@@ -28,6 +29,9 @@ assert.ok(offline.core.some(row => row.path === 'build/' + pwa.file), 'PWA absen
 const viewer = vite['resources/js/game/helia3d/HeliaViewer.js'];
 assert.ok(viewer?.isDynamicEntry, 'Helia viewer must load on demand');
 const surface = Object.values(vite).find(row => row.file.startsWith('assets/HeliaSurface-'));
+const faces = Object.values(vite).find(row => row.file.startsWith('assets/WorldFaces-'));
+assert.ok(faces && graph.core.includes('build/'+faces.file) && offline.core.some(row=>row.path==='build/'+faces.file), 'Missing offline world materials');
+assert.ok(!eager.has('build/'+faces.file),'3D materials entered initial download');
 assert.ok(surface, 'Missing the shared Helia 3D surface');
 for (const part of [viewer, surface]) {
     const path = 'build/' + part.file;

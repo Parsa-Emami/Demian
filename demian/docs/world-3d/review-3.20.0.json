@@ -1,0 +1,1018 @@
+{
+  "version": "3.20.0",
+  "source": "902f1c12119aacc30f3d85a8add421e08535c2cd",
+  "scope": "Open World render candidates. No change of owner acceptance, simulation or competitive sprites.",
+  "browser": "158.0.8127.0",
+  "backend": "Chromium software WebGL 2, explicit 3D selection",
+  "views": [
+    "south",
+    "southeast",
+    "east",
+    "northeast",
+    "north",
+    "northwest",
+    "west",
+    "southwest"
+  ],
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720,
+      "saveData": false,
+      "render": "High",
+      "peakVisibleNpcProjections": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "saveData": true,
+      "render": "Balanced, explicit override after verifying auto fallback",
+      "peakVisibleNpcProjections": 2
+    }
+  ],
+  "atlasSha256": "1a0fb3125badf3c582f02cdd15c23e15305df8f565a80f5036014876fc7a6eab",
+  "rows": [
+    {
+      "slug": "ainaz",
+      "review": "Centre-part chestnut lengths, ivory lapels, rolled sleeves and wide light trousers. Preserve the gold chain against cream.",
+      "reference": [
+        {
+          "path": "public/assets/characters/ainaz/source-v14/master.png",
+          "sha256": "86878c8b1d38c72f8469d7a7a974e395c6062d8f0fc7ef4a9ce80c7cde685825"
+        }
+      ],
+      "materialTile": 0,
+      "triangles": [
+        18840,
+        5736
+      ],
+      "coveredPixels": [
+        [
+          35155,
+          33187,
+          30327,
+          30320,
+          35031,
+          30360,
+          30434,
+          32511
+        ],
+        [
+          12157,
+          11321,
+          10291,
+          10408,
+          12151,
+          10335,
+          10322,
+          11110
+        ]
+      ]
+    },
+    {
+      "slug": "amin",
+      "review": "Broad shoulders and shorter limbs. Dark crop, stubble, teal polo, charcoal trousers and watch on left wrist.",
+      "reference": [
+        {
+          "path": "public/assets/characters/amin/source-v14/master.png",
+          "sha256": "a8c18a6f423e4b97d3df04c5090e0eef954e4fdff7376701e813cc011646b3f5"
+        }
+      ],
+      "materialTile": 1,
+      "triangles": [
+        17096,
+        5402
+      ],
+      "coveredPixels": [
+        [
+          35009,
+          32209,
+          27752,
+          29933,
+          34560,
+          29358,
+          27775,
+          31932
+        ],
+        [
+          11897,
+          10988,
+          9384,
+          10100,
+          11770,
+          9972,
+          9391,
+          10781
+        ]
+      ]
+    },
+    {
+      "slug": "amirreza",
+      "review": "Dark curls, stubble, blue shirt, ivory feather tiers and bright watch. Keep space between the face and the inner wing roots.",
+      "reference": [
+        {
+          "path": "public/assets/characters/amirreza/source-v14/master.png",
+          "sha256": "00429f9d87297ef715d3cd9d00c0324138c8d82456504397060a96c295311fe5"
+        }
+      ],
+      "materialTile": 2,
+      "triangles": [
+        28976,
+        8122
+      ],
+      "coveredPixels": [
+        [
+          53374,
+          44321,
+          29736,
+          40543,
+          53544,
+          39319,
+          29676,
+          43278
+        ],
+        [
+          17584,
+          14637,
+          10081,
+          13303,
+          17550,
+          13004,
+          10047,
+          14176
+        ]
+      ]
+    },
+    {
+      "slug": "arsal",
+      "review": "Combed dark hair, narrow moustache, warm patterned tie and charcoal suit. Use the frontal face with the established suit.",
+      "reference": [
+        {
+          "path": "sources/arsal-v16-rebuild/face-native.webp",
+          "sha256": "7e19d8247101e642b37c1af61a9b4fc921d93bee9a7ef692c133ea8c7c486b99"
+        },
+        {
+          "path": "public/assets/characters/arsal/source-v15/poses.webp",
+          "sha256": "5898ed5d37b449e053d8abe815276d7538b7344f21811ef47e0842008e505a2a"
+        }
+      ],
+      "materialTile": 3,
+      "triangles": [
+        14444,
+        5250
+      ],
+      "coveredPixels": [
+        [
+          32062,
+          29929,
+          26437,
+          27863,
+          32065,
+          27797,
+          26419,
+          29502
+        ],
+        [
+          10825,
+          10099,
+          8932,
+          9401,
+          10822,
+          9332,
+          8936,
+          9946
+        ]
+      ]
+    },
+    {
+      "slug": "dandelox",
+      "review": "Raised brown hair and loose side locks, dark outer trim and long flared dress. The cat is separate from the human mesh.",
+      "reference": [
+        {
+          "path": "public/assets/characters/dandelox/source-v14/master.png",
+          "sha256": "c05faa9eec8b48a73695046207de426efe3b782b6cb83150802380de6aeabbb1"
+        }
+      ],
+      "materialTile": 4,
+      "triangles": [
+        20012,
+        6194
+      ],
+      "coveredPixels": [
+        [
+          33923,
+          31337,
+          27831,
+          30703,
+          33837,
+          30905,
+          27920,
+          30702
+        ],
+        [
+          11461,
+          10653,
+          9416,
+          10336,
+          11384,
+          10437,
+          9439,
+          10369
+        ]
+      ]
+    },
+    {
+      "slug": "darya",
+      "review": "Chestnut waves, printed navy tee, loose dark trousers and light soles. Pishi keeps the independent companion path.",
+      "reference": [
+        {
+          "path": "sources/darya-v16-1/turnaround.webp",
+          "sha256": "28f39d8f60b32a549b71f0f61df51300ff138d30e8d6c59fa58bc331d907abba"
+        }
+      ],
+      "materialTile": 5,
+      "triangles": [
+        18864,
+        5678
+      ],
+      "coveredPixels": [
+        [
+          31046,
+          28620,
+          26218,
+          26338,
+          30869,
+          26539,
+          26290,
+          28518
+        ],
+        [
+          10461,
+          9726,
+          8729,
+          8855,
+          10416,
+          9010,
+          8756,
+          9603
+        ]
+      ]
+    },
+    {
+      "slug": "elaheh",
+      "review": "Short full curls, high collar, belt, torn denim bands and pale soles.",
+      "reference": [
+        {
+          "path": "public/assets/characters/elaheh/source-v14/master.png",
+          "sha256": "487d6fbe9c6d5517893da147b4f88db9d5b90012be68a23d67fa54304c9d2553"
+        }
+      ],
+      "materialTile": 6,
+      "triangles": [
+        21224,
+        6474
+      ],
+      "coveredPixels": [
+        [
+          35806,
+          31942,
+          27499,
+          30278,
+          35838,
+          29995,
+          27607,
+          31848
+        ],
+        [
+          12059,
+          10860,
+          9158,
+          10149,
+          12086,
+          10226,
+          9167,
+          10680
+        ]
+      ]
+    },
+    {
+      "slug": "hanna",
+      "review": "Sunglasses with side temples, long waves, dark flared hem and golden bag strap.",
+      "reference": [
+        {
+          "path": "public/assets/characters/hanna/source-v14/master.png",
+          "sha256": "726aa2864c9f3bebb78f4dbdfff4045dab6691a0f918a5672e9d0b2d6b07fc00"
+        }
+      ],
+      "materialTile": 7,
+      "triangles": [
+        20284,
+        6458
+      ],
+      "coveredPixels": [
+        [
+          36637,
+          34922,
+          31562,
+          33186,
+          36575,
+          33691,
+          31740,
+          33668
+        ],
+        [
+          12810,
+          11979,
+          10555,
+          11389,
+          12812,
+          11558,
+          10587,
+          11596
+        ]
+      ]
+    },
+    {
+      "slug": "hannaneh",
+      "review": "Cream ribbons in the dark bob, heavy collar, voluminous sleeves, slim leggings and tall boots.",
+      "reference": [
+        {
+          "path": "sources/hannaneh/face-native.webp",
+          "sha256": "a1201e76384c28b60dfcd4b98295701f2422da265be1a0dd25f06453afaf69cd"
+        },
+        {
+          "path": "sources/hannaneh/turnaround-native.webp",
+          "sha256": "3411514f2a8ce32dc784ea6e6e8d42ef74c4c3d653f7224eccb1c841e2feba8b"
+        }
+      ],
+      "materialTile": 8,
+      "triangles": [
+        18800,
+        6032
+      ],
+      "coveredPixels": [
+        [
+          28476,
+          25500,
+          22587,
+          23984,
+          28349,
+          25025,
+          22630,
+          25862
+        ],
+        [
+          9475,
+          8495,
+          7408,
+          8031,
+          9444,
+          8411,
+          7424,
+          8590
+        ]
+      ]
+    },
+    {
+      "slug": "helia",
+      "review": "Use the approved turnaround, swept bob, eye reflections, pendant, black placket, sewn waist, belt hardware, wide trousers, left watch and treaded soles. Keep the rabbit on its own ground path.",
+      "reference": [
+        {
+          "path": "sources/helia-v1615/helia.webp",
+          "sha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e"
+        },
+        {
+          "path": "public/assets/starlight/helia/16.19/world/turnaround.webp",
+          "sha256": "ac04516831f7a81d3f6190feb4e8c7dacb320e41d8dc0be1ca2aefe9b914c8f6"
+        }
+      ],
+      "materialTile": null,
+      "triangles": [
+        35002,
+        16230
+      ],
+      "coveredPixels": [
+        [
+          32443,
+          31232,
+          26396,
+          29882,
+          32469,
+          31688,
+          25790,
+          28747
+        ],
+        [
+          9134,
+          8731,
+          7467,
+          8365,
+          9140,
+          8841,
+          7309,
+          8044
+        ]
+      ]
+    },
+    {
+      "slug": "hossein",
+      "review": "High combed hair, tinted aviators, shaped facial hair, navy shirt and belt.",
+      "reference": [
+        {
+          "path": "public/assets/characters/hossein/source-v14/master.png",
+          "sha256": "359bcf11e0aae66e0900631d0bbf4a6d7d8012c0e9b7c7950308635c5a367977"
+        }
+      ],
+      "materialTile": 9,
+      "triangles": [
+        14896,
+        5476
+      ],
+      "coveredPixels": [
+        [
+          33930,
+          31599,
+          27040,
+          29499,
+          33815,
+          29102,
+          27050,
+          31045
+        ],
+        [
+          11492,
+          10675,
+          9177,
+          9977,
+          11451,
+          9815,
+          9177,
+          10509
+        ]
+      ]
+    },
+    {
+      "slug": "iman",
+      "review": "Broad silhouette, curly top, full beard, printed charcoal polo, left watch and straight dark trousers.",
+      "reference": [
+        {
+          "path": "public/assets/characters/iman/source-v14/master.png",
+          "sha256": "1fb57244c8395b3f584b2aeb6a54bea12401bb6dca7c57dea4c3d8c99e99dab8"
+        }
+      ],
+      "materialTile": 10,
+      "triangles": [
+        17096,
+        5402
+      ],
+      "coveredPixels": [
+        [
+          34126,
+          31412,
+          27090,
+          29222,
+          33779,
+          28595,
+          27103,
+          31145
+        ],
+        [
+          11606,
+          10714,
+          9154,
+          9844,
+          11471,
+          9696,
+          9136,
+          10497
+        ]
+      ]
+    },
+    {
+      "slug": "kiana",
+      "review": "Deep plum long hair, fine side part, hood and tapered dark trousers. Preserve the long rear silhouette.",
+      "reference": [
+        {
+          "path": "public/assets/characters/kiana/source-v14/master.png",
+          "sha256": "53aeb9264447e12540eb01fbc133e4fda6c5d3f6148c5ddb994403e562fddd11"
+        }
+      ],
+      "materialTile": 11,
+      "triangles": [
+        19144,
+        5848
+      ],
+      "coveredPixels": [
+        [
+          34781,
+          32501,
+          30159,
+          30209,
+          34751,
+          31432,
+          30341,
+          32230
+        ],
+        [
+          12126,
+          11084,
+          10133,
+          10470,
+          12130,
+          10717,
+          10182,
+          11141
+        ]
+      ]
+    },
+    {
+      "slug": "marjan",
+      "review": "Parted chestnut waves, olive-brown button front, shorter cuffs, draped trousers and light soles.",
+      "reference": [
+        {
+          "path": "public/assets/characters/marjan/source-v14/master.png",
+          "sha256": "e63654d303c269a8881f9ac70732ae286a9a4d4cd4c2a1744d79941ee45be951"
+        }
+      ],
+      "materialTile": 12,
+      "triangles": [
+        19256,
+        5918
+      ],
+      "coveredPixels": [
+        [
+          34070,
+          31634,
+          28739,
+          29315,
+          33968,
+          28843,
+          28829,
+          31427
+        ],
+        [
+          11617,
+          10762,
+          9593,
+          9937,
+          11592,
+          9816,
+          9631,
+          10638
+        ]
+      ]
+    },
+    {
+      "slug": "mobina",
+      "review": "Scarlet curls, printed cat shirt, charcoal trousers and light shoes. Keep the print restricted to the chest.",
+      "reference": [
+        {
+          "path": "public/assets/characters/mobina/source-v14/master.png",
+          "sha256": "30b1fe53a2a168e707a7a04b56959270ac8215d4c3f2411aa971a42bd3dd888f"
+        }
+      ],
+      "materialTile": 13,
+      "triangles": [
+        20136,
+        5774
+      ],
+      "coveredPixels": [
+        [
+          35373,
+          31810,
+          27480,
+          29831,
+          35391,
+          29301,
+          27579,
+          31555
+        ],
+        [
+          11902,
+          10824,
+          9158,
+          9953,
+          11929,
+          9953,
+          9152,
+          10567
+        ]
+      ]
+    },
+    {
+      "slug": "mohana",
+      "review": "Long warm brown waves, red eyewear with shaped temples, indigo tee and left watch.",
+      "reference": [
+        {
+          "path": "public/assets/characters/mohana/source-v14/master.png",
+          "sha256": "567d674deb364c7d9483d75a59cf229e7c9e293c97ad0800b3b772ed4046471a"
+        }
+      ],
+      "materialTile": 14,
+      "triangles": [
+        19456,
+        5976
+      ],
+      "coveredPixels": [
+        [
+          35816,
+          33550,
+          30748,
+          31203,
+          35722,
+          31037,
+          30912,
+          32951
+        ],
+        [
+          12393,
+          11398,
+          10225,
+          10693,
+          12402,
+          10574,
+          10264,
+          11310
+        ]
+      ]
+    },
+    {
+      "slug": "mojtaba",
+      "review": "Short curls, dark frames, beard, black layers and left watch. Attach ember feathers to chest and flame tips to hands.",
+      "reference": [
+        {
+          "path": "sources/mojtaba-v1618/turnaround-native.webp",
+          "sha256": "5552f4dcb061b019420420a6bb61072b8a3fdd8cf6c3ec034c2c4e58898350d0"
+        }
+      ],
+      "materialTile": 15,
+      "triangles": [
+        32304,
+        9642
+      ],
+      "coveredPixels": [
+        [
+          51104,
+          42210,
+          27261,
+          38093,
+          51348,
+          37545,
+          27178,
+          41018
+        ],
+        [
+          16895,
+          13958,
+          9115,
+          12539,
+          16940,
+          12396,
+          9085,
+          13521
+        ]
+      ]
+    },
+    {
+      "slug": "mori",
+      "review": "Rounded glasses, curled dark crest, blue collar and sweater, blue jeans and cream soles.",
+      "reference": [
+        {
+          "path": "public/assets/characters/mori/source-v14/master.png",
+          "sha256": "ca7072871ea195dc2a8e1d6e821624d1ac2be4e2783094ad091e1605f5f7de56"
+        }
+      ],
+      "materialTile": 16,
+      "triangles": [
+        17048,
+        5462
+      ],
+      "coveredPixels": [
+        [
+          30486,
+          27908,
+          24922,
+          26234,
+          30247,
+          26299,
+          24951,
+          27955
+        ],
+        [
+          10308,
+          9462,
+          8344,
+          8838,
+          10243,
+          8913,
+          8343,
+          9392
+        ]
+      ]
+    },
+    {
+      "slug": "negar",
+      "review": "Flowered headband, brown bob, gold chain, cropped yellow outer layer, left watch, loose black trousers and light soles.",
+      "reference": [
+        {
+          "path": "sources/negar/face-native.webp",
+          "sha256": "3e21b42d19d580ba39e837fc41c2de69e9f63f2cbdad27347aa3aa25fbb95a9a"
+        },
+        {
+          "path": "sources/negar/turnaround-native.webp",
+          "sha256": "d16bcfd4208ebd13ac25626775148519c0762a9e272cef0890430f54d0569764"
+        }
+      ],
+      "materialTile": 17,
+      "triangles": [
+        20552,
+        6450
+      ],
+      "coveredPixels": [
+        [
+          29496,
+          27186,
+          24832,
+          24998,
+          29446,
+          25038,
+          24910,
+          27050
+        ],
+        [
+          9798,
+          9158,
+          8306,
+          8354,
+          9741,
+          8407,
+          8310,
+          9031
+        ]
+      ]
+    },
+    {
+      "slug": "rez",
+      "review": "Short, very full curls, slim moustache, dropped chunky sleeves and brown side cargo pockets.",
+      "reference": [
+        {
+          "path": "sources/rez/turnaround-native.webp",
+          "sha256": "59753177da56bfd3fbcbc31e45ab6db0c4ba40508f3adcca1a6877370e3b0c75"
+        }
+      ],
+      "materialTile": 18,
+      "triangles": [
+        17192,
+        5524
+      ],
+      "coveredPixels": [
+        [
+          28332,
+          25347,
+          22274,
+          23487,
+          28187,
+          24456,
+          22285,
+          25409
+        ],
+        [
+          9533,
+          8522,
+          7356,
+          7896,
+          9498,
+          8233,
+          7374,
+          8499
+        ]
+      ]
+    },
+    {
+      "slug": "sadro",
+      "review": "Lifted dark curls, paired silver hoops and small cross against the graphite neckline.",
+      "reference": [
+        {
+          "path": "public/assets/characters/sadro/source-v14/master.png",
+          "sha256": "d03ac676fdd5705517dca7009572c3141aecc06a7d22930758d52d8a3dba0cb6"
+        }
+      ],
+      "materialTile": 19,
+      "triangles": [
+        17432,
+        5624
+      ],
+      "coveredPixels": [
+        [
+          32018,
+          29348,
+          26246,
+          27462,
+          31756,
+          27209,
+          26256,
+          29279
+        ],
+        [
+          10817,
+          9982,
+          8835,
+          9255,
+          10726,
+          9232,
+          8842,
+          9844
+        ]
+      ]
+    },
+    {
+      "slug": "setayesh",
+      "review": "Wide copper curl silhouette with overlapping side coils, dark tee, necklace and utility pockets.",
+      "reference": [
+        {
+          "path": "public/assets/characters/setayesh/source-v14/master.png",
+          "sha256": "531e1d58658a5dc99ae07f0b75722499ac4fa9ca8e59a2fdee679f4cfdab9237"
+        }
+      ],
+      "materialTile": 20,
+      "triangles": [
+        28712,
+        7772
+      ],
+      "coveredPixels": [
+        [
+          43128,
+          37421,
+          29685,
+          35587,
+          43084,
+          34659,
+          29808,
+          37355
+        ],
+        [
+          14530,
+          12864,
+          9860,
+          12043,
+          14553,
+          11919,
+          9880,
+          12656
+        ]
+      ]
+    },
+    {
+      "slug": "tiam",
+      "review": "Long dark waves, framed eyes and orange shoulder bird with plaid trouser pattern wrapped around both legs.",
+      "reference": [
+        {
+          "path": "public/assets/characters/tiam/source-v14/master.png",
+          "sha256": "d302ae68ccd7917c8ea7c103b67751be6fa8608349fe306e699398ea2b656552"
+        }
+      ],
+      "materialTile": 21,
+      "triangles": [
+        19744,
+        6068
+      ],
+      "coveredPixels": [
+        [
+          37589,
+          35456,
+          32612,
+          32949,
+          37476,
+          31975,
+          32589,
+          34829
+        ],
+        [
+          13110,
+          12094,
+          10906,
+          11246,
+          13055,
+          10917,
+          10870,
+          11896
+        ]
+      ]
+    },
+    {
+      "slug": "uzudi",
+      "review": "Side sweep, heavy moustache and ear plugs. Dark wings, graphic shirt, mottled shorts, lower legs and boots.",
+      "reference": [
+        {
+          "path": "public/assets/characters/uzudi/source-v15/poses.webp",
+          "sha256": "3fa4fe8d02cd6940667cf9412fbad031bcfa4cdb207a268bb68064246e234e12"
+        }
+      ],
+      "materialTile": 22,
+      "triangles": [
+        25844,
+        7752
+      ],
+      "coveredPixels": [
+        [
+          53364,
+          45145,
+          30524,
+          41987,
+          53788,
+          40365,
+          30410,
+          44080
+        ],
+        [
+          17437,
+          14764,
+          10383,
+          13848,
+          17551,
+          13263,
+          10333,
+          14440
+        ]
+      ]
+    },
+    {
+      "slug": "yalda",
+      "review": "Short swept bob, navy zip-front hoodie, distressed jeans and white soles.",
+      "reference": [
+        {
+          "path": "public/assets/characters/yalda/source-v14/master.png",
+          "sha256": "64f2e1eabc9c4ae8ab73cb17ed5d235979025f1e3c5932550da41e6cd18a05ae"
+        }
+      ],
+      "materialTile": 23,
+      "triangles": [
+        19720,
+        6124
+      ],
+      "coveredPixels": [
+        [
+          35892,
+          32398,
+          28489,
+          30870,
+          35684,
+          30416,
+          28581,
+          32500
+        ],
+        [
+          12084,
+          10980,
+          9557,
+          10403,
+          12083,
+          10318,
+          9574,
+          10916
+        ]
+      ]
+    },
+    {
+      "slug": "zohre",
+      "review": "Dark bangs with turned out ends, white collar, deep red knit, wide dark trousers and laced boots.",
+      "reference": [
+        {
+          "path": "sources/zohre-v16-clean-rc1/face-native.webp",
+          "sha256": "51f933d16e9597b054ca0db19f59d7cf0268581f32bd4edc317d309a58518e93"
+        },
+        {
+          "path": "sources/zohre-v16-clean-rc1/turnaround-native.webp",
+          "sha256": "a268b671d97be7a0c0bddc51bf7be799728f0ffa46710ddbb12f98441e6bb473"
+        }
+      ],
+      "materialTile": 24,
+      "triangles": [
+        18776,
+        6014
+      ],
+      "coveredPixels": [
+        [
+          31676,
+          28699,
+          25650,
+          26725,
+          31543,
+          26923,
+          25727,
+          28739
+        ],
+        [
+          10674,
+          9740,
+          8517,
+          8985,
+          10639,
+          9113,
+          8549,
+          9626
+        ]
+      ]
+    }
+  ]
+}

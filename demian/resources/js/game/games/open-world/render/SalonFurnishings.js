@@ -47,6 +47,24 @@ for (const wall of SALON_WALLS) {
     }
 }
 
+const lamps = ornaments.filter(item=>item.name==='lamp')
+    .map(item=>[item.x+item.width*.5,item.depth]);
+lamps.push([-.43,-6.1],[-11.8,-22.22]);
+
+export function characterLighting({ x,z }) {
+    let energy = 0, horizontal = 0, depth = 0;
+    for (const [lx,lz] of lamps) {
+        const dx = lx-x, dz = lz-z, d2 = dx*dx+dz*dz;
+        if (d2>=144) continue;
+        const weight = (1-d2/144)**2;
+        energy += weight;
+        horizontal += weight*dx;
+        depth += weight*dz;
+    }
+    const length = Math.sqrt(horizontal*horizontal+depth*depth+4);
+    return { x:horizontal/length, z:depth/length, energy:Math.min(1,energy) };
+}
+
 function furnishing(ctx, images, p, width, height, scale, time, animate) {
     const { id, kind } = p;
     const draw = (name, x = 0, y = 0, w = width, h = height) => stamp(ctx, images, name, x, y, w, h);

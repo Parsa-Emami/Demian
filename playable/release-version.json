@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.19.0",
+  "version": "3.20.0",
   "major": 3,
-  "minor": 19,
+  "minor": 20,
   "patch": 0,
-  "sourceCommit": "e42391c0eea89a748ab7588d1000f61916978ee0",
+  "sourceCommit": "902f1c12119aacc30f3d85a8add421e08535c2cd",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1796,20 +1796,36 @@
     },
     {
       "version": "3.19.0",
-      "sourceCommit": "e42391c0eea89a748ab7588d1000f61916978ee0",
+      "sourceCommit": "5bc45ccb088230f4ae98707d1e75e49dd4c99504",
       "bumpType": "minor",
-      "integratedAt": "2026-12-22T11:56:52+03:30",
+      "integratedAt": "2026-12-22T12:10:20+03:30",
+      "includedPRs": [
+        321
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): add 360-degree 3D flight and a ground-following rabbit (#321)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.20.0",
+      "sourceCommit": "902f1c12119aacc30f3d85a8add421e08535c2cd",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-22T13:03:11+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(helia): add 360-degree 3D flight and a ground-following rabbit"
+        "feat(world): render the full character roster in 3D and refine Helia"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "f339677e743e6b83",
+  "releaseId": "742ed786f8276d42",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterPresentationRevisions": {
@@ -1824,5 +1840,5 @@
     "rez": "16.0",
     "negar": "16.0"
   },
-  "buildTimestamp": "2026-12-22T11:56:52+03:30"
+  "buildTimestamp": "2026-12-22T13:03:11+03:30"
 }

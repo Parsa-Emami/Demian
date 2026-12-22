@@ -2,6 +2,7 @@ import { BufferGeometry } from 'three/src/core/BufferGeometry.js';
 import { Float32BufferAttribute } from 'three/src/core/BufferAttribute.js';
 import { CatmullRomCurve3 } from 'three/src/extras/curves/CatmullRomCurve3.js';
 import { Vector3 } from 'three/src/math/Vector3.js';
+import { sculptResident } from './WorldSculpt.js';
 import { sheetHeight, hip } from './HeliaRig.js';
 
 const tau = Math.PI * 2;
@@ -9,9 +10,9 @@ const clamp = x => Math.max(0, Math.min(1, x));
 const skin = 0xffb47c, rose = 0xe5895e, shade = 0x2d272e;
 const ink = 0x141119, thread = 0x46363a, silver = 0xe2cbae;
 
-export function sculptHelia(detail = true) {
+export function sculptHelia(detail = true, profile = null) {
     const positions = [], shades = [], uv = [], influences = [], indices = [];
-    const resolution = detail ? 1 : .65;
+    const resolution = detail ? 1 : profile ? .55 : .65;
     let parent = 0, child = 0, weight = 0;
     function bind(bone, other = bone, blend = 0) {
         parent = bone;
@@ -20,11 +21,11 @@ export function sculptHelia(detail = true) {
     }
 
     function point(x, y, z, color, value, texture) {
-        positions.push(x, sheetHeight - y, z);
+        positions.push(x, sheetHeight - (profile ? profile.project(y) : y), z);
         const mask = texture ? texture[2] : 0;
         shades.push((color >> 16) / 255 * value, ((color >> 8) & 255) / 255 * value,
             (color & 255) / 255 * value, mask);
-        uv.push(texture ? texture[0] / 960 : 0, texture ? texture[1] / 400 : 0);
+        uv.push(texture ? texture[0] / (profile ? 640 : 960) : 0, texture ? texture[1] / (profile ? 960 : 400) : 0);
         influences.push(parent, child, typeof weight === 'function' ? weight(y) : weight);
     }
 
@@ -85,6 +86,20 @@ export function sculptHelia(detail = true) {
         }
     }
 
+    const tools = { bind, loft, line, oval, buckle, detail };
+    if (profile) sculptResident(profile,tools);
+    else heliaBody(tools);
+    const mesh = new BufferGeometry();
+    mesh.setAttribute('position',new Float32BufferAttribute(positions,3));
+    mesh.setAttribute('shade',new Float32BufferAttribute(shades,4));
+    mesh.setAttribute('uv',new Float32BufferAttribute(uv,2));
+    mesh.setAttribute('influence',new Float32BufferAttribute(influences,3));
+    mesh.setIndex(indices);
+    mesh.computeVertexNormals();
+    return mesh;
+}
+
+function heliaBody({ bind, loft, line, oval, buckle, detail }) {
     bind(1, 0, y => clamp((y - 200) / 19));
     loft([[144,14,13],[148,30,18],[155,35,19],[169,32,22,0,1],[181,31,23,0,1],
         [199,27,19],[207,29,21,0,0,.88],[211,30,21],[216,27,19,0,0,.83],[223,26,17]], 0x28232b, 40,
@@ -163,22 +178,23 @@ export function sculptHelia(detail = true) {
         oval(sign*48,100,2,9,12,8,skin);
         oval(sign*51,100,7,4,7,4,rose);
     }
-    hairStyle(oval,line);
-    const mesh = new BufferGeometry();
-    mesh.setAttribute('position',new Float32BufferAttribute(positions,3));
-    mesh.setAttribute('shade',new Float32BufferAttribute(shades,4));
-    mesh.setAttribute('uv',new Float32BufferAttribute(uv,2));
-    mesh.setAttribute('influence',new Float32BufferAttribute(influences,3));
-    mesh.setIndex(indices);
-    mesh.computeVertexNormals();
-    return mesh;
+    hairStyle(oval,line,detail);
+    if (detail) {
+        bind(1,0,y=>clamp((y-200)/19));
+        for (const s of [-1,1]) {
+            line([[s*28,152,11],[s*27,169,15],[s*24,189,15],[s*25,201,14],[s*21,214,13]],0x372e32,1,6);
+            bind(0);
+            line([[s*32,227,10],[s*27,237,17],[s*19,247,20]],0x58413a,1.1,6);
+            bind(1,0,y=>clamp((y-200)/19));
+        }
+    }
 }
 
-function hairStyle(oval,line) {
+function hairStyle(oval,line,detail) {
     oval(0,66,-12,64,57,56,0x291d21,32);
     oval(0,88,-27,62,52,42,0x291b1e,30);
     function lock(path,width,tint=0x422a25) {
-        line(path,tint,d=>width*(.32+.82*Math.sin((.12+d*.88)*Math.PI))*clamp((1-d)*6)+.04,14,true);
+        line(path,tint,d=>width*(.32+.82*Math.sin((.12+d*.88)*Math.PI))*clamp((1-d)*6)+.04,12,true);
     }
     for(let i=0;i<=10;i++){
         const a=-1.42+i*.284, x=Math.sin(a),z=-Math.cos(a);
@@ -213,5 +229,23 @@ function hairStyle(oval,line) {
     lock([[-8,14,24],[-32,31,34],[-45,49,42],[-57,60,43],[-70,58,33],[-73,51,29]],5,0x58352a);
     lock([[20,19,32],[43,39,35],[52,64,37],[59,77,32],[74,78,27],[80,69,20]],6,0x563325);
     lock([[-49,45,21],[-55,74,28],[-65,86,29],[-70,102,24],[-65,110,25]],6,0x613b29);
+    if (detail) {
+        for(const s of [-1,1]) {
+            for(let i=0;i<3;i++) {
+                const f = i*3;
+                const path = [[s*(8+f),25+f,39],[s*(28+f),31+f,43],[s*(47+f),54+f,44],
+                    [s*(65+f),70+f,36],[s*(79+f),68+f,28],[s*(87+f),57+f,20]];
+                line(path,i===1?0x885138:0x5e3429,d=>.1+(i===1?1.6:2.7)*Math.sin(Math.PI*d),6,true);
+            }
+            lock([[s*52,49,26],[s*67,78,27],[s*79,89,29],[s*80,101,29],[s*73,115,31],[s*62,107,30]],6,0x563127);
+            lock([[s*12,32,-46],[s*39,54,-58],[s*46,76,-53],[s*43,96,-59],[s*54,117,-51],[s*67,110,-40]],7,0x533024);
+            line([[s*12,90,45],[s*16,85,44],[s*22,83,42],[s*30,84,38],[s*35,81,35]],
+                0x28171b,d=>.16+1.6*Math.sin(Math.PI*d),6);
+            const x = s*19+3.1;
+            const z = 1+45*Math.sqrt(1-(x/49)**2);
+            oval(x,89,z+.38,1.8,2,1.3,0xfff5df,8);
+            oval(x-4,96,z+.95,1,1,.75,0xf1ad64,7);
+        }
+    }
     lock([[10,28,31],[5,18,26],[-16,11,10],[-33,18,-1],[-43,32,-4]],10,0x432821);
 }

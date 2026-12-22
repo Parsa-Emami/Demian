@@ -1,3 +1,5 @@
+import { castShadow } from './ModelShadow.js';
+
 const speeds = { walk: .36, run: .68, sprint: 1, dash: 1, dodge: .82, skid: .32, tiptoe: .22 };
 const onGround = new Set(['slide','crawl','crawl-idle']);
 const active = new WeakMap();
@@ -94,10 +96,11 @@ export class HeliaTravel {
         else setTimeout(start, 0);
     }
 
-    attach(actor, sprite, dt, reduced) {
+    attach(actor, sprite, dt, reduced, world = null, light = null) {
         const { metrics } = sprite;
         const settings = this.context?.settings?.snapshot?.();
-        const mode = settings?.heliaTravel;
+        const mode = world === 'classic' && settings?.worldCharacters === 'classic' ? 'classic'
+            : world === 'on' && settings?.heliaTravel === 'auto' ? 'float' : settings?.heliaTravel;
         const auto = mode === 'auto';
         const sheet = actor?.atlas?.contours?.turnaround;
         const eligible = actor?.atlas?.meta?.slug === 'helia' && actor.atlas.meta.variant !== 'runner'
@@ -122,7 +125,7 @@ export class HeliaTravel {
             ? Math.atan2(move.x, move.z) : this.directions[actor.direction] ?? 0;
         const update = pose.advance(actor, yaw, dt, reduced, settings.frameRate === '30' ? 30 : 60);
         if (surface.gl.isContextLost() || update && !surface.render(pose.yaw, .048, pose.phase, pose.travel, pose.bank,
-            pose.lift * (1 - pose.crouch), reduced ? 0 : 1, pose)) {
+            pose.lift * (1 - pose.crouch), reduced ? 0 : 1, pose, 1, light)) {
             this.dispose();
             this.status = 'fallback';
             this.actor = actor;
@@ -130,6 +133,7 @@ export class HeliaTravel {
             this.detail = detail;
             return;
         }
+        if (update) this.light = light;
         this.height = pose.altitude(metrics.bodyHeight, reduced);
         active.set(actor, this);
         metrics.anchorY -= this.height;
@@ -149,6 +153,7 @@ export class HeliaTravel {
         const { screen, bodyHeight: h } = metrics;
         const r = h * .29;
         const f = this.pose;
+        if (this.detail && !f.slow) castShadow(ctx,this.surface.canvas,this.surface.frames,metrics,this.light);
         ctx.save();
         ctx.translate(screen.x, screen.y);
         ctx.scale(1, .32);

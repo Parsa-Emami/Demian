@@ -39,8 +39,23 @@ try {
     assert.equal(flight.online, false);
     assert.equal(flight.glError, 0);
     assert(flight.rabbit);
+    await page.evaluate(async () => {
+        const m = window.demianGameApplication.activeGame.characterManager;
+        await m.select(m.characters.find(v=>v.slug==='negar').id);
+    });
+    await page.waitForFunction(() => {
+        const g = window.demianGameApplication.activeGame;
+        const entry = g.pixelRenderer.cast.projections.get(g.characterManager.activeEntity);
+        return entry?.player && entry.slug==='negar' && entry.frames>1;
+    });
+    const cast = await page.evaluate(() => {
+        const { cast } = window.demianGameApplication.activeGame.pixelRenderer;
+        return { status:cast.status, profiles:Object.keys(cast.api.designs).length,
+            texture:cast.sheet.naturalWidth, glError:cast.surface.gl.getError(), online:navigator.onLine };
+    });
+    assert.deepEqual(cast,{status:'ready',profiles:25,texture:640,glError:0,online:false});
     assert.deepEqual(errors, []);
-    const result = { release: saved.release, browser: browser.version(), flight, errors };
+    const result = { release: saved.release, browser: browser.version(), flight, cast, errors };
     console.log(result);
     await writeFile(out, JSON.stringify(result, null, 2) + '\n');
 } finally {
