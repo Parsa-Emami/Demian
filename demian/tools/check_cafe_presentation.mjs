@@ -70,7 +70,7 @@ try {
                 tier: g.context.services.performanceProfile.tier, camera: { mode: r.mode, position: r.camera.position, ppu: r.camera.pixelsPerUnit },
                 position: g.characterManager.position(), colliders: g.staticColliders.length, character: g.characterManager.activeRecord.slug };
         });
-        assert.equal(measurement.colliders, 321); assert.equal(measurement.character, 'darya');
+        assert.equal(measurement.colliders, 321); assert.equal(measurement.character, 'helia');
         assert(measurement.samples > 0); assert(measurement.cache.hits > 0);
         assert.equal(requests.some(url => url.includes('cafe.glb')), false);
         await page.screenshot({ path: resolve(output, scenario.name + '.png') });

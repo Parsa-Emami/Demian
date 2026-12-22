@@ -1,1 +1,0 @@
-import{t as e}from"./app-D457Mg4D.js";e();

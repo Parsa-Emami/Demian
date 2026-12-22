@@ -546,7 +546,7 @@ export default class CharacterManagerUI {
             if (avatar.src !== url) avatar.src = url;
             avatar.dataset.lobbyActiveSlug = slug;
         } else if (avatar) {
-            const url = builtinCharacterPreviewUrl('darya');
+            const url = builtinCharacterPreviewUrl('helia');
             if (avatar.src !== url) avatar.src = url;
             delete avatar.dataset.lobbyActiveSlug;
         }
@@ -557,12 +557,6 @@ export default class CharacterManagerUI {
                 if (avatar) avatar.src = face;
             });
         }
-        const support = ['negar', 'tiam', 'darya', 'arsal'].filter(value => value !== (builtin ? slug : 'darya'));
-        lobby?.querySelectorAll('[data-lobby-support-avatar]').forEach((image, index) => {
-            const url = builtinCharacterPreviewUrl(support[index]);
-            if (image.src !== url) image.src = url;
-        });
-
         this.activeNameElements.forEach((element) => {
             element.textContent = fullName;
         });

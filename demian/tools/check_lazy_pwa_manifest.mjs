@@ -30,8 +30,8 @@ const viewer = vite['resources/js/game/helia3d/HeliaViewer.js'];
 assert.ok(viewer?.isDynamicEntry, 'Helia viewer must load on demand');
 const surface = Object.values(vite).find(row => row.file.startsWith('assets/HeliaSurface-'));
 const faces = Object.values(vite).find(row => row.file.startsWith('assets/WorldFaces-'));
-assert.ok(faces && graph.core.includes('build/'+faces.file) && offline.core.some(row=>row.path==='build/'+faces.file), 'Missing offline world materials');
-assert.ok(!eager.has('build/'+faces.file),'3D materials entered initial download');
+assert.equal(faces, undefined, 'Unpublished face atlas must not ship');
+assert.deepEqual(JSON.parse(readFileSync(resolve(root, '_site/characters.json'), 'utf8')).data.map(row => row.slug), ['helia']);
 assert.ok(surface, 'Missing the shared Helia 3D surface');
 for (const part of [viewer, surface]) {
     const path = 'build/' + part.file;

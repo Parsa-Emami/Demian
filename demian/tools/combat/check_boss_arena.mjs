@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { recomputeCombatResult } from '../../resources/js/game/combat/CombatReplay.js';
-import { COMBAT_RULES_VERSION, LEGACY_COMBAT_RULES_VERSION } from '../../resources/js/game/combat/CombatRules.js';
+import { HELIA_RULES_VERSION, COMBAT_RULES_VERSION, LEGACY_COMBAT_RULES_VERSION } from '../../resources/js/game/combat/CombatRules.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../resources/js/game/combat/CombatPreview.js';
 import { starlightFiles } from '../../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../../resources/js/game/combat/CombatReferenceAssets.js';
@@ -69,6 +69,7 @@ async function selectBossArena(page, gesture = 'click') {
 
 async function start(page, difficulty, character, gesture = 'click') {
     await entry(page).locator('[name="difficulty"]').selectOption(difficulty);
+    assert.deepEqual(await entry(page).locator('[name="character"] option').evaluateAll(list => list.map(option => option.value)), ['helia']);
     if (character) await entry(page).locator('[name="character"]').selectOption(character);
     await entry(page).locator('[data-boss-start]')[gesture]();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.running === true);
@@ -114,7 +115,7 @@ async function checkPlayback(page, fixture, version, advanced) {
             }
             requestAnimationFrame(frame);
         });
-    }, { replay: fixture.replay, advanced });
+    }, { replay: { ...fixture.replay, character: 'helia' }, advanced });
     assert.deepEqual(actual.result, fixture.result);
     if (advanced) {
         for (const id of ['charged', 'special', 'ultimate']) {
@@ -211,8 +212,8 @@ assert.ok(combatPack, 'Build an opt-in combat preview before running browser QA'
 assert.ok(combatPack.bytes < 2 * 1024 * 1024);
 const starlight = characterPresentationRevisions?.helia === '16.19';
 const offlineFighters = starlight
-    ? [...combatReferencePaths(['lite'], ['darya', 'arsal']), ...starlightFiles('combat', 'lite'), ...starlightFiles('jump', 'lite')]
-    : combatReferencePaths(['lite']);
+    ? [...starlightFiles('combat', 'lite'), ...starlightFiles('jump', 'lite')]
+    : combatReferencePaths(['lite'], ['helia']);
 for (const path of [...Object.values(BOSS_ARENA_ART), ...offlineFighters]) {
     assert.ok(combatPack.files.some(file => file.path === path));
     assert.ok(!pack.core.some(file => file.path === path));
@@ -270,7 +271,7 @@ try {
     await results.locator('[data-shell-action="restart"]').click();
     await entry(page).waitFor({ state: 'visible' });
     await entry(page).locator('[name="mode"]').selectOption('speed');
-    await start(page, 'story', 'arsal');
+    await start(page, 'story', 'helia');
     await page.locator('[data-boss-objective]').filter({ hasText: 'زمان تا پایان چالش' }).waitFor();
     await page.waitForFunction(() => window.demianGameApplication.activeGame.audio.musicNodes.length === 2);
     assert.deepEqual(await page.evaluate(() => {
@@ -278,7 +279,7 @@ try {
         return [left.atlas.direction, right.atlas.direction, left.sprites.complete, right.sprites.complete];
     }), ['left', 'right', true, true]);
     const desktopArt = await combatArt(page);
-    assert.equal(desktopArt?.character, 'arsal');
+    assert.equal(desktopArt?.character, 'helia');
     await page.keyboard.down('g');
     await chargeReady(page);
     await page.locator('[data-skill="charged"]').filter({ hasText: 'رها کن' }).waitFor();
@@ -315,19 +316,19 @@ try {
     assert.match(await results.locator('[data-results-title]').textContent(), /چالش کامل شد/);
     await screenshot(page, 'desktop-victory');
     const replay = await page.evaluate(() => window.demianGameApplication.shell.resultsScreen.payload.replay);
-    assert.equal(replay.character, 'arsal');
-    assert.equal(replay.version, COMBAT_RULES_VERSION);
+    assert.equal(replay.character, 'helia');
+    assert.equal(replay.version, HELIA_RULES_VERSION);
     assert.deepEqual(recomputeCombatResult(replay), finish);
     assert.equal(replay.ticks, finish.tick, 'The cinematic must not be recorded as combat input');
     await results.locator('[data-shell-action="replay"]').click();
-    await page.waitForFunction(() => window.demianGameApplication.activeGame?.replay?.character === 'arsal');
-    assert.equal((await combatArt(page))?.character, 'arsal');
+    await page.waitForFunction(() => window.demianGameApplication.activeGame?.replay?.character === 'helia');
+    assert.equal((await combatArt(page))?.character, 'helia');
     await page.waitForFunction(() => window.demianGameApplication.sessionState === 'results', null, { timeout: 35000 });
     assert.deepEqual(await page.evaluate(() => window.demianGameApplication.activeGame.model.result()), finish);
     await results.locator('[data-shell-action="restart"]').click();
     await entry(page).waitFor({ state: 'visible' });
     assert.equal(await tick(page), 0);
-    await start(page, 'story', 'arsal');
+    await start(page, 'story', 'helia');
     await page.evaluate(() => { window.qaPadButtons = []; });
     await page.waitForFunction(() => !window.demianGameApplication.input.gamepad.gated);
     await page.evaluate(() => { window.qaPadButtons = [6]; });
@@ -399,9 +400,9 @@ try {
     const downloaded = await requestWorkerFromPage(phone, 'DEMIAN_PACK_DOWNLOAD', BOSS_ARENA_ID);
     assert.equal(downloaded.games[BOSS_ARENA_ID], true);
     await entry(phone).locator('[name="mode"]').selectOption('flawless');
-    await start(phone, 'expert', 'darya', 'tap');
+    await start(phone, 'expert', 'helia', 'tap');
     const mobileArt = await combatArt(phone);
-    assert.equal(mobileArt?.character, 'darya');
+    assert.equal(mobileArt?.character, 'helia');
     const touch = phone.locator('[data-boss-touch]');
     await touch.waitFor({ state: 'visible' });
     assert.equal(await phone.locator('[data-character-manager]').getAttribute('data-touch-ui'), 'on');
@@ -470,9 +471,9 @@ try {
     await phone.reload({ waitUntil: 'domcontentloaded' });
     await menu(phone);
     await selectBossArena(phone, 'tap');
-    await start(phone, 'story', 'darya', 'tap');
+    await start(phone, 'story', 'helia', 'tap');
     const offlineArt = await combatArt(phone);
-    assert.equal(offlineArt?.character, 'darya');
+    assert.equal(offlineArt?.character, 'helia');
     assert.equal(offlineArt.profile, 'lite');
     assert.equal(await phone.evaluate(() => !!window.demianGameApplication.activeGame.referenceAnimation.pack.directionalJump), true);
     assert.deepEqual(await phone.evaluate(() => {

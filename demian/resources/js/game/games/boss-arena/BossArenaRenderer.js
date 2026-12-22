@@ -150,6 +150,17 @@ export default class BossArenaRenderer {
         ctx.save();
         ctx.translate(x, -y);
         ctx.imageSmoothingEnabled = false;
+        const h = model.player.bodyHeight;
+        const glow = ctx.createRadialGradient(0,-h*.45,0,0,-h*.45,h*.64);
+        glow.addColorStop(0, '#ffc56d61');
+        glow.addColorStop(1, '#ef9f4900');
+        ctx.fillStyle = glow;
+        ctx.fillRect(-h*.64,-h*1.09,h*1.28,h*1.28);
+        ctx.save();
+        ctx.shadowColor = '#ffe1a5';
+        ctx.shadowOffsetX = -1.3;
+        ctx.shadowOffsetY = -1;
+        ctx.shadowBlur = 2.6;
         if (referenceAnimation) {
             const { image, rect, pivot, bodyHeight } = referenceAnimation.sample();
             const [sx, sy, w, h, dx, dy] = rect;
@@ -163,6 +174,7 @@ export default class BossArenaRenderer {
             const pivot = avatar.atlas.pivot ?? { x: .5, y: .965 };
             if (frame) drawActorFrame(ctx, avatar, avatar.texture.image, frame, -size * pivot.x, -size * pivot.y, size, size);
         }
+        ctx.restore();
         if (model.player.guard) {
             ctx.lineWidth = 2;
             ctx.strokeStyle = model.tick - model.player.parryAt < model.difficulty.parryTicks ? '#f5e5ad' : '#92c8e1';

@@ -284,7 +284,7 @@
 }
 
 .lobby-tile__portraits > span + span { margin-inline-start: -10px; }
-.lobby-tile__portraits > span:nth-child(2) {
+.lobby-tile__portraits > span:is(:nth-child(2), :only-child) {
     position: relative;
     width: 42px;
     height: 46px;
@@ -585,7 +585,7 @@
 @media (max-width: 900px) {
     .lobby-tile::after { display: none; }
     .lobby-tile__portraits > span { width: 28px; height: 31px; }
-    .lobby-tile__portraits > span:nth-child(2) { width: 36px; height: 39px; }
+    .lobby-tile__portraits > span:is(:nth-child(2), :only-child) { width: 36px; height: 39px; }
 }
 
 @media (orientation: portrait) and (max-width: 1000px) {

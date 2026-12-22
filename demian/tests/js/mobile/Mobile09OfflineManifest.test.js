@@ -65,13 +65,13 @@ test('six portable offline bundles share one complete core and contain no creden
     assert.equal(manifest.release, version);
     const salon = f => f.path.includes('/salon-v1/');
     assert.equal(manifest.core.some(salon), false);
-    for (const pack of manifest.games) assert.equal(pack.files.filter(salon).length, pack.id === 'open-world' ? 5 : 0);
+    for (const pack of manifest.games) assert.equal(pack.files.filter(salon).length, ['open-world','after-hours','cafe-rush'].includes(pack.id) ? 5 : pack.id === 'cafe-critters' ? 1 : 0);
     const foyer = f => f.path.includes('/foyer-v1/');
     assert.equal(manifest.core.some(foyer), false);
-    for (const pack of manifest.games) assert.equal(pack.files.filter(foyer).length, pack.id === 'open-world' ? 3 : 0);
+    for (const pack of manifest.games) assert.equal(pack.files.filter(foyer).length, ['open-world','after-hours','cafe-rush'].includes(pack.id) ? 3 : 0);
     const magnolia = f => f.path.includes('/magnolia-v1/');
     assert.equal(manifest.core.some(magnolia), false);
-    for (const pack of manifest.games) assert.equal(pack.files.filter(magnolia).length, pack.id === 'open-world' ? 3 : 0);
+    for (const pack of manifest.games) assert.equal(pack.files.filter(magnolia).length, ['open-world','after-hours','cafe-rush'].includes(pack.id) ? 3 : 0);
     assert.deepEqual(manifest.games.map(g => g.id), OFFLINE_GAME_IDS);
     assert.ok(manifest.core.length > 35);
     assert.ok(manifest.core.some(f => f.path === 'index.html'));

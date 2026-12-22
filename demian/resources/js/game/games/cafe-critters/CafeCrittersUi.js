@@ -1,4 +1,3 @@
-import { builtinCharacterPreviewUrl, pishiAssetPath } from '../../characters/CharacterVisualContract.js';
 import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
 import { CRITTERS, CRITTER_RULES, TABLE_FIELDS, cluesFor, tableLabel } from './CafeCrittersData.js';
 import { TABLE_SCENE, guestDrawing, guestIcon, shelfStamps, tableIcon, tableObject } from './CafeCrittersArt.js';
@@ -8,7 +7,7 @@ const paddedDigits = new Intl.NumberFormat('fa-IR', { useGrouping: false, minimu
 const number = (value) => critterDigits.format(value);
 const BRIEFING = `
     <p>در گوشی، نمای عمودی سرنخ‌ها و انتخاب‌های میز را پشت سر هم می‌چیند.</p>
-    <p>نگار دفترچه‌ای کنار پنجره پیدا کرده است. نوشتهٔ دفترچه و سرنخ پیشی را بخوان، نور و خوراکی و دکور میز را انتخاب کن و مهمان را دعوت کن.</p>
+    <p>هلیا دفترچه‌ای کنار پنجره پیدا کرده است. نوشتهٔ دفترچه و سرنخ خرگوش را بخوان، نور و خوراکی و دکور میز را انتخاب کن و مهمان را دعوت کن.</p>
     <p>بعد از دو چیدمان اشتباهِ متفاوت، یک سرنخ دقیق‌تر می‌گیری. هر کشف یک صفحه و یک یادگاری به دفترچه اضافه می‌کند.</p>
     <div class="shift-guide__controls">
         <span class="shift-guide__keyboard">جابجایی با <kbd>Tab</kbd> و انتخاب با <kbd>Enter</kbd> یا <kbd>Space</kbd></span>
@@ -17,7 +16,8 @@ const BRIEFING = `
 `;
 
 function pishiArt() {
-    return `<img class="critters-pishi" src="${pishiAssetPath('portrait.webp')}" alt="">`;
+    const rabbit = new URL('../../characters/helia-rabbit.png?inline', import.meta.url).href;
+    return `<span class="critters-pishi" aria-hidden="true" style="display:block;background:url('${rabbit}') left center / 500% 100% no-repeat"></span>`;
 }
 
 function choicesMarkup() {
@@ -63,9 +63,7 @@ export default class CafeCrittersUi {
             <div class="critters-board" data-gamepad-scope>
                 <header class="critters-header">
                     <div class="critters-header__title">
-                        <svg class="critters-negar" viewBox="51 47 110 103" aria-hidden="true" focusable="false">
-                            <image href="${builtinCharacterPreviewUrl('negar')}" width="224" height="224"/>
-                        </svg>
+                        <img class="critters-helia" src="assets/lobby/helia/portrait.webp" alt="هلیا">
                         <div><span class="critters-kicker" lang="en" dir="ltr">DEMIAN / FIELD NOTES</span><h2>مهمان‌های ریز کافه</h2></div>
                     </div>
                     <div class="critters-header__stats">
@@ -86,10 +84,10 @@ export default class CafeCrittersUi {
                                 <p data-critters-guest-title></p></div>
                         </div>
                         <div class="critters-page__clues" data-critters-clues>
-                            <div class="critters-note"><strong>یادداشت نگار</strong><p data-critters-journal></p></div>
+                            <div class="critters-note"><strong>یادداشت هلیا</strong><p data-critters-journal></p></div>
                             <div class="critters-note critters-note--pishi">
                                 ${pishiArt()}
-                                <div><strong>سرنخ پیشی</strong><p data-critters-pishi></p><div class="critters-clue-art" data-critters-clue-art></div></div>
+                                <div><strong>سرنخ خرگوش</strong><p data-critters-pishi></p><div class="critters-clue-art" data-critters-clue-art></div></div>
                             </div>
                             <p class="critters-hint" data-critters-hint aria-live="polite" hidden></p>
                         </div>

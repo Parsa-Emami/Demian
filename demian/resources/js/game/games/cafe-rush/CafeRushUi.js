@@ -12,7 +12,7 @@ const BRIEFING = `
     <p>از پیشخوان برگه بگیر، خوراکی را در ایستگاه آماده کن و سینی را به میز درست برسان.</p>
     <p>در گوشی، نمای افقی فضای بیشتری برای دنبال کردن مقصدها دارد.</p>
     <p>دو دقیقه برای پر کردن سهمیه وقت داری. در پیچ آهسته شو تا سینی نریزد. هر سه تحویل پیاپی ۵۰ امتیاز اضافه دارد.</p>
-    <p>در ۳۰ ثانیهٔ پایانی سفارش ویژهٔ اوزودی به میز ۲ می‌رسد.</p>
+    <p>در ۳۰ ثانیهٔ پایانی سفارش ویژه به میز ۲ می‌رسد.</p>
     <div class="shift-guide__controls">
         <span class="shift-guide__keyboard">حرکت <kbd>WASD / ↑↓←→</kbd> · دویدن <kbd>Shift</kbd> · تعامل <kbd>E</kbd></span>
         <span class="shift-guide__touch">جوی‌استیک · دکمهٔ «دویدن» · دکمهٔ «تعامل» کنار ایستگاه</span>
@@ -52,7 +52,7 @@ export default class CafeRushUi {
                             <span>زنجیره <b data-rush-combo></b></span><span data-rush-vip></span>
                         </div>
                         <div class="rush-tickets" data-rush-tickets aria-label="صف سفارش‌ها"></div>
-                        <div class="rush-notice"><strong>ستایش · پیشخوان</strong><span data-rush-notice></span></div>
+                        <div class="rush-notice"><strong>پیشخوان کافه</strong><span data-rush-notice></span></div>
                     </div>
                 </details>
             </div>
@@ -149,8 +149,8 @@ export default class CafeRushUi {
         text(nodes.score, rushDigits.format(model.score));
         text(nodes.combo, rushDigits.format(model.combo));
         const vip = model.vipServed ? 'سفارش ویژه تحویل شد'
-            : model.vipIssued ? 'اوزودی · سفارش ویژه'
-            : model.elapsed >= VIP_AT ? 'اوزودی منتظر برگه است'
+            : model.vipIssued ? 'میز ۲ · سفارش ویژه'
+            : model.elapsed >= VIP_AT ? 'میز ۲ منتظر برگه است'
             : model.elapsed >= 65 ? `مهمان ویژه تا ${rushDigits.format(Math.ceil(VIP_AT - model.elapsed))} ثانیه`
             : `ظرفیت صف ${rushDigits.format(model.rules.capacity)}`;
         text(nodes.vip, vip);

@@ -336,20 +336,18 @@ try {
         assert.equal(await page.title(), 'Demian Games');
         const id = 'builtin-' + character;
         await press(page.locator('.menu-character-button'));
-        const rosterPairWidths = [];
+        const rosterWidths = [];
         if (character === 'helia') {
-            const tiam = page.locator('[data-character-card="builtin-tiam"]');
-            await tiam.waitFor({ state: 'visible' });
+            const cards = page.locator('[data-character-card]');
+            await cards.first().waitFor({ state: 'visible' });
             for (const testWidth of mobile ? [width, 360] : [width]) {
                 if (testWidth !== width) await page.setViewportSize({ width: testWidth, height });
-                const pair = await tiam.evaluate(card => {
-                    const next = card.nextElementSibling;
-                    const first = card.getBoundingClientRect();
-                    const second = next?.getBoundingClientRect();
-                    return { slug: next?.dataset.characterCard, sameRow: first.top === second?.top };
-                });
-                assert.deepEqual(pair, { slug: 'builtin-helia', sameRow: true });
-                rosterPairWidths.push(testWidth);
+                assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(card => card.dataset.characterCard)), ['builtin-helia']);
+                await cards.first().click({ trial: true });
+                const box = await cards.first().boundingBox();
+                assert.ok(box && box.x >= 0 && box.width > 40 && box.x + box.width <= testWidth);
+                assert.deepEqual(await page.evaluate(() => window.demianGameApplication.characterVisuals.rosterSlugs()), ['helia']);
+                rosterWidths.push(testWidth);
             }
             if (mobile) await page.setViewportSize({ width, height });
         }
@@ -541,7 +539,7 @@ try {
         });
         await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
         await page.waitForFunction(() => window.demianGameApplication.activeGameId === 'open-world' && window.demianGameApplication.sessionState === 'playing');
-        await page.waitForFunction(() => window.demianGameApplication.activeGame?.pishi?.avatar?.texture.image.complete);
+        await page.waitForFunction(() => window.demianGameApplication.activeGame?.rabbit?.position);
         if (mobile && (pagesPreview || daryaCandidate || candidate)) {
             await page.waitForFunction(({ revision, slug }) => {
                 const app = window.demianGameApplication;
@@ -553,27 +551,17 @@ try {
         }
         const companion = await page.evaluate(() => {
             const game = window.demianGameApplication.activeGame;
+            const manager = game.characterManager;
+            const at = game.rabbit.position;
             return {
-                atlas: game.pishi.avatar.atlas.meta.slug,
-                separate: game.pishi.avatar.texture.image !== game.characterManager.activeEntity.texture.image,
-                selectable: game.characterManager.characters.some(character => character.slug === 'pishi'),
-                inCharacterEntities: [...game.characterManager.entities.values()].includes(game.pishi.avatar),
-                walkable: game.navigationGrid.lineWalkable(game.pishi.position, game.pishi.position),
+                roster: manager.characters.map(row => row.slug),
+                separate: game.rabbit !== manager.activeEntity,
+                entities: [...manager.entities.values()].map(entity => entity.character.slug),
+                walkable: game.navigationGrid.lineWalkable(at, at),
+                absent: !game.pishi,
             };
         });
-        assert.deepEqual(companion,
-            { atlas: 'pishi', separate: true, selectable: false, inCharacterEntities: false, walkable: true });
-        if (daryaCandidate) {
-            assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.pishi.avatar.atlas.meta.version), 16);
-        }
-        let initialCompanionPosition = await page.evaluate(() => window.demianGameApplication.activeGame.pishi.position);
-        if (character === 'darya') {
-            assert.ok(await page.evaluate(() => {
-                const game = window.demianGameApplication.activeGame;
-                const darya = game.characterManager.activeEntity.group.position;
-                return Math.hypot(game.pishi.position.x - darya.x, game.pishi.position.z - darya.z) < 2.6;
-            }), 'Pishi should enter near Darya');
-        }
+        assert.deepEqual(companion, { roster: ['helia'], separate: true, entities: ['helia'], walkable: true, absent: true });
         await page.evaluate(() => window.demianGameApplication.activeGame.focusCharacter({close:true}));
         await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
         let distance = 0;
@@ -645,30 +633,6 @@ try {
         const worldDraw = await page.evaluate(() => window.atlasDraws.stop());
         assertDrawnAtlas(worldDraw);
 
-        if (character === 'darya') {
-            if (daryaCandidate) {
-                initialCompanionPosition = await page.evaluate(() => {
-                    const game = window.demianGameApplication.activeGame;
-                    const player = game.characterManager.activeEntity.group.position;
-                    const origin = { ...game.pishi.position };
-                    const offsets = [[3.5, 0], [-3.5, 0], [0, 3.5], [0, -3.5], [2.5, 2.5], [-2.5, 2.5]];
-                    const target = offsets.map(([x, z]) => game.pishi.walkablePoint({ x: origin.x + x, z: origin.z + z }))
-                        .find(point => point && Math.hypot(point.x - origin.x, point.z - origin.z) > 2.35
-                            && Math.hypot(point.x - player.x, point.z - player.z) < 4.8
-                            && game.navigationGrid.lineWalkable(origin, point));
-                    if (!target) return null;
-                    game.characterManager.setPosition(target);
-                    return origin;
-                });
-                assert.ok(initialCompanionPosition, 'Pishi follow fixture must stay on the navigable cafe floor');
-            }
-            await page.waitForFunction(origin => {
-                const game = window.demianGameApplication.activeGame;
-                const darya = game.characterManager.activeEntity.group.position;
-                const { x, z } = game.pishi.position;
-                return Math.hypot(x - darya.x, z - darya.z) < 2.75 && Math.hypot(x - origin.x, z - origin.z) > .25;
-            }, initialCompanionPosition);
-        }
         await watchAtlasDraws(page, 'open-world', ['crawl', 'crawl-idle']);
         await page.keyboard.down('z');
         const crawled = new Set();
@@ -789,6 +753,11 @@ try {
             const actor = window.demianGameApplication.characterManager.activeEntity;
             return actor.grounded && actor.stateLock <= 0 && actor.state === 'idle';
         });
+        if (mobile) {
+            const more = page.locator('[data-mobile-actions-toggle]');
+            if (await more.isVisible() && await more.getAttribute('aria-expanded') === 'true') await press(more);
+            await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap({ trial: true });
+        }
         const airborne = page.waitForFunction(() => !window.demianGameApplication.characterManager.activeEntity.grounded);
         if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
         else await page.keyboard.down('Space');
@@ -1047,7 +1016,7 @@ try {
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
             worldMotionContinuity,worldPhysics,eightWay,runnerProbe,arenaProbe,
             games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
-            ...(rosterPairWidths.length ? { rosterPairWidths } : {}),
+            ...(rosterWidths.length ? { rosterWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),
             ...(runnerTransitions ? { nativeForwardFacing: 'e', runnerSlideTransitions: ['slide-enter', 'slide', 'slide-exit'] } : {}),
             errors,failures});

@@ -100,7 +100,7 @@ export function shelfStamps(discovered, guests) {
 export const TABLE_SCENE = `
     <svg class="critters-scene__picture" viewBox="0 0 660 286" aria-hidden="true" focusable="false">
         <defs>
-            <linearGradient id="critters-wall" x2="0" y2="1"><stop stop-color="#8ca48d"/><stop offset="1" stop-color="#4b6d61"/></linearGradient>
+            <linearGradient id="critters-wall" x2="0" y2="1"><stop stop-color="#54736c"/><stop offset="1" stop-color="#223e42"/></linearGradient>
             <linearGradient id="critters-sky" x2="0" y2="1"><stop class="critters-sky-top"/><stop offset="1" class="critters-sky-bottom"/></linearGradient>
             <linearGradient id="critters-wood" x2="0" y2="1"><stop stop-color="#efc994"/><stop offset="1" stop-color="#c28559"/></linearGradient>
             <radialGradient id="critters-pool"><stop stop-color="#fff0ba" stop-opacity=".8"/><stop offset="1" stop-color="#ffe6ac" stop-opacity="0"/></radialGradient>
@@ -113,6 +113,7 @@ export const TABLE_SCENE = `
         <rect x="116" y="10" width="436" height="174" rx="21" fill="#425e52" stroke="#344b43" stroke-width="3"/>
         <g clip-path="url(#critters-window)">
             <path d="M126 20h416v154H126z" fill="url(#critters-sky)"/>
+            <image href="assets/environments/salon-v1/skyline.webp" x="126" y="20" width="416" height="154" preserveAspectRatio="xMidYMid slice" opacity=".59"/>
             <g class="critters-sun"><circle cx="411" cy="67" r="24" fill="#ffdf91"/><circle cx="411" cy="67" r="34" fill="#ffdf91" opacity=".24"/>
                 <path d="M181 69q22-14 39 0h-39m57 16q24-16 46 0Z" fill="#f9e8b8" opacity=".8"/></g>
             <g class="critters-moon"><path d="M419 43c-32-9-44 38-11 47 9 2 20-1 25-7-22 3-32-22-14-40Z" fill="#f4e4b1"/>
@@ -122,7 +123,11 @@ export const TABLE_SCENE = `
             <path d="M122 170q75-37 152-17t110-9q95-26 171 17v22H122Z" class="critters-near"/>
             <path d="M150 24 294 24 183 174 128 174 128 111ZM383 20h39l-98 154h-37Z" fill="#fff9d5" opacity=".1"/>
         </g>
-        <path d="M334 22v151M126 101h416" stroke="#c8c2a0" stroke-width="6"/>
+        <rect x="120" y="14" width="428" height="166" rx="17" fill="none" stroke="#d6ae6c" stroke-width="2"/>
+        <path d="M334 22v151M126 101h416" stroke="#73482f" stroke-width="5"/>
+        <path d="M334 22v151M126 101h416" stroke="#eac685" stroke-width="2"/>
+        <path d="M306 101Q334 101 334 73Q334 101 362 101Q334 101 334 129Q334 101 306 101Z" fill="#704133" stroke="#ffda96" stroke-width="1.6"/>
+        <circle cx="334" cy="101" r="4" fill="#ffd695"/>
         <path d="M125 176h418" stroke="#e8cd9b" stroke-width="7" stroke-linecap="round"/>
         <path d="M40 0v30m574-30v36" stroke="#3f594d" stroke-width="2"/>
         <path d="M28 30h24l10 14H18Zm573 6h25l10 14h-45Z" fill="#d3b481" stroke="#516251" stroke-width="2"/>
