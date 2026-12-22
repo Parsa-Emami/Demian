@@ -99,6 +99,38 @@ test('F5-07: on-demand QA counters use actual sessions without score, player or 
     assert.equal(probe.snapshot()['dino-run'].starts, 2);
 });
 
+test('QA records full active-frame loss once and excludes paused and hidden time', () => {
+    const bus = new EventBus();
+    const probe = new GameplayQualityProbe({ eventBus: bus });
+    const visibility = Object.assign(new EventTarget(), { hidden: false });
+    const runtime = new GameRuntime({
+        eventBus: bus, inputRouter: { snapshot: () => ({}) }, visibilityTarget: visibility,
+        requestFrame: () => 1, cancelFrame: () => {},
+        scheduleIdlePoll: () => 1, cancelIdlePoll: () => {},
+    });
+    const gameId = 'dino-run';
+    bus.emit('game:session-started', { gameId });
+    runtime.setGame({ fixedUpdate() {}, update() {}, render() {}, pause() {}, resume() {} });
+    runtime.start();
+    runtime.tick(0);
+    runtime.tick(2500);
+    runtime.pause();
+    runtime.tick(10000);
+    runtime.resume();
+    runtime.tick(15000);
+    visibility.hidden = true;
+    visibility.dispatchEvent(new Event('visibilitychange'));
+    runtime.tick(25000);
+    visibility.hidden = false;
+    visibility.dispatchEvent(new Event('visibilitychange'));
+    runtime.tick(30000);
+    runtime.tick(30100);
+    const loss = probe.snapshot()[gameId].droppedFrameSeconds;
+    assert.ok(Math.abs(loss - (2.6 - 10 / 60)) < 1e-10);
+    runtime.dispose();
+    probe.dispose();
+});
+
 test('Dino Run: fixed-seed hazards and outcomes are stable at 60 Hz', () => {
     const a = new DinoRunModel({ seed: 177, width: 420 });
     const b = new DinoRunModel({ seed: 177, width: 420 });

@@ -1,7 +1,7 @@
 import { GAME_CATALOG } from '../catalog/GameCatalog.js';
 
 // Opt-in, in-memory QA metrics for *actual* playtests. No network, account
-// identity, input trace, phone, IP, score, client token or persistent storage.
+// identity, phone, IP, score, client token or persistent storage.
 const known = new Set(GAME_CATALOG.map(game => game.id));
 const fresh = () => ({ starts: 0, completions: 0, wins: 0, exits: 0,
     retries: 0, droppedFrameSeconds: 0, elapsedSessionMs: 0 });
@@ -44,7 +44,7 @@ export default class GameplayQualityProbe {
                 if (!known.has(gameId) || !Number.isFinite(droppedSeconds)
                     || droppedSeconds <= 0) return;
                 const counter = this.stats.get(gameId);
-                counter.droppedFrameSeconds += Math.min(droppedSeconds, 1);
+                counter.droppedFrameSeconds += droppedSeconds;
             }),
         ];
     }
@@ -64,7 +64,10 @@ export default class GameplayQualityProbe {
             })])));
     }
 
+    lightTouches() { return this.arenaLight?.snapshot() ?? []; }
+
     dispose() {
+        this.arenaLight = null;
         for (const unsub of this.unsubscribers) unsub();
         this.unsubscribers = [];
         this.session = null;

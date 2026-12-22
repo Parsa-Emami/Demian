@@ -1,15 +1,41 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { requestWorkerFromPage } from '../../tests/js/helpers/PwaWorkerClient.js';
 import { trackHeliaCrops } from './track_helia_crops.mjs';
+import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
+import { cuts, projectArenaPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
+import { HELIA_CLASSIC_INTEGRITY } from '../../resources/js/game/characters/HeliaStarlight.js';
 
 const [, , url, output] = process.argv;
 assert.ok(url && output && ['127.0.0.1', 'localhost'].includes(new URL(url).hostname));
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE });
 const report = { browser: browser.version(), physicalDevice: false, results: [] };
+
+async function combatProbes(profile) {
+    const root = new URL('../../public/assets/starlight/helia/16.19/', import.meta.url);
+    const load = async path => JSON.parse(await readFile(new URL(path + '.json', root)));
+    const data = await load('world/contours');
+    const poses = {};
+    for (const group of ['combat', 'jump']) {
+        const atlas = await load(group + '/' + profile);
+        const unit = atlas.canvas[0] / 160;
+        for (const direction of ['right', 'left']) {
+            for (const [key, [index, , dx, dy]] of Object.entries(data[group][direction])) {
+                const { angle, collar } = projectArenaPose(decodeContour(data.joints[index]));
+                const [id, n] = key.replace('~', '').split('_');
+                const frames = key.endsWith('~') ? atlas.midpoints : atlas.frames;
+                poses[group + '/' + direction + '/' + key] = {
+                    angle, collar, dx, dy, unit, rect: frames[direction][id][Number(n)],
+                };
+            }
+        }
+    }
+    const hash = Buffer.from(HELIA_CLASSIC_INTEGRITY.slice(7), 'base64').toString('hex');
+    return { poses, hash, head: cuts.e };
+}
 
 async function enterArena(page, offline) {
     await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
@@ -24,7 +50,7 @@ async function enterArena(page, offline) {
         const atlas = window.demianGameApplication.activeGame.avatar?.atlas;
         return atlas?.meta.classicRevision === '17.0' && atlas.contours?.turnaround?.naturalWidth === 1920;
     });
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async ({ poses, hash, head }) => {
         const app = window.demianGameApplication;
         app.runtime.pause({ notifyGame: false });
         const game = app.activeGame;
@@ -33,9 +59,32 @@ async function enterArena(page, offline) {
         ctx.canvas.width = 224;
         ctx.canvas.height = 192;
         const draw = ctx.drawImage;
-        let expected, draws = 0, least = Infinity;
+        let expected, draws = 0, least = Infinity, pose;
         ctx.drawImage = function (image, ...args) {
             draw.call(this, image, ...args);
+            if (pack.classicContours) {
+                const observed = window.heliaCombatHeads.get(image);
+                if (!observed || observed.source !== expected.image || observed.source !== pack.classicContours.turnaround) {
+                    throw Error('Missing classic combat head');
+                }
+                const [, , w, h, x, y] = pose.rect;
+                const margin = Math.min(Math.ceil(pose.unit * 15), Math.floor((256 - Math.max(w, h)) / 2));
+                const scale = game.model.player.bodyHeight / pack.bodyHeight;
+                const width = w + 2 * margin, height = h + 2 * margin;
+                const target = [0, 0, width * 2, height * 2, (x - margin - pack.pivot[0]) * scale,
+                    (y - margin - pack.pivot[1]) * scale, width * scale, height * scale];
+                if (args.length !== 8 || target.some((n, i) => Math.abs(args[i] - n) > .001)) throw Error('Incorrect combat placement');
+                const side = expected.direction === 'right' ? 1 : -1;
+                const matrix = new DOMMatrix()
+                    .translate(2 * (margin + pose.dx * pose.unit / 100), 2 * (margin + h + pose.dy * pose.unit / 100))
+                    .scale(2 * side * pose.unit, 2 * pose.unit).translate(...pose.collar)
+                    .rotate(pose.angle * .27 * 180 / Math.PI).scale(head.side * .282, .282).translate(-head.cx, -head.cy);
+                if (['a','b','c','d','e','f'].some(k => Math.abs(matrix[k] - observed.matrix[k]) > .002)) {
+                    throw Error('Incorrect combat pose transform ' + draws);
+                }
+                draws++;
+                return;
+            }
             const crop = window.heliaCrops.get(image);
             if (crop?.source === expected.image && crop.box.every((n, i) => n === expected.rect[i])) draws++;
         };
@@ -43,22 +92,29 @@ async function enterArena(page, offline) {
             || pack.directionalJump?.presentationRevision !== '16.19') throw Error('Wrong combat actor');
         const { atlas } = game.avatar;
         const imageHash = await window.heliaTextures.get(game.avatar.texture.image.src);
-        if (imageHash !== atlas.meta.imageRevision || !atlas.frames[atlas.animations.idle.frames[0]].face?.image.complete) {
+        if (pack.classicContours) {
+            if (imageHash !== hash || atlas.meta.imageRevision !== hash || atlas.contours !== pack.classicContours
+                || atlas.contours.turnaround !== game.avatar.texture.image) throw Error('Incorrect classic combat image');
+        } else if (imageHash !== atlas.meta.imageRevision || !atlas.frames[atlas.animations.idle.frames[0]].face?.image.complete) {
             throw Error('World face or body was not bound to the fighter');
         }
         let count = 0, motions = 0;
         for (const group of [pack, pack.directionalJump]) {
             for (const direction of ['right', 'left']) {
-                for (const clip of Object.values(group.clips[direction])) {
+                for (const [id, clip] of Object.entries(group.clips[direction])) {
                     motions++;
-                    for (const rect of [...clip.frames, ...clip.midpoints.filter(Boolean)]) {
-                        expected = { rect, image: group.images[direction], pivot: pack.pivot, bodyHeight: pack.bodyHeight };
+                    for (const [i, rect] of [...clip.frames, ...clip.midpoints].entries()) {
+                        if (!rect) continue;
+                        const key = id + '_' + (i % clip.frames.length) + (i >= clip.frames.length ? '~' : '');
+                        pose = poses[(group === pack ? 'combat' : 'jump') + '/' + direction + '/' + key];
+                        if (rect.some((n, j) => n !== pose.rect[j])) throw Error('Incorrect rectangle for ' + key);
+                        expected = { rect, direction, image: group.images[direction], pivot: pack.pivot, bodyHeight: pack.bodyHeight };
                         ctx.clearRect(0, 0, 224, 192);
                         game.renderer.drawPlayer(ctx, game.model, game.avatar, 112, -156, 1, { sample: () => expected });
                         if (draws !== ++count) throw Error('Incorrect rendered crop ' + count);
                         const data = ctx.getImageData(32, 54, 160, 112).data;
                         let coverage = 0;
-                        for (let i = 3; i < data.length; i += 4) if (data[i] > 64) coverage++;
+                        for (let i = 3; i < data.length; i += 4) if (data[i] > 192) coverage++;
                         least = Math.min(least, coverage);
                     }
                 }
@@ -69,8 +125,9 @@ async function enterArena(page, offline) {
         game.render(1);
         return { profile: pack.profile, world: atlas.meta.variant, edition: pack.presentationRevision,
             classic: atlas.meta.classicRevision, turnaroundWidth: atlas.contours?.turnaround?.naturalWidth,
-            motions, draws, minimumVisiblePixels: least, activeClip: game.referenceAnimation.sample().id };
-    });
+            direct: Boolean(pack.classicContours), motions, draws, minimumVisiblePixels: least, activeClip: game.referenceAnimation.sample().id };
+    }, await combatProbes(offline ? 'lite' : 'detail'));
+    if (result.classic === '17.0') assert.equal(result.direct, true);
     assert.equal(result.motions, 84);
     assert.equal(result.draws, 1574);
     assert.ok(result.minimumVisiblePixels > 200);

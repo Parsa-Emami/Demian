@@ -1,4 +1,4 @@
-import { combatContour } from '../../combat/CombatReferenceAnimation.js';
+import { combatContour, drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { drawActorFrame } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
@@ -162,11 +162,14 @@ export default class BossArenaRenderer {
         ctx.shadowOffsetY = -1;
         ctx.shadowBlur = 2.6;
         if (referenceAnimation) {
-            const { image, rect, pivot, bodyHeight } = referenceAnimation.sample();
-            const [sx, sy, w, h, dx, dy] = rect;
-            const scale = model.player.bodyHeight / bodyHeight;
-            drawActorFrame(ctx, avatar, image, { x: sx, y: sy, w, h, fighter: combatContour(rect) },
-                (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, h * scale);
+            const sample = referenceAnimation.sample();
+            if (!drawClassicCombatFrame(ctx, sample, h)) {
+                const { image, rect, pivot, bodyHeight } = sample;
+                const [sx, sy, w, height, dx, dy] = rect;
+                const scale = h / bodyHeight;
+                drawActorFrame(ctx, avatar, image, { x: sx, y: sy, w, h: height, fighter: combatContour(rect) },
+                    (dx - pivot[0]) * scale, (dy - pivot[1]) * scale, w * scale, height * scale);
+            }
         } else {
             const frame = avatar.atlas.frames[avatar.animator.sample(alpha).frameName];
             const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { fallback: .82 });

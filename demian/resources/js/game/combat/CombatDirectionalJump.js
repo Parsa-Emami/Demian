@@ -6,7 +6,7 @@ export const DIRECTIONAL_JUMP_VERSION = 'directional-jump-v1';
 const validHash = value => /^[a-f0-9]{64}$/.test(value ?? '');
 const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
 
-export function prepareDirectionalJump(base, manifest, atlas, images) {
+export function prepareDirectionalJumpLayout(base, manifest, atlas) {
     if (manifest.assetVersion !== DIRECTIONAL_JUMP_VERSION || manifest.characterId !== base.character
         || manifest.standardVersion !== 'DCS-V16-C' || manifest.reviewStatus !== 'practice-candidate'
         || manifest.tickRate !== COMBAT_TICK_RATE || manifest.baseSourceHash !== base.sourceHash
@@ -21,8 +21,7 @@ export function prepareDirectionalJump(base, manifest, atlas, images) {
     const clips = {};
     for (const direction of COMBAT_REFERENCE_DIRECTIONS) {
         const page = atlas.pages?.[direction];
-        const image = images[direction];
-        if (!page || !image || page.width !== image.naturalWidth || page.height !== image.naturalHeight
+        if (!Number.isInteger(page?.width) || !Number.isInteger(page.height)
             || page.width <= 0 || page.height <= 0 || !validHash(page.sha256)) {
             throw new Error('Directional jump image mismatch');
         }
@@ -43,5 +42,17 @@ export function prepareDirectionalJump(base, manifest, atlas, images) {
             clips[direction][variant] = { frames, durations: JUMP_FRAME_DURATIONS, ticks: JUMP_AIR_TICKS, loop: false };
         }
     }
-    return { clips, images };
+    return { clips };
+}
+
+export function prepareDirectionalJump(base, manifest, atlas, images) {
+    const layout = prepareDirectionalJumpLayout(base, manifest, atlas);
+    for (const direction of COMBAT_REFERENCE_DIRECTIONS) {
+        const page = atlas.pages[direction];
+        const image = images?.[direction];
+        if (page.width !== image?.naturalWidth || page.height !== image.naturalHeight) {
+            throw new Error('Directional jump image mismatch');
+        }
+    }
+    return { ...layout, images };
 }

@@ -72,6 +72,7 @@ export default class InputRouter {
         this.onClick = this.onClick.bind(this);
         this.clearTouch = this.clearTouch.bind(this);
         this.onPointerDevice = (event) => {
+            if (this.contextName === 'BOSS_ARENA') this.arenaLight?.down(event, this.activeTouchStick());
             if (event.pointerType === 'touch') this.setDevice('touch');
             else if (event.pointerType === 'mouse') this.setDevice('keyboard');
         };
@@ -274,6 +275,7 @@ export default class InputRouter {
                 this.pendingPointerPresses.set(pressAction, new Set());
             }
             this.pendingPointerPresses.get(pressAction).add(event.pointerId);
+            if (pressAction === 'light') this.arenaLight?.register(event, this.pointerHolds.get(event.pointerId));
         }
         if (event.pointerType === 'touch' && this.touchControls.touchHaptics &&
             (ACTION_HAPTICS.has(pressAction) || holdAction === 'duck')) {
@@ -290,6 +292,7 @@ export default class InputRouter {
         // One cancelled contact must not erase an earlier, completed tap by a
         // different finger. Once a press is consumed, late cancellation is inert.
         if (cancelled && pressAction) {
+            if (pressAction === 'light') this.arenaLight?.cancel(binding);
             const owners = this.pendingPointerPresses?.get(pressAction);
             if (owners?.delete(event.pointerId) && owners.size === 0) {
                 this.pendingPointerPresses.delete(pressAction);
@@ -331,6 +334,7 @@ export default class InputRouter {
     }
 
     clearTouch() {
+        this.arenaLight?.clearPending();
         const captures = [...this.pointerHolds.entries()];
         this.pointerHolds.clear();
         const buttons = new Set(this.latchedHolds.values());
@@ -368,6 +372,7 @@ export default class InputRouter {
         }
 
         if (consume) {
+            if (this.arenaLight && keys.includes('light') && this.virtualPressed.has('light')) this.arenaLight.consume();
             keys.forEach((key) => {
                 keyboardEvents.delete(key);
                 this.virtualPressed.delete(key);

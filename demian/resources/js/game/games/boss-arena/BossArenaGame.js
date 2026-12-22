@@ -1,5 +1,8 @@
 import { usesMojtabaMotion } from '../../characters/motion/HeliaWorldMotion.js';
 import { heliaContact } from '../../characters/motion/HeliaContactAudio.js';
+import { characterManifestEntry } from '../../characters/manifests/CharacterManifestRegistry.js';
+import { classicEnabled, classicTexture, HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION,
+    HELIA_CONTOURS, HELIA_PRESENTATION, starlightAsset, useStarlight } from '../../characters/HeliaStarlight.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
@@ -7,7 +10,7 @@ import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulatio
 import { combatInput, COMBAT_TICK_RATE, INPUT, PLAYER } from '../../combat/CombatRules.js';
 import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
 import { BOSS_ARENA_ART } from '../../combat/CombatPreview.js';
-import CombatReferenceAnimation, { loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
+import CombatReferenceAnimation, { loadClassicCombatReference, loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
 import { BOSS_ARENA_BOSSES, BOSS_ARENA_MODES, BossArenaObjectives } from './BossArenaModes.js';
 import BossArenaHud from './BossArenaHud.js';
 import BossArenaRenderer from './BossArenaRenderer.js';
@@ -15,6 +18,7 @@ import GuardianAudio from './GuardianAudio.js';
 import { GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
 import { combatFallbackClip, combatFallbackPose, heliaArenaPose, sampleCombatFallback } from '../../combat/CombatFallbackAnimation.js';
 import CombatAirMotion from '../../combat/CombatAirMotion.js';
+import ArenaLightTouches from '../../quality/ArenaLightTouches.js';
 
 async function loadImage(path) {
     const source = new Image();
@@ -80,15 +84,40 @@ export default class BossArenaGame extends BaseGame {
         return { avatar, animation: reference ? new CombatReferenceAnimation(reference) : null };
     }
 
+    async openingFighter(visuals) {
+        const slug = visuals.activeSlug;
+        const { signal } = this.abort;
+        if (slug !== 'helia' || !classicEnabled() || !useStarlight(characterManifestEntry(slug).artRevision)
+            || typeof Path2D !== 'function') {
+            return { avatar: await this.loadAvatar(slug, visuals), animation: null };
+        }
+        const profile = visuals.runtimeVariant({ player: true, slug });
+        const art = Promise.all([starlightAsset(HELIA_CONTOURS, signal), classicTexture()])
+            .then(([data, turnaround]) => ({ data, turnaround }));
+        const pack = await loadClassicCombatReference(slug, profile, signal, art);
+        signal.throwIfAborted();
+        const animation = pack ? new CombatReferenceAnimation(pack) : null;
+        const contours = pack?.classicContours;
+        if (!contours) return { avatar: await this.loadAvatar(slug, visuals), animation };
+        const imageRevision = Array.from(atob(HELIA_CLASSIC_INTEGRITY.slice(7)),
+            c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+        const meta = { slug, variant: pack.profile, imageRevision,
+            classicRevision: HELIA_CLASSIC_PRESENTATION, presentationRevision: HELIA_PRESENTATION };
+        const avatar = { slug, atlas: { meta, contours }, texture: { image: contours.turnaround } };
+        return { avatar, animation };
+    }
+
     async preload(context) {
         const visuals = context.services.characterVisuals;
-        const [background, left, right, avatar] = await Promise.all([
+        const [background, left, right, fighter] = await Promise.all([
             loadImage(BOSS_ARENA_ART.background),
             loadGuardian(BOSS_ARENA_ART.atlas, BOSS_ARENA_ART.sprites, 'left'),
             loadGuardian(BOSS_ARENA_ART.rightAtlas, BOSS_ARENA_ART.rightSprites, 'right'),
-            this.loadAvatar(visuals.activeSlug, visuals),
+            this.openingFighter(visuals),
         ]);
-        this.avatar = avatar;
+        this.abort.signal.throwIfAborted();
+        this.avatar = fighter.avatar;
+        this.referenceAnimation = fighter.animation;
         this.art = { background, left, right };
     }
 
@@ -112,6 +141,7 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async startSession(params = {}) {
+        this.detachLightTrace();
         this.generation++;
         this.renderer.reset();
         this.uiBudget.reset();
@@ -184,6 +214,12 @@ export default class BossArenaGame extends BaseGame {
         this.running = true;
         this.audio.start(Boolean(this.replay));
         this.context.input.onBlur();
+        const qa = this.context.app?.gameplayQuality;
+        if (qa && !this.replay) {
+            this.lightTrace = qa.arenaLight ??= new ArenaLightTouches(qa.clock);
+            this.lightTrace.reset();
+            this.context.input.arenaLight = this.lightTrace;
+        }
         this.hud.showBattle(this.avatar.slug, Boolean(this.replay));
         this.hud.update(this.model, this.replay, this.objectives);
     }
@@ -235,6 +271,7 @@ export default class BossArenaGame extends BaseGame {
         if (!this.playback && this.objectives.mode !== 'tutorial') recordCombatInput(this.frames, command);
         const previousX = this.model.player.x;
         const events = this.model.step(command);
+        this.lightTrace?.stepped(this.model, events, command);
         if (this.objectives.mode === 'tutorial') {
             const moved = Boolean(command & (INPUT.left | INPUT.right)) && this.model.player.x !== previousX;
             this.objectives.observe({ moved, events });
@@ -256,7 +293,14 @@ export default class BossArenaGame extends BaseGame {
     finishRound() {
         this.running = false;
         this.render(1);
+        this.detachLightTrace();
         this.complete();
+    }
+
+    detachLightTrace() {
+        if (!this.lightTrace) return;
+        this.lightTrace.reset();
+        this.context.input.arenaLight = this.lightTrace = null;
     }
 
     complete() {
@@ -300,6 +344,7 @@ export default class BossArenaGame extends BaseGame {
     render(alpha) {
         if (this.renderer && this.model) {
             this.renderer.render(this.model, this.avatar, alpha, this.reducedMotion, this.referenceAnimation, this.outro ?? 0);
+            this.lightTrace?.rendered(this.model);
         }
     }
 
@@ -308,6 +353,7 @@ export default class BossArenaGame extends BaseGame {
     resume() { if (this.running) this.audio.setPaused(false); }
 
     dispose() {
+        this.detachLightTrace();
         this.generation++;
         this.abort.abort();
         this.unmountStick?.();

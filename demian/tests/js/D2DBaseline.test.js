@@ -8,8 +8,9 @@ import reference from '../../docs/d2d-01/baseline.json' with { type: 'json' };
 
 const folder = new URL('../../docs/d2d-01/recordings/', import.meta.url);
 
-test('D2D-04 pins spatial migrations and interruptible idle breathing without changing earlier comparisons', () => {
+test('D2D-11 pins bounded simulation catch-up and preserves historical gameplay comparisons', () => {
     const script = fileURLToPath(new URL('../../tools/d2d/baseline.mjs', import.meta.url));
+    const runtime = 'demian/resources/js/game/runtime/GameRuntime.js';
     const locomotion = 'demian/resources/js/game/characters/CharacterLocomotionModel.js';
     const character = 'demian/resources/js/game/characters/SpriteCharacter.js';
     const compare = (action, status) => {
@@ -24,13 +25,19 @@ test('D2D-04 pins spatial migrations and interruptible idle breathing without ch
     const spatial = ['collision/CollisionWorld', 'collision/CollisionMath', 'navigation/NavigationGrid']
         .map(name => 'demian/resources/js/game/shared/' + name + '.js');
     const original = compare('--compare', 1);
-    assert.deepEqual(original.changed.gameplay, [locomotion, character, ...spatial]);
+    assert.deepEqual(original.changed.gameplay, [runtime, locomotion, character, ...spatial]);
     const previous = compare('--compare-d2d-03', 1);
-    assert.deepEqual(previous.changed.gameplay, [locomotion, ...spatial]);
-    const current = compare('--compare-d2d-04', 0);
-    assert.equal(current.phase, 'D2D-04');
-    assert.deepEqual(Object.keys(current.reviewed), [character, locomotion, ...spatial]);
-    assert.equal(previous.reviewed[character], current.reviewed[character]);
+    assert.deepEqual(previous.changed.gameplay, [runtime, locomotion, ...spatial]);
+    const d2d04 = compare('--compare-d2d-04', 1);
+    assert.equal(d2d04.phase, 'D2D-04');
+    assert.deepEqual(Object.keys(d2d04.reviewed), [character, locomotion, ...spatial]);
+    assert.equal(previous.reviewed[character], d2d04.reviewed[character]);
+    assert.deepEqual(d2d04.changed, { ...original.changed, gameplay: [runtime] });
+    const current = compare('--compare-d2d-11', 0);
+    assert.equal(current.phase, 'D2D-11');
+    assert.deepEqual(Object.keys(current.reviewed), [character, locomotion, ...spatial, runtime]);
+    assert.deepEqual(current.reviewed, { ...d2d04.reviewed, [runtime]: current.reviewed[runtime] });
+    assert.equal(reference.sha256.gameplay[runtime], '5763fb08f8101d2f10484b11c65545adf334692bfd8471348d53a8fa6db5163b');
     for (const file of Object.keys(current.reviewed)) {
         const source = readFileSync(new URL('../../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
         assert.equal(current.reviewed[file], createHash('sha256').update(source).digest('hex'));
