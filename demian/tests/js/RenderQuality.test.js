@@ -35,3 +35,20 @@ test('manual quality does not move with frame samples and long gaps reset the au
     sample(policy, 40, .033);
     assert.equal(policy.profile.quality, 'balanced');
 });
+
+test('feedback follows constrained hardware or the active performance profile without changing resolution', () => {
+    const constrained = new RenderQuality('performance');
+    constrained.setPreference('high');
+    assert.equal(constrained.profile.quality, 'high');
+    assert.equal(constrained.economicalFeedback, true);
+    assert.equal(constrained.economical, false);
+
+    const normal = new RenderQuality('balanced');
+    assert.equal(normal.economicalFeedback, false);
+    normal.setPreference('performance');
+    assert.equal(normal.economicalFeedback, true);
+    normal.setPreference('auto');
+    assert.equal(normal.economicalFeedback, false);
+    sample(normal, 61, 1 / 30);
+    assert.equal(normal.economicalFeedback, true);
+});

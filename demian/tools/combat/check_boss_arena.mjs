@@ -423,12 +423,19 @@ try {
     await touchCharge(phone, session, 'touchCancel');
     await phone.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.charge);
     assert.equal(await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.skillCooldowns.charged), undefined);
+    assert.equal(await phone.evaluate(() => window.demianGameApplication.input.virtualHeld.size), 0);
+    await phone.evaluate(() => window.demianGameApplication.activeGame.startSession({ seed: 716850356 }));
+    await entry(phone).locator('[name="mode"]').selectOption('flawless');
+    await start(phone, 'expert', 'helia', 'tap');
     const initialX = await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
     await session.send('Input.dispatchTouchEvent', {
         type: 'touchStart', touchPoints: [center],
     });
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [right] });
-    await phone.waitForFunction(x => window.demianGameApplication.activeGame.model.player.x > x + 25, initialX);
+    await phone.waitForFunction(x => {
+        const { player, tick } = window.demianGameApplication.activeGame.model;
+        return player.x > x + 25 && tick >= player.hurtUntil && !player.attack && !player.charge;
+    }, initialX);
     await session.send('Input.dispatchTouchEvent', {
         type: 'touchStart', touchPoints: [right,
             { x: light.x + light.width / 2, y: light.y + light.height / 2, id: 2 }],
@@ -438,9 +445,15 @@ try {
     assert.equal(await phone.evaluate(() => window.demianGameApplication.input.virtualHeld.size), 0);
     assert.equal(await phone.evaluate(() => window.demianGameApplication.input.activeTouchStick().value.magnitude), 0);
     await phone.waitForFunction(() => !window.demianGameApplication.activeGame.model.player.attack);
+    const turnX = await phone.evaluate(() => window.demianGameApplication.activeGame.model.player.x);
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [left] });
-    await phone.waitForFunction(() => window.demianGameApplication.activeGame.referenceAnimation.direction === 'left');
+    await phone.waitForFunction(x => {
+        const game = window.demianGameApplication.activeGame;
+        const { tick, player, previous } = game.model;
+        return game.referenceAnimation.direction === 'left' && tick >= player.hurtUntil
+            && player.x < x && player.x < previous.playerX && !player.attack && !player.charge;
+    }, turnX);
     const dodge = await touch.locator('[data-input-press="dodge"]').boundingBox();
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [left,
         { x: dodge.x + dodge.width / 2, y: dodge.y + dodge.height / 2, id: 3 }] });

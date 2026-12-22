@@ -122,6 +122,104 @@ test('GameRuntime caps catch-up work and reports dropped simulation time', () =>
     assert.ok(game.renders[0].alpha >= 0 && game.renders[0].alpha < 1);
 });
 
+test('default RAF budget preserves ten seconds of simulation at 12 to 120 Hz', () => {
+    for (const hz of [12, 15, 20, 24, 30, 60, 120]) {
+        const { runtime, inputCalls, events } = createRuntime();
+        const game = createGame();
+        runtime.setGame(game);
+        runtime.start();
+        for (let frame = 0; frame <= hz * 10; frame++) runtime.tick(1000 * frame / hz);
+        assert.equal(game.fixed.length, 600, hz + ' Hz');
+        assert.equal(inputCalls.filter(input => input.consumePresses).length, Math.min(60, hz) * 10);
+        assert.equal(events.length, 0);
+        assert.ok(Math.abs(game.renders.reduce((sum, frame) => sum + frame.delta, 0) - 10) < 1e-8);
+        runtime.dispose();
+    }
+});
+
+test('default catch-up bounds work and reports exactly the missing wall time at 10 Hz', () => {
+    const { runtime, events } = createRuntime();
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.start();
+    for (let frame = 0; frame <= 100; frame++) runtime.tick(100 * frame);
+    assert.equal(game.fixed.length, 500);
+    assert.equal(events.length, 100);
+    for (const { name, payload } of events) {
+        assert.equal(name, 'runtime:frame-drop');
+        assert.equal(payload.steps, 5);
+        assert.equal(payload.frameDelta, .1);
+        assert.ok(Math.abs(payload.droppedSeconds - 1 / 60) < 1e-10);
+    }
+    runtime.dispose();
+});
+
+test('explicit time and substep limits emit one combined loss and preserve fractional ticks', () => {
+    const { runtime, events } = createRuntime({ maxFrameDelta: .105, maxSubSteps: 3 });
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.step(.25);
+    assert.equal(game.fixed.length, 3);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].name, 'runtime:frame-drop');
+    assert.equal(events[0].payload.frameDelta, .25);
+    assert.ok(Math.abs(events[0].payload.droppedSeconds - .195) < 1e-10);
+    assert.ok(Math.abs(runtime.accumulator - .005) < 1e-10);
+    assert.ok(Math.abs(game.updates[0] - .055) < 1e-10);
+    assert.ok(Math.abs(game.renders[0].delta - .055) < 1e-10);
+    runtime.step(1 / 60 - .005);
+    assert.equal(game.fixed.length, 4);
+    assert.equal(events.length, 1);
+});
+
+test('an explicit 45 ms cap still limits RAF and its fractional loss is observable', () => {
+    const { runtime, events } = createRuntime({ maxFrameDelta: .045 });
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.start();
+    for (let frame = 0; frame <= 20; frame++) runtime.tick(frame * 50);
+    assert.equal(game.fixed.length, 54);
+    assert.equal(events.length, 20);
+    assert.ok(events.every(({ payload }) => Math.abs(payload.droppedSeconds - .005) < 1e-10));
+    runtime.dispose();
+});
+
+test('a pause from the drop listener invalidates the frame and resume starts with a clean clock', () => {
+    const { runtime } = createRuntime({
+        eventBus: { emit(name) { if (name === 'runtime:frame-drop') runtime.pause(); } },
+        scheduleIdlePoll: () => 1,
+        cancelIdlePoll: () => {},
+    });
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.start();
+    runtime.tick(0);
+    runtime.tick(500);
+    assert.equal(game.fixed.length, 5);
+    assert.equal(runtime.paused, true);
+    assert.deepEqual(game.updates, [0]);
+    assert.equal(game.renders.length, 1);
+    runtime.resume();
+    runtime.tick(10000);
+    assert.equal(game.fixed.length, 5);
+    assert.equal(game.renders.at(-1).delta, 0);
+    runtime.dispose();
+});
+
+test('changing games during input polling never applies elapsed time to the next game', () => {
+    const { runtime, events } = createRuntime();
+    const game = createGame(), next = createGame();
+    runtime.setGame(game);
+    runtime.start();
+    runtime.tick(0);
+    runtime.inputRouter.poll = () => runtime.setGame(next);
+    runtime.tick(140);
+    assert.equal(next.fixed.length, 0);
+    assert.equal(next.renders.length, 0);
+    assert.equal(events.length, 0);
+    runtime.dispose();
+});
+
 test('GameRuntime pause and resume notify the active game once', () => {
     const { runtime } = createRuntime();
     const game = createGame();
@@ -227,4 +325,76 @@ test('lost render surfaces freeze game time until the next clean frame', () => {
     callbacks[1](2100);
     assert.equal(game.fixed.length, 0);
     assert.equal(game.renders.at(-1).delta, 0);
+});
+
+test('active game clock pays back 100–166 ms stalls without exceeding five steps or replaying a press', () => {
+    const { runtime, inputCalls, events } = createRuntime({ recoverTransientTime: true });
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.start();
+    runtime.tick(0);
+    let elapsed = 0;
+    for (let cycle = 0; cycle < 30; cycle++) {
+        for (const ticks of [6, 1, 7, 2, 10, 1, 1, 2]) {
+            const previous = game.fixed.length;
+            elapsed += ticks;
+            runtime.tick(elapsed * 1000 / 60);
+            assert.ok(game.fixed.length - previous <= 5);
+            assert.equal(inputCalls.slice(previous).filter(call => call.consumePresses).length, 1);
+            assert.ok(runtime.deferredSeconds <= 5 / 60);
+        }
+        assert.equal(game.fixed.length, elapsed);
+        assert.ok(runtime.deferredSeconds < 1e-8);
+    }
+    assert.equal(events.length, 0);
+    assert.ok(Math.abs(game.renders.reduce((sum, frame) => sum + frame.delta, 0) - elapsed / 60) < 1e-8);
+});
+
+test('sustained overload has bounded debt and accounts for all discarded time once', () => {
+    const { runtime, events } = createRuntime({ recoverTransientTime: true });
+    const game = createGame();
+    runtime.setGame(game);
+    for (let i = 0; i < 100; i++) runtime.step(.1);
+    assert.equal(game.fixed.length, 500);
+    assert.ok(Math.abs(runtime.deferredSeconds - 5 / 60) < 1e-9);
+    const dropped = events.reduce((n, event) => n + event.payload.droppedSeconds, 0);
+    assert.ok(Math.abs(dropped + runtime.deferredSeconds + game.fixed.length / 60 - 10) < 1e-9);
+    runtime.step(0);
+    assert.equal(game.fixed.length, 500);
+    runtime.step(1 / 60);
+    runtime.step(1 / 60);
+    assert.equal(game.fixed.length, 507);
+    assert.ok(runtime.deferredSeconds < 1e-9);
+    runtime.step(.5);
+    assert.equal(runtime.deferredSeconds, 0);
+    assert.ok(Math.abs(events.at(-1).payload.droppedSeconds - 25 / 60) < 1e-9);
+});
+
+test('recovery cannot carry time through pause, game switches, hidden or unavailable surfaces', () => {
+    const visibilityTarget = Object.assign(new EventTarget(), { hidden: false });
+    let available = true;
+    const { runtime } = createRuntime({ recoverTransientTime: true, visibilityTarget,
+        canRender: () => available, scheduleIdlePoll: () => 1, cancelIdlePoll: () => {} });
+    runtime.setGame(createGame());
+    runtime.start();
+    for (const reset of [
+        () => { runtime.pause(); runtime.resume(); },
+        () => runtime.setGame(createGame()),
+        () => { visibilityTarget.hidden = true; visibilityTarget.dispatchEvent(new Event('visibilitychange'));
+            visibilityTarget.hidden = false; visibilityTarget.dispatchEvent(new Event('visibilitychange')); },
+        () => { available = false; runtime.tick(200); available = true; },
+        () => { runtime.stop(); runtime.start(); },
+    ]) {
+        runtime.tick(0);
+        runtime.tick(150);
+        assert.ok(runtime.deferredSeconds > 0);
+        reset();
+        assert.equal(runtime.deferredSeconds, 0);
+        const before = runtime.currentGame.fixed.length;
+        runtime.tick(800);
+        runtime.tick(817);
+        assert.equal(runtime.currentGame.fixed.length - before, 1);
+        runtime.setGame(createGame());
+    }
+    runtime.dispose();
 });

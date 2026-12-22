@@ -111,6 +111,7 @@ export default class GameApplication {
         this.runtime2D = runtime;
         this.runtime = new GameRuntime({
             fixedStep: 1 / SIMULATION_HZ,
+            recoverTransientTime: true,
             inputRouter,
             eventBus: this.eventBus,
             canRender: () => this.rendererService.isAvailable(),
@@ -212,7 +213,7 @@ export default class GameApplication {
                 this.feedback.boot();
                 this.feedback.configure(this.settings.snapshot(), {
                     reducedMotion: this.settings.resolvedReducedMotion(),
-                    economy: this.renderQuality.economical || this.performanceProfile.tier === 'low',
+                    economy: this.renderQuality.economicalFeedback,
                 });
                 this.controlLayouts.boot();
                 // In the static release the small parser-time menu has
@@ -591,7 +592,7 @@ export default class GameApplication {
         this.activeGame?.applySettings?.(settings);
         this.feedback.configure(settings, {
             reducedMotion: this.settings.resolvedReducedMotion(),
-            economy: this.renderQuality.economical || this.performanceProfile.tier === 'low',
+            economy: this.renderQuality.economicalFeedback,
         });
         this.eventBus.emit('settings:applied', settings);
     }
@@ -610,7 +611,7 @@ export default class GameApplication {
         this.runtime.setRenderRate(target);
         this.feedback?.visual?.configure({
             reducedMotion: this.settings.resolvedReducedMotion(),
-            economy: this.renderQuality.economical || this.performanceProfile.tier === 'low',
+            economy: this.renderQuality.economicalFeedback,
         });
         if (changed && this.activeGame) this.activeGame.resize?.({ reframe: false });
     }

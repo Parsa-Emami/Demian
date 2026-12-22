@@ -9,8 +9,9 @@ export default class GameRuntime {
         inputRouter,
         eventBus,
         fixedStep = DEFAULT_FIXED_STEP,
-        maxFrameDelta = 0.045,
         maxSubSteps = 5,
+        maxFrameDelta = fixedStep * maxSubSteps,
+        recoverTransientTime = false,
         requestFrame = (callback) => window.requestAnimationFrame(callback),
         cancelFrame = (id) => window.cancelAnimationFrame(id),
         scheduleIdlePoll = (callback, ms) => setTimeout(callback, ms),
@@ -33,6 +34,7 @@ export default class GameRuntime {
         this.eventBus = eventBus;
         this.fixedStep = fixedStep;
         this.maxFrameDelta = maxFrameDelta;
+        this.recoveryLimit = recoverTransientTime ? Math.min(fixedStep * maxSubSteps, maxFrameDelta) : 0;
         this.maxSubSteps = maxSubSteps;
         this.requestFrame = requestFrame;
         this.cancelFrame = cancelFrame;
@@ -43,8 +45,6 @@ export default class GameRuntime {
         this.currentGame = null;
         this.running = false;
         this.paused = false;
-        this.accumulator = 0;
-        this.lastTimestamp = null;
         this.frameRequest = null;
         // Generation protects against canceled RAF callbacks, re-entrant
         // transitions and old-game work arriving after asynchronous switches.
@@ -60,7 +60,7 @@ export default class GameRuntime {
         // Opt-in diagnostic only: avoid per-frame timer reads in production.
         this.observeWork = observeWork;
         this.renderInterval = 0;
-        this.resetRenderTiming();
+        this.resetClock();
         this.errorCounts = new Map();
         this.lastErrorReport = new Map();
 
@@ -76,11 +76,9 @@ export default class GameRuntime {
         this.cancelScheduledFrame();
         this.faulted = false;
         this.currentGame = game;
-        this.accumulator = 0;
-        this.lastTimestamp = null;
         this.errorCounts.clear();
         this.lastErrorReport.clear();
-        this.resetRenderTiming();
+        this.resetClock();
         this.scheduleFrame();
     }
 
@@ -88,6 +86,13 @@ export default class GameRuntime {
         const interval = rate > 0 ? 1 / rate : 0;
         if (this.renderInterval === interval) return;
         this.renderInterval = interval;
+        this.resetRenderTiming();
+    }
+
+    resetClock() {
+        this.lastTimestamp = null;
+        this.accumulator = 0;
+        this.deferredSeconds = 0;
         this.resetRenderTiming();
     }
 
@@ -171,24 +176,24 @@ export default class GameRuntime {
             try {
                 // A broken or regressing browser timestamp must not poison the
                 // simulation accumulator with NaN or a negative clock step.
+                const version = this.lifecycleVersion;
                 const valid = Number.isFinite(timestamp);
                 const elapsed = valid && this.lastTimestamp !== null
                     ? Math.max(0, (timestamp - this.lastTimestamp) / 1000) : 0;
                 this.lastTimestamp = valid ? timestamp : null;
                 try { this.inputRouter.poll?.(); }
                 catch (error) { this.reportError('input', error, timestamp); }
+                if (version !== this.lifecycleVersion) return;
 
                 if (!this.canRender()) {
-                    this.lastTimestamp = null;
-                    this.accumulator = 0;
-                    this.resetRenderTiming();
+                    this.resetClock();
                     return;
                 }
 
                 try { this.observeFrame?.(elapsed); }
                 catch (error) { this.reportError('observer', error, timestamp); }
-                if (!this.paused && !this.faulted) {
-                    this.step(Math.min(elapsed, this.maxFrameDelta), timestamp);
+                if (version === this.lifecycleVersion && !this.paused && !this.faulted) {
+                    this.step(elapsed, timestamp);
                 }
             } catch (error) {
                 this.reportError('frame', error, timestamp);
@@ -212,8 +217,12 @@ export default class GameRuntime {
         if (!game || this.paused || this.faulted || this.disposed) return;
 
         const version = this.lifecycleVersion;
-        const delta = Number.isFinite(frameDelta)
-            ? Math.min(Math.max(frameDelta, 0), this.maxFrameDelta) : 0;
+        const elapsed = Number.isFinite(frameDelta) ? Math.max(frameDelta, 0) : 0;
+        const available = elapsed + this.deferredSeconds;
+        let delta = elapsed > 0 ? Math.min(available, this.maxFrameDelta) : 0;
+        const excess = available - delta;
+        this.deferredSeconds = elapsed < .25 ? Math.min(excess, this.recoveryLimit) : 0;
+        let droppedSeconds = excess - this.deferredSeconds;
         const epsilon = this.fixedStep * 1e-7;
         this.accumulator += delta;
         let steps = 0;
@@ -225,6 +234,7 @@ export default class GameRuntime {
             let input;
             try {
                 input = this.inputRouter.snapshot({ consumePresses: steps === 0 });
+                if (version !== this.lifecycleVersion) return;
                 game.fixedUpdate(this.fixedStep, input);
             } catch (error) {
                 this.failSimulation('simulation', error, timestamp);
@@ -240,11 +250,17 @@ export default class GameRuntime {
         if (steps === this.maxSubSteps
             && this.accumulator + epsilon >= this.fixedStep) {
             const skipped = Math.floor((this.accumulator + epsilon) / this.fixedStep);
-            const droppedSeconds = skipped * this.fixedStep;
-            this.accumulator = Math.max(0, this.accumulator - droppedSeconds);
+            const skippedSeconds = skipped * this.fixedStep;
+            this.accumulator = Math.max(0, this.accumulator - skippedSeconds);
+            droppedSeconds += skippedSeconds;
+            delta = Math.max(0, delta - skippedSeconds);
+        }
+        if (droppedSeconds > epsilon) {
             this.eventBus?.emit('runtime:frame-drop', {
-                frameDelta: delta, steps, droppedSeconds,
+                frameDelta: elapsed, steps, droppedSeconds,
             });
+            if (version !== this.lifecycleVersion || this.currentGame !== game
+                || this.paused || this.faulted) return;
         }
 
         const alpha = Math.min(1, Math.max(0, this.accumulator / this.fixedStep));
@@ -319,9 +335,7 @@ export default class GameRuntime {
         // A paused page must not submit empty RAF callbacks at the display
         // refresh rate. This also applies to loading transitions and results.
         this.cancelScheduledFrame();
-        this.lastTimestamp = null;
-        this.accumulator = 0;
-        this.resetRenderTiming();
+        this.resetClock();
         if (notifyGame) {
             this.currentGame?.pause();
         }
@@ -337,9 +351,7 @@ export default class GameRuntime {
         this.paused = false;
         this.lifecycleVersion++;
         this.cancelPausedInput();
-        this.lastTimestamp = null;
-        this.accumulator = 0;
-        this.resetRenderTiming();
+        this.resetClock();
         if (notifyGame) {
             this.currentGame?.resume();
         }
@@ -350,9 +362,7 @@ export default class GameRuntime {
     onVisibilityChange() {
         if (this.disposed) return;
         this.lifecycleVersion++;
-        this.lastTimestamp = null;
-        this.accumulator = 0;
-        this.resetRenderTiming();
+        this.resetClock();
         if (this.visibilityTarget?.hidden) {
             this.cancelPausedInput();
             this.cancelScheduledFrame();
@@ -366,9 +376,7 @@ export default class GameRuntime {
         this.lifecycleVersion++;
         this.running = false;
         this.cancelPausedInput();
-        this.lastTimestamp = null;
-        this.accumulator = 0;
-        this.resetRenderTiming();
+        this.resetClock();
 
         this.cancelScheduledFrame();
     }

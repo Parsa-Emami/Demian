@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
-import { offlineGameIds } from './offline_pack_manifest.mjs';
+import { loadingBudgetMs, loadingGameIds, measureGameLaunch } from './check_loading_budget.mjs';
 import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
@@ -10,15 +9,13 @@ const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step30');
 mkdirSync(output, { recursive: true });
 const manifest = JSON.parse(readFileSync(resolve(root, 'build/manifest.json'), 'utf8'));
-const expectedIds = offlineGameIds(manifest);
-assert.deepEqual(expectedIds.filter(id=>id!=='boss-arena'),GAME_CATALOG.filter(g=>g.available).map(g=>g.id));
-if (['0','1'].includes(process.env.VITE_DEMIAN_COMBAT_PREVIEW)) assert.equal(expectedIds.includes('boss-arena'),process.env.VITE_DEMIAN_COMBAT_PREVIEW==='1');
+const expectedIds = loadingGameIds(manifest, process.env.VITE_DEMIAN_COMBAT_PREVIEW);
 const entry = manifest['resources/js/app.js'];
 if (!entry?.file) throw Error('Run npm run build:static before performance QA');
 const compressedJsBytes = gzipSync(readFileSync(resolve(root, 'build', entry.file))).byteLength;
 const report = {
     schema: 1, status: 'pending', compressedJsBytes, prepaint: null,
-    firstReadyMs: null, cold4g: null, games: [], errors: [],
+    firstReadyMs: null, cold4g: null, budgetMs: loadingBudgetMs, games: [], errors: [],
     emulatedNetwork: true, physicalPhoneVerified: false, liveHostPerformanceVerified: false,
     limitations: [
         'Chromium CPU and network emulation is lab evidence only, not device or global CDN SLO.',
@@ -50,6 +47,7 @@ try {
     await new Promise(done => server.listen(0, '127.0.0.1', done));
     const { chromium } = await import('playwright');
     browser = await chromium.launch({ headless: true,
+        ...(process.env.DEMIAN_CHROMIUM_PATH ? { executablePath: process.env.DEMIAN_CHROMIUM_PATH } : {}),
         args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const origin = 'http://127.0.0.1:' + server.address().port;
     // TEST A: a real user sees a navigable menu while the very large JS
@@ -112,29 +110,22 @@ try {
             await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
             await wait(page, () => window.demianGameApplication?.sessionState === 'menu', 15000);
             const bootMs = Date.now() - started;
-            assert.ok(bootMs < 5000, 'Cold 4G menu hydration exceeds 5s: ' + bootMs);
+            report.cold4g = { latencyMs: 80, downMbps: 8, cpuSlowdown: 2, initialMenuMs: bootMs };
+            assert.ok(bootMs < loadingBudgetMs, 'Cold 4G menu hydration must be under 3s: ' + bootMs);
             report.firstReadyMs = bootMs;
             await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
             await wait(page, () => !document.querySelector('[data-screen="game-selection"]')?.hidden);
             for (const game of ['coffee-crash', ...expectedIds.filter(id => id !== 'coffee-crash')]) {
-                const start = Date.now();
-                const previousSequence = await page.evaluate(() => window.demianGameApplication.firstPlayableFrame.sequence);
-                await page.locator(`[data-game-card="${game}"] [data-game-launch]`).tap();
-                await page.waitForFunction(({game, previousSequence}) => {
-                    const app = window.demianGameApplication;
-                    const frame = app.firstPlayableFrame.last;
-                    return frame?.gameId === game && frame.sequence > previousSequence
-                        && app.sessionState === 'playing' && app.shell.loadingScreen.element.hidden;
-                }, {game, previousSequence}, {timeout: 15000});
-                const ms = await page.evaluate(() => window.demianGameApplication.firstPlayableFrame.last.durationMs);
-                report.games.push({ game, firstPlayMs: ms, tapToVerifiedFrameMs: Date.now() - start, status: 'passed' });
-                assert.ok(ms < 7000, 'Cold 4G first gameplay >7 seconds: ' + game + ' / ' + ms);
+                const { firstMs, ...timings } = await measureGameLaunch(page, game, true, 15000);
+                const passed = firstMs < loadingBudgetMs;
+                report.games.push({ game, ...timings, firstPlayMs: firstMs, tapToVerifiedFrameMs: firstMs,
+                    status: passed ? 'passed' : 'failed' });
+                assert.ok(passed, 'Cold 4G first gameplay must be under 3s: ' + game + ' / ' + firstMs);
                 await page.evaluate(() => window.demianGameApplication.showMenu());
                 await wait(page, () => window.demianGameApplication.sessionState === 'menu');
                 await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').tap();
                 await wait(page, () => !document.querySelector('[data-screen="game-selection"]')?.hidden);
             }
-            report.cold4g = { latencyMs: 80, downMbps: 8, cpuSlowdown: 2, initialMenuMs: bootMs };
             assert.deepEqual(report.errors, [], 'No runtime exceptions in cold 4G test');
         } finally { await context.close(); }
     }
