@@ -2,6 +2,44 @@
 
 The owner [approved Helia in the published 3.18.4 build](../character-standards/cqa-01/helia-3.18.4.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The approval covers this exact version. Subsequent motion changes are reviewed separately.
 
+## Helia in 3.19.0
+
+Select Helia in the character manager and open the 360° view. Drag to turn or tilt, use the left and right arrow keys for 15° steps, or start a full rotation. The front button resets the view. Choose **شناوری در بازی** to enable flight explicitly. Settings offers automatic, floating and classic movement. This choice is stored on the device.
+
+### Art, movement and scene layout
+
+The [approved 3.18.4 reference](../character-standards/cqa-01/helia-3.18.4.json) still defines the character. The 3D interpretation has its own technical checks and carries no new owner approval. The model uses the [supplied design sheet](../../sources/helia-v1615/helia.webp) and the existing [turnaround](../../public/assets/starlight/helia/16.19/world/turnaround.webp). The face uses projected artwork. The bob, separate curls, nose, ears, pendant, belt, trousers, cuffs, hands, left watch and soles have depth. The 396-unit design grid puts the shoulder pivots at ±31, the hip pivots at ±16 and the belt at row 221. The same indexed mesh and 13 joint transforms drive the viewer and gameplay. Vertices blend across elbows, waist and knees. Joint offsets are constant through hover, gliding, banking, jumping, waving, celebration and crouching.
+
+In an [interview with Unreal Engine](https://www.unrealengine.com/developer-interviews/inside-the-development-journey-of-clair-obscur-expedition-33), Sandfall describes binding battle actors to animation, camera and effects tracks in Sequencer. That account covers combat presentation. The implementation of Lune's traversal is private. Demian uses independently authored geometry, lighting, delayed limb motion and a shared flight phase for pose, height and ground effects. No external game code or assets were used.
+
+The application loads a presentation service on demand. A WebGL 2 surface uses depth testing, weighted deformation, directional light and rim shading. The Canvas scene composites that surface in the existing depth and occlusion queue. The original follow and overview cameras, fixed-step collision, map, input and replay logic retain the floor position. Only the displayed body and its label rise. The ground shadow stays at the floor point and fades with elevation. Footstep feedback is suppressed in the air.
+
+Open World uses an independent rabbit path with a trailing target, walkability checks and alternatives around blocked tiles. After Hours and Café Rush use a smaller companion offset beside the player. The viewer supports rotation without moving the level camera. Dino Run Ultimate and Boss Arena retain their dedicated action packs and the other three games retain their portraits.
+
+### PWA and rendering budget
+
+Automatic mode uses hardware WebGL 2 when compatible. Data Saver, the performance quality setting and software graphics keep the classic sheet in automatic mode. A missing sheet, unsupported context or context loss leaves sprite rendering available. The classic renderer keeps its eight directions. Reduced motion removes continuous oscillation and particles. The loop releases the model buffers, program and texture on exit. The two optional chunks for the viewer and the surface total 28,546 gzip bytes in the local build. They stay outside the initial import graph and are included in offline core.
+
+| Local practice check | Observed result |
+| --- | --- |
+| [Rotation and travel](flight/views.json) | Chromium at 1400×860 and touch-emulated 390×844. Three roaming games per layout. In Open World the test read the depth-rendered surface every 15° while varying movement and bank. All 48 samples stayed inside the frame and had no empty horizontal row within the body. The rabbit moved and forced context loss restored sprite drawing. |
+| [Redraw budget](flight/budget.json) | High used 34,822 triangles in two passes at 320×384. Balanced used 17,238 in one pass at 176×212. Over 120 controlled ticks after settling, each used 60 redraws in steady glide, 119 while turning and zero for unchanged reduced motion. A simulated late-frame stream activated throttling and then recovered. These are command counts, independent of physical frame throughput. |
+| [Offline flight](flight/offline.json) and [rollback](flight/rollover.json) | With the Open World pack installed, the browser went offline before reload. The viewer and flying player ran with the lite sheet and rabbit. Upgrading from 3.18.5 and rolling back retained the runner art and double jump. |
+| [Movement](flight/locomotion.json), [game routes](flight/games.json) and [combat](flight/arena.json) | The classic fallback passed the movement comparison against 3.18.5. Eight game routes ran at two viewport sizes. Online and offline combat each drew 1,574 poses. |
+| [Startup](flight/startup.json) and [bundle](flight/bundle.json) | Local practice export `f339677e743e6b83` reached the menu in 592 ms and first launched Open World in 2,570 ms. All eight routes passed. The published release ID can differ because GitHub builds the merge commit. |
+
+The geometry and animation checks cover both detail levels and 360 blended poses. The local suite passed 1,276 JavaScript tests, 46 generation tests, three human animation tests, the owner reference gate, motion, UI layers, skill integrity, release and atomic bundle checks. The review used software Chromium 158 with WebGL explicitly enabled and the mobile viewport emulated. Physical Android, iOS Safari, thermal behavior and sustained device frame rates remain unmeasured. The silhouette check detects clipping and full row gaps. It cannot certify every finger or every possible pose.
+
+Run these from `demian` against the built practice site on localhost. Use an HTTP origin that can register a service worker.
+
+```sh
+node --test tests/js/HeliaFlight.test.js tests/js/D2DArchitecture.test.js
+node tools/helia19/checkFlight.mjs http://127.0.0.1:8341/ /tmp/helia-flight
+node tools/helia19/checkFlightBudget.mjs http://127.0.0.1:8341/ /tmp/helia-flight/budget.json
+node tools/helia19/checkOfflineFlight.mjs http://127.0.0.1:8341/ /tmp/helia-flight/offline.json
+node tools/check_lazy_pwa_manifest.mjs
+```
+
 ## 3.18.5 motion update
 
 [3.18.4](../character-standards/cqa-01/helia-3.18.4.json) remains the owner-approved reference. The [archived renderer](../../sources/helia-v3184/) reproduces that selection. The [live renderer record](../character-standards/cqa-01/helia-world-anatomy.json) tracks this separate technical update. New characters and redesigns require their own sheet and individual review, including both north and south runs, wrist and sleeve contact and joint motion across speed changes.

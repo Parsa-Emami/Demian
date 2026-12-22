@@ -1,0 +1,91 @@
+{
+  "browser": "158.0.8127.0",
+  "observations": [
+    {
+      "quality": "high",
+      "size": [
+        320,
+        384
+      ],
+      "triangles": 34822,
+      "drawsPerRedraw": 2,
+      "glError": 0,
+      "software": true,
+      "rows": [
+        {
+          "state": "glide",
+          "ticks": 120,
+          "redraws": 60,
+          "slow": false
+        },
+        {
+          "state": "turn",
+          "ticks": 120,
+          "redraws": 119,
+          "slow": false
+        },
+        {
+          "state": "late",
+          "ticks": 120,
+          "redraws": 60,
+          "slow": true
+        },
+        {
+          "state": "reduce",
+          "ticks": 120,
+          "redraws": 0,
+          "slow": false
+        },
+        {
+          "state": "recovered",
+          "ticks": 120,
+          "redraws": 60,
+          "slow": false
+        }
+      ]
+    },
+    {
+      "quality": "balanced",
+      "size": [
+        176,
+        212
+      ],
+      "triangles": 17238,
+      "drawsPerRedraw": 1,
+      "glError": 0,
+      "software": true,
+      "rows": [
+        {
+          "state": "glide",
+          "ticks": 120,
+          "redraws": 60,
+          "slow": false
+        },
+        {
+          "state": "turn",
+          "ticks": 120,
+          "redraws": 119,
+          "slow": false
+        },
+        {
+          "state": "late",
+          "ticks": 120,
+          "redraws": 60,
+          "slow": true
+        },
+        {
+          "state": "reduce",
+          "ticks": 120,
+          "redraws": 0,
+          "slow": false
+        },
+        {
+          "state": "recovered",
+          "ticks": 120,
+          "redraws": 60,
+          "slow": false
+        }
+      ]
+    }
+  ]
+}

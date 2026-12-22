@@ -320,3 +320,84 @@
 @media (max-width: 365px) {
     .manager-shell [data-character-list].character-portrait-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.manager-shell .helia-view:not([hidden]), .helia-orbit button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 5px 15px;
+    border: 1px solid #eac99480;
+    border-radius: 24px;
+    background: #261b23b8;
+    color: #ffe2af;
+    font: 700 .88rem/1.35 Vazirmatn, sans-serif;
+    cursor: pointer;
+}
+.manager-shell .helia-view { justify-self: start; margin-top: 3px; }
+.manager-shell .helia-view[hidden], .manager-shell .helia-orbit:not([open]) { display: none; }
+.manager-shell .helia-orbit[open] {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    margin: auto;
+    width: min(94vw, 512px);
+    height: min(93dvh, 830px);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #a87d4b;
+    border-radius: 24px;
+    background: #151421;
+    color: #fff3d4;
+    box-shadow: 0 24px 80px #08070bbc;
+}
+.helia-orbit::backdrop { background: #080811cb; }
+.helia-orbit header, .helia-orbit footer div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.helia-orbit header { padding: .65rem 1.15rem; border-bottom: 1px solid #e5ba752e; }
+.helia-orbit h2 { font: 800 1.48rem/1.2 Vazirmatn, sans-serif; color: #fff3d4; }
+.helia-orbit small { margin-right: .4rem; font: 700 .65rem system-ui; letter-spacing: .22em; color: #d3a877; }
+.helia-orbit header button { font: 400 1.55rem/1 system-ui; width: 44px; padding: 0; }
+.helia-orbit__stage {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-height: 0;
+    background: radial-gradient(ellipse at 50% 43%, #ffd491, #965949 44%, #462836 68%, #151421 90%);
+}
+.helia-orbit canvas {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    touch-action: none;
+    cursor: grab;
+}
+.helia-orbit canvas:active { cursor: grabbing; }
+.helia-orbit output {
+    position: absolute;
+    bottom: 8px;
+    left: 18px;
+    color: #ffda9d;
+    font: 600 .78rem/1.4 ui-monospace, monospace;
+    pointer-events: none;
+}
+.helia-orbit footer { padding: 8px clamp(8px, 3vw, 22px) 18px; text-align: center; }
+.helia-orbit footer p { margin: 0 0 9px; color: #e7cbaa; font-size: .79rem; }
+.helia-orbit footer button { flex: 1; padding-inline: 5px; }
+.helia-orbit button[data-orbit-use] { flex: 1.65; background: #f5ce90; color: #291a17; }
+.helia-orbit button[aria-pressed="true"] { border-color: #ffdf9a; background: #563a3c; }
+.helia-orbit button:disabled { opacity: .46; cursor: default; }
+.helia-orbit :focus-visible, .helia-view:focus-visible { outline: 2px solid #ffdfa3; outline-offset: -3px; }
+@media (max-height: 500px) {
+    .manager-shell .helia-orbit[open] { width: min(94vw, 750px); grid-template-columns: 44% 56%; grid-template-rows: auto 1fr; }
+    .helia-orbit__stage { grid-area: 1 / 2 / span 2; }
+    .helia-orbit footer { align-self: center; padding-inline: 10px; }
+    .helia-orbit footer div { flex-wrap: wrap; }
+    .helia-orbit footer button[data-orbit-use] { flex-basis: 100%; }
+}

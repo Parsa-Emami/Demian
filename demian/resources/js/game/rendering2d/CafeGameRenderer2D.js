@@ -1,3 +1,4 @@
+import { HeliaTravel } from '../helia3d/HeliaTravel.js';
 import PixelCamera2D from './PixelCamera2D.js';
 import CafePixelRenderer from './CafePixelRenderer.js';
 import PixelRenderQueue from './PixelRenderQueue.js';
@@ -22,6 +23,7 @@ export default class CafeGameRenderer2D {
             quality: context.settings?.snapshot?.().quality, detected: context.services?.performanceProfile?.tier });
         this.queue = new PixelRenderQueue();
         this.visualElapsed = 0;
+        this.flight = new HeliaTravel(context);
         if (!follow) this.camera.fitBounds(map?.bounds);
     }
 
@@ -54,5 +56,5 @@ export default class CafeGameRenderer2D {
         return dimensions;
     }
 
-    dispose() { this.cafe.dispose(); this.queue.items.length = 0; }
+    dispose() { this.flight.dispose(); this.cafe.dispose(); this.queue.items.length = 0; }
 }

@@ -5,7 +5,8 @@ const FOLLOW_OFFSETS = [[0, 1.65], [-1.65, 0], [1.65, 0], [0, -1.65]];
 const PATH_INTERVAL = .22;
 
 export default class GroundCompanion {
-    constructor(grid, home, owner = null) {
+    constructor(grid, home, owner = null, trail = false) {
+        this.trail = trail;
         this.grid = grid;
         this.home = point2(home);
         const spawn = owner ?? home;
@@ -43,6 +44,8 @@ export default class GroundCompanion {
             const behind = { x: owner.x - forward.x * 1.65, z: owner.z - forward.z * 1.65 };
             const candidates = [flank(preferredSide), flank(-preferredSide), behind,
                 ...FOLLOW_OFFSETS.map(([dx, dz]) => ({ x: owner.x + dx, z: owner.z + dz }))];
+            if (this.trail) candidates.unshift({ x: behind.x + preferredSide * 1.14 * Math.abs(forward.z),
+                z: behind.z + .55 * Math.abs(forward.x) });
             for (const point of candidates) {
                 const target = this.walkablePoint(point);
                 if (target && distance(target, owner) >= 1.05 && this.setTarget(target)) break;

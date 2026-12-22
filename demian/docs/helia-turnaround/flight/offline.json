@@ -1,0 +1,13 @@
+{
+  "release": "f339677e743e6b83",
+  "browser": "158.0.8127.0",
+  "flight": {
+    "status": "ready",
+    "rabbit": true,
+    "variant": "lite",
+    "glError": 0,
+    "triangles": 34822,
+    "online": false
+  },
+  "errors": []
+}

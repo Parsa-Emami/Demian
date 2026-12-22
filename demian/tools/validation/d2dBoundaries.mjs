@@ -44,6 +44,12 @@ const threeOwners = new Map([
     ['Optional FBX café inspector', ['rendering3d/FbxCafeInspector.js']],
 ].flatMap(([reason, files]) => files.map(file => ['game/' + file, reason])));
 
+const geometryImports = new Map([
+    ['game/helia3d/HeliaRig.js', ['math/Euler', 'math/Matrix4', 'math/Quaternion', 'math/Vector3']],
+    ['game/helia3d/HeliaSculpt.js', ['core/BufferGeometry', 'core/BufferAttribute', 'extras/curves/CatmullRomCurve3', 'math/Vector3']],
+    ['game/helia3d/HeliaSurface.js', ['math/Matrix4']],
+]);
+
 const addons = new Map([
     ['game/core/PostProcessingPipeline.js', [
         'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js',
@@ -98,6 +104,7 @@ export function checkD2DBoundaries(sources) {
         graph.set(file, module);
         for (const specifier of module.imports) {
             if (!/(^|\/)three(?:[/?#]|$)/.test(specifier)) continue;
+            if (geometryImports.get(file)?.some(name => specifier === 'three/src/' + name + '.js')) continue;
             if (specifier === 'three' && threeOwners.has(file)) continue;
             if (addons.get(file)?.some(addon => specifier === 'three/addons/' + addon)) continue;
             const reason = threeOwners.get(file);

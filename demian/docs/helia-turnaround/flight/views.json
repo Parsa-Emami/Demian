@@ -1,0 +1,313 @@
+{
+  "report": [
+    {
+      "width": 1400,
+      "id": "open-world",
+      "altitude": 18.36387264194808,
+      "glError": 0,
+      "rabbit": true,
+      "triangles": 34822,
+      "w": 320,
+      "h": 384,
+      "views": [
+        {
+          "angle": 0,
+          "pixels": 33076,
+          "height": 350
+        },
+        {
+          "angle": 15,
+          "pixels": 31618,
+          "height": 346
+        },
+        {
+          "angle": 30,
+          "pixels": 32495,
+          "height": 350
+        },
+        {
+          "angle": 45,
+          "pixels": 30216,
+          "height": 344
+        },
+        {
+          "angle": 60,
+          "pixels": 28588,
+          "height": 350
+        },
+        {
+          "angle": 75,
+          "pixels": 26778,
+          "height": 343
+        },
+        {
+          "angle": 90,
+          "pixels": 26211,
+          "height": 348
+        },
+        {
+          "angle": 105,
+          "pixels": 26999,
+          "height": 344
+        },
+        {
+          "angle": 120,
+          "pixels": 28678,
+          "height": 348
+        },
+        {
+          "angle": 135,
+          "pixels": 29579,
+          "height": 347
+        },
+        {
+          "angle": 150,
+          "pixels": 29874,
+          "height": 350
+        },
+        {
+          "angle": 165,
+          "pixels": 30469,
+          "height": 350
+        },
+        {
+          "angle": 180,
+          "pixels": 32963,
+          "height": 351
+        },
+        {
+          "angle": 195,
+          "pixels": 32208,
+          "height": 353
+        },
+        {
+          "angle": 210,
+          "pixels": 32509,
+          "height": 350
+        },
+        {
+          "angle": 225,
+          "pixels": 31316,
+          "height": 353
+        },
+        {
+          "angle": 240,
+          "pixels": 28888,
+          "height": 348
+        },
+        {
+          "angle": 255,
+          "pixels": 27574,
+          "height": 351
+        },
+        {
+          "angle": 270,
+          "pixels": 25435,
+          "height": 346
+        },
+        {
+          "angle": 285,
+          "pixels": 26400,
+          "height": 351
+        },
+        {
+          "angle": 300,
+          "pixels": 26598,
+          "height": 347
+        },
+        {
+          "angle": 315,
+          "pixels": 28096,
+          "height": 350
+        },
+        {
+          "angle": 330,
+          "pixels": 30490,
+          "height": 349
+        },
+        {
+          "angle": 345,
+          "pixels": 30544,
+          "height": 349
+        }
+      ]
+    },
+    {
+      "width": 1400,
+      "id": "after-hours",
+      "altitude": 13.533312074222453,
+      "glError": 0,
+      "rabbit": false,
+      "triangles": 34822,
+      "w": 320,
+      "h": 384,
+      "views": []
+    },
+    {
+      "width": 1400,
+      "id": "cafe-rush",
+      "altitude": 9.793069125112464,
+      "glError": 0,
+      "rabbit": false,
+      "triangles": 34822,
+      "w": 320,
+      "h": 384,
+      "views": []
+    },
+    {
+      "width": 390,
+      "id": "open-world",
+      "altitude": 15.874891059158587,
+      "glError": 0,
+      "rabbit": true,
+      "triangles": 34822,
+      "w": 320,
+      "h": 384,
+      "views": [
+        {
+          "angle": 0,
+          "pixels": 33076,
+          "height": 350
+        },
+        {
+          "angle": 15,
+          "pixels": 31618,
+          "height": 346
+        },
+        {
+          "angle": 30,
+          "pixels": 32495,
+          "height": 350
+        },
+        {
+          "angle": 45,
+          "pixels": 30216,
+          "height": 344
+        },
+        {
+          "angle": 60,
+          "pixels": 28588,
+          "height": 350
+        },
+        {
+          "angle": 75,
+          "pixels": 26778,
+          "height": 343
+        },
+        {
+          "angle": 90,
+          "pixels": 26211,
+          "height": 348
+        },
+        {
+          "angle": 105,
+          "pixels": 26999,
+          "height": 344
+        },
+        {
+          "angle": 120,
+          "pixels": 28678,
+          "height": 348
+        },
+        {
+          "angle": 135,
+          "pixels": 29579,
+          "height": 347
+        },
+        {
+          "angle": 150,
+          "pixels": 29874,
+          "height": 350
+        },
+        {
+          "angle": 165,
+          "pixels": 30469,
+          "height": 350
+        },
+        {
+          "angle": 180,
+          "pixels": 32963,
+          "height": 351
+        },
+        {
+          "angle": 195,
+          "pixels": 32208,
+          "height": 353
+        },
+        {
+          "angle": 210,
+          "pixels": 32509,
+          "height": 350
+        },
+        {
+          "angle": 225,
+          "pixels": 31316,
+          "height": 353
+        },
+        {
+          "angle": 240,
+          "pixels": 28888,
+          "height": 348
+        },
+        {
+          "angle": 255,
+          "pixels": 27574,
+          "height": 351
+        },
+        {
+          "angle": 270,
+          "pixels": 25435,
+          "height": 346
+        },
+        {
+          "angle": 285,
+          "pixels": 26400,
+          "height": 351
+        },
+        {
+          "angle": 300,
+          "pixels": 26598,
+          "height": 347
+        },
+        {
+          "angle": 315,
+          "pixels": 28096,
+          "height": 350
+        },
+        {
+          "angle": 330,
+          "pixels": 30490,
+          "height": 349
+        },
+        {
+          "angle": 345,
+          "pixels": 30544,
+          "height": 349
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "id": "after-hours",
+      "altitude": 10.236761435477549,
+      "glError": 0,
+      "rabbit": false,
+      "triangles": 34822,
+      "w": 320,
+      "h": 384,
+      "views": []
+    },
+    {
+      "width": 390,
+      "id": "cafe-rush",
+      "altitude": 6.04019877080186,
+      "glError": 0,
+      "rabbit": false,
+      "triangles": 34822,
+      "w": 320,
+      "h": 384,
+      "views": []
+    }
+  ],
+  "errors": []
+}
