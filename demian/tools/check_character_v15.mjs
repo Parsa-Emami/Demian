@@ -159,6 +159,38 @@ async function visibleBodyScale(page, mode) {
             bodyScale:entity.bodyRoot?.scale?.y??1,variant:atlas.meta.variant,pixelRatio:1/(cell*referenceRatio)};
     }, { mode, runnerRatio });
 }
+async function checkLegacyWalk(page) {
+    await page.evaluate(() => window.demianGameApplication.runtime.cancelScheduledFrame());
+    const untilDrawn = state => page.evaluate(state => {
+        const { runtime, activeGame } = window.demianGameApplication;
+        for (let tick = 0; tick < 90; tick++) {
+            runtime.inputRouter.poll?.();
+            runtime.step(runtime.fixedStep);
+            if (runtime.faulted || runtime.errorCounts.size) throw Error('Legacy world simulation or render failed');
+            if ([...window.atlasDraws.seen].some(frame => frame.includes('_' + state + '-'))) return;
+        }
+        const animator = activeGame.characterManager.activeEntity.animator;
+        throw Error('Missing rendered ' + state + ' in Helia 16.4, last pose ' + animator.currentFrameName()
+            + ', observed ' + [...window.atlasDraws.seen].join(', '));
+    }, state);
+    try {
+        await page.keyboard.down('d');
+        try {
+            await untilDrawn('start');
+            await untilDrawn('walk');
+        } finally {
+            await page.keyboard.up('d');
+        }
+        await untilDrawn('stop');
+    } finally {
+        await page.evaluate(() => {
+            const { runtime } = window.demianGameApplication;
+            runtime.lastTimestamp = null;
+            runtime.scheduleFrame();
+        });
+    }
+}
+
 async function watchAtlasDraws(page, gameId, states) {
     await page.evaluate(({ gameId, states, candidateRevision, traceEnabled }) => {
         const app = window.demianGameApplication;
@@ -569,11 +601,15 @@ try {
         if (['16.3', '16.4', '16.5'].includes(candidateRevision) || heliaV166Actions || daryaCandidate || candidate) {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
-            await page.keyboard.down('d');
-            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_start-')));
-            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_walk-')));
-            await page.keyboard.up('d');
-            await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_stop-')));
+            if (character === 'helia' && candidateRevision === '16.4') {
+                await checkLegacyWalk(page);
+            } else {
+                await page.keyboard.down('d');
+                await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_start-')));
+                await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_walk-')));
+                await page.keyboard.up('d');
+                await page.waitForFunction(() => [...window.atlasDraws.seen].some(frame => frame.includes('_stop-')));
+            }
             worldMotionContinuity = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(worldMotionContinuity);
         }
