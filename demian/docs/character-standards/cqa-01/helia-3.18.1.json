@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "character": "helia",
+  "version": "3.18.1",
+  "artRevision": "16.18",
+  "presentationRevision": "16.19",
+  "runnerRevision": "16.9",
+  "sourceCommit": "b42cc524dc4287ece0b1063db31da88e77dfce06",
+  "releaseId": "8a45f785000100d1",
+  "policy": "DCS-V16-U-63.16-owner-product-acceptance",
+  "recordedOn": "2026-12-22",
+  "status": "PASS",
+  "approval": {
+    "authority": "project-owner",
+    "owner": "Parsa Emami",
+    "basis": "OWNER_APPROVAL",
+    "scope": "Helia on this exact build and the sheet-to-game standard for future characters and redesigns",
+    "transferable": false
+  },
+  "deployment": "https://github.com/Parsa-Emami/Demian/actions/runs/50896844516",
+  "technicalEvidence": {
+    "reviewBuild": "6eb720b5bdb72843bfd15807bad626349bfbf226",
+    "device": "Chromium, emulated phone",
+    "unverified": [
+      "independentArt",
+      "androidPhysical",
+      "iosPhysical"
+    ],
+    "productionAuthorization": false
+  },
+  "files": {
+    "sheet": {
+      "path": "sources/helia-v1615/helia.webp",
+      "sha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e"
+    },
+    "rearQuarter": {
+      "path": "sources/helia-v1619/rear-quarter.webp",
+      "sha256": "c06dcc79e1abd0baa23556904a0eab0b27185c10efca517f21822a1305c60338"
+    },
+    "turnaround": {
+      "path": "public/assets/starlight/helia/16.19/world/turnaround.webp",
+      "sha256": "ac04516831f7a81d3f6190feb4e8c7dacb320e41d8dc0be1ca2aefe9b914c8f6"
+    },
+    "portrait": {
+      "path": "public/assets/lobby/helia/portrait.webp",
+      "sha256": "1201301b20764bb268afca79edc7da2a72ec96957214368a548312072cbb1052"
+    },
+    "lobby": {
+      "path": "public/assets/lobby/helia/nocturne.webp",
+      "sha256": "f71694ac84907aac3187eabdaa42dc91e9abc077570503da55538df2b04052c5"
+    },
+    "motion": {
+      "path": "docs/character-standards/cqa-01/helia-v1618.json",
+      "sha256": "9a9a1e24cf82601f68e1548863c26e84e4a5143e2abc29c3dd6b5d541126f82a"
+    },
+    "runner": {
+      "path": "docs/character-standards/cqa-01/helia-v169.json",
+      "sha256": "ff5ac3462a1ee8b3333c68084b470960da16a9ff82ecb9dc230630b5f0cfec6e"
+    },
+    "presentationIndex": {
+      "path": "resources/js/game/characters/HeliaStarlightHashes.json",
+      "sha256": "82844aedc69e6d65f7d0b8d7f0722316b76ddd2b6d8f09e3dca1ba0dd9a417e4"
+    },
+    "presentation": {
+      "path": "resources/js/game/characters/HeliaStarlight.js",
+      "sha256": "81df356bcc6f41d4640b5e0ec8a0fed8a8c5e15037737c7d9d1142e6703fd87f"
+    },
+    "Turnaround": {
+      "path": "resources/js/game/rendering2d/HeliaTurnaround.js",
+      "sha256": "a36cc56d658ec13e61ebe0e9d55f845ba7e02259f7c1a6ab1136e618c67d145e"
+    },
+    "WorldPose": {
+      "path": "resources/js/game/rendering2d/HeliaWorldPose.js",
+      "sha256": "b2cb00481686e0f6b157a113339238bd51f9a4acc2ac266eda4b6d1e44da4c8e"
+    },
+    "Contours": {
+      "path": "resources/js/game/rendering2d/HeliaContours.js",
+      "sha256": "276137241474ab4c130d94e33f4046066b1df510796f4bd071b0b32fef01cbf6"
+    },
+    "Nocturne": {
+      "path": "resources/js/game/rendering2d/HeliaNocturne.js",
+      "sha256": "86554aef5e05a43606e5731d4f9bd3477322bdd9af2808ec5e0f3ce0b0d93e92"
+    },
+    "normal": {
+      "path": "docs/helia-turnaround/mobile/normal.json",
+      "sha256": "8bf4519c8d6192720cd19d281ff10d0b5651462e67a49f1a6620af220b88228d"
+    },
+    "saveData": {
+      "path": "docs/helia-turnaround/mobile/after.json",
+      "sha256": "e933bb913abd2bf89303286fb5ea50e51fce7200d901ed1ee469d0a0d67b1d9b"
+    },
+    "raster": {
+      "path": "docs/helia-turnaround/mobile/sheet-coverage.json",
+      "sha256": "e8385a1c2e0f9ab6d63b46f887c06eb4e52eb93fa0a0e162706cd51a68991d20"
+    },
+    "fallback": {
+      "path": "docs/helia-turnaround/mobile/fallback-coverage.json",
+      "sha256": "c8ae7779fb70364b8aaaafb1e5337e28488bd4789bc80a3ec744a498ea74bb99"
+    },
+    "games": {
+      "path": "docs/helia-turnaround/mobile/playtest.json",
+      "sha256": "8a0a62065c62fb4f37ea2ac2940fc96d22c57a6aa42c5ba17224e7c83018ce11"
+    },
+    "rollover": {
+      "path": "docs/helia-turnaround/mobile/rollover.json",
+      "sha256": "c999f382f4680814aa99a10fc8ef6fb71b234af7e712059248233c9e291d8080"
+    }
+  }
+}

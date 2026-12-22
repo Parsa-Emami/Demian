@@ -1,5 +1,7 @@
 # Helia in eight directions and Dino Run Ultimate
 
+The owner [approved Helia in the published 3.18.1 build](../character-standards/cqa-01/helia-3.18.1.json) on 22 December 2026. The [authoring workflow](../character-standards/SHEET-TO-GAME.fa.md) applies to every new character and redesign. The captures below document technical tests on the candidate build.
+
 ## Character direction
 
 The supplied sheet is byte-identical to [the project source](../../sources/helia-v1615/helia.webp). Front, side, front three-quarter and back views come from its standing row. The [rear three-quarter drawing](../../sources/helia-v1619/rear-quarter.webp) was generated from the same reference for the two missing angles. Each heading uses a single head throughout the stride. Blinking changes the eyelids. Breathing moves the upper body while the shoes stay planted. A watch follows the anatomical left wrist where visible.

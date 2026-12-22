@@ -31,6 +31,10 @@ Open [http://localhost:8080/](http://localhost:8080/) in a modern browser. The s
 
 See the source manifests for [frontend dependencies](demian/package.json) and [backend requirements](demian/composer.json), and the [GitHub Actions runs](https://github.com/Parsa-Emami/Demian/actions) for verification at a particular commit.
 
+## Character design
+
+[Helia in 3.18.1](demian/docs/character-standards/cqa-01/helia-3.18.1.json) is the owner-approved visual and motion reference. Follow the [sheet-to-game workflow](demian/docs/character-standards/SHEET-TO-GAME.fa.md) for every new character and redesign, using that character’s own sheet.
+
 ## Preview and production are separate
 
 GitHub Pages serves a playtest preview, not the production Laravel API. A working preview or a passing build does not establish live backend availability, verified leaderboards, coupon or reward readiness, physical device acceptance, or production capacity. Record the build, device, browser, and steps if you encounter a problem, and share it in the [mobile playtesting discussion](https://github.com/Parsa-Emami/Demian/discussions/239).

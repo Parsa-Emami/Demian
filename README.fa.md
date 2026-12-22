@@ -2,6 +2,8 @@
 
 دمیان مجموعه‌ای از **۷ بازی دوبعدی تک‌نفره** با لیدربورد **غیرهمزمان** و هویت بصری کافه است. فهرست فعال بازی‌ها از [GameCatalog.js](demian/resources/js/game/catalog/GameCatalog.js) و فهرست ۲۴ کاراکتر از [Character Manifest](demian/public/assets/characters/character-manifest-v4.json) خوانده می‌شود. در صورت تغییر کد، این راهنما و تست هماهنگی باید با هم اصلاح شوند.
 
+**هلیا در نسخهٔ ۳٫۱۸٫۱ مرجع تأییدشدهٔ شخصیت‌هاست.** برای هر شخصیت جدید یا بازطراحی، [راهنمای ساخت از روی شیت](demian/docs/character-standards/SHEET-TO-GAME.fa.md) را با شیت همان شخصیت اجرا کن.
+
 ## بازی‌های فعال
 
 | بازی | شناسه |

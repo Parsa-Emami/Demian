@@ -1,5 +1,21 @@
 {
   "version": 1,
+  "approvedCharacterReference": {
+    "character": "helia",
+    "version": "3.18.1",
+    "record": "docs/character-standards/cqa-01/helia-3.18.1.json",
+    "sha256": "db9479ccc6da56e4893dbde7caa33ee87444dfc8e951f27e6a16caa4f149d7e1"
+  },
+  "sheetWorkflow": {
+    "standard": "DCS-V16-U 63.26",
+    "appliesTo": [
+      "new",
+      "redesign"
+    ],
+    "source": "own-supplied-sheet",
+    "reviewDirectory": "docs/character-standards/sheet-reviews",
+    "guide": "docs/character-standards/SHEET-TO-GAME.fa.md"
+  },
   "reference": {
     "character": "helia",
     "revision": "16.6-final-rc1",
@@ -297,6 +313,16 @@
         "sourceCommit": "2b64e66074829b47c87002a6389b59c1a5499491",
         "releaseId": "81cf0693cd345f7a",
         "record": "docs/dcs-v16/helia-v166-final/owner-product-acceptance.json"
+      },
+      {
+        "character": "helia",
+        "version": "3.18.1",
+        "artRevision": "16.18",
+        "presentationRevision": "16.19",
+        "runnerRevision": "16.9",
+        "sourceCommit": "b42cc524dc4287ece0b1063db31da88e77dfce06",
+        "releaseId": "8a45f785000100d1",
+        "record": "docs/character-standards/cqa-01/helia-3.18.1.json"
       }
     ],
     "technicalEnforcementUnchanged": true
@@ -317,7 +343,7 @@
     "legacyFallbackIsNotRedesign": true,
     "maintenanceOnlyException": "explicit maintenance-only request, not a redesign",
     "ownerApprovalTransfer": false,
-    "enforcementStatus": "normative policy; existing structural verifier unchanged; dedicated provenance validation pending"
+    "enforcementStatus": "Sheet provenance, identity, presentation and gait evidence checked by tools/enforce_character_generation.py"
   },
   "futureDcuPolicy": {
     "effectiveFrom": "DCU-19",

@@ -5,7 +5,9 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from approved_helia import HEADINGS, verify_approved
 from audit_playable_human_animation import audit_atlas, atlas_path, digest, read_json
+from character_sheet_review import REVIEWS, SLUG, sheet_targets, verify_sheet
 from validate_character_scene_evidence import validate_scene_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +20,6 @@ FIELDS = ('packVersion', 'assetManifest', 'artRevision', 'animationContract', 'i
 SHA = re.compile(r'[a-f0-9]{40}')
 HASH = re.compile(r'[a-f0-9]{64}')
 RELEASE = re.compile(r'[a-f0-9]{16}')
-SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
 
 def git(*args):
@@ -41,6 +42,7 @@ def signature(row):
 def affected(current, previous, paths, policy, installed_directories, *, include_existing=True):
     targets = {slug for slug, row in current.items()
                if slug not in previous or signature(row) != signature(previous[slug])
+               or any(row.get(k) != previous[slug].get(k) for k in ('selectionPortrait', 'skin', 'accessories'))
                or (include_existing and signature(row) != policy['legacyRegistry'].get(slug))}
     installed = current.keys() | set(policy.get('practiceCandidates', ())) | installed_directories
     for path in paths:
@@ -151,7 +153,7 @@ def check_world_locomotion(atlas, report, policy, contract):
                 raise ValueError(f'{gait}/{direction}: expected 32 distinct world poses')
 
 
-def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion=False):
+def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion=False, decision=None):
     pack = root / 'public/assets/characters' / slug / pack_directory
     manifests = pack / 'manifests'
     manifest_path = manifests / 'character_manifest_v4-v16.json'
@@ -191,6 +193,8 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
     profiles = record.get('profiles', {})
     if set(profiles) != set(policy['requiredProfiles']):
         raise ValueError('exact seven-profile seal required')
+    if new_motion:
+        verify_sheet(root, slug, policy, decision, record, pack)
     audited = {}
     for profile, seal in profiles.items():
         if set(seal) != {'atlasSha256', 'imageSha256'} or not all(HASH.fullmatch(v) for v in seal.values()):
@@ -222,7 +226,11 @@ def main():
     if not SHA.fullmatch(args.base):
         parser.error('trusted full base SHA required')
     policy, contract = read_json(POLICY_PATH), read_json(CONTRACT_PATH)
-    if policy['reference']['contract'] != contract['id'] or set(policy['requiredProfiles']) != set(contract['geometry']['profileCells']):
+    decision = verify_approved(ROOT, policy)
+    if (policy['reference']['contract'] != contract['id']
+            or set(policy['requiredProfiles']) != set(contract['geometry']['profileCells'])
+            or contract['world']['directions'] != list(HEADINGS)
+            or policy['sheetWorkflow']['reviewDirectory'] != REVIEWS.as_posix()):
         raise ValueError('policy and contract mismatch')
     current = registrations(read_json(MOTION_PATH), read_json(ART_REGISTRATIONS_PATH))
     old_art_file = f'{args.base}:{ART_REGISTRATIONS_PATH.relative_to(ROOT.parent).as_posix()}'
@@ -230,11 +238,14 @@ def main():
                                     capture_output=True, check=False).returncode == 0
     old_art = json.loads(git('show', old_art_file)) if old_art_exists else None
     previous = registrations(json.loads(git('show', f'{args.base}:demian/resources/game/character-motion.json')), old_art)
-    paths = git('diff', '--name-only', '-z', args.base, 'HEAD', '--').decode().split('\0')
+    paths = git('diff', '--name-only', '--no-renames', '-z', args.base, 'HEAD', '--').decode().split('\0')
     installed_directories = {path.name for path in (ROOT.parent / ASSETS).iterdir() if path.is_dir()}
     targets = affected(current, previous, paths, policy, installed_directories)
     changed = affected(current, previous, paths, policy, installed_directories, include_existing=False)
-    for slug in sorted(targets):
+    reviews = changed | sheet_targets(ROOT, paths, current.keys() | installed_directories)
+    for slug in sorted(targets | reviews):
+        if not SLUG.fullmatch(slug):
+            raise ValueError('invalid sheet review slug')
         row = current.get(slug)
         legacy_practice = (slug in policy.get('practiceCandidates', ()) and row is not None
                            and slug in previous and signature(row) == signature(previous[slug])
@@ -252,8 +263,9 @@ def main():
             if changed_legacy:
                 raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
         validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory,
-                 new_motion=slug in changed)
-    print(f'RC1 authoring gate: {len(targets)} new/rebuilt installed packs; existing legacy packs are not newly certified.')
+                 new_motion=slug in reviews, decision=decision)
+    print(f'Helia {decision["version"]} owner reference verified, {len(reviews)} sheet reviews, '
+          f'{len(targets | reviews)} structural checks. Existing packs receive no new approvals.')
 
 
 if __name__ == '__main__':
