@@ -127,7 +127,7 @@ function contourFor(set, frame) {
     if (!anchor) return null;
     const [index, id, dx, dy] = anchor;
     if (!data.joints[index] || !anchors[id]) return null;
-    return { row: data.joints[index], combat: true, face: {
+    return { row: data.joints[index], combat: { art: turnaround }, face: {
         image: heads, source: anchors[id], scale: scale / 2.25, side: direction === 'left' ? -1 : 1,
         x: dx * scale / 100, y: frame.h + dy * scale / 100,
     } };
@@ -171,9 +171,9 @@ function prepare(image, frame, set) {
         sampler.drawImage(image, x, y, w, h, 0, 0, w, h);
         const source = sampler.getImageData(0, 0, w, h);
         const span = Math.max(w, h);
-        const margin = contour?.world ? Math.min(Math.ceil(face.scale * 2.25 * 15), Math.floor((256 - span) / 2)) : 0;
+        const margin = contour ? Math.min(Math.ceil(contour.face.scale * 2.25 * 15), Math.floor((256 - span) / 2)) : 0;
         const factor = contour?.world ? worldCropDensity(face.scale * 2.25, span + 2 * margin)
-            : contour && !contour.combat ? 3 : 2;
+            : 2;
         const padding = margin * factor;
         const surface = canvas(w * factor + padding * 2, h * factor + padding * 2);
         const context = surface.getContext('2d');

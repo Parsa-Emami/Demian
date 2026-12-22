@@ -96,3 +96,40 @@ test('greetings in profile keep the support leg straight while the hand can stil
     }
     assert.ok(handHeights.size > 6);
 });
+
+test('the collar, shoulders and hip span stay rigid in body space through every gait and turn', () => {
+    const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const measured = pose => {
+        const [left, right] = pose.arms.map(a => a[2]);
+        return [distance(pose.hip, pose.collar), distance(left, right),
+            distance(pose.collar, left), distance(pose.collar, right),
+            distance(pose.legs[0][2], pose.legs[1][2])];
+    };
+    for (const name of names.filter(n => /_(walk|run|sprint|start|stop|turn)(-|$)/.test(n))) {
+        const baseline = measured(project(name.replace(/^(world_[a-z]+_).+$/, '$1idle-v1618-00')));
+        const pose = project(name);
+        measured(pose).forEach((value, i) => assert.ok(Math.abs(value - baseline[i]) < .05, name));
+        const source = decodeContour(row(name));
+        const contact = p => Math.max(...p.legs.map(leg => leg[4][1]));
+        assert.equal(contact(pose), contact(source), name);
+    }
+});
+
+test('both foot contacts join the same limb poses when starting and stopping in eight directions', () => {
+    for (const direction of ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']) {
+        const frame = (action, i) => project('world_' + direction + '_' + action + '-v1618-' + String(i).padStart(2, '0'));
+        for (const gait of ['walk', 'run', 'sprint']) {
+            const prefix = gait === 'walk' ? '' : gait + '-';
+            const start = i => frame(prefix + 'start', i);
+            assert.equal(start(0).standing, true);
+            for (const [suffix, tick] of [['stop', 0], ['stop-b', 16]]) {
+                const stop = i => frame(prefix + suffix, i);
+                assert.equal(stop(gait === 'sprint' ? 7 : 5).standing, true);
+                for (const part of ['arms', 'legs', 'collar', 'hip', 'angle']) {
+                    assert.deepEqual(start(5)[part], frame(gait, 0)[part]);
+                    assert.deepEqual(stop(0)[part], frame(gait, tick)[part]);
+                }
+            }
+        }
+    }
+});

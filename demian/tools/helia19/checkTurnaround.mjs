@@ -7,12 +7,13 @@ const { createCanvas, loadImage, Path2D } = createRequire(import.meta.url)('@nap
 globalThis.Path2D = Path2D;
 const dir = new URL('../../public/assets/starlight/helia/16.19/world/', import.meta.url);
 const read = file => JSON.parse(readFileSync(new URL(file + '.json', dir)));
-const profiles = ['detail', 'compact', 'mobile', 'runtime', 'lite'].map(read);
+const variants = ['detail', 'compact', 'mobile', 'runtime', 'lite'];
+const profiles = variants.map(read);
 const { anchors, frames } = read('faces');
 const data = read('contours');
 const fallback = process.argv.includes('--without-turnaround');
 const art = fallback ? null : await loadImage(readFileSync(new URL('turnaround.webp', dir)));
-const image = fallback ? await loadImage(readFileSync(new URL('faces.webp', dir))) : null;
+const image = await loadImage(readFileSync(new URL('faces.webp', dir)));
 const size = 224;
 const ctx = createCanvas(size, size).getContext('2d', { willReadFrequently: true });
 const queue = new Uint32Array(size * size);
@@ -65,4 +66,31 @@ for (const [name, id] of Object.entries(data.world)) {
     }
 }
 assert.equal(report.frames, 4226);
-console.log(JSON.stringify(report, null, 2));
+const arena = { frames: 0, crops: 0, maxOverhang: 0 };
+for (const group of ['combat', 'jump']) {
+    const sheets = [...variants, 'desktop'].map(profile => read('../' + group + '/' + profile));
+    for (const [direction, rows] of Object.entries(data[group])) {
+        const side = direction === 'left' ? -1 : 1;
+        for (const [key, [id, head, dx, dy]] of Object.entries(rows)) {
+            const [, clip, tick, midpoint] = /^(.*)_(\d+)(~?)$/.exec(key);
+            const face = { x: 112, y: 90, side, scale: 1 / 2.25, source: anchors[head], image };
+            ctx.clearRect(0, 0, size, size);
+            paintContour(ctx, data.joints[id], face, 1, { art });
+            const { left, right, top, bottom, pieces } = silhouette();
+            assert.equal(pieces, 1, 'Disconnected or empty silhouette in ' + direction + '/' + key);
+            arena.frames++;
+            for (const sheet of sheets) {
+                const unit = sheet.canvas[0] / 160;
+                const [, , w, h] = (midpoint ? sheet.midpoints : sheet.frames)[direction][clip][tick];
+                const overflow = Math.max(face.x - left - dx / 100, right - face.x + dx / 100 - w / unit,
+                    face.y - top - dy / 100 - h / unit, bottom - face.y + dy / 100);
+                const margin = Math.min(Math.ceil(unit * 15), Math.floor((256 - Math.max(w, h)) / 2));
+                assert.ok(overflow * unit <= margin, 'Clipped ' + direction + '/' + key + ' at ' + sheet.profile);
+                arena.maxOverhang = Math.max(arena.maxOverhang, overflow);
+                arena.crops++;
+            }
+        }
+    }
+}
+assert.equal(arena.frames, 1574);
+console.log(JSON.stringify({ ...report, arena }, null, 2));
