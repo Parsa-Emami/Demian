@@ -44,7 +44,7 @@ function checkLoop(actor, gait, direction) {
 }
 
 test('every ordered turn in all three gaits follows measured travel by at most one sector per tick', () => {
-    assert.equal(roster.length, 26);
+    assert.deepEqual(roster.map(record => record.character.slug), ['helia']);
     for (const record of roster) for (const gait of gaits) for (let from = 0; from < 8; from++) {
         for (let to = 0; to < 8; to++) {
             if (from === to) continue;
@@ -122,7 +122,7 @@ test('wall glide, fully blocked input and relocation cannot stutter, step in pla
 
 test('full and half support bridges can reverse without resetting or stalling the distance clock', () => {
     const authored = roster.filter(record => record.atlas.motion.transitionClips);
-    assert.ok(authored.length >= 7);
+    assert.deepEqual(authored.map(record => record.character.slug), ['helia']);
     for (const record of authored) for (const phase of [.97, .47]) for (const from of gaits) for (const to of gaits) {
         if (from === to) continue;
         const actor = create(record), m = actor.animator, driver = m.worldLocomotion;

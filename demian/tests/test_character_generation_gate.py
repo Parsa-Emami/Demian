@@ -519,6 +519,32 @@ class ApprovedHeliaTest(unittest.TestCase):
             self.assertEqual(sheet_targets(Path(tmp), paths, expected | {'legacy'}), expected)
 
 
+class RetiredCharacterTest(unittest.TestCase):
+    def test_only_whole_retired_output_is_excluded_from_sheet_reviews(self):
+        from enforce_character_generation import review_paths
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / 'assets/characters'
+            folder.mkdir(parents=True)
+            active = [{'slug': 'helia'}]
+            (root / 'characters.json').write_text(json.dumps({'data': active}))
+            manifest = folder / 'character-manifest-v4.json'
+            manifest.write_text(json.dumps({'characters': active}))
+            removed = 'playable/assets/characters/rose/portrait.webp'
+            jump = 'playable/assets/combat/directional-jump-v1/rose/right.webp'
+            public = 'demian/public/assets/characters/rose/portrait.webp'
+            retained = 'playable/assets/characters/helia/portrait.webp'
+            changed = 'playable/assets/characters/rose/new.webp'
+            paths = [removed, jump, public, retained, changed]
+            deleted = {removed, jump, public, retained}
+            self.assertEqual(review_paths(root, paths, deleted), [public, retained, changed])
+            (folder / 'rose').mkdir()
+            self.assertEqual(review_paths(root, paths, deleted), paths)
+            manifest.write_text(json.dumps({'characters': []}))
+            with self.assertRaises(ValueError):
+                review_paths(root, paths, deleted)
+
+
 class CharacterSheetReviewTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

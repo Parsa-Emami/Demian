@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/reference-art-mobile.yml'
       - 'demian/tools/check_reference_art_mobile.mjs'
+      - 'demian/tools/check_helia_release.mjs'
+      - 'demian/tools/check_character_v15.mjs'
+      - 'demian/public/assets/characters/helia/**'
+      - 'demian/resources/js/game/helia3d/**'
       - 'demian/docs/character-reference-v2/**'
       - 'demian/public/assets/characters/darya/**'
       - 'demian/public/assets/characters/arsal/**'
@@ -37,23 +41,28 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - run: pip install Pillow
+      - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - run: npm run validate:character-art
-      - run: npm run build:static
+      - run: npm run build:static -- --helia-v16-18-preview
+        env:
+          VITE_DEMIAN_COMBAT_PREVIEW: '1'
       - run: npm run validate:build
       - run: npm run validate:static-assets
       - run: npx playwright install chromium --only-shell
-      - name: Record Darya and Arsal in Open World
+      - name: Verify Helia in 3D and classic modes on both layouts
         timeout-minutes: 4
-        run: node tools/check_reference_art_mobile.mjs --site _site --out "$RUNNER_TEMP/reference-art-mobile" --sha "$GITHUB_SHA"
-      - name: Verify Arsal V15 in the games
-        timeout-minutes: 4
-        run: npm run test:arsal:browser
+        run: node tools/check_helia_release.mjs
         env:
           DEMIAN_QA_SITE: _site
           DEMIAN_QA_REPORT_DIR: ${{ runner.temp }}/reference-art-mobile
-          DEMIAN_QA_SCREENSHOT_DIR: ${{ runner.temp }}/reference-art-mobile/arsal-v15
+      - name: Verify Helia movement, controls and game artwork
+        timeout-minutes: 8
+        run: npm run test:helia:browser
+        env:
+          DEMIAN_QA_SITE: _site
+          DEMIAN_QA_REPORT_DIR: ${{ runner.temp }}/reference-art-mobile
+          DEMIAN_QA_SCREENSHOT_DIR: ${{ runner.temp }}/reference-art-mobile/helia
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
