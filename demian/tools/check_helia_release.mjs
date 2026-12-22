@@ -37,7 +37,7 @@ const server = createServer((req, res) => {
     res.setHeader('Content-Type', mime[extname(path)] ?? 'application/octet-stream');
     createReadStream(path).on('error', () => res.writeHead(404).end()).pipe(res);
 });
-const browser = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-webgl'],
     ...(process.env.DEMIAN_BROWSER_EXECUTABLE ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {}) });
 try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -50,38 +50,88 @@ try {
         page.on('request', req => {
             const path = new URL(req.url()).pathname;
             if (path.startsWith('/assets/') && !clean(path)) issues.push(path);
+            if (/\/(HeliaSurface|HeliaViewer|WorldFaces|WorldCast|HeliaTravel)-/.test(path)) issues.push(path);
         });
-        await page.addInitScript(slug => localStorage.setItem('demian.character.slug.v1', slug), retired);
+        await page.addInitScript(({slug, mobile}) => {
+            localStorage.setItem('demian.character.slug.v1', slug);
+            localStorage.setItem('demian.platform.settings.v1', JSON.stringify({
+                worldCharacters: 'on', heliaTravel: 'float', quality: 'high', motion: mobile ? 'reduced' : 'full',
+            }));
+            if (mobile) Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+            window.glRequests = [];
+            for (const canvas of [HTMLCanvasElement, globalThis.OffscreenCanvas].filter(Boolean)) {
+                const original = canvas.prototype.getContext;
+                canvas.prototype.getContext = function(type, ...rest) {
+                    if (/webgl|webgpu/i.test(type)) window.glRequests.push(type);
+                    return original.call(this,type,...rest);
+                };
+            }
+        }, { slug: retired, mobile });
         await page.goto('http://127.0.0.1:' + server.address().port + '/');
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+        const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
+        assert.equal(await page.locator('[name=worldCharacters],[name=heliaTravel],[data-orbit-use]').count(), 0);
+        await press('.menu-character-button');
+        await press('[data-helia-view]');
+        const viewer = page.locator('[data-orbit-canvas]');
+        const revision = await page.evaluate(() => document.querySelector('meta[name="demian-helia-classic"]')?.content);
+        if (revision) {
+            await page.waitForFunction(expected => document.querySelector('[data-orbit-canvas]').dataset.revision === expected, revision);
+        }
+        const poses = [];
+        for (const direction of ['s','se','e','ne','n','nw','w','sw']) {
+            if (poses.length) await page.keyboard.press('ArrowRight');
+            await page.waitForFunction(expected => document.querySelector('[data-orbit-canvas]').dataset.direction === expected, direction);
+            poses.push(await viewer.getAttribute('data-pose'));
+        }
+        assert.equal(new Set(poses).size,8);
+        await press('[data-orbit-reset]');
+        await press('[data-orbit-focus]');
+        assert.equal(await page.locator('[data-orbit-focus]').getAttribute('aria-pressed'),'true');
+        await page.screenshot({path: resolve(out, 'portrait-' + width + '.png')});
+        await press('[data-orbit-focus]');
+        for (const mode of ['walk','run','sprint','idle']) {
+            await press('[data-orbit-motion="' + mode + '"]');
+            await page.waitForFunction(name => document.querySelector('[data-orbit-canvas]').dataset.pose?.includes(name), mode);
+        }
+        await page.screenshot({path: resolve(out, 'viewer-' + width + '.png')});
+        await press('[data-orbit-close]');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
         await page.evaluate(async () => {
             const app = window.demianGameApplication;
-            app.settings.update({ worldCharacters: 'on', heliaTravel: 'auto', quality: 'high' });
+            app.settings.update({ worldCharacters: 'on', heliaTravel: 'float' });
             await app.launchGame('open-world');
         });
-        await page.waitForFunction(() => window.demianGameApplication.activeGame?.pixelRenderer?.flight?.status === 'ready');
+        await page.waitForFunction(() => {
+            const game = window.demianGameApplication.activeGame;
+            return game?.firstFrameRendered && game.characterManager.activeEntity?.atlas?.meta?.slug === 'helia';
+        });
+        if (revision) {
+            await page.waitForFunction(expected => window.demianGameApplication.activeGame.characterManager
+                .activeEntity.atlas.meta.classicRevision === expected, revision);
+        }
         const state = await page.evaluate(async slug => {
             const app = window.demianGameApplication, game = app.activeGame, manager = game.characterManager;
             const rejected = await manager.select('builtin-' + slug).then(() => false, () => true);
             return { rejected, roster: app.characterVisuals.rosterSlugs(), visual: app.characterVisuals.setActiveSlug(slug),
-                actor: manager.activeRecord.slug, count: manager.entities.size, grounded: game.pixelRenderer.flight.pose.grounded,
+                actor: manager.activeRecord.slug, count: manager.entities.size,
+                world: app.settings.snapshot().worldCharacters, travel: app.settings.snapshot().heliaTravel,
+                quality: app.settings.snapshot().quality, webgl: window.glRequests, renderErrors: game.renderFailureCount,
+                classic: !game.pixelRenderer.flight && !game.pixelRenderer.cast && !game.context.services.loadHeliaSurface,
+                hasFrame: Boolean(manager.activeEntity.atlas.frames[manager.activeEntity.animator.currentFrameName()]),
                 saved: localStorage.getItem('demian.character.slug.v1') };
         }, retired);
         assert.deepEqual(state, { rejected: true, roster: ['helia'], visual: 'helia', actor: 'helia', count: 1,
-            grounded: true, saved: 'helia' });
-        await page.screenshot({ path: resolve(out, 'world-3d-' + width + '.png') });
-        await page.evaluate(() => window.demianGameApplication.settings.update({ worldCharacters: 'classic' }));
-        await page.waitForFunction(() => {
-            const game = window.demianGameApplication.activeGame;
-            return game.pixelRenderer.flight.status === 'idle' && game.characterManager.activeEntity?.atlas?.meta?.slug === 'helia';
-        });
+            classic: true, hasFrame: true, world: 'classic', travel: 'classic', quality: 'high', webgl: [],
+            renderErrors: 0, saved: 'helia' });
         await page.screenshot({ path: resolve(out, 'world-2d-' + width + '.png') });
         assert.deepEqual(issues, []);
-        report.views.push({ width, height, state });
+        report.views.push({ width, height, state, poses, revision, saveData: mobile });
         await page.close();
     }
     await writeFile(resolve(out, 'helia-release.json'), JSON.stringify(report, null, 2));
-    console.log('PASS Helia roster, recovery, requests and world modes');
+    console.log('PASS Helia roster, recovery, classic viewer and 2D world without WebGL');
 } finally {
     await browser.close();
     server.close();

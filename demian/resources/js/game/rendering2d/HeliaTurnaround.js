@@ -18,6 +18,24 @@ const torso = {
     e: 'M54 174 L85 145 L109 147 Q120 162 111 210 Q125 231 111 252 L86 254 L59 245 L55 202 Q50 190 54 174Z',
 };
 
+function high(art) {
+    return (art?.naturalWidth ?? art?.width) === 1920;
+}
+
+function patch(ctx, art, x, y, w, h, dx, dy, dw, dh) {
+    const unit = high(art) ? 2 : 1;
+    ctx.drawImage(art, x * unit, y * unit, w * unit, h * unit, dx, dy, dw, dh);
+}
+
+const classicEyes = {
+    s: [[78,91,11], [115,91,11]], se: [[63,91,8], [96,91,11]], e: [[63,91,7]], n: [], ne: [],
+};
+
+const restingWrist = {
+    s: [[135, 222, .19]], n: [[57, 226, -.14]], e: [null, [82, 227, .54]],
+    se: [[53, 224, -.15], [121, 221, .65]], ne: [[61, 227, -.26], [141, 226, .22]],
+};
+
 function eyelids(ctx, eyes) {
     for (const [x, y, radius] of eyes) {
         ctx.fillStyle = '#ffbc87';
@@ -41,9 +59,10 @@ function resting(ctx, pose, art, brushes) {
     ctx.translate(pose.hip[0], heel + 6.85 - (396 - cy) * unit);
     ctx.scale(side * unit, unit);
     ctx.translate(-cx, -cy);
-    ctx.drawImage(art, slot * 192, 222, 192, 178, 0, 222, 192, 178);
-    ctx.drawImage(art, slot * 192, 0, 192, 223, 0, rise, 192, 223 - rise);
-    const wrist = {
+    patch(ctx, art, slot * 192, 222, 192, 178, 0, 222, 192, 178);
+    patch(ctx, art, slot * 192, 0, 192, 223, 0, rise, 192, 223 - rise);
+    const wrists = restingWrist[pose.view];
+    const wrist = high(art) ? wrists[Number(pose.mirror) % wrists.length] : {
         s: [135, 216, .12], n: [55, 229, -.1], e: pose.mirror && [81, 227, .48],
         se: pose.mirror ? [120, 219, .54] : [55, 215, -.12],
         ne: pose.mirror ? [143, 226, -.27] : [55, 226, -.24],
@@ -55,7 +74,7 @@ function resting(ctx, pose, art, brushes) {
     });
     if (pose.blink) {
         ctx.translate(0, rise * (1 - 91 / 222));
-        eyelids(ctx, eyes);
+        eyelids(ctx, high(art) ? classicEyes[pose.view] : eyes);
     }
     ctx.restore();
 }
@@ -73,9 +92,9 @@ function segment(path, a, b, start, end, terminal) {
     path.closePath();
 }
 
-function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign) {
+function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter = 0) {
     const { path, stroke, local, ramp } = brushes;
-    const [upper, knee, lower] = sleeve ? [3.7, 3.89, 3.25] : [6.03, 6.64, 6.79];
+    const [upper, knee, lower] = sleeve ? [3.7, 3.89, 3.25] : [6.03, 6.64 + .24 * flutter, 6.79 + .38 * flutter];
     const shape = new Path2D();
     segment(shape, a, joint, upper, knee, false);
     segment(shape, joint, b, knee, lower, true);
@@ -89,7 +108,7 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign) {
     local(joint, turn(a, b), () => {
         if (art) {
             const panel = sleeve ? [74, 162, 16, 45] : [sign > 0 ? 105 : 49, 253, 33, 73];
-            ctx.drawImage(art, ...panel, -knee * 1.65, -24, knee * 3.3, 48);
+            patch(ctx, art, ...panel, -knee * 1.65, -24, knee * 3.3, 48);
         }
         ctx.fillStyle = ramp(-knee, knee, ['#83574355','#4d353019','#190f1505','#130f1759','#0d0a1287','#43343936']);
         ctx.fillRect(-32, -40, 64, 80);
@@ -114,7 +133,11 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign) {
 
 function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
     if (!art) return brushes.shoe(foot, turn, near, sign);
-    const [x, y, w, h, start] = {
+    const [x, y, w, h, start] = high(art) ? {
+        s: [103, 368, 53, 28, 6.9], n: [606, 368, 54, 28, 7.3],
+        e: [426, 366, 69, 30, 6.3], se: [217, 367, 65, 29, 6.5],
+        ne: [870, 368, 55, 28, 7],
+    }[pose.view] : {
         s: [96, 365, 53, 31, 6.9], n: [611, 369, 51, 27, 7.3],
         e: [430, 365, 63, 31, 6.3], se: [226, 367, 58, 29, 6.5],
         ne: [866, 371, 56, 25, 7],
@@ -123,7 +146,7 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
         if ((pose.frontal && sign < 0) || ['se','e'].includes(pose.view)) ctx.scale(-1, 1);
         const width = w * unit, height = h * unit;
         const left = ['se','e'].includes(pose.view) ? start - width : -start;
-        ctx.drawImage(art, x, y, w, h, left, 6.85 - height, width, height);
+        patch(ctx, art, x, y, w, h, left, 6.85 - height, width, height);
     });
 }
 
@@ -145,7 +168,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         const pitch = roll / 1000 + follow;
         const cuff = mix(knee, foot, .92);
         boot(ctx, pose, art, brushes, foot, pitch, near, sign);
-        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign);
+        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign, pose.flutter);
         local(cuff, pitch + (flex - follow) * .55, () => {
             path('M-6.5 -6 Q-3 -6 .5 -5 L5.8 -6 L7.2 -2 L6.2 -.3 L6.7 1.6 Q0 1 -6 1.8 L-7 -.4 L-6.2 -2 L-7.4 -3Z',
                 near ? '#231e21' : '#19161b', ink, .78);
@@ -180,7 +203,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             if (art) {
                 ctx.save();
                 ctx.clip(new Path2D(panels[view]));
-                ctx.drawImage(art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
+                patch(ctx, art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
                 ctx.restore();
                 if (view === 'e') {
                     path('M68 216 L110 214 L112 229 L68 230Z', '#17151a', ink, 2);
@@ -214,12 +237,26 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     }
 
     function head() {
-        if (!art || pose.action === 'arena') return brushes.head(collar);
-        local(collar, angle * .27, () => {
+        if (!art || (pose.action === 'arena' && !high(art))) return brushes.head(collar);
+        local(collar, angle * .27 + pose.follow * (frontal ? .014 : .025), () => {
             ctx.scale(side * unit, unit);
             ctx.translate(-cx, -cy);
-            ctx.drawImage(art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
-            if (pose.blink) eyelids(ctx, eyes);
+            const classic = high(art);
+            const eyesForView = classic ? classicEyes[view] : eyes;
+            const face = pose.expression ?? pose.action;
+            if (classic && pose.flutter && (view === 'e' || view === 'se')) {
+                const lift = pose.flutter * 7;
+                local([140, 94], -.05 - .024 * lift, () => {
+                    path('M-3 -18 Q32 8 44 -8 Q39 14 1 4Z', '#321e21', ink, 2);
+                    stroke('M16 -1 Q32 5 41 -5', '#ae6642', 1.6);
+                });
+            }
+            patch(ctx, art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
+            if (pose.blink || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
+                eyelids(ctx, eyesForView);
+            } else if (classic && pose.action === 'arena') {
+                stroke('M54 78 Q68 70 76 72', ink, 3.4);
+            }
         });
     }
     const backStride = pose.stepping && view === 'n';

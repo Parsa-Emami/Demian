@@ -103,6 +103,9 @@ export function checkD2DBoundaries(sources) {
         const module = inspect(file, source);
         graph.set(file, module);
         for (const specifier of module.imports) {
+            if (!file.startsWith('game/helia3d/') && /(?:^|\/)helia3d(?:[/?#]|$)/.test(specifier)) {
+                throw Error(file + ': external dependency on retired character renderer ' + specifier);
+            }
             if (!/(^|\/)three(?:[/?#]|$)/.test(specifier)) continue;
             if (geometryImports.get(file)?.some(name => specifier === 'three/src/' + name + '.js')) continue;
             if (specifier === 'three' && threeOwners.has(file)) continue;

@@ -36,7 +36,7 @@ function silhouette(ctx, image, frame) {
     return canvas;
 }
 
-export function drawCafeCast(ctx, image, frame, metrics, quality) {
+export function drawCafeCast(ctx, image, frame, metrics, quality, lamp) {
     if ((quality !== 'balanced' && quality !== 'high') || metrics.bodyHeight < 40) return null;
     const mask = silhouette(ctx, image, frame);
     if (!mask) return null;
@@ -45,17 +45,20 @@ export function drawCafeCast(ctx, image, frame, metrics, quality) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.globalAlpha *= 1 - .7 * Math.min(1, metrics.jumpHeight / 3.2);
-    ctx.transform(.92, 0, -.37, -.23, anchorX + .37 * lift, screen.y + .23 * lift);
+    const shear = -.37 + .58 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
+    const depth = -.23 + .11 * (lamp?.z ?? 0) * (lamp?.energy ?? 0);
+    ctx.transform(.92, 0, shear, depth, anchorX - shear * lift, screen.y - depth * lift);
     ctx.rotate(metrics.rotation);
     ctx.drawImage(mask, 0, 0, SIZE, SIZE, -pivotX * frameWidth, -pivotY * frameHeight, frameWidth, frameHeight);
     ctx.restore();
     return mask;
 }
 
-export function drawCafeRim(ctx, mask, x, y, width, height) {
+export function drawCafeRim(ctx, mask, x, y, width, height, lamp) {
     const edge = Math.min(2, Math.max(.75, height * .01));
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, x - edge, y - edge, width, height);
+    const side = -1 + 2 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
+    ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, x + edge * Math.max(-1, side), y - edge, width, height);
     ctx.restore();
 }

@@ -2,7 +2,6 @@ import CafeGarden from '../games/open-world/render/CafeGarden.js';
 import { queueSalon, characterLighting } from '../games/open-world/render/SalonFurnishings.js';
 import { queueFoyer } from '../games/open-world/render/FoyerPresentation.js';
 import StaticSceneCache from './StaticSceneCache.js';
-import { HeliaTravel } from '../helia3d/HeliaTravel.js';
 import PixelCamera2D from './PixelCamera2D.js';
 import CafePixelRenderer from './CafePixelRenderer.js';
 import PixelRenderQueue from './PixelRenderQueue.js';
@@ -32,7 +31,6 @@ export default class CafeGameRenderer2D {
             this.room = new StaticSceneCache((ctx,camera) => this.garden.drawRoom(ctx,camera,this.cafe,'reference'),
                 { maxPixels: context.services?.performanceProfile?.tier === 'performance' ? 900000 : 1800000 });
         }
-        this.flight = new HeliaTravel(context);
         if (!follow) this.camera.fitBounds(map?.bounds);
     }
 
@@ -86,5 +84,5 @@ export default class CafeGameRenderer2D {
         return dimensions;
     }
 
-    dispose() { this.garden?.dispose(); this.room?.dispose?.(); this.flight.dispose(); this.cafe.dispose(); this.queue.items.length = 0; }
+    dispose() { this.garden?.dispose(); this.room?.dispose?.(); this.cafe.dispose(); this.queue.items.length = 0; }
 }

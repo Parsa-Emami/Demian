@@ -13,7 +13,7 @@ REVIEWS = Path('docs/character-standards/sheet-reviews')
 OBSERVATIONS = ('faceAndProportions', 'profileStance', 'northArmsAndJoints', 'southArmsAndJoints',
                 'handScaleAndWrist', 'strideAndJointContinuity', 'asymmetry',
                 'turnsAndLandings', 'lightweightFallback', 'runner', 'portraitsAndGames')
-SURFACES = ('characters', 'lobby', 'starlight', 'combat/directional-jump-v1')
+SURFACES = ('characters', 'lobby', 'starlight', 'classic', 'combat/directional-jump-v1')
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
 
@@ -40,6 +40,9 @@ def sheet_targets(root, paths, installed):
             if not SLUG.fullmatch(slug) or not asset or asset.startswith('source-'):
                 continue
             if surface == 'characters' and Path(asset).suffix not in ('.png', '.webp', '.avif'):
+                continue
+            if surface == 'classic' and slug == 'helia' and asset in (
+                    '17.0/portrait.webp', '17.0/nocturne.webp', '17.0/turnaround.webp'):
                 continue
             if slug in installed or (root / relative).exists():
                 subjects.add(slug)

@@ -10,6 +10,10 @@ import {
 import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js/game/characters/runtime/CharacterRuntimePolicy.js';
 import { PRACTICE_CHARACTERS, practiceCharactersFor } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
+import { HELIA_FIGURE, HELIA_PORTRAIT } from '../resources/js/ui/HeliaSelectionPortrait.js';
+import { HELIA_CLASSIC_TURNAROUND } from '../resources/js/game/characters/HeliaStarlight.js';
+
+export const CLASSIC_LOBBY = Object.freeze([HELIA_PORTRAIT, HELIA_FIGURE]);
 
 const characters = new Set(BUILTIN_CHARACTER_SLUGS);
 const retired = new Set(RETIRED_CHARACTER_SLUGS);
@@ -104,6 +108,12 @@ export function assetDecision(relativeAssetPath, {
         return { keep: false, reason: 'compatible-character-webp-replacement' };
     }
 
+    if (segments[0] === 'classic') {
+        const paths = starlight ? [...CLASSIC_LOBBY, HELIA_CLASSIC_TURNAROUND] : CLASSIC_LOBBY;
+        const key = 'assets/' + path;
+        const keep = paths.some(file => file === key || file.startsWith(key + '/'));
+        return { keep, reason: keep ? 'classic-presentation' : 'inactive-classic-art' };
+    }
     if (segments[0] === 'starlight') {
         if (!starlight) return { keep: false, reason: 'inactive-character-presentation' };
         if (['jump', 'combat'].includes(segments[3]) && !combatPreview) {

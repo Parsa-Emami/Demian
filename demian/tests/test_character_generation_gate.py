@@ -508,13 +508,15 @@ class ApprovedHeliaTest(unittest.TestCase):
             check_route(log, animations)
 
     def test_overlay_practice_and_removed_review_are_design_changes(self):
-        paths = ['demian/public/assets/starlight/rez/16.19/world/turnaround.webp',
+        paths = ['demian/public/assets/classic/rose/17.0/portrait.webp',
+                 'playable/assets/classic/kiana/17.0/turnaround.webp',
+                 'demian/public/assets/starlight/rez/16.19/world/turnaround.webp',
                  'demian/public/assets/lobby/negar/portrait.webp',
                  'demian/public/assets/characters/arsal/special.webp',
                  'demian/public/assets/characters/legacy/source-v15/unused.webp',
                  'demian/resources/game/zohre-practice.json',
                  f'demian/{REVIEWS}/mojtaba/review.json', 'demian/public/assets/lobby/open-world.webp']
-        expected = {'rez', 'negar', 'arsal', 'zohre', 'mojtaba'}
+        expected = {'rez', 'negar', 'arsal', 'zohre', 'mojtaba', 'rose', 'kiana'}
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(sheet_targets(Path(tmp), paths, expected | {'legacy'}), expected)
 

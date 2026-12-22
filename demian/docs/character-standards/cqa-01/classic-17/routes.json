@@ -1,0 +1,4088 @@
+{
+  "version": "3.22.0",
+  "sourceCommit": "2821c135fe8b271bf108d8e3fe7f6746132e7418",
+  "browser": "158.0.8127.0",
+  "physicalDevice": false,
+  "software": true,
+  "serviceWorkers": "blocked",
+  "seed": 127,
+  "tests": [
+    {
+      "id": "open-world",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1,
+      "serviceWorkers": "block",
+      "saveData": false,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "detail",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-21",
+          204
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          204
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-20",
+          204
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          204
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-26",
+          204
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          204
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-21",
+          204
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          204
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-20",
+          204
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          204
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-26",
+          204
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          204
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-21",
+          204
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-00",
+          204
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-20",
+          204
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          204
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-26",
+          204
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          204
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-21",
+          204
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          204
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-20",
+          204
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          204
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-26",
+          204
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-00",
+          204
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-21",
+          204
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          204
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-20",
+          204
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          204
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-26",
+          204
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          204
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-21",
+          204
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          204
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-20",
+          204
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          204
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-26",
+          204
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          204
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-21",
+          204
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          204
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-20",
+          204
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          204
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-26",
+          204
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          204
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-21",
+          204
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          204
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-20",
+          204
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          204
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-26",
+          204
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          204
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "after-hours",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1,
+      "serviceWorkers": "block",
+      "saveData": false,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "detail",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-02",
+          32
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-29",
+          32
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-02",
+          32
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-02",
+          32
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-29",
+          32
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-02",
+          32
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-02",
+          32
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-29",
+          32
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-02",
+          32
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-02",
+          32
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-29",
+          32
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-02",
+          32
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-02",
+          32
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-29",
+          32
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-02",
+          32
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-02",
+          32
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-29",
+          32
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-02",
+          32
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-02",
+          32
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-29",
+          32
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-02",
+          32
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-02",
+          32
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-29",
+          32
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-02",
+          32
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "cafe-rush",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1,
+      "serviceWorkers": "block",
+      "saveData": false,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "detail",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-00",
+          21.365853658536587
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          21.365853658536587
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-02",
+          21.365853658536587
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          21.365853658536587
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "open-world",
+      "mode": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "serviceWorkers": "block",
+      "saveData": false,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "detail",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-21",
+          366
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          366
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-20",
+          366
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          366
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-26",
+          366
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          366
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-21",
+          366
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          366
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-20",
+          366
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          366
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-26",
+          366
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          366
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-21",
+          366
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-00",
+          366
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-20",
+          366
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          366
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-26",
+          366
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          366
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-21",
+          366
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          366
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-20",
+          366
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          366
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-26",
+          366
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          366
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-21",
+          366
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          366
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-20",
+          366
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-00",
+          366
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-26",
+          366
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          366
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-21",
+          366
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          366
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-20",
+          366
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          366
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-26",
+          366
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          366
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-21",
+          366
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          366
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-20",
+          366
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          366
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-26",
+          366
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          366
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-21",
+          366
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          366
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-20",
+          366
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          366
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-26",
+          366
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          366
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "after-hours",
+      "mode": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "serviceWorkers": "block",
+      "saveData": false,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "detail",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-02",
+          32
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-29",
+          32
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-02",
+          32
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-02",
+          32
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-29",
+          32
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-02",
+          32
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-02",
+          32
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-29",
+          32
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-02",
+          32
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-02",
+          32
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-29",
+          32
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-02",
+          32
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-02",
+          32
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-29",
+          32
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-02",
+          32
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-02",
+          32
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-29",
+          32
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-02",
+          32
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-02",
+          32
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-29",
+          32
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-02",
+          32
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-02",
+          32
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-29",
+          32
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-02",
+          32
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "cafe-rush",
+      "mode": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "serviceWorkers": "block",
+      "saveData": false,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "detail",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          25.714285714285715
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "open-world",
+      "mode": "lite",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "serviceWorkers": "block",
+      "saveData": true,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "lite",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-21",
+          366
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          366
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-20",
+          366
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          366
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-26",
+          366
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          366
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-21",
+          366
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          366
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-20",
+          366
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          366
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-26",
+          366
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          366
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-21",
+          366
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          366
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-20",
+          366
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          366
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-26",
+          366
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          366
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-21",
+          366
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          366
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-20",
+          366
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          366
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-26",
+          366
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          366
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-21",
+          366
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-00",
+          366
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-20",
+          366
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          366
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-26",
+          366
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          366
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-21",
+          366
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          366
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-20",
+          366
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          366
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-26",
+          366
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          366
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-21",
+          366
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          366
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-20",
+          366
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          366
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-26",
+          366
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          366
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-21",
+          366
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          366
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-20",
+          366
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          366
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-26",
+          366
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          366
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "after-hours",
+      "mode": "lite",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "serviceWorkers": "block",
+      "saveData": true,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "lite",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-02",
+          32
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-29",
+          32
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-02",
+          32
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          32
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-02",
+          32
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-29",
+          32
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-02",
+          32
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          32
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-02",
+          32
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-29",
+          32
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-02",
+          32
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          32
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-02",
+          32
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-29",
+          32
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-02",
+          32
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          32
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-02",
+          32
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-29",
+          32
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-02",
+          32
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          32
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-02",
+          32
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-29",
+          32
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-02",
+          32
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          32
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-02",
+          32
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-29",
+          32
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-02",
+          32
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          32
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-02",
+          32
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-29",
+          32
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-02",
+          32
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          32
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    },
+    {
+      "id": "cafe-rush",
+      "mode": "lite",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "serviceWorkers": "block",
+      "saveData": true,
+      "errors": [],
+      "httpErrors": [],
+      "profile": "lite",
+      "sheet": 1920,
+      "log": [
+        [
+          "e walk",
+          1,
+          "playing",
+          "e",
+          "walk",
+          "world_e_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "e stand",
+          2,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "e run",
+          3,
+          "playing",
+          "e",
+          "run",
+          "world_e_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "e stand",
+          4,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "e sprint",
+          5,
+          "playing",
+          "e",
+          "sprint",
+          "world_e_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "e stand",
+          6,
+          "playing",
+          "e",
+          "idle",
+          "world_e_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "se walk",
+          7,
+          "playing",
+          "se",
+          "walk",
+          "world_se_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "se stand",
+          8,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "se run",
+          9,
+          "playing",
+          "se",
+          "run",
+          "world_se_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "se stand",
+          10,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "se sprint",
+          11,
+          "playing",
+          "se",
+          "sprint",
+          "world_se_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "se stand",
+          12,
+          "playing",
+          "se",
+          "idle",
+          "world_se_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "s walk",
+          13,
+          "playing",
+          "s",
+          "walk",
+          "world_s_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "s stand",
+          14,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "s run",
+          15,
+          "playing",
+          "s",
+          "run",
+          "world_s_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "s stand",
+          16,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "s sprint",
+          17,
+          "playing",
+          "s",
+          "sprint",
+          "world_s_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "s stand",
+          18,
+          "playing",
+          "s",
+          "idle",
+          "world_s_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "sw walk",
+          19,
+          "playing",
+          "sw",
+          "walk",
+          "world_sw_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "sw stand",
+          20,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "sw run",
+          21,
+          "playing",
+          "sw",
+          "run",
+          "world_sw_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "sw stand",
+          22,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "sw sprint",
+          23,
+          "playing",
+          "sw",
+          "sprint",
+          "world_sw_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "sw stand",
+          24,
+          "playing",
+          "sw",
+          "idle",
+          "world_sw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "w walk",
+          25,
+          "playing",
+          "w",
+          "walk",
+          "world_w_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "w stand",
+          26,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "w run",
+          27,
+          "playing",
+          "w",
+          "run",
+          "world_w_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "w stand",
+          28,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "w sprint",
+          29,
+          "playing",
+          "w",
+          "sprint",
+          "world_w_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "w stand",
+          30,
+          "playing",
+          "w",
+          "idle",
+          "world_w_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "nw walk",
+          31,
+          "playing",
+          "nw",
+          "walk",
+          "world_nw_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "nw stand",
+          32,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "nw run",
+          33,
+          "playing",
+          "nw",
+          "run",
+          "world_nw_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "nw stand",
+          34,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "nw sprint",
+          35,
+          "playing",
+          "nw",
+          "sprint",
+          "world_nw_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "nw stand",
+          36,
+          "playing",
+          "nw",
+          "idle",
+          "world_nw_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "n walk",
+          37,
+          "playing",
+          "n",
+          "walk",
+          "world_n_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "n stand",
+          38,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "n run",
+          39,
+          "playing",
+          "n",
+          "run",
+          "world_n_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "n stand",
+          40,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "n sprint",
+          41,
+          "playing",
+          "n",
+          "sprint",
+          "world_n_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "n stand",
+          42,
+          "playing",
+          "n",
+          "idle",
+          "world_n_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "ne walk",
+          43,
+          "playing",
+          "ne",
+          "walk",
+          "world_ne_walk-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "ne stand",
+          44,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "ne run",
+          45,
+          "playing",
+          "ne",
+          "run",
+          "world_ne_run-v1618-00",
+          25.714285714285715
+        ],
+        [
+          "ne stand",
+          46,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          25.714285714285715
+        ],
+        [
+          "ne sprint",
+          47,
+          "playing",
+          "ne",
+          "sprint",
+          "world_ne_sprint-v1618-02",
+          25.714285714285715
+        ],
+        [
+          "ne stand",
+          48,
+          "playing",
+          "ne",
+          "idle",
+          "world_ne_idle-v1618-03",
+          25.714285714285715
+        ]
+      ],
+      "misses": [],
+      "runtimeErrors": 0
+    }
+  ]
+}

@@ -16,7 +16,7 @@ export const sheetUnit = .282;
 
 export function projectWorldPose(pose, name, lateral) {
     const [, action, tick] = /^world_[a-z]+_(.+)-v\d+-(\d+)/.exec(name);
-    return project(pose, action, Number(tick), lateral);
+    return project(pose, action, Number(tick) + (name.endsWith('~') ? .5 : 0), lateral);
 }
 
 export function projectArenaPose(pose) {
@@ -147,6 +147,10 @@ function project(pose, action, tick, lateral) {
             fitJoint(leg, false, frontal, stride, maxFlex);
         }
     }
-    return { ...pose, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
+    const speed = { walk: .42, run: .77, sprint: 1 }[action] ?? 0;
+    const phase = tick * Math.PI / 8;
+    const follow = speed * Math.sin(phase - .68);
+    const flutter = speed * (.5 - .5 * Math.cos(phase - .84));
+    return { ...pose, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
         blink: action === 'blink' && tick >= 2 && tick <= 4 };
 }

@@ -7,6 +7,7 @@ APPROVAL = 'docs/character-standards/cqa-01/helia-3.18.4.json'
 APPROVAL_SHA = 'fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011'
 ANATOMY = 'docs/character-standards/cqa-01/helia-world-anatomy.json'
 ANATOMY_SHA = '26ab8f385d2ab956d4ba8b28a5c9eeee599540cd38ccb9aa962576cff7599938'
+CLASSIC_SHA = '29e26046295fbfa32c767fdc434bdf292c17af361c9c90318e4a06f49acad8ea'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -37,6 +38,8 @@ def verify_rendering(root, decision):
         raise ValueError('previous Helia owner decision changed')
     for name, item in read_json(root / previous['path'])['files'].items():
         path = root / item['path']
+        if name == 'presentation':
+            path = root / 'sources/helia-v17/previous-Starlight.js'
         if name in REVISED:
             path = root / 'sources/helia-v3181' / path.name
         if digest(path) != item['sha256']:
@@ -51,11 +54,38 @@ def verify_rendering(root, decision):
             or record['previousRendererSha256'] != files['reviewedRenderer']['sha256']
             or record.get('ownerReview') != 'pending'):
         raise ValueError('invalid Helia rendering revision')
+    path = root / 'docs/character-standards/cqa-01/helia-classic-17.json'
+    if digest(path) != CLASSIC_SHA:
+        raise ValueError('classic Helia record changed')
+    current = read_json(path)
+    source = root / 'sources/helia-v17'
+    if (current['priorRevisionSha256'] != ANATOMY_SHA or current['baseDecisionSha256'] != APPROVAL_SHA
+            or current['ownerApprovalTransferred'] is not False or current['ownerReview'] != 'pending'
+            or current['productionAuthorization'] is not False or current['presentationRevision'] != '17.0'
+            or current['sourceSheetSha256'] != files['sheet']['sha256']
+            or current['previousRendererSha256'] != files['presentation']['sha256']
+            or current['runnerSealSha256'] != files['runner']['sha256']
+            or set(current['views']) != set(HEADINGS) or current['pivot'] != [.5, .94]):
+        raise ValueError('invalid classic Helia reference')
+    for key in REVISED:
+        if digest(source / f'previous-{key}.js') != record['runtime'][key]:
+            raise ValueError(f'previous Helia runtime changed: {key}')
+    if digest(root / files['presentation']['path']) != current['presentationSha256']:
+        raise ValueError('live Helia renderer changed: presentation')
+    for name in ('key-art.webp', 'views.webp'):
+        if digest(source / name) != current['masters'][name]:
+            raise ValueError(f'classic Helia master changed: {name}')
+    for directory in (root / 'public', root.parent / 'playable'):
+        folder = directory / 'assets/classic/helia/17.0'
+        if {p.name: digest(p) for p in folder.iterdir()} != current['images']:
+            raise ValueError(f'classic Helia art differs from the review record: {directory}')
     for name, item in files.items():
         path = root / item['path']
+        if name == 'presentation':
+            path = source / 'previous-Starlight.js'
         if digest(path) != item['sha256']:
             raise ValueError(f'approved Helia file changed: {name}')
-        if name in REVISED and digest(root / 'resources/js/game/rendering2d' / path.name) != record['runtime'][name]:
+        if name in REVISED and digest(root / 'resources/js/game/rendering2d' / path.name) != current['runtime'][name]:
             raise ValueError(f'live Helia renderer changed: {name}')
     reviewed = read_json(root / files['reviewedRenderer']['path'])
     if reviewed['runtime'] != {name: files[name]['sha256'] for name in REVISED}:

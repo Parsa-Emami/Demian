@@ -127,7 +127,7 @@ function lighting(ctx, camera, quality) {
     ctx.restore();
 }
 
-export function drawPetals(ctx, camera, time, quality, reducedMotion) {
+export function drawPetals(ctx, camera, time, quality, reducedMotion, player) {
     if (reducedMotion || quality === 'performance' || camera.pixelsPerUnit < 9) return 0;
     const count = quality === 'high' ? 16 : 9;
     const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit: p } = camera;
@@ -140,6 +140,12 @@ export function drawPetals(ctx, camera, time, quality, reducedMotion) {
         const length = (.09 + .035 * (i % 4)) * p;
         ctx.fillStyle = petals[i % petals.length];
         ctx.globalAlpha = .58 + .24 * Math.sin(t);
+        if (player?.bodyHeight > 0) {
+            const dx = (x - player.anchorX) / player.bodyHeight;
+            const dy = (y - player.anchorY) / player.bodyHeight + .5;
+            const fade = Math.min(1, Math.max(0, (12 * dx * dx + 2.6 * dy * dy - 1) * 1.6));
+            ctx.globalAlpha *= fade * fade * (3 - 2 * fade);
+        }
         ctx.beginPath();
         ctx.ellipse(x, y, length, length * (.14 + .37 * Math.abs(Math.cos(t * 2))), t * .74, 0, tau);
         ctx.fill();

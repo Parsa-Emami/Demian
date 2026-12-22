@@ -1,5 +1,3 @@
-import { WorldCast } from '../../../helia3d/WorldCast.js';
-import { HeliaTravel } from '../../../helia3d/HeliaTravel.js';
 import ContactBlend from './ContactBlend.js';
 import PlayerReveal from './PlayerReveal.js';
 import { compareContacts, frameBounds, queueBakedCover, SpriteSurface } from './WorldDepth.js';
@@ -28,8 +26,6 @@ export default class OpenWorldPixelRenderer {
         this.manifest = manifest;
         this.camera = new CameraController(manifest.bounds, CAFE_RENDER_BOUNDS, manifest.spawn);
         this.followEntity = null;
-        this.flight = new HeliaTravel(context);
-        this.cast = new WorldCast(context);
         this.resize();
         this.cafe = new CafePixelRenderer({ bounds: manifest.bounds, colliders: CAFE_STATIC_COLLIDERS,
             quality: context.settings?.snapshot?.().quality, detected: context.services?.performanceProfile?.tier });
@@ -151,12 +147,9 @@ export default class OpenWorldPixelRenderer {
         }
     }
 
-    queueCharacter(entity, id, kind, pose, alpha, reducedMotion, cafeLight, deltaTime = 0) {
+    queueCharacter(entity, id, kind, pose, alpha, reducedMotion, cafeLight) {
         const player = kind === 'player';
         const sprite = sampleSprite(this.camera, entity, alpha, pose);
-        const light = (this.cast?.status==='ready' || this.flight?.status==='ready') && cafeLight!=='performance'
-            ? characterLighting(pose) : null;
-        if (player) this.flight?.attach(entity, sprite, deltaTime, reducedMotion, this.cast?.mode, light);
         const { metrics, frame, image } = sprite;
         const point = metrics?.screen ?? this.camera.worldToScreen(pose);
         const radius = Math.max(8, this.camera.pixelsPerUnit * 1.44);
@@ -165,7 +158,7 @@ export default class OpenWorldPixelRenderer {
         };
         if (bounds.right < -radius || bounds.left > this.camera.viewportWidth + radius
             || bounds.bottom < -radius || bounds.top > this.camera.viewportHeight + radius) return;
-        if (!sprite.flight) this.cast?.attach(entity,sprite,player,deltaTime,reducedMotion,light);
+        if (player && cafeLight === 'high') sprite.lamp = characterLighting(pose);
         const label = kind === 'actor' ? entity.character?.name ?? entity.character?.slug ?? id : '';
         const options = { sprite, alpha, player, cafeLight, reducedMotion, ground: false, label: metrics ? '' : label };
         if (metrics) {
@@ -174,17 +167,7 @@ export default class OpenWorldPixelRenderer {
                 top: point.y - Math.max(4, metrics.frameHeight * .08), bottom: point.y + Math.max(4, metrics.frameHeight * .36) };
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
-                if (sprite.projection) {
-                    sprite.projection.ground(ctx,metrics);
-                    ctx.restore();
-                    return;
-                }
-                if (sprite.flight) {
-                    sprite.flight.ground(ctx, metrics, reducedMotion);
-                    ctx.restore();
-                    return;
-                }
-                if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight);
+                if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp);
                 drawSpriteGround(ctx, metrics, player, cafeLight, player && cafeLight, true);
                 ctx.restore();
             } });
@@ -197,12 +180,13 @@ export default class OpenWorldPixelRenderer {
         if (metrics) body.silhouette = ctx => {
             if (!painted) return;
             setSpriteSampling(ctx, entity);
-            drawSpriteFrames(ctx, entity, sprite);
+            drawSpriteFrames(ctx, entity, sprite, null, reducedMotion);
         };
         this.queue.add(body);
         if (label && metrics) {
             this.queue.add({ layer: 30, kind: 'label', id, y: pose.z, draw: ctx => drawSpriteLabel(ctx, metrics, label) });
         }
+        return metrics;
     }
 
     queueRabbit(rabbit, owner, alpha, reducedMotion) {
@@ -252,12 +236,13 @@ export default class OpenWorldPixelRenderer {
         const feedback = characterManager?.activeEntity?.feedback;
         feedback?.draw(ctx, this.camera, { reducedMotion });
 
-        this.cast?.begin(deltaTime);
+        let playerMetrics;
         for (const [id, actor] of characterManager?.entities ?? []) {
             if (actor?.group?.visible === false) continue;
             const player = actor === entity;
             const pose = player ? focus : characterRenderPose(actor, alpha);
-            this.queueCharacter(actor, id, player ? 'player' : 'actor', pose, alpha, reducedMotion, quality, deltaTime);
+            const metrics = this.queueCharacter(actor, id, player ? 'player' : 'actor', pose, alpha, reducedMotion, quality);
+            if (player) playerMetrics = metrics;
         }
         if (rabbit?.position && entity) this.queueRabbit(rabbit, entity, alpha, reducedMotion);
         queueBakedCover(this.queue, this.camera, this.underlay, foyer, salon);
@@ -271,7 +256,7 @@ export default class OpenWorldPixelRenderer {
         this.queue.add({ layer: 25, kind: 'reveal', draw: ctx => this.reveal.present(ctx) });
         this.queue.add({ layer: 26, kind: 'air', draw: ctx => {
             drawCafeAmbientMotes(ctx, this.camera, { time: this.visualElapsed, quality, reducedMotion });
-            drawPetals(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
+            drawPetals(ctx, this.camera, this.visualElapsed, quality, reducedMotion, playerMetrics);
             if (salon) drawSalonAtmosphere(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
         } });
         this.queue.flush(ctx);
@@ -289,8 +274,6 @@ export default class OpenWorldPixelRenderer {
     }
 
     dispose() {
-        this.flight?.dispose();
-        this.cast?.dispose();
         this.garden.dispose();
         this.cafe.dispose();
         this.sceneCache.dispose();

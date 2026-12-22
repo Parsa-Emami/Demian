@@ -42,6 +42,20 @@ test('All nine moves expose the simulation windows, and only the active ticks sh
     }
 });
 
+test('rabbit moves clear of the shoes when the player walks across its starting column', () => {
+    const grid = new NavigationGrid({ minX: -16, maxX: 16, minZ: -16, maxZ: 16, cellSize: .5 });
+    const start = { x: 0, z: 0 };
+    const rabbit = new GroundCompanion(grid, start, start, true);
+    const owner = { x: rabbit.position.x, z: 0 };
+    for (let tick = 0; tick < 120; tick++) {
+        const previous = rabbit.position;
+        rabbit.step(1 / 60, owner, { x: 1, z: 0 });
+        assert.ok(grid.lineWalkable(previous, rabbit.position));
+    }
+    assert.ok(Math.abs(rabbit.position.x - owner.x) >= .9);
+    assert.equal(rabbit.moving, false);
+});
+
 test('Rabbit routes around furniture without moving its owner and settles after a warp', () => {
     const grid = new NavigationGrid({ minX: -16, maxX: 16, minZ: -16, maxZ: 16, cellSize: .5 });
     grid.fillAabb({ minX: 3.5, maxX: 4, minZ: -2, maxZ: 2 }, 'blocked', .25);

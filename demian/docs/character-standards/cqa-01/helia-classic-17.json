@@ -1,0 +1,45 @@
+{
+  "character": "helia",
+  "scope": "classic-2d",
+  "status": "technical-revision",
+  "ownerApprovalTransferred": false,
+  "baseDecisionSha256": "fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "runnerSealSha256": "ff5ac3462a1ee8b3333c68084b470960da16a9ff82ecb9dc230630b5f0cfec6e",
+  "runtime": {
+    "Contours": "d0bdd859e906e5dceab254e93204c3224e58e76764f8fc1906354d952e462ba9",
+    "Nocturne": "9dcc230b65685d12e900228c5de2bff3c3a2c45095be7336273c5830e93d28c4",
+    "Turnaround": "b392a3b027c05c7aa95d0362e1b116108196fc90e9ae7abba5c45dfecda26f07",
+    "WorldPose": "47d54ad618571927f742c7a61aa287e2ac1644c98cbfb659b9198356f3bc7080"
+  },
+  "baseRendererCommit": "5a41e95fe0cfa3704bf13a347c9b0e80b5f66875",
+  "previousRendererSha256": "81df356bcc6f41d4640b5e0ec8a0fed8a8c5e15037737c7d9d1142e6703fd87f",
+  "ownerReview": "pending",
+  "presentationRevision": "17.0",
+  "priorRevisionSha256": "26ab8f385d2ab956d4ba8b28a5c9eeee599540cd38ccb9aa962576cff7599938",
+  "presentationSha256": "7acd9450d24435127a05526696d2f3baa820f718a07045b25b56234d8841b6c5",
+  "images": {
+    "nocturne.webp": "dabbb39e362691f418b7b3db5d67811514ed67241f0ee4993d0457e8cb83a6e2",
+    "portrait.webp": "243a9318ef9b007382014d22f55d8acbdd2e93908e21941e6ddf87e3450363f4",
+    "turnaround.webp": "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608"
+  },
+  "masters": {
+    "views.webp": "68b9a4769d5d9126fd2daf6c0611b9ee28d73557b9a55ccc2626d5cdc8efd900",
+    "key-art.webp": "0d0573b6406eb2f8fe06afe070691ce4c56d51c1d9b2d3d87e6d19b4adce965e"
+  },
+  "views": {
+    "s": 0,
+    "se": 1,
+    "sw": 1,
+    "e": 2,
+    "w": 2,
+    "n": 3,
+    "ne": 4,
+    "nw": 4
+  },
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "productionAuthorization": false
+}

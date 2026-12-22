@@ -127,7 +127,7 @@ function contourFor(set, frame) {
     if (!anchor) return null;
     const [index, id, dx, dy] = anchor;
     if (!data.joints[index] || !anchors[id]) return null;
-    return { row: data.joints[index], combat: { art: turnaround }, face: {
+    return { row: data.joints[index], combat: { art: turnaround, expression: key }, face: {
         image: heads, source: anchors[id], scale: scale / 2.25, side: direction === 'left' ? -1 : 1,
         x: dx * scale / 100, y: frame.h + dy * scale / 100,
     } };
@@ -152,13 +152,42 @@ export function worldCropDensity(scale, span) {
     return Math.max(3, Math.min(8, target, Math.floor(768 / span)));
 }
 
-function prepare(image, frame, set) {
+export function runnerCrown(data, w, h) {
+    if (w < 28 || h < 36) return null;
+    let left = w, right = -1;
+    for (let y = 6; y < 16; y++) {
+        for (let x = 0; x < w; x++) {
+            if (data[(y * w + x) * 4 + 3] < 128) continue;
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+        }
+    }
+    const span = right - left + 1;
+    return span >= 26 && span <= 39 ? (left + right + 1) / 2 : null;
+}
+
+function runnerHead(ctx, source, art, east, factor) {
+    const center = runnerCrown(source.data, source.width, source.height);
+    if (center === null) return;
+    ctx.save();
+    ctx.scale(factor, factor);
+    ctx.translate(center, 0);
+    ctx.scale(east ? -1 : 1, 1);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art, 384, 10, 384, 276, -20.5, 0, 41, 27);
+    ctx.restore();
+}
+
+function prepare(image, frame, set, runner = null, reducedMotion = false) {
     const { x, y, w, h, face } = frame;
     if (!image || unavailable.has(image) || !w || !h || w > 256 || h > 256) return null;
     let crops = sheets.get(image);
     if (!crops) sheets.set(image, crops = new Map());
     const contour = contourFor(set, frame);
-    const key = contour?.world?.name ?? (((y * 65536 + x) * 512 + w) * 512 + h) * 2 + (contour ? 1 : 0);
+    if (contour?.world) contour.world.reducedMotion = reducedMotion;
+    const key = runner ? 'runner-' + runner.name : contour?.world ? contour.world.name + (reducedMotion ? ':still' : '') : (((y * 65536 + x) * 512 + w) * 512 + h) * 2 + (contour ? 1 : 0);
     const hit = crops.get(key);
     if (hit) {
         materials.delete(hit);
@@ -173,14 +202,15 @@ function prepare(image, frame, set) {
         const span = Math.max(w, h);
         const margin = contour ? Math.min(Math.ceil(contour.face.scale * 2.25 * 15), Math.floor((256 - span) / 2)) : 0;
         const factor = contour?.world ? worldCropDensity(face.scale * 2.25, span + 2 * margin)
-            : 2;
+            : runner ? 3 : 2;
         const padding = margin * factor;
         const surface = canvas(w * factor + padding * 2, h * factor + padding * 2);
         const context = surface.getContext('2d');
         const result = context.createImageData(w * factor, h * factor);
         lightHeliaCrop(source.data, w, h, result.data, factor);
         context.putImageData(result, padding, padding);
-        if (contour) tailor(context, contour, surface.width, surface.height, factor, padding);
+        if (runner) runnerHead(context, source, runner.art, runner.east, factor);
+        else if (contour) tailor(context, contour, surface.width, surface.height, factor, padding);
         else if (face) detailHeliaFace(context, face);
         const crop = { key, margin, canvas: surface, size: surface.width * surface.height };
         while (pixels + crop.size > MAX_PIXELS || materials.size >= MAX_CROPS) {
@@ -201,8 +231,20 @@ function prepare(image, frame, set) {
     }
 }
 
-export function drawActorFrame(ctx, entity, image, frame, x, y, width, height) {
-    const crop = usesHeliaMaterial(entity) ? prepare(image, frame, entity.atlas.contours) : null;
+export function drawActorShowcase(ctx, entity, image, frame, x, y, size, reducedMotion) {
+    const contour = usesHeliaMaterial(entity) && contourFor(entity.atlas.contours, frame);
+    if (!contour?.world?.art) return drawActorFrame(ctx, entity, image, frame, x, y, size, size, reducedMotion);
+    const trim = frame.trim ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+    contour.world.reducedMotion = reducedMotion;
+    ctx.save();
+    ctx.translate(x + trim.x * size / trim.w, y + trim.y * size / trim.h);
+    ctx.scale(size / trim.w, size / trim.h);
+    paintContour(ctx, contour.row, contour.face, 1, null, contour.world);
+    ctx.restore();
+}
+
+export function drawActorFrame(ctx, entity, image, frame, x, y, width, height, reducedMotion = false) {
+    const crop = usesHeliaMaterial(entity) ? prepare(image, frame, entity.atlas.contours, null, reducedMotion) : null;
     if (!crop) return drawCharacterFrame(ctx, image, frame, x, y, width, height);
     const trim = frame.trim;
     const sx = width / (trim?.w ?? frame.w);
@@ -212,4 +254,16 @@ export function drawActorFrame(ctx, entity, image, frame, x, y, width, height) {
     const { canvas: surface, margin } = crop;
     ctx.drawImage(surface, x + ((trim?.x ?? 0) - margin) * sx, y + ((trim?.y ?? 0) - margin) * sy,
         (frame.w + 2 * margin) * sx, (frame.h + 2 * margin) * sy);
+}
+
+
+export function drawClassicRunner(ctx, avatar, frame, name, x, y, width, height) {
+    const image = avatar.texture.image;
+    const art = avatar.atlas.classicRunner;
+    const crop = avatar.slug === 'helia' && art && prepare(image, frame, null,
+        { name, art, east: !/_w(?:[_0-9-]|$)/.test(name) });
+    if (!crop) return drawCharacterFrame(ctx, image, frame, x, y, width, height);
+    const trim = frame.trim ?? { x: 0, y: 0, w: frame.w, h: frame.h };
+    const sx = width / trim.w, sy = height / trim.h;
+    ctx.drawImage(crop.canvas, x + trim.x * sx, y + trim.y * sy, frame.w * sx, frame.h * sy);
 }

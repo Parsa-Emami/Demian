@@ -93,17 +93,22 @@ test('Grounded travel blends through turns, stops, jumps and reduced motion with
     assert(!pose.step(actor,headingAngle,1/60,true,60));
 });
 
-test('Auto avoids expensive rendering on Save Data and Performance, explicit choices survive reload', () => {
-    const storage = { getItem(){return this.value;}, setItem(k,v){this.value=v;} };
-    const settings = new SettingsStore({storage});
-    assert.equal(worldMode(settings.snapshot(),false),'auto');
-    assert.equal(worldMode(settings.snapshot(),true),'classic');
-    settings.update({quality:'performance'});
-    assert.equal(worldMode(settings.snapshot(),false),'classic');
-    settings.update({worldCharacters:'on'});
-    assert.equal(worldMode(new SettingsStore({storage}).snapshot(),true),'on');
-    settings.update({worldCharacters:'classic'});
-    assert.equal(worldMode(settings.snapshot(),false),'classic');
+test('Classic routing takes precedence over all legacy world settings and network profiles', () => {
+    for (const worldCharacters of ['auto','on','classic',undefined]) {
+        const storage = { getItem: () => JSON.stringify({worldCharacters}) };
+        const settings = new SettingsStore({storage});
+        for (const quality of ['high','balanced','performance','auto']) {
+            settings.update({quality, worldCharacters:'on'});
+            assert.equal(worldMode(settings.snapshot(),false),'classic');
+            assert.equal(worldMode(settings.snapshot(),true),'classic');
+            assert.equal(settings.snapshot().quality,quality);
+        }
+        settings.reset();
+        assert.equal(worldMode(settings.snapshot(),false),'classic');
+        settings.dispose();
+    }
+    assert.equal(worldMode({worldCharacters:'auto', quality:'high'},true),'classic');
+    assert.equal(worldMode({worldCharacters:'auto', quality:'performance'},false),'classic');
 });
 
 test('Renderer stays lazy, skips runner assets and cancels pending initialization on exit', async () => {

@@ -14,7 +14,7 @@ import { buildTenantPwa } from './tenant_pwa.mjs';
 import { buildLegalPages } from './build_legal_pages.mjs';
 import { retainedCharacterAssets, shouldExportAsset, practiceReleaseManifest } from './release_asset_policy.mjs';
 import { validateReleaseAssets } from './validate_release_assets.mjs';
-import { HELIA_PRESENTATION } from '../resources/js/game/characters/HeliaStarlight.js';
+import { HELIA_CLASSIC_PRESENTATION, HELIA_PRESENTATION } from '../resources/js/game/characters/HeliaStarlight.js';
 import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { compressPracticeAtlases } from './compress_practice_atlases.mjs';
@@ -147,7 +147,7 @@ if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
 if (starlight) {
-    html = html.replace('</head>', `    <meta name="demian-helia-presentation" content="${HELIA_PRESENTATION}">\n</head>`);
+    html = html.replace('</head>', `    <meta name="demian-helia-presentation" content="${HELIA_PRESENTATION}">\n    <meta name="demian-helia-classic" content="${HELIA_CLASSIC_PRESENTATION}">\n</head>`);
 }
 for (const candidate of practiceRoster) html = html.replace('</head>', `    ${practiceCharacterMeta(candidate)}\n</head>`);
 if (daryaPreview) {
@@ -218,7 +218,11 @@ const releaseMetadata = {
     deploymentChannel: process.env.GITHUB_EVENT_NAME === 'pull_request' ? 'pull-request'
         : heliaRefinement === HELIA_FINAL_PREVIEW ? 'final-review'
             : heliaPreview ? 'practice' : arcadeApi ? 'ranked-pages' : 'portable',
-    ...(starlight ? { characterPresentationRevisions: { helia: HELIA_PRESENTATION } } : {}),
+    characterRenderer: 'classic-2d',
+    ...(starlight ? {
+        characterPresentationRevisions: { helia: HELIA_CLASSIC_PRESENTATION },
+        characterAtlasRevisions: { helia: HELIA_PRESENTATION },
+    } : {}),
     characterRevisions: Object.fromEntries(shippedRoster.characters.flatMap(({ slug, manifest }) => {
         const path = join(out, 'assets/characters', manifest);
         const revision = existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).art_revision;

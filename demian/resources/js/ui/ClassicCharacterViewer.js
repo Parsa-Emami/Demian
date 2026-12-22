@@ -1,0 +1,186 @@
+import SpriteAnimator from '../game/characters/SpriteAnimator.js';
+import { drawActorShowcase, nearestHeliaPose } from '../game/rendering2d/HeliaNocturne.js';
+import { drawHeliaRabbit } from '../game/characters/HeliaRabbit.js';
+
+const views = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'];
+const wrap = index => ((Math.round(index) % views.length) + views.length) % views.length;
+
+function dial() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 840;
+    canvas.height = 960;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(420,420);
+    ctx.strokeStyle = '#ffdda164';
+    for (const radius of [291,312,319]) {
+        ctx.beginPath();
+        ctx.arc(0,0,radius,0,Math.PI * 2);
+        ctx.stroke();
+    }
+    for (let i = 0; i < 64; i++) {
+        ctx.rotate(Math.PI / 32);
+        ctx.fillStyle = i % 8 ? '#ffdb9385' : '#ffe5ae';
+        ctx.fillRect(-1,-311,2,i % 8 ? 6 : 20);
+        if (i % 8 === 0) {
+            ctx.save();
+            ctx.translate(0,-328);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-5,-5,10,10);
+            ctx.restore();
+        }
+    }
+    ctx.translate(0,435);
+    ctx.scale(1,.17);
+    const shadow = ctx.createRadialGradient(0,0,0,0,0,248);
+    shadow.addColorStop(0,'#1a1025ce');
+    shadow.addColorStop(1,'#130d2100');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-248,-248,496,496);
+    return canvas;
+}
+
+export async function showClassicCharacter(dialog, visuals, settings, slug, name) {
+    const get = key => dialog.querySelector('[data-orbit-' + key + ']');
+    const canvas = get('canvas'), ctx = canvas.getContext('2d');
+    const focus = get('focus'), spin = get('spin'), reset = get('reset');
+    const status = get('status'), angle = get('angle');
+    const actions = [...dialog.querySelectorAll('[data-orbit-motion]')];
+    const title = dialog.querySelector('h2');
+    title.firstChild.textContent = name + ' ';
+    title.querySelector('small').textContent = slug.toUpperCase();
+    canvas.setAttribute('aria-label', name + '، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن');
+    status.textContent = 'در حال آماده‌سازی ' + name + '…';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    angle.value = '';
+    for (const button of [focus, spin, reset, ...actions]) button.disabled = true;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const listen = (element, type, fn) => element.addEventListener(type, fn, { signal });
+    let request;
+    listen(dialog, 'close', () => {
+        controller.abort();
+        cancelAnimationFrame(request);
+    });
+    let pack;
+    try {
+        pack = await visuals.loadPack(slug);
+        if (pack.slug !== slug) throw Error('Character mismatch');
+    } catch {
+        if (!signal.aborted) status.textContent = 'تصویر شخصیت در دسترس نیست. پس از اتصال دوباره تلاش کن.';
+        return;
+    }
+    if (!dialog.open || signal.aborted) return;
+    const { atlas, image } = pack;
+    const animator = new SpriteAnimator(atlas);
+    const actor = { atlas, animator, slug };
+    const scene = dial();
+    const vignette = ctx.createLinearGradient(0, 715, 0, 954);
+    vignette.addColorStop(0, 'black');
+    vignette.addColorStop(1, 'transparent');
+    const pivot = atlas.pivot ?? { x: .5, y: .94 };
+    const ratio = atlas.render?.referenceBodyHeightRatio || .78;
+    let portrait = false, auto = false, sector = 0, phase = 0, turnTime = 0;
+    let drag, last, drawnFrame, drawnArt;
+    function direction(value) {
+        sector = wrap(value);
+        animator.setDirection(views[sector]);
+        animator.setFacing(views[sector].includes('w') ? -1 : 1);
+        drawnFrame = null;
+    }
+    function rotate(enabled) {
+        auto = enabled;
+        turnTime = 0;
+        spin.textContent = enabled ? 'توقف' : 'چرخش';
+        spin.setAttribute('aria-pressed', String(enabled));
+    }
+    function zoom(enabled) {
+        portrait = enabled;
+        focus.textContent = enabled ? 'تمام‌قد' : 'نمای چهره';
+        focus.setAttribute('aria-pressed', String(enabled));
+        drawnFrame = null;
+    }
+    function play(name) {
+        animator.play(name, { preservePhase: name !== 'idle' && animator.animationName !== 'idle' });
+        for (const button of actions) {
+            button.setAttribute('aria-pressed', String(button.dataset.orbitMotion === name));
+        }
+        drawnFrame = null;
+    }
+    direction(0);
+    play('idle');
+    rotate(false);
+    zoom(false);
+    spin.disabled = focus.disabled = reset.disabled = false;
+    for (const button of actions) {
+        const name = button.dataset.orbitMotion;
+        button.disabled = !animator.has(name);
+        listen(button, 'click', () => play(name));
+    }
+    listen(focus, 'click', () => zoom(!portrait));
+    listen(spin, 'click', () => rotate(!auto));
+    listen(reset, 'click', () => {
+        rotate(false);
+        direction(0);
+    });
+    listen(dialog, 'keydown', event => {
+        event.stopPropagation();
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        rotate(false);
+        direction(sector + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    listen(canvas, 'pointerdown', event => {
+        if (drag || !event.isPrimary) return;
+        rotate(false);
+        canvas.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, x: event.clientX, sector };
+    });
+    listen(canvas, 'pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        direction(drag.sector + (event.clientX - drag.x) * views.length / canvas.clientWidth);
+    });
+    listen(canvas, 'lostpointercapture', () => { drag = null; });
+    status.textContent = 'برای تغییر جهت روی تصویر بکش یا از کلیدهای جهت استفاده کن.';
+    const render = now => {
+        if (!dialog.open || signal.aborted) return;
+        request = requestAnimationFrame(render);
+        const dt = last == null ? 0 : Math.min(.08, (now - last) / 1000);
+        last = now;
+        const moving = animator.animationName !== 'idle';
+        const reduced = settings.resolvedReducedMotion();
+        if (auto && (turnTime += dt) >= .65) {
+            turnTime -= .65;
+            direction(sector + 1);
+        }
+        if (moving || !reduced) animator.update(dt);
+        phase += dt;
+        const sample = nearestHeliaPose(actor, animator.sample());
+        const frame = atlas.frames[sample.frameName];
+        if (frame === drawnFrame && drawnArt === atlas.contours?.turnaround) return;
+        drawnFrame = frame;
+        drawnArt = atlas.contours?.turnaround;
+        const height = portrait ? 1580 : 744;
+        const size = height / ratio;
+        const ground = portrait ? 92 + height : 855;
+        ctx.clearRect(0,0,840,960);
+        if (portrait) ctx.drawImage(scene, 0, 0, 840, 790, 0, 0, 840, 790);
+        else ctx.drawImage(scene, 0, 0);
+        ctx.imageSmoothingEnabled = Boolean(atlas.render?.smoothSampling);
+        ctx.imageSmoothingQuality = 'high';
+        drawActorShowcase(ctx, actor, image, frame, 420 - size * pivot.x, ground - size * pivot.y, size, reduced);
+        if (portrait) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.fillStyle = vignette;
+            ctx.fillRect(0, 0, 840, 960);
+            ctx.restore();
+        } else if (slug === 'helia' && drawHeliaRabbit(ctx, 157, 864, 126, 1, phase, moving, reduced) === false) {
+            drawnFrame = null;
+        }
+        angle.value = String(sector * 45).padStart(3, '0') + '°';
+        canvas.dataset.direction = views[sector];
+        canvas.dataset.pose = sample.frameName;
+        canvas.dataset.revision = atlas.meta?.classicRevision ?? atlas.meta?.artRevision ?? '';
+    };
+    request = requestAnimationFrame(render);
+}

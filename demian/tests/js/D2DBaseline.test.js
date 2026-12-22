@@ -8,8 +8,9 @@ import reference from '../../docs/d2d-01/baseline.json' with { type: 'json' };
 
 const folder = new URL('../../docs/d2d-01/recordings/', import.meta.url);
 
-test('D2D-04 pins the three spatial migrations without changing earlier comparisons', () => {
+test('D2D-04 pins spatial migrations and interruptible idle breathing without changing earlier comparisons', () => {
     const script = fileURLToPath(new URL('../../tools/d2d/baseline.mjs', import.meta.url));
+    const locomotion = 'demian/resources/js/game/characters/CharacterLocomotionModel.js';
     const character = 'demian/resources/js/game/characters/SpriteCharacter.js';
     const compare = (action, status) => {
         const run = spawnSync(process.execPath, [script, action], { encoding: 'utf8' });
@@ -23,12 +24,12 @@ test('D2D-04 pins the three spatial migrations without changing earlier comparis
     const spatial = ['collision/CollisionWorld', 'collision/CollisionMath', 'navigation/NavigationGrid']
         .map(name => 'demian/resources/js/game/shared/' + name + '.js');
     const original = compare('--compare', 1);
-    assert.deepEqual(original.changed.gameplay, [character, ...spatial]);
+    assert.deepEqual(original.changed.gameplay, [locomotion, character, ...spatial]);
     const previous = compare('--compare-d2d-03', 1);
-    assert.deepEqual(previous.changed.gameplay, spatial);
+    assert.deepEqual(previous.changed.gameplay, [locomotion, ...spatial]);
     const current = compare('--compare-d2d-04', 0);
     assert.equal(current.phase, 'D2D-04');
-    assert.deepEqual(Object.keys(current.reviewed), [character, ...spatial]);
+    assert.deepEqual(Object.keys(current.reviewed), [character, locomotion, ...spatial]);
     assert.equal(previous.reviewed[character], current.reviewed[character]);
     for (const file of Object.keys(current.reviewed)) {
         const source = readFileSync(new URL('../../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');

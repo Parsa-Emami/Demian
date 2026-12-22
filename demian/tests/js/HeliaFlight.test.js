@@ -96,17 +96,23 @@ test('Context loss returns the same actor to its sprite and never moves its floo
     assert(disposed);
 });
 
-test('Flight preference is durable, respects saving mode and excludes runner artwork', () => {
-    let saved = null;
+test('Classic presentation retires flight preferences without changing quality or motion', () => {
+    let saved = JSON.stringify({ heliaTravel: 'float', worldCharacters: 'on', quality: 'balanced', motion: 'reduced' });
     const storage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
     const settings = new SettingsStore({ storage });
-    assert.equal(settings.snapshot().heliaTravel, 'auto');
+    assert.equal(settings.snapshot().heliaTravel, 'classic');
+    assert.equal(settings.snapshot().worldCharacters, 'classic');
+    assert.equal(settings.snapshot().quality, 'balanced');
+    assert.equal(settings.resolvedReducedMotion(), true);
     assert(!wantsFlight('auto','high',true));
     assert(!wantsFlight('auto','performance',false));
     assert(!wantsFlight('classic','high',false));
-    settings.update({ heliaTravel: 'float' });
-    assert.equal(new SettingsStore({ storage }).snapshot().heliaTravel, 'float');
-    const f = new HeliaTravel({ settings });
+    settings.update({ heliaTravel: 'float', worldCharacters: 'on', frameRate: '30' });
+    const restored = new SettingsStore({ storage }).snapshot();
+    assert.equal(restored.heliaTravel, 'classic');
+    assert.equal(restored.worldCharacters, 'classic');
+    assert.equal(restored.frameRate, '30');
+    const f = new HeliaTravel({ settings: { snapshot: () => ({ heliaTravel: 'float' }) } });
     f.attach({ atlas: { meta: { slug: 'helia', variant: 'runner' }, contours: { turnaround: { naturalWidth: 960 } } } },
         { metrics: {} }, .016, false);
     assert.equal(f.status,'idle');
