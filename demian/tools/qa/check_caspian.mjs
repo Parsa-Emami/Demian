@@ -22,7 +22,8 @@ for (let tick = 1; tick <= 650; tick++) {
     inputs.push([input, model.score, model.y]);
 }
 
-const server = serveLoadingSite(resolve(process.env.DEMIAN_QA_SITE ?? '_site'));
+const site = resolve(process.env.DEMIAN_QA_SITE ?? '_site');
+const server = serveLoadingSite(site);
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
@@ -123,22 +124,33 @@ async function session(browser, mobile, slug, mode) {
 
 async function offline(browser) {
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    const errors = [];
+    const errors = [], served = new Set();
+    const source = serveLoadingSite(site);
+    source.listen(0,'127.0.0.1');
+    await once(source,'listening');
     page.on('pageerror', e => errors.push(e.message));
     try {
-        await page.goto(origin);
+        await page.goto('http://127.0.0.1:'+source.address().port);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
         const installed = await requestWorkerFromPage(page,'DEMIAN_PACK_DOWNLOAD','dino-run');
         assert.equal(installed.games['dino-run'],true);
+        const closed = once(source,'close');
+        source.close();
+        source.closeAllConnections();
+        await closed;
+        assert.equal(source.listening,false);
         await page.context().setOffline(true);
-        await page.reload();
+        page.on('response', r => {
+            if (r.ok() && r.fromServiceWorker()) served.add(new URL(r.url()).pathname.slice(1));
+        });
+        const navigation = await page.reload();
+        assert.ok(navigation?.ok() && navigation.fromServiceWorker(), 'Offline shell missing');
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run',{seed:271}));
         for (const slug of CLASSIC_PRACTICE_CAST) {
             await page.evaluate(async id => {
                 const app = window.demianGameApplication, g = app.activeGame;
                 app.runtime.pause({notifyGame:false});
-                if (navigator.onLine) throw Error('Online during offline test');
                 await g.startSession({seed:271});
                 await g.selectCharacter(id);
             },slug);
@@ -165,9 +177,15 @@ async function offline(browser) {
             g.render(1);
             if (!g.playback || !g.caspian.active || g.caspian.active.avatar!==g.avatar) throw Error('Replay avatar mismatch');
         },inputs);
+        for (const {path} of Object.values(manifest.art)) {
+            assert.ok(served.has(path),'Missing service worker response for '+path);
+        }
         assert.deepEqual(errors,[]);
         console.log('Offline Caspian, character switching and replay passed');
-    } finally { await page.close(); }
+    } finally {
+        if (source.listening) source.close();
+        await page.close();
+    }
 }
 
 try {
