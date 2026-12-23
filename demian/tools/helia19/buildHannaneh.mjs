@@ -113,6 +113,7 @@ function pack(profile, cell, atlas) {
     for (const { image, x, y } of rects) out.putImageData(image, x, y);
     for (const [key, { rect: { x, y, w, h }, trim }] of Object.entries(mapping)) {
         atlas.frames[key] = { x, y, w, h, trim, neck: runner ? undefined : neck(key) };
+        if (!runner && layout.frames[key + '~']) atlas.frames[key].midNeck = neck(key + '~');
     }
     const bytes = canvas.toBuffer('image/webp', 90);
     canvas.width = 1;
@@ -163,6 +164,10 @@ write(join(root, source, 'layout.json'), {
     character: slug, sheet, heightCm: 164, role: 'Explorer', strengths: ['focus', 'agility', 'creativity'],
     special: 'Insight Boost', artRevision: revision, presentation: 'classic-17.0',
     motion: 'Helia 3.23.0, world 16.18, runner 16.9',
+    runnerMotion: {
+        landmarks: 'tools/helia19/measureRunner.mjs', reference: golden.profiles.runner.imageSha256,
+        track: 'resources/js/game/characters/motion/ClassicRunnerMotion.js', cell: 96, pivot: [.5, .94],
+    },
     sources: [pin('key-art.webp'), pin('views.webp')],
     headings: { s: 'front', sw: 'three-quarter', w: 'side', nw: 'inferred rear quarter', n: 'back',
         ne: 'mirrored rear quarter', e: 'mirrored side', se: 'mirrored three-quarter' },

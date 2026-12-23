@@ -1,0 +1,13 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Category": "Games",
+    "Description": "Demian Dino Run and Character Studio",
+    "Plugins": [
+        { "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"] },
+        { "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": ["Editor"] }
+    ],
+    "Modules": [
+        { "Name": "DinoRun59", "Type": "Runtime", "LoadingPhase": "Default" }
+    ]
+}

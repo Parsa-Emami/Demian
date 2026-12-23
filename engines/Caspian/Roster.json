@@ -1,0 +1,12 @@
+{
+  "reference": "helia",
+  "pivot": [0.5, 0.94],
+  "frameSize": 192,
+  "columns": 14,
+  "rows": 13,
+  "clips": ["idle", "run-start", "run", "sprint", "slide-enter", "slide", "slide-exit", "takeoff", "jump", "fall", "land", "hard-landing", "obstacle-hit", "defeat", "record-break"],
+  "characters": [
+    { "slug": "helia", "sheet": "helia-v1615/helia.webp", "atlas": "Helia", "rabbit": true },
+    { "slug": "hannaneh", "sheet": "hannaneh-v17/hannaneh.webp", "atlas": "Hannaneh", "rabbit": false }
+  ]
+}

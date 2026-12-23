@@ -197,6 +197,7 @@ async function watchAtlasDraws(page, gameId, states) {
     await page.evaluate(({ gameId, states, candidateRevision, traceEnabled }) => {
         const app = window.demianGameApplication;
         const game = app.activeGame;
+        if (gameId === 'dino-run' && game.caspian) throw Error('This atlas check requires the classic renderer');
         const avatar = gameId === 'open-world' ? game.characterManager.activeEntity : game.avatar ?? game.avatars.player;
         const ctx = game.context.renderer.bufferContext;
         const draw = ctx.drawImage;
@@ -365,7 +366,7 @@ try {
                 selectionPortraitLoaded = true;
             }
         });
-        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.goto(`http://127.0.0.1:${server.address().port}/#runner=classic`);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, {timeout:45000});
         assert.equal(await page.title(), 'Demian Games');
         const id = 'builtin-' + character;

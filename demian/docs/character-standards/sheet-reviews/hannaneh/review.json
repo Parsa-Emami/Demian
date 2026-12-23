@@ -3,7 +3,7 @@
   "artRevision": "16.18",
   "referenceSha256": "fa27204d8d5c13ffcc15d0cb87ad3cf518dbb1bacb2072d7405cb0cd7d085011",
   "spriteReferenceSha256": "0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb",
-  "artSha256": "ccd1a12066ef961596a8b45c1f5c07120961fd3936daa60c9140b051dfbe854a",
+  "artSha256": "2ad598650c140e1bc03cd2b842f68a971e8fe5bbaba9e9d952c32a107e04d37c",
   "sheet": {
     "path": "sources/hannaneh-v17/hannaneh.webp",
     "sha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717"
@@ -31,22 +31,22 @@
     }
   },
   "evidence": {
-    "comparison.webp": "8f3471e79300205c86fe88dd354fef21ae26f3aabb28a6aeb2bf0da2169e1aa7",
-    "normal.json": "5fee9cf932a6995aa2db2834fddf0458eda3946ef9a017d5127d605f10dca71e",
-    "save-data.json": "7cb0915f83d5cb856fe7eb5a64d5f291109fb939343a38e2215f5cf5c90e52b0"
+    "comparison.webp": "ce9ab23575745b5c17d5381ad94cd269071b676e544be56dfd3998bc9c768c1a",
+    "normal.json": "31aea80f96859f6eec93f92af95f2c99a134dc8f1f8805422efc8d058869352d",
+    "save-data.json": "e9e2b0ba0036f643b3f067b7fcdd92eead61e9948c8a12b7cc500f6df2dcb567"
   },
-  "reviewer": "Codex, implementation and Chromium capture review",
+  "reviewer": "Codex, implementation and browser comparison",
   "observations": {
     "faceAndProportions": "Compared the supplied four views to the in-game crops. The dark bob, pale face-framing strands, eyes, ribbed wide collar and close-fitting trousers remain distinct at a common frame size.",
     "profileStance": "East and west use the side drawing and reverse the travel axis. Boot contact stays at the same pivot as the front and back stances.",
     "northArmsAndJoints": "Rear crops retain dark curls and show the sleeve on each side of the torso. The far arm passes behind the sweater in rear-quarter views.",
     "southArmsAndJoints": "Front crops retain the cream strands on both sides, with the hands visible against the dark sweater during travel.",
     "handScaleAndWrist": "Palm and cuff size follow the subject drawing. The shortened forearm projection keeps a visible hand instead of scaling it with the projected elbow-to-wrist distance.",
-    "strideAndJointContinuity": "The normal and lightweight sheets each resolve 32 distinct poses per gait and direction, with alternating contacts at 0 and 16. The joint checks include half steps between the main poses and the loop seam.",
+    "strideAndJointContinuity": "Both detail and lite resolve 32 exposures per heading and gait. All six exported tiers use the recorded neck anchors, including 768 original intermediate poses. Checks cover hand visibility and continuity through the stride seam, each ordered turn, gait changes and stops.",
     "asymmetry": "The face-framing highlights come from Hannaneh’s own artwork. The missing rear-quarter view is inferred. Opposite angles reuse the matching mirrored view. No watch or pendant is added.",
     "turnsAndLandings": "Both browser routes exercise movement followed by a stop at the same heading and displayed scale. Landing and transition coverage additionally uses the decoded sprite contract.",
     "lightweightFallback": "A fresh Chromium mobile context selected detail in normal mode and lite with Save Data. Both completed 24 movement and stop pairs with the classic 17.0 texture.",
-    "runner": "The two 16.9-facing timelines use the new sweater, head and boots. All 708 frame names resolve. The decoded profile passes the eight slide exits, stride and reaction checks.",
+    "runner": "All 708 Helia exposures have a named motion sample. Matched Dino Run input covers both 32-frame gaits, 8 slide frames and 7 jump frames in the live animation. The three-quarter head slot, eye center, pitch, floor pivot, display scale, simulation and hitboxes match in desktop and phone emulation. The sheet supplies the different hair, sweater and boots. Both directions and all jump frames receive additional rig tests.",
     "portraitsAndGames": "Portrait and full-height selection artwork use the same key art as the supplied identity. The comparison contains Open World gameplay. Separate all-game and offline checks cover other routes."
   },
   "independentReview": false,

@@ -1,5 +1,5 @@
 import { classicSubjectArt, classicSubjectEnabled } from '../ClassicSubject.js';
-import { bindClassicFrames } from '../ClassicFrames.js';
+import { bindClassicFrames, hasClassicPainter } from '../ClassicFrames.js';
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
 import { classicEnabled, classicTexture, fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
@@ -322,7 +322,7 @@ export default class CharacterVisualService {
         }, LOAD_TIMEOUT_MS);
         try {
             const entry = characterManifestEntry(slug);
-            const subject = slug === 'hannaneh' && classicSubjectEnabled(slug)
+            const subject = hasClassicPainter(slug) && classicSubjectEnabled(slug)
                 ? classicSubjectArt(slug, { runner: variant === 'runner' }).catch(() => null) : null;
             const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
             const preload = startup && slug === 'helia' && variant === 'lite' && useStarlight(entry.artRevision)

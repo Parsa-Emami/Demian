@@ -15,6 +15,16 @@
   "artRevision": "16.18",
   "presentation": "classic-17.0",
   "motion": "Helia 3.23.0, world 16.18, runner 16.9",
+  "runnerMotion": {
+    "landmarks": "tools/helia19/measureRunner.mjs",
+    "reference": "fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad",
+    "track": "resources/js/game/characters/motion/ClassicRunnerMotion.js",
+    "cell": 96,
+    "pivot": [
+      0.5,
+      0.94
+    ]
+  },
   "sources": [
     {
       "path": "sources/hannaneh-v17/key-art.webp",

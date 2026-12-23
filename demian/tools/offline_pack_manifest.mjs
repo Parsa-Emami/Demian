@@ -1,3 +1,4 @@
+import caspian from '../resources/game/caspian.json' with { type: 'json' };
 import { FOYER_ART, GARDEN_ART, SALON_ART } from '../resources/js/game/games/open-world/render/GardenArt.js';
 /** Mobile-09: deterministic, bounded, portable optional offline game packages. */
 import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
@@ -131,7 +132,7 @@ export function buildOfflinePackManifest({
         const bytes = statSync(absolute).size;
         const classic = path.startsWith('assets/classic/');
         if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
-        const mustHash = (classic || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
+        const mustHash = (classic || path.startsWith('assets/environments/caspian-v1/') || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
         return {
             path, bytes,
@@ -202,10 +203,14 @@ export function buildOfflinePackManifest({
     // preview remains playable when optional high-resolution tiles are absent.
     const furnished = ['assets/environments/demian-fbx/floorplan-detail.webp',
         ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)];
+    const arcadeArt = existsSync(join(release, caspian.art.scene.path))
+        ? Object.entries(caspian.art).filter(([id]) => !Object.hasOwn(caspian.characters, id) || roster.includes(id))
+            .map(([, row]) => row.path) : [];
     const extras = {
         'open-world': [...smallTiles, ...(roster.includes('darya') ? [pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)] : []),
             ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)],
         'dino-run': [
+            ...arcadeArt,
             'assets/environments/demian-fbx/floorplan.webp',
             ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster) ?? {})),
         ],

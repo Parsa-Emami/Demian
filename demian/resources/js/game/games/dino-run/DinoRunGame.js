@@ -1,3 +1,4 @@
+import CaspianRenderer, { useCaspian } from './CaspianRenderer.js';
 import { runnerView, subjectLight } from '../../rendering2d/SubjectLight.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
@@ -66,6 +67,10 @@ export default class DinoRunGame extends BaseGame {
         const avatar = context.services.characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
         void this.environment.load();
         this.avatar = await avatar;
+        if (!this.disposed && useCaspian()) {
+            this.caspian = new CaspianRenderer();
+            void this.caspian.select(this.avatar);
+        }
     }
     async enter(context) {
         this.context = context;
@@ -193,7 +198,10 @@ export default class DinoRunGame extends BaseGame {
         this.selecting = true;
         try {
             const avatar = await this.context.services.characterVisuals.createCanvasAvatar(slug, { player: true, sideView: true });
-            this.avatar = avatar; avatar.sync(this.actor, 0);
+            if (this.disposed) return;
+            this.avatar = avatar;
+            void this.caspian?.select(avatar);
+            avatar.sync(this.actor, 0);
             this.context.services.characterVisuals.setActiveSlug(slug);
             this.refreshRoster();
             this.context.eventBus.emit('characters:changed', this.characterManager.characters);
@@ -212,6 +220,7 @@ export default class DinoRunGame extends BaseGame {
                 const avatar = await context.services.characterVisuals.createCanvasAvatar(replay.character, { player: true, sideView: true });
                 if (this.disposed || this.context !== context) return;
                 this.avatar = avatar;
+                void this.caspian?.select(avatar);
                 this.refreshRoster();
             }
             this.finished = false;
@@ -397,6 +406,12 @@ export default class DinoRunGame extends BaseGame {
         const frame = this.model.snapshot(alpha); const distance = frame.distance;
         ctx.save();
         ctx.translate(this.shift, 0);
+        const avatar = this.avatar, sample = avatar.animator.sample(alpha);
+        if (this.caspian?.draw(ctx, this, frame, sample.frameName)) {
+            ctx.restore();
+            this.context.renderer.present();
+            return;
+        }
         const light = this.environment.draw(ctx, { width: w - this.shift, height: h, ground, scale: s, distance, time: this.model.time });
         if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: h, width: w - this.shift, scale: s, night: light.night });
         this.environment.drawObstacles(ctx, frame.obstacles, { ground, scale: s, time: this.model.time, night: light.night });
@@ -406,7 +421,6 @@ export default class DinoRunGame extends BaseGame {
         const gapBelow = frame.gaps?.some(gap => RUNNER_CONFIG.playerX >= gap.x && RUNNER_CONFIG.playerX < gap.x + gap.w);
         this.environment.drawDust(ctx, { x: RUNNER_CONFIG.playerX * s, ground: surface, scale: s, time: this.model.time,
             sliding: this.model.duck, running: this.model.status === 'running' && (this.model.grounded ?? this.model.y === 0) });
-        const avatar = this.avatar, sample = avatar.animator.sample(alpha);
         const sprite = avatar.atlas.frames[sample.frameName];
         if (sprite) {
             const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { sideView: true, fallback: .9 });
@@ -488,5 +502,5 @@ export default class DinoRunGame extends BaseGame {
         if (this.environment && this.context) this.environment.reducedMotion = this.context.settings.resolvedReducedMotion();
     }
     async exit() {}
-    dispose() { this.gesture?.dispose(); this.disposed = true; this.hud?.remove(); this.ready?.remove(); this.lessonPanel?.remove(); this.environment?.dispose(); this.environment = null; this.hud = null; this.context = null; this.avatar = null; }
+    dispose() { this.caspian?.dispose(); this.gesture?.dispose(); this.disposed = true; this.hud?.remove(); this.ready?.remove(); this.lessonPanel?.remove(); this.environment?.dispose(); this.environment = null; this.hud = null; this.context = null; this.avatar = null; }
 }

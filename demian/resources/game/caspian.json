@@ -1,0 +1,144 @@
+{
+  "abi": 1,
+  "types": [
+    "coffee-crate",
+    "chair",
+    "suitcase",
+    "traffic-cone",
+    "plant-pot",
+    "book-stack",
+    "barrel",
+    "floor-fan",
+    "pendant",
+    "hanging-sign",
+    "serving-tray",
+    "pipe",
+    "cart",
+    "swing",
+    "drop",
+    "charge",
+    "pounce",
+    "shutter",
+    "stride",
+    "stack",
+    "awning"
+  ],
+  "clips": {
+    "idle": [
+      0,
+      8
+    ],
+    "run-start": [
+      8,
+      6
+    ],
+    "run": [
+      14,
+      32
+    ],
+    "sprint": [
+      46,
+      32
+    ],
+    "slide-enter": [
+      78,
+      4
+    ],
+    "slide": [
+      82,
+      8
+    ],
+    "slide-exit": [
+      90,
+      10
+    ],
+    "takeoff": [
+      100,
+      6
+    ],
+    "jump": [
+      106,
+      8
+    ],
+    "fall": [
+      114,
+      8
+    ],
+    "land": [
+      122,
+      8
+    ],
+    "hard-landing": [
+      130,
+      8
+    ],
+    "obstacle-hit": [
+      138,
+      8
+    ],
+    "defeat": [
+      146,
+      12
+    ],
+    "record-break": [
+      158,
+      16
+    ]
+  },
+  "characters": {
+    "helia": {
+      "rabbit": true,
+      "sheetHash": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+      "turnaroundHash": "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608"
+    },
+    "hannaneh": {
+      "rabbit": false,
+      "sheetHash": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+      "turnaroundHash": "b807c49d8cd8fb339e3073c3c53223a9bbd31fd0718d481daf1ddd9634f41852"
+    }
+  },
+  "art": {
+    "scene": {
+      "path": "assets/environments/caspian-v1/scene-3d0c8f9e1f04ca90.wasm",
+      "width": 0,
+      "height": 0,
+      "sourceSha256": "3d0c8f9e1f04ca905211bd14ed8f32da3edefac6833c0acab5e884e022f2508d",
+      "integrity": "sha256-lrkqpdeatzoqm9R6zUWCDPCm0zl4h/y84kKC8YOXiFw="
+    },
+    "interior": {
+      "path": "assets/environments/caspian-v1/interior-ea4b40f227d0690e.webp",
+      "width": 1939,
+      "height": 811,
+      "sourceSha256": "ea4b40f227d0690ee1c74a531adba9b78ec4c2e895c99a5dda7f1904fe985834",
+      "integrity": "sha256-Ys0vsLsC7K9fB2QYaM44Nyfg/ilw1uyYNOs9wW51JDk="
+    },
+    "props": {
+      "path": "assets/environments/caspian-v1/props-f0bd28e50df85217.webp",
+      "width": 1254,
+      "height": 1254,
+      "sourceSha256": "f0bd28e50df8521780f4a18ad19bd9a23f824823a2874fae235869e62c8512cc",
+      "integrity": "sha256-7yjY6Y81akCIB9k8/MIEz4FZ1fhNqMy3JdU5RmXfsx0="
+    },
+    "kit": {
+      "path": "assets/environments/caspian-v1/kit-c70859c8c822ad33.webp",
+      "width": 2048,
+      "height": 1024,
+      "sourceSha256": "c70859c8c822ad3302d9e00bbcc10a116aec050b0feb04e7efdb6caf7a55cdba",
+      "integrity": "sha256-qf2sgmQrOXnal8K2DSYnKrE5HJzA/NLF0eO907PG2u8="
+    },
+    "helia": {
+      "path": "assets/environments/caspian-v1/helia-42ca3e54eb0125e9.webp",
+      "width": 2688,
+      "height": 2496,
+      "sourceSha256": "42ca3e54eb0125e9b6118e700fe5a92d739329614e313238f737e77e440e0cec",
+      "integrity": "sha256-Hc0HP8fMSVo50atjOB/jxkgRJVm0Y4D2gVXyhjQUXUI="
+    },
+    "hannaneh": {
+      "path": "assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp",
+      "width": 2688,
+      "height": 2496,
+      "sourceSha256": "2ffee1245dc66a1a6d7924e7f1cb8aab49e97e0306866db1f9ff0e0d403594dc",
+      "integrity": "sha256-xiHE53p3ONwrwp5qhq2RJfrRd9AVhG2QCci4CmJf5Ss="
+    }
+  }
+}
