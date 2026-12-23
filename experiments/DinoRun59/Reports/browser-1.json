@@ -1,0 +1,434 @@
+[
+  {
+    "engine": "chromium",
+    "mobile": false,
+    "hero": "helia",
+    "preview": false,
+    "firstMs": 1021.7,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 59.88,
+    "frameP95": 16.7,
+    "submitP95": 13.8,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": false,
+    "hero": "helia",
+    "preview": true,
+    "firstMs": 782.3,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 59.75,
+    "frameP95": 16.8,
+    "submitP95": 8.2,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": false,
+    "hero": "hannaneh",
+    "preview": true,
+    "firstMs": 730.4,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 59.88,
+    "frameP95": 16.8,
+    "submitP95": 7.8,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": false,
+    "hero": "hannaneh",
+    "preview": false,
+    "firstMs": 672.1,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 59.75,
+    "frameP95": 16.8,
+    "submitP95": 16.9,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": true,
+    "hero": "helia",
+    "preview": false,
+    "firstMs": 696.3,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 59.88,
+    "frameP95": 16.8,
+    "submitP95": 13.4,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": true,
+    "hero": "helia",
+    "preview": true,
+    "firstMs": 807.4,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 60,
+    "frameP95": 16.7,
+    "submitP95": 6.5,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": true,
+    "hero": "hannaneh",
+    "preview": true,
+    "firstMs": 761.4,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 59.51,
+    "frameP95": 16.8,
+    "submitP95": 6.6,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "chromium",
+    "mobile": true,
+    "hero": "hannaneh",
+    "preview": false,
+    "firstMs": 555.8,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 59.38,
+    "frameP95": 16.8,
+    "submitP95": 15.7,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": false,
+    "hero": "helia",
+    "preview": false,
+    "firstMs": 1620,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 25.34,
+    "frameP95": 52,
+    "submitP95": 3,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": false,
+    "hero": "helia",
+    "preview": true,
+    "firstMs": 868,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 61.44,
+    "frameP95": 17,
+    "submitP95": 1,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": false,
+    "hero": "hannaneh",
+    "preview": true,
+    "firstMs": 761,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 61.66,
+    "frameP95": 17,
+    "submitP95": 1,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": false,
+    "hero": "hannaneh",
+    "preview": false,
+    "firstMs": 1434,
+    "pixels": [
+      1440,
+      900
+    ],
+    "frames": 480,
+    "fps": 24.5,
+    "frameP95": 53,
+    "submitP95": 3,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": true,
+    "hero": "helia",
+    "preview": false,
+    "firstMs": 1263,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 26.41,
+    "frameP95": 51,
+    "submitP95": 3,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": true,
+    "hero": "helia",
+    "preview": true,
+    "firstMs": 684,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 61.94,
+    "frameP95": 17,
+    "submitP95": 1,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": true,
+    "hero": "hannaneh",
+    "preview": true,
+    "firstMs": 735,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 61.74,
+    "frameP95": 17,
+    "submitP95": 1,
+    "score": 1567,
+    "states": [
+      7,
+      8,
+      9,
+      10,
+      2,
+      4,
+      5,
+      6,
+      3
+    ]
+  },
+  {
+    "engine": "webkit",
+    "mobile": true,
+    "hero": "hannaneh",
+    "preview": false,
+    "firstMs": 1342,
+    "pixels": [
+      780,
+      1688
+    ],
+    "frames": 480,
+    "fps": 24.84,
+    "frameP95": 58,
+    "submitP95": 4,
+    "score": 1567,
+    "states": [
+      "takeoff",
+      "jump",
+      "fall",
+      "land",
+      "run",
+      "slide-enter",
+      "slide",
+      "slide-exit",
+      "sprint"
+    ]
+  }
+]

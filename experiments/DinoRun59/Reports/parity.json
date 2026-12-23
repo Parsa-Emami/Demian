@@ -1,0 +1,204 @@
+{
+  "ticks": 270939,
+  "maxError": 9.094947017729282e-13,
+  "patterns": 32,
+  "hazards": 21,
+  "rounds": [
+    {
+      "seed": 164,
+      "cut": 54000,
+      "ticks": 54000,
+      "end": "time-limit",
+      "score": 697938
+    },
+    {
+      "seed": 271,
+      "cut": 54000,
+      "ticks": 54000,
+      "end": "time-limit",
+      "score": 697148
+    },
+    {
+      "seed": 0,
+      "cut": 54000,
+      "ticks": 54000,
+      "end": "time-limit",
+      "score": 698448
+    },
+    {
+      "seed": 4294967295,
+      "cut": 54000,
+      "ticks": 54000,
+      "end": "time-limit",
+      "score": 696078
+    },
+    {
+      "seed": 1,
+      "cut": 180,
+      "ticks": 277,
+      "end": "fall",
+      "score": 244
+    },
+    {
+      "seed": 2,
+      "cut": 359,
+      "ticks": 360,
+      "end": "collision",
+      "score": 1022
+    },
+    {
+      "seed": 3,
+      "cut": 538,
+      "ticks": 596,
+      "end": "fall",
+      "score": 1708
+    },
+    {
+      "seed": 4,
+      "cut": 717,
+      "ticks": 769,
+      "end": "fall",
+      "score": 2477
+    },
+    {
+      "seed": 5,
+      "cut": 896,
+      "ticks": 943,
+      "end": "collision",
+      "score": 4312
+    },
+    {
+      "seed": 6,
+      "cut": 1075,
+      "ticks": 1095,
+      "end": "collision",
+      "score": 4694
+    },
+    {
+      "seed": 7,
+      "cut": 1254,
+      "ticks": 1320,
+      "end": "collision",
+      "score": 6196
+    },
+    {
+      "seed": 8,
+      "cut": 1433,
+      "ticks": 1478,
+      "end": "collision",
+      "score": 8462
+    },
+    {
+      "seed": 9,
+      "cut": 1612,
+      "ticks": 1757,
+      "end": "collision",
+      "score": 9682
+    },
+    {
+      "seed": 10,
+      "cut": 1791,
+      "ticks": 1837,
+      "end": "collision",
+      "score": 11680
+    },
+    {
+      "seed": 11,
+      "cut": 1970,
+      "ticks": 2021,
+      "end": "fall",
+      "score": 11940
+    },
+    {
+      "seed": 12,
+      "cut": 2149,
+      "ticks": 2228,
+      "end": "attack",
+      "score": 14486
+    },
+    {
+      "seed": 13,
+      "cut": 2328,
+      "ticks": 2372,
+      "end": "fall",
+      "score": 14799
+    },
+    {
+      "seed": 14,
+      "cut": 2507,
+      "ticks": 2581,
+      "end": "fall",
+      "score": 16818
+    },
+    {
+      "seed": 15,
+      "cut": 2686,
+      "ticks": 2753,
+      "end": "collision",
+      "score": 19266
+    },
+    {
+      "seed": 16,
+      "cut": 2865,
+      "ticks": 2920,
+      "end": "collision",
+      "score": 20333
+    },
+    {
+      "seed": 17,
+      "cut": 3044,
+      "ticks": 3045,
+      "end": "collision",
+      "score": 22121
+    },
+    {
+      "seed": 18,
+      "cut": 3223,
+      "ticks": 3280,
+      "end": "collision",
+      "score": 25127
+    },
+    {
+      "seed": 19,
+      "cut": 3402,
+      "ticks": 3449,
+      "end": "collision",
+      "score": 24780
+    },
+    {
+      "seed": 20,
+      "cut": 3581,
+      "ticks": 3582,
+      "end": "collision",
+      "score": 28466
+    },
+    {
+      "seed": 21,
+      "cut": 3760,
+      "ticks": 3802,
+      "end": "collision",
+      "score": 28183
+    },
+    {
+      "seed": 22,
+      "cut": 3939,
+      "ticks": 3965,
+      "end": "collision",
+      "score": 30711
+    },
+    {
+      "seed": 23,
+      "cut": 4118,
+      "ticks": 4162,
+      "end": "fall",
+      "score": 33163
+    },
+    {
+      "seed": 24,
+      "cut": 4297,
+      "ticks": 4347,
+      "end": "collision",
+      "score": 33146
+    }
+  ]
+}

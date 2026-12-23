@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demian · Dino Run | Standalone C++ preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e1e;color:#ffe5a0;font:600 16px system-ui;overflow:hidden;touch-action:none;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
+output{position:fixed;inset:47% 0 auto;text-align:center;letter-spacing:3px}
+</style>
+<canvas aria-label="Dino Run. Space to jump, down to slide, left or right to switch runner, P to pause."></canvas>
+<output>DEMIAN · DINO RUN</output>
+<script>
+ENGINE_FACTORY
+</script>
+<script>
+(async()=>{
+ const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+ const config=new URLSearchParams(location.search);
+ const [api,...art]=await Promise.all([Caspian(),...ATLAS_SOURCES.map(async src=>{
+    const i=new Image();i.src=src;await i.decode();return i;
+ })]);
+ const choose=()=>api._begin(config.has('seed')?Number(config.get('seed')):271,config.get('hero')==='hannaneh',config.has('demo'));
+ choose();
+ const key=(a,b)=>api._key(a,+b),field=api._readout;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)key(5,true);
+ const palette=new Map();
+ function draw(){
+   const n=api._paint(canvas.width,canvas.height),u=api.HEAPU32,f=api.HEAPF32;
+   let j=api._data()>>>2;
+   for(let i=0;i<n;i++,j+=11){
+     const id=u[j]|0, x=f[j+1],y=f[j+2],w=f[j+3],h=f[j+4];
+     ctx.globalAlpha=f[j+9];
+     if(id===-1){
+       const color=u[j+10];
+       if(!palette.has(color))palette.set(color,'#'+color.toString(16).padStart(6,'0'));
+       ctx.fillStyle=palette.get(color);ctx.fillRect(x,y,w,h);
+     } else {
+       ctx.imageSmoothingEnabled=true;
+       ctx.drawImage(art[id],f[j+5],f[j+6],f[j+7],f[j+8],x,y,w,h);
+     }
+   }
+ }
+ function resize(){
+    const dpr=Math.min(devicePixelRatio,2.5);
+    canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
+    canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
+    draw();
+ }
+ addEventListener('resize',resize);
+ const bindings={Space:0,Enter:0,ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,ArrowRight:2,KeyP:3,Escape:3,KeyR:4,KeyM:5};
+ function press(e){
+   if(e.repeat)return;
+   const action=bindings[e.code];
+   if(action!=null){e.preventDefault();key(action,e.type==='keydown')}
+   if(e.type==='keydown' && (e.code==='Digit1'||e.code==='Digit2') && field(3)!==Number(e.code==='Digit2'))key(2,true);
+ }
+ addEventListener('keydown',press);addEventListener('keyup',press);
+ const touches=new Map();
+ canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    const a=api._touch(e.clientX/canvas.clientWidth,e.clientY/canvas.clientHeight);
+    touches.set(e.pointerId,{a,y:e.clientY});key(a,true);
+ };
+ canvas.onpointermove=e=>{
+    const p=touches.get(e.pointerId);
+    if(p?.a===0 && e.clientY-p.y>32){key(0,false);p.a=1;key(1,true)}
+ };
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    const p=touches.get(e.pointerId);if(p)key(p.a,false);touches.delete(e.pointerId);
+ };
+ const padState=[];
+ function gamepad(){
+    const pad=navigator.getGamepads?.()[0];
+    const held=[[0,12],[1,13],[14,15],[9],[8],[3]];
+    for(let i=0;i<held.length;i++){
+       const active=held[i].some(b=>!!pad?.buttons[b]?.pressed);
+       if(active!==!!padState[i]){key(i,active);padState[i]=active}
+    }
+ }
+ let last=0;
+ function pause(){
+    if(field(2)===1 && !field(6))key(3,true);
+    key(0,false);key(1,false);touches.clear();last=0;
+ }
+ addEventListener('blur',pause);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ function frame(now){
+   gamepad();api._advance(last?(now-last)/1000:0);last=now;draw();requestAnimationFrame(frame);
+ }
+ resize();document.querySelector('output').hidden=true;
+ if(config.has('qa'))window.qa={api,draw,field,key,choose};
+ if(!config.has('manual'))requestAnimationFrame(frame);
+})().catch(err=>{document.querySelector('output').textContent=err.message;throw err});
+</script>
+</html>

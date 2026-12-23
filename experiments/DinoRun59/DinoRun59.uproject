@@ -1,0 +1,9 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Category": "Games",
+    "Description": "Demian Dino Run — Caspian arcade study",
+    "Modules": [
+        { "Name": "DinoRun59", "Type": "Runtime", "LoadingPhase": "Default" }
+    ]
+}
