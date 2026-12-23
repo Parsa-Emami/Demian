@@ -25,6 +25,24 @@ test('every Hannaneh profile uses the complete approved Helia 16.18 or 16.9 anim
     }
 });
 
+test('all six world profiles use Helia’s authored neck anchors at every stride phase and seam', () => {
+    const layout = asset('starlight/helia/16.19/world/detail.json');
+    const faces = asset('starlight/helia/16.19/world/faces.json');
+    const expected = name => {
+        const [, , , height, x, y] = layout.frames[name];
+        const [, dx, dy, , side] = faces.frames[name];
+        return [Math.round(x * 16000 / layout.cell + dx), Math.round((y + height) * 16000 / layout.cell + dy), side];
+    };
+    for (const variant of ['detail', 'desktop', 'compact', 'mobile', 'runtime', 'lite']) {
+        const { frames } = read(variant);
+        for (const [name, frame] of Object.entries(frames)) {
+            assert.deepEqual(frame.neck, expected(name), variant + ' ' + name);
+            const mid = name + '~';
+            assert.deepEqual(frame.midNeck, layout.frames[mid] ? expected(mid) : undefined, variant + ' ' + mid);
+        }
+    }
+});
+
 test('classic binding isolates fallback frames and joins all eight stride loops at the midpoint', () => {
     const source = read('detail');
     const data = asset('starlight/helia/16.19/world/contours.json');
@@ -36,14 +54,20 @@ test('classic binding isolates fallback frames and joins all eight stride loops 
         assert.equal(routes.length, 8);
         for (const route of routes) route.forEach((key, index) => {
             const next = route[(index + 1) % route.length];
-            const a = atlas.frames[key], b = atlas.frames[next], mid = atlas.frames[key + '~'];
+            const a = atlas.frames[key], mid = atlas.frames[key + '~'];
             assert.equal(a.intermediateTo, next);
-            assert.deepEqual(mid.neck, [(a.neck[0] + b.neck[0]) / 2, (a.neck[1] + b.neck[1]) / 2, a.neck[2]]);
+            assert.deepEqual(mid.neck, source.frames[key].midNeck);
             assert.ok(paintFrame.has(mid) && paintFrame.has(a));
             assert.ok(!paintFrame.has(source.frames[key]) && !source.frames[key].intermediateTo);
         });
     }
     const key = source.animations.walk.framesByDirection.e[0];
+    const saved = source.frames[key].midNeck;
+    delete source.frames[key].midNeck;
+    assert.throws(() => bindClassicFrames(source, { ...art, data }), /stride anchor/);
+    source.frames[key].midNeck = [saved[0], saved[1], -saved[2]];
+    assert.throws(() => bindClassicFrames(source, { ...art, data }), /stride anchor/);
+    source.frames[key].midNeck = saved;
     delete data.world[key + '~'];
     assert.throws(() => bindClassicFrames(source, { ...art, data }), /stride anchor/);
 });

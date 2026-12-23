@@ -1,6 +1,6 @@
 {
   "character": "hannaneh",
-  "artSha256": "ccd1a12066ef961596a8b45c1f5c07120961fd3936daa60c9140b051dfbe854a",
+  "artSha256": "2ad598650c140e1bc03cd2b842f68a971e8fe5bbaba9e9d952c32a107e04d37c",
   "mode": "save-data",
   "browser": "158.0.8127.0",
   "viewport": {
@@ -9,14 +9,14 @@
   },
   "physicalDeviceMeasured": false,
   "profile": "lite",
-  "imageRevision": "931ea229b51c193f9a293504e5919525af948cc87c05d39e87beecd6aac80318",
+  "imageRevision": "be03597c67a6752c9f68c5daf11dc751695c0e73cda52ec53966b78db897b9ed",
   "classicRevision": "17.0",
   "artRevision": "16.18",
   "saveData": true,
   "log": [
     [
       "s walk",
-      52,
+      67,
       "playing",
       "s",
       "walk",
@@ -25,7 +25,7 @@
     ],
     [
       "s walk stop",
-      53,
+      68,
       "playing",
       "s",
       "idle",
@@ -34,7 +34,7 @@
     ],
     [
       "sw walk",
-      54,
+      69,
       "playing",
       "sw",
       "walk",
@@ -43,7 +43,7 @@
     ],
     [
       "sw walk stop",
-      55,
+      70,
       "playing",
       "sw",
       "idle",
@@ -52,7 +52,7 @@
     ],
     [
       "w walk",
-      56,
+      71,
       "playing",
       "w",
       "walk",
@@ -61,7 +61,7 @@
     ],
     [
       "w walk stop",
-      57,
+      72,
       "playing",
       "w",
       "idle",
@@ -70,7 +70,7 @@
     ],
     [
       "nw walk",
-      58,
+      73,
       "playing",
       "nw",
       "walk",
@@ -79,7 +79,7 @@
     ],
     [
       "nw walk stop",
-      59,
+      74,
       "playing",
       "nw",
       "idle",
@@ -88,7 +88,7 @@
     ],
     [
       "n walk",
-      60,
+      75,
       "playing",
       "n",
       "walk",
@@ -97,7 +97,7 @@
     ],
     [
       "n walk stop",
-      61,
+      76,
       "playing",
       "n",
       "idle",
@@ -106,7 +106,7 @@
     ],
     [
       "ne walk",
-      62,
+      77,
       "playing",
       "ne",
       "walk",
@@ -115,7 +115,7 @@
     ],
     [
       "ne walk stop",
-      63,
+      78,
       "playing",
       "ne",
       "idle",
@@ -124,7 +124,7 @@
     ],
     [
       "e walk",
-      64,
+      79,
       "playing",
       "e",
       "walk",
@@ -133,7 +133,7 @@
     ],
     [
       "e walk stop",
-      65,
+      80,
       "playing",
       "e",
       "idle",
@@ -142,7 +142,7 @@
     ],
     [
       "se walk",
-      66,
+      81,
       "playing",
       "se",
       "walk",
@@ -151,7 +151,7 @@
     ],
     [
       "se walk stop",
-      67,
+      82,
       "playing",
       "se",
       "idle",
@@ -160,7 +160,7 @@
     ],
     [
       "s run",
-      68,
+      83,
       "playing",
       "s",
       "run",
@@ -169,7 +169,7 @@
     ],
     [
       "s run stop",
-      69,
+      84,
       "playing",
       "s",
       "idle",
@@ -178,7 +178,7 @@
     ],
     [
       "sw run",
-      70,
+      85,
       "playing",
       "sw",
       "run",
@@ -187,7 +187,7 @@
     ],
     [
       "sw run stop",
-      71,
+      86,
       "playing",
       "sw",
       "idle",
@@ -196,7 +196,7 @@
     ],
     [
       "w run",
-      72,
+      87,
       "playing",
       "w",
       "run",
@@ -205,7 +205,7 @@
     ],
     [
       "w run stop",
-      73,
+      88,
       "playing",
       "w",
       "idle",
@@ -214,7 +214,7 @@
     ],
     [
       "nw run",
-      74,
+      89,
       "playing",
       "nw",
       "run",
@@ -223,7 +223,7 @@
     ],
     [
       "nw run stop",
-      75,
+      90,
       "playing",
       "nw",
       "idle",
@@ -232,7 +232,7 @@
     ],
     [
       "n run",
-      76,
+      91,
       "playing",
       "n",
       "run",
@@ -241,7 +241,7 @@
     ],
     [
       "n run stop",
-      77,
+      92,
       "playing",
       "n",
       "idle",
@@ -250,7 +250,7 @@
     ],
     [
       "ne run",
-      78,
+      93,
       "playing",
       "ne",
       "run",
@@ -259,7 +259,7 @@
     ],
     [
       "ne run stop",
-      79,
+      94,
       "playing",
       "ne",
       "idle",
@@ -268,7 +268,7 @@
     ],
     [
       "e run",
-      80,
+      95,
       "playing",
       "e",
       "run",
@@ -277,7 +277,7 @@
     ],
     [
       "e run stop",
-      81,
+      96,
       "playing",
       "e",
       "idle",
@@ -286,7 +286,7 @@
     ],
     [
       "se run",
-      82,
+      97,
       "playing",
       "se",
       "run",
@@ -295,7 +295,7 @@
     ],
     [
       "se run stop",
-      83,
+      98,
       "playing",
       "se",
       "idle",
@@ -304,7 +304,7 @@
     ],
     [
       "s sprint",
-      84,
+      99,
       "playing",
       "s",
       "sprint",
@@ -313,7 +313,7 @@
     ],
     [
       "s sprint stop",
-      85,
+      100,
       "playing",
       "s",
       "idle",
@@ -322,7 +322,7 @@
     ],
     [
       "sw sprint",
-      86,
+      101,
       "playing",
       "sw",
       "sprint",
@@ -331,7 +331,7 @@
     ],
     [
       "sw sprint stop",
-      87,
+      102,
       "playing",
       "sw",
       "idle",
@@ -340,7 +340,7 @@
     ],
     [
       "w sprint",
-      88,
+      103,
       "playing",
       "w",
       "sprint",
@@ -349,7 +349,7 @@
     ],
     [
       "w sprint stop",
-      89,
+      104,
       "playing",
       "w",
       "idle",
@@ -358,7 +358,7 @@
     ],
     [
       "nw sprint",
-      90,
+      105,
       "playing",
       "nw",
       "sprint",
@@ -367,7 +367,7 @@
     ],
     [
       "nw sprint stop",
-      91,
+      106,
       "playing",
       "nw",
       "idle",
@@ -376,7 +376,7 @@
     ],
     [
       "n sprint",
-      92,
+      107,
       "playing",
       "n",
       "sprint",
@@ -385,7 +385,7 @@
     ],
     [
       "n sprint stop",
-      93,
+      108,
       "playing",
       "n",
       "idle",
@@ -394,7 +394,7 @@
     ],
     [
       "ne sprint",
-      94,
+      109,
       "playing",
       "ne",
       "sprint",
@@ -403,7 +403,7 @@
     ],
     [
       "ne sprint stop",
-      95,
+      110,
       "playing",
       "ne",
       "idle",
@@ -412,7 +412,7 @@
     ],
     [
       "e sprint",
-      96,
+      111,
       "playing",
       "e",
       "sprint",
@@ -421,7 +421,7 @@
     ],
     [
       "e sprint stop",
-      97,
+      112,
       "playing",
       "e",
       "idle",
@@ -430,7 +430,7 @@
     ],
     [
       "se sprint",
-      98,
+      113,
       "playing",
       "se",
       "sprint",
@@ -439,7 +439,7 @@
     ],
     [
       "se sprint stop",
-      99,
+      114,
       "playing",
       "se",
       "idle",

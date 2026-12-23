@@ -20,37 +20,37 @@
     },
     "poseProvenance": {
       "path": "sources/hannaneh-v17/layout.json",
-      "sha256": "32c0b6675adab5c56356697504fcbc0a5b63532732a06b8c3eea580e72b39ee0"
+      "sha256": "fc152e50bf3dfe405cffdbc95fe2e82d8f8becfd74815df049a6554ea8d2982b"
     }
   },
   "profiles": {
     "lite": {
-      "atlasSha256": "707995619805a0b333e438443013d9612fbfb472bc26389f2b66823eb5b09074",
-      "imageSha256": "931ea229b51c193f9a293504e5919525af948cc87c05d39e87beecd6aac80318"
+      "atlasSha256": "c32fa6eaabc42d9e116e8bda697c6c0596d043b297d90a21696d6319da0ec0f9",
+      "imageSha256": "be03597c67a6752c9f68c5daf11dc751695c0e73cda52ec53966b78db897b9ed"
     },
     "compact": {
-      "atlasSha256": "d36400ec543a98a959aa8313d86dc3cae943bf3772432621ce9e067906c1a4bf",
-      "imageSha256": "b71eb8d8d2434a75c789a3c19b699add995822fddbf4cd23f6a15013f12d22cc"
+      "atlasSha256": "6243eed5142a4b6cf42898134cd839fffc2a506c926170407ca1d3448a939c03",
+      "imageSha256": "717908a5418307fa0869a06bc017227722acc0d268e5a6dfa5b7c2241018a9ce"
     },
     "runtime": {
-      "atlasSha256": "d99effe4a290de78dbff525232bc5652d1ab04c0254db2b84a853823bbd02c98",
-      "imageSha256": "59f23e0dd31d42863fa7037b7bcf37e6c02d2e3d0b8d71ae0b45e18228652e97"
+      "atlasSha256": "545e0d45c1d9394e00d1dddc8d557dba6fa3125a5190ba3cbd1d09b874c5be64",
+      "imageSha256": "28dc7425d9a3e068819bb557a5b9c7aa77ec667f9da3f7352af6aa6d60cd82d7"
     },
     "mobile": {
-      "atlasSha256": "49a54722ab2039b3622dcfdab808873b85e4e5d3a0f4e2ea389b0158f12fe040",
-      "imageSha256": "c561f72681ec0193c4748ca3b39aed8e249594f5821db1a4d57040e4e2f7911d"
+      "atlasSha256": "2b99a9e0794621223c719c723c2e390148cfc77f88e867564a7475ab92e57360",
+      "imageSha256": "695fc788f5c577e445278fca5fd296f7a17e3c2536610d088eafb5238f136838"
     },
     "desktop": {
-      "atlasSha256": "dbc5a22de3005921c550ccb12668465deb5be6dccda08af37835304dedfea806",
-      "imageSha256": "caef8542872040c67f621bba3a4d5e94a2736f5d8de8e90a2628e2cdc1ae1c91"
+      "atlasSha256": "1cbb16419871224199a99171ace9276dd549c18ea756777ec52b16fbf4e9bd52",
+      "imageSha256": "25a036040fc81c3c19fbf0c0a0e4564c4321ffd7f6a117cc281c1ddd8e1322e3"
     },
     "detail": {
-      "atlasSha256": "2494153e1220b28463310aabbf3f79a375b781df84ea3787f4d1661327d66bdd",
-      "imageSha256": "4dc54795c8c1a4ffb07c65b3e2de9d2de88e77aa700309059bd7dddc0ec207ac"
+      "atlasSha256": "886b4faccaca3dbd596eb1528449d95d61185eab33f51224649ab9a5b14826a3",
+      "imageSha256": "d9d75585f601c893d45ba51f0d0291ae2ae69f3d45a1794b4d9c7c1603337a64"
     },
     "runner": {
-      "atlasSha256": "c8658d1cd2e3331eddd2da732fdc78e797c707472151e76846e5f3772fc5bccc",
-      "imageSha256": "e1ec687a413c5e9ae4048650d3d61e1af003693a3eff9792fb5cbd043e4df08c"
+      "atlasSha256": "82cecd153a35ce6f918cad17e4b220803d3b404e10524df1de9018f719b1ed7b",
+      "imageSha256": "6559a6e725822bf450b36039ef0d056d06a4ba1eaf161229d3ef6a1e30edfd0f"
     }
   }
 }

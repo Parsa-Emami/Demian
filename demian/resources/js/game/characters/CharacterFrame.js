@@ -1,4 +1,5 @@
 export const paintFrame = new WeakMap();
+export const runnerFrames = new WeakSet();
 const crops = new Map();
 const resolution = 320;
 const capacity = 20;
@@ -26,8 +27,10 @@ function render(ctx, image, frame, x, y, width, height, reducedMotion, state) {
     crops.delete(frame);
     crops.set(frame, entry);
     ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    if (!runnerFrames.has(frame)) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+    }
     ctx.drawImage(entry.surface, x, y, width, height);
     ctx.restore();
 }

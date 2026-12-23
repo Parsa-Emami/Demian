@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { resolve } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { chromium, webkit } from 'playwright';
+import { requestWorkerFromPage } from '../../tests/js/helpers/PwaWorkerClient.js';
+import { RUNNER_CONFIG } from '../../resources/js/game/games/dino-run/DinoRunModel.js';
+import { serveLoadingSite } from '../check_loading_budget.mjs';
+import { CLASSIC_PRACTICE_CAST } from '../../resources/js/game/characters/ReleaseCast.js';
+import { encounterInput } from '../../resources/js/game/games/dino-run/RunnerUltimateCourse.js';
+import Runner from '../../resources/js/game/games/dino-run/RunnerUltimateModel.js';
+import manifest from '../../resources/game/caspian.json' with { type: 'json' };
+
+const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? 'storage/app/qa', 'caspian');
+await mkdir(out, { recursive: true });
+const model = new Runner(271);
+const inputs = [];
+for (let tick = 1; tick <= 650; tick++) {
+    const e = model.course.findLast(e => e.anchor <= tick + 18);
+    const input = e ? encounterInput(e, tick, e.witnessOffset) : { jump: tick === 1 };
+    model.step(1 / 60, input);
+    inputs.push([input, model.score, model.y]);
+}
+
+const site = resolve(process.env.DEMIAN_QA_SITE ?? '_site');
+const server = serveLoadingSite(site);
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+
+async function session(browser, mobile, slug, mode) {
+    const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+        deviceScaleFactor: mobile ? 2 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
+    const errors = [], requests = [];
+    page.on('pageerror', e => {
+        if (mode === 'broken' && e.message.includes('/' + manifest.art.scene.path)
+            && e.message.includes('due to access control checks')) return;
+        errors.push(e.message);
+    });
+    page.on('request', r => { if (r.url().includes('/caspian-v1/')) requests.push(r.url()); });
+    try {
+        await page.addInitScript(({slug, mode}) => {
+            localStorage.setItem('demian.character.slug.v1', slug);
+            if (mode === 'save') Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+        }, {slug, mode});
+        if (mode === 'broken') await page.route('**/caspian-v1/*.wasm', r => r.fulfill({ body: 'invalid' }));
+        await page.goto(origin);
+        await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+        assert.equal(requests.length, 0);
+        await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 271 }));
+        await page.waitForFunction(id => window.demianGameApplication.activeGame?.avatar?.slug === id, slug);
+        if (mode !== 'save') await page.waitForFunction(() => {
+            const c = window.demianGameApplication.activeGame.caspian;
+            return Boolean(c?.active || c?.failure);
+        }, null, {timeout: 12000});
+        const data = await page.evaluate(async ({inputs, mode, playerX}) => {
+            const app = window.demianGameApplication, g = app.activeGame;
+            app.runtime.pause({notifyGame:false});
+            await g.startSession({seed:271});
+            if (mode === 'broken' && !g.caspian?.failure) throw Error('Invalid module accepted');
+            if (mode === 'normal' && !g.caspian?.active) throw Error(g.caspian?.failure ?? 'Scene missing');
+            const frames = new Set(), states = new Set();
+            const ctx = g.context.renderer.bufferContext;
+            const draw = ctx.drawImage;
+            let crop, livePose;
+            ctx.drawImage = function (image, ...args) {
+                const layers = g.caspian?.active?.sheets;
+                if (image === layers?.[1]) crop = args;
+                if (layers && !layers.includes(image)) livePose = true;
+                draw.call(this, image, ...args);
+            };
+            for (const [i, [input, score, y]] of inputs.entries()) {
+                g.fixedUpdate(1/60, input);
+                if (g.model.score !== score || g.model.tick !== i+1 || Math.abs(g.model.y-y)>1e-8) throw Error('Game changed on tick ' + i);
+                const name = g.avatar.animator.sample(1).frameName;
+                if (frames.has(name) && i !== inputs.length-1) continue;
+                frames.add(name);
+                crop = null;
+                livePose = false;
+                g.render(1);
+                if (mode === 'normal') {
+                    const state = g.caspian.active;
+                    if (!state || state.avatar !== g.avatar) throw Error(g.caspian.failure ?? 'Wrong character');
+                    const slot = state.indices.get(name);
+                    if (slot !== undefined) {
+                        if (g.caspian.lastFrame !== slot || !crop) throw Error('Unmatched pose '+name);
+                        const [u,v,w,h,x,y,sw,sh] = crop;
+                        if (u !== slot%14*192 || v !== Math.floor(slot/14)*192 || w !== 192 || h !== 192
+                            || Math.abs(sw-state.size)>.001 || sw !== sh || Math.abs(x+sw*.5-playerX)>.001
+                            || Math.abs(y+sh*.94-g.ground/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
+                    } else if (!livePose || crop || g.caspian.lastFrame !== -1) {
+                        throw Error('Missing live transition '+name);
+                    }
+                    states.add(g.avatar.animator.animationName);
+                }
+            }
+            ctx.drawImage = draw;
+            g.updateHud();
+            return { score:g.model.score, count:frames.size, states:[...states], active:Boolean(g.caspian?.active) };
+        }, {inputs,mode,playerX:RUNNER_CONFIG.playerX});
+        assert.equal(data.active,mode === 'normal');
+        if (mode === 'save') assert.equal(requests.length,0);
+        if (mode === 'normal') {
+            assert.ok(requests.some(url => url.endsWith(manifest.art[slug].path)));
+            assert.ok(!requests.some(url => CLASSIC_PRACTICE_CAST.some(id => id!==slug && url.endsWith(manifest.art[id].path))));
+            for (const clip of ['run','sprint','slide','jump']) assert.ok(data.states.includes(clip),clip);
+            const key = [browser.browserType().name(), mobile?'phone':'desktop', slug].join('-');
+            await page.screenshot({path:resolve(out,key+'.png')});
+            await page.evaluate(() => {
+                const g = window.demianGameApplication.activeGame;
+                g.environment.reducedMotion = true;
+                g.render(1);
+                if (g.caspian.lastFrame !== -1 || !g.caspian.active) throw Error('Reduced motion failed');
+                g.environment.reducedMotion = false;
+                g.caspian.active.sheets[0]=null;
+                g.render(1);
+                if (!g.caspian.failure || g.caspian.active) throw Error('No fallback after drawing failure');
+            });
+        }
+        assert.deepEqual(errors,[]);
+        console.log(browser.browserType().name(), mobile?'phone':'desktop', slug, mode, data.count, data.score);
+    } finally { await page.close(); }
+}
+
+async function offline(browser) {
+    const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const errors = [], served = new Set();
+    const source = serveLoadingSite(site);
+    source.listen(0,'127.0.0.1');
+    await once(source,'listening');
+    page.on('pageerror', e => errors.push(e.message));
+    try {
+        await page.goto('http://127.0.0.1:'+source.address().port);
+        await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+        const installed = await requestWorkerFromPage(page,'DEMIAN_PACK_DOWNLOAD','dino-run');
+        assert.equal(installed.games['dino-run'],true);
+        const closed = once(source,'close');
+        source.close();
+        source.closeAllConnections();
+        await closed;
+        assert.equal(source.listening,false);
+        await page.context().setOffline(true);
+        page.on('response', r => {
+            if (r.ok() && r.fromServiceWorker()) served.add(new URL(r.url()).pathname.slice(1));
+        });
+        const navigation = await page.reload();
+        assert.ok(navigation?.ok() && navigation.fromServiceWorker(), 'Offline shell missing');
+        await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+        await page.evaluate(() => window.demianGameApplication.launchGame('dino-run',{seed:271}));
+        for (const slug of CLASSIC_PRACTICE_CAST) {
+            await page.evaluate(async id => {
+                const app = window.demianGameApplication, g = app.activeGame;
+                app.runtime.pause({notifyGame:false});
+                await g.startSession({seed:271});
+                await g.selectCharacter(id);
+            },slug);
+            await page.waitForFunction(id => window.demianGameApplication.activeGame.caspian?.active?.avatar.slug === id, slug);
+            await page.evaluate(async ({inputs, slug}) => {
+                const g = window.demianGameApplication.activeGame;
+                await g.startSession({seed:271});
+                for (const [input] of inputs) g.fixedUpdate(1/60,input);
+                const replay = g.replay.payload();
+                if (replay?.character !== slug) throw Error('Wrong recorded character');
+                window.caspianReplay ??= replay;
+                g.render(1);
+                if (g.caspian.lastFrame < 0 || !g.caspian.active) throw Error('Offline scene unavailable');
+            },{inputs,slug});
+        }
+        await page.evaluate(() => window.demianGameApplication.activeGame.startSession({replay:window.caspianReplay}));
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.caspian?.active?.avatar.slug === window.caspianReplay.character);
+        await page.evaluate(inputs => {
+            const g = window.demianGameApplication.activeGame;
+            for (const [,score,y] of inputs.slice(0,-1)) {
+                g.fixedUpdate(1/60,{});
+                if (g.model.score!==score || Math.abs(g.model.y-y)>1e-8) throw Error('Replay mismatch');
+            }
+            g.render(1);
+            if (!g.playback || !g.caspian.active || g.caspian.active.avatar!==g.avatar) throw Error('Replay avatar mismatch');
+        },inputs);
+        for (const {path} of Object.values(manifest.art)) {
+            assert.ok(served.has(path),'Missing service worker response for '+path);
+        }
+        assert.deepEqual(errors,[]);
+        console.log('Offline Caspian, character switching and replay passed');
+    } finally {
+        if (source.listening) source.close();
+        await page.close();
+    }
+}
+
+try {
+    for (const engine of process.argv.includes('--webkit') ? [chromium,webkit] : [chromium]) {
+        const browser = await engine.launch(engine===chromium?{executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE}:{});
+        try {
+            for (const mobile of [false,true]) for (const slug of CLASSIC_PRACTICE_CAST) await session(browser,mobile,slug,'normal');
+            await session(browser,true,'helia','broken');
+            await session(browser,true,'hannaneh','save');
+            if (engine === chromium) await offline(browser);
+        } finally { await browser.close(); }
+    }
+} finally { server.close(); }

@@ -7,6 +7,10 @@ on:
     paths:
       - '.github/workflows/deploy-demian-fast-practice.yml'
       - '.github/workflows/deploy-demian-pages.yml'
+      - 'engines/Caspian/**'
+      - 'demian/resources/game/caspian.json'
+      - 'demian/resources/js/game/games/dino-run/CaspianRenderer.js'
+      - 'demian/public/assets/environments/caspian-v1/**'
       - 'demian/tools/restore_previous_build.mjs'
       - 'demian/tools/enforce_character_generation.py'
       - 'demian/tools/requirements-ci-art.txt'
@@ -55,6 +59,7 @@ jobs:
           cache-dependency-path: demian/tools/requirements-ci-art.txt
       - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
+      - run: node ../engines/Caspian/Tools/publish.mjs --check
       - run: python tests/test_playable_human_animation.py
       - run: python tests/test_character_generation_gate.py
       - name: Enforce RC1-derived design for new and rebuilt installed characters
@@ -104,6 +109,10 @@ jobs:
         run: |
           npx playwright install chromium --only-shell
           DEMIAN_QA_SITE=_site DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/fast-practice-browser" npm run test:helia:browser
+      - name: Verify the full Classic cast against Helia in Dino Run
+        run: node tools/qa/check_runner_pose.mjs
+      - name: Caspian scene, runner parity and recovery
+        run: DEMIAN_QA_SITE=_site node tools/qa/check_caspian.mjs
       - name: Boss Arena Practice browser gate
         run: DEMIAN_QA_REPORT_DIR="$RUNNER_TEMP/boss-arena" node tools/combat/check_boss_arena.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

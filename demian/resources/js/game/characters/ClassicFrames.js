@@ -1,21 +1,32 @@
 import { decodeContour } from '../rendering2d/HeliaContours.js';
-import { drawHannanehRunner, paintHannanehContour } from '../rendering2d/HannanehClassic.js';
+import { paintHannaneh, paintHannanehContour } from '../rendering2d/HannanehClassic.js';
 import { bindContours, HELIA_CLASSIC_PRESENTATION, HELIA_PRESENTATION } from './HeliaStarlight.js';
 
-import { paintFrame } from './CharacterFrame.js';
+import { paintFrame, runnerFrames } from './CharacterFrame.js';
+import { paintClassicRunner, hasRunnerExposure } from './motion/ClassicRunnerMotion.js';
 
-function bindWorldFrames(atlas, data, turnaround) {
+const painters = new Map([
+    ['hannaneh', { body: paintHannaneh, contour: paintHannanehContour }],
+]);
+
+export function hasClassicPainter(slug) {
+    return painters.has(slug);
+}
+
+function bindWorldFrames(atlas, data, turnaround, painter) {
     const frames = atlas.frames;
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const route of Object.values(atlas.animations[gait].framesByDirection)) {
             route.forEach((key, index) => {
                 const from = frames[key];
                 const next = route[(index + 1) % route.length];
-                const to = frames[next];
-                if (!from?.neck || !to?.neck || !Number.isInteger(data.world[key + '~'])) throw Error('Missing stride anchor');
+                const mid = from?.midNeck;
+                if (!Array.isArray(mid) || mid.length !== 3 || mid[2] !== from.neck?.[2]
+                    || mid[2] !== frames[next]?.neck?.[2] || !Number.isInteger(data.world[key + '~'])) {
+                    throw Error('Missing or inconsistent stride anchor');
+                }
                 from.intermediateTo = next;
-                const [x, y, side] = from.neck;
-                frames[key + '~'] = { ...from, neck: [(x + to.neck[0]) / 2, (y + to.neck[1]) / 2, side] };
+                frames[key + '~'] = { ...from, neck: mid };
             });
         }
     }
@@ -32,23 +43,26 @@ function bindWorldFrames(atlas, data, turnaround) {
             ctx.save();
             ctx.translate(x, y);
             ctx.scale(width / 160, height / 160);
-            paintHannanehContour(ctx, decodeContour(row), face, 1, null, { name, lateral, art, reducedMotion });
+            painter.contour(ctx, decodeContour(row), face, 1, null, { name, lateral, art, reducedMotion });
             ctx.restore();
         });
     }
 }
 
 export function bindClassicFrames(source, art) {
-    if (source.meta.slug !== 'hannaneh' || art.slug !== source.meta.slug) throw Error('Classic artwork mismatch');
+    const painter = painters.get(source.meta.slug);
+    if (!painter || art.slug !== source.meta.slug) throw Error('Classic artwork mismatch');
     const { data, turnaround } = art;
     const atlas = { ...source, frames: Object.fromEntries(Object.entries(source.frames).map(([name, frame]) => [name, { ...frame }])),
         meta: { ...source.meta, classicRevision: HELIA_CLASSIC_PRESENTATION, presentationRevision: HELIA_PRESENTATION } };
     if (source.meta.variant === 'runner') {
         atlas.classicRunner = turnaround;
         for (const [name, frame] of Object.entries(atlas.frames)) {
+            if (!hasRunnerExposure(name)) throw Error('Missing runner reference for ' + name);
+            runnerFrames.add(frame);
             paintFrame.set(frame, (ctx, texture, x, y, width, height, reducedMotion, state) =>
-                drawHannanehRunner(ctx, texture, name, x, y, width, height, { state, reducedMotion }));
+                paintClassicRunner(ctx, texture, name, x, y, width, height, painter.body, { state, reducedMotion }));
         }
-    } else bindWorldFrames(atlas, data, turnaround);
+    } else bindWorldFrames(atlas, data, turnaround, painter);
     return { atlas, image: turnaround, spriteUrl: art.path };
 }
