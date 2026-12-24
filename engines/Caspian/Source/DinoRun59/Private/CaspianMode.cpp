@@ -8,6 +8,7 @@
 #include "Misc/CoreDelegates.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "UObject/StrongObjectPtr.h"
 
 ACaspianMode::ACaspianMode()
 {
@@ -177,20 +178,30 @@ void ACaspianHUD::BeginPlay()
         UE_LOG(LogTemp, Error, TEXT("Art review rejected. Displaying original Dino Run textures."));
     }
 #endif
-    if (!FParse::Param(FCommandLine::Get(), TEXT("ClassicCast")))
+    bool bClassic = FParse::Param(FCommandLine::Get(), TEXT("ClassicCast"));
+#if WITH_EDITOR
+    bClassic |= bRequested;
+#endif
+    if (!bClassic)
     {
-        for (const TCHAR* Name : {TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
+        TArray<TStrongObjectPtr<UTexture2D>> CastArt;
+        for (const TCHAR* Name : {TEXT("HeliaMotion.png"), TEXT("HannanehMotion.png"), TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
         {
             const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name);
             UTexture2D* Art = FImageUtils::ImportFileAsTexture2D(File);
-            if (!Art || Art->GetSizeX() != caspian::PortraitWidth || Art->GetSizeY() != caspian::PortraitHeight)
+            const FIntPoint Expected = CastArt.Num() < 2 ? SourceSizes[CastArt.Num() + 1]
+                : FIntPoint(caspian::PortraitWidth, caspian::PortraitHeight);
+            if (!Art || Art->GetSizeX() != Expected.X || Art->GetSizeY() != Expected.Y)
             {
                 UE_LOG(LogTemp, Warning, TEXT("Invalid cast illustration %s. Using the classic cast."), Name);
-                Sheets.SetNum(caspian::CoreSheets);
-                SourceSizes.SetNum(caspian::CoreSheets);
-                break;
+                return;
             }
-            Sheets.Add(Art);
+            CastArt.Emplace(Art);
+        }
+        for (int32 Index = 0; Index < 2; ++Index)
+        {
+            Sheets[Index + 1] = CastArt[Index].Get();
+            Sheets.Add(CastArt[Index + 2].Get());
             SourceSizes.Emplace(caspian::PortraitWidth, caspian::PortraitHeight);
         }
     }

@@ -127,6 +127,22 @@
       "integrity": "sha256-qf2sgmQrOXnal8K2DSYnKrE5HJzA/NLF0eO907PG2u8="
     },
     "helia": {
+      "path": "assets/environments/caspian-v1/helia-b6838394f9570ac0.webp",
+      "width": 2688,
+      "height": 2496,
+      "sourceSha256": "b6838394f9570ac03cd26e932498e4ed7332e09ff7c7b3debb1daf892d6f8437",
+      "integrity": "sha256-ZrCURVgBLTcL6SumQ3vMlqQ62uxVxqQUy5gZWFHQBIo="
+    },
+    "hannaneh": {
+      "path": "assets/environments/caspian-v1/hannaneh-0297040c2d1f7935.webp",
+      "width": 2688,
+      "height": 2496,
+      "sourceSha256": "0297040c2d1f793507b95e392c27f10f85f6fce626bcca7c0a462acde6bc3c34",
+      "integrity": "sha256-pn78w1dcFgQqLtzdexumZSH8cQvSINSKHQWB/y16bHA="
+    }
+  },
+  "classic": {
+    "helia": {
       "path": "assets/environments/caspian-v1/helia-42ca3e54eb0125e9.webp",
       "width": 2688,
       "height": 2496,
@@ -139,6 +155,52 @@
       "height": 2496,
       "sourceSha256": "2ffee1245dc66a1a6d7924e7f1cb8aab49e97e0306866db1f9ff0e0d403594dc",
       "integrity": "sha256-xiHE53p3ONwrwp5qhq2RJfrRd9AVhG2QCci4CmJf5Ss="
+    }
+  },
+  "cast": {
+    "helia": {
+      "views": {
+        "path": "caspian/helia/views-f9e849eaea4f7544.webp",
+        "width": 1920,
+        "height": 800,
+        "integrity": "sha256-+ehJ6upPdUSeuqgCQ6A+Ihg3iM+b5ToHx0SbtZlMpvc="
+      },
+      "portrait": {
+        "path": "caspian/helia/portrait-8a87dbc9f8af85ae.webp",
+        "width": 688,
+        "height": 688,
+        "integrity": "sha256-iofbyfivha4hDjnNeZEUNRC9lZVt9piuWWmLi6giefo="
+      },
+      "figure": {
+        "path": "caspian/helia/figure-154d2c9a297d10c0.webp",
+        "width": 512,
+        "height": 1024,
+        "integrity": "sha256-FU0smil9EMAyriGldUBuVlv6Ub0oSJMkiiS7DCOC+S4="
+      },
+      "master": "9caece876ca3e4bd5d8564eb7c1f55e42b627eaec3c799d57bf317052774927c",
+      "atlas": "Helia"
+    },
+    "hannaneh": {
+      "views": {
+        "path": "caspian/hannaneh/views-d809ababdbf96d84.webp",
+        "width": 1920,
+        "height": 800,
+        "integrity": "sha256-2Amrq9v5bYSBaVBCZXtOit6WvYIronKNun80mhsN2sI="
+      },
+      "portrait": {
+        "path": "caspian/hannaneh/portrait-ba67b661686778f2.webp",
+        "width": 688,
+        "height": 688,
+        "integrity": "sha256-ume2YWhnePKiPe+cqOojiWUW3e6HRCxir63F+IkEDYU="
+      },
+      "figure": {
+        "path": "caspian/hannaneh/figure-783f36a214de14e5.webp",
+        "width": 512,
+        "height": 1024,
+        "integrity": "sha256-eD82ohTeFOXtnW3hmT8Ol4eyB92Hv+Dwdk6iCyJ/VN8="
+      },
+      "master": "3239bcf06889be5b7a48f65ca9792c53340f16a3ab438d4b4dc1113f5319db24",
+      "atlas": "Hannaneh"
     }
   }
 }

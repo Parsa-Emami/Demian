@@ -1,8 +1,9 @@
-import { classicSubjectArt, classicSubjectEnabled } from '../ClassicSubject.js';
+import { classicSubjectArt, classicSubjectEnabled, subjectTexture } from '../ClassicSubject.js';
+import { castIllustration } from '../CaspianCast.js';
 import { bindClassicFrames, hasClassicPainter } from '../ClassicFrames.js';
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
-import { classicEnabled, classicTexture, fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
+import { bindContours, bindFaceArt, bindWorldArt, classicEnabled, fetchEntryArt, loadWorldArt, starlightAsset, starlightFiles, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -381,7 +382,8 @@ export default class CharacterVisualService {
             }
             if (slug === 'helia' && variant !== 'runner' && useStarlight(atlas.meta.artRevision)) {
                 try {
-                    const presentation = await loadWorldArt(atlas, controller.signal, startup, preload).catch(error => {
+                    const load = castIllustration(slug) ? loadDirectionalArt : loadWorldArt;
+                    const presentation = await load(atlas, controller.signal, startup, preload).catch(error => {
                         if (!startup || controller.signal.aborted) throw error;
                         return loadWorldArt(atlas, controller.signal);
                     });
@@ -398,8 +400,8 @@ export default class CharacterVisualService {
             if (controller.signal.aborted || this.disposed) throw abortedError();
             if (integrity) assertHeliaSheet(atlas, image);
             if (slug === 'helia' && variant === 'runner' && atlas.meta.artRevision === HELIA_DIRECTIONAL_PREVIEW && classicEnabled()) {
-                classicTexture().then(texture => {
-                    if (!this.disposed) atlas.classicRunner = texture;
+                subjectTexture(slug).then(({ turnaround }) => {
+                    if (!this.disposed) atlas.classicRunner = turnaround;
                 }).catch(() => {});
             }
             return Object.freeze({ slug, variant, atlas, image, ...pair, spriteUrl });
@@ -511,4 +513,19 @@ export default class CharacterVisualService {
         this.packCache.clear();
         this.failedPairs.clear();
     }
+}
+
+async function loadDirectionalArt(atlas, signal, entry, preload) {
+    const files = starlightFiles('world', entry ? 'entry' : atlas.meta.variant);
+    const [paint, subject] = await Promise.all([
+        entry && preload ? preload : Promise.all(files.map(path => starlightAsset(path, signal))),
+        classicSubjectArt('helia', { signal }).catch(() => null),
+    ]);
+    signal.throwIfAborted();
+    if (!paint || !subject) return loadWorldArt(atlas, signal, entry, preload);
+    const [index, image, faces, heads] = paint;
+    const world = bindFaceArt(bindWorldArt(atlas, index, image), faces, heads);
+    if (entry) world.meta.image = 'entry.webp';
+    bindContours(world, subject.data, heads, faces.anchors, subject.turnaround);
+    return { atlas: world, image, spriteUrl: files[1], indexUrl: files[0] };
 }

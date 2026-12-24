@@ -38,10 +38,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinoRunAssets, "Demian.DinoRun59.Assets",
 
 bool FDinoRunAssets::RunTest(const FString&)
 {
-    for (const TCHAR* Name : {TEXT("Arcade.png"), TEXT("Helia.png"), TEXT("Hannaneh.png"), TEXT("Props.png"), TEXT("Kit.png"), TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
+    for (const TCHAR* Name : {TEXT("Arcade.png"), TEXT("Helia.png"), TEXT("Hannaneh.png"), TEXT("Props.png"), TEXT("Kit.png"),
+        TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png"), TEXT("HeliaMotion.png"), TEXT("HannanehMotion.png")})
     {
         const auto* Texture = FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name));
         TestNotNull(Name, Texture);
+        if (Texture && (FString(Name).EndsWith(TEXT("Motion.png")) || FString(Name) == TEXT("Helia.png") || FString(Name) == TEXT("Hannaneh.png")))
+        {
+            TestEqual(TEXT("Runner atlas width"), Texture->GetSizeX(), 14 * 192);
+            TestEqual(TEXT("Runner atlas height"), Texture->GetSizeY(), 13 * 192);
+        }
         if (Texture && FString(Name).EndsWith(TEXT("Select.png")))
         {
             TestEqual(TEXT("Portrait width"), Texture->GetSizeX(), caspian::PortraitWidth);
