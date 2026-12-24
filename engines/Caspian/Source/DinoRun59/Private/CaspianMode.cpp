@@ -1,4 +1,5 @@
 #include "CaspianMode.h"
+#include "Run/Cast.h"
 #include "Components/InputComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
@@ -129,6 +130,17 @@ void ACaspianController::PlayerTick(float DeltaTime)
 void ACaspianHUD::BeginPlay()
 {
     Super::BeginPlay();
+#if WITH_EDITOR
+    FString Review, Slot;
+    const bool bRequested = FParse::Value(FCommandLine::Get(), TEXT("CaspianReview="), Review)
+        && FParse::Value(FCommandLine::Get(), TEXT("CaspianSlot="), Slot);
+    bool bValidReview = !Review.IsEmpty() && Review.Len() <= 48;
+    for (const TCHAR C : Review)
+    {
+        bValidReview &= (C >= 'a' && C <= 'z') || (C >= '0' && C <= '9') || C == '_';
+    }
+    bool bLoaded = false;
+#endif
     for (const TCHAR* Name : {TEXT("Arcade.png"), TEXT("Helia.png"), TEXT("Hannaneh.png"), TEXT("Props.png"), TEXT("Kit.png")})
     {
         const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name);
@@ -138,7 +150,49 @@ void ACaspianHUD::BeginPlay()
             UE_LOG(LogTemp, Error, TEXT("Cannot load Dino Run sheet %s"), *File);
             return;
         }
+        const FIntPoint Size(Atlas->GetSizeX(), Atlas->GetSizeY());
+        SourceSizes.Add(Size);
+#if WITH_EDITOR
+        if (bRequested && bValidReview && Slot == FPaths::GetBaseFilename(Name))
+        {
+            const FString Path = FString::Printf(TEXT("/Game/CharacterStudio/Reviews/%s/%s/Candidate.Candidate"), *Review, *Slot);
+            UTexture2D* Candidate = LoadObject<UTexture2D>(nullptr, *Path);
+            if (Candidate)
+            {
+                const FIntPoint Pixels(Candidate->GetSizeX(), Candidate->GetSizeY());
+                if (Pixels == Size || Pixels == Size * 2)
+                {
+                    Atlas = Candidate;
+                    bLoaded = true;
+                    UE_LOG(LogTemp, Display, TEXT("Dino Run art review %s on %s"), *Review, Name);
+                }
+            }
+        }
+#endif
         Sheets.Add(Atlas);
+    }
+#if WITH_EDITOR
+    if (bRequested && !bLoaded)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Art review rejected. Displaying original Dino Run textures."));
+    }
+#endif
+    if (!FParse::Param(FCommandLine::Get(), TEXT("ClassicCast")))
+    {
+        for (const TCHAR* Name : {TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
+        {
+            const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name);
+            UTexture2D* Art = FImageUtils::ImportFileAsTexture2D(File);
+            if (!Art || Art->GetSizeX() != caspian::PortraitWidth || Art->GetSizeY() != caspian::PortraitHeight)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Invalid cast illustration %s. Using the classic cast."), Name);
+                Sheets.SetNum(caspian::CoreSheets);
+                SourceSizes.SetNum(caspian::CoreSheets);
+                break;
+            }
+            Sheets.Add(Art);
+            SourceSizes.Emplace(caspian::PortraitWidth, caspian::PortraitHeight);
+        }
     }
 }
 
@@ -146,9 +200,9 @@ void ACaspianHUD::DrawHUD()
 {
     Super::DrawHUD();
     auto* Controller = Cast<ACaspianController>(GetOwningPlayerController());
-    if (!Canvas || !Controller || Sheets.Num()!=5) return;
+    if (!Canvas || !Controller || Sheets.Num() < caspian::CoreSheets) return;
     auto& Stage = Controller->Runner;
-    Stage.render(Canvas->SizeX, Canvas->SizeY);
+    caspian::renderCast(Stage, Canvas->SizeX, Canvas->SizeY, Sheets.Num() == caspian::CastSheets);
     for (const auto& Op : Stage.list)
     {
         if (Op.sheet<0)
@@ -159,7 +213,7 @@ void ACaspianHUD::DrawHUD()
             continue;
         }
         UTexture2D* Sheet = Sheets[Op.sheet].Get();
-        const float W = Sheet->GetSizeX(), H = Sheet->GetSizeY();
+        const float W = SourceSizes[Op.sheet].X, H = SourceSizes[Op.sheet].Y;
         DrawTexture(Sheet,Op.x,Op.y,Op.w,Op.h,Op.u/W,Op.v/H,Op.du/W,Op.dv/H,FLinearColor(1,1,1,Op.opacity));
     }
 }

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.25.0",
+  "version": "3.26.0",
   "major": 3,
-  "minor": 25,
+  "minor": 26,
   "patch": 0,
-  "sourceCommit": "228b89179ff0bc72efb6863a6159652db1ab0d01",
+  "sourceCommit": "c647421f009cfb38027cdc27caef1aafdc6f8be6",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1904,20 +1904,50 @@
     },
     {
       "version": "3.25.0",
-      "sourceCommit": "228b89179ff0bc72efb6863a6159652db1ab0d01",
+      "sourceCommit": "b61d73a3f20652f27b35d6ff934f9fe2f79f25db",
       "bumpType": "minor",
-      "integratedAt": "2026-12-23T11:12:55+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-23T12:00:37+03:30",
+      "includedPRs": [
+        332
+      ],
       "features": [],
       "characterUpdates": [
-        "feat(dino-run): share Caspian rendering and character art with Unreal 5.9"
+        "feat(dino-run): share Caspian rendering and character art with Unreal 5.9 (#332)"
       ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.25.1",
+      "sourceCommit": "6dc73f824a1753af7023607222a3f926f99fd313",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-24T09:44:27+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(ci): update two audited Composer dependencies blocking Caspian checks"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.26.0",
+      "sourceCommit": "c647421f009cfb38027cdc27caef1aafdc6f8be6",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-24T11:01:52+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(dino-run): add Higgsfield selections to the C++ game and launch it from Practice"
+      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "e8b9e5bbf0703011",
+  "releaseId": "ebf4a089897e8de7",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1933,5 +1963,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-23T11:12:55+03:30"
+  "buildTimestamp": "2026-12-24T11:01:52+03:30"
 }

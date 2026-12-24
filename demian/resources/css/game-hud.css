@@ -268,3 +268,19 @@ dialog.open-world-map:not([open]) { display: none; }
         display: none;
     }
 }
+
+.runner-ready .runner-caspian-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    color: #ffda91;
+    font-weight: 700;
+    text-underline-offset: 4px;
+    pointer-events: auto;
+}
+.runner-ready .runner-caspian-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

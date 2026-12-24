@@ -558,6 +558,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-063",
+      "title": "Apply the two Composer patches required by Caspian release checks",
+      "decision": "Update laravel/serializable-closure to v2.0.16 and spomky-labs/pki-framework to 1.6.5 for GHSA-m597-c24f-qfh7 and GHSA-p4fv-3wh4-fgcj after run 51524159917.",
+      "consequence": "DEP-010 records the revised lock. The existing normalizer satisfies the added requirement. The other 115 versions, PHP platform, npm inputs and audit thresholds stay unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

@@ -48,10 +48,29 @@ Existing editor assets survive import. Archive the previous Saved/CharacterStudi
 
 The integration checks ran in Chromium and WebKit on desktop and emulated phones. Each normal run matched 650 fixed steps and 113 sampled poses. Invalid WASM, Save Data, offline cast changes and replay checks passed. The studio tests exercised file round trips with local PNG fixtures. The editor import, export, packaged game and actual phones remain unverified.
 
+## Caspian character selection in Practice
+
+Open Dino Run and choose «بازی با طرح جدید هلیا و حنانه» on the ready panel. The separate unranked game at `caspian/index.html` carries the selected hero into the C++ simulation. This page loads its own module only on navigation. The usual seven-game Practice route keeps its existing score, offline and replay contracts. The downloadable HTML produced by the standalone build embeds every image and can run offline.
+
+The Unreal HUD and the browser preview both call `renderCast`. Each original full-body painting appears in the selection scene. A smaller face crop appears beside the score. The existing 174-exposure atlases drive locomotion for each actor, so collisions, foot contacts and transitions stay synchronized. The two full-body paintings have no independent run cycle. Use `?classic` for the standalone web page or `-ClassicCast` for Unreal to restore the previous presentation. A missing selection image restores both original sprites at runtime. Unreal automation requires both images for packaging.
+
+Rebuild after changes to the shared C++ inputs, also refreshing the preview module and source hashes. From this directory with Emscripten 6.0.10 and Node 24, run
+
+```sh
+bash Preview/build.sh
+node Preview/pack.mjs Saved/Preview --stage
+cd ../../demian
+VITE_DEMIAN_COMBAT_PREVIEW=1 npm run build:static -- --helia-v16-18-preview
+cd ../engines/Caspian
+node Tests/showcase.mjs
+```
+
+See [the cast review](Reports/cast.md) for art origin, review boundaries and rollback. A passing browser run proves the shared simulation and browser host. Verify the Unreal host with the Windows build driver separately.
+
 ## Standalone native and preview hosts
 
 * `Source/DinoRun59/Private/Run` owns the simulation, 60 Hz clock, controls, animation, camera and ordered drawing commands. The C++ course generator builds all ten waves from a seeded sequence, checks timing margins, and supports all 32 patterns and 21 obstacle appearances. The player can double jump, shorten a jump, drop, slide, land on a moving platform, collect coffee tokens and build combos. The guide is a test input source.
-* `DinoRun59.uproject` targets Unreal 5.9. The mode uses the stock Entry map, a local player controller and an AHUD adapter. Five atlases are staged as UFS content. This is a classic 2D project. There is no 3D lighting or Nanite dependency. **Unreal compilation, cooking, gameplay and profiling remain unverified.**
+* `DinoRun59.uproject` targets Unreal 5.9. The mode uses the stock Entry map, a local player controller and an AHUD adapter. Five atlases and two transparent selection images are staged as UFS content. This is a classic 2D project. There is no 3D lighting or Nanite dependency. **Unreal compilation, cooking, gameplay and profiling remain unverified.**
 * `Preview` compiles just the shared code with Emscripten 6.0.10. A small Canvas 2D host consumes the same draw commands in a self-contained HTML file. The browser build contains no Unreal libraries. Its throughput cannot establish Unreal performance.
 * A round opens with seed 271 for comparison. The preview accepts a numeric `?seed=164`, `?hero=hannaneh`, or both. The Unreal launch arguments are `-RunSeed=164 -Hannaneh`. Best score lasts for the session. There is no account, music, telemetry, online submission or automatic quality downgrade.
 
@@ -100,3 +119,86 @@ On 23 December 2026 the full source install stopped at 6.13 GiB free with no GPU
 The simulation was checked against JavaScript on 270,939 ticks over 28 seeded rounds, including four complete 15-minute games. Score, collision and terminal outcomes matched. The largest floating-point delta was below 1e-12. Address and undefined-behavior checks covered input and draw bounds at 30, 60 and 120 Hz. The host blocks leak scanning, so the sanitizer rerun used `ASAN_OPTIONS=detect_leaks=0`. Leak detection remains unverified. All 45 original Dino Run JS tests passed along with UI-layer, release structure, pinned tooling and atomic bundle checks. The review used the project guidance on Unreal gameplay, input, packaging, platformers and profiling.
 
 Each archived browser profile compares the original 3.24.0 route with the separate preview in fresh local contexts. Desktop is 1440 × 900. Mobile is an emulated 390 × 844 viewport at 2× density. Each profile steps 520 ticks and checks the score every tick. Only the last 480 frames enter timing statistics. First frame time includes navigation, decoding, game entry and first drawing submission. FPS is the callback rate in the controlled loop. Software rendering, the full PWA shell on one side, a single HTML file on the other and local HTTP all limit interpretation. These timings do not certify live startup or physical devices. Keyboard and touch checks also loaded the standalone file with HTTP requests rejected.
+
+## Local model review
+
+Use these tools in `engines/Caspian`. The only outputs are local review files under `Saved/ModelStudio` and editor textures under `/Game/CharacterStudio/Reviews`. The latter is excluded from cooking by DefaultGame.ini. There are no player downloads, new web dependencies, paid calls or changes to the live cast. Inspect the original and candidate side by side before any separate decision to publish. Returning to the default launch restores all shipped textures.
+
+### CPU refinement
+
+Use Node 24, ImageMagick, a C++17 compiler and an LP64 BLAS library with the standard Fortran SGEMM entry point. On Linux with OpenBLAS use the commands below. The [waifu2x repository](https://github.com/nagadomi/waifu2x/tree/cc385f97a9debfe611316aabfd5d8bb30ba2dbeb) contains the [MIT license](https://github.com/nagadomi/waifu2x/blob/cc385f97a9debfe611316aabfd5d8bb30ba2dbeb/LICENSE). Keep its license with any redistribution. Weights stay outside Demian. The tool verifies the two pinned JSON files by SHA-256 before parsing.
+
+```sh
+mkdir -p Saved/Tools
+export DEMIAN_WAIFU2X="$PWD/Saved/Tools/waifu2x"
+git clone --filter=blob:none --no-checkout https://github.com/nagadomi/waifu2x.git "$DEMIAN_WAIFU2X"
+git -C "$DEMIAN_WAIFU2X" checkout cc385f97a9debfe611316aabfd5d8bb30ba2dbeb -- models/vgg_7/art/noise1_model.json models/vgg_7/art/scale2.0x_model.json
+c++ -std=c++17 -O3 Tools/VggArt.cpp -lopenblas -o Saved/Tools/vgg-art
+node --test Tests/models.mjs
+node Tools/art.mjs list
+node Tools/art.mjs clean runner-helia helia_run
+node Tools/art.mjs clean runner-hannaneh hannaneh_run
+node Tools/art.mjs detail portrait-hannaneh hannaneh_detail
+node Tools/art.mjs clean dino-arcade cafe_lighting
+node Tools/art.mjs clean world-skyline skyline
+node Tools/art.mjs verify helia_run
+```
+
+`clean` uses noise level 1 at source resolution. `detail` uses the 2× model on nearest-neighbor expanded inputs and doubles review dimensions. It can take several minutes per sheet. The CPU worker clamps each convolution halo to its own frame and changes RGB only at alpha 240 or above. The output alpha must match the input at the selected scale. Filters can soften drawn edges. Verify eyes, left wrist, stance and contact frames in motion. A filter cannot repair anatomy or author new poses. Keep low-resolution originals for comparison. Every command needs a fresh review ID for a new result.
+
+### Local concept editing
+
+For a new design use [FLUX.2 Klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) with a trusted local ComfyUI on 127.0.0.1 port 8188 and its [distilled edit workflow](https://github.com/Comfy-Org/workflow_templates/blob/466c383e4c32dd4f1d9c803f2fbff8c04e1a13cc/templates/image_flux2_klein_image_edit_4b_distilled.json). The model filenames are `diffusion_models/flux-2-klein-4b-fp8.safetensors`, `text_encoders/qwen_3_4b.safetensors` and `vae/flux2-vae.safetensors` under ComfyUI models. Review the checkpoint sources before loading. Local ComfyUI retains inputs, prompts, outputs and job history. No cloud submission is implemented.
+
+```sh
+node Tools/art.mjs flux character-helia helia_concept "Explore warmer reflected light on the existing dark sleeve"
+node Tools/art.mjs flux world-skyline dusk "Bring out the brass rail against a cool dusk sky"
+```
+
+The default seed is 271. Set DEMIAN_ART_SEED for another variation. Character edits use the subject's own sheet. Generated concepts are isolated from playable slots. The receipt records the prompt, graph and local filenames. Verify model bytes separately on the workstation. The world targets use GardenArt and include the foyer, salon and garden. This stage does not create a playable world map, change collision, bake new animations or promote art.
+
+### Editor import and preview
+
+Set UE_ROOT to a built 5.9 installation. Keep the same source commit on both workstations and transfer the individual review folder under Saved/ModelStudio if needed. Use ImageMagick 7 on Windows. Build DinoRun59Editor before importing. Close the editor between commands.
+
+```sh
+node Tools/art.mjs import helia_run
+node Tools/art.mjs preview helia_run
+```
+
+Inspect Original and Candidate in the review folder. Preview launches UnrealEditor in game mode with the selected runner or café texture, keeping source pixel coordinates for both scales. Watch for the log entry “Dino Run art review”. An invalid or missing review falls back to the shipped texture and logs an error. Editor import refuses an existing ID. A candidate can subsequently be edited in Unreal, so verify its current appearance visually. Source receipts only cover the original file import. Other games and world concepts are available for texture review only.
+
+### Windows build and validation
+
+Follow [Epic's WebAssembly setup](https://dev.epicgames.com/documentation/unreal-engine/packaging-your-project-for-webassembly) on Windows with UE 5.9, Visual Studio C++ tools and Emscripten 6.0.10 for Wasm. Use a fresh PowerShell session with UE_ROOT set. These commands each build and validate the editor target first.
+
+```powershell
+./Tools/windows.ps1 -Target Check
+./Tools/windows.ps1 -Target Win64
+./Tools/windows.ps1 -Target Wasm
+```
+
+Each attempt uses a fresh directory in Saved/Acceptance. Packaging requires both replay and asset automation. Verify the actual executable or HTML launcher on GPU hardware, keyboard, controller and touch, then measure load, memory, motion and recovery on real phones. Keep the existing website until those checks and host integration are complete. The standalone runner does not replace account, PWA or competition services.
+
+### Evidence for this integration
+
+On the 3.25.0 source at b61d73a, CPU inference ran on both 174-pose runner sheets, both portraits, Arcade and the world skyline. Full masks matched at the corresponding scale. Both sheets have 192 px cells, a 14 × 13 layout and the same (0.50, 0.94) pivot. Normalized source coordinates allow a 2× review texture. At game size the change is subtle. Keep the original files pending movement and art review.
+
+The local checks covered 71 game and release tests, four model tests, 270,939 parity ticks, sanitizer controls, both studio fixtures, PWA release structure, bundle validation, UI layers, pinned tooling and source integrity. The workflow used the project guidance on Unreal C++ gameplay, packaging and asset creation. ComfyUI ran against an HTTP fixture only. The Chromium executable was missing. The live pose and recovery browser suites, Windows build, Unreal automation, rendered device review, real FLUX inference and release approval remain outstanding.
+
+### CPU concepts and grouped review
+
+The default FLUX path uses ComfyUI. An explicit DEMIAN_SD_CLI path selects the local [stable-diffusion.cpp Klein 4B editor](https://github.com/leejet/stable-diffusion.cpp/blob/43c763e/docs/models/flux2.md). Use a trusted CPU binary and set DEMIAN_KLEIN, DEMIAN_QWEN and DEMIAN_FLUX_VAE to the three local files identified by repository, revision and filename in Tools/klein.mjs. The tool checks their SHA-256 values before starting. It uses the existing `flux` command with four steps, Euler sampling and one reference. These Q4_K_M inputs and the ComfyUI FP8 checkpoint can yield different results. Both paths keep generated designs out of the live texture slots.
+
+After creating individual reviews, select a collection explicitly and run the Windows editor checks.
+
+```sh
+node Tools/collection.mjs helia_run hannaneh_run cafe_lighting skyline
+```
+
+```powershell
+./Tools/windows.ps1 -Target Review -ReviewId helia_run
+./Tools/windows.ps1 -Target Both
+```
+
+Review verifies the collection receipts and images, imports original and candidate textures in one commandlet, checks the loaded Texture2D pairs and opens the requested review. It requires the project sources and Saved/ModelStudio folder. Preserve the collection index for this iteration. Create a fresh set for a different batch. Existing unrelated imports fail closed. The editor import record confirms asset loading only. An artist still needs to judge the visuals. Both builds Win64 and Wasm in a new acceptance folder using the original game content. Neither command publishes a release.

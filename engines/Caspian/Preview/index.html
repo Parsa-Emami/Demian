@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Demian · Dino Run | Standalone C++ preview</title>
+<title>Demian · Dino Run | Caspian · C++ Practice</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100e1e;color:#ffe5a0;font:600 16px system-ui;overflow:hidden;touch-action:none;overscroll-behavior:none}
 canvas{display:block;width:100vw;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -11,15 +11,25 @@ output{position:fixed;inset:47% 0 auto;text-align:center;letter-spacing:3px}
 <canvas aria-label="Dino Run. Space to jump, down to slide, left or right to switch runner, P to pause."></canvas>
 <output>DEMIAN · DINO RUN</output>
 <script>
-ENGINE_FACTORY
+async function Caspian(){
+ const bytes=Uint8Array.from(atob("WASM_BYTES"),char=>char.charCodeAt(0));
+ const denied=()=>8;
+ const {instance}=await WebAssembly.instantiate(bytes,{wasi_snapshot_preview1:{fd_close:denied,fd_seek:denied,fd_write:denied}});
+ const api=instance.exports;
+ api._initialize();
+ return {HEAPU32:new Uint32Array(api.memory.buffer), HEAPF32:new Float32Array(api.memory.buffer),
+    _begin:api.begin,_cast:api.cast,_key:api.key,_readout:api.readout,_advance:api.advance,
+    _touch:api.touch,_data:api.data,_paint:api.paint};
+}
 </script>
 <script>
 (async()=>{
  const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
  const config=new URLSearchParams(location.search);
- const [api,...art]=await Promise.all([Caspian(),...ATLAS_SOURCES.map(async src=>{
-    const i=new Image();i.src=src;await i.decode();return i;
+ const [api,...art]=await Promise.all([Caspian(),...ATLAS_SOURCES.map(async (src,index)=>{
+    const i=new Image();i.src=src;try{await i.decode()}catch(error){if(index>=5)return null;throw error}return i;
  })]);
+ api._cast(!config.has('classic') && art.slice(5).every(i=>i?.naturalWidth===512 && i.naturalHeight===1024));
  const choose=()=>api._begin(config.has('seed')?Number(config.get('seed')):271,config.get('hero')==='hannaneh',config.has('demo'));
  choose();
  const key=(a,b)=>api._key(a,+b),field=api._readout;
@@ -71,7 +81,8 @@ ENGINE_FACTORY
  };
  const padState=[];
  function gamepad(){
-    const pad=navigator.getGamepads?.()[0];
+    let pad;
+    try{pad=navigator.getGamepads?.()[0]}catch{return}
     const held=[[0,12],[1,13],[14,15],[9],[8],[3]];
     for(let i=0;i<held.length;i++){
        const active=held[i].some(b=>!!pad?.buttons[b]?.pressed);
