@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.26.0",
+  "version": "3.27.0",
   "major": 3,
-  "minor": 26,
+  "minor": 27,
   "patch": 0,
-  "sourceCommit": "c647421f009cfb38027cdc27caef1aafdc6f8be6",
+  "sourceCommit": "d6348b1ed4cfb039d7bd7396215a6c05977bb299",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1919,35 +1919,35 @@
       "breakingChanges": []
     },
     {
-      "version": "3.25.1",
-      "sourceCommit": "6dc73f824a1753af7023607222a3f926f99fd313",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-24T09:44:27+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(ci): update two audited Composer dependencies blocking Caspian checks"
+      "version": "3.26.0",
+      "sourceCommit": "7320a538180d9b918b0a28ecef9ffe671d0cc7a0",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-24T11:09:07+03:30",
+      "includedPRs": [
+        333
       ],
+      "features": [],
+      "characterUpdates": [
+        "feat(dino-run): launch the Caspian C++ game with Higgsfield character art (#333)"
+      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "3.26.0",
-      "sourceCommit": "c647421f009cfb38027cdc27caef1aafdc6f8be6",
+      "version": "3.27.0",
+      "sourceCommit": "d6348b1ed4cfb039d7bd7396215a6c05977bb299",
       "bumpType": "minor",
-      "integratedAt": "2026-12-24T11:01:52+03:30",
+      "integratedAt": "2026-12-24T12:23:52+03:30",
       "includedPRs": [],
-      "features": [
-        "feat(dino-run): add Higgsfield selections to the C++ game and launch it from Practice"
-      ],
+      "features": [],
       "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "ebf4a089897e8de7",
+  "releaseId": "20594a8a46660ba2",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1963,5 +1963,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-24T11:01:52+03:30"
+  "buildTimestamp": "2026-12-24T12:23:52+03:30"
 }

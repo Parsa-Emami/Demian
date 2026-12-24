@@ -26,10 +26,23 @@ async function Caspian(){
 (async()=>{
  const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
  const config=new URLSearchParams(location.search);
- const [api,...art]=await Promise.all([Caspian(),...["../assets/environments/caspian-v1/interior-ea4b40f227d0690e.webp","../assets/environments/caspian-v1/helia-42ca3e54eb0125e9.webp","../assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp","../assets/environments/caspian-v1/props-f0bd28e50df85217.webp","../assets/environments/caspian-v1/kit-c70859c8c822ad33.webp","HeliaSelect-5f11e189ad65339c.png","HannanehSelect-4e3d0d0602bf3f00.png"].map(async (src,index)=>{
-    const i=new Image();i.src=src;try{await i.decode()}catch(error){if(index>=5)return null;throw error}return i;
- })]);
- api._cast(!config.has('classic') && art.slice(5).every(i=>i?.naturalWidth===512 && i.naturalHeight===1024));
+ const sources=["../assets/environments/caspian-v1/interior-ea4b40f227d0690e.webp","../assets/environments/caspian-v1/helia-b6838394f9570ac0.webp","../assets/environments/caspian-v1/hannaneh-0297040c2d1f7935.webp","../assets/environments/caspian-v1/props-f0bd28e50df85217.webp","../assets/environments/caspian-v1/kit-c70859c8c822ad33.webp","HeliaSelect-5f11e189ad65339c.png","HannanehSelect-4e3d0d0602bf3f00.png","../assets/environments/caspian-v1/helia-42ca3e54eb0125e9.webp","../assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp"];
+ async function load(index){
+    const image=new Image();image.src=sources[index];await image.decode();
+    const runner=[1,2,7,8].includes(index);
+    if(runner && (image.naturalWidth!==2688 || image.naturalHeight!==2496))throw Error('Invalid runner texture');
+    if((index===5 || index===6) && (image.naturalWidth!==512 || image.naturalHeight!==1024))throw Error('Invalid portrait');
+    return image;
+ }
+ async function cast(){
+    if(!config.has('classic')){
+       try{return await Promise.all([1,2,5,6].map(load))}catch{}
+    }
+    return Promise.all([7,8].map(load));
+ }
+ const [api,background,props,kit,runners]=await Promise.all([Caspian(),load(0),load(3),load(4),cast()]);
+ const art=[background,runners[0],runners[1],props,kit,...runners.slice(2)];
+ api._cast(runners.length===4);
  const choose=()=>api._begin(config.has('seed')?Number(config.get('seed')):271,config.get('hero')==='hannaneh',config.has('demo'));
  choose();
  const key=(a,b)=>api._key(a,+b),field=api._readout;
