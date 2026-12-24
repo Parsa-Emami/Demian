@@ -135,6 +135,9 @@ test('activation is restricted to the same scope and acknowledges the exact wait
     }
     await send('https://example.test/b/',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     await send(base+'?token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'?cast=higgsfield&token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'?cast=other',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'privacy/?cast=higgsfield',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     assert.equal(skipped,0);
     assert.deepEqual(messages,[]);
     await send(base,{type:'DEMIAN_ACTIVATE_UPDATE',release:'2222222222222222'});
@@ -145,4 +148,22 @@ test('activation is restricted to the same scope and acknowledges the exact wait
     assert.deepEqual(messages.pop(),{type:'ACTIVATION_REQUESTED',release});
     await send(base,{type:'DEMIAN_ACTIVATE_UPDATE'},false);
     assert.equal(skipped,2,'existing menu clients remain compatible');
+    await send(base+'?cast=higgsfield',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    assert.equal(skipped,3);
+    assert.deepEqual(messages.pop(),{type:'ACTIVATION_REQUESTED',release});
+});
+
+test('only the exact cast query can reopen the offline game shell',async()=>{
+    const {handlers,read}=worker();
+    await read();
+    for(const [suffix,accepted] of [
+        ['?cast=higgsfield',true],['index.html?cast=higgsfield',true],
+        ['?cast=higgsfield&token=fixture',false],['privacy/?cast=higgsfield',false],
+        ['?cast=other',false],['index.html?cast=higgsfield&cast=higgsfield',false],
+    ]){
+        let response;
+        handlers.fetch({request:{url:base+suffix,method:'GET',mode:'navigate',headers:{has:()=>false}},respondWith:p=>response=p});
+        assert.equal(Boolean(response),accepted,suffix);
+        if(response)await response;
+    }
 });
