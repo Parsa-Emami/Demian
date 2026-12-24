@@ -135,6 +135,21 @@ export default class DinoRunGame extends BaseGame {
         wordmark.className = 'runner-wordmark'; wordmark.alt = 'دمیان · DEMIAN';
         wordmark.src = new URL('assets/environments/cafe-runner-v1/wordmark.png', document.baseURI).href;
         this.ready.prepend(wordmark);
+        if (document.querySelector('meta[name="demian-caspian"]') && !context.app.nativeRunner) {
+            const preview = document.createElement('a');
+            preview.className = 'runner-caspian-link';
+            preview.textContent = 'بازی با طرح جدید هلیا و حنانه';
+            preview.href = new URL('caspian/index.html', document.baseURI).href;
+            preview.target = '_blank';
+            preview.rel = 'noopener';
+            preview.addEventListener('click', event => {
+                event.stopPropagation();
+                const link = new URL('caspian/index.html', document.baseURI);
+                link.searchParams.set('hero', this.avatar.slug);
+                preview.href = link.href;
+            });
+            this.ready.querySelector('span').replaceWith(preview);
+        }
         context.root.querySelector('[data-game-hud-host]')?.append(this.ready, this.lessonPanel);
         this.scoreNode = this.hud.querySelector('[data-run-score]'); this.bestNode = this.hud.querySelector('[data-run-best]');
         this.timeNode = this.hud.querySelector('[data-run-time]');

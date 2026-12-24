@@ -1,4 +1,4 @@
-#include "Stage.h"
+#include "Cast.h"
 #include <cassert>
 #include <cmath>
 
@@ -22,7 +22,49 @@ static void inspect(Stage& stage,int width,int height) {
     assert(actors==1);
 }
 
+static void inspectCast(int hero, int width, int height) {
+    Stage stage;
+    stage.hero = hero;
+    renderCast(stage,width,height,false);
+    const auto previous=stage.list;
+    renderCast(stage,width,height,true);
+    assert(previous.size()==stage.list.size());
+    int portraits=0;
+    for (std::size_t i=0;i<previous.size();++i) {
+        const auto& op=stage.list[i];
+        const auto& before=previous[i];
+        if (before.sheet!=hero+1) {
+            assert(op.sheet==before.sheet);
+            continue;
+        }
+        ++portraits;
+        assert(op.sheet==CoreSheets+hero);
+        assert(op.du==PortraitWidth && op.dv==PortraitHeight);
+        assert(std::abs(op.y+op.h*.991f-before.y-before.h*.94f)<.01f);
+        assert(op.x>0 && op.y>0 && op.x+op.w<width && op.y+op.h<height);
+    }
+    assert(portraits==1);
+    stage.press(Action::Leap,true);
+    stage.update(Dt);
+    stage.render(width,height);
+    const auto count=stage.list.size();
+    renderCast(stage,width,height,true);
+    assert(stage.list.size()==count+3);
+    assert(stage.list.back().sheet==CoreSheets+hero && stage.list.back().dv==334);
+    int actors=0;
+    for(const auto& op : stage.list) if(op.sheet==hero+1) ++actors;
+    assert(actors==1);
+    stage.press(Action::Pause,true);
+    renderCast(stage,width,height,true);
+    for(const auto& op : stage.list) assert(op.sheet<CoreSheets);
+}
+
 int main() {
+    for (int hero : {0,1}) {
+        inspectCast(hero,390,844);
+        inspectCast(hero,1440,900);
+        inspectCast(hero,844,390);
+    }
     Stage s;
     s.update(5);
     assert(!s.game.tick);

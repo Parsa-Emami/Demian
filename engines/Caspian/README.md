@@ -48,10 +48,29 @@ Existing editor assets survive import. Archive the previous Saved/CharacterStudi
 
 The integration checks ran in Chromium and WebKit on desktop and emulated phones. Each normal run matched 650 fixed steps and 113 sampled poses. Invalid WASM, Save Data, offline cast changes and replay checks passed. The studio tests exercised file round trips with local PNG fixtures. The editor import, export, packaged game and actual phones remain unverified.
 
+## Caspian character selection in Practice
+
+Open Dino Run and choose «بازی با طرح جدید هلیا و حنانه» on the ready panel. The separate unranked game at `caspian/index.html` carries the selected hero into the C++ simulation. This page loads its own module only on navigation. The usual seven-game Practice route keeps its existing score, offline and replay contracts. The downloadable HTML produced by the standalone build embeds every image and can run offline.
+
+The Unreal HUD and the browser preview both call `renderCast`. Each original full-body painting appears in the selection scene. A smaller face crop appears beside the score. The existing 174-exposure atlases drive locomotion for each actor, so collisions, foot contacts and transitions stay synchronized. The two full-body paintings have no independent run cycle. Use `?classic` for the standalone web page or `-ClassicCast` for Unreal to restore the previous presentation. A missing selection image restores both original sprites at runtime. Unreal automation requires both images for packaging.
+
+Rebuild after changes to the shared C++ inputs, also refreshing the preview module and source hashes. From this directory with Emscripten 6.0.10 and Node 24, run
+
+```sh
+bash Preview/build.sh
+node Preview/pack.mjs Saved/Preview --stage
+cd ../../demian
+VITE_DEMIAN_COMBAT_PREVIEW=1 npm run build:static -- --helia-v16-18-preview
+cd ../engines/Caspian
+node Tests/showcase.mjs
+```
+
+See [the cast review](Reports/cast.md) for art origin, review boundaries and rollback. A passing browser run proves the shared simulation and browser host. Verify the Unreal host with the Windows build driver separately.
+
 ## Standalone native and preview hosts
 
 * `Source/DinoRun59/Private/Run` owns the simulation, 60 Hz clock, controls, animation, camera and ordered drawing commands. The C++ course generator builds all ten waves from a seeded sequence, checks timing margins, and supports all 32 patterns and 21 obstacle appearances. The player can double jump, shorten a jump, drop, slide, land on a moving platform, collect coffee tokens and build combos. The guide is a test input source.
-* `DinoRun59.uproject` targets Unreal 5.9. The mode uses the stock Entry map, a local player controller and an AHUD adapter. Five atlases are staged as UFS content. This is a classic 2D project. There is no 3D lighting or Nanite dependency. **Unreal compilation, cooking, gameplay and profiling remain unverified.**
+* `DinoRun59.uproject` targets Unreal 5.9. The mode uses the stock Entry map, a local player controller and an AHUD adapter. Five atlases and two transparent selection images are staged as UFS content. This is a classic 2D project. There is no 3D lighting or Nanite dependency. **Unreal compilation, cooking, gameplay and profiling remain unverified.**
 * `Preview` compiles just the shared code with Emscripten 6.0.10. A small Canvas 2D host consumes the same draw commands in a self-contained HTML file. The browser build contains no Unreal libraries. Its throughput cannot establish Unreal performance.
 * A round opens with seed 271 for comparison. The preview accepts a numeric `?seed=164`, `?hero=hannaneh`, or both. The Unreal launch arguments are `-RunSeed=164 -Hannaneh`. Best score lasts for the session. There is no account, music, telemetry, online submission or automatic quality downgrade.
 

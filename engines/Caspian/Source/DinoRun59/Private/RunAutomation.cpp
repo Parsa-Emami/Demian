@@ -3,7 +3,7 @@
 #include "ImageUtils.h"
 #include "Engine/Texture2D.h"
 #include "Misc/Paths.h"
-#include "Run/Stage.h"
+#include "Run/Cast.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinoRunReplay, "Demian.DinoRun59.Replay",
@@ -22,7 +22,7 @@ bool FDinoRunReplay::RunTest(const FString&)
             Stage.update(caspian::Dt);
             if (Index % 100 == 0)
             {
-                Stage.render(390,844);
+                caspian::renderCast(Stage,390,844,true);
                 TestTrue(TEXT("Draw list"), !Stage.list.empty());
             }
         }
@@ -38,10 +38,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinoRunAssets, "Demian.DinoRun59.Assets",
 
 bool FDinoRunAssets::RunTest(const FString&)
 {
-    for (const TCHAR* Name : {TEXT("Arcade.png"), TEXT("Helia.png"), TEXT("Hannaneh.png"), TEXT("Props.png"), TEXT("Kit.png")})
+    for (const TCHAR* Name : {TEXT("Arcade.png"), TEXT("Helia.png"), TEXT("Hannaneh.png"), TEXT("Props.png"), TEXT("Kit.png"), TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
     {
         const auto* Texture = FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name));
         TestNotNull(Name, Texture);
+        if (Texture && FString(Name).EndsWith(TEXT("Select.png")))
+        {
+            TestEqual(TEXT("Portrait width"), Texture->GetSizeX(), caspian::PortraitWidth);
+            TestEqual(TEXT("Portrait height"), Texture->GetSizeY(), caspian::PortraitHeight);
+        }
     }
     return true;
 }

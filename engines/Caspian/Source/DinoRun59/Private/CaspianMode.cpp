@@ -1,4 +1,5 @@
 #include "CaspianMode.h"
+#include "Run/Cast.h"
 #include "Components/InputComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
@@ -176,15 +177,32 @@ void ACaspianHUD::BeginPlay()
         UE_LOG(LogTemp, Error, TEXT("Art review rejected. Displaying original Dino Run textures."));
     }
 #endif
+    if (!FParse::Param(FCommandLine::Get(), TEXT("ClassicCast")))
+    {
+        for (const TCHAR* Name : {TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
+        {
+            const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name);
+            UTexture2D* Art = FImageUtils::ImportFileAsTexture2D(File);
+            if (!Art || Art->GetSizeX() != caspian::PortraitWidth || Art->GetSizeY() != caspian::PortraitHeight)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Invalid cast illustration %s. Using the classic cast."), Name);
+                Sheets.SetNum(caspian::CoreSheets);
+                SourceSizes.SetNum(caspian::CoreSheets);
+                break;
+            }
+            Sheets.Add(Art);
+            SourceSizes.Emplace(caspian::PortraitWidth, caspian::PortraitHeight);
+        }
+    }
 }
 
 void ACaspianHUD::DrawHUD()
 {
     Super::DrawHUD();
     auto* Controller = Cast<ACaspianController>(GetOwningPlayerController());
-    if (!Canvas || !Controller || Sheets.Num()!=5) return;
+    if (!Canvas || !Controller || Sheets.Num() < caspian::CoreSheets) return;
     auto& Stage = Controller->Runner;
-    Stage.render(Canvas->SizeX, Canvas->SizeY);
+    caspian::renderCast(Stage, Canvas->SizeX, Canvas->SizeY, Sheets.Num() == caspian::CastSheets);
     for (const auto& Op : Stage.list)
     {
         if (Op.sheet<0)
