@@ -11,7 +11,7 @@ def digest(path):
 
 
 def asset_path(name):
-    return f"/Game/CharacterStudio/{slug}/{name}"
+    return f"{folder}/{name}"
 
 
 def texture(name):
@@ -25,11 +25,13 @@ def import_review():
     tasks = []
     for name in files:
         if assets.does_asset_exist(asset_path(name)):
+            if action == "review":
+                raise ValueError("Review ID already imported")
             unreal.log(f"Keeping existing {asset_path(name)}")
             continue
         task = unreal.AssetImportTask()
-        task.set_editor_property("filename", str(work / "Input" / f"{name}.png"))
-        task.set_editor_property("destination_path", f"/Game/CharacterStudio/{slug}")
+        task.set_editor_property("filename", str(inputs / f"{name}.png"))
+        task.set_editor_property("destination_path", folder)
         task.set_editor_property("destination_name", name)
         task.set_editor_property("automated", True)
         task.set_editor_property("replace_existing", False)
@@ -72,19 +74,38 @@ def export_review():
 
 slug = os.environ.get("DEMIAN_STUDIO_SLUG", "")
 action = os.environ.get("DEMIAN_STUDIO_ACTION", "import")
-if not re.fullmatch(r"[a-z][a-z0-9-]*", slug) or action not in ("import", "export"):
+if not re.fullmatch(r"[a-z][a-z0-9_-]*", slug) or action not in ("import", "export", "review"):
     raise ValueError("Set DEMIAN_STUDIO_SLUG and DEMIAN_STUDIO_ACTION")
-work = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())) / "CharacterStudio" / slug
-meta = work / "layout.json"
-layout = json.loads(meta.read_text(encoding="utf-8"))
-files = layout["files"]
-if layout["slug"] != slug or set(files) != {"Reference", "Runner", "Turnaround", "Portrait", "Nocturne"}:
-    raise ValueError("Character Studio input mismatch")
-for key, data in files.items():
-    if digest(work / "Input" / f"{key}.png") != data["png"]:
-        raise ValueError(f"Stale input for {key}")
+saved = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()))
+if action == "review":
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", slug):
+        raise ValueError("Invalid review ID")
+    inputs = saved / "ModelStudio" / slug
+    review = json.loads((inputs / "review.json").read_text(encoding="utf-8"))
+    if review["id"] != slug or review["status"] != "review-only":
+        raise ValueError("Review identity mismatch")
+    slot = review["slot"] or "Concept"
+    if slot not in ("Arcade", "Props", "Helia", "Hannaneh", "Concept"):
+        raise ValueError("Unknown review slot")
+    folder = f"/Game/CharacterStudio/Reviews/{slug}/{slot}"
+    files = ("Original", "Candidate")
+    for name in files:
+        if digest(inputs / f"{name}.png") != review[name.lower()]:
+            raise ValueError(f"Modified review texture {name}")
+else:
+    folder = f"/Game/CharacterStudio/{slug}"
+    work = saved / "CharacterStudio" / slug
+    inputs = work / "Input"
+    meta = work / "layout.json"
+    layout = json.loads(meta.read_text(encoding="utf-8"))
+    files = layout["files"]
+    if layout["slug"] != slug or set(files) != {"Reference", "Runner", "Turnaround", "Portrait", "Nocturne"}:
+        raise ValueError("Character Studio input mismatch")
+    for key, data in files.items():
+        if digest(work / "Input" / f"{key}.png") != data["png"]:
+            raise ValueError(f"Stale input for {key}")
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
-if action == "import":
+if action in ("import", "review"):
     import_review()
 else:
     export_review()

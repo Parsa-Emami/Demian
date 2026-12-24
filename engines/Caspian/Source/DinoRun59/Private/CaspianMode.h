@@ -53,4 +53,5 @@ public:
 private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UTexture2D>> Sheets;
+    TArray<FIntPoint> SourceSizes;
 };
