@@ -3,8 +3,8 @@
  * requests. Only same-release *complete* core + game packs serve offline.
  * Do not skipWaiting during gameplay; the menu explicitly accepts updates.
  */
-const RELEASE_ID = '20594a8a46660ba2';
-const PACK_DIGEST = '8a4a6bbf0513d637823aab1b035bbb28073f3c30515369908776717f3439f966';
+const RELEASE_ID = 'b72944222df958d3';
+const PACK_DIGEST = '0ea56c9bb76ad17787ad9c4249e47893d559143852f6f9d570f77afcf3a25fd5';
 const scope = new URL(self.registration.scope);
 const installation = encodeURIComponent(scope.href) + '|';
 const PREFIX = 'demian-offline-v2-' + installation;
@@ -17,6 +17,8 @@ const CORE_CACHE = CORE_PREFIX + RELEASE_ID;
 const offlineURL = new URL('offline.html', scope).href;
 const manifestURL = new URL('offline-packs.json', scope).href;
 const indexURL = new URL('index.html', scope).href;
+const isPublicCast = url => url.search === '?cast=higgsfield'
+    && (url.pathname === scope.pathname || url.pathname === new URL(indexURL).pathname);
 const legalURLs = ['privacy/index.html', 'terms/index.html', 'competition-rules/index.html']
     .map(path => new URL(path, scope).href);
 const iconURLs = [
@@ -261,7 +263,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
     if (!event.source?.url) return;
     const caller = new URL(event.source.url);
-    if (caller.origin !== scope.origin || caller.search || ![scope.pathname, new URL(indexURL).pathname].includes(caller.pathname)) return;
+    if (caller.origin !== scope.origin || (caller.search && !isPublicCast(caller)) || ![scope.pathname, new URL(indexURL).pathname].includes(caller.pathname)) return;
     const type = event.data?.type;
     if (type === 'DEMIAN_ACTIVATE_UPDATE') {
         // A caller may bind an activation acknowledgement to this exact
@@ -328,7 +330,7 @@ self.addEventListener('fetch', event => {
         request.headers.has('Authorization') ||
         (request.mode !== 'navigate' && request.credentials === 'include' && !publicStatic)) return;
     if (request.mode === 'navigate') {
-        if (url.search || ![scope.pathname, new URL('index.html', scope).pathname,
+        if ((url.search && !isPublicCast(url)) || ![scope.pathname, new URL('index.html', scope).pathname,
             ...legalURLs.map(value => new URL(value).pathname),
             ...legalURLs.map(value => new URL('./', value).pathname)].includes(url.pathname)) return;
         event.respondWith((async () => {

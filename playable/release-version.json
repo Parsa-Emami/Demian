@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 27,
   "patch": 0,
-  "sourceCommit": "d6348b1ed4cfb039d7bd7396215a6c05977bb299",
+  "sourceCommit": "4ac76dd9f3a3d087c87873070efa922598c72467",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1935,19 +1935,37 @@
       "breakingChanges": []
     },
     {
-      "version": "3.27.0",
-      "sourceCommit": "d6348b1ed4cfb039d7bd7396215a6c05977bb299",
-      "bumpType": "minor",
-      "integratedAt": "2026-12-24T12:23:52+03:30",
+      "version": "3.26.1",
+      "sourceCommit": "b490ed720d416bc4a0e9b51668e5f7d9cd8fdc4d",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-24T12:30:26+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "fix(pwa): support the exact public cast URL during offline play"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.27.0",
+      "sourceCommit": "4ac76dd9f3a3d087c87873070efa922598c72467",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-24T12:30:28+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(characters): integrate the Caspian cast with offline Practice"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "build(practice): refresh playable 3.27.0 with both motion sheets"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "20594a8a46660ba2",
+  "releaseId": "b72944222df958d3",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1963,5 +1981,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-24T12:23:52+03:30"
+  "buildTimestamp": "2026-12-24T12:30:28+03:30"
 }
