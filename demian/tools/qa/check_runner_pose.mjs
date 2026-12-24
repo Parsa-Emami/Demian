@@ -90,6 +90,12 @@ async function capture(browser, url, slug, mobile) {
             const avatar = window.demianGameApplication.activeGame?.avatar;
             return avatar?.slug === id && avatar.atlas?.classicRunner?.naturalWidth === 1920;
         }, slug);
+        if (process.argv.includes('--higgsfield')) {
+            assert.ok(await page.evaluate(slug => {
+                const view = document.querySelector('meta[data-character="' + slug + '"]')?.dataset.views;
+                return view && performance.getEntriesByType('resource').some(r => r.name.endsWith(view));
+            }, slug));
+        }
         const result = await page.evaluate(sampleRun);
         assert.deepEqual(errors, []);
         return result;
@@ -119,7 +125,7 @@ const server = serveLoadingSite(resolve(process.env.DEMIAN_QA_SITE ?? '_site'));
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 try {
-    const url = 'http://127.0.0.1:' + server.address().port;
+    const url = 'http://127.0.0.1:' + server.address().port + (process.argv.includes('--higgsfield') ? '/?cast=higgsfield' : '');
     for (const engine of process.argv.includes('--webkit') ? [chromium, webkit] : [chromium]) {
         const browser = await engine.launch(engine === chromium ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {});
         try {

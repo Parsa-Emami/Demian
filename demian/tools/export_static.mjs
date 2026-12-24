@@ -148,7 +148,8 @@ if (heliaPreviewRevision) {
     html = html.replace('</head>', `    <meta name="demian-helia-preview" content="${heliaPreviewRevision}">\n</head>`);
 }
 if (starlight) {
-    publishPractice(out);
+    const artwork = publishPractice(out);
+    html = html.replace('</head>', '    ' + artwork + '\n</head>');
     html = html.replace('</head>', `    <meta name="demian-caspian" content="caspian/index.html">\n    <meta name="demian-helia-presentation" content="${HELIA_PRESENTATION}">\n    <meta name="demian-helia-classic" content="${HELIA_CLASSIC_PRESENTATION}">\n</head>`);
 }
 for (const candidate of practiceRoster) html = html.replace('</head>', `    ${practiceCharacterMeta(candidate)}\n</head>`);

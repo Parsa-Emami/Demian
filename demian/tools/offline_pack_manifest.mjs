@@ -130,7 +130,7 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const classic = path.startsWith('assets/classic/');
+        const classic = path.startsWith('assets/classic/') || path.startsWith('caspian/');
         if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
         const mustHash = (classic || path.startsWith('assets/environments/caspian-v1/') || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
@@ -189,6 +189,12 @@ export function buildOfflinePackManifest({
     const starlight = existsSync(join(release, worldArt[0]));
     if (starlight) {
         corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND, ...practiceArt(practiceRoster));
+        if (existsSync(join(release, 'caspian/index.html'))) {
+            for (const slug of roster) {
+                const candidate = caspian.cast[slug];
+                if (candidate) corePaths.push(candidate.portrait.path, candidate.figure.path, candidate.views.path);
+            }
+        }
     }
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
@@ -205,7 +211,7 @@ export function buildOfflinePackManifest({
         ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)];
     const arcadeArt = existsSync(join(release, caspian.art.scene.path))
         ? Object.entries(caspian.art).filter(([id]) => !Object.hasOwn(caspian.characters, id) || roster.includes(id))
-            .map(([, row]) => row.path) : [];
+            .map(([, row]) => row.path).concat(roster.flatMap(id => caspian.classic[id] ? [caspian.classic[id].path] : [])) : [];
     const extras = {
         'open-world': [...smallTiles, ...(roster.includes('darya') ? [pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)] : []),
             ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)],

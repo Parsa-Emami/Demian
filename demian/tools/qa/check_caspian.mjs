@@ -11,6 +11,9 @@ import { encounterInput } from '../../resources/js/game/games/dino-run/RunnerUlt
 import Runner from '../../resources/js/game/games/dino-run/RunnerUltimateModel.js';
 import manifest from '../../resources/game/caspian.json' with { type: 'json' };
 
+const higgsfield = process.argv.includes('--higgsfield');
+const suffix = higgsfield ? '/?cast=higgsfield' : '';
+const activeArt = higgsfield ? manifest.art : { ...manifest.art, ...manifest.classic };
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? 'storage/app/qa', 'caspian');
 await mkdir(out, { recursive: true });
 const model = new Runner(271);
@@ -44,7 +47,7 @@ async function session(browser, mobile, slug, mode) {
             if (mode === 'save') Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
         }, {slug, mode});
         if (mode === 'broken') await page.route('**/caspian-v1/*.wasm', r => r.fulfill({ body: 'invalid' }));
-        await page.goto(origin);
+        await page.goto(origin + suffix);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         assert.equal(requests.length, 0);
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 271 }));
@@ -101,8 +104,8 @@ async function session(browser, mobile, slug, mode) {
         assert.equal(data.active,mode === 'normal');
         if (mode === 'save') assert.equal(requests.length,0);
         if (mode === 'normal') {
-            assert.ok(requests.some(url => url.endsWith(manifest.art[slug].path)));
-            assert.ok(!requests.some(url => CLASSIC_PRACTICE_CAST.some(id => id!==slug && url.endsWith(manifest.art[id].path))));
+            assert.ok(requests.some(url => url.endsWith(activeArt[slug].path)));
+            assert.ok(!requests.some(url => CLASSIC_PRACTICE_CAST.some(id => id!==slug && url.endsWith(activeArt[id].path))));
             for (const clip of ['run','sprint','slide','jump']) assert.ok(data.states.includes(clip),clip);
             const key = [browser.browserType().name(), mobile?'phone':'desktop', slug].join('-');
             await page.screenshot({path:resolve(out,key+'.png')});
@@ -130,7 +133,7 @@ async function offline(browser) {
     await once(source,'listening');
     page.on('pageerror', e => errors.push(e.message));
     try {
-        await page.goto('http://127.0.0.1:'+source.address().port);
+        await page.goto('http://127.0.0.1:'+source.address().port+suffix);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
         const installed = await requestWorkerFromPage(page,'DEMIAN_PACK_DOWNLOAD','dino-run');
         assert.equal(installed.games['dino-run'],true);
@@ -177,7 +180,7 @@ async function offline(browser) {
             g.render(1);
             if (!g.playback || !g.caspian.active || g.caspian.active.avatar!==g.avatar) throw Error('Replay avatar mismatch');
         },inputs);
-        for (const {path} of Object.values(manifest.art)) {
+        for (const {path} of Object.values(activeArt)) {
             assert.ok(served.has(path),'Missing service worker response for '+path);
         }
         assert.deepEqual(errors,[]);

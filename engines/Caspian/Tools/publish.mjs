@@ -34,8 +34,8 @@ assert.equal(new Set(frames).size,174);
 assert.deepEqual(roster.pivot,[atlas.pivot.x,atlas.pivot.y]);
 assert.equal(roster.reference,'helia');
 assert.deepEqual(roster.characters.map(c=>c.slug),CLASSIC_PRACTICE_CAST);
-const characters={},art={};
-function add(key,source,width,height,lossless=true) {
+const characters={},art={},classic={},cast={};
+function add(key,source,width,height,lossless=true,table=art) {
     const runtime=key==='scene';
     const name=key.toLowerCase();
     const original=runtime?null:file(join(root,'Content/Run',source+'.png'));
@@ -47,7 +47,7 @@ function add(key,source,width,height,lossless=true) {
     if (!checked) {
         mkdirSync(dest,{recursive:true});
         if(runtime)save(target,file(join(root,'Saved/scene.wasm')));
-        else execFileSync('convert',[join(root,'Content/Run',source+'.png'),...lossless?['-define','webp:lossless=true','-quality','76']:['-quality','94'],target]);
+        else execFileSync('convert',[join(root,'Content/Run',source+'.png'),...lossless?['-define','webp:lossless=true','-quality',source.endsWith('Motion')?'100':'76']:['-quality','94'],target]);
     }
     const bytes=file(target);
     assert.ok(bytes.length>0&&bytes.length<=2*1024*1024);
@@ -56,7 +56,7 @@ function add(key,source,width,height,lossless=true) {
         assert.deepEqual(WebAssembly.Module.imports(module).map(x=>x.module+'.'+x.name).sort(),
             ['fd_close','fd_seek','fd_write'].map(x=>'wasi_snapshot_preview1.'+x));
     }
-    art[key]={path,width,height,sourceSha256:srcHash,integrity:'sha256-'+digest(bytes,'base64')};
+    table[key]={path,width,height,sourceSha256:srcHash,integrity:'sha256-'+digest(bytes,'base64')};
 }
 add('scene',null,0,0);
 add('interior','Arcade',1939,811,false);
@@ -69,15 +69,27 @@ for(const {slug,sheet,atlas:name,rabbit} of roster.characters){
     const sheetHash=digest(file(join(web,'sources',sheet)));
     const ref=join(web,'public/assets/classic',slug,'17.0/turnaround.webp');
     characters[slug]={rabbit,sheetHash,turnaroundHash:digest(file(ref))};
-    add(slug,name,roster.columns*roster.frameSize,roster.rows*roster.frameSize);
+    add(slug,name,roster.columns*roster.frameSize,roster.rows*roster.frameSize,true,classic);
+    add(slug,name+'Motion',roster.columns*roster.frameSize,roster.rows*roster.frameSize);
+    assert.notEqual(art[slug].sourceSha256,classic[slug].sourceSha256);
+    const views={};
+    for (const [part,width,height] of [['Views',1920,800],['Portrait',688,688],['Figure',512,1024]]) {
+        const path=join(root,'Art/Compiled',name+part+'.webp');
+        const bytes=file(path);
+        assert.ok(bytes.length>2000&&bytes.length<512*1024);
+        const key=part.toLowerCase();
+        views[key]={path:'caspian/'+slug+'/'+key+'-'+digest(bytes).slice(0,16)+'.webp',
+            width,height,integrity:'sha256-'+digest(bytes,'base64')};
+    }
+    cast[slug]={...views,master:digest(file(join(root,'Art',name+'Heads.webp'))),atlas:name};
 }
 assert.equal(new Set(Object.values(characters).map(c=>c.sheetHash)).size,roster.characters.length);
 assert.equal(new Set(roster.characters.map(c=>art[c.slug].sourceSha256)).size,roster.characters.length);
-const output={abi:1,types,clips,characters,art};
+const output={abi:1,types,clips,characters,art,classic,cast};
 if(checked)assert.deepEqual(output,existing);
 else {
     save(manifest,JSON.stringify(output,null,2)+'\n');
-    const keep=new Set(Object.values(art).map(x=>x.path));
+    const keep=new Set([...Object.values(art),...Object.values(classic)].map(x=>x.path));
     for(const entry of readdirSync(dest)){
         if(/^[a-z0-9-]+-[0-9a-f]{16}\.(wasm|webp)$/.test(entry)&&!keep.has(location+'/'+entry))rmSync(join(dest,entry));
     }
