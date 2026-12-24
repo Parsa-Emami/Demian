@@ -1,4 +1,5 @@
 import manifest from '../../../../game/caspian.json' with { type: 'json' };
+import { castIllustration } from '../../characters/CaspianCast.js';
 import { classicEnabled } from '../../characters/HeliaStarlight.js';
 import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
@@ -75,7 +76,13 @@ export default class CaspianRenderer {
         const { signal } = this.pending;
         try {
             const indices = clipMap(avatar.atlas);
-            const [layers, actor] = await Promise.all([this.shared, texture(art[avatar.slug], signal)]);
+            const base = manifest.classic[avatar.slug];
+            const selected = castIllustration(avatar.slug) ? art[avatar.slug] : base;
+            const actorTexture = texture(selected, signal).catch(error => {
+                if (signal.aborted || selected === base) throw error;
+                return texture(base, signal);
+            });
+            const [layers, actor] = await Promise.all([this.shared, actorTexture]);
             if (signal.aborted || !layers || this.life.signal.aborted) return;
             const [core, backdrop, items, kit] = layers;
             const buffer = core.memory.buffer;

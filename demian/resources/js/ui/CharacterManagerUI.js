@@ -1,4 +1,5 @@
-import { classicArt, selectionPortrait } from './HeliaSelectionPortrait.js';
+import { bindCastImage, classicArt, selectionPortrait } from './HeliaSelectionPortrait.js';
+import { addCastChoice } from '../game/characters/CaspianCast.js';
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
 import {
@@ -54,6 +55,7 @@ export default class CharacterManagerUI {
             }
         };
         this.orbitButton?.addEventListener('click', this.openOrbit);
+        addCastChoice(this.orbitButton);
         this.selectionArt = root.querySelector('[data-selection-art]');
         this.selectionName = root.querySelector('[data-selection-name]');
         this.selectionLatin = root.querySelector('[data-selection-latin]');
@@ -513,13 +515,7 @@ export default class CharacterManagerUI {
         if (figure) {
             figure.hidden = !builtin;
             if (builtin) {
-                const preview = builtinCharacterPreviewUrl(slug);
-                const url = classicArt(slug)?.figure ?? preview;
-                figure.onerror = classicArt(slug) ? () => {
-                    figure.onerror = null;
-                    figure.src = preview;
-                } : null;
-                if (figure.getAttribute('src') !== url) figure.src = url;
+                bindCastImage(figure, slug, 'figure', builtinCharacterPreviewUrl(slug));
             }
         }
         const entry = builtin ? characterManifestEntry(slug) : null;
