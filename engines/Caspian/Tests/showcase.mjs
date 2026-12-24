@@ -5,9 +5,10 @@ import {resolve} from 'node:path';
 import {chromium} from '../../../demian/node_modules/playwright/index.mjs';
 import {serveLoadingSite} from '../../../demian/tools/check_loading_budget.mjs';
 
-const dest=resolve('Saved/Showcase');
+const dest=resolve(import.meta.dirname,'../Saved/Showcase');
 mkdirSync(dest,{recursive:true});
-const server=serveLoadingSite(resolve(process.env.DEMIAN_QA_SITE??'../../demian/_site'));
+const site=process.env.DEMIAN_QA_SITE??resolve(import.meta.dirname,'../../../demian/_site');
+const server=serveLoadingSite(resolve(site));
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port;
