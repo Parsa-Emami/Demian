@@ -1,10 +1,16 @@
 param(
-    [ValidateSet('Check','Win64','Wasm')]
-    [string]$Target = 'Check'
+    [ValidateSet('Check','Review','Win64','Wasm','Both')]
+    [string]$Target = 'Check',
+    [ValidatePattern('^[a-z][a-z0-9_]{0,47}$')]
+    [string]$ReviewId = 'helia_run'
 )
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Project = Join-Path $Root 'DinoRun59.uproject'
+if (-not $env:UE_ROOT) {
+    $Default = Join-Path $env:ProgramFiles 'Epic Games/UE_5.9'
+    if (Test-Path (Join-Path $Default 'Engine/Build/Build.version')) { $env:UE_ROOT = $Default }
+}
 if (-not $env:UE_ROOT) { throw 'Set UE_ROOT to the Unreal 5.9 installation directory' }
 $Engine = Join-Path $env:UE_ROOT 'Engine'
 $Version = Get-Content -Raw (Join-Path $Engine 'Build/Build.version') | ConvertFrom-Json
@@ -33,20 +39,50 @@ if ($Results.failed -ne 0 -or $Passed -notcontains 'Demian.DinoRun59.Replay' -or
 Write-Host "Editor automation passed in $Report"
 if ($Target -eq 'Check') { return }
 
-if ($Target -eq 'Wasm') {
-    Invoke-CaspianTool $Automation @('Turnkey','-command=VerifySdk','-platform=Wasm')
+if ($Target -eq 'Review') {
+    $Studio = Join-Path $Root 'Saved/ModelStudio'
+    $Collection = Join-Path $Studio 'collection.json'
+    $Index = Get-Content -Raw $Collection | ConvertFrom-Json
+    if ($Index.reviews.id -notcontains $ReviewId) { throw "Review missing from collection" }
+    $Script = Join-Path $Root 'Tools/review_collection.py'
+    $Receipt = Join-Path $Studio 'editor-import.json'
+    if (Test-Path $Receipt) { Move-Item $Receipt (Join-Path $Run 'previous-import.json') }
+    Invoke-CaspianTool $Editor @($Project,'-run=pythonscript',"-script=$Script",'-unattended','-nop4','-stdout')
+    $Imported = Get-Content -Raw $Receipt | ConvertFrom-Json
+    if ($Imported.source -ne (Get-FileHash $Collection -Algorithm SHA256).Hash -or
+        $Imported.loaded.Count -ne $Index.reviews.Count -or $Imported.loaded -notcontains $ReviewId) {
+        throw 'Incomplete Unreal import'
+    }
+    $Entry = Get-Content -Raw (Join-Path $Studio "$ReviewId/review.json") | ConvertFrom-Json
+    $Launch = Join-Path $Engine 'Binaries/Win64/UnrealEditor.exe'
+    if ($Entry.slot) {
+        $Preview = @($Project,'-game','-RunSeed=271',"-CaspianReview=$ReviewId","-CaspianSlot=$($Entry.slot)")
+        if ($Entry.slot -eq 'Hannaneh') { $Preview += '-Hannaneh' }
+        Invoke-CaspianTool $Launch $Preview
+    } else {
+        Write-Host "Open /Game/CharacterStudio/Reviews/$ReviewId/Concept in the Content Browser"
+        Invoke-CaspianTool $Launch @($Project)
+    }
+    return
 }
-$Destination = Join-Path $Run $Target
-Invoke-CaspianTool $Automation @('BuildCookRun',"-project=$Project","-platform=$Target",'-clientconfig=Shipping',
-    '-noP4','-unattended','-build','-cook','-map=/Engine/Maps/Entry','-stage','-pak','-iostore','-package',
-    '-archive',"-archivedirectory=$Destination")
-$Pattern = if ($Target -eq 'Wasm') { '*.wasm' } else { 'DinoRun59*.exe' }
-$Artifacts = @(Get-ChildItem -Path $Destination -File -Recurse)
-if (-not ($Artifacts | Where-Object { $_.Name -like $Pattern -and $_.Length -gt 0 })) {
-    throw "Missing $Target executable"
+
+$Platforms = if ($Target -eq 'Both') { @('Win64','Wasm') } else { @($Target) }
+foreach ($Platform in $Platforms) {
+    if ($Platform -eq 'Wasm') {
+        Invoke-CaspianTool $Automation @('Turnkey','-command=VerifySdk','-platform=Wasm')
+    }
+    $Destination = Join-Path $Run $Platform
+    Invoke-CaspianTool $Automation @('BuildCookRun',"-project=$Project","-platform=$Platform",'-clientconfig=Shipping',
+        '-noP4','-unattended','-build','-cook','-map=/Engine/Maps/Entry','-stage','-pak','-iostore','-package',
+        '-archive',"-archivedirectory=$Destination")
+    $Pattern = if ($Platform -eq 'Wasm') { '*.wasm' } else { 'DinoRun59*.exe' }
+    $Artifacts = @(Get-ChildItem -Path $Destination -File -Recurse)
+    if (-not ($Artifacts | Where-Object { $_.Name -like $Pattern -and $_.Length -gt 0 })) {
+        throw "Missing $Platform executable"
+    }
+    if ($Platform -eq 'Wasm' -and -not ($Artifacts | Where-Object { $_.Extension -eq '.html' })) {
+        throw 'Missing web launcher'
+    }
+    $Artifacts | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content (Join-Path $Run "archive-$Platform.json")
+    Write-Host "Packaged for manual playtesting in $Destination"
 }
-if ($Target -eq 'Wasm' -and -not ($Artifacts | Where-Object { $_.Extension -eq '.html' })) {
-    throw 'Missing web launcher'
-}
-$Artifacts | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content (Join-Path $Run 'archive.json')
-Write-Host "Packaged for manual playtesting in $Destination"

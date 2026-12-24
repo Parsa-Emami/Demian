@@ -7,6 +7,7 @@ import {resolve, join, relative} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import roster from '../Roster.json' with {type:'json'};
 import {GARDEN_ART, FOYER_ART, SALON_ART} from '../../../demian/resources/js/game/games/open-world/render/GardenArt.js';
+import {localKlein,kleinFiles,dimensions} from './klein.mjs';
 import {fluxEdit} from './flux.mjs';
 
 const root=resolve(import.meta.dirname,'..'), web=resolve(root,'../../demian');
@@ -93,7 +94,14 @@ export function verify(id) {
         const a=image([input,'-sample',scale*100+'%','-alpha','extract','-depth','8','gray:-']);
         const b=image([output,'-alpha','extract','-depth','8','gray:-']);
         assert(a.equals(b),'Mask mismatch');
-    } else assert(!target.ref || info.target.startsWith('character-'));
+    } else {
+        assert(!target.ref || info.target.startsWith('character-'));
+        assert.equal(info.model.id,'black-forest-labs/FLUX.2-klein-4B');
+        if(info.engine==='stable-diffusion.cpp'){
+            assert.deepEqual(info.dimensions,dimensions(!!target.ref));
+            assert.deepEqual(info.model.weights.map(w=>w.sha256),Object.values(kleinFiles).map(e=>e[4]));
+        }
+    }
     return info;
 }
 
@@ -110,7 +118,8 @@ export async function create(mode,key,id,prompt) {
         const input=join(dir,'Original.png'), output=join(dir,'Candidate.png');
         const sourceHash=hash(target.path),sheetHash=target.ref?hash(target.ref):null;
         image([target.path,'-strip','PNG32:'+input]);
-        const result=mode==='flux'?await fluxEdit(input,output,prompt,!!target.ref):refine(mode,target,input,output);
+        const edit=process.env.DEMIAN_SD_CLI?localKlein:fluxEdit;
+        const result=mode==='flux'?await edit(input,output,prompt,!!target.ref):refine(mode,target,input,output);
         const info={id,status:'review-only',mode,target:key,slot:mode==='flux'?null:target.slot??null,
             source:relative(root,target.path),sourceHash,sheetHash,original:hash(input),
             candidate:hash(output),dimensions:size(output),...result};

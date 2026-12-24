@@ -79,3 +79,11 @@ test('CPU convolution preserves alpha, tile seams and independent atlas boundari
         assert(out.subarray(offset+1,offset+4).equals(input.subarray(offset+1,offset+4)));
     }
 });
+
+test('offline Klein rejects modified weights before an inference binary can run',async t=>{
+    const {localKlein}=await import('../Tools/klein.mjs');
+    const old=process.env.DEMIAN_KLEIN;
+    t.after(()=>{if(old===undefined) delete process.env.DEMIAN_KLEIN; else process.env.DEMIAN_KLEIN=old;});
+    process.env.DEMIAN_KLEIN=join(root,'Roster.json');
+    await assert.rejects(localKlein('a','b','test',true),/Unexpected weights/);
+});

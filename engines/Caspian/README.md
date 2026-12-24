@@ -166,3 +166,20 @@ Each attempt uses a fresh directory in Saved/Acceptance. Packaging requires both
 On the 3.25.0 source at b61d73a, CPU inference ran on both 174-pose runner sheets, both portraits, Arcade and the world skyline. Full masks matched at the corresponding scale. Both sheets have 192 px cells, a 14 × 13 layout and the same (0.50, 0.94) pivot. Normalized source coordinates allow a 2× review texture. At game size the change is subtle. Keep the original files pending movement and art review.
 
 The local checks covered 71 game and release tests, four model tests, 270,939 parity ticks, sanitizer controls, both studio fixtures, PWA release structure, bundle validation, UI layers, pinned tooling and source integrity. The workflow used the project guidance on Unreal C++ gameplay, packaging and asset creation. ComfyUI ran against an HTTP fixture only. The Chromium executable was missing. The live pose and recovery browser suites, Windows build, Unreal automation, rendered device review, real FLUX inference and release approval remain outstanding.
+
+### CPU concepts and grouped review
+
+The default FLUX path uses ComfyUI. An explicit DEMIAN_SD_CLI path selects the local [stable-diffusion.cpp Klein 4B editor](https://github.com/leejet/stable-diffusion.cpp/blob/43c763e/docs/models/flux2.md). Use a trusted CPU binary and set DEMIAN_KLEIN, DEMIAN_QWEN and DEMIAN_FLUX_VAE to the three local files identified by repository, revision and filename in Tools/klein.mjs. The tool checks their SHA-256 values before starting. It uses the existing `flux` command with four steps, Euler sampling and one reference. These Q4_K_M inputs and the ComfyUI FP8 checkpoint can yield different results. Both paths keep generated designs out of the live texture slots.
+
+After creating individual reviews, select a collection explicitly and run the Windows editor checks.
+
+```sh
+node Tools/collection.mjs helia_run hannaneh_run cafe_lighting skyline
+```
+
+```powershell
+./Tools/windows.ps1 -Target Review -ReviewId helia_run
+./Tools/windows.ps1 -Target Both
+```
+
+Review verifies the collection receipts and images, imports original and candidate textures in one commandlet, checks the loaded Texture2D pairs and opens the requested review. It requires the project sources and Saved/ModelStudio folder. Preserve the collection index for this iteration. Create a fresh set for a different batch. Existing unrelated imports fail closed. The editor import record confirms asset loading only. An artist still needs to judge the visuals. Both builds Win64 and Wasm in a new acceptance folder using the original game content. Neither command publishes a release.
