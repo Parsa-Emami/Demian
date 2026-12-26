@@ -1,3 +1,4 @@
+import { drawSlipstream, runnerLift } from '../../rendering2d/HeliaFlight.js';
 import CaspianRenderer, { useCaspian } from './CaspianRenderer.js';
 import { runnerView, subjectLight } from '../../rendering2d/SubjectLight.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
@@ -64,12 +65,22 @@ export default class DinoRunGame extends BaseGame {
     constructor() { super(); this.supportsInPlaceRestart = true; this.model = new RunnerUltimateModel(0); this.best = readBest(); this.finished = false; this.uiTime = 0; }
     async preload(context) {
         this.environment = new DinoRunEnvironment(context.services.performanceProfile);
-        const avatar = context.services.characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
-        void this.environment.load();
-        this.avatar = await avatar;
-        if (!this.disposed && useCaspian()) {
-            this.caspian = new CaspianRenderer();
-            void this.caspian.select(this.avatar);
+        const { characterVisuals } = context.services;
+        const player = characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
+        const prioritizeActor = characterVisuals.activeSlug === 'helia';
+        if (!prioritizeActor) void this.environment.load();
+        const avatar = await player;
+        if (this.disposed) return;
+        this.avatar = avatar;
+        const interior = prioritizeActor ? this.environment.load() : null;
+        if (useCaspian()) {
+            const mount = () => {
+                if (this.disposed) return;
+                this.caspian = new CaspianRenderer();
+                void this.caspian.select(this.avatar);
+            };
+            if (interior) void interior.then(mount, mount);
+            else mount();
         }
     }
     async enter(context) {
@@ -138,7 +149,7 @@ export default class DinoRunGame extends BaseGame {
         if (document.querySelector('meta[name="demian-caspian"]') && !context.app.nativeRunner) {
             const preview = document.createElement('a');
             preview.className = 'runner-caspian-link';
-            preview.textContent = 'بازی با طرح جدید هلیا و حنانه';
+            preview.textContent = 'تمرین کلاسیک کاسپین';
             preview.href = new URL('caspian/index.html', document.baseURI).href;
             preview.target = '_blank';
             preview.rel = 'noopener';
@@ -451,7 +462,10 @@ export default class DinoRunGame extends BaseGame {
                     RUNNER_CONFIG.bodyHeight * .35 * s, 1, this.model.time, this.model.status === 'running',
                     this.environment.reducedMotion);
             }
-            ctx.save(); ctx.translate(x, y);
+            const hover = avatar.slug === 'helia' ? runnerLift(this.model.tick, this.model.status === 'running',
+                this.model.duck, this.environment.reducedMotion) : 0;
+            ctx.save(); ctx.translate(x, y - hover * spriteSize);
+            if (hover) drawSlipstream(ctx, 0, 0, spriteSize, hover * 10, this.model.time, 1, this.environment.reducedMotion);
             if (light.night) subjectLight(ctx, 0, -spriteSize * .45, spriteSize * .6, '#ffeac454');
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';

@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+FLIGHT_SHA = 'f599364e9e824de235ba02e4e186b203e94c3a0d13b631ae910137c3953391c6'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -91,6 +92,19 @@ def verify_rendering(root, decision):
             or lantern['ownerReview'] != 'pending' or lantern['sourceSheetSha256'] != current['sourceSheetSha256']
             or set(lantern['runtime']) != {'Contours', 'Turnaround', 'WorldPose'}):
         raise ValueError('invalid Lantern revision')
+    flight_path = root / 'docs/character-standards/cqa-01/classic-flight.json'
+    if digest(flight_path) != FLIGHT_SHA:
+        raise ValueError('Helia flight revision changed')
+    flight = read_json(flight_path)
+    if (flight['character'] != 'helia' or flight['status'] != 'technical-revision'
+            or flight['ownerApprovalTransferred'] is not False or flight['productionAuthorization'] is not False
+            or flight['ownerReview'] != 'pending' or flight['priorRevisionSha256'] != LANTERN_SHA
+            or flight['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(flight['runtime']) != {'Contours', 'AirPose', 'Flight'}):
+        raise ValueError('invalid Helia flight revision')
+    for name, expected in flight['runtime'].items():
+        if digest(root / 'resources/js/game/rendering2d' / f'Helia{name}.js') != expected:
+            raise ValueError(f'live Helia renderer changed for flight: {name}')
     for component, expected in lantern['related'].items():
         if digest(root / 'resources/js/game' / (component + '.js')) != expected:
             raise ValueError(f'Lantern component changed: {component}')
@@ -99,6 +113,10 @@ def verify_rendering(root, decision):
             if digest(root / 'sources/helia-pre-lantern' / f'Helia{key}.js') != sha:
                 raise ValueError(f'previous Helia performance renderer changed: {key}')
             sha = lantern['runtime'][key]
+        if key == 'Contours':
+            if digest(root / 'sources/helia-pre-flight/HeliaContours.js') != sha:
+                raise ValueError('previous Lantern contour changed')
+            sha = flight['runtime'][key]
         if key == 'Nocturne':
             if digest(root / 'sources/helia-v3230/HeliaNocturne.js') != sha:
                 raise ValueError('approved Helia 3.23.0 renderer changed')

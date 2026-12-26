@@ -9,7 +9,7 @@
 .coffee-seal { position: relative; display: grid; place-content: center; text-align: center; width: 62px; height: 62px; flex-shrink: 0; border: 1px solid #c5b18a; outline: 3px double #d8ccb1; outline-offset: -6px; border-radius: 50%; color: var(--coffee-green); font-family: Georgia, serif; font-size: 2rem; font-style: italic; }
 .coffee-seal b { display: grid; font-weight: inherit; }
 .coffee-seal img:not([hidden]) + b { visibility: hidden; }
-.coffee-seal img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; background: radial-gradient(ellipse at top, #fae5be, #ae8157); pointer-events: none; }
+.coffee-seal img, .coffee-seal canvas[data-helia-portrait] { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; background: radial-gradient(ellipse at top, #fae5be, #ae8157); pointer-events: none; }
 .coffee-seal span { font: 8px Vazirmatn, sans-serif; }
 .coffee-order { display: flex; gap: 10px; margin-block-end: 12px; }
 .coffee-moves { display: grid; place-content: center; text-align: center; min-width: 64px; border: 1px solid #e1d9c8; border-radius: 17px; background: #fffefa; }

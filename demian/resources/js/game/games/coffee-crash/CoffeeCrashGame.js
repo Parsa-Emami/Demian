@@ -1,4 +1,4 @@
-import { bindPlayerPortrait } from '../../../ui/PlayerPortrait.js';
+import { bindPlayerPortrait, portraitCue, renderPlayerPortrait } from '../../../ui/PlayerPortrait.js';
 import { coffeeScoreStage, COFFEE_SCORE_ATTACK, weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -198,6 +198,7 @@ export default class CoffeeCrashGame extends BaseGame {
             this.ui.draw(frame, this.model, this.store);
             this.wait = this.ui.motionReduced ? .015 : frame.kind === 'clear' ? .2 : frame.kind === 'swap' ? .18 : .22;
             if (frame.kind === 'clear') {
+                portraitCue(this.ui.hud, frame.chain > 1 ? 1 : -1);
                 this.audio.play(frame.chain > 1 ? 'cascade' : 'match');
                 this.context.eventBus.emit('feedback:cue', { gameId: 'coffee-crash', kind: frame.chain > 1 ? 'cascade' : 'match' });
             }
@@ -217,7 +218,10 @@ export default class CoffeeCrashGame extends BaseGame {
             this.rankSeconds += Math.max(0, dt);
         }
     }
-    render(_alpha, dt) { this.renderer.render(dt); }
+    render(_alpha, dt) {
+        this.renderer.render(dt);
+        renderPlayerPortrait(this.ui.hud, dt, this.ui.motionReduced);
+    }
     resize() { this.renderer?.resize(); }
     applySettings(settings) {
         this.audio.setEnabled(settings.soundEnabled);

@@ -13,7 +13,7 @@ import manifest from '../../resources/game/caspian.json' with { type: 'json' };
 
 const higgsfield = process.argv.includes('--higgsfield');
 const suffix = higgsfield ? '/?cast=higgsfield' : '';
-const activeArt = higgsfield ? manifest.art : { ...manifest.art, ...manifest.classic };
+const activeArt = { ...manifest.art, ...manifest.classic };
 const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? 'storage/app/qa', 'caspian');
 await mkdir(out, { recursive: true });
 const model = new Runner(271);
@@ -88,9 +88,12 @@ async function session(browser, mobile, slug, mode) {
                     if (slot !== undefined) {
                         if (g.caspian.lastFrame !== slot || !crop) throw Error('Unmatched pose '+name);
                         const [u,v,w,h,x,y,sw,sh] = crop;
+                        const t = Math.min(1, g.model.tick / 12);
+                        const lift = g.avatar.slug === 'helia' && g.model.status === 'running' && !g.model.duck
+                            ? sh * t * t * (3 - 2 * t) * (.078 + .008 * Math.sin(g.model.tick * .075)) : 0;
                         if (u !== slot%14*192 || v !== Math.floor(slot/14)*192 || w !== 192 || h !== 192
                             || Math.abs(sw-state.size)>.001 || sw !== sh || Math.abs(x+sw*.5-playerX)>.001
-                            || Math.abs(y+sh*.94-g.ground/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
+                            || Math.abs(y+lift+sh*.94-g.ground/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
                     } else if (!livePose || crop || g.caspian.lastFrame !== -1) {
                         throw Error('Missing live transition '+name);
                     }
@@ -105,6 +108,7 @@ async function session(browser, mobile, slug, mode) {
         if (mode === 'save') assert.equal(requests.length,0);
         if (mode === 'normal') {
             assert.ok(requests.some(url => url.endsWith(activeArt[slug].path)));
+            assert.ok(!requests.some(url => url.endsWith(manifest.art[slug].path)));
             assert.ok(!requests.some(url => CLASSIC_PRACTICE_CAST.some(id => id!==slug && url.endsWith(activeArt[id].path))));
             for (const clip of ['run','sprint','slide','jump']) assert.ok(data.states.includes(clip),clip);
             const key = [browser.browserType().name(), mobile?'phone':'desktop', slug].join('-');

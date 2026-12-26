@@ -1,6 +1,5 @@
 import { classicEnabled, classicTexture, HELIA_CLASSIC_INTEGRITY, HELIA_CONTOURS, starlightAsset, useStarlight } from './HeliaStarlight.js';
 import { characterManifestEntry } from './manifests/CharacterManifestRegistry.js';
-import { castIllustration } from './CaspianCast.js';
 
 const path = 'assets/classic/hannaneh/17.0/turnaround.webp';
 const integrity = 'sha256-uAfEnYzY+zOeMHPDxTIjqbvTH9BxjUgdrx3dljT0GFI=';
@@ -51,21 +50,9 @@ function joints(signal) {
     });
 }
 
-const directional = new Map();
-
 export async function subjectTexture(slug) {
     const subject = subjects.get(slug);
     if (!subject) throw Error('Unregistered classic subject');
-    const candidate = castIllustration(slug);
-    if (candidate) {
-        const { turnaround: path, integrity } = candidate;
-        if (!directional.has(path)) directional.set(path, decodeTexture(path, integrity).catch(() => {
-            directional.delete(path);
-            return null;
-        }));
-        const turnaround = await directional.get(path);
-        if (turnaround) return { turnaround, integrity, path };
-    }
     return { turnaround: await subject.texture(), integrity: subject.integrity, path: subject.path };
 }
 

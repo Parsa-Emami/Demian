@@ -49,26 +49,29 @@ try {
                     const count=api._paint(canvas.width,canvas.height), start=api._data()>>>2;
                     return Array.from({length:count},(_,i)=>api.HEAPU32[start+i*11]|0);
                 };
-                const selection=sheetIds().includes(5+hero);
+                const start=sheetIds();
+                const selection=start.includes(1+hero) && start.every(id=>id<5);
                 key(0,true);
                 for(let i=0;i<146;++i)api._advance(1/60);
                 draw();
                 const ids=sheetIds();
-                return [field(3),selection,ids.includes(hero+1),ids.includes(hero+5),field(0)];
+                return [field(3),selection,ids.includes(hero+1),ids.every(id=>id<5),field(0)];
             },character);
             assert.deepEqual(stats,[character,true,true,true,146]);
             await game.screenshot({path:resolve(dest,mode+'-run-'+character+'.jpg')});
         }
-        await game.route('**/*Select-*.png',route=>route.abort());
-        await game.goto(origin+'/caspian/index.html?qa&manual&fallback');
+        const requests=[];
+        game.on('request',request=>requests.push(request.url()));
+        await game.goto(origin+'/caspian/index.html?qa&manual&cast=higgsfield');
         await game.waitForFunction(()=>window.qa);
         assert.ok(await game.evaluate(()=>{
             const {api}=qa;
             const count=api._paint(390,844),offset=api._data()>>>2;
             return Array.from({length:count},(_,i)=>api.HEAPU32[offset+i*11]).includes(1);
         }));
+        assert.ok(requests.every(url=>!/(?:Select-|Motion-|\/caspian\/(helia|hannaneh)\/)/i.test(url)));
         assert.deepEqual(errors,[]);
-        console.log(mode,slug,'launch, selection, two runs and missing image recovery passed');
+        console.log(mode,slug,'launch, selection, two runs and classic-only legacy link passed');
         await context.close();
     }
 } finally {

@@ -1,4 +1,5 @@
 #include "CaspianMode.h"
+#include "ClassicFlight.h"
 #include "Run/Cast.h"
 #include "Components/InputComponent.h"
 #include "Engine/Canvas.h"
@@ -311,33 +312,6 @@ void ACaspianHUD::BeginPlay()
         UE_LOG(LogTemp, Error, TEXT("Art review rejected. Displaying original Dino Run textures."));
     }
 #endif
-    bool bClassic = !FParse::Param(FCommandLine::Get(), TEXT("IllustratedCast")) || FParse::Param(FCommandLine::Get(), TEXT("ClassicCast"));
-#if WITH_EDITOR
-    bClassic |= bRequested;
-#endif
-    if (!bClassic)
-    {
-        TArray<TStrongObjectPtr<UTexture2D>> CastArt;
-        for (const TCHAR* Name : {TEXT("HeliaMotion.png"), TEXT("HannanehMotion.png"), TEXT("HeliaSelect.png"), TEXT("HannanehSelect.png")})
-        {
-            const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name);
-            UTexture2D* Art = FImageUtils::ImportFileAsTexture2D(File);
-            const FIntPoint Expected = CastArt.Num() < 2 ? SourceSizes[CastArt.Num() + 1]
-                : FIntPoint(caspian::PortraitWidth, caspian::PortraitHeight);
-            if (!Art || Art->GetSizeX() != Expected.X || Art->GetSizeY() != Expected.Y)
-            {
-                UE_LOG(LogTemp, Warning, TEXT("Invalid cast illustration %s. Using the classic cast."), Name);
-                return;
-            }
-            CastArt.Emplace(Art);
-        }
-        for (int32 Index = 0; Index < 2; ++Index)
-        {
-            Sheets[Index + 1] = CastArt[Index].Get();
-            Sheets.Add(CastArt[Index + 2].Get());
-            SourceSizes.Emplace(caspian::PortraitWidth, caspian::PortraitHeight);
-        }
-    }
 }
 
 void ACaspianHUD::DrawHUD()
@@ -348,7 +322,7 @@ void ACaspianHUD::DrawHUD()
     if (Controller->bCombat) { DrawCombat(*Controller); return; }
     if (Sheets.Num() < caspian::CoreSheets) return;
     auto& Stage = Controller->Runner;
-    caspian::renderCast(Stage, Canvas->SizeX, Canvas->SizeY, Sheets.Num() == caspian::CastSheets);
+    caspian::renderCast(Stage, Canvas->SizeX, Canvas->SizeY, false);
     for (const auto& Op : Stage.list)
     {
         if (Op.sheet<0)
@@ -360,7 +334,9 @@ void ACaspianHUD::DrawHUD()
         }
         UTexture2D* Sheet = Sheets[Op.sheet].Get();
         const float W = SourceSizes[Op.sheet].X, H = SourceSizes[Op.sheet].Y;
-        DrawTexture(Sheet,Op.x,Op.y,Op.w,Op.h,Op.u/W,Op.v/H,Op.du/W,Op.dv/H,FLinearColor(1,1,1,Op.opacity));
+        const float Lift = Op.sheet == 1 && !Stage.hero ? Op.h * caspian::runnerLift(Stage.game.tick,
+            Stage.game.status == caspian::Status::Running, Stage.game.body.slide, Stage.reduced) : 0.f;
+        DrawTexture(Sheet,Op.x,Op.y-Lift,Op.w,Op.h,Op.u/W,Op.v/H,Op.du/W,Op.dv/H,FLinearColor(1,1,1,Op.opacity));
     }
     if (Stage.game.status==caspian::Status::Ready)
     {

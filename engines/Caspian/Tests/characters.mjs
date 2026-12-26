@@ -31,21 +31,29 @@ async function exercise(slug, mobile, mode) {
     try {
         await page.addInitScript(({slug, mode}) => {
             localStorage.setItem('demian.character.slug.v1', slug);
+            window.airPasses = 0;
+            for (const type of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
+                if (!type) continue;
+                const radial = type.prototype.createRadialGradient;
+                type.prototype.createRadialGradient = function (...args) {
+                    const game = window.demianGameApplication;
+                    if (game?.activeGameId !== 'open-world' && args[5] === .38 && args[2] === 0) window.airPasses++;
+                    return radial.apply(this, args);
+                };
+            }
             if (mode === 'economy') Object.defineProperty(navigator,'connection',{ value:{saveData:true} });
         },{slug,mode});
         if (mode === 'broken') await page.route('**/caspian/' + slug + '/*', r => r.abort());
         await page.goto(origin+'/?cast=higgsfield');
         await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu');
-        const expected = mode==='new' ? candidate.portrait.path : 'assets/classic/'+slug+'/17.0/portrait.webp';
+        const expected = 'assets/classic/'+slug+'/17.0/portrait.webp';
         await page.waitForFunction(path=>document.querySelector('[data-lobby-active-avatar]')?.src.endsWith(path), expected);
-        if (mode === 'new') {
-            assert.ok(urls.includes(candidate.figure.path));
+        if (mode === 'classic') {
+            assert.ok(urls.includes('assets/classic/'+slug+'/17.0/nocturne.webp'));
             await page.screenshot({path:resolve(dest,'lobby.jpg')});
             await page.locator('.menu-character-button').click();
             await page.locator('[data-helia-view]').waitFor({state:'visible'});
-            const choice = page.locator('[data-cast-choice="classic"]');
-            assert.ok(await choice.isVisible());
-            assert.ok(!new URL(await choice.getAttribute('href')).searchParams.has('cast'));
+            assert.equal(await page.locator('[data-cast-choice],meta[name="demian-cast"]').count(),0);
             await page.screenshot({path:resolve(dest,'choice.jpg')});
             await page.locator('[data-helia-view]').click();
             const canvas = page.locator('[data-orbit-canvas]');
@@ -60,7 +68,7 @@ async function exercise(slug, mobile, mode) {
                 await page.waitForFunction(previous=>document.querySelector('[data-orbit-canvas]').dataset.direction!==previous,last);
             }
             assert.equal(headings.size,8);
-            assert.ok(urls.includes(candidate.views.path));
+            assert.ok(urls.includes('assets/classic/'+slug+'/17.0/turnaround.webp'));
             await page.locator('[data-orbit-close]').click();
             await page.reload();
             await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu');
@@ -79,20 +87,50 @@ async function exercise(slug, mobile, mode) {
                 return app.activeGameId===id && atlas?.meta.slug===slug &&
                     (atlas.contours?.turnaround??atlas.classicRunner)?.naturalWidth===1920;
             },{slug,id});
-            if(id==='dino-run' && mode==='new') {
-                await page.waitForFunction(()=>window.demianGameApplication.activeGame?.caspian?.active);
-                assert.ok(urls.includes(manifest.art[slug].path));
+            if (portrait) {
+                const animated = page.locator('canvas[data-helia-portrait]');
+                if (slug === 'helia' && mode !== 'economy') {
+                    await animated.waitFor({ state: 'visible' });
+                    const snapshot = await animated.evaluate(c => c.toDataURL());
+                    await page.waitForFunction(first => document.querySelector('canvas[data-helia-portrait]')?.toDataURL() !== first, snapshot);
+                } else {
+                    assert.equal(await animated.count(), 0);
+                    assert.ok(await page.locator('[data-player-portrait]').isVisible());
+                }
             }
-            if(id==='open-world'){
+            if(id==='dino-run' && mode==='classic') {
+                await page.waitForFunction(()=>window.demianGameApplication.activeGame?.caspian?.active);
+                assert.ok(urls.includes(manifest.classic[slug].path));
+            }
+            if(['open-world','after-hours','cafe-rush'].includes(id)){
+                const before = await page.evaluate(id => {
+                    if (id === 'open-world') {
+                        const renderer = window.demianGameApplication.activeGame.pixelRenderer;
+                        const queue = renderer.queueCharacter;
+                        renderer.queueCharacter = function (...args) {
+                            const metrics = queue.apply(this, args);
+                            if (args[2] === 'player' && metrics?.flight?.lift > .015) window.airPasses++;
+                            return metrics;
+                        };
+                    }
+                    return window.airPasses;
+                }, id);
                 await page.keyboard.down('ArrowRight');
-                await page.waitForTimeout(330);
+                if (slug === 'helia' && (id === 'open-world' || mode !== 'economy')) {
+                    await page.waitForFunction(n => window.airPasses > n, before, { timeout: 3500 });
+                } else {
+                    await page.waitForTimeout(330);
+                    assert.equal(await page.evaluate(() => window.airPasses), before);
+                }
                 await page.keyboard.up('ArrowRight');
             }
             assert.ok(await page.evaluate(()=>!window.demianGameApplication.activeGame?.renderFailureCount));
-            if(mode==='new')await page.screenshot({path:resolve(dest,id+'.jpg')});
+            if(mode==='classic')await page.screenshot({path:resolve(dest,id+'.jpg')});
             console.log(slug,mobile?'phone':'desktop',mode,id);
         }
         if(mode==='economy')assert.ok(!urls.some(path=>path.startsWith('caspian/')));
+        assert.ok(!urls.includes(manifest.art[slug].path));
+        for (const key of ['portrait','figure','views']) assert.ok(!urls.includes(candidate[key].path));
         assert.deepEqual(errors,[]);
     } catch (error) {
         console.error(slug,mode,errors);
@@ -102,10 +140,10 @@ async function exercise(slug, mobile, mode) {
 }
 
 try {
-    for(const mode of ['new','economy','broken']){
+    for(const mode of ['classic','economy','broken']){
         for(const slug of Object.keys(manifest.cast)){
             await exercise(slug,true,mode);
-            if(mode==='new')await exercise(slug,false,mode);
+            if(mode==='classic')await exercise(slug,false,mode);
         }
     }
 } finally { await browser.close(); server.close(); }
