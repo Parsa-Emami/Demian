@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.0",
+  "version": "3.31.1",
   "major": 3,
   "minor": 31,
-  "patch": 0,
-  "sourceCommit": "0af45c1dd15ee007d95a8aff007b2e4d3415b663",
+  "patch": 1,
+  "sourceCommit": "d8737a6c0a3930f245843ece264a2dee2525ca8d",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2039,9 +2039,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.1",
+      "sourceCommit": "d8737a6c0a3930f245843ece264a2dee2525ca8d",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T21:05:36+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [
+        "perf(open-world): cull the hidden skyline across adjacent interior floor bands"
+      ],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "eb4d31ad9ff8d06c",
+  "releaseId": "94f0c7dd4422aba1",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2057,5 +2071,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T20:58:30+03:30"
+  "buildTimestamp": "2026-12-26T21:05:36+03:30"
 }
