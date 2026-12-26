@@ -1,10 +1,10 @@
+import { spillRadius } from '../../shared/cafe/WetFloor.js';
 import { RUSH_STATION_REACH, weeklyRushOrder } from '../../content/WeeklyContent.js';
 import { RECIPES, RUSH_DURATION, RUSH_RULES, RUSH_SPOTS, RUSH_START, VIP_AT, rushGround } from './CafeRushMap.js';
 
 const WALK = 6.4;
 const RUN = 11.6;
 const REACH = 2.2;
-const SPILL_RADIUS = 1.35;
 const EARLY_MENU = ['tea', 'cake', 'espresso', 'tea', 'espresso', 'cake'];
 const TABLES = [1, 2, 1, 2, 1, 2, 2, 1];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -228,7 +228,7 @@ export default class CafeRushModel {
         const moving = magnitude > .02;
         const direction = moving ? { x: x / magnitude, z: z / magnitude } : player.forward;
         const run = Boolean(input.run && moving);
-        const slippery = this.puddles.some((point) => rushDistance(point, player.position) < SPILL_RADIUS);
+        const slippery = this.puddles.some((point) => rushDistance(point, player.position) < spillRadius);
         const speed = moving ? (run ? RUN : WALK) * Math.min(1, magnitude) : 0;
         const blend = slippery ? 1 - Math.exp(-dt * 4.9) : 1;
         const before = player.position;

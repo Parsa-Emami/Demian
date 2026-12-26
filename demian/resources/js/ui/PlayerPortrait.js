@@ -1,3 +1,4 @@
+import { halo } from '../game/rendering2d/CityLight.js';
 import { classicSubjectArt, classicSubjectEnabled } from '../game/characters/ClassicSubject.js';
 import { paintContour } from '../game/rendering2d/HeliaContours.js';
 import { refineAirPose } from '../game/rendering2d/HeliaAirPose.js';
@@ -79,6 +80,8 @@ export function renderPlayerPortrait(hud, dt, reduced, steering = null) {
     const drift = Math.sin(state.clock * 4.6);
     const face = { x: 96, y: 144 + drift * 3 - (moving ? 6 : 0), scale: 3.35 / 2.25, side: row[1] ? -1 : 1 };
     ctx.clearRect(0, 0, 192, 192);
+    halo(ctx,59,96,98,126,.41);
+    halo(ctx,161,120,67,113,.24,1);
     paintContour(ctx, row, face, 1, null, { name, lateral, art: turnaround, refine: pose => {
         refineAirPose(pose, null, 0, { amount: moving ? .85 : 0, drift }, false);
     } });

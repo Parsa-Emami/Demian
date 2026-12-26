@@ -7,9 +7,6 @@ export default class StaticSceneCache {
     constructor(draw, { canvasFactory = () => globalThis.document?.createElement('canvas'), maxPixels = MAX_PIXELS } = {}) {
         this.drawScene = draw;
         this.canvasFactory = canvasFactory;
-        // The caller may choose a smaller decoded Canvas cache on weak phones.
-        // Never shrink below the current viewport; maxPixels is the target
-        // for optional overscan, not a guarantee on native/GPU allocation.
         this.maxPixels = Math.min(3200000, Math.max(480000, Number(maxPixels) || MAX_PIXELS));
         this.canvas = null;
         this.pose = null;
@@ -20,29 +17,35 @@ export default class StaticSceneCache {
 
     draw(ctx, camera, key = 'day') {
         const ppu = camera.pixelsPerUnit;
+        const widthBudget = camera.viewportWidth + 96;
+        const heightBudget = camera.viewportHeight + 96;
+        const density = Math.min(1,Math.sqrt(this.maxPixels / (widthBudget*heightBudget)));
         const scale = this.pose ? ppu / this.pose.ppu : 1;
         const dx = this.pose ? (this.pose.x - camera.position.x) * ppu : 0;
         const dy = this.pose ? (this.pose.z - camera.position.z) * ppu : 0;
         const covered = this.pose && Math.abs(dx) + camera.viewportWidth / 2 <= this.canvas.width * scale / 2
             && Math.abs(dy) + camera.viewportHeight / 2 <= this.canvas.height * scale / 2;
-        if (!covered || this.key !== key || scale < .88 || scale > 1.12) {
+        if (!covered || this.key !== key || scale*density < .88 || scale*density > 1.12) {
             this.canvas ??= this.canvasFactory();
             const cacheContext = this.canvas?.getContext('2d', { alpha: true });
             if (!cacheContext) { this.drawScene(ctx, camera, key); return; }
-            const pad = Math.max(0, Math.min(96,
+            const pad = density < 1 ? 48 : Math.max(0, Math.min(96,
                 (Math.sqrt((camera.viewportWidth - camera.viewportHeight) ** 2 + 4 * this.maxPixels)
                     - camera.viewportWidth - camera.viewportHeight) / 4));
-            this.canvas.width = Math.floor(camera.viewportWidth + pad * 2);
-            this.canvas.height = Math.floor(camera.viewportHeight + pad * 2);
+            this.canvas.width = Math.floor((camera.viewportWidth + pad * 2)*density);
+            this.canvas.height = Math.floor((camera.viewportHeight + pad * 2)*density);
             const cachedCamera = new PixelCamera2D({ bounds: camera.bounds,
-                viewportWidth: this.canvas.width, viewportHeight: this.canvas.height, pixelsPerUnit: ppu,
+                viewportWidth: this.canvas.width, viewportHeight: this.canvas.height, pixelsPerUnit: ppu*density,
                 pixelSnap: camera.pixelSnap });
             // Camera clamping must not change the cached world origin at edges.
-            cachedCamera.position = { ...camera.position };
+            const ahead = (offset, slack) => camera.pixelSnap || !this.pose || this.key !== key ? 0
+                : Math.max(-slack, Math.min(slack,-offset*.62))/ppu;
+            const margin = (pad-2)*.62;
+            cachedCamera.position = { x: camera.position.x+ahead(dx,margin), z: camera.position.z+ahead(dy,margin) };
             cacheContext.imageSmoothingEnabled = camera.pixelSnap === false;
             cacheContext.imageSmoothingQuality = 'high';
             this.drawScene(cacheContext, cachedCamera, key);
-            this.pose = { x: camera.position.x, z: camera.position.z, ppu };
+            this.pose = { ...cachedCamera.position, ppu: ppu*density };
             this.key = key;
             this.builds += 1;
         } else this.hits += 1;
@@ -51,7 +54,10 @@ export default class StaticSceneCache {
         const x = camera.viewportWidth / 2 - width / 2 + (this.pose.x - camera.position.x) * ppu;
         const y = camera.viewportHeight / 2 - height / 2 + (this.pose.z - camera.position.z) * ppu;
         const snap = camera.pixelSnap === false ? (value) => value : Math.round;
+        const quality = ctx.imageSmoothingQuality;
+        if (quality && ratio >= .98) ctx.imageSmoothingQuality = 'low';
         ctx.drawImage(this.canvas, snap(x), snap(y), snap(width), snap(height));
+        if (quality) ctx.imageSmoothingQuality = quality;
     }
 
     stats() { return { builds: this.builds, hits: this.hits, bytes: (this.canvas?.width ?? 0) * (this.canvas?.height ?? 0) * 4 }; }

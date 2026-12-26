@@ -1,3 +1,4 @@
+import { runnerPatch } from './ArcadeLight.js';
 import { awaitBackdrop } from '../../performance/OpeningBackdrop.js';
 import { runnerContact, advanceSlide, runnerFrame } from './RunnerContact.js';
 import CaspianRenderer, { useCaspian } from './CaspianRenderer.js';
@@ -474,6 +475,7 @@ export default class DinoRunGame extends BaseGame {
                     this.environment.reducedMotion);
             }
             const contact = avatar.slug === 'helia' ? runnerContact(frameName, this.model.grounded) : 0;
+            runnerPatch(ctx, avatar, frameName, x, surface, spriteSize, this.model.grounded && (!gapBelow || onPlatform));
             ctx.save(); ctx.translate(x, y + contact * spriteSize);
             if (light.night) subjectLight(ctx, 0, -spriteSize * .45, spriteSize * .6, '#ffeac454');
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;

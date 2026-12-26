@@ -40,7 +40,7 @@ export default class CharacterFollowRig {
         } else {
             const scale = distance ? Math.min(LOOK_AHEAD_SECONDS / delta, limit / distance) : 0;
             const reversing = dx * this.lead.x + dz * this.lead.z < 0;
-            const rate = reversing ? 14 : distance ? 8 : 12;
+            const rate = reversing ? 22 : distance ? 8 : 12;
             const mix = 1 - Math.exp(-rate * delta);
             this.lead.x += (dx * scale - this.lead.x) * mix;
             this.lead.z += (dz * scale - this.lead.z) * mix;

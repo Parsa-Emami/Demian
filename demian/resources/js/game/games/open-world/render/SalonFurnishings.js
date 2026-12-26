@@ -1,3 +1,4 @@
+import { cityEnabled, halo } from '../../../rendering2d/CityLight.js';
 import { SALON_PIECES, SALON_WALLS } from './SalonLayout.js';
 import { stamp } from './SalonAtlas.js';
 import { glow, steam, enqueue } from './SalonCanvas.js';
@@ -47,7 +48,7 @@ for (const wall of SALON_WALLS) {
     }
 }
 
-const lamps = ornaments.filter(item=>item.name==='lamp')
+export const lamps = ornaments.filter(item=>item.name==='lamp')
     .map(item=>[item.x+item.width*.5,item.depth]);
 lamps.push([-.43,-6.1],[-11.8,-22.22]);
 
@@ -123,7 +124,10 @@ export function queueSalon(queue, camera, images, { time, quality, reducedMotion
             stamp(ctx, images, name, 0, 0, w, h);
             if (name === 'lamp' && quality !== 'performance') {
                 const radius = scale * (animate ? 2.46 + .13 * Math.sin(time * 1.8 + item.depth) : 2.46);
-                glow(ctx, w * .7, h * .26, radius, radius, '#ffb64091');
+                if (cityEnabled) {
+                    halo(ctx, w*.7, h*.26, radius*1.25, radius*1.22, .58);
+                    halo(ctx, w*.7, h*.26, w*.21, h*.12, .68);
+                } else glow(ctx, w * .7, h * .26, radius, radius, '#ffb64091');
             }
         });
     }

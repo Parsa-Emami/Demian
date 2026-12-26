@@ -107,7 +107,7 @@ export default class CafeRushGame extends BaseGame {
     syncAvatars(dt, controls) {
         this.avatars.player.sync(this.model.player, dt, controls);
         emitHeliaContact(this.context, 'cafe-rush', this.avatars.player,
-            true, dt > 0);
+            true, dt > 0, this.model.puddles);
     }
 
     startSession() {

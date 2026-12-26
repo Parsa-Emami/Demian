@@ -1,3 +1,4 @@
+import { cityEnabled } from './CityLight.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 
 const SIZE = 128;
@@ -14,6 +15,14 @@ function createMask(ctx) {
     tint.addColorStop(0, 'rgba(49,41,76,.09)');
     tint.addColorStop(.5, 'rgba(25,21,49,.47)');
     tint.addColorStop(.5, 'rgba(255,235,180,.88)');
+    if (cityEnabled) {
+        tint.addColorStop(.58, '#ffe4b2d8');
+        tint.addColorStop(.66, '#acbde62b');
+        tint.addColorStop(.72, '#c6bdb52c');
+        tint.addColorStop(.81, '#ffcb786b');
+        tint.addColorStop(.92, '#8592b749');
+        tint.addColorStop(.965, '#fec795a5');
+    }
     tint.addColorStop(1, 'rgba(255,191,101,0)');
     ink.fillStyle = tint;
     return { canvas, ink };
@@ -58,6 +67,7 @@ export function drawCafeRim(ctx, mask, x, y, width, height, lamp) {
     const edge = Math.min(2, Math.max(.75, height * .01));
     ctx.save();
     ctx.imageSmoothingEnabled = true;
+    if (cityEnabled) ctx.globalAlpha *= .71 + .29*(lamp?.energy ?? 0);
     const side = -1 + 2 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
     ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, x + edge * Math.max(-1, side), y - edge, width, height);
     ctx.restore();

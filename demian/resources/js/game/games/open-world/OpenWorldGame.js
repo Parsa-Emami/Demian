@@ -1,3 +1,4 @@
+import { entranceWater } from '../../shared/cafe/WetFloor.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { criticalSpriteVariant } from '../../performance/GameAssetWarmup.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
@@ -440,7 +441,7 @@ export default class OpenWorldGame extends BaseGame {
         const gameplayInput = this.context?.app?.sessionState === 'playing' && this.context.root.dataset.sidebarState !== 'expanded' && !this.mapOpen ? input : {};
         this.characterManager.update(deltaTime, gameplayInput, basis);
         emitHeliaContact(this.context, 'open-world', this.characterManager.activeEntity,
-            this.characterManager.activeEntity?.grounded, gameplayInput === input);
+            this.characterManager.activeEntity?.grounded, gameplayInput === input, entranceWater);
         if (this.context.app.sessionState === 'playing' && !this.mapOpen) {
             const active = this.characterManager.activeEntity;
             if (active?.character.slug === 'helia') {

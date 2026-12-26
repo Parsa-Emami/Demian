@@ -1,3 +1,5 @@
+import { entranceWater } from '../shared/cafe/WetFloor.js';
+import { floorDetail } from './SurfaceContact.js';
 import { drawHeliaAirPose } from './HeliaAirPose.js';
 import { sampleHeliaFlight } from './HeliaFlight.js';
 import { drawActorFrame, nearestHeliaPose, usesHeliaMaterial } from './HeliaNocturne.js';
@@ -208,6 +210,13 @@ export function drawSpriteFrames(ctx, entity, { image, sample, exposure, frame, 
     }
 }
 
+export function drawFloorDetail(ctx, camera, entity, sprite, quality, reduced, water = entranceWater) {
+    floorDetail(ctx,camera,entity,sprite,quality,reduced,water,target => {
+        setSpriteSampling(target, entity);
+        drawSpriteFrames(target, entity, sprite, null, reduced);
+    });
+}
+
 export function drawSpriteCharacter(ctx, camera, entity, {
     label = '',
     player = entity?.isPlayerControlled,
@@ -220,6 +229,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     cafeLight,
     sprite = sampleSprite(camera, entity, alpha, undefined, reducedMotion),
     ground = true,
+    water,
     rim,
 } = {}) {
     const { image, frame, metrics } = sprite;
@@ -248,6 +258,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     }
     const litPlayer = player && cafeLight && !eliminated;
     const mask = ground ? litPlayer && drawCafeCast(ctx, image, frame, metrics, cafeLight, lamp) : rim;
+    if (ground && litPlayer) drawFloorDetail(ctx, camera, entity, sprite, cafeLight, reducedMotion, water);
     if (ground) drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer);
 
     drawSpriteFrames(ctx, entity, sprite, mask, reducedMotion);

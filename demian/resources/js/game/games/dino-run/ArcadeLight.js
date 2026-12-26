@@ -1,0 +1,70 @@
+import { beam, cityEnabled, halo, lightTier, rainBehind } from '../../rendering2d/CityLight.js';
+
+const windows = [.312,.447,.578,.731];
+const lamps = [.077,.22,.41,.682,.967];
+const support = {
+    run: [-6,20,-5,-5,-7,-9,-12,-25,-29,-31,-40,-41,-12,23,21,23,22,26,-8,-7,-8,-9,-13,-27,-32,-33,-38,-39,-13,23,22,23],
+    sprint: [23,25,-15,-14,-17,-33,-37,-54,-58,-66,-33,10,17,25,27,20,26,25,-22,-23,-28,-33,-34,-55,-62,-66,-26,-25,-19,-13,30,26],
+    'run-start': [0,0,-1,0,4,-6],
+    'hard-landing': [1,1,1,3,6,8,26,-6],
+    'slide-enter': [-8,-9,-6,-5],
+    takeoff: [9,-6,-10,-12,-12,-11],
+    slide: [-8,-9,-6,-5,-5,-5,-6,-7],
+    land: [1,3,5,7,8,7,23,-6],
+    'slide-exit': [-7,-7,-7,-32,-15,-14,-12,-8,-7,-6],
+};
+
+export function runnerFoot(name) {
+    const detail = /^side_(run|run-start|sprint|takeoff|slide|land|hard-landing|slide-enter|slide-exit)_([ew])_(?:v169_)?(\d+)$/.exec(name);
+    if (!detail) return 0;
+    return (support[detail[1]][Number(detail[3])] ?? 0)*(detail[2] === 'w' ? -1 : 1)/192;
+}
+
+export function runnerPatch(ctx, avatar, name, x, ground, size, planted) {
+    if (!cityEnabled || !planted) return;
+    const dx = avatar.slug === 'helia' ? runnerFoot(name)*size : 0;
+    ctx.save();
+    ctx.fillStyle = '#190f2380';
+    ctx.beginPath();
+    ctx.ellipse(x+dx,ground,.075*size,Math.max(.8,size*.015),0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+}
+
+export function litInterior(image) {
+    if (!cityEnabled) return image;
+    const plate = globalThis.document?.createElement('canvas');
+    const ink = plate?.getContext('2d',{alpha:false});
+    if (!ink) return image;
+    plate.width = image.naturalWidth;
+    plate.height = image.naturalHeight;
+    ink.drawImage(image,0,0);
+    arcadeLight(ink,0,plate.width,plate.height,plate.width,0,{reducedMotion:true});
+    return plate;
+}
+
+export function arcadeLight(ctx,x,w,h,view,time,environment) {
+    if (!cityEnabled) return;
+    const light = lightTier(environment.tier);
+    for (const lamp of lamps) {
+        const u = x+w*lamp;
+        if (u < -h*.17 || u > view+h*.17) continue;
+        halo(ctx,u,h*.255,h*.13,h*.156,.42);
+        halo(ctx,u,h*.824,h*.103,h*.029,.21);
+    }
+    const sun = x+w*.576;
+    if (sun > -.4*h && sun < view+.4*h) {
+        halo(ctx,sun,h*.35,h*.31,h*.28,.29);
+        if (!light) beam(ctx,sun,h*.36,h*.51,h*.39,-.48,.21);
+    }
+    arcadeWeather(ctx,x,w,h,view,time,environment);
+}
+
+export function arcadeWeather(ctx,x,w,h,view,time,environment) {
+    if (!cityEnabled || lightTier(environment.tier) || environment.reducedMotion) return;
+    for (const pane of windows) {
+        const u = x+w*pane;
+        if (u < -.06*w || u > view+.06*w) continue;
+        rainBehind(ctx,u-w*.047,h*.195,w*.094,h*.27,time,false,environment.tier);
+    }
+}

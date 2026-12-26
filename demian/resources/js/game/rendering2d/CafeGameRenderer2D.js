@@ -40,14 +40,14 @@ export default class CafeGameRenderer2D {
         this.camera.pixelSnap = this.context.renderer.presentationMode !== 'smooth';
         if (target && this.followEnabled) this.camera.follow(target);
         this.camera.update(deltaTime);
-        const ctx = this.context.renderer.beginFrame(clear);
+        const ctx = this.context.renderer.beginFrame(clear, { direct: true });
         const garden = this.garden;
         if (garden) {
             garden.advanceLoading(!this.context.app?.firstPlayableFrame?.pending);
             const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
             const quality = this.cafe.stream.profile.quality;
             const presentation = { time: this.visualElapsed, quality, reducedMotion };
-            garden.drawExterior(ctx,this.camera,reducedMotion);
+            garden.drawExterior(ctx,this.camera,reducedMotion,this.visualElapsed,quality);
             if (!garden.salonReady) this.cafe.prepare(this.camera,48);
             this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}`);
             if (garden.salonReady || garden.foyerReady(this.camera)) {

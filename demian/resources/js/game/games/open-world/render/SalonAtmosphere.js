@@ -1,3 +1,4 @@
+import { halo, lightTier, rainBehind } from '../../../rendering2d/CityLight.js';
 import { box } from './SalonCanvas.js';
 import { stamp } from './SalonAtlas.js';
 import { SALON_THRESHOLD } from './SalonLayout.js';
@@ -27,7 +28,7 @@ function lintel(ctx, images, y, width, scale, left, right) {
     }
 }
 
-export function drawSkyline(ctx, camera, images, reducedMotion) {
+export function drawSkyline(ctx, camera, images, reducedMotion, time, quality) {
     const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit } = camera;
     const overview = pixelsPerUnit < 8;
     const y = overview || !images.has('canal') ? Infinity : camera.worldToScreen({ x: 0, z: SALON_THRESHOLD }).y;
@@ -46,6 +47,8 @@ export function drawSkyline(ctx, camera, images, reducedMotion) {
         ctx.restore();
     }
     box(ctx, overview ? '#0b1028ae' : '#090c233e', 0, 0, w, h);
+    halo(ctx,w*.54,h*.43,w*.74,h*.57,.13,1);
+    rainBehind(ctx,0,0,w,h,time,reducedMotion,quality,dx);
     const left = camera.worldToScreen({ x: -15.84, z: 0 }).x;
     const right = camera.worldToScreen({ x: 15.84, z: 0 }).x;
     if (y > -4 * pixelsPerUnit && y < h + 2 * pixelsPerUnit) lintel(ctx, images, y, w, pixelsPerUnit, left, right);
@@ -61,7 +64,7 @@ export function drawSkyline(ctx, camera, images, reducedMotion) {
 
 export function drawSalonAtmosphere(ctx, camera, time, quality, reducedMotion) {
     const { pixelsPerUnit: scale, viewportWidth: width, viewportHeight: height, position } = camera;
-    if (reducedMotion || quality === 'performance' || scale < 8) return 0;
+    if (reducedMotion || lightTier(quality) || scale < 8) return 0;
     const count = quality === 'high' ? 18 : 10;
     const radius = height / scale / 2;
     const wrap = 2 * radius + 6;

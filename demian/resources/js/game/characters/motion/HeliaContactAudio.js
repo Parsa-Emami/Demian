@@ -1,3 +1,4 @@
+import { recordStep } from '../../shared/cafe/WetFloor.js';
 import { HELIA_DIRECTIONAL_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../manifests/CharacterManifestRegistry.js';
 import { followsClassicMotion } from './HeliaWorldMotion.js';
 
@@ -36,7 +37,10 @@ export function heliaContact(actor, grounded, active = true) {
     return gait;
 }
 
-export function emitHeliaContact(context, gameId, actor, grounded, active) {
+export function emitHeliaContact(context, gameId, actor, grounded, active, water) {
     const kind = heliaContact(actor, grounded, active);
-    if (kind) context.eventBus.emit('feedback:contact', { gameId, kind });
+    if (kind) {
+        recordStep(actor, kind, water);
+        context.eventBus.emit('feedback:contact', { gameId, kind });
+    }
 }

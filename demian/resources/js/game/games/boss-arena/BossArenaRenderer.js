@@ -65,7 +65,7 @@ export default class BossArenaRenderer {
 
     render(model, avatar, alpha, reducedMotion, referenceAnimation, outro = 0) {
         const { surface } = this;
-        const ctx = surface.beginFrame('#090e14');
+        const ctx = surface.beginFrame('#090e14', { direct:true });
         const { width, height } = surface.logicalDimensions();
         if (model.status !== 'playing') alpha = 1;
         const playerX = lerp(model.previous.playerX, model.player.x, alpha);
