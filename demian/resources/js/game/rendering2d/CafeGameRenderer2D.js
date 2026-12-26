@@ -49,13 +49,13 @@ export default class CafeGameRenderer2D {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.camera.resize(width, height);
         this.camera.pixelSnap = this.context.renderer.presentationMode !== 'smooth';
-        if (target && this.followEnabled) this.camera.follow(target);
-        this.camera.update(deltaTime);
+        const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
+        if (target && this.followEnabled) this.camera.followCharacter(target, deltaTime, { reducedMotion });
+        else this.camera.update(deltaTime);
         const ctx = this.context.renderer.beginFrame(clear, { direct: true });
         const garden = this.garden;
         if (garden) {
             garden.advanceLoading(!this.context.app?.firstPlayableFrame?.pending);
-            const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
             const quality = this.cafe.stream.profile.quality;
             const presentation = { time: this.visualElapsed, quality, reducedMotion };
             garden.drawExterior(ctx,this.camera,reducedMotion,this.visualElapsed,quality);
@@ -71,7 +71,7 @@ export default class CafeGameRenderer2D {
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         drawCafeAmbientMotes(ctx, this.camera, { time: this.visualElapsed, atmosphere,
             quality: this.cafe.stream.profile.quality,
-            reducedMotion: this.context.settings?.resolvedReducedMotion?.() ?? false });
+            reducedMotion });
         return ctx;
     }
 

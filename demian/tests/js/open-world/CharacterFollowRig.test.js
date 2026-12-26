@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import CharacterFollowRig from '../../../resources/js/game/rendering2d/CharacterFollowRig.js';
 import PixelCamera2D from '../../../resources/js/game/rendering2d/PixelCamera2D.js';
+import CafeGameRenderer2D from '../../../resources/js/game/rendering2d/CafeGameRenderer2D.js';
 
 function viewport(width, height, density = 1) {
     return { viewportWidth: width * density, viewportHeight: height * density, pixelsPerUnit: 24 * density };
@@ -51,6 +52,55 @@ test('idle noise and changing jump height leave the ground anchor fixed', () => 
     for (let i = 1; i <= 120; i++) {
         const next = { x: origin.x + .02 * Math.sin(i), z: origin.z - .02 * Math.cos(i), jumpHeight: i / 30 };
         assert.deepEqual(rig.sample(next, 1 / 120, view), { ...origin, immediate: false });
+    }
+});
+
+test('extra renders between fixed ground ticks do not repeatedly brake the camera', () => {
+    const view = viewport(390, 600);
+    const at = hz => {
+        const camera = new PixelCamera2D({ ...view, pixelSnap: false });
+        const positions = [];
+        for (let frame = 0; frame <= hz * 2; frame++) {
+            const tick = Math.min(60, Math.floor(frame * 60 / hz));
+            const actor = { x: 0, z: -7.6 * tick / 60 };
+            camera.followCharacter(actor, 1 / hz);
+            if (frame % (hz / 60) === 0) positions.push(camera.position.z);
+        }
+        return positions;
+    };
+    const baseline = at(60);
+    at(120).forEach((z, i) => assert.ok(Math.abs(z - baseline[i]) * view.pixelsPerUnit < 1));
+});
+
+test('café follow views reset at spawn and respect reduced motion without moving fixed boards', () => {
+    let reducedMotion = false;
+    const context = {
+        renderer: { logicalDimensions: () => ({ width: 390, height: 844 }), beginFrame: () => ({}), presentationMode: 'smooth' },
+        settings: { snapshot: () => ({ quality: 'performance' }), resolvedReducedMotion: () => reducedMotion },
+    };
+    const bounds = { minX: -80, maxX: 80, minZ: -60, maxZ: 60 };
+    for (const follow of [true, false]) {
+        const scene = new CafeGameRenderer2D(context, { bounds }, { follow, zoom: 24 });
+        scene.cafe.draw = () => {};
+        const { camera } = scene;
+        const start = { ...camera.position };
+        reducedMotion = false;
+        for (let i = 0; i <= 60; i++) scene.begin({ target: { x: 0, z: i * 7.6 / 60 }, deltaTime: 1 / 60 });
+        if (follow) {
+            assert.ok(camera.position.z > 7.6);
+            reducedMotion = true;
+            scene.begin({ target: { x: 0, z: 7 }, deltaTime: 1 / 60 });
+            assert.deepEqual(camera.rig.lead, { x: 0, z: 0 });
+            assert.deepEqual(camera.position, camera.target);
+            camera.jumpTo({ x: 1, z: 6 });
+            reducedMotion = false;
+            const spawn = { x: 1, z: 5 };
+            scene.begin({ target: spawn, deltaTime: 1 / 60 });
+            assert.deepEqual(camera.position, spawn);
+        } else {
+            assert.deepEqual(camera.position, start);
+        }
+        scene.dispose();
     }
 });
 

@@ -483,6 +483,11 @@ class ApprovedHeliaTest(unittest.TestCase):
         ground = manifest.with_name('classic-ground.json')
         checks = [(ground, 'Helia ground revision changed'), (manifest, 'Lantern revision changed'), (flight, 'Helia flight revision changed'),
                   (ROOT / 'sources/helia-pre-flight/HeliaContours.js', 'previous Lantern contour changed')]
+        continuity = manifest.with_name('classic-continuity.json')
+        checks.append((continuity, 'Helia continuity revision changed'))
+        checks.append((ROOT / 'sources/helia-pre-continuity/HeliaTurnaround.js', 'previous Lantern turnaround changed'))
+        checks.extend((ROOT / 'resources/js/game/rendering2d' / f'Helia{k}.js', 'live Helia renderer')
+                      for k in read_json(continuity)['runtime'])
         checks.extend((ROOT / 'sources/helia-pre-ground' / f'Helia{k}.js', 'previous Helia flight renderer')
                       for k in read_json(ground)['runtime'])
         checks.extend((ROOT / 'resources/js/game/rendering2d' / f'Helia{k}.js', 'live Helia renderer')
