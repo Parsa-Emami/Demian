@@ -36,7 +36,8 @@ async function exercise(slug, mobile, mode) {
                 if (!type) continue;
                 const radial = type.prototype.createRadialGradient;
                 type.prototype.createRadialGradient = function (...args) {
-                    if (args[5] === .38 && args[2] === 0) window.airPasses++;
+                    const game = window.demianGameApplication;
+                    if (game?.activeGameId !== 'open-world' && args[5] === .38 && args[2] === 0) window.airPasses++;
                     return radial.apply(this, args);
                 };
             }
@@ -102,9 +103,20 @@ async function exercise(slug, mobile, mode) {
                 assert.ok(urls.includes(manifest.classic[slug].path));
             }
             if(['open-world','after-hours','cafe-rush'].includes(id)){
-                const before = await page.evaluate(() => window.airPasses);
+                const before = await page.evaluate(id => {
+                    if (id === 'open-world') {
+                        const renderer = window.demianGameApplication.activeGame.pixelRenderer;
+                        const queue = renderer.queueCharacter;
+                        renderer.queueCharacter = function (...args) {
+                            const metrics = queue.apply(this, args);
+                            if (args[2] === 'player' && metrics?.flight?.lift > .015) window.airPasses++;
+                            return metrics;
+                        };
+                    }
+                    return window.airPasses;
+                }, id);
                 await page.keyboard.down('ArrowRight');
-                if (slug === 'helia' && mode !== 'economy') {
+                if (slug === 'helia' && (id === 'open-world' || mode !== 'economy')) {
                     await page.waitForFunction(n => window.airPasses > n, before, { timeout: 3500 });
                 } else {
                     await page.waitForTimeout(330);
