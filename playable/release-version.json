@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.1",
+  "version": "3.31.2",
   "major": 3,
   "minor": 31,
-  "patch": 1,
-  "sourceCommit": "d8737a6c0a3930f245843ece264a2dee2525ca8d",
+  "patch": 2,
+  "sourceCommit": "d1c44d7826f15e7392b58d66616a385d2fecd046",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -2053,9 +2053,23 @@
         "perf(open-world): cull the hidden skyline across adjacent interior floor bands"
       ],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.2",
+      "sourceCommit": "d1c44d7826f15e7392b58d66616a385d2fecd046",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T21:22:00+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [
+        "perf(arcade): keep Rush at native scale and cache Drift terrace lighting"
+      ],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "94f0c7dd4422aba1",
+  "releaseId": "fcfbc6496aea0d6b",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2071,5 +2085,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T21:05:36+03:30"
+  "buildTimestamp": "2026-12-26T21:22:00+03:30"
 }
