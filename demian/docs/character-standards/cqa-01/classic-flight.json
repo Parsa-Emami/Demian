@@ -1,0 +1,14 @@
+{
+  "status": "technical-revision",
+  "character": "helia",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "priorRevisionSha256": "033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "runtime": {
+    "Contours": "a4886dc573a20d692120a4267d191e503f2e886eb3daf7da1b2cac600ec23904",
+    "AirPose": "d4762f5c418009a5408da86ca94cfa4ab14636a879fcc578415be4b780e1ed78",
+    "Flight": "59761bf04bc22affc1444211487a73fae3419b96dfc6f07279ad5b284ef2a997"
+  }
+}

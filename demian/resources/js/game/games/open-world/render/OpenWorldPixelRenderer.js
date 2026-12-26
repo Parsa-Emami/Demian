@@ -150,7 +150,7 @@ export default class OpenWorldPixelRenderer {
 
     queueCharacter(entity, id, kind, pose, alpha, reducedMotion, cafeLight) {
         const player = kind === 'player';
-        const sprite = sampleSprite(this.camera, entity, alpha, pose);
+        const sprite = sampleSprite(this.camera, entity, alpha, pose, reducedMotion);
         const { metrics, frame, image } = sprite;
         const point = metrics?.screen ?? this.camera.worldToScreen(pose);
         const radius = Math.max(8, this.camera.pixelsPerUnit * 1.44);

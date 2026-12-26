@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runnerLift } from '../../resources/js/game/rendering2d/HeliaFlight.js';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
@@ -62,7 +63,7 @@ async function sampleRun() {
             const x = dx - (crop ? frame.trim.x * cell / 96 : 0);
             const y = dy - (crop ? frame.trim.y * cell / 96 : 0);
             if (Math.abs(x + cell * .5) > .00001 || Math.abs(y + cell * .94) > .00001) throw Error('Runner pivot drift ' + name);
-            samples[name] = { tag, ...head, smoothing,
+            samples[name] = { tag, ...head, smoothing, tick: model.tick, duck: model.duck, reduced: game.environment.reducedMotion,
                 gazeX: (dx - x + w * head.eyeX / image.width) * 96 / cell,
                 gazeY: (dy - y + h * head.eyeY / image.height) * 96 / cell,
                 width: cell, height: crop ? 96 * h / frame.h : h,
@@ -90,12 +91,9 @@ async function capture(browser, url, slug, mobile) {
             const avatar = window.demianGameApplication.activeGame?.avatar;
             return avatar?.slug === id && avatar.atlas?.classicRunner?.naturalWidth === 1920;
         }, slug);
-        if (process.argv.includes('--higgsfield')) {
-            assert.ok(await page.evaluate(slug => {
-                const view = document.querySelector('meta[data-character="' + slug + '"]')?.dataset.views;
-                return view && performance.getEntriesByType('resource').some(r => r.name.endsWith(view));
-            }, slug));
-        }
+        assert.equal(await page.locator('[data-cast-choice],meta[name="demian-cast"]').count(), 0);
+        assert.ok(!await page.evaluate(() => performance.getEntriesByType('resource')
+            .some(r => /\/caspian\/(helia|hannaneh)\//.test(r.name))));
         const result = await page.evaluate(sampleRun);
         assert.deepEqual(errors, []);
         return result;
@@ -111,10 +109,13 @@ function compare(reference, candidate) {
     for (const [name, expected] of Object.entries(reference.samples)) {
         const sample = candidate.samples[name];
         totals[sample.tag] = (totals[sample.tag] ?? 0) + 1;
+        const lift = runnerLift(expected.tick, true, expected.duck, expected.reduced) * expected.height * expected.sy;
+        assert.ok(lift >= 0 && lift <= expected.height * expected.sy * .0861);
+        assert.ok(Math.abs(expected.y + lift - sample.y) < .0001, name + ' hovering baseline');
         assert.equal(sample.view, expected.view, name);
         assert.equal(sample.facing, expected.facing, name);
         assert.equal(sample.smoothing, expected.smoothing, name);
-        for (const key of ['pitch', 'gazeX', 'gazeY', 'width', 'height', 'x', 'y', 'sx', 'sy']) {
+        for (const key of ['pitch', 'gazeX', 'gazeY', 'width', 'height', 'x', 'sx', 'sy']) {
             assert.ok(Math.abs(sample[key] - expected[key]) < .00001, name + ' ' + key);
         }
     }

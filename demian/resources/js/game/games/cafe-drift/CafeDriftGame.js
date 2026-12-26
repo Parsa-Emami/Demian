@@ -1,4 +1,4 @@
-import { bindPlayerPortrait } from '../../../ui/PlayerPortrait.js';
+import { bindPlayerPortrait, renderPlayerPortrait } from '../../../ui/PlayerPortrait.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import CafeCueAudio from '../../shared/cafe/CafeCueAudio.js';
@@ -253,7 +253,11 @@ export default class CafeDriftGame extends BaseGame {
 
     resize() { this.renderer?.resize(); }
 
-    render(alpha) { this.renderer.render(this.model, alpha, this.effect, this.reduced); }
+    render(alpha, dt) {
+        this.renderer.render(this.model, alpha, this.effect, this.reduced);
+        const delta = this.target - this.model.x;
+        renderPlayerPortrait(this.hud, dt, this.reduced, this.active ? Math.abs(delta) > 8 ? delta : 0 : null);
+    }
 
     dispose() {
         this.generation++;

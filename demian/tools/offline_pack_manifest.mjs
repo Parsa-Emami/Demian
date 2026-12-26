@@ -189,12 +189,6 @@ export function buildOfflinePackManifest({
     const starlight = existsSync(join(release, worldArt[0]));
     if (starlight) {
         corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND, ...practiceArt(practiceRoster));
-        if (existsSync(join(release, 'caspian/index.html'))) {
-            for (const slug of roster) {
-                const candidate = caspian.cast[slug];
-                if (candidate) corePaths.push(candidate.portrait.path, candidate.figure.path, candidate.views.path);
-            }
-        }
     }
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';
@@ -210,7 +204,7 @@ export function buildOfflinePackManifest({
     const furnished = ['assets/environments/demian-fbx/floorplan-detail.webp',
         ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)];
     const arcadeArt = existsSync(join(release, caspian.art.scene.path))
-        ? Object.entries(caspian.art).filter(([id]) => !Object.hasOwn(caspian.characters, id) || roster.includes(id))
+        ? Object.entries(caspian.art).filter(([id]) => !Object.hasOwn(caspian.characters, id))
             .map(([, row]) => row.path).concat(roster.flatMap(id => caspian.classic[id] ? [caspian.classic[id].path] : [])) : [];
     const extras = {
         'open-world': [...smallTiles, ...(roster.includes('darya') ? [pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)] : []),

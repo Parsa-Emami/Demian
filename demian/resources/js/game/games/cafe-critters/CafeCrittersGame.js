@@ -1,3 +1,4 @@
+import { portraitCue, renderPlayerPortrait } from '../../../ui/PlayerPortrait.js';
 import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -158,6 +159,7 @@ export default class CafeCrittersGame extends BaseGame {
     choose(field, option) {
         if (!this.acceptingInput || !this.model.select(field, option)) return;
         this.recordRankedAction('select', { field, option });
+        portraitCue(this.ui.hud, field === 'light' ? 1 : -1);
         this.audio.play('arrange');
         this.context.eventBus.emit('feedback:cue', { gameId: 'cafe-critters', kind: 'arrange' });
         this.ui.update(this.model);
@@ -200,7 +202,10 @@ export default class CafeCrittersGame extends BaseGame {
         if (this.model.status === 'finished') this.finish();
     }
 
-    render(_alpha, dt) { this.renderer.render(this.model.selection.light, dt); }
+    render(_alpha, dt) {
+        this.renderer.render(this.model.selection.light, dt);
+        renderPlayerPortrait(this.ui.hud, dt, this.context.settings.resolvedReducedMotion());
+    }
     resize() { this.renderer?.resize(); }
     applySettings(settings) { this.audio.setEnabled(settings.soundEnabled); }
     pause() { if (this.model.status !== 'finished') this.audio.stop(); }

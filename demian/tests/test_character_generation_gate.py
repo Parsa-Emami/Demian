@@ -479,7 +479,11 @@ class ApprovedHeliaTest(unittest.TestCase):
     def test_classic_lantern_keeps_previous_and_current_files_independently_checked(self):
         policy = read_json(POLICY_PATH)
         manifest = ROOT / 'docs/character-standards/cqa-01/classic-lantern.json'
-        checks = [(manifest, 'Lantern revision changed')]
+        flight = manifest.with_name('classic-flight.json')
+        checks = [(manifest, 'Lantern revision changed'), (flight, 'Helia flight revision changed'),
+                  (ROOT / 'sources/helia-pre-flight/HeliaContours.js', 'previous Lantern contour changed')]
+        checks.extend((ROOT / 'resources/js/game/rendering2d' / f'Helia{k}.js', 'live Helia renderer')
+                      for k in read_json(flight)['runtime'])
         checks.extend((ROOT / 'sources/helia-pre-lantern' / f'Helia{k}.js', 'previous Helia performance renderer')
                       for k in read_json(manifest)['runtime'])
         checks.extend((ROOT / 'resources/js/game' / (k + '.js'), 'Lantern component changed')

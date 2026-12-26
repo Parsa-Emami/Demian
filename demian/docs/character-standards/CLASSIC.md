@@ -4,6 +4,10 @@ The owner selected [Helia in Demian 3.23.0](cqa-01/helia-3.23.0.json) as the mov
 
 Render playable characters through Canvas 2D in every game. The gallery must work with WebGL disabled. Maintain high visual detail by default, readable silhouettes at phone scale, explicit player preferences, grounded feet and fixed-step simulation. The scene inspector and collision geometry are separate from character presentation.
 
+## Helia in motion
+
+Practice keeps Helia and Hannaneh in Classic 2D even when an older URL requests illustrated art. Only Helia has the new [airborne performance](sheet-reviews/helia/flight.md). The world, runner and combat continue to use the original collision positions. Keep her shadow at the support surface during flight. Preserve Hannaneh's own Classic sheet, cadence, grips and grounded motion.
+
 ## Helia 17.0
 
 Use the [supplied sheet](../../sources/helia-v1615/helia.webp) and [technical revision](cqa-01/helia-classic-17.json). Match the wavy dark bob, warm brown highlights, brown eyes, small pendant, ribbed black top, silver belt hardware, wide charcoal trousers and dark shoes. The watch belongs on the anatomical left wrist. Restrict cinematic inspiration to lighting, expression and material separation. The original Demian sheet defines the character.

@@ -1,5 +1,4 @@
 import { CLASSIC_PRACTICE_CAST } from '../game/characters/ReleaseCast.js';
-import { castIllustration } from '../game/characters/CaspianCast.js';
 
 const art = new Map(CLASSIC_PRACTICE_CAST.map(slug => {
     const root = `assets/classic/${slug}/17.0/`;
@@ -9,8 +8,7 @@ const art = new Map(CLASSIC_PRACTICE_CAST.map(slug => {
 
 export function bindCastImage(image, slug, part, preview) {
     const source = classicArt(slug)?.[part];
-    const fallback = art.get(slug)?.[part];
-    const paths = [...new Set([source, fallback, preview].filter(Boolean))];
+    const paths = [...new Set([source, preview].filter(Boolean))];
     const next = () => {
         const path = paths.shift();
         image.onerror = paths.length ? next : null;
@@ -20,7 +18,7 @@ export function bindCastImage(image, slug, part, preview) {
 }
 
 export function classicArt(slug) {
-    return art.has(slug) ? castIllustration(slug) ?? art.get(slug) : undefined;
+    return art.get(slug);
 }
 
 export const HELIA_PORTRAIT = classicArt('helia').portrait;

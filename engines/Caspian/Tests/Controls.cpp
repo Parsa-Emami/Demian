@@ -1,4 +1,5 @@
 #include "Cast.h"
+#include "../Source/DinoRun59/Private/ClassicFlight.h"
 #include <cassert>
 #include <cmath>
 
@@ -60,6 +61,15 @@ static void inspectCast(int hero, int width, int height) {
 }
 
 int main() {
+    for (int tick=0;tick<3600;++tick) {
+        assert(runnerLift(tick,false,false,false)==0);
+        assert(runnerLift(tick,true,true,false)==0);
+        assert(combatLift(tick,false,false)==0);
+        assert(combatLift(tick,true,true)==5);
+        const auto a=runnerLift(tick,true,false,false), b=combatLift(tick,true,false);
+        assert(a>=0 && a<=.08601f && b>=4.379f && b<=5.621f);
+        if (tick>=12) assert(runnerLift(tick,true,false,true)==.078f);
+    }
     for (int hero : {0,1}) {
         inspectCast(hero,390,844);
         inspectCast(hero,1440,900);

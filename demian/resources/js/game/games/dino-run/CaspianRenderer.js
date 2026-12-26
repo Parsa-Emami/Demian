@@ -1,5 +1,5 @@
+import { drawSlipstream, runnerLift } from '../../rendering2d/HeliaFlight.js';
 import manifest from '../../../../game/caspian.json' with { type: 'json' };
-import { castIllustration } from '../../characters/CaspianCast.js';
 import { classicEnabled } from '../../characters/HeliaStarlight.js';
 import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
@@ -77,11 +77,7 @@ export default class CaspianRenderer {
         try {
             const indices = clipMap(avatar.atlas);
             const base = manifest.classic[avatar.slug];
-            const selected = castIllustration(avatar.slug) ? art[avatar.slug] : base;
-            const actorTexture = texture(selected, signal).catch(error => {
-                if (signal.aborted || selected === base) throw error;
-                return texture(base, signal);
-            });
+            const actorTexture = texture(base, signal);
             const [layers, actor] = await Promise.all([this.shared, actorTexture]);
             if (signal.aborted || !layers || this.life.signal.aborted) return;
             const [core, backdrop, items, kit] = layers;
@@ -135,6 +131,8 @@ export default class CaspianRenderer {
             if (count <= 0) return false;
             let j = core.draws() >>> 2;
             if (j + count * stride > values.length) throw Error('Invalid drawing buffer');
+            const hover = avatar.slug === 'helia' ? runnerLift(model.tick, model.status === 'running',
+                model.duck, environment.reducedMotion) : 0;
             ctx.scale(scale, scale);
             ctx.imageSmoothingEnabled = true;
             for (let i = 0; i < count; ++i, j += stride) {
@@ -144,13 +142,16 @@ export default class CaspianRenderer {
                     ctx.fillStyle = '#' + words[j + 10].toString(16).padStart(6, '0');
                     ctx.fillRect(values[j + 1], values[j + 2], values[j + 3], values[j + 4]);
                 } else {
+                    const lift = id === 1 ? hover * size : 0;
+                    if (lift) drawSlipstream(ctx, player, ground / scale - frame.y - lift, size, hover * 10, model.time, 1, environment.reducedMotion);
                     ctx.drawImage(sheets[id], values[j + 5], values[j + 6], values[j + 7], values[j + 8],
-                        values[j + 1], values[j + 2], values[j + 3], values[j + 4]);
+                        values[j + 1], values[j + 2] - lift, values[j + 3], values[j + 4]);
                 }
             }
             if (index < 0) {
                 ctx.globalAlpha = 1;
-                ctx.translate(player, ground / scale - frame.y);
+                ctx.translate(player, ground / scale - frame.y - hover * size);
+                if (hover) drawSlipstream(ctx, 0, 0, size, hover * 10, model.time, 1, environment.reducedMotion);
                 ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
                 drawClassicRunner(ctx, avatar, avatar.atlas.frames[name], name, -size * .5, -size * .94,
                     size, size, game.terminalExpression ?? avatar.state, environment.reducedMotion);

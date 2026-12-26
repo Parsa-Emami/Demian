@@ -1,3 +1,5 @@
+import { drawHeliaAirPose } from './HeliaAirPose.js';
+import { sampleHeliaFlight, drawSlipstream } from './HeliaFlight.js';
 import { drawActorFrame, nearestHeliaPose, usesHeliaMaterial } from './HeliaNocturne.js';
 import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
@@ -21,7 +23,7 @@ export function isDrawableImage(image) {
     return width > 0 && height > 0;
 }
 
-export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderPose(entity)) {
+export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderPose(entity), alpha = 1, reducedMotion = false) {
     const screen = camera.worldToScreen(pose);
     const snap = camera.pixelSnap === false ? (value) => value : Math.round;
     const place = camera.pixelSnap === false && usesHeliaMaterial(entity)
@@ -48,6 +50,8 @@ export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderP
     const frameWidth = contractLocked ? lockedSize : Math.max(1, snap(frame.w * scaleX));
     const frameHeight = contractLocked ? lockedSize : Math.max(1, snap(frame.h * scaleY));
     const worldOffsetX = (Number(visual.x) || 0) * camera.pixelsPerUnit;
+    const flight = sampleHeliaFlight(entity, alpha, reducedMotion);
+    const lift = (flight?.lift ?? 0) * bodyHeight;
     const jumpHeight = pose.jumpHeight;
     const worldOffsetY = (
         (Number(visual.bob) || 0)
@@ -64,10 +68,11 @@ export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderP
         frameWidth,
         frameHeight,
         anchorX: place(screen.x + worldOffsetX),
-        anchorY: place(screen.y - worldOffsetY),
+        anchorY: place(screen.y - worldOffsetY) - lift,
+        flight,
         jumpHeight,
         rotation: Number(visual.tilt) || 0,
-        labelY: Math.round(screen.y - bodyHeight - worldOffsetY - 8),
+        labelY: Math.round(screen.y - bodyHeight - worldOffsetY - lift - 8),
     };
 }
 
@@ -117,7 +122,7 @@ export function drawCharacterSpeech(ctx, camera, entity, { alpha = 1, cssScale =
     const frameName = entity?.animator?.sample?.(alpha)?.frameName ?? entity?.animator?.currentFrameName?.();
     const frame = entity?.atlas?.frames?.[frameName];
     if (!frame) return false;
-    const metrics = spriteDrawMetrics(camera, entity, frame, characterRenderPose(entity, alpha));
+    const metrics = spriteDrawMetrics(camera, entity, frame, characterRenderPose(entity, alpha), alpha);
     const margin = 8 * cssScale;
     const width = Math.min(280 * cssScale, camera.viewportWidth - margin * 2);
     if (!(width > 0)) return false;
@@ -132,23 +137,25 @@ export function drawCharacterSpeech(ctx, camera, entity, { alpha = 1, cssScale =
     return true;
 }
 
-export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPose(entity, alpha)) {
+export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPose(entity, alpha), reducedMotion = false) {
     const image = entity?.texture?.image ?? entity?.texture?.source?.data;
-    const sample = nearestHeliaPose(entity, entity?.animator?.sample?.(alpha));
+    const exposure = entity?.animator?.sample?.(alpha);
+    const sample = nearestHeliaPose(entity, exposure);
     const frameName = sample?.frameName ?? entity?.animator?.currentFrameName?.();
     const frame = entity?.atlas?.frames?.[frameName];
-    const metrics = isDrawableImage(image) && frame ? spriteDrawMetrics(camera, entity, frame, pose) : null;
-    return { image, sample, frame, metrics, pose };
+    const metrics = isDrawableImage(image) && frame ? spriteDrawMetrics(camera, entity, frame, pose, alpha, reducedMotion) : null;
+    return { image, sample, exposure, frame, metrics, pose };
 }
 
 export function drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer = player && cafeLight, softContact = false) {
-    const elevation = Math.min(1, metrics.jumpHeight / 3.2);
+    const altitude = metrics.jumpHeight + (metrics.flight?.lift ?? 0) * 3.2;
+    const elevation = Math.min(1, altitude / 3.2);
     const shadowWidth = Math.max(12, metrics.bodyWidth * 0.68) * (1 - elevation * 0.28);
     const shadowHeight = Math.max(2, metrics.frameHeight * 0.055);
 
     drawCafeGroundShadow(ctx, { x: metrics.screen.x, y: metrics.screen.y,
         bodyWidth: Math.max(12, metrics.bodyWidth * .68), bodyHeight: metrics.frameHeight,
-        elevation: metrics.jumpHeight, quality: cafeLight, softContact });
+        elevation: altitude, quality: cafeLight, softContact });
 
     if (player) {
         ctx.beginPath();
@@ -169,12 +176,20 @@ export function setSpriteSampling(ctx, entity) {
     ctx.imageSmoothingQuality = 'high';
 }
 
-export function drawSpriteFrames(ctx, entity, { image, sample, frame, metrics, lamp }, mask = null, reducedMotion = false) {
+export function drawSpriteFrames(ctx, entity, { image, sample, exposure, frame, metrics, lamp }, mask = null, reducedMotion = false) {
+    if (metrics.flight) {
+        const direction = entity.direction ?? '';
+        const heading = direction.includes('w') ? -1 : direction.includes('e') ? 1 : 0;
+        drawSlipstream(ctx, metrics.anchorX, metrics.anchorY, metrics.bodyHeight,
+            metrics.flight.amount, metrics.flight.clock, heading, reducedMotion);
+    }
     ctx.translate(metrics.anchorX, metrics.anchorY);
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;
     const destY = -metrics.pivotY * metrics.frameHeight;
     if (mask) drawCafeRim(ctx, mask, destX, destY, metrics.frameWidth, metrics.frameHeight, lamp);
+    if (drawHeliaAirPose(ctx, entity.atlas, exposure, metrics.flight, destX, destY,
+        metrics.frameWidth, metrics.frameHeight, reducedMotion)) return;
     drawActorFrame(ctx, entity, image, frame, destX, destY, metrics.frameWidth, metrics.frameHeight, reducedMotion);
 
     // Opt-in sub-frame smoothing: characters whose atlas sets
@@ -209,7 +224,7 @@ export function drawSpriteCharacter(ctx, camera, entity, {
     companion = false,
     lamp = null,
     cafeLight,
-    sprite = sampleSprite(camera, entity, alpha),
+    sprite = sampleSprite(camera, entity, alpha, undefined, reducedMotion),
     ground = true,
     rim,
 } = {}) {

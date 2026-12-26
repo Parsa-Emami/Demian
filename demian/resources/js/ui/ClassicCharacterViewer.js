@@ -1,3 +1,5 @@
+import { drawHeliaAirPose } from '../game/rendering2d/HeliaAirPose.js';
+import { sampleHeliaFlight, drawSlipstream } from '../game/rendering2d/HeliaFlight.js';
 import SpriteAnimator from '../game/characters/SpriteAnimator.js';
 import { drawActorShowcase, nearestHeliaPose } from '../game/rendering2d/HeliaNocturne.js';
 import { drawHeliaRabbit } from '../game/characters/HeliaRabbit.js';
@@ -154,9 +156,12 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         }
         if (moving || !reduced) animator.update(dt);
         phase += dt;
-        const sample = nearestHeliaPose(actor, animator.sample());
+        actor.presentationTime = phase;
+        const flight = sampleHeliaFlight(actor, 1, reduced);
+        const exposure = animator.sample();
+        const sample = nearestHeliaPose(actor, exposure);
         const frame = atlas.frames[sample.frameName];
-        if (frame === drawnFrame && drawnArt === atlas.contours?.turnaround) return;
+        if (!(flight && (moving || flight.amount)) && frame === drawnFrame && drawnArt === atlas.contours?.turnaround) return;
         drawnFrame = frame;
         drawnArt = atlas.contours?.turnaround;
         const height = portrait ? 1580 : 744;
@@ -167,7 +172,13 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         else ctx.drawImage(scene, 0, 0);
         ctx.imageSmoothingEnabled = Boolean(atlas.render?.smoothSampling);
         ctx.imageSmoothingQuality = 'high';
-        drawActorShowcase(ctx, actor, image, frame, 420 - size * pivot.x, ground - size * pivot.y, size, reduced);
+        const baseline = ground - (flight?.lift ?? 0) * (portrait ? 0 : height);
+        const x = 420 - size * pivot.x, y = baseline - size * pivot.y;
+        if (flight && !portrait) drawSlipstream(ctx, 420, baseline, height, flight.amount, phase,
+            Math.round(Math.sin(sector * Math.PI / 4)), reduced);
+        if (!drawHeliaAirPose(ctx, atlas, exposure, flight, x, y, size, size, reduced)) {
+            drawActorShowcase(ctx, actor, image, frame, x, y, size, reduced);
+        }
         if (portrait) {
             ctx.save();
             ctx.globalCompositeOperation = 'destination-in';

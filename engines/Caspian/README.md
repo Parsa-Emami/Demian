@@ -1,6 +1,6 @@
 # Caspian for Demian
 
-[Combat2D](Combat2D.md) uses flat painted hero atlases in Unreal and Classic 2D in Boss Arena. The Unreal runner now selects the Classic pair by default. Use -IllustratedCast for the older illustrated runner preview.
+[Combat2D](Combat2D.md) uses flat painted hero atlases in Unreal and Classic 2D in Boss Arena. The packaged Unreal runner and Practice use the Classic pair. The earlier illustrated cast option is retired.
 
 ## Integrated game
 
@@ -52,11 +52,9 @@ The integration checks ran in Chromium and WebKit on desktop and emulated phones
 
 ## Caspian character selection in Practice
 
-Open Dino Run and choose «بازی با طرح جدید هلیا و حنانه» on the ready panel. The separate unranked game at `caspian/index.html` carries the selected hero into the C++ simulation. This page loads its own module only on navigation. The usual seven-game Practice route keeps its existing score, offline and replay contracts. The downloadable HTML produced by the standalone build embeds every image and can run offline.
+Choose «تمرین کلاسیک کاسپین» in Dino Run to carry the selected character into the unranked C++ simulation. The browser preview loads the five Classic sheets and keeps character selection available. The standalone HTML bundles them for offline play. The packaged HUD and preview ignore the older visual override. The explicit editor-only Studio review remains isolated from the release.
 
-The Unreal HUD and the standalone preview call `renderCast`. The selection uses full-body art and the score uses face crops. Each runner now has 174 newly rendered exposures across 15 actions. Both use the existing joint timing, contacts and collision geometry. Use `?classic` on the standalone page or `-ClassicCast` in Unreal to restore both original sheets. A missing or invalid new portrait or motion texture restores the original pair. Editor review overrides also take precedence.
-
-Open the full Practice site with `?cast=higgsfield` to preview both subjects in the lobby, orbit viewer and games. The character menu switches between the preview and the approved art by reloading the URL. The ordinary Practice URL and Save Data keep the original illustrations. Rebuild and compare the candidates as described in [the review](Reports/cast.md).
+Practice uses the same cast in the lobby, viewer, in-game portraits, runner and combat. Existing links with a cast parameter still open Practice. New builds omit the illustrated portrait metadata and optional cast downloads. Run `node Tests/characters.mjs` and `node Tests/showcase.mjs` against the staged site, then run the two runner QA scripts with `--higgsfield --webkit` to exercise old links.
 
 Rebuild after changes to the shared C++ inputs, also refreshing the preview module and source hashes. From this directory with Emscripten 6.0.10 and Node 24, run
 
