@@ -108,7 +108,7 @@ function filesUnder(dir) {
     });
 }
 
-function verify() {
+export function verifyStudio() {
     const groups = ['crew', 'engine', 'world', 'action', 'assets'];
     assert.equal(catalog.length, 20);
     assert.equal(new Set(catalog.map(row => row.repository.toLowerCase())).size, catalog.length);
@@ -172,7 +172,7 @@ function main([command = 'list', ...args]) {
         for (const row of catalog) console.log(row.group, row.id, row.mode, row.title);
         console.log('Tasks:', tasks.map(([en, fa]) => en + ' / ' + fa).join(', '));
     } else if (command === 'verify' && !args.length) {
-        verify();
+        verifyStudio();
     } else if (command === 'show' && key) {
         console.log(read(guide(lookup(key).id)).trimEnd());
     } else if (command === 'route' && key) {
@@ -191,9 +191,11 @@ function main([command = 'list', ...args]) {
     }
 }
 
-try {
-    main(process.argv.slice(2));
-} catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+if (import.meta.main) {
+    try {
+        main(process.argv.slice(2));
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
 }

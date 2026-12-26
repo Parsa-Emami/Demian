@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { verifyStudio } from './studio.mjs';
 const root = resolve(import.meta.dirname, '../..');
 const lock = JSON.parse(await readFile(resolve(root, 'third_party/game-dev-skills/skills-lock.json'), 'utf8'));
 assert.equal(lock.repository, 'https://github.com/gamedev-skills/awesome-gamedev-agent-skills');
@@ -16,3 +17,4 @@ assert.equal(count, lock.skillCount); assert.ok(paths.has('.agents/skills/router
 for (const name of ['LICENSE', 'NOTICE']) assert.ok((await readFile(resolve(root, 'third_party/game-dev-skills', name))).length > 0);
 assert.ok((await readFile(resolve(root, 'AGENTS.md'), 'utf8')).includes('.agents/skills/router/SKILL.md'));
 console.log(`Verified ${count} skills and ${paths.size} pinned files at ${lock.commit}.`);
+verifyStudio();

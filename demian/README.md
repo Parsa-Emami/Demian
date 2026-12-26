@@ -10,7 +10,7 @@ Use the [approved Helia 3.18.4 workflow](docs/character-standards/SHEET-TO-GAME.
 
 ## Studio tools
 
-Use the [20 project skills and their upstream references](docs/studio/README.md) or the [Persian guide](docs/studio/README.fa.md). From this directory, run `npm run studio -- list`, `npm run studio -- route helia` or `npm run studio -- show pixelorama`. Run `npm run validate:skills` to check both collections offline.
+Use the [20 project skills and their upstream references](docs/studio/README.md) or the [Persian guide](docs/studio/README.fa.md). From this directory, run `node tools/studio.mjs list`, `node tools/studio.mjs route helia` or `node tools/studio.mjs show pixelorama`. Run `npm run validate:skills` to check both collections offline.
 
 ## Build and validate
 
