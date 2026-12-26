@@ -3,7 +3,7 @@
 #include "ImageUtils.h"
 #include "Engine/Texture2D.h"
 #include "Misc/Paths.h"
-#include "Run/Cast.h"
+#include "RunOpeningCheck.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinoRunReplay, "Demian.DinoRun59.Replay",
@@ -16,6 +16,16 @@ bool FDinoRunReplay::RunTest(const FString&)
         caspian::Stage Stage;
         Stage.hero = Hero;
         Stage.practice = true;
+        for (bool Reduced : {false, true})
+        {
+            Stage.reduced = Reduced;
+            for (const FIntPoint Size : {FIntPoint(390, 844), FIntPoint(1440, 900), FIntPoint(844, 390), FIntPoint(2560, 720)})
+            {
+                caspian::renderCast(Stage, Size.X, Size.Y, true);
+                TestTrue(TEXT("Backdrop and floor cover the view before the runner"), caspian::openingCovered(Stage, Size.X, Size.Y, true));
+            }
+        }
+        Stage.reduced = false;
         Stage.press(caspian::Action::Leap, true);
         for (int Index = 0; Index < caspian::Limit; ++Index)
         {
@@ -43,6 +53,15 @@ bool FDinoRunAssets::RunTest(const FString&)
     {
         const auto* Texture = FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Run"), Name));
         TestNotNull(Name, Texture);
+        if (Texture && FString(Name) == TEXT("Arcade.png"))
+        {
+            TestEqual(TEXT("Arcade width"), Texture->GetSizeX(), 1939);
+            TestEqual(TEXT("Arcade height"), Texture->GetSizeY(), 811);
+        }
+        if (Texture && FString(Name) == TEXT("Kit.png"))
+        {
+            TestTrue(TEXT("Floor strip fits kit"), Texture->GetSizeX() >= 768 && Texture->GetSizeY() >= 992);
+        }
         if (Texture && (FString(Name).EndsWith(TEXT("Motion.png")) || FString(Name) == TEXT("Helia.png") || FString(Name) == TEXT("Hannaneh.png")))
         {
             TestEqual(TEXT("Runner atlas width"), Texture->GetSizeX(), 14 * 192);

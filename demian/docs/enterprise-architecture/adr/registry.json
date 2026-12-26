@@ -567,6 +567,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-064",
+      "title": "Update Carbon for the Classic Practice release audit",
+      "decision": "Use nesbot/carbon 3.17.0 for GHSA-5cvh-686p-h46c and GHSA-3hfg-7jjg-93f8 following release check 51950736977.",
+      "consequence": "DEP-011 records the revised Composer lock. Existing Laravel constraints accept the patch. The PHP platform, other locked package versions, npm inputs and audit thresholds stay unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

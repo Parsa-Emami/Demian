@@ -1,4 +1,4 @@
-#include "Cast.h"
+#include "../Source/DinoRun59/Private/RunOpeningCheck.h"
 #include "../Source/DinoRun59/Private/ClassicFlight.h"
 #include <cassert>
 #include <cmath>
@@ -26,6 +26,16 @@ static void inspect(Stage& stage,int width,int height) {
 static void inspectCast(int hero, int width, int height) {
     Stage stage;
     stage.hero = hero;
+    for (bool reduced : {false,true}) {
+        stage.reduced = reduced;
+        for (bool portrait : {false,true}) {
+            renderCast(stage,width,height,portrait);
+            assert(openingCovered(stage,width,height,portrait));
+            stage.list.front().x += width * 10.f;
+            assert(!openingCovered(stage,width,height,portrait));
+        }
+    }
+    stage.reduced = false;
     renderCast(stage,width,height,false);
     const auto previous=stage.list;
     renderCast(stage,width,height,true);
@@ -74,6 +84,7 @@ int main() {
         inspectCast(hero,390,844);
         inspectCast(hero,1440,900);
         inspectCast(hero,844,390);
+        inspectCast(hero,2560,720);
     }
     Stage s;
     s.update(5);

@@ -1,3 +1,4 @@
+import { primeBackdrop, awaitBackdrop } from '../performance/OpeningBackdrop.js';
 import { connectRuntime2D } from '../runtime/Runtime2DAdapter.js';
 import { SIMULATION_HZ } from '../runtime/d2d/Runtime2D.js';
 import EventBus from '../core/EventBus';
@@ -311,6 +312,7 @@ export default class GameApplication {
 
             this.firstPlayableFrame.start(gameId, loadingStartedAt);
             const requiresSwitch = this.activeGameId !== gameId || !this.activeGame || params.forceReload;
+            const backdrop = requiresSwitch ? primeBackdrop(gameId) : null;
             const pendingModule = requiresSwitch ? this.registry.load(gameId) : null;
             void pendingModule?.catch(() => undefined);
             const openingArt = requiresSwitch ? openingArenaArt(gameId, this.characterVisuals?.activeSlug) : null;
@@ -343,6 +345,11 @@ export default class GameApplication {
                 });
             }
 
+            if (requiresSwitch) {
+                const elapsed = (globalThis.performance?.now?.() ?? Date.now()) - loadingStartedAt;
+                const remaining = backdrop ? 850 - elapsed : Math.min(1100, 2400 - elapsed);
+                await awaitBackdrop(backdrop ?? this.activeGame?.openingBackdrop?.(), remaining);
+            }
             await this.beginGameSession(params);
             this.eventBus.emit('game:loading-step', {
                 gameId,

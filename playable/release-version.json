@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.1",
+  "version": "3.31.3",
   "major": 3,
   "minor": 31,
-  "patch": 1,
-  "sourceCommit": "ef96bf85d6d9bc7a8e763175da6b4ba780622283",
+  "patch": 3,
+  "sourceCommit": "d3f1fbc2980ad3bea2dc4b6866b52bc74dd64e89",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -2027,9 +2027,37 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.2",
+      "sourceCommit": "eda6f176ca3b1ebd73915cc268c43ee7c2fc101b",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T16:23:46+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [
+        "perf(graphics): draw the Classic 2D environment before the first playable frame"
+      ],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.31.3",
+      "sourceCommit": "d3f1fbc2980ad3bea2dc4b6866b52bc74dd64e89",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T16:28:45+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(deps): update locked Carbon to 3.17.0 for the release audit"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "8d28d112acefa867",
+  "releaseId": "9b64b24d81d1aa30",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2045,5 +2073,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T13:59:26+03:30"
+  "buildTimestamp": "2026-12-26T16:28:45+03:30"
 }
