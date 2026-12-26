@@ -1,0 +1,71 @@
+id,task,state,next_evidence
+A01,Helia reference,partial,Compare 3.18.4 side by side in UE
+A02,Units,partial,Confirm imported UE bounds in cm
+A03,Body proportions,partial,Measure head shoulder hand and foot ratios against sheets
+A04,Shared skeleton,partial,Verify common retarget pose and deformation in UE
+A05,Naming,partial,Inspect asset names and redirectors after import
+A06,Asset pipeline,partial,Run import_cast.py in Editor
+A07,Asset versioning,partial,Record accepted native package hashes
+A08,Performance budget,partial,Profile agreed device matrix
+B01,Concept art,open,Review original concept variations
+B02,Turnaround,open,Review eight views per subject
+B03,Face sculpt,partial,Review likeness and expressions
+B04,Body sculpt,partial,Validate silhouette and volume
+B05,Retopology,open,Review joint edge flow
+B06,UV mapping,open,Check seams stretch overlap and density
+B07,Clothing,partial,Inspect folds and intersections across poses
+B08,Hair,partial,Check hairline and silhouette across LODs
+B09,Texture baking,open,Check normal and AO bake artifacts
+B10,PBR materials,partial,Validate translated materials under fixed lighting
+B11,Master material,open,Exercise extreme parameter combinations
+B12,Character LOD,open,Measure cost and visible transitions
+C01,Skeleton binding,partial,Confirm UE skeletal import
+C02,Skin weighting,partial,Check shoulder elbow and knee extremes
+C03,Joint correction,open,Compare corrective shapes at full bend
+C04,Facial rig,open,Verify expression poses
+C05,Eye rig,open,Test eyelids gaze and blink
+C06,Hand rig,partial,Add articulated fingers and inspect grips
+C07,Foot rig,partial,Test toe roll and planted contacts
+C08,Twist bones,open,Inspect pronation and supination
+C09,Hair physics,open,Test stop and turn collisions
+C10,Cloth physics,open,Check garment collision at sprint
+C11,Accessory binding,partial,Check left watch and pendant per frame
+C12,Collision validation,open,Inspect body and clothing sweeps
+D01,Idle,partial,Review breathing and loop in UE
+D02,Walk,partial,Measure planted foot drift
+D03,Run,partial,Match reference contact frames and gaze
+D04,Sprint,partial,Inspect arm swing and stride length
+D05,Eight directions,open,Check north and south hand size separately
+D06,Start and stop,open,Check both lead legs
+D07,Pivot and turn,open,Inspect direction reversal and root
+D08,Jump and landing,open,Check takeoff flight contact and recovery
+D09,Animation blending,open,Measure pose discontinuities at transitions
+D10,Retargeting,open,Demonstrate transferred clip in UE
+D11,Foot IK,open,Test stairs and slopes
+D12,Hand IK,open,Test moving target contacts
+D13,Secondary motion,open,Inspect inertia and settling
+D14,Facial animation,open,Review synced dialogue
+D15,Dynamic look-at,open,Test tracking limits and release
+D16,Hover,partial,Validate ground clearance in turns
+E01,Lighting architecture,open,Compare baseline exposures per platform
+E02,Shadow system,open,Inspect contact shadows for flicker
+E03,Environment materials,open,Audit material instances and draw calls
+E04,Atmosphere,open,Check fog depth and readability
+E05,Character lighting,open,Review eye and silhouette visibility
+E06,Niagara VFX,open,Profile overdraw and reduced effects
+E07,Camera,open,Test framing and occlusion at device ratios
+E08,Color grading,open,Compare skin and costume swatches
+E09,Post processing,open,Check ghosting and motion sensitivity
+E10,Cinematic sequencer,open,Test dynamic binding skip and recovery
+F01,CPU profiling,open,Collect game and render thread P95
+F02,GPU profiling,open,Capture pass timings
+F03,Memory profiling,open,Record peak RAM VRAM and long session drift
+F04,Streaming,open,Trace cold and warm asset loads
+F05,Mobile optimization,open,Measure sustained thermal performance
+F06,Web optimization,open,Measure optional payload and fallback
+F07,Loading,open,Test cold interactive time against 3 seconds
+F08,Animation regression,partial,Run native pose and contact checks beyond Blender loop tests
+F09,Visual regression,open,Compare fixed camera captures for both subjects
+F10,Device tests,open,Collect real Android iOS and desktop reports
+F11,Cross-game validation,open,Exercise selection and actions in every applicable game
+F12,Release acceptance,open,Require independent evidence and rollback rehearsal
