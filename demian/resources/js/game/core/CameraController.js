@@ -76,7 +76,7 @@ export default class CameraController extends PixelCamera2D {
             minZ: b.minZ - north / scale, maxZ: b.maxZ + south / scale,
         };
         this.setZoom(scale, { immediate, minimum: .25, maximum: Math.max(60, this.baseScale * 1.25) });
-        this.followAnchor(this.rig.anchor, immediate);
+        this.followAnchor(this.rig.anchor ?? this.focus, immediate);
     }
 
     followAnchor(anchor, immediate) {
@@ -86,17 +86,13 @@ export default class CameraController extends PixelCamera2D {
     advance(position, dt, { reducedMotion = false, changedActor = false } = {}) {
         this.focus = point2(position);
         if (this.mode === 'FOLLOW') {
-            if (changedActor) this.rig.reset(this.focus);
-            const anchor = this.rig.sample(this.focus, dt, {
-                reducedMotion,
-                viewportWidth: this.viewportWidth,
-                viewportHeight: this.viewportHeight - this.top - this.bottom,
-                pixelsPerUnit: this.targetPixelsPerUnit,
+            this.followCharacter(this.focus, dt, {
+                reducedMotion, changedActor, offset: this.offset,
+                usableHeight: this.viewportHeight - this.top - this.bottom,
             });
-            const snap = reducedMotion || changedActor || anchor.immediate;
-            if (snap) this.pixelsPerUnit = this.targetPixelsPerUnit;
-            this.followAnchor(anchor, snap);
-        } else if (reducedMotion) {
+            return;
+        }
+        if (reducedMotion) {
             this.pixelsPerUnit = this.targetPixelsPerUnit;
             this.position = { ...this.target };
         }

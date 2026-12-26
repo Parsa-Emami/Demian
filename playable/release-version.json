@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.2",
+  "version": "3.32.0",
   "major": 3,
-  "minor": 31,
-  "patch": 2,
-  "sourceCommit": "d1c44d7826f15e7392b58d66616a385d2fecd046",
+  "minor": 32,
+  "patch": 0,
+  "sourceCommit": "8135a6b809c10f9241e447125208d99b11c221ce",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2028,12 +2028,14 @@
     },
     {
       "version": "3.31.0",
-      "sourceCommit": "0af45c1dd15ee007d95a8aff007b2e4d3415b663",
+      "sourceCommit": "14b7bc7d4574198093313700a6b3698e65feb415",
       "bumpType": "minor",
-      "integratedAt": "2026-12-26T20:58:30+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-26T21:54:45+03:30",
+      "includedPRs": [
+        341
+      ],
       "features": [
-        "feat(graphics): bring CITY-10 lighting and grounded motion to Classic 2D"
+        "feat(graphics): bring CITY-10 lighting and grounded motion to Classic 2D (#341)"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -2041,35 +2043,21 @@
       "breakingChanges": []
     },
     {
-      "version": "3.31.1",
-      "sourceCommit": "d8737a6c0a3930f245843ece264a2dee2525ca8d",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T21:05:36+03:30",
+      "version": "3.32.0",
+      "sourceCommit": "8135a6b809c10f9241e447125208d99b11c221ce",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-26T22:44:00+03:30",
       "includedPRs": [],
       "features": [],
-      "characterUpdates": [],
-      "fixes": [],
-      "performance": [
-        "perf(open-world): cull the hidden skyline across adjacent interior floor bands"
+      "characterUpdates": [
+        "feat(helia): smooth pocket-to-stride motion, continuous garments and vertical camera tracking"
       ],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.2",
-      "sourceCommit": "d1c44d7826f15e7392b58d66616a385d2fecd046",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T21:22:00+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
       "fixes": [],
-      "performance": [
-        "perf(arcade): keep Rush at native scale and cache Drift terrace lighting"
-      ],
+      "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "fcfbc6496aea0d6b",
+  "releaseId": "f6a70cf6215f75f9",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2085,5 +2073,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T21:22:00+03:30"
+  "buildTimestamp": "2026-12-26T22:44:00+03:30"
 }

@@ -211,6 +211,130 @@ test('an idle breath yields to movement, a jump or a dash on the first input tic
     }
 });
 
+test('Helia starts at rest and leaves each startup on its authored contact without skipping the first swing', () => {
+    for (const hz of [30, 60, 120]) for (const gait of gaits) for (const [i, direction] of DIRECTIONS.entries()) {
+        const actor = create(helia), m = actor.animator;
+        const speed = 1.35 * helia.atlas.motion.locomotionProfile.strideLengths[gait];
+        const distance = speed / hz;
+        let last = 0;
+        for (let tick = 1; tick <= hz / 3; tick++) {
+            m.captureStep();
+            actor.previousRenderPose = { ...actor.position };
+            actor.position.x += Math.cos(i * Math.PI / 4) * distance;
+            actor.position.z += Math.sin(i * Math.PI / 4) * distance;
+            m.worldLocomotion.advance(m, gait, 1 / hz, distance);
+            close(m.locomotionPhase, tick * 1.35 / hz);
+            assert.equal(m.direction, direction);
+            const start = m.sample(0);
+            const route = m.currentFrames();
+            if (tick === 1) {
+                assert.equal(start.frameName, route[0]);
+                close(start.progress, 0);
+            }
+            if (m.animationName !== gait) continue;
+            close((route.indexOf(start.frameName) + start.progress) / route.length, last);
+            const phase = m.continuousProgress();
+            assert.ok(phase > last && phase - last <= 3 / hz, gait + '/' + direction + '/' + hz);
+            last = phase;
+        }
+        checkLoop(actor, gait, direction);
+    }
+});
+
+test('Helia settles from every gait midpoint into the closest supported stop without contact events or interpolating a full loop', () => {
+    for (const gait of gaits) for (const direction of DIRECTIONS) {
+        const actor = create(helia), m = actor.animator, driver = m.worldLocomotion;
+        driver.heading = direction;
+        actor.previousRenderPose = { ...actor.position };
+        actor.setDirection(direction);
+        for (let tick = 0; tick < 64; tick++) {
+            const phase = tick / 64;
+            const support = Math.round(phase * 2) / 2;
+            m.play(gait);
+            m.locomotionPhase = phase;
+            m.seekLoop(phase);
+            driver.presented = gait;
+            let prior = phase;
+            let stopped = false;
+            for (let step = 0; step < 14; step++) {
+                m.captureStep();
+                driver.advance(m, 'idle', dt, 0);
+                assert.equal(driver.contact, null);
+                close(m.locomotionPhase, phase);
+                if (m.animationName === 'idle') break;
+                if (m.animationName !== gait) {
+                    if (!stopped) {
+                        assert.ok(Math.abs(support - prior) < 1e-8);
+                        assert.equal(m.animationName.endsWith('-b'), support === .5);
+                        close(m.sample(0).progress, 0);
+                    }
+                    stopped = true;
+                    continue;
+                }
+                const next = m.continuousProgress() || (support === 1 ? 1 : 0);
+                assert.ok(Math.abs(next - prior) <= 2.5 * dt + 1e-8);
+                const mid = m.sample(.5);
+                close((m.currentFrames().indexOf(mid.frameName) + mid.progress) / m.currentFrames().length, (prior + next) / 2);
+                prior = next;
+            }
+            assert.ok(stopped);
+            assert.equal(m.animationName, 'idle');
+        }
+    }
+});
+
+test('resuming on the last settling tick keeps the displayed foot and the measured distance, including at 90 Hz', () => {
+    for (const hz of [30, 60, 90, 120, 144]) for (const phase of [.25, .75, .25 - 1 / 256, .75 - 1 / 256]) {
+        const actor = create(helia), m = actor.animator, driver = m.worldLocomotion;
+        m.play('sprint');
+        m.locomotionPhase = phase;
+        m.seekLoop(phase);
+        driver.presented = 'sprint';
+        driver.turnTime = .10;
+        actor.previousRenderPose = { ...actor.position };
+        for (let tick = 0; tick < Math.ceil(.1 * hz); tick++) {
+            m.captureStep();
+            driver.advance(m, 'idle', 1 / hz, 0);
+        }
+        const visible = m.continuousProgress();
+        const distance = helia.atlas.motion.locomotionProfile.strideLengths.sprint / hz;
+        actor.position.x += distance;
+        m.captureStep();
+        driver.advance(m, 'sprint', 1 / hz, distance);
+        close(m.locomotionPhase, phase + 1 / hz);
+        const step = (m.continuousProgress() - visible + 1) % 1;
+        assert.ok(step > 0 && step <= 2 / hz + 1e-8);
+        assert.equal(driver.contact, null);
+    }
+});
+
+test('Helia retraces a partial stop when a different gait resumes on either support', () => {
+    for (const phase of [0, .5]) for (const from of gaits) for (const to of gaits) {
+        if (from === to) continue;
+        const actor = create(helia), m = actor.animator, driver = m.worldLocomotion;
+        m.play(from);
+        m.locomotionPhase = phase;
+        m.seekLoop(phase);
+        driver.presented = from;
+        const tick = (gait, distance) => {
+            m.captureStep();
+            actor.previousRenderPose = { ...actor.position };
+            actor.position.x += distance;
+            driver.advance(m, gait, dt, distance);
+        };
+        for (let i = 0; i < 4; i++) tick('idle', 0);
+        const clip = m.animationName;
+        const before = m.sample();
+        const distance = dt * helia.atlas.motion.locomotionProfile.strideLengths[to];
+        tick(to, distance);
+        assert.equal(m.animationName, clip);
+        assert.deepEqual(m.sample(0), before);
+        for (let i = 1; i < 24; i++) tick(to, distance);
+        close(m.locomotionPhase, phase + 24 * dt);
+        checkLoop(actor, to, 'e');
+    }
+});
+
 test('an interruption takes precedence over startup and a recovered stride can stop cleanly', () => {
     for (const name of ['jump', 'slide', 'dodge', 'dash', 'crawl', 'wave']) {
         const actor = create(helia);

@@ -17,6 +17,12 @@ test('the body is centered between HUD edges and zoom survives orientation chang
     const camera = scene();
     const center = () => camera.worldToScreen(origin).y - camera.pixelsPerUnit * 3.75 / 2;
     near(center(), (844 + 62 - 182) / 2);
+    camera.setMagnification(.82, true);
+    camera.setMagnification(1.25);
+    for (let frame = 0; frame < 60; frame++) {
+        camera.advance(origin, 1 / 60);
+        near(center(), (844 + 62 - 182) / 2);
+    }
     camera.setMagnification(1.2, true);
     near(center(), (844 + 62 - 182) / 2);
     camera.configureView({ width: 1688, height: 780 }, { width: 844, height: 390 }, { top: 36, bottom: 52 });
@@ -47,6 +53,36 @@ test('teleporting to every boundary keeps the full body visible and clears veloc
     }
 });
 
+test('north and south sprints reveal the path at the same scale through a turn and a stop', () => {
+    for (const [width, height, top, bottom] of [
+        [320, 568, 56, 182], [390, 844, 62, 182], [844, 390, 36, 52], [1440, 900, 60, 32],
+    ]) for (const zoom of [.82, 1, 1.25]) {
+        const traces = [30, 60, 120].map(hz => {
+            const camera = scene(width, height, { top, bottom });
+            camera.setMagnification(zoom, true);
+            const scale = camera.pixelsPerUnit;
+            const rest = camera.worldToScreen(origin).y;
+            const offsets = [];
+            for (let frame = 1; frame <= hz * 3; frame++) {
+                const time = frame / hz;
+                const z = -7.6 * Math.max(0, Math.min(time, 2 - time));
+                const actor = { x: 0, z, jumpHeight: Math.sin(time * 11) ** 2 };
+                camera.advance(actor, 1 / hz);
+                const foot = camera.worldToScreen(actor);
+                near(foot.x, width / 2);
+                near(camera.pixelsPerUnit, scale);
+                assert.ok(foot.y - 3.75 * scale >= top && foot.y <= height - bottom);
+                assert.ok(Math.abs(foot.y - rest) < .6 * scale);
+                if (frame % (hz / 30) === 0) offsets.push(foot.y - rest);
+            }
+            assert.ok(offsets[29] > 0 && offsets[59] < 0);
+            assert.ok(Math.abs(offsets.at(-1)) < .151 * scale);
+            return offsets;
+        });
+        for (const trace of traces) trace.forEach((value, i) => assert.ok(Math.abs(value - traces[0][i]) < 2));
+    }
+});
+
 test('overview blends out, ignores wheel zoom and reduced motion completes both transitions', () => {
     const camera = scene();
     camera.setMagnification(1.2, true);
@@ -64,6 +100,19 @@ test('overview blends out, ignores wheel zoom and reduced motion completes both 
     near(camera.position.x, 1);
     assert.deepEqual(camera.rig.lead, origin);
     assert.deepEqual(camera.movementBasis(), { right: { x: 1, z: 0 }, forward: { x: 0, z: -1 } });
+});
+
+test('switching from overview mid-run preserves the gradual screen-space transition', () => {
+    const camera = scene();
+    const actor = { x: 0, z: 49 };
+    camera.setMode('OVERVIEW', actor, { immediate: true });
+    const start = camera.worldToScreen(actor).y;
+    camera.setMode('FOLLOW', actor);
+    const center = 844 / 2 + camera.offset * camera.targetPixelsPerUnit;
+    actor.z -= 7.6 / 60;
+    camera.advance(actor, 1 / 60);
+    const first = camera.worldToScreen(actor).y;
+    assert.ok(first < start && first > (start + center) / 2);
 });
 
 test('gesture capture respects pause, browser zoom, pointer cancellation, range and teardown', () => {

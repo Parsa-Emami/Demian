@@ -1,5 +1,6 @@
 import { safeCameraDamping } from '../core/CameraDamping.js';
 import { project, unproject } from '../runtime/d2d/World2D.js';
+import CharacterFollowRig from './CharacterFollowRig.js';
 function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 function point(value = {}) { return { x: Number(value.x) || 0, z: Number(value.z) || 0 }; }
 
@@ -59,14 +60,38 @@ export default class PixelCamera2D {
         return this;
     }
 
-    jumpTo(target) { return this.follow(target, { immediate: true }); }
+    jumpTo(target) {
+        this.rig?.reset();
+        return this.follow(target, { immediate: true });
+    }
 
-    update(deltaTime = 1 / 60) {
+    followCharacter(position, deltaTime, {
+        reducedMotion = false, changedActor = false, offset = 0,
+        usableHeight = this.viewportHeight - this.insetTop - this.insetBottom,
+    } = {}) {
+        this.rig ??= new CharacterFollowRig();
+        if (changedActor) this.rig.reset(position);
+        const anchor = this.rig.sample(position, deltaTime, {
+            reducedMotion, viewportWidth: this.viewportWidth, viewportHeight: usableHeight,
+            pixelsPerUnit: this.targetPixelsPerUnit,
+        });
+        const immediate = reducedMotion || changedActor || anchor.immediate;
+        if (immediate) this.pixelsPerUnit = this.targetPixelsPerUnit;
+        const previousZ = this.target.z;
+        this.follow({ x: anchor.x, z: anchor.z - offset }, { immediate });
+        return this.update(deltaTime, this.rig.verticalRate, immediate ? this.target.z : previousZ);
+    }
+
+    update(deltaTime = 1 / 60, verticalRate = this.smoothing, previousZ = this.target.z) {
         const alpha = safeCameraDamping(this.smoothing, deltaTime);
         this.pixelsPerUnit += (this.targetPixelsPerUnit - this.pixelsPerUnit) * alpha;
         const screenSpaceBlend = alpha * this.targetPixelsPerUnit / this.pixelsPerUnit;
         this.position.x += (this.target.x - this.position.x) * screenSpaceBlend;
-        this.position.z += (this.target.z - this.position.z) * screenSpaceBlend;
+        const verticalBlend = verticalRate > this.smoothing
+            ? Math.max(screenSpaceBlend, safeCameraDamping(verticalRate, deltaTime))
+            : screenSpaceBlend;
+        const midZ = (previousZ + this.target.z) * .5;
+        this.position.z += (midZ - this.position.z) * verticalBlend;
         return this;
     }
 

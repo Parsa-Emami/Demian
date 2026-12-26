@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+CONTINUITY_SHA = 'aa6cf46360971710e7b7fe73d7712ced2943f91cfe8d45af165bbff781e710d1'
 GROUND_SHA = '299828c9aa23197eca08ff68a4066bbe22aa447873da5068826369cb9d0f62c1'
 FLIGHT_SHA = 'f599364e9e824de235ba02e4e186b203e94c3a0d13b631ae910137c3953391c6'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
@@ -113,6 +114,18 @@ def verify_rendering(root, decision):
             or ground['sourceSheetSha256'] != current['sourceSheetSha256']
             or set(ground['runtime']) != {'Flight', 'AirPose'}):
         raise ValueError('invalid Helia ground revision')
+    continuity_path = ground_path.with_name('classic-continuity.json')
+    if digest(continuity_path) != CONTINUITY_SHA:
+        raise ValueError('Helia continuity revision changed')
+    continuity = read_json(continuity_path)
+    if (continuity['character'] != 'helia' or continuity['status'] != 'technical-revision'
+            or continuity['ownerApprovalTransferred'] is not False or continuity['productionAuthorization'] is not False
+            or continuity['ownerReview'] != 'pending' or continuity['priorRevisionSha256'] != GROUND_SHA
+            or continuity['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(continuity['runtime']) != {'Turnaround', 'Tailoring'}):
+        raise ValueError('invalid Helia continuity revision')
+    if digest(root / 'resources/js/game/rendering2d/HeliaTailoring.js') != continuity['runtime']['Tailoring']:
+        raise ValueError('live Helia renderer changed: Tailoring')
     for name, expected in flight['runtime'].items():
         if name in ground['runtime']:
             if digest(root / 'sources/helia-pre-ground' / f'Helia{name}.js') != expected:
@@ -128,6 +141,10 @@ def verify_rendering(root, decision):
             if digest(root / 'sources/helia-pre-lantern' / f'Helia{key}.js') != sha:
                 raise ValueError(f'previous Helia performance renderer changed: {key}')
             sha = lantern['runtime'][key]
+        if key == 'Turnaround':
+            if digest(root / 'sources/helia-pre-continuity/HeliaTurnaround.js') != sha:
+                raise ValueError('previous Lantern turnaround changed')
+            sha = continuity['runtime'][key]
         if key == 'Contours':
             if digest(root / 'sources/helia-pre-flight/HeliaContours.js') != sha:
                 raise ValueError('previous Lantern contour changed')
