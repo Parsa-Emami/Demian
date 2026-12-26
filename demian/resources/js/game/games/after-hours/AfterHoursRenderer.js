@@ -1,3 +1,4 @@
+import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
 import { CAFE_BOUNDS, CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
@@ -64,7 +65,8 @@ export default class AfterHoursRenderer {
     render(model, avatar, alpha, dt) {
         const camera = this.scene.camera;
         const player = model.player.position;
-        const ctx = this.scene.begin({ clear: '#090e19', target: { x: player.x, z: player.z - (camera.viewportWidth < camera.viewportHeight ? 3.5 : 0) }, deltaTime: dt });
+        const focus = avatar.slug === 'helia' ? characterRenderPose(avatar, alpha) : player;
+        const ctx = this.scene.begin({ clear: '#090e19', target: { x: focus.x, z: focus.z - (camera.viewportWidth < camera.viewportHeight ? 3.5 : 0) }, deltaTime: dt });
         this.drawLighting(ctx, camera, model);
         this.drawNoise(ctx, camera, model);
         for (const target of model.targets()) {

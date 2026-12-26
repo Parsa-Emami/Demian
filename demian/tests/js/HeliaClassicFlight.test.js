@@ -2,11 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import data from '../../public/assets/starlight/helia/16.19/world/contours.json' with { type: 'json' };
-import { sampleHeliaFlight, runnerLift, combatLift } from '../../resources/js/game/rendering2d/HeliaFlight.js';
-import { refineAirPose } from '../../resources/js/game/rendering2d/HeliaAirPose.js';
+import { sampleHeliaFlight } from '../../resources/js/game/rendering2d/HeliaFlight.js';
+import { runnerContact, runnerFrame, advanceSlide } from '../../resources/js/game/games/dino-run/RunnerContact.js';
+import { spriteDrawMetrics } from '../../resources/js/game/rendering2d/PixelActorRenderer.js';
+import { refineAirPose, soleHeight, sampleGait } from '../../resources/js/game/rendering2d/HeliaAirPose.js';
 import { projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
 import { grip } from '../../resources/js/game/rendering2d/ClassicDetails.js';
+
+import PixelCamera2D from '../../resources/js/game/rendering2d/PixelCamera2D.js';
+import { frameRush } from '../../resources/js/game/games/cafe-rush/CafeRushRenderer.js';
+import { RUSH_BOUNDS, RUSH_SPOTS } from '../../resources/js/game/games/cafe-rush/CafeRushMap.js';
 
 const views = ['s','se','e','ne','n','nw','w','sw'];
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -31,7 +37,14 @@ test('classic travel interpolates connected limbs around each stride including t
                 for (const t of [0, .25, .5, .75]) {
                     const pose = getPose(name);
                     const phase = (i + t) / frames.length;
-                    refineAirPose(pose, getPose(next), t, { amount: 1, clock: phase, drift: Math.sin(2 * Math.PI * phase) }, false);
+                    refineAirPose(pose, getPose(next), t, { amount: 1, clock: phase, drift: Math.sin(2 * Math.PI * phase) }, false,
+                        looping ? getPose(frames[(i + frames.length - 1) % frames.length]) : null,
+                        looping ? getPose(frames[(i + 2) % frames.length]) : null);
+                    if (looping) {
+                        const foot = pose.legs.reduce((a,b) => a[4][1] > b[4][1] ? a : b);
+                        assert.equal(Math.abs(foot[5]), 0, name);
+                        assert.equal(soleHeight(pose), foot[4][1] + 6.85);
+                    }
                     const watches = pose.arms.filter(arm => grip(pose, arm).watch);
                     assert.equal(watches.length, 1, name);
                     assert.equal(watches[0][1], pose.mirror ? -1 : 1, name);
@@ -75,31 +88,49 @@ test('presentation clock handles stops, jumps, pause, multi-pass occlusion and r
             result = sampleHeliaFlight(actor);
             assert.deepEqual(sampleHeliaFlight(actor), result);
             assert.deepEqual(actor, snapshot);
-            assert.ok(result.lift >= 0 && result.lift < .14);
+            assert.equal(result.airborne, !ground);
+            assert.ok(result.amount >= 0 && result.amount <= 1);
         }
         return result;
     };
-    assert.equal(step('idle', 0, true, 20).lift, 0);
+    assert.equal(step('idle', 0, true, 20).amount, 0);
     const walk = step('walk', 2, true, 32);
     const sprint = step('sprint', 8, true, 32);
-    assert.ok(walk.lift > .075 && sprint.lift > walk.lift);
-    assert.ok(step('jump', 0, false, 30).lift > .09);
+    assert.ok(walk.amount > .075 && sprint.amount > walk.amount);
+    assert.ok(step('jump', 0, false, 30).amount > .09);
     const fixed = sampleHeliaFlight(actor, 1, true);
-    assert.equal(fixed.lift, fixed.amount * .124);
+    assert.ok(fixed.airborne);
     assert.equal(fixed.drift, 0);
-    assert.ok(step('idle', 0, true, 1).lift > 0);
-    assert.equal(step('idle', 0, true, 45).lift, 0);
+    assert.ok(step('idle', 0, true, 1).amount > 0);
+    assert.equal(step('idle', 0, true, 45).amount, 0);
     assert.equal(sampleHeliaFlight({ ...actor, slug: 'hannaneh' }), null);
 });
 
-test('runner and arena preserve the physical baseline and disable the visual pulse on request', () => {
-    for (let tick = 0; tick < 3600; tick++) {
-        assert.equal(runnerLift(tick, false, false, false), 0);
-        assert.equal(runnerLift(tick, true, true, false), 0);
-        assert.ok(runnerLift(tick, true, false, false) <= .0861);
-        if (tick >= 12) assert.equal(runnerLift(tick, true, false, true), .078);
-        assert.equal(combatLift(tick, false, false), 0);
-        assert.equal(combatLift(tick, true, true), 5);
+test('the sole follows the projected world surface with only physical elevation at every camera scale', () => {
+    const actor = { slug: 'helia', atlas: { meta: { slug: 'helia', classicRevision: '17.0' }, contours: { turnaround: {} } }, presentationTime: 0, state: 'run',
+        visual: { bob: .2, tilt: .06, y: .22 }, speedValue: 6 };
+    for (const pixelsPerUnit of [9.5, 23.625, 48, 77.3]) {
+        const camera = { pixelsPerUnit, pixelSnap: false, worldToScreen: () => ({ x: 41.137, y: 458.66 }) };
+        for (const jumpHeight of [0, .35, 1.8, .6, 0]) {
+            actor.grounded = jumpHeight === 0;
+            actor.presentationTime += .1;
+            const metrics = spriteDrawMetrics(camera, actor, { w: 160, h: 160 }, { jumpHeight });
+            assert.equal(metrics.anchorY, metrics.screen.y - jumpHeight * pixelsPerUnit);
+            assert.equal(metrics.anchorX, metrics.screen.x);
+            assert.equal(metrics.rotation, 0);
+        }
+    }
+});
+
+test('both runner strides and slide transitions register the visible sole only on contact', () => {
+    for (const clip of ['run','sprint','slide','slide-enter','slide-exit','land','run-start','crouch']) {
+        for (let i=0; i<32; ++i) {
+            const name = 'side_' + clip + '_e_' + String(i).padStart(3, '0');
+            const sole = ['run','sprint'].includes(clip) ?
+                [180,180,180,180,180,180,180,180,180,clip === 'run' ? 180 : 178,178,176,176,176,178,180][i % 16] : 180;
+            assert.equal(runnerContact(name, false), 0);
+            assert.ok(Math.abs((.94 - runnerContact(name, true)) * 192 - sole) < 1e-6);
+        }
     }
 });
 
@@ -109,5 +140,63 @@ test('legacy illustrated cast parameters cannot select a second runtime style', 
         'engines/Caspian/Preview/pack.mjs','engines/Caspian/Source/DinoRun59/Private/CaspianMode.cpp']) {
         const source = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8');
         assert.doesNotMatch(source, /castIllustration|IllustratedCast|HeliaMotion|HannanehMotion|demian-cast|higgsfield/i);
+    }
+});
+
+test('gait interpolation is bounded through extrema, stationary holds and direction changes', () => {
+    for (const [prev, a, b, after] of [[-10,0,1,3],[2,1,-1,50],[-1,0,0,2],[5,4,0,-12]]) {
+        for (let i=0; i<=120; i++) {
+            const value = sampleGait(prev, a, b, after, i/120);
+            assert.ok(value >= Math.min(a,b) && value <= Math.max(a,b));
+        }
+    }
+    assert.equal(sampleGait(1,2,3,4,.5), 2.5);
+    assert.ok(sampleGait(0,0,1,2,.25) < .25);
+});
+
+test('a short tap reverses the crouch in place and jumping releases it immediately', () => {
+    const model = { grounded: true, status: 'running', duck: true };
+    const clips = Array.from({length:10}, (_,i) => i);
+    const avatar = { slug: 'helia', animator: { animationName: 'slide-enter' },
+        atlas: { animations: { 'slide-exit': { framesByDirection: { e: clips } } }, frames: { next: {} } } };
+    const exposure = { frameName: 'now', nextFrameName: 'next', progress: .51 };
+    const pose = d => runnerFrame(avatar, exposure, d, false);
+    let depth = 0;
+    const steps = [];
+    for (let i=0; i<=15; ++i) {
+        steps.push(pose(depth));
+        depth = advanceSlide(depth, model, 1/120);
+    }
+    assert.deepEqual([...new Set(steps)], [...clips].reverse());
+    avatar.animator.animationName = 'slide-exit';
+    model.duck = false;
+    for (let i=0; i<5; ++i) depth = advanceSlide(depth, model, 1/60);
+    const released = pose(depth);
+    avatar.animator.animationName = 'slide-enter';
+    assert.equal(pose(depth), released);
+    assert.equal(advanceSlide(depth, {...model, grounded:false}, 1/60), 0);
+    assert.equal(runnerFrame(avatar, exposure, depth, true), 'now');
+    for (const animationName of ['run','sprint','takeoff','fall','land','hard-landing','slide','crouch']) {
+        avatar.animator.animationName = animationName;
+        assert.equal(pose(0), 'next');
+        assert.equal(runnerFrame(avatar, {...exposure, progress:.49}, 0, false), 'now');
+    }
+});
+
+test('phone rush framing enlarges Helia while keeping all five stops visible at both extremes', () => {
+    for (const [width, height] of [[320,568],[390,844],[412,915],[480,800]]) {
+        const camera = new PixelCamera2D({ bounds: RUSH_BOUNDS, viewportWidth: width, viewportHeight: height });
+        camera.fitBounds(RUSH_BOUNDS);
+        const start = camera.pixelsPerUnit;
+        frameRush(camera);
+        assert.ok(camera.pixelsPerUnit >= start);
+        if (height / width > 1.75) assert.ok(camera.pixelsPerUnit > start);
+        for (const x of [-14.7,0,14.7]) {
+            camera.jumpTo({ x, z: -29 });
+            for (const stop of RUSH_SPOTS) {
+                const p = camera.worldToScreen(stop);
+                assert.ok(p.x >= 24 && p.x <= width - 24 && p.y > height * .18 && p.y < height * .85, stop.id);
+            }
+        }
     }
 });

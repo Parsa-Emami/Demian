@@ -1,5 +1,5 @@
 import { drawHeliaAirPose } from './HeliaAirPose.js';
-import { sampleHeliaFlight, drawSlipstream } from './HeliaFlight.js';
+import { sampleHeliaFlight } from './HeliaFlight.js';
 import { drawActorFrame, nearestHeliaPose, usesHeliaMaterial } from './HeliaNocturne.js';
 import { drawHeliaRabbit } from '../characters/HeliaRabbit.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
@@ -51,7 +51,7 @@ export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderP
     const frameHeight = contractLocked ? lockedSize : Math.max(1, snap(frame.h * scaleY));
     const worldOffsetX = (Number(visual.x) || 0) * camera.pixelsPerUnit;
     const flight = sampleHeliaFlight(entity, alpha, reducedMotion);
-    const lift = (flight?.lift ?? 0) * bodyHeight;
+    const articulated = flight && atlas.meta?.classicRevision && atlas.contours?.turnaround && camera.pixelSnap === false;
     const jumpHeight = pose.jumpHeight;
     const worldOffsetY = (
         (Number(visual.bob) || 0)
@@ -67,12 +67,12 @@ export function spriteDrawMetrics(camera, entity, frame, pose = characterRenderP
         bodyHeight,
         frameWidth,
         frameHeight,
-        anchorX: place(screen.x + worldOffsetX),
-        anchorY: place(screen.y - worldOffsetY) - lift,
+        anchorX: articulated ? screen.x + worldOffsetX : place(screen.x + worldOffsetX),
+        anchorY: articulated ? screen.y - jumpHeight * camera.pixelsPerUnit : place(screen.y - worldOffsetY),
         flight,
         jumpHeight,
-        rotation: Number(visual.tilt) || 0,
-        labelY: Math.round(screen.y - bodyHeight - worldOffsetY - lift - 8),
+        rotation: flight ? 0 : Number(visual.tilt) || 0,
+        labelY: Math.round(screen.y - bodyHeight - worldOffsetY - 8),
     };
 }
 
@@ -148,7 +148,7 @@ export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPo
 }
 
 export function drawSpriteGround(ctx, metrics, player, cafeLight, litPlayer = player && cafeLight, softContact = false) {
-    const altitude = metrics.jumpHeight + (metrics.flight?.lift ?? 0) * 3.2;
+    const altitude = metrics.jumpHeight;
     const elevation = Math.min(1, altitude / 3.2);
     const shadowWidth = Math.max(12, metrics.bodyWidth * 0.68) * (1 - elevation * 0.28);
     const shadowHeight = Math.max(2, metrics.frameHeight * 0.055);
@@ -177,12 +177,6 @@ export function setSpriteSampling(ctx, entity) {
 }
 
 export function drawSpriteFrames(ctx, entity, { image, sample, exposure, frame, metrics, lamp }, mask = null, reducedMotion = false) {
-    if (metrics.flight) {
-        const direction = entity.direction ?? '';
-        const heading = direction.includes('w') ? -1 : direction.includes('e') ? 1 : 0;
-        drawSlipstream(ctx, metrics.anchorX, metrics.anchorY, metrics.bodyHeight,
-            metrics.flight.amount, metrics.flight.clock, heading, reducedMotion);
-    }
     ctx.translate(metrics.anchorX, metrics.anchorY);
     ctx.rotate(metrics.rotation);
     const destX = -metrics.pivotX * metrics.frameWidth;

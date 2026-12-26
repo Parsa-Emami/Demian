@@ -480,8 +480,11 @@ class ApprovedHeliaTest(unittest.TestCase):
         policy = read_json(POLICY_PATH)
         manifest = ROOT / 'docs/character-standards/cqa-01/classic-lantern.json'
         flight = manifest.with_name('classic-flight.json')
-        checks = [(manifest, 'Lantern revision changed'), (flight, 'Helia flight revision changed'),
+        ground = manifest.with_name('classic-ground.json')
+        checks = [(ground, 'Helia ground revision changed'), (manifest, 'Lantern revision changed'), (flight, 'Helia flight revision changed'),
                   (ROOT / 'sources/helia-pre-flight/HeliaContours.js', 'previous Lantern contour changed')]
+        checks.extend((ROOT / 'sources/helia-pre-ground' / f'Helia{k}.js', 'previous Helia flight renderer')
+                      for k in read_json(ground)['runtime'])
         checks.extend((ROOT / 'resources/js/game/rendering2d' / f'Helia{k}.js', 'live Helia renderer')
                       for k in read_json(flight)['runtime'])
         checks.extend((ROOT / 'sources/helia-pre-lantern' / f'Helia{k}.js', 'previous Helia performance renderer')

@@ -1,5 +1,4 @@
 #include "LanternStage.h"
-#include "../ClassicFlight.h"
 #include <algorithm>
 #include <cmath>
 
@@ -232,14 +231,13 @@ void Stage::draw(int width,int height) {
     }
     if (!heroId && (t.veil || t.counter)) box(t.x+29*t.facing,t.y+5,2,52,accent);
     const int slot=frame();
-    const float lift=heroId ? 0.f : combatLift(t.tick,!t.hurt && (t.vx || !t.grounded),reduced);
     const float k=s*60/106;
     box(t.x-20,-2,40,4,0x060914,.75f);
-    sprite(Helia+heroId,ox+t.x*s-Tile*k*.5f,base-(t.y+lift)*s-(Tile-16)*k,Tile*k,Tile*k,
+    sprite(Helia+heroId,ox+t.x*s-Tile*k*.5f,base-t.y*s-(Tile-16)*k,Tile*k,Tile*k,
         (slot%Cols)*Tile,(slot/Cols)*Tile,Tile,Tile,t.veil?.48f:1.f);
     if (t.impact && !reduced) {
         const float ax=t.x+Grips[slot][0]/16.f;
-        const float ay=t.y+lift-Grips[slot][1]/16.f;
+        const float ay=t.y-Grips[slot][1]/16.f;
         const int segments=std::clamp(int(std::hypot(t.contactX-ax,t.contactY-ay)/4),1,20);
         for (int i=0;i<=segments;++i) {
             const float u=float(i)/segments;
@@ -247,8 +245,8 @@ void Stage::draw(int width,int height) {
         }
         box(t.contactX-3,t.contactY-3,6,6,0xffcd74,t.impact/5.f);
     }
-    if (t.hover) box(t.x-17,t.y+lift-5,34,2,0x92f2da);
-    if (t.guard) box(t.x+t.facing*27,t.y+lift+8,3,50,0x8bf3ff);
+    if (t.hover) box(t.x-17,t.y-5,34,2,0x92f2da);
+    if (t.guard) box(t.x+t.facing*27,t.y+8,3,50,0x8bf3ff);
     if (t.plunge && t.attackAge>=t.wind-3 && t.attackAge<=t.wind+5) {
         for (int i=0;i<7;i++) box(t.x-14+i*4,t.y-30+std::abs(i-3)*7,5,8,t.attackAge<t.wind?accent:0xfff6d5);
     } else if (t.attack && t.attackAge>=t.wind && t.attackAge<t.wind+4)

@@ -1,3 +1,4 @@
+import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
 import { CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
@@ -10,6 +11,13 @@ const BOARD = {
 const digits = new Intl.NumberFormat('fa-IR', { useGrouping: false });
 const UI_FONT = 'Vazirmatn, system-ui, sans-serif';
 
+export function frameRush(camera) {
+    const width = camera.viewportWidth, height = camera.viewportHeight;
+    const zoom = Math.min(width / 21, height * .78 / (RUSH_BOUNDS.maxZ - RUSH_BOUNDS.minZ));
+    if (zoom > camera.pixelsPerUnit) camera.setZoom(zoom, { immediate: true, maximum: 56 });
+    camera.jumpTo(BOARD.position);
+}
+
 export default class CafeRushRenderer {
     constructor(context) {
         this.context = context;
@@ -20,10 +28,19 @@ export default class CafeRushRenderer {
 
     resize() {
         this.scene.resize();
+        this.framed = false;
     }
 
     render(model, avatars, cue, alpha, dt) {
         const camera = this.scene.camera;
+        if (avatars.player.slug === 'helia' && camera.viewportHeight > camera.viewportWidth * 1.4) {
+            const focus = characterRenderPose(avatars.player, alpha);
+            if (!this.framed) {
+                frameRush(camera);
+                this.framed = true;
+            }
+            camera.follow({ x: Math.sign(focus.x) * Math.max(0, Math.abs(focus.x) - 5), z: BOARD.position.z });
+        }
         const ctx = this.scene.begin({ clear: '#29201c', deltaTime: dt });
         this.signs = [];
         const board = camera.worldRect(BOARD.position, BOARD.extents);

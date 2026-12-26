@@ -1,4 +1,3 @@
-import { drawSlipstream, combatLift } from '../../rendering2d/HeliaFlight.js';
 import { atmosphere } from './LanternPresentation.js';
 import { paintImpact, paintSlash, strikePose } from './StrikePresentation.js';
 import { combatContour, drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
@@ -109,11 +108,7 @@ export default class BossArenaRenderer {
                 const x = Math.min(ARENA.right, Math.max(ARENA.left, playerX - facing * 36));
                 drawHeliaRabbit(ctx, x, 0, 21, facing, clock / 60, model.player.speed > 0, reducedMotion);
             }
-            const lift = avatar.slug === 'helia' ? combatLift(clock, model.status === 'playing'
-                && (model.player.speed > 0 || playerY > 0), reducedMotion) : 0;
-            if (lift) drawSlipstream(ctx, playerX, -playerY - lift, model.player.bodyHeight, .75, clock / 60,
-                model.player.facing || avatar.facing, reducedMotion);
-            this.drawPlayer(ctx, model, avatar, playerX, playerY + lift, alpha, referenceAnimation, reducedMotion, outro);
+            this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation, reducedMotion, outro);
         }
         this.drawBoss(ctx, presentation, bossX);
         this.drawProjectile(ctx, model);

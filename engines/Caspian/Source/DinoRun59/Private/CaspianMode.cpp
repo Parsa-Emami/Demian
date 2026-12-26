@@ -1,5 +1,4 @@
 #include "CaspianMode.h"
-#include "ClassicFlight.h"
 #include "Run/Cast.h"
 #include "Components/InputComponent.h"
 #include "Engine/Canvas.h"
@@ -334,9 +333,7 @@ void ACaspianHUD::DrawHUD()
         }
         UTexture2D* Sheet = Sheets[Op.sheet].Get();
         const float W = SourceSizes[Op.sheet].X, H = SourceSizes[Op.sheet].Y;
-        const float Lift = Op.sheet == 1 && !Stage.hero ? Op.h * caspian::runnerLift(Stage.game.tick,
-            Stage.game.status == caspian::Status::Running, Stage.game.body.slide, Stage.reduced) : 0.f;
-        DrawTexture(Sheet,Op.x,Op.y-Lift,Op.w,Op.h,Op.u/W,Op.v/H,Op.du/W,Op.dv/H,FLinearColor(1,1,1,Op.opacity));
+        DrawTexture(Sheet,Op.x,Op.y,Op.w,Op.h,Op.u/W,Op.v/H,Op.du/W,Op.dv/H,FLinearColor(1,1,1,Op.opacity));
     }
     if (Stage.game.status==caspian::Status::Ready)
     {

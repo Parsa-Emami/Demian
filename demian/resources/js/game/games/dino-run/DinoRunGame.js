@@ -1,5 +1,5 @@
 import { awaitBackdrop } from '../../performance/OpeningBackdrop.js';
-import { drawSlipstream, runnerLift } from '../../rendering2d/HeliaFlight.js';
+import { runnerContact, advanceSlide, runnerFrame } from './RunnerContact.js';
 import CaspianRenderer, { useCaspian } from './CaspianRenderer.js';
 import { runnerView, subjectLight } from '../../rendering2d/SubjectLight.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
@@ -200,6 +200,7 @@ export default class DinoRunGame extends BaseGame {
     startLesson() {
         this.context.input.clearTouch();
         this.model = new RunnerUltimateModel(0, this.lessonStep);
+        this.lastSlide = this.slideDepth = 0;
         this.ultimateHud.hidden = true;
         this.lessonActive = true;
         this.lessonPanel.hidden = true;
@@ -259,6 +260,7 @@ export default class DinoRunGame extends BaseGame {
             const courseSeed = (playback ? replay.seed : seed ?? Date.now()) >>> 0;
             this.run = { mode: 'ultimate', seed: courseSeed };
             this.model = new RunnerUltimateModel(courseSeed);
+            this.lastSlide = this.slideDepth = 0;
             this.replay = playback ? null : new RunnerUltimateReplay(courseSeed, this.avatar.slug);
             this.bestKey = ULTIMATE_BEST_KEY;
             this.best = context.app.nativeRunner ? 0 : readBest(this.bestKey);
@@ -313,6 +315,10 @@ export default class DinoRunGame extends BaseGame {
         const gait = this.actor.speed === 0 ? 'idle' : this.actor.speed > sprintThreshold ? 'sprint' : 'run';
         this.actor.motionState = this.runnerMotionState(model, gait);
         this.avatar.sync(this.actor, dt);
+        if (this.avatar.slug === 'helia') {
+            this.lastSlide = this.slideDepth ?? 0;
+            this.slideDepth = advanceSlide(this.lastSlide, model, dt);
+        }
         emitHeliaContact(this.context, 'dino-run', this.avatar,
             this.actor.grounded, !this.playback && model.status === 'running');
         if (this.lessonActive) {
@@ -426,6 +432,10 @@ export default class DinoRunGame extends BaseGame {
         this.ground = ground;
         this.trackWidth = Math.round(Math.min(RUNNER_CONFIG.maxWidth, Math.max(RUNNER_CONFIG.minWidth, trackWidth)));
     }
+    runnerFrameAt(alpha = 1) {
+        const depth = (this.lastSlide ?? 0) * (1 - alpha) + (this.slideDepth ?? 0) * alpha;
+        return runnerFrame(this.avatar, this.avatar.animator.sample(alpha), depth, this.environment.reducedMotion);
+    }
     render(alpha) {
         if (!this.context) return;
         const ctx = this.context.renderer.beginFrame('#eee9dc');
@@ -433,8 +443,8 @@ export default class DinoRunGame extends BaseGame {
         const frame = this.model.snapshot(alpha); const distance = frame.distance;
         ctx.save();
         ctx.translate(this.shift, 0);
-        const avatar = this.avatar, sample = avatar.animator.sample(alpha);
-        if (this.caspian?.draw(ctx, this, frame, sample.frameName)) {
+        const avatar = this.avatar, frameName = this.runnerFrameAt(alpha);
+        if (this.caspian?.draw(ctx, this, frame, frameName)) {
             ctx.restore();
             this.context.renderer.present();
             return;
@@ -448,7 +458,7 @@ export default class DinoRunGame extends BaseGame {
         const gapBelow = frame.gaps?.some(gap => RUNNER_CONFIG.playerX >= gap.x && RUNNER_CONFIG.playerX < gap.x + gap.w);
         this.environment.drawDust(ctx, { x: RUNNER_CONFIG.playerX * s, ground: surface, scale: s, time: this.model.time,
             sliding: this.model.duck, running: this.model.status === 'running' && (this.model.grounded ?? this.model.y === 0) });
-        const sprite = avatar.atlas.frames[sample.frameName];
+        const sprite = avatar.atlas.frames[frameName];
         if (sprite) {
             const ratio = characterReferenceBodyHeightRatio(avatar.atlas, { sideView: true, fallback: .9 });
             const spriteSize = RUNNER_CONFIG.bodyHeight / ratio * s;
@@ -463,14 +473,12 @@ export default class DinoRunGame extends BaseGame {
                     RUNNER_CONFIG.bodyHeight * .35 * s, 1, this.model.time, this.model.status === 'running',
                     this.environment.reducedMotion);
             }
-            const hover = avatar.slug === 'helia' ? runnerLift(this.model.tick, this.model.status === 'running',
-                this.model.duck, this.environment.reducedMotion) : 0;
-            ctx.save(); ctx.translate(x, y - hover * spriteSize);
-            if (hover) drawSlipstream(ctx, 0, 0, spriteSize, hover * 10, this.model.time, 1, this.environment.reducedMotion);
+            const contact = avatar.slug === 'helia' ? runnerContact(frameName, this.model.grounded) : 0;
+            ctx.save(); ctx.translate(x, y + contact * spriteSize);
             if (light.night) subjectLight(ctx, 0, -spriteSize * .45, spriteSize * .6, '#ffeac454');
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
             ctx.imageSmoothingQuality = 'high';
-            drawClassicRunner(ctx, avatar, sprite, sample.frameName,
+            drawClassicRunner(ctx, avatar, sprite, frameName,
                 -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize, this.terminalExpression ?? avatar.state, this.environment.reducedMotion);
             ctx.restore();
         }

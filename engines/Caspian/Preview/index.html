@@ -52,10 +52,8 @@ async function Caspian(){
        ctx.fillStyle=palette.get(color);ctx.fillRect(x,y,w,h);
      } else {
        ctx.imageSmoothingEnabled=true;
-       const t=Math.min(1,field(0)/12);
-       const lift=id===1 && field(2)===1 && !field(3) && !field(9)
-         ? h*t*t*(3-2*t)*(.078+(field(11)?0:.008*Math.sin(field(0)*.075))) : 0;
-       ctx.drawImage(art[id],f[j+5],f[j+6],f[j+7],f[j+8],x,y-lift,w,h);
+       if(id===1)ctx.imageSmoothingQuality='high';
+       ctx.drawImage(art[id],f[j+5],f[j+6],f[j+7],f[j+8],x,y,w,h);
      }
    }
  }
