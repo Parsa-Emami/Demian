@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.0",
+  "version": "3.31.1",
   "major": 3,
   "minor": 31,
-  "patch": 0,
-  "sourceCommit": "2b4930e85172e85fee8f1f91ea467c5db52aabaa",
+  "patch": 1,
+  "sourceCommit": "ef96bf85d6d9bc7a8e763175da6b4ba780622283",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2013,9 +2013,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.1",
+      "sourceCommit": "ef96bf85d6d9bc7a8e763175da6b4ba780622283",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T13:59:26+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "perf(dino-run): prioritize Helia's two Classic sheets ahead of background transfers"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "01dbde44b613ec32",
+  "releaseId": "8d28d112acefa867",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2031,5 +2045,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T13:07:56+03:30"
+  "buildTimestamp": "2026-12-26T13:59:26+03:30"
 }
