@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import CafeGarden, { cafeSilhouette, drawPetals } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
+import CafeGarden, { cafeSilhouette, drawPetals, interiorCoversView } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
 import { FOYER_ART, GARDEN_ART } from '../../../resources/js/game/games/open-world/render/GardenArt.js';
 import { CAFE_FBX } from '../../../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeCast } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
@@ -88,4 +88,20 @@ test('the projected shadow follows foot contact, reuses one small mask and skips
     assert.ok(transforms[1][4] > 120 && transforms[1][5] > 175);
     assert.equal(allocations, 1);
     assert.equal(paints, 2);
+});
+
+test('joined floors cull the hidden skyline while preserving uncovered wings, pixels and doorways', () => {
+    const camera = (x, z, w = 780, h = 1688, p = 112) =>
+        ({ viewportWidth:w, viewportHeight:h, pixelsPerUnit:p, position:{ x, z } });
+    assert.equal(interiorCoversView(camera(0, 0), true), true);
+    assert.equal(interiorCoversView(camera(0, 0), false), false);
+    assert.equal(interiorCoversView(camera(0, -22), false), true);
+    assert.equal(interiorCoversView(camera(0, 4), true), false);
+    assert.equal(interiorCoversView(camera(9.9, 0), true), false);
+    assert.equal(interiorCoversView(camera(-9.9, 0), true), false);
+    assert.equal(interiorCoversView(camera(0, -12, 1440, 900, 8), true), false);
+    assert.equal(interiorCoversView(camera(0, 10.29, 100, 100, 100), true), false);
+    assert.equal(interiorCoversView(camera(8, 11, 100, 100, 100), true), true);
+    assert.equal(interiorCoversView(camera(-8, 11, 100, 100, 100), true), true);
+    assert.equal(interiorCoversView(camera(0, -171.5, 96, 96, 100), true), false);
 });

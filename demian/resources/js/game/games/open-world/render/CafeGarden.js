@@ -32,6 +32,22 @@ function floorBands({ bounds, cellSize, floorRows }) {
 
 export const cafeSilhouette = Object.freeze(floorBands(CAFE_FBX).map(Object.freeze));
 
+export function interiorCoversView(camera, joined) {
+    const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit: p } = camera;
+    if (!(p > 0)) return false;
+    const rx = (w / 2 + 2) / p, rz = (h / 2 + 2) / p;
+    const left = position.x - rx, right = position.x + rx;
+    const bottom = position.z + rz;
+    let cursor = position.z - rz;
+    for (const band of cafeSilhouette) {
+        if (band.top > cursor) break;
+        if (band.bottom <= cursor || left <= band.left || right >= band.right) continue;
+        if (band.bottom > bottom) return true;
+        if (joined) cursor = band.bottom;
+    }
+    return false;
+}
+
 function clipBuilding(ctx, camera) {
     ctx.beginPath();
     for (const { left, right, top, bottom } of cafeSilhouette) {
@@ -219,9 +235,7 @@ export default class CafeGarden {
 
     drawExterior(ctx, camera, reducedMotion, time, quality) {
         const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit: p } = camera;
-        const covered = cafeSilhouette.some(b => position.x - w / (2 * p) > b.left && position.x + w / (2 * p) < b.right
-            && position.z - h / (2 * p) > b.top && position.z + h / (2 * p) < b.bottom);
-        if (covered) return;
+        if (interiorCoversView(camera, this.salonReady)) return;
         if (this.salonReady) return drawSkyline(ctx, camera, this.images, reducedMotion, time, quality);
         const image = this.images.get('canal');
         if (!image) return;
