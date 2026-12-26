@@ -8,3 +8,5 @@ flags=(-std=c++20 -ffp-contract=off -Wall -Wextra -Werror -I"$core")
 node Tests/parity.mjs "$PWD/Saved/Tests/trace" > Saved/Tests/parity.json
 "${CXX:-g++}" "${flags[@]}" -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all "$core"/*.cpp Tests/Controls.cpp -o Saved/Tests/controls
 Saved/Tests/controls
+
+node Tests/lantern.mjs

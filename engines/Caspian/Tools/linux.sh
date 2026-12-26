@@ -70,7 +70,7 @@ import json,sys
 with open(sys.argv[1]) as file:
     report=json.load(file)
 passed={test['fullTestPath'] for test in report['tests'] if test['state']=='Success'}
-if report['failed'] or not {'Demian.DinoRun59.Replay','Demian.DinoRun59.Assets'} <= passed:
+if report['failed'] or not {'Demian.DinoRun59.Replay','Demian.DinoRun59.Assets','Demian.DinoRun59.Combat2D'} <= passed:
     raise SystemExit('Missing or failing Unreal test')
 PY
         ;;

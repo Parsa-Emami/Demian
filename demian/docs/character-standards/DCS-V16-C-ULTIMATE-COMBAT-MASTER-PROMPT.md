@@ -112,6 +112,6 @@ Use the original [16.9 Runner seal](cqa-01/helia-v169.json) and the [16.18 world
 
 Follow [§63.25](DCS-V16-ULTIMATE-MASTER-PROMPT.md) in both facings. Keep the glasses, beard, left wristwatch and shoulder roots stable. Fold the wings during recovery. Anchor ember punches and the violet Pixel Spirit to the attacking hand. Render all eight Arena actions in the same logical cell as travel. Compare jab, power, guard and recoil against the original simulation timing and hit volumes. Keep Moonstep exclusive to Helia.
 
-### Caspian — مطالعه و تولید آزمایشی Unreal
+### Caspian — مسیر دوبعدی Unreal
 
-[گزارش، مستر پرامپت و ۷۰ معیار](CASPIAN-RD.fa.md) را همراه §63.26 اعمال کن. مرجع ظاهر هلیا ۳.۱۸.۴ و معیار حرکت ۳.۲۳.۰ است. خروجی آزمایشگاه مجوز جایگزینی نسخهٔ بازی نیست.
+[دستور جاری دمیان و ۷۰ معیار دوبعدی](../combat-universe/CLASSIC-2D.fa.md) بر هر توصیهٔ متعارض در این سند مقدم است. بخش‌های سه‌بعدی صرفاً پژوهش تاریخی هستند. استفاده از مدل سه‌بعدی شخصیت، باس یا محیط در مسیر بازی مجاز نیست.

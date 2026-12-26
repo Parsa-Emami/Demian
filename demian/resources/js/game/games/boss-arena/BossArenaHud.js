@@ -1,3 +1,4 @@
+import { trials, techniques, trialCue } from './LanternPresentation.js';
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
 import { skillAvailability } from '../../combat/CombatSkillRegistry.js';
@@ -53,13 +54,14 @@ export default class BossArenaHud {
                     <summary>کنترل‌ها و روش دفاع</summary>
                     <p>روی موبایل با جوی‌استیک چپ و راست حرکت کن. استیک را بالا ببر تا عمودی بپری؛ بالا-چپ و بالا-راست برای پرش جهت‌دار هستند. استیک را پایین بیاور تا پرش بعدی آماده شود. دکمهٔ پرش نیز فعال است. روی کیبورد با جهت‌ها یا A / D حرکت کن و با W / ↑ / Space بپر. کلید J ضربهٔ سبک، L سنگین، C جاخالی، Space پرش، F ویژه و U ضربهٔ نهایی است. برای گارد K را نگه دار. درست پیش از برخورد K را بزن و بعد با J ضدحمله کن.</p>
                     <p>برای ضربهٔ شارژی G را نگه دار و وقتی «رها کن» را دیدی، کلید را رها کن. ضربهٔ نهایی به نوار انرژی کامل نیاز دارد.</p>
+                    <p>در تمرین‌های فانوس، فشار دوبارهٔ پرش در هوا شخصیت را برای لحظه‌ای شناور نگه می‌دارد. برای بازگشت به مبارزهٔ اصلی «مبارزهٔ آزاد» را برگزین.</p>
                     <p>روی دسته نیز با استیک یا جهت‌ها حرکت کن و برای پرش استیک یا جهت بالا را بزن. A پرش، B جاخالی، X سبک، Y سنگین، LB گارد، RB ویژه، LT شارژی و RT ضربهٔ نهایی است.</p>
                 </details>
                 <p role="status" data-boss-error hidden></p>
             </form>
             <div class="boss-arena__status" data-boss-status hidden>
                 <div class="boss-arena__bar boss-arena__bar--boss">
-                    <div><strong>نگهبان کوکی</strong><span data-boss-phase></span></div>
+                    <div><strong data-enemy-name>نگهبان کوکی</strong><span data-boss-phase></span></div>
                     <progress data-boss-hp aria-label="جان نگهبان"></progress>
                     <progress data-boss-posture max="100" aria-label="فشار دفاع نگهبان"></progress>
                 </div>
@@ -113,13 +115,23 @@ export default class BossArenaHud {
         const description = this.form.querySelector('[data-boss-description]');
         for (const boss of BOSS_ARENA_BOSSES) this.boss.add(new Option(boss.title, boss.id));
         const updateBoss = () => {
-            description.textContent = BOSS_ARENA_BOSSES.find(boss => boss.id === this.boss.value)?.description ?? '';
+            description.textContent = this.mode.value.startsWith('lantern-')
+                ? 'تمرین دوبعدی با نگهبان کوکی · بدون رتبه و جایزه'
+                : BOSS_ARENA_BOSSES.find(boss => boss.id === this.boss.value)?.description ?? '';
         };
         this.boss.addEventListener('change', updateBoss);
         updateBoss();
         this.modeHelp = this.form.querySelector('[data-boss-mode-help]');
         for (const [id, mode] of Object.entries(BOSS_ARENA_MODES)) this.mode.add(new Option(mode.label, id));
-        this.mode.addEventListener('change', () => this.updateMode());
+        for (const trial of trials) this.mode.add(new Option('تمرین · ' + trial.title, trial.id));
+        this.mode.addEventListener('change', () => {
+            const selectable = this.mode.value === 'lantern-arena';
+            this.boss.replaceChildren();
+            if (selectable) techniques.forEach((name, i) => this.boss.add(new Option(name, 'style-' + i, false, i === 1)));
+            else for (const boss of BOSS_ARENA_BOSSES) this.boss.add(new Option(boss.title, boss.id));
+            updateBoss();
+            this.updateMode();
+        });
         this.player = this.status.querySelector('[data-boss-player]');
         this.phase = this.status.querySelector('[data-boss-phase]');
         this.time = this.status.querySelector('[data-boss-time]');
@@ -160,6 +172,14 @@ export default class BossArenaHud {
     updateMode(active = false) {
         const mode = this.mode.value;
         this.difficulty.disabled = active || mode === 'tutorial';
+        const trial = trials.find(item => item.id === mode);
+        if (trial) {
+            this.boss.disabled = active || trial.index !== 0;
+            this.modeHelp.textContent = trial.help;
+            this.start.textContent = 'شروع تمرین';
+            return;
+        }
+        this.boss.disabled = active;
         this.modeHelp.textContent = (BOSS_ARENA_MODES[mode] ?? BOSS_ARENA_MODES.practice).help;
         if (this.character.value === 'hannaneh') {
             this.modeHelp.textContent += ' بینش حنانه زمان باقی‌مانده تا ضربهٔ نگهبان را با حلقهٔ طلایی نشان می‌دهد. پیش از خالی شدن حلقه جاخالی بده.';
@@ -185,7 +205,23 @@ export default class BossArenaHud {
         this.form.removeAttribute('data-gamepad-scope');
         this.status.hidden = false;
         this.touch.hidden = replay;
+        this.status.querySelector('[data-enemy-name]').textContent = 'نگهبان کوکی';
         this.player.textContent = [...this.character.options].find(option => option.value === slug)?.text ?? slug;
+    }
+
+    updateTrial(t) {
+        updateValue(this.status.querySelector('[data-enemy-name]'), trials[t.mode].title);
+        updateValue(this.player, (t.hero ^ t.ally) ? 'حنانه' : 'هلیا');
+        updateValue(this.phase, digits.format(t.round+1) + ' / ' + digits.format(t.rooms));
+        updateValue(this.time, digits.format(t.mode === 8 ? Math.ceil((1800-t.tick)/60) : Math.floor(t.tick/60)) + ' ثانیه');
+        this.playerHealth.value = t.hp;
+        this.bossHealth.max = t.capacity || 1;
+        this.bossHealth.value = t.life;
+        this.bossPosture.value = t.warning ? 100 * (1-t.warning/t.windup) : 0;
+        this.energy.value = t.energy;
+        this.stamina.value = t.stamina;
+        this.skills.hidden = this.objective.hidden = true;
+        updateValue(this.cue, trialCue(t));
     }
 
     update(model, replay, objectives) {
