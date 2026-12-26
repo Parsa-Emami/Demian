@@ -438,7 +438,7 @@ export default class DinoRunGame extends BaseGame {
     }
     render(alpha) {
         if (!this.context) return;
-        const ctx = this.context.renderer.beginFrame('#eee9dc');
+        const ctx = this.context.renderer.beginFrame('#eee9dc', { direct: this.avatar.slug === 'helia' });
         const { width: w, height: h, scale: s, ground: ground } = this;
         const frame = this.model.snapshot(alpha); const distance = frame.distance;
         ctx.save();

@@ -66,9 +66,11 @@ export default class RendererService {
         const contextAttributes = this.context2d.getContextAttributes?.();
         this.container.dataset.rendererLowLatency = contextAttributes?.desynchronized ? 'on' : 'off';
 
-        this.bufferCanvas = document.createElement('canvas');
-        this.bufferContext = this.bufferCanvas.getContext('2d', { alpha: false });
-        if (!this.bufferContext) throw new Error('Canvas 2D backbuffer could not be created.');
+        this.directFrame = false;
+        this.canPresentDirect = !lowLatency && !contextAttributes?.desynchronized;
+        this.stagingCanvas = document.createElement('canvas');
+        this.stagingContext = this.stagingCanvas.getContext('2d', { alpha: false });
+        if (!this.stagingContext) throw new Error('Canvas 2D backbuffer could not be created.');
 
         this.referenceHeight = clamp(
             Math.round(Number(referenceHeight) || DEFAULT_REFERENCE_HEIGHT),
@@ -111,7 +113,7 @@ export default class RendererService {
                 this.resize();
             }
         };
-        for (const surface of [this.canvas, this.bufferCanvas]) {
+        for (const surface of [this.canvas, this.stagingCanvas]) {
             surface.addEventListener('contextlost', this.onContextLost);
             surface.addEventListener('contextrestored', this.onContextRestored);
         }
@@ -156,6 +158,7 @@ export default class RendererService {
         if (nextMode === this.presentationMode && nextRatio === this.smoothMaxPixelRatio && nextBudget === this.smoothPixelBudget) return;
         this.layoutDirty = true;
         this.presentationMode = nextMode;
+        this.directFrame = false;
         this.smoothMaxPixelRatio = nextRatio;
         this.smoothPixelBudget = nextBudget;
         this.canvas.style.imageRendering = this.presentationMode === 'smooth' ? 'auto' : 'pixelated';
@@ -168,7 +171,7 @@ export default class RendererService {
     }
 
     isAvailable() {
-        return !this.lostContexts.size && !this.context2d.isContextLost?.() && !this.bufferContext.isContextLost?.();
+        return !this.lostContexts.size && !this.context2d.isContextLost?.() && !this.stagingContext.isContextLost?.();
     }
 
     choosePixelGrid(physicalWidth, physicalHeight) {
@@ -215,10 +218,10 @@ export default class RendererService {
         this.logicalHeight = grid.logicalHeight;
         if (this.canvas.width !== visibleWidth) this.canvas.width = visibleWidth;
         if (this.canvas.height !== visibleHeight) this.canvas.height = visibleHeight;
-        if (this.bufferCanvas.width !== this.logicalWidth) this.bufferCanvas.width = this.logicalWidth;
-        if (this.bufferCanvas.height !== this.logicalHeight) this.bufferCanvas.height = this.logicalHeight;
+        if (this.stagingCanvas.width !== this.logicalWidth) this.stagingCanvas.width = this.logicalWidth;
+        if (this.stagingCanvas.height !== this.logicalHeight) this.stagingCanvas.height = this.logicalHeight;
         this.configureContext(this.context2d);
-        this.configureContext(this.bufferContext);
+        this.configureContext(this.stagingContext);
         this.container.dataset.rendererBackend = 'pixel-2d';
         this.container.dataset.pixelGrid = `${this.logicalWidth}x${this.logicalHeight}@${this.presentationScale}x`;
 
@@ -263,21 +266,28 @@ export default class RendererService {
     resetState({ clear = false } = {}) {
         const dimensions = this.ensureSize();
         this.frameOpen = false;
-        this.bufferContext.setTransform(1, 0, 0, 1, 0, 0);
+        this.directFrame = false;
+        this.stagingContext.setTransform(1, 0, 0, 1, 0, 0);
         this.context2d.setTransform(1, 0, 0, 1, 0, 0);
-        this.configureContext(this.bufferContext);
+        this.configureContext(this.stagingContext);
         this.configureContext(this.context2d);
         if (clear) {
             this.surfaceRevision++;
-            this.bufferContext.fillStyle = '#0b1020';
-            this.bufferContext.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
+            this.stagingContext.fillStyle = '#0b1020';
+            this.stagingContext.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
             this.present();
         }
         return dimensions;
     }
 
-    beginFrame(clear = '#0b1020') {
+    get bufferCanvas() { return this.directFrame ? this.canvas : this.stagingCanvas; }
+
+    get bufferContext() { return this.directFrame ? this.context2d : this.stagingContext; }
+
+    beginFrame(clear = '#0b1020', { direct = false } = {}) {
         this.ensureSize();
+        this.directFrame = direct && this.canPresentDirect && this.presentationMode === 'smooth'
+            && this.canvas.width === this.logicalWidth && this.canvas.height === this.logicalHeight;
         const ctx = this.bufferContext;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         this.configureContext(ctx);
@@ -289,7 +299,7 @@ export default class RendererService {
 
     prepareFrame() { return this.beginFrame(); }
 
-    present() {
+    copyFrame() {
         const ctx = this.context2d;
         const width = this.canvas.width;
         const height = this.canvas.height;
@@ -315,6 +325,10 @@ export default class RendererService {
             drawWidth,
             drawHeight
         );
+    }
+
+    present() {
+        if (!this.directFrame) this.copyFrame();
         this.frameOpen = false;
         this.presentedFrames++;
         return true;
@@ -332,7 +346,7 @@ export default class RendererService {
     dispose() {
         this.resizeObserver?.disconnect();
         if (this.resizeFrame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.resizeFrame);
-        for (const surface of [this.canvas, this.bufferCanvas]) {
+        for (const surface of [this.canvas, this.stagingCanvas]) {
             surface.removeEventListener('contextlost', this.onContextLost);
             surface.removeEventListener('contextrestored', this.onContextRestored);
         }
@@ -340,7 +354,7 @@ export default class RendererService {
         this.recovery.remove();
         this.canvas.width = 1;
         this.canvas.height = 1;
-        this.bufferCanvas.width = 1;
-        this.bufferCanvas.height = 1;
+        this.stagingCanvas.width = 1;
+        this.stagingCanvas.height = 1;
     }
 }

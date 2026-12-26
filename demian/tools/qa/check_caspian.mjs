@@ -91,6 +91,10 @@ async function session(browser, mobile, slug, mode) {
                 crop = null;
                 livePose = false;
                 g.render(1);
+                const r = g.context.renderer;
+                const direct = g.avatar.slug === 'helia' && r.canPresentDirect && r.presentationMode === 'smooth'
+                    && r.logicalWidth === r.canvas.width && r.logicalHeight === r.canvas.height;
+                if ((r.bufferCanvas === r.canvas) !== direct) throw Error('Wrong runner canvas');
                 if (mode === 'normal') {
                     const state = g.caspian.active;
                     if (!state || state.avatar !== g.avatar) throw Error(g.caspian.failure ?? 'Wrong character');
