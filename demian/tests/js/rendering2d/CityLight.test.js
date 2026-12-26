@@ -6,6 +6,7 @@ import { inside, entranceWater, spillRadius, recordStep, splashSlots } from '../
 import { emitHeliaContact } from '../../../resources/js/game/characters/motion/HeliaContactAudio.js';
 import { runnerFoot, runnerPatch } from '../../../resources/js/game/games/dino-run/ArcadeLight.js';
 import { runnerContact } from '../../../resources/js/game/games/dino-run/RunnerContact.js';
+import CafeDriftRenderer from '../../../resources/js/game/games/cafe-drift/CafeDriftRenderer.js';
 import StaticSceneCache from '../../../resources/js/game/rendering2d/StaticSceneCache.js';
 import PixelCamera2D from '../../../resources/js/game/rendering2d/PixelCamera2D.js';
 
@@ -136,4 +137,40 @@ test('large smooth viewports retain moving overscan and cap static memory withou
     assert.ok(cache.stats().builds < 12);
     cache.dispose();
     assert.equal(cache.stats().bytes,0);
+});
+
+test('the Rush board reuses a native resolution crop with an even, bounded overscan', () => {
+    const layer={getContext:()=>({})};
+    const cache=new StaticSceneCache(()=>{}, {canvasFactory:()=>layer,maxPixels:1600000,maxPad:48});
+    const camera=new PixelCamera2D({viewportWidth:780,viewportHeight:1688,pixelsPerUnit:32,pixelSnap:false});
+    const ctx=canvas();
+    camera.position={x:0,z:-29};
+    for (let i=0;i<60;i++) cache.draw(ctx,camera,'rush');
+    assert.deepEqual(ctx.trace.at(-1),['drawImage',layer,-48,-48,876,1784]);
+    assert.deepEqual(cache.stats(),{builds:1,hits:59,bytes:876*1784*4});
+    cache.draw(ctx,camera,'rush-reduced');
+    assert.equal(cache.stats().builds,2);
+    cache.dispose();
+});
+
+test('Drift caches the static terrace only, drops it on rotation and skips oversized buffers', () => {
+    let size={width:780,height:1688};
+    const renderer=new CafeDriftRenderer({resizeSmooth(){},logicalDimensions:()=>size});
+    const ctx=canvas();
+    const plate={getContext:()=>canvas()};
+    ctx.canvas={ownerDocument:{createElement:()=>plate}};
+    let paints=0;
+    renderer.paintTerrace=()=>{paints++};
+    renderer.resize();
+    renderer.terraceLight(ctx,1);
+    renderer.terraceLight(ctx,2);
+    assert.equal(paints,1);
+    assert.equal(ctx.trace.filter(([op,img])=>op==='drawImage' && img===plate).length,2);
+    assert.equal(plate.width*plate.height,780*1688);
+    size={width:1920,height:1080};
+    renderer.resize();
+    assert.equal(plate.width*plate.height,1);
+    renderer.terraceLight(ctx,3);
+    assert.equal(paints,2);
+    assert.equal(renderer.plate,null);
 });

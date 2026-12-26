@@ -4,10 +4,11 @@ const MAX_PIXELS = 2200000;
 
 /** One bounded, scrollable scene raster. Moving actors never enter this cache. */
 export default class StaticSceneCache {
-    constructor(draw, { canvasFactory = () => globalThis.document?.createElement('canvas'), maxPixels = MAX_PIXELS } = {}) {
+    constructor(draw, { canvasFactory = () => globalThis.document?.createElement('canvas'), maxPixels = MAX_PIXELS, maxPad = 96 } = {}) {
         this.drawScene = draw;
         this.canvasFactory = canvasFactory;
         this.maxPixels = Math.min(3200000, Math.max(480000, Number(maxPixels) || MAX_PIXELS));
+        this.maxPad = Math.min(96, Math.max(48, Number(maxPad) || 96));
         this.canvas = null;
         this.pose = null;
         this.key = null;
@@ -29,7 +30,7 @@ export default class StaticSceneCache {
             this.canvas ??= this.canvasFactory();
             const cacheContext = this.canvas?.getContext('2d', { alpha: true });
             if (!cacheContext) { this.drawScene(ctx, camera, key); return; }
-            const pad = density < 1 ? 48 : Math.max(0, Math.min(96,
+            const pad = density < 1 ? 48 : Math.max(0, Math.min(this.maxPad,
                 (Math.sqrt((camera.viewportWidth - camera.viewportHeight) ** 2 + 4 * this.maxPixels)
                     - camera.viewportWidth - camera.viewportHeight) / 4));
             this.canvas.width = Math.floor((camera.viewportWidth + pad * 2)*density);

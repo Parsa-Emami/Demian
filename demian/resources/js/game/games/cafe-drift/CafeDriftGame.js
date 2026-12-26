@@ -264,6 +264,7 @@ export default class CafeDriftGame extends BaseGame {
         this.generation++;
         this.resetPointer();
         this.listeners.abort();
+        this.renderer?.releaseBackdrop?.();
         this.hud?.remove();
         this.audio.dispose();
     }

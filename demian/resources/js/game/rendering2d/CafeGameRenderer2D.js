@@ -28,10 +28,21 @@ export default class CafeGameRenderer2D {
         this.visualElapsed = 0;
         if (furnished) {
             this.garden = new CafeGarden(globalThis.Image, undefined, { paced: true });
-            this.room = new StaticSceneCache((ctx,camera) => this.garden.drawRoom(ctx,camera,this.cafe,'reference'),
-                { maxPixels: context.services?.performanceProfile?.tier === 'performance' ? 900000 : 1800000 });
+            const budget = context.services?.performanceProfile?.tier === 'performance' ? 900000 : 1800000;
+            this.room = new StaticSceneCache((ctx,camera) => {
+                this.garden.drawRoom(ctx,camera,this.cafe,'reference');
+                if (this.staticPresentation) this.furnish(ctx,camera,this.staticPresentation);
+            }, { maxPixels: follow ? budget : 1600000, maxPad: follow ? 96 : 48 });
         }
         if (!follow) this.camera.fitBounds(map?.bounds);
+    }
+
+    furnish(ctx,camera,presentation) {
+        const { garden, queue } = this;
+        if (!garden.salonReady && !garden.foyerReady(camera)) return;
+        queueFoyer(queue,camera,garden.images,presentation);
+        if (garden.salonReady) queueSalon(queue,camera,garden.images,presentation);
+        queue.flush(ctx);
     }
 
     begin({ clear = '#17130f', target = null, deltaTime = 0, atmosphere = this.atmosphere } = {}) {
@@ -49,12 +60,10 @@ export default class CafeGameRenderer2D {
             const presentation = { time: this.visualElapsed, quality, reducedMotion };
             garden.drawExterior(ctx,this.camera,reducedMotion,this.visualElapsed,quality);
             if (!garden.salonReady) this.cafe.prepare(this.camera,48);
-            this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}`);
-            if (garden.salonReady || garden.foyerReady(this.camera)) {
-                queueFoyer(this.queue,this.camera,garden.images,presentation);
-                if (garden.salonReady) queueSalon(this.queue,this.camera,garden.images,presentation);
-                this.queue.flush(ctx);
-            }
+            const bake = !this.followEnabled && (quality === 'performance' || reducedMotion);
+            this.staticPresentation = bake ? presentation : null;
+            this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}:${bake}`);
+            if (!bake) this.furnish(ctx,this.camera,presentation);
         } else {
             this.cafe.draw(ctx, this.camera, { atmosphere });
         }
