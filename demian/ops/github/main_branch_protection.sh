@@ -9,6 +9,7 @@ mode="$(printf '%s' "$*" | xargs)"
 repo="Parsa-Emami/Demian"
 owner="Parsa-Emami"
 branch="main"
+github_actions_app_id=15368
 required='["release-qa","package","contract","cpanel-runtime","build","load-100","backend / replay-and-api (sqlite)","backend / replay-and-api (mysql)"]'
 
 [[ "$#" -eq 1 && "$mode" =~ ^(plan|preflight|apply|verify)$ ]] || {
@@ -50,6 +51,9 @@ gh auth status >/dev/null 2>&1 || {
 
 api_get() {
   gh api -H "Accept: application/vnd.github+json" "$1"
+}
+api_get_pages() {
+  gh api --paginate --slurp -H "Accept: application/vnd.github+json" "$1"
 }
 read_main() {
   api_get "/repos/$repo/branches/$branch" || {
@@ -96,7 +100,11 @@ before_sha="$(jq -er '.commit.sha | select(test("^[a-f0-9]{40}$"))' <<< "$before
   echo "Cannot establish exact main SHA" >&2
   exit 1
 }
-if jq -e '.protected == true' <<< "$before" >/dev/null; then
+before_protected="$(jq -er 'if (.protected | type) == "boolean" then (.protected | tostring) else empty end' <<< "$before")" || {
+  echo "Cannot establish current main protection state" >&2
+  exit 1
+}
+if [[ "$mode" == apply && "$before_protected" == true ]]; then
   echo "main is already protected; verifying existing rules instead of overwriting." >&2
   verify
   exit $?
@@ -104,14 +112,16 @@ fi
 
 # A solo-owned repository cannot satisfy one independent approval. Refuse to
 # create a permanently unmergeable main until a distinct write-capable user exists.
-collaborators="$(api_get "/repos/$repo/collaborators?per_page=100")" || {
+collaborators="$(api_get_pages "/repos/$repo/collaborators?per_page=100")" || {
   echo "Cannot verify independent reviewer permissions" >&2
   exit 1
 }
 jq -e --arg owner "$owner" '
-  type=="array" and any(.[];
-    .login != $owner and
-    (.permissions.push == true or .permissions.maintain == true or .permissions.admin == true)
+  type == "array" and length > 0 and all(.[]; type == "array")
+  and any(.[][];
+    .type == "User" and (.login | type == "string" and length > 0)
+    and (.login | ascii_downcase) != ($owner | ascii_downcase)
+    and (.permissions.push == true or .permissions.maintain == true or .permissions.admin == true)
   )
 ' <<< "$collaborators" >/dev/null || {
   echo "BLOCKED: add an independent write-capable collaborator/reviewer before protecting main" >&2
@@ -120,23 +130,71 @@ jq -e --arg owner "$owner" '
 
 # These names must be emitted on *every* PR and main push. Both path-filtered
 # workflows were converted to unconditional triggers in this change.
-checks="$(api_get "/repos/$repo/commits/$before_sha/check-runs?per_page=100")" || {
+# filter=all includes pending and failed reruns; default filtering can hide
+# them. Reject multiple check suites emitting the same required job label;
+# another workflow cannot discharge the intended check. Within the unique
+# suite, a retry is represented by a new check-run ID.
+checks="$(api_get_pages "/repos/$repo/commits/$before_sha/check-runs?filter=all&per_page=100")" || {
   echo "Cannot read exact-main-SHA check runs" >&2
   exit 1
 }
-jq -e --argjson required "$required" '
-  [.check_runs[] |
-    select(.status == "completed" and .conclusion == "success" and .app.slug == "github-actions") |
-    .name] as $good
-  | all($required[]; . as $name | ($good | index($name)) != null)
+jq -e --argjson required "$required" --arg sha "$before_sha" --argjson app "$github_actions_app_id" '
+  def positive_integer: type == "number" and . > 0 and floor == .;
+  def counter: type == "number" and . >= 0 and floor == .;
+  if type != "array" or length == 0
+     or (all(.[]; type == "object" and (.check_runs | type == "array") and (.total_count | counter)) | not)
+  then false
+  else
+    .[0].total_count as $total
+    | if (all(.[]; .total_count == $total) | not) then false
+      else
+        [.[] | .check_runs[]] as $rows
+        | if ($rows | length) != $total
+             or (all($rows[]; type == "object" and (.id | positive_integer)) | not)
+             or ([$rows[].id] | unique | length) != $total
+          then false
+          else
+            [$rows[]
+              | select(.app.id == $app and .app.slug == "github-actions" and .head_sha == $sha)
+              | select(.name as $name | ($required | index($name)) != null)] as $actions
+            | all($required[];
+                . as $name
+                | [$actions[] | select(.name == $name)] as $matches
+                | ($matches | length > 0)
+                and all($matches[]; .check_suite.id | positive_integer)
+                and ([$matches[].check_suite.id] | unique | length == 1)
+                and ($matches | max_by(.id) | .status == "completed" and .conclusion == "success")
+              )
+          end
+      end
+  end
 ' <<< "$checks" >/dev/null || {
-  echo "BLOCKED: one or more required GitHub Actions checks have not passed on current main SHA" >&2
-  echo "Do not enable required checks until all jobs run unconditionally on main and PRs." >&2
+  echo "BLOCKED: one or more required GitHub Actions checks are missing, ambiguous, or not successful on current main SHA" >&2
+  echo "Resolve duplicate job names and review the latest run in each unique check suite; do not apply from incomplete evidence." >&2
   exit 1
 }
 
-echo "PREFLIGHT PASSED: independent reviewer available and eight successful checks on main SHA $before_sha"
+check_main_snapshot() {
+  local current
+  current="$(read_main)" || return 1
+  [[ "$(jq -r '.commit.sha' <<< "$current")" == "$before_sha" ]] || {
+    echo "main moved during preflight; retry after exact-SHA checks pass" >&2
+    return 1
+  }
+  jq -e --arg observed "$before_protected" '
+    (.protected | type) == "boolean" and ((.protected | tostring) == $observed)
+  ' <<< "$current" >/dev/null || {
+    echo "main protection changed during preflight; refusing to use this snapshot" >&2
+    return 1
+  }
+}
+
 if [[ "$mode" == preflight ]]; then
+  check_main_snapshot || exit 1
+  echo "PREFLIGHT PASSED: independent reviewer available and eight successful checks on main SHA $before_sha"
+  if [[ "$before_protected" == true ]]; then
+    echo "Existing protection was detected. This read-only result does not verify its policy or authorize replacement."
+  fi
   exit 0
 fi
 
@@ -147,15 +205,7 @@ fi
 }
 
 # Avoid applying a policy based on CI evidence from an obsolete main head.
-now="$(read_main)"
-[[ "$(jq -r '.commit.sha' <<< "$now")" == "$before_sha" ]] || {
-  echo "main moved during preflight; retry after exact-SHA checks pass" >&2
-  exit 1
-}
-[[ "$(jq -r '.protected' <<< "$now")" == false ]] || {
-  echo "main was protected by another actor; refusing to overwrite it" >&2
-  exit 1
-}
+check_main_snapshot || exit 1
 temp="$(mktemp)"
 trap 'rm -f -- "$temp"' EXIT
 printf '%s\n' "$policy" > "$temp"
