@@ -60,7 +60,9 @@ export function enqueue(queue, camera, piece, elevation, pad, draw) {
         top = bottom;
         if (bottom <= 0 || first >= camera.viewportHeight) continue;
         const section = { left: bounds.left, right: bounds.right, top: first, bottom };
-        queue.add({ layer: piece.overhead ? 22 : 20, y, kind: 'scenery', id: piece.id, bounds: section, draw: ctx => {
+        queue.add({ layer: piece.overhead ? 22 : 20, y, kind: 'scenery', id: piece.id, bounds: section,
+            artBounds: { left: rect.x, right: rect.x+rect.width, top: Math.max(rect.y,first),
+                bottom: Math.min(rect.y+rect.height,bottom) }, draw: ctx => {
             ctx.save();
             if (first !== bounds.top || bottom !== bounds.bottom) {
                 ctx.beginPath();
@@ -68,6 +70,7 @@ export function enqueue(queue, camera, piece, elevation, pad, draw) {
                 ctx.clip();
             }
             ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'medium';
             ctx.translate(rect.x, rect.y);
             draw(ctx, rect.width, rect.height, camera.pixelsPerUnit);
             ctx.restore();

@@ -1,3 +1,4 @@
+import { entranceWater } from '../../shared/cafe/WetFloor.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { weeklyIndex, WEEKLY_VERSIONS } from '../../content/WeeklyContent.js';
 import BaseGame from '../../contracts/BaseGame.js';
@@ -177,7 +178,7 @@ export default class AfterHoursGame extends BaseGame {
         this.gameplayChallenge?.tick(controls);
         this.avatar.sync(this.model.player, dt, controls);
         emitHeliaContact(this.context, 'after-hours', this.avatar,
-            true, dt > 0);
+            true, dt > 0, entranceWater);
         const shadow = this.model.shadow;
         this.shadowSteps += distance(shadow.previous, shadow.position);
         if (this.shadowSteps >= 2.55) {

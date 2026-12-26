@@ -1,3 +1,4 @@
+import { arcadeLight } from './ArcadeLight.js';
 import { primeBackdrop } from '../../performance/OpeningBackdrop.js';
 import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
 
@@ -52,7 +53,10 @@ export default class DinoRunEnvironment {
             ctx.save();
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
-            for (let x = start; x < w; x += tileWidth) ctx.drawImage(this.image, 0, 0, 612, 256, x, 0, tileWidth + .2 * s, tileHeight);
+            for (let x = start; x < w; x += tileWidth) {
+                ctx.drawImage(this.image, 0, 0, 612, 256, x, 0, tileWidth + .2 * s, tileHeight);
+                arcadeLight(ctx,x,tileWidth,tileHeight,w,time,this);
+            }
             ctx.fillStyle = 'rgba(17,19,50,' + (.12 + (.5 - .5 * Math.cos(time * TAU / 90)) * .43) + ')';
             ctx.fillRect(0, 0, w, ground);
             ctx.fillStyle = '#130f23';
@@ -98,7 +102,7 @@ export default class DinoRunEnvironment {
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
             }
         }
-        if (!this.reducedMotion) {
+        if (!this.reducedMotion && this.tier !== 'performance') {
             ctx.fillStyle = '#ffdba2';
             for (let i = 0; i < (this.tier === 'performance' ? 4 : 10); i++) {
                 ctx.globalAlpha = .13 + Math.sin(time * .7 + i) * .06;

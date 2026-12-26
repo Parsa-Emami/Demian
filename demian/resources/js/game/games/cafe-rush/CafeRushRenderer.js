@@ -1,3 +1,4 @@
+import { spillRadius } from '../../shared/cafe/WetFloor.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
@@ -73,7 +74,7 @@ export default class CafeRushRenderer {
         this.scene.queue.add({
             layer: 20, y: avatars.player.position?.z ?? 0,
             draw: () => drawSpriteCharacter(ctx, camera, avatars.player, {
-                alpha, player: true, cafeLight: this.scene.cafe.stream.profile.quality, companion: true,
+                alpha, player: true, water: model.puddles, cafeLight: this.scene.cafe.stream.profile.quality, companion: true,
                 lamp: this.scene.actorLamp(model.player.position), reducedMotion: this.context.settings.resolvedReducedMotion(),
             }),
         });
@@ -89,7 +90,7 @@ export default class CafeRushRenderer {
 
     drawPuddle(ctx, camera, point) {
         const at = camera.worldToScreen(point);
-        const radius = camera.pixelsPerUnit * 1.35;
+        const radius = camera.pixelsPerUnit * spillRadius;
         ctx.save();
         ctx.fillStyle = '#a34f36a6';
         ctx.strokeStyle = '#ffe3a6';

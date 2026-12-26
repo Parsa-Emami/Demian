@@ -13,7 +13,7 @@ import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { environmentPalette } from '../../../rendering2d/EnvironmentPresentation.js';
 import StaticSceneCache from '../../../rendering2d/StaticSceneCache.js';
 import PixelRenderQueue from '../../../rendering2d/PixelRenderQueue.js';
-import { drawSpriteFrames, setSpriteSampling, drawSpriteCharacter, drawCharacterSpeech, sampleSprite, drawSpriteGround, drawSpriteLabel } from '../../../rendering2d/PixelActorRenderer.js';
+import { drawSpriteFrames, drawFloorDetail, setSpriteSampling, drawSpriteCharacter, drawCharacterSpeech, sampleSprite, drawSpriteGround, drawSpriteLabel } from '../../../rendering2d/PixelActorRenderer.js';
 import { PIXEL_PALETTE as P } from '../../../rendering2d/PixelPalette.js';
 import { drawPixelSceneEffects } from '../../../rendering2d/PixelSceneEffects.js';
 import { drawCafeAmbientMotes } from '../../../rendering2d/CafeAtmosphere2D.js';
@@ -169,6 +169,7 @@ export default class OpenWorldPixelRenderer {
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
                 if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp);
+                if (player) drawFloorDetail(ctx, this.camera, entity, sprite, cafeLight, reducedMotion);
                 drawSpriteGround(ctx, metrics, player, cafeLight, player && cafeLight, true);
                 ctx.restore();
             } });
@@ -217,7 +218,7 @@ export default class OpenWorldPixelRenderer {
         this.camera.advance(focus, deltaTime, { reducedMotion, changedActor: this.followEntity !== entity });
         this.followEntity = entity;
 
-        const ctx = this.context.renderer.beginFrame(P.voidBlue);
+        const ctx = this.context.renderer.beginFrame(P.voidBlue, { direct: true });
         const salon = this.garden.salonReady;
         if (!salon) {
             const { app, services } = this.context;
@@ -227,9 +228,9 @@ export default class OpenWorldPixelRenderer {
         } else if (!this.cafe.stream.disposed) this.cafe.stream.dispose();
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
         const quality = this.cafe.stream.profile.quality;
-        this.garden.drawExterior(ctx, this.camera, reducedMotion);
+        this.garden.drawExterior(ctx, this.camera, reducedMotion, this.visualElapsed, quality);
         const foyer = salon || this.garden.foyerReady(this.camera);
-        this.sceneCache.draw(ctx, this.camera, `day:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}:${this.camera.pixelsPerUnit >= 8}`);
+        this.sceneCache.draw(ctx, this.camera, `day:${quality}:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}:${this.camera.pixelsPerUnit >= 8}`);
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         if (this.context.app?.options?.debug) this.drawChunks(ctx, loadedChunks, activeChunkIds);
         this.queueWorldFinds(loadedChunks, finds);

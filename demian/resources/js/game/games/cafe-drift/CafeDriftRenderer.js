@@ -1,3 +1,4 @@
+import { beam, halo, rainBehind } from '../../rendering2d/CityLight.js';
 import { clamp, DRIFT } from './CafeDriftModel.js';
 import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
 
@@ -29,6 +30,7 @@ export default class CafeDriftRenderer {
     resize() {
         this.surface.resizeSmooth();
         const { width, height } = this.surface.logicalDimensions();
+        if (width !== this.width || height !== this.height) this.releaseBackdrop();
         this.width = width;
         this.height = height;
         const portrait = width / height < .86;
@@ -63,8 +65,13 @@ export default class CafeDriftRenderer {
         };
     }
 
-    terraceLight(ctx,time) {
-        const { width:w, height:h, center:cx, halfRoad:road, horizon:y, plateWidth } = this;
+    releaseBackdrop() {
+        if (this.plate) this.plate.width = this.plate.height = 1;
+        this.plate = null;
+    }
+
+    paintTerrace(ctx) {
+        const { width:w, height:h, center:cx, horizon:y, plateWidth } = this;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
@@ -77,6 +84,28 @@ export default class CafeDriftRenderer {
         shade.addColorStop(1,'#140e20cc');
         ctx.fillStyle = shade;
         ctx.fillRect(0,0,w,h);
+        halo(ctx,cx,y*.68,plateWidth*.23,h*.19,.28);
+        halo(ctx,cx,y*.96,plateWidth*.29,h*.066,.12,1);
+        beam(ctx,cx,y*.69,h*.32,plateWidth*.18,-.21,.22);
+        ctx.restore();
+    }
+
+    terraceLight(ctx,time) {
+        const { width:w, height:h, center:cx, halfRoad:road, horizon:y, plateWidth } = this;
+        if (!this.plate && w*h <= 1600000 && w > 0 && h > 0) {
+            const plate = ctx.canvas?.ownerDocument?.createElement('canvas');
+            const paint = plate?.getContext('2d',{alpha:false});
+            if (paint) {
+                plate.width = w;
+                plate.height = h;
+                this.paintTerrace(paint);
+                this.plate = plate;
+            }
+        }
+        ctx.save();
+        if (this.plate) ctx.drawImage(this.plate,0,0);
+        else this.paintTerrace(ctx);
+        rainBehind(ctx,cx-plateWidth*.115,y*.53,plateWidth*.23,y*.435,time,!time,this.surface.quality?.quality);
         const brass = ctx.createLinearGradient(0,y,0,h);
         brass.addColorStop(0,'#ffebaa4a');
         brass.addColorStop(.38,'#f9d883b8');
@@ -262,6 +291,9 @@ export default class CafeDriftRenderer {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.scale(scale, scale);
+        halo(ctx,0,6,18,3,.32);
+        halo(ctx,-3,9,8,.35,.47);
+        halo(ctx,2,11,6,.35,.25);
         ctx.rotate(reduced ? 0 : model.velocity * .0015);
         const metal = ctx.createLinearGradient(-12,0,12,0);
         for (const [n,c] of [[0,'#ab5823'],[.15,'#fff1a3'],[.48,'#cf8137'],[.67,'#fff4cf'],[1,'#d88b36']]) metal.addColorStop(n,c);
@@ -306,7 +338,7 @@ export default class CafeDriftRenderer {
     }
 
     render(model, alpha, effect, reduced) {
-        const ctx = this.surface.beginFrame('#24191a');
+        const ctx = this.surface.beginFrame('#24191a', { direct:true });
         const time = model.tick ? model.tick - 1 + alpha : 0;
         this.backdrop(ctx, reduced ? 0 : time);
         const visible = model.gates.slice(Math.max(0, model.index - 1), model.index + 5).reverse();

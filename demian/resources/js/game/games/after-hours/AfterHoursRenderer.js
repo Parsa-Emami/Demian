@@ -1,3 +1,4 @@
+import { cityEnabled, halo as poolLight } from '../../rendering2d/CityLight.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
@@ -109,6 +110,7 @@ export default class AfterHoursRenderer {
         ctx.clip();
         for (const circuit of CIRCUITS) {
             const rect = sceneRect(camera, circuit.minZ, circuit.maxZ);
+            if (rect.y>camera.viewportHeight || rect.y+rect.height<0) continue;
             const dark = circuit.id === model.darkCircuit;
             const level = ctx.createLinearGradient(0,rect.y,0,rect.y+rect.height);
             level.addColorStop(0,dark ? '#0b1028bb' : '#100f348c');
@@ -122,8 +124,14 @@ export default class AfterHoursRenderer {
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;
-                halo(ctx,x,y,beacon*5.5,dark ? '#386ad856' : '#ffae5755');
-                halo(ctx,x,y,beacon*1.8,dark ? '#6395d932' : '#ffd87958');
+                if (cityEnabled) {
+                    const tint = dark ? 1 : 0;
+                    poolLight(ctx,x,y,beacon*5.5,beacon*5.5,.27,tint);
+                    poolLight(ctx,x,y,beacon*1.8,beacon*1.8,dark ? .17 : .27,tint);
+                } else {
+                    halo(ctx,x,y,beacon*5.5,dark ? '#386ad856' : '#ffae5755');
+                    halo(ctx,x,y,beacon*1.8,dark ? '#6395d932' : '#ffd87958');
+                }
             }
         }
         const interior = camera.worldRect({ x: 0, z: 0 }, { x: SHIFT_BOUNDS.maxX, z: 1 });

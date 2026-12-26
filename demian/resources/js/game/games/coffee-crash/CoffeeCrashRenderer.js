@@ -1,3 +1,4 @@
+import { windowLight } from '../../rendering2d/CityLight.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { CAFE_BOUNDS, CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
 
@@ -19,6 +20,7 @@ export default class CoffeeCrashRenderer {
         tint.addColorStop(1,'#091826f5');
         ctx.fillStyle = tint;
         ctx.fillRect(0, 0, width, height);
+        windowLight(ctx,width,height,false);
         this.scene.end(ctx);
         this.frameKey = key;
     }

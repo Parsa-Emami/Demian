@@ -1,3 +1,4 @@
+import { beam, halo, lightTier } from '../../rendering2d/CityLight.js';
 import { paintCourt } from './CourtArt.js';
 import { Trial } from './LanternTrial.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
@@ -112,7 +113,8 @@ export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone
     ctx.fillRect(0, height-1, width, floor);
     if (!reduced) {
         ctx.fillStyle = schemes[zone][1]+'8e';
-        for (let i=0;i<34;i++) {
+        const count = lightTier() ? 8 : 34;
+        for (let i=0;i<count;i++) {
             const x = (i*79+shift*2)%920-460+Math.sin(clock*.012+i)*9;
             ctx.fillRect(width/2+x*scale,floor-(15+(i*47+clock*.19)%245)*scale,1.4*scale,1.4*scale);
         }
@@ -135,6 +137,9 @@ function paintBackdrop(ctx, width, floor, scale, zone) {
     ctx.fillRect(-span,-floor/scale,width/scale,floor/scale+90);
     for (let i = -3; i <= 3; i++) {
         const x = shift + i*162, y = -208 + (i%2 ? 42 : 0);
+        halo(ctx,x,y*.51,92,111,.085,1);
+        beam(ctx,x,y,-y*.99,111,i>0 ? -.21 : .21,.19);
+        halo(ctx,x*.96,-2,61,6,.22);
         glow(ctx,x,y,106,mist+'24');
         ctx.strokeStyle = '#08101bd9';
         ctx.lineWidth = 2;

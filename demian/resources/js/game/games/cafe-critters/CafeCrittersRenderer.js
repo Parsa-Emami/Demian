@@ -1,3 +1,4 @@
+import { windowLight } from '../../rendering2d/CityLight.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
 
@@ -32,6 +33,7 @@ export default class CafeCrittersRenderer {
         }
         ctx.fillStyle = this.shade;
         ctx.fillRect(0, 0, width, height);
+        windowLight(ctx,width,height,light === 'moon');
         this.scene.end(ctx);
         this.frameKey = key;
     }

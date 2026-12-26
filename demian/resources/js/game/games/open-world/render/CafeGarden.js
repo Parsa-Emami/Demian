@@ -1,3 +1,5 @@
+import { cityFloor } from './CityFloor.js';
+import { rainBehind } from '../../../rendering2d/CityLight.js';
 import { optionalAssetPolicy } from '../../../characters/runtime/MobileNetworkPolicy.js';
 import { CAFE_FBX } from '../../../shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeRelief } from '../../../rendering2d/CafeRelief.js';
@@ -29,6 +31,22 @@ function floorBands({ bounds, cellSize, floorRows }) {
 }
 
 export const cafeSilhouette = Object.freeze(floorBands(CAFE_FBX).map(Object.freeze));
+
+export function interiorCoversView(camera, joined) {
+    const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit: p } = camera;
+    if (!(p > 0)) return false;
+    const rx = (w / 2 + 2) / p, rz = (h / 2 + 2) / p;
+    const left = position.x - rx, right = position.x + rx;
+    const bottom = position.z + rz;
+    let cursor = position.z - rz;
+    for (const band of cafeSilhouette) {
+        if (band.top > cursor) break;
+        if (band.bottom <= cursor || left <= band.left || right >= band.right) continue;
+        if (band.bottom > bottom) return true;
+        if (joined) cursor = band.bottom;
+    }
+    return false;
+}
 
 function clipBuilding(ctx, camera) {
     ctx.beginPath();
@@ -215,12 +233,10 @@ export default class CafeGarden {
         }
     }
 
-    drawExterior(ctx, camera, reducedMotion) {
+    drawExterior(ctx, camera, reducedMotion, time, quality) {
         const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit: p } = camera;
-        const covered = cafeSilhouette.some(b => position.x - w / (2 * p) > b.left && position.x + w / (2 * p) < b.right
-            && position.z - h / (2 * p) > b.top && position.z + h / (2 * p) < b.bottom);
-        if (covered) return;
-        if (this.salonReady) return drawSkyline(ctx, camera, this.images, reducedMotion);
+        if (interiorCoversView(camera, this.salonReady)) return;
+        if (this.salonReady) return drawSkyline(ctx, camera, this.images, reducedMotion, time, quality);
         const image = this.images.get('canal');
         if (!image) return;
         ctx.save();
@@ -233,6 +249,7 @@ export default class CafeGarden {
         const dy = reducedMotion ? 0 : -h * .015 * Math.tanh((position.z + 35) / 60);
         ctx.drawImage(image, (w - width) * .5 + dx, (h - height) * .5 + dy, width, height);
         ctx.restore();
+        rainBehind(ctx,0,0,w,h,time,reducedMotion,quality,dx/w);
     }
 
     foyerReady(camera) {
@@ -246,6 +263,7 @@ export default class CafeGarden {
         if (this.salonReady) {
             drawSalonFloor(ctx, camera, this.images, quality);
             drawFoyerFloor(ctx, camera, this.images);
+            cityFloor(ctx,camera,quality,this.images);
             ctx.restore();
             return;
         }
@@ -264,6 +282,7 @@ export default class CafeGarden {
         drawCafeRelief(ctx, camera, { quality, planterImage: this.images.get('planter'), foyer });
         lighting(ctx, camera, quality);
         if (foyer) drawFoyerFloor(ctx, camera, this.images);
+        cityFloor(ctx,camera,quality,this.images);
         ctx.restore();
     }
 

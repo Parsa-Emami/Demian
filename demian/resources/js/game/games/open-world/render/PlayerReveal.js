@@ -28,8 +28,9 @@ export default class PlayerReveal {
         const bottom = Math.min(ctx.canvas.height, player.bounds.bottom, Math.ceil(anchorY - height * .21));
         const width = right - left, rows = bottom - top;
         if (width <= 0 || rows <= 0) return;
-        const body = { left, top, right, bottom };
-        if (!items.some(item => item.bounds && intersects(item.bounds, body) && (item.layer === 22
+        const inset = Math.max(0, metrics.frameWidth*.5 - metrics.bodyWidth*.9);
+        const body = { left: left + inset, top, right: right - inset, bottom };
+        if (!items.some(item => item.bounds && intersects(item.artBounds ?? item.bounds, body) && (item.layer === 22
             || item.behind?.kind === 'player'
             || item.layer === 20 && !item.behind && compareContacts(item, player) > 0))) return;
 
@@ -50,8 +51,6 @@ export default class PlayerReveal {
         falloff.addColorStop(.79, 'rgba(0,0,0,0)');
         ink.fillStyle = falloff;
         ink.fillRect(0, 0, width, rows);
-        ink.globalCompositeOperation = 'source-in';
-        ink.drawImage(ctx.canvas, left, top, width, rows, 0, 0, width, rows);
         ink.restore();
         this.region = { left, top, width, rows };
     }
