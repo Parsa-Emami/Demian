@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.30.0",
+  "version": "3.30.1",
   "major": 3,
   "minor": 30,
-  "patch": 0,
-  "sourceCommit": "ef04e2fbb12879194a6e0377ad3ae08cf70e0214",
+  "patch": 1,
+  "sourceCommit": "33ed30a3fdc46eb1a1274277077715938bd2244e",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1985,9 +1985,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.30.1",
+      "sourceCommit": "33ed30a3fdc46eb1a1274277077715938bd2244e",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T11:40:41+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(combat): draw one boss at a time within the offline pack budget"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "421570662ad09c74",
+  "releaseId": "7f72239393682c42",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2003,5 +2017,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T11:35:05+03:30"
+  "buildTimestamp": "2026-12-26T11:40:41+03:30"
 }
