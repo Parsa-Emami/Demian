@@ -1,0 +1,1 @@
+import{t as e}from"./app-DPUqLwp1.js";e();

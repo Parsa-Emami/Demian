@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.29.0",
+  "version": "3.30.0",
   "major": 3,
-  "minor": 29,
+  "minor": 30,
   "patch": 0,
-  "sourceCommit": "5631d8246b8c2ed09d2bfb86965acedd689c8607",
+  "sourceCommit": "ef04e2fbb12879194a6e0377ad3ae08cf70e0214",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -1971,9 +1971,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.30.0",
+      "sourceCommit": "ef04e2fbb12879194a6e0377ad3ae08cf70e0214",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-26T11:35:05+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(combat): give Helia a rebound strike and stage ten 2D bosses in Caspian and Practice"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "ea2646d31d895e4c",
+  "releaseId": "421570662ad09c74",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1989,5 +2003,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T10:28:51+03:30"
+  "buildTimestamp": "2026-12-26T11:35:05+03:30"
 }
