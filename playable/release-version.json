@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.3",
+  "version": "3.31.4",
   "major": 3,
   "minor": 31,
-  "patch": 3,
-  "sourceCommit": "d3f1fbc2980ad3bea2dc4b6866b52bc74dd64e89",
+  "patch": 4,
+  "sourceCommit": "0a745118215e521940eac3df43cbc35ed07bf8d0",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -2055,9 +2055,23 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.4",
+      "sourceCommit": "0a745118215e521940eac3df43cbc35ed07bf8d0",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T18:34:10+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(helia): ground Classic strides and smooth runner transitions and portrait cameras"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "9b64b24d81d1aa30",
+  "releaseId": "6b10adb7e20a594f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2073,5 +2087,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T16:28:45+03:30"
+  "buildTimestamp": "2026-12-26T18:34:10+03:30"
 }

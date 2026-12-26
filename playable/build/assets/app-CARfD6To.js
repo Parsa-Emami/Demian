@@ -1,0 +1,1 @@
+import{t as e}from"./app-DAuBQ2o_.js";e();
