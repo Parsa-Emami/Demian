@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.27.0",
+  "version": "3.30.1",
   "major": 3,
-  "minor": 27,
-  "patch": 0,
-  "sourceCommit": "4ac76dd9f3a3d087c87873070efa922598c72467",
+  "minor": 30,
+  "patch": 1,
+  "sourceCommit": "33ed30a3fdc46eb1a1274277077715938bd2244e",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1935,37 +1935,73 @@
       "breakingChanges": []
     },
     {
-      "version": "3.26.1",
-      "sourceCommit": "b490ed720d416bc4a0e9b51668e5f7d9cd8fdc4d",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-24T12:30:26+03:30",
+      "version": "3.27.0",
+      "sourceCommit": "2b45d7d089fe7ac54a91f02f34c45dd80da83c85",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-24T12:33:49+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
-      "fixes": [
-        "fix(pwa): support the exact public cast URL during offline play"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
-      "version": "3.27.0",
-      "sourceCommit": "4ac76dd9f3a3d087c87873070efa922598c72467",
+      "version": "3.28.0",
+      "sourceCommit": "219fda5bc9f08b072227652b19756ba386a3d418",
       "bumpType": "minor",
-      "integratedAt": "2026-12-24T12:30:28+03:30",
+      "integratedAt": "2026-12-26T09:34:40+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.29.0",
+      "sourceCommit": "5631d8246b8c2ed09d2bfb86965acedd689c8607",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-26T10:28:51+03:30",
       "includedPRs": [],
       "features": [
-        "feat(characters): integrate the Caspian cast with offline Practice"
+        "feat(combat): anchor 2D strikes, animate turns and add Unreal profiling checks"
       ],
       "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.30.0",
+      "sourceCommit": "ef04e2fbb12879194a6e0377ad3ae08cf70e0214",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-26T11:35:05+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(combat): give Helia a rebound strike and stage ten 2D bosses in Caspian and Practice"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.30.1",
+      "sourceCommit": "33ed30a3fdc46eb1a1274277077715938bd2244e",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T11:40:41+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
       "fixes": [
-        "build(practice): refresh playable 3.27.0 with both motion sheets"
+        "fix(combat): draw one boss at a time within the offline pack budget"
       ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "b72944222df958d3",
+  "releaseId": "7f72239393682c42",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -1981,5 +2017,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-24T12:30:28+03:30"
+  "buildTimestamp": "2026-12-26T11:40:41+03:30"
 }

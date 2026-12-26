@@ -35,7 +35,7 @@ Invoke-CaspianTool $Editor ($Common + @('-ExecCmds=Automation RunTests Demian.Di
 $Results = Get-Content -Raw (Join-Path $Report 'index.json') | ConvertFrom-Json
 $Passed = @($Results.tests | Where-Object { $_.state -eq 'Success' } | ForEach-Object { $_.fullTestPath })
 if ($Results.failed -ne 0 -or $Passed -notcontains 'Demian.DinoRun59.Replay' -or
-    $Passed -notcontains 'Demian.DinoRun59.Assets') { throw "Incomplete Unreal automation in $Report" }
+    $Passed -notcontains 'Demian.DinoRun59.Assets' -or $Passed -notcontains 'Demian.DinoRun59.Combat2D') { throw "Incomplete Unreal automation in $Report" }
 Write-Host "Editor automation passed in $Report"
 if ($Target -eq 'Check') { return }
 

@@ -1,5 +1,7 @@
 # Caspian for Demian
 
+[Combat2D](Combat2D.md) uses flat painted hero atlases in Unreal and Classic 2D in Boss Arena. The Unreal runner now selects the Classic pair by default. Use -IllustratedCast for the older illustrated runner preview.
+
 ## Integrated game
 
 Dino Run Practice draws the Caspian café and approved Classic runners by default. The game still owns character selection, input, 60 Hz simulation, collisions, score, replay and UI. The web adapter projects the live model with the same C++ painter used by the Unreal AHUD. WebAssembly contains only this projection code and its standard library. The website runs Canvas 2D and does not download the Unreal runtime. Other games keep the classic renderer and shared character assets.

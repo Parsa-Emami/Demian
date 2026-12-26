@@ -105,7 +105,8 @@ export function paintContour(ctx, row, face, factor, combat, world) {
     }
     if (combat?.pitch && !combat.reducedMotion) pose.angle += combat.pitch * face.side;
     const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose, combat?.expression);
-    if (world?.reducedMotion || combat?.reducedMotion) fitted.flutter = fitted.follow = 0;
+    fitted.still = !!(world?.reducedMotion || combat?.reducedMotion);
+    if (fitted.still) fitted.flutter = fitted.follow = 0;
     if (combat?.expression) fitted.expression = combat.expression;
     paintTurnaround(ctx, fitted, world ? world.art : combat?.art, { path, stroke, ramp, box, local, shoe, glove, head });
     ctx.restore();

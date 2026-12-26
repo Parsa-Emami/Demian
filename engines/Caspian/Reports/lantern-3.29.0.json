@@ -1,0 +1,267 @@
+{
+  "scope": "Practice only. Raster geometry, software rendering, offline tests and standalone C++ results. Technical evidence does not convey owner acceptance or authorize release.",
+  "sourceTree": "08cfa800d400add19477d18b507a56f5b281085b",
+  "sourceOnGitHub": "b5f5b3d2cd904218a0d9bc68cdd1ac1c77fb80fc",
+  "localExportSource": "5631d8246b8c2ed09d2bfb86965acedd689c8607",
+  "pwaReleaseId": "ea2646d31d895e4c",
+  "bundleFingerprintSha256": "36fa5d0b63ff789d6574b6b43150e1d41227a26e18ec127fdc224d5ff4ca4acd",
+  "games": [
+    "open-world",
+    "dino-run",
+    "after-hours",
+    "cafe-rush",
+    "cafe-critters",
+    "coffee-crash",
+    "cafe-drift",
+    "boss-arena"
+  ],
+  "compatGenerations": 5,
+  "audit": {
+    "candidate": "ab8e8eaf04234506437399729d62bf5e6b179dca9601a00b0655c32a5267dc9a",
+    "version": "3.29.0",
+    "sprites": {
+      "Helia": {
+        "cells": 526,
+        "minimumGripAlpha": 255,
+        "sha256": "3aefbfc56874a08ea84329bf8658f931bede7dca26c3f8f1d32ee5b0dd7f5c60"
+      },
+      "Hannaneh": {
+        "cells": 526,
+        "minimumGripAlpha": 255,
+        "sha256": "cc417aa9b12aa6b3797297f0d1efeb4d6a363855fb29778f6a04117e96aa6726"
+      }
+    },
+    "rows": 70,
+    "outstanding": [
+      "F02",
+      "F03",
+      "F10",
+      "F12"
+    ],
+    "technicalEvidence": {
+      "A01": "seal",
+      "A02": "trace",
+      "A03": "bake",
+      "A04": "trace",
+      "A05": "bake",
+      "A06": "bake",
+      "A07": "seal",
+      "A08": "browser",
+      "B01": "seal",
+      "B02": "browser",
+      "B03": "bake",
+      "B04": "bake",
+      "B05": "bake",
+      "B06": "trace",
+      "B07": "bake",
+      "B08": "bake",
+      "B09": "bake",
+      "B10": "browser",
+      "B11": "browser",
+      "B12": "browser",
+      "C01": "bake",
+      "C02": "bake",
+      "C03": "bake",
+      "C04": "bake",
+      "C05": "pose",
+      "C06": "pose",
+      "C07": "trace",
+      "C08": "bake",
+      "C09": "pose",
+      "C10": "pose",
+      "C11": "pose",
+      "C12": "trace",
+      "D01": "bake",
+      "D02": "bake",
+      "D03": "pose",
+      "D04": "pose",
+      "D05": "browser",
+      "D06": "trace",
+      "D07": "trace",
+      "D08": "trace",
+      "D09": "trace",
+      "D10": "trace",
+      "D11": "trace",
+      "D12": "trace",
+      "D13": "pose",
+      "D14": "bake",
+      "D15": "trace",
+      "D16": "trace",
+      "E01": "browser",
+      "E02": "browser",
+      "E03": "browser",
+      "E04": "browser",
+      "E05": "browser",
+      "E06": "browser",
+      "E07": "browser",
+      "E08": "browser",
+      "E09": "browser",
+      "E10": "trace",
+      "F01": "browser",
+      "F02": "open",
+      "F03": "open",
+      "F04": "browser",
+      "F05": "browser",
+      "F06": "browser",
+      "F07": "browser",
+      "F08": "trace",
+      "F09": "browser",
+      "F10": "open",
+      "F11": "browser",
+      "F12": "open"
+    },
+    "reviewFormatComplete": false,
+    "autoApproved": false
+  },
+  "offlineEmulation": {
+    "browser": "152.0.7977.0",
+    "physicalDevice": false,
+    "gpuMeasured": false,
+    "samples": [
+      {
+        "entries": 30,
+        "usedJSBytes": 7063940,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 60,
+        "usedJSBytes": 7174104,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 90,
+        "usedJSBytes": 7200788,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 120,
+        "usedJSBytes": 7222568,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 150,
+        "usedJSBytes": 7241060,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 180,
+        "usedJSBytes": 7258168,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 210,
+        "usedJSBytes": 7252188,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 240,
+        "usedJSBytes": 7252820,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 270,
+        "usedJSBytes": 7272332,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      },
+      {
+        "entries": 300,
+        "usedJSBytes": 7270972,
+        "documents": 1,
+        "nodes": 3043,
+        "jsEventListeners": 156
+      }
+    ],
+    "offline": true,
+    "maxSampleJSBytes": 18130044,
+    "retainedJSChange": 207032
+  },
+  "tests": {
+    "javascript": 1355,
+    "generation": 52,
+    "humanAnimation": 3,
+    "reviewParserAndFrames": 5,
+    "gripPosePairsPerActor": 5800,
+    "renderedCases": 60,
+    "scenarios": 90,
+    "comparedTicks": 371170,
+    "fieldsPerTick": 24,
+    "spriteSlot": true,
+    "storyClears": 30,
+    "standaloneBenchmarkFrames": 36000,
+    "stressFrames": 3240000,
+    "leakSanitizer": false
+  },
+  "softwareDrawCalls": {
+    "unit": "ms",
+    "note": "Synchronous Chromium call P95 only. Export run overlapped CPU stress. No GPU or scanout measurements.",
+    "portable": [
+      "helia 1366 15 modes, JS render call ms P95 11.600000000558794",
+      "helia 390 15 modes, JS render call ms P95 3.099999999627471",
+      "hannaneh 1366 15 modes, JS render call ms P95 11.900000000372529",
+      "hannaneh 390 15 modes, JS render call ms P95 4"
+    ],
+    "export": [
+      "helia 1366 15 modes, JS render call ms P95 23.300000000745058",
+      "helia 390 15 modes, JS render call ms P95 4.5",
+      "hannaneh 1366 15 modes, JS render call ms P95 15.199999999254942",
+      "hannaneh 390 15 modes, JS render call ms P95 5"
+    ]
+  },
+  "portableLoading": {
+    "scope": "Fresh Chromium contexts, uncompressed HTTP, launch press through Canvas presentation. Boss Arena includes pressing Start and rendering a running combat tick. No hardware scanout claim.",
+    "network": {
+      "downMbps": 8,
+      "upMbps": 2,
+      "latencyMs": 80,
+      "cpuSlowdown": 2
+    },
+    "sampleCount": 36,
+    "status": "passed",
+    "maxColdFirstMs": 2594.2,
+    "arena": [
+      {
+        "slug": "helia",
+        "profile": "phone",
+        "coldMs": 2103.2
+      },
+      {
+        "slug": "hannaneh",
+        "profile": "phone",
+        "coldMs": 2295.7
+      },
+      {
+        "slug": "helia",
+        "profile": "desktop",
+        "coldMs": 2048.1
+      },
+      {
+        "slug": "hannaneh",
+        "profile": "desktop",
+        "coldMs": 2171.9
+      }
+    ]
+  },
+  "unrealEditorVerified": false,
+  "packagedUnrealVerified": false,
+  "physicalDeviceVerified": false,
+  "independentApproval": false,
+  "productionAuthorized": false
+}

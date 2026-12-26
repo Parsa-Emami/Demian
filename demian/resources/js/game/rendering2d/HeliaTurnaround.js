@@ -1,3 +1,4 @@
+import { details, garment, grip, pendant } from './ClassicDetails.js';
 import { act, drawExpression } from './HeliaExpression.js';
 import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
 
@@ -52,6 +53,16 @@ function eyelids(ctx, eyes) {
     }
 }
 
+function necklace(pose, brushes) {
+    const anchor = pendant(pose, pose.swing ?? 0);
+    if (!anchor) return;
+    brushes.local([anchor.x,anchor.y], anchor.angle, () => {
+        brushes.stroke('M-6 -3 Q-3 5 0 8 Q4 5 6 -3','#825c43',1.25);
+        brushes.path('M0 6 L2.35 9 L0 12 L-2.35 9Z','#e7bc7b','#432719',.95);
+        brushes.box(-.7,7.7,1.4,1.5,'#fff1cb');
+    });
+}
+
 function resting(ctx, pose, art, brushes) {
     const { slot, cx, cy, side, eyes, floor } = cuts[pose.view];
     const heel = pose.legs[0][4][1];
@@ -62,6 +73,7 @@ function resting(ctx, pose, art, brushes) {
     ctx.translate(-cx, -cy);
     patch(ctx, art, slot * 192, 222, 192, 178, 0, 222, 192, 178);
     patch(ctx, art, slot * 192, 0, 192, 223, 0, rise, 192, 223 - rise);
+    if (high(art)) necklace(pose, brushes);
     const wrists = restingWrist[pose.view];
     const wrist = high(art) ? wrists[Number(pose.mirror) % wrists.length] : {
         s: [135, 216, .12], n: [55, 229, -.1], e: pose.mirror && [81, 227, .48],
@@ -153,6 +165,9 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
 
 export function paintTurnaround(ctx, pose, art, brushes) {
     if (high(art)) pose = act(pose);
+    const flow = details(pose,pose.still);
+    pose.fabric = flow.cloth;
+    pose.swing = flow.swing;
     const { hip, view, arms, legs, frontal, rear, angle, collar, axis } = pose;
     const { path, stroke, local, ramp, box, glove } = brushes;
     const { slot, side, cx, cy, eyes } = cuts[view];
@@ -170,7 +185,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         const pitch = roll / 1000 + follow;
         const cuff = mix(knee, foot, .92);
         boot(ctx, pose, art, brushes, foot, pitch, near, sign);
-        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign, pose.flutter);
+        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign, garment(pose,Math.hypot(cuff[0]-knee[0],cuff[1]-knee[1]),false));
         local(cuff, pitch + (flex - follow) * .55, () => {
             path('M-6.5 -6 Q-3 -6 .5 -5 L5.8 -6 L7.2 -2 L6.2 -.3 L6.7 1.6 Q0 1 -6 1.8 L-7 -.4 L-6.2 -2 L-7.4 -3Z',
                 near ? '#231e21' : '#19161b', ink, .78);
@@ -184,14 +199,14 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         });
     }
 
-    function arm([depth, sign, shoulder, elbow, hand, watch]) {
+    function arm(limb) {
+        const [depth, sign, shoulder, elbow, hand] = limb;
+        const { size: handScale, width, angle: rotation, watch } = grip(pose,limb);
         const near = depth >= 0 || frontal;
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
-        const handScale = pose.stepping ? (frontal ? 1 : .9) : Math.min(.88, Math.max(.60, reach / 9));
         const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
-        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign, pose.flutter);
-        local(hand, turn(elbow, hand), () => {
-            const width = pose.stepping ? (frontal ? 1.04 : .88) : .81;
+        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign, garment(pose,reach,true));
+        local(hand, rotation, () => {
             ctx.scale(pose.stepping && frontal ? width * (rear ? -sign : sign) : width, handScale);
             glove(near, watch, pose.stepping);
         });
@@ -207,6 +222,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 ctx.clip(new Path2D(panels[view]));
                 patch(ctx, art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
                 ctx.restore();
+                if (high(art)) necklace(pose,brushes);
                 if (view === 'e') {
                     path('M68 216 L110 214 L112 229 L68 230Z', '#17151a', ink, 2);
                     stroke('M70 218 H109 M68 228 H109', '#544745', 1.5);
@@ -246,10 +262,10 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             const classic = high(art);
             const eyesForView = classic ? classicEyes[view] : eyes;
             const face = pose.expression ?? pose.action;
-            if (classic && pose.flutter && (view === 'e' || view === 'se')) {
-                const lift = pose.flutter * 7;
+            if (classic && flow.hair && !frontal) {
+                const lift = flow.hair * 7;
                 local([140, 94], -.05 - .024 * lift, () => {
-                    ctx.globalAlpha *= Math.min(1, pose.flutter * 3);
+                    ctx.globalAlpha *= Math.min(1, Math.abs(flow.hair) * 3);
                     path('M-3 -18 Q32 8 44 -8 Q39 14 1 4Z', '#321e21', ink, 2);
                     stroke('M16 -1 Q32 5 41 -5', '#ae6642', 1.6);
                 });

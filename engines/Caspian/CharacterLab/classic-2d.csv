@@ -1,0 +1,71 @@
+id,classic_2d_scope,evidence,remaining_test
+A01,Helia 3.18.4 identity,seal,Owner review of the new action captures
+A02,Logical stage and source pixels,trace,Confirm packaged viewport scale
+A03,Head hands and foot proportions,bake,Compare poses with each original sheet
+A04,Shared pose timing without mesh,trace,Check transitions in editor
+A05,Unique slots and case sensitive names,bake,Verify cooked paths
+A06,Directional RGBA export and Unreal texture loader,bake,Run Combat2D in Editor
+A07,Source and atlas fingerprints,seal,Pin the accepted native package
+A08,Frame and memory budgets,browser,Measure sustained frame time on device
+B01,Distinct source designs,seal,Review full cast art
+B02,Eight world bearings plus two arena facings,browser,Review all angles on devices
+B03,Painted faces in native cells,bake,Compare expression crops at phone size
+B04,Fixed scale body silhouette,bake,Review volume continuity
+B05,Silhouette margins replace topology,bake,Review elbow and knee contours
+B06,Atlas UV rectangles and bleed,trace,Check filtered edges on GPU
+B07,Independent garments,bake,Review folds at extreme poses
+B08,Painted hair and silhouette,bake,Review stop and spin motion
+B09,Bake source alpha and colors,bake,Compare native colors to Canvas
+B10,Flat tint and glow replace PBR,browser,Review all zones at fixed exposure
+B11,Shared palette and attack marks,browser,Check extreme contrast preferences
+B12,Detail and Save Data paths,browser,Profile memory on each target
+C01,Bind each actor to its own sheet,bake,Confirm loaded texture in UE
+C02,Individually painted joint paths,bake,Review full bend positions
+C03,Contour continuity at authored phases,bake,Review in-between frames
+C04,Clip driven expression art,bake,Review eye and mouth crops
+C05,Gaze anchors in runner,pose,Validate blink cadence and combat gaze
+C06,Hand size and grip,pose,Review close and distant grip silhouettes on device
+C07,Ground pivot and land event,trace,Review foot roll and drift
+C08,Independent left and right arm art,bake,Review forearm rotation
+C09,Drawn hair anticipation,pose,Approve turn keyframes at native phone size
+C10,Secondary cloth movement,pose,Review sprint fabric contact at both zoom levels
+C11,Anatomical left watch and pendant,pose,Inspect resting and occluded poses in packaged captures
+C12,2D combat reach and collision,trace,Review graphic contact alignment
+D01,Combat idle loop,bake,Review loop seam in native player
+D02,Walking cadence and stance,bake,Measure planted foot drift
+D03,Runner contact and head tracking,pose,Manual watch and contact review
+D04,Sprint profile,pose,Check eight-way acceleration
+D05,World bearings and fixed facing duels,browser,Inspect north and south hands
+D06,Start and settle,trace,Check both lead feet
+D07,Turn without flipping artwork,trace,Review sharp direction changes
+D08,Takeoff flight buffered jump and landing,trace,Check ledge corners on device
+D09,Interval and transition clips,trace,Review discontinuity at each interrupt
+D10,Shared clip clock and separate pixels,trace,Compare editor and browser frames
+D11,One-way platform support,trace,Review stairs and slopes in future rooms
+D12,Hand to strike contact,trace,Review hand and target alignment in packaged gameplay
+D13,Inertia and secondary shapes,pose,Approve layered stop poses
+D14,Per-action face changes,bake,Dialogue sync still requires authored keys
+D15,Facing and target look direction,trace,Review independent gaze limits
+D16,Time limited midair suspension,trace,Inspect clearance and turn poses
+E01,Layered ambience and fixed silhouettes,browser,Compare screen exposures
+E02,Ground contact shadows,browser,Review platform shadow alignment
+E03,Foundry palette and layered floor,browser,Author final biomes
+E04,Bounded lantern and mist layers,browser,Inspect small-screen readability
+E05,Rim and contrast separation,browser,Compare hero visibility on devices
+E06,Sprite effects replace volumetric particles,browser,Measure overdraw and native parity
+E07,Side view and framing,browser,Review portrait occlusion
+E08,Limited zone grading,browser,Measure skin and costume deltas
+E09,Reduced motion and fixed camera,browser,Check motion comfort
+E10,Intro and recovery timing,trace,Review intro and skip controls in packaged build
+F01,CPU timings,browser,Profile UE game and render threads
+F02,GPU pass timings,open,Capture real device GPU timings
+F03,Peak memory and drift,open,Measure decoded textures and long sessions
+F04,Deferred combat pack,browser,Trace native load and eviction
+F05,Mobile settings,browser,Run sustained thermal tests
+F06,Optional PWA bundle and offline fallback,browser,Repeat on physical phones
+F07,Time to control,browser,Repeat cold launches below three seconds on physical hardware
+F08,Deterministic motion comparisons,trace,Run editor automation
+F09,Fixed viewport captures,browser,Approve per-device images
+F10,Physical device matrix,open,Android iPhone and desktop sign-off
+F11,Cross-game selection,browser,Review both characters throughout every route
+F12,Independent release approval,open,Verify deployment and rollback separately

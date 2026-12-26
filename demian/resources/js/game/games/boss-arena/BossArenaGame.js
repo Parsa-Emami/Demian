@@ -1,3 +1,5 @@
+import { LanternTrial, Trial } from './LanternTrial.js';
+import { renderTrial, syncTrial, trials, techniques } from './LanternPresentation.js';
 import { followsClassicMotion } from '../../characters/motion/HeliaWorldMotion.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { heliaContact } from '../../characters/motion/HeliaContactAudio.js';
@@ -146,6 +148,7 @@ export default class BossArenaGame extends BaseGame {
         this.outro = null;
         this.pending = false;
         this.objectives = new BossArenaObjectives('practice');
+        this.trial = this.trialActors = null;
         this.roundSeed = params.seed;
         this.frames = [];
         this.replay = null;
@@ -173,9 +176,21 @@ export default class BossArenaGame extends BaseGame {
         this.startRound(data.seed, data.difficulty);
     }
 
+    async loadCourt() {
+        if (this.art.rooms) return;
+        const rooms = await loadImage(BOSS_ARENA_ART.rooms);
+        this.abort.signal.throwIfAborted();
+        if (rooms.naturalWidth !== 1536 || rooms.naturalHeight !== 1024) {
+            throw Error('Invalid Lantern Court art');
+        }
+        this.art.rooms = rooms;
+    }
+
     async begin({ slug, choice, mode, bossId }) {
         if (!this.context.services.characterVisuals.rosterSlugs().includes(slug)) return;
-        if (!BOSS_ARENA_BOSSES.some(boss => boss.id === bossId)) return;
+        const trial = trials.find(item => item.id === mode);
+        const style = techniques.findIndex((_, index) => bossId === 'style-' + index);
+        if (trial?.index === Trial.Arena ? style < 0 : !BOSS_ARENA_BOSSES.some(boss => boss.id === bossId)) return;
         if (this.running || this.pending || this.context.app.sessionState !== 'playing') return;
         this.audio.unlock();
         const generation = this.generation;
@@ -187,6 +202,31 @@ export default class BossArenaGame extends BaseGame {
             if (generation !== this.generation || this.context.app.sessionState !== 'playing') return;
             this.avatar = avatar;
             this.referenceAnimation = animation;
+            if (trial) {
+                if (trial.index !== Trial.Arena || style !== 1) await this.loadCourt();
+                const partner = trial.index === Trial.Echo ? await this.loadFighter(slug === 'helia' ? 'hannaneh' : 'helia') : null;
+                if (generation !== this.generation || this.context.app.sessionState !== 'playing') return;
+                if (!animation?.pack.classicContours || (partner && !partner.animation?.pack.classicContours)) throw Error('Classic combat art required');
+                const state = new LanternTrial();
+                state.start(trial.index, Number(slug === 'hannaneh'), choice === 'story' ? 0 : choice === 'expert' ? 2 : 1,
+                    seedForRound(this.roundSeed), Math.max(0, style));
+                if (this.resumePoint?.key === [mode,slug,choice].join('/')) {
+                    state.round = this.resumePoint.room;
+                    state.room();
+                } else this.resumePoint = null;
+                this.trialKey = [mode,slug,choice].join('/');
+                this.trial = state;
+                this.trialActors = [animation, partner?.animation];
+                for (const actor of this.trialActors) actor?.reset();
+                syncTrial(animation, state);
+                this.hud.showBattle(slug, false);
+                this.hud.updateTrial(state);
+                this.context.input.onBlur();
+                this.running = true;
+                this.audio.start(false);
+                return;
+            }
+            this.resumePoint = null;
             this.objectives = new BossArenaObjectives(mode);
             const difficulty = this.objectives.mode === 'tutorial' ? 'story' : combatDifficulty(choice);
             this.startRound(seedForRound(this.roundSeed), difficulty);
@@ -256,8 +296,31 @@ export default class BossArenaGame extends BaseGame {
         }
     }
 
+    updateTrial(input) {
+        const t = this.trial;
+        t.step(combatInput(input));
+        syncTrial(this.trialActors[t.ally], t);
+        if (!t.pauseTicks && t.warning && t.warning === t.windup) this.audio.play(['escapement','boiler-slam','ratchet','governor','boiler-slam','governor'][t.pattern]);
+        if (t.event) this.audio.play(['', 'boss-hit', 'perfect-parry', 'block', 'player-hit'][t.event]);
+        if (t.event || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) this.hud.updateTrial(t);
+        if (!t.result) return;
+        if (this.outro === null) this.outro = 0;
+        if (++this.outro < 45) return;
+        this.running = false;
+        this.audio.setGame(null);
+        const won = t.result === 1;
+        this.resumePoint = !won && t.checkpoint ? { key: this.trialKey, room: t.checkpoint } : null;
+        this.context.app.completeGame({
+            title: won ? 'تمرین کامل شد' : 'دوباره تلاش کن',
+            subtitle: t.mode === Trial.Arena ? techniques[t.technique] : trials[t.mode].title,
+            score: t.score, won, failed: !won, practiceOnly: true, returnToWorld: this.fromWorld,
+            stats: { 'اتاق': t.round + 1, 'ضربه': t.hits, 'آسیب': t.damage, 'زمان (ثانیه)': Math.floor(t.tick / 60) },
+        });
+    }
+
     fixedUpdate(dt, input) {
         if (!this.running) return;
+        if (this.trial) return this.updateTrial(input);
         if (this.outro !== null) {
             this.outro++;
             if (this.outro >= GUARDIAN_OUTRO_TICKS) this.finishRound();
@@ -341,6 +404,7 @@ export default class BossArenaGame extends BaseGame {
     resize() { this.renderer?.resize(); }
 
     render(alpha) {
+        if (this.renderer && this.trial) return renderTrial(this.renderer, this.trial, this.trialActors[this.trial.ally], this.reducedMotion);
         if (this.renderer && this.model) {
             this.renderer.render(this.model, this.avatar, alpha, this.reducedMotion, this.referenceAnimation, this.outro ?? 0);
             this.lightTrace?.rendered(this.model);
@@ -358,6 +422,7 @@ export default class BossArenaGame extends BaseGame {
         this.unmountStick?.();
         this.hud?.dispose();
         this.audio.dispose();
+        this.trialActors = this.trial = null;
         this.renderer = null;
         this.avatar = null;
         this.referenceAnimation = null;

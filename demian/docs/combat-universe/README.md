@@ -1,5 +1,7 @@
 # Demian Combat Universe
 
+[مسیر فانوس و معیار جاری هر ۵۰ فاز](CLASSIC-2D.fa.md) · شخصیت، باس و محیط دوبعدی. نسخه‌های آزمایشی کنار وضعیت پذیرش رسمی نگهداری می‌شوند.
+
 [نقشهٔ ۵۰ مرحله](DCU-MASTER-ROADMAP.md) · [بررسی مخزن](DCU-REPOSITORY-READINESS-AUDIT.md) · [نگهبان کوکی](boss-design/clockwork-guardian.md) · [نسخهٔ تمرینی Boss Arena](game-design/boss-arena.md) · [پذیرش](acceptance/DCU-PREVIEW-ACCEPTANCE.md)
 
 انتشار Pages Practice حالت تمرینی Boss Arena را در فهرست بازی‌ها عرضه می‌کند. برای ساخت محلی همان حالت، متغیر ساخت را فعال کنید. از دایرکتوری `demian/` اجرا کنید.

@@ -24,6 +24,8 @@ export function projectArenaPose(pose, key = '') {
     const [, action, frame, half] = /^([a-z0-9-]+)_(\d+)(~?)$/.exec(key) ?? [];
     if (!action) return fitted;
     const tick = Number(frame) + (half ? .5 : 0);
+    fitted.phase = tick;
+    fitted.actionKey = action;
     if (action === 'combat-run' || action === 'combat-walk') {
         return Object.assign(fitted, cadence(action === 'combat-run' ? .85 : .45,
             tick * 4 * Math.PI / (action === 'combat-run' ? 16 : 12)));
@@ -206,6 +208,6 @@ function project(pose, action, tick, lateral) {
         }
     }
     const { follow, flutter } = drape(action, tick);
-    return { ...pose, angle, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
+    return { ...pose, phase: tick, angle, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
         blink: action === 'blink' && tick >= 2 && tick <= 4 };
 }

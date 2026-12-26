@@ -4,6 +4,7 @@ export const BOSS_ARENA_MODULE = 'resources/js/game/games/boss-arena/BossArenaGa
 
 const root = 'assets/combat/boss-arena/';
 export const BOSS_ARENA_ART = Object.freeze({
+    rooms: root + 'rooms-v1.jpg',
     background: root + 'foundry-v1.webp',
     atlas: root + 'guardian-left-v2.json',
     sprites: root + 'guardian-left-v2.webp',

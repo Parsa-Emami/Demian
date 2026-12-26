@@ -152,8 +152,18 @@ try {
     assert.equal(installed.games['boss-arena'], true);
     for (const offline of [false, true]) {
         if (offline) {
+            const cdp = await context.newCDPSession(page);
+            await cdp.send('Network.enable');
             await context.setOffline(true);
             await page.reload({ waitUntil: 'domcontentloaded' });
+            await cdp.send('Network.overrideNetworkState', {
+                offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0,
+            });
+            assert.deepEqual(await page.evaluate(async () => {
+                const blocked = await fetch('/probe-offline', { method: 'POST', cache: 'no-store' })
+                    .then(() => false, () => true);
+                return [navigator.onLine, blocked];
+            }), [false, true]);
         }
         report.results.push({ offline, ...await enterArena(page, offline) });
     }

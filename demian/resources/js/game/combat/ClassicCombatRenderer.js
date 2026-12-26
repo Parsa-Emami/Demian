@@ -1,3 +1,5 @@
+import { grip } from '../rendering2d/ClassicDetails.js';
+import { projectArenaPose } from '../rendering2d/HeliaWorldPose.js';
 import { paintHannanehContour } from '../rendering2d/HannanehClassic.js';
 import { decodeContour, paintContour } from '../rendering2d/HeliaContours.js';
 import { COMBAT_REFERENCE_DIRECTIONS } from './CombatReferenceAssets.js';
@@ -53,7 +55,23 @@ export function bindClassicCombatArt(pack, contours, lookup) {
     shared.context = surface.getContext('2d');
     if (!shared.context) throw Error('Classic combat surface unavailable');
     pack.classicContours = contours;
+    pack.grip = classicGrip;
     return pack;
+}
+
+export function classicGrip(sample, height = 60) {
+    const binding = poses.get(sample.rect);
+    if (!binding) return null;
+    const { face, combat, row } = binding;
+    if (!binding.tip) {
+        const pose = projectArenaPose(decodeContour(row), combat.expression);
+        const hand = pose.arms[0][4][0] > pose.arms[1][4][0] ? pose.arms[0] : pose.arms[1];
+        const {x,y} = grip(pose,hand,combat.slug === 'hannaneh');
+        const factor = face.scale * 2.25;
+        binding.tip = [(sample.rect[4] - sample.pivot[0] + face.x + x * factor * face.side) / sample.bodyHeight,
+            (sample.rect[5] - sample.pivot[1] + face.y + y * factor) / sample.bodyHeight];
+    }
+    return binding.tip.map(v => Math.round(v * height * 16) / 16);
 }
 
 export function drawClassicCombatFrame(ctx, sample, bodyHeight, reducedMotion = false, pitch = 0) {

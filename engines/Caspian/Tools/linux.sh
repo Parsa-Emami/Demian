@@ -59,10 +59,13 @@ build_editor() {
 }
 
 case "${1:-check}" in
+    install-engine) install_engine; build_editor ;;
     install-web) install_web ;;
     install) install_web; install_engine; build_editor ;;
     check)
         build_editor
+        mkdir -p "$PWD/Saved/Automation"
+        rm -f "$PWD/Saved/Automation/index.json"
         "$engine/Engine/Binaries/Linux/UnrealEditor" "$project" -unattended -NoSound -NullRHI -NoSplash -stdout \
           -ExecCmds="Automation RunTests Demian.DinoRun59" -TestExit="Automation Test Queue Empty" -ReportExportPath="$PWD/Saved/Automation"
         python3 - "$PWD/Saved/Automation/index.json" <<'PY'
@@ -70,9 +73,17 @@ import json,sys
 with open(sys.argv[1]) as file:
     report=json.load(file)
 passed={test['fullTestPath'] for test in report['tests'] if test['state']=='Success'}
-if report['failed'] or not {'Demian.DinoRun59.Replay','Demian.DinoRun59.Assets'} <= passed:
+if report['failed'] or not {'Demian.DinoRun59.Replay','Demian.DinoRun59.Assets','Demian.DinoRun59.Combat2D'} <= passed:
     raise SystemExit('Missing or failing Unreal test')
 PY
+        ;;
+    profile)
+        build_editor
+        marker=$(mktemp)
+        trap 'rm -f "$marker"' EXIT
+        "$engine/Engine/Binaries/Linux/UnrealEditor" "$project" -game -unattended -NoSound -NoSplash -stdout \
+          -Combat2D -LanternBench -csvGpuStats -ExecCmds="t.MaxFPS 60" -ResX=1280 -ResY=720 -windowed
+        python3 Tools/lantern_review.py profile "$PWD/Saved/Profiling/CSV" --after "$marker"
         ;;
     linux|web)
         verify_version
@@ -86,5 +97,5 @@ PY
           -platform="$platform" -clientconfig=Development -build -cook -map=/Engine/Maps/Entry \
           -stage -pak -archive -archivedirectory="$PWD/Saved/Builds/$platform"
         ;;
-    *) echo "Use install-web, install, check, linux or web" >&2; exit 1 ;;
+    *) echo "Use install-engine, install-web, install, check, profile, linux or web" >&2; exit 1 ;;
 esac

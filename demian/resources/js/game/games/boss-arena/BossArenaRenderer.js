@@ -1,3 +1,4 @@
+import { atmosphere } from './LanternPresentation.js';
 import { paintImpact, paintSlash, strikePose } from './StrikePresentation.js';
 import { combatContour, drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
@@ -87,6 +88,7 @@ export default class BossArenaRenderer {
         ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
 
         const clock = model.tick + alpha + outro;
+        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1);
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
         const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
         ctx.save();

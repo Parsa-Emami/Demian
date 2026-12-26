@@ -1,5 +1,7 @@
 # Caspian Character Lab
 
+Archived 3D study. Do not run the FBX steps for Demian gameplay. The active [2D criteria](classic-2d.csv) and [Combat2D](../Combat2D.md) replace this experiment for new work.
+
 Isolated experimental source. No asset here is an approved replacement. The shipped canvas runner and Classic paths stay unchanged. Start at [the production brief](../../../demian/docs/character-standards/CASPIAN-RD.fa.md).
 
 Blender 4.3.2, from this folder, with a fresh output directory:

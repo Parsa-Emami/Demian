@@ -1,5 +1,7 @@
 # نقشهٔ اجرایی Demian Combat Universe
 
+[مسیر فانوس و معیار جاری هر ۵۰ فاز](CLASSIC-2D.fa.md) · شخصیت، باس و محیط دوبعدی. نسخه‌های آزمایشی کنار وضعیت پذیرش رسمی نگهداری می‌شوند.
+
 برای ساخت و بازطراحی شخصیت از [مرجع نهایی هلیا در ۳٫۱۸٫۴](../character-standards/cqa-01/helia-3.18.4.json) و [فرایند شیت تا بازی](../character-standards/SHEET-TO-GAME.fa.md) استفاده کن. تناسبات هر شخصیت از شیت خودش می‌آید. اندازهٔ دست‌ها در دویدن به شمال و جنوب و پیوستگی مفصل‌ها در تغییر سرعت باید جداگانه بررسی شوند.
 
 [ممیزی مبنا](DCU-REPOSITORY-READINESS-AUDIT.md) · [تحقیق](research/DCU-WORLD-CLASS-RD.md) · [معماری](architecture/DCU-ARCHITECTURE.md) · [استاندارد رزمی کاراکتر](../character-standards/DCS-V16-C-ULTIMATE-COMBAT-MASTER-PROMPT.md) · [شواهد و پذیرش](acceptance/DCU-PREVIEW-ACCEPTANCE.md)
@@ -26,8 +28,8 @@
 | DCU-16 | بازخورد تصویری و صوتی، کاهش حرکت | 12، 15 | TESTED |
 | DCU-17 | [Guardian سه‌مرحله‌ای، کلیپ‌های جهت‌دار، موسیقی تطبیقی و میدان اختصاصی](acceptance/DCU-17-CLOCKWORK-GUARDIAN.md) | 09، 10–16 | BLOCKED |
 | DCU-18 | [فهرست بازی‌های Practice، انتخاب Guardian، آموزش و چالش‌ها](acceptance/DCU-18-BOSS-ARENA.md). Ranked در انتظار 40 | 17، 40 | PRACTICE_IMPLEMENTED |
-| DCU-19 | تولید و پذیرش ده باس دمیان | 17، بنیاد A/B/C | IN_PROGRESS · [Practice joystick foundation](acceptance/DCU-19-JOYSTICK-FOUNDATION.md) · [پرش جهت‌دار](acceptance/DCU-19-DIRECTIONAL-JUMP-ART.md) |
-| DCU-20 | Boss Rush و زنجیرهٔ باس‌ها | 18، 19 | NOT_STARTED |
+| DCU-19 | تولید و پذیرش ده باس دمیان | 17، بنیاد A/B/C | [PRACTICE_TESTED](acceptance/DCU-19-LANTERN-COURT.md) · [Practice joystick foundation](acceptance/DCU-19-JOYSTICK-FOUNDATION.md) · [پرش جهت‌دار](acceptance/DCU-19-DIRECTIONAL-JUMP-ART.md) |
+| DCU-20 | Boss Rush و زنجیرهٔ باس‌ها | 18، 19 | PRACTICE_ROUTE_TESTED |
 | DCU-21 | Perfect Blade و آزمون دفع زنجیره‌ای | 11، 17 | NOT_STARTED |
 | DCU-22 | موتور نوبتی واکنشی و ترتیب کنش‌ها | 04، 17 | NOT_STARTED |
 | DCU-23 | Echo Expedition، گروه، AP، شکست و قصد دشمن | 22 | NOT_STARTED |
@@ -65,23 +67,23 @@
 
 | باس | مکانیک محوری | شمار مرحله و سختی هدف | وضعیت |
 | --- | --- | --- | --- |
-| The Hollow Barista | ضربهٔ نزدیک و موج | ۲ · ۴ | NOT_STARTED |
+| The Hollow Barista | ضربهٔ نزدیک و موج | ۲ · ۴ | PRACTICE_TESTED |
 | Clockwork Guardian | وزن، ریتم و دفع | ۳ · ۵ | TESTED · candidate |
-| Crimson Duchess | سرعت و تغییر فاصله | ۳ · ۶ | NOT_STARTED |
-| Glass Phantom | خطای دید و موقعیت | ۳ · ۶ | NOT_STARTED |
-| Iron Waiter | شکستن گارد | ۳ · ۷ | NOT_STARTED |
-| Frost Monarch | کنترل ناحیه | ۳ · ۷ | NOT_STARTED |
-| Dream Weaver | تغییر الگو | ۴ · ۸ | NOT_STARTED |
-| Twin Shadows | هماهنگی دو دشمن | ۳ · ۸٫۵ | NOT_STARTED |
-| Eclipse Dragon | پرواز و خطر محیطی | ۴ · ۹ | NOT_STARTED |
-| The Final Echo | ترکیب مکانیک‌ها | ۵ · ۱۰ | NOT_STARTED |
+| Crimson Duchess | سرعت و تغییر فاصله | ۳ · ۶ | PRACTICE_TESTED |
+| Glass Phantom | خطای دید و موقعیت | ۳ · ۶ | PRACTICE_TESTED |
+| Iron Waiter | شکستن گارد | ۳ · ۷ | PRACTICE_TESTED |
+| Frost Monarch | کنترل ناحیه | ۳ · ۷ | PRACTICE_TESTED |
+| Dream Weaver | تغییر الگو | ۴ · ۸ | PRACTICE_TESTED |
+| Twin Shadows | هماهنگی دو دشمن | ۳ · ۸٫۵ | PRACTICE_TESTED |
+| Eclipse Dragon | پرواز و خطر محیطی | ۴ · ۹ | PRACTICE_TESTED |
+| The Final Echo | ترکیب مکانیک‌ها | ۵ · ۱۰ | PRACTICE_TESTED |
 
 ## ۱۵ بازی هدف
 
 | بازی | قرارداد هسته | وضعیت |
 | --- | --- | --- |
-| Boss Arena | نبرد سه‌مرحله‌ای تمرینی، سه سختی، آواتار و بازپخش. آموزش و دو چالش Practice. گسترش به ده باس و Ranked در فازهای بعدی | PRACTICE_IMPLEMENTED |
-| Boss Rush | نبردهای دنباله‌دار، بازیابی محدود و قوانین ماراتن | NOT_STARTED |
+| Boss Arena | نبرد سه‌مرحله‌ای تمرینی، سه سختی، آواتار و بازپخش. آموزش و دو چالش Practice. تالار فانوس با ده باس تمرینی. Ranked در انتظار فاز ۴۰ | PRACTICE_IMPLEMENTED |
+| Boss Rush | ده نبرد دنباله‌دار با بازیابی محدود در تمرین | PRACTICE_ROUTE_TESTED |
 | Shadow Descent | سه محیط، شش دشمن، سه باس و اتاق‌های متصل | NOT_STARTED |
 | Echo Expedition | ترتیب نوبت، گروه، AP و دفاع واکنشی | NOT_STARTED |
 | Perfect Blade | حفظ زنجیرهٔ دفاع و ضدحمله | NOT_STARTED |
