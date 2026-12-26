@@ -1,0 +1,38 @@
+diff --git a/demian/tools/check_character_v15.mjs b/demian/tools/check_character_v15.mjs
+index bd7326a..6d4ffef 100644
+--- a/demian/tools/check_character_v15.mjs
++++ b/demian/tools/check_character_v15.mjs
+@@ -368,6 +368,10 @@ try {
+         await watchAtlasDraws(page, 'open-world', ['walk']);
+         const observed = new Set();
+         for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
++            await page.evaluate(() => {
++                const game = window.demianGameApplication.activeGame;
++                game.characterManager.setPosition(game.manifest.spawn);
++            });
+             for (const key of keys) await page.keyboard.down(key);
+             await page.waitForTimeout(100);
+             await page.waitForFunction(() => {
+@@ -400,6 +404,10 @@ try {
+         await page.keyboard.down('z');
+         const crawled = new Set();
+         for (const keys of [['d'], ['d','s'], ['s'], ['a','s'], ['a'], ['a','w'], ['w'], ['d','w']]) {
++            await page.evaluate(() => {
++                const game = window.demianGameApplication.activeGame;
++                game.characterManager.setPosition(game.manifest.spawn);
++            });
+             for (const key of keys) await page.keyboard.down(key);
+             await page.waitForTimeout(110);
+             const direction = await page.evaluate(() => {
+@@ -482,6 +490,11 @@ try {
+                     const actor = window.demianGameApplication.characterManager.activeEntity;
+                     return actor.state === 'walk' && actor.direction === direction;
+                 }, direction);
++                await page.evaluate(keys => {
++                    for (const key of keys) {
++                        window.dispatchEvent(new KeyboardEvent('keyup', { key, code: `Key${key.toUpperCase()}` }));
++                    }
++                }, keys);
+                 for (const key of keys) await page.keyboard.up(key);
+                 await page.waitForFunction(direction => window.atlasDraws.seen.has(`world_${direction}_idle`), direction);
+             }

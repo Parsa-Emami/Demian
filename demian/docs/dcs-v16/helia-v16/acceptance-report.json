@@ -1,0 +1,3020 @@
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "characterId": "helia",
+  "baseCommitSha": "2d225ecbc12ea20550d2da6f52b982e29cab4d0f",
+  "previewRuntimeCommitSha": "fbd39efb36177c5630c69388b1399d79a7217178",
+  "releaseCommitSha": null,
+  "candidateRevision": "affce1c78112a452ecd68083786171551caecab58ba7f09e304895ec05ae5111",
+  "productionStatus": "BLOCKED",
+  "runtimeActivation": "INACTIVE",
+  "reference": {
+    "submittedSha256": "4008aa0aa7745470339756b000a75ef7798b6dcd3db6b73d49a861e8b4ea7853",
+    "archivedInPublicRepository": false,
+    "legacyMotionReferenceSha256": "2088e3d683e6d79df20d52a25e41534731964d29dc7429b1a4496e4696d8a157"
+  },
+  "requirements": [
+    {
+      "id": "MIG-01",
+      "applicability": "applies",
+      "status": "TESTED",
+      "evidence": [],
+      "reason": "Global and per-character manifests and playable descriptors match V15 at the base SHA."
+    },
+    {
+      "id": "MIG-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-03",
+      "applicability": "applies",
+      "status": "TESTED",
+      "evidence": [],
+      "reason": "Legacy source and playable image, manifest and cache files fingerprinted at the base SHA."
+    },
+    {
+      "id": "MIG-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-08",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-11",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Public activation withheld pending all required gates."
+    },
+    {
+      "id": "MIG-12",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-13",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-14",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-15",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-16",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-17",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "MIG-18",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-03",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-08",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-11",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ART-12",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-03",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-08",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-11",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "ANI-12",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "BODY-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "BODY-02",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-03",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-04",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-05",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "BODY-07",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-08",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-09",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-10",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-11",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-12",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-13",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-14",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "BODY-15",
+      "applicability": "other archetype",
+      "status": "N/A",
+      "evidence": [],
+      "reason": "Helia uses the base two-arm, two-leg chibi humanoid form."
+    },
+    {
+      "id": "GEN-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-03",
+      "applicability": "applies",
+      "status": "TESTED",
+      "evidence": [
+        "art"
+      ],
+      "reason": "Normalized images are distinct and have empty alpha borders."
+    },
+    {
+      "id": "GEN-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-08",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-11",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "GEN-12",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-03",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-08",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "TEX-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "FGT-01",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-02",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-03",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-04",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-05",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-06",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-07",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-08",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-09",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-10",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-11",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "FGT-12",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Fighting art study exists. No released fighting game or approved move data."
+    },
+    {
+      "id": "QA-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-03",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-08",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-11",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-12",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-13",
+      "applicability": "applies",
+      "status": "BLOCKED",
+      "evidence": [],
+      "reason": "Independent art reviewer and review evidence are pending."
+    },
+    {
+      "id": "QA-14",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "QA-15",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-01",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-02",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-03",
+      "applicability": "applies",
+      "status": "TESTED",
+      "evidence": [
+        "art"
+      ],
+      "reason": "New generated sources and measured extraction hashes recorded."
+    },
+    {
+      "id": "OPS-04",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-05",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-06",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-07",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-08",
+      "applicability": "applies",
+      "status": "IMPLEMENTED",
+      "evidence": [],
+      "reason": "Candidate files are outside the runtime and static export."
+    },
+    {
+      "id": "OPS-09",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "OPS-10",
+      "applicability": "applies",
+      "status": "NOT_TESTED",
+      "evidence": []
+    }
+  ],
+  "gameCoverage": [
+    {
+      "game": "open-world",
+      "presentation": "directional-atlas",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    },
+    {
+      "game": "dino-run",
+      "presentation": "side-view-runner",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    },
+    {
+      "game": "after-hours",
+      "presentation": "directional-atlas",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    },
+    {
+      "game": "cafe-rush",
+      "presentation": "directional-atlas",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    },
+    {
+      "game": "cafe-critters",
+      "presentation": "portrait",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    },
+    {
+      "game": "coffee-crash",
+      "presentation": "portrait",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    },
+    {
+      "game": "cafe-drift",
+      "presentation": "portrait",
+      "isolatedBrowserPreview": "TESTED",
+      "publicVersion": 15
+    }
+  ],
+  "qualityVariants": [
+    {
+      "atlas": "pack/helia-atlas-v16-compact.json",
+      "pixelSize": {
+        "w": 1292,
+        "h": 2432
+      },
+      "cell": {
+        "w": 76,
+        "h": 76
+      },
+      "decodedRgbaBytes": 12568576,
+      "logicalFrames": 562,
+      "physicalCells": 542,
+      "imageSha256": "5bf8718a95487424396f5576062a5a49f2afdf4c5e34ee5a708966d9990d7c59",
+      "clipFramesByDirection": {
+        "idle": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "walk": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "run": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "sprint": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        },
+        "start": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "stop": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "turn": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "takeoff": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "jump": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "fall": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "land": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crouch": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "crawl": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crawl-idle": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "slide": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "wave": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "celebrate": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "win": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "skid": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "dash": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "breathe": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "blink": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "ready": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "tiptoe": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "hop": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "hover": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "dodge": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "salute": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      }
+    },
+    {
+      "atlas": "pack/helia-atlas-v16-desktop.json",
+      "pixelSize": {
+        "w": 2108,
+        "h": 3968
+      },
+      "cell": {
+        "w": 124,
+        "h": 124
+      },
+      "decodedRgbaBytes": 33458176,
+      "logicalFrames": 562,
+      "physicalCells": 542,
+      "imageSha256": "60b459af03230dde3141510396f1986710ee03dfda94b04212e423329d0027b6",
+      "clipFramesByDirection": {
+        "idle": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "walk": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "run": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "sprint": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        },
+        "start": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "stop": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "turn": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "takeoff": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "jump": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "fall": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "land": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crouch": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "crawl": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crawl-idle": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "slide": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "wave": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "celebrate": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "win": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "skid": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "dash": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "breathe": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "blink": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "ready": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "tiptoe": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "hop": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "hover": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "dodge": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "salute": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      }
+    },
+    {
+      "atlas": "pack/helia-atlas-v16-detail.json",
+      "pixelSize": {
+        "w": 2176,
+        "h": 4096
+      },
+      "cell": {
+        "w": 128,
+        "h": 128
+      },
+      "decodedRgbaBytes": 35651584,
+      "logicalFrames": 562,
+      "physicalCells": 542,
+      "imageSha256": "df9f03ae929830fc94cc592a2058202be6702ed61adc8701861f0c55b9d85e4a",
+      "clipFramesByDirection": {
+        "idle": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "walk": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "run": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "sprint": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        },
+        "start": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "stop": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "turn": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "takeoff": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "jump": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "fall": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "land": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crouch": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "crawl": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crawl-idle": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "slide": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "wave": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "celebrate": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "win": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "skid": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "dash": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "breathe": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "blink": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "ready": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "tiptoe": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "hop": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "hover": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "dodge": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "salute": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      }
+    },
+    {
+      "atlas": "pack/helia-atlas-v16-lite.json",
+      "pixelSize": {
+        "w": 920,
+        "h": 1104
+      },
+      "cell": {
+        "w": 46,
+        "h": 46
+      },
+      "decodedRgbaBytes": 4062720,
+      "logicalFrames": 562,
+      "physicalCells": 478,
+      "imageSha256": "42390dce3942b92f2f2af1126f12080d13a51f6a33f4f9566ae28c9290a3e401",
+      "clipFramesByDirection": {
+        "idle": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "walk": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "run": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "sprint": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        },
+        "start": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "stop": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "turn": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "takeoff": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "jump": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "fall": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "land": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crouch": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "crawl": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crawl-idle": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "slide": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "wave": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "celebrate": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "win": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "skid": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "dash": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "breathe": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "blink": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "ready": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "tiptoe": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "hop": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "hover": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "dodge": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "salute": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      }
+    },
+    {
+      "atlas": "pack/helia-atlas-v16-mobile.json",
+      "pixelSize": {
+        "w": 1819,
+        "h": 3424
+      },
+      "cell": {
+        "w": 107,
+        "h": 107
+      },
+      "decodedRgbaBytes": 24913024,
+      "logicalFrames": 562,
+      "physicalCells": 542,
+      "imageSha256": "4b6ec6b8a9dd79047101109f9a4f09e11db0c290c01be96973fefe0286f856ff",
+      "clipFramesByDirection": {
+        "idle": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "walk": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "run": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "sprint": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        },
+        "start": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "stop": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "turn": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "takeoff": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "jump": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "fall": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "land": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crouch": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "crawl": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crawl-idle": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "slide": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "wave": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "celebrate": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "win": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "skid": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "dash": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "breathe": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "blink": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "ready": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "tiptoe": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "hop": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "hover": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "dodge": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "salute": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      }
+    },
+    {
+      "atlas": "pack/helia-atlas-v16-runtime.json",
+      "pixelSize": {
+        "w": 1600,
+        "h": 1920
+      },
+      "cell": {
+        "w": 80,
+        "h": 80
+      },
+      "decodedRgbaBytes": 12288000,
+      "logicalFrames": 562,
+      "physicalCells": 478,
+      "imageSha256": "ac850dd2be11b79d1071a2ae89a757c18fcba34e57899e2bffe5dcf40b505610",
+      "clipFramesByDirection": {
+        "idle": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "walk": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "run": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "sprint": {
+          "s": 16,
+          "sw": 16,
+          "w": 16,
+          "nw": 16,
+          "n": 16,
+          "ne": 16,
+          "e": 16,
+          "se": 16
+        },
+        "start": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "stop": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "turn": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "takeoff": {
+          "s": 2,
+          "sw": 2,
+          "w": 2,
+          "nw": 2,
+          "n": 2,
+          "ne": 2,
+          "e": 2,
+          "se": 2
+        },
+        "jump": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "fall": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "land": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crouch": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "crawl": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "crawl-idle": {
+          "s": 1,
+          "sw": 1,
+          "w": 1,
+          "nw": 1,
+          "n": 1,
+          "ne": 1,
+          "e": 1,
+          "se": 1
+        },
+        "slide": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "wave": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "celebrate": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        },
+        "win": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "skid": {
+          "s": 5,
+          "sw": 5,
+          "w": 5,
+          "nw": 5,
+          "n": 5,
+          "ne": 5,
+          "e": 5,
+          "se": 5
+        },
+        "dash": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "breathe": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "blink": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "ready": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "tiptoe": {
+          "s": 12,
+          "sw": 12,
+          "w": 12,
+          "nw": 12,
+          "n": 12,
+          "ne": 12,
+          "e": 12,
+          "se": 12
+        },
+        "hop": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "hover": {
+          "s": 3,
+          "sw": 3,
+          "w": 3,
+          "nw": 3,
+          "n": 3,
+          "ne": 3,
+          "e": 3,
+          "se": 3
+        },
+        "dodge": {
+          "s": 4,
+          "sw": 4,
+          "w": 4,
+          "nw": 4,
+          "n": 4,
+          "ne": 4,
+          "e": 4,
+          "se": 4
+        },
+        "salute": {
+          "s": 7,
+          "sw": 7,
+          "w": 7,
+          "nw": 7,
+          "n": 7,
+          "ne": 7,
+          "e": 7,
+          "se": 7
+        }
+      }
+    },
+    {
+      "atlas": "pack/dino-run-v16/atlas.json",
+      "pixelSize": {
+        "w": 1162,
+        "h": 1328
+      },
+      "cell": {
+        "w": 83,
+        "h": 83
+      },
+      "decodedRgbaBytes": 6172544,
+      "logicalFrames": 224,
+      "physicalCells": 224,
+      "imageSha256": "5342319d5f320efd9f5e5ff161255b257a9cd577af3db76e9486a1f10dbe2047",
+      "clipFramesByDirection": {
+        "idle": {
+          "e": 5,
+          "w": 5
+        },
+        "walk": {
+          "e": 8,
+          "w": 8
+        },
+        "run": {
+          "e": 32,
+          "w": 32
+        },
+        "takeoff": {
+          "e": 6,
+          "w": 6
+        },
+        "jump": {
+          "e": 6,
+          "w": 6
+        },
+        "fall": {
+          "e": 6,
+          "w": 6
+        },
+        "land": {
+          "e": 8,
+          "w": 8
+        },
+        "slide": {
+          "e": 8,
+          "w": 8
+        },
+        "crouch": {
+          "e": 1,
+          "w": 1
+        },
+        "sprint": {
+          "e": 32,
+          "w": 32
+        },
+        "breathe": {
+          "e": 5,
+          "w": 5
+        },
+        "blink": {
+          "e": 5,
+          "w": 5
+        },
+        "ready": {
+          "e": 5,
+          "w": 5
+        },
+        "tiptoe": {
+          "e": 8,
+          "w": 8
+        },
+        "hop": {
+          "e": 6,
+          "w": 6
+        },
+        "hover": {
+          "e": 6,
+          "w": 6
+        },
+        "dodge": {
+          "e": 8,
+          "w": 8
+        },
+        "skid": {
+          "e": 32,
+          "w": 32
+        },
+        "dash": {
+          "e": 32,
+          "w": 32
+        },
+        "turn": {
+          "e": 5,
+          "w": 5
+        }
+      }
+    }
+  ],
+  "packFileSha256": {
+    "dino-run-v16/atlas.json": "255c107483457a48c1820d5b37c17d06534186a7675b35772b8ba29b30b4c663",
+    "dino-run-v16/sprites.webp": "5342319d5f320efd9f5e5ff161255b257a9cd577af3db76e9486a1f10dbe2047",
+    "helia-atlas-v16-compact.json": "0f07db12376d653b033f625af31c4a8ec334a4454baa80080b16a97b65f11e9b",
+    "helia-atlas-v16-desktop.json": "e9a4ea78e5774e956846a5b4e0b50c1056f0da2692cbc1b9b0df3784c1e84ae7",
+    "helia-atlas-v16-detail.json": "2444dc4141ff5aea3f7800b3aa82ce51f1a78e62a8019b6e4040340a7a390962",
+    "helia-atlas-v16-lite.json": "72bf5e38c122df26623ad9addfd009ba33dcfe3f5314707a908ecc52557465e1",
+    "helia-atlas-v16-mobile.json": "3426a8277c878950d42beab8ee05a7503512edf45f80b399980b938d76c7a3f6",
+    "helia-atlas-v16-runtime.json": "2319a60b6eaf662afac94e707e3c0fb1027ac8525ab7b469c19374cf2c3d5ff3",
+    "helia-preview-v16.png": "91157824cb8372a288de4af82a54c057a7ab3ba5ad1309d911dc717d039de973",
+    "helia-spritesheet-v16-compact.png": "5bf8718a95487424396f5576062a5a49f2afdf4c5e34ee5a708966d9990d7c59",
+    "helia-spritesheet-v16-desktop.png": "60b459af03230dde3141510396f1986710ee03dfda94b04212e423329d0027b6",
+    "helia-spritesheet-v16-detail.png": "df9f03ae929830fc94cc592a2058202be6702ed61adc8701861f0c55b9d85e4a",
+    "helia-spritesheet-v16-lite.png": "42390dce3942b92f2f2af1126f12080d13a51f6a33f4f9566ae28c9290a3e401",
+    "helia-spritesheet-v16-mobile.png": "4b6ec6b8a9dd79047101109f9a4f09e11db0c290c01be96973fefe0286f856ff",
+    "helia-spritesheet-v16-runtime.png": "ac850dd2be11b79d1071a2ae89a757c18fcba34e57899e2bffe5dcf40b505610",
+    "manifests/character_manifest_v4.json": "e647ae8b119c7c6a3cdae966a51d7362019c14fea84a0d9e6178bea8d8407d99",
+    "manifests/helia_animation_manifest_v16.json": "79fd3b79e9c65cb4a03d1caeaed64041b42802f9256674f24f24e874d71ff797",
+    "manifests/helia_identity_contract_v16.json": "383339bc320f2e04b4c6addd251ee01d3b06a6192f9aef13ab663e29f21885ee",
+    "manifests/helia_qa_status_v16.json": "315072a402c81efef8af31aaab7eecc3f9a8f7c6f3a6514d0f530f241c34db9b",
+    "source-v16/fighting-concepts.png": "0b16bb2548eb33335482f6c277e24ba67bfa6ec842ddad8a0393f161603c3e30",
+    "source-v16/layout.json": "74003fdd5b18f854e6d67a1d17465f3706acac8b0e036e3a4862ff785ca009a1",
+    "source-v16/platformer-concepts.png": "0d6d36c9475467627ec423e5d854152608a676af395688753dd30ff8c9064979",
+    "source-v16/runner-actions.png": "4939f3fa3cfbc2814efbc82a2c5650e3f82b9faf70f1fb4a983ca730f518e009",
+    "source-v16/runner-air-east.png": "5d31c16eece016c9132c3b1a2d79e53aedc3d2a476c74b8df4e4875a782b7d7a",
+    "source-v16/runner-air-west.png": "9755f956ba7efd9a3aed3c1b14a84654c5df443054d20e32b3d0e6d1ea350dfd",
+    "source-v16/runner-gait-east.png": "aa7bcb7a90bedf9bc6bf4aaacb3e54d00b0c5c3a0846935a408af079de5e469a",
+    "source-v16/runner-gait-west.png": "5ef515860a11783d5256da23c8fb22bfcfe63af5e9a6ec54e517c91f5187977c",
+    "source-v16/runner-low-east.png": "4526b32fa661795cc2d6a93f81374ed0d2a96175e437e3cfa06177f91177fc9f",
+    "source-v16/runner-low-west.png": "b1fd35050fce6089f718568da11e62ed1709a04f18e5b463907b82a3a690cf7b",
+    "source-v16/social-emotes-extra.png": "452f430157aa027a6bf165ff9b99365a828e0653d4949378eae76cd82df064fe",
+    "source-v16/social-emotes.png": "266933dc5afb556aef835e4412ebb55003cfde1167a161502b43d5009fe3c6b0",
+    "source-v16/sprint-east.png": "706b4e0562b6d21ef22be1e7da1784dc718de209528554c72c4a1801f6fdbbad",
+    "source-v16/sprint-west.png": "ec0038e54a5714da278993762ad5c3c006338936789f06d2ba74eb13bb8509f6",
+    "source-v16/turnaround.png": "cf1f214e120a774114383b4c9117a04d41498467c620133dde1f8ead468ed95f",
+    "source-v16/world-sprint-contact-a.png": "e9a5e2bb18e27805979538ee18e225b8e32c11b506edc62a3cb7d17395efeb6d",
+    "source-v16/world-sprint-contact-b.png": "5b1c594530e7277afc0eaed946a0b1df54b0a669d2bd09248632cf97ce14756c"
+  },
+  "tests": [
+    {
+      "command": "python tools/validate_helia_v16.py --write-report && python tools/validate_helia_v16.py",
+      "status": "TESTED",
+      "evidence": "asset-validator"
+    },
+    {
+      "command": "npm run test:helia:browser",
+      "engine": "158.0.8127.0",
+      "status": "TESTED",
+      "physicalDevice": false,
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "evidence": "browser"
+    },
+    {
+      "command": "npm run test:js",
+      "counts": {
+        "tests": 943,
+        "pass": 943,
+        "fail": 0
+      },
+      "status": "TESTED"
+    },
+    {
+      "command": "npm run build:static && npm run validate:static-assets && npm run validate:build",
+      "status": "TESTED",
+      "scope": "Isolated candidate static export, assets, PWA and chunks."
+    },
+    {
+      "command": "npm run validate:skills && npm run validate:ui-layers",
+      "status": "TESTED"
+    }
+  ],
+  "evidence": {
+    "art": {
+      "path": "art-measurements.json",
+      "sha256": "dadc4f9c5ae3862828021a3b76d11f65982efe2832be2b7202be1e9865a5980f"
+    },
+    "browser": {
+      "path": "browser-checks.json",
+      "sha256": "87e5359ded9bf8628bea4fc68e41a6b5c7a01ccbe50b20d090d65c24788021c7"
+    },
+    "asset-validator": {
+      "path": "pack/manifests/helia_qa_status_v16.json",
+      "sha256": "315072a402c81efef8af31aaab7eecc3f9a8f7c6f3a6514d0f530f241c34db9b"
+    }
+  },
+  "migration": {
+    "source": 15,
+    "target": 16,
+    "activation": "INACTIVE"
+  },
+  "rollback": {
+    "targetCommitSha": "2d225ecbc12ea20550d2da6f52b982e29cab4d0f",
+    "activeVersion": 15,
+    "drill": "NOT_TESTED",
+    "legacyInventory": {
+      "demian/public/assets/characters/character-manifest-v4.json": {
+        "sha256": "4aceac9b4989f56ea9ea96c10634c91f9377856af1fa31a7be231238452d7602",
+        "bytes": 12248
+      },
+      "demian/public/assets/characters/helia/dino-run-v15/atlas.json": {
+        "sha256": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+        "bytes": 20812
+      },
+      "demian/public/assets/characters/helia/dino-run-v15/sprites.webp": {
+        "sha256": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+        "bytes": 558600
+      },
+      "demian/public/assets/characters/helia/helia-atlas-v15-compact.json": {
+        "sha256": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+        "bytes": 65891
+      },
+      "demian/public/assets/characters/helia/helia-atlas-v15-desktop.json": {
+        "sha256": "97674bea303b9e9a745d41ba92c538fea7205750d2e7e2c9c4f00c1fb8b364cc",
+        "bytes": 67013
+      },
+      "demian/public/assets/characters/helia/helia-atlas-v15-detail.json": {
+        "sha256": "5b3c2632d3019912616f9659ef75dba328bc891699fef14329f350bbc3f11377",
+        "bytes": 67011
+      },
+      "demian/public/assets/characters/helia/helia-atlas-v15-lite.json": {
+        "sha256": "6992d1003c67822bfc67244c403faf34a413dc76e4dde03a1e55fc20752a6d97",
+        "bytes": 65561
+      },
+      "demian/public/assets/characters/helia/helia-atlas-v15-mobile.json": {
+        "sha256": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+        "bytes": 66969
+      },
+      "demian/public/assets/characters/helia/helia-atlas-v15-runtime.json": {
+        "sha256": "fab8a6c81affa0a35349bc90a90cb45a28ac11763e05e44ac2370713dc491aae",
+        "bytes": 65885
+      },
+      "demian/public/assets/characters/helia/helia-preview-v15.png": {
+        "sha256": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+        "bytes": 24240
+      },
+      "demian/public/assets/characters/helia/helia-spritesheet-v15-compact.png": {
+        "sha256": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+        "bytes": 1956979
+      },
+      "demian/public/assets/characters/helia/helia-spritesheet-v15-desktop.png": {
+        "sha256": "bcddcd0d1f1dd8325a2718b0f311ad9febede114ef4a312030f0bedf9fb1c07b",
+        "bytes": 5194031
+      },
+      "demian/public/assets/characters/helia/helia-spritesheet-v15-detail.png": {
+        "sha256": "e09803c37dfdf6e9cfce1020509011b8784b612e0d0e256f9ae12da29a741103",
+        "bytes": 4449225
+      },
+      "demian/public/assets/characters/helia/helia-spritesheet-v15-lite.png": {
+        "sha256": "98b4e3cd8e072c15286ff84ee5956e39ac97ba9bc032e6275d9b9ff8c78362cf",
+        "bytes": 820474
+      },
+      "demian/public/assets/characters/helia/helia-spritesheet-v15-mobile.png": {
+        "sha256": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+        "bytes": 3521038
+      },
+      "demian/public/assets/characters/helia/helia-spritesheet-v15-runtime.png": {
+        "sha256": "85b54d446cec854a7d4abb301173e4ca6139b56ebe7b5b6634c6ec88e2fa8162",
+        "bytes": 1964230
+      },
+      "demian/public/assets/characters/helia/manifests/character_manifest_v4.json": {
+        "sha256": "aa0ab84a8deaa453e54a5ff5e59ea1b1dfc439eaa69a49866440feb2a52b7f3a",
+        "bytes": 1836
+      },
+      "demian/public/assets/characters/helia/manifests/helia_ability_profile.json": {
+        "sha256": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+        "bytes": 102
+      },
+      "demian/public/assets/characters/helia/manifests/helia_animation_manifest_v15.json": {
+        "sha256": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+        "bytes": 3541
+      },
+      "demian/public/assets/characters/helia/manifests/helia_identity_contract.json": {
+        "sha256": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+        "bytes": 234
+      },
+      "demian/public/assets/characters/helia/manifests/helia_motion_profile.json": {
+        "sha256": "93647fb2b9aa41fd8881d668db2807c71d809be59eef4b985f5cedcaa9fa8911",
+        "bytes": 912
+      },
+      "demian/public/assets/characters/helia/manifests/helia_qa_status.json": {
+        "sha256": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+        "bytes": 1127
+      },
+      "demian/public/assets/characters/helia/manifests/helia_reference_manifest.json": {
+        "sha256": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e",
+        "bytes": 125
+      },
+      "demian/public/assets/characters/helia/source-v15/crawl.webp": {
+        "sha256": "54b82858d90b01ee5986ce2bccc69231c2a6d7563332d08cc764f2ae40851632",
+        "bytes": 150608
+      },
+      "demian/public/assets/characters/helia/source-v15/layout.json": {
+        "sha256": "c152a663cc859178885dad2025a12d7090d5297a56ba9f7f965cd57d8e67bfc0",
+        "bytes": 4830
+      },
+      "demian/public/assets/characters/helia/source-v15/poses.webp": {
+        "sha256": "3ec6c3b975707ba96572a0e9f3d3eb333e01f0eaae76562c3176c86d5cbf37d7",
+        "bytes": 1187074
+      },
+      "demian/public/assets/characters/helia/source-v15/runner-actions.webp": {
+        "sha256": "b26283e2c923b96898e1d35da6c703854d0cb2c7f1e2a2a0d7758009166be7cf",
+        "bytes": 72548
+      },
+      "demian/public/assets/characters/helia/source-v15/runner-gait.webp": {
+        "sha256": "4827a75f887e57d5045ac7f5243f6edf90ce1513efa3fd25347f407dbce4dae1",
+        "bytes": 37238
+      },
+      "demian/public/assets/characters/helia/source-v15/slide.webp": {
+        "sha256": "b40adf51bf075bb05c90f999cf20e5cbe0ccad291757634a715bfd7d75bf9046",
+        "bytes": 177896
+      },
+      "demian/public/assets/characters/helia/source-v15/turn-and-win.webp": {
+        "sha256": "27214d8eb1d6ed63a5fb74ba63b0a662fa05a41d386bd2951d9705fd8c4b2443",
+        "bytes": 17478
+      },
+      "demian/resources/game/character-animation-standard-v2.json": {
+        "sha256": "2f8670a48ef1a36b46484738973af45e6b02e5a1e2300ebdf7dc874bb8553391",
+        "bytes": 3163
+      },
+      "demian/resources/game/character-visual-standard-v2.json": {
+        "sha256": "8d331916e61d2e1142243cfe5bf985a0b4510ed10fc281cdbb168a2a08881db8",
+        "bytes": 9089
+      },
+      "demian/resources/game/runner-rules.json": {
+        "sha256": "f9c0bfff1debb6cd29ab98e98366bd19b4fdf248b9fec6b6caff262e00cbfe54",
+        "bytes": 1619
+      },
+      "playable/assets/characters/helia/dino-run-v15/atlas.json": {
+        "sha256": "29043cd6a6fdca3d91416cb44a95f9aa2829b09834d8aa9b770922fa9218f33a",
+        "bytes": 20812
+      },
+      "playable/assets/characters/helia/dino-run-v15/sprites.webp": {
+        "sha256": "af6b68c8e2e3e96716d5c5e4335b560d16d1834c83a53f1a11b12358951edd08",
+        "bytes": 558600
+      },
+      "playable/assets/characters/helia/helia-atlas-v15-compact.json": {
+        "sha256": "b5a0738b13b15e5d5256dbf343de95192ff59a49fd570a4d8445d466cd34d138",
+        "bytes": 65891
+      },
+      "playable/assets/characters/helia/helia-atlas-v15-detail.json": {
+        "sha256": "1f4d29018efaf31bfa6b9c59d5a6a2503be4b7b0338a2f6be1844d8554e7e1e5",
+        "bytes": 67011
+      },
+      "playable/assets/characters/helia/helia-atlas-v15-lite.json": {
+        "sha256": "97a4ef4a2cc84fd67bd518d461ad8020d1113c45e1c073f7eda68c4d97106f12",
+        "bytes": 65561
+      },
+      "playable/assets/characters/helia/helia-atlas-v15-mobile.json": {
+        "sha256": "7b49589f9c8d2241578c1f60b8d3e02544a4a868edd5fe957a28f32f9f9526cc",
+        "bytes": 66969
+      },
+      "playable/assets/characters/helia/helia-atlas-v15-runtime.json": {
+        "sha256": "98af2c621f69b2ff82b8810977d84132692d479fc51f3413a0345814c35b894f",
+        "bytes": 65885
+      },
+      "playable/assets/characters/helia/helia-preview-v15.png": {
+        "sha256": "f797288852dd907d587163fe45f71b2f3aee3f9b3a43f0457e902d726f74b256",
+        "bytes": 24240
+      },
+      "playable/assets/characters/helia/helia-spritesheet-v15-compact.png": {
+        "sha256": "746480afb926a9f848619ecba05e67bc619a4901d7cff00cffadc82828c89da0",
+        "bytes": 1956979
+      },
+      "playable/assets/characters/helia/helia-spritesheet-v15-detail.webp": {
+        "sha256": "e70c104fbdc2c89377e4b369f2b4d5555e6370c5fbae892c90d47ce5bcd28870",
+        "bytes": 3352112
+      },
+      "playable/assets/characters/helia/helia-spritesheet-v15-lite.webp": {
+        "sha256": "60aa51a3320365ce68733c2b5e243c74aaf6458f2c97ed1ddd99e58ea360f12f",
+        "bytes": 548880
+      },
+      "playable/assets/characters/helia/helia-spritesheet-v15-mobile.png": {
+        "sha256": "f3d00a2a4efe98f4924f5c7a68da355d560c4ea2bcff1596a9d2a48194a72dff",
+        "bytes": 3521038
+      },
+      "playable/assets/characters/helia/helia-spritesheet-v15-runtime.webp": {
+        "sha256": "e7ec6acbdae345312e6bcc6fba5a6efe5e39decbd95a79eb6687c4b478f5b64b",
+        "bytes": 1536476
+      },
+      "playable/assets/characters/helia/manifests/character_manifest_v4.json": {
+        "sha256": "716207349fdc081f9218addded164e752e12a7f90ee471c4ff75a43795c2760d",
+        "bytes": 1393
+      },
+      "playable/assets/characters/helia/manifests/helia_ability_profile.json": {
+        "sha256": "549123a047f41bb8438b2c4eb98a9e58fbded9205f1f6d05f6f511c2c7be935c",
+        "bytes": 102
+      },
+      "playable/assets/characters/helia/manifests/helia_animation_manifest_v15.json": {
+        "sha256": "056d3b078b4235f7afce29af08d400c43f922f714872c40b9eceba216b918d47",
+        "bytes": 3541
+      },
+      "playable/assets/characters/helia/manifests/helia_identity_contract.json": {
+        "sha256": "637a44011973615e07df4aa2f09537e2cd950b4ce2ed68ae78b5927c9d2e44ba",
+        "bytes": 234
+      },
+      "playable/assets/characters/helia/manifests/helia_motion_profile.json": {
+        "sha256": "93647fb2b9aa41fd8881d668db2807c71d809be59eef4b985f5cedcaa9fa8911",
+        "bytes": 912
+      },
+      "playable/assets/characters/helia/manifests/helia_qa_status.json": {
+        "sha256": "7603e0445331615fb43189f5e8608896a60ea45839544b066484ca80e1cc9199",
+        "bytes": 1127
+      },
+      "playable/assets/characters/helia/manifests/helia_reference_manifest.json": {
+        "sha256": "6e5e5b6a6f0f4683c2111b5d9fb01780f3c8dd00c7da3e55c1f6eecb17af731e",
+        "bytes": 125
+      },
+      "playable/characters.json": {
+        "sha256": "1eb217f764e352a464be32266ee31bf48892387b27ddce9d32ddc21cd16d4bc1",
+        "bytes": 11867
+      },
+      "playable/offline-packs.json": {
+        "sha256": "e35cc5530dc32b1f881f202db0e2d3618594a36013cdfc766d16e0ec715ad393",
+        "bytes": 30716
+      },
+      "playable/service-worker.js": {
+        "sha256": "43be121fc35b78f0967ef744bb9ed159febf5984fcd9a755513fad285c089b21",
+        "bytes": 14636
+      }
+    }
+  },
+  "review": {
+    "independentArt": "BLOCKED",
+    "physicalDevice": "NOT_TESTED"
+  },
+  "rubric": {
+    "assessedPoints": null,
+    "unassessedPoints": 100,
+    "finalScore": null
+  },
+  "blockers": [
+    "Independent artistic acceptance and physical device tests are pending.",
+    "Open World walk/run and other inherited motion require V16 authoring and animation acceptance.",
+    "Fighting and Platformer have concept art only.",
+    "Production version resolution, cache coexistence and rollback rehearsal are pending."
+  ]
+}
