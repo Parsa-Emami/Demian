@@ -9,12 +9,11 @@ using namespace caspian::lantern;
 static void inspect(Stage& s,int w,int h) {
     s.draw(w,h);
     assert(!s.draws.empty() && s.draws.size()<90);
-    constexpr int sizes[][2]={{1152,768},{Cols*Tile,Rows*Tile},{Cols*Tile,Rows*Tile},{624,456},{624,456},{320,64}};
     int heroes=0;
     for(const auto& d:s.draws) {
         assert(std::isfinite(d.x+d.y+d.w+d.h) && d.w>=0 && d.h>=0);
         if(d.sheet<0) continue;
-        assert(d.sheet<SheetCount && d.u>=0 && d.v>=0 && d.u+d.du<=sizes[d.sheet][0] && d.v+d.dv<=sizes[d.sheet][1]);
+        assert(d.sheet<SheetCount && d.u>=0 && d.v>=0 && d.u+d.du<=Art[d.sheet].width && d.v+d.dv<=Art[d.sheet].height);
         if(d.sheet==Helia || d.sheet==Hannaneh) ++heroes;
     }
     assert(heroes==1);
@@ -48,6 +47,37 @@ int main(int argc, char**) {
             assert(index>=0 && index<2*SideFrames && (index>=SideFrames)==(facing<0));
         }
     }
+    for (int boss=0;boss<10;boss++) for (int hero=0;hero<2;hero++) for (int face:{-1,1}) {
+        Stage scene;
+        scene.style=boss;
+        scene.hero=hero;
+        scene.press(Confirm);
+        scene.game.face=face;
+        inspect(scene,390,844);
+        int fields=0,opponents=0;
+        for (const auto& op:scene.draws) {
+            if(op.sheet==(boss==1?Background:Rooms)) ++fields;
+            if(op.sheet==Court || op.sheet==West || op.sheet==East) {
+                ++opponents;
+                if (boss==1) assert(op.sheet==(face>0?East:West));
+                else {
+                    const int row=2*(boss-(boss>1))+(boss==7 && opponents==1 ? face>0 : face<0);
+                    assert(op.sheet==Court && op.v==162*row && op.u==0);
+                }
+            }
+        }
+        assert(fields==1 && opponents==(boss==7?2:1));
+        scene.press(Motion);
+        scene.game.x=scene.game.enemy-24;
+        scene.press(Jump);
+        for (int i=0;i<8;++i) scene.update(caspian::Dt);
+        scene.press(Light);
+        for (int i=0;i<5;++i) scene.update(caspian::Dt);
+        assert(scene.game.plunge==1 && scene.game.rebound==10 && scene.game.falls==1);
+        inspect(scene,1280,720);
+        scene.press(Motion);
+        inspect(scene,390,844);
+    }
     if (argc==2) {
         Stage profile;
         for(int i=0;i<36000;++i) {
@@ -70,7 +100,7 @@ int main(int argc, char**) {
             auto& t=s.game;
             t.step(mask);
             if (i%9==0) inspect(s,i%2?390:1366,i%2?844:768);
-            std::cout<<t.tick<<' '<<t.x<<' '<<t.y<<' '<<t.vy<<' '<<t.clip<<' '<<t.elapsed<<' '<<t.hp<<' '<<t.stamina<<' '<<t.energy<<' '<<t.enemy<<' '<<t.life<<' '<<t.phase<<' '<<t.aim<<' '<<t.pattern<<' '<<t.warning<<' '<<t.round<<' '<<t.ally<<' '<<t.score<<' '<<t.result<<' '<<t.seed<<' '<<t.reveal<<' '<<t.impact<<' '<<t.contactX<<' '<<t.contactY<<' '<<s.frame()<<'\n';
+            std::cout<<t.tick<<' '<<t.x<<' '<<t.y<<' '<<t.vy<<' '<<t.clip<<' '<<t.elapsed<<' '<<t.hp<<' '<<t.stamina<<' '<<t.energy<<' '<<t.enemy<<' '<<t.life<<' '<<t.phase<<' '<<t.aim<<' '<<t.pattern<<' '<<t.warning<<' '<<t.round<<' '<<t.ally<<' '<<t.score<<' '<<t.result<<' '<<t.seed<<' '<<t.reveal<<' '<<t.impact<<' '<<t.contactX<<' '<<t.contactY<<' '<<t.courtFrame()<<' '<<t.shield<<' '<<t.breach<<' '<<t.rebound<<' '<<t.plunge<<' '<<t.frost<<' '<<t.followUp<<' '<<t.enemyY<<' '<<t.signature<<' '<<s.frame()<<'\n';
         }
     }
 }

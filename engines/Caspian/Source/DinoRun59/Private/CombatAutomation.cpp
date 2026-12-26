@@ -12,18 +12,35 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLanternCombatTest, "Demian.DinoRun59.Combat2D"
 bool FLanternCombatTest::RunTest(const FString&)
 {
     using namespace caspian::lantern;
-    int32 Index = 0;
-    const FIntPoint Sizes[]={{1152,768},{Cols*Tile,Rows*Tile},{Cols*Tile,Rows*Tile},{624,456},{624,456},{320,64}};
-    for (const TCHAR* Name : {TEXT("Foundry.png"),TEXT("Helia.png"),TEXT("Hannaneh.png"),TEXT("West.png"),TEXT("East.png"),TEXT("Rabbit.png")})
+    for (const auto& Item : caspian::lantern::Art)
     {
+        const FString Name(UTF8_TO_TCHAR(Item.file));
         const FString Path = FPaths::Combine(FPaths::ProjectContentDir(),TEXT("Combat"),Name);
         const UTexture2D* Texture = FImageUtils::ImportFileAsTexture2D(Path);
         TestNotNull(Name,Texture);
-        if (Texture) TestTrue(Name,FIntPoint(Texture->GetSizeX(),Texture->GetSizeY())==Sizes[Index]);
-        ++Index;
+        if (Texture) TestTrue(Name,FIntPoint(Texture->GetSizeX(),Texture->GetSizeY())==FIntPoint(Item.width,Item.height));
     }
     for (int Actor=0; Actor<2; ++Actor)
     {
+        for (int Opponent=0; Opponent<10; ++Opponent)
+        {
+            caspian::lantern::Stage Duel;
+            Duel.hero=Actor;
+            Duel.style=Opponent;
+            Duel.press(caspian::lantern::Confirm);
+            Duel.draw(1280,720);
+            int BossCount=0, FieldCount=0;
+            for (const auto& Op : Duel.draws)
+            {
+                if (Op.sheet==Court || Op.sheet==West || Op.sheet==East) ++BossCount;
+                if (Op.sheet==(Opponent==1 ? Background : Rooms)) ++FieldCount;
+                if (Op.sheet<0) continue;
+                const auto& Spec=caspian::lantern::Art[Op.sheet];
+                TestTrue(TEXT("Court UV bounds"), Op.u>=0 && Op.v>=0 && Op.u+Op.du<=Spec.width && Op.v+Op.dv<=Spec.height);
+            }
+            TestEqual(TEXT("Boss count"),BossCount,Opponent==7?2:1);
+            TestEqual(TEXT("One painted field"),FieldCount,1);
+        }
         for (int ModeId=0; ModeId<15; ++ModeId)
         {
             caspian::lantern::Stage Scene;

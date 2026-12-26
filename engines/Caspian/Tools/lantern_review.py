@@ -73,7 +73,7 @@ def profile(path, after=None):
 def sheets():
     from PIL import Image
     sizes = {'Foundry': (1152,768),'West': (624,456),'East': (624,456),'Rabbit': (320,64),
-             'Helia': (4032,3696),'Hannaneh': (4032,3696)}
+             'Helia': (4032,3696),'Hannaneh': (4032,3696), 'Court': (2592,2916), 'Rooms': (1536,1024)}
     pins = (ROOT/'Reports/combat.sha256').read_text().splitlines()
     require(len(pins)==len(sizes), 'Missing pins')
     table = (ROOT/'Source/DinoRun59/Private/Combat/Grips.inl').read_text()
@@ -83,9 +83,18 @@ def sheets():
     for line in pins:
         pin, name = line.split('  ')
         path = ROOT/name
-        require(path.suffix=='.png' and digest(path)==pin, name)
+        require(path.suffix==('.jpg' if path.stem=='Rooms' else '.png') and digest(path)==pin, name)
         with Image.open(path) as im:
             require(im.size == sizes.pop(path.stem), name)
+            if path.stem=='Court':
+                poses=set()
+                for row in range(18):
+                    for col in range(12):
+                        cell=im.crop((216*col,162*row,216*(col+1),162*(row+1)))
+                        x,y,right,bottom=cell.getchannel('A').getbbox()
+                        require(min(x,y,216-right,162-bottom)>=2, 'Court cell lacks padding')
+                        poses.add(hashlib.sha256(cell.tobytes()).digest())
+                require(len(poses)==216, 'Missing a distinct boss exposure')
             if path.stem.lower() not in HEROES:
                 continue
             alpha = im.getchannel('A')

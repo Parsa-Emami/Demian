@@ -10,7 +10,7 @@ assert.ok(body.endsWith('}') && !/[\/\[\]"'`]/.test(body), 'Lantern only support
 const data = Object.entries(new LanternTrial()).map(([k, v]) => '    int ' + k + ' = ' + v + ';');
 const methods = body.slice(body.indexOf('    start('), -1)
     .replace(/^    (\w+)\(([^)]*)\) \{/gm, (_, name, args) => {
-        const returns = ['random','platforms','shelf','height','abs','clamp','span','pose','exitReady'].includes(name);
+        const returns = ['random','duel','twin','nearest','courtFrame','platforms','shelf','height','abs','clamp','span','pose','exitReady'].includes(name);
         return '    ' + (returns ? 'int ' : 'void ') + name + '(' + (args ? args.split(', ').map(x => 'int ' + x).join(', ') : '') + ') {';
     })
     .replaceAll('this.', 'this->').replaceAll('Trial.', 'Trial::')

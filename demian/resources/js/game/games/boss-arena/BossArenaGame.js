@@ -176,6 +176,16 @@ export default class BossArenaGame extends BaseGame {
         this.startRound(data.seed, data.difficulty);
     }
 
+    async loadCourt() {
+        if (this.art.court && this.art.rooms) return;
+        const [court, rooms] = await Promise.all([loadImage(BOSS_ARENA_ART.court), loadImage(BOSS_ARENA_ART.rooms)]);
+        this.abort.signal.throwIfAborted();
+        if (court.naturalWidth !== 2592 || court.naturalHeight !== 2916 || rooms.naturalWidth !== 1536 || rooms.naturalHeight !== 1024) {
+            throw Error('Invalid Lantern Court art');
+        }
+        Object.assign(this.art, { court, rooms });
+    }
+
     async begin({ slug, choice, mode, bossId }) {
         if (!this.context.services.characterVisuals.rosterSlugs().includes(slug)) return;
         const trial = trials.find(item => item.id === mode);
@@ -193,6 +203,7 @@ export default class BossArenaGame extends BaseGame {
             this.avatar = avatar;
             this.referenceAnimation = animation;
             if (trial) {
+                if (trial.index !== Trial.Arena || style !== 1) await this.loadCourt();
                 const partner = trial.index === Trial.Echo ? await this.loadFighter(slug === 'helia' ? 'hannaneh' : 'helia') : null;
                 if (generation !== this.generation || this.context.app.sessionState !== 'playing') return;
                 if (!animation?.pack.classicContours || (partner && !partner.animation?.pack.classicContours)) throw Error('Classic combat art required');
@@ -301,7 +312,7 @@ export default class BossArenaGame extends BaseGame {
         this.resumePoint = !won && t.checkpoint ? { key: this.trialKey, room: t.checkpoint } : null;
         this.context.app.completeGame({
             title: won ? 'تمرین کامل شد' : 'دوباره تلاش کن',
-            subtitle: trials[t.mode].title,
+            subtitle: t.mode === Trial.Arena ? techniques[t.technique] : trials[t.mode].title,
             score: t.score, won, failed: !won, practiceOnly: true, returnToWorld: this.fromWorld,
             stats: { 'اتاق': t.round + 1, 'ضربه': t.hits, 'آسیب': t.damage, 'زمان (ثانیه)': Math.floor(t.tick / 60) },
         });

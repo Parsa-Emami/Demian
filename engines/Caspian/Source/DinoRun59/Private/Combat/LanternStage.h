@@ -5,7 +5,13 @@ namespace caspian::lantern {
 #include "Lantern.inl"
 struct Exposure { int offset, count; bool loop; int end[24]; };
 #include "Frames.inl"
-enum Sheet { Background, Helia, Hannaneh, West, East, Rabbit, SheetCount };
+enum Sheet { Background, Helia, Hannaneh, West, East, Rabbit, Court, Rooms, SheetCount };
+struct SheetSpec { const char* file; int width,height; };
+inline constexpr SheetSpec Art[] = {
+    {"Foundry.png",1152,768}, {"Helia.png",Cols*Tile,Rows*Tile}, {"Hannaneh.png",Cols*Tile,Rows*Tile},
+    {"West.png",624,456}, {"East.png",624,456}, {"Rabbit.png",320,64}, {"Court.png",2592,2916}, {"Rooms.jpg",1536,1024}
+};
+static_assert(sizeof(Art)/sizeof(Art[0])==SheetCount);
 enum Command {
     Left=1, Right=2, Light=4, Heavy=8, Guard=16, Parry=32, Dodge=64, Jump=128,
     Special=256, Charge=512, Release=1024, Ultimate=2048,

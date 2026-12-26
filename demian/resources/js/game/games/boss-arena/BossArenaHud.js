@@ -1,4 +1,4 @@
-import { trials, techniques, trialCue } from './LanternPresentation.js';
+import { trials, techniques, trialCue, tactics, enemyName } from './LanternPresentation.js';
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
 import { skillAvailability } from '../../combat/CombatSkillRegistry.js';
@@ -115,8 +115,8 @@ export default class BossArenaHud {
         const description = this.form.querySelector('[data-boss-description]');
         for (const boss of BOSS_ARENA_BOSSES) this.boss.add(new Option(boss.title, boss.id));
         const updateBoss = () => {
-            description.textContent = this.mode.value.startsWith('lantern-')
-                ? 'تمرین دوبعدی با نگهبان کوکی · بدون رتبه و جایزه'
+            description.textContent = this.mode.value === 'lantern-arena' ? tactics[this.boss.selectedIndex]
+                : this.mode.value.startsWith('lantern-') ? 'تمرین دوبعدی · بدون رتبه و جایزه'
                 : BOSS_ARENA_BOSSES.find(boss => boss.id === this.boss.value)?.description ?? '';
         };
         this.boss.addEventListener('change', updateBoss);
@@ -210,14 +210,15 @@ export default class BossArenaHud {
     }
 
     updateTrial(t) {
-        updateValue(this.status.querySelector('[data-enemy-name]'), trials[t.mode].title);
+        updateValue(this.status.querySelector('[data-enemy-name]'), enemyName(t));
         updateValue(this.player, (t.hero ^ t.ally) ? 'حنانه' : 'هلیا');
-        updateValue(this.phase, digits.format(t.round+1) + ' / ' + digits.format(t.rooms));
+        updateValue(this.phase, t.mode === 0 ? digits.format(t.phase) + ' / ' + digits.format(t.phases)
+            : digits.format(t.round+1) + ' / ' + digits.format(t.rooms));
         updateValue(this.time, digits.format(t.mode === 8 ? Math.ceil((1800-t.tick)/60) : Math.floor(t.tick/60)) + ' ثانیه');
         this.playerHealth.value = t.hp;
         this.bossHealth.max = t.capacity || 1;
         this.bossHealth.value = t.life;
-        this.bossPosture.value = t.warning ? 100 * (1-t.warning/t.windup) : 0;
+        this.bossPosture.value = t.warning ? 100 * (1-t.warning/t.windup) : t.shield * 50;
         this.energy.value = t.energy;
         this.stamina.value = t.stamina;
         this.skills.hidden = this.objective.hidden = true;

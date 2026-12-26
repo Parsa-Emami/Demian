@@ -110,6 +110,7 @@ try {
         await page.close();
     }
     save('Rabbit.png', source('resources/js/game/characters/helia-rabbit.png'));
+    for (const file of ['Court.png','Rooms.jpg']) files[file]=hash(readFileSync(resolve(out,file)));
     writeFileSync(resolve(studio,'Source/DinoRun59/Private/Combat/Grips.inl'),
         'constexpr short Grips[][2] = {\n'+grips.map(pair=>'    {'+pair.join(',')+'}').join(',\n')+'\n};\n');
     const table = strips.map(s => {

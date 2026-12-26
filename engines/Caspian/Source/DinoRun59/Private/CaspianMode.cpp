@@ -374,12 +374,11 @@ void ACaspianHUD::DrawCombat(ACaspianController& Controller)
     using namespace caspian::lantern;
     if (!CombatSheets.Num() && !bCombatFailed)
     {
-        const FIntPoint Sizes[]={{1152,768},{Cols*Tile,Rows*Tile},{Cols*Tile,Rows*Tile},{624,456},{624,456},{320,64}};
-        for (const TCHAR* Name : {TEXT("Foundry.png"),TEXT("Helia.png"),TEXT("Hannaneh.png"),TEXT("West.png"),TEXT("East.png"),TEXT("Rabbit.png")})
+        for (const auto& Item : caspian::lantern::Art)
         {
-            const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Combat"), Name);
+            const FString File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Combat"), UTF8_TO_TCHAR(Item.file));
             UTexture2D* Atlas = FImageUtils::ImportFileAsTexture2D(File);
-            if (!Atlas || FIntPoint(Atlas->GetSizeX(),Atlas->GetSizeY())!=Sizes[CombatSheets.Num()])
+            if (!Atlas || FIntPoint(Atlas->GetSizeX(),Atlas->GetSizeY())!=FIntPoint(Item.width,Item.height))
             {
                 UE_LOG(LogTemp, Error, TEXT("Invalid Combat 2D sheet %s"), *File);
                 bCombatFailed = true;

@@ -9,7 +9,7 @@ constexpr const char* Titles[]{"Lantern Hall","Boss Rush","Shadow Descent","Echo
     "Crimson Duel","Titan Hunt","Shadow Trials","Last Stand","Dead Cafe","Bullet Abyss","Soul Trials","Phantom Tower","Colosseum"};
 constexpr const char* Styles[]{"Barista","Guardian","Duchess","Phantom","Waiter","Frost","Weaver","Twins","Dragon","Echo"};
 constexpr const char* Levels[]{"Story","Standard","Expert"};
-constexpr const char* Hints[]{"Defeat the guardian","Clear ten fights","Reach the right gate","Three actions each turn","Parry five in a row",
+constexpr const char* Hints[]{"Jump above a foe and tap Hit","Clear ten fights","Reach the right gate","Three actions each turn","Parry five in a row",
     "Survive five waves","Special changes stance","Strike in recovery","Reach three gates in 30s","Survive twelve waves","Choose risk or health",
     "Avoid crossing shots","Special heals twice","Reach the upper gate","Win three duels"};
 constexpr const char* Buttons[]{"Left","Right","Jump","Dash","Guard","Hit","Heavy","Skill","Hold","Burst"};
@@ -122,16 +122,21 @@ void Stage::draw(int width,int height) {
     };
     auto& t=game;
     const int heroId=menu?hero:t.hero^t.ally;
-    const float span=reduced || w>=h ? 800.f : std::clamp(float(t.abs(t.x-t.enemy)+180),410.f,800.f);
-    const float s=std::min(w/span,h/(mode==Trial::Tower ? 620.f:480.f));
+    const float span=reduced || t.twin() || (w>=h && !t.duel()) ? 800.f : std::clamp(float(t.abs(t.x-t.enemy)+176),w>=h?654.f:416.f,800.f);
+    const float s=std::min(w/span,h/(mode==Trial::Tower ? 620.f:t.duel() && !reduced ? 430.f:480.f));
     const float edge=std::max(0.f,400.f-w/(2*s));
-    const float center=400+std::clamp((t.life?(t.x+t.enemy)*.5f:float(t.x))-400,-edge,edge);
+    const float center=400+std::clamp((t.life || t.duel()?(t.x+t.enemy)*.5f:float(t.x))-400,-edge,edge);
     const float base=h*.68f;
     const float ox=w*.5f-center*s;
-    const float bg=std::max(w*1.14f,h*1.55f);
-    sprite(Background,(w-bg)*.5f+(reduced?0:400-center)*s*.12f,base-bg*.5f,bg,bg*2/3,0,0,1152,768);
-    constexpr unsigned zones[]{0x103349,0x482039,0x212854};
-    rect(0,0,w,h,zones[(t.round/3)%3],.36f);
+    const int index=t.technique-(t.technique>1?1:0);
+    const bool court=!menu && t.technique!=1;
+    const float bg=std::max({w*1.08f,856*s,base*1.84f});
+    const float fieldX=(w-bg)*.5f+(reduced?0:400-center)*s*.12f;
+    if (court) sprite(Rooms,fieldX,base-bg*.548f,bg,bg*333/504,512*(index%3)+4,341*(index/3)+4,504,333);
+    else sprite(Background,fieldX,base-bg*.5f,bg,bg*2/3,0,0,1152,768);
+    constexpr unsigned tones[]{0xffc06c,0x8cf4df,0xff97ac,0x74f3ec,0xffe09a,0xafe5ff,0xf8b3ff,0xc1cbff,0xff9b6b,0x90fce2};
+    const unsigned accent=tones[t.technique];
+    rect(0,0,w,h,0x061128,.41f);
     rect(0,base,w,h-base,0x06101c,.92f);
     rect(0,base,w,2*s,0xf5cd84);
     label(menu?"Dino Run":"Menu",.03f,.035f);
@@ -163,6 +168,14 @@ void Stage::draw(int width,int height) {
         if (mode==Trial::Timed) for (int x:{295,516}) box(x-30,0,60,25,0xff8058,.72f);
         box(mode==Trial::Tower?t.shelf(2):734,mode==Trial::Tower?t.height(2):0,32,54,t.life?0x545968:0x97f8de,.72f);
     }
+    if (t.frost) {
+        box(t.frostX-58,0,116,20,0x8de7ff,.58f);
+        for (int i=0;i<9;i++) box(t.frostX-53+i*13,0,2,20-i%2*6,0xe3faff);
+    }
+    if (t.followUp) {
+        box(t.echoX-42,0,84,42,0xffdf99,.24f);
+        box(t.echoX-42,0,84*(1-t.followUp/24.f),3,0xffefac);
+    }
     if (t.warning || t.active) {
         const auto warn=[&](float x,float widthUnits,float high) {
             box(x,0,widthUnits,high,0xff875b,t.active?.83f:.34f);
@@ -172,13 +185,32 @@ void Stage::draw(int width,int height) {
         if (t.pattern>=4) {
             const int r=t.pattern==4 ? 58:42;
             warn(t.aim-r,2*r,42);
-            if (t.pattern==5) warn(800-t.aim-r,2*r,42);
+            if (t.pattern==5 && !t.twin()) warn(800-t.aim-r,2*r,42);
+            if (t.pattern==5 && t.twin() && !t.followUp) box(800-t.aim-r,0,2*r,42,0xffdf99,.24f);
         } else {
             const int dist=t.pattern==3 ? (t.face>0 ? 800-t.enemy:t.enemy):t.span();
-            warn(t.enemy-(t.face<0?dist:0),dist,t.pattern==3?31:t.pattern==1?42:70);
+            const int x=t.pattern==2?t.rushStart:t.enemy;
+            const int back=t.pattern==3?0:12;
+            warn(x-(t.face<0?dist:back),dist+back,t.pattern==3?31:t.pattern==1?42:70);
+            if (t.pattern==3 && (mode==Trial::Abyss || t.phase>=3)) box(t.face==1?777:9,20,14,78,0xffc28e);
         }
     }
-    if (t.capacity) {
+    if (t.capacity && court) {
+        const int frameId=t.courtFrame();
+        const auto opponent=[&](int pos,int direction,int pose,float alpha) {
+            if (alpha==1.f) box(pos-42,-3,84,6,0x060914,.65f);
+            sprite(Court,ox+(pos-72)*s,base-(t.enemyY+102)*s,144*s,108*s,
+                   216*pose,162*(index*2+(direction<0)),216,162,alpha);
+        };
+        if (t.life && t.twin()) opponent(800-t.enemy,-t.face,t.followUp?6:frameId,1.f);
+        if (t.life && t.technique==3 && (t.warning || t.active)) opponent(800-t.enemy,-t.face,frameId,.36f);
+        opponent(t.enemy,t.face,frameId,1.f);
+        if (t.life) {
+            if (t.technique==3 || t.twin() || t.phaseGlow) box(t.enemy-3,t.enemyY+97,6,7,accent);
+            for (int i=0;i<t.phases;i++) box(t.enemy+(i*2-t.phases+1)*4-2,t.enemyY+110,5,3,i<t.phase?accent:0x101625);
+            for (int i=0;i<t.shield;i++) box(t.enemy+(38+5*i)*t.face,t.enemyY+15,3,52,0xfff1bc);
+        }
+    } else if (t.capacity) {
         constexpr int attack[]{4,6,8,10,6,10};
         const int pose=!t.life?15:t.warning?attack[t.pattern]:t.active?attack[t.pattern]+1:t.shock?13:t.rest?12:1;
         box(t.enemy-44,-3,88,6,0x060914,.65f);
@@ -190,11 +222,19 @@ void Stage::draw(int width,int height) {
         const int f=!t.vx || reduced ? 0 : (t.tick/6)%4+1;
         sprite(Rabbit,ox+(t.rabbit-12)*s,base-23*s,24*s,24*s,64*f,0,64,64);
     }
+    if (!heroId && !reduced && (t.rebound || t.dash)) {
+        for (int i=0;i<4;i++) {
+            const float size=24.f+t.dash*3-i*7;
+            if (t.rebound) box(t.x+i*5-9,t.y-12-(10-t.rebound)*(4+i),2,12+(10-t.rebound)*(4+i),accent,.8f-i*.14f);
+            else box(t.x-(t.facing>0?size:0),t.y+20+i*6,size,2,accent,.8f-i*.14f);
+        }
+    }
+    if (!heroId && (t.veil || t.counter)) box(t.x+29*t.facing,t.y+5,2,52,accent);
     const int slot=frame();
     const float k=s*60/106;
     box(t.x-20,-2,40,4,0x060914,.75f);
     sprite(Helia+heroId,ox+t.x*s-Tile*k*.5f,base-t.y*s-(Tile-16)*k,Tile*k,Tile*k,
-        (slot%Cols)*Tile,(slot/Cols)*Tile,Tile,Tile,t.veil?.35f:1.f);
+        (slot%Cols)*Tile,(slot/Cols)*Tile,Tile,Tile,t.veil?.48f:1.f);
     if (t.impact && !reduced) {
         const float ax=t.x+Grips[slot][0]/16.f;
         const float ay=t.y-Grips[slot][1]/16.f;
@@ -207,25 +247,31 @@ void Stage::draw(int width,int height) {
     }
     if (t.hover) box(t.x-17,t.y-5,34,2,0x92f2da);
     if (t.guard) box(t.x+t.facing*27,t.y+8,3,50,0x8bf3ff);
-    if (t.attack && t.attackAge>=t.wind && t.attackAge<t.wind+4)
+    if (t.plunge && t.attackAge>=t.wind-3 && t.attackAge<=t.wind+5) {
+        for (int i=0;i<7;i++) box(t.x-14+i*4,t.y-30+std::abs(i-3)*7,5,8,t.attackAge<t.wind?accent:0xfff6d5);
+    } else if (t.attack && t.attackAge>=t.wind && t.attackAge<t.wind+4)
         box(t.x-(t.facing<0?t.reach:0),t.y+30,t.reach,3,0xffecbf);
     rect(w*.03f,h*.10f,w*.4f,6*ui,0x172333);
     rect(w*.03f,h*.10f,w*.004f*t.hp,6*ui,0x8de8ca);
     rect(w*.03f,h*.10f+8*ui,w*.004f*t.stamina,2*ui,0xffdb80);
     rect(w*.03f,h*.10f+12*ui,w*.004f*t.energy,2*ui,0x97bdff);
     if (t.capacity) rect(w*.57f,h*.1f,w*.4f*t.life/t.capacity,6*ui,0xffab70);
-    label(Titles[mode],.57f,.145f);
+    label(t.capacity?Styles[t.technique]:Titles[mode],.57f,.145f);
     label(heroId?"Hannaneh":"Helia",.03f,.145f);
-    if (t.warning) {
+    if (t.followUp) label("Second hit / Jump",.32f,.22f);
+    else if (t.frost) label("Leave the ice",.32f,.22f);
+    else if (t.warning) {
         constexpr const char* Alert[]{"Punch / Parry","Slam / Jump","Rush / Dash","Bolt / Jump","Steam / Move","Twins / Jump"};
-        label(Alert[t.pattern],.32f,.22f);
-    } else if (t.mode==Trial::Titan && t.turn && (t.rest>14 || t.counter)) label("Strike now",.32f,.22f);
+        label(t.signature==5 && t.pattern==4?"Ice / Move":Alert[t.pattern],.32f,.22f);
+    } else if (t.shield) label("Heavy breaks shield",.32f,.22f);
+    else if (t.breach) label("Guard broken",.32f,.22f);
+    else if (t.mode==Trial::Titan && t.turn && (t.rest>14 || t.counter)) label("Strike now",.32f,.22f);
     if (t.clear>=36) label("Hit: heal    Heavy: power",.23f,.24f);
     if (!reduced && !paused && !t.result && (t.reveal || (t.clear && t.clear<36))) {
         const float fade=t.clear?std::sin(t.clear*3.14159265f/36.f):std::min(1.f,t.reveal/12.f);
         rect(w*.24f,h*.28f,w*.52f,28*ui,0x0b1623,.88f*fade);
         rect(w*(.5f-.24f*fade),h*.28f+26*ui,w*.48f*fade,1.5f*ui,0xffe2a9);
-        label(t.clear?"Jump to continue":Titles[mode],.34f,.295f);
+        label(t.clear?"Jump to continue":t.duel()?Styles[t.technique]:Titles[mode],.34f,.295f);
     }
     if (paused || t.result) {
         rect(0,h*.32f,w,h*.22f,0x020914,.86f);

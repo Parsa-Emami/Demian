@@ -20,8 +20,8 @@ test('every original requirement has a distinct classic 2D review and evidence s
     }
 });
 
-test('Combat2D stages only its six pinned two-dimensional textures', () => {
-    const paths=['Foundry','West','East','Helia','Hannaneh','Rabbit'].map(n=>n+'.png').sort();
+test('Combat2D stages only its eight pinned two-dimensional textures', () => {
+    const paths=['Foundry','West','East','Helia','Hannaneh','Rabbit','Court'].map(n=>n+'.png').concat('Rooms.jpg').sort();
     assert.deepEqual(readdirSync(resolve(studio,'Content/Combat')).sort(),paths);
     const digests = new Set();
     for (const row of read('Reports/combat.sha256').trim().split(/\r?\n/)) {
@@ -29,11 +29,15 @@ test('Combat2D stages only its six pinned two-dimensional textures', () => {
         assert.ok(paths.includes(name.replace(/^Content\/Combat\//,'')));
         const image=readFileSync(resolve(studio,name));
         assert.equal(createHash('sha256').update(image).digest('hex'),pin);
-        assert.equal(image.toString('ascii',1,4),'PNG');
+        if (name.endsWith('Rooms.jpg')) {
+            assert.equal(image.readUInt16BE(0),0xffd8);
+            assert.deepEqual(image,readFileSync(resolve(studio,'../../demian/public/assets/combat/boss-arena/rooms-v1.jpg')));
+        } else assert.equal(image.toString('ascii',1,4),'PNG');
+        if (name.endsWith('Court.png')) assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[2592,2916]);
         if (name.match(/(Helia|Hannaneh)\.png$/)) assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[4032,3696]);
         digests.add(pin);
     }
-    assert.equal(digests.size,6);
+    assert.equal(digests.size,8);
     const ini=read('Config/DefaultGame.ini');
     assert.match(ini,/DirectoriesToAlwaysStageAsUFS=\(Path="Combat"\)/);
     assert.doesNotMatch(ini,/AlwaysStage.*(?:CharacterLab|FBX|Meshes)/i);

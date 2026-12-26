@@ -91,6 +91,20 @@ export class LanternTrial {
     impact = 0;
     contactX = 0;
     contactY = 0;
+    plunge = 0;
+    rebound = 0;
+    shield = 0;
+    breach = 0;
+    phaseGlow = 0;
+    frost = 0;
+    frostX = 0;
+    followUp = 0;
+    echoX = 0;
+    feint = 0;
+    rushStart = 0;
+    rushHit = 0;
+    signature = 0;
+    falls = 0;
 
     start(kind, actor, difficulty, value, style) {
         this.mode = kind;
@@ -124,6 +138,11 @@ export class LanternTrial {
         if (m === Trial.Abyss) this.technique = 8;
         this.phases = this.technique === 0 ? 2 : this.technique === 9 ? 5 : this.technique === 6 || this.technique === 8 ? 4 : 3;
         this.phase = 1;
+        this.signature = this.technique;
+        this.shield = this.duel() && this.technique === 4 ? 2 : 0;
+        this.plunge = this.rebound = this.breach = this.phaseGlow = this.frost = this.followUp = 0;
+        this.feint = this.rushHit = this.falls = this.pattern = 0;
+        this.echoX = this.rushStart = this.frostX = 0;
         this.age = 0;
         this.reveal = r ? 18 : 30;
         this.impact = this.contactX = this.contactY = this.pauseTicks = 0;
@@ -145,12 +164,37 @@ export class LanternTrial {
         this.stamina = 100;
         this.ap = 3;
         this.capacity = 84 + this.level * 24 + this.phases * 8 + this.risk * 24;
+        if (m === Trial.Arena) this.capacity += this.technique * 9 + this.level * 8;
         if (m === Trial.Descent && r % 3 !== 2) this.capacity = 24 + 6 * this.level;
         if (m === Trial.Nightmare || m === Trial.Stand) this.capacity = 32 + r * 9 + (r % 3 === 2 ? 28 : 0);
         if (m === Trial.Timed || (m === Trial.Tower && r % 3 !== 2)) this.capacity = 0;
         if (m === Trial.Blade) this.capacity = 5;
         this.life = this.capacity;
         if (m === Trial.Duel || m === Trial.Cup) this.hp = 100;
+    }
+
+    duel() {
+        return this.mode === Trial.Arena || this.mode === Trial.Rush;
+    }
+
+    twin() {
+        return this.duel() && this.signature === 7;
+    }
+
+    nearest() {
+        const mirror = 800 - this.enemy;
+        return this.twin() && this.abs(mirror - this.x) < this.abs(this.enemy - this.x) ? mirror : this.enemy;
+    }
+
+    courtFrame() {
+        if (!this.life) return 11;
+        if (this.active) return this.active >= 4 ? 7 : 8;
+        if (this.warning) return this.warning * 2 > this.windup ? 5 : 6;
+        if (this.shock || this.breach > 44) return 9;
+        if (this.phaseGlow) return 10;
+        if (this.reveal) return 0;
+        if (this.feint || (!this.rest && this.technique <= 4)) return 3 + ((this.age % 14) >= 7 ? 1 : 0);
+        return 1 + ((this.age % 52) >= 26 ? 1 : 0);
     }
 
     platforms() {
@@ -167,7 +211,7 @@ export class LanternTrial {
 
     move(mask) {
         const axis = ((mask & 2) ? 1 : 0) - ((mask & 1) ? 1 : 0);
-        if ((mask & 128) && !this.grounded && !this.grace && !this.floated && !this.hurt && !this.dash && this.y > 30 && this.stamina >= 12) {
+        if ((mask & 128) && !this.plunge && !this.grounded && !this.grace && !this.floated && !this.hurt && !this.dash && this.y > 30 && this.stamina >= 12) {
             this.hover = 18;
             this.floated = 1;
             this.stamina -= 12;
@@ -181,14 +225,18 @@ export class LanternTrial {
         if (this.jumpBuffer) this.jumpBuffer--;
         if (!this.dash && !this.attack && !this.hurt) {
             if (axis) this.facing = axis;
-            else if (this.life) this.facing = this.enemy < this.x ? -1 : 1;
+            else if (this.life) this.facing = this.nearest() < this.x ? -1 : 1;
+        }
+        if ((mask & 64) && this.rebound && !this.dashWait && this.stamina >= 19) {
+            this.attack = this.plunge = this.rebound = 0;
+            if (axis) this.facing = axis;
         }
         if ((mask & 64) && !this.dashWait && !this.hurt && !this.attack && this.stamina >= 19) {
             this.dash = 15;
             this.dashWait = 32;
             this.immune = 11;
             this.stamina -= 19;
-            if (!this.hero && !this.veilWait) {
+            if (!(this.hero ^ this.ally) && !this.veilWait) {
                 this.veil = 90;
                 this.veilWait = 480;
             }
@@ -241,7 +289,7 @@ export class LanternTrial {
     }
 
     actions(mask) {
-        if (this.attack && ++this.attackAge >= this.duration) this.attack = 0;
+        if (this.attack && ++this.attackAge >= this.duration) this.plunge = this.attack = 0;
         if (mask & 3340) {
             this.attackBuffer = 7;
             this.buffered = mask;
@@ -293,7 +341,15 @@ export class LanternTrial {
         } else if ((key & 1024) && this.charge >= 24) this.swing(20, 14, 42, 114, 38, 20);
         else if (key & 8) this.swing(11, 13, 41, 99, 28, 20);
         else if (this.counter) this.swing(21, 4, 22, 125, 34, 6);
-        else if (!this.grounded) this.swing(12, 6, 26, 86, 18, 10);
+        else if (!this.grounded) {
+            const overhead = this.abs(this.x - this.nearest()) <= 44;
+            if (this.life && this.y - this.enemyY >= 64 && this.y - this.enemyY <= 160 && overhead && this.stamina >= 12) {
+                this.swing(12, 4, 17, 44, 21, 12);
+                this.plunge = 1;
+                this.hover = 0;
+                this.vy = -4;
+            } else this.swing(12, 6, 26, 86, 18, 10);
+        }
         else if (this.stamina >= 8) {
             this.chain = this.chainWait ? (this.chain + 1) % 3 : 0;
             this.chainWait = 38;
@@ -305,25 +361,58 @@ export class LanternTrial {
 
     strike() {
         if (!this.attack || this.attackAge !== this.wind || !this.life || this.mode === Trial.Blade) return;
-        const distance = (this.enemy - this.x) * this.facing;
-        if (distance < -19 || distance > this.reach || this.abs(this.y - this.enemyY) > 79) return;
+        const target = this.nearest();
+        const distance = (target - this.x) * this.facing;
+        const altitude = this.y - this.enemyY;
+        if (this.plunge) {
+            if (this.abs(distance) > 44 || altitude < 36 || altitude > 140) return;
+        } else if (distance < -19 || distance > this.reach || this.abs(altitude) > 79) return;
         if (this.mode === Trial.Titan && !this.counter && !(this.rest > 14 && this.turn > 0)) return;
+        if (this.shield && distance * this.face * this.facing <= 0) {
+            if (this.attack === 11 || this.attack === 20 || this.attack === 21 || this.attack === 19 || this.plunge) {
+                this.shield = 0;
+                this.breach = 56;
+            } else {
+                this.shield--;
+                if (!this.shield) this.breach = 56;
+                this.event = 3;
+                this.pauseTicks = 2;
+                return;
+            }
+        }
+        const before = this.life;
         this.life = this.clamp(this.life - this.power, 0, this.capacity);
+        if (this.duel() && this.phase < this.phases) {
+            const gate = this.capacity * (this.phases - this.phase);
+            while ((this.life + 1) * this.phases <= gate) this.life++;
+        }
         this.hits++;
         this.impact = 5;
-        this.contactX = this.enemy;
-        this.contactY = this.enemyY + 38;
-        this.score += this.power;
+        this.contactX = target;
+        this.contactY = this.enemyY + (this.plunge ? 68 : 38);
+        this.score += before - this.life;
         this.energy = this.clamp(this.energy + 13, 0, 100);
         this.event = 1;
         this.pauseTicks = 3;
         this.shock = 7;
-        if (this.attack === 12) this.vy = 10;
+        if (this.attack === 12) {
+            this.hover = this.grounded = 0;
+            this.vy = this.plunge ? 13 : 10;
+            if (this.plunge) {
+                this.rebound = 10;
+                this.floated = 0;
+                this.falls++;
+            }
+        }
         if (!this.life) {
-            this.warning = this.active = this.shots = 0;
+            this.warning = this.active = this.shots = this.frost = this.followUp = this.feint = this.phaseGlow = 0;
             return;
         }
+        const oldPhase = this.phase;
         while (this.phase < this.phases && this.life * this.phases <= this.capacity * (this.phases - this.phase)) this.phase++;
+        if (this.phase !== oldPhase && this.duel()) {
+            this.phaseGlow = 24;
+        }
     }
 
     contact(crush) {
@@ -349,7 +438,7 @@ export class LanternTrial {
         if (this.mode === Trial.Blade) this.life = 5;
         this.hurt = 17;
         this.immune = 40;
-        this.attack = this.charge = this.veil = this.guard = 0;
+        this.attack = this.charge = this.veil = this.guard = this.plunge = this.rebound = 0;
         this.event = 4;
         this.pauseTicks = 3;
         const loss = 8 + this.level * 4 + this.risk * 3 + this.stance * 3;
@@ -362,6 +451,8 @@ export class LanternTrial {
         const next = this.turn++;
         this.face = this.x < this.enemy ? -1 : 1;
         this.aim = this.x;
+        this.rushStart = this.enemy;
+        this.rushHit = 0;
         if (style === 0) this.pattern = next % 2 ? 3 : 0;
         if (style === 1) this.pattern = next % 4;
         if (style === 2) this.pattern = next % 3 ? 2 : 0;
@@ -372,19 +463,51 @@ export class LanternTrial {
         if (style === 7) this.pattern = 5;
         if (style === 8) this.pattern = next % 2 ? 4 : 3;
         if (style === 9) this.pattern = (next + this.phase) % 6;
+        if (this.duel()) {
+            if (style === 0 && this.phase === 2) this.pattern = next % 3 ? 3 : 0;
+            if (style === 1 && this.phase === 3) this.pattern = next % 3 ? 0 : 1;
+            if (style === 2 && this.phase >= 2) this.pattern = next % 3 ? 2 : 3;
+            if (style === 3 && this.phase === 3 && next % 3 === 2) this.pattern = 5;
+            if (style === 4 && !this.breach && !this.shield) this.shield = 2;
+            if (style === 6) {
+                if (this.phase === 1) this.pattern = next % 3 ? 4 : 3;
+                if (this.phase === 2) this.pattern = next % 3 ? 5 : 4;
+                if (this.phase >= 3) this.pattern = (this.random() + next) % 3 + 3;
+            }
+            if (style === 9 && this.phase > 1) this.signature = this.phase === 2 ? 2 : this.phase === 3 ? 5 : this.phase === 4 ? 7 : 8;
+            if (style === 9 && this.phase > 1) this.pattern = this.phase === 2 ? 2 : this.phase === 3 ? 4 : this.phase === 4 ? 5 : (next % 2 ? 4 : 3);
+        }
         if (this.mode === Trial.Abyss) this.pattern = 3;
         if (this.mode === Trial.Blade) this.pattern = next % 2 ? 3 : 0;
         this.windup = (this.pattern === 0 ? 28 : this.pattern === 2 ? 33 : 43)
             + 4 * (1 - this.level) - (this.phase - 1) * 2;
+        if (this.duel() && style === 1 && next % 2 === 0) this.windup += 7;
+        if (this.windup < 20) this.windup = 20;
         this.warning = this.windup;
     }
 
     span() {
-        return this.pattern === 2 ? 230 : this.pattern === 1 ? 164 : 116;
+        return this.pattern === 2 ? 207 : this.pattern === 1 ? 164 : 116;
+    }
+
+    hazards() {
+        if (this.frost) {
+            this.frost--;
+            if (this.abs(this.x - this.frostX) <= 58 && this.y < 20) {
+                this.contact(1);
+                this.frost = 0;
+            }
+        }
+        if (this.followUp && !--this.followUp && this.abs(this.x - this.echoX) <= 42 && this.y < 42) this.contact(0);
+        if (this.breach) this.breach--;
     }
 
     fight() {
         if (!this.life) return;
+        if (this.duel()) this.hazards();
+        if (this.duel() && this.signature === 8 && (this.warning || this.active)) {
+            this.enemyY = this.clamp(this.enemyY + 3, 0, 32 + this.phase * 12);
+        }
         if (this.shots) {
             this.bolt += this.boltDir * (5 + this.phase);
             this.second -= this.boltDir * (4 + this.phase);
@@ -409,20 +532,37 @@ export class LanternTrial {
         }
         if (this.active) {
             const delta = (this.x - this.enemy) * this.face;
-            if (this.active === 7 && this.pattern !== 3) {
+            if (this.active === 7 && this.pattern !== 3 && this.pattern !== 2) {
+                if (this.duel() && this.signature === 5 && this.pattern === 4) {
+                    this.frostX = this.aim;
+                    this.frost = 24 + this.phase * 7;
+                }
+                if (this.twin() && this.pattern === 5) {
+                    this.followUp = 24;
+                    this.echoX = 800 - this.aim;
+                }
                 const hit = this.pattern === 4 ? this.abs(this.x - this.aim) <= 58
-                    : this.pattern === 5 ? this.abs(this.x - this.aim) <= 42 || this.abs(this.x - (800 - this.aim)) <= 42
+                    : this.pattern === 5 ? this.abs(this.x - this.aim) <= 42 || (!this.twin() && this.abs(this.x - (800 - this.aim)) <= 42)
                     : delta >= -12 && delta <= this.span();
                 if (hit && this.y < (this.pattern === 1 || this.pattern >= 4 ? 42 : 70)) this.contact(this.pattern === 1 || this.pattern === 4);
             }
-            if (this.pattern === 2) this.enemy = this.clamp(this.enemy + this.face * 23, 48, 752);
+            if (this.pattern === 2) {
+                if (!this.rushHit && delta >= -12 && delta <= 69 && this.y < 70) {
+                    this.rushHit = 1;
+                    this.contact(0);
+                }
+                this.enemy = this.clamp(this.enemy + this.face * 23, 48, 752);
+            }
             if (!--this.active) {
                 this.rest = 54 - this.phase * 4 - this.level * 4;
+                if (this.duel() && this.signature === 2) this.feint = 14;
+                if (this.duel() && this.technique === 7) this.enemy = 800 - this.enemy;
                 if (this.mode === Trial.Echo) {
                     this.ap = 3;
                     this.decision = 240;
                 }
                 if (this.mode === Trial.Echo && this.reserve && this.hp) {
+                    this.veil = 0;
                     this.ally = 1 - this.ally;
                     const health = this.hp;
                     this.hp = this.reserve;
@@ -433,19 +573,29 @@ export class LanternTrial {
         }
         if (this.rest) {
             this.rest--;
-            if (this.technique === 8) this.enemyY = this.rest > 20 ? 0 : 42 - this.rest * 2;
+            if (this.signature === 8) {
+                const altitude = this.duel() ? 32 + this.phase * 12 : 42;
+                this.enemyY = this.clamp(this.enemyY + (this.rest > 18 ? -5 : 6), 0, altitude);
+            }
+            if (this.feint) {
+                this.feint--;
+                this.enemy = this.clamp(this.enemy - this.face * 6, 48, 752);
+            }
             return;
         }
         if (this.mode === Trial.Echo && this.decision) this.decision--;
-        if (this.veil || this.shots || (this.mode === Trial.Echo && this.ap && this.decision)) return;
+        if (this.signature === 8 && this.enemyY && !this.rest) this.enemyY = this.clamp(this.enemyY - 3, 0, 100);
+        if (this.veil || this.shots || this.phaseGlow || this.followUp || this.frost || (this.mode === Trial.Echo && this.ap && this.decision)) return;
         const distance = this.abs(this.x - this.enemy);
         this.face = this.x < this.enemy ? -1 : 1;
-        const melee = this.technique <= 4 || this.mode === Trial.Blade;
-        if (melee && distance > 99 && this.mode !== Trial.Abyss) {
+        const melee = this.technique <= 4 || this.mode === Trial.Blade || (this.duel() && this.signature === 2);
+        const reach = this.duel() && this.signature === 2 && this.turn % 3 ? 206 : 99;
+        if (melee && distance > reach && this.mode !== Trial.Abyss) {
             this.enemy += this.face * (this.technique === 2 ? 5 : 3);
             return;
         }
         if (this.technique === 3 && this.turn % 2) this.enemy = 800 - this.enemy;
+        if (this.duel() && this.technique === 7 && this.abs(this.enemy - 400) < 60) this.enemy = 598;
         this.prepare();
     }
 
@@ -521,6 +671,8 @@ export class LanternTrial {
         mask |= this.pending;
         this.pending = 0;
         this.age++;
+        if (this.rebound) this.rebound--;
+        if (this.phaseGlow && !this.active && !this.warning) this.phaseGlow--;
         if (this.land) this.land--;
         if (this.hurt) this.hurt--;
         if (this.immune) this.immune--;
@@ -547,6 +699,7 @@ export class LanternTrial {
             this.fight();
         }
         if (!this.hp && this.mode === Trial.Echo && this.reserve) {
+            this.veil = 0;
             this.hp = this.reserve;
             this.reserve = 0;
             this.ally = 1 - this.ally;

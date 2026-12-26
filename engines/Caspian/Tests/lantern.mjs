@@ -29,20 +29,21 @@ function frame(t) {
     return offsets[t.clip]+i+(t.facing<0?perSide:0);
 }
 let ticks=0, clears=0;
-for (const hero of [0,1]) for (const mode of Object.values(Trial)) for (const level of [0,1,2]) {
+const matrix = [...Object.values(Trial).map(mode=>[mode,1,false]), ...Array.from({length:10},(_,i)=>[Trial.Arena,i,true])];
+for (const hero of [0,1]) for (const [mode,style,duel] of matrix) for (const level of [0,1,2]) {
     const t=new LanternTrial();
-    const args=[mode,hero,level,271,1];
+    const args=[mode,hero,level,271,style];
     t.start(...args);
     const commands=[], rows=[];
     let stream=271;
     while (!t.result && commands.length<18000) {
         stream=(stream*16807)%2147483647;
-        const mask=level ? (stream&3) | (1<<((stream>>>9)%10+2)) : route(t);
+        const mask=level && !duel ? (stream&3) | (1<<((stream>>>9)%10+2)) : route(t);
         commands.push(mask);
         t.step(mask);
-        rows.push([t.tick,t.x,t.y,t.vy,t.clip,t.elapsed,t.hp,t.stamina,t.energy,t.enemy,t.life,t.phase,t.aim,t.pattern,t.warning,t.round,t.ally,t.score,t.result,t.seed,t.reveal,t.impact,t.contactX,t.contactY,frame(t)].join(' '));
+        rows.push([t.tick,t.x,t.y,t.vy,t.clip,t.elapsed,t.hp,t.stamina,t.energy,t.enemy,t.life,t.phase,t.aim,t.pattern,t.warning,t.round,t.ally,t.score,t.result,t.seed,t.reveal,t.impact,t.contactX,t.contactY,t.courtFrame(),t.shield,t.breach,t.rebound,t.plunge,t.frost,t.followUp,t.enemyY,t.signature,frame(t)].join(' '));
     }
-    if (!level) {
+    if (!level || duel) {
         assert.equal(t.result,1,'Route failed '+mode);
         clears++;
     }
@@ -53,4 +54,4 @@ for (const hero of [0,1]) for (const mode of Object.values(Trial)) for (const le
     for (let i=0;i<rows.length;i++) assert.equal(output[i],rows[i],'Native divergence '+args.join(' ')+' at step '+i);
     ticks+=commands.length;
 }
-console.log({ticks,clears,scenarios:90});
+console.log({ticks,clears,scenarios:matrix.length*6});
