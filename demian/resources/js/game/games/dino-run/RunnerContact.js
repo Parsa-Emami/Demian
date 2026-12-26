@@ -19,8 +19,9 @@ export function runnerFrame(avatar, sample, depth, reduced) {
     const { frameName, nextFrameName, progress } = sample;
     if (avatar.slug !== 'helia' || reduced) return frameName;
     const action = avatar.animator.animationName;
-    if (action === 'slide-enter' || action === 'slide-exit') {
-        const rise = avatar.atlas.animations['slide-exit']?.framesByDirection?.e;
+    if (action === 'slide-enter' || /^slide-exit(?:-\d+)?$/.test(action)) {
+        const clip = action === 'slide-enter' ? 'slide-exit' : action;
+        const rise = avatar.atlas.animations[clip]?.framesByDirection?.e;
         const t = depth * depth * (3 - 2 * depth);
         if (rise?.length === 10) return rise[Math.round(9 * (1 - t))];
     }

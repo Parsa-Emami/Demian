@@ -172,6 +172,15 @@ test('a short tap reverses the crouch in place and jumping releases it immediate
     model.duck = false;
     for (let i=0; i<5; ++i) depth = advanceSlide(depth, model, 1/60);
     const released = pose(depth);
+    const variants = JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/dino-run-v16/atlas.json', import.meta.url))).animations;
+    const exits = Object.entries(variants).filter(([name]) => /^slide-exit-\d+$/.test(name));
+    assert.equal(exits.length, 7);
+    for (const [name, clip] of exits) {
+        const phase = { ...avatar, animator: { animationName: name }, atlas: { animations: variants } };
+        assert.equal(runnerFrame(phase, exposure, depth, false), clip.framesByDirection.e[released]);
+        assert.equal(runnerFrame(phase, exposure, 0, false), clip.framesByDirection.e.at(-1));
+        assert.equal(runnerFrame(phase, exposure, 1, false), clip.framesByDirection.e[0]);
+    }
     avatar.animator.animationName = 'slide-enter';
     assert.equal(pose(depth), released);
     assert.equal(advanceSlide(depth, {...model, grounded:false}, 1/60), 0);

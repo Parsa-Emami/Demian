@@ -77,9 +77,12 @@ async function session(browser, mobile, slug, mode) {
                 if (g.model.score !== score || g.model.tick !== i+1 || Math.abs(g.model.y-y)>1e-8) throw Error('Game changed on tick ' + i);
                 const name = g.runnerFrameAt(1);
                 const sample = g.avatar.animator.sample(1);
-                const sliding = ['slide-enter', 'slide-exit'].includes(g.avatar.animator.animationName);
+                const action = g.avatar.animator.animationName;
+                const sliding = action === 'slide-enter' || action.startsWith('slide-exit');
                 if (g.avatar.slug === 'helia' && sliding && !g.environment.reducedMotion) {
-                    if (!g.avatar.atlas.animations['slide-exit'].framesByDirection.e.includes(name)) throw Error('Abrupt slide');
+                    const clip = action === 'slide-enter' ? 'slide-exit' : action;
+                    const row = g.avatar.atlas.animations[clip].framesByDirection.e.indexOf(name);
+                    if (row < 0 || (g.slideDepth <= .5 && row < 5)) throw Error('Abrupt slide ' + name);
                 } else if (name !== sample.frameName && (name !== sample.nextFrameName || sample.progress < .5)) {
                     throw Error('Unrelated runner exposure ' + name + ' for ' + sample.frameName);
                 }
