@@ -15,6 +15,7 @@ import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 import { arenaCases, runnerCases } from './qa/cqa02_scenarios.mjs';
+import { HELIA_CLASSIC_INTEGRITY } from '../resources/js/game/characters/HeliaStarlight.js';
 import { trackHeliaCrops } from './qa/track_helia_crops.mjs';
 import { checkAcceleration, checkWeightedJumps } from './qa/helia_acceleration.mjs';
 
@@ -213,6 +214,24 @@ async function watchAtlasDraws(page, gameId, states) {
         const render = game.render;
         const capture = traceEnabled && ['open-world', 'dino-run'].includes(gameId);
         const followPose = avatar.atlas.meta.presentationRevision === '16.19';
+        const slots = { s: 0, se: 1, e: 2, n: 3, ne: 4 };
+        const translate = ctx.translate, scale = ctx.scale;
+        let placement, projected, classicSource;
+        if (followPose) {
+            ctx.translate = function (x, y) {
+                translate.call(this, x, y);
+                placement = { x, y, transform: this.getTransform() };
+            };
+            ctx.scale = function (x, y) {
+                scale.call(this, x, y);
+                const pivot = avatar.atlas.pivot;
+                if (placement && x > 0 && y > 0 && Math.abs(placement.x + 160 * x * pivot.x) < .001
+                    && Math.abs(placement.y + 160 * y * pivot.y) < .001) {
+                    projected = { transform: placement.transform, width: 160 * x, height: 160 * y };
+                }
+                placement = null;
+            };
+        }
         if (capture || followPose) game.render = function (alpha, ...rest) {
             renderAlpha = Number.isFinite(alpha) ? alpha : 1;
             return render.call(this, alpha, ...rest);
@@ -224,7 +243,10 @@ async function watchAtlasDraws(page, gameId, states) {
                 image = crop.source;
                 args = [...crop.box, ...args];
             }
-            if (image !== avatar.texture.image || args.length !== 8) return;
+            const direct = followPose && projected && image === avatar.atlas.contours?.turnaround
+                && image.naturalWidth === 1920 && image.naturalHeight === 800 && args[1] === 0
+                && args[2] === 384 && args[3] >= 288 && args[3] <= 446;
+            if (args.length !== 8 || (!direct && image !== avatar.texture.image)) return;
             if (observedAtlas !== avatar.atlas) {
                 observedAtlas = avatar.atlas;
                 frames.clear();
@@ -240,7 +262,19 @@ async function watchAtlasDraws(page, gameId, states) {
             const rect = args.slice(0, 4).join(',');
             const sample = followPose && avatar.animator.sample(renderAlpha);
             let currentFrame = sample?.frameName ?? avatar.animator.currentFrameName();
-            if (sample && names.has(currentFrame)) {
+            const projection = direct ? projected : null;
+            if (direct) {
+                const data = observedAtlas.contours.data;
+                const row = data.joints[data.world[currentFrame]];
+                const matrix = this.getTransform();
+                if (!row || args[0] !== slots[row[0]] * 384 || !Number.isFinite(matrix.e + matrix.f)
+                    || Math.abs(matrix.a * matrix.d - matrix.b * matrix.c) < 1e-9) {
+                    throw Error('Wrong Classic view or degenerate transform for ' + currentFrame);
+                }
+                classicSource = image.src;
+                projected = null;
+            }
+            if (!direct && sample && names.has(currentFrame)) {
                 const mid = currentFrame + '~';
                 if (observedAtlas.frames[mid] && key(observedAtlas.frames[mid]) === rect) {
                     names.add(mid);
@@ -249,7 +283,7 @@ async function watchAtlasDraws(page, gameId, states) {
                     currentFrame = sample.nextFrameName;
                 }
             }
-            const frame = candidateRevision
+            const frame = direct ? names.has(currentFrame) && currentFrame : candidateRevision
                 ? names.has(currentFrame) && key(observedAtlas.frames[currentFrame]) === rect && currentFrame
                 : frames.get(rect);
             if (frame) {
@@ -263,10 +297,12 @@ async function watchAtlasDraws(page, gameId, states) {
                     const cell = atlas.meta.frameSize.w;
                     const trim = packed.trim ?? { x: 0, y: 0, w: cell, h: cell };
                     const [,, sw, sh, dx, dy, dw, dh] = args;
-                    const m = this.getTransform();
+                    const m = projection?.transform ?? this.getTransform();
                     // Recover the logical canvas, not the trimmed crop.
-                    const sx = dw / sw, sy = dh / sh;
-                    const originX = dx - trim.x * sx, originY = dy - trim.y * sy;
+                    const sx = projection ? projection.width / cell : dw / sw;
+                    const sy = projection ? projection.height / cell : dh / sh;
+                    const originX = projection ? 0 : dx - trim.x * sx;
+                    const originY = projection ? 0 : dy - trim.y * sy;
                     const canvas = [m.a*sx, m.b*sx, m.c*sy, m.d*sy,
                         m.a*originX+m.c*originY+m.e, m.b*originX+m.d*originY+m.f];
                     const camera = gameId === 'open-world' ? game.pixelRenderer.camera : null;
@@ -295,6 +331,7 @@ async function watchAtlasDraws(page, gameId, states) {
             regions,
             async stop() {
                 ctx.drawImage = draw;
+                if (followPose) { ctx.translate = translate; ctx.scale = scale; }
                 if (capture || followPose) game.render = render;
                 if (capture) {
                     // The exposed binding lives in the test process across reloads.
@@ -303,6 +340,8 @@ async function watchAtlasDraws(page, gameId, states) {
                 return { slug: avatar.character.slug, version: avatar.atlas.meta.version,
                     artRevision: avatar.atlas.meta.artRevision, variant: avatar.atlas.meta.variant, smoothing: [...smoothing],
                     revision: avatar.atlas.meta.imageRevision,
+                    classicDrawn: Boolean(classicSource),
+                    classicTexture: classicSource ? await window.heliaTextures.get(classicSource) : null,
                     presentation: avatar.atlas.meta.presentationRevision, motionImage: avatar.atlas.meta.motionImageRevision,
                     textureRevision: await window.heliaTextures?.get(avatar.texture.image.src)
                         ?? new URL(avatar.texture.image.src).searchParams.get('sprite_rev'),
@@ -318,6 +357,10 @@ function assertDrawnAtlas(capture) {
     assert.ok(capture.revision);
     assert.equal(capture.textureRevision, capture.revision);
     assert.ok(capture.frames.length > 0);
+    if (capture.classicDrawn) {
+        const expected = Buffer.from(HELIA_CLASSIC_INTEGRITY.split('-')[1], 'base64').toString('hex');
+        assert.equal(capture.classicTexture, expected, 'Classic head draw must use the pinned Helia texture');
+    }
     if (capture.artRevision === '16.1' || candidateRevision) {
         assert.deepEqual(capture.smoothing, [character === 'helia' && capture.variant !== 'runner']);
     }
