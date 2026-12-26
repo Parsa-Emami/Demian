@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.5",
+  "version": "3.31.6",
   "major": 3,
   "minor": 31,
-  "patch": 5,
-  "sourceCommit": "0dfbfeeef1884e7e3450a59c524692cd57abbdc9",
+  "patch": 6,
+  "sourceCommit": "53b358130c66b4dd4ee333a6e9bc937f9ef268a6",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -2083,9 +2083,23 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.6",
+      "sourceCommit": "53b358130c66b4dd4ee333a6e9bc937f9ef268a6",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T19:02:44+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "perf(dino-run): skip the extra full-resolution canvas copy for Helia"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "2b4fbf5f531b3816",
+  "releaseId": "cc1e769df9fb0885",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2101,5 +2115,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T18:38:34+03:30"
+  "buildTimestamp": "2026-12-26T19:02:44+03:30"
 }
