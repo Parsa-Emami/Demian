@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.31.6",
+  "version": "3.31.0",
   "major": 3,
   "minor": 31,
-  "patch": 6,
-  "sourceCommit": "53b358130c66b4dd4ee333a6e9bc937f9ef268a6",
+  "patch": 0,
+  "sourceCommit": "0af45c1dd15ee007d95a8aff007b2e4d3415b663",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1948,158 +1948,100 @@
     },
     {
       "version": "3.28.0",
-      "sourceCommit": "219fda5bc9f08b072227652b19756ba386a3d418",
+      "sourceCommit": "ec558978ece5bc3f89346c8cd98bc789995315f5",
       "bumpType": "minor",
-      "integratedAt": "2026-12-26T09:34:40+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-26T12:07:42+03:30",
+      "includedPRs": [
+        336
+      ],
       "features": [],
-      "characterUpdates": [],
+      "characterUpdates": [
+        "feat(combat): bring Helia’s rebound strike and ten 2D bosses to Classic Practice (#336)"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "3.29.0",
-      "sourceCommit": "5631d8246b8c2ed09d2bfb86965acedd689c8607",
+      "sourceCommit": "f2b9dc17fbc8ed2b3633e934760425bc950aa6e1",
       "bumpType": "minor",
-      "integratedAt": "2026-12-26T10:28:51+03:30",
-      "includedPRs": [],
-      "features": [
-        "feat(combat): anchor 2D strikes, animate turns and add Unreal profiling checks"
+      "integratedAt": "2026-12-26T14:34:26+03:30",
+      "includedPRs": [
+        337
       ],
+      "features": [],
+      "characterUpdates": [
+        "feat(characters): keep both Classic and animate Helia in flight across Practice (#337)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.29.1",
+      "sourceCommit": "de896462c4e164e7bccf5a6f07e4bf2b763fbc31",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T17:06:48+03:30",
+      "includedPRs": [
+        338
+      ],
+      "features": [],
       "characterUpdates": [],
+      "fixes": [],
+      "performance": [
+        "perf(graphics): draw the Classic 2D environment before the first playable frame (#338)"
+      ],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.29.2",
+      "sourceCommit": "1d0de95008ddcfd1a179b93d46f858c591f254a2",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-26T19:51:15+03:30",
+      "includedPRs": [
+        339
+      ],
+      "features": [],
+      "characterUpdates": [
+        "fix(helia): ground Classic movement and smooth Dino Run slides and camera tracking (#339)"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "3.30.0",
-      "sourceCommit": "ef04e2fbb12879194a6e0377ad3ae08cf70e0214",
+      "sourceCommit": "cf04d9fe92d8943293a55df75f5f0e537965700c",
       "bumpType": "minor",
-      "integratedAt": "2026-12-26T11:35:05+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "feat(combat): give Helia a rebound strike and stage ten 2D bosses in Caspian and Practice"
+      "integratedAt": "2026-12-26T20:53:28+03:30",
+      "includedPRs": [
+        340
       ],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.30.1",
-      "sourceCommit": "33ed30a3fdc46eb1a1274277077715938bd2244e",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T11:40:41+03:30",
-      "includedPRs": [],
-      "features": [],
+      "features": [
+        "feat(studio): add 20 project skills and pinned game development references (#340)"
+      ],
       "characterUpdates": [],
-      "fixes": [
-        "fix(combat): draw one boss at a time within the offline pack budget"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "3.31.0",
-      "sourceCommit": "2b4930e85172e85fee8f1f91ea467c5db52aabaa",
+      "sourceCommit": "0af45c1dd15ee007d95a8aff007b2e4d3415b663",
       "bumpType": "minor",
-      "integratedAt": "2026-12-26T13:07:56+03:30",
+      "integratedAt": "2026-12-26T20:58:30+03:30",
       "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "feat(characters): keep both Classic and animate Helia in flight across Practice"
+      "features": [
+        "feat(graphics): bring CITY-10 lighting and grounded motion to Classic 2D"
       ],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.1",
-      "sourceCommit": "ef96bf85d6d9bc7a8e763175da6b4ba780622283",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T13:59:26+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "perf(dino-run): prioritize Helia's two Classic sheets ahead of background transfers"
-      ],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.2",
-      "sourceCommit": "eda6f176ca3b1ebd73915cc268c43ee7c2fc101b",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T16:23:46+03:30",
-      "includedPRs": [],
-      "features": [],
       "characterUpdates": [],
-      "fixes": [],
-      "performance": [
-        "perf(graphics): draw the Classic 2D environment before the first playable frame"
-      ],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.3",
-      "sourceCommit": "d3f1fbc2980ad3bea2dc4b6866b52bc74dd64e89",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T16:28:45+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(deps): update locked Carbon to 3.17.0 for the release audit"
-      ],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.4",
-      "sourceCommit": "0a745118215e521940eac3df43cbc35ed07bf8d0",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T18:34:10+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "fix(helia): ground Classic strides and smooth runner transitions and portrait cameras"
-      ],
-      "fixes": [],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.5",
-      "sourceCommit": "0dfbfeeef1884e7e3450a59c524692cd57abbdc9",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T18:38:34+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [],
-      "fixes": [
-        "fix(dino-run): resume all seven slide exits at the current crouch depth"
-      ],
-      "performance": [],
-      "breakingChanges": []
-    },
-    {
-      "version": "3.31.6",
-      "sourceCommit": "53b358130c66b4dd4ee333a6e9bc937f9ef268a6",
-      "bumpType": "patch",
-      "integratedAt": "2026-12-26T19:02:44+03:30",
-      "includedPRs": [],
-      "features": [],
-      "characterUpdates": [
-        "perf(dino-run): skip the extra full-resolution canvas copy for Helia"
-      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "cc1e769df9fb0885",
+  "releaseId": "eb4d31ad9ff8d06c",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2115,5 +2057,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T19:02:44+03:30"
+  "buildTimestamp": "2026-12-26T20:58:30+03:30"
 }
