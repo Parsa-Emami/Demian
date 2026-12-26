@@ -37,24 +37,47 @@ test('closed picker queues portraits and reopening observes only unrendered entr
     assert.deepEqual(painted, ['darya']);
 });
 
-test('Dino Run overlaps the background with the player and never waits on the optional layer', async t => {
+test('Dino Run overlaps the background for a single-sheet runner and never waits on the optional layer', async t => {
     const player = Promise.withResolvers();
     const art = Promise.withResolvers();
     const load = t.mock.method(DinoRunEnvironment.prototype, 'load', () => art.promise);
     const game = new DinoRunGame();
     const preload = game.preload({ services: {
         performanceProfile: { tier: 'high' },
-        characterVisuals: { createCanvasAvatar: () => player.promise },
+        characterVisuals: { activeSlug: 'hannaneh', createCanvasAvatar: () => player.promise },
     } });
     assert.equal(load.mock.callCount(), 1);
     assert.equal(game.environment.tier, 'high');
-    player.resolve({ slug: 'helia' });
+    player.resolve({ slug: 'hannaneh' });
     await preload;
-    assert.equal(game.avatar.slug, 'helia');
+    assert.equal(game.avatar.slug, 'hannaneh');
     const scene = game.environment;
     game.dispose();
     assert.equal(scene.disposed, true);
     art.resolve();
+});
+
+test('Helia gets the first transfer, remains playable during interior decode and cannot revive an exited scene', async t => {
+    const interior = Promise.withResolvers();
+    const load = t.mock.method(DinoRunEnvironment.prototype, 'load', () => interior.promise);
+    for (const leaveEarly of [true, false]) {
+        const player = Promise.withResolvers();
+        const game = new DinoRunGame();
+        const preload = game.preload({ services: {
+            characterVisuals: { activeSlug: 'helia', createCanvasAvatar: () => player.promise },
+        } });
+        assert.equal(load.mock.callCount(), 0);
+        if (leaveEarly) game.dispose();
+        player.resolve({ slug: 'helia' });
+        await preload;
+        assert.equal(load.mock.callCount(), Number(!leaveEarly));
+        if (!leaveEarly) {
+            assert.equal(game.avatar.slug, 'helia');
+            game.dispose();
+        }
+        assert.equal(game.avatar, null);
+    }
+    interior.resolve();
 });
 
 test('game launch stops a still-loading score at zero without losing a playing or buffered track', () => {

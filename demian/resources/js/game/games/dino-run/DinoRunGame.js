@@ -65,12 +65,22 @@ export default class DinoRunGame extends BaseGame {
     constructor() { super(); this.supportsInPlaceRestart = true; this.model = new RunnerUltimateModel(0); this.best = readBest(); this.finished = false; this.uiTime = 0; }
     async preload(context) {
         this.environment = new DinoRunEnvironment(context.services.performanceProfile);
-        const avatar = context.services.characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
-        void this.environment.load();
-        this.avatar = await avatar;
-        if (!this.disposed && useCaspian()) {
-            this.caspian = new CaspianRenderer();
-            void this.caspian.select(this.avatar);
+        const { characterVisuals } = context.services;
+        const player = characterVisuals.createCanvasAvatar('player', { player: true, sideView: true });
+        const prioritizeActor = characterVisuals.activeSlug === 'helia';
+        if (!prioritizeActor) void this.environment.load();
+        const avatar = await player;
+        if (this.disposed) return;
+        this.avatar = avatar;
+        const interior = prioritizeActor ? this.environment.load() : null;
+        if (useCaspian()) {
+            const mount = () => {
+                if (this.disposed) return;
+                this.caspian = new CaspianRenderer();
+                void this.caspian.select(this.avatar);
+            };
+            if (interior) void interior.then(mount, mount);
+            else mount();
         }
     }
     async enter(context) {
