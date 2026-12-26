@@ -63,7 +63,7 @@ F03,Peak memory and drift,open,Measure decoded textures and long sessions
 F04,Deferred combat pack,browser,Trace native load and eviction
 F05,Mobile settings,browser,Run sustained thermal tests
 F06,Optional PWA bundle and offline fallback,browser,Repeat on physical phones
-F07,Time to control,open,Measure cold launch below three seconds
+F07,Time to control,browser,Repeat cold launches below three seconds on physical hardware
 F08,Deterministic motion comparisons,trace,Run editor automation
 F09,Fixed viewport captures,browser,Approve per-device images
 F10,Physical device matrix,open,Android iPhone and desktop sign-off
