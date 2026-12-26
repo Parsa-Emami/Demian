@@ -8,6 +8,10 @@ The authoritative sources are [GameCatalog.js](resources/js/game/catalog/GameCat
 
 Use the [approved Helia 3.18.4 workflow](docs/character-standards/SHEET-TO-GAME.fa.md) for creation and redesign. The [policy](resources/game/character-generation-policy-v1.json) separates owner acceptance from technical and production evidence.
 
+## Studio tools
+
+Use the [20 project skills and their upstream references](docs/studio/README.md) or the [Persian guide](docs/studio/README.fa.md). From this directory, run `npm run studio -- list`, `npm run studio -- route helia` or `npm run studio -- show pixelorama`. Run `npm run validate:skills` to check both collections offline.
+
 ## Build and validate
 
 ```sh
