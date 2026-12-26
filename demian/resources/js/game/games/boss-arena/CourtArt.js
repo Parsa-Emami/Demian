@@ -1,8 +1,10 @@
-export function paintCourt() {
-    const canvas=document.createElement('canvas');
-    canvas.width=2592;
-    canvas.height=2916;
+export function paintCourt(selected,canvas=document.createElement('canvas')) {
+    if (canvas.width!==2592 || canvas.height!==324) {
+        canvas.width=2592;
+        canvas.height=324;
+    }
     const c=canvas.getContext('2d');
+    c.clearRect(0,0,2592,324);
     const ink='#0a101f', paper='#fff7d8', bronze='#ce834e';
     const palettes=[
         ['#492535','#a94828','#fa9b43','#ffe293'],
@@ -41,12 +43,14 @@ export function paintCourt() {
         draw();
         c.restore();
     }
-    for (const [kind,[shade,mid,tint,shine]] of palettes.entries()) for (const facing of [1,-1]) for (const [frame,[x,y,stride,sway,arm,lean]] of pose.entries()) {
+    const kind=selected;
+    const [shade,mid,tint,shine]=palettes[kind];
+    for (const facing of [1,-1]) for (const [frame,[x,y,stride,sway,arm,lean]] of pose.entries()) {
         const active=frame===7 || frame===8, awake=frame===10, dead=frame===11;
         const light=active || awake ? paper : shine;
         const heavy=kind===0 || kind===3;
         const far=facing<0;
-        const cell=kind*2+Number(far);
+        const cell=Number(far);
         c.save();
         c.translate(frame*216+108,cell*162+153);
         c.scale(facing*1.5,1.5);
@@ -216,5 +220,5 @@ export function paintCourt() {
         if (awake) for(let i=0;i<5;i++) gem(-40+i*20,-27-Math.sin(i*.785)*17,2.6);
         c.restore();
     }
-    return [canvas.toDataURL(),canvas.toDataURL('image/webp',.94)];
+    return canvas;
 }

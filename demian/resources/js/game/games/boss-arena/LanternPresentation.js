@@ -1,3 +1,4 @@
+import { paintCourt } from './CourtArt.js';
 import { Trial } from './LanternTrial.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
@@ -234,12 +235,17 @@ export function drawTransition(ctx, t, width, height, reduced) {
 }
 
 function courtEnemy(renderer, ctx, t, index, reduced, accent) {
+    const art=renderer.art;
+    if (art.courtIndex!==index) {
+        art.court=paintCourt(index,art.court);
+        art.courtIndex=index;
+    }
     const frame = t.courtFrame();
     const sprite = (x, direction, pose, opacity) => {
         ctx.save();
         if (opacity === 1) renderer.drawShadow(ctx,x,42);
         ctx.globalAlpha=opacity;
-        const row=index*2+Number(direction<0);
+        const row=Number(direction<0);
         ctx.drawImage(renderer.art.court,pose*216,row*162,216,162,x-72,-102-t.enemyY,144,108);
         ctx.restore();
     };

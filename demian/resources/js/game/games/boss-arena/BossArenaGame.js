@@ -177,13 +177,13 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async loadCourt() {
-        if (this.art.court && this.art.rooms) return;
-        const [court, rooms] = await Promise.all([loadImage(BOSS_ARENA_ART.court), loadImage(BOSS_ARENA_ART.rooms)]);
+        if (this.art.rooms) return;
+        const rooms = await loadImage(BOSS_ARENA_ART.rooms);
         this.abort.signal.throwIfAborted();
-        if (court.naturalWidth !== 2592 || court.naturalHeight !== 2916 || rooms.naturalWidth !== 1536 || rooms.naturalHeight !== 1024) {
+        if (rooms.naturalWidth !== 1536 || rooms.naturalHeight !== 1024) {
             throw Error('Invalid Lantern Court art');
         }
-        Object.assign(this.art, { court, rooms });
+        this.art.rooms = rooms;
     }
 
     async begin({ slug, choice, mode, bossId }) {
