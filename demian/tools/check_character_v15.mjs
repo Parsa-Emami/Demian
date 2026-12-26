@@ -644,7 +644,10 @@ try {
         assert.ok(entities.includes(character) && entities.every(slug => cast.includes(slug)));
         assert.equal(new Set(entities).size, entities.length);
         await page.evaluate(() => window.demianGameApplication.activeGame.focusCharacter({close:true}));
-        await page.waitForFunction(slug => { const e=window.demianGameApplication.characterManager.activeEntity; return e.character.slug === slug && e.grounded && e.stateLock<=0; }, character);
+        await page.waitForFunction(slug => {
+            const actor = window.demianGameApplication.characterManager.activeEntity;
+            return actor.character.slug === slug && !actor.introActive && actor.grounded && actor.stateLock <= 0;
+        }, character);
         let distance = 0;
         let worldMotionContinuity;
         if (['16.3', '16.4', '16.5'].includes(candidateRevision) || heliaV166Actions || daryaCandidate || candidate) {
