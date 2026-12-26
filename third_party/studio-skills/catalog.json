@@ -1,0 +1,265 @@
+[
+  {
+    "id": "game-studios",
+    "title": "Claude Code Game Studios",
+    "group": "crew",
+    "mode": "workflow",
+    "repository": "Donchitos/Claude-Code-Game-Studios",
+    "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+    "license": "MIT",
+    "related": [
+      "router"
+    ],
+    "upstreamRoot": ".claude/"
+  },
+  {
+    "id": "unity-mcp",
+    "title": "Unity MCP",
+    "group": "crew",
+    "mode": "lab",
+    "repository": "CoplayDev/unity-mcp",
+    "commit": "504ac098d1e97062a31e7a8c30707e83c7e7722c",
+    "license": "MIT",
+    "related": [
+      "unity-tilemap-2d"
+    ],
+    "upstreamRoot": ".claude/"
+  },
+  {
+    "id": "blender-mcp",
+    "title": "Blender MCP",
+    "group": "crew",
+    "mode": "authoring",
+    "repository": "ahujasid/mcp-for-blender",
+    "commit": "ed60f22a78d1a30e57178622092dcb6bda0fa9e6",
+    "license": "GPL-3.0",
+    "related": [
+      "create-game-assets",
+      "demian-caspian"
+    ]
+  },
+  {
+    "id": "godogen",
+    "title": "Godogen",
+    "group": "crew",
+    "mode": "workflow",
+    "repository": "htdt/godogen",
+    "commit": "07eaa1d11e82dc15bfdee1fcda994ec09cb6d965",
+    "license": "MIT",
+    "related": [
+      "prototype-fast",
+      "create-game-assets"
+    ],
+    "upstreamRoot": ""
+  },
+  {
+    "id": "threejs",
+    "title": "Three.js",
+    "group": "engine",
+    "mode": "runtime",
+    "repository": "mrdoob/three.js",
+    "commit": "2431a09f46f34c560bc8e44b33be0e567723d5b9",
+    "license": "MIT",
+    "related": [
+      "threejs-scene-setup",
+      "physics-tuning"
+    ]
+  },
+  {
+    "id": "babylonjs",
+    "title": "Babylon.js",
+    "group": "engine",
+    "mode": "lab",
+    "repository": "BabylonJS/Babylon.js",
+    "commit": "9c68cdcf90a541f075568239a559a309b9b48d01",
+    "license": "Apache-2.0",
+    "related": [
+      "camera-systems",
+      "performance-optimization"
+    ],
+    "upstreamRoot": ".github/"
+  },
+  {
+    "id": "phaser",
+    "title": "Phaser",
+    "group": "engine",
+    "mode": "lab",
+    "repository": "phaserjs/phaser",
+    "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
+    "license": "MIT",
+    "related": [
+      "phaser-core",
+      "game-feel"
+    ],
+    "upstreamRoot": ""
+  },
+  {
+    "id": "godot",
+    "title": "Godot",
+    "group": "engine",
+    "mode": "lab",
+    "repository": "godotengine/godot",
+    "commit": "1d0a6fe97e8e19781f4915dafa6f745f795ce73e",
+    "license": "MIT",
+    "related": [
+      "godot-2d-movement",
+      "godot-gdscript-headless-testing"
+    ]
+  },
+  {
+    "id": "trellis-2",
+    "title": "TRELLIS.2",
+    "group": "world",
+    "mode": "lab",
+    "repository": "microsoft/TRELLIS.2",
+    "commit": "75fbf0183001ed9876c8dbb35de6b68552ee08bd",
+    "license": "MIT",
+    "related": [
+      "create-game-assets",
+      "demian-caspian"
+    ]
+  },
+  {
+    "id": "terrain3d",
+    "title": "Terrain3D",
+    "group": "world",
+    "mode": "lab",
+    "repository": "TokisanGames/Terrain3D",
+    "commit": "ea9067bfcecf8f91d2db0cf96697b4ff7010f5a7",
+    "license": "MIT",
+    "related": [
+      "level-design",
+      "procedural-gen"
+    ]
+  },
+  {
+    "id": "material-maker",
+    "title": "Material Maker",
+    "group": "world",
+    "mode": "authoring",
+    "repository": "RodZill4/material-maker",
+    "commit": "bc8ed144edba4229d50913ad485664b7bc40b6af",
+    "license": "MIT",
+    "related": [
+      "create-game-assets",
+      "shader-programming"
+    ]
+  },
+  {
+    "id": "blockbench",
+    "title": "Blockbench",
+    "group": "world",
+    "mode": "authoring",
+    "repository": "JannisX11/blockbench",
+    "commit": "a9603c8f144de07ef2fad03102fe0ef648ff014e",
+    "license": "GPL-3.0",
+    "related": [
+      "create-game-assets",
+      "level-design"
+    ]
+  },
+  {
+    "id": "jolt-physics",
+    "title": "Jolt Physics",
+    "group": "action",
+    "mode": "lab",
+    "repository": "jrouwe/JoltPhysics",
+    "commit": "cc409727f3f4c35dc44be4d7874ff130c59966e1",
+    "license": "MIT",
+    "related": [
+      "physics-tuning",
+      "game-feel"
+    ]
+  },
+  {
+    "id": "rapier",
+    "title": "Rapier",
+    "group": "action",
+    "mode": "lab",
+    "repository": "dimforge/rapier",
+    "commit": "475caa3ff4646fd9a796b67d14116256f4962bc7",
+    "license": "Apache-2.0",
+    "related": [
+      "physics-tuning",
+      "input-systems"
+    ]
+  },
+  {
+    "id": "effekseer",
+    "title": "Effekseer",
+    "group": "action",
+    "mode": "authoring",
+    "repository": "effekseer/Effekseer",
+    "commit": "b5700082b49bc5f919610880dafddc90211a9a4e",
+    "license": "MIT",
+    "related": [
+      "game-feel",
+      "performance-optimization"
+    ]
+  },
+  {
+    "id": "recast",
+    "title": "Recast Navigation",
+    "group": "action",
+    "mode": "lab",
+    "repository": "recastnavigation/recastnavigation",
+    "commit": "9f4ce64458dfae86e1239c525ddc219c4e9e06f1",
+    "license": "Zlib",
+    "related": [
+      "game-ai",
+      "level-design"
+    ]
+  },
+  {
+    "id": "comfyui",
+    "title": "ComfyUI",
+    "group": "assets",
+    "mode": "authoring",
+    "repository": "Comfy-Org/ComfyUI",
+    "commit": "42fcf290e59d10fc02f0ffeda9a2be8232402b88",
+    "license": "GPL-3.0",
+    "related": [
+      "create-game-assets",
+      "demian-caspian"
+    ]
+  },
+  {
+    "id": "pixelorama",
+    "title": "Pixelorama",
+    "group": "assets",
+    "mode": "authoring",
+    "repository": "Orama-Interactive/Pixelorama",
+    "commit": "dbdb94eb7884ef635345c3211bc5bc7e3e9c0e6c",
+    "license": "MIT",
+    "related": [
+      "create-game-assets",
+      "demian-caspian"
+    ]
+  },
+  {
+    "id": "ace-step",
+    "title": "ACE-Step 1.5",
+    "group": "assets",
+    "mode": "authoring",
+    "repository": "ACE-Music/ACE-Step-1.5",
+    "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
+    "license": "MIT",
+    "related": [
+      "audio-design"
+    ],
+    "upstreamRoot": ".claude/"
+  },
+  {
+    "id": "chatterbox",
+    "title": "Chatterbox",
+    "group": "assets",
+    "mode": "authoring",
+    "repository": "resemble-ai/chatterbox",
+    "commit": "cc812d31d4a9b05452a1b906b086f5417a4cbd4a",
+    "license": "MIT",
+    "related": [
+      "audio-design",
+      "dialogue-systems"
+    ]
+  }
+]
