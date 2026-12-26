@@ -476,6 +476,21 @@ class ApprovedHeliaTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '3.23.0 renderer changed'):
                 verify_approved(ROOT, read_json(POLICY_PATH))
 
+    def test_classic_lantern_keeps_previous_and_current_files_independently_checked(self):
+        policy = read_json(POLICY_PATH)
+        manifest = ROOT / 'docs/character-standards/cqa-01/classic-lantern.json'
+        checks = [(manifest, 'Lantern revision changed')]
+        checks.extend((ROOT / 'sources/helia-pre-lantern' / f'Helia{k}.js', 'previous Helia performance renderer')
+                      for k in read_json(manifest)['runtime'])
+        checks.extend((ROOT / 'resources/js/game' / (k + '.js'), 'Lantern component changed')
+                      for k in read_json(manifest)['related'])
+        for path, message in checks:
+            def changed(probe):
+                return '0' * 64 if probe == path else hashlib.sha256(probe.read_bytes()).hexdigest()
+            with self.subTest(path=path), patch('approved_helia.digest', side_effect=changed):
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_approved(ROOT, policy)
+
     def test_approved_and_live_renderers_are_pinned_separately(self):
         files = read_json(ROOT / APPROVAL)['files']
         policy = read_json(POLICY_PATH)

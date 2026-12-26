@@ -3,6 +3,8 @@
 #include <cmath>
 
 namespace caspian::lantern {
+#include "Grips.inl"
+static_assert(sizeof(Grips)/sizeof(Grips[0])==2*SideFrames);
 constexpr const char* Titles[]{"Lantern Hall","Boss Rush","Shadow Descent","Echo Expedition","Perfect Blade","Nightmare Arena",
     "Crimson Duel","Titan Hunt","Shadow Trials","Last Stand","Dead Cafe","Bullet Abyss","Soul Trials","Phantom Tower","Colosseum"};
 constexpr const char* Styles[]{"Barista","Guardian","Duchess","Phantom","Waiter","Frost","Weaver","Twins","Dragon","Echo"};
@@ -62,6 +64,27 @@ void Stage::update(double dt) {
         edges=0;
         lag-=Dt;
     }
+}
+
+void Stage::benchmark(int index) {
+    if (index<0) return;
+    const int pass=(index/600)%30;
+    const int age=index%600;
+    if (age==0 || game.result || menu) {
+        press(Return);
+        hero=pass/15;
+        mode=pass%15;
+        style=pass%10;
+        difficulty=0;
+        press(Confirm);
+    }
+    release(Left);
+    release(Right);
+    press(game.x<game.enemy ? Right : Left);
+    if (age%99==32) press(Jump);
+    if (age%36==0) press(Light);
+    if (age%211==0) press(Dodge);
+    update(Dt);
 }
 
 int Stage::hit(float x,float y) const {
@@ -172,6 +195,16 @@ void Stage::draw(int width,int height) {
     box(t.x-20,-2,40,4,0x060914,.75f);
     sprite(Helia+heroId,ox+t.x*s-Tile*k*.5f,base-t.y*s-(Tile-16)*k,Tile*k,Tile*k,
         (slot%Cols)*Tile,(slot/Cols)*Tile,Tile,Tile,t.veil?.35f:1.f);
+    if (t.impact && !reduced) {
+        const float ax=t.x+Grips[slot][0]/16.f;
+        const float ay=t.y-Grips[slot][1]/16.f;
+        const int segments=std::clamp(int(std::hypot(t.contactX-ax,t.contactY-ay)/4),1,20);
+        for (int i=0;i<=segments;++i) {
+            const float u=float(i)/segments;
+            box(ax+(t.contactX-ax)*u-1.5f,ay+(t.contactY-ay)*u+16*u*(1-u)-1.5f,3,3,0xffe7ae,t.impact/5.f);
+        }
+        box(t.contactX-3,t.contactY-3,6,6,0xffcd74,t.impact/5.f);
+    }
     if (t.hover) box(t.x-17,t.y-5,34,2,0x92f2da);
     if (t.guard) box(t.x+t.facing*27,t.y+8,3,50,0x8bf3ff);
     if (t.attack && t.attackAge>=t.wind && t.attackAge<t.wind+4)
@@ -188,6 +221,12 @@ void Stage::draw(int width,int height) {
         label(Alert[t.pattern],.32f,.22f);
     } else if (t.mode==Trial::Titan && t.turn && (t.rest>14 || t.counter)) label("Strike now",.32f,.22f);
     if (t.clear>=36) label("Hit: heal    Heavy: power",.23f,.24f);
+    if (!reduced && !paused && !t.result && (t.reveal || (t.clear && t.clear<36))) {
+        const float fade=t.clear?std::sin(t.clear*3.14159265f/36.f):std::min(1.f,t.reveal/12.f);
+        rect(w*.24f,h*.28f,w*.52f,28*ui,0x0b1623,.88f*fade);
+        rect(w*(.5f-.24f*fade),h*.28f+26*ui,w*.48f*fade,1.5f*ui,0xffe2a9);
+        label(t.clear?"Jump to continue":Titles[mode],.34f,.295f);
+    }
     if (paused || t.result) {
         rect(0,h*.32f,w,h*.22f,0x020914,.86f);
         label(paused?"Paused":t.result>0?"Cleared / Replay":"Retry",.34f,.4f,1.35f);

@@ -24,6 +24,7 @@ struct Stage {
     void press(int key);
     void release(int key);
     void update(double dt);
+    void benchmark(int index);
     int hit(float x, float y) const;
     int frame() const;
     void draw(int width,int height);

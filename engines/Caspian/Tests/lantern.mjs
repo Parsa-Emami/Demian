@@ -16,6 +16,7 @@ execFileSync(process.execPath,[resolve(root,'../../demian/tools/combat/compile_l
 execFileSync('sha256sum',['-c','Reports/combat.sha256'],{cwd:root});
 execFileSync(process.env.CXX || 'g++',['-std=c++20','-O1','-Wall','-Wextra','-Werror','-fsanitize=undefined','-fno-sanitize-recover=all',
     '-I'+core,resolve(core,'Combat/LanternStage.cpp'),resolve(root,'Tests/Lantern.cpp'),'-o',exe]);
+execFileSync(exe,['--benchmark']);
 const strips=actions.map(k=>frameDurations(REFERENCE_CLIPS[k]));
 const perSide=strips.flat().length;
 const offsets=strips.map((_,i)=>strips.slice(0,i).flat().length);
@@ -39,7 +40,7 @@ for (const hero of [0,1]) for (const mode of Object.values(Trial)) for (const le
         const mask=level ? (stream&3) | (1<<((stream>>>9)%10+2)) : route(t);
         commands.push(mask);
         t.step(mask);
-        rows.push([t.tick,t.x,t.y,t.vy,t.clip,t.elapsed,t.hp,t.stamina,t.energy,t.enemy,t.life,t.phase,t.aim,t.pattern,t.warning,t.round,t.ally,t.score,t.result,t.seed,frame(t)].join(' '));
+        rows.push([t.tick,t.x,t.y,t.vy,t.clip,t.elapsed,t.hp,t.stamina,t.energy,t.enemy,t.life,t.phase,t.aim,t.pattern,t.warning,t.round,t.ally,t.score,t.result,t.seed,t.reveal,t.impact,t.contactX,t.contactY,frame(t)].join(' '));
     }
     if (!level) {
         assert.equal(t.result,1,'Route failed '+mode);

@@ -24,12 +24,12 @@ C02,Individually painted joint paths,bake,Review full bend positions
 C03,Contour continuity at authored phases,bake,Review in-between frames
 C04,Clip driven expression art,bake,Review eye and mouth crops
 C05,Gaze anchors in runner,pose,Validate blink cadence and combat gaze
-C06,Hand size and grip,open,Measure grips across all attacks and world bearings
+C06,Hand size and grip,pose,Review close and distant grip silhouettes on device
 C07,Ground pivot and land event,trace,Review foot roll and drift
 C08,Independent left and right arm art,bake,Review forearm rotation
-C09,Drawn hair anticipation,open,Author and approve additional turns
-C10,Secondary cloth movement,open,Review garment contact during sprint
-C11,Anatomical left watch and pendant,open,Check every directional pose and occlusion
+C09,Drawn hair anticipation,pose,Approve turn keyframes at native phone size
+C10,Secondary cloth movement,pose,Review sprint fabric contact at both zoom levels
+C11,Anatomical left watch and pendant,pose,Inspect resting and occluded poses in packaged captures
 C12,2D combat reach and collision,trace,Review graphic contact alignment
 D01,Combat idle loop,bake,Review loop seam in native player
 D02,Walking cadence and stance,bake,Measure planted foot drift
@@ -42,8 +42,8 @@ D08,Takeoff flight buffered jump and landing,trace,Check ledge corners on device
 D09,Interval and transition clips,trace,Review discontinuity at each interrupt
 D10,Shared clip clock and separate pixels,trace,Compare editor and browser frames
 D11,One-way platform support,trace,Review stairs and slopes in future rooms
-D12,Hand to strike contact,open,Trace hit origins and moving targets
-D13,Inertia and secondary shapes,open,Approve layered stop poses
+D12,Hand to strike contact,trace,Review hand and target alignment in packaged gameplay
+D13,Inertia and secondary shapes,pose,Approve layered stop poses
 D14,Per-action face changes,bake,Dialogue sync still requires authored keys
 D15,Facing and target look direction,trace,Review independent gaze limits
 D16,Time limited midair suspension,trace,Inspect clearance and turn poses
@@ -56,7 +56,7 @@ E06,Sprite effects replace volumetric particles,browser,Measure overdraw and nat
 E07,Side view and framing,browser,Review portrait occlusion
 E08,Limited zone grading,browser,Measure skin and costume deltas
 E09,Reduced motion and fixed camera,browser,Check motion comfort
-E10,Intro and recovery timing,open,Author and test skippable room sequences
+E10,Intro and recovery timing,trace,Review intro and skip controls in packaged build
 F01,CPU timings,browser,Profile UE game and render threads
 F02,GPU pass timings,open,Capture real device GPU timings
 F03,Peak memory and drift,open,Measure decoded textures and long sessions

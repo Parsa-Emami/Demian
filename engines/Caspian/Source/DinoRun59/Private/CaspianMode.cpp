@@ -4,11 +4,16 @@
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
 #include "ImageUtils.h"
+#include "HAL/PlatformMemory.h"
+#include "HAL/PlatformMisc.h"
+#include "ProfilingDebugging/CsvProfiler.h"
 #include "Misc/CommandLine.h"
 #include "Misc/CoreDelegates.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UObject/StrongObjectPtr.h"
+
+CSV_DEFINE_CATEGORY(Demian2D,true);
 
 ACaspianMode::ACaspianMode()
 {
@@ -31,6 +36,9 @@ void ACaspianController::BeginPlay()
     TrialStage.hero = Runner.hero;
     TrialStage.reduced = Runner.reduced;
     bCombat = FParse::Param(FCommandLine::Get(), TEXT("Combat2D"));
+#if CSV_PROFILER && !UE_BUILD_SHIPPING
+    if (bCombat && FParse::Param(FCommandLine::Get(), TEXT("LanternBench"))) BenchFrame = 0;
+#endif
     FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this, &ACaspianController::Suspend);
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &ACaspianController::Suspend);
 }
@@ -227,6 +235,20 @@ void ACaspianController::PlayerTick(float DeltaTime)
     Super::PlayerTick(DeltaTime);
     if (!IsLocalController()) return;
     if (!bCombat) { Runner.update(DeltaTime); return; }
+#if CSV_PROFILER && !UE_BUILD_SHIPPING
+    if (BenchFrame>=0) {
+        if (BenchFrame==180) ConsoleCommand(TEXT("csvprofile frames=36000"), true);
+        TrialStage.benchmark(FMath::Max(BenchFrame-180,0));
+        CSV_CUSTOM_STAT(Demian2D,Scenario,TrialStage.hero*15+TrialStage.mode+1,ECsvCustomStatOp::Set);
+        if (BenchFrame%30==0) {
+            const auto Usage=FPlatformMemory::GetStats();
+            CSV_CUSTOM_STAT(Demian2D,ResidentMiB,float(Usage.UsedPhysical/1048576.0),ECsvCustomStatOp::Set);
+            CSV_CUSTOM_STAT(Demian2D,PeakMiB,float(Usage.PeakUsedPhysical/1048576.0),ECsvCustomStatOp::Set);
+        }
+        if (++BenchFrame==36780) FPlatformMisc::RequestExit(false);
+        return;
+    }
+#endif
     const float Axis = GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
     const int32 Next = Axis < -.35f ? 1 : Axis > .35f ? 2 : 0;
     if (Next!=StickDirection)
@@ -374,6 +396,7 @@ void ACaspianHUD::DrawCombat(ACaspianController& Controller)
     }
     auto& Scene = Controller.TrialStage;
     Scene.draw(Canvas->SizeX,Canvas->SizeY);
+    CSV_CUSTOM_STAT(Demian2D,Draws,int32(Scene.draws.size()),ECsvCustomStatOp::Set);
     for (const auto& Op : Scene.draws)
     {
         if (Op.sheet<0)

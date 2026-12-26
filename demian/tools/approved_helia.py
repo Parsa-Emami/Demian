@@ -12,6 +12,7 @@ PERFORMANCE_SHA = '990033b9a90a088200a2e8bfe009ad0af8ce9b25a6913d598128fdb54e296
 SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
+LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 GAITS = ('walk', 'run', 'sprint')
@@ -81,7 +82,23 @@ def verify_rendering(root, decision):
             or performance['sourceSheetSha256'] != current['sourceSheetSha256']
             or set(performance['runtime']) != REVISED | {'Expression'}):
         raise ValueError('invalid Helia performance revision')
+    lantern_path = root / 'docs/character-standards/cqa-01/classic-lantern.json'
+    if digest(lantern_path) != LANTERN_SHA:
+        raise ValueError('Lantern revision changed')
+    lantern = read_json(lantern_path)
+    if (lantern['status'] != 'technical-revision' or lantern['priorRevisionSha256'] != PERFORMANCE_SHA
+            or lantern['ownerApprovalTransferred'] is not False or lantern['productionAuthorization'] is not False
+            or lantern['ownerReview'] != 'pending' or lantern['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(lantern['runtime']) != {'Contours', 'Turnaround', 'WorldPose'}):
+        raise ValueError('invalid Lantern revision')
+    for component, expected in lantern['related'].items():
+        if digest(root / 'resources/js/game' / (component + '.js')) != expected:
+            raise ValueError(f'Lantern component changed: {component}')
     for key, sha in performance['runtime'].items():
+        if key in lantern['runtime']:
+            if digest(root / 'sources/helia-pre-lantern' / f'Helia{key}.js') != sha:
+                raise ValueError(f'previous Helia performance renderer changed: {key}')
+            sha = lantern['runtime'][key]
         if key == 'Nocturne':
             if digest(root / 'sources/helia-v3230/HeliaNocturne.js') != sha:
                 raise ValueError('approved Helia 3.23.0 renderer changed')

@@ -87,6 +87,10 @@ export class LanternTrial {
     stance = 0;
     pending = 0;
     rabbit = 178;
+    reveal = 0;
+    impact = 0;
+    contactX = 0;
+    contactY = 0;
 
     start(kind, actor, difficulty, value, style) {
         this.mode = kind;
@@ -121,6 +125,8 @@ export class LanternTrial {
         this.phases = this.technique === 0 ? 2 : this.technique === 9 ? 5 : this.technique === 6 || this.technique === 8 ? 4 : 3;
         this.phase = 1;
         this.age = 0;
+        this.reveal = r ? 18 : 30;
+        this.impact = this.contactX = this.contactY = this.pauseTicks = 0;
         this.x = 176;
         this.rabbit = 142;
         this.facing = 1;
@@ -304,6 +310,9 @@ export class LanternTrial {
         if (this.mode === Trial.Titan && !this.counter && !(this.rest > 14 && this.turn > 0)) return;
         this.life = this.clamp(this.life - this.power, 0, this.capacity);
         this.hits++;
+        this.impact = 5;
+        this.contactX = this.enemy;
+        this.contactY = this.enemyY + 38;
         this.score += this.power;
         this.energy = this.clamp(this.energy + 13, 0, 100);
         this.event = 1;
@@ -477,6 +486,7 @@ export class LanternTrial {
         if (this.life) return;
         if (!this.clear && !this.exitReady()) return;
         if (!this.clear) this.clear = 1;
+        else if ((mask & 128) && this.clear < 35) this.clear = 35;
         if (this.round + 1 === this.rooms) {
             this.score += this.hp * 2;
             this.result = 1;
@@ -501,6 +511,8 @@ export class LanternTrial {
             return;
         }
         this.tick++;
+        if (this.reveal) this.reveal = mask ? 0 : this.reveal - 1;
+        if (this.impact) this.impact--;
         if (this.pauseTicks) {
             this.pending |= mask & 3564;
             this.pauseTicks--;

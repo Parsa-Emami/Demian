@@ -83,6 +83,10 @@ struct LanternTrial {
     int stance = 0;
     int pending = 0;
     int rabbit = 178;
+    int reveal = 0;
+    int impact = 0;
+    int contactX = 0;
+    int contactY = 0;
 
     void start(int kind, int actor, int difficulty, int value, int style) {
         this->mode = kind;
@@ -117,6 +121,8 @@ struct LanternTrial {
         this->phases = this->technique == 0 ? 2 : this->technique == 9 ? 5 : this->technique == 6 || this->technique == 8 ? 4 : 3;
         this->phase = 1;
         this->age = 0;
+        this->reveal = r ? 18 : 30;
+        this->impact = this->contactX = this->contactY = this->pauseTicks = 0;
         this->x = 176;
         this->rabbit = 142;
         this->facing = 1;
@@ -300,6 +306,9 @@ struct LanternTrial {
         if (this->mode == Trial::Titan && !this->counter && !(this->rest > 14 && this->turn > 0)) return;
         this->life = this->clamp(this->life - this->power, 0, this->capacity);
         this->hits++;
+        this->impact = 5;
+        this->contactX = this->enemy;
+        this->contactY = this->enemyY + 38;
         this->score += this->power;
         this->energy = this->clamp(this->energy + 13, 0, 100);
         this->event = 1;
@@ -473,6 +482,7 @@ struct LanternTrial {
         if (this->life) return;
         if (!this->clear && !this->exitReady()) return;
         if (!this->clear) this->clear = 1;
+        else if ((mask & 128) && this->clear < 35) this->clear = 35;
         if (this->round + 1 == this->rooms) {
             this->score += this->hp * 2;
             this->result = 1;
@@ -497,6 +507,8 @@ struct LanternTrial {
             return;
         }
         this->tick++;
+        if (this->reveal) this->reveal = mask ? 0 : this->reveal - 1;
+        if (this->impact) this->impact--;
         if (this->pauseTicks) {
             this->pending |= mask & 3564;
             this->pauseTicks--;

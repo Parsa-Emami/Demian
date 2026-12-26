@@ -40,6 +40,7 @@ private:
     TMap<int32,int32> TrialTouches;
     TMap<FKey,int32> TrialKeys;
     int32 StickDirection = 0;
+    int32 BenchFrame = -1;
     void ReleaseTrialKey(int32 Key);
     void Pressed(FKey Key);
     void Released(FKey Key);

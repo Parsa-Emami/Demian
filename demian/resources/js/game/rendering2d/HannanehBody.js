@@ -1,3 +1,4 @@
+import { details, garment, grip } from './ClassicDetails.js';
 import { act, reaction } from './HeliaExpression.js';
 
 const ink = '#100d15';
@@ -61,7 +62,7 @@ function panel(shape, start, end, top, bottom, puff) {
 
 function cloth(ctx, a, joint, b, near, sleeve, flutter, runner) {
     const shape = new Path2D();
-    const [upper, middle, lower] = runner ? (sleeve ? [5.66, 6.14 + .3 * flutter, 4.93] : [5.96, 4.87, 4.1]) : sleeve ? [4.85, 5.32 + .3 * flutter, 4.12] : [5.15, 3.94, 3.57];
+    const [upper, middle, lower] = runner ? (sleeve ? [5.66, 6.14 + .3 * flutter, 4.93] : [5.96, 4.87, 4.1]) : sleeve ? [4.85, 5.32 + .3 * flutter, 4.12] : [5.15, 3.94 + .24 * flutter, 3.57 + .21 * flutter];
     panel(shape, a, joint, upper, middle, sleeve ? .93 : .17);
     panel(shape, joint, b, middle, lower, sleeve ? 1.14 : .78);
     paint(ctx, shape, null, ink, 1.64);
@@ -146,22 +147,22 @@ function leg(ctx, pose, [depth, sign, root, knee, foot, roll], support) {
     const bend = Math.atan2(Math.sin(delta), Math.cos(delta));
     const lift = Math.min(1, (support - foot[1]) / 9);
     const pitch = roll / 1000 + (pose.runner ? 0 : lift) * Math.sign(bend) * Math.max(0, Math.abs(bend) - .65);
-    cloth(ctx, root, knee, between(knee, foot, .88), near, false, 0, pose.runner);
+    cloth(ctx, root, knee, between(knee, foot, .88), near, false, garment(pose,length(knee,foot),false), pose.runner);
     boot(ctx, pose, knee, foot, pitch, near, sign);
 }
 
-function arm(ctx, pose, [depth, sign, shoulder, elbow, hand]) {
+function arm(ctx, pose, limb) {
+    const [depth, sign, shoulder, elbow] = limb;
+    const { x, y, angle, size } = grip(pose,limb,true);
+    const hand = [x,y];
     const near = depth >= 0 || pose.frontal;
-    if (pose.view === 'n' && pose.stepping) hand = [hand[0] - sign * 1.24, hand[1]];
     const reach = length(elbow, hand);
-    const angle = turn(elbow, hand);
     const pocket = pose.standing;
     const cuff = between(hand, elbow, pocket ? .22 : Math.min(.72, 6.2 / Math.max(1, reach)));
-    cloth(ctx, shoulder, elbow, cuff, near, true, pose.flutter, pose.runner);
+    cloth(ctx, shoulder, elbow, cuff, near, true, pose.runner ? pose.flutter : garment(pose,reach,true), pose.runner);
     local(ctx, hand, angle);
     if (!pocket) {
         ctx.save();
-        const size = pose.runner ? 1.38 : pose.frontal ? 1.075 : 1;
         ctx.scale(size * (pose.rear ? -sign : sign), size);
         paint(ctx, 'M-2.75 -6.5 H2.72 L3 -2 L3.56 .3 L2.8 3 Q1.6 4.1 -.7 3.9 L-2.9 3 L-3.7 .3 L-2.84 -2Z',
             near ? ramp(ctx, -3.6, 3.6, '#e58a58', '#ffc68d', '#ffad70', '#bf623e') : '#d27a4d', ink, 1.13);
@@ -214,6 +215,11 @@ function collar(ctx, pose) {
 
 export function paintHannanehBody(ctx, fitted, drawHead) {
     const pose = fitted.runner ? { ...fitted, mood: reaction(fitted.expression) } : act(fitted);
+    if (!pose.runner) {
+        const flow = details(pose, pose.still);
+        pose.fabric = flow.cloth;
+        pose.hair = flow.hair;
+    }
     const { arms, legs, frontal, rear } = pose;
     const support = Math.max(legs[0][4][1], legs[1][4][1]);
     const behind = a => frontal ? rear : a[0] < 0;

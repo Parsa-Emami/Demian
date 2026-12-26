@@ -19,7 +19,7 @@ static void inspect(Stage& s,int w,int h) {
     }
     assert(heroes==1);
 }
-int main() {
+int main(int argc, char**) {
     Stage stage;
     inspect(stage,390,844);
     stage.press(Swap);
@@ -48,6 +48,15 @@ int main() {
             assert(index>=0 && index<2*SideFrames && (index>=SideFrames)==(facing<0));
         }
     }
+    if (argc==2) {
+        Stage profile;
+        for(int i=0;i<36000;++i) {
+            profile.benchmark(i);
+            assert(profile.hero==(i/9000)%2 && profile.mode==(i/600)%15 && !profile.menu);
+            if (i%30==0) inspect(profile,1280,720);
+        }
+        return 0;
+    }
     std::ios::sync_with_stdio(false);
     int kind,hero,level,seed,style,steps;
     while (std::cin>>kind>>hero>>level>>seed>>style>>steps) {
@@ -61,7 +70,7 @@ int main() {
             auto& t=s.game;
             t.step(mask);
             if (i%9==0) inspect(s,i%2?390:1366,i%2?844:768);
-            std::cout<<t.tick<<' '<<t.x<<' '<<t.y<<' '<<t.vy<<' '<<t.clip<<' '<<t.elapsed<<' '<<t.hp<<' '<<t.stamina<<' '<<t.energy<<' '<<t.enemy<<' '<<t.life<<' '<<t.phase<<' '<<t.aim<<' '<<t.pattern<<' '<<t.warning<<' '<<t.round<<' '<<t.ally<<' '<<t.score<<' '<<t.result<<' '<<t.seed<<' '<<s.frame()<<'\n';
+            std::cout<<t.tick<<' '<<t.x<<' '<<t.y<<' '<<t.vy<<' '<<t.clip<<' '<<t.elapsed<<' '<<t.hp<<' '<<t.stamina<<' '<<t.energy<<' '<<t.enemy<<' '<<t.life<<' '<<t.phase<<' '<<t.aim<<' '<<t.pattern<<' '<<t.warning<<' '<<t.round<<' '<<t.ally<<' '<<t.score<<' '<<t.result<<' '<<t.seed<<' '<<t.reveal<<' '<<t.impact<<' '<<t.contactX<<' '<<t.contactY<<' '<<s.frame()<<'\n';
         }
     }
 }

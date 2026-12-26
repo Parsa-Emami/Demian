@@ -95,7 +95,7 @@ function head(ctx, pose, art) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     const sx = view.slot * 384;
-    const lift = pose.flutter * 7;
+    const lift = (pose.hair ?? pose.flutter) * 7;
     if (lift && !pose.frontal) {
         ctx.drawImage(art, sx, 0, 296, 276, left, 30, 203.5, 190);
         ctx.save();
@@ -119,7 +119,8 @@ export function drawHannanehRunner(ctx, art, name, x, y, width, height, options 
 export function paintHannanehContour(ctx, pose, face, factor, combat, world) {
     if (combat?.pitch && !combat.reducedMotion) pose.angle += combat.pitch * face.side;
     const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose, combat.expression);
-    if (world?.reducedMotion || combat?.reducedMotion) fitted.flutter = fitted.follow = 0;
+    fitted.still = !!(world?.reducedMotion || combat?.reducedMotion);
+    if (fitted.still) fitted.flutter = fitted.follow = 0;
     if (combat) fitted.expression = combat.expression;
     const scale = face.scale * 2.25 * factor;
     ctx.save();

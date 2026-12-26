@@ -22,6 +22,7 @@ assert.equal(hash(source(seal.files.sheet.path)), seal.files.sheet.sha256);
 assert.equal(JSON.parse(source('docs/character-standards/cqa-01/helia-3.23.0.json')).priority9, 'owner-accepted');
 assert.deepEqual(roster.characters.map(c => c.slug), ['helia', 'hannaneh']);
 let count = 0;
+const grips = [];
 const strips = clips.map(name => {
     const clip = REFERENCE_CLIPS[name], ticks = frameDurations(clip);
     const offset = count;
@@ -59,7 +60,7 @@ try {
             const isolated = document.createElement('canvas').getContext('2d');
             isolated.drawImage = (...args) => ctx.drawImage(...args);
             const foot = size - 16;
-            const crops = {};
+            const crops = { hands: [] };
             for (const [side, direction] of ['right','left'].entries()) {
                 anim.reset();
                 anim.direction = direction;
@@ -69,6 +70,9 @@ try {
                     for (let i = 0; i < ticks.length; i++) {
                         anim.frame = i;
                         const slot = side * count + offset + i;
+                        const hand = anim.pack.grip(anim.sample(),60);
+                        if (!hand || hand.some(v => !Number.isFinite(v) || Math.abs(v)>110)) throw Error('Invalid grip '+name);
+                        crops.hands[slot] = hand.map(v=>Math.round(v*16));
                         const x = slot % columns * size, y = Math.floor(slot / columns) * size;
                         ctx.save();
                         ctx.translate(x + size / 2, y + foot);
@@ -97,11 +101,17 @@ try {
             }
             return { ...crops, actor: sheet.toDataURL().split(',')[1] };
         }, { slug, columns, rows, size, strips, count });
+        assert.equal(result.hands.length,count*2);
+        if (grips.length) assert.deepEqual(result.hands,grips);
+        else grips.push(...result.hands);
+        delete result.hands;
         for (const [key, data] of Object.entries(result)) save((key === 'actor' ? atlas : key) + '.png', Buffer.from(data, 'base64'));
         console.log(slug, hash(source('sources/' + sheet)), count * 2, 'directional frames');
         await page.close();
     }
     save('Rabbit.png', source('resources/js/game/characters/helia-rabbit.png'));
+    writeFileSync(resolve(studio,'Source/DinoRun59/Private/Combat/Grips.inl'),
+        'constexpr short Grips[][2] = {\n'+grips.map(pair=>'    {'+pair.join(',')+'}').join(',\n')+'\n};\n');
     const table = strips.map(s => {
         let tick = 0;
         return '{' + [s.offset, s.ticks.length, s.loop, '{' + s.ticks.map(n => tick += n).join(',') + '}'].join(',') + '}';

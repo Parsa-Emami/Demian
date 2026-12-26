@@ -163,6 +163,26 @@ function mark(ctx,x,w,h,t,reduced) {
     if (!reduced && t.active) glow(ctx,x+w/2,-h*.5,58,'#ffbaa583');
 }
 
+export function drawTransition(ctx, t, width, height, reduced) {
+    if (reduced || t.result) return;
+    const recovery = t.clear && t.clear < 36;
+    if (!t.reveal && !recovery) return;
+    const opacity = recovery ? Math.sin(t.clear * Math.PI / 36) : Math.min(1,t.reveal / 12);
+    ctx.save();
+    ctx.globalAlpha = .88 * opacity;
+    const y = height * .26;
+    const widthBar = width * .24 * opacity;
+    ctx.fillStyle = '#0b1623';
+    ctx.fillRect(width*.24,y-14,width*.52,28);
+    ctx.fillStyle = '#ffe2a9';
+    ctx.fillRect(width*.5-widthBar,y+13,2*widthBar,1.5);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold '+Math.max(12,Math.min(17,width/31))+'px sans-serif';
+    ctx.fillText(recovery ? 'عبور با پرش' : trials[t.mode].title + '  ·  ' + (t.round+1),width*.5,y,width*.49);
+    ctx.restore();
+}
+
 export function renderTrial(renderer, t, anim, reduced) {
     const { surface, art } = renderer;
     const ctx = surface.beginFrame('#040813');
@@ -262,6 +282,23 @@ export function renderTrial(renderer, t, anim, reduced) {
     }
     ctx.shadowBlur=0;
     ctx.shadowOffsetX=ctx.shadowOffsetY=0;
+    if (t.impact && !reduced) {
+        const start = anim.pack.grip?.(sample);
+        if (start) {
+            const ex = t.contactX-t.x, ey = t.y-t.contactY;
+            ctx.save();
+            ctx.lineCap='round';
+            ctx.lineWidth=1+t.impact*.4;
+            ctx.globalAlpha *= t.impact/5;
+            ctx.strokeStyle='#ffe7ae';
+            ctx.beginPath();
+            ctx.moveTo(...start);
+            ctx.quadraticCurveTo((start[0]+ex)/2,(start[1]+ey)/2-8,ex,ey);
+            ctx.stroke();
+            glow(ctx,ex,ey,16,'#ffcd74');
+            ctx.restore();
+        }
+    }
     ctx.scale(t.facing,1);
     const age=t.attackAge-t.wind;
     if (t.guard || (t.attack && age>=-2 && age<6)) {
@@ -273,5 +310,6 @@ export function renderTrial(renderer, t, anim, reduced) {
     }
     ctx.restore();
     ctx.restore();
+    drawTransition(ctx,t,width,height,reduced);
     surface.present();
 }
