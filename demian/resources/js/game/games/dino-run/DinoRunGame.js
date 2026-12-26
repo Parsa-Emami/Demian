@@ -1,3 +1,4 @@
+import { awaitBackdrop } from '../../performance/OpeningBackdrop.js';
 import { drawSlipstream, runnerLift } from '../../rendering2d/HeliaFlight.js';
 import CaspianRenderer, { useCaspian } from './CaspianRenderer.js';
 import { runnerView, subjectLight } from '../../rendering2d/SubjectLight.js';
@@ -79,7 +80,7 @@ export default class DinoRunGame extends BaseGame {
                 this.caspian = new CaspianRenderer();
                 void this.caspian.select(this.avatar);
             };
-            if (interior) void interior.then(mount, mount);
+            if (interior) void awaitBackdrop(interior, 160).then(mount);
             else mount();
         }
     }

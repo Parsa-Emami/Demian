@@ -35,6 +35,7 @@ export default class CafeDriftRenderer {
         if (typeof Image === 'function' && this.portrait !== portrait) {
             this.terrace = new Image();
             this.terrace.decoding = 'async';
+            this.terrace.fetchPriority = 'high';
             this.terrace.src = portrait
                 ? new URL('./art/caspian-portrait.webp', import.meta.url).href
                 : new URL('./art/caspian-terrace.webp', import.meta.url).href;

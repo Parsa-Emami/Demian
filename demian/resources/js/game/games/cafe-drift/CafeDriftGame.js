@@ -251,6 +251,7 @@ export default class CafeDriftGame extends BaseGame {
         this.audio.setEnabled(settings.soundEnabled);
     }
 
+    openingBackdrop() { return this.renderer?.terrace?.decode?.(); }
     resize() { this.renderer?.resize(); }
 
     render(alpha, dt) {

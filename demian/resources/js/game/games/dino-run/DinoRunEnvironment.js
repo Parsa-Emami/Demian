@@ -1,9 +1,17 @@
+import { primeBackdrop } from '../../performance/OpeningBackdrop.js';
 import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
 
 const TAU = Math.PI * 2;
 const mod = (x, n) => ((x % n) + n) % n;
 const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const rgb = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+
+export function arcadeProjection(width, ground, distance, scale, reduced) {
+    const tileHeight = ground / .86;
+    const tileWidth = tileHeight * 1939 / 811;
+    const scroll = reduced ? 0 : distance * scale * .217;
+    return { tileHeight, tileWidth, start: -mod(scroll + tileWidth * .578 - width * .5, tileWidth) };
+}
 
 export function runnerLighting(time = 0) {
     const phase = mod(Number(time) || 0, 90);
@@ -17,16 +25,8 @@ export function runnerLighting(time = 0) {
 export default class DinoRunEnvironment {
     constructor({ tier = 'balanced', reducedMotion = false } = {}) { this.tier = tier; this.reducedMotion = reducedMotion; this.image = null; }
     async load() {
-        const image = new Image(); image.decoding = 'async';
-        image.src = new URL('assets/environments/cafe-runner-v1/interior.webp', document.baseURI).href;
-        try {
-            if (typeof image.decode === 'function') await image.decode();
-            else if (!image.complete) await new Promise((resolve, reject) => {
-                image.onload = resolve;
-                image.onerror = reject;
-            });
-            if (!this.disposed && image.naturalWidth) this.image = image;
-        } catch {}
+        const image = await primeBackdrop('dino-run');
+        if (!this.disposed && image) this.image = image;
     }
     drawFallback(ctx, w, ground, distance, s) {
         ctx.fillStyle = M.wallShade; ctx.fillRect(0, 0, w, ground);
@@ -48,17 +48,36 @@ export default class DinoRunEnvironment {
         const light = runnerLighting(time);
         ctx.fillStyle = M.wallTrim; ctx.fillRect(0, 0, w, h);
         if (this.image) {
-            const tileHeight = ground / .711, tileWidth = tileHeight * this.image.width / this.image.height;
-            const offset = mod(distance * s * .22, tileWidth);
-            for (let x = -offset; x < w; x += tileWidth) ctx.drawImage(this.image, x, 0, tileWidth, tileHeight);
+            const { tileHeight, tileWidth, start } = arcadeProjection(w, ground, distance, s, this.reducedMotion);
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            for (let x = start; x < w; x += tileWidth) ctx.drawImage(this.image, 0, 0, 612, 256, x, 0, tileWidth + .2 * s, tileHeight);
+            ctx.fillStyle = 'rgba(17,19,50,' + (.12 + (.5 - .5 * Math.cos(time * TAU / 90)) * .43) + ')';
+            ctx.fillRect(0, 0, w, ground);
+            ctx.fillStyle = '#130f23';
+            ctx.fillRect(0, ground, w, h - ground);
+            const step = 192 * s;
+            for (let x = -mod(distance * s, step); x < w; x += step) {
+                ctx.drawImage(this.image, 0, 260, 256, 64, x, ground, 192.3 * s, 48 * s);
+            }
+            ctx.fillStyle = '#120f22';
+            ctx.fillRect(0, ground + 44 * s, w, Math.max(0, h - ground - 44 * s));
+            ctx.restore();
         } else this.drawFallback(ctx, w, ground, distance, s);
-        if (light.night > 0) {
+        if (!this.image && light.night > 0) {
             ctx.fillStyle = `rgba(14,27,35,${light.night * .28})`;
             ctx.fillRect(0, 0, w, ground);
         }
-        if (this.gradientHeight !== h || this.gradientGround !== ground) {
+        if (this.gradientHeight !== h || this.gradientGround !== ground || this.gradientScale !== s) {
             this.gradientHeight = h;
+            this.gradientScale = s;
             this.gradientGround = ground;
+            this.shade = ctx.createLinearGradient(0, 0, 0, ground);
+            this.shade.addColorStop(0, 'rgba(19,15,35,.576)');
+            this.shade.addColorStop(Math.min(.35, 48 * s / ground), 'rgba(19,15,35,0)');
+            this.shade.addColorStop(Math.max(.36, 1 - 130 * s / ground), 'rgba(19,15,35,0)');
+            this.shade.addColorStop(1, 'rgba(19,15,35,.304)');
             this.floor = ctx.createLinearGradient(0, ground, 0, h);
             this.floor.addColorStop(0, M.wood);
             this.floor.addColorStop(1, M.woodDark);
@@ -68,14 +87,16 @@ export default class DinoRunEnvironment {
             this.vignette.addColorStop(.82, 'rgba(10,15,18,0)');
             this.vignette.addColorStop(1, 'rgba(10,15,18,.25)');
         }
-        ctx.fillStyle = this.floor; ctx.fillRect(0, ground, w, h - ground);
-        ctx.fillStyle = M.woodLight; ctx.fillRect(0, ground, w, Math.max(1, s * 1.5));
-        ctx.strokeStyle = 'rgba(232,206,166,.10)'; ctx.lineWidth = 1;
-        const tile = 100 * s, offset = mod(distance * s, tile);
-        for (let x = -offset; x < w; x += tile) { ctx.beginPath(); ctx.moveTo(x, ground + s * 5); ctx.lineTo(x - 35 * s, h); ctx.stroke(); }
-        for (let row = 1; row < 4; row++) {
-            const y = ground + (h - ground) * row / 4;
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        if (!this.image) {
+            ctx.fillStyle = this.floor; ctx.fillRect(0, ground, w, h - ground);
+            ctx.fillStyle = M.woodLight; ctx.fillRect(0, ground, w, Math.max(1, s * 1.5));
+            ctx.strokeStyle = 'rgba(232,206,166,.10)'; ctx.lineWidth = 1;
+            const tile = 100 * s, offset = mod(distance * s, tile);
+            for (let x = -offset; x < w; x += tile) { ctx.beginPath(); ctx.moveTo(x, ground + s * 5); ctx.lineTo(x - 35 * s, h); ctx.stroke(); }
+            for (let row = 1; row < 4; row++) {
+                const y = ground + (h - ground) * row / 4;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
         }
         if (!this.reducedMotion) {
             ctx.fillStyle = '#ffdba2';
@@ -86,8 +107,8 @@ export default class DinoRunEnvironment {
             ctx.globalAlpha = 1;
         }
         if (this.tier !== 'performance') {
-            ctx.fillStyle = this.vignette;
-            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = this.image ? this.shade : this.vignette;
+            ctx.fillRect(0, 0, w, this.image ? ground : h);
         }
         return light;
     }

@@ -1,3 +1,4 @@
+import { runnerPreview } from '../resources/js/game/performance/OpeningBackdrop.js';
 import caspian from '../resources/game/caspian.json' with { type: 'json' };
 import { FOYER_ART, GARDEN_ART, SALON_ART } from '../resources/js/game/games/open-world/render/GardenArt.js';
 /** Mobile-09: deterministic, bounded, portable optional offline game packages. */
@@ -159,6 +160,7 @@ export function buildOfflinePackManifest({
         'assets/characters/master-motion-v1.json',
         'assets/environments/cafe-runner-v1/wordmark.png',
         'assets/environments/cafe-runner-v1/interior.webp',
+        ...(existsSync(join(release, runnerPreview)) ? [runnerPreview] : []),
         'assets/environments/demian-fbx/polished-v1/preview.webp',
         'assets/lobby/demian-at-dusk.webp',
         ...CLASSIC_LOBBY,

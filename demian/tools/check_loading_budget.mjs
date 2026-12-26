@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../resources/js/game/combat/CombatPreview.js';
 import { offlineGameIds } from './offline_pack_manifest.mjs';
-import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { chromium, errors as playwrightErrors } from 'playwright';
@@ -71,7 +71,9 @@ async function session(browser, origin, profile, initialSlug, operation, { retry
                 const draw = CanvasRenderingContext2D.prototype.drawImage;
                 CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
                     const result = draw.call(this, image, ...args);
-                    if (image instanceof HTMLImageElement && image.naturalWidth) {
+                    if (image === window.demianGameApplication?.activeGame?.caspian?.active?.sheets?.[0]) {
+                        if (!window.__budgetImages.has('caspian:arcade')) window.__budgetImages.set('caspian:arcade', performance.now());
+                    } else if (image instanceof HTMLImageElement && image.naturalWidth) {
                         const path = new URL(image.src, document.baseURI).pathname;
                         if (!window.__budgetImages.has(path)) window.__budgetImages.set(path, performance.now());
                     }
@@ -193,27 +195,25 @@ export async function measureGameLaunch(page, game, mobile, timeout) {
     return times;
 }
 
-async function launch(page, game, profile, mode) {
+async function launch(page, game, profile, mode, runner = '/cafe-runner-v1/arcade-preview.webp') {
     await page.locator('[data-screen="cafe-menu"] [data-shell-action="play"]').click();
     const times = await measureGameLaunch(page, game, profile.mobile, 25000);
-    // Café Drift draws its entire course before presenting the first playable frame.
-    const environment = game === BOSS_ARENA_ID ? '/' + BOSS_ARENA_ART.background : game === 'cafe-drift' ? null
-        : game === 'dino-run' ? '/cafe-runner-v1/interior.webp' : '/polished-v1/preview.webp';
-    if (environment) {
-        await page.waitForFunction(suffix => [...window.__budgetImages.keys()].some(path => path.endsWith(suffix)),
-            environment, { timeout: 25000 });
-    }
-    return page.evaluate(({ environment, times, mode }) => {
+    const environments = game === BOSS_ARENA_ID ? ['/' + BOSS_ARENA_ART.background]
+        : game === 'cafe-drift' ? [await page.evaluate(() => new URL(window.demianGameApplication.activeGame.renderer.terrace.src).pathname)]
+        : game === 'dino-run' ? [runner, 'caspian:arcade']
+        : ['/polished-v1/preview.webp'];
+    await page.waitForFunction(suffixes => [...window.__budgetImages.keys()].some(path => suffixes.some(suffix => path.endsWith(suffix))),
+        environments, { timeout: 25000 });
+    return page.evaluate(({ environments, times, mode }) => {
         const app = window.demianGameApplication;
-        const environmentMs = environment
-            ? [...window.__budgetImages].find(([path]) => path.endsWith(environment))[1] - window.__budgetStart
-            : times.firstMs;
+        const [backdrop, drawnAt] = [...window.__budgetImages].find(([path]) => environments.some(suffix => path.endsWith(suffix)));
+        const environmentMs = drawnAt - window.__budgetStart;
         const diagnostic = app.startupDiagnostics.report().gameStarts.at(-1);
-        return { mode, ...times, environmentMs: Math.max(times.firstMs, environmentMs),
+        return { mode, ...times, backdrop, backdropAtEntry: environmentMs <= times.entryMs, environmentMs: Math.max(times.firstMs, environmentMs),
             stages: diagnostic, qualityTier: app.performanceProfile.tier,
             requests: performance.getEntriesByType('resource').filter(row => row.startTime >= window.__budgetStart)
                 .map(row => ({ path: new URL(row.name).pathname, bytes: row.encodedBodySize, ms: row.duration })) };
-    }, { environment, times, mode });
+    }, { environments, times, mode });
 }
 
 async function measure(browser, directory, label) {
@@ -225,6 +225,8 @@ async function measure(browser, directory, label) {
     await new Promise(done => server.listen(0, '127.0.0.1', done));
     const origin = 'http://127.0.0.1:' + server.address().port;
     const target = report[label];
+    const runner = label === 'baseline' && !existsSync(resolve(directory, 'assets/environments/cafe-runner-v1/arcade-preview.webp'))
+        ? '/cafe-runner-v1/interior.webp' : undefined;
     try {
         for (const profile of profiles) {
             for (const game of games) for (let sample = 0; sample < 2; sample++) {
@@ -233,18 +235,22 @@ async function measure(browser, directory, label) {
                 try {
                     Object.assign(row, await session(browser, origin, profile, slug, async page => {
                         assert.equal(await page.evaluate(() => window.demianGameApplication.characterVisuals.activeSlug), slug);
-                        const cold = await launch(page, game, profile, 'cold');
+                        const cold = await launch(page, game, profile, 'cold', runner);
                         await page.evaluate(() => window.demianGameApplication.showMenu());
-                        const warm = await launch(page, game, profile, 'warm');
+                        const warm = await launch(page, game, profile, 'warm', runner);
                         if (sample === 0) await page.screenshot({ path: resolve(output, label + '-' + profile.name + '-' + game + '.png') });
                         return { cold, warm };
                     }));
                     row.passed = [row.menuMs, row.cold.firstMs, row.cold.environmentMs,
                         row.warm.firstMs, row.warm.environmentMs].every(ms => Number.isFinite(ms) && ms < loadingBudgetMs);
+                    if (label === 'candidate' && (!row.cold.backdropAtEntry || !row.warm.backdropAtEntry)) {
+                        row.passed = false;
+                        row.error = 'Missing backdrop at the first playable frame';
+                    }
                 } catch (error) { row.passed = false; row.error = String(error); }
                 target.push(row);
                 writeFileSync(resolve(output, 'results.json'), JSON.stringify(report, null, 2) + '\n');
-                const timing = sample => sample && { entryMs: sample.entryMs, startPressMs: sample.startPressMs,
+                const timing = sample => sample && { backdropAtEntry: sample.backdropAtEntry, entryMs: sample.entryMs, startPressMs: sample.startPressMs,
                     combatLoadMs: sample.combatLoadMs, combatTick: sample.combatTick, firstMs: sample.firstMs,
                     environmentMs: sample.environmentMs };
                 console.log('[Loading budget]', label, JSON.stringify({ ...row, cold: timing(row.cold), warm: timing(row.warm) }));
