@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.30.1",
+  "version": "3.31.0",
   "major": 3,
-  "minor": 30,
-  "patch": 1,
-  "sourceCommit": "33ed30a3fdc46eb1a1274277077715938bd2244e",
+  "minor": 31,
+  "patch": 0,
+  "sourceCommit": "2b4930e85172e85fee8f1f91ea467c5db52aabaa",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -1999,9 +1999,23 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.31.0",
+      "sourceCommit": "2b4930e85172e85fee8f1f91ea467c5db52aabaa",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-26T13:07:56+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(characters): keep both Classic and animate Helia in flight across Practice"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "7f72239393682c42",
+  "releaseId": "01dbde44b613ec32",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2017,5 +2031,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T11:40:41+03:30"
+  "buildTimestamp": "2026-12-26T13:07:56+03:30"
 }
