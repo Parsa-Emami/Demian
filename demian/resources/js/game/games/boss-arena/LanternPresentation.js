@@ -1,4 +1,3 @@
-import { drawSlipstream, combatLift } from '../../rendering2d/HeliaFlight.js';
 import { paintCourt } from './CourtArt.js';
 import { Trial } from './LanternTrial.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
@@ -434,9 +433,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     renderer.drawShadow(ctx,t.x,22);
     if (!(t.hero ^ t.ally)) drawHeliaRabbit(ctx,t.rabbit,0,23,t.facing,t.tick/60,!!t.vx,reduced);
     ctx.save();
-    const lift = (t.hero ^ t.ally) ? 0 : combatLift(t.tick, !t.hurt && (t.vx || !t.grounded), reduced);
-    ctx.translate(t.x,-t.y-lift);
-    if (lift) drawSlipstream(ctx, 0, 0, 60, .75, t.tick / 60, Math.sign(t.vx) || t.facing, reduced);
+    ctx.translate(t.x,-t.y);
     if (t.hover) {
         ctx.strokeStyle = accent;
         ctx.lineWidth = 1.5;
@@ -461,7 +458,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     if (t.impact && !reduced) {
         const start = anim.pack.grip?.(sample);
         if (start) {
-            const ex = t.contactX-t.x, ey = t.y+lift-t.contactY;
+            const ex = t.contactX-t.x, ey = t.y-t.contactY;
             ctx.save();
             ctx.lineCap='round';
             ctx.lineWidth=1+t.impact*.4;

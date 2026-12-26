@@ -1,4 +1,4 @@
-import { drawSlipstream, runnerLift } from '../../rendering2d/HeliaFlight.js';
+import { runnerContact } from './RunnerContact.js';
 import manifest from '../../../../game/caspian.json' with { type: 'json' };
 import { classicEnabled } from '../../characters/HeliaStarlight.js';
 import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
@@ -131,8 +131,7 @@ export default class CaspianRenderer {
             if (count <= 0) return false;
             let j = core.draws() >>> 2;
             if (j + count * stride > values.length) throw Error('Invalid drawing buffer');
-            const hover = avatar.slug === 'helia' ? runnerLift(model.tick, model.status === 'running',
-                model.duck, environment.reducedMotion) : 0;
+            const contact = avatar.slug === 'helia' ? runnerContact(name, model.grounded) * size : 0;
             ctx.scale(scale, scale);
             ctx.imageSmoothingEnabled = true;
             for (let i = 0; i < count; ++i, j += stride) {
@@ -142,16 +141,15 @@ export default class CaspianRenderer {
                     ctx.fillStyle = '#' + words[j + 10].toString(16).padStart(6, '0');
                     ctx.fillRect(values[j + 1], values[j + 2], values[j + 3], values[j + 4]);
                 } else {
-                    const lift = id === 1 ? hover * size : 0;
-                    if (lift) drawSlipstream(ctx, player, ground / scale - frame.y - lift, size, hover * 10, model.time, 1, environment.reducedMotion);
+                    if (id === 1 && avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(sheets[id], values[j + 5], values[j + 6], values[j + 7], values[j + 8],
-                        values[j + 1], values[j + 2] - lift, values[j + 3], values[j + 4]);
+                        values[j + 1], values[j + 2] + (id === 1 ? contact : 0), values[j + 3], values[j + 4]);
                 }
             }
             if (index < 0) {
                 ctx.globalAlpha = 1;
-                ctx.translate(player, ground / scale - frame.y - hover * size);
-                if (hover) drawSlipstream(ctx, 0, 0, size, hover * 10, model.time, 1, environment.reducedMotion);
+                ctx.translate(player, ground / scale - frame.y + contact);
+                if (avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
                 ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
                 drawClassicRunner(ctx, avatar, avatar.atlas.frames[name], name, -size * .5, -size * .94,
                     size, size, game.terminalExpression ?? avatar.state, environment.reducedMotion);

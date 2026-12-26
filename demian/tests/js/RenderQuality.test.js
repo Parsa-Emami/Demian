@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import RenderQuality from '../../resources/js/game/performance/RenderQuality.js';
-import { smoothPresentationGrid } from '../../resources/js/game/services/RendererService.js';
+import RendererService, { smoothPresentationGrid } from '../../resources/js/game/services/RendererService.js';
 
 function sample(policy, frames, dt) {
     for (let frame = 0; frame < frames; frame++) policy.observe(dt);
@@ -51,4 +51,42 @@ test('feedback follows constrained hardware or the active performance profile wi
     assert.equal(normal.economicalFeedback, false);
     sample(normal, 61, 1 / 30);
     assert.equal(normal.economicalFeedback, true);
+});
+
+test('a same-size smooth frame can draw once, with a staged fallback on resize, game changes and low latency', () => {
+    const copies = [];
+    const target = () => ({ setTransform() {}, fillRect() {}, drawImage(image) { copies.push(image); } });
+    const renderer = Object.assign(Object.create(RendererService.prototype), {
+        canvas: { width: 780, height: 1688 }, stagingCanvas: { width: 780, height: 1688 },
+        context2d: target(), stagingContext: target(), canPresentDirect: true,
+        presentationMode: 'smooth', logicalWidth: 780, logicalHeight: 1688, presentationScale: 1,
+        ensureSize() {}, presentedFrames: 0, surfaceRevision: 0,
+    });
+    function check(request, staged) {
+        const before = copies.length;
+        const ctx = renderer.beginFrame('#123', {direct: request});
+        assert.equal(ctx, staged ? renderer.stagingContext : renderer.context2d);
+        assert.equal(renderer.bufferContext, ctx);
+        assert.equal(renderer.bufferCanvas, staged ? renderer.stagingCanvas : renderer.canvas);
+        assert.equal(renderer.present(), true);
+        assert.equal(renderer.frameOpen, false);
+        assert.equal(copies.length - before, Number(staged));
+        if (staged) assert.equal(copies.at(-1), renderer.stagingCanvas);
+    }
+    check(true, false);
+    check(false, true);
+    renderer.canvas.height++;
+    check(true, true);
+    renderer.canvas.height--;
+    renderer.canPresentDirect = false;
+    check(true, true);
+    renderer.canPresentDirect = true;
+    renderer.presentationMode = 'pixel';
+    check(true, true);
+    renderer.presentationMode = 'smooth';
+    check(true, false);
+    renderer.resetState({ clear: true });
+    assert.equal(renderer.bufferCanvas, renderer.stagingCanvas);
+    assert.equal(renderer.presentedFrames, 7);
+    assert.equal(copies.length, 5);
 });

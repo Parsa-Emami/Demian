@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { runnerLift } from '../../resources/js/game/rendering2d/HeliaFlight.js';
+import { runnerContact } from '../../resources/js/game/games/dino-run/RunnerContact.js';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
@@ -47,8 +47,10 @@ async function sampleRun() {
                 jump: i === 0 || i === 170, jumpHeld: i < 20 || (i >= 170 && i < 199), duck: i >= 255 && i < 325,
             });
             if (model.status !== 'running') throw Error('Runner stopped on tick ' + i);
-            const tag = avatar.animator.animationName, name = avatar.animator.sample(1).frameName;
-            trace.push([model.tick, model.y, model.distance, avatar.state, tag, name, model.playerBounds()]);
+            const tag = avatar.animator.animationName, logical = avatar.animator.sample(1).frameName;
+            const name = game.runnerFrameAt(1);
+            if (avatar.slug !== 'helia' && name !== logical) throw Error('Unexpected companion pose');
+            trace.push([model.tick, model.y, model.distance, avatar.state, tag, logical, model.playerBounds()]);
             if (tag === 'sprint') sprint ??= i;
             if (i > sprint + 110) break;
             if (!actions.has(tag) || samples[name]) continue;
@@ -63,11 +65,11 @@ async function sampleRun() {
             const x = dx - (crop ? frame.trim.x * cell / 96 : 0);
             const y = dy - (crop ? frame.trim.y * cell / 96 : 0);
             if (Math.abs(x + cell * .5) > .00001 || Math.abs(y + cell * .94) > .00001) throw Error('Runner pivot drift ' + name);
-            samples[name] = { tag, ...head, smoothing, tick: model.tick, duck: model.duck, reduced: game.environment.reducedMotion,
+            samples[name] = { tag, ...head, smoothing, grounded: model.grounded,
                 gazeX: (dx - x + w * head.eyeX / image.width) * 96 / cell,
                 gazeY: (dy - y + h * head.eyeY / image.height) * 96 / cell,
                 width: cell, height: crop ? 96 * h / frame.h : h,
-                x: matrix.e, y: matrix.f, sx: matrix.a, sy: matrix.d };
+                x: matrix.e, y: matrix.f + model.y * game.scale * matrix.d, sx: matrix.a, sy: matrix.d };
         }
     } finally {
         ctx.drawImage = raw;
@@ -104,14 +106,15 @@ async function capture(browser, url, slug, mobile) {
 
 function compare(reference, candidate) {
     assert.deepEqual(candidate.trace, reference.trace);
-    assert.deepEqual(Object.keys(candidate.samples), Object.keys(reference.samples));
+    assert.deepEqual(Object.keys(candidate.samples).sort(), Object.keys(reference.samples).sort());
     const totals = {};
     for (const [name, expected] of Object.entries(reference.samples)) {
         const sample = candidate.samples[name];
         totals[sample.tag] = (totals[sample.tag] ?? 0) + 1;
-        const lift = runnerLift(expected.tick, true, expected.duck, expected.reduced) * expected.height * expected.sy;
-        assert.ok(lift >= 0 && lift <= expected.height * expected.sy * .0861);
-        assert.ok(Math.abs(expected.y + lift - sample.y) < .0001, name + ' hovering baseline');
+        assert.equal(sample.grounded, expected.grounded);
+        const offset = runnerContact(name, expected.grounded) * expected.height * expected.sy;
+        assert.ok(offset >= 0 && offset <= expected.height * expected.sy * .024);
+        assert.ok(Math.abs(expected.y - offset - sample.y) < .0001, name + ' ground contact');
         assert.equal(sample.view, expected.view, name);
         assert.equal(sample.facing, expected.facing, name);
         assert.equal(sample.smoothing, expected.smoothing, name);

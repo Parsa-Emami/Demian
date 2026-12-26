@@ -70,7 +70,11 @@ void Stage::animate() {
     } else if (before==Clip::SlideEnter || before==Clip::Slide || (before==Clip::SlideExit && continuing)) clip=Clip::SlideExit;
     else if (before==Clip::Idle || (before==Clip::RunStart && continuing)) clip=Clip::RunStart;
     else clip=game.speed()>390.5 ? Clip::Sprint:Clip::Run;
-    if (before!=clip || b.launched) phase=0;
+    if (!hero && !reduced && before==Clip::SlideEnter && clip==Clip::SlideExit)
+        phase=(1.-std::clamp(phase*8.,0.,1.))/6.;
+    else if (!hero && !reduced && before==Clip::SlideExit && clip==Clip::SlideEnter)
+        phase=(1.-std::clamp(phase*6.,0.,1.))/8.;
+    else if (before!=clip || b.launched) phase=0;
 }
 
 void Stage::step() {
@@ -88,7 +92,15 @@ void Stage::step() {
 
 int Stage::frame() const {
     auto s=Strips[int(clip)];
-    int count=int((phase+lag)*s.fps+1e-8);
+    const bool smooth=!hero && !reduced;
+    if (smooth && (clip==Clip::SlideEnter || clip==Clip::SlideExit)) {
+        const double t=std::clamp((phase+lag)*s.fps/s.count,0.,1.);
+        const auto rise=Strips[int(Clip::SlideExit)];
+        const double u=clip==Clip::SlideEnter?1.-t:t;
+        return rise.start+int(std::round((rise.count-1)*u*u*(3.-2.*u)));
+    }
+    const bool center=smooth && clip>=Clip::RunStart && clip<=Clip::HardLanding && clip!=Clip::Jump;
+    int count=int((phase+lag)*s.fps+1e-8+(center?.5:0.));
     bool loop=clip==Clip::Idle || clip==Clip::Slide || clip==Clip::Run || clip==Clip::Sprint;
     if (reduced && clip==Clip::Idle) count=0;
     return s.start+(loop?count%s.count:std::min(count,s.count-1));

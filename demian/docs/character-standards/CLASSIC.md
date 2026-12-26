@@ -6,7 +6,7 @@ Render playable characters through Canvas 2D in every game. The gallery must wor
 
 ## Helia in motion
 
-Practice keeps Helia and Hannaneh in Classic 2D even when an older URL requests illustrated art. Only Helia has the new [airborne performance](sheet-reviews/helia/flight.md). The world, runner and combat continue to use the original collision positions. Keep her shadow at the support surface during flight. Preserve Hannaneh's own Classic sheet, cadence, grips and grounded motion.
+Practice keeps Helia and Hannaneh in Classic 2D even when an older URL requests illustrated art. Helia uses [grounded locomotion](sheet-reviews/helia/ground.md). The earlier [flight experiment](sheet-reviews/helia/flight.md) is archived. The world, runner and combat use the original collision positions. Keep her shadow at the support surface during jumps. Preserve Hannaneh's own Classic sheet, cadence, grips and grounded motion.
 
 ## Helia 17.0
 

@@ -75,12 +75,26 @@ async function session(browser, mobile, slug, mode) {
             for (const [i, [input, score, y]] of inputs.entries()) {
                 g.fixedUpdate(1/60, input);
                 if (g.model.score !== score || g.model.tick !== i+1 || Math.abs(g.model.y-y)>1e-8) throw Error('Game changed on tick ' + i);
-                const name = g.avatar.animator.sample(1).frameName;
+                const name = g.runnerFrameAt(1);
+                const sample = g.avatar.animator.sample(1);
+                const action = g.avatar.animator.animationName;
+                const sliding = action === 'slide-enter' || action.startsWith('slide-exit');
+                if (g.avatar.slug === 'helia' && sliding && !g.environment.reducedMotion) {
+                    const clip = action === 'slide-enter' ? 'slide-exit' : action;
+                    const row = g.avatar.atlas.animations[clip].framesByDirection.e.indexOf(name);
+                    if (row < 0 || (g.slideDepth <= .5 && row < 5)) throw Error('Abrupt slide ' + name);
+                } else if (name !== sample.frameName && (name !== sample.nextFrameName || sample.progress < .5)) {
+                    throw Error('Unrelated runner exposure ' + name + ' for ' + sample.frameName);
+                }
                 if (frames.has(name) && i !== inputs.length-1) continue;
                 frames.add(name);
                 crop = null;
                 livePose = false;
                 g.render(1);
+                const r = g.context.renderer;
+                const direct = g.avatar.slug === 'helia' && r.canPresentDirect && r.presentationMode === 'smooth'
+                    && r.logicalWidth === r.canvas.width && r.logicalHeight === r.canvas.height;
+                if ((r.bufferCanvas === r.canvas) !== direct) throw Error('Wrong runner canvas');
                 if (mode === 'normal') {
                     const state = g.caspian.active;
                     if (!state || state.avatar !== g.avatar) throw Error(g.caspian.failure ?? 'Wrong character');
@@ -88,12 +102,14 @@ async function session(browser, mobile, slug, mode) {
                     if (slot !== undefined) {
                         if (g.caspian.lastFrame !== slot || !crop) throw Error('Unmatched pose '+name);
                         const [u,v,w,h,x,y,sw,sh] = crop;
-                        const t = Math.min(1, g.model.tick / 12);
-                        const lift = g.avatar.slug === 'helia' && g.model.status === 'running' && !g.model.duck
-                            ? sh * t * t * (3 - 2 * t) * (.078 + .008 * Math.sin(g.model.tick * .075)) : 0;
+                        const phase = (slot - 14) % 16;
+                        const moving = slot >= 14 && slot < 78;
+                        const sole = moving && phase >= 11 && phase <= 13 ? 176 :
+                            moving && (phase === 10 || phase === 14 || (phase === 9 && slot >= 46)) ? 178 : 180;
+                        const pivot = g.avatar.slug === 'helia' && g.model.grounded ? sole / 192 : .94;
                         if (u !== slot%14*192 || v !== Math.floor(slot/14)*192 || w !== 192 || h !== 192
                             || Math.abs(sw-state.size)>.001 || sw !== sh || Math.abs(x+sw*.5-playerX)>.001
-                            || Math.abs(y+lift+sh*.94-g.ground/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
+                            || Math.abs(y+sh*pivot-g.ground/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
                     } else if (!livePose || crop || g.caspian.lastFrame !== -1) {
                         throw Error('Missing live transition '+name);
                     }

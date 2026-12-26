@@ -1,5 +1,4 @@
 #include "../Source/DinoRun59/Private/RunOpeningCheck.h"
-#include "../Source/DinoRun59/Private/ClassicFlight.h"
 #include <cassert>
 #include <cmath>
 
@@ -51,7 +50,7 @@ static void inspectCast(int hero, int width, int height) {
         ++portraits;
         assert(op.sheet==CoreSheets+hero);
         assert(op.du==PortraitWidth && op.dv==PortraitHeight);
-        assert(std::abs(op.y+op.h*.991f-before.y-before.h*.94f)<.01f);
+        assert(std::abs(op.y+op.h*.991f-before.y-before.h*(hero?.94f:180.f/192.f))<.01f);
         assert(op.x>0 && op.y>0 && op.x+op.w<width && op.y+op.h<height);
     }
     assert(portraits==1);
@@ -71,14 +70,33 @@ static void inspectCast(int hero, int width, int height) {
 }
 
 int main() {
-    for (int tick=0;tick<3600;++tick) {
-        assert(runnerLift(tick,false,false,false)==0);
-        assert(runnerLift(tick,true,true,false)==0);
-        assert(combatLift(tick,false,false)==0);
-        assert(combatLift(tick,true,true)==5);
-        const auto a=runnerLift(tick,true,false,false), b=combatLift(tick,true,false);
-        assert(a>=0 && a<=.08601f && b>=4.379f && b<=5.621f);
-        if (tick>=12) assert(runnerLift(tick,true,false,true)==.078f);
+    Stage slide;
+    int previous=99;
+    for (int i=0;i<=30;++i) {
+        slide.clip=Clip::SlideEnter;
+        slide.phase=i/240.;
+        const int down=slide.frame();
+        slide.clip=Clip::SlideExit;
+        slide.phase=(30-i)/180.;
+        assert(slide.frame()==down);
+        assert(down<=previous && previous-down<=1);
+        previous=down;
+    }
+    assert(previous==90);
+    slide.phase=0;
+    slide.hero=1;
+    slide.clip=Clip::SlideEnter;
+    assert(slide.frame()==78);
+    slide.hero=0;
+    slide.reduced=true;
+    assert(slide.frame()==78);
+    for (int frame=0;frame<174;++frame) {
+        assert(runnerContact(frame,false)==0);
+        const int phase=(frame-14)%16;
+        const bool step=frame>=14 && frame<78;
+        const int sole=step && phase>=11 && phase<=13 ? 176 :
+            step && (phase==10 || phase==14 || (phase==9 && frame>=46)) ? 178 : 180;
+        assert(std::abs((.94f-runnerContact(frame,true))*192-sole)<.001f);
     }
     for (int hero : {0,1}) {
         inspectCast(hero,390,844);

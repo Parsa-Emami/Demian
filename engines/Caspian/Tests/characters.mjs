@@ -31,16 +31,6 @@ async function exercise(slug, mobile, mode) {
     try {
         await page.addInitScript(({slug, mode}) => {
             localStorage.setItem('demian.character.slug.v1', slug);
-            window.airPasses = 0;
-            for (const type of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
-                if (!type) continue;
-                const radial = type.prototype.createRadialGradient;
-                type.prototype.createRadialGradient = function (...args) {
-                    const game = window.demianGameApplication;
-                    if (game?.activeGameId !== 'open-world' && args[5] === .38 && args[2] === 0) window.airPasses++;
-                    return radial.apply(this, args);
-                };
-            }
             if (mode === 'economy') Object.defineProperty(navigator,'connection',{ value:{saveData:true} });
         },{slug,mode});
         if (mode === 'broken') await page.route('**/caspian/' + slug + '/*', r => r.abort());
@@ -64,6 +54,12 @@ async function exercise(slug, mobile, mode) {
                 const last = await canvas.getAttribute('data-direction');
                 headings.add(last);
                 await canvas.screenshot({path:resolve(dest,last+'.png')});
+                assert.ok(await canvas.evaluate(c => {
+                    const rgba = c.getContext('2d').getImageData(300, 240, 240, 500).data;
+                    let ink = 0;
+                    for (let k=0; k<rgba.length; k+=4) if (rgba[k]<48 && rgba[k+1]<44 && rgba[k+2]<50 && rgba[k+3]>200) ink++;
+                    return ink > 3500;
+                }), 'Missing central silhouette ' + last);
                 await page.keyboard.press('ArrowRight');
                 await page.waitForFunction(previous=>document.querySelector('[data-orbit-canvas]').dataset.direction!==previous,last);
             }
@@ -103,24 +99,31 @@ async function exercise(slug, mobile, mode) {
                 assert.ok(urls.includes(manifest.classic[slug].path));
             }
             if(['open-world','after-hours','cafe-rush'].includes(id)){
-                const before = await page.evaluate(id => {
-                    if (id === 'open-world') {
-                        const renderer = window.demianGameApplication.activeGame.pixelRenderer;
-                        const queue = renderer.queueCharacter;
-                        renderer.queueCharacter = function (...args) {
-                            const metrics = queue.apply(this, args);
-                            if (args[2] === 'player' && metrics?.flight?.lift > .015) window.airPasses++;
-                            return metrics;
-                        };
-                    }
-                    return window.airPasses;
+                await page.evaluate(id => {
+                    const game = window.demianGameApplication.activeGame;
+                    const actor = game.avatar ?? game.avatars?.player ?? game.characterManager?.activeEntity;
+                    const stats = window.steps = { contacts: 0, drift: 0, start: { ...actor.position } };
+                    if (id !== 'open-world') return;
+                    const renderer = game.pixelRenderer;
+                    const queue = renderer.queueCharacter;
+                    renderer.queueCharacter = function (...args) {
+                        const metrics = queue.apply(this, args);
+                        if (args[2] === 'player' && metrics?.flight?.amount > .05 && !metrics.jumpHeight) {
+                            stats.contacts++;
+                            stats.drift = Math.max(stats.drift, Math.abs(metrics.anchorY - metrics.screen.y));
+                        }
+                        return metrics;
+                    };
                 }, id);
                 await page.keyboard.down('ArrowRight');
-                if (slug === 'helia' && (id === 'open-world' || mode !== 'economy')) {
-                    await page.waitForFunction(n => window.airPasses > n, before, { timeout: 3500 });
-                } else {
-                    await page.waitForTimeout(330);
-                    assert.equal(await page.evaluate(() => window.airPasses), before);
+                await page.waitForFunction(() => {
+                    const game = window.demianGameApplication.activeGame;
+                    const actor = game.avatar ?? game.avatars?.player ?? game.characterManager?.activeEntity;
+                    return Math.abs(actor.position.x - window.steps.start.x) > .05;
+                }, null, { timeout: 5000 });
+                if (id === 'open-world' && slug === 'helia') {
+                    await page.waitForFunction(() => window.steps.contacts >= 2, null, { timeout: 5000 });
+                    assert.ok(await page.evaluate(() => window.steps.drift <= .126));
                 }
                 await page.keyboard.up('ArrowRight');
             }

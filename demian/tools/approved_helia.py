@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+GROUND_SHA = '299828c9aa23197eca08ff68a4066bbe22aa447873da5068826369cb9d0f62c1'
 FLIGHT_SHA = 'f599364e9e824de235ba02e4e186b203e94c3a0d13b631ae910137c3953391c6'
 REVISED = {'Contours', 'Nocturne', 'Turnaround', 'WorldPose'}
 HEADINGS = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
@@ -102,9 +103,23 @@ def verify_rendering(root, decision):
             or flight['sourceSheetSha256'] != current['sourceSheetSha256']
             or set(flight['runtime']) != {'Contours', 'AirPose', 'Flight'}):
         raise ValueError('invalid Helia flight revision')
+    ground_path = flight_path.with_name('classic-ground.json')
+    if digest(ground_path) != GROUND_SHA:
+        raise ValueError('Helia ground revision changed')
+    ground = read_json(ground_path)
+    if (ground['character'] != 'helia' or ground['status'] != 'technical-revision'
+            or ground['ownerApprovalTransferred'] is not False or ground['productionAuthorization'] is not False
+            or ground['ownerReview'] != 'pending' or ground['priorRevisionSha256'] != FLIGHT_SHA
+            or ground['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(ground['runtime']) != {'Flight', 'AirPose'}):
+        raise ValueError('invalid Helia ground revision')
     for name, expected in flight['runtime'].items():
+        if name in ground['runtime']:
+            if digest(root / 'sources/helia-pre-ground' / f'Helia{name}.js') != expected:
+                raise ValueError(f'previous Helia flight renderer changed: {name}')
+            expected = ground['runtime'][name]
         if digest(root / 'resources/js/game/rendering2d' / f'Helia{name}.js') != expected:
-            raise ValueError(f'live Helia renderer changed for flight: {name}')
+            raise ValueError(f'live Helia renderer changed for ground: {name}')
     for component, expected in lantern['related'].items():
         if digest(root / 'resources/js/game' / (component + '.js')) != expected:
             raise ValueError(f'Lantern component changed: {component}')
