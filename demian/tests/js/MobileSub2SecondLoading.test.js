@@ -63,9 +63,10 @@ test('Mobile speed: Dino Run only awaits the player and draws clockwork obstacle
     const code = readFileSync(new URL('../../resources/js/game/games/dino-run/DinoRunGame.js', import.meta.url), 'utf8');
     const preload = code.slice(code.indexOf('    async preload(context) {'),
         code.indexOf('    async enter(context) {'));
-    assert.match(preload, /const avatar = .*createCanvasAvatar\('player'/);
-    assert.deepEqual(preload.match(/await [^;]+/g), ['await avatar']);
-    assert.match(preload, /void this\.environment\.load\(\);\s+this\.avatar = await avatar;/);
+    assert.match(preload, /const player = .*createCanvasAvatar\('player'/);
+    assert.deepEqual(preload.match(/await [^;]+/g), ['await player']);
+    assert.match(preload, /if \(!prioritizeActor\) void this\.environment\.load\(\);\s+const avatar = await player;/);
+    assert.match(preload, /this\.avatar = avatar;\s+const interior = prioritizeActor \? this\.environment\.load\(\) : null;/);
     assert.doesNotMatch(preload, /RUNNER_CONFIG\.attackers|Promise\.all/);
     assert.doesNotMatch(code, /hydrateAttackers|attackAvatars|ATTACKER_LABELS/);
     assert.match(code, /this\.drawClockworks\(ctx, frame\.obstacles\)/);

@@ -136,7 +136,7 @@ test('compressed startup data still requires the source integrity pin after deco
     assert.equal(await request(sri('wrong')), null);
 });
 
-test('on a slow connection the Runner starts both decodes before the actor resolves and never gates play on scenery', async t => {
+test('on a slow connection Helia gets the first transfer and play never waits for scenery', async t => {
     const requested = [];
     const player = Promise.withResolvers();
     const scene = Promise.withResolvers();
@@ -155,10 +155,13 @@ test('on a slow connection the Runner starts both decodes before the actor resol
             return player.promise;
         },
     } } });
-    assert.deepEqual(requested, ['runner', 'scene']);
+    assert.deepEqual(requested, ['runner']);
     const avatar = {};
     player.resolve(avatar);
     await pending;
+    assert.deepEqual(requested, ['runner', 'scene']);
     assert.equal(game.avatar, avatar);
+    assert.equal(game.environment.image, null);
     scene.resolve();
+    game.dispose();
 });
