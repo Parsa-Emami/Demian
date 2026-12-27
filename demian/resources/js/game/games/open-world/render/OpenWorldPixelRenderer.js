@@ -227,6 +227,10 @@ export default class OpenWorldPixelRenderer {
         this.followEntity = entity;
 
         const ctx = this.context.renderer.beginFrame(P.voidBlue, { direct: true });
+        if (!characterManager) {
+            this.cafe.draw(ctx, this.camera, { prepared: true, environmentPalette: this.environmentPalette });
+            return this.context.renderer.present();
+        }
         const salon = this.garden.salonReady;
         if (!salon) {
             const { app, services } = this.context;

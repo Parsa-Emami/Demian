@@ -63,11 +63,14 @@ export default class GameShell {
         this.menuWarmupSlug = null;
         this.onMenuWarmupIntent = event => {
             if (event.type === 'pointerover' && event.pointerType === 'touch') return;
-            const button = event.target?.closest?.('[data-shell-action="continue"]');
+            const button = event.target?.closest?.('[data-shell-action="continue"],[data-shell-action="play"]');
             if (!button || !this.cafeScreen?.element?.contains(button)) return;
+            const selecting = button.dataset.shellAction === 'play';
+            if (selecting && (event.type !== 'pointerdown' || event.button !== 0 || event.isPrimary === false)) return;
             const slug = this.app.characterVisuals?.activeSlug;
-            if (!slug || slug === this.menuWarmupSlug || optionalAssetPolicy().reason !== 'normal') return;
-            void this.app.registry.load('open-world').catch(() => undefined);
+            if (!slug || optionalAssetPolicy().reason !== 'normal') return;
+            if (!selecting) void this.app.registry.load('open-world').catch(() => undefined);
+            if (slug === this.menuWarmupSlug) return;
             this.menuWarmupSlug = slug;
             void prewarmCriticalGameSprite('open-world', this.app.characterVisuals)
                 .then(success => { if (!success && this.menuWarmupSlug === slug) this.menuWarmupSlug = null; });

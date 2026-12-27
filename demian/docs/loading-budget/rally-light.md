@@ -46,7 +46,7 @@ The baker checks the source SHA-256, decodes it with the installed HDRLoader and
 
 The studio routes for material-maker, shader-programming, effekseer, game-feel, create-game-assets and performance-optimization informed the tile, emission and cache checks. The Classic sheet review and generation gate retain the existing approvals. This change uses native Canvas operations. External authoring tools, physical device performance and an Unreal Editor build remain unverified.
 
-Run `npm run test:js`, `npm run validate:skills`, `npm run validate:ui-layers`, `npm run validate:motion` and `npm run validate:final`. The source run passed 1,427 JS cases and 52 generation gate cases. After building Practice, set `DEMIAN_QA_SITE` to the export and `DEMIAN_QA_REPORT_DIR` to an empty report directory. Run these from `demian/`.
+Run `npm run test:js`, `npm run validate:skills`, `npm run validate:ui-layers`, `npm run validate:motion` and `npm run validate:final`. The source run passed 1,429 JS cases and 52 generation gate cases. After building Practice, set `DEMIAN_QA_SITE` to the export and `DEMIAN_QA_REPORT_DIR` to an empty report directory. Run these from `demian/`.
 
 ```sh
 node tools/qa/check_rally_settings.mjs --webkit
@@ -58,3 +58,7 @@ node tools/qa/check_helia_continuity.mjs
 ```
 
 The settings check covered Chromium and WebKit at four viewport sizes. The Drift check compares simulation state against an independent model for 600 fixed ticks. It captures the same frame with each individual switch off and on and checks restoration. In the first browser pass all twelve differences were visible in the pixel comparison. Repeat on the exported build for release evidence. Use the scene check to inspect all eight games on phone and desktop layouts.
+
+## Selection and first frame
+
+A cold phone run crossed the three-second budget while a stationary pointer over a newly opened card started an unrelated game download. Only moving mouse or pen hover, keyboard focus with a visible focus ring and primary presses now signal game intent. A launch press cancels another card’s countdown. On a normal connection, pressing Play starts the selected sprite through the same shared loader used by the selection screen. Cover images remain available at full resolution with lower request priority. The overview before the character manager exists draws the café directly. The first playable camera still paints the complete scene and active sprite. The launch timing, network throttling and acceptance threshold are unchanged.
