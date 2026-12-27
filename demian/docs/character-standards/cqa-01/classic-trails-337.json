@@ -1,0 +1,29 @@
+{
+  "character": "helia",
+  "status": "technical-revision",
+  "ownerReview": "pending",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "priorRevisionSha256": "0116fc6bc548dac6748b06da340532936beedd60f8868f25f2b092bfe4413b7c",
+  "runtime": {
+    "AirPose": "e788ee46b5244017b1f000506f7fb9f1380f24ce56755bf397e9450552a50369",
+    "Flight": "915c34a3f84b81457b83a47f74cbb645bb79263fb3d96692d3a5e9f2aafc71af",
+    "Turnaround": "a3f2d656964ec68e0ccfaf083a7894c454e5aa611df2c48db711bed3b1d6ead4",
+    "Contours": "d65c7355dc649e12039d3eb27264000f179ddda0d28882c7c323ded4c026285c",
+    "WorldPose": "55bac2627a5bba52f484f5eae539e4780bb0ec80f96c40b39bfeba3093ead36e"
+  },
+  "related": {
+    "rendering2d/ClassicDetails": "f85354917250d81ca7003d65ee37da15172e83bde75c49b6d431c493ad915892"
+  },
+  "review": {
+    "reference": "3.23.0",
+    "scope": "Original eight headings, wristwatch side, stride wrap, forearm projection, first step, jump and landing",
+    "checks": [
+      "tests/js/HeliaClassicFlight.test.js",
+      "tests/js/ClassicOrbit.test.js",
+      "tools/qa/check_orbit.mjs"
+    ],
+    "physicalDevicesVerified": false
+  }
+}

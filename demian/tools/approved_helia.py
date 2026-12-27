@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+TRAILS_SHA = 'bf55e27cf82633db4cadbe014f22cebb9f9f61316d51967bc12dfab8cd64033e'
 ACTING_SHA = '0116fc6bc548dac6748b06da340532936beedd60f8868f25f2b092bfe4413b7c'
 STRIDE_SHA = '0fb73f5f4fa9b8a5bfb5c2d6b244d25588e3cd681a3fd1b162f5ca10f647d9f3'
 CONTINUITY_SHA = 'aa6cf46360971710e7b7fe73d7712ced2943f91cfe8d45af165bbff781e710d1'
@@ -154,14 +155,35 @@ def verify_rendering(root, decision):
     for component, expected in acting['related'].items():
         if digest(root / 'resources/js/game' / (component + '.js')) != expected:
             raise ValueError(f'live Helia renderer changed: {component}')
-    for name, expected in acting['runtime'].items():
-        if digest(root / 'resources/js/game/rendering2d' / f'Helia{name}.js') != expected:
+    trails_path = acting_path.with_name('classic-trails-337.json')
+    if digest(trails_path) != TRAILS_SHA:
+        raise ValueError('Helia trails 3.37 revision changed')
+    trails = read_json(trails_path)
+    if (trails['character'] != 'helia' or trails['status'] != 'technical-revision'
+            or trails['ownerApprovalTransferred'] is not False or trails['productionAuthorization'] is not False
+            or trails['ownerReview'] != 'pending' or trails['priorRevisionSha256'] != ACTING_SHA
+            or trails['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(trails['runtime']) != {'AirPose', 'Flight', 'Turnaround', 'Contours', 'WorldPose'}
+            or set(trails['related']) != {'rendering2d/ClassicDetails'}):
+        raise ValueError('invalid Helia trails 3.37 revision')
+    archive = root / 'sources/helia-pre-trails-337'
+    live = root / 'resources/js/game/rendering2d'
+    for name, expected in trails['runtime'].items():
+        if digest(live / f'Helia{name}.js') != expected:
             raise ValueError(f'live Helia renderer changed: {name}')
+
+    def before_trails(name):
+        folder = archive if name in trails['runtime'] else live
+        return folder / f'Helia{name}.js'
+
+    for name, expected in acting['runtime'].items():
+        if digest(before_trails(name)) != expected:
+            raise ValueError(f'live Helia renderer or archived performance changed: {name}')
 
     def prior_component(name):
         if name in acting['runtime']:
             return root / 'sources/helia-pre-performance-335' / f'Helia{name}.js'
-        return root / 'resources/js/game/rendering2d' / f'Helia{name}.js'
+        return before_trails(name)
 
     for name, expected in flight['runtime'].items():
         if name in ground['runtime']:
@@ -171,6 +193,10 @@ def verify_rendering(root, decision):
         if digest(prior_component(name)) != expected:
             raise ValueError(f'live Helia renderer or archived ground renderer changed: {name}')
     for component, expected in lantern['related'].items():
+        if component in trails['related']:
+            if digest(archive / 'ClassicDetails.js') != expected:
+                raise ValueError('archived Lantern component changed: ClassicDetails')
+            expected = trails['related'][component]
         if digest(root / 'resources/js/game' / (component + '.js')) != expected:
             raise ValueError(f'Lantern component changed: {component}')
     for key, sha in performance['runtime'].items():
