@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.32.0",
+  "version": "3.33.0",
   "major": 3,
-  "minor": 32,
+  "minor": 33,
   "patch": 0,
-  "sourceCommit": "8135a6b809c10f9241e447125208d99b11c221ce",
+  "sourceCommit": "9d1161a42742c5c2983e49fcdf8473abc155d312",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2044,20 +2044,36 @@
     },
     {
       "version": "3.32.0",
-      "sourceCommit": "8135a6b809c10f9241e447125208d99b11c221ce",
+      "sourceCommit": "a6ddde8caf26fecbef8bd76db1aacb632147ccd0",
       "bumpType": "minor",
-      "integratedAt": "2026-12-26T22:44:00+03:30",
+      "integratedAt": "2026-12-26T23:12:18+03:30",
+      "includedPRs": [
+        342
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): smooth pocket-to-stride motion, continuous garments and vertical camera tracking (#342)"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.33.0",
+      "sourceCommit": "9d1161a42742c5c2983e49fcdf8473abc155d312",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-27T07:24:08+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(helia): smooth pocket-to-stride motion, continuous garments and vertical camera tracking"
+        "feat(helia): refine north-south stride, turns and camera follow"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "f6a70cf6215f75f9",
+  "releaseId": "5736aa70303802d1",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2073,5 +2089,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-26T22:44:00+03:30"
+  "buildTimestamp": "2026-12-27T07:24:08+03:30"
 }
