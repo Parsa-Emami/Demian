@@ -1,0 +1,103 @@
+import { halo, lightTier } from '../../../rendering2d/CityLight.js';
+import { contactShade, lightShaft, paintMaterial, rallyOn, sunGlow } from '../../../rendering2d/RallyLight.js';
+import { FOYER } from './FoyerLayout.js';
+import { SALON_PIECES } from './SalonLayout.js';
+import { stamp } from './SalonAtlas.js';
+
+const furniture = [FOYER.counter, FOYER.table, FOYER.cabinet, FOYER.returnCounter, FOYER.railing, ...FOYER.planters, ...SALON_PIECES];
+const skylights = [7, -8, -24, -40, -59, -76, -94, -111, -129, -146, -162];
+
+function furnitureShade(ctx, x, y, w, h, light) {
+    contactShade(ctx, x, y, w * .71, h * .22 + .48, .43);
+    if (light) return;
+    contactShade(ctx, x - .34 * w, y, w * .24, .45, .6);
+    contactShade(ctx, x + .34 * w, y, w * .24, .45, .6);
+    contactShade(ctx, x - .78, y + .53, w * .78, Math.min(3.2, .48 + h * .33), .37, -.64);
+}
+
+function windowPanes(ctx, z, cold, light) {
+    const x = z === -8 ? 0 : Math.sin(z) * 4;
+    if (rallyOn('sky')) {
+        halo(ctx, x - 6, z + 1, 12, 8, .26, 1);
+        halo(ctx, x + 5, z, 13, 9, .23, cold ? 1 : 0);
+    }
+    if (light) return;
+    if (rallyOn('shadows')) {
+        ctx.save();
+        ctx.transform(1, .3, -.65, 1, x, z);
+        for (const x of [-4, 4]) {
+            for (const y of [-4.6, -1.3, 3.8]) halo(ctx, x, y, 7.8, .26, .32, 2);
+            for (let i = 0; i < 7; i++) {
+                const offset = Math.sin(i * 3.9 + z);
+                halo(ctx, x * 1.52 + offset, -3.1 + i * .72, .36 + .18 * offset, .61, .32, 2);
+            }
+        }
+        for (let k = -2; k <= 2; k++) halo(ctx, k * 3.5, -.3, .19, 6.5, .31, 2);
+        ctx.restore();
+    }
+    if (rallyOn('volumetric')) {
+        lightShaft(ctx, x + 6.1, z - 7, 9, 18, -12, .48, cold);
+        lightShaft(ctx, x + 9.4, z - 7, 3.6, 16, -10.66, .32, cold);
+        lightShaft(ctx, x + .6, z - 7, 1.8, 15, -10, .23, cold);
+    }
+    if (rallyOn('scattering')) {
+        sunGlow(ctx, x + 1.6, z - 2, 4.8, 1.75, .32, cold);
+        sunGlow(ctx, x - 2.8, z + 3.2, 3.3, 1.5, .22, !cold);
+    }
+}
+
+export function paintSalonLight(ctx, camera, quality) {
+    const { pixelsPerUnit: p, viewportWidth: w, viewportHeight: h } = camera;
+    if (p < 8) return;
+    const origin = camera.worldToScreen({ x: 0, z: 0 });
+    const left = -origin.x / p, right = left + w / p;
+    const top = -origin.y / p, bottom = top + h / p;
+    const light = lightTier(quality);
+    ctx.save();
+    ctx.imageSmoothingQuality = 'low';
+    if (!light) {
+        const surface = (kind, a, b) => {
+            const start = Math.max(a, top), end = Math.min(b, bottom);
+            if (start >= end) return;
+            paintMaterial(ctx, 0, origin.y + start * p, w, (end - start) * p, {
+                kind, scale: p / 32, offsetX: origin.x, offsetY: origin.y, alpha: kind === 'wood' ? .62 : .78,
+            });
+        };
+        surface('stone', -172, -96.48);
+        surface('wood', -96.48, 0);
+        surface('stone', 0, 13.32);
+    }
+    ctx.translate(origin.x, origin.y);
+    ctx.scale(p, p);
+    for (const z of skylights) {
+        if (z + 11 >= top && z - 9 <= bottom) windowPanes(ctx, z, z < -96, light);
+    }
+    for (const item of furniture) {
+        if (item.depth + 4 < top || item.depth - 4 > bottom || item.x + item.width + 3 < left || item.x - 3 > right) continue;
+        furnitureShade(ctx, item.x + .5 * item.width, item.depth, item.width, item.height, light);
+    }
+    ctx.restore();
+}
+
+export function glazedPatch(ctx, images, x, y, rx, ry) {
+    if (!rallyOn('reflection')) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    const glaze = ctx.createLinearGradient(0, -1, 0, 1);
+    glaze.addColorStop(0, '#22304d62');
+    glaze.addColorStop(.36, '#21345154');
+    glaze.addColorStop(.77, '#71d2db23');
+    glaze.addColorStop(.95, '#ffd9a447');
+    glaze.addColorStop(1, '#ffe1a07e');
+    ctx.fillStyle = glaze;
+    ctx.fillRect(-1, -1, 2, 2);
+    halo(ctx, .55, .8, .29, .029, .83);
+    halo(ctx, -.68, -.66, .22, .026, .62, 1);
+    if (images.has('counterwork')) {
+        ctx.globalAlpha *= .27;
+        ctx.scale(1, -1);
+        stamp(ctx, images, 'lamp', .1, -1.22, .76, 2.34);
+    }
+    ctx.restore();
+}

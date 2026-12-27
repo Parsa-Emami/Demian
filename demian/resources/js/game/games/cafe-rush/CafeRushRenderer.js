@@ -1,3 +1,4 @@
+import { contactShade, finishRally, lightShaft, paintMaterial, sunGlow } from '../../rendering2d/RallyLight.js';
 import { spillRadius } from '../../shared/cafe/WetFloor.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
@@ -68,6 +69,19 @@ export default class CafeRushRenderer {
         ctx.clip();
         ctx.fillStyle = 'rgba(249, 196, 125, .12)';
         ctx.fillRect(board.x, board.y, board.width, board.height);
+        const p = camera.pixelsPerUnit;
+        paintMaterial(ctx,board.x,board.y,board.width,board.height,
+            {kind:'wood',scale:p/28,offsetX:board.x,offsetY:board.y,alpha:.49});
+        for (const sign of [-1,1]) {
+            const x = board.x + board.width*(.5+.4*sign);
+            lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,.47);
+            contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
+        }
+        for (const spot of RUSH_SPOTS) {
+            const at = camera.worldToScreen(spot);
+            contactShade(ctx,at.x,at.y,p*1.52,p*.64,.6);
+            sunGlow(ctx,at.x,at.y,p*1.8,p*.95,.4);
+        }
         model.puddles.forEach((point) => this.drawPuddle(ctx, camera, point));
         ctx.restore();
 
@@ -81,6 +95,8 @@ export default class CafeRushRenderer {
         this.scene.queue.flush(ctx);
         const carried = model.carriedOrder;
         if (carried) this.drawTray(ctx, camera, model, carried);
+        finishRally(ctx,camera.viewportWidth,camera.viewportHeight,this.scene.visualElapsed,false,
+            this.context.settings.resolvedReducedMotion(),this.scene.cafe.stream.profile.quality);
         const objective = rushObjective(model);
         const nearby = model.nearby();
         for (const spot of RUSH_SPOTS) this.drawSign(ctx, camera, spot, spot.id === objective.id ? objective.marker : '', model, spot === nearby);

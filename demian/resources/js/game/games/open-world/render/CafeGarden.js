@@ -1,3 +1,4 @@
+import { rallySky } from '../../../rendering2d/RallyLight.js';
 import { cityFloor } from './CityFloor.js';
 import { rainBehind } from '../../../rendering2d/CityLight.js';
 import { optionalAssetPolicy } from '../../../characters/runtime/MobileNetworkPolicy.js';
@@ -248,6 +249,7 @@ export default class CafeGarden {
         const dx = reducedMotion ? 0 : -w * .014 * Math.tanh(position.x / 8);
         const dy = reducedMotion ? 0 : -h * .015 * Math.tanh((position.z + 35) / 60);
         ctx.drawImage(image, (w - width) * .5 + dx, (h - height) * .5 + dy, width, height);
+        rallySky(ctx, 0, 0, w, h, .34);
         ctx.restore();
         rainBehind(ctx,0,0,w,h,time,reducedMotion,quality,dx/w);
     }
