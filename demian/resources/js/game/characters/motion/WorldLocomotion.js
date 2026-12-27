@@ -1,5 +1,5 @@
 import { CHARACTER_STRIDE_LENGTHS } from '../CharacterLocomotionModel.js';
-import { directionProfile } from '../DirectionResolver.js';
+import { DIRECTIONS, directionProfile } from '../DirectionResolver.js';
 import { travelHeading } from './HeliaWorldMotion.js';
 
 const GAITS = new Set(['walk', 'run', 'sprint']);
@@ -8,6 +8,7 @@ const MAX_WAIT = 5 / 60;
 const BRIDGE_SECONDS = .10;
 const STRIDE_RESPONSE = .15;
 const SETTLE_RATE = .25 / BRIDGE_SECONDS;
+const TURN_SECTORS_PER_SECOND = 60;
 
 function phaseOffset(visible, measured) {
     const delta = visible - measured;
@@ -84,6 +85,9 @@ export default class WorldLocomotion {
         this.pending = null;
         this.wait = 0;
         this.turnTime = 0;
+        this.poseHeading = null;
+        this.reversalSign = 1;
+        this.turnProgress = 0;
     }
 
     settle(animator, dt) {
@@ -99,21 +103,47 @@ export default class WorldLocomotion {
         return true;
     }
 
+    turnPose(previous, target, dt) {
+        const from = DIRECTIONS.indexOf(this.poseHeading ?? previous);
+        const offset = (DIRECTIONS.indexOf(target) - from + 8) % 8;
+        const delta = offset === 4 ? 4 * this.reversalSign : offset > 4 ? offset - 8 : offset;
+        this.turnProgress += dt * TURN_SECTORS_PER_SECOND;
+        const steps = Math.min(Math.abs(delta), Math.floor(this.turnProgress + 1e-6));
+        const pose = DIRECTIONS[(from + Math.sign(delta) * steps + 8) % 8];
+        if (steps) this.reversalSign = -Math.sign(delta);
+        this.turnProgress = pose === target ? 0 : this.turnProgress - steps;
+        this.poseHeading = pose === this.heading ? null : pose;
+    }
+
     orient(dx, dz, dt, moving) {
         const actor = this.#actor;
+        const animator = actor.animator;
         const previous = this.heading;
+        const helia = usesHeliaContacts(animator);
         if (moving) {
             this.heading = travelHeading(this.heading, actor.moveDirection, dx, dz, dt, this.turnTime > 0);
             this.facing = directionProfile(this.heading).horizontalSign || this.facing;
+            if (!this.turnTime || !helia) {
+                this.poseHeading = null;
+                this.reversalSign = this.heading === 's' ? -this.facing : this.facing;
+            } else if (previous !== this.heading || this.poseHeading) {
+                const target = previous === this.heading ? this.heading
+                    : travelHeading(previous, actor.moveDirection, dx, dz, dt, false);
+                this.turnPose(previous, target, dt);
+            }
             this.turnTime = .10;
         } else {
             this.turnTime = Math.max(0, this.turnTime - dt);
+            this.turnProgress = 0;
         }
-        actor.setDirection(this.heading);
+        if (actor.direction !== this.heading) actor.setDirection(this.heading);
         actor.setFacing(this.facing);
-        if (moving && previous === this.heading && !actor.animator.previousSample && actor.animator.animationName === this.presented) {
-            actor.animator.captureStep();
-        }
+        const pose = this.poseHeading ?? this.heading;
+        if (animator.direction !== pose) animator.setDirection(pose);
+        if (animator.previousSample) return;
+        const continuing = moving && previous === this.heading && animator.animationName === this.presented;
+        const reoriented = helia && (GAITS.has(animator.animationName) || animator.animationName === this.transfer?.clip);
+        if (continuing || reoriented) animator.captureStep();
     }
 
     step(animator, gait, dt, distance, dx, dz) {
@@ -178,6 +208,9 @@ export default class WorldLocomotion {
             this.presented = state;
             this.heading = actor.direction;
             this.facing = actor.facing;
+            if (this.poseHeading && animator.direction !== this.heading) animator.setDirection(this.heading);
+            this.poseHeading = null;
+            this.turnProgress = 0;
             this.transfer = this.pending = null;
             this.turnTime = 0;
             this.stride = 0;

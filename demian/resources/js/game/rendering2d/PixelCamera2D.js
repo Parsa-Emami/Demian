@@ -28,6 +28,7 @@ export default class PixelCamera2D {
     }
 
     get playfieldCenterY() { return (this.viewportHeight + this.insetTop - this.insetBottom) / 2; }
+    get targetHalfHeight() { return (this.viewportHeight - this.insetTop - this.insetBottom) / (2 * this.targetPixelsPerUnit); }
 
     setVerticalInsets(top = 0, bottom = 0) {
         this.insetTop = clamp(top, 0, this.viewportHeight * .45);
@@ -71,33 +72,41 @@ export default class PixelCamera2D {
     } = {}) {
         this.rig ??= new CharacterFollowRig();
         if (changedActor) this.rig.reset(position);
+        const previousZ = this.target.z;
+        const wasClamped = this.rig.anchor && this.rig.anchor.z - offset !== previousZ;
         const anchor = this.rig.sample(position, deltaTime, {
             reducedMotion, viewportWidth: this.viewportWidth, viewportHeight: usableHeight,
             pixelsPerUnit: this.targetPixelsPerUnit,
         });
         const immediate = reducedMotion || changedActor || anchor.immediate;
         if (immediate) this.pixelsPerUnit = this.targetPixelsPerUnit;
-        const previousZ = this.target.z;
         this.follow({ x: anchor.x, z: anchor.z - offset }, { immediate });
-        return this.update(deltaTime, this.rig.verticalRate, immediate ? this.target.z : previousZ);
+        if (immediate) return this;
+        let travelZ = this.rig.travelZ;
+        if (travelZ > 0) {
+            const edge = wasClamped ? this.target.z : this.bounds.maxZ - this.targetHalfHeight;
+            travelZ = Math.min(travelZ, Math.max(0, edge - Math.max(previousZ, this.position.z)));
+        } else if (travelZ < 0) {
+            const edge = wasClamped ? this.target.z : this.bounds.minZ + this.targetHalfHeight;
+            travelZ = Math.max(travelZ, Math.min(0, edge - Math.min(previousZ, this.position.z)));
+        }
+        return this.update(deltaTime, previousZ, travelZ);
     }
 
-    update(deltaTime = 1 / 60, verticalRate = this.smoothing, previousZ = this.target.z) {
+    update(deltaTime = 1 / 60, previousZ = this.target.z, travelZ = 0) {
         const alpha = safeCameraDamping(this.smoothing, deltaTime);
         this.pixelsPerUnit += (this.targetPixelsPerUnit - this.pixelsPerUnit) * alpha;
         const screenSpaceBlend = alpha * this.targetPixelsPerUnit / this.pixelsPerUnit;
         this.position.x += (this.target.x - this.position.x) * screenSpaceBlend;
-        const verticalBlend = verticalRate > this.smoothing
-            ? Math.max(screenSpaceBlend, safeCameraDamping(verticalRate, deltaTime))
-            : screenSpaceBlend;
-        const midZ = (previousZ + this.target.z) * .5;
-        this.position.z += (midZ - this.position.z) * verticalBlend;
+        const centerZ = (previousZ + travelZ + this.target.z) * .5;
+        this.position.z += travelZ;
+        this.position.z += (centerZ - this.position.z) * screenSpaceBlend;
         return this;
     }
 
     clampTarget() {
         const halfWidth = this.viewportWidth / (2 * this.targetPixelsPerUnit);
-        const halfHeight = (this.viewportHeight - this.insetTop - this.insetBottom) / (2 * this.targetPixelsPerUnit);
+        const halfHeight = this.targetHalfHeight;
         const minX = this.bounds.minX + halfWidth;
         const maxX = this.bounds.maxX - halfWidth;
         const minZ = this.bounds.minZ + halfHeight;

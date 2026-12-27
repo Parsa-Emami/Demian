@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import SpriteCharacter from '../../../resources/js/game/characters/SpriteCharacter.js';
 import { DIRECTIONS } from '../../../resources/js/game/characters/DirectionResolver.js';
 import WorldLocomotion from '../../../resources/js/game/characters/motion/WorldLocomotion.js';
+import { travelHeading } from '../../../resources/js/game/characters/motion/HeliaWorldMotion.js';
 import { heliaContact } from '../../../resources/js/game/characters/motion/HeliaContactAudio.js';
 import CharacterFeedback from '../../../resources/js/game/rendering2d/CharacterFeedback.js';
 
@@ -60,6 +61,97 @@ test('every ordered turn in all three gaits follows measured travel by at most o
             checkLoop(actor, gait, DIRECTIONS[to]);
         }
     }
+});
+
+test('Helia retraces reversals in four timed sectors without dropping a stride sample or steering the actor', () => {
+    for (const hz of [30, 60, 90, 120, 144]) for (const gait of gaits) for (let from = 0; from < 8; from++) {
+        const actor = create(helia), m = actor.animator, driver = m.worldLocomotion;
+        frames(actor, input(gait, from), 24);
+        const cycles = m.animation.cycleCount ?? 1;
+        const distance = driver.stride / hz;
+        m.locomotionPhase = 7.975;
+        m.seekLoop(m.locomotionPhase / cycles);
+        const turn = to => {
+            const route = [m.direction];
+            const dx = Math.cos(to * Math.PI / 4) * distance;
+            const dz = Math.sin(to * Math.PI / 4) * distance;
+            const ticks = Math.ceil(4 * hz / 60);
+            for (let tick = 1; tick <= ticks; tick++) {
+                const phase = m.locomotionPhase;
+                const heading = travelHeading(actor.direction, null, dx, dz, 1 / hz, true);
+                m.captureStep();
+                actor.previousRenderPose = { ...actor.position };
+                actor.position.x += dx;
+                actor.position.z += dz;
+                driver.advance(m, gait, 1 / hz, distance);
+                assert.equal(actor.direction, heading);
+                assert.equal(m.direction === DIRECTIONS[to], tick === ticks);
+                if (m.direction !== route.at(-1)) route.push(m.direction);
+                const row = m.animation.framesByDirection[m.direction];
+                for (const alpha of [0, .5, 1]) {
+                    const sample = m.sample(alpha);
+                    assert.ok(row.includes(sample.frameName));
+                    assert.ok(row.includes(sample.nextFrameName));
+                    const actual = (row.indexOf(sample.frameName) + sample.progress) / row.length;
+                    const expected = (phase + alpha / hz) / cycles % 1;
+                    close(actual - expected, Math.round(actual - expected));
+                }
+                close(m.locomotionPhase, (phase + 1 / hz) % 8);
+                assert.equal(!!driver.contact, Math.floor(phase * 2) !== Math.floor(m.locomotionPhase * 2));
+            }
+            return route;
+        };
+        const outbound = turn((from + 4) % 8);
+        assert.equal(outbound.length, hz === 30 ? 3 : 5);
+        assert.deepEqual(turn(from), outbound.reverse());
+        checkLoop(actor, gait, DIRECTIONS[from]);
+    }
+});
+
+test('an interrupted Helia turn can retarget a diagonal, hydrate and yield to an action immediately', () => {
+    const actor = create(helia);
+    frames(actor, input('sprint', 2), 30);
+    const driver = actor.animator.worldLocomotion;
+    const tick = direction => {
+        const m = actor.animator;
+        m.captureStep();
+        actor.previousRenderPose = { ...actor.position };
+        actor.position.x += .1 * Math.cos(direction * Math.PI / 4);
+        actor.position.z += .1 * Math.sin(direction * Math.PI / 4);
+        driver.advance(m, 'sprint', dt, .1);
+        return m.direction;
+    };
+    assert.equal(tick(6), 'se');
+    assert.equal(actor.direction, 'sw');
+    actor.replaceVisualAssets({ dispose() {} }, helia.atlas);
+    assert.equal(actor.animator.direction, 'se');
+    assert.equal(tick(3), 's');
+    assert.equal(tick(3), 'sw');
+    assert.equal(tick(7), 's');
+    actor.grounded = false;
+    assert.equal(driver.advance(actor.animator, 'takeoff', dt, 0), false);
+    assert.equal(actor.animator.direction, actor.direction);
+    assert.equal(driver.contact, null);
+});
+
+test('a wall halfway through a reversal holds the visible row until travel resumes', () => {
+    const actor = create(helia), m = actor.animator;
+    frames(actor, input('sprint', 2), 30);
+    frames(actor, input('sprint', 6), 3);
+    assert.equal(m.direction, 'e');
+    const phase = m.locomotionPhase;
+    actor.setMovementResolver(({ from }) => ({ position: from, blockedX: true, blockedZ: true }));
+    for (let tick = 0; tick < 30; tick++) {
+        actor.update(dt, input('sprint', 6));
+        assert.equal(actor.direction, 'w');
+        assert.equal(m.direction, 'e');
+        assert.equal(m.worldLocomotion.contact, null);
+        close(m.locomotionPhase, phase);
+    }
+    actor.setMovementResolver(null);
+    actor.update(dt, input('sprint', 6));
+    assert.equal(m.direction, 'n');
+    assert.equal(actor.direction, 'n');
 });
 
 test('all directed gait changes retain cadence, support, crop, physics and both cycles', () => {

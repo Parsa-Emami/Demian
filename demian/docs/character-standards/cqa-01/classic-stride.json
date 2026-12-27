@@ -1,0 +1,13 @@
+{
+  "status": "technical-revision",
+  "character": "helia",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "priorRevisionSha256": "aa6cf46360971710e7b7fe73d7712ced2943f91cfe8d45af165bbff781e710d1",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "runtime": {
+    "Turnaround": "3c2c79bba293e7b8731d323c327d9669400255918935a753e97cecf9709e3769",
+    "Stride": "c670d3370ec140f56cd94ae9174ec9f2c6974c6be3089a71f7dfdc7fd4fe23d9"
+  }
+}

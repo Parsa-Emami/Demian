@@ -1,10 +1,11 @@
-import { point2 } from '../runtime/d2d/GroundVector.js';
+import { clamp, point2 } from '../runtime/d2d/GroundVector.js';
 
 const TELEPORT_DISTANCE = 4;
 const LOOK_AHEAD_SECONDS = .145;
 const MAX_LEAD = 1.1;
-const MAX_VERTICAL_RATE = 36;
-const VERTICAL_TRACK_SPEED = 9.6;
+const VERTICAL_LEAD = .45;
+const VERTICAL_DEAD_ZONE = .022;
+const MAX_TRACK_SPEED = 12;
 const GROUND_TICK = 1 / 60;
 
 function viewSpan(size, scale) {
@@ -20,7 +21,8 @@ export default class CharacterFollowRig {
         this.previous = position ? point2(position) : null;
         this.anchor = this.previous && { ...this.previous };
         this.lead = { x: 0, z: 0 };
-        this.verticalRate = 0;
+        this.groundZ = this.previous?.z ?? 0;
+        this.travelZ = 0;
         this.heldFor = 0;
     }
 
@@ -35,6 +37,7 @@ export default class CharacterFollowRig {
         }
 
         const delta = Number.isFinite(dt) ? Math.max(0, dt) : 0;
+        this.travelZ = 0;
         if (!delta && !reducedMotion) return { ...this.anchor, immediate: false };
 
         const width = viewSpan(viewportWidth, pixelsPerUnit);
@@ -59,16 +62,14 @@ export default class CharacterFollowRig {
         }
 
         const offsetX = point.x + this.lead.x - this.anchor.x;
-        const offsetZ = point.z + this.lead.z - this.anchor.z;
         const radiusX = Math.min(.4, width * .021);
-        const radiusZ = Math.min(.15, limit * .36);
-        const tracking = Math.min(1, Math.abs(this.lead.z) / radiusZ);
-        this.verticalRate = tracking * Math.min(MAX_VERTICAL_RATE, VERTICAL_TRACK_SPEED / (limit - radiusZ));
-        const extent = Math.hypot(offsetX / radiusX, offsetZ / radiusZ);
-        if (extent > 1) {
-            const overflow = 1 - 1 / extent;
-            this.anchor.x += offsetX * overflow;
-            this.anchor.z += offsetZ * overflow;
+        if (Math.abs(offsetX) > radiusX) this.anchor.x += offsetX - Math.sign(offsetX) * radiusX;
+        const offsetZ = point.z - this.groundZ;
+        if (Math.abs(offsetZ) > VERTICAL_DEAD_ZONE || this.anchor.z !== this.groundZ) {
+            const step = MAX_TRACK_SPEED * clamp(delta, GROUND_TICK, .15);
+            this.travelZ = clamp(offsetZ, -step, step);
+            this.groundZ = point.z;
+            this.anchor.z = point.z + (Math.abs(this.lead.z) > .001 ? this.lead.z * VERTICAL_LEAD : 0);
         }
         this.previous = point;
         return { ...this.anchor, immediate: false };

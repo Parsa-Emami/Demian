@@ -53,19 +53,20 @@ test('teleporting to every boundary keeps the full body visible and clears veloc
     }
 });
 
-test('north and south sprints reveal the path at the same scale through a turn and a stop', () => {
+test('north and south lead builds, reverses and settles without recoil at walk, run and sprint speeds', () => {
     for (const [width, height, top, bottom] of [
         [320, 568, 56, 182], [390, 844, 62, 182], [844, 390, 36, 52], [1440, 900, 60, 32],
-    ]) for (const zoom of [.82, 1, 1.25]) {
+    ]) for (const zoom of [.82, 1, 1.25]) for (const speed of [3.55, 6.9, 7.6]) {
         const traces = [30, 60, 120].map(hz => {
             const camera = scene(width, height, { top, bottom });
             camera.setMagnification(zoom, true);
             const scale = camera.pixelsPerUnit;
             const rest = camera.worldToScreen(origin).y;
             const offsets = [];
+            let previous = rest;
             for (let frame = 1; frame <= hz * 3; frame++) {
                 const time = frame / hz;
-                const z = -7.6 * Math.max(0, Math.min(time, 2 - time));
+                const z = -speed * Math.max(0, Math.min(time, 2 - time));
                 const actor = { x: 0, z, jumpHeight: Math.sin(time * 11) ** 2 };
                 camera.advance(actor, 1 / hz);
                 const foot = camera.worldToScreen(actor);
@@ -73,13 +74,16 @@ test('north and south sprints reveal the path at the same scale through a turn a
                 near(camera.pixelsPerUnit, scale);
                 assert.ok(foot.y - 3.75 * scale >= top && foot.y <= height - bottom);
                 assert.ok(Math.abs(foot.y - rest) < .6 * scale);
+                const reversing = time > 1 && time <= 2;
+                assert.ok(reversing ? foot.y <= previous + .001 : foot.y >= previous - .001);
+                previous = foot.y;
                 if (frame % (hz / 30) === 0) offsets.push(foot.y - rest);
             }
-            assert.ok(offsets[29] > 0 && offsets[59] < 0);
-            assert.ok(Math.abs(offsets.at(-1)) < .151 * scale);
+            assert.ok(offsets[29] > 4 && offsets[33] < 0 && offsets[59] < -4);
+            assert.ok(Math.abs(offsets[74]) < .35 && Math.abs(offsets.at(-1)) < .01);
             return offsets;
         });
-        for (const trace of traces) trace.forEach((value, i) => assert.ok(Math.abs(value - traces[0][i]) < 2));
+        for (const trace of traces) trace.forEach((value, i) => assert.ok(Math.abs(value - traces[0][i]) < 1));
     }
 });
 
