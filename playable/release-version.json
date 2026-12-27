@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.34.0",
+  "version": "3.35.0",
   "major": 3,
-  "minor": 34,
+  "minor": 35,
   "patch": 0,
-  "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
+  "sourceCommit": "76392cd6d0253013c60c6d47f1ca42bcb60328ed",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2076,9 +2076,9 @@
     },
     {
       "version": "3.34.0",
-      "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
+      "sourceCommit": "24af96d972d15987adc745051e8098bea611512c",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T09:43:42+03:30",
+      "integratedAt": "2026-12-27T10:32:15+03:30",
       "includedPRs": [
         344
       ],
@@ -2089,6 +2089,7 @@
         "perf(launch): overlap sprite warmup and prevent unintended game downloads"
       ],
       "fixes": [
+        "chore(playable): refresh Practice 3.34.0 with flat library cover paths",
         "fix(library): keep game preview images beside their full lobby covers",
         "chore(playable): include progressive library and synchronized backdrops in 3.34.0",
         "chore(playable): ship Classic 3.34.0 with prioritized game startup",
@@ -2100,9 +2101,23 @@
         "perf(world): bound high-density motion samples and clip the hidden skyline"
       ],
       "breakingChanges": []
+    },
+    {
+      "version": "3.35.0",
+      "sourceCommit": "76392cd6d0253013c60c6d47f1ca42bcb60328ed",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-27T11:02:07+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): unify eight-way motion, rebuild slide art and simplify game over"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "50c70e03ba452167",
+  "releaseId": "6eded65e8308c0e6",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2118,5 +2133,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T09:43:42+03:30"
+  "buildTimestamp": "2026-12-27T11:02:07+03:30"
 }
