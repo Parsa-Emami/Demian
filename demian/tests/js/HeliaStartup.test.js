@@ -251,7 +251,9 @@ test('runner head keeps the pinned sampling canvas with fallback to the complete
     const [first, second] = await Promise.all([view.runnerHeadTexture(), view.runnerHeadTexture()]);
     assert.equal(first, second);
     assert.deepEqual(requests, [view.HELIA_RUNNER_HEAD]);
-    const fresh = await import('../../resources/js/game/characters/runtime/StartupTransfer.js?runner-fallback');
+    const isolated = new URL('../../resources/js/game/characters/runtime/StartupTransfer.js', import.meta.url);
+    isolated.searchParams.set('case', 'runner-fallback');
+    const fresh = await import(isolated.href);
     globalThis.fetch.mock.mockImplementationOnce(async () => new Response(null, { status: 404 }));
     const fallback = await fresh.runnerHeadTexture();
     assert.equal(fallback, await reference.classicTexture());
