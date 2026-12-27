@@ -3,14 +3,19 @@ import { applyTouchControlLayout, readTouchControls } from '../../input/TouchCon
 import ControlBindingPanel from '../../input/ControlBindingPanel.js';
 import PlayerIdentityPanel from '../../ui/PlayerIdentityPanel.js';
 import BrowserPushPanel from '../../ui/BrowserPushPanel.js';
+import RallySettingsPanel from '../../settings/RallySettingsPanel.js';
 
 export default class SettingsScreen extends BaseScreen {
     constructor({ settings, input, leaderboards, ...options }) {
         super({ ...options, layer: 'modal' });
         this.settings = settings;
         this.form = this.element.querySelector('[data-settings-form]');
+        const rally = this.element.querySelector('[data-rally-settings]');
+        this.rallyPanel = rally && new RallySettingsPanel(rally, settings);
         this.touchPreview = this.element.querySelector('[data-touch-preview]');
-        this.onTouchPreview = () => this.refreshTouchPreview();
+        this.onTouchPreview = event => {
+            if (event.target.closest('[data-touch-settings]')) this.refreshTouchPreview();
+        };
         this.form?.addEventListener('input', this.onTouchPreview);
         this.form?.addEventListener('change', this.onTouchPreview);
         this.controls = new ControlBindingPanel(this.element.querySelector('[data-control-bindings]'), input);
@@ -22,6 +27,7 @@ export default class SettingsScreen extends BaseScreen {
 
     async beforeOpen() {
         this.controls.cancel();
+        this.rallyPanel?.refresh();
         const state = this.settings.snapshot();
         Object.entries(state).forEach(([key, value]) => {
             const field = this.form?.elements?.namedItem(key);
@@ -51,6 +57,7 @@ export default class SettingsScreen extends BaseScreen {
         this.form?.removeEventListener('input', this.onTouchPreview);
         this.form?.removeEventListener('change', this.onTouchPreview);
         this.controls.dispose();
+        this.rallyPanel?.dispose();
         this.identityPanel.dispose();
         this.pushPanel.dispose();
         super.dispose();

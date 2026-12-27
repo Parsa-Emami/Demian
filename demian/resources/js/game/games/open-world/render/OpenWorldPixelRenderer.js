@@ -1,3 +1,5 @@
+import { finishRally, rallyRevision } from '../../../rendering2d/RallyLight.js';
+import { blurPassingFloor, FootfallSpray } from './SalonMotion.js';
 import { shadeTouchZone } from '../../../rendering2d/SubjectLight.js';
 import ContactBlend from './ContactBlend.js';
 import PlayerReveal from './PlayerReveal.js';
@@ -42,6 +44,10 @@ export default class OpenWorldPixelRenderer {
         this.contacts = new ContactBlend();
         this.underlay = new SpriteSurface();
         this.visualElapsed = 0;
+        this.spray = new FootfallSpray();
+        this.releaseSpray = context.eventBus?.on?.('feedback:contact', ({ gameId, kind }) => {
+            if (gameId === 'open-world') this.spray.spawn(this.followEntity, kind);
+        });
     }
 
     get mode() { return this.camera.mode; }
@@ -215,6 +221,8 @@ export default class OpenWorldPixelRenderer {
         const entity = characterManager?.activeEntity;
         const focus = entity ? characterRenderPose(entity, alpha) : characterManager?.position?.() ?? this.manifest.spawn;
         const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
+        const { position: { x: oldX, z: oldZ }, pixelsPerUnit: oldScale } = this.camera;
+        if (this.followEntity !== entity) this.spray.clear();
         this.camera.advance(focus, deltaTime, { reducedMotion, changedActor: this.followEntity !== entity });
         this.followEntity = entity;
 
@@ -230,7 +238,11 @@ export default class OpenWorldPixelRenderer {
         const quality = this.cafe.stream.profile.quality;
         this.garden.drawExterior(ctx, this.camera, reducedMotion, this.visualElapsed, quality);
         const foyer = salon || this.garden.foyerReady(this.camera);
-        this.sceneCache.draw(ctx, this.camera, `day:${quality}:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}:${this.camera.pixelsPerUnit >= 8}`);
+        this.sceneCache.draw(ctx, this.camera, `day:${quality}:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}:${this.camera.pixelsPerUnit >= 8}:${rallyRevision()}`);
+        if (oldScale === this.camera.pixelsPerUnit) {
+            blurPassingFloor(ctx, this.sceneCache, this.camera, this.camera.position.x - oldX, this.camera.position.z - oldZ,
+                deltaTime, quality, reducedMotion);
+        }
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         if (this.context.app?.options?.debug) this.drawChunks(ctx, loadedChunks, activeChunkIds);
         this.queueWorldFinds(loadedChunks, finds);
@@ -238,6 +250,7 @@ export default class OpenWorldPixelRenderer {
         const feedback = characterManager?.activeEntity?.feedback;
         feedback?.draw(ctx, this.camera, { reducedMotion });
 
+        this.spray.draw(ctx, this.camera, entity?.presentationTime, quality, reducedMotion);
         let playerMetrics;
         for (const [id, actor] of characterManager?.entities ?? []) {
             if (actor?.group?.visible === false) continue;
@@ -262,6 +275,7 @@ export default class OpenWorldPixelRenderer {
             if (salon) drawSalonAtmosphere(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
         } });
         this.queue.flush(ctx);
+        finishRally(ctx, logical.width, logical.height, this.visualElapsed, focus.z < -96, reducedMotion, quality);
         if (layout?.controlLayout !== 'keyboard') shadeTouchZone(ctx, logical.width, logical.height);
         const cssScale = this.cssScale;
         for (const entity of characterManager?.entities?.values?.() ?? []) {
@@ -277,6 +291,8 @@ export default class OpenWorldPixelRenderer {
     }
 
     dispose() {
+        this.releaseSpray?.();
+        this.spray.clear();
         this.garden.dispose();
         this.cafe.dispose();
         this.sceneCache.dispose();

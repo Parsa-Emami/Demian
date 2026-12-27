@@ -1,3 +1,5 @@
+import { finishRally } from '../../rendering2d/RallyLight.js';
+import { runningFloor, stepLight } from './RallyArcade.js';
 import { runnerPatch } from './ArcadeLight.js';
 import { awaitBackdrop } from '../../performance/OpeningBackdrop.js';
 import { runnerContact, advanceSlide, runnerFrame } from './RunnerContact.js';
@@ -8,7 +10,7 @@ import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
 import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { RUNNER_CONFIG } from './DinoRunModel.js';
-import DinoRunEnvironment from './DinoRunEnvironment.js';
+import DinoRunEnvironment, { runnerNight } from './DinoRunEnvironment.js';
 import { BUILTIN_CHARACTER_SLUGS, builtinCharacterAssetPair, characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { arcadeCharacterLabel } from '../arcade/ArcadeCharacterRoster.js';
 import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
@@ -447,10 +449,12 @@ export default class DinoRunGame extends BaseGame {
         const avatar = this.avatar, frameName = this.runnerFrameAt(alpha);
         if (this.caspian?.draw(ctx, this, frame, frameName)) {
             ctx.restore();
+            finishRally(ctx,w,h,this.model.time,runnerNight(this.model.time)>.5,this.environment.reducedMotion,this.environment.tier);
             this.context.renderer.present();
             return;
         }
         const light = this.environment.draw(ctx, { width: w - this.shift, height: h, ground, scale: s, distance, time: this.model.time });
+        runningFloor(ctx,this,frame,ground,w-this.shift,s);
         if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: h, width: w - this.shift, scale: s, night: light.night });
         this.environment.drawObstacles(ctx, frame.obstacles, { ground, scale: s, time: this.model.time, night: light.night });
         this.drawClockworks(ctx, frame.obstacles);
@@ -475,6 +479,7 @@ export default class DinoRunGame extends BaseGame {
                     this.environment.reducedMotion);
             }
             const contact = avatar.slug === 'helia' ? runnerContact(frameName, this.model.grounded) : 0;
+            stepLight(ctx,this.model,this.environment,x,surface,spriteSize,this.model.grounded && (!gapBelow || onPlatform));
             runnerPatch(ctx, avatar, frameName, x, surface, spriteSize, this.model.grounded && (!gapBelow || onPlatform));
             ctx.save(); ctx.translate(x, y + contact * spriteSize);
             if (light.night) subjectLight(ctx, 0, -spriteSize * .45, spriteSize * .6, '#ffeac454');
@@ -485,6 +490,7 @@ export default class DinoRunGame extends BaseGame {
             ctx.restore();
         }
         ctx.restore();
+        finishRally(ctx,w,h,this.model.time,light.night>.5,this.environment.reducedMotion,this.environment.tier);
         this.context.renderer.present();
     }
     drawClockworks(ctx, obstacles) {

@@ -184,6 +184,7 @@ export default class CafeDriftGame extends BaseGame {
         }
         const scoreBefore = this.model.score;
         const event = this.model.step(this.target);
+        this.renderer.wake.record(this.model);
         if (event) {
             this.effect = { kind: event, tick: this.model.tick, x: this.model.x };
             this.audio.play(event);

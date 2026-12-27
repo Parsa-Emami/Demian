@@ -1,3 +1,4 @@
+import { rallySky } from '../../../rendering2d/RallyLight.js';
 import { halo, lightTier, rainBehind } from '../../../rendering2d/CityLight.js';
 import { box } from './SalonCanvas.js';
 import { stamp } from './SalonAtlas.js';
@@ -47,6 +48,7 @@ export function drawSkyline(ctx, camera, images, reducedMotion, time, quality) {
         ctx.restore();
     }
     box(ctx, overview ? '#0b1028ae' : '#090c233e', 0, 0, w, h);
+    rallySky(ctx, 0, 0, w, h, overview ? .17 : .46, position.z < -96);
     halo(ctx,w*.54,h*.43,w*.74,h*.57,.13,1);
     rainBehind(ctx,0,0,w,h,time,reducedMotion,quality,dx);
     const left = camera.worldToScreen({ x: -15.84, z: 0 }).x;
