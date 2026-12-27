@@ -76,6 +76,56 @@ test('classic detail follows graphics settings, texture support and Save Data', 
     assert.equal(visuals.quality, 'high');
 });
 
+test('a slow transfer on the performance tier uses the pinned world entry without changing quality or offline packs', async t => {
+    const previous = globalThis.document;
+    const online = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    const network = Object.getOwnPropertyDescriptor(navigator, 'connection');
+    const connection = { saveData: false, effectiveType: '4g' };
+    let measured = script;
+    t.mock.method(performance, 'getEntriesByType', () => [measured]);
+    t.after(() => {
+        if (previous) globalThis.document = previous; else delete globalThis.document;
+        if (online) Object.defineProperty(navigator, 'onLine', online); else delete navigator.onLine;
+        if (network) Object.defineProperty(navigator, 'connection', network); else delete navigator.connection;
+    });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: connection });
+    const pin = { content: 'sha256-' + 'A'.repeat(43) + '=' };
+    const tags = new Map([
+        ['meta[name="demian-helia-preview"]', { content: '16.18' }],
+        ['meta[name="demian-helia-presentation"]', { content: '16.19' }],
+        ['meta[name="demian-gzip-helia-world-entry"]', pin],
+    ]);
+    globalThis.document = { querySelector: key => tags.get(key) };
+    const visuals = new CharacterVisualService({ storage: null, initialSlug: 'helia',
+        performanceProfile: { tier: 'performance', maxTextureSize: 8192 } });
+    t.after(() => visuals.dispose());
+    visuals.quality = 'high';
+    visuals.loadPair = async (slug, variant, { startup }) => ({ slug, variant, startup });
+    const load = options => visuals.loadPack('helia', visuals.openingVariant(), options);
+    const target = visuals.runtimeVariant({ player: true });
+    assert.equal((await load()).startup, false);
+    tags.set('meta[name="demian-gzip-helia-world-contours"]', pin);
+    const compact = await load();
+    assert.deepEqual(compact, { slug: 'helia', variant: 'lite', startup: true });
+    assert.equal(await load({ background: true, speculative: true }), compact);
+    assert.equal(visuals.quality, 'high');
+    assert.equal(visuals.runtimeVariant({ player: true }), target);
+    assert.equal((await load({ sideView: true })).startup, false);
+    visuals.quality = 'performance';
+    assert.equal((await load()).startup, false);
+    visuals.quality = 'high';
+    measured = { ...script, responseEnd: 165 };
+    assert.equal((await load()).startup, false);
+    connection.saveData = true;
+    assert.equal((await load()).startup, true);
+    assert.equal((await load({ background: true })).startup, false);
+    connection.saveData = false;
+    measured = script;
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    assert.equal((await load()).startup, false);
+});
+
 test('every startup pose shares its geometry, pivot and timing with the offline edition', () => {
     const read = name => readFileSync(new URL('../../public/' + HELIA_ART_ROOT + 'world/' + name, import.meta.url));
     const entry = JSON.parse(read('entry.json'));
@@ -164,4 +214,54 @@ test('on a slow connection Helia gets the first transfer and play never waits fo
     assert.equal(game.environment.image, null);
     scene.resolve();
     game.dispose();
+});
+
+test('runner head keeps the pinned sampling canvas with fallback to the complete sheet', async t => {
+    const previous = globalThis.document, Image = globalThis.Image;
+    const online = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    t.after(() => {
+        if (previous) globalThis.document = previous; else delete globalThis.document;
+        if (Image) globalThis.Image = Image; else delete globalThis.Image;
+        if (online) Object.defineProperty(navigator, 'onLine', online); else delete navigator.onLine;
+    });
+    const view = await import('../../resources/js/game/characters/runtime/StartupTransfer.js');
+    const reference = await import('../../resources/js/game/characters/HeliaStarlight.js');
+    const read = path => readFileSync(new URL('../../public/' + path, import.meta.url));
+    const expected = new Map([
+        [view.HELIA_RUNNER_HEAD, view.HELIA_RUNNER_HEAD_INTEGRITY],
+        [reference.HELIA_CLASSIC_TURNAROUND, reference.HELIA_CLASSIC_INTEGRITY],
+    ]);
+    for (const [path, pin] of expected) {
+        assert.equal('sha256-' + createHash('sha256').update(read(path)).digest('base64'), pin);
+    }
+    assert.ok(read(view.HELIA_RUNNER_HEAD).length < read(reference.HELIA_CLASSIC_TURNAROUND).length / 2);
+    globalThis.document = { baseURI: 'https://example.test/game/' };
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    const requests = [];
+    globalThis.Image = class {
+        async decode() { this.naturalWidth = 1920; this.naturalHeight = 800; }
+    };
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+        const path = url.href.slice(document.baseURI.length);
+        requests.push(path);
+        assert.equal(init.integrity, expected.get(path));
+        assert.equal(init.credentials, 'same-origin');
+        return new Response(read(path));
+    });
+    const [first, second] = await Promise.all([view.runnerHeadTexture(), view.runnerHeadTexture()]);
+    assert.equal(first, second);
+    assert.deepEqual(requests, [view.HELIA_RUNNER_HEAD]);
+    const isolated = new URL('../../resources/js/game/characters/runtime/StartupTransfer.js', import.meta.url);
+    isolated.searchParams.set('case', 'runner-fallback');
+    const fresh = await import(isolated.href);
+    globalThis.fetch.mock.mockImplementationOnce(async () => new Response(null, { status: 404 }));
+    const fallback = await fresh.runnerHeadTexture();
+    assert.equal(fallback, await reference.classicTexture());
+    assert.equal(await fresh.runnerHeadTexture(), fallback);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const offline = await view.runnerHeadTexture();
+    assert.equal(offline, await reference.classicTexture());
+    assert.deepEqual(requests, [view.HELIA_RUNNER_HEAD, reference.HELIA_CLASSIC_TURNAROUND]);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    assert.equal(globalThis.fetch.mock.callCount(), 3);
 });
