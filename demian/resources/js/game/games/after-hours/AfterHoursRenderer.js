@@ -1,3 +1,4 @@
+import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { finishRally, paintMaterial } from '../../rendering2d/RallyLight.js';
 import { circuitLight } from '../../rendering2d/RallyRoom.js';
 import { cityEnabled, halo as poolLight } from '../../rendering2d/CityLight.js';
@@ -188,25 +189,40 @@ export default class AfterHoursRenderer {
         const { x, y } = camera.worldToScreen(target);
         if (x < -30 || y < -30 || x > camera.viewportWidth + 30 || y > camera.viewportHeight + 30) return;
         const size = Math.max(7, Math.min(camera.pixelsPerUnit * .8, 18));
+        const active = target.kind === 'card' || (target.kind === 'locker' && !model.relic)
+            || (target.kind === 'exit' && model.exitReady);
         const color = target.kind === 'card' ? '#83e4ea'
             : target.kind === 'exit' && model.exitReady ? '#94e2ab' : '#ffca83';
         const symbol = target.kind === 'card' ? (target.id === 'card-1' ? '۱' : '۲')
             : target.kind === 'panel' ? 'ϟ' : target.kind === 'exit' ? '↗' : model.relic ? '✓' : '◇';
 
         ctx.save();
+        stationLight(ctx, x, y + size * .59, size * 1.65, color, active, model.elapsed,
+            this.scene.cafe.stream.profile.quality, this.context.settings.resolvedReducedMotion());
         halo(ctx, x, y, size * 3, target.kind === 'card' ? 'rgba(97, 219, 232, .28)' : 'rgba(254, 172, 78, .23)');
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = color;
         ctx.fillStyle = '#152033';
         ctx.beginPath();
-        ctx.roundRect(x - size, y - size * 1.18, size * 2, size * 1.8, size * .34);
+        ctx.roundRect(x - size, y - size * 1.55, size * 2, size * 2.24, [size, size, size * .25, size * .25]);
         ctx.fill();
         ctx.stroke();
+        ctx.strokeStyle = '#fdd99e96';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, y - size * .55, size * .8, Math.PI, 2 * Math.PI);
+        ctx.stroke();
+        if (target.kind === 'panel') {
+            for (const [i, circuit] of CIRCUITS.entries()) {
+                ctx.fillStyle = model.darkCircuit === circuit.id ? '#506b96' : '#ffdc90';
+                ctx.fillRect(x + (i - 1) * size * .53 - size * .17, y + size * .33, size * .34, size * .16);
+            }
+        }
         ctx.fillStyle = color;
         ctx.font = `bold ${Math.max(11, Math.round(size * 1.25))}px ui-monospace, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(symbol, x, y - size * .19);
+        ctx.fillText(symbol, x, y - size * .38);
         if (target.kind === 'panel' && model.nearby()?.id === target.id) {
             ctx.font = '700 12px Vazirmatn, sans-serif';
             const width = ctx.measureText(target.label).width + 14;

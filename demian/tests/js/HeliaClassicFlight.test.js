@@ -5,9 +5,11 @@ import data from '../../public/assets/starlight/helia/16.19/world/contours.json'
 import { sampleHeliaFlight } from '../../resources/js/game/rendering2d/HeliaFlight.js';
 import { runnerContact, runnerFrame, advanceSlide } from '../../resources/js/game/games/dino-run/RunnerContact.js';
 import { spriteDrawMetrics } from '../../resources/js/game/rendering2d/PixelActorRenderer.js';
-import { refineAirPose, soleHeight, sampleGait } from '../../resources/js/game/rendering2d/HeliaAirPose.js';
+import { arrivalSample, refineAirPose, soleHeight, sampleGait } from '../../resources/js/game/rendering2d/HeliaAirPose.js';
 import { projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
+import { dressPose } from '../../resources/js/game/rendering2d/HeliaSilhouette.js';
+import { verticalStride } from '../../resources/js/game/rendering2d/HeliaStride.js';
 import { grip } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 
 import PixelCamera2D from '../../resources/js/game/rendering2d/PixelCamera2D.js';
@@ -207,5 +209,84 @@ test('phone rush framing enlarges Helia while keeping all five stops visible at 
                 assert.ok(p.x >= 24 && p.x <= width - 24 && p.y > height * .18 && p.y < height * .85, stop.id);
             }
         }
+    }
+});
+
+test('turning, braking and the last half-step keep continuous timing between native frames', () => {
+    for (const view of views) for (const [from, to, expected] of [
+        ['turn-v1618-02', 'turn-v1618-03', 2.5],
+        ['sprint-stop-v1618-03', 'sprint-stop-v1618-04', 3.5],
+        ['sprint-v1618-31~', 'sprint-v1618-00', 31.75],
+    ]) {
+        const frame = name => getPose('world_' + view + '_' + name);
+        const pose = frame(from);
+        refineAirPose(pose, frame(to), .5, { amount: 1, clock: 0, drift: 0 }, false);
+        assert.equal(pose.phase, expected);
+    }
+});
+
+test('the last descent follows interpolated physical height and reaches the contact pose in all eight directions', () => {
+    const actor = { slug: 'helia', state: 'fall', grounded: false, jumpHeight: 0,
+        previousRenderPose: { jumpHeight: .65 } };
+    for (const view of views) {
+        const key = 'world_' + view + '_fall-v1618-';
+        const sample = { frameName: key + '03', nextFrameName: key + '04', progress: .25 };
+        let phase = 3;
+        for (let i = 0; i <= 32; ++i) {
+            const { approach } = sampleHeliaFlight(actor, i / 32);
+            assert.equal(sampleHeliaFlight(actor, i / 32, true).approach, approach);
+            const exposure = arrivalSample(sample, approach);
+            assert.ok(exposure.frameName.startsWith(key) && exposure.nextFrameName.startsWith(key));
+            assert.ok(exposure.frameName in data.world && exposure.nextFrameName in data.world);
+            const next = parseInt(exposure.frameName.slice(-2), 10) + exposure.progress;
+            assert.ok(next > phase && next <= 7);
+            phase = next;
+        }
+        assert.equal(phase, 7);
+    }
+    assert.equal(sampleHeliaFlight({ ...actor, state: 'jump' }).approach, 0);
+    assert.equal(sampleHeliaFlight({ ...actor, grounded: true }).approach, 0);
+    assert.equal(sampleHeliaFlight({ ...actor, jumpHeight: undefined }).approach, 0);
+});
+
+test('jump poses keep the same grip, left watch and visible ankle separation through the frontal apex', () => {
+    for (const view of views) {
+        const frame = name => getPose('world_' + view + '_' + name);
+        const run = frame('run-v1618-00');
+        const hand = grip(run, run.arms[0]);
+        for (const name of ['takeoff-v1618-03', 'jump-v1618-03', 'fall-v1618-07', 'land-sprint-v1618-00']) {
+            const pose = frame(name);
+            refineAirPose(pose, null, 0, { amount: .9, clock: .2, drift: 0, airborne: pose.inFlight }, false);
+            for (const arm of pose.arms) {
+                const current = grip(pose, arm);
+                assert.equal(current.width, hand.width);
+                assert.equal(current.size, hand.size);
+                assert.equal(current.watch, arm[1] === (pose.mirror ? -1 : 1));
+                if (pose.frontal) assert.ok(arm[2][1] < arm[3][1] && arm[3][1] < arm[4][1]);
+            }
+            if (pose.frontal && pose.action === 'jump') {
+                const [a, b] = pose.legs.map(leg => leg[4]);
+                assert.ok(Math.abs(a[1] - b[1]) > 6);
+                assert.ok(Math.abs(a[0] - b[0]) > 15);
+            }
+        }
+    }
+});
+
+test('the first walk exposure releases the knees progressively without shifting the support edge', () => {
+    for (const view of views) for (const reduced of [false, true]) {
+        const frame = name => getPose('world_' + view + '_' + name);
+        const rest = frame('start-v1618-00');
+        const start = frame('start-v1618-00');
+        const next = frame('start-v1618-01');
+        refineAirPose(start, next, 5 / 6, { amount: .1, clock: 0, drift: 0, airborne: false }, reduced);
+        const visible = pose => dressPose(verticalStride({ ...pose, still: reduced }));
+        const before = visible(rest), after = visible(start);
+        for (const index of [0, 1]) {
+            const knee = pose => [pose.legs[index][3][0], pose.legs[index][3][1] - soleHeight(pose)];
+            assert.ok(distance(knee(after), knee(before)) < 7, view);
+        }
+        const support = after.legs.find(leg => leg[4][1] + 6.85 === soleHeight(after));
+        assert.equal(Math.abs(support[5]), 0);
     }
 });

@@ -1,3 +1,4 @@
+import { drawArcadeVault } from './ArcadeVault.js';
 import { finishRally } from '../../rendering2d/RallyLight.js';
 import { runningFloor, stepLight } from './RallyArcade.js';
 import { runnerPatch } from './ArcadeLight.js';
@@ -286,6 +287,9 @@ export default class DinoRunGame extends BaseGame {
                 : rewards.length ? 'combo' : model.passed > passedBefore ? 'passed'
                     : model.body?.launched && model.body.jumps > 1 ? 'jumped' : null;
             if (cue) this.context.eventBus.emit('feedback:cue', { gameId: 'dino-run', kind: cue });
+            if (model.passed > passedBefore && cue !== 'passed') {
+                this.context.eventBus.emit('game:milestone', { gameId: 'dino-run', kind: 'passed' });
+            }
         }
         const referenceSpeed = this.avatar.atlas?.render?.paceByTrackProfile ? model.profile.startSpeed : RUNNER_CONFIG.startSpeed;
         this.actor.speed = model.status === 'ready' ? 0 : Math.min(8.4, 6 * model.speed / referenceSpeed);
@@ -426,6 +430,7 @@ export default class DinoRunGame extends BaseGame {
         const avatar = this.avatar, frameName = this.runnerFrameAt(alpha);
         if (this.caspian?.draw(ctx, this, frame, frameName)) {
             ctx.restore();
+            drawArcadeVault(ctx, this, frame);
             finishRally(ctx,w,h,this.model.time,runnerNight(this.model.time)>.5,this.environment.reducedMotion,this.environment.tier);
             this.context.renderer.present();
             return;
@@ -467,6 +472,7 @@ export default class DinoRunGame extends BaseGame {
             ctx.restore();
         }
         ctx.restore();
+        drawArcadeVault(ctx, this, frame);
         finishRally(ctx,w,h,this.model.time,light.night>.5,this.environment.reducedMotion,this.environment.tier);
         this.context.renderer.present();
     }

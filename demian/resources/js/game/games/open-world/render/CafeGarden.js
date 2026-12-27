@@ -1,3 +1,4 @@
+import { cafeInlay } from './CafeInlay.js';
 import { rallySky } from '../../../rendering2d/RallyLight.js';
 import { cityFloor } from './CityFloor.js';
 import { rainBehind } from '../../../rendering2d/CityLight.js';
@@ -279,6 +280,7 @@ export default class CafeGarden {
         if (this.salonReady) {
             drawSalonFloor(ctx, camera, this.images, quality);
             drawFoyerFloor(ctx, camera, this.images);
+            cafeInlay(ctx, camera, quality, true);
             cityFloor(ctx,camera,quality,this.images);
             ctx.restore();
             return;
@@ -298,6 +300,7 @@ export default class CafeGarden {
         drawCafeRelief(ctx, camera, { quality, planterImage: this.images.get('planter'), foyer });
         lighting(ctx, camera, quality);
         if (foyer) drawFoyerFloor(ctx, camera, this.images);
+        cafeInlay(ctx, camera, quality, foyer || Boolean(rug));
         cityFloor(ctx,camera,quality,this.images);
         ctx.restore();
     }

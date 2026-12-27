@@ -32,9 +32,10 @@ export function grip(pose, arm, hannaneh = false) {
     const x = hand[0] - (hannaneh && pose.stepping && pose.view === 'n' ? sign * 1.24 : 0);
     const y = hand[1];
     const angle = Math.atan2(elbow[0] - x, y - elbow[1]);
+    const moving = pose.stepping || pose.inFlight || pose.tuck > 0;
     const size = hannaneh ? (pose.runner ? 1.38 : pose.frontal ? 1.075 : 1)
-        : pose.stepping ? (pose.frontal ? 1 : .9) : .84;
-    const width = hannaneh ? size : pose.stepping ? (pose.frontal ? 1.04 : .88) : .81;
+        : moving ? (pose.frontal ? 1 : .9) : .84;
+    const width = hannaneh ? size : moving ? (pose.frontal ? 1.04 : .88) : .81;
     return { x, y, angle, size, width, watch: !hannaneh && leftWrist(pose,arm) };
 }
 

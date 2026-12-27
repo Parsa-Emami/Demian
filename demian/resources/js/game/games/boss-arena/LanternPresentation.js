@@ -363,7 +363,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     const index = t.technique===1 ? -1 : t.technique-(t.technique>1?1:0);
     const bg = Math.max(width*1.08,scale*856,floor*1.84);
     const fieldX=(width-bg)/2+(reduced?0:400-center)*scale*.12;
-    if (index<0) ctx.drawImage(art.background,fieldX,floor-bg*.50,bg,bg*2/3);
+    if (index<0) ctx.drawImage(art.background,fieldX,floor-bg*(.787*2/3),bg,bg*2/3);
     else ctx.drawImage(art.rooms,(index%3)*512+4,Math.floor(index/3)*341+4,504,333,fieldX,floor-bg*.548,bg,bg*333/504);
     const zone = t.duel() ? [0,0,1,0,2,2,1,2,1,0][t.technique] : Math.floor(t.round/3)%3;
     atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone,surface.quality?.quality);

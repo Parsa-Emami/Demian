@@ -188,6 +188,9 @@ export default class CafeDriftGame extends BaseGame {
         if (event) {
             this.effect = { kind: event, tick: this.model.tick, x: this.model.x };
             this.audio.play(event);
+            if (event === 'bean' || event === 'double') {
+                this.context.eventBus.emit('game:milestone', { gameId: ID, kind: 'bean' });
+            }
             const gained = this.model.score - scoreBefore;
             this.nodes.cue.textContent = gained > 0 ? `${feedback[event]} · ${digits.format(gained)} امتیاز` : feedback[event];
             this.nodes.cue.dataset.kind = event;

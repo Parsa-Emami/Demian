@@ -1,3 +1,4 @@
+import { compass } from '../../rendering2d/CafeCompass.js';
 import { beam, halo, rainBehind } from '../../rendering2d/CityLight.js';
 import { clamp, DRIFT } from './CafeDriftModel.js';
 import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
@@ -77,6 +78,8 @@ export default class CafeDriftRenderer {
     releaseBackdrop() {
         if (this.plate) this.plate.width = this.plate.height = 1;
         this.plate = null;
+        if (this.rose) this.rose.width = this.rose.height = 1;
+        this.rose = null;
         this.releaseMirror();
     }
 
@@ -98,6 +101,27 @@ export default class CafeDriftRenderer {
         halo(ctx,cx,y*.96,plateWidth*.29,h*.066,.12,1);
         beam(ctx,cx,y*.69,h*.32,plateWidth*.18,-.21,.22);
         paintSunset(ctx,this);
+        ctx.restore();
+    }
+
+    inlay(ctx) {
+        const radius = Math.min(this.halfRoad * .61, this.height * .34, 374);
+        if (!(radius > 12)) return;
+        const depth = Math.min(this.height * .078, radius * .32, 110);
+        if (!this.rose) {
+            const tile = ctx.canvas?.ownerDocument?.createElement('canvas');
+            const ink = tile?.getContext('2d');
+            if (!ink) return;
+            tile.width = Math.ceil(radius * 2.05);
+            tile.height = Math.ceil(depth * 2.05);
+            ink.translate(tile.width / 2, tile.height / 2);
+            ink.scale(1, depth / radius);
+            compass(ink, radius, true);
+            this.rose = tile;
+        }
+        ctx.save();
+        ctx.globalAlpha = .58;
+        ctx.drawImage(this.rose, this.center - this.rose.width / 2, this.playerY - this.rose.height / 2);
         ctx.restore();
     }
 
@@ -124,6 +148,7 @@ export default class CafeDriftRenderer {
         if (this.plate) ctx.drawImage(this.plate,0,0);
         else this.paintTerrace(ctx);
         paintRunway(ctx,this,time,this.mirror);
+        this.inlay(ctx);
         rainBehind(ctx,cx-plateWidth*.115,y*.53,plateWidth*.23,y*.435,time,!time,this.surface.quality?.quality);
         const brass = ctx.createLinearGradient(0,y,0,h);
         brass.addColorStop(0,'#ffebaa4a');
@@ -269,13 +294,37 @@ export default class CafeDriftRenderer {
             ellipse(ctx,p.x,p.y-r,2.3*r,2.3*r,radiance);
             ellipse(ctx, p.x, p.y, r * 1.65, r * .53, '#ffe19340');
             ellipse(ctx,p.x,p.y-r*.75,r*.88,r*1.12,'#6c320f');
-            ellipse(ctx, p.x, p.y - r * .75, r * .75, r, '#ffc86d');
-            ctx.strokeStyle = '#8b593e';
-            ctx.lineWidth = Math.max(1, r * .14);
+            ctx.save();
+            ctx.translate(p.x, p.y - r * .8);
+            ctx.scale(r,r);
+            ctx.rotate(.3);
+            const gold = ctx.createLinearGradient(-.8,-1,.4,.9);
+            gold.addColorStop(0,'#ffc164');
+            gold.addColorStop(.34,'#fffbc9');
+            gold.addColorStop(.51,'#ffd05d');
+            gold.addColorStop(.89,'#c66a21');
+            gold.addColorStop(1,'#ffe89f');
+            ellipse(ctx,0,0,.76,1,gold);
             ctx.beginPath();
-            ctx.moveTo(p.x + r * .2, p.y - r * 1.47);
-            ctx.lineTo(p.x - r * .2, p.y - r * .18);
-            ctx.stroke();
+            ctx.moveTo(0,-.94);
+            ctx.bezierCurveTo(-.68,-.22,.44,.13,-.04,.86);
+            ctx.bezierCurveTo(.7,.23,-.42,-.25,0,-.94);
+            ctx.fillStyle = '#853b1a';
+            ctx.fill();
+            if (r >= 6) {
+                ellipse(ctx,-.49,-.47,.055,.15,'#fffcdd');
+                ctx.translate(.4,-.85);
+                ctx.rotate(-.3);
+                ctx.fillStyle = '#fff7d1';
+                ctx.beginPath();
+                ctx.moveTo(0,-.55);
+                for (let i=0;i<4;i++) {
+                    ctx.quadraticCurveTo(.04,-.04,.55,0);
+                    ctx.rotate(Math.PI/2);
+                }
+                ctx.fill();
+            }
+            ctx.restore();
         }
         ctx.globalAlpha = 1;
     }

@@ -1,3 +1,4 @@
+import { drawPainting, loadPainting } from '../../rendering2d/BoardPainting.js';
 import { rallyRevision } from '../../rendering2d/RallyLight.js';
 import { boardSurround } from '../../rendering2d/RallyRoom.js';
 import { windowLight } from '../../rendering2d/CityLight.js';
@@ -12,6 +13,7 @@ const WINDOW_ROOM = {
 export default class CafeCrittersRenderer {
     constructor(context) {
         this.context = context;
+        this.painting = loadPainting(new URL('./art/conservatory.webp', import.meta.url).href);
         this.scene = new CafeGameRenderer2D(context, WINDOW_ROOM, { follow: false });
     }
 
@@ -23,7 +25,7 @@ export default class CafeCrittersRenderer {
     render(light, dt) {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
-        const key = `${rallyRevision()}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.context.renderer.surfaceRevision}`;
+        const key = `${rallyRevision()}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#172a27', deltaTime: dt, atmosphere: light === 'moon' ? 'night' : 'day' });
         if (!this.shade || this.shadeHeight !== height) {
@@ -37,9 +39,10 @@ export default class CafeCrittersRenderer {
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,light === 'moon');
         boardSurround(ctx,width,height,light === 'moon');
+        drawPainting(ctx, this.painting, width, height, .48, light === 'moon');
         this.scene.end(ctx);
         this.frameKey = key;
     }
 
-    dispose() { this.scene.dispose(); }
+    dispose() { this.painting = null; this.scene.dispose(); }
 }

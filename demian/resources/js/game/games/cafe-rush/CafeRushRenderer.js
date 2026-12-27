@@ -1,3 +1,4 @@
+import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, sunGlow } from '../../rendering2d/RallyLight.js';
 import { spillRadius } from '../../shared/cafe/WetFloor.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
@@ -77,10 +78,17 @@ export default class CafeRushRenderer {
             lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,.47);
             contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
         }
+        const objective = rushObjective(model);
+        const nearby = model.nearby();
+        const reduced = this.context.settings.resolvedReducedMotion();
+        const quality = this.scene.cafe.stream.profile.quality;
         for (const spot of RUSH_SPOTS) {
             const at = camera.worldToScreen(spot);
             contactShade(ctx,at.x,at.y,p*1.52,p*.64,.6);
             sunGlow(ctx,at.x,at.y,p*1.8,p*.95,.4);
+            const active = spot.id === objective.id;
+            const color = spot === nearby ? '#b7ffdb' : active ? '#ffe196' : '#edc18caa';
+            stationLight(ctx, at.x, at.y, p * (active ? 1.74 : 1.2), color, active, model.elapsed, quality, reduced);
         }
         model.puddles.forEach((point) => this.drawPuddle(ctx, camera, point));
         ctx.restore();
@@ -97,8 +105,6 @@ export default class CafeRushRenderer {
         if (carried) this.drawTray(ctx, camera, model, carried);
         finishRally(ctx,camera.viewportWidth,camera.viewportHeight,this.scene.visualElapsed,false,
             this.context.settings.resolvedReducedMotion(),this.scene.cafe.stream.profile.quality);
-        const objective = rushObjective(model);
-        const nearby = model.nearby();
         for (const spot of RUSH_SPOTS) this.drawSign(ctx, camera, spot, spot.id === objective.id ? objective.marker : '', model, spot === nearby);
         if (cue) this.drawCue(ctx, camera, model.elapsed, cue);
         this.scene.end(ctx);
@@ -108,7 +114,7 @@ export default class CafeRushRenderer {
         const at = camera.worldToScreen(point);
         const radius = camera.pixelsPerUnit * spillRadius;
         ctx.save();
-        ctx.fillStyle = '#a34f36a6';
+        ctx.fillStyle = '#6c301aba';
         ctx.strokeStyle = '#ffe3a6';
         ctx.lineWidth = 1.25;
         ctx.setLineDash([4, 3]);
@@ -117,6 +123,11 @@ export default class CafeRushRenderer {
         ctx.fill();
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.fillStyle = '#a75426cc';
+        ctx.beginPath();
+        ctx.ellipse(at.x + .09 * radius, at.y, radius * .76, radius * .46, -.34, 0, Math.PI * 2);
+        ctx.ellipse(at.x - .45 * radius, at.y + .36 * radius, radius * .38, radius * .23, .42, 0, Math.PI * 2);
+        ctx.fill();
         ctx.strokeStyle = '#fff1cbcc';
         for (const offset of [-.37, .05, .47]) {
             ctx.beginPath();

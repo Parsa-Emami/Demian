@@ -1,6 +1,6 @@
 import { drawHeliaAirPose } from '../game/rendering2d/HeliaAirPose.js';
 import { sampleHeliaFlight } from '../game/rendering2d/HeliaFlight.js';
-import SpriteAnimator from '../game/characters/SpriteAnimator.js';
+import ViewerMotion from './ViewerMotion.js';
 import { drawActorShowcase, nearestHeliaPose } from '../game/rendering2d/HeliaNocturne.js';
 import { drawHeliaRabbit } from '../game/characters/HeliaRabbit.js';
 
@@ -46,6 +46,7 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
     const canvas = get('canvas'), ctx = canvas.getContext('2d');
     const focus = get('focus'), spin = get('spin'), reset = get('reset');
     const status = get('status'), angle = get('angle');
+    const jump = get('jump');
     const actions = [...dialog.querySelectorAll('[data-orbit-motion]')];
     const title = dialog.querySelector('h2');
     title.firstChild.textContent = name + ' ';
@@ -54,7 +55,7 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
     status.textContent = 'در حال آماده‌سازی ' + name + '…';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     angle.value = '';
-    for (const button of [focus, spin, reset, ...actions]) button.disabled = true;
+    for (const button of [focus, spin, reset, jump, ...actions]) button.disabled = true;
     const controller = new AbortController();
     const { signal } = controller;
     const listen = (element, type, fn) => element.addEventListener(type, fn, { signal });
@@ -73,8 +74,9 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
     }
     if (!dialog.open || signal.aborted) return;
     const { atlas, image } = pack;
-    const animator = new SpriteAnimator(atlas);
-    const actor = { atlas, animator, slug };
+    const motion = new ViewerMotion(pack);
+    const { actor } = motion;
+    const { animator } = actor;
     const scene = dial();
     const vignette = ctx.createLinearGradient(0, 715, 0, 954);
     vignette.addColorStop(0, 'black');
@@ -85,8 +87,7 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
     let drag, last, drawnFrame, drawnArt;
     function direction(value) {
         sector = wrap(value);
-        animator.setDirection(views[sector]);
-        animator.setFacing(views[sector].includes('w') ? -1 : 1);
+        motion.turn(views[sector], sector);
         drawnFrame = null;
     }
     function rotate(enabled) {
@@ -102,7 +103,7 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         drawnFrame = null;
     }
     function play(name) {
-        animator.play(name, { preservePhase: name !== 'idle' && animator.animationName !== 'idle' });
+        motion.gait = name;
         for (const button of actions) {
             button.setAttribute('aria-pressed', String(button.dataset.orbitMotion === name));
         }
@@ -118,6 +119,12 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         button.disabled = !animator.has(name);
         listen(button, 'click', () => play(name));
     }
+    jump.disabled = !motion.canJump;
+    listen(jump, 'click', () => {
+        if (portrait) zoom(false);
+        motion.jump();
+        drawnFrame = null;
+    });
     listen(focus, 'click', () => zoom(!portrait));
     listen(spin, 'click', () => rotate(!auto));
     listen(reset, 'click', () => {
@@ -148,23 +155,22 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         request = requestAnimationFrame(render);
         const dt = last == null ? 0 : Math.min(.08, (now - last) / 1000);
         last = now;
-        const moving = animator.animationName !== 'idle';
+        const moving = motion.gait !== 'idle' || motion.speed > 0;
         const reduced = settings.resolvedReducedMotion();
         if (auto && (turnTime += dt) >= .65) {
             turnTime -= .65;
             direction(sector + 1);
         }
-        if (moving || !reduced) animator.update(dt);
-        phase += dt;
-        actor.presentationTime = phase;
+        if (moving || !reduced || motion.velocity || motion.height || motion.landing || actor.state !== 'idle' || animator.animationName !== 'idle') motion.update(dt);
+        phase = actor.presentationTime;
         const flight = sampleHeliaFlight(actor, 1, reduced);
         const exposure = animator.sample();
         const sample = nearestHeliaPose(actor, exposure);
         const frame = atlas.frames[sample.frameName];
-        if (!(flight && (moving || flight.amount)) && frame === drawnFrame && drawnArt === atlas.contours?.turnaround) return;
+        if (!motion.height && !motion.landing && !(flight && (moving || flight.amount)) && frame === drawnFrame && drawnArt === atlas.contours?.turnaround) return;
         drawnFrame = frame;
         drawnArt = atlas.contours?.turnaround;
-        const height = portrait ? 1580 : 744;
+        const height = portrait ? 1580 : 684;
         const size = height / ratio;
         const ground = portrait ? 92 + height : 855;
         ctx.clearRect(0,0,840,960);
@@ -172,7 +178,7 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         else ctx.drawImage(scene, 0, 0);
         ctx.imageSmoothingEnabled = Boolean(atlas.render?.smoothSampling);
         ctx.imageSmoothingQuality = 'high';
-        const x = 420 - size * pivot.x, y = ground - size * pivot.y;
+        const x = 420 - size * pivot.x, y = ground - size * pivot.y - (portrait ? 0 : motion.height * (reduced ? 12 : 88));
         if (!drawHeliaAirPose(ctx, atlas, exposure, flight, x, y, size, size, reduced)) {
             drawActorShowcase(ctx, actor, image, frame, x, y, size, reduced);
         }
@@ -186,8 +192,9 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
             drawnFrame = null;
         }
         angle.value = String(sector * 45).padStart(3, '0') + '°';
-        canvas.dataset.direction = views[sector];
+        canvas.dataset.direction = animator.direction;
         canvas.dataset.pose = sample.frameName;
+        canvas.dataset.grounded = String(!motion.height);
         canvas.dataset.revision = atlas.meta?.classicRevision ?? atlas.meta?.artRevision ?? '';
     };
     request = requestAnimationFrame(render);

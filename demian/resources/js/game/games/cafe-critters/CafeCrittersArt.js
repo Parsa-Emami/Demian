@@ -97,6 +97,8 @@ export function shelfStamps(discovered, guests) {
     }).join('');
 }
 
+const vista = globalThis.navigator?.connection?.saveData ? '' : new URL('./art/conservatory.webp', import.meta.url).href;
+
 export const TABLE_SCENE = `
     <svg class="critters-scene__picture" viewBox="0 0 660 286" aria-hidden="true" focusable="false">
         <defs>
@@ -137,11 +139,18 @@ export const TABLE_SCENE = `
         <path d="M579 148h55m-55 8h55" stroke="#c4a47d" stroke-width="5" stroke-linecap="round"/>
         <g fill="#9d745e" stroke="#5b5044" stroke-width="2"><path d="M586 148v-24h10v24Zm11 0v-19h11v19Z"/><path d="M613 148l-2-25 10-1 4 26Z" fill="#c5a58a"/></g>
         <path d="M76 191h171" stroke="#8e6e55" stroke-width="5" stroke-linecap="round"/>
-        <g data-critters-table-shelf transform="translate(84 168)"></g>
         <path d="M93 268v18h19l4-18m431 0v18h19l4-18" fill="#6b513e"/>
         <path d="M41 240c0-29 129-52 289-52s289 23 289 52v11c0 20-129 34-289 34S41 271 41 251Z" fill="#986c50" stroke="#5a493d" stroke-width="3"/>
         <ellipse cx="330" cy="239" rx="289" ry="48" fill="url(#critters-wood)" stroke="#8a6246" stroke-width="2"/>
         <path d="M79 231q117-39 263-32t232 29M108 251q117 31 253 24t183-23m-430-15q76-21 187-21m115 35q65-1 106-12" fill="none" stroke="#8d623f" opacity=".32" stroke-width="1.8"/>
+        ${vista ? `<image href="${vista}" x="0" y="-48" width="660" height="372" preserveAspectRatio="xMidYMid slice"/>
+            <g class="critters-moon">
+                <path d="M0 0h660v286H0z" fill="#091844" opacity=".56"/>
+                <circle cx="177" cy="82" r="12" fill="#eefaff"/>
+                <path d="M145 42v12m-6-6h12m80-10v10m-5-5h10m204 3v8m-4-4h8m32 22v9m-4-5h8" stroke="#fef7cb" stroke-width="1.7"/>
+            </g>
+            <path class="critters-sun" d="M138 12l135 0 148 274h-207Z" fill="#ffdda4" opacity=".22"/>
+            <g data-critters-table-shelf transform="translate(265 134)"></g>` : '<g data-critters-table-shelf transform="translate(84 168)"></g>'}
         <ellipse class="critters-light-pool" cx="330" cy="232" rx="220" ry="54" fill="url(#critters-pool)"/>
         <ellipse cx="224" cy="240" rx="35" ry="12" fill="#f0ddaf" stroke="#aa7e5c" stroke-width="2"/>
         <ellipse cx="431" cy="236" rx="33" ry="12" fill="#b69770" opacity=".6"/>
