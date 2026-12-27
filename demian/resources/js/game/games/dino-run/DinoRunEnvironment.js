@@ -1,3 +1,4 @@
+import { windowRelief } from './RallyArcade.js';
 import { arcadeLight } from './ArcadeLight.js';
 import { primeBackdrop } from '../../performance/OpeningBackdrop.js';
 import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
@@ -14,10 +15,15 @@ export function arcadeProjection(width, ground, distance, scale, reduced) {
     return { tileHeight, tileWidth, start: -mod(scroll + tileWidth * .578 - width * .5, tileWidth) };
 }
 
+export function runnerNight(time = 0) {
+    const phase = mod(Number(time) || 0, 90);
+    return phase < 26 ? 0 : phase < 38 ? smooth((phase - 26) / 12)
+        : phase < 62 ? 1 : phase < 76 ? 1 - smooth((phase - 62) / 14) : 0;
+}
+
 export function runnerLighting(time = 0) {
     const phase = mod(Number(time) || 0, 90);
-    const night = phase < 26 ? 0 : phase < 38 ? smooth((phase - 26) / 12)
-        : phase < 62 ? 1 : phase < 76 ? 1 - smooth((phase - 62) / 14) : 0;
+    const night = runnerNight(phase);
     return { phase, night, twilight: 4 * night * (1 - night),
         skyTop: rgb([153, 200, 211], [18, 29, 52], night),
         horizon: rgb([247, 231, 190], [61, 77, 91], night), ink: '#f6e8cd' };
@@ -55,7 +61,8 @@ export default class DinoRunEnvironment {
             ctx.imageSmoothingQuality = 'high';
             for (let x = start; x < w; x += tileWidth) {
                 ctx.drawImage(this.image, 0, 0, 612, 256, x, 0, tileWidth + .2 * s, tileHeight);
-                arcadeLight(ctx,x,tileWidth,tileHeight,w,time,this);
+                arcadeLight(ctx,x,tileWidth,tileHeight,w,light.night,this);
+                windowRelief(ctx,x,tileWidth,tileHeight,w,light.night,this);
             }
             ctx.fillStyle = 'rgba(17,19,50,' + (.12 + (.5 - .5 * Math.cos(time * TAU / 90)) * .43) + ')';
             ctx.fillRect(0, 0, w, ground);

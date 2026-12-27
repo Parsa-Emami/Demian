@@ -37,6 +37,7 @@ function fixture(t) {
         'assets/environments/foyer-v1/parquet.webp', 'assets/environments/foyer-v1/salon.webp', 'assets/environments/foyer-v1/loggia.webp',
         'assets/classic/helia/17.0/nocturne.webp', 'assets/classic/helia/17.0/portrait.webp', 'assets/lobby/nocturne.mp3',
         'assets/lobby/demian-at-dusk.webp', ...OFFLINE_GAME_IDS.map(id=>'assets/lobby/'+id+'.webp'),
+        ...OFFLINE_GAME_IDS.map(id=>'assets/lobby/preview/'+id+'.webp'),
         'assets/environments/demian-fbx/floorplan.webp',
         'assets/environments/demian-fbx/floorplan-detail.webp'])write(path);
     for (const slug of BUILTIN_CHARACTER_SLUGS) {

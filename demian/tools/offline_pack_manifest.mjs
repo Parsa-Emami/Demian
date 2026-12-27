@@ -16,7 +16,7 @@ import {
 import { CLASSIC_LOBBY, practiceArt } from './release_asset_policy.mjs';
 import { HELIA_CLASSIC_TURNAROUND, HELIA_CONTOURS, HELIA_TURNAROUND, starlightFiles } from '../resources/js/game/characters/HeliaStarlight.js';
 import { combatReferencePaths } from '../resources/js/game/combat/CombatReferenceAssets.js';
-import { GAME_CATALOG } from '../resources/js/game/catalog/GameCatalog.js';
+import { GAME_CATALOG, coverPreview } from '../resources/js/game/catalog/GameCatalog.js';
 
 export const OFFLINE_GAME_IDS = Object.freeze([
     'open-world', 'dino-run', 'after-hours', 'cafe-rush', 'cafe-critters', 'coffee-crash', 'cafe-drift',
@@ -166,6 +166,7 @@ export function buildOfflinePackManifest({
         ...CLASSIC_LOBBY,
         'assets/lobby/nocturne.mp3',
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
+        ...GAME_CATALOG.map(coverPreview).filter(Boolean),
     ];
     // Keep the installed offline pack at the authored gameplay floor.
     const roster = releaseRoster ?? characterRosterSlugs(practiceRoster);
