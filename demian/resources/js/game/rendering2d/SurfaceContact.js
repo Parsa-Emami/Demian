@@ -1,3 +1,4 @@
+import { rallyOn } from './RallySettings.js';
 import { cityEnabled, halo, lightTier } from './CityLight.js';
 import { decodeContour } from './HeliaContours.js';
 import { projectWorldPose } from './HeliaWorldPose.js';
@@ -78,7 +79,8 @@ function mirroredPose(ctx,m,paint,wave) {
     const { ink,fade } = mirror;
     const { x,y } = m.screen;
     const width = m.frameWidth;
-    const height = m.frameHeight*.47;
+    const glaze = rallyOn('reflection');
+    const height = m.frameHeight * (glaze ? .53 : .47);
     ink.clearRect(0,0,160,96);
     ink.save();
     ink.translate(80,0);
@@ -90,10 +92,17 @@ function mirroredPose(ctx,m,paint,wave) {
     ink.globalCompositeOperation = 'destination-in';
     ink.fillStyle = fade;
     ink.fillRect(0,0,160,96);
+    if (glaze) {
+        ink.globalCompositeOperation = 'destination-out';
+        ink.fillStyle = '#00000053';
+        for (let i = 1; i < 7; i++) {
+            ink.fillRect(0, i * 11 + 4 * Math.sin(i * 3.8 + wave), 160, i * .44);
+        }
+    }
     ink.restore();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'low';
-    ctx.globalAlpha *= .36 / (1+m.jumpHeight*.65);
+    ctx.globalAlpha *= (glaze ? .51 : .36) / (1+m.jumpHeight*.65);
     ctx.drawImage(ink.canvas,x-width/2+wave,y,width,height);
 }
 
@@ -117,5 +126,8 @@ export function floorDetail(ctx,camera,entity,sprite,quality,reduced,water,paint
     }
     if (m.jumpHeight > .01 || m.flight?.airborne || entity.grounded === false) return;
     const foot = m.anchorX + m.frameWidth*support(entity,frame);
+    if (!light && rallyOn('occlusion')) {
+        halo(ctx,foot,y + .006*m.bodyHeight,m.bodyHeight*.18,m.bodyHeight*.045,.52,2);
+    }
     halo(ctx,foot,y,m.bodyHeight*.112,Math.max(1.3,m.bodyHeight*.026),.84,2);
 }

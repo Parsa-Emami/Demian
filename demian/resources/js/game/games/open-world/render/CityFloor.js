@@ -2,6 +2,7 @@ import { stamp } from './SalonAtlas.js';
 import { beam, cityEnabled, halo, lightTier } from '../../../rendering2d/CityLight.js';
 import { entranceWater } from '../../../shared/cafe/WetFloor.js';
 import { surfacePath } from '../../../rendering2d/SurfaceContact.js';
+import { glazedPatch, paintSalonLight } from './SalonSun.js';
 import { lamps } from './SalonFurnishings.js';
 
 function inView(camera, x, y, pad) {
@@ -39,6 +40,7 @@ function bay(ctx, side, depth, unit, images) {
 export function cityFloor(ctx, camera, quality, images) {
     const p = camera.pixelsPerUnit;
     if (!cityEnabled || p < 8) return;
+    paintSalonLight(ctx, camera, quality);
     const light = lightTier(quality);
     ctx.save();
     const origin = camera.worldToScreen({ x:0,z:0 });
@@ -74,6 +76,7 @@ export function cityFloor(ctx, camera, quality, images) {
         surfacePath(ctx,at,mask.rx*p,mask.rz*p);
         ctx.clip();
         halo(ctx,at.x,at.y,mask.rx*p*1.6,mask.rz*p*1.7,.34,1);
+        if (!light) glazedPatch(ctx, images, at.x, at.y, mask.rx*p, mask.rz*p);
         for (let i=0;i<9;i++) {
             const k = (i-4)/5;
             const offset = Math.sin(i*7+mask.x)*.22-.4;

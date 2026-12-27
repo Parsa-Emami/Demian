@@ -1,3 +1,4 @@
+import { rallyRevision } from './RallySettings.js';
 import CafeGarden from '../games/open-world/render/CafeGarden.js';
 import { queueSalon, characterLighting } from '../games/open-world/render/SalonFurnishings.js';
 import { queueFoyer } from '../games/open-world/render/FoyerPresentation.js';
@@ -62,7 +63,7 @@ export default class CafeGameRenderer2D {
             if (!garden.salonReady) this.cafe.prepare(this.camera,48);
             const bake = !this.followEnabled && (quality === 'performance' || reducedMotion);
             this.staticPresentation = bake ? presentation : null;
-            this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}:${bake}`);
+            this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}:${bake}:${rallyRevision()}`);
             if (!bake) this.furnish(ctx,this.camera,presentation);
         } else {
             this.cafe.draw(ctx, this.camera, { atmosphere });

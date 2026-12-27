@@ -1,3 +1,4 @@
+import { contactShade, finishRally, lightShaft, paintMaterial, rallyOn, rallyRevision, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { beam, halo, lightTier } from '../../rendering2d/CityLight.js';
 import { paintCourt } from './CourtArt.js';
 import { Trial } from './LanternTrial.js';
@@ -94,17 +95,18 @@ const schemes = [['#122b39','#8cf4df','#f2ce89'], ['#321832','#ff979b','#ffe3a2'
 
 const backdrops = new WeakMap();
 
-export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone) {
+export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality) {
+    const lite = lightTier(quality);
     const height = Math.ceil(floor + 96*scale);
     const padding = Math.ceil(88*scale);
     const dim = Math.ceil(width + 2*padding);
     let layer = backdrops.get(ctx);
-    if (!layer || layer.zone !== zone || layer.floor !== floor || layer.width !== width || Math.abs(layer.scale-scale) > scale*.08) {
+    if (!layer || layer.lite !== lite || layer.revision !== rallyRevision() || layer.zone !== zone || layer.floor !== floor || layer.width !== width || Math.abs(layer.scale-scale) > scale*.08) {
         const canvas = layer?.canvas ?? document.createElement('canvas');
         canvas.width = dim;
         canvas.height = height;
-        paintBackdrop(canvas.getContext('2d'),dim,floor,scale,zone);
-        layer = { zone, width, floor, scale, canvas };
+        paintBackdrop(canvas.getContext('2d'),dim,floor,scale,zone,lite);
+        layer = { zone, width, floor, scale, canvas, lite, revision: rallyRevision() };
         backdrops.set(ctx,layer);
     }
     const shift = reduced ? 0 : (400-focus)*.1;
@@ -113,7 +115,7 @@ export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone
     ctx.fillRect(0, height-1, width, floor);
     if (!reduced) {
         ctx.fillStyle = schemes[zone][1]+'8e';
-        const count = lightTier() ? 8 : 34;
+        const count = lite ? 8 : 34;
         for (let i=0;i<count;i++) {
             const x = (i*79+shift*2)%920-460+Math.sin(clock*.012+i)*9;
             ctx.fillRect(width/2+x*scale,floor-(15+(i*47+clock*.19)%245)*scale,1.4*scale,1.4*scale);
@@ -121,7 +123,7 @@ export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone
     }
 }
 
-function paintBackdrop(ctx, width, floor, scale, zone) {
+function paintBackdrop(ctx, width, floor, scale, zone, lite) {
     const [ink, mist, gold] = schemes[zone];
     const shift = 0;
     ctx.save();
@@ -135,8 +137,13 @@ function paintBackdrop(ctx, width, floor, scale, zone) {
     air.addColorStop(1,'#09121ae8');
     ctx.fillStyle = air;
     ctx.fillRect(-span,-floor/scale,width/scale,floor/scale+90);
+    rallySky(ctx,-span,-floor/scale,span*2,floor/scale,.17,true);
     for (let i = -3; i <= 3; i++) {
         const x = shift + i*162, y = -208 + (i%2 ? 42 : 0);
+        const cool = i%2 === 0;
+        lightShaft(ctx,x,y,168,-y*1.14,-i*24,.69,cool);
+        contactShade(ctx,x-i*22,16,30,36,.48,i*.9);
+        sunGlow(ctx,x,y,46,57,.83,cool);
         halo(ctx,x,y*.51,92,111,.085,1);
         beam(ctx,x,y,-y*.99,111,i>0 ? -.21 : .21,.19);
         halo(ctx,x*.96,-2,61,6,.22);
@@ -165,6 +172,21 @@ function paintBackdrop(ctx, width, floor, scale, zone) {
     shade.addColorStop(1,'#040813');
     ctx.fillStyle = shade;
     ctx.fillRect(-span,0,span*2,600);
+    paintMaterial(ctx,-span,0,span*2,64,{kind:'metal',scale:1.32,alpha:.72});
+    if (rallyOn('reflection') && !lite && ctx.canvas) {
+        const slice = Math.min(floor,218*scale);
+        ctx.save();
+        ctx.scale(1,-.28);
+        ctx.globalAlpha *= .36;
+        ctx.drawImage(ctx.canvas,0,floor-slice,width,slice,-span,-slice/scale,span*2,slice/scale);
+        ctx.restore();
+        const fade = ctx.createLinearGradient(0,0,0,64);
+        fade.addColorStop(0,'#04081300');
+        fade.addColorStop(.8,'#040813df');
+        fade.addColorStop(1,'#040813');
+        ctx.fillStyle = fade;
+        ctx.fillRect(-span,0,span*2,64);
+    }
     ctx.fillStyle = gold+'aa';
     ctx.fillRect(-span,0,span*2,1.4);
     ctx.fillStyle = '#040914';
@@ -344,7 +366,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     if (index<0) ctx.drawImage(art.background,fieldX,floor-bg*.50,bg,bg*2/3);
     else ctx.drawImage(art.rooms,(index%3)*512+4,Math.floor(index/3)*341+4,504,333,fieldX,floor-bg*.548,bg,bg*333/504);
     const zone = t.duel() ? [0,0,1,0,2,2,1,2,1,0][t.technique] : Math.floor(t.round/3)%3;
-    atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone);
+    atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone,surface.quality?.quality);
     const accent = courtColors[t.technique];
     ctx.save();
     ctx.translate(width/2-center*scale,floor);
@@ -435,6 +457,7 @@ export function renderTrial(renderer, t, anim, reduced) {
         ctx.arc(x,y,8,0,Math.PI*2);
         ctx.fill();
     }
+    if (!reduced && !t.y && Math.abs(t.vx)>1) sparks(ctx,t.x,0,28,t.tick/60,.7,true);
     renderer.drawShadow(ctx,t.x,22);
     if (!(t.hero ^ t.ally)) drawHeliaRabbit(ctx,t.rabbit,0,23,t.facing,t.tick/60,!!t.vx,reduced);
     ctx.save();
@@ -497,6 +520,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     }
     ctx.restore();
     ctx.restore();
+    finishRally(ctx,width,height,t.tick/60,true,reduced,surface.quality?.quality);
     drawTransition(ctx,t,width,height,reduced);
     surface.present();
 }

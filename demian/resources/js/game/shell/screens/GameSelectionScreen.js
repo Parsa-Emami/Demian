@@ -1,4 +1,4 @@
-import BaseScreen from './BaseScreen';
+import BaseScreen from './BaseScreen.js';
 import { gameExperience } from '../../design/GameExperience.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
 import { optionalAssetPolicy } from '../../characters/runtime/MobileNetworkPolicy.js';
@@ -52,7 +52,7 @@ function renderGameCard(game, featured) {
                 <span class="demian-game__art game-card__scene-preview" aria-hidden="true">
                     <img src="${escape(game.cover ?? 'assets/environments/cafe-runner-v1/interior.webp')}" alt=""
                         width="${featured ? '960' : '400'}" height="${featured ? '600' : '250'}"
-                        loading="${featured ? 'eager' : 'lazy'}" decoding="async">
+                        loading="${featured ? 'eager' : 'lazy'}" decoding="async" fetchpriority="low">
                     ${featured ? '<span class="demian-game__capture-label">پیشنهاد دمیان</span>' : ''}
                     <span class="demian-game__play">
                         ${game.available
@@ -85,6 +85,7 @@ export default class GameSelectionScreen extends BaseScreen {
             const button = event.target?.closest?.('[data-game-launch]');
             const gameId = button?.dataset.gameLaunch;
             if (!gameId || !this.catalog.some(game => game.available && game.id === gameId)) return;
+            this.clearPrefetchTimer();
             this.prefetchGame(gameId);
         };
         this.onPrefetchExit = () => this.clearPrefetchTimer();
@@ -105,7 +106,7 @@ export default class GameSelectionScreen extends BaseScreen {
         this.rendered = true;
         // Fetch only an explicitly hovered or keyboard-focused module; do not
         // fan out into all six downloads on mobile, Save-Data or 3G.
-        this.grid.addEventListener('pointerover', this.onPrefetchIntent);
+        this.grid.addEventListener('pointermove', this.onPrefetchIntent);
         this.grid.addEventListener('pointerdown', this.onPressIntent);
         this.grid.addEventListener('focusin', this.onPrefetchIntent);
         this.grid.addEventListener('pointerout', this.onPrefetchExit);
@@ -117,7 +118,9 @@ export default class GameSelectionScreen extends BaseScreen {
     }
 
     prefetchIntent(event) {
-        if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+        if (event.type === 'pointermove' && (event.pointerType === 'touch' || event.buttons
+            || !(event.movementX || event.movementY))) return;
+        if (event.type === 'focusin' && !event.target.matches?.(':focus-visible')) return;
         if (!this.registry || optionalAssetPolicy().reason !== 'normal') return;
         const card = event.target?.closest?.('[data-game-card]');
         const gameId = card?.dataset.gameCard;
@@ -173,7 +176,7 @@ export default class GameSelectionScreen extends BaseScreen {
 
     dispose() {
         this.clearPrefetchTimer();
-        this.grid?.removeEventListener('pointerover', this.onPrefetchIntent);
+        this.grid?.removeEventListener('pointermove', this.onPrefetchIntent);
         this.grid?.removeEventListener('pointerdown', this.onPressIntent);
         this.grid?.removeEventListener('focusin', this.onPrefetchIntent);
         this.grid?.removeEventListener('pointerout', this.onPrefetchExit);
