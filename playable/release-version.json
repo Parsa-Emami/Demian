@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 34,
   "patch": 0,
-  "sourceCommit": "89f0f43781e6d32b2755dd427130ea1287564057",
+  "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2076,9 +2076,9 @@
     },
     {
       "version": "3.34.0",
-      "sourceCommit": "89f0f43781e6d32b2755dd427130ea1287564057",
+      "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T09:33:05+03:30",
+      "integratedAt": "2026-12-27T09:43:42+03:30",
       "includedPRs": [
         344
       ],
@@ -2089,6 +2089,8 @@
         "perf(launch): overlap sprite warmup and prevent unintended game downloads"
       ],
       "fixes": [
+        "fix(library): keep game preview images beside their full lobby covers",
+        "chore(playable): include progressive library and synchronized backdrops in 3.34.0",
         "chore(playable): ship Classic 3.34.0 with prioritized game startup",
         "chore(playable): refresh Practice 3.34.0 with the optimized high-density renderer",
         "chore(playable): refresh Classic Practice 3.34.0 with Rally lighting"
@@ -2100,7 +2102,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "2d89187112d7ec7a",
+  "releaseId": "50c70e03ba452167",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2116,5 +2118,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T09:33:05+03:30"
+  "buildTimestamp": "2026-12-27T09:43:42+03:30"
 }
