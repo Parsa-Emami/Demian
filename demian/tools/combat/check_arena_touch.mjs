@@ -73,7 +73,7 @@ function installObservers() {
 function armTrial(sign) {
     const app = window.demianGameApplication;
     const game = app.activeGame;
-    if (game.objectives.mode !== 'practice' || game.avatar.slug !== 'helia' || game.replay || game.model.player.attack) {
+    if (game.objectives.mode !== 'practice' || game.avatar.slug !== 'helia' || game.model.player.attack) {
         throw Error('Expected a new Helia practice round');
     }
     const point = (selector, min, id) => {
@@ -84,7 +84,14 @@ function armTrial(sign) {
     };
     const center = point('[data-virtual-stick]', 64, 1);
     const width = document.querySelector('[data-boss-touch] [data-virtual-stick]').getBoundingClientRect().width;
+    const commands = [];
+    const step = game.model.step.bind(game.model);
+    game.model.step = mask => {
+        commands[game.model.tick] = mask;
+        return step(mask);
+    };
     window.arenaTouchObservation.current = {
+        commands,
         sign, seed: game.model.seed, originX: game.model.player.x, pointers: 0,
         before: app.gameplayQuality.lightTouches().length,
     };
@@ -99,7 +106,7 @@ function finishTrial() {
     window.arenaTouchObservation.current = null;
     const touches = app.gameplayQuality.lightTouches().slice(row.before);
     const released = app.input.virtualHeld.size === 0 && app.input.activeTouchStick().value.magnitude === 0;
-    return { ...row, released, touchCount: touches.length, touch: touches[0] ?? null, commands: game.frames };
+    return { ...row, released, touchCount: touches.length, touch: touches[0] ?? null };
 }
 
 function assess(row) {
@@ -116,7 +123,7 @@ function assess(row) {
     const times = [touch.downMs, touch.registeredMs, touch.consumedMs, touch.acceptedMs, touch.renderedMs];
     assert.ok(times.every((t, i) => Number.isFinite(t) && (!i || t >= times[i - 1])), 'Missing or out-of-order touch timestamps');
     assert.ok(row.drawMs >= touch.acceptedMs && row.drawMs <= touch.renderedMs, 'The canvas draw must occur inside the render interval');
-    const masks = row.commands.flatMap(([n, mask]) => Array(n).fill(mask));
+    const masks = row.commands;
     const lights = masks.filter(mask => mask & INPUT.light);
     assert.deepEqual(lights, [INPUT.light | (row.sign > 0 ? INPUT.right : INPUT.left)], 'Expected exactly one simultaneous light + movement command');
     assert.equal(masks[row.attackTick - 1], lights[0]);

@@ -5,10 +5,10 @@ import { resolve, extname, sep } from 'node:path';
 import { heliaProfileRevision } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { ULTIMATE_RULES } from '../resources/js/game/games/dino-run/RunnerUltimateRules.js';
 
-const root = resolve(import.meta.dirname, '../_site');
+const root = resolve(process.env.DEMIAN_QA_SITE ?? resolve(import.meta.dirname, '../_site'));
 const helia = process.argv.includes('--helia');
-const output = helia ? resolve(import.meta.dirname, '../storage/app/qa/helia/dino')
-    : resolve(import.meta.dirname, '../docs/phase5-step23');
+const output = process.env.DEMIAN_QA_REPORT_DIR ?? (helia ? resolve(import.meta.dirname, '../storage/app/qa/helia/dino')
+    : resolve(import.meta.dirname, '../docs/phase5-step23'));
 if (!existsSync(resolve(root, 'index.html'))) throw Error('Build the static release first');
 mkdirSync(output, { recursive: true });
 
@@ -74,12 +74,12 @@ async function checkUltimate(page, context, mobile) {
         const touch = await context.newCDPSession(page);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
         await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y + swipeDistance }] });
-        await wait(page, () => window.demianGameApplication.activeGame.replay.data.transitions.some(entry => entry.mask & 8));
+        await wait(page, () => window.demianGameApplication.activeGame.model.body.fastFall);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await touch.detach();
     } else {
         await page.keyboard.down('ArrowDown');
-        await wait(page, () => window.demianGameApplication.activeGame.replay.data.transitions.some(entry => entry.mask & 8));
+        await wait(page, () => window.demianGameApplication.activeGame.model.body.fastFall);
         await page.keyboard.up('ArrowDown');
     }
 
@@ -93,20 +93,29 @@ async function checkUltimate(page, context, mobile) {
     const original = await terminal();
     assert.ok(original.score > 0);
     assert.ok(['collision', 'fall'].includes(original.reason));
-    await result.locator('[data-results-replay]').click();
-    await wait(page, () => window.demianGameApplication.activeGame?.playback
-        && window.demianGameApplication.sessionState === 'playing', 35000);
-    await page.locator('[data-run-replay-badge]').waitFor({ state: 'visible', timeout: 10000 });
-    await result.waitFor({ state: 'visible', timeout: 12000 });
+    assert.equal(await result.locator('[data-results-replay], [data-shell-action="replay"]').count(), 0);
+    assert.equal(await result.locator('[data-results-outcome]').textContent(), 'GAME OVER');
+    assert.equal(await result.locator('[data-results-details]').evaluate(node => node.open), false);
+    assert.equal(await result.locator('[data-results-stats]').isVisible(), false);
+    assert.ok(await result.locator('.results-panel').evaluate(node => node.scrollHeight <= node.clientHeight + 1));
+    assert.ok(await result.locator('[data-results-restart]').evaluate(node => {
+        const r = node.getBoundingClientRect();
+        return r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight;
+    }));
+    await result.locator('[data-results-details] summary').click();
+    assert.equal(await result.locator('[data-results-stats]').isVisible(), true);
     assert.deepEqual(await terminal(), original);
-    assert.equal(await result.locator('[data-results-title]').textContent(), 'بازپخش تمام شد');
-    assert.equal(await result.locator('[data-results-replay]').isVisible(), false);
+    assert.ok(await page.evaluate(() => {
+        const app = window.demianGameApplication;
+        return !('replay' in app.activeGame) && !('playback' in app.activeGame)
+            && !('replay' in app.shell.resultsScreen.payload);
+    }));
     await result.locator('[data-shell-action="restart"]').click();
     await wait(page, () => {
         const game = window.demianGameApplication.activeGame;
-        return game.run?.mode === 'ultimate' && !game.playback && game.model.status === 'ready' && game.model.tick === 0;
+        return game.run?.mode === 'ultimate' && game.model.status === 'ready' && game.model.tick === 0;
     }, 35000);
-    return { ...original, input: mobile ? 'touch and canvas swipe' : 'keyboard', replayMatched: true };
+    return { ...original, input: mobile ? 'touch and canvas swipe' : 'keyboard', freshRestart: true };
 }
 
 let browser;
@@ -285,13 +294,13 @@ try {
                 const g = window.demianGameApplication.activeGame;
                 return {
                     score: g.model.score, passed: g.model.passed, tick: g.model.tick,
-                    endReason: g.model.endReason, replayTicks: g.replay.payload().ticks,
+                    endReason: g.model.endReason,
                     finished: g.finished,
                 };
             });
             assert.equal(final.endReason, 'collision');
             assert.equal(final.finished, true);
-            assert.ok(final.score > 0 && final.replayTicks > 0 && final.tick > 0);
+            assert.ok(final.score > 0 && final.tick > 0);
             await page.waitForTimeout(110);
             assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.model.score),
                 final.score, 'Score must stay frozen after the results screen');
@@ -312,7 +321,7 @@ try {
                 label, width, height, mobileEmulated: mobile, status: 'passed',
                 controls: mobile ? 'touch + keyboard' : 'keyboard',
                 ...identity, runMode: initial.mode, serverSubmitted: false,
-                score: final.score, replayTicks: final.replayTicks, trackWidth: initial.trackWidth,
+                score: final.score, ticks: final.tick, trackWidth: initial.trackWidth,
                 pauseFrozen: true, restartReset: true, inputContext: initial.inputContext, ultimate,
             });
         } finally {

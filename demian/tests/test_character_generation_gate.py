@@ -485,6 +485,13 @@ class ApprovedHeliaTest(unittest.TestCase):
                   (ROOT / 'sources/helia-pre-flight/HeliaContours.js', 'previous Lantern contour changed')]
         continuity = manifest.with_name('classic-continuity.json')
         stride = manifest.with_name('classic-stride.json')
+        acting = manifest.with_name('classic-performance-335.json')
+        checks.append((acting, 'Helia performance 3.35 revision changed'))
+        checks.extend((ROOT / 'sources/helia-pre-performance-335' / f'Helia{k}.js', 'live Helia renderer')
+                      for k in ['Flight', 'AirPose', 'Nocturne', 'Turnaround'])
+        checks.extend((ROOT / 'resources/js/game/rendering2d' / f'Helia{k}.js', 'live Helia renderer')
+                      for k in read_json(acting)['runtime'])
+        checks.append((ROOT / 'resources/js/game/characters/motion/WorldLocomotion.js', 'live Helia renderer'))
         checks.append((stride, 'Helia stride revision changed'))
         checks.append((ROOT / 'sources/helia-pre-stride/HeliaTurnaround.js', 'previous Helia continuity turnaround changed'))
         checks.append((continuity, 'Helia continuity revision changed'))

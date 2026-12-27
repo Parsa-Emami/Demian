@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
-import { recomputeCombatResult } from '../../resources/js/game/combat/CombatReplay.js';
+import { recomputeCombatResult } from '../../tests/js/combat/CombatReplay.js';
 import { HELIA_RULES_VERSION, COMBAT_RULES_VERSION, LEGACY_COMBAT_RULES_VERSION } from '../../resources/js/game/combat/CombatRules.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../resources/js/game/combat/CombatPreview.js';
 import { HELIA_PRESENTATION, starlightFiles } from '../../resources/js/game/characters/HeliaStarlight.js';
@@ -86,45 +86,10 @@ async function touchCharge(page, session, end) {
     await session.send('Input.dispatchTouchEvent', { type: end, touchPoints: [] });
 }
 
-async function checkPlayback(page, fixture, version, advanced) {
+function checkFixture(fixture, version) {
     assert.equal(fixture.replay.version, version);
     assert.deepEqual(recomputeCombatResult(fixture.replay), fixture.result);
-    const actual = await page.evaluate(async ({ replay, advanced }) => {
-        const app = window.demianGameApplication;
-        await app.launchGame('boss-arena', { replay });
-        const game = app.activeGame;
-        const skills = new Set();
-        const effects = new Set();
-        const artwork = new Set();
-        return new Promise((resolve, reject) => {
-            const end = performance.now() + 35000;
-            function frame() {
-                if (game.model.version !== replay.version) return reject(new Error('Replay used a different rules version'));
-                if (game.hud.skills.hidden === advanced) return reject(new Error('Replay displayed the wrong skill HUD'));
-                const id = game.model.player.attack?.move.id;
-                if (id) {
-                    skills.add(id);
-                    if (game.referenceAnimation?.sample().id === id) artwork.add(id);
-                }
-                for (const actor of [game.model.player, game.model.boss]) {
-                    for (const id of Object.keys(actor.effects ?? {})) effects.add(id);
-                }
-                if (app.sessionState === 'results') return resolve({ result: game.model.result(), version: game.model.version,
-                    skills: [...skills], artwork: [...artwork], effects: [...effects] });
-                if (performance.now() > end) return reject(new Error('Versioned playback did not reach its result'));
-                requestAnimationFrame(frame);
-            }
-            requestAnimationFrame(frame);
-        });
-    }, { replay: { ...fixture.replay, character: 'helia' }, advanced });
-    assert.deepEqual(actual.result, fixture.result);
-    if (advanced) {
-        for (const id of ['charged', 'special', 'ultimate']) {
-            assert.ok(actual.skills.includes(id) && actual.artwork.includes(id), 'Missing live V2 clip: ' + id);
-        }
-        assert.ok(actual.effects.includes('focus') && actual.effects.includes('exposed'));
-    }
-    return actual;
+    return { version, result: fixture.result };
 }
 
 function driveUsingKeyboard() {
@@ -269,7 +234,7 @@ try {
     await driveTutorial(page);
     await results.waitFor({ state: 'visible' });
     assert.match(await results.locator('[data-results-title]').textContent(), /آموزش مبارزه کامل شد/);
-    assert.equal(await results.locator('[data-results-replay]').isVisible(), false);
+    assert.equal(await results.locator('[data-results-replay]').count(), 0);
     await results.locator('[data-shell-action="restart"]').click();
     await entry(page).waitFor({ state: 'visible' });
     await entry(page).locator('[name="mode"]').selectOption('speed');
@@ -317,15 +282,9 @@ try {
     await results.waitFor({ state: 'visible' });
     assert.match(await results.locator('[data-results-title]').textContent(), /چالش کامل شد/);
     await screenshot(page, 'desktop-victory');
-    const replay = await page.evaluate(() => window.demianGameApplication.shell.resultsScreen.payload.replay);
-    assert.equal(replay.character, 'helia');
-    assert.equal(replay.version, HELIA_RULES_VERSION);
-    assert.deepEqual(recomputeCombatResult(replay), finish);
-    assert.equal(replay.ticks, finish.tick, 'The cinematic must not be recorded as combat input');
-    await results.locator('[data-shell-action="replay"]').click();
-    await page.waitForFunction(() => window.demianGameApplication.activeGame?.replay?.character === 'helia');
-    assert.equal((await combatArt(page))?.character, 'helia');
-    await page.waitForFunction(() => window.demianGameApplication.sessionState === 'results', null, { timeout: 35000 });
+    assert.equal(await results.locator('[data-shell-action="replay"]').count(), 0);
+    assert.equal(await page.evaluate(() => 'replay' in window.demianGameApplication.shell.resultsScreen.payload), false);
+    assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.model.version), HELIA_RULES_VERSION);
     assert.deepEqual(await page.evaluate(() => window.demianGameApplication.activeGame.model.result()), finish);
     await results.locator('[data-shell-action="restart"]').click();
     await entry(page).waitFor({ state: 'visible' });
@@ -356,9 +315,9 @@ try {
     await menu(page);
 
     const fixture = id => readFile(new URL('../../tests/js/combat/fixtures/' + id + '.json', import.meta.url), 'utf8').then(JSON.parse);
-    const advancedReplay = await checkPlayback(page, await fixture('clockwork-practice-v2'), COMBAT_RULES_VERSION, true);
+    const advancedFixture = checkFixture(await fixture('clockwork-practice-v2'), COMBAT_RULES_VERSION);
     const previous = await fixture('clockwork-practice-v1');
-    const legacyReplay = await checkPlayback(page, previous.samples.at(-1), LEGACY_COMBAT_RULES_VERSION, false);
+    const legacyFixture = checkFixture(previous.samples.at(-1), LEGACY_COMBAT_RULES_VERSION);
     await page.evaluate(() => window.demianGameApplication.showMenu());
     await menu(page);
 
@@ -381,9 +340,9 @@ try {
     assert.ok(!network.some(path => /\/api\/.*(?:combat|run)/.test(path)));
     assert.deepEqual(browserErrors, []);
     report.screens.push({ viewport: '1440×900', kind: 'desktop/software Chromium', finish,
-        characterArt: desktopArt, bothFacings: true, replayExact: true, closedNetworkPractice: true, pauseAndRetry: true,
-        guardianAtlases: ['left', 'right'], adaptiveMusicPauseAndResume: true, victoryPresentationWithoutReplayTicks: true,
-        inputCharge: ['keyboard', 'simulated standard gamepad'], advancedReplay, legacyReplay,
+        characterArt: desktopArt, bothFacings: true, liveOnly: true, closedNetworkPractice: true, pauseAndRetry: true,
+        guardianAtlases: ['left', 'right'], adaptiveMusicPauseAndResume: true, victoryResultStable: true,
+        inputCharge: ['keyboard', 'simulated standard gamepad'], advancedFixture, legacyFixture,
         worldReturn: { entranceZ, restoration } });
     const video = page.video();
     await desktop.close();

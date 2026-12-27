@@ -10,7 +10,6 @@ import CanvasCharacterAvatar from '../../characters/CanvasCharacterAvatar.js';
 import UiFrameBudget from '../../performance/UiFrameBudget.js';
 import CombatSimulation, { combatDifficulty } from '../../combat/CombatSimulation.js';
 import { combatInput, COMBAT_TICK_RATE, INPUT, PLAYER } from '../../combat/CombatRules.js';
-import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../combat/CombatReplay.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_ID } from '../../combat/CombatPreview.js';
 import CombatReferenceAnimation, { loadClassicCombatReference, loadCombatReference } from '../../combat/CombatReferenceAnimation.js';
 import { BOSS_ARENA_BOSSES, BOSS_ARENA_MODES, BossArenaObjectives } from './BossArenaModes.js';
@@ -150,30 +149,11 @@ export default class BossArenaGame extends BaseGame {
         this.objectives = new BossArenaObjectives('practice');
         this.trial = this.trialActors = null;
         this.roundSeed = params.seed;
-        this.frames = [];
-        this.replay = null;
-        this.playback = null;
         this.model = new CombatSimulation({ seed: 0, difficulty: this.difficulty });
         this.referenceAnimation?.reset();
         this.airMotion.reset();
         this.syncAvatar(0);
         this.hud.showEntry();
-        if (!params.replay) return;
-
-        const slug = params.replay.character;
-        if (!this.context.services.characterVisuals.rosterSlugs().includes(slug)) {
-            throw new Error('Unknown combat replay character');
-        }
-        const data = parseCombatReplay(params.replay);
-        recomputeCombatResult(data);
-        const generation = this.generation;
-        const { avatar, animation } = await this.loadFighter(slug);
-        if (generation !== this.generation) return;
-        this.avatar = avatar;
-        this.referenceAnimation = animation;
-        this.replay = { ...data, character: slug };
-        this.playback = replayCombatInputs(this.replay);
-        this.startRound(data.seed, data.difficulty);
     }
 
     async loadCourt() {
@@ -219,11 +199,11 @@ export default class BossArenaGame extends BaseGame {
                 this.trialActors = [animation, partner?.animation];
                 for (const actor of this.trialActors) actor?.reset();
                 syncTrial(animation, state);
-                this.hud.showBattle(slug, false);
+                this.hud.showBattle(slug);
                 this.hud.updateTrial(state);
                 this.context.input.onBlur();
                 this.running = true;
-                this.audio.start(false);
+                this.audio.start();
                 return;
             }
             this.resumePoint = null;
@@ -242,22 +222,22 @@ export default class BossArenaGame extends BaseGame {
 
     startRound(seed, difficulty) {
         this.difficulty = difficulty;
-        this.model = new CombatSimulation({ seed, difficulty, character: this.avatar.slug, version: this.replay?.version });
+        this.model = new CombatSimulation({ seed, difficulty, character: this.avatar.slug });
         this.renderer.reset();
         this.referenceAnimation?.reset();
         this.airMotion.reset();
         this.syncAvatar(0);
         this.running = true;
-        this.audio.start(Boolean(this.replay));
+        this.audio.start();
         this.context.input.onBlur();
         const qa = this.context.app?.gameplayQuality;
-        if (qa && !this.replay) {
+        if (qa) {
             this.lightTrace = qa.arenaLight ??= new ArenaLightTouches(qa.clock);
             this.lightTrace.reset();
             this.context.input.arenaLight = this.lightTrace;
         }
-        this.hud.showBattle(this.avatar.slug, Boolean(this.replay));
-        this.hud.update(this.model, this.replay, this.objectives);
+        this.hud.showBattle(this.avatar.slug);
+        this.hud.update(this.model, this.objectives);
     }
 
     syncAvatar(dt, events = [], command = 0) {
@@ -291,7 +271,7 @@ export default class BossArenaGame extends BaseGame {
             }
         }
         if (unified) {
-            const contact = heliaContact(this.avatar, !this.air, dt > 0 && !this.replay && this.model.status === 'playing');
+            const contact = heliaContact(this.avatar, !this.air, dt > 0 && this.model.status === 'playing');
             if (contact) this.audio.playContact(contact);
         }
     }
@@ -326,8 +306,7 @@ export default class BossArenaGame extends BaseGame {
             if (this.outro >= GUARDIAN_OUTRO_TICKS) this.finishRound();
             return;
         }
-        const command = this.playback ? this.playback.next().value : combatInput(input);
-        if (!this.playback && this.objectives.mode !== 'tutorial') recordCombatInput(this.frames, command);
+        const command = combatInput(input);
         const previousX = this.model.player.x;
         const events = this.model.step(command);
         this.lightTrace?.stepped(this.model, events, command);
@@ -337,9 +316,9 @@ export default class BossArenaGame extends BaseGame {
         }
         this.syncAvatar(dt, events, command);
         this.renderer.addEvents(events, this.reducedMotion);
-        if (!this.replay) this.audio.react(events, this.model);
+        this.audio.react(events, this.model);
         if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) {
-            this.hud.update(this.model, this.replay, this.objectives);
+            this.hud.update(this.model, this.objectives);
         }
 
         if (this.objectives.tutorialComplete) this.finishRound();
@@ -374,10 +353,6 @@ export default class BossArenaGame extends BaseGame {
             });
             return;
         }
-        const replay = this.replay ?? {
-            version: this.model.version, seed: this.model.seed, difficulty: this.model.difficultyId,
-            ticks: result.tick, runs: this.frames, character: this.avatar.slug,
-        };
         this.context.app.completeGame({
             title: mode === 'practice'
                 ? (won ? 'نگهبان کوکی از کار افتاد' : result.status === 'timeout' ? 'زمان تمرین تمام شد' : 'نگهبان میدان را حفظ کرد')
@@ -386,7 +361,7 @@ export default class BossArenaGame extends BaseGame {
             practiceGoal: mode !== 'practice' ? undefined : result.perfectParries === 0
                 ? 'نزدیک لحظهٔ برخورد، یک ضربهٔ نگهبان را دفع کن.'
                 : 'پس از دفع دقیق، با ضدحمله زنجیرهٔ ضربه را ادامه بده.',
-            won, failed: !won, score: result.score, replay, returnToWorld: this.fromWorld, practiceOnly: true,
+            won, failed: !won, score: result.score, returnToWorld: this.fromWorld, practiceOnly: true,
             stats: {
                 'درجه': result.rating, 'زمان (ثانیه)': result.seconds, 'مرحله': result.phase,
                 'جان باقی‌مانده': result.playerHp, 'دفع دقیق': result.perfectParries,
@@ -398,7 +373,7 @@ export default class BossArenaGame extends BaseGame {
     applySettings(settings) {
         this.reducedMotion = this.context.settings.resolvedReducedMotion();
         this.audio.configure(settings);
-        if (this.running && !this.replay) this.audio.unlock();
+        if (this.running) this.audio.unlock();
     }
 
     resize() { this.renderer?.resize(); }

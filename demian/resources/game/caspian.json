@@ -127,11 +127,11 @@
       "integrity": "sha256-qf2sgmQrOXnal8K2DSYnKrE5HJzA/NLF0eO907PG2u8="
     },
     "helia": {
-      "path": "assets/environments/caspian-v1/helia-b6838394f9570ac0.webp",
+      "path": "assets/environments/caspian-v1/helia-20f7119b413a21a2.webp",
       "width": 2688,
       "height": 2496,
-      "sourceSha256": "b6838394f9570ac03cd26e932498e4ed7332e09ff7c7b3debb1daf892d6f8437",
-      "integrity": "sha256-ZrCURVgBLTcL6SumQ3vMlqQ62uxVxqQUy5gZWFHQBIo="
+      "sourceSha256": "20f7119b413a21a2178fa1ba2f3c656cac8da88d5e8a94094a3c8b1f42d35e6c",
+      "integrity": "sha256-gt87IAIX0FP/Wh056tt62f4cnvXpPCVe/z/JOk8yOGM="
     },
     "hannaneh": {
       "path": "assets/environments/caspian-v1/hannaneh-0297040c2d1f7935.webp",
@@ -143,11 +143,11 @@
   },
   "classic": {
     "helia": {
-      "path": "assets/environments/caspian-v1/helia-42ca3e54eb0125e9.webp",
+      "path": "assets/environments/caspian-v1/helia-e1d5d0d24ac17d2c.webp",
       "width": 2688,
       "height": 2496,
-      "sourceSha256": "42ca3e54eb0125e9b6118e700fe5a92d739329614e313238f737e77e440e0cec",
-      "integrity": "sha256-Hc0HP8fMSVo50atjOB/jxkgRJVm0Y4D2gVXyhjQUXUI="
+      "sourceSha256": "e1d5d0d24ac17d2cfa48243e47771081e0c2b0b57cd04d8b4fcebdbbcea5ec63",
+      "integrity": "sha256-bo0cK8y2Nbux3YyZXuNTcrSwRF3CT3vEzbmOP2z/i4Y="
     },
     "hannaneh": {
       "path": "assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp",

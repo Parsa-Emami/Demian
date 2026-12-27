@@ -1,6 +1,6 @@
-import CombatSimulation from './CombatSimulation.js';
-import { DIFFICULTIES, HELIA_RULES_VERSION, isCombatInput, MAX_COMBAT_TICKS } from './CombatRules.js';
-import { combatSkillRules } from './CombatSkillRegistry.js';
+import CombatSimulation from '../../../resources/js/game/combat/CombatSimulation.js';
+import { DIFFICULTIES, HELIA_RULES_VERSION, isCombatInput, MAX_COMBAT_TICKS } from '../../../resources/js/game/combat/CombatRules.js';
+import { combatSkillRules } from '../../../resources/js/game/combat/CombatSkillRegistry.js';
 
 export function recordCombatInput(runs, mask) {
     const previous = runs.at(-1);

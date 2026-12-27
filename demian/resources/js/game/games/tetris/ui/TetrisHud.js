@@ -130,7 +130,7 @@ export default class TetrisHud {
             level: String(scoring.level),
             lines: String(scoring.lines),
             high: formatNumber(Math.max(this.profile.highScore ?? 0, scoring.score)),
-            seed: `${snapshot.isReplay ? 'REPLAY' : 'SEED'} · ${snapshot.seed ?? '—'}`,
+            seed: `SEED · ${snapshot.seed ?? '—'}`,
         };
         Object.entries(values).forEach(([key, value]) => {
             if (this.lastValues[key] !== value) {

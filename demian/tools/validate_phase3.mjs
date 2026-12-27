@@ -50,7 +50,6 @@ const requiredTetrisFiles = [
     'resources/js/game/games/tetris/domain/PieceBag.js',
     'resources/js/game/games/tetris/render/TetrisRenderer.js',
     'resources/js/game/games/tetris/ui/TetrisHud.js',
-    'resources/js/game/games/tetris/replay/ReplayRecorder.js',
 ];
 requiredTetrisFiles.forEach((file) => assert(existsSync(join(root, file)), `Missing ${file}`));
 
@@ -58,16 +57,21 @@ const blade = readFileSync(join(root, 'resources/views/demian.blade.php'), 'utf8
 ['boot', 'cafe-menu', 'game-selection', 'loading', 'pause', 'settings', 'results']
     .forEach((screen) => assert(blade.includes(`data-screen="${screen}"`), `Missing screen ${screen}`));
 assert(blade.includes('data-game-hud-host'), 'Missing game HUD host');
-assert(blade.includes('data-results-replay'), 'Missing replay action');
+assert(blade.includes('data-results-restart') && !blade.includes('data-results-replay'), 'Results must offer a fresh restart only');
 
 const css = readFileSync(join(root, 'resources/css/app.css'), 'utf8');
 const strippedCss = css.replace(/\/\*[\s\S]*?\*\//g, '');
 assert((strippedCss.match(/{/g) ?? []).length === (strippedCss.match(/}/g) ?? []).length, 'CSS braces are unbalanced');
 assert(css.includes('[data-control-layout="tetris"]'), 'Missing Tetris control-layout CSS');
 
-const definitions = readFileSync(join(root, 'resources/js/game/registry/GameDefinitions.js'), 'utf8');
-assert(definitions.includes("tetris: Object.freeze"), 'Tetris is not registered lazily');
-assert(definitions.includes("inputContext: 'TETRIS'"), 'Tetris input context is not registered');
+const { GAME_DEFINITIONS } = await import('../resources/js/game/registry/GameDefinitions.js');
+const { GAME_CATALOG } = await import('../resources/js/game/catalog/GameCatalog.js');
+assert(!GAME_DEFINITIONS.tetris && !GAME_CATALOG.some(game => game.id === 'tetris'), 'Tetris must stay outside the mobile release');
+for (const path of ['shell/GameShell', 'shell/screens/ResultsScreen', 'games/tetris/TetrisGame',
+    'games/tetris/systems/TetrisEngine', 'games/dino-run/DinoRunGame', 'games/boss-arena/BossArenaGame']) {
+    const source = readFileSync(join(root, 'resources/js/game', path + '.js'), 'utf8');
+    assert(!/\breplay\b|\bplayback\b|بازپخش/i.test(source), 'Unexpected playback in ' + path);
+}
 
 if (failures.length > 0) {
     console.error(`Phase 3 validation failed (${failures.length}):`);

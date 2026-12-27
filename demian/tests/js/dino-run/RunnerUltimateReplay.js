@@ -1,14 +1,8 @@
-import { runnerInputFromMask, runnerInputMask } from './RunnerReplay.js';
-import { ULTIMATE_RULES as rules } from './RunnerUltimateRules.js';
+import { runnerInputFromMask, runnerInputMask } from '../../../resources/js/game/games/dino-run/RunnerReplay.js';
+import { ULTIMATE_RULES as rules } from '../../../resources/js/game/games/dino-run/RunnerUltimateRules.js';
 
 const SCHEMA_VERSION = 2;
 const FAST_FALL = 8;
-
-export function ultimateInput(input, grounded, downGesture = false) {
-    const down = Boolean(input.duck || input.slide || downGesture);
-    return { jump: Boolean(input.jump), jumpHeld: Boolean(input.jumpHeld),
-        duck: down && grounded, fastFall: down && !grounded };
-}
 
 export function validUltimateReplay(replay) {
     if (replay?.schemaVersion !== SCHEMA_VERSION || replay.rulesVersion !== rules.version

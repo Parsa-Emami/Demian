@@ -9,7 +9,7 @@ import { CLOCKWORK_GUARDIAN, selectGuardianPattern } from '../../../resources/js
 import { intersectsStrike } from '../../../resources/js/game/combat/CombatGeometry.js';
 import {
     parseCombatReplay, recomputeCombatResult, recordCombatInput,
-} from '../../../resources/js/game/combat/CombatReplay.js';
+} from './CombatReplay.js';
 
 const advance = (model, count, input = 0) => {
     for (let index = 0; index < count; index++) model.step(input);

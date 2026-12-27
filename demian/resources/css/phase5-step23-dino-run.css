@@ -110,11 +110,6 @@
     accent-color: #a66436;
 }
 
-.runner-hud__ultimate [data-run-replay-badge] {
-    grid-column: 1 / -1;
-    color: inherit;
-}
-
 .manager-shell[data-active-game="dino-run"] .runner-hud[hidden] {
     display: none;
 }

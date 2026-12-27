@@ -35,7 +35,7 @@ export function mountNativeRunner({client,root}) {
             if(version!==generation)return;
             tell('امتیاز تأییدشده: '+result.score);status.dataset.verified=String(result.score);
             start.disabled=false;adapter=null;
-        } catch {if(version===generation){tell('نتیجه تأیید نشده؛ ارسال مجدد همان Replay');retry.disabled=false;}}
+        } catch {if(version===generation){tell('در حال ارسال دوبارهٔ نتیجه برای تأیید');retry.disabled=false;}}
         finally {if(version===generation)busy=false;}
     }
     function tick(at) {

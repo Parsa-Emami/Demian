@@ -181,30 +181,28 @@ async function offline(browser) {
             await page.evaluate(async ({inputs, slug}) => {
                 const g = window.demianGameApplication.activeGame;
                 await g.startSession({seed:271});
-                for (const [input] of inputs) g.fixedUpdate(1/60,input);
-                const replay = g.replay.payload();
-                if (replay?.character !== slug) throw Error('Wrong recorded character');
-                window.caspianReplay ??= replay;
+                for (const [input, score, y] of inputs) {
+                    g.fixedUpdate(1/60, input);
+                    if (g.model.score !== score || Math.abs(g.model.y - y) > 1e-8) throw Error('Offline input mismatch');
+                }
+                if (g.avatar.slug !== slug || 'replay' in g || 'playback' in g) throw Error('Expected live offline character');
                 g.render(1);
                 if (g.caspian.lastFrame < 0 || !g.caspian.active) throw Error('Offline scene unavailable');
             },{inputs,slug});
         }
-        await page.evaluate(() => window.demianGameApplication.activeGame.startSession({replay:window.caspianReplay}));
-        await page.waitForFunction(() => window.demianGameApplication.activeGame.caspian?.active?.avatar.slug === window.caspianReplay.character);
-        await page.evaluate(inputs => {
+        await page.evaluate(async () => {
             const g = window.demianGameApplication.activeGame;
-            for (const [,score,y] of inputs.slice(0,-1)) {
-                g.fixedUpdate(1/60,{});
-                if (g.model.score!==score || Math.abs(g.model.y-y)>1e-8) throw Error('Replay mismatch');
-            }
+            await g.startSession({seed:271});
+            if (g.model.tick !== 0 || g.model.score !== 0 || g.model.status !== 'ready') throw Error('Offline reset failed');
+            g.fixedUpdate(1/60,{jump:true});
             g.render(1);
-            if (!g.playback || !g.caspian.active || g.caspian.active.avatar!==g.avatar) throw Error('Replay avatar mismatch');
-        },inputs);
+            if (g.model.y <= 0 || g.caspian?.active?.avatar !== g.avatar) throw Error('Offline live jump failed');
+        });
         for (const {path} of Object.values(activeArt)) {
             assert.ok(served.has(path),'Missing service worker response for '+path);
         }
         assert.deepEqual(errors,[]);
-        console.log('Offline Caspian, character switching and replay passed');
+        console.log('Offline Caspian, character switching and live restart passed');
     } finally {
         if (source.listening) source.close();
         await page.close();

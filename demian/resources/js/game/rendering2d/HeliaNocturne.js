@@ -1,3 +1,4 @@
+import { paintRunnerSlide, runnerSlidePose, finishRunner } from './HeliaRunnerArms.js';
 import { drawExpression, reaction } from './HeliaExpression.js';
 import { paintContour } from './HeliaContours.js';
 import { clearClassicFrames, drawBoundFrame, drawCharacterFrame } from '../characters/CharacterFrame.js';
@@ -168,14 +169,12 @@ export function runnerCrown(data, w, h) {
     return span >= 26 && span <= 39 ? (left + right + 1) / 2 : null;
 }
 
-function runnerHead(ctx, source, art, east, factor, state) {
-    const center = runnerCrown(source.data, source.width, source.height);
+function runnerHead(ctx, center, art, east, factor, state) {
     if (center === null) return;
     ctx.save();
     ctx.scale(factor, factor);
     ctx.translate(center, 0);
     ctx.scale(east ? -1 : 1, 1);
-    ctx.globalCompositeOperation = 'source-atop';
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(art, 384, 10, 384, 276, -20.5, 0, 41, 27);
@@ -197,7 +196,7 @@ function prepare(image, frame, set, runner = null, reducedMotion = false) {
     const contour = contourFor(set, frame);
     if (contour?.world) contour.world.reducedMotion = reducedMotion;
     if (contour?.combat) contour.combat.reducedMotion = reducedMotion;
-    const key = runner ? 'runner-' + runner.name + ':' + (reaction(runner.state) ?? '') : contour?.world ? contour.world.name + (reducedMotion ? ':still' : '') : (((y * 65536 + x) * 512 + w) * 512 + h) * 4 + (contour ? (reducedMotion ? 2 : 1) : 0);
+    const key = runner ? 'runner-' + runner.name + (runner.art ? ':' : ':sheet:') + (reaction(runner.state) ?? '') : contour?.world ? contour.world.name + (reducedMotion ? ':still' : '') : (((y * 65536 + x) * 512 + w) * 512 + h) * 4 + (contour ? (reducedMotion ? 2 : 1) : 0);
     const hit = crops.get(key);
     if (hit) {
         materials.delete(hit);
@@ -219,8 +218,15 @@ function prepare(image, frame, set, runner = null, reducedMotion = false) {
         const result = context.createImageData(w * factor, h * factor);
         lightHeliaCrop(source.data, w, h, result.data, factor);
         context.putImageData(result, padding, padding);
-        if (runner) runnerHead(context, source, runner.art, runner.east, factor, runner.state);
-        else if (contour) tailor(context, contour, surface.width, surface.height, factor, padding);
+        if (runner) {
+            const center = runnerCrown(source.data, w, h);
+            const slide = runnerSlidePose(runner.name, frame, center);
+            if (slide) {
+                paintRunnerSlide(context, slide, frame, factor);
+                if (!runner.art) context.drawImage(image, x, y, w, 25, 0, 0, w * factor, 25 * factor);
+            } else if (center !== null && runner.art) finishRunner(context, runner.name, frame, factor);
+            if (runner.art) runnerHead(context, center, runner.art, runner.east, factor, runner.state);
+        } else if (contour) tailor(context, contour, surface.width, surface.height, factor, padding);
         else if (face) detailHeliaFace(context, face);
         const crop = { key, margin, canvas: surface, size: surface.width * surface.height };
         while (pixels + crop.size > MAX_PIXELS || materials.size >= MAX_CROPS) {
@@ -272,7 +278,7 @@ export function drawClassicRunner(ctx, avatar, frame, name, x, y, width, height,
     const image = avatar.texture.image;
     if (drawBoundFrame(ctx, image, frame, x, y, width, height, reducedMotion, state)) return;
     const art = avatar.atlas.classicRunner;
-    const crop = avatar.slug === 'helia' && art && prepare(image, frame, null,
+    const crop = avatar.slug === 'helia' && (art || name?.startsWith('side_slide')) && prepare(image, frame, null,
         { name, art, state, east: !/_w(?:[_0-9-]|$)/.test(name) });
     if (!crop) return drawCharacterFrame(ctx, image, frame, x, y, width, height);
     const trim = frame.trim ?? { x: 0, y: 0, w: frame.w, h: frame.h };

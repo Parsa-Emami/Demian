@@ -4,8 +4,8 @@ import { buildChain, chains } from '../../../resources/js/game/games/dino-run/Ru
 import { seededRandom } from '../../../resources/js/game/games/dino-run/DinoRunModel.js';
 import { canTraverse, encounterInput, nextEncounterTick, nextRunnerEncounter } from '../../../resources/js/game/games/dino-run/RunnerUltimateCourse.js';
 import RunnerUltimateModel from '../../../resources/js/game/games/dino-run/RunnerUltimateModel.js';
-import { advanceRunnerBody, newRunnerBody, sweptOverlap } from '../../../resources/js/game/games/dino-run/RunnerUltimatePhysics.js';
-import RunnerUltimateReplay, { playUltimateReplay, ultimateInput, validUltimateReplay } from '../../../resources/js/game/games/dino-run/RunnerUltimateReplay.js';
+import { advanceRunnerBody, newRunnerBody, sweptOverlap, ultimateInput } from '../../../resources/js/game/games/dino-run/RunnerUltimatePhysics.js';
+import RunnerUltimateReplay, { playUltimateReplay, validUltimateReplay } from './RunnerUltimateReplay.js';
 import { RUNNER_TICK, ULTIMATE_RULES as rules, ultimateDistance, ultimatePressure } from '../../../resources/js/game/games/dino-run/RunnerUltimateRules.js';
 import RunnerUltimateScore from '../../../resources/js/game/games/dino-run/RunnerUltimateScore.js';
 

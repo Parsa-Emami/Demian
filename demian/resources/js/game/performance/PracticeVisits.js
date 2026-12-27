@@ -2,9 +2,9 @@ const key = 'demian.qa.practice.v1';
 const ids = ['dino-run', 'boss-arena', 'after-hours', 'cafe-rush', 'cafe-critters', 'coffee-crash', 'cafe-drift'];
 
 export function roundActive(id, game) {
-    if (!game?.model || game.playback || game.lessonStep) return false;
+    if (!game?.model || game.lessonStep) return false;
     switch (id) {
-        case 'boss-arena': return game.running && !game.replay && game.objectives?.mode !== 'tutorial' && game.model.status === 'playing';
+        case 'boss-arena': return game.running && game.objectives?.mode !== 'tutorial' && game.model.status === 'playing';
         case 'cafe-drift': return game.model.tick > 0 && !game.model.done;
         case 'coffee-crash': return game.model.status === 'playing' && !game.ui?.dialog?.open && !game.ui?.blocked;
         case 'cafe-critters': return ['playing', 'visiting'].includes(game.model.status);

@@ -132,7 +132,7 @@ export default class CoffeeCrashGame extends BaseGame {
             this.model.generate();
             this.context.app.shell.toast(scoreAttack
                 ? `در ${digits.format(this.model.level.moves)} حرکت امتیاز بگیر. بهترین رکورد تأییدشدهٔ هفته ثبت می‌شود.`
-                : 'این مرحله با بازپخش سروری امتیازدهی می‌شود.', 'info');
+                : 'این مرحله در سرور امتیازدهی می‌شود.', 'info');
         }
         this.startingRanked = false;
         this.ui.block(false);

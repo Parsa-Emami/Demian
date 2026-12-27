@@ -35,5 +35,6 @@ export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
     }
     const amount = state.previous + (state.strength - state.previous) * clamp(alpha);
     const drift = reduced ? 0 : Math.sin(clock * 4.6 - .84);
-    return { clock, amount, drift, airborne: actor.grounded === false && airborne.test(actor.state ?? actor.animator?.animationName) };
+    const handoff = actor.animator?.worldLocomotion?.sampleHandoff?.(clamp(alpha));
+    return { clock, amount, drift, handoff, airborne: actor.grounded === false && airborne.test(actor.state ?? actor.animator?.animationName) };
 }

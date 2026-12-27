@@ -488,3 +488,91 @@ test('swapping each shipped tier mid-stride preserves direction, phase, scale an
         }
     }
 });
+
+test('after a settled stop Helia turns through the intermediate views while control follows the input immediately', () => {
+    for (let from = 0; from < 8; from++) for (let to = 0; to < 8; to++) {
+        const actor = create(helia), m = actor.animator;
+        frames(actor, input('walk', from), 24);
+        frames(actor, rest, 45);
+        assert.equal(m.animationName, 'idle');
+        const gap = Math.abs(from - to);
+        let remaining = Math.min(gap, 8 - gap);
+        for (let tick = 0; tick < 6; tick++) {
+            const prior = DIRECTIONS.indexOf(m.direction);
+            actor.update(dt, input('sprint', to));
+            assert.equal(actor.direction, DIRECTIONS[to]);
+            const turn = Math.abs(DIRECTIONS.indexOf(m.direction) - prior);
+            assert.equal(Math.min(turn, 8 - turn), Number(remaining > 0));
+            remaining = Math.max(0, remaining - 1);
+        }
+        assert.equal(m.direction, DIRECTIONS[to]);
+    }
+});
+
+test('a held run blends the first passing pose by stride phase, then transfers the grounded pose to takeoff', () => {
+    for (let direction = 0; direction < 8; direction++) {
+        const actor = create(helia), m = actor.animator, driver = m.worldLocomotion;
+        const command = input('sprint', direction);
+        let weight = 1, count = 0;
+        for (let tick = 0; tick < 24; tick++) {
+            const phase = m.continuousProgress();
+            actor.update(dt, command);
+            const change = driver.sampleHandoff(1);
+            if (!change) continue;
+            assert.equal(change.action, 'walk');
+            assert.equal(m.animationName, 'sprint');
+            close(driver.sampleHandoff(0).weight, weight);
+            const sample = m.sample(0);
+            close((m.currentFrames().indexOf(sample.frameName) + sample.progress) / m.currentFrames().length, phase);
+            assert.ok(change.weight < weight);
+            weight = change.weight;
+            count++;
+        }
+        assert.ok(count >= 5 && count <= 6);
+        assert.equal(driver.sampleHandoff(), null);
+        const final = m.sample();
+        actor.update(dt, { ...command, jump: true, jumpHeld: true });
+        assert.equal(m.animationName, 'takeoff');
+        assert.equal(actor.grounded, false);
+        const launch = driver.sampleHandoff(0);
+        assert.equal(launch.launch, true);
+        close(launch.weight, 1);
+        assert.equal(launch.frameName, final.frameName);
+        assert.equal(launch.nextFrameName, final.nextFrameName);
+        close(launch.progress, final.progress);
+        for (let tick = 0; tick < 100 && !actor.grounded; tick++) {
+            actor.update(dt, { ...command, jumpHeld: true });
+            if (tick > 6) assert.equal(driver.sampleHandoff(), null);
+        }
+        assert.equal(m.animationName, 'land-sprint');
+        assert.equal(m.sample(0).frameName, m.currentFrames()[0]);
+        frames(actor, command, 6);
+        assert.equal(m.animationName, 'sprint');
+        assert.equal(m.sample(0).frameName, m.currentFrames()[0]);
+        assert.ok(m.continuousProgress() > 0 && m.continuousProgress() < .05);
+    }
+});
+
+test('each authored gait transfer preserves the plant at its exit on either support', () => {
+    for (const from of gaits) for (const to of gaits) for (const support of [0, .5]) {
+        if (from === to) continue;
+        const actor = create(helia), m = actor.animator, driver = m.worldLocomotion;
+        frames(actor, input(from), 30);
+        m.locomotionPhase = support + .97;
+        m.seekLoop(m.locomotionPhase);
+        for (let tick = 0; tick < 7; tick++) {
+            m.captureStep();
+            actor.previousRenderPose = { ...actor.position };
+            const distance = driver.stride * dt;
+            actor.position.x += distance;
+            driver.advance(m, to, dt, distance);
+            if (tick < 6) assert.ok(m.animationName.includes('-to-'));
+        }
+        assert.equal(m.animationName, to);
+        const start = m.sample(0);
+        assert.equal(start.frameName, m.currentFrames()[support * m.currentFrames().length]);
+        close(start.progress, 0);
+        assert.ok(m.continuousProgress() - support <= 2.2 * dt);
+        assert.ok(m.locomotionPhase > support + 1.05);
+    }
+});

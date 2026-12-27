@@ -407,7 +407,7 @@ export default class LeaderboardScreen extends BaseScreen {
                 this.status.textContent = result.status === 'finalized'
                     ? 'جدول نهایی و آرشیوشده · امتیازهای تأییدشده و نسخه ثابت قوانین'
                     : result.status === 'live_preview'
-                        ? 'رتبه‌بندی زنده بر پایه بازپخش تأییدشده · موقت؛ مبنای جایزه نیست'
+                        ? 'رتبه‌بندی زنده بر پایهٔ نتایج تأییدشده · موقت؛ مبنای جایزه نیست'
                         : 'نتایج این دوره هنوز تسویه یا نهایی نشده‌اند.';
                 if (result.status !== 'archive_pending' && !result.data?.length) {
                     this.status.textContent += ' هنوز امتیازی ثبت نشده است.';
@@ -480,7 +480,7 @@ export default class LeaderboardScreen extends BaseScreen {
                 }
             } else {
                 this.personalBest.textContent = result.mode === 'online' && !['dino-run', 'cafe-drift'].includes(activeGame)
-                    ? 'این جدول فقط نتایج بازپخش‌شده و تأییدشده توسط سرور را نمایش می‌دهد.'
+                    ? 'این جدول فقط نتایج تأییدشده توسط سرور را نمایش می‌دهد.'
                     : result.mode === 'online'
                         ? own?.best
                             ? 'رتبهٔ شما: ' + new Intl.NumberFormat('fa-IR').format(own.my_rank)

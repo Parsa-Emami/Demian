@@ -18,7 +18,8 @@ export default class ResultsScreen extends BaseScreen {
         this.scoreLabel = this.element.querySelector('[data-results-score-label]');
         this.stats = this.element.querySelector('[data-results-stats]');
         this.restartButton = this.element.querySelector('[data-results-restart]');
-        this.replayButton = this.element.querySelector('[data-results-replay]');
+        this.details = this.element.querySelector('[data-results-details]');
+        this.outcome = this.element.querySelector('[data-results-outcome]');
         this.returnToWorld = this.element.querySelector('[data-results-return-to-world]');
         this.payload = null;
         this.ranking = this.element.querySelector('[data-results-ranking]');
@@ -33,49 +34,37 @@ export default class ResultsScreen extends BaseScreen {
         this.payload = payload ?? {};
         payload = this.payload;
         const current = this.payload;
-        this.renderRanking({ status: payload.ranking ? 'pending' : 'unknown' });
+        this.renderRanking({ status: payload.ranking ? 'checking' : 'unknown' });
         const practice = payload.practiceOnly === true;
-        if (this.recordNote) this.recordNote.hidden = practice;
         if (this.rewardNote) this.rewardNote.hidden = practice;
         for (const link of this.rankedLinks) link.hidden = practice;
-        // Pending verification is not a rejection. Say that a check is under
-        // way until the exact response for this result has been resolved.
-        if (payload.ranking && this.ranking) this.ranking.textContent = 'در حال بررسی رکورد…';
-        if (this.retryRanking) this.retryRanking.hidden = true;
         if (payload.ranking) Promise.resolve(payload.ranking).then(result => {
             if (this.payload === current) this.renderRanking(result);
         }).catch(() => { if (this.payload === current) this.renderRanking({ status: 'pending', retryable: true }); });
         if (this.title) this.title.textContent = payload.title ?? 'نتیجه‌ی بازی';
-        if (this.subtitle) this.subtitle.textContent = payload.subtitle ?? 'مرحله به پایان رسید.';
+        if (this.subtitle) this.subtitle.textContent = payload.subtitle ?? '';
         // Inert, game-specific retry coaching. No unverified score is promoted.
         const success = payload.failed !== true && payload.success !== false && payload.won !== false;
+        if (this.outcome) this.outcome.textContent = success ? 'ROUND CLEAR' : 'GAME OVER';
+        if (this.details) this.details.open = false;
         const tip = payload.practiceGoal ?? gameOutcomeHint(payload.gameId, { success });
         if (this.restartButton) this.restartButton.textContent = success ? 'شروع دور بعد' : 'دوباره بازی کن';
         this.element.scrollTop = 0;
         const panel = this.element.querySelector('.results-panel');
         if (panel) panel.scrollTop = 0;
-        if (!this.learningTip && this.subtitle?.ownerDocument
-            && typeof this.subtitle.after === 'function') {
-            this.learningTip = this.subtitle.ownerDocument.createElement('p');
-            this.learningTip.className = 'results-learning-tip';
-            this.learningTip.dataset.resultsLearningTip = '';
-            this.learningTip.setAttribute('role', 'note');
-            this.subtitle.after(this.learningTip);
-        }
         if (this.learningTip) {
             this.learningTip.hidden = !tip;
-            this.learningTip.textContent = tip ? `گام بعدی: ${tip}` : '';
+            this.learningTip.textContent = tip || '';
         }
         const record = payload.resultMetric ?? payload.deviceRecord;
         const heading = payload.resultMetricLabel ?? (record ? recordHeading(payload.gameId, 'device') : 'امتیاز');
         if (this.scoreLabel) this.scoreLabel.textContent = heading;
         if (this.score) this.score.textContent = record
             ? formatGameRecord(payload.gameId, record) : resultValue(payload.score, resultDigits);
+        this.score?.parentElement?.toggleAttribute('data-long', this.score.textContent.length > 9);
         this.renderStats(payload.stats ?? {});
         if (this.returnToWorld) this.returnToWorld.hidden = payload.returnToWorld !== true;
-        if (this.replayButton) {
-            this.replayButton.hidden = !payload.replay;
-        }
+        if (this.details) this.details.hidden = practice && !tip && !Object.keys(payload.stats ?? {}).length;
     }
 
     renderStats(stats) {
@@ -95,9 +84,16 @@ export default class ResultsScreen extends BaseScreen {
 
     renderRanking(result = {}) {
         const info = rankingResultUX(result.status);
-        if (this.ranking) this.ranking.textContent = result.status === 'unknown'
-            ? '' : info.heading;
-        if (this.recordNote) this.recordNote.textContent = info.heading;
+        const local = ['practice', 'beginner-practice'].includes(result.status);
+        if (this.ranking) {
+            if (result.status === 'checking') this.ranking.textContent = 'در حال بررسی رکورد…';
+            else if (result.status === 'unknown') this.ranking.textContent = '';
+            else this.ranking.textContent = local ? 'تمرینی · فقط روی این دستگاه' : info.heading;
+        }
+        if (this.recordNote) {
+            this.recordNote.hidden = this.payload?.practiceOnly === true || result.status === 'checking' || this.ranking?.textContent === info.heading;
+            this.recordNote.textContent = info.heading;
+        }
         if (this.rewardNote) this.rewardNote.textContent = info.detail;
         if (this.retryRanking) this.retryRanking.hidden = result.retryable !== true;
     }

@@ -1,0 +1,20 @@
+{
+  "status": "technical-revision",
+  "character": "helia",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "priorRevisionSha256": "0fb73f5f4fa9b8a5bfb5c2d6b244d25588e3cd681a3fd1b162f5ca10f647d9f3",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "runtime": {
+    "Turnaround": "0db204a5f41bf6a1feab262b507a25fa8f12235cd8605786171f4762d20e2482",
+    "Nocturne": "3277e4f0425fb18c9291df50497996f855aedfe72cf1cfc1ed01d6b0130f1845",
+    "Flight": "e8046ef792bdd7fb04e4b0e581b8022b605a1a6bfb5616608b508b337ed7570c",
+    "AirPose": "52385bc1cc919a59ed6ef1045de4ababca452526ce6c1ca9793b2f1a526bd2fa",
+    "Silhouette": "f0201fa496c00d3fd9982c8b59b2b2061757647489b687062e4d14088f028d48",
+    "RunnerArms": "e6ffe74babb520b373118dca81ca4eaf2702c40a8accfd8e7f2848b2e83db4ad"
+  },
+  "related": {
+    "characters/motion/WorldLocomotion": "be2418d8774e1d978f1e12822772836876db0fc4141cb5427e965d8fa5fadccc"
+  }
+}

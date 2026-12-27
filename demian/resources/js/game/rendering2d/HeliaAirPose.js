@@ -18,8 +18,9 @@ export function sampleGait(prev, a, b, after, t) {
     return mix(a, b, t) + .5 * t * (1 - t) * ((1 - t) * (enter - span) - t * (exit - span));
 }
 
-function between(pose, next, t, prev, after) {
-    if (!next || next.view !== pose.view || pose.mirror !== next.mirror || next.action !== pose.action) return;
+function between(pose, next, t, prev, after, changing = false) {
+    if (!next || next.view !== pose.view || pose.mirror !== next.mirror) return;
+    if (!changing && next.action !== pose.action && pose.action !== 'land-' + next.action) return;
     for (const prop of ['angle', 'axis', 'follow', 'flutter', 'tuck']) pose[prop] = mix(pose[prop], next[prop], t);
     for (const prop of ['collar', 'hip']) pose[prop] = point(pose[prop], next[prop], t);
     for (const group of ['arms', 'legs']) {
@@ -69,22 +70,49 @@ function articulate(limb, arm, projection, drift, weight, transition) {
     if (!arm) limb[5] = clamp(limb[5] + projection * weight * transition * (140 + 42 * drift), -520, 1390);
 }
 
-export function refineAirPose(pose, next, t, flight, reduced, prev, after) {
-    const still = next ? mix(Number(pose.standing), Number(next.standing), t) : Number(pose.standing);
+function firstStep(pose, tick) {
+    if (!/^(run-|sprint-)?start$/.test(pose.action) || tick <= 0 || tick >= 5) return;
+    const [front, rear] = pose.legs;
+    const ground = Math.max(front[4][1], rear[4][1]);
+    const sweep = pose.frontal && pose.action === 'start' ? clamp((tick - 1) / 3, 0, 1) : clamp(tick / 1.8, 0, 1);
+    const push = clamp((tick - 1.8) / 2.75, 0, 1);
+    const release = push * (2 - push);
+    const lift = (pose.frontal ? 5.5 : 4.5) * Math.sin(Math.PI * sweep) ** 2;
+    front[4][1] -= lift;
+    front[3][1] -= lift * .5;
+    const dy = (ground - rear[4][1]) * (1 - release);
+    rear[4][1] += dy;
+    rear[3][1] += dy * .5;
+    if (!pose.frontal) {
+        const dx = (rear[2][0] - rear[4][0]) * .32 * (1 - release);
+        rear[4][0] += dx;
+        rear[3][0] += dx * .5;
+    }
+}
+
+export function refineAirPose(pose, next, t, flight, reduced, prev, after, source) {
+    let still = next ? mix(Number(pose.standing), Number(next.standing), t) : Number(pose.standing);
     between(pose, next, t, prev, after);
+    if (source) {
+        const { weight } = flight.handoff;
+        between(pose, source, weight, null, null, true);
+        still = mix(still, Number(source.standing), weight);
+    }
     if (still === 1 || !(stride.test(pose.action) || jump.test(pose.action))) return;
     pose.standing = false;
+    firstStep(pose, next ? mix(pose.phase, next.phase, t) : pose.phase);
     const transition = 1 - still * still * (3 - 2 * still);
     const projection = pose.frontal ? 0 : pose.view === 'e' ? 1 : .69;
-    const weight = flight.amount * (flight.airborne ? .55 : 1);
+    const lift = !flight.airborne ? 0 : source && flight.handoff.launch ? 1 - flight.handoff.weight : 1;
+    const weight = flight.amount * (1 - .45 * lift);
     const drift = reduced ? 0 : flight.drift;
-    for (const leg of pose.legs) articulate(leg, false, projection, drift, flight.airborne ? weight : 0, transition);
+    for (const leg of pose.legs) articulate(leg, false, projection, drift, lift * weight, transition);
     for (const arm of pose.arms) articulate(arm, true, projection, drift, weight, transition);
-    if (!flight.airborne) {
+    if (lift < 1) {
         const support = Math.max(...pose.legs.map(leg => leg[4][1]));
         for (const leg of pose.legs) {
             const rise = clamp((support - leg[4][1]) / 10, 0, 1);
-            leg[5] *= rise * rise * (3 - 2 * rise);
+            leg[5] *= mix(rise * rise * (3 - 2 * rise), 1, lift);
         }
     }
     if (reduced) return;
@@ -129,8 +157,7 @@ function gaitNeighbour(atlas, name, delta) {
     return cache.get(key);
 }
 
-export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height, reduced) {
-    if (!flight || !sample || atlas.meta?.slug !== 'helia' || !atlas.meta.classicRevision || !atlas.contours?.turnaround) return false;
+function resolveExposure(atlas, sample) {
     let { frameName, nextFrameName, progress = 0 } = sample;
     if (atlas.frames[frameName]?.intermediateTo === nextFrameName && atlas.frames[frameName + '~']) {
         progress *= 2;
@@ -138,12 +165,37 @@ export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height
         else { frameName += '~'; progress--; }
     }
     const a = exposure(atlas, frameName);
-    if (!a) return false;
+    if (!a) return null;
     const b = progress > 0 && nextFrameName !== frameName && exposure(atlas, nextFrameName);
     const blend = b && b.side === a.side && a.row[0] === b.row[0] ? clamp(progress, 0, 1) : 0;
     const next = blend ? projectWorldPose(decodeContour(b.row), b.name, b.lateral) : null;
-    const face = { side: a.side, scale: 1 / 2.25, x: 160 * (blend ? mix(a.x, b.x, blend) : a.x),
+    return { a, b, next, blend, x: 160 * (blend ? mix(a.x, b.x, blend) : a.x),
         y: 160 * (blend ? mix(a.y, b.y, blend) : a.y) };
+}
+
+function handoffPose(atlas, sample, change, face) {
+    if (!change) return null;
+    const match = name => name?.replace(/_(walk|run|sprint)-v/, '_' + change.action + '-v');
+    const prior = resolveExposure(atlas, change.launch ? change : {
+        frameName: match(sample.frameName), nextFrameName: match(sample.nextFrameName), progress: sample.progress,
+    });
+    if (!prior || prior.a.side !== face.side || prior.a.row[0] !== face.view) return null;
+    const { a, next, blend } = prior;
+    const source = projectWorldPose(decodeContour(a.row), a.name, a.lateral);
+    between(source, next, blend);
+    firstStep(source, next ? mix(source.phase, next.phase, blend) : source.phase);
+    face.x = mix(face.x, prior.x, change.weight);
+    if (change.launch) face.y = mix(face.y, 160 * (atlas.pivot?.y ?? .94) - soleHeight(source), change.weight);
+    return source;
+}
+
+export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height, reduced) {
+    if (!flight || !sample || atlas.meta?.slug !== 'helia' || !atlas.meta.classicRevision || !atlas.contours?.turnaround) return false;
+    const current = resolveExposure(atlas, sample);
+    if (!current) return false;
+    const { a, b, next, blend } = current;
+    const face = { side: a.side, view: a.row[0], scale: 1 / 2.25, x: current.x, y: current.y };
+    const source = handoffPose(atlas, sample, flight.handoff, face);
     ctx.save();
     try {
         ctx.translate(x, y);
@@ -154,7 +206,7 @@ export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height
                 const curve = next && !reduced && pose.action === next.action && pose.mirror === next.mirror;
                 refineAirPose(pose, next, blend, flight, reduced,
                     curve ? gaitNeighbour(atlas, a.name, -1) : null,
-                    curve ? gaitNeighbour(atlas, b.name, 1) : null);
+                    curve ? gaitNeighbour(atlas, b.name, 1) : null, source);
                 if (!flight.airborne && (pose.standing || stride.test(pose.action) || jump.test(pose.action))) {
                     ctx.translate(0, 160 * (atlas.pivot?.y ?? .94) - face.y - soleHeight(pose));
                 }
