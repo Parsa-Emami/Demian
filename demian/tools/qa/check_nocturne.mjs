@@ -108,6 +108,12 @@ try {
             await page.locator(launch).waitFor();
             if (id === 'open-world') {
                 await page.locator('.demian-game__art img').evaluateAll(imgs => Promise.all(imgs.map(i => i.decode())));
+                const frames = await page.locator('.demian-game__art').evaluateAll(items => items.map(item => {
+                    const frame = getComputedStyle(item, '::after');
+                    return [frame.top, frame.bottom, frame.pointerEvents];
+                }));
+                assert(frames.length >= 7);
+                for (const frame of frames) assert.deepEqual(frame, ['0px', '0px', 'none']);
                 await capture('library');
             }
             await press(launch);

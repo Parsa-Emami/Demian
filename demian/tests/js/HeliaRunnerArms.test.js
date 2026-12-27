@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runnerSlidePose } from '../../resources/js/game/rendering2d/HeliaRunnerArms.js';
 import { heliaRunnerLandmarks } from '../../resources/js/game/characters/motion/HeliaRunnerLandmarks.js';
-import { runnerFrame } from '../../resources/js/game/games/dino-run/RunnerContact.js';
+import { advanceSlide, runnerFrame } from '../../resources/js/game/games/dino-run/RunnerContact.js';
 
 const atlas = JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/dino-run-v16/atlas.json', import.meta.url)));
 const distance = (a,b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -68,4 +68,52 @@ test('every release begins on the held slide and unfolds the planted hand withou
     assert.equal(runnerFrame(actor,sample,.1,true), sample.frameName);
     assert.equal(runnerSlidePose(sample.frameName,atlas.frames[sample.frameName],null),null);
     assert.equal(runnerSlidePose('side_run_e_000',atlas.frames[sample.frameName],4),null);
+});
+
+test('each entry exposure reverses along the same shoulder arc at either facing and any depth', () => {
+    for (const direction of ['e', 'w']) {
+        const animator = { direction };
+        const actor = { slug: 'helia', animator, atlas };
+        const entries = atlas.animations['slide-enter'].framesByDirection[direction];
+        for (const [index, frameName] of entries.entries()) {
+            const exit = atlas.motion.slideExitClips[index];
+            const path = atlas.animations[exit].framesByDirection[direction];
+            for (let step = 0; step <= 60; step++) {
+                animator.animationName = 'slide-enter';
+                const down = runnerFrame(actor, { frameName }, step / 60, false);
+                animator.animationName = exit;
+                const up = runnerFrame(actor, { frameName: path[0] }, step / 60, false);
+                assert.ok(path.includes(up));
+                assert.equal(down, up);
+                if (step === 60) assert.deepEqual(pose(down), pose(frameName));
+            }
+        }
+    }
+});
+
+test('the sampled arm arc bounds shoulder, elbow and wrist travel on entry and every release', () => {
+    for (const [hz, shoulder, elbow, hand] of [[30, 9, 10, 13], [60, 6, 6, 8], [120, 5.1, 5, 5.8]]) {
+        for (const direction of ['e', 'w']) {
+            for (const animationName of ['slide-enter', ...atlas.motion.slideExitClips]) {
+                const actor = { slug: 'helia', animator: { animationName, direction }, atlas };
+                const clip = atlas.animations[animationName];
+                const duck = animationName === 'slide-enter';
+                const model = { grounded: true, status: 'running', duck };
+                let depth = duck ? 0 : 1;
+                let previous;
+                for (let tick = 0; tick <= Math.ceil(hz / 6); ++tick) {
+                    const frames = clip.framesByDirection[direction];
+                    const frameName = frames[Math.min(frames.length - 1, Math.floor(tick * clip.fps / hz))];
+                    const current = pose(runnerFrame(actor, { frameName }, depth, false));
+                    if (previous) for (const key of ['front', 'rear']) {
+                        assert.ok(distance(previous[key].shoulder, current[key].shoulder) < shoulder);
+                        assert.ok(distance(previous[key].elbow, current[key].elbow) < elbow);
+                        assert.ok(distance(previous[key].hand, current[key].hand) < hand);
+                    }
+                    previous = current;
+                    depth = advanceSlide(depth, model, 1 / hz);
+                }
+            }
+        }
+    }
 });

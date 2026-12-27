@@ -28,6 +28,7 @@ export default class CharacterFollowRig {
 
     sample(position, dt, { reducedMotion = false, viewportWidth, viewportHeight, pixelsPerUnit } = {}) {
         const point = point2(position ?? {});
+        if (this.previous && Math.abs(point.z - this.groundZ) <= VERTICAL_DEAD_ZONE) point.z = this.groundZ;
         const dx = point.x - (this.previous?.x ?? point.x);
         const dz = point.z - (this.previous?.z ?? point.z);
         const distance = Math.hypot(dx, dz);
@@ -65,7 +66,7 @@ export default class CharacterFollowRig {
         const radiusX = Math.min(.4, width * .021);
         if (Math.abs(offsetX) > radiusX) this.anchor.x += offsetX - Math.sign(offsetX) * radiusX;
         const offsetZ = point.z - this.groundZ;
-        if (Math.abs(offsetZ) > VERTICAL_DEAD_ZONE || this.anchor.z !== this.groundZ) {
+        if (offsetZ || this.anchor.z !== this.groundZ) {
             const step = MAX_TRACK_SPEED * clamp(delta, GROUND_TICK, .15);
             this.travelZ = clamp(offsetZ, -step, step);
             this.groundZ = point.z;

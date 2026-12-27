@@ -350,7 +350,7 @@ function counterLight(ctx,t,reduced,accent) {
 
 export function renderTrial(renderer, t, anim, reduced) {
     const { surface, art } = renderer;
-    const ctx = surface.beginFrame('#040813');
+    const ctx = surface.beginFrame('#040813', { direct:true });
     const { width, height } = surface.logicalDimensions();
     const portrait = width / height < .95;
     const half = t.twin() ? 400 : t.life || t.duel() ? Math.max(208,Math.abs(t.x-t.enemy)/2+88) : 232;

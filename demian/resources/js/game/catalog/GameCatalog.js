@@ -12,7 +12,7 @@ export const GAME_CATALOG = Object.freeze([
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,
     }),
     Object.freeze({
-        id: 'dino-run', title: 'DINO RUN', subtitle: 'Ultimate · هشت موج',
+        id: 'dino-run', title: 'DINO RUN', subtitle: 'مسیر هشت موج',
         cover: 'assets/lobby/dino-run.webp',
         description: 'با پرش دوم از شکاف‌های بلند رد شو، زیر تابلوها سر بخور و در هشت موج رکورد بزن.',
         icon: '↗', phase: 12, status: 'available', available: true,
@@ -62,7 +62,7 @@ export const GAME_CATALOG = Object.freeze([
     ...(COMBAT_PREVIEW ? [Object.freeze({
         id: BOSS_ARENA_ID, title: 'BOSS ARENA', subtitle: 'نگهبان کوکی',
         cover: 'assets/lobby/boss-arena.webp',
-        description: 'مبارزه با نگهبان کوکی را یاد بگیر و چالش‌های سرعت و بدون آسیب را امتحان کن.',
+        description: 'حرکت نگهبان کوکی را بخوان، از ضربه‌اش جاخالی بده و در فرصت بعدی حمله کن. برای چالش بعدی، نبرد را بدون آسیب تمام کن.',
         icon: '◈', status: 'preview', available: true, orientation: 'any', accent: 'copper',
         environment: CAFE_ENVIRONMENT_ID, environmentLocked: true, referenceAssets: CAFE_REFERENCE_ASSET_ROOT,
     })] : []),

@@ -75,3 +75,29 @@ test('the original Guardian score repeats at a phrase boundary and gains intensi
     assert.ok(first.beatSeconds > second.beatSeconds && second.beatSeconds > third.beatSeconds);
     assert.ok(third.leadHz > first.leadHz);
 });
+
+test('portrait plate holds its lighting through zoom and is rebuilt on viewport or art change', async () => {
+    const { default: BossArenaRenderer } = await import('../../../resources/js/game/games/boss-arena/BossArenaRenderer.js');
+    const paints = [], copies = [];
+    const ink = {
+        drawImage(...args) { paints.push(args); }, createLinearGradient() { return { addColorStop() {} }; }, fillRect() {},
+    };
+    const canvas = { getContext: () => ink };
+    const ctx = {
+        canvas: { ownerDocument: { createElement: () => canvas } },
+        drawImage(source) { copies.push(source); },
+    };
+    const renderer = new BossArenaRenderer({}, { background: {} });
+    const draw = (width, scale) => renderer.drawStage(ctx, width, 844, 548.6, 725.84, scale, true, false);
+    draw(390, .82);
+    draw(390, 1.22);
+    assert.equal(paints.length, 1);
+    assert.equal(copies.length, 2);
+    assert.equal(canvas.width, 390);
+    assert.ok(canvas.height <= 844);
+    draw(360, .6);
+    renderer.art.background = {};
+    draw(360, .6);
+    assert.equal(paints.length, 3);
+    assert.equal(paints[2][0], renderer.art.background);
+});

@@ -60,3 +60,20 @@ test('SettingsStore resolves system motion preference without overwriting user s
     store.update({ motion: 'reduced' });
     assert.equal(store.resolvedReducedMotion(), true);
 });
+
+test('only a saved quality choice pins density, including selecting the current default', () => {
+    const storage = createStorage();
+    const open = () => new SettingsStore({ storage, mediaQuery: null });
+    const store = open();
+    store.update({ musicEnabled: false });
+    assert.equal(open().qualityExplicit, false);
+    let updates = 0;
+    store.subscribe(() => updates++);
+    store.update({ quality: 'high' });
+    assert.equal(updates, 1);
+    assert.equal(store.qualityExplicit, true);
+    assert.equal(open().qualityExplicit, true);
+    store.reset();
+    assert.equal(open().qualityExplicit, false);
+    assert.equal(store.snapshot().quality, DEFAULT_SETTINGS.quality);
+});

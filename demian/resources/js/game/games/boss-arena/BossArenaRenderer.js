@@ -64,6 +64,47 @@ export default class BossArenaRenderer {
         }
     }
 
+    paintStage(ctx, width, floor, stageHeight, scale) {
+        const backdropWidth = stageHeight * 1.5;
+        const backdropLeft = (width - backdropWidth) / 2;
+        ctx.drawImage(this.art.background, backdropLeft, floor - stageHeight * .755, backdropWidth, stageHeight);
+        const edge = ctx.createLinearGradient(0, floor - stageHeight * .75, 0, floor + 85 * scale);
+        edge.addColorStop(0, '#0a0f17a8');
+        edge.addColorStop(.4, '#0915200c');
+        edge.addColorStop(1, '#04080dd4');
+        ctx.fillStyle = edge;
+        ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
+    }
+
+    drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reduced) {
+        const cacheable = portrait && width * height <= 2200000;
+        if (!cacheable || !ctx.canvas?.ownerDocument) {
+            this.stage = null;
+            this.paintStage(ctx, width, floor, stageHeight, scale);
+            return;
+        }
+        const bottom = Math.ceil(floor + stageHeight * .245);
+        const image = this.art.background;
+        const cached = this.stage;
+        if (!cached || cached.width !== width || cached.height !== height || cached.image !== image || cached.reduced !== reduced) {
+            const canvas = cached?.canvas ?? ctx.canvas.ownerDocument.createElement('canvas');
+            canvas.width = width;
+            canvas.height = bottom;
+            const ink = canvas.getContext('2d');
+            if (!ink) {
+                this.stage = null;
+                this.paintStage(ctx, width, floor, stageHeight, scale);
+                return;
+            }
+            ink.imageSmoothingEnabled = true;
+            ink.imageSmoothingQuality = ctx.imageSmoothingQuality;
+            const opening = duelCamera(width, height, ARENA.startX, ARENA.bossX, reduced);
+            this.paintStage(ink, width, floor, stageHeight, opening.scale);
+            this.stage = { canvas, width, height, image, reduced };
+        }
+        ctx.drawImage(this.stage.canvas, 0, 0);
+    }
+
     render(model, avatar, alpha, reducedMotion, referenceAnimation, outro = 0) {
         const { surface } = this;
         const ctx = surface.beginFrame('#090e14', { direct:true });
@@ -78,15 +119,7 @@ export default class BossArenaRenderer {
         const compact = surface.size.height <= 480;
         const floor = height * (portrait ? .65 : compact ? .67 : .77);
         const stageHeight = portrait ? height * .86 : stageWidth * 2 / 3;
-        const backdropWidth = stageHeight * 1.5;
-        const backdropLeft = (width - backdropWidth) / 2;
-        ctx.drawImage(this.art.background, backdropLeft, floor - stageHeight * .755, backdropWidth, stageHeight);
-        const edge = ctx.createLinearGradient(0, floor - stageHeight * .75, 0, floor + 85 * scale);
-        edge.addColorStop(0, '#0a0f17a8');
-        edge.addColorStop(.4, '#0915200c');
-        edge.addColorStop(1, '#04080dd4');
-        ctx.fillStyle = edge;
-        ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
+        this.drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reducedMotion);
 
         const clock = model.tick + alpha + outro;
         atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1, surface.quality?.quality);

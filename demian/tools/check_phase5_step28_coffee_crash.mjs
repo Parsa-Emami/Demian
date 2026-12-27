@@ -1,3 +1,4 @@
+import { openResultRanking } from './qa/open_result_ranking.mjs';
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -188,7 +189,7 @@ try {
             if (label === 'phone-390-portrait') await page.screenshot({
                 path: resolve(output, 'coffee-crash-390-results.png'), animations: 'disabled' });
 
-            await page.locator('[data-screen="results"] [data-shell-action="leaderboard"]').click();
+            await openResultRanking(page);
             const ranking = page.locator('[data-screen="leaderboard"]');
             await wait(page, () => document.querySelector('[data-ranking-game]').value === 'coffee-crash');
             await wait(page, () => /مرحلهٔ ۳/.test(document.querySelector('[data-ranking-rows]').textContent));

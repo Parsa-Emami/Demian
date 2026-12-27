@@ -11,6 +11,9 @@ const LEVELS = [
     RENDER_PROFILES.high,
 ];
 
+const TOUCH_LEVELS = LEVELS.map(({ maxPixelRatio, pixelBudget }) =>
+    Object.freeze({ ...RENDER_PROFILES.high, maxPixelRatio, pixelBudget }));
+
 export function renderQualityProfile(preference = 'auto', detected = 'balanced') {
     return RENDER_PROFILES[preference] ?? RENDER_PROFILES[detected] ?? RENDER_PROFILES.balanced;
 }
@@ -21,15 +24,18 @@ export default class RenderQuality {
         this.setPreference('auto');
     }
 
-    setPreference(preference) {
-        if (this.preference === preference) return false;
+    setPreference(preference, touchDefault = false) {
+        const adaptiveDensity = preference === 'high' && touchDefault;
+        if (this.preference === preference && this.adaptiveDensity === adaptiveDensity) return false;
+        this.adaptiveDensity = adaptiveDensity;
         this.preference = preference;
         this.level = preference === 'auto' ? this.ceiling : LEVELS.indexOf(renderQualityProfile(preference));
+        if (adaptiveDensity && this.ceiling === 1) this.level = 1;
         this.resetMeasurements();
         return true;
     }
 
-    get profile() { return LEVELS[this.level]; }
+    get profile() { return (this.adaptiveDensity ? TOUCH_LEVELS : LEVELS)[this.level]; }
     get economical() { return this.level === 0; }
     get economicalFeedback() {
         return LEVELS[this.ceiling] === RENDER_PROFILES.performance || this.profile.quality === 'performance';
@@ -43,7 +49,7 @@ export default class RenderQuality {
     }
 
     observe(seconds) {
-        if (this.preference !== 'auto' || !Number.isFinite(seconds) || seconds <= 0) return false;
+        if ((!this.adaptiveDensity && this.preference !== 'auto') || !Number.isFinite(seconds) || seconds <= 0) return false;
         if (seconds > .25) {
             this.resetMeasurements();
             return false;
@@ -52,6 +58,12 @@ export default class RenderQuality {
         this.duration += seconds;
         this.samples++;
         if (seconds > .023) this.slow++;
+        if (this.adaptiveDensity && this.level > 1 && this.samples >= 8 &&
+            this.slow * 3 >= this.samples && this.duration / this.samples >= .026) {
+            this.level = this.duration / this.samples >= .036 ? 1 : this.level - 1;
+            this.resetMeasurements();
+            return true;
+        }
         if (this.duration < 2) return false;
 
         const slowShare = this.slow / this.samples;
@@ -60,11 +72,13 @@ export default class RenderQuality {
         this.samples = 0;
         this.slow = 0;
 
-        if (slowShare >= .25 && this.level > 0) {
+        const floor = this.adaptiveDensity ? 1 : 0;
+        const ceiling = this.adaptiveDensity && this.ceiling > 1 ? LEVELS.length - 1 : this.ceiling;
+        if (slowShare >= .25 && this.level > floor) {
             this.level--;
             return true;
         }
-        if (this.stableWindows >= 4 && this.level < this.ceiling) {
+        if (this.stableWindows >= 4 && this.level < ceiling) {
             this.level++;
             this.stableWindows = 0;
             return true;

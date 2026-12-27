@@ -1,3 +1,4 @@
+import { openResultRanking } from './qa/open_result_ranking.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -66,7 +67,7 @@ try {
         await page.waitForFunction(()=>!document.querySelector('[data-results-ranking]').textContent.includes('بررسی'),null,{timeout:15000});
         const ranking=await page.locator('[data-results-ranking]').textContent();
         assert.ok(ranking.includes(process.env.DEMIAN_QA_ARCADE_API?'تأیید':'دستگاه'),ranking);
-        await page.locator('[data-screen="results"] [data-shell-action="leaderboard"]').click();
+        await openResultRanking(page);
         await page.waitForFunction(()=>document.querySelector('[data-ranking-rows]').children.length>0);
         await page.screenshot({path:resolve(out,`leaderboard-${width}x${height}.png`)});
         report.viewports.push({width,height,...ready,ranking});await context.close();

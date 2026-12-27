@@ -1,6 +1,6 @@
 # Demian game room
 
-The lobby uses Demian’s own wordmark and café interior. Two primary actions open the game library and the café. The character picker, weekly rankings and coupon wallet sit directly below the hero, with settings in the header and the legal links in the footer.
+The lobby uses Demian’s wordmark on a moonlit terrace. Two primary actions open the game library and the café. The character picker, weekly rankings and coupon wallet sit directly below the hero, with settings in the header and the legal links in the footer.
 
 | Web game reference | Pattern applied in Demian |
 | --- | --- |
@@ -8,9 +8,9 @@ The lobby uses Demian’s own wordmark and café interior. Two primary actions o
 | [CrazyGames Leaderboards](https://www.crazygames.com/leaderboards) | Give the weekly competition its own entry point. |
 | [OFF PLAY](https://devianlabs.com/products/offplay) | Keep the path into a game short on a phone and place a featured play option beside the catalogue. |
 
-The 1400 × 933 WebP at `assets/lobby/demian-at-dusk.webp` is original splash art based on the existing Demian game interior and the project’s main-hall reference photo. The composition keeps the communal table, bookshelf, amber pendants, green tile espresso bar and back seating.
+The original 1672 × 941 WebP at `assets/lobby/demian-at-dusk.webp` was generated for Demian. An astrolabe, poppies and the wet tiled floor frame the active character. The sky can be cropped around the terrace for portrait phones. The new illustration replaces the previous asset at the same URL and weighs 376,312 bytes. The character is a separate layer drawn from the active roster.
 
-The selector uses actual captures from the seven Demian games. Dino Run leads because its side view gives the clearest view of the café’s furniture and espresso bar. Launching and opening a guide have separate controls.
+The selector uses original covers with lightweight previews. The practice catalogue adds Boss Arena to the seven regular titles when combat preview is enabled. Each cover has separate play and guide controls.
 
 The game-development router directed the UI and art to `game-ui-ux` and `create-game-assets`. The engine fingerprint is Three.js r185 with Canvas 2D gameplay. The screens use the existing DOM lifecycle and the gameplay captures use the original renderers.
 

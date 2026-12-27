@@ -56,3 +56,50 @@ test('toggle stays active after pointer release and resets with the touch contex
     assert.equal(router.virtualPressed.size, 0);
     assert.equal(attributes.get('aria-pressed'), 'false');
 });
+
+test('short slide taps survive one busy frame without sticking, duplicating or bypassing cancellation', t => {
+    const root = Object.assign(new EventTarget(), { documentElement: { dataset: {} } });
+    globalThis.document = root;
+    globalThis.window = new EventTarget();
+    const input = new InputRouter({ root, touchRoot: null, initialContext: 'DINO_RUN' });
+    t.after(() => {
+        input.dispose();
+        delete globalThis.window;
+        delete globalThis.document;
+    });
+    const button = {
+        dataset: { inputHold: 'duck' }, classList: { add() {}, remove() {} },
+        getAttribute() { return null; }, closest(selector) { return selector.includes('data-input-') ? this : null; },
+        setAttribute() {}, hasAttribute() { return false; },
+    };
+    const down = pointerId => input.onPointerDown({
+        button: 0, target: button, pointerType: 'touch', pointerId, preventDefault() {}, stopPropagation() {},
+    });
+    const up = (pointerId, type = 'pointerup') => input.onPointerUp({ pointerId, type });
+    down(1);
+    up(1);
+    down(2);
+    up(2, 'pointercancel');
+    assert.equal(input.snapshot({ consumePresses: false }).duck, true);
+    assert.equal(input.snapshot().duck, true);
+    assert.equal(input.snapshot({ consumePresses: false }).duck, false);
+    down(3);
+    up(3, 'lostpointercapture');
+    assert.equal(input.snapshot().duck, false);
+    down(4);
+    assert.equal(input.snapshot().duck, true);
+    assert.equal(input.snapshot().duck, true);
+    up(4);
+    assert.equal(input.snapshot().duck, false);
+    down(5);
+    up(5);
+    input.clearTouch();
+    assert.equal(input.snapshot().duck, false);
+    input.applyTouchControls({ touchSlideMode: 'toggle' });
+    down(6);
+    up(6);
+    assert.equal(input.snapshot().duck, true);
+    down(7);
+    up(7);
+    assert.equal(input.snapshot().duck, false);
+});

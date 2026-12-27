@@ -5,7 +5,7 @@ import spriteMotion from '../../../game/character-animation-standard-v2.json' wi
 
 const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const wrap = (value, length) => ((value % length) + length) % length;
+const wrap = (value, length) => value >= 0 ? value % length : ((value % length) + length) % length;
 const rateOf = animation => Math.max(1, finite(animation?.fps, 1));
 
 const DIRECTION_FALLBACKS = Object.freeze({
@@ -236,19 +236,29 @@ export default class FrameAnimator {
         const nextFacing = direction >= 0 ? 1 : -1;
         if (this.facing === nextFacing) return;
         const frames = this.currentFrames();
-        const snapshot = this.playbackSnapshot();
         this.facing = nextFacing;
-        if (frames !== this.currentFrames()) this.restorePosition(snapshot);
-        else this.applyCurrentFrame();
+        this.reorient(frames);
     }
 
     setDirection(direction) {
         if (!direction || this.direction === direction) return;
         const frames = this.currentFrames();
-        const snapshot = this.playbackSnapshot();
         this.direction = direction;
-        if (frames !== this.currentFrames()) this.restorePosition(snapshot);
-        else this.applyCurrentFrame();
+        this.reorient(frames);
+    }
+
+    reorient(previousFrames) {
+        const frames = this.currentFrames();
+        if (frames.length !== previousFrames.length) {
+            this.restorePosition({ ...this.playbackSnapshot(), frames: previousFrames.length });
+            return;
+        }
+        if (frames !== previousFrames && frames.length) {
+            const sample = this.previousSample;
+            if (sample?.animation === this.animation && sample.frames === previousFrames) sample.frames = frames;
+            this.frameSerial++;
+        }
+        this.applyCurrentFrame();
     }
 
     setPlaybackRate(rate) {
@@ -446,7 +456,7 @@ export default class FrameAnimator {
             position = t === 1 ? current : previous.position + distance * t;
         }
         position = this.animation?.loop !== false
-            ? ((position % frames.length) + frames.length) % frames.length
+            ? wrap(position, frames.length)
             : Math.min(frames.length - 1, Math.max(0, position));
         const index = Math.floor(position);
         const next = index + 1 < frames.length ? index + 1 : this.animation?.loop !== false ? 0 : index;

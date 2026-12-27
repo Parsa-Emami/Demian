@@ -90,3 +90,43 @@ test('a same-size smooth frame can draw once, with a staged fallback on resize, 
     assert.equal(renderer.presentedFrames, 7);
     assert.equal(copies.length, 5);
 });
+
+test('touch defaults keep detailed assets, react to sustained misses and restore density slowly', () => {
+    const policy = new RenderQuality('balanced');
+    policy.setPreference('high', true);
+    const { maxWidth, maxTiles, concurrency } = policy.profile;
+    assert.equal(policy.profile.maxPixelRatio, 2);
+    sample(policy, 7, .055);
+    policy.observe(.35);
+    sample(policy, 7, .055);
+    assert.equal(policy.profile.maxPixelRatio, 2);
+    policy.observe(.055);
+    assert.deepEqual(policy.profile, { quality: 'high', maxWidth, maxTiles, concurrency, maxPixelRatio: 1, pixelBudget: 1000000 });
+    sample(policy, 120, .05);
+    assert.equal(policy.profile.maxPixelRatio, 1);
+    sample(policy, 420, 1 / 60);
+    assert.equal(policy.profile.maxPixelRatio, 1);
+    sample(policy, 100, 1 / 60);
+    assert.equal(policy.profile.maxPixelRatio, 1.35);
+    sample(policy, 500, 1 / 60);
+    assert.equal(policy.profile.maxPixelRatio, 2);
+    policy.resetMeasurements();
+    sample(policy, 8, 1 / 30);
+    assert.equal(policy.profile.maxPixelRatio, 1.35);
+    policy.setPreference('high', false);
+    sample(policy, 120, .05);
+    assert.equal(policy.profile.maxPixelRatio, 2);
+});
+
+test('constrained touch defaults start at native CSS density without overriding saved preferences', () => {
+    const policy = new RenderQuality('performance');
+    policy.setPreference('high', true);
+    sample(policy, 1000, 1 / 60);
+    assert.equal(policy.profile.maxPixelRatio, 1);
+    assert.equal(policy.profile.quality, 'high');
+    policy.setPreference('high');
+    assert.equal(policy.profile.maxPixelRatio, 2);
+    policy.setPreference('balanced', true);
+    sample(policy, 220, .045);
+    assert.equal(policy.profile.maxPixelRatio, 1.35);
+});

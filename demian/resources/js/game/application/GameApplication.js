@@ -117,7 +117,8 @@ export default class GameApplication {
             eventBus: this.eventBus,
             canRender: () => this.rendererService.isAvailable(),
             observeFrame: (seconds) => {
-                if (this.sessionState === SESSION_STATES.PLAYING && this.renderQuality.observe(seconds)) this.applyRenderQuality();
+                if (this.sessionState === SESSION_STATES.PLAYING && !this.activeGame?.cameraGestures?.touches?.size
+                    && this.renderQuality.observe(seconds)) this.applyRenderQuality();
             },
             observeRender: timestamp => {
                 this.runtime2D.presented(this.rendererService.presentedFrames);
@@ -587,7 +588,8 @@ export default class GameApplication {
         this.animation.setReducedMotion(this.settings.resolvedReducedMotion());
         this.root.dataset.motion = this.animation.reducedMotion ? 'reduced' : 'full';
         this.root.dataset.qualityPreference = settings.quality;
-        this.renderQuality.setPreference(settings.quality);
+        this.renderQuality.setPreference(settings.quality,
+            this.performanceProfile.coarsePointer && !this.settings.qualityExplicit);
         this.characterVisuals.quality = settings.quality;
         this.applyRenderQuality(settings.frameRate);
         this.root.dataset.hudScale = settings.hudScale;
@@ -621,7 +623,10 @@ export default class GameApplication {
             reducedMotion: this.settings.resolvedReducedMotion(),
             economy: this.renderQuality.economicalFeedback,
         });
-        if (changed && this.activeGame) this.activeGame.resize?.({ reframe: false });
+        if (changed && this.activeGame) {
+            this.activeGame.resize?.({ reframe: false });
+            this.runtime.resetRenderTiming();
+        }
     }
 
     synchronizeUi() {

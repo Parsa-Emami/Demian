@@ -248,11 +248,11 @@ export default class InputRouter {
             // Window-level pointer termination remains a safety fallback.
         }
         const holdAction = button.dataset.inputHold;
-        const pressAction = button.dataset.inputPress;
         const releaseAction = button.dataset.inputRelease;
         const toggle = (holdAction === 'run' && this.touchControls.touchRunMode === 'toggle') ||
             (holdAction === 'duck' && this.touchControls.touchSlideMode === 'toggle');
         const action = toggle ? undefined : holdAction;
+        const pressAction = button.dataset.inputPress ?? (action === 'duck' ? action : undefined);
         // A second finger on a toggle button is not a second user command.
         // Record that contact, but don't toggle again until a fresh gesture.
         const overlappingToggle = toggle && [...this.pointerHolds.values()]
@@ -406,6 +406,13 @@ export default class InputRouter {
             snapshot[name] = this.gamepad.action(name, definition.mode, consumePresses) || keyboard;
         });
 
+        if (this.contextName === 'DINO_RUN' && this.virtualPressed.has('duck')) {
+            snapshot.duck = true;
+            if (consumePresses) {
+                this.virtualPressed.delete('duck');
+                this.pendingPointerPresses?.delete('duck');
+            }
+        }
         const scopedStick = this.contextTouchSticks?.get(this.contextName)?.at(-1);
         const touch = scopedStick?.value ?? this.analog;
         const usingTouchStick = touch.magnitude > .01 || Boolean(scopedStick?.gesture);
