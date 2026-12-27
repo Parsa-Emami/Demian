@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "controls": [
+    {
+      "id": "DCQG-01",
+      "name": "product-constitution",
+      "mode": "human",
+      "acceptance": "State the player benefit in the first five minutes and validate a meaningful play loop.",
+      "references": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "DCQG-02",
+      "name": "agent-instructions",
+      "mode": "mixed",
+      "acceptance": "Start from repository instructions and relevant local skills; record the skills used.",
+      "references": [
+        "AGENTS.md",
+        ".agents/skills/router/SKILL.md"
+      ]
+    },
+    {
+      "id": "DCQG-03",
+      "name": "architecture",
+      "mode": "mixed",
+      "acceptance": "Preserve boundaries, engine, dependency and data contracts; document any approved exception.",
+      "references": [
+        "demian/docs/enterprise-architecture/ARCHITECTURE-FITNESS.md",
+        "demian/docs/enterprise-architecture/ADR-GOVERNANCE.md"
+      ]
+    },
+    {
+      "id": "DCQG-04",
+      "name": "character-identity",
+      "mode": "mixed",
+      "acceptance": "Compare approved proportions, silhouette, accessories and left/right identity across affected modes.",
+      "references": [
+        "demian/docs/character-standards/production-art-acceptance.json",
+        "demian/tools/audit_character_visual_v2.py"
+      ]
+    },
+    {
+      "id": "DCQG-05",
+      "name": "helia-reference",
+      "mode": "mixed",
+      "acceptance": "Record the owner-approved revision, source and hashes; distinguish reference, review build and live practice.",
+      "references": [
+        "demian/docs/character-standards/cqa-01/helia-rc1.json",
+        "demian/docs/character-standards/production-art-acceptance.json"
+      ]
+    },
+    {
+      "id": "DCQG-06",
+      "name": "animation",
+      "mode": "mixed",
+      "acceptance": "Compare applicable directions, movement states, transitions, scale and grounded contact against the approved reference.",
+      "references": [
+        "demian/tools/validate_master_motion.mjs",
+        "demian/tools/audit_sprite_animation_v2.py"
+      ]
+    },
+    {
+      "id": "DCQG-07",
+      "name": "visual-regression",
+      "mode": "mixed",
+      "acceptance": "Capture baseline and candidate under matched conditions; record and review intentional differences.",
+      "references": [
+        "demian/tools/check_visual_quality.mjs",
+        "demian/tools/audit_character_visual_v2.py"
+      ]
+    },
+    {
+      "id": "DCQG-08",
+      "name": "gameplay",
+      "mode": "mixed",
+      "acceptance": "Play affected modes from entry through a complete round, results and retry; check controls, failures and boundaries.",
+      "references": [
+        "demian/docs/gameplay/PHASE_07_UX_AUDIO_ACCESSIBILITY.fa.md",
+        "demian/package.json"
+      ]
+    },
+    {
+      "id": "DCQG-09",
+      "name": "player-experience",
+      "mode": "human",
+      "acceptance": "Observe players starting, understanding feedback and recovering from a loss without a facilitator.",
+      "references": [
+        "demian/docs/gameplay/PHASE_07_UX_AUDIO_ACCESSIBILITY.fa.md"
+      ]
+    },
+    {
+      "id": "DCQG-10",
+      "name": "competitive-integrity",
+      "mode": "mixed",
+      "acceptance": "Verify ranked scoring, verified attempts, access and tenant isolation only where applicable; keep practice separate.",
+      "references": [
+        "demian/docs/enterprise-architecture/tenant-isolation-acceptance.json",
+        "demian/docs/enterprise-architecture/RELEASE-CERTIFICATION.md"
+      ]
+    },
+    {
+      "id": "DCQG-11",
+      "name": "replayability",
+      "mode": "human",
+      "acceptance": "Use voluntary retry and mastery signals from actual play; avoid coercion and unsupported retention claims.",
+      "references": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "DCQG-12",
+      "name": "performance",
+      "mode": "mixed",
+      "acceptance": "Compare equivalent device, load, cache and API profiles against existing budgets; do not infer production capacity.",
+      "references": [
+        "demian/docs/loading-budget/AUDIT.md",
+        "demian/docs/enterprise-architecture/PERFORMANCE-RESILIENCE.md"
+      ]
+    },
+    {
+      "id": "DCQG-13",
+      "name": "security",
+      "mode": "mixed",
+      "acceptance": "Verify authorization, data integrity, privacy and safe failure on changed surfaces.",
+      "references": [
+        "demian/docs/enterprise-architecture/SECURITY-VALIDATION.md",
+        "demian/docs/enterprise-architecture/PRIVACY-GOVERNANCE.md"
+      ]
+    },
+    {
+      "id": "DCQG-14",
+      "name": "accessibility",
+      "mode": "mixed",
+      "acceptance": "Exercise affected keyboard, touch and gamepad paths, focus, contrast and reduced motion where applicable.",
+      "references": [
+        "demian/docs/gameplay/PHASE_07_UX_AUDIO_ACCESSIBILITY.fa.md",
+        "demian/tests/js/Phase4Step20UxAccessibility.test.js"
+      ]
+    },
+    {
+      "id": "DCQG-15",
+      "name": "mobile-pwa",
+      "mode": "mixed",
+      "acceptance": "Record actual Android/iOS device and browser, or label emulation; check orientation, offline/update and reconnect.",
+      "references": [
+        "demian/tools/check_mobile09_pwa.mjs",
+        "demian/tools/check_mobile_network_resilience.mjs"
+      ]
+    },
+    {
+      "id": "DCQG-16",
+      "name": "automated-ci",
+      "mode": "automated",
+      "acceptance": "Check policy structure and run configured applicable checks on the exact candidate; never bypass protection.",
+      "references": [
+        ".github/workflows/dea63-governance.yml",
+        "demian/docs/enterprise-architecture/QUALITY-ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "DCQG-17",
+      "name": "acceptance-evidence",
+      "mode": "mixed",
+      "acceptance": "Record status, exact candidate, commands, environment, artifacts, approver, limitations and rollback.",
+      "references": [
+        "demian/docs/enterprise-architecture/ACCEPTANCE-POLICY.md"
+      ]
+    },
+    {
+      "id": "DCQG-18",
+      "name": "release-governance",
+      "mode": "mixed",
+      "acceptance": "Keep preview, staged and production acceptance distinct; check required approvals and exact candidate before release.",
+      "references": [
+        "demian/docs/enterprise-architecture/RELEASE-CERTIFICATION.md",
+        "demian/docs/enterprise-architecture/RELEASE-ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "DCQG-19",
+      "name": "quality-scorecard",
+      "mode": "mixed",
+      "acceptance": "Use per-control status without averaging away failures; missing evidence is never a pass.",
+      "references": [
+        "demian/docs/enterprise-architecture/ACCEPTANCE-POLICY.md",
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ]
+    },
+    {
+      "id": "DCQG-20",
+      "name": "continuous-improvement",
+      "mode": "human",
+      "acceptance": "Turn observed friction and regressions into a scoped follow-up and recheck comparable evidence after the change.",
+      "references": [
+        "demian/docs/enterprise-architecture/OBSERVABILITY-SRE.md"
+      ]
+    }
+  ]
+}
