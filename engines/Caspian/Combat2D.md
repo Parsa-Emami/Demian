@@ -60,3 +60,11 @@ The audit command hashes the candidate files, native inputs and review matrix. R
 The directory contains review.json. Include candidate, engine, automation (the Unreal JSON report), gpu (the raw CSV), packagedViewport, devices, operator, reviewer, accepted, items, approval, deployRehearsal and rollbackRehearsal. Each device records platform (android, ios or desktop), physical, model, os and actors. Each of helia and hannaneh has coldMs, controls, resume, offline, reducedMotion and a unique capture. Record controls and recovery on actual hardware. Each of the 70 item IDs has a passed boolean and an evidence reference. Recheck fingerprint and observations whenever the candidate changes.
 
 The tool checks consistency and coverage. The reviewer must inspect the footage, machine, identity, authorship and release records independently. Synthetic parser tests and completed CI do not constitute approval. Existing art and production release gates still apply. Keep review material outside the public bundle.
+
+## Classic touch and motion checks
+
+The browser presentation follows the Caspian Classic 2D and studio QA guides. The lobby, game introductions and result panels use the UI and effects guides. Review static and reduced motion views for both active characters. Changing direction retains elapsed animation time, the initial combat stride advances during entry, and the chase camera settles after a sprint. A quick slide press survives the interval between simulation ticks.
+
+The touch default preserves the high artwork profile. Only the presentation pixel budget responds to frame pressure. User-selected quality takes precedence. The portrait duel caches its static backdrop and keeps combatants, contact shadows and telegraphs in the live pass.
+
+Before export, run the combat reference, character follow, world locomotion, runner, touch, quality and settings tests. After export, run `node tools/combat/check_arena_touch.mjs` from `demian`. Compare all 100 samples per viewport using the same browser and throttling. Measure the interval from the pointer timestamp to the canvas draw separately from accepted simulation ticks. Retain physical Android and iOS, GPU and Unreal texture checks as independent external evidence.

@@ -74,6 +74,7 @@ export default class SettingsStore {
         this.storageKey = storageKey;
         this.mediaQuery = mediaQuery;
         this.listeners = new Set();
+        this.qualityExplicit = false;
         this.state = this.read();
         this.onSystemMotionChanged = this.onSystemMotionChanged.bind(this);
         this.mediaQuery?.addEventListener?.('change', this.onSystemMotionChanged);
@@ -82,7 +83,9 @@ export default class SettingsStore {
     read() {
         try {
             const raw = this.storage?.getItem(this.storageKey);
-            return raw ? normalize(JSON.parse(raw)) : normalize();
+            const saved = raw ? JSON.parse(raw) : {};
+            this.qualityExplicit = ENUMS.quality.has(saved?.quality);
+            return normalize(saved);
         } catch {
             return normalize();
         }
@@ -109,7 +112,9 @@ export default class SettingsStore {
         const next = normalize({ ...previous, ...patch });
         const changed = Object.keys(next).some((key) => next[key] !== previous[key]);
 
-        if (!changed) {
+        const pin = !this.qualityExplicit && ENUMS.quality.has(patch?.quality);
+        if (pin) this.qualityExplicit = true;
+        if (!changed && !pin) {
             return next;
         }
 
@@ -121,6 +126,7 @@ export default class SettingsStore {
 
     reset() {
         const previous = this.state;
+        this.qualityExplicit = false;
         this.state = normalize();
         this.persist();
         this.emit({ previous, current: this.state, source: 'reset' });
@@ -142,7 +148,9 @@ export default class SettingsStore {
 
     persist() {
         try {
-            this.storage?.setItem(this.storageKey, JSON.stringify(this.state));
+            const saved = { ...this.state };
+            if (!this.qualityExplicit) delete saved.quality;
+            this.storage?.setItem(this.storageKey, JSON.stringify(saved));
         } catch {
             // Private mode and embedded browsers may reject localStorage writes.
         }

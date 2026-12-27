@@ -55,6 +55,23 @@ test('idle noise and changing jump height leave the ground anchor fixed', () => 
     }
 });
 
+test('the vertical dead zone also rejects idle drift while braking after a sprint', () => {
+    for (const hz of [30, 60, 120]) {
+        const rig = new CharacterFollowRig();
+        const view = viewport(390, 844);
+        rig.reset({ x: 0, z: 0 });
+        for (let i = 1; i <= hz; i++) rig.sample({ x: 0, z: 7.6 * i / hz }, 1 / hz, view);
+        const stop = rig.groundZ;
+        for (let i = 1; i <= hz; i++) {
+            const target = rig.sample({ x: 0, z: stop + .02 * (-1) ** i }, 1 / hz, view);
+            assert.equal(rig.travelZ, 0);
+            if (i > hz / 2) assert.equal(target.z, stop);
+        }
+        for (let i = 1; i <= hz; i++) rig.sample({ x: 0, z: stop - .6 * i / hz }, 1 / hz, view);
+        assert.ok(Math.abs(rig.groundZ - (stop - .6)) < .023);
+    }
+});
+
 test('extra renders between fixed ground ticks do not repeatedly brake the camera', () => {
     const view = viewport(390, 600);
     const at = hz => {

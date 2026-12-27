@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.35.0",
+  "version": "3.36.0",
   "major": 3,
-  "minor": 35,
+  "minor": 36,
   "patch": 0,
-  "sourceCommit": "8508f987617df7a2ff242f94ba901335c3ead18d",
+  "sourceCommit": "596c881c1cc6ff8c76cf91f9c92e2c733a95ded0",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2125,9 +2125,9 @@
     },
     {
       "version": "3.35.0",
-      "sourceCommit": "8508f987617df7a2ff242f94ba901335c3ead18d",
+      "sourceCommit": "6db6c8f5d7f9fced120f3687850d437d7652b956",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T11:22:03+03:30",
+      "integratedAt": "2026-12-27T11:40:30+03:30",
       "includedPRs": [
         346
       ],
@@ -2136,13 +2136,28 @@
         "feat(helia): unify eight-way motion, rebuild slide art and simplify game over"
       ],
       "fixes": [
+        "chore(playable): rebuild Classic 3.35.0 with low-bandwidth startup",
         "chore(playable): refresh Classic Practice 3.35.0"
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.36.0",
+      "sourceCommit": "596c881c1cc6ff8c76cf91f9c92e2c733a95ded0",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-27T12:42:02+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(classic): illuminate Demian at dusk and smooth Helia motion and mobile touch"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "b1f0e2d81e11b044",
+  "releaseId": "9ce4abcd008664af",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2158,5 +2173,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T11:22:03+03:30"
+  "buildTimestamp": "2026-12-27T12:42:02+03:30"
 }

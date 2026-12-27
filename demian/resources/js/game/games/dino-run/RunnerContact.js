@@ -20,10 +20,17 @@ export function runnerFrame(avatar, sample, depth, reduced) {
     if (avatar.slug !== 'helia' || reduced) return frameName;
     const action = avatar.animator.animationName;
     if (action === 'slide-enter' || /^slide-exit(?:-\d+)?$/.test(action)) {
-        const clip = action === 'slide-enter' ? 'slide-exit' : action;
-        const rise = avatar.atlas.animations[clip]?.framesByDirection?.e;
-        const t = depth * depth * (3 - 2 * depth);
-        if (rise?.length === 10) return rise[Math.round(9 * (1 - t))];
+        const { animations, motion } = avatar.atlas;
+        const side = avatar.animator.direction === 'w' ? 'w' : 'e';
+        let clip = action;
+        if (action === 'slide-enter') {
+            const index = animations[action]?.framesByDirection?.[side]?.indexOf(frameName);
+            clip = motion?.slideExitClips?.[index] ?? 'slide-exit';
+        }
+        const rise = animations[clip]?.framesByDirection?.[side];
+        const offset = Math.max(0, Math.min(1, depth)) - .5;
+        const recovery = .5 - offset * (.75 + offset * offset);
+        if (rise?.length === 10) return rise[Math.round(9 * recovery)];
     }
     const travel = /^(run|run-start|sprint|takeoff|fall|land|hard-landing|slide|crouch)$/;
     if (travel.test(action) && progress >= .5 && avatar.atlas.frames[nextFrameName]) return nextFrameName;

@@ -122,10 +122,10 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="build/assets/app-3oIcq3uB.css">
-<link rel="modulepreload" href="build/assets/app-qWOh0m1s.js">
+    <link rel="stylesheet" href="build/assets/app-CN8lklM2.css">
+<link rel="modulepreload" href="build/assets/app-CQDazWpt.js">
 <link rel="modulepreload" href="build/assets/rolldown-runtime-B0lUwjiP.js">
-<script type="module" src="build/assets/app-dpLSn8Af.js"></script>
+<script type="module" src="build/assets/app-BgszjWy-.js"></script>
 
     <style id="demian-shell-viewport" data-shell-layout="safe-navigation-v1">
         /* One bounded scroll owner per screen. The header remains in the
@@ -152,7 +152,7 @@
             box-sizing:border-box; position:sticky; inset-block-start:0; z-index:var(--z-local-sticky);
             display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap;
             gap:10px; min-width:0; margin:0 -14px 12px; padding:10px 14px;
-            background:#182920; border-bottom:1px solid #536b49;
+            background:var(--opal-header,#14282d); border-bottom:1px solid var(--opal-rule,#bd995b);
         }
         .manager-shell [data-game-shell] [data-shell-nav-header] > div { min-width:0; flex:1 1 auto; }
         .manager-shell [data-game-shell] [data-shell-nav-header] h2 {
@@ -274,7 +274,7 @@
                         <p data-character-selection-live class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
                         <figure class="character-selection__hero" data-selection-hero hidden>
                             <figcaption class="character-selection__caption">
-                                <small>بازیکن شما</small>
+                                <small>شخصیت منتخب</small>
                                 <strong data-selection-name></strong>
                                 <span data-selection-latin dir="ltr"></span>
                                 <button type="button" class="helia-view" data-helia-view aria-haspopup="dialog" hidden>نمای هشت‌جهته</button>
@@ -542,7 +542,7 @@
                                     <path d="M409 7h17l55 59V19q0-10-12-10V7h28v2q-11 0-11 10v68l-62-67v51q0 10 12 10v2h-28v-2q11 0 11-10V15l-10-6z"/>
                                 </svg>
                                 <h1>شبِ بازی <span>در دمیان</span></h1>
-                                <p>توی کافه بگرد یا رکورد هفته رو بزن.</p>
+                                <p>در کافه قدم بزن یا رکورد این هفته را بشکن.</p>
                                 <div class="cafe-menu__actions lobby__actions">
                                     <button type="button" data-shell-action="play" data-screen-autofocus class="lobby-button lobby-button--primary">
                                         انتخاب بازی
@@ -586,7 +586,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
-                                <bdi data-public-game-version dir="ltr">v3.35.0</bdi>
+                                <bdi data-public-game-version dir="ltr">v3.36.0</bdi>
                             </div>
                         </footer>
                     </div>
@@ -688,7 +688,7 @@
                         <h2 id="pause-title">توقف بازی</h2>
                         <p data-pause-game-title>DEMIAN GAME</p>
                         <div class="shell-modal__actions">
-                            <button type="button" data-shell-action="resume" data-screen-autofocus class="shell-button shell-button--primary">ادامه‌ی بازی</button>
+                            <button type="button" data-shell-action="resume" data-screen-autofocus class="shell-button shell-button--primary">ادامهٔ بازی</button>
                             <button type="button" data-shell-action="restart" class="shell-button">شروع دوباره</button>
                             <button type="button" data-shell-action="settings" class="shell-button">تنظیمات</button>
                             <button type="button" data-shell-action="game-guide" class="shell-button" hidden>راهنما</button>
@@ -707,7 +707,7 @@
                 >
                     <div class="shell-modal settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
                         <header class="shell-modal__header" data-shell-nav-header>
-                            <div><p class="shell-kicker">PLATFORM SETTINGS</p><h2 id="settings-title">تنظیمات</h2></div>
+                            <div><p class="shell-kicker">DEMIAN · SETTINGS</p><h2 id="settings-title">تنظیمات</h2></div>
                             <button type="button" data-shell-action="close-modal" class="shell-icon-button" aria-label="بستن تنظیمات">×</button>
                         </header>
                         <form data-settings-form class="settings-form">
@@ -761,7 +761,7 @@
                                 </select>
                             </label>
                             <label class="settings-field">
-                                <span><b>حرکت رابط</b><small>هماهنگ با prefers-reduced-motion و Anime.js.</small></span>
+                                <span><b>حرکت رابط</b><small>برای کم‌کردن حرکت منوها، حالت کاهش حرکت را انتخاب کن.</small></span>
                                 <select name="motion">
                                     <option value="system">تنظیم سیستم</option>
                                     <option value="full">کامل</option>
@@ -769,7 +769,7 @@
                                 </select>
                             </label>
                             <label class="settings-field">
-                                <span><b>تراکم رابط</b><small>اندازه‌ی پنل‌ها و فاصله‌ها.</small></span>
+                                <span><b>تراکم رابط</b><small>اندازهٔ پنل‌ها و فاصلهٔ بین آن‌ها را تنظیم کن.</small></span>
                                 <select name="interfaceDensity">
                                     <option value="comfortable">راحت</option>
                                     <option value="compact">فشرده</option>
@@ -796,7 +796,7 @@
                                 <label><input type="checkbox" name="soundEnabled"><span>افکت صوتی (SFX)</span></label>
                                 <label><input type="checkbox" name="musicEnabled"><span>موسیقی پس‌زمینه</span></label>
                             </div>
-                            <p class="settings-audio-explainer">موسیقی و افکت‌ها مستقل تنظیم می‌شوند. صدا فقط بعد از لمس یا فشردن کلید فعال می‌شود و هنگام Pause یا خروج قطع خواهد شد.</p>
+                            <p class="settings-audio-explainer">صدای موسیقی و جلوه‌ها را جدا تنظیم کن. صدا با اولین لمس یا فشردن کلید فعال و با توقف بازی یا خروج قطع می‌شود.</p>
                             <details data-touch-settings class="control-settings touch-settings">
                                 <summary>جوی‌استیک و کنترل لمسی</summary>
                                 <p>پیش‌نمایش زنده است. برای اعمال چیدمان در بازی، تنظیمات را ذخیره کن.</p>
@@ -895,7 +895,7 @@
                         <p class="ranking-panel__refresh-info" data-ranking-info>جدول مشترک از بهترین رکورد تأییدشده هر بازیکن ساخته می‌شود. رتبه‌های هفته جاری موقت و غیرمالی‌اند؛ پس از تسویه آرشیو می‌شوند. تازه‌سازی هر ۶۰ ثانیه.</p>
                         <div class="ranking-panel__scroll"><table><thead><tr><th scope="col">رتبه</th><th scope="col">بازیکن</th><th scope="col" data-ranking-score-heading>امتیاز استاندارد</th><th scope="col" data-ranking-game-heading>بازی / اعتبار</th></tr></thead><tbody data-ranking-rows></tbody></table></div>
                         <form data-ranking-name-form><label for="ranking-name">نام نمایشی</label><div><input id="ranking-name" name="display_name" minlength="2" maxlength="32" required autocomplete="nickname"><button type="submit" class="shell-button">ذخیره</button></div></form>
-                        <button type="button" data-shell-action="rewards" class="shell-button shell-button--ghost">مشاهده صفحه اختصاصی کدهای تخفیف من</button>
+                        <button type="button" data-shell-action="rewards" class="shell-button shell-button--ghost">دیدن کدهای تخفیف من</button>
                         <div data-ranking-recovery>
                             <p>بازیابی حساب روی دستگاه دیگر (فقط با کد یک‌بارمصرف؛ بدون شمارهٔ تلفن)</p>
                             <button type="button" data-ranking-issue-recovery class="shell-button shell-button--ghost">ساخت لینک بازیابی یک‌بارمصرف</button>

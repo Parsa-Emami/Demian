@@ -34,6 +34,9 @@ test('step32 static pages are self-contained, noindexed until review, and linked
             assert.match(html, /href="\.\.\/privacy\/"/);
             assert.match(html, /href="\.\.\/terms\/"/);
             assert.match(html, /href="\.\.\/competition-rules\/"/);
+            const current = [...html.matchAll(/<a href="([^"]+)" aria-current="page">/g)];
+            assert.deepEqual(current.map(link => link[1]), [`../${slug}/`]);
+            assert.doesNotMatch(html, /<(?:script|img)\b|<link rel="stylesheet"|@import|url\(/i);
             assert.match(html, /پیش‌نویس/);
         }
         assert.match(readFileSync(join(dir, 'privacy/index.html'), 'utf8'), /حذف/);

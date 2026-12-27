@@ -19,18 +19,83 @@ export function buildLegalPages(out) {
     const nav = '<nav aria-label="صفحات حقوقی"><a href="../">بازی دمیان</a>' +
         '<a href="../privacy/">حریم خصوصی</a><a href="../terms/">شرایط استفاده</a>' +
         '<a href="../competition-rules/">قوانین رقابت</a></nav>';
-    const css = [
-        '*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101b18;color:#edf5ef;',
-        'font:16px/2 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}main{max-width:860px;',
-        'margin:0 auto;padding:36px 20px 86px}nav{display:flex;flex-wrap:wrap;gap:12px;padding:14px 20px;',
-        'border-bottom:1px solid #425d51;background:#172822}a{color:#b6e9c7;text-underline-offset:4px}',
-        'nav a{border-radius:12px;padding:7px 10px}nav a:focus-visible,a:focus-visible{outline:3px solid #f7df9d}',
-        'h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.5}h2{font-size:1.25rem;margin-top:2em}',
-        'p,li{max-width:74ch}ul{padding-inline-start:25px}.meta{color:#b1c9bc;font-size:.94rem}',
-        '.notice{padding:18px 20px;border:1px solid #b69e58;border-radius:18px;background:#2d3023}',
-        'footer{margin-top:48px;border-top:1px solid #425d51;padding-top:18px;color:#a9bcb0}',
-        '@media(max-width:520px){main{padding:22px 17px 65px}nav{gap:6px}nav a{padding:6px}}'
-    ].join('');
+    const ornament = `<svg aria-hidden="true" focusable="false" viewBox="0 0 240 48" width="240" height="48" fill="none" stroke="currentColor">
+        <path d="M2 24h82q12 0 21-9M238 24h-82q-12 0-21-9M30 29h55q12 0 20 6M210 29h-55q-12 0-20 6"/>
+        <circle cx="120" cy="24" r="18"/><path d="M120 1 126 18 143 24 126 30 120 47 114 30 97 24 114 18Z"/>
+        <path fill="currentColor" d="m120 12 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM68 24l5-3 5 3-5 3zM162 24l5-3 5 3-5 3z"/>
+    </svg>`;
+    const css = `
+        * { box-sizing: border-box }
+        html { color-scheme: dark; background: #10131d }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: max(18px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+                max(40px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            background: radial-gradient(ellipse at 80% 0, #174047, transparent 57%),
+                radial-gradient(ellipse at 0 100%, #382128, transparent 55%), #10131d;
+            color: #efe7d8;
+            font: 400 1rem/2.05 Vazirmatn, Tahoma, "Segoe UI", system-ui, sans-serif;
+            overflow-wrap: anywhere;
+        }
+        nav, main { margin-inline: auto; max-width: 49rem }
+        nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: stretch;
+            margin-bottom: 16px;
+            gap: 8px;
+        }
+        a { color: #a5e7dc; text-underline-offset: .3em }
+        a:focus-visible { outline: 3px solid #96f4e5; outline-offset: 3px }
+        nav a, footer a {
+            display: grid;
+            place-items: center;
+            text-align: center;
+            min-height: 46px;
+            color: #ffeac2;
+            border: 1px solid #dab47485;
+            background: #10131dc4;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 11px 3px;
+        }
+        nav a[aria-current], footer a {
+            color: #191921;
+            border-color: #ffe9b9;
+            background: linear-gradient(120deg, #d9a766, #f6da9f 46%, #d7a76e);
+            box-shadow: inset 0 0 0 2px #e9be80, inset 0 0 0 3px #74523085;
+        }
+        main {
+            padding: clamp(20px, 5vw, 46px);
+            border: 1px solid #dab474c7;
+            border-radius: 24px 5px;
+            background: radial-gradient(ellipse at top, #2044499c, transparent 20rem), #10131dee;
+            box-shadow: inset 0 0 0 5px #10131d, inset 0 0 0 6px #dab4744a, 0 16px 36px #0308105c;
+        }
+        svg { display: block; max-width: 80%; margin-inline: auto; color: #dab474 }
+        h1 {
+            margin: 10px 0 24px;
+            text-align: center;
+            line-height: 1.6;
+            font-size: clamp(1.45rem, 4.4vw, 2.25rem);
+            color: #fff2d7;
+            text-wrap: balance;
+        }
+        .notice {
+            padding: 12px 16px;
+            background: #362529;
+            border-inline-start: 3px solid #e28f73;
+            color: #ffe1cb;
+            border-radius: 4px;
+            margin-bottom: 24px;
+        }
+        .notice strong { display: block; color: #ffca99 }
+        footer { margin-top: 28px; border-top: 1px solid #dab47461; padding-top: 22px }
+        footer a { width: min(100%, 14rem); margin-inline: auto }
+        @media (hover: hover) { a:hover { text-decoration: underline } }
+        @media (max-width: 36rem) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+    `;
     const operator = approved ? '<p>متولی: ' + escape(policy.operator_name)
         + ' · تماس: <a href="mailto:' + escape(policy.privacy_contact_email) + '">'
         + escape(policy.privacy_contact_email) + '</a></p>' : '';
@@ -62,7 +127,8 @@ export function buildLegalPages(out) {
             '<meta name="referrer" content="strict-origin-when-cross-origin">' +
             '<link rel="canonical" href="' + escape(canonical) + '">' +
             '<title>' + title + escape(definition.heading) + '</title><style>' + css + '</style></head><body>' +
-            nav + '<main><h1>' + escape(definition.heading) + '</h1>' +
+            nav.replace('href="../' + slug + '/"', 'href="../' + slug + '/" aria-current="page"') +
+            '<main>' + ornament + '<h1>' + escape(definition.heading) + '</h1>' +
             (approved ? '' : draft) + definition.html +
             '<footer><a href="../">بازگشت به بازی</a></footer></main></body></html>\n';
         const directory = join(out, slug);

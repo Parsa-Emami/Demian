@@ -1,3 +1,4 @@
+import { openResultRanking } from './qa/open_result_ranking.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -92,7 +93,7 @@ async function play({ width, height, touch = false, ranked = false }) {
             assert.ok((await weekly.json()).data.some(row => row.score === receipt.score));
             await page.waitForFunction(() => window.demianGameApplication.sessionState === 'results');
             await page.screenshot({ path: join(output, 'results.png') });
-            await page.locator('[data-screen="results"] [data-shell-action="leaderboard"]').click();
+            await openResultRanking(page);
             await page.waitForFunction(() => document.querySelector('[data-ranking-personal-best]').textContent.includes('رتبهٔ شما'));
             assert.equal(await page.locator('[data-ranking-game]').inputValue(), 'cafe-drift');
             assert.equal(await page.locator('[data-ranking-week]').isEnabled(), true);

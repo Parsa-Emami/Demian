@@ -4,6 +4,35 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { trackHeliaCrops } from './track_helia_crops.mjs';
+import { HELIA_CLASSIC_INTEGRITY, HELIA_CLASSIC_PRESENTATION } from '../../resources/js/game/characters/HeliaStarlight.js';
+import { HELIA_RUNNER_HEAD_INTEGRITY } from '../../resources/js/game/characters/runtime/StartupTransfer.js';
+import combatManifest from '../../public/assets/starlight/helia/16.19/combat/manifest.json' with { type: 'json' };
+import caspian from '../../resources/game/caspian.json' with { type: 'json' };
+
+const hash = integrity => Buffer.from(integrity.slice(7), 'base64').toString('hex');
+
+function trackClassicHeads() {
+    const heads = window.nocturneHeads = new WeakMap();
+    window.nocturneHead = (image, args) => image?.naturalWidth === 1920 && image.naturalHeight === 800
+        && args.length === 8 && args[0] % 384 === 0 && args[2] === 384
+        && ((args[1] === 0 && args[3] >= 288 && args[3] <= 292) || (args[1] === 10 && args[3] === 276));
+    for (const type of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
+        if (!type) continue;
+        const { drawImage, clearRect } = type.prototype;
+        type.prototype.clearRect = function (...args) {
+            heads.delete(this.canvas);
+            return clearRect.apply(this, args);
+        };
+        type.prototype.drawImage = function (image, ...args) {
+            const result = drawImage.call(this, image, ...args);
+            if (window.nocturneHead(image, args)) heads.set(this.canvas, image);
+            else if (this.globalCompositeOperation === 'destination-in' && heads.has(image)) {
+                heads.set(this.canvas, heads.get(image));
+            }
+            return result;
+        };
+    }
+}
 
 const { values: { url, out } } = parseArgs({ options: {
     url: { type: 'string' }, out: { type: 'string' },
@@ -71,6 +100,7 @@ try {
         page.on('pageerror', e => errors.push(e.message));
         page.on('response', r => { if (r.status() >= 400) errors.push([r.status(), new URL(r.url()).pathname]); });
         await page.addInitScript(trackHeliaCrops);
+        await page.addInitScript(trackClassicHeads);
         let musicRequests = 0;
         page.on('request', request => { if (request.url().endsWith('nocturne.mp3')) musicRequests++; });
         const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
@@ -83,6 +113,8 @@ try {
         });
         await page.goto(url);
         await menu();
+        const classic = await page.locator('meta[name="demian-helia-classic"]').count() > 0;
+        if (classic) assert.equal(await page.locator('meta[name="demian-helia-classic"]').getAttribute('content'), HELIA_CLASSIC_PRESENTATION);
         const preferences = () => page.evaluate(() => {
             const app = window.demianGameApplication, s = app.settings.snapshot();
             return [app.characterVisuals.activeSlug, s.quality, s.frameRate, app.root.dataset.renderQuality, s.musicEnabled];
@@ -104,14 +136,27 @@ try {
         for (const [id, start] of Object.entries(games)) {
             await press('[data-shell-action="play"]');
             const launch = '[data-game-launch="' + id + '"]';
-            if (!await page.locator(launch).count() && id === 'boss-arena') break;
+            if (!await page.locator(launch).count() && id === 'boss-arena') {
+                assert.notEqual(process.env.VITE_DEMIAN_COMBAT_PREVIEW, '1', 'Boss Arena is missing from the preview');
+                break;
+            }
             await page.locator(launch).waitFor();
             if (id === 'open-world') {
                 await page.locator('.demian-game__art img').evaluateAll(imgs => Promise.all(imgs.map(i => i.decode())));
+                const frames = await page.locator('.demian-game__art').evaluateAll(items => items.map(item => {
+                    const frame = getComputedStyle(item, '::after');
+                    return [frame.top, frame.bottom, frame.pointerEvents];
+                }));
+                assert(frames.length >= 7);
+                for (const frame of frames) assert.deepEqual(frame, ['0px', '0px', 'none']);
                 await capture('library');
             }
             await press(launch);
             await page.waitForFunction(id => window.demianGameApplication.firstPlayableFrame.last?.gameId === id, id);
+            if (id === 'boss-arena') {
+                await page.locator('[data-boss-entry] [name="mode"]').selectOption('practice');
+                await page.locator('[data-boss-entry] [name="character"]').selectOption('helia');
+            }
             if (id === 'dino-run') {
                 if (mobile) await press('.runner-ready [data-input-press="jump"]');
                 else await page.keyboard.press('Space');
@@ -127,12 +172,17 @@ try {
             if (portrait) {
                 const picture = page.locator('[data-player-character-portrait]');
                 await picture.waitFor({ state: 'visible' });
-                assert.equal(await picture.evaluate(async img => { await img.decode(); return img.naturalWidth; }), 688);
+                assert.deepEqual(await picture.evaluate(async img => {
+                    await img.decode();
+                    return [img.naturalWidth, img.naturalHeight];
+                }), [688, 688]);
+                assert.equal(await picture.getAttribute('data-character'), 'helia');
+                if (classic) assert.equal(await picture.getAttribute('src'), 'assets/classic/helia/17.0/portrait.webp');
             } else {
                 await page.evaluate(() => {
                     const ctx = window.demianGameApplication.activeGame.context.renderer.bufferContext;
                     const draw = ctx.drawImage;
-                    window.nocturneDraws = { lit: 0, direct: 0, tailored: 0 };
+                    window.nocturneDraws = { lit: 0, direct: 0, tailored: 0, classic: 0, caspian: 0 };
                     window.restoreDraw = () => { ctx.drawImage = draw; };
                     ctx.drawImage = function (image, ...args) {
                         const game = window.demianGameApplication.activeGame;
@@ -140,6 +190,30 @@ try {
                         const crop = window.heliaCrops.get(image);
                         const source = crop?.source;
                         const expected = game.referenceAnimation?.sample().image ?? avatar?.texture.image;
+                        const scene = game.caspian?.active;
+                        if (scene?.avatar === avatar && scene && image === scene.sheets[1]) {
+                            const [u, v, w, h, , , sw, sh] = args;
+                            const slot = v / 192 * 14 + u / 192;
+                            if (this.globalAlpha > 0 && u % 192 === 0 && v % 192 === 0 && w === 192 && h === 192
+                                && u >= 0 && u + w <= image.naturalWidth && v >= 0 && v + h <= image.naturalHeight
+                                && slot < scene.indices.size && Math.abs(sw - scene.size) < .001 && sw === sh) {
+                                window.nocturneDraws.caspian++;
+                            }
+                        }
+                        const art = avatar?.atlas.classicRunner ?? avatar?.atlas.contours?.turnaround;
+                        const head = window.nocturneHead(image, args) ? image : window.nocturneHeads.get(image);
+                        if (art && head === art && this.globalAlpha > 0 && args.at(-1) > 0 && args.at(-2) > 0) {
+                            if (game.referenceAnimation) {
+                                const pack = game.referenceAnimation.pack;
+                                const scale = game.model.player.bodyHeight / pack.bodyHeight;
+                                if (art === expected && window.heliaCombatHeads.get(image)?.source === art
+                                    && pack.classicContours === avatar.atlas.contours && args.length === 8
+                                    && Math.abs(args[2] * scale - args[6] * 2) < .001
+                                    && Math.abs(args[3] * scale - args[7] * 2) < .001) window.nocturneDraws.classic++;
+                            } else if (avatar.atlas.classicRunner) {
+                                if (source === expected && crop.factor === 3) window.nocturneDraws.classic++;
+                            } else window.nocturneDraws.classic++;
+                        }
                         if (source && source === expected) {
                             window.nocturneDraws.lit++;
                             if (crop.tailored) {
@@ -151,27 +225,54 @@ try {
                         return draw.call(this, image, ...args);
                     };
                 });
-                await page.waitForFunction(id => id === 'dino-run' ? window.nocturneDraws.direct > 2
-                    : window.nocturneDraws.tailored > 2, id, { timeout: 8000 });
-                const row = await page.evaluate(() => {
+                await page.waitForFunction(({ classic, id }) => classic ? window.nocturneDraws.classic > 2
+                    || (id === 'dino-run' && window.nocturneDraws.caspian > 2)
+                    : id === 'dino-run' ? window.nocturneDraws.direct > 2
+                    : window.nocturneDraws.tailored > 2, { classic, id }, { timeout: 8000 }).catch(async error => {
+                    console.error(id, width, await page.evaluate(() => window.nocturneDraws));
+                    throw error;
+                });
+                const row = await page.evaluate(async () => {
                     window.restoreDraw();
                     const game = window.demianGameApplication.activeGame;
                     const a = game.characterManager?.activeEntity ?? game.avatar ?? game.avatars?.player;
+                    const art = a.atlas.classicRunner ?? a.atlas.contours?.turnaround;
+                    const pack = game.referenceAnimation?.pack;
                     return { ...window.nocturneDraws, variant: a.atlas.meta.variant, revision: a.atlas.meta.artRevision,
-                        presentation: game.referenceAnimation?.pack.presentationRevision ?? a.atlas.meta.presentationRevision,
-                        groundTravel: Boolean(a.animator.worldLocomotion) };
+                        slug: a.atlas.meta.slug, classicRevision: a.atlas.meta.classicRevision, texture: await window.heliaTextures.get(art?.src),
+                        caspianTexture: await window.heliaTextures.get(game.caspian?.active?.sheets[1].src),
+                        presentation: pack?.presentationRevision ?? a.atlas.meta.presentationRevision,
+                        groundTravel: Boolean(a.animator?.worldLocomotion),
+                        combat: pack?.classicContours && {
+                            source: pack.sourceHash, fighter: pack.character, motion: pack.motionReference,
+                            bound: [pack, pack.directionalJump].every(group =>
+                                group.images.left === art && group.images.right === art),
+                        } };
                 });
+                assert.equal(row.slug, 'helia');
+                if (classic) {
+                    const hashes = [hash(HELIA_CLASSIC_INTEGRITY)];
+                    if (id === 'dino-run') hashes.push(hash(HELIA_RUNNER_HEAD_INTEGRITY));
+                    else assert.equal(row.classicRevision, HELIA_CLASSIC_PRESENTATION);
+                    assert(hashes.includes(row.texture));
+                }
                 if (id === 'dino-run') {
                     assert.equal(row.variant, 'runner');
                     assert.equal(row.revision, '16.9');
-                    assert.equal(row.lit, 0);
+                    if (classic && row.caspian) assert.equal(row.caspianTexture, hash(caspian.classic.helia.integrity));
+                    if (classic) assert(row.lit >= row.classic);
+                    else assert.equal(row.lit, 0);
                 } else {
                     const expected = await page.evaluate(() => window.demianGameApplication.characterVisuals.openingVariant());
                     if (expected === 'detail') assert.equal(row.variant, 'detail');
-                    assert.equal(row.revision, '16.18');
+                    if (classic && id === 'boss-arena') {
+                        assert.deepEqual(row.combat, {
+                            source: combatManifest.sourceHash, fighter: 'helia', motion: 'helia', bound: true,
+                        });
+                    } else assert.equal(row.revision, '16.18');
                     assert.equal(row.presentation, '16.19');
                     const densities = { lite: 8, compact: 7, runtime: 4, mobile: 4, detail: 3 };
-                    assert.equal(row.density, id === 'boss-arena' ? 2 : densities[row.variant]);
+                    if (!classic || row.tailored) assert.equal(row.density, id === 'boss-arena' ? 2 : densities[row.variant]);
                     if (id !== 'boss-arena') assert(row.groundTravel);
                 }
                 report.push({ width, id, ...row });
@@ -183,14 +284,15 @@ try {
             await menu();
             await playing();
         }
-        await page.evaluate(() => {
+        const alternate = classic ? 'hannaneh' : 'darya';
+        await page.evaluate(slug => {
             const app = window.demianGameApplication;
-            app.characterVisuals.setActiveSlug('darya');
+            app.characterVisuals.setActiveSlug(slug);
             app.settings.update({ quality: 'balanced', frameRate: '30', musicEnabled: false });
-        });
+        }, alternate);
         await page.reload();
         await menu();
-        assert.deepEqual(await preferences(), ['darya', 'balanced', '30', 'balanced', false]);
+        assert.deepEqual(await preferences(), [alternate, 'balanced', '30', 'balanced', false]);
         assert.deepEqual(errors, []);
         await page.close();
     }

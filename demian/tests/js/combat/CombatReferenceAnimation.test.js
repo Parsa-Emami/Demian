@@ -146,6 +146,72 @@ test('holds the last one-shot frame and preserves a whole-cycle loop boundary', 
         [0, 2, 0, 0, 1]);
 });
 
+test('changing pace mid-start retimes the launch without freezing the first combat stride', () => {
+    const pack = load('helia').pack;
+    for (const facing of [1, -1]) {
+        const direction = facing === 1 ? 'right' : 'left';
+        const command = facing === 1 ? INPUT.right : INPUT.left;
+        for (const gait of ['run', 'walk']) {
+            const model = new CombatSimulation({ seed: 33 });
+            const animation = new CombatReferenceAnimation(pack);
+            model.player.facing = facing;
+            const tick = (time, speed) => {
+                model.tick = time;
+                model.player.speed = speed;
+                animation.sync(model, [], speed ? command : 0);
+                return animation.sample();
+            };
+            tick(0, 0);
+            const speed = gait === 'run' ? PLAYER.speed : PLAYER.speed / 2;
+            tick(10, gait === 'run' ? PLAYER.speed / 2 : PLAYER.speed);
+            const transfer = tick(13, speed);
+            assert.equal(transfer.id, 'start-' + gait);
+            assert.equal(transfer.direction, direction);
+            assert.ok(transfer.frame > 0);
+            assert.equal(tick(16, speed).id, 'combat-' + gait);
+            assert.ok(tick(19, speed).frame > 0);
+        }
+    }
+});
+
+test('a short combat tap reverses from the current launch and an attack preempts the return', () => {
+    const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 33 });
+    const animation = new CombatReferenceAnimation(load('helia').pack);
+    animation.sync(model, [], 0);
+    model.player.speed = PLAYER.speed;
+    model.tick = 9;
+    animation.sync(model, [], INPUT.right);
+    model.tick++;
+    animation.sync(model, [], 0);
+    assert.equal(animation.sample().id, 'settle');
+    assert.ok(animation.sample().frame >= 3);
+    model.tick++;
+    animation.sync(model, [], INPUT.right);
+    assert.equal(animation.sample().id, 'start-run');
+    model.player.attack = { move: COMBAT_MOVES.light, startedAt: ++model.tick, direction: -1 };
+    animation.sync(model, [], INPUT.light);
+    const { id, direction, frame } = animation.sample();
+    assert.deepEqual([id, direction, frame], ['light-1', 'left', 0]);
+});
+
+test('speed oscillation at the walk threshold cannot loop the two combat transitions indefinitely', () => {
+    const pack = load('helia').pack;
+    for (const firstChange of [1, 2, 3, 4, 5, 6]) {
+        const model = new CombatSimulation({ seed: 33 });
+        const animation = new CombatReferenceAnimation(pack);
+        animation.sync(model, [], 0);
+        const strides = new Set();
+        for (let step = 0; step < 24; step++) {
+            model.tick = 10 + step;
+            model.player.speed = step < firstChange || (step - firstChange) % 2 ? PLAYER.speed : PLAYER.speed - 1;
+            animation.sync(model, [], INPUT.right);
+            const sample = animation.sample();
+            if (sample.id === 'combat-run' || sample.id === 'combat-walk') strides.add(sample.frame);
+        }
+        assert.ok(strides.size >= 5, 'stride stalled after ' + firstChange + ' ticks');
+    }
+});
+
 test('both reference packs align V2 charge, special and ultimate frames to the live contact ticks', () => {
     for (const character of COMBAT_REFERENCE_CHARACTERS) {
         const animation = new CombatReferenceAnimation(load(character).pack);

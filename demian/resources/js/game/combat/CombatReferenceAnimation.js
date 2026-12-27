@@ -299,6 +299,32 @@ export default class CombatReferenceAnimation {
         this.air = null;
     }
 
+    changeMotion(id, direction, tick) {
+        const moving = moves.has(this.id) && moves.has(id);
+        const active = this.bridge && tick < this.started ? this.bridge : null;
+        const launch = active?.id === 'start-walk' || active?.id === 'start-run';
+        const source = launch && moving ? 'combat-idle' : this.id;
+        const stride = moving && !active ? tickCount(REFERENCE_CLIPS[this.id]) : 0;
+        const phase = stride ? (tick - this.started) % stride / stride : 0;
+        const justArrived = moving && tick === this.started;
+        const via = !justArrived && !phase && direction === this.direction ? transitions.get(source + '/' + id) : null;
+        this.bridge = null;
+        this.started = tick - Math.round(phase * tickCount(REFERENCE_CLIPS[id]));
+        if (via) {
+            const duration = tickCount(REFERENCE_CLIPS[via]);
+            let elapsed = 0;
+            if (active && (launch || active.id === 'settle' || moving)) {
+                const progress = (tick - active.tick) / tickCount(REFERENCE_CLIPS[active.id]);
+                elapsed = Math.round(duration * (launch && moving ? progress : 1 - progress));
+            }
+            if (elapsed < duration) {
+                this.bridge = { id: via, tick: tick - elapsed };
+                this.started = this.bridge.tick + duration;
+            }
+        }
+        this.id = id;
+    }
+
     sync(model, events, command) {
         const { player, tick } = model;
         this.air = this.airMotion.sync(model, events, command);
@@ -307,14 +333,7 @@ export default class CombatReferenceAnimation {
         const { id, started, frame = null, timing = null } = playerMotion(model, this.reaction, command);
         const facing = id === 'jump' && this.air ? this.air.facing : (player.attack?.direction ?? player.facing);
         const direction = facing > 0 ? 'right' : 'left';
-        if (id !== this.id) {
-            const via = transitions.get(this.id + '/' + id);
-            const phase = moves.has(this.id) && moves.has(id) && this.direction === direction
-                ? ((tick - this.started) % tickCount(REFERENCE_CLIPS[this.id])) / tickCount(REFERENCE_CLIPS[this.id]) : 0;
-            this.bridge = via && phase === 0 && this.direction === direction ? { id: via, tick } : null;
-            this.started = tick - Math.floor(phase * tickCount(REFERENCE_CLIPS[id])) + (this.bridge ? tickCount(REFERENCE_CLIPS[via]) : 0);
-            this.id = id;
-        }
+        if (id !== this.id) this.changeMotion(id, direction, tick);
         if (started !== undefined) this.started = started;
         this.direction = direction;
         this.elapsed = Math.max(0, tick - this.started);

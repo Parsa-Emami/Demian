@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import SpriteCharacter from '../../../resources/js/game/characters/SpriteCharacter.js';
+import FrameAnimator from '../../../resources/js/game/characters/FrameAnimator.js';
 import { DIRECTIONS } from '../../../resources/js/game/characters/DirectionResolver.js';
 import WorldLocomotion from '../../../resources/js/game/characters/motion/WorldLocomotion.js';
 import { travelHeading } from '../../../resources/js/game/characters/motion/HeliaWorldMotion.js';
@@ -18,6 +19,30 @@ const rest = { x: 0, z: 0 };
 const gaits = ['walk', 'run', 'sprint'];
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-8, x + ' != ' + y);
 const frames = (actor, input, count) => { for (let i = 0; i < count; i++) actor.update(dt, input); };
+
+test('every Helia turn preserves the interval between fixed poses, including wraps and airborne poses', () => {
+    const animator = new FrameAnimator(helia.atlas);
+    for (const action of ['idle', ...gaits, 'takeoff', 'jump', 'fall', 'land']) {
+        const clip = helia.atlas.animations[action];
+        for (const from of DIRECTIONS) for (const to of DIRECTIONS) {
+            if (from === to) continue;
+            animator.play(action, { restart: true });
+            animator.setDirection(from);
+            const target = clip.framesByDirection[to];
+            const initial = clip.loop ? target.length - 1 : 1;
+            if (clip.loop) animator.seekLoop(initial / target.length);
+            else animator.seek(initial / (target.length - 1));
+            animator.captureStep();
+            animator.setDirection(to);
+            animator.update(1 / clip.fps);
+            for (const alpha of [0, .25, .5, .75, 1]) {
+                const pose = animator.sample(alpha);
+                assert.equal(pose.frameName, target[(initial + Math.floor(alpha)) % target.length]);
+                close(pose.progress, alpha % 1);
+            }
+        }
+    }
+});
 
 function input(gait, heading = 0) {
     const magnitude = gait === 'run' ? .74 : 1;
