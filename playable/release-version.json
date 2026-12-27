@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 34,
   "patch": 0,
-  "sourceCommit": "bbd7f1b53d883a3cde96c898161027cb560a4312",
+  "sourceCommit": "c40b3554550c013be13d7105f606fa6dde879f6a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2076,17 +2076,20 @@
     },
     {
       "version": "3.34.0",
-      "sourceCommit": "bbd7f1b53d883a3cde96c898161027cb560a4312",
+      "sourceCommit": "c40b3554550c013be13d7105f606fa6dde879f6a",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T08:47:28+03:30",
+      "integratedAt": "2026-12-27T09:12:03+03:30",
       "includedPRs": [
         344
       ],
       "features": [
         "feat(graphics): bring twelve switchable Rally lighting effects to Classic 2D"
       ],
-      "characterUpdates": [],
+      "characterUpdates": [
+        "perf(launch): overlap sprite warmup and prevent unintended game downloads"
+      ],
       "fixes": [
+        "chore(playable): refresh Practice 3.34.0 with the optimized high-density renderer",
         "chore(playable): refresh Classic Practice 3.34.0 with Rally lighting"
       ],
       "performance": [
@@ -2095,7 +2098,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "0edce9690321b08e",
+  "releaseId": "73e92d48a6c9c6b9",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2111,5 +2114,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T08:47:28+03:30"
+  "buildTimestamp": "2026-12-27T09:12:03+03:30"
 }
