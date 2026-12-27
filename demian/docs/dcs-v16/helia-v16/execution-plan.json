@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "standard": "DCS-V16-U",
+  "characterId": "helia",
+  "operation": "REDESIGN",
+  "baseCommitSha": "2d225ecbc12ea20550d2da6f52b982e29cab4d0f",
+  "sourceVersions": [
+    15
+  ],
+  "targetVersion": 16,
+  "identityRevision": "cf1f214e120a774114383b4c9117a04d41498467c620133dde1f8ead468ed95f",
+  "referenceHashes": [
+    "4008aa0aa7745470339756b000a75ef7798b6dcd3db6b73d49a861e8b4ea7853"
+  ],
+  "archetypes": [
+    "BODY-01",
+    "BODY-06"
+  ],
+  "requirements": [
+    {
+      "id": "MIG-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-11",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-12",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-13",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-14",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-15",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-16",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-17",
+      "applicability": "applies"
+    },
+    {
+      "id": "MIG-18",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-11",
+      "applicability": "applies"
+    },
+    {
+      "id": "ART-12",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-11",
+      "applicability": "applies"
+    },
+    {
+      "id": "ANI-12",
+      "applicability": "applies"
+    },
+    {
+      "id": "BODY-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "BODY-02",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-03",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-04",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-05",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "BODY-07",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-08",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-09",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-10",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-11",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-12",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-13",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-14",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "BODY-15",
+      "applicability": "other archetype"
+    },
+    {
+      "id": "GEN-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-11",
+      "applicability": "applies"
+    },
+    {
+      "id": "GEN-12",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "TEX-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-11",
+      "applicability": "applies"
+    },
+    {
+      "id": "FGT-12",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-10",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-11",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-12",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-13",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-14",
+      "applicability": "applies"
+    },
+    {
+      "id": "QA-15",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-01",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-02",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-03",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-04",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-05",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-06",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-07",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-08",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-09",
+      "applicability": "applies"
+    },
+    {
+      "id": "OPS-10",
+      "applicability": "applies"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "BASELINE",
+      "dependsOn": [],
+      "status": "TESTED",
+      "scope": "Identify active V15 pack and fingerprint rollout/rollback inputs."
+    },
+    {
+      "id": "TURNAROUND",
+      "dependsOn": [
+        "BASELINE"
+      ],
+      "status": "GENERATED",
+      "scope": "Eight neutral views, 160-pixel source cell, common scale, V15 comparison."
+    },
+    {
+      "id": "ATLASES",
+      "dependsOn": [
+        "TURNAROUND"
+      ],
+      "status": "TESTED",
+      "scope": "Rebuild all six directional variants and the bidirectional runner and validate the atlas records."
+    },
+    {
+      "id": "PREVIEW",
+      "dependsOn": [
+        "ATLASES"
+      ],
+      "status": "TESTED",
+      "scope": "Static game export and seven-game Chromium preview."
+    },
+    {
+      "id": "RELEASE",
+      "dependsOn": [
+        "PREVIEW"
+      ],
+      "status": "BLOCKED",
+      "scope": "Complete missing clips, migration rehearsals, device evidence and independent art approval."
+    }
+  ],
+  "tools": [
+    "OpenAI ImageGen",
+    "Pillow",
+    "OpenCV",
+    "Demian V16 asset builder and validator",
+    "Chromium / Playwright"
+  ],
+  "checkpoint": {
+    "revisionSha256": "affce1c78112a452ecd68083786171551caecab58ba7f09e304895ec05ae5111",
+    "state": "INACTIVE"
+  }
+}
