@@ -130,7 +130,7 @@ export default class CafeCrittersGame extends BaseGame {
             // deterministic rotation rather than the local unseen guest order.
             this.model.reset('standard', CRITTERS.map(guest => guest.id),
                 run.seed % CRITTERS.length, run.rules_version === WEEKLY_VERSIONS['cafe-critters'] ? weeklyCritters(run.content_week) : null);
-            this.context.app.shell.toast('این دور با بازپخش سروری امتیازدهی می‌شود.', 'info');
+            this.context.app.shell.toast('این دور در سرور امتیازدهی می‌شود.', 'info');
         } else {
             this.model.reset(difficulty, known, rotation, weeklyCritters(weeklyIndex()));
         }

@@ -7,7 +7,7 @@ import {
     MAX_COMBAT_TICKS, MAX_ENERGY, MAX_STAMINA, PLAYER, combatInput, isCombatInput,
 } from '../../../resources/js/game/combat/CombatRules.js';
 import { compileAdvancedCombatSkills, combatSkillRules, moveTicks, skillAvailability } from '../../../resources/js/game/combat/CombatSkillRegistry.js';
-import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from '../../../resources/js/game/combat/CombatReplay.js';
+import { parseCombatReplay, recomputeCombatResult, recordCombatInput, replayCombatInputs } from './CombatReplay.js';
 import { applyStatusEffect, statusEffect } from '../../../resources/js/game/combat/CombatStatusEffects.js';
 import manifest from '../../../resources/game/combat/skills-v2.json' with { type: 'json' };
 import legacy from './fixtures/clockwork-practice-v1.json' with { type: 'json' };

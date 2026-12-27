@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { offlineGameIds } from './offline_pack_manifest.mjs';
 
 const release=resolve(process.env.DEMIAN_QA_RELEASE_DIR ?? resolve(import.meta.dirname,'../_site'));
-const gameCount=offlineGameIds(JSON.parse(await readFile(resolve(release,'build/manifest.json'),'utf8'))).length;
+const gameIds=offlineGameIds(JSON.parse(await readFile(resolve(release,'build/manifest.json'),'utf8')));
+const gameCount=gameIds.length;
 const out=resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(import.meta.dirname,'../docs/phase07-ux/qa'));
 const { chromium }=await import(process.env.DEMIAN_PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -87,18 +88,44 @@ try{
             await page.evaluate(()=>window.demianGameApplication.showMenu());
             await page.waitForFunction(()=>window.demianGameApplication.sessionState==='menu');
         }
+        const results=page.locator('[data-screen="results"]');
+        const details=results.locator('[data-results-details]');
+        for(const gameId of gameIds.filter(id=>id!=='open-world')){
+            await page.evaluate(gameId=>window.demianGameApplication.shell.showResults({
+                gameId, title:'پایان این دور', won:false, score:197,
+                subtitle:'تمرین بعدی را شروع کن.',stats:{'زمان':13,'رکورد':235},
+                practiceOnly:gameId==='boss-arena', returnToWorld:gameId==='boss-arena',
+                replay:{seed:1},
+            }),gameId);
+            assert.equal(await results.locator('[data-results-outcome]').textContent(),'GAME OVER');
+            assert.equal(await results.locator('[data-shell-action="replay"],[data-results-replay]').count(),0);
+            assert.equal(await results.locator('[data-results-return-to-world]').isVisible(),gameId==='boss-arena');
+            assert.equal(await results.locator('[data-results-restart]').evaluate(el=>el===document.activeElement),true);
+            assert.equal(await details.evaluate(el=>el.open),false);
+            assert.ok(await results.locator('.results-panel').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+            await details.locator('summary').tap();
+            assert.equal(await results.locator('[data-results-stats]').isVisible(),true);
+            assert.equal(await details.locator('[data-shell-action="leaderboard"]').isVisible(),gameId!=='boss-arena');
+        }
         await page.evaluate(()=>window.demianGameApplication.shell.showResults({
             gameId:'dino-run',title:'نتیجه آزمون',failed:true,score:12,
             ranking:Promise.resolve({status:'practice'}),
         }));
         await page.waitForFunction(()=>document.querySelector('[data-results-record-note]')?.textContent?.includes('تمرینی'));
+        assert.equal(await details.evaluate(el=>el.open),false);
+        await details.locator('summary').tap();
         assert.match(await page.locator('[data-results-reward-note]').innerText(),/جوایز/);
         await page.evaluate(()=>window.demianGameApplication.shell.showResults({
             gameId:'dino-run',title:'نتیجه آزمون',score:12,
             ranking:Promise.resolve({status:'verified'}),
         }));
         await page.waitForFunction(()=>document.querySelector('[data-results-record-note]')?.textContent?.includes('سرور'));
+        assert.equal(await details.evaluate(el=>el.open),false);
+        assert.equal(await results.locator('[data-results-outcome]').textContent(),'ROUND CLEAR');
+        assert.match(await results.locator('[data-results-ranking]').innerText(),/سرور/);
+        await details.locator('summary').tap();
         assert.match(await page.locator('[data-results-reward-note]').innerText(),/کوپن نیست/);
+        await details.locator('summary').tap();
         await page.screenshot({path:resolve(out,`phase07-${size.width}-results.png`),animations:'disabled'});
         await page.context().setOffline(true);
         await page.waitForFunction(()=>document.querySelector('[data-shell-network-status]')?.hidden===false);
@@ -106,7 +133,7 @@ try{
         await page.context().setOffline(false);
         await page.waitForFunction(()=>document.querySelector('[data-shell-network-status]')?.hidden===true);
         assert.deepEqual(errors,[]);
-        report.profiles.push({width:size.width,height:size.height,cards:7,
+        report.profiles.push({width:size.width,height:size.height,cards:gameCount,resultsFixtures:gameIds.filter(id=>id!=='open-world'),
             modes:['practice','verified'],independentAudioControls:true,
             navigatorOfflineBanner:true,menuPauseRetry:size.width===390,
             errors});

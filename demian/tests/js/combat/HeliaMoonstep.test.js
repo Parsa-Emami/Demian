@@ -4,7 +4,7 @@ import CombatSimulation from '../../../resources/js/game/combat/CombatSimulation
 import {
     COMBAT_RULES_VERSION, HELIA_RULES_VERSION, INPUT, LEGACY_COMBAT_RULES_VERSION, MOONSTEP, PLAYER,
 } from '../../../resources/js/game/combat/CombatRules.js';
-import { parseCombatReplay, recomputeCombatResult, recordCombatInput } from '../../../resources/js/game/combat/CombatReplay.js';
+import { parseCombatReplay, recomputeCombatResult, recordCombatInput } from './CombatReplay.js';
 import { CLOCKWORK_GUARDIAN } from '../../../resources/js/game/combat/ClockworkGuardian.js';
 
 const helia = () => new CombatSimulation({ seed: 32, character: 'helia' });

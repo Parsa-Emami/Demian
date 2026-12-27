@@ -15,7 +15,7 @@ import { BUILTIN_CHARACTER_SLUGS, builtinCharacterAssetPair, characterReferenceB
 import { arcadeCharacterLabel } from '../arcade/ArcadeCharacterRoster.js';
 import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
 import RunnerUltimateModel from './RunnerUltimateModel.js';
-import RunnerUltimateReplay, { playUltimateReplay, ultimateInput } from './RunnerUltimateReplay.js';
+import { ultimateInput } from './RunnerUltimatePhysics.js';
 import { ULTIMATE_BEST_KEY, ULTIMATE_RULES } from './RunnerUltimateRules.js';
 import { drawUltimateTrack } from './RunnerUltimateScenery.js';
 import RunnerTouchGesture from './RunnerTouchGesture.js';
@@ -108,7 +108,7 @@ export default class DinoRunGame extends BaseGame {
         const stats = document.createElement('div');
         stats.className = 'runner-hud__ultimate';
         stats.hidden = true;
-        stats.innerHTML = '<span>مسافت <b data-run-distance>۰</b></span><span>دانه <b data-run-pickups>۰</b></span><span>زنجیره <b data-run-combo>—</b></span><progress max="180" value="0" aria-label="زمان باقی‌ماندهٔ زنجیره"></progress><small data-run-replay-badge hidden>بازپخش</small>';
+        stats.innerHTML = '<span>مسافت <b data-run-distance>۰</b></span><span>دانه <b data-run-pickups>۰</b></span><span>زنجیره <b data-run-combo>—</b></span><progress max="180" value="0" aria-label="زمان باقی‌ماندهٔ زنجیره"></progress>';
         this.hud.querySelector('.runner-hud__score').append(stats);
         this.ultimateHud = stats;
         this.distanceNode = stats.querySelector('[data-run-distance]');
@@ -116,18 +116,17 @@ export default class DinoRunGame extends BaseGame {
         this.comboNode = stats.querySelector('[data-run-combo]');
         this.comboTimer = stats.querySelector('progress');
         this.comboTimer.max = ULTIMATE_RULES.comboTicks;
-        this.replayBadge = stats.querySelector('[data-run-replay-badge]');
         context.root.querySelector('[data-game-hud-host]')?.append(this.hud);
         this.ready = assignUiLayer(document.createElement('div'), UI_LAYER.LOCAL_BASE);
         this.ready.className = 'runner-ready'; this.ready.dir = 'rtl';
         this.ready.innerHTML = `
             <span dir="ltr">DINO RUN · ULTIMATE</span>
-            <h2>از شکاف‌ها بپر، زیر تابلوها سُر بخور.</h2>
-            <p>از دروازهٔ سبز ایستاده رد شو، زیر کرکره سُر بخور و برای برج‌ها دو بار بپر. زیر سایبان پرش رو زود رها کن.</p>
-            <button type="button" data-input-press="jump" data-input-hold="jumpHeld">شروع Ultimate <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+            <h2>از شکاف بپر، زیر تابلو سُر بخور</h2>
+            <p>برای برج‌ها دو بار بپر. زیر سایبان پرش رو زود رها کن و از دروازهٔ سبز ایستاده رد شو.</p>
+            <button type="button" data-input-press="jump" data-input-hold="jumpHeld">شروع دویدن <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
             <small data-runner-keyboard-guide>Space یا ↑ برای پرش، دوباره برای پرش دوم · ↓ برای اسلاید یا فرود سریع</small>
-            <small data-runner-touch-guide>پرش رو نگه دار و برای پرش دوم دوباره بزن. برای فرود سریع انگشتت رو به پایین بکش.</small>
-            <p data-run-ranking-mode role="status">رکورد روی این دستگاه ذخیره می‌شه. بعد از هر دور می‌تونی بازپخش رو ببینی.</p>`;
+            <small data-runner-touch-guide>برای فرود سریع انگشتت رو به پایین بکش.</small>
+            <p data-run-ranking-mode role="status">رکورد روی این دستگاه ذخیره می‌شه.</p>`;
         const lesson = document.createElement('button');
         lesson.type = 'button';
         lesson.className = 'runner-ready__lesson';
@@ -172,7 +171,7 @@ export default class DinoRunGame extends BaseGame {
         this.passedNode = this.hud.querySelector('[data-run-passed]');
         const canvas = context.renderer.canvas;
         if (canvas) this.gesture = new RunnerTouchGesture(canvas,
-            () => this.run?.mode === 'ultimate' && !this.playback && this.model.status === 'running'
+            () => this.run?.mode === 'ultimate' && this.model.status === 'running'
                 && context.app.sessionState === 'playing' && !context.input.touchBlocked(),
             () => {
                 if (context.input.touchControls?.touchHaptics) globalThis.navigator?.vibrate?.(12);
@@ -221,7 +220,7 @@ export default class DinoRunGame extends BaseGame {
         this.characterManager.activeRecord = this.characterManager.characters.find((r) => r.is_active);
     }
     async selectCharacter(slug) {
-        if (!BUILTIN_CHARACTER_SLUGS.includes(slug) || this.selecting || this.starting || this.playback) return;
+        if (!BUILTIN_CHARACTER_SLUGS.includes(slug) || this.selecting || this.starting) return;
         if (this.model.status === 'running') {
             this.context.app.shell.toast('کاراکتر تا پایان این دور ثابت است.');
             return;
@@ -240,35 +239,23 @@ export default class DinoRunGame extends BaseGame {
             if (this.model.status === 'ready' && !this.lessonStep) await this.startSession();
         } finally { this.selecting = false; }
     }
-    async startSession({ seed, replay } = {}) {
+    async startSession({ seed } = {}) {
         if (this.starting) return;
         this.starting = true;
         const context = this.context;
         try {
-            const playback = replay && BUILTIN_CHARACTER_SLUGS.includes(replay.character) ? playUltimateReplay(replay) : null;
-            if (replay && !playback) throw Error('Unsupported Ultimate replay');
-            if (playback && this.avatar.slug !== replay.character) {
-                const avatar = await context.services.characterVisuals.createCanvasAvatar(replay.character, { player: true, sideView: true });
-                if (this.disposed || this.context !== context) return;
-                this.avatar = avatar;
-                void this.caspian?.select(avatar);
-                this.refreshRoster();
-            }
             this.finished = false;
             this.lessonStep = null;
             this.lessonActive = false;
             this.lessonPanel.hidden = true;
             this.gesture?.clear();
-            this.playback = playback;
-            const courseSeed = (playback ? replay.seed : seed ?? Date.now()) >>> 0;
+            const courseSeed = (seed ?? Date.now()) >>> 0;
             this.run = { mode: 'ultimate', seed: courseSeed };
             this.model = new RunnerUltimateModel(courseSeed);
             this.lastSlide = this.slideDepth = 0;
-            this.replay = playback ? null : new RunnerUltimateReplay(courseSeed, this.avatar.slug);
             this.bestKey = ULTIMATE_BEST_KEY;
             this.best = context.app.nativeRunner ? 0 : readBest(this.bestKey);
             this.ultimateHud.hidden = false;
-            this.replayBadge.hidden = !playback;
             this.actor.speed = 0;
             this.actor.airborne = false;
             this.actor.grounded = true;
@@ -290,16 +277,9 @@ export default class DinoRunGame extends BaseGame {
         }
         if (this.lessonStep && !this.lessonActive) return;
         const model = this.model;
-        input = this.playback
-            ? this.playback.inputAt(model.tick)
-            : ultimateInput(input, model.grounded, this.gesture?.consume());
-        if (!this.lessonStep && this.replay && (model.status !== 'ready' || input.jump)) this.replay.record(input);
+        input = ultimateInput(input, model.grounded, this.gesture?.consume());
         const passedBefore = model.passed;
         model.step(dt, input);
-        if (this.playback && ((model.status === 'over') !== (model.tick === this.playback.ticks))) {
-            this.finish(false);
-            return;
-        }
         if (!this.lessonStep) {
             const rewards = model.scoring?.rewards ?? [];
             const cue = rewards.some(reward => reward.kind === 'pickups') ? 'pickup'
@@ -323,7 +303,7 @@ export default class DinoRunGame extends BaseGame {
             this.slideDepth = advanceSlide(this.lastSlide, model, dt);
         }
         emitHeliaContact(this.context, 'dino-run', this.avatar,
-            this.actor.grounded, !this.playback && model.status === 'running');
+            this.actor.grounded, model.status === 'running');
         if (this.lessonActive) {
             if (model.status === 'over') this.showLesson(this.lessonStep, true);
             else if (model.passed) this.showLesson(this.lessonStep === 'jump' ? 'duck' : 'done');
@@ -369,7 +349,7 @@ export default class DinoRunGame extends BaseGame {
         this.bestNode.textContent = scoreDigits.format(Math.max(this.best, score));
         if (this.timeNode) this.timeNode.textContent = statDigits.format(Math.floor(this.model.time));
         if (this.passedNode) this.passedNode.textContent = statDigits.format(this.lessonStep ? 0 : this.model.passed);
-        this.ready.hidden = this.starting || Boolean(this.lessonStep) || Boolean(this.playback) || this.model.status !== 'ready';
+        this.ready.hidden = this.starting || Boolean(this.lessonStep) || this.model.status !== 'ready';
         this.hud.hidden = !this.ready.hidden;
         const model = this.model;
         if (this.ultimateHud) {
@@ -391,18 +371,16 @@ export default class DinoRunGame extends BaseGame {
             if (this.threat.textContent !== cue) this.threat.textContent = cue;
         }
     }
-    finish(replayValid = true) {
+    finish() {
         if (this.finished) return;
         this.finished = true;
         this.gesture?.clear();
         const model = this.model;
         const previousBest = this.best;
-        if (!this.playback) {
-            this.best = Math.max(this.best, model.score);
-            if (!this.context.app.nativeRunner) saveBest(this.best, this.bestKey);
-        }
+        this.best = Math.max(this.best, model.score);
+        if (!this.context.app.nativeRunner) saveBest(this.best, this.bestKey);
         this.updateHud();
-        const stats = { 'حالت': this.playback ? 'بازپخش Ultimate' : 'Ultimate · محلی',
+        const stats = { 'حالت': 'Ultimate · محلی',
             'موج': statDigits.format(model.difficulty.level),
             'رکورد': statDigits.format(this.best), 'موانع ردشده': statDigits.format(model.passed),
             'زمان': `${statDigits.format(Math.floor(model.time))} ثانیه`, 'کاراکتر': arcadeCharacterLabel(this.avatar.slug),
@@ -412,14 +390,13 @@ export default class DinoRunGame extends BaseGame {
             'فرودهای دقیق': model.scoring.perfectLandings,
         };
         this.context.app.completeGame({
-            title: this.playback ? (replayValid ? 'بازپخش تمام شد' : 'بازپخش ناسازگار است')
-                : model.score > previousBest ? 'رکورد تازه!' : 'یک بار دیگر؟',
-            subtitle: replayValid ? collisionGuide(model) : 'این بازپخش با نتیجهٔ شبیه‌سازی سازگار نیست.',
-            score: replayValid ? model.score : undefined,
+            title: model.score > previousBest ? 'رکورد تازه!' : 'پایان مسیر',
+            isNewHighScore: model.score > previousBest,
+            subtitle: collisionGuide(model),
+            score: model.score,
             won: false,
-            practiceGoal: this.playback ? undefined : `این بار از ${statDigits.format(model.passed + 1)} مانع عبور کن.`,
+            practiceGoal: `این بار از ${statDigits.format(model.passed + 1)} مانع عبور کن.`,
             ranking: { status: 'practice' },
-            replay: !this.playback ? this.replay?.payload() : null,
             stats,
         });
     }

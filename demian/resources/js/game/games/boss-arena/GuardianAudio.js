@@ -54,10 +54,10 @@ export default class GuardianAudio extends FeedbackAudioEngine {
         this.musicPhase = 1;
     }
 
-    start(replay) {
+    start() {
         this.phase = 1;
-        this.setGame(replay ? null : BOSS_ARENA_ID);
-        if (!replay) this.play('opening');
+        this.setGame(BOSS_ARENA_ID);
+        this.play('opening');
     }
 
     react(events, model) {

@@ -6,8 +6,6 @@ import RotationSystem from '../domain/RotationSystem.js';
 import ScoringSystem from '../domain/ScoringSystem.js';
 import TetrisState, { TETRIS_STATES } from '../domain/TetrisState.js';
 import { spawnPosition } from '../domain/Tetrominoes.js';
-import ReplayPlayer from '../replay/ReplayPlayer.js';
-import ReplayRecorder from '../replay/ReplayRecorder.js';
 import GravitySystem from './GravitySystem.js';
 import InputRepeatSystem from './InputRepeatSystem.js';
 import LockDelaySystem from './LockDelaySystem.js';
@@ -49,12 +47,9 @@ export default class TetrisEngine {
         this.maxCombo = -1;
         this.lastAction = null;
         this.lastRotationKick = -1;
-        this.recorder = null;
-        this.replayPlayer = null;
-        this.isReplay = false;
     }
 
-    start({ seed = createSeed(), replay = null } = {}) {
+    start({ seed = createSeed() } = {}) {
         this.board.reset();
         this.scoring.reset();
         this.gravity.reset();
@@ -62,21 +57,8 @@ export default class TetrisEngine {
         this.lockDelay.resetForPiece();
         this.resetSessionState();
 
-        this.isReplay = Boolean(replay);
-        if (replay) {
-            const replayFixedStep = Number(replay.fixedStep);
-            if (!Number.isFinite(replayFixedStep)
-                || Math.abs(replayFixedStep - this.config.timing.fixedStep) > 1e-9) {
-                throw new Error('Replay fixed-step does not match the Tetris engine configuration.');
-            }
-        }
-        this.seed = replay?.seed ?? seed;
+        this.seed = seed;
         this.bag = new PieceBag({ seed: this.seed });
-        this.recorder = this.isReplay ? null : new ReplayRecorder({
-            seed: this.seed,
-            fixedStep: this.config.timing.fixedStep,
-        });
-        this.replayPlayer = this.isReplay ? new ReplayPlayer(replay) : null;
         this.state.set(TETRIS_STATES.PLAYING);
         this.spawnNextPiece();
         this.emit('session-started', this.snapshot());
@@ -114,11 +96,9 @@ export default class TetrisEngine {
         return this.bag?.peek(this.config.queue.previewCount) ?? [];
     }
 
-    update(deltaTime, liveInput = {}) {
+    update(deltaTime, input = {}) {
         if (!this.state.is(TETRIS_STATES.PLAYING) || !this.activePiece) return;
 
-        const input = this.replayPlayer?.inputAt(this.tick) ?? liveInput;
-        this.recorder?.record(this.tick, input);
         this.tick += 1;
         this.elapsedSeconds += deltaTime;
 
@@ -290,12 +270,6 @@ export default class TetrisEngine {
             maxCombo: Math.max(0, this.maxCombo),
             durationSeconds: Math.floor(this.elapsedSeconds),
             seed: this.seed,
-            replay: this.recorder?.export({
-                score: this.scoring.score,
-                lines: this.scoring.lines,
-                level: this.scoring.level,
-            }) ?? null,
-            isReplay: this.isReplay,
         });
     }
 
@@ -317,7 +291,6 @@ export default class TetrisEngine {
             seed: this.seed,
             elapsedSeconds: this.elapsedSeconds,
             piecesLocked: this.piecesLocked,
-            isReplay: this.isReplay,
         });
     }
 }

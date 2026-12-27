@@ -1,3 +1,4 @@
+import { dressPose } from './HeliaSilhouette.js';
 import { pocketArc, verticalStride } from './HeliaStride.js';
 import { tailoredOutline } from './HeliaTailoring.js';
 import { details, garment, grip, pendant } from './ClassicDetails.js';
@@ -35,11 +36,6 @@ const classicEyes = {
     s: [[78,91,11], [115,91,11]], se: [[63,91,8], [96,91,11]], e: [[63,91,7]], n: [], ne: [],
 };
 
-const restingWrist = {
-    s: [[135, 222, .19]], n: [[57, 226, -.14]], e: [null, [82, 227, .54]],
-    se: [[53, 224, -.15], [121, 221, .65]], ne: [[61, 227, -.26], [141, 226, .22]],
-};
-
 function eyelids(ctx, eyes) {
     for (const [x, y, radius] of eyes) {
         ctx.fillStyle = '#ffbc87';
@@ -65,7 +61,7 @@ function necklace(pose, brushes) {
     });
 }
 
-function resting(ctx, pose, art, brushes) {
+function restingFallback(ctx, pose, art, brushes) {
     const { slot, cx, cy, side, eyes, floor } = cuts[pose.view];
     const heel = pose.legs[0][4][1];
     const rise = Math.min(3.2, Math.max(-1, (floor - heel) * 2));
@@ -75,9 +71,7 @@ function resting(ctx, pose, art, brushes) {
     ctx.translate(-cx, -cy);
     patch(ctx, art, slot * 192, 222, 192, 178, 0, 222, 192, 178);
     patch(ctx, art, slot * 192, 0, 192, 223, 0, rise, 192, 223 - rise);
-    if (high(art)) necklace(pose, brushes);
-    const wrists = restingWrist[pose.view];
-    const wrist = high(art) ? wrists[Number(pose.mirror) % wrists.length] : {
+    const wrist = {
         s: [135, 216, .12], n: [55, 229, -.1], e: pose.mirror && [81, 227, .48],
         se: pose.mirror ? [120, 219, .54] : [55, 215, -.12],
         ne: pose.mirror ? [143, 226, -.27] : [55, 226, -.24],
@@ -89,7 +83,7 @@ function resting(ctx, pose, art, brushes) {
     });
     if (pose.blink) {
         ctx.translate(0, rise * (1 - 91 / 222));
-        eyelids(ctx, high(art) ? classicEyes[pose.view] : eyes);
+        eyelids(ctx, eyes);
     }
     ctx.restore();
 }
@@ -97,8 +91,8 @@ function resting(ctx, pose, art, brushes) {
 function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, moving) {
     const { path, stroke, local, ramp } = brushes;
     const [upper, knee, lower] = sleeve
-        ? [3.39, 3.67 + .18 * flutter, 3.47 + .24 * flutter]
-        : [5.93, 7.08 + .21 * flutter, 7.35 + .34 * flutter];
+        ? [3.65, 3.80 + .18 * flutter, 3.51 + .24 * flutter]
+        : [6.22, 7.23 + .21 * flutter, 7.56 + .34 * flutter];
     const shape = new Path2D();
     tailoredOutline(shape, a, joint, b, upper, knee, lower);
     ctx.lineWidth = sleeve ? 1.08 : 1.32;
@@ -113,7 +107,7 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
             const panel = sleeve ? [75, 171, 13, 37] : [sign > 0 ? 104 : 60, 262, 25, 58];
             patch(ctx, art, ...panel, -knee * 2.4, -26, knee * 4.8, 52);
         }
-        ctx.fillStyle = ramp(-knee, knee, ['#261d2409','#af764639','#4626330f','#190f1646','#0c0a1468','#74546037']);
+        ctx.fillStyle = ramp(-knee, knee, ['#e7a36457','#b6754321','#49283509','#190f1631','#0c0a145e','#a997ce53']);
         ctx.fillRect(-32, -40, 64, 80);
         if (!near) {
             ctx.fillStyle = '#0c091569';
@@ -124,8 +118,14 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
     local(a, upperAngle, () => {
         const length = Math.hypot(joint[0] - a[0], joint[1] - a[1]);
         ctx.scale(knee / 6, length / 18);
-        if (!sleeve) {
+        if (sleeve) {
+            path('M-6 5 Q-6 -5 0 -4 Q5 -3 6 3 Q2 -1 -1 0 Q-4 1 -6 5',near ? '#ecac7252' : '#a38ea237');
+            stroke('M-5 3 Q-4 -1 -.5 -2 M-3 5 Q-2 2 -1 2', '#fed0a37d', .72);
+            stroke('M4 2 Q5 6 4.5 10 M2 4 L2 8', '#aba2d142', .67);
+        } else {
             path('M-6 14 Q-2 12 3 3 Q2 9 -3 13Z M2 11 Q6 6 6 -1 L7 6Z', '#0d0a1652');
+            path('M-5 12 Q-5 4 -1 0 Q-3 5 -5 12 M1 17 Q5 9 5 4 Q6 14 1 17', '#997ca72b');
+            stroke('M-4 8 Q-2 3 1 .5', '#e3af7a48', .64);
             stroke('M-5 15 Q-1 13 3 7', '#bd866338', .7);
         }
         stroke('M-5.3 2 Q-6 7 -5.7 12', '#e2a5778a', .57);
@@ -145,6 +145,7 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
     });
     if (sleeve) local(b, lowerAngle, () => {
         path('M-4 -3 Q-1 -4 4 -2 L4 2 H-4Z', '#171219');
+        stroke('M-3 0 Q-1 -1 3 .5', '#ac8e8960', .63);
         stroke('M-4 -2.7 Q-.5 -3.4 4 -1.9 M-3 -.5 L-2 .4', '#956a5957', .63);
     });
     ctx.restore();
@@ -170,7 +171,8 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
 }
 
 export function paintTurnaround(ctx, pose, art, brushes) {
-    if (high(art)) pose = act(verticalStride(pose));
+    const headFollow = pose.follow;
+    if (high(art)) pose = dressPose(act(verticalStride(pose)));
     const flow = details(pose,pose.still);
     pose.fabric = flow.cloth;
     pose.swing = flow.swing;
@@ -179,7 +181,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     const { slot, side, cx, cy, eyes } = cuts[view];
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (pose.standing && art) return resting(ctx, pose, art, brushes);
+    if (pose.standing && art && !high(art)) return restingFallback(ctx, pose, art, brushes);
 
     const moving = !pose.still && pose.stepping && pose.action !== 'arena';
     const support = Math.max(legs[0][4][1], legs[1][4][1]);
@@ -194,10 +196,11 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         boot(ctx, pose, art, brushes, foot, pitch, near, sign);
         cloth(ctx, art, brushes, root, knee, cuff, near, false, sign, garment(pose,Math.hypot(cuff[0]-knee[0],cuff[1]-knee[1]),false), moving);
         local(cuff, pitch + (flex - follow) * .55, () => {
-            path('M-7.2 -4 Q-4 -5 1 -4 Q5 -3 6 -5 L7 -2 Q6 -.4 6.7 1.6 Q0 1 -6 1.8 L-7 -.4 Q-6 -2 -7.2 -4Z',
+            path('M-7.2 -4 Q-4 -5 1 -4 Q5 -3 6 -5 Q8 -2 6.7 1.2 Q3 2 -1 1.4 Q-8 2.3 -7.2 -4Z',
                 near ? '#231e21' : '#19161b', ink, .78);
             path('M-6 -3 Q-1 -5 6 -2 L4 -.3 Q1 -2 -6 0Z', '#100e15b3');
             stroke('M-5.4 -2 Q-1 -4 2 -2 M-5 .3 Q-2 -1 4 .3', '#b08a6944', .6);
+            stroke('M-6.5 -3 Q-5 -1 -6 .2 M4 -2 L6 -3', near ? '#ffc18493' : '#89717e6b', .78);
             const sole = pose.vertical ? (support - foot[1] - 3) / 10 : (31 - foot[1] + root[1]) / 6;
             if (view === 'n' && sole > 0) {
                 ctx.globalAlpha *= Math.min(1, sole);
@@ -222,7 +225,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             ctx.scale(stride && frontal ? width * (rear ? -sign : sign) : width, handScale);
             if (pose.tuck > 0) {
                 ctx.beginPath();
-                const lip = 5 - 6.2 * pose.tuck * pose.tuck * (3 - 2 * pose.tuck);
+                const lip = 5 - 5.95 * pose.tuck * pose.tuck * (3 - 2 * pose.tuck);
                 ctx.moveTo(-6, -8);
                 ctx.lineTo(6, -8);
                 ctx.lineTo(6, lip - .9);
@@ -235,8 +238,13 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 ctx.quadraticCurveTo(0, lip + .63, 3.47, lip - .42);
                 ctx.globalAlpha *= Math.min(1, 4 * pose.tuck);
                 ctx.strokeStyle = ink;
-                ctx.lineWidth = 1.36;
+                ctx.lineWidth = 1;
                 ctx.stroke();
+                if (pose.tuck > .55) {
+                    ctx.globalAlpha *= (pose.tuck - .55) / .45;
+                    stroke('M-3.5 -2 Q-.2 -.7 3.4 -2.4','#432c2a',.85);
+                    stroke('M-3 -1.9 Q-.5 -1 2 -2','#cb9562',.44);
+                }
             } else {
                 glove(near, watch, stride);
             }
@@ -292,7 +300,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
 
     function head() {
         if (!art || (pose.action === 'arena' && !high(art))) return brushes.head(collar);
-        local(collar, (pose.nod ?? 0) + angle * .27 + pose.follow * (frontal ? .014 : .025), () => {
+        local(collar, (pose.nod ?? 0) + angle * .27 + headFollow * (frontal ? .014 : .025), () => {
             ctx.scale(side * unit, unit);
             ctx.translate(-cx, -cy);
             const classic = high(art);
@@ -312,11 +320,13 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             } else if (pose.blink || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
                 eyelids(ctx, eyesForView);
             } else if (classic && pose.action === 'arena') {
-                stroke('M54 78 Q68 70 76 72', ink, 3.4);
+                const focus = /^(light-|heavy|charged|counter|special|ultimate|jump-attack)/.test(pose.actionKey);
+                stroke(focus ? 'M52 79 Q62 76 75 69' : 'M53 76 Q64 70 76 72', '#331a1c', focus ? 4.2 : 3.4);
+                stroke('M56 99 Q61 102 69 99', '#ce764381', 1.6);
             }
         });
     }
-    const backStride = pose.stepping && view === 'n';
+    const backStride = (pose.stepping || pose.standing) && view === 'n';
     const behind = a => a[0] < 0 && (!frontal || rear);
     if (!backStride) arms.filter(behind).forEach(arm);
     legs.sort((a, b) => a[0] - b[0]).forEach(leg);

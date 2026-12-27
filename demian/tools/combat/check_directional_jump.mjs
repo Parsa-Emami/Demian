@@ -19,7 +19,16 @@ async function newRound(page, slug = 'helia', gesture = 'click') {
     await page.locator('[data-boss-entry] [name="character"]').selectOption(slug);
     await page.locator('[data-boss-start]')[gesture]();
     await page.waitForFunction(() => window.demianGameApplication.activeGame?.running === true);
-    assert.equal(await page.evaluate(() => !!window.demianGameApplication.activeGame.referenceAnimation?.pack.directionalJump), true);
+    assert.equal(await page.evaluate(jump => {
+        const game = window.demianGameApplication.activeGame;
+        const step = game.model.step.bind(game.model);
+        window.jumpPresses = 0;
+        game.model.step = mask => {
+            if (mask & jump) window.jumpPresses++;
+            return step(mask);
+        };
+        return Boolean(game.referenceAnimation?.pack.directionalJump);
+    }, INPUT.jump), true);
 }
 
 async function observeFlight(page, sign, variant, initialX) {
@@ -43,8 +52,7 @@ async function observeHold(page) {
     });
     const tick = await landed.jsonValue();
     await page.waitForFunction(tick => window.demianGameApplication.activeGame.model.tick >= tick + 8, tick);
-    assert.equal(await page.evaluate(jump => window.demianGameApplication.activeGame.frames
-        .reduce((sum,[count,mask]) => sum + (mask & jump ? count : 0),0), INPUT.jump), 1);
+    assert.equal(await page.evaluate(() => window.jumpPresses), 1);
 }
 
 export async function checkDirectionalJumps(browser, url, output, cast) {

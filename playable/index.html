@@ -122,10 +122,10 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="build/assets/app-B8PhsIrH.css">
-<link rel="modulepreload" href="build/assets/app-C9neaeY0.js">
+    <link rel="stylesheet" href="build/assets/app-3oIcq3uB.css">
+<link rel="modulepreload" href="build/assets/app-qWOh0m1s.js">
 <link rel="modulepreload" href="build/assets/rolldown-runtime-B0lUwjiP.js">
-<script type="module" src="build/assets/app-DFXCY5pm.js"></script>
+<script type="module" src="build/assets/app-dpLSn8Af.js"></script>
 
     <style id="demian-shell-viewport" data-shell-layout="safe-navigation-v1">
         /* One bounded scroll owner per screen. The header remains in the
@@ -586,7 +586,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
-                                <bdi data-public-game-version dir="ltr">v3.34.1</bdi>
+                                <bdi data-public-game-version dir="ltr">v3.35.0</bdi>
                             </div>
                         </footer>
                     </div>
@@ -988,23 +988,35 @@
                     hidden
                 >
                     <div class="results-panel">
-                        <p class="shell-kicker">پایان بازی</p>
-                        <h2 data-results-title>نتیجه‌ی بازی</h2>
-                        <p data-results-subtitle>مرحله به پایان رسید.</p>
-                        <div class="results-panel__score"><small data-results-score-label>امتیاز</small><strong data-results-score>0</strong></div>
-                        <button type="button" data-shell-action="restart" data-results-restart class="shell-button shell-button--primary">شروع دور بعد</button>
-                        <p data-results-record-note class="results-record-note" role="note">نمایش نتیجه به معنی تأیید آنلاین نیست.</p>
-                        <div data-results-stats class="results-panel__stats"></div>
-                        <p data-results-ranking role="status" aria-live="polite"></p>
-                        <p data-results-reward-note class="results-reward-note" role="note">کوپن فقط پس از تأیید سرور و تخصیص رسمی ایجاد می‌شود.</p>
-                        <button type="button" data-shell-action="retry-ranking" data-results-ranking-retry class="shell-button" hidden>تلاش دوباره برای ثبت آنلاین</button>
-                        <div class="shell-modal__actions shell-modal__actions--row">
-                            <button type="button" data-shell-action="replay" data-results-replay class="shell-button" hidden>بازپخش</button>
+                        <div class="results-crest" aria-hidden="true">
+                            <svg viewBox="0 0 86 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19h36c-1 11-5 17-18 17S23 30 22 19Zm36 2c12-4 11 10-4 9M21 38q19 6 40 0"/>
+                                <path d="M33 15c4-4-4-6 0-10m7 10c5-6-5-8 0-14m7 14c4-4-4-6 0-10"/>
+                                <path d="m11 14 2 6 5 2-5 2-2 6-2-6-5-2 5-2Zm63-9 1.5 4.5L80 11l-4.5 1.5L74 17l-1.5-4.5L68 11l4.5-1.5Z" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </div>
+                        <p data-results-outcome class="shell-kicker" dir="ltr" lang="en"></p>
+                        <h2 data-results-title>نتیجهٔ بازی</h2>
+                        <div class="results-panel__score"><small data-results-score-label>امتیاز</small><strong data-results-score>۰</strong></div>
+                        <p data-results-subtitle></p>
+                        <div class="results-actions">
+                            <button type="button" data-shell-action="restart" data-results-restart data-screen-autofocus class="shell-button shell-button--primary">شروع دور بعد</button>
                             <button type="button" data-shell-action="return-to-world" data-results-return-to-world class="shell-button" hidden>ادامه در دنیای کافه</button>
                             <button type="button" data-shell-action="exit-game" class="shell-button">بازگشت به کافه</button>
-                            <button type="button" data-shell-action="leaderboard" class="shell-button">لیدربورد</button>
-                            <button type="button" data-shell-action="rewards" class="shell-button">تخفیف‌های من</button>
                         </div>
+                        <p data-results-ranking role="status" aria-live="polite"></p>
+                        <button type="button" data-shell-action="retry-ranking" data-results-ranking-retry class="shell-button" hidden>تلاش دوباره برای ثبت آنلاین</button>
+                        <details data-results-details>
+                            <summary tabindex="0">جزئیات دور</summary>
+                            <p data-results-learning-tip class="results-learning-tip" role="note"></p>
+                            <div data-results-stats class="results-panel__stats"></div>
+                            <p data-results-record-note class="results-record-note" role="note"></p>
+                            <p data-results-reward-note class="results-reward-note" role="note"></p>
+                            <div class="results-actions">
+                                <button type="button" data-shell-action="leaderboard" class="shell-button">لیدربورد</button>
+                                <button type="button" data-shell-action="rewards" class="shell-button">تخفیف‌های من</button>
+                            </div>
+                        </details>
                     </div>
                 </section>
             </div>
@@ -1219,8 +1231,8 @@
                 <img data-player-character-portrait class="play-toolbar__portrait" width="44" height="44" alt="" decoding="async" hidden>
             </nav>
             <section data-gameplay-ui data-control-surface="dino-run" data-ui-layer="controls" class="runner-controls" dir="rtl" aria-label="کنترل‌های رانر">
-                <button type="button" data-input-press="jump" data-input-hold="jumpHeld" class="runner-controls__jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>پرش</span><small>نگه‌دار: بلندتر</small></button>
-                <button type="button" data-input-hold="duck" class="runner-controls__duck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg><span>اسلاید</span><small><span data-touch-hold>نگه‌دار</span><span data-touch-toggle>ضربه</span></small></button>
+                <button type="button" data-input-press="jump" data-input-hold="jumpHeld" class="runner-controls__jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 7-7 7 7M5 17l7-7 7 7M8 21h8"/></svg><span>پرش</span><small>نگه‌دار تا بالاتر بپری</small></button>
+                <button type="button" data-input-hold="duck" class="runner-controls__duck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4c0 8 3 11 9 11h7m-5-5 5 5-5 5M3 20h7"/></svg><span>اسلاید</span><small><span data-touch-hold>نگه‌دار</span><span data-touch-toggle>ضربه</span></small></button>
             </section>
 
             <div data-orientation-hint data-ui-layer="stage-system" class="orientation-hint" aria-hidden="true">

@@ -1,6 +1,12 @@
 import { characterGravity } from '../../characters/CharacterLocomotionModel.js';
 import { RUNNER_TICK, ULTIMATE_RULES as rules } from './RunnerUltimateRules.js';
 
+export function ultimateInput(input, grounded, downGesture = false) {
+    const down = Boolean(input.duck || input.slide || downGesture);
+    return { jump: Boolean(input.jump), jumpHeld: Boolean(input.jumpHeld),
+        duck: down && grounded, fastFall: down && !grounded };
+}
+
 export function newRunnerBody() {
     return { y: 0, vy: 0, surface: 'ground', coyote: rules.coyoteTicks, buffer: 0, jumps: 0,
         duck: false, fastFall: false, landingSpeed: 0, launched: false };
