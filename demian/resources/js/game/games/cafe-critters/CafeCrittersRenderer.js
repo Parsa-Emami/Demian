@@ -1,3 +1,5 @@
+import { rallyRevision } from '../../rendering2d/RallyLight.js';
+import { boardSurround } from '../../rendering2d/RallyRoom.js';
 import { windowLight } from '../../rendering2d/CityLight.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
@@ -21,7 +23,7 @@ export default class CafeCrittersRenderer {
     render(light, dt) {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
-        const key = `${width}:${height}:${light}:${this.scene.cafe.revision}:${this.context.renderer.surfaceRevision}`;
+        const key = `${rallyRevision()}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#172a27', deltaTime: dt, atmosphere: light === 'moon' ? 'night' : 'day' });
         if (!this.shade || this.shadeHeight !== height) {
@@ -34,6 +36,7 @@ export default class CafeCrittersRenderer {
         ctx.fillStyle = this.shade;
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,light === 'moon');
+        boardSurround(ctx,width,height,light === 'moon');
         this.scene.end(ctx);
         this.frameKey = key;
     }

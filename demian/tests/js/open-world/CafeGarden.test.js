@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import CafeGarden, { cafeSilhouette, drawPetals, interiorCoversView } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
+import CafeGarden, { cafeSilhouette, coveredRows, drawPetals, interiorCoversView } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
 import { FOYER_ART, GARDEN_ART } from '../../../resources/js/game/games/open-world/render/GardenArt.js';
 import { CAFE_FBX } from '../../../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
-import { drawCafeCast } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
+import { drawCafeCast, drawCafeRim } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
 
 test('the exterior cutout exactly follows the FBX floor including the terrace gap', () => {
     const { floorRows, bounds, cellSize } = CAFE_FBX;
@@ -69,12 +69,16 @@ test('petals fade over the player without shifting their drift across the scene'
 });
 
 test('the projected shadow follows foot contact, reuses one small mask and skips low quality', () => {
-    const transforms = [];
+    const transforms = [], samples = [];
     let paints = 0, allocations = 0;
     const ink = { createLinearGradient: () => ({ addColorStop() {} }), clearRect() {}, drawImage() { paints++; }, fillRect() {} };
     const ctx = {
         globalAlpha: 1, canvas: { ownerDocument: { createElement() { allocations++; return { getContext: () => ink }; } } },
-        save() {}, restore() {}, transform(...matrix) { transforms.push(matrix); }, rotate() {}, drawImage() {},
+        imageSmoothingQuality:'high',
+        save() { this.saved = this.imageSmoothingQuality; },
+        restore() { this.imageSmoothingQuality = this.saved; },
+        transform(...matrix) { transforms.push(matrix); }, rotate() {},
+        drawImage() { samples.push(this.imageSmoothingQuality); },
     };
     const pose = { anchorX: 120, anchorY: 175, screen: { y: 175 }, frameWidth: 95, frameHeight: 95,
         bodyHeight: 90, pivotX: .5, pivotY: .94, rotation: 0, jumpHeight: 0 };
@@ -82,6 +86,9 @@ test('the projected shadow follows foot contact, reuses one small mask and skips
     assert.equal(drawCafeCast(ctx, image, frame, pose, 'performance'), null);
     assert.equal(allocations, 0);
     const mask = drawCafeCast(ctx, image, frame, pose, 'high');
+    drawCafeRim(ctx,mask,70,80,95,95);
+    assert.deepEqual(samples,['low','low','low','low']);
+    assert.equal(ctx.imageSmoothingQuality,'high');
     assert.equal(mask.width * mask.height * 4, 128 * 1024);
     assert.deepEqual(transforms[0].slice(4), [120, 175]);
     drawCafeCast(ctx, image, frame, { ...pose, anchorY: 145, jumpHeight: 1 }, 'balanced');
@@ -93,6 +100,10 @@ test('the projected shadow follows foot contact, reuses one small mask and skips
 test('joined floors cull the hidden skyline while preserving uncovered wings, pixels and doorways', () => {
     const camera = (x, z, w = 780, h = 1688, p = 112) =>
         ({ viewportWidth:w, viewportHeight:h, pixelsPerUnit:p, position:{ x, z } });
+    const partial = coveredRows(camera(0, 4), true);
+    assert.ok(partial >= 1602 && partial <= 1604);
+    assert.equal(coveredRows(camera(9.9, 0),true),882);
+    assert.equal(coveredRows(camera(18, -22),true),0);
     assert.equal(interiorCoversView(camera(0, 0), true), true);
     assert.equal(interiorCoversView(camera(0, 0), false), false);
     assert.equal(interiorCoversView(camera(0, -22), false), true);

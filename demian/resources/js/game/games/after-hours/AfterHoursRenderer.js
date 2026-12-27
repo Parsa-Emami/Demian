@@ -1,3 +1,5 @@
+import { finishRally, paintMaterial } from '../../rendering2d/RallyLight.js';
+import { circuitLight } from '../../rendering2d/RallyRoom.js';
 import { cityEnabled, halo as poolLight } from '../../rendering2d/CityLight.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
@@ -90,6 +92,9 @@ export default class AfterHoursRenderer {
                     reducedMotion: this.context.settings.resolvedReducedMotion() });
             },
         });
+        this.scene.queue.flush(ctx);
+        finishRally(ctx,camera.viewportWidth,camera.viewportHeight,this.scene.visualElapsed,true,
+            this.context.settings.resolvedReducedMotion(),this.scene.cafe.stream.profile.quality);
         this.scene.end(ctx);
     }
 
@@ -121,9 +126,12 @@ export default class AfterHoursRenderer {
             ctx.fillStyle = dark ? 'rgba(116, 156, 218, .34)' : 'rgba(254, 191, 109, .25)';
             ctx.fillRect(rect.x, rect.y, rect.width, 2);
             const beacon = camera.pixelsPerUnit;
+            paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
+                {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:.44});
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;
+                circuitLight(ctx,x,y,beacon,sign,dark);
                 if (cityEnabled) {
                     const tint = dark ? 1 : 0;
                     poolLight(ctx,x,y,beacon*5.5,beacon*5.5,.27,tint);

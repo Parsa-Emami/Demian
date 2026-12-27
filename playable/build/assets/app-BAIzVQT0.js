@@ -1,0 +1,1 @@
+import{t as e}from"./app-Bgu_M46s.js";e();

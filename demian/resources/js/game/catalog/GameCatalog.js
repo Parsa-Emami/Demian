@@ -71,3 +71,7 @@ export const GAME_CATALOG = Object.freeze([
 export function findGameCatalogEntry(gameId) {
     return GAME_CATALOG.find((game) => game.id === gameId) ?? null;
 }
+
+export function coverPreview(game) {
+    return game.cover === `assets/lobby/${game.id}.webp` ? `assets/lobby/${game.id}-preview.webp` : null;
+}

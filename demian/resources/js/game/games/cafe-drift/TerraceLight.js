@@ -1,0 +1,248 @@
+import { DRIFT, clamp } from './CafeDriftModel.js';
+import { lightTier } from '../../rendering2d/CityLight.js';
+import { rallyOn } from '../../rendering2d/RallySettings.js';
+import { lightShaft, paintMaterial, rallySky, sunGlow } from '../../rendering2d/RallyLight.js';
+
+export const LOOKAHEAD = 112;
+const EDGE = DRIFT.targetMax * DRIFT.targetUnit;
+const TAU = Math.PI * 2;
+
+export function roadProgress(ticksAhead) {
+    return Math.max(0, 1 - ticksAhead / LOOKAHEAD) ** 1.6;
+}
+
+function clipRoad(ctx, view, start, end) {
+    const far = view.project(-EDGE * 1.04, start);
+    const near = view.project(-EDGE * 1.04, end);
+    ctx.beginPath();
+    ctx.moveTo(far.x, far.y);
+    ctx.lineTo(view.width - far.x, far.y);
+    ctx.lineTo(view.width - near.x, near.y);
+    ctx.lineTo(near.x, near.y);
+    ctx.clip();
+}
+
+export function paintSunset(ctx, view) {
+    const { width, height, horizon, center, halfRoad, portrait } = view;
+    const sunY = height * (portrait ? .274 : .219);
+    const arch = halfRoad * (portrait ? .4 : .35);
+    const light = lightTier(view.surface.quality?.quality);
+    if (rallyOn('sky')) {
+        ctx.save();
+        ctx.beginPath();
+        const crown = height * (portrait ? .164 : .04);
+        const jamb = height * (portrait ? .246 : .184);
+        const radius = view.plateWidth * (portrait ? .176 : .105);
+        ctx.moveTo(center - radius, horizon);
+        ctx.lineTo(center - radius, jamb);
+        ctx.bezierCurveTo(center - radius,crown + 8,center - radius * .4,crown + 14,center,crown);
+        ctx.bezierCurveTo(center + radius * .4,crown + 14,center + radius,crown + 8,center + radius,jamb);
+        ctx.lineTo(center + radius,horizon);
+        ctx.clip();
+        rallySky(ctx,center - radius * 1.92,crown,radius * 3,horizon - crown,.24);
+        ctx.restore();
+    }
+    if (rallyOn('volumetric')) {
+        for (const side of [-1, 1]) {
+            lightShaft(ctx,center + side * arch * .32, sunY, arch * 1.1, height * .47, side * halfRoad * .79, .37);
+        }
+    }
+    if (rallyOn('scattering')) {
+        sunGlow(ctx,center,sunY,arch * .9,arch * .52,.39);
+        sunGlow(ctx,center,horizon - 1,arch * 1.5,arch * .18,.44);
+    }
+    ctx.save();
+    clipRoad(ctx, view, 0, (height - horizon) / (view.playerY - horizon));
+    if (!light) {
+        paintMaterial(ctx, 0, horizon, width, height - horizon, {
+            kind:'wood', scale:clamp(halfRoad / 245,.85,2), offsetX:center, offsetY:horizon, alpha:.53,
+        });
+    }
+    if (rallyOn('occlusion')) {
+        const recess = ctx.createLinearGradient(0,horizon,0,height);
+        recess.addColorStop(0,'#1b102500');
+        recess.addColorStop(1,'#0e06185c');
+        ctx.fillStyle = recess;
+        ctx.fillRect(0,horizon,width,height-horizon);
+    }
+    ctx.restore();
+}
+
+export function mirrorSpan(view, time) {
+    if (!rallyOn('reflection') || !view.terrace?.naturalWidth || lightTier(view.surface.quality?.quality)) return null;
+    const age = (time + LOOKAHEAD + 28) % 720 - LOOKAHEAD;
+    const end = Math.min(roadProgress(-age), (view.height - view.horizon) / (view.playerY - view.horizon));
+    const start = roadProgress(224 - age);
+    return start < end ? { start, end } : null;
+}
+
+function mirrorImage(ctx, view) {
+    if (view.reflection) return view.reflection;
+    const { terrace, horizon, height, center, width, plateWidth } = view;
+    const image = ctx.canvas?.ownerDocument?.createElement('canvas');
+    const ink = image?.getContext('2d');
+    if (!ink) return;
+    const full = view.plate && width * Math.ceil(height - horizon) <= 1010000;
+    const scale = full ? 1 : Math.min(1,512 / Math.max(width,height - horizon));
+    image.width = Math.ceil(width * scale);
+    image.height = Math.ceil((height - horizon) * scale);
+    ink.save();
+    ink.scale(image.width / width,image.height / (height - horizon));
+    ink.translate(0,-horizon);
+    clipRoad(ink,view,0,(height-horizon)/(view.playerY-horizon));
+    ink.translate(center,horizon);
+    const depth = height - horizon;
+    ink.fillStyle = '#214c59';
+    ink.fillRect(-center,0,width,depth);
+    ink.scale(1,-1);
+    ink.globalAlpha = .78;
+    ink.drawImage(terrace,0,0,terrace.naturalWidth,horizon * terrace.naturalHeight / height,
+        -plateWidth / 2,-depth,plateWidth,depth);
+    ink.scale(1,-1);
+    ink.globalAlpha = 1;
+    paintMaterial(ink,-center,0,width,depth,{ kind:'ice',scale:1.55,alpha:.53 });
+    const angle = ink.createLinearGradient(0,0,0,depth);
+    angle.addColorStop(0,'#00000096');
+    angle.addColorStop(.52,'#00000056');
+    angle.addColorStop(1,'#00000026');
+    ink.globalCompositeOperation = 'destination-in';
+    ink.fillStyle = angle;
+    ink.fillRect(-center,0,width,depth);
+    ink.restore();
+    if (full) {
+        ink.globalCompositeOperation = 'destination-over';
+        ink.drawImage(view.plate,0,-Math.floor(horizon));
+    }
+    return view.reflection = image;
+}
+
+function paintMirror(ctx, view, pool) {
+    const image = mirrorImage(ctx,view);
+    if (!image) return;
+    const { horizon, playerY, width, height } = view;
+    const k = image.height / (height - horizon);
+    const top = pool.start * (playerY - horizon);
+    const span = (pool.end - pool.start) * (playerY - horizon);
+    if (view.plate && image.width === width && image.height === Math.ceil(height-horizon)) {
+        const first = Math.round(top), rows = Math.round(top+span) - first;
+        if (rows > 0) ctx.drawImage(image,0,first,width,rows,0,Math.floor(horizon)+first,width,rows);
+    } else {
+        ctx.drawImage(image,0,top*k,image.width,span*k,0,horizon + top,width,span);
+    }
+    ctx.save();
+    ctx.fillStyle = '#f6d69379';
+    for (const t of [pool.start,pool.end]) {
+        const rim = view.project(-EDGE * 1.04,t);
+        ctx.fillRect(rim.x,rim.y,width-2*rim.x,Math.max(.58,t));
+    }
+    ctx.restore();
+}
+
+function railWake(ctx, view, time) {
+    const { height, playerY, horizon } = view;
+    const span = (height - horizon) / (playerY - horizon);
+    const step = Math.min(1, time) / (17 * 9);
+    ctx.save();
+    ctx.strokeStyle = '#ffcd7978';
+    ctx.lineWidth = Math.max(1,view.halfRoad*.006);
+    ctx.beginPath();
+    for (const side of [-1,1]) {
+        const edge = EDGE * side * 1.065;
+        for (let i=0;i<9;i++) {
+            const t = ((i+time/17)%9)/9;
+            const prev = Math.max(0,t-step);
+            const p = view.project(edge,t*t*span);
+            const back = view.project(edge,prev*prev*span);
+            const dx = p.x - back.x, dy = p.y - back.y;
+            const shutter = Math.min(.95, height * .08 / Math.max(.001,Math.hypot(dx,dy)));
+            ctx.moveTo(p.x,p.y);
+            ctx.lineTo(p.x - dx * shutter,p.y - dy * shutter);
+        }
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+export function paintRunway(ctx, view, time, pool) {
+    if (pool) paintMirror(ctx, view, pool);
+    const { playerY, height, horizon } = view;
+    const depth = playerY - horizon;
+    const light = lightTier(view.surface.quality?.quality);
+    if (time && !light && rallyOn('motion')) railWake(ctx, view, time);
+    const normals = rallyOn('normals'), polish = rallyOn('roughness') && !light;
+    if (!normals && !polish) return;
+    ctx.save();
+    for (let i=0;i<8;i++) {
+        const offset = (time % 23 + 23 * i) / LOOKAHEAD;
+        const progress = offset ** 1.6;
+        const y = horizon + progress * depth;
+        if (y > height) break;
+        const width = view.project(0,progress).size;
+        ctx.globalAlpha = Math.min(1, offset) * .68;
+        const rim = Math.max(.65, width * .0034);
+        if (normals) {
+            ctx.fillStyle = '#160e2180';
+            ctx.fillRect(view.center - width, y, width * 2, rim);
+            ctx.fillStyle = '#f9c88656';
+            ctx.fillRect(view.center - width, y + rim, width * 2, rim);
+        }
+        if (polish) {
+            const row = i - Math.floor(time / 23);
+            ctx.fillStyle = '#ffdb988c';
+            const x = view.center + Math.sin(row * 71) * width * .12;
+            ctx.beginPath();
+            ctx.ellipse(x,y,width * (.08 + .055 * Math.cos(row * 17)),rim,0,0,TAU);
+            ctx.ellipse(x + width * .14,y + rim * 3,width * .039,rim * .62,0,0,TAU);
+            ctx.fill();
+        }
+    }
+    ctx.restore();
+}
+
+export function shadeSupport(ctx, view, x, y, width) {
+    const cast = rallyOn('shadows'), contact = rallyOn('occlusion');
+    if (!cast && !contact) return;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(width,width);
+    if (cast) {
+        const reach = (x-view.center) / view.halfRoad;
+        const shade = ctx.createLinearGradient(0,0,0,.68);
+        shade.addColorStop(0,'#160d25b8');
+        shade.addColorStop(1,'#1b102000');
+        ctx.fillStyle = shade;
+        ctx.beginPath();
+        ctx.moveTo(-.45,0);
+        ctx.lineTo(.45,0);
+        ctx.lineTo(.61 + reach*.38,.68);
+        ctx.lineTo(-.61 + reach*.38,.68);
+        ctx.fill();
+    }
+    if (contact) {
+        ctx.scale(.81,.24);
+        const shade = ctx.createRadialGradient(0,0,0,0,0,1);
+        shade.addColorStop(0,'#0a0712ef');
+        shade.addColorStop(1,'#0a071200');
+        ctx.fillStyle = shade;
+        ctx.fillRect(-1,-1,2,2);
+    }
+    ctx.restore();
+}
+
+export function reflect(ctx, view, y, draw) {
+    const pool = view.mirror;
+    if (!pool) return;
+    const depth = view.playerY - view.horizon;
+    const end = view.horizon + depth * pool.end;
+    if (y < view.horizon + depth * pool.start || y >= end) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, y, view.width, end - y);
+    ctx.clip();
+    ctx.translate(0, y);
+    ctx.scale(1,-.68);
+    ctx.translate(0,-y);
+    ctx.globalAlpha *= .41 - .22 * (y - view.horizon) / depth;
+    draw();
+    ctx.restore();
+}

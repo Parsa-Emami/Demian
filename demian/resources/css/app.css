@@ -4857,6 +4857,16 @@ body {
 .control-settings { border: 1px solid #ffffff20; border-radius: 16px; padding: 14px; }
 .control-settings summary { cursor: pointer; color: #f4e2bd; font-weight: 700; min-height: 32px; }
 .control-settings p { color: #b8bbcb; font-size: .8rem; line-height: 1.9; margin: 8px 0; }
+.rally-settings { min-inline-size: 0; padding-block: 6px; }
+.rally-settings summary { min-height: 44px; padding-block: 10px; border-radius: 8px; font-size: .875rem; }
+.rally-settings summary span { margin-inline-start: .5em; color: #d7e8a2; font-size: .75rem; white-space: nowrap; }
+.rally-settings fieldset { margin-block: 12px 8px; min-inline-size: 0; }
+.rally-settings legend { color: #f4e2bd; font-size: .8rem; font-weight: 700; margin-block-end: 6px; }
+.rally-settings fieldset > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 6px; }
+.rally-settings label { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: 6px 10px; cursor: pointer; border: 1px solid #ffffff20; border-radius: 10px; font-size: .8rem; color: #e5e9e3; }
+.rally-settings label:has(input:checked) { background: #d7e8a211; border-color: #d7e8a244; }
+.rally-settings input { flex: none; width: 18px; height: 18px; accent-color: #d7e8a2; cursor: pointer; }
+.rally-settings > label { color: #d7e8a2; font-weight: 700; }
 .control-binding-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-block: 12px; }
 .control-binding { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8rem; }
 .control-binding button { min-width: 60px; min-height: 40px; padding: 6px; border: 1px solid #ffffff30; border-radius: 10px; color: #e0f4f4; background: #151c30; direction: ltr; }

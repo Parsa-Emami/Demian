@@ -1,9 +1,12 @@
 import { beam, halo, rainBehind } from '../../rendering2d/CityLight.js';
 import { clamp, DRIFT } from './CafeDriftModel.js';
 import { CAFE_MATERIALS as M } from '../../rendering2d/CafeWalkthroughPalette.js';
+import { rallyOn, rallyRevision } from '../../rendering2d/RallySettings.js';
+import { finishRally } from '../../rendering2d/RallyLight.js';
+import { LOOKAHEAD, mirrorSpan, paintRunway, paintSunset, reflect, roadProgress, shadeSupport } from './TerraceLight.js';
+import TrayWake from './TrayWake.js';
 
 const MAX_X = DRIFT.targetMax * DRIFT.targetUnit;
-const LOOKAHEAD = 112;
 const TAU = Math.PI * 2;
 const COLORS = [M.coral, M.greenTileLight, M.woodLight];
 
@@ -24,6 +27,7 @@ function roundBox(ctx, x, y, w, h, radius, color) {
 export default class CafeDriftRenderer {
     constructor(surface) {
         this.surface = surface;
+        this.wake = new TrayWake();
         this.portrait = null;
     }
 
@@ -65,9 +69,15 @@ export default class CafeDriftRenderer {
         };
     }
 
+    releaseMirror() {
+        if (this.reflection) this.reflection.width = this.reflection.height = 1;
+        this.reflection = null;
+    }
+
     releaseBackdrop() {
         if (this.plate) this.plate.width = this.plate.height = 1;
         this.plate = null;
+        this.releaseMirror();
     }
 
     paintTerrace(ctx) {
@@ -87,11 +97,19 @@ export default class CafeDriftRenderer {
         halo(ctx,cx,y*.68,plateWidth*.23,h*.19,.28);
         halo(ctx,cx,y*.96,plateWidth*.29,h*.066,.12,1);
         beam(ctx,cx,y*.69,h*.32,plateWidth*.18,-.21,.22);
+        paintSunset(ctx,this);
         ctx.restore();
     }
 
     terraceLight(ctx,time) {
         const { width:w, height:h, center:cx, halfRoad:road, horizon:y, plateWidth } = this;
+        const revision = rallyRevision();
+        const quality = this.surface.quality?.quality;
+        if (this.revision !== revision || this.plateQuality !== quality) {
+            this.releaseBackdrop();
+            this.revision = revision;
+            this.plateQuality = quality;
+        }
         if (!this.plate && w*h <= 1600000 && w > 0 && h > 0) {
             const plate = ctx.canvas?.ownerDocument?.createElement('canvas');
             const paint = plate?.getContext('2d',{alpha:false});
@@ -105,6 +123,7 @@ export default class CafeDriftRenderer {
         ctx.save();
         if (this.plate) ctx.drawImage(this.plate,0,0);
         else this.paintTerrace(ctx);
+        paintRunway(ctx,this,time,this.mirror);
         rainBehind(ctx,cx-plateWidth*.115,y*.53,plateWidth*.23,y*.435,time,!time,this.surface.quality?.quality);
         const brass = ctx.createLinearGradient(0,y,0,h);
         brass.addColorStop(0,'#ffebaa4a');
@@ -231,39 +250,15 @@ export default class CafeDriftRenderer {
     drawGate(ctx, gate, time) {
         const remaining = gate.tick - time;
         if (remaining > LOOKAHEAD || remaining < -25) return;
-        const progress = (1 - remaining / LOOKAHEAD) ** 1.6;
+        const progress = roadProgress(remaining);
         ctx.globalAlpha = clamp((LOOKAHEAD - remaining) / 16, 0, 1);
         for (const obstacle of gate.obstacles) {
             const p = this.project(obstacle.x, progress);
             const width = p.size * .25;
             ellipse(ctx, p.x, p.y + width * .07, width * .57, width * .16, '#2c1f24a0');
-            const color = ctx.createLinearGradient(p.x-width*.4,0,p.x+width*.4,0);
-            color.addColorStop(0,'#61302a');
-            color.addColorStop(.15,'#efa858');
-            color.addColorStop(.29,COLORS[obstacle.style]);
-            color.addColorStop(.86,obstacle.style === 1 ? '#29645a' : '#9a482d');
-            color.addColorStop(1,'#4a221f');
-            ellipse(ctx,p.x,p.y+width*.03,width*.53,width*.08,'#f67d4b4d');
-            if (obstacle.style === 0) {
-                roundBox(ctx, p.x - width * .39, p.y - width * .65, width * .78, width * .63, width * .07, color);
-                roundBox(ctx, p.x - width * .31, p.y - width * .52, width * .62, width * .07, width * .02, '#633e35');
-                roundBox(ctx, p.x - width * .31, p.y - width * .21, width * .62, width * .07, width * .02, '#633e35');
-                roundBox(ctx,p.x-width*.41,p.y-width*.68,width*.82,width*.082,width*.04,'#ffcb73');
-                for(const side of [-1,1]) roundBox(ctx,p.x+width*side*.235-width*.028,p.y-width*.61,width*.056,width*.56,width*.02,'#e8ac58');
-                ellipse(ctx,p.x,p.y-width*.33,width*.1,width*.1,'#622a23');
-                ellipse(ctx,p.x,p.y-width*.33,width*.055,width*.055,'#ffd892');
-            } else if (obstacle.style === 1) {
-                roundBox(ctx, p.x - width * .32, p.y - width * .41, width * .64, width * .42, width * .08, color);
-                for (const offset of [.1,.31]) roundBox(ctx,p.x-width*.32,p.y-width*offset,width*.64,width*.038,width*.01,'#ffcb73');
-                ellipse(ctx, p.x - width * .19, p.y - width * .51, width * .23, width * .18, '#497c6e');
-                ellipse(ctx, p.x + width * .17, p.y - width * .62, width * .26, width * .2, color);
-                ellipse(ctx, p.x, p.y - width * .45, width * .24, width * .17, '#6ba086');
-            } else {
-                roundBox(ctx, p.x - width * .38, p.y - width * .81, width * .76, width * .40, width * .07, color);
-                roundBox(ctx, p.x - width * .32, p.y - width * .52, width * .10, width * .50, width * .03, '#ac7759');
-                roundBox(ctx, p.x + width * .22, p.y - width * .52, width * .10, width * .50, width * .03, '#ac7759');
-                roundBox(ctx, p.x - width * .42, p.y - width * .31, width * .84, width * .16, width * .07, color);
-            }
+            shadeSupport(ctx,this,p.x,p.y,width);
+            if (this.mirror) reflect(ctx,this,p.y,() => this.obstacle(ctx,obstacle,p,width));
+            this.obstacle(ctx,obstacle,p,width);
         }
         if (gate.bean !== null && remaining >= -DRIFT.contactTicks) {
             const p = this.project(gate.bean, progress);
@@ -285,19 +280,57 @@ export default class CafeDriftRenderer {
         ctx.globalAlpha = 1;
     }
 
+    obstacle(ctx,obstacle,p,width) {
+        const color = ctx.createLinearGradient(p.x-width*.4,0,p.x+width*.4,0);
+        color.addColorStop(0,'#61302a');
+        color.addColorStop(.15,'#efa858');
+        color.addColorStop(.29,COLORS[obstacle.style]);
+        color.addColorStop(.86,obstacle.style === 1 ? '#29645a' : '#9a482d');
+        color.addColorStop(1,'#4a221f');
+        ellipse(ctx,p.x,p.y+width*.03,width*.53,width*.08,'#f67d4b4d');
+        if (obstacle.style === 0) {
+            roundBox(ctx, p.x - width * .39, p.y - width * .65, width * .78, width * .63, width * .07, color);
+            roundBox(ctx, p.x - width * .31, p.y - width * .52, width * .62, width * .07, width * .02, '#633e35');
+            roundBox(ctx, p.x - width * .31, p.y - width * .21, width * .62, width * .07, width * .02, '#633e35');
+            roundBox(ctx,p.x-width*.41,p.y-width*.68,width*.82,width*.082,width*.04,'#ffcb73');
+            for(const side of [-1,1]) roundBox(ctx,p.x+width*side*.235-width*.028,p.y-width*.61,width*.056,width*.56,width*.02,'#e8ac58');
+            ellipse(ctx,p.x,p.y-width*.33,width*.1,width*.1,'#622a23');
+            ellipse(ctx,p.x,p.y-width*.33,width*.055,width*.055,'#ffd892');
+        } else if (obstacle.style === 1) {
+            roundBox(ctx, p.x - width * .32, p.y - width * .41, width * .64, width * .42, width * .08, color);
+            for (const offset of [.1,.31]) roundBox(ctx,p.x-width*.32,p.y-width*offset,width*.64,width*.038,width*.01,'#ffcb73');
+            ellipse(ctx, p.x - width * .19, p.y - width * .51, width * .23, width * .18, '#497c6e');
+            ellipse(ctx, p.x + width * .17, p.y - width * .62, width * .26, width * .2, color);
+            ellipse(ctx, p.x, p.y - width * .45, width * .24, width * .17, '#6ba086');
+        } else {
+            roundBox(ctx, p.x - width * .38, p.y - width * .81, width * .76, width * .40, width * .07, color);
+            roundBox(ctx, p.x - width * .32, p.y - width * .52, width * .10, width * .50, width * .03, '#ac7759');
+            roundBox(ctx, p.x + width * .22, p.y - width * .52, width * .10, width * .50, width * .03, '#ac7759');
+            roundBox(ctx, p.x - width * .42, p.y - width * .31, width * .84, width * .16, width * .07, color);
+        }
+    }
+
     drawTray(ctx, model, alpha, reduced) {
         const p = this.project(model.previousX + (model.x - model.previousX) * alpha, 1);
         const scale = p.size / (this.portrait ? 92 : 125);
+        shadeSupport(ctx,this,p.x,p.y + 3*scale,26*scale);
+        if (this.mirror) reflect(ctx,this,p.y + 4*scale,() => this.trayBody(ctx,model,p,scale,reduced,true));
+        this.trayBody(ctx,model,p,scale,reduced,false);
+    }
+
+    trayBody(ctx,model,p,scale,reduced,reflection) {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.scale(scale, scale);
-        halo(ctx,0,6,18,3,.32);
-        halo(ctx,-3,9,8,.35,.47);
-        halo(ctx,2,11,6,.35,.25);
+        if (!reflection) {
+            halo(ctx,0,6,18,3,.32);
+            halo(ctx,-3,9,8,.35,.47);
+            halo(ctx,2,11,6,.35,.25);
+        }
         ctx.rotate(reduced ? 0 : model.velocity * .0015);
         const metal = ctx.createLinearGradient(-12,0,12,0);
         for (const [n,c] of [[0,'#ab5823'],[.15,'#fff1a3'],[.48,'#cf8137'],[.67,'#fff4cf'],[1,'#d88b36']]) metal.addColorStop(n,c);
-        ellipse(ctx,0,3.8,13,4.1,'#200b16aa');
+        if (!reflection) ellipse(ctx,0,3.8,13,4.1,'#200b16aa');
         ellipse(ctx,0,1,12.8,4.9,'#542818');
         ellipse(ctx,0,.42,12.8,4.9,metal);
         ellipse(ctx,0,-.32,12,4.4,'#103736');
@@ -324,7 +357,11 @@ export default class CafeDriftRenderer {
             ellipse(ctx,x,-6,2.25,.8,'#592813');
             ellipse(ctx,x-.2,-6,1.66,.56,'#bf7640');
             ellipse(ctx,x-.45,-6.1,.88,.32,'#ffe9c6');
-            if (!reduced) {
+            if (rallyOn('roughness')) {
+                ellipse(ctx,x-1.42,-4.76,.42,.84,'#fffdecde');
+                ellipse(ctx,x+1,-6.14,.36,.15,'#ffcb8f');
+            }
+            if (!reduced && !reflection) {
                 const t = (model.tick/68 + cup*.35)%1;
                 ctx.strokeStyle=`rgba(255,244,220,${.72*Math.sin(Math.PI*t)})`;
                 ctx.lineWidth=.44;
@@ -340,10 +377,14 @@ export default class CafeDriftRenderer {
     render(model, alpha, effect, reduced) {
         const ctx = this.surface.beginFrame('#24191a', { direct:true });
         const time = model.tick ? model.tick - 1 + alpha : 0;
-        this.backdrop(ctx, reduced ? 0 : time);
+        const clock = reduced ? 0 : time;
+        if (reduced && this.reflection) this.releaseMirror();
+        this.mirror = reduced ? null : mirrorSpan(this,clock);
+        this.backdrop(ctx,clock);
         const visible = model.gates.slice(Math.max(0, model.index - 1), model.index + 5).reverse();
         for (const gate of visible) this.drawGate(ctx, gate, time);
-        this.drawTray(ctx, model, alpha, reduced);
+        this.wake.paint(ctx,this,clock,effect);
+        this.drawTray(ctx,model,alpha,reduced);
         if (effect && !reduced && model.tick - effect.tick < 25) {
             const age = (model.tick - effect.tick + alpha) / 25;
             const spot = this.project(effect.x, 1);
@@ -355,6 +396,7 @@ export default class CafeDriftRenderer {
             ctx.stroke();
             ctx.globalAlpha = 1;
         }
+        finishRally(ctx,this.width,this.height,clock / 60,false,reduced,this.surface.quality?.quality);
         this.surface.present();
     }
 }
