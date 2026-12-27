@@ -67,13 +67,13 @@ export default class BossArenaRenderer {
     paintStage(ctx, width, floor, stageHeight, scale) {
         const backdropWidth = stageHeight * 1.5;
         const backdropLeft = (width - backdropWidth) / 2;
-        ctx.drawImage(this.art.background, backdropLeft, floor - stageHeight * .755, backdropWidth, stageHeight);
-        const edge = ctx.createLinearGradient(0, floor - stageHeight * .75, 0, floor + 85 * scale);
+        ctx.drawImage(this.art.background, backdropLeft, floor - stageHeight * .787, backdropWidth, stageHeight);
+        const edge = ctx.createLinearGradient(0, floor - stageHeight * .787, 0, floor + 85 * scale);
         edge.addColorStop(0, '#0a0f17a8');
-        edge.addColorStop(.4, '#0915200c');
-        edge.addColorStop(1, '#04080dd4');
+        edge.addColorStop(.4, '#09152006');
+        edge.addColorStop(1, '#04080d93');
         ctx.fillStyle = edge;
-        ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
+        ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .787), backdropWidth, stageHeight);
     }
 
     drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reduced) {

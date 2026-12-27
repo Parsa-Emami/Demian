@@ -113,15 +113,17 @@ function project(pose, action, tick, lateral) {
     const { view, hip, arms, legs } = pose;
     const frontal = view === 'n' || view === 's';
     const rear = view[0] === 'n';
-    const stepping = locomotion.test(action);
+    const inFlight = /^(jump|fall|hover|hop|takeoff|hard-landing)(-|$)/.test(action);
+    const stepping = locomotion.test(action) || (frontal && inFlight);
     const planted = legs.every(([, , a, , b, turn]) => Math.abs(a[0] - b[0]) <= 2 && b[1] - a[1] > 37 && !turn);
     const standing = rest.test(action) || (stepping && !pose.angle && planted && arms.every(a => a[4][1] > 34));
     const fit = cuts[view];
     const axis = fit.waist - (fit.floor + 6.85 - (396 - fit.cy) * sheetUnit);
     const step = strideStep(action, tick);
     const drive = !frontal || standing || !action.includes('sprint') ? 0
-        : clamp(action.includes('stop') ? step / 7 : /start|to-sprint/.test(action) ? tick / 5 : 1, 0, 1);
+        : clamp(action.includes('stop') ? step / 7 : /start|to-sprint|land-sprint/.test(action) ? tick / 5 : 1, 0, 1);
     const support = Math.max(legs[0][4][1], legs[1][4][1]);
+    const balance = inFlight && frontal ? clamp((36 - support + hip[1]) / 15, 0, 1) : 0;
     const transfer = clamp((legs[0][4][1] - legs[1][4][1]) / 19, -1, 1);
     const angle = pose.angle + drive * transfer * (rear ? -.045 : .045);
     const cos = Math.cos(angle), sin = Math.sin(angle);
@@ -155,7 +157,9 @@ function project(pose, action, tick, lateral) {
                 : 22.25 - 4.8 * swing - 1.4 * lift);
             elbow[1] -= drive * 1.65;
             hand[1] -= drive * 3.45;
-            hand[0] -= side * drive * (rear ? -.86 : 1);
+            hand[0] += side * (balance * 6.3 - drive * (rear ? -.86 : 1));
+            elbow[0] += side * balance * 1.7;
+            hand[1] -= balance * 2.1;
             arm[0] = toward;
         } else if (stepping && !standing && view !== 'e') {
             elbow[0] += .9 * side;
@@ -187,12 +191,18 @@ function project(pose, action, tick, lateral) {
         back[3][1] -= lift * .5;
     }
     const maxFlex = step < 5 ? .5 * Math.tan(Math.max(0, step) * .24) : 1.49;
-    for (const leg of legs) {
+    for (const [index, leg] of legs.entries()) {
         const [, , root, knee, foot] = leg;
         if (frontal && stepping && !standing) {
             const airborne = clamp((support - foot[1]) / 12, 0, 1);
             const rise = drive * airborne * clamp(foot[1] - root[1] - 14, 0, 3.8);
             foot[1] -= rise;
+            if (inFlight) {
+                const k = 23 + 9 * index;
+                const trail = lateral ? clamp((lateral[k + 2] - lateral[k + 6]) / 672, 0, 1) : 0;
+                const compression = clamp((33 + root[1] - foot[1]) / 17, 0, 1);
+                foot[1] += compression * (5.2 + 6.4 * trail);
+            }
             knee[1] -= rise * .65;
             const lift = clamp((root[1] + 38 - foot[1]) / 26, 0, 1);
             const outward = Math.sign(root[0] - hip[0]);
@@ -208,6 +218,6 @@ function project(pose, action, tick, lateral) {
         }
     }
     const { follow, flutter } = drape(action, tick);
-    return { ...pose, phase: tick, angle, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, stepping: stepping && !standing,
+    return { ...pose, phase: tick, angle, follow, flutter, standing, rear, frontal, action, collar, axis, tuck, inFlight, stepping: stepping && !standing,
         blink: action === 'blink' && tick >= 2 && tick <= 4 };
 }

@@ -79,3 +79,34 @@ test('a quick launch cancels full covers, returning to the library upgrades once
     fallback();
     assert.equal(image.src, 'small.webp');
 });
+
+test('a full cover is swapped only after successful decoding without invalidating the preview', async t => {
+    const { screen } = setup();
+    let upgrade;
+    t.mock.method(globalThis, 'setTimeout', fn => { upgrade = fn; return 42; });
+    screen.active = true;
+    const preview = {
+        src: 'preview.webp', dataset: { cover: 'full.webp' }, isConnected: true,
+        decode() { throw Error('must not invalidate the active preview'); },
+        cloneNode() { return { decode: () => pending.promise }; },
+        replaceWith(node) { current = node; },
+    };
+    let pending = Promise.withResolvers();
+    let current = preview;
+    screen.grid = { querySelector: () => current, querySelectorAll: () => [current] };
+    await screen.afterOpen();
+    upgrade();
+    assert.equal(preview.src, 'preview.webp');
+    pending.reject(Error('offline'));
+    await Promise.resolve();
+    assert.equal(current, preview);
+    assert.equal(preview.dataset.cover, 'full.webp');
+    pending = Promise.withResolvers();
+    await screen.afterOpen();
+    upgrade();
+    assert.equal(current, preview);
+    pending.resolve();
+    await Promise.resolve();
+    assert.equal(current.src, 'full.webp');
+    assert.equal(preview.src, 'preview.webp');
+});

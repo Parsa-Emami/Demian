@@ -574,3 +574,36 @@
     .critters-fields { grid-template-columns: minmax(0, 1fr); }
     .critters-field button { min-height: 44px; grid-auto-flow: column; align-items: center; gap: 4px; }
 }
+
+.manager-shell[data-active-game="cafe-critters"]:not([data-hud-contrast="high"]) .critters-header {
+    border: 1px solid #ebc48699;
+    border-radius: 19px 5px;
+    background: linear-gradient(117deg, #102735ee, #163737ef, #122330e8);
+    padding: 6px 10px;
+    box-shadow: inset 0 0 0 3px #101a2b, inset 0 0 0 4px #e6cb9533;
+}
+.critters-grid .critters-scene {
+    background: #102837;
+    border: 1px solid #e7bb74;
+    align-self: start;
+    overflow: hidden;
+    box-shadow: 0 8px 14px #060c2242, inset 0 0 0 3px #16343b;
+}
+.critters-grid .critters-scene__caption {
+    background: linear-gradient(110deg, #183d3f, #122339);
+    color: #ffdaa0;
+    border-top-color: #e6be79;
+}
+.critters-scene [data-critters-table-guest]:not(:empty) {
+    filter: drop-shadow(0 4px 3px #24111c80);
+}
+.critters-board [data-critters-option][aria-pressed="true"] {
+    background: linear-gradient(120deg, #183039, #1b554f);
+    color: #fff2ce;
+    outline: 2px solid #ce9e54;
+    outline-offset: -2px;
+}
+.critters-board [data-critters-option][aria-pressed="true"]:focus-visible {
+    outline: 3px solid #206073;
+    outline-offset: 1px;
+}

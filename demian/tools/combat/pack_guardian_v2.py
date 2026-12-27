@@ -90,7 +90,7 @@ def main():
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
     files = {name: data for direction in ROOTS for name, data in build(direction).items()}
-    total = (OUTPUT / 'foundry-v1.webp').stat().st_size + sum(map(len, files.values()))
+    total = (OUTPUT / 'foundry-v2.webp').stat().st_size + sum(map(len, files.values()))
     if total > 448 * 1024:
         raise ValueError('Directional Guardian art exceeds the 448 KiB practice budget')
     for name, data in files.items():

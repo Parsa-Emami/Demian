@@ -1,5 +1,5 @@
 import { UI_LAYER, assignUiLayer } from '../../../ui/UiLayer.js';
-import { PIXEL_PALETTE as P } from '../../../rendering2d/PixelPalette.js';
+import { chartPlaces, mapPaper } from './CafeChart.js';
 import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { preloadFbxCafeArt } from '../../../rendering2d/FbxCafeAssets.js';
 import { cafeMapCamera } from './CafeMapProjection.js';
@@ -7,8 +7,6 @@ import { cafeMapCamera } from './CafeMapProjection.js';
 function setText(element, value) {
     if (element) element.textContent = String(value ?? '');
 }
-
-function pixel(value) { return Math.round(Number(value) || 0); }
 
 export default class WorldMap {
     constructor({ host, manifest, discovery, onFastTravel = null, onClose = null } = {}) {
@@ -60,7 +58,7 @@ export default class WorldMap {
             <div class="open-world-map__panel" dir="rtl">
                 <header><div><small lang="en" dir="ltr">DEMIAN // CAFÉ</small><h2 id="world-map-title">نقشهٔ کافه</h2></div><button type="button" data-map-3d>نمای سه‌بعدی</button><button type="button" data-map-close aria-label="بستن نقشه" autofocus>×</button></header>
                 <div class="open-world-map__body">
-                    <div class="open-world-map__canvas-wrap"><canvas aria-hidden="true"></canvas><div class="open-world-map__zoom" data-ui-layer="local-control"><button type="button" data-map-zoom-in aria-label="بزرگ‌نمایی">+</button><button type="button" data-map-zoom-out aria-label="کوچک‌نمایی">−</button><button type="button" data-map-fit>نقشهٔ کامل</button></div></div>
+                    <div class="open-world-map__canvas-wrap"><canvas aria-hidden="true"></canvas><div class="open-world-map__zoom" data-ui-layer="local-control"><button type="button" data-map-zoom-in aria-label="بزرگ‌نمایی">+</button><button type="button" data-map-zoom-out aria-label="کوچک‌نمایی">−</button><button type="button" data-map-fit aria-label="نقشهٔ کامل">کامل</button></div></div>
                     <section class="open-world-map__places" aria-labelledby="world-map-places-title">
                         <h3 id="world-map-places-title">مقصدهای سفر سریع</h3>
                         <ul data-map-places></ul>
@@ -201,7 +199,7 @@ export default class WorldMap {
         const height = Math.max(1, Math.round(rect.height * dpr));
         if (this.canvas.width !== width) this.canvas.width = width;
         if (this.canvas.height !== height) this.canvas.height = height;
-        return { width: this.canvas.width, height: this.canvas.height };
+        return { width: this.canvas.width, height: this.canvas.height, dpr };
     }
 
     queueDraw() {
@@ -212,18 +210,14 @@ export default class WorldMap {
         });
     }
 
-    drawBackdrop(context,width,height) {
-        context.fillStyle='#111b1b';context.fillRect(0,0,width,height);
-    }
-
     draw() {
         if (this.inspector && !this.inspector.closed) return;
         if (!this.context) return;
-        const { width, height } = this.resizeCanvas();
+        const { width, height, dpr } = this.resizeCanvas();
         const context = this.context;
         context.imageSmoothingEnabled = false;
         context.textBaseline = 'middle';
-        this.drawBackdrop(context, width, height);
+        mapPaper(context, width, height);
         const mapCamera = this.mapCamera(width,height);
         this.cafe.prepare(mapCamera);
         const sceneKey = `${width}:${height}:${this.mapZoom}:${mapCamera.position.x}:${mapCamera.position.z}:${this.cafe.revision}`;
@@ -244,40 +238,13 @@ export default class WorldMap {
         context.beginPath();context.rect(r.x,r.y,r.width,r.height);context.clip();
         for(const chunk of this.manifest.chunks) {
             if(this.discovery.isChunkDiscovered(chunk.id))continue;
-            const a=this.project({x:chunk.bounds.minX,z:chunk.bounds.minZ},width,height),c=this.project({x:chunk.bounds.maxX,z:chunk.bounds.maxZ},width,height);
+            const a=mapCamera.worldToScreen({x:chunk.bounds.minX,z:chunk.bounds.minZ}),c=mapCamera.worldToScreen({x:chunk.bounds.maxX,z:chunk.bounds.maxZ});
             context.fillStyle='rgba(15,27,24,.16)';context.fillRect(a.x,a.y,c.x-a.x,c.y-a.y);
         }
         context.restore();
 
-        for (const point of this.manifest.savePoints) {
-            const projected = this.project(point.position, width, height);
-            const unlocked = this.discovery.isSavePointUnlocked(point.id);
-            const selected = point.id === this.selectedId;
-            const size = Math.max(5, Math.round(width * 0.008));
-            const x = pixel(projected.x);
-            const y = pixel(projected.y);
-            if(selected || this.mapZoom>2){context.font='600 13px Vazirmatn,sans-serif';context.textAlign='left';context.fillStyle='#f3f1df';context.fillText(point.label,x+size+7,y);}
-            context.fillStyle = unlocked ? (selected ? P.gold : P.green) : '#334155';
-            context.fillRect(x - size, y - size, size * 2 + 1, size * 2 + 1);
-            context.fillStyle = P.void;
-            context.fillRect(x - Math.max(1, size - 2), y - Math.max(1, size - 2), Math.max(1, size * 2 - 3), Math.max(1, size * 2 - 3));
-            context.fillStyle = unlocked ? (selected ? P.gold : P.green) : '#334155';
-            context.fillRect(x - 1, y - size + 2, 3, Math.max(3, size * 2 - 3));
-            context.fillRect(x - size + 2, y - 1, Math.max(3, size * 2 - 3), 3);
-        }
-
-        const player = this.project(this.playerPosition, width, height);
-        const marker = Math.max(5, Math.round(width * 0.007));
-        const px = pixel(player.x);
-        const py = pixel(player.y);
-        context.fillStyle = P.pinkDark;
-        context.fillRect(px - marker - 2, py - marker - 2, marker * 2 + 5, marker * 2 + 5);
-        context.fillStyle = P.pink;
-        context.fillRect(px - marker, py - marker, marker * 2 + 1, marker * 2 + 1);
-        context.fillStyle = P.white;
-        context.fillRect(px - 1, py - 1, 3, 3);
-
-
+        this.chartAreas = chartPlaces(context, mapCamera, this.manifest, this.discovery,
+            this.playerPosition, this.selectedId, dpr);
     }
 
     selectFromPointer(event) {
@@ -285,6 +252,9 @@ export default class WorldMap {
         const rect = this.canvas.getBoundingClientRect();
         const x = ((event.clientX - rect.left) / rect.width) * this.canvas.width;
         const y = ((event.clientY - rect.top) / rect.height) * this.canvas.height;
+        const label = this.chartAreas?.find(a => x >= a.left && x <= a.left + a.width
+            && y >= a.top && y <= a.top + a.height);
+        if (label) return this.selectPoint(label.point);
         let nearest = null;
         let distance = Infinity;
         for (const point of this.manifest.savePoints) {

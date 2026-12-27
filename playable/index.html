@@ -122,10 +122,10 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="build/assets/app-CN8lklM2.css">
-<link rel="modulepreload" href="build/assets/app-CQDazWpt.js">
+    <link rel="stylesheet" href="build/assets/app-DJWS6XHA.css">
+<link rel="modulepreload" href="build/assets/app-DqqzJd02.js">
 <link rel="modulepreload" href="build/assets/rolldown-runtime-B0lUwjiP.js">
-<script type="module" src="build/assets/app-BgszjWy-.js"></script>
+<script type="module" src="build/assets/app-CFIGMWGB.js"></script>
 
     <style id="demian-shell-viewport" data-shell-layout="safe-navigation-v1">
         /* One bounded scroll owner per screen. The header remains in the
@@ -302,6 +302,7 @@
                                     <button type="button" data-orbit-motion="sprint" aria-pressed="false">سرعتی</button>
                                 </div>
                                 <div>
+                                    <button type="button" data-orbit-jump>پرش</button>
                                     <button type="button" data-orbit-spin aria-pressed="false">چرخش</button>
                                     <button type="button" data-orbit-reset>روبه‌رو</button>
                                 </div>
@@ -586,7 +587,7 @@
                             </nav>
                             <div class="demian-credit" data-project-credit>
                                 <a href="https://parsaaemm.dev/" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" data-creator-link>parsaaemm</a>
-                                <bdi data-public-game-version dir="ltr">v3.36.0</bdi>
+                                <bdi data-public-game-version dir="ltr">v3.37.0</bdi>
                             </div>
                         </footer>
                     </div>
@@ -629,11 +630,23 @@
                                 <span data-game-library-count></span>
                             </div>
                             <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
+                            <button type="button" data-stamp-open aria-expanded="false" aria-controls="cafe-stamp-panel" aria-label="دفتر مهرهای کافه" hidden>
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></svg>
+                                <span>مهرهای روز</span>
+                            </button>
                             <button type="button" data-shell-action="back-cafe" data-screen-autofocus class="lobby-button" aria-label="بازگشت به لابی">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                                 لابی
                             </button>
                         </header>
+                        <section id="cafe-stamp-panel" class="cafe-stamps" aria-label="دفتر مهرهای کافه" hidden>
+                            <div class="cafe-stamps__top">
+                                <strong data-stamp-title aria-live="polite"></strong>
+                                <button type="button" data-stamp-switch aria-pressed="false">ثبت مهرها</button>
+                            </div>
+                            <p data-stamp-note></p>
+                            <div class="cafe-stamps__route" data-stamp-route></div>
+                        </section>
                         <div data-pwa-update-host></div>
                         <div data-game-grid class="demian-library__grid" role="list" aria-label="بازی‌های دمیان"></div>
                     </div>
@@ -691,6 +704,7 @@
                             <button type="button" data-shell-action="resume" data-screen-autofocus class="shell-button shell-button--primary">ادامهٔ بازی</button>
                             <button type="button" data-shell-action="restart" class="shell-button">شروع دوباره</button>
                             <button type="button" data-shell-action="settings" class="shell-button">تنظیمات</button>
+                            <button type="button" data-pause-orbit class="shell-button" aria-haspopup="dialog">حرکت شخصیت</button>
                             <button type="button" data-shell-action="game-guide" class="shell-button" hidden>راهنما</button>
                             <button type="button" data-shell-action="exit-game" class="shell-button shell-button--danger">خروج به کافه</button>
                         </div>
@@ -1008,6 +1022,7 @@
                         <button type="button" data-shell-action="retry-ranking" data-results-ranking-retry class="shell-button" hidden>تلاش دوباره برای ثبت آنلاین</button>
                         <details data-results-details>
                             <summary tabindex="0">جزئیات دور</summary>
+                            <p data-results-stamp class="results-learning-tip" hidden></p>
                             <p data-results-learning-tip class="results-learning-tip" role="note"></p>
                             <div data-results-stats class="results-panel__stats"></div>
                             <p data-results-record-note class="results-record-note" role="note"></p>

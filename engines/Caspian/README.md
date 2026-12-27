@@ -8,6 +8,12 @@ Dino Run Practice draws the Caspian café and approved Classic runners by defaul
 
 The renderer starts after the avatar becomes available. The classic renderer stays playable throughout loading. Only the selected runner sheet and shared layers are requested. An incompatible atlas, integrity failure, unsupported platform or rendering failure leaves the classic path in place. Save Data and 2G skip optional downloads. Phase-specific transition frames outside the 174 baked slots use the live Classic pose on the same stage. Reduced motion keeps the live reduced-motion avatar. Append `#runner=classic` to the launch URL for a manual rollback. The optional content is attached to the Dino Run offline pack.
 
+### Reading runner frames in Classic Practice 3.37
+
+The web renderer draws a tiled arcade beneath the playable track on the Caspian and fallback paths. Its canvas is cached per display context and clipped at gaps. This decoration is separate from the 174-slot runner sheet. The final canvas blit can now be a background tile. For live poses, match the drawn canvas against the character head sheet and the registered three-quarter eye center in `demian/tools/qa/observe_runner_heads.mjs`. Baked poses still require the precise sheet, slot, scale and contact pivot. Check both paths with `node tools/qa/check_runner_pose.mjs --webkit` and `node tools/qa/check_caspian.mjs --webkit` from the demian directory.
+
+The shared simulation matched 270,939 runner ticks with maximum error below 1e-12. The combat comparison passed 390,127 ticks in 150 scenarios. The sanitizer run used `ASAN_OPTIONS=detect_leaks=0`. Leak scanning, physical phones and an Unreal Editor render remain unverified.
+
 ## Building the integrated scene
 
 Run from this directory with Node 24, ImageMagick and the Emscripten 6.0.10 environment loaded. Keep the approved Helia preview in playable because the legacy public atlas lacks the full run-start sequence.

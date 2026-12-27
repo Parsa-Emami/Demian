@@ -8,6 +8,9 @@ import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
 const ink = '#100d15';
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const turn = (a, b) => Math.atan2(a[0] - b[0], b[1] - a[1]);
+const panelMasks = new Map();
+const litCloth = ['#fbc17f82','#e1945539','#a36c5a16','#4a2c370c','#130f202d','#0a0a1566','#8887bb34','#bbb5ec73'];
+const shadedCloth = ['#d4956c50','#ad70472e','#4d344515','#100d2345','#100e2168','#908dc658'];
 const panels = {
     s: 'M65 131 H127 L133 155 L124 179 L124 208 L124 221 L120 232 L130 245 L103 250 L96 264 L89 250 L64 245 L71 231 L68 207 L67 173 L59 155Z',
     n: 'M64 130 H128 L136 157 L121 192 L124 217 L123 233 L132 245 L99 258 L95 266 L90 258 L62 246 L73 233 L69 218 L68 192 L57 154Z',
@@ -57,7 +60,8 @@ function necklace(pose, brushes) {
     brushes.local([anchor.x,anchor.y], anchor.angle, () => {
         brushes.stroke('M-6 -3 Q-3 5 0 8 Q4 5 6 -3','#825c43',1.25);
         brushes.path('M0 6 L2.35 9 L0 12 L-2.35 9Z','#e7bc7b','#432719',.95);
-        brushes.box(-.7,7.7,1.4,1.5,'#fff1cb');
+        brushes.path('M0 6.7 L1.85 9 L0 11.3Z','#b06c40');
+        brushes.stroke('M-1.8 9 L0 6.7 L.6 7.5','#fff1cb',.96);
     });
 }
 
@@ -107,7 +111,7 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
             const panel = sleeve ? [75, 171, 13, 37] : [sign > 0 ? 104 : 60, 262, 25, 58];
             patch(ctx, art, ...panel, -knee * 2.4, -26, knee * 4.8, 52);
         }
-        ctx.fillStyle = ramp(-knee, knee, ['#e7a36457','#b6754321','#49283509','#190f1631','#0c0a145e','#a997ce53']);
+        ctx.fillStyle = ramp(-knee, knee, near ? litCloth : shadedCloth);
         ctx.fillRect(-32, -40, 64, 80);
         if (!near) {
             ctx.fillStyle = '#0c091569';
@@ -128,7 +132,8 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
             stroke('M-4 8 Q-2 3 1 .5', '#e3af7a48', .64);
             stroke('M-5 15 Q-1 13 3 7', '#bd866338', .7);
         }
-        stroke('M-5.3 2 Q-6 7 -5.7 12', '#e2a5778a', .57);
+        stroke('M-5.2 2 Q-5.9 6 -5.4 11 M-5.3 12 L-5.2 13', near ? '#ffe1a9ad' : '#e2a57774', .73);
+        stroke('M5 2 Q5.6 7 5.1 9 M5 10 L4.7 11', near ? '#c8caf478' : '#a4a2d149', .63);
     });
     local(joint, upperAngle, () => {
         const fold = moving ? Math.abs(Math.sin(upperAngle - lowerAngle)) : 0;
@@ -140,8 +145,9 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
     local(joint, lowerAngle, () => {
         ctx.scale(knee / 6, Math.min(sleeve ? .65 : 1, Math.hypot(b[0]-joint[0], b[1]-joint[1]) / 14));
         path('M-6 7 Q-2 1 4 1 Q-2 4 -5 10Z M6 1 Q5 8 -1 13 L3 11 L5 17Z', '#09081068');
-        stroke('M-5 5 Q-2 2 0 2 M-4 9 L-1 6', '#ac87653a', .55);
-        stroke('M-5.2 4 Q-6 9 -5.6 14', '#f3a26868', .52);
+        stroke('M-5 5 Q-2 2 0 2 M-4 9 L-1 6', near ? '#f3b98072' : '#ac87654f', .65);
+        stroke('M5.3 3 Q5.1 7 2 10 M4 12 L5.6 16', near ? '#acb4e55f' : '#a7a3d038', .66);
+        stroke('M-5.2 4 Q-6 9 -5.6 14', near ? '#ffd19caa' : '#f3a26868', .73);
     });
     if (sleeve) local(b, lowerAngle, () => {
         path('M-4 -3 Q-1 -4 4 -2 L4 2 H-4Z', '#171219');
@@ -199,7 +205,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             path('M-7.2 -4 Q-4 -5 1 -4 Q5 -3 6 -5 Q8 -2 6.7 1.2 Q3 2 -1 1.4 Q-8 2.3 -7.2 -4Z',
                 near ? '#231e21' : '#19161b', ink, .78);
             path('M-6 -3 Q-1 -5 6 -2 L4 -.3 Q1 -2 -6 0Z', '#100e15b3');
-            stroke('M-5.4 -2 Q-1 -4 2 -2 M-5 .3 Q-2 -1 4 .3', '#b08a6944', .6);
+            stroke('M-5.4 -2 Q-1 -4 2 -2 M-5 .3 Q-2 -1 4 .3', near ? '#dfa47b6f' : '#b08a6944', .66);
             stroke('M-6.5 -3 Q-5 -1 -6 .2 M4 -2 L6 -3', near ? '#ffc18493' : '#89717e6b', .78);
             const sole = pose.vertical ? (support - foot[1] - 3) / 10 : (31 - foot[1] + root[1]) / 6;
             if (view === 'n' && sole > 0) {
@@ -215,8 +221,8 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     function arm(original) {
         const limb = pocketArc(pose, original);
         const [depth, sign, shoulder, elbow, hand] = limb;
-        const stride = pose.stepping || pose.tuck > 0;
-        const { size: handScale, width, angle: rotation, watch } = grip(stride && !pose.stepping ? { ...pose, stepping: true } : pose, limb);
+        const stride = pose.stepping || pose.tuck > 0 || pose.inFlight;
+        const { size: handScale, width, angle: rotation, watch } = grip(pose, limb);
         const near = depth >= 0 || frontal;
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
         const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
@@ -258,7 +264,8 @@ export function paintTurnaround(ctx, pose, art, brushes) {
             path(torso[view], ramp(60, 127, ['#2b2325','#251e22','#211c20','#242125']));
             if (art) {
                 ctx.save();
-                ctx.clip(new Path2D(panels[view]));
+                if (!panelMasks.has(view)) panelMasks.set(view, new Path2D(panels[view]));
+                ctx.clip(panelMasks.get(view));
                 patch(ctx, art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
                 ctx.restore();
                 if (high(art)) necklace(pose,brushes);

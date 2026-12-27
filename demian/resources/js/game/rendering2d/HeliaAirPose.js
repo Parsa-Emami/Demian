@@ -15,12 +15,16 @@ export function sampleGait(prev, a, b, after, t) {
     const span = b - a;
     const enter = tangent(a - prev, span);
     const exit = tangent(span, after - b);
-    return mix(a, b, t) + .5 * t * (1 - t) * ((1 - t) * (enter - span) - t * (exit - span));
+    return mix(a, b, t) + .66 * t * (1 - t) * ((1 - t) * (enter - span) - t * (exit - span));
 }
 
 function between(pose, next, t, prev, after, changing = false) {
     if (!next || next.view !== pose.view || pose.mirror !== next.mirror) return;
     if (!changing && next.action !== pose.action && pose.action !== 'land-' + next.action) return;
+    if (!changing && pose.action === next.action) {
+        const delta = next.phase - pose.phase;
+        pose.phase += t * (delta < -30 ? delta + 32 : delta);
+    }
     for (const prop of ['angle', 'axis', 'follow', 'flutter', 'tuck']) pose[prop] = mix(pose[prop], next[prop], t);
     for (const prop of ['collar', 'hip']) pose[prop] = point(pose[prop], next[prop], t);
     for (const group of ['arms', 'legs']) {
@@ -74,10 +78,10 @@ function firstStep(pose, tick) {
     if (!/^(run-|sprint-)?start$/.test(pose.action) || tick <= 0 || tick >= 5) return;
     const [front, rear] = pose.legs;
     const ground = Math.max(front[4][1], rear[4][1]);
-    const sweep = pose.frontal && pose.action === 'start' ? clamp((tick - 1) / 3, 0, 1) : clamp(tick / 1.8, 0, 1);
+    const sweep = pose.frontal && pose.action === 'start' ? clamp((tick - 1) / 3, 0, 1) : clamp(tick / 2.75, 0, 1);
     const push = clamp((tick - 1.8) / 2.75, 0, 1);
     const release = push * (2 - push);
-    const lift = (pose.frontal ? 5.5 : 4.5) * Math.sin(Math.PI * sweep) ** 2;
+    const lift = (pose.frontal ? 5.5 : 4.4) * Math.sin(Math.PI * sweep) ** 2;
     front[4][1] -= lift;
     front[3][1] -= lift * .5;
     const dy = (ground - rear[4][1]) * (1 - release);
@@ -100,13 +104,21 @@ export function refineAirPose(pose, next, t, flight, reduced, prev, after, sourc
     }
     if (still === 1 || !(stride.test(pose.action) || jump.test(pose.action))) return;
     pose.standing = false;
-    firstStep(pose, next ? mix(pose.phase, next.phase, t) : pose.phase);
+    firstStep(pose, pose.phase);
     const transition = 1 - still * still * (3 - 2 * still);
+    const drive = pose.action === 'start' || pose.action.endsWith('-start')
+        ? transition * (1 - .84 * pose.tuck * pose.tuck) : transition;
     const projection = pose.frontal ? 0 : pose.view === 'e' ? 1 : .69;
-    const lift = !flight.airborne ? 0 : source && flight.handoff.launch ? 1 - flight.handoff.weight : 1;
+    const lift = !flight.airborne ? 0 : source && flight.handoff.launch ? 1 - flight.handoff.weight : 1 - (flight.approach ?? 0);
     const weight = flight.amount * (1 - .45 * lift);
     const drift = reduced ? 0 : flight.drift;
-    for (const leg of pose.legs) articulate(leg, false, projection, drift, lift * weight, transition);
+    const landing = !flight.airborne && /^land(?:-|$)/.test(pose.action);
+    const settle = landing ? clamp(pose.phase / 5, 0, 1) : 0;
+    const cushion = 27 * settle * (1 - settle) ** 2;
+    for (const leg of pose.legs) {
+        leg[4][1] += cushion;
+        articulate(leg, false, projection, drift, lift * weight, drive);
+    }
     for (const arm of pose.arms) articulate(arm, true, projection, drift, weight, transition);
     if (lift < 1) {
         const support = Math.max(...pose.legs.map(leg => leg[4][1]));
@@ -157,6 +169,17 @@ function gaitNeighbour(atlas, name, delta) {
     return cache.get(key);
 }
 
+export function arrivalSample(sample, approach) {
+    if (!(approach > 0)) return sample;
+    const [, prefix, tick] = /^(world_[a-z]+_fall-v\d+-)(\d+)$/.exec(sample.frameName) ?? [];
+    if (!prefix) return sample;
+    const index = n => prefix + String(n).padStart(2, '0');
+    const phase = Math.min(7, Number(tick) + (sample.progress ?? 0));
+    const position = mix(phase, 7, approach);
+    const start = Math.floor(position);
+    return { frameName: index(start), nextFrameName: index(Math.min(7, start + 1)), progress: position - start };
+}
+
 function resolveExposure(atlas, sample) {
     let { frameName, nextFrameName, progress = 0 } = sample;
     if (atlas.frames[frameName]?.intermediateTo === nextFrameName && atlas.frames[frameName + '~']) {
@@ -183,7 +206,7 @@ function handoffPose(atlas, sample, change, face) {
     const { a, next, blend } = prior;
     const source = projectWorldPose(decodeContour(a.row), a.name, a.lateral);
     between(source, next, blend);
-    firstStep(source, next ? mix(source.phase, next.phase, blend) : source.phase);
+    firstStep(source, source.phase);
     face.x = mix(face.x, prior.x, change.weight);
     if (change.launch) face.y = mix(face.y, 160 * (atlas.pivot?.y ?? .94) - soleHeight(source), change.weight);
     return source;
@@ -191,7 +214,8 @@ function handoffPose(atlas, sample, change, face) {
 
 export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height, reduced) {
     if (!flight || !sample || atlas.meta?.slug !== 'helia' || !atlas.meta.classicRevision || !atlas.contours?.turnaround) return false;
-    const current = resolveExposure(atlas, sample);
+    const preview = arrivalSample(sample, flight.approach);
+    const current = resolveExposure(atlas, preview) ?? (preview !== sample && resolveExposure(atlas, sample));
     if (!current) return false;
     const { a, b, next, blend } = current;
     const face = { side: a.side, view: a.row[0], scale: 1 / 2.25, x: current.x, y: current.y };
@@ -207,8 +231,9 @@ export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height
                 refineAirPose(pose, next, blend, flight, reduced,
                     curve ? gaitNeighbour(atlas, a.name, -1) : null,
                     curve ? gaitNeighbour(atlas, b.name, 1) : null, source);
-                if (!flight.airborne && (pose.standing || stride.test(pose.action) || jump.test(pose.action))) {
-                    ctx.translate(0, 160 * (atlas.pivot?.y ?? .94) - face.y - soleHeight(pose));
+                const contact = flight.airborne ? flight.approach : 1;
+                if (contact && (pose.standing || stride.test(pose.action) || jump.test(pose.action))) {
+                    ctx.translate(0, contact * (160 * (atlas.pivot?.y ?? .94) - face.y - soleHeight(pose)));
                 }
             } });
     } finally {

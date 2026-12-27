@@ -39,10 +39,16 @@ export default class CharacterManagerUI {
         this.orbitSerial = 0;
         this.orbitClose = () => this.orbit.close();
         this.orbit?.querySelector('[data-orbit-close]').addEventListener('click', this.orbitClose);
-        this.openOrbit = async () => {
+        this.pauseOrbit = root.querySelector('[data-pause-orbit]');
+        this.openOrbit = async event => {
             if (!this.orbit || this.orbit.open) return;
             const serial = ++this.orbitSerial;
             this.orbitSlug = this.displayedSlug;
+            if (event?.currentTarget === this.pauseOrbit && this.pauseOrbit) {
+                const home = this.orbit.parentNode;
+                this.pauseOrbit.closest('[data-screen="pause"]').append(this.orbit);
+                this.orbit.addEventListener('close', () => home.append(this.orbit), { once: true });
+            }
             this.orbit.showModal();
             try {
                 const { showClassicCharacter } = await import('./ClassicCharacterViewer.js');
@@ -54,6 +60,7 @@ export default class CharacterManagerUI {
             }
         };
         this.orbitButton?.addEventListener('click', this.openOrbit);
+        this.pauseOrbit?.addEventListener('click', this.openOrbit);
         this.selectionArt = root.querySelector('[data-selection-art]');
         this.selectionName = root.querySelector('[data-selection-name]');
         this.selectionLatin = root.querySelector('[data-selection-latin]');
@@ -522,6 +529,7 @@ export default class CharacterManagerUI {
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;
             if (this.orbitButton) this.orbitButton.hidden = !builtin;
+            if (this.pauseOrbit) this.pauseOrbit.hidden = !builtin;
             if (this.orbit?.open && (!builtin || slug !== this.orbitSlug)) this.orbit.close();
             if (builtin) {
                 this.selectionHero.dataset.selectedSlug = slug;
@@ -633,6 +641,7 @@ export default class CharacterManagerUI {
         this.orbitSerial++;
         this.orbit?.querySelector('[data-orbit-close]').removeEventListener('click', this.orbitClose);
         this.orbitButton?.removeEventListener('click', this.openOrbit);
+        this.pauseOrbit?.removeEventListener('click', this.openOrbit);
         if (this.orbit?.open) this.orbit.close();
         this.root.removeEventListener('sidebar:changed', this.onSidebarChanged);
         this.previewObserver?.disconnect();

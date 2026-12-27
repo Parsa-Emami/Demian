@@ -422,3 +422,19 @@
     .helia-orbit footer div { flex-wrap: wrap; }
     .helia-orbit footer button[data-orbit-motion] { flex-basis: 42%; }
 }
+
+.manager-shell .helia-orbit[open] {
+    border: 1px solid #d9ae70;
+    border-radius: 22px 6px;
+    background: linear-gradient(125deg, #152e36, #0b1423);
+}
+.helia-orbit .helia-orbit__stage {
+    background: radial-gradient(ellipse at 50% 86%, #deac68b3, transparent 43%),
+        radial-gradient(ellipse at 48% 39%, #c6d1bd, #4b827f 36%, #173642 68%, #0b1423 92%);
+}
+.helia-orbit footer button[data-orbit-jump] { background: #204644; border-color: #dfb67e; }
+.helia-orbit footer button { min-height: 44px; }
+@media (max-width: 385px), (max-height: 455px) {
+    .helia-orbit footer button { font-size: .76rem; white-space: nowrap; }
+    .helia-orbit footer p { font-size: .69rem; }
+}

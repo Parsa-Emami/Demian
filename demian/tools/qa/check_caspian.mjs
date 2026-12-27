@@ -1,3 +1,4 @@
+import { observeRunnerHeads, eyeCenters } from './observe_runner_heads.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
@@ -46,6 +47,7 @@ async function session(browser, mobile, slug, mode) {
             localStorage.setItem('demian.character.slug.v1', slug);
             if (mode === 'save') Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
         }, {slug, mode});
+        await page.addInitScript(observeRunnerHeads, eyeCenters[slug]);
         if (mode === 'broken') await page.route('**/caspian-v1/*.wasm', r => r.fulfill({ body: 'invalid' }));
         await page.goto(origin + suffix);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
@@ -69,7 +71,7 @@ async function session(browser, mobile, slug, mode) {
             ctx.drawImage = function (image, ...args) {
                 const layers = g.caspian?.active?.sheets;
                 if (image === layers?.[1]) crop = args;
-                if (layers && !layers.includes(image)) livePose = true;
+                if (layers && !layers.includes(image) && window.runnerHeads.has(image)) livePose = true;
                 draw.call(this, image, ...args);
             };
             for (const [i, [input, score, y]] of inputs.entries()) {

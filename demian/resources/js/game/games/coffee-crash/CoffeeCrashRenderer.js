@@ -1,3 +1,4 @@
+import { drawPainting, loadPainting } from '../../rendering2d/BoardPainting.js';
 import { rallyRevision } from '../../rendering2d/RallyLight.js';
 import { boardSurround } from '../../rendering2d/RallyRoom.js';
 import { windowLight } from '../../rendering2d/CityLight.js';
@@ -7,13 +8,14 @@ import { CAFE_BOUNDS, CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeRefere
 export default class CoffeeCrashRenderer {
     constructor(context) {
         this.context = context;
+        this.painting = loadPainting(new URL('./art/patisserie.webp', import.meta.url).href);
         this.scene = new CafeGameRenderer2D(context, { bounds: CAFE_BOUNDS, staticColliders: CAFE_STATIC_COLLIDERS }, { follow: false });
     }
     resize() { this.scene.resize(); this.frameKey = null; }
     render(dt) {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
-        const key = `${rallyRevision()}:${width}:${height}:${this.scene.cafe.revision}:${this.context.renderer.surfaceRevision}`;
+        const key = `${rallyRevision()}:${width}:${height}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#273b30', deltaTime: dt, atmosphere: 'day' });
         const tint = ctx.createRadialGradient(width*.48,height*.45,height*.08,width*.5,height*.5,Math.hypot(width,height)*.6);
@@ -24,8 +26,9 @@ export default class CoffeeCrashRenderer {
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,false);
         boardSurround(ctx,width,height,false);
+        drawPainting(ctx, this.painting, width, height, .94, false);
         this.scene.end(ctx);
         this.frameKey = key;
     }
-    dispose() { this.scene.dispose(); }
+    dispose() { this.painting = null; this.scene.dispose(); }
 }

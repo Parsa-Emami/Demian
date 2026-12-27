@@ -1,3 +1,4 @@
+import { observeRunnerHeads, eyeCenters } from './observe_runner_heads.mjs';
 import assert from 'node:assert/strict';
 import { runnerContact } from '../../resources/js/game/games/dino-run/RunnerContact.js';
 import { once } from 'node:events';
@@ -5,27 +6,6 @@ import { resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { CLASSIC_PRACTICE_CAST, LEAD } from '../../resources/js/game/characters/ReleaseCast.js';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
-
-const eyeCenters = { helia: [161, 184.5], hannaneh: [142, 168] };
-
-function observeRunnerHeads([eyeX, eyeY]) {
-    const heads = new WeakMap();
-    window.runnerHeads = heads;
-    for (const kind of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
-        if (!kind) continue;
-        const draw = kind.prototype.drawImage;
-        kind.prototype.drawImage = function (image, ...args) {
-            if (image?.naturalWidth === 1920 && image.naturalHeight === 800 && args.length === 8 && args[0] % 384 === 0) {
-                const { a, b, c, d, e, f } = this.getTransform();
-                const [u, v, w, h, x, y, dw, dh] = args;
-                const px = x + dw * eyeX / w, py = y + dh * (eyeY - v) / h;
-                heads.set(this.canvas, { view: u / 384, facing: Math.sign(a), pitch: Math.atan2(b * Math.sign(a), Math.abs(a)),
-                    eyeX: a * px + c * py + e, eyeY: b * px + d * py + f });
-            }
-            return draw.call(this, image, ...args);
-        };
-    }
-}
 
 async function sampleRun() {
     const app = window.demianGameApplication, game = app.activeGame;
@@ -39,7 +19,7 @@ async function sampleRun() {
     model.nextEncounter = Infinity;
     ctx.drawImage = function (image, ...args) {
         raw.call(this, image, ...args);
-        if (args.length === 4) draw = { image, args, matrix: this.getTransform(), smoothing: this.imageSmoothingEnabled };
+        if (args.length === 4 && window.runnerHeads.has(image)) draw = { image, args, matrix: this.getTransform(), smoothing: this.imageSmoothingEnabled };
     };
     try {
         for (let i = 0; i < 2500; i++) {

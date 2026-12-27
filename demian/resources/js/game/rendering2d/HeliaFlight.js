@@ -33,8 +33,16 @@ export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
         advanceHeliaFlight(actor, clock - state.clock, speed, state);
         state.clock = clock;
     }
-    const amount = state.previous + (state.strength - state.previous) * clamp(alpha);
+    const phase = clamp(alpha);
+    const action = actor.state ?? actor.animator?.animationName;
+    const amount = state.previous + (state.strength - state.previous) * phase;
     const drift = reduced ? 0 : Math.sin(clock * 4.6 - .84);
-    const handoff = actor.animator?.worldLocomotion?.sampleHandoff?.(clamp(alpha));
-    return { clock, amount, drift, handoff, airborne: actor.grounded === false && airborne.test(actor.state ?? actor.animator?.animationName) };
+    const handoff = actor.animator?.worldLocomotion?.sampleHandoff?.(phase);
+    const height = actor.jumpHeight;
+    const previous = actor.previousRenderPose?.jumpHeight;
+    const from = Number.isFinite(previous) ? previous : height;
+    const descent = actor.grounded === false && action === 'fall' && Number.isFinite(height)
+        ? clamp(1 - (from + phase * (height - from)) / .65) : 0;
+    const approach = descent * descent * (3 - 2 * descent);
+    return { clock, amount, drift, handoff, approach, airborne: actor.grounded === false && airborne.test(action) };
 }

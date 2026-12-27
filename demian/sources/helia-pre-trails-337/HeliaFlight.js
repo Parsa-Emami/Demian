@@ -1,0 +1,40 @@
+const clamp = value => Math.min(1, Math.max(0, value));
+const moving = /^(walk|run|sprint|start|dash|turn|skid|tiptoe)(-|$)/;
+const airborne = /^(takeoff|jump|hop|fall|hover|land|hard-landing)(-|$)/;
+
+const flights = new WeakMap();
+
+function advanceHeliaFlight(actor, dt, speed, state) {
+    const action = actor.state ?? actor.animator?.animationName;
+    const goal = airborne.test(action) && !actor.grounded ? .86
+        : moving.test(action) && speed > .035 ? (action === 'walk' ? .72 : action === 'sprint' ? 1 : .9) : 0;
+    const current = state.strength;
+    const rate = goal > current ? 21 : 16;
+    const elapsed = Math.min(dt, .25);
+    const decay = Math.exp(-rate * elapsed);
+    const velocity = state.velocity;
+    const c = velocity + rate * (current - goal);
+    const strength = goal + (current - goal + c * elapsed) * decay;
+    state.previous = current;
+    state.strength = strength < .001 && !goal ? 0 : clamp(strength);
+    state.velocity = (velocity - rate * elapsed * c) * decay;
+}
+
+export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
+    if ((actor.slug ?? actor.atlas?.meta?.slug) !== 'helia') return null;
+    const clock = actor.presentationTime ?? 0;
+    let state = flights.get(actor);
+    if (!state || state.clock > clock) {
+        state = { strength: 0, previous: 0, velocity: 0, clock: Math.max(0, clock - 1 / 60) };
+        flights.set(actor, state);
+    }
+    if (clock > state.clock) {
+        const speed = actor.speedValue ?? (typeof actor.speed === 'function' ? actor.speed() : 1);
+        advanceHeliaFlight(actor, clock - state.clock, speed, state);
+        state.clock = clock;
+    }
+    const amount = state.previous + (state.strength - state.previous) * clamp(alpha);
+    const drift = reduced ? 0 : Math.sin(clock * 4.6 - .84);
+    const handoff = actor.animator?.worldLocomotion?.sampleHandoff?.(clamp(alpha));
+    return { clock, amount, drift, handoff, airborne: actor.grounded === false && airborne.test(actor.state ?? actor.animator?.animationName) };
+}

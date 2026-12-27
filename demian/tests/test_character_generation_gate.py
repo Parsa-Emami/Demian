@@ -487,6 +487,13 @@ class ApprovedHeliaTest(unittest.TestCase):
         stride = manifest.with_name('classic-stride.json')
         acting = manifest.with_name('classic-performance-335.json')
         checks.append((acting, 'Helia performance 3.35 revision changed'))
+        trails = manifest.with_name('classic-trails-337.json')
+        previous = ROOT / 'sources/helia-pre-trails-337'
+        checks.append((trails, 'Helia trails 3.37 revision changed'))
+        checks.append((previous / 'ClassicDetails.js', 'archived Lantern component'))
+        for key in read_json(trails)['runtime']:
+            checks.append((previous / f'Helia{key}.js', 'live Helia renderer'))
+            checks.append((ROOT / 'resources/js/game/rendering2d' / f'Helia{key}.js', 'live Helia renderer'))
         checks.extend((ROOT / 'sources/helia-pre-performance-335' / f'Helia{k}.js', 'live Helia renderer')
                       for k in ['Flight', 'AirPose', 'Nocturne', 'Turnaround'])
         checks.extend((ROOT / 'resources/js/game/rendering2d' / f'Helia{k}.js', 'live Helia renderer')

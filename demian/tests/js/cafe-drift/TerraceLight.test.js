@@ -20,7 +20,7 @@ function setup(width, height) {
 function pen() {
     const ctx = { log:[], globalAlpha:1, createLinearGradient:()=>({addColorStop(){}}) };
     for (const name of ['save','restore','beginPath','fill','clip','rect','fillRect','ellipse','moveTo','lineTo',
-        'drawImage','translate','scale','stroke']) {
+        'drawImage','translate','scale','stroke','arc','rotate','closePath']) {
         ctx[name] = (...args) => ctx.log.push([name,...args]);
     }
     return ctx;
@@ -75,19 +75,23 @@ test('the terrace and mirror discard stale sky and material state, resize safely
         view.terraceLight(ctx,45);
     };
     draw();
-    const mirror = view.reflection, plate = view.plate;
+    const mirror = view.reflection, plate = view.plate, rose = view.rose;
+    assert.ok(rose.width * rose.height < 200000);
     assert.ok(mirror.width * mirror.height <= 1010000 && mirror.width === view.width);
     draw();
     assert.equal(view.reflection,mirror);
     assert.equal(view.plate,plate);
+    assert.equal(view.rose,rose);
     setRallyEffect('sky',false);
     draw();
     assert.equal(mirror.width * mirror.height,1);
     assert.equal(plate.width * plate.height,1);
+    assert.equal(rose.width * rose.height,1);
     assert.notEqual(view.reflection,mirror);
     view.releaseBackdrop();
     assert.equal(view.reflection,null);
     assert.equal(view.plate,null);
+    assert.equal(view.rose,null);
 });
 
 test('steering spray derives from bounded fixed-tick history and clears on restart', t => {

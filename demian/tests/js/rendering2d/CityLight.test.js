@@ -14,7 +14,7 @@ function canvas() {
     const trace = [];
     const ctx = { trace, globalAlpha:1, createLinearGradient:()=>({addColorStop(){}}) };
     for (const op of ['save','restore','beginPath','rect','clip','moveTo','lineTo','fill','fillRect','ellipse','stroke',
-        'drawImage','translate','scale','clearRect']) ctx[op] = (...args) => trace.push([op,...args]);
+        'drawImage','translate','scale','clearRect','arc','closePath','rotate']) ctx[op] = (...args) => trace.push([op,...args]);
     return ctx;
 }
 
@@ -153,18 +153,21 @@ test('the Rush board reuses a native resolution crop with an even, bounded overs
     cache.dispose();
 });
 
-test('Drift caches the static terrace only, drops it on rotation and skips oversized buffers', () => {
+test('Drift caches the static terrace and compass separately, drops it on rotation and skips oversized buffers', () => {
     let size={width:780,height:1688};
     const renderer=new CafeDriftRenderer({resizeSmooth(){},logicalDimensions:()=>size});
     const ctx=canvas();
     const plate={getContext:()=>canvas()};
-    ctx.canvas={ownerDocument:{createElement:()=>plate}};
+    let created=0;
+    ctx.canvas={ownerDocument:{createElement:()=>created++ ? {getContext:()=>canvas()} : plate}};
     let paints=0;
     renderer.paintTerrace=()=>{paints++};
     renderer.resize();
     renderer.terraceLight(ctx,1);
     renderer.terraceLight(ctx,2);
     assert.equal(paints,1);
+    assert.equal(created,2);
+    assert.notEqual(renderer.rose,plate);
     assert.equal(ctx.trace.filter(([op,img])=>op==='drawImage' && img===plate).length,2);
     assert.equal(plate.width*plate.height,780*1688);
     size={width:1920,height:1080};
@@ -173,4 +176,5 @@ test('Drift caches the static terrace only, drops it on rotation and skips overs
     renderer.terraceLight(ctx,3);
     assert.equal(paints,2);
     assert.equal(renderer.plate,null);
+    assert.ok(renderer.rose.width * renderer.rose.height < 200000);
 });

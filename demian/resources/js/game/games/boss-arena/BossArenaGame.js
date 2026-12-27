@@ -279,6 +279,7 @@ export default class BossArenaGame extends BaseGame {
     updateTrial(input) {
         const t = this.trial;
         t.step(combatInput(input));
+        if (t.event === 1) this.context.eventBus.emit('game:milestone', { gameId: 'boss-arena', kind: 'hit' });
         syncTrial(this.trialActors[t.ally], t);
         if (!t.pauseTicks && t.warning && t.warning === t.windup) this.audio.play(['escapement','boiler-slam','ratchet','governor','boiler-slam','governor'][t.pattern]);
         if (t.event) this.audio.play(['', 'boss-hit', 'perfect-parry', 'block', 'player-hit'][t.event]);
@@ -317,6 +318,9 @@ export default class BossArenaGame extends BaseGame {
         this.syncAvatar(dt, events, command);
         this.renderer.addEvents(events, this.reducedMotion);
         this.audio.react(events, this.model);
+        if (events.some(event => event.type === 'boss-hit')) {
+            this.context.eventBus.emit('game:milestone', { gameId: 'boss-arena', kind: 'hit' });
+        }
         if (events.length || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) {
             this.hud.update(this.model, this.objectives);
         }

@@ -1,4 +1,5 @@
 import BaseScreen from './BaseScreen.js';
+import StampPanel from '../StampPanel.js';
 import { coverPreview } from '../../catalog/GameCatalog.js';
 import { gameExperience } from '../../design/GameExperience.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
@@ -75,7 +76,7 @@ function renderGameCard(game, featured) {
 }
 
 export default class GameSelectionScreen extends BaseScreen {
-    constructor({ catalog, registry = null, visuals = null, ...options }) {
+    constructor({ catalog, registry = null, visuals = null, eventBus, storage, playingGame, ...options }) {
         super(options);
         this.catalog = catalog;
         this.registry = registry;
@@ -94,6 +95,9 @@ export default class GameSelectionScreen extends BaseScreen {
         };
         this.onPrefetchExit = () => this.clearPrefetchTimer();
         this.grid = this.element.querySelector('[data-game-grid]');
+        if (eventBus && this.element.querySelector('[data-stamp-open]')) {
+            this.stamps = new StampPanel(this.element, catalog, storage, eventBus, playingGame);
+        }
         this.rendered = false;
         this.warmupHandle = null;
         this.warmupType = null;
@@ -147,6 +151,7 @@ export default class GameSelectionScreen extends BaseScreen {
 
     async beforeOpen() {
         this.render();
+        this.stamps?.open();
         if (this.warmupHandle !== null || !shouldWarmOpenWorldPreview(optionalAssetPolicy())) return;
         // Begin idle warmup without blocking the visible game-selection menu.
         const warm = () => {
@@ -172,10 +177,20 @@ export default class GameSelectionScreen extends BaseScreen {
             this.coverTimer = null;
             if (!this.active || this.element.hidden) return;
             for (const image of this.grid.querySelectorAll('img[data-cover]')) {
-                const preview = image.src;
-                image.addEventListener('error', () => { image.src = preview; }, { once: true });
-                image.src = image.dataset.cover;
+                const cover = image.dataset.cover;
                 delete image.dataset.cover;
+                if (!image.decode) {
+                    const preview = image.src;
+                    image.addEventListener('error', () => { image.src = preview; }, { once: true });
+                    image.src = cover;
+                    continue;
+                }
+                const full = image.cloneNode(false);
+                full.loading = 'eager';
+                full.src = cover;
+                full.decode().then(() => {
+                    if (image.isConnected) image.replaceWith(full);
+                }, () => { image.dataset.cover = cover; });
             }
         }, 320);
     }
@@ -190,11 +205,13 @@ export default class GameSelectionScreen extends BaseScreen {
     }
 
     async beforeClose() {
+        this.stamps?.close();
         this.clearPrefetchTimer();
         this.cancelWarmup();
     }
 
     dispose() {
+        this.stamps?.dispose();
         this.clearPrefetchTimer();
         this.grid?.removeEventListener('pointermove', this.onPrefetchIntent);
         this.grid?.removeEventListener('pointerdown', this.onPressIntent);

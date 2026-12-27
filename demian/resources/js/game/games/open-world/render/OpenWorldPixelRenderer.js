@@ -1,3 +1,4 @@
+import { animateWayfinding, drawKeepsake, drawWaystone } from './Wayfinder.js';
 import { finishRally, rallyRevision } from '../../../rendering2d/RallyLight.js';
 import { blurPassingFloor, FootfallSpray } from './SalonMotion.js';
 import { shadeTouchZone } from '../../../rendering2d/SubjectLight.js';
@@ -42,6 +43,7 @@ export default class OpenWorldPixelRenderer {
         this.queue = new PixelRenderQueue(compareContacts);
         this.reveal = new PlayerReveal();
         this.contacts = new ContactBlend();
+        this.seals = new Map();
         this.underlay = new SpriteSurface();
         this.visualElapsed = 0;
         this.spray = new FootfallSpray();
@@ -94,7 +96,7 @@ export default class OpenWorldPixelRenderer {
         }
     }
 
-    queueWorldFinds(loadedChunks, finds) {
+    queueWorldFinds(loadedChunks, finds, time = 0) {
         if (!finds || !loadedChunks) return;
         const logical = this.context.renderer.logicalDimensions();
         for (const record of loadedChunks.values()) {
@@ -102,55 +104,23 @@ export default class OpenWorldPixelRenderer {
             const item = record.handle?.find;
             if (!item || finds.has(item.id)) continue;
             const p = this.camera.worldToScreen(item.position);
-            if (p.x < -16 || p.x > logical.width + 16 || p.y < -16 || p.y > logical.height + 16) continue;
-            const draw = ctx => {
-                ctx.save();
-                ctx.translate(Math.round(p.x), Math.round(p.y));
-                ctx.fillStyle = item.kind === 'coffee-bean' ? '#8a5937' : '#f5c77e';
-                ctx.strokeStyle = '#f8eccc';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 5, 8, .35, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                ctx.strokeStyle = '#482b22';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(-2, -4);
-                ctx.quadraticCurveTo(3, 0, 1, 5);
-                ctx.stroke();
-                ctx.restore();
-            };
+            const radius = Math.max(7, Math.min(22, this.camera.pixelsPerUnit * .39));
+            const pad = radius * 2.75;
+            if (p.x < -pad || p.x > logical.width + pad || p.y < -pad || p.y > logical.height + pad) continue;
+            const phase = time ? time * 2.1 + item.position.x : 0;
             this.queue.add({ layer: 20, kind: 'find', id: item.id, y: item.position.z,
-                bounds: { left: p.x - 9, top: p.y - 10, right: p.x + 9, bottom: p.y + 10 },
-                draw, silhouette: draw,
+                bounds: { left: p.x - radius * 1.25, top: p.y - radius * 1.8,
+                    right: p.x + radius * 1.25, bottom: p.y + radius },
+                draw: ctx => drawKeepsake(ctx, p.x, p.y, radius, item.kind, phase),
+                silhouette: ctx => drawKeepsake(ctx, p.x, p.y, radius, item.kind, phase, true),
             });
         }
     }
 
-    drawSavePoints(ctx, discovery) {
+    drawSavePoints(ctx, discovery, time) {
         for (const point of this.manifest.savePoints) {
-            const p = this.camera.worldToScreen(point.position);
-            const unlocked = discovery?.isSavePointUnlocked?.(point.id);
-            const scale = Math.max(.58, Math.min(1.6, this.camera.pixelsPerUnit / 24));
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.scale(scale, scale * .54);
-            ctx.fillStyle = unlocked ? '#195655' : '#363342';
-            ctx.strokeStyle = unlocked ? '#ffe1a2' : '#c2b7ac';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(0, 0, 9, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.rotate(Math.PI / 4);
-            if (unlocked) {
-                ctx.fillStyle = '#fff0c4';
-                ctx.fillRect(-3.6, -3.6, 7.2, 7.2);
-            } else {
-                ctx.strokeRect(-3.6, -3.6, 7.2, 7.2);
-            }
-            ctx.restore();
+            const unlocked = Boolean(discovery?.isSavePointUnlocked?.(point.id));
+            drawWaystone(ctx, this.camera, point.position, unlocked, this.seals, time);
         }
     }
 
@@ -249,8 +219,9 @@ export default class OpenWorldPixelRenderer {
         }
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
         if (this.context.app?.options?.debug) this.drawChunks(ctx, loadedChunks, activeChunkIds);
-        this.queueWorldFinds(loadedChunks, finds);
-        this.drawSavePoints(ctx, discovery);
+        const clock = animateWayfinding(quality, reducedMotion) ? this.visualElapsed : 0;
+        this.queueWorldFinds(loadedChunks, finds, clock);
+        this.drawSavePoints(ctx, discovery, clock);
         const feedback = characterManager?.activeEntity?.feedback;
         feedback?.draw(ctx, this.camera, { reducedMotion });
 
@@ -303,6 +274,7 @@ export default class OpenWorldPixelRenderer {
         this.reveal.dispose();
         this.contacts.dispose();
         this.underlay.dispose();
+        this.seals.clear();
         this.queue.items.length = 0;
     }
 }

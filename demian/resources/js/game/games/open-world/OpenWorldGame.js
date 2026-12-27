@@ -439,7 +439,11 @@ export default class OpenWorldGame extends BaseGame {
         }
         const basis = this.cameraController.movementBasis();
         const gameplayInput = this.context?.app?.sessionState === 'playing' && this.context.root.dataset.sidebarState !== 'expanded' && !this.mapOpen ? input : {};
+        const jump = gameplayInput.jump && this.characterManager.activeEntity?.grounded;
         this.characterManager.update(deltaTime, gameplayInput, basis);
+        if (jump && this.characterManager.activeEntity?.grounded === false) {
+            this.context.eventBus.emit('game:milestone', { gameId: 'open-world', kind: 'jump' });
+        }
         emitHeliaContact(this.context, 'open-world', this.characterManager.activeEntity,
             this.characterManager.activeEntity?.grounded, gameplayInput === input, entranceWater);
         if (this.context.app.sessionState === 'playing' && !this.mapOpen) {
