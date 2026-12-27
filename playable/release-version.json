@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.34.0",
+  "version": "3.34.1",
   "major": 3,
   "minor": 34,
-  "patch": 0,
-  "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
+  "patch": 1,
+  "sourceCommit": "4c0f12a7c28c38e6cca7510ad732c5dd2e04f195",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2076,9 +2076,9 @@
     },
     {
       "version": "3.34.0",
-      "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
+      "sourceCommit": "24af96d972d15987adc745051e8098bea611512c",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T09:43:42+03:30",
+      "integratedAt": "2026-12-27T10:32:15+03:30",
       "includedPRs": [
         344
       ],
@@ -2089,6 +2089,7 @@
         "perf(launch): overlap sprite warmup and prevent unintended game downloads"
       ],
       "fixes": [
+        "chore(playable): refresh Practice 3.34.0 with flat library cover paths",
         "fix(library): keep game preview images beside their full lobby covers",
         "chore(playable): include progressive library and synchronized backdrops in 3.34.0",
         "chore(playable): ship Classic 3.34.0 with prioritized game startup",
@@ -2100,9 +2101,26 @@
         "perf(world): bound high-density motion samples and clip the hidden skyline"
       ],
       "breakingChanges": []
+    },
+    {
+      "version": "3.34.1",
+      "sourceCommit": "4c0f12a7c28c38e6cca7510ad732c5dd2e04f195",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-27T10:32:58+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(startup): separate transfer assets from the approved Helia renderer",
+        "perf(startup): reduce cold 4G transfers for Helia and Cafe Rush"
+      ],
+      "fixes": [
+        "chore(playable): refresh Practice 3.34.1 with compact startup assets"
+      ],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "50c70e03ba452167",
+  "releaseId": "f815779cc18721a3",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2118,5 +2136,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T09:43:42+03:30"
+  "buildTimestamp": "2026-12-27T10:32:58+03:30"
 }
