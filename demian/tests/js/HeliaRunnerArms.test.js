@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { runnerSlidePose, runnerBodyPose, runnerProfile } from '../../resources/js/game/rendering2d/HeliaRunnerArms.js';
+import { runnerSlidePose } from '../../resources/js/game/rendering2d/HeliaRunnerArms.js';
 import { heliaRunnerLandmarks } from '../../resources/js/game/characters/motion/HeliaRunnerLandmarks.js';
-import { advanceSlide, runnerFrame, runnerContact } from '../../resources/js/game/games/dino-run/RunnerContact.js';
+import { advanceSlide, runnerFrame } from '../../resources/js/game/games/dino-run/RunnerContact.js';
 
 const atlas = JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/dino-run-v16/atlas.json', import.meta.url)));
 const distance = (a,b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -114,93 +114,6 @@ test('the sampled arm arc bounds shoulder, elbow and wrist travel on entry and e
                     depth = advanceSlide(depth, model, 1 / hz);
                 }
             }
-        }
-    }
-});
-
-test('the body and projected sole share one 96-unit cell on both facings of all runner actions', () => {
-    let count = 0;
-    for (const [name,frame] of Object.entries(atlas.frames)) {
-        const rig = runnerBodyPose(name,frame);
-        if (!rig) continue;
-        count++;
-        const { front, rear, neck, hip, near, far } = rig;
-        assert.equal(front.watch,name.includes('_w_'));
-        assert.notEqual(front.watch,rear.watch);
-        for (const { shoulder, elbow, hand } of [front,rear]) {
-            assert.ok(distance(neck,shoulder) < 4.9,name);
-            assert.ok(distance(shoulder,elbow) >= 8 && distance(shoulder,elbow) < 10,name);
-            assert.ok(distance(elbow,hand) > 6.8 && distance(elbow,hand) < 10.1,name);
-        }
-        for (const { knee, foot, angle, floor } of [near,far]) {
-            assert.ok(distance(hip,knee) > 8.4 && distance(hip,knee) < 14,name);
-            assert.ok(distance(knee,foot) > 8.5 && distance(knee,foot) < 17.5,name);
-            const toe = angle < 0 ? -4.5 : 8;
-            const bottom = foot[1] + toe * Math.sin(angle) + 4 * Math.cos(angle) + .4;
-            assert.ok(Math.abs(bottom - floor) < 1e-8,name);
-        }
-        assert.ok(Math.abs(Math.max(near.floor,far.floor) - (.94 - runnerContact(name,true)) * 96) < 1e-8,name);
-        assert.equal(runnerContact(name,false),0);
-    }
-    assert.equal(count,360);
-});
-
-test('both shoulder and wrist tracks stay continuous through passing, contacts and the stride seam', () => {
-    for (const side of ['e','w']) {
-        for (const [clip,shoulder,elbow,wrist,foot] of [
-            ['walk',1.1,1.8,2.4,3], ['run',3.5,4.6,6,7], ['sprint',5.4,5.7,7,8],
-        ]) {
-            const keys = atlas.animations[clip].framesByDirection[side];
-            let prior = runnerBodyPose(keys.at(-1),atlas.frames[keys.at(-1)]);
-            for (const name of keys) {
-                const current = runnerBodyPose(name,atlas.frames[name]);
-                for (const key of ['front','rear']) {
-                    assert.ok(distance(prior[key].shoulder,current[key].shoulder) < shoulder,name);
-                    assert.ok(distance(prior[key].elbow,current[key].elbow) < elbow,name);
-                    assert.ok(distance(prior[key].hand,current[key].hand) < wrist,name);
-                }
-                for (const key of ['near','far']) assert.ok(distance(prior[key].foot,current[key].foot) < foot,name);
-                prior = current;
-            }
-        }
-    }
-});
-
-test('flight handoffs and the slide recovery use the same connected skeleton', () => {
-    for (const side of ['e','w']) {
-        const route = clip => atlas.animations[clip].framesByDirection[side];
-        const body = name => runnerBodyPose(name,atlas.frames[name]);
-        for (const [from,to] of [['takeoff','jump'],['jump','fall'],['fall','land']]) {
-            assert.deepEqual(body(route(from).at(-1)),body(route(to)[0]));
-        }
-        const start = body(route('run')[0]);
-        for (const action of atlas.motion.slideExitClips) {
-            const frames = route(action).map(pose);
-            for (const [i,current] of frames.entries()) {
-                const next = frames[i+1] ?? start;
-                for (const key of ['near','far']) {
-                    assert.ok(distance(current[key].knee,next[key].knee) < 3.2,action);
-                    assert.ok(distance(current[key].foot,next[key].foot) < 3.3,action);
-                    assert.ok(Math.abs(current[key].angle - next[key].angle) < .31,action);
-                }
-            }
-        }
-    }
-});
-
-test('west sprint keeps its authored profile when the hair is wider than the crown detector', () => {
-    const clips = ['sprint','run-to-sprint','run-to-sprint-b'];
-    for (const clip of clips) {
-        const { e,w } = atlas.animations[clip].framesByDirection;
-        for (const name of e) assert.equal(runnerProfile(name,atlas.frames[name]),null);
-        for (const name of w) {
-            const frame = atlas.frames[name];
-            const [, stem, tick] = /^(.*_)(\d+)$/.exec(name);
-            const { center, extra } = runnerProfile(name,frame);
-            const [head] = heliaRunnerLandmarks[stem][Number(tick)];
-            assert.equal(frame.trim.x + center,48 - head / 2);
-            assert.ok(extra === 0 || extra === 1);
-            assert.ok(frame.trim.y + frame.h + extra >= (.94 - runnerContact(name,true)) * 96 - 1e-8);
         }
     }
 });

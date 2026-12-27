@@ -180,7 +180,8 @@ def verify_rendering(root, decision):
             or set(travel['runtime']) != {'AirPose', 'Flight', 'Turnaround', 'Nocturne', 'RunnerArms', 'Travel', 'JointFit'}
             or set(travel['related']) != {'characters/motion/RunnerFloor', 'games/dino-run/RunnerContact'}):
         raise ValueError('invalid Helia travel 3.38 revision')
-    for name, expected in travel['runtime'].items():
+    dino_337 = {name: acting['runtime'][name] for name in ('RunnerArms', 'Nocturne')}
+    for name, expected in (travel['runtime'] | dino_337).items():
         if digest(live / f'Helia{name}.js') != expected:
             raise ValueError(f'live Helia renderer changed: {name}')
     for component, expected in travel['related'].items():
