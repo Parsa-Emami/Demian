@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.34.0",
+  "version": "3.34.1",
   "major": 3,
   "minor": 34,
-  "patch": 0,
-  "sourceCommit": "bae3a9846261829708b938074eb8f17d45a71061",
+  "patch": 1,
+  "sourceCommit": "d7a9c8f6e8960ca3302562d9c67de3cbde7a2457",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2100,9 +2100,23 @@
         "perf(world): bound high-density motion samples and clip the hidden skyline"
       ],
       "breakingChanges": []
+    },
+    {
+      "version": "3.34.1",
+      "sourceCommit": "d7a9c8f6e8960ca3302562d9c67de3cbde7a2457",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-27T10:21:46+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "perf(startup): reduce cold 4G transfers for Helia and Cafe Rush"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "50c70e03ba452167",
+  "releaseId": "9f4d9661e9c684ae",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2118,5 +2132,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T09:43:42+03:30"
+  "buildTimestamp": "2026-12-27T10:21:46+03:30"
 }
