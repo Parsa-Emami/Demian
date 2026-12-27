@@ -47,6 +47,7 @@ function fixture() {
         'assets/classic/helia/17.0/nocturne.webp', 'assets/classic/helia/17.0/portrait.webp', 'assets/lobby/nocturne.mp3',
         'assets/lobby/demian-at-dusk.webp',
         ...OFFLINE_GAME_IDS.map(id => 'assets/lobby/' + id + '.webp'),
+        ...OFFLINE_GAME_IDS.map(id => 'assets/lobby/preview/' + id + '.webp'),
     ]) write(path);
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const v = characterPackVersion(slug), base = 'assets/characters/' + slug + '/' + slug;
@@ -67,6 +68,9 @@ test('six portable offline bundles share one complete core and contain no creden
     const { root } = fixture(); t.after(() => rmSync(root, { recursive: true, force: true }));
     const manifest = buildOfflinePackManifest({ release: root, entry, releaseId: version });
     assert.equal(manifest.release, version);
+    for (const id of OFFLINE_GAME_IDS) {
+        assert.ok(manifest.core.some(f => f.path === 'assets/lobby/preview/' + id + '.webp'));
+    }
     const salon = f => f.path.includes('/salon-v1/');
     assert.equal(manifest.core.some(salon), false);
     for (const pack of manifest.games) assert.equal(pack.files.filter(salon).length, ['open-world','after-hours','cafe-rush'].includes(pack.id) ? 5 : pack.id === 'cafe-critters' ? 1 : 0);

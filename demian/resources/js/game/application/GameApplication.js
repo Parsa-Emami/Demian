@@ -347,7 +347,7 @@ export default class GameApplication {
 
             if (requiresSwitch) {
                 const elapsed = (globalThis.performance?.now?.() ?? Date.now()) - loadingStartedAt;
-                const remaining = backdrop ? 850 - elapsed : Math.min(1100, 2400 - elapsed);
+                const remaining = (backdrop ? 1850 : 2400) - elapsed;
                 await awaitBackdrop(backdrop ?? this.activeGame?.openingBackdrop?.(), remaining);
             }
             await this.beginGameSession(params);
