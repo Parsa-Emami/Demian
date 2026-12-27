@@ -11,7 +11,7 @@ import { orderedSpriteVariants, characterRuntimeVariants } from '../resources/js
 import { PRACTICE_CHARACTERS, practiceCharactersFor } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { classicArt, HELIA_FIGURE, HELIA_PORTRAIT } from '../resources/js/ui/HeliaSelectionPortrait.js';
-import { HELIA_CLASSIC_TURNAROUND } from '../resources/js/game/characters/HeliaStarlight.js';
+import { HELIA_CLASSIC_TURNAROUND, HELIA_RUNNER_HEAD } from '../resources/js/game/characters/HeliaStarlight.js';
 
 export const CLASSIC_LOBBY = Object.freeze([HELIA_PORTRAIT, HELIA_FIGURE]);
 
@@ -113,7 +113,7 @@ export function assetDecision(relativeAssetPath, {
     }
 
     if (segments[0] === 'classic') {
-        const paths = starlight ? [...CLASSIC_LOBBY, HELIA_CLASSIC_TURNAROUND, ...practiceArt(practiceRoster)] : CLASSIC_LOBBY;
+        const paths = starlight ? [...CLASSIC_LOBBY, HELIA_CLASSIC_TURNAROUND, HELIA_RUNNER_HEAD, ...practiceArt(practiceRoster)] : CLASSIC_LOBBY;
         const key = 'assets/' + path;
         const keep = paths.some(file => file === key || file.startsWith(key + '/'));
         return { keep, reason: keep ? 'classic-presentation' : 'inactive-classic-art' };

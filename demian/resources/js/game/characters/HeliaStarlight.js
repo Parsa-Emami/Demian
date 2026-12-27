@@ -115,6 +115,21 @@ export const HELIA_CONTOURS = HELIA_ART_ROOT + 'world/contours.json';
 export const HELIA_TURNAROUND = HELIA_ART_ROOT + 'world/turnaround.webp';
 let detail;
 let classic;
+let runnerTexture;
+
+export const HELIA_RUNNER_HEAD = 'assets/classic/helia/' + HELIA_CLASSIC_PRESENTATION + '/runner-head.webp';
+export const HELIA_RUNNER_HEAD_INTEGRITY = 'sha256-XRl1WaVgUvBbGmBPYgA1b/jWVYSSSBm0fsa8yk6mYtA=';
+
+export function runnerHeadTexture() {
+    if (classic || globalThis.navigator?.onLine === false) return classicTexture();
+    return runnerTexture ??= pinnedArt(HELIA_RUNNER_HEAD, HELIA_RUNNER_HEAD_INTEGRITY).then(image => {
+        if (image.naturalWidth !== 1920 || image.naturalHeight !== 800) throw Error('Invalid runner head');
+        return image;
+    }).catch(() => {
+        runnerTexture = null;
+        return classicTexture();
+    });
+}
 
 export function classicEnabled() {
     return globalThis.document?.querySelector?.('meta[name="demian-helia-classic"]')?.content === HELIA_CLASSIC_PRESENTATION;
@@ -150,8 +165,8 @@ export function bindContours(atlas, data, heads, anchors, turnaround) {
     if (atlas.meta && turnaround?.naturalWidth === 1920) atlas.meta.classicRevision = HELIA_CLASSIC_PRESENTATION;
 }
 
-export function useCompactWorldEntry() {
-    return globalThis.navigator?.connection?.saveData === true
+export function useCompactWorldEntry({ background = false, slowStart = false } = {}) {
+    return (slowStart || (!background && globalThis.navigator?.connection?.saveData === true))
         && Boolean(practiceAtlasPin('helia-world', 'contours') && practiceAtlasPin('helia-world', 'entry'));
 }
 

@@ -2,7 +2,7 @@ import { classicSubjectArt, classicSubjectEnabled, subjectTexture } from '../Cla
 import { bindClassicFrames, hasClassicPainter } from '../ClassicFrames.js';
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
-import { bindContours, bindWorldArt, bindFaceArt, starlightAsset, starlightFiles, classicEnabled, fetchEntryArt, loadWorldArt, startupMotionPath, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
+import { bindContours, bindWorldArt, bindFaceArt, starlightAsset, starlightFiles, classicEnabled, fetchEntryArt, loadWorldArt, startupMotionPath, runnerHeadTexture, useCompactWorldEntry, useStarlight } from '../HeliaStarlight.js';
 import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
 import { fetchPracticeAtlas } from './PracticeAtlas.js';
 import {
@@ -175,7 +175,10 @@ export default class CharacterVisualService {
         for (const variant of variants) {
             const entry = normalizedSlug === 'helia' && variant === 'lite' && !sideView
                 && useStarlight(registration.artRevision)
-                && ((!background && useCompactWorldEntry()) || (this.prefersDetail(normalizedSlug) && limitedStartupBandwidth()));
+                && useCompactWorldEntry({
+                    background,
+                    slowStart: this.quality === 'high' && optionalAssetPolicy().reason === 'normal' && limitedStartupBandwidth(),
+                });
             const key = `${normalizedSlug}:${entry ? 'entry' : variant}`;
             const failure = this.failedPairs.get(key);
             if (failure && failure.retryAfter > Date.now()) { lastError = failure.error; continue; }
@@ -325,7 +328,9 @@ export default class CharacterVisualService {
             const subject = hasClassicPainter(slug) && classicSubjectEnabled(slug)
                 ? classicSubjectArt(slug, { runner: variant === 'runner' }).catch(() => null) : null;
             const helia = slug === 'helia' && classicSubjectEnabled(slug)
-                ? classicSubjectArt(slug, { runner: variant === 'runner' }).catch(() => null) : null;
+                ? (variant === 'runner' && limitedStartupBandwidth() && optionalAssetPolicy().reason === 'normal'
+                    ? runnerHeadTexture().then(turnaround => ({ turnaround }))
+                    : classicSubjectArt(slug, { runner: variant === 'runner' })).catch(() => null) : null;
             const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
             const preload = startup && slug === 'helia' && variant === 'lite' && useStarlight(entry.artRevision)
                 ? fetchEntryArt(controller.signal) : null;
