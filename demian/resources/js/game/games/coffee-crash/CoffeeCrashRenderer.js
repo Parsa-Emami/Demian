@@ -15,7 +15,8 @@ export default class CoffeeCrashRenderer {
     render(dt) {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
-        const key = `${rallyRevision()}:${width}:${height}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
+        const quality = this.scene.cafe.stream.profile.quality;
+        const key = `${rallyRevision()}:${quality}:${width}:${height}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#273b30', deltaTime: dt, atmosphere: 'day' });
         const tint = ctx.createRadialGradient(width*.48,height*.45,height*.08,width*.5,height*.5,Math.hypot(width,height)*.6);
@@ -26,7 +27,7 @@ export default class CoffeeCrashRenderer {
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,false);
         boardSurround(ctx,width,height,false);
-        drawPainting(ctx, this.painting, width, height, .94, false);
+        drawPainting(ctx, this.painting, width, height, 'patisserie', false, quality);
         this.scene.end(ctx);
         this.frameKey = key;
     }

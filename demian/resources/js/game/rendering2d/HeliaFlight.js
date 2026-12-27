@@ -25,7 +25,7 @@ export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
     const clock = actor.presentationTime ?? 0;
     let state = flights.get(actor);
     if (!state || state.clock > clock) {
-        state = { strength: 0, previous: 0, velocity: 0, clock: Math.max(0, clock - 1 / 60) };
+        state = { track: {}, strength: 0, previous: 0, velocity: 0, clock: Math.max(0, clock - 1 / 60) };
         flights.set(actor, state);
     }
     if (clock > state.clock) {
@@ -44,5 +44,5 @@ export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
     const descent = actor.grounded === false && action === 'fall' && Number.isFinite(height)
         ? clamp(1 - (from + phase * (height - from)) / .65) : 0;
     const approach = descent * descent * (3 - 2 * descent);
-    return { clock, amount, drift, handoff, approach, airborne: actor.grounded === false && airborne.test(action) };
+    return { clock, track: state.track, time: clock + (phase - 1) / 60, amount, drift, handoff, approach, airborne: actor.grounded === false && airborne.test(action) };
 }

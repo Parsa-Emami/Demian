@@ -17,6 +17,21 @@ export function stationLight(ctx, x, y, radius, color, active, time, quality, re
     ctx.ellipse(0, 0, radius * .83, radius * .37, 0, 0, tau);
     ctx.fill();
     ctx.stroke();
+    if (active && !simple) {
+        ctx.save();
+        ctx.scale(radius, radius * .45);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+            ctx.rotate(tau / 8);
+            ctx.moveTo(.18, 0);
+            ctx.quadraticCurveTo(.43, -.24, i % 2 ? .54 : .74, 0);
+            ctx.quadraticCurveTo(.43, .24, .18, 0);
+        }
+        ctx.fillStyle = color;
+        ctx.globalAlpha *= .7;
+        ctx.fill();
+        ctx.restore();
+    }
     if (!simple || active) {
         ctx.beginPath();
         ctx.ellipse(0, 0, radius, radius * .5, 0, .18, Math.PI - .18);

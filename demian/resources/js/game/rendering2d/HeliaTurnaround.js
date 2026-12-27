@@ -1,5 +1,6 @@
 import { dressPose } from './HeliaSilhouette.js';
-import { pocketArc, verticalStride } from './HeliaStride.js';
+import { fittedLegs, fittedSleeve, fabricAxis } from './HeliaJointFit.js';
+import { verticalStride } from './HeliaStride.js';
 import { tailoredOutline } from './HeliaTailoring.js';
 import { details, garment, grip, pendant } from './ClassicDetails.js';
 import { act, drawExpression } from './HeliaExpression.js';
@@ -9,20 +10,20 @@ const ink = '#100d15';
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const turn = (a, b) => Math.atan2(a[0] - b[0], b[1] - a[1]);
 const panelMasks = new Map();
-const litCloth = ['#fbc17f82','#e1945539','#a36c5a16','#4a2c370c','#130f202d','#0a0a1566','#8887bb34','#bbb5ec73'];
+const litCloth = ['#fbc17f67','#e194552b','#a36c5a16','#4a2c370c','#130f202d','#0a0a1555','#8887bb2a','#bbb5ec4d'];
 const shadedCloth = ['#d4956c50','#ad70472e','#4d344515','#100d2345','#100e2168','#908dc658'];
 const panels = {
-    s: 'M65 131 H127 L133 155 L124 179 L124 208 L124 221 L120 232 L130 245 L103 250 L96 264 L89 250 L64 245 L71 231 L68 207 L67 173 L59 155Z',
-    n: 'M64 130 H128 L136 157 L121 192 L124 217 L123 233 L132 245 L99 258 L95 266 L90 258 L62 246 L73 233 L69 218 L68 192 L57 154Z',
-    se: 'M68 131 H121 L134 152 L115 181 L116 205 L105 218 L103 230 L111 245 L84 261 L64 245 L66 221 L65 206 L57 182Z',
-    ne: 'M73 135 H124 L140 157 L124 196 L125 220 L122 232 L124 248 L97 261 L65 246 L73 233 L74 214 L69 179 L60 151Z',
+    s: 'M65 131 H127 L133 155 L124 179 L124 208 L124 221 L120 232 Q126 242 123 246 Q101 248 96 256 Q89 248 67 246 L71 231 L68 207 L67 173 L59 155Z',
+    n: 'M64 130 H128 L136 157 L121 192 L124 217 L123 233 Q132 246 119 249 Q98 253 95 258 Q91 253 72 249 Q62 246 67 239 L73 233 L69 218 L68 192 L57 154Z',
+    se: 'M68 131 H121 L134 152 L115 181 L116 205 L105 218 L103 230 Q113 245 101 249 L84 256 Q66 250 64 244 L66 221 L65 206 L57 182Z',
+    ne: 'M73 135 H124 L140 157 L124 196 L125 220 L122 232 Q127 246 115 251 L97 256 Q73 250 65 246 L73 233 L74 214 L69 179 L60 151Z',
     e: 'M74 130 H108 L114 154 L110 190 L90 210 L67 219 L65 232 L55 234 L53 220 L56 187 L53 172Z',
 };
 const torso = {
-    s: 'M62 154 L74 145 H118 L131 154 L124 206 L130 225 L131 244 L98 267 L61 244 L64 225 L68 201Z',
-    n: 'M60 155 L74 145 H118 L131 154 L124 208 L130 225 L131 244 L96 268 L61 244 L63 225 L69 206Z',
-    se: 'M62 167 L88 143 H118 L125 158 L117 210 L121 226 L123 241 L86 261 L60 241 L64 213Z',
-    ne: 'M60 160 L77 145 H121 L139 159 L129 203 L130 223 L134 241 L92 260 L59 241 L68 223 L74 204Z',
+    s: 'M62 154 L74 145 H118 L131 154 L124 206 L130 225 Q135 240 124 246 Q106 250 98 258 Q93 250 68 247 Q61 244 62 238 L64 225 L68 201Z',
+    n: 'M60 155 L74 145 H118 L131 154 L124 208 L130 225 Q135 242 120 249 Q99 254 96 260 Q90 253 71 249 Q59 244 61 237 L63 225 L69 206Z',
+    se: 'M62 167 L88 143 H118 L125 158 L117 210 L121 226 Q126 239 105 249 L86 258 Q63 251 60 241 L64 213Z',
+    ne: 'M60 160 L77 145 H121 L139 159 L129 203 L130 223 Q135 244 115 251 L94 258 Q65 251 59 241 L68 223 L74 204Z',
     e: 'M54 174 L85 145 L109 147 Q120 162 111 210 Q117 220 114 230 Q82 225 58 232 L55 202 Q50 190 54 174Z',
 };
 
@@ -111,7 +112,8 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
             const panel = sleeve ? [75, 171, 13, 37] : [sign > 0 ? 104 : 60, 262, 25, 58];
             patch(ctx, art, ...panel, -knee * 2.4, -26, knee * 4.8, 52);
         }
-        ctx.fillStyle = ramp(-knee, knee, near ? litCloth : shadedCloth);
+        const [left, right] = fabricAxis(a, joint, b, knee);
+        ctx.fillStyle = ramp(left, right, near ? litCloth : shadedCloth);
         ctx.fillRect(-32, -40, 64, 80);
         if (!near) {
             ctx.fillStyle = '#0c091569';
@@ -119,24 +121,29 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
         }
     });
     const upperAngle = turn(a, joint), lowerAngle = turn(joint, b);
+    const bend = upperAngle - lowerAngle;
+    const crease = Math.min(1, .63 * (1 - Math.cos(bend)));
     local(a, upperAngle, () => {
         const length = Math.hypot(joint[0] - a[0], joint[1] - a[1]);
         ctx.scale(knee / 6, length / 18);
         if (sleeve) {
-            path('M-6 5 Q-6 -5 0 -4 Q5 -3 6 3 Q2 -1 -1 0 Q-4 1 -6 5',near ? '#ecac7252' : '#a38ea237');
+            path('M-6 5 Q-6 -5 0 -4 Q5 -3 6 3 Q2 -1 -1 0 Q-4 1 -6 5',near ? '#ecac723b' : '#a38ea227');
             stroke('M-5 3 Q-4 -1 -.5 -2 M-3 5 Q-2 2 -1 2', '#fed0a37d', .72);
             stroke('M4 2 Q5 6 4.5 10 M2 4 L2 8', '#aba2d142', .67);
+            stroke('M-4 12 Q-4 3 -2 1 M-2 14 Q-1 6 0 2 M1 14 Q2 9 2 3 M4 12 Q4 7 3 4', '#0d0a1969', .59);
         } else {
             path('M-6 14 Q-2 12 3 3 Q2 9 -3 13Z M2 11 Q6 6 6 -1 L7 6Z', '#0d0a1652');
             path('M-5 12 Q-5 4 -1 0 Q-3 5 -5 12 M1 17 Q5 9 5 4 Q6 14 1 17', '#997ca72b');
+            path('M-4 1 Q2 5 3 14 Q.5 7 -4 5 L-3 6 Q-5 4 -4 1Z', '#0f0b185c');
             stroke('M-4 8 Q-2 3 1 .5', '#e3af7a48', .64);
             stroke('M-5 15 Q-1 13 3 7', '#bd866338', .7);
         }
+        ctx.globalAlpha *= 1 - .7 * crease;
         stroke('M-5.2 2 Q-5.9 6 -5.4 11 M-5.3 12 L-5.2 13', near ? '#ffe1a9ad' : '#e2a57774', .73);
         stroke('M5 2 Q5.6 7 5.1 9 M5 10 L4.7 11', near ? '#c8caf478' : '#a4a2d149', .63);
     });
     local(joint, upperAngle, () => {
-        const fold = moving ? Math.abs(Math.sin(upperAngle - lowerAngle)) : 0;
+        const fold = moving ? Math.abs(Math.sin(bend)) : 0;
         ctx.scale(knee / 6, (sleeve ? .72 : 1) * (1 - .27 * fold));
         path('M-7 -1 Q-2 -2 4 -11 Q1 -4 -3 -1 L1 -2 Q-2 2 -7 2Z M6 1 Q2 -1 3 -8 L5 -3Z', '#0b090f62');
         stroke('M-5.3 -.5 Q-1 -2 2 -8 M4 -6 L5 -12', '#b0857346', .57);
@@ -147,6 +154,7 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
         path('M-6 7 Q-2 1 4 1 Q-2 4 -5 10Z M6 1 Q5 8 -1 13 L3 11 L5 17Z', '#09081068');
         stroke('M-5 5 Q-2 2 0 2 M-4 9 L-1 6', near ? '#f3b98072' : '#ac87654f', .65);
         stroke('M5.3 3 Q5.1 7 2 10 M4 12 L5.6 16', near ? '#acb4e55f' : '#a7a3d038', .66);
+        ctx.globalAlpha *= 1 - .76 * crease;
         stroke('M-5.2 4 Q-6 9 -5.6 14', near ? '#ffd19caa' : '#f3a26868', .73);
     });
     if (sleeve) local(b, lowerAngle, () => {
@@ -172,13 +180,19 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
         if ((pose.frontal && sign < 0) || ['se','e'].includes(pose.view)) ctx.scale(-1, 1);
         const width = w * unit, height = h * unit;
         const left = ['se','e'].includes(pose.view) ? start - width : -start;
-        patch(ctx, art, x, y, w, h, left, 6.85 - height, width, height);
+        const sourceWidth = high(art) && pose.view === 'e' ? 93 : w;
+        patch(ctx, art, x, y, sourceWidth, h, left, 6.85 - height, width, height);
     });
+}
+
+export function turnaroundPose(pose, art) {
+    const tailored = high(art) ? dressPose(act(verticalStride(pose))) : pose;
+    return { ...tailored, legs: fittedLegs(tailored), arms: tailored.arms.map(arm => fittedSleeve(tailored, arm)) };
 }
 
 export function paintTurnaround(ctx, pose, art, brushes) {
     const headFollow = pose.follow;
-    if (high(art)) pose = dressPose(act(verticalStride(pose)));
+    pose = turnaroundPose(pose, art);
     const flow = details(pose,pose.still);
     pose.fabric = flow.cloth;
     pose.swing = flow.swing;
@@ -192,7 +206,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     const moving = !pose.still && pose.stepping && pose.action !== 'arena';
     const support = Math.max(legs[0][4][1], legs[1][4][1]);
     function leg([depth, sign, root, knee, foot, roll]) {
-        const near = depth >= 0 || frontal;
+        const near = frontal || (pose.action === 'arena' ? depth >= 0 : sign < 0);
         const lift = Math.min(1, (support - foot[1]) / 9);
         const delta = turn(knee, foot) - roll / 1000;
         const flex = Math.atan2(Math.sin(delta), Math.cos(delta));
@@ -218,8 +232,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         });
     }
 
-    function arm(original) {
-        const limb = pocketArc(pose, original);
+    function arm(limb) {
         const [depth, sign, shoulder, elbow, hand] = limb;
         const stride = pose.stepping || pose.tuck > 0 || pose.inFlight;
         const { size: handScale, width, angle: rotation, watch } = grip(pose, limb);
@@ -336,7 +349,9 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     const backStride = (pose.stepping || pose.standing) && view === 'n';
     const behind = a => a[0] < 0 && (!frontal || rear);
     if (!backStride) arms.filter(behind).forEach(arm);
-    legs.sort((a, b) => a[0] - b[0]).forEach(leg);
+    const lead = legs[0][0] <= legs[1][0] ? 0 : 1;
+    leg(legs[lead]);
+    leg(legs[1 - lead]);
     if (backStride) arms.forEach(arm);
     body();
     if (pose.action === 'arena') head();

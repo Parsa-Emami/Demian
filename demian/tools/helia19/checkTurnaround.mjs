@@ -1,4 +1,4 @@
-import { act } from '../../resources/js/game/rendering2d/HeliaExpression.js';
+import { turnaroundPose } from '../../resources/js/game/rendering2d/HeliaTurnaround.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -99,7 +99,7 @@ for (const [name, id] of Object.entries(data.world)) {
     const face = { x: 112, y: 90, side, roll: roll / 1000, scale: 1 / 2.25, source: anchors[head], image };
     ctx.clearRect(0, 0, size, size);
     paintContour(ctx, data.joints[id], face, 1, false, { name, art, lateral });
-    const pose = projectWorldPose(decodeContour(data.joints[id]), name, lateral);
+    const pose = turnaroundPose(projectWorldPose(decodeContour(data.joints[id]), name, lateral), art);
     const { left, right, top, bottom, pieces } = silhouette(pose, face, name, report);
     assert.equal(pieces, 1, 'Disconnected or empty silhouette in ' + name);
     report.frames++;
@@ -126,7 +126,7 @@ for (const group of ['combat', 'jump']) {
             ctx.clearRect(0, 0, size, size);
             paintContour(ctx, data.joints[id], face, 1, { art, expression: key });
             const base = projectArenaPose(decodeContour(data.joints[id]), key);
-            const pose = art?.width === 1920 ? act({ ...base, expression: key }) : base;
+            const pose = turnaroundPose({ ...base, expression: key }, art);
             const { left, right, top, bottom, pieces } = silhouette(pose, face, direction + '/' + key, arena);
             assert.equal(pieces, 1, 'Disconnected or empty silhouette in ' + direction + '/' + key);
             arena.frames++;

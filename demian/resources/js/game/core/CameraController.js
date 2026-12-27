@@ -8,7 +8,7 @@ const BASIS = Object.freeze({
 });
 
 export function defaultFollowScale(width, height) {
-    const target = height > width ? Math.min(34, width / 11.4) : Math.min(38, height / 16.25);
+    const target = height > width ? Math.min(38, width / 11.4, 34 + Math.max(0, width - 390) / 15) : Math.min(45, height / 16.25);
     return Math.max(24, target);
 }
 
@@ -67,7 +67,7 @@ export default class CameraController extends PixelCamera2D {
         const body = 3.75 * scale;
         const foot = (h + this.top - this.bottom + body) / 2;
         this.offset = (foot - h / 2) / scale;
-        const north = Math.min(foot, this.top + body + scale);
+        const north = Math.min(foot, this.top + body + 1.55 * scale);
         const south = Math.min(h - foot, this.bottom + scale);
         const side = w * .24 / scale;
         const b = this.worldBounds;

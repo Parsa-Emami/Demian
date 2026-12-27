@@ -1,3 +1,4 @@
+import { swallows } from '../../rendering2d/Horizon.js';
 import { DRIFT, clamp } from './CafeDriftModel.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
@@ -22,6 +23,51 @@ function clipRoad(ctx, view, start, end) {
     ctx.clip();
 }
 
+function railMarquetry(ctx, view) {
+    const { horizon, playerY, height, center } = view;
+    const end = (height - horizon) / (playerY - horizon);
+    const brass = ctx.createLinearGradient(0, horizon, 0, height);
+    brass.addColorStop(0, '#ffefab1c');
+    brass.addColorStop(.51, '#f3b458b3');
+    brass.addColorStop(.83, '#ffe6ad7a');
+    brass.addColorStop(1, '#ac685738');
+    const first = view.project(EDGE, 0);
+    const last = view.project(EDGE, end);
+    for (const sign of [-1, 1]) {
+        ctx.save();
+        ctx.translate(center, 0);
+        ctx.scale(sign, 1);
+        ctx.beginPath();
+        ctx.moveTo(first.size * 1.08, horizon);
+        ctx.lineTo(first.size * 1.16, horizon);
+        ctx.lineTo(last.size * 1.16, height);
+        ctx.lineTo(last.size * 1.08, height);
+        ctx.closePath();
+        ctx.fillStyle = '#0a363891';
+        ctx.strokeStyle = brass;
+        ctx.lineWidth = Math.max(.7, first.size * .007);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        let start = first.size, top = horizon;
+        for (let i = 1; i <= 13; i++) {
+            const t = (i / 13) ** 2;
+            const finish = first.size + (last.size - first.size) * t;
+            const bottom = horizon + (height - horizon) * t;
+            const width = (start + finish) * .5;
+            const y = (top + bottom) * .5;
+            ctx.moveTo(start * 1.12, top);
+            ctx.quadraticCurveTo(width * 1.17, y, finish * 1.12, bottom);
+            ctx.quadraticCurveTo(width * 1.07, y, start * 1.12, top);
+            start = finish;
+            top = bottom;
+        }
+        ctx.fillStyle = brass;
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
 export function paintSunset(ctx, view) {
     const { width, height, horizon, center, halfRoad, portrait } = view;
     const sunY = height * (portrait ? .274 : .219);
@@ -40,6 +86,7 @@ export function paintSunset(ctx, view) {
         ctx.lineTo(center + radius,horizon);
         ctx.clip();
         rallySky(ctx,center - radius * 1.92,crown,radius * 3,horizon - crown,.24);
+        if (!light) swallows(ctx, center - radius * .22, sunY - radius * .27, radius / 80);
         ctx.restore();
     }
     if (rallyOn('volumetric')) {
@@ -52,6 +99,7 @@ export function paintSunset(ctx, view) {
         sunGlow(ctx,center,horizon - 1,arch * 1.5,arch * .18,.44);
     }
     ctx.save();
+    if (!light && rallyOn('normals')) railMarquetry(ctx, view);
     clipRoad(ctx, view, 0, (height - horizon) / (view.playerY - horizon));
     if (!light) {
         paintMaterial(ctx, 0, horizon, width, height - horizon, {
