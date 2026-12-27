@@ -1,4 +1,5 @@
-import BaseScreen from './BaseScreen';
+import BaseScreen from './BaseScreen.js';
+import { coverPreview } from '../../catalog/GameCatalog.js';
 import { gameExperience } from '../../design/GameExperience.js';
 import { preloadFbxCafeArt } from '../../rendering2d/FbxCafeAssets.js';
 import { optionalAssetPolicy } from '../../characters/runtime/MobileNetworkPolicy.js';
@@ -44,15 +45,17 @@ function renderGameGuide(game) {
 }
 
 function renderGameCard(game, featured) {
+    const preview = coverPreview(game);
     const label = game.available ? `اجرای ${game.title}، ${game.subtitle}` : `${game.title} هنوز فعال نیست`;
     return `
         <article class="demian-game${featured ? ' demian-game--featured' : ''}" data-game-card="${escape(game.id)}" role="listitem">
             <button type="button" class="demian-game__launch" data-game-launch="${escape(game.id)}"
                 aria-label="${escape(label)}" ${game.available ? '' : 'aria-disabled="true"'}>
                 <span class="demian-game__art game-card__scene-preview" aria-hidden="true">
-                    <img src="${escape(game.cover ?? 'assets/environments/cafe-runner-v1/interior.webp')}" alt=""
+                    <img src="${escape(preview ?? game.cover ?? 'assets/environments/cafe-runner-v1/interior.webp')}" alt=""
+                        ${preview ? `data-cover="${escape(game.cover)}"` : ''}
                         width="${featured ? '960' : '400'}" height="${featured ? '600' : '250'}"
-                        loading="${featured ? 'eager' : 'lazy'}" decoding="async">
+                        loading="${featured ? 'eager' : 'lazy'}" decoding="async" fetchpriority="low">
                     ${featured ? '<span class="demian-game__capture-label">پیشنهاد دمیان</span>' : ''}
                     <span class="demian-game__play">
                         ${game.available
@@ -79,12 +82,14 @@ export default class GameSelectionScreen extends BaseScreen {
         this.visuals = visuals;
         this.prefetched = new Set();
         this.prefetchTimer = null;
+        this.coverTimer = null;
         this.onPrefetchIntent = event => this.prefetchIntent(event);
         this.onPressIntent = event => {
             if (event.isPrimary === false || event.button !== 0) return;
             const button = event.target?.closest?.('[data-game-launch]');
             const gameId = button?.dataset.gameLaunch;
             if (!gameId || !this.catalog.some(game => game.available && game.id === gameId)) return;
+            this.clearPrefetchTimer();
             this.prefetchGame(gameId);
         };
         this.onPrefetchExit = () => this.clearPrefetchTimer();
@@ -105,7 +110,7 @@ export default class GameSelectionScreen extends BaseScreen {
         this.rendered = true;
         // Fetch only an explicitly hovered or keyboard-focused module; do not
         // fan out into all six downloads on mobile, Save-Data or 3G.
-        this.grid.addEventListener('pointerover', this.onPrefetchIntent);
+        this.grid.addEventListener('pointermove', this.onPrefetchIntent);
         this.grid.addEventListener('pointerdown', this.onPressIntent);
         this.grid.addEventListener('focusin', this.onPrefetchIntent);
         this.grid.addEventListener('pointerout', this.onPrefetchExit);
@@ -117,7 +122,9 @@ export default class GameSelectionScreen extends BaseScreen {
     }
 
     prefetchIntent(event) {
-        if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+        if (event.type === 'pointermove' && (event.pointerType === 'touch' || event.buttons
+            || !(event.movementX || event.movementY))) return;
+        if (event.type === 'focusin' && !event.target.matches?.(':focus-visible')) return;
         if (!this.registry || optionalAssetPolicy().reason !== 'normal') return;
         const card = event.target?.closest?.('[data-game-card]');
         const gameId = card?.dataset.gameCard;
@@ -159,7 +166,23 @@ export default class GameSelectionScreen extends BaseScreen {
         }
     }
 
+    async afterOpen() {
+        if (this.coverTimer !== null || !this.grid?.querySelector('img[data-cover]')) return;
+        this.coverTimer = globalThis.setTimeout(() => {
+            this.coverTimer = null;
+            if (!this.active || this.element.hidden) return;
+            for (const image of this.grid.querySelectorAll('img[data-cover]')) {
+                const preview = image.src;
+                image.addEventListener('error', () => { image.src = preview; }, { once: true });
+                image.src = image.dataset.cover;
+                delete image.dataset.cover;
+            }
+        }, 320);
+    }
+
     cancelWarmup() {
+        if (this.coverTimer !== null) globalThis.clearTimeout(this.coverTimer);
+        this.coverTimer = null;
         if (this.warmupHandle === null) return;
         if (this.warmupType === 'idle') globalThis.cancelIdleCallback?.(this.warmupHandle);
         else globalThis.clearTimeout(this.warmupHandle);
@@ -173,7 +196,7 @@ export default class GameSelectionScreen extends BaseScreen {
 
     dispose() {
         this.clearPrefetchTimer();
-        this.grid?.removeEventListener('pointerover', this.onPrefetchIntent);
+        this.grid?.removeEventListener('pointermove', this.onPrefetchIntent);
         this.grid?.removeEventListener('pointerdown', this.onPressIntent);
         this.grid?.removeEventListener('focusin', this.onPrefetchIntent);
         this.grid?.removeEventListener('pointerout', this.onPrefetchExit);

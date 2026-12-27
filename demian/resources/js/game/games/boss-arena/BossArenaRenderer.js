@@ -1,3 +1,4 @@
+import { contactShade, finishRally, sparks } from '../../rendering2d/RallyLight.js';
 import { atmosphere } from './LanternPresentation.js';
 import { paintImpact, paintSlash, strikePose } from './StrikePresentation.js';
 import { combatContour, drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
@@ -88,13 +89,16 @@ export default class BossArenaRenderer {
         ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .755), backdropWidth, stageHeight);
 
         const clock = model.tick + alpha + outro;
-        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1);
+        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1, surface.quality?.quality);
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
         const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
         ctx.save();
         ctx.translate(stageLeft + shake * scale, floor);
         ctx.scale(scale, scale);
 
+        if (!reducedMotion && !model.invisible && playerY < 1 && model.player.speed > 0) {
+            sparks(ctx,playerX,0,30,clock/60,.75,true);
+        }
         this.drawTelegraph(ctx, model, clock, reducedMotion, avatar.slug === 'hannaneh');
         if (!model.invisible) this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
         this.drawShadow(ctx, bossX, 57);
@@ -114,6 +118,7 @@ export default class BossArenaRenderer {
         this.drawProjectile(ctx, model);
         this.drawEffects(ctx, clock, reducedMotion);
         ctx.restore();
+        finishRally(ctx,width,height,clock/60,true,reducedMotion,surface.quality?.quality);
         surface.present();
     }
 
@@ -134,6 +139,8 @@ export default class BossArenaRenderer {
     }
 
     drawShadow(ctx, x, radius) {
+        contactShade(ctx,x,1,radius*1.6,radius*.45,.67);
+        contactShade(ctx,x+(x-400)*.039,6,radius*1.5,radius*.48,.6,(x-400)/68);
         ctx.fillStyle = '#01040b9a';
         ctx.beginPath();
         ctx.ellipse(x, 1, radius, radius / 5, 0, 0, Math.PI * 2);

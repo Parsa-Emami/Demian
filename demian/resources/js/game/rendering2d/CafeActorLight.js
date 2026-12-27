@@ -1,3 +1,4 @@
+import { rallyOn } from './RallySettings.js';
 import { cityEnabled } from './CityLight.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
 
@@ -54,10 +55,19 @@ export function drawCafeCast(ctx, image, frame, metrics, quality, lamp) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.globalAlpha *= 1 - .7 * Math.min(1, metrics.jumpHeight / 3.2);
-    const shear = -.37 + .58 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
-    const depth = -.23 + .11 * (lamp?.z ?? 0) * (lamp?.energy ?? 0);
+    const soft = rallyOn('shadows');
+    if (soft) ctx.imageSmoothingQuality = 'low';
+    const shear = (soft ? -.45 : -.37) + .58 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
+    const depth = (soft ? -.29 : -.23) + .11 * (lamp?.z ?? 0) * (lamp?.energy ?? 0);
     ctx.transform(.92, 0, shear, depth, anchorX - shear * lift, screen.y - depth * lift);
     ctx.rotate(metrics.rotation);
+    if (soft) {
+        const penumbra = frameWidth * (1.1 + .07 * Math.min(1, lift / frameHeight));
+        const alpha = ctx.globalAlpha;
+        ctx.globalAlpha = alpha * .37;
+        ctx.drawImage(mask, 0, 0, SIZE, SIZE, -pivotX * penumbra, -pivotY * frameHeight, penumbra, frameHeight);
+        ctx.globalAlpha = alpha * .85;
+    }
     ctx.drawImage(mask, 0, 0, SIZE, SIZE, -pivotX * frameWidth, -pivotY * frameHeight, frameWidth, frameHeight);
     ctx.restore();
     return mask;
@@ -67,8 +77,15 @@ export function drawCafeRim(ctx, mask, x, y, width, height, lamp) {
     const edge = Math.min(2, Math.max(.75, height * .01));
     ctx.save();
     ctx.imageSmoothingEnabled = true;
+    const scatter = rallyOn('scattering');
+    if (scatter) ctx.imageSmoothingQuality = 'low';
     if (cityEnabled) ctx.globalAlpha *= .71 + .29*(lamp?.energy ?? 0);
     const side = -1 + 2 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
-    ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, x + edge * Math.max(-1, side), y - edge, width, height);
+    const rimX = x + edge * Math.max(-1, side);
+    ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, rimX, y - edge, width, height);
+    if (scatter) {
+        ctx.globalAlpha *= .36;
+        ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, rimX, y - 1.62 * edge, width, height);
+    }
     ctx.restore();
 }

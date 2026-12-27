@@ -703,6 +703,38 @@
                                     <option value="high">جزئیات بیشتر</option>
                                 </select>
                             </label>
+                            <details class="control-settings rally-settings" data-rally-settings>
+                                <summary>جلوه‌های تصویر <span data-rally-count aria-live="polite" aria-atomic="true"></span></summary>
+                                <p>تغییرات بلافاصله اعمال می‌شوند. در حالت سبک، صرفه‌جویی داده یا کاهش حرکت، بعضی جلوه‌ها محدود می‌شوند.</p>
+                                <label><input type="checkbox" data-rally-all> همهٔ جلوه‌ها</label>
+                                <fieldset>
+                                    <legend>بافت و جنس سطوح</legend>
+                                    <div>
+                                        <label><input type="checkbox" data-rally-effect="noise"> تنوع بافت زمین</label>
+                                        <label><input type="checkbox" data-rally-effect="normals"> برجستگی‌های ریز</label>
+                                        <label><input type="checkbox" data-rally-effect="roughness"> درخشندگی سطوح</label>
+                                        <label><input type="checkbox" data-rally-effect="reflection"> بازتاب آینه‌ای</label>
+                                    </div>
+                                </fieldset>
+                                <fieldset>
+                                    <legend>نور و سایه</legend>
+                                    <div>
+                                        <label><input type="checkbox" data-rally-effect="occlusion"> سایهٔ محل تماس</label>
+                                        <label><input type="checkbox" data-rally-effect="sky"> نور آسمان</label>
+                                        <label><input type="checkbox" data-rally-effect="shadows"> سایه‌های نرم</label>
+                                        <label><input type="checkbox" data-rally-effect="scattering"> عبور نور از لبه‌ها</label>
+                                    </div>
+                                </fieldset>
+                                <fieldset>
+                                    <legend>فضا و حرکت</legend>
+                                    <div>
+                                        <label><input type="checkbox" data-rally-effect="particles"> ذرات معلق</label>
+                                        <label><input type="checkbox" data-rally-effect="volumetric"> پرتوهای نور در مه</label>
+                                        <label><input type="checkbox" data-rally-effect="motion"> محوشدگی در حرکت</label>
+                                        <label><input type="checkbox" data-rally-effect="grade"> رنگ‌پردازی سینمایی</label>
+                                    </div>
+                                </fieldset>
+                            </details>
                             <label class="settings-field">
                                 <span><b>نرخ فریم تصویر</b><small>۳۰ فریم برای مصرف کمتر و ۶۰ فریم برای حرکت روان‌تر.</small></span>
                                 <select name="frameRate">

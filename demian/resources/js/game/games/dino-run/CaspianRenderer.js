@@ -1,3 +1,5 @@
+import { runnerNight } from './DinoRunEnvironment.js';
+import { runningFloor, stepLight, windowRelief } from './RallyArcade.js';
 import { arcadeWeather, litInterior, runnerPatch } from './ArcadeLight.js';
 import { runnerContact } from './RunnerContact.js';
 import manifest from '../../../../game/caspian.json' with { type: 'json' };
@@ -135,20 +137,29 @@ export default class CaspianRenderer {
             const contact = avatar.slug === 'helia' ? runnerContact(name, model.grounded) * size : 0;
             ctx.scale(scale, scale);
             ctx.imageSmoothingEnabled = true;
+            let floorPending = true;
             for (let i = 0; i < count; ++i, j += stride) {
                 const id = words[j] | 0;
+                if (floorPending && id !== 0 && i) {
+                    ctx.globalAlpha = 1;
+                    runningFloor(ctx,game,frame,ground/scale,(width-shift)/scale,1);
+                    floorPending = false;
+                }
                 ctx.globalAlpha = values[j + 9];
                 if (id === -1) {
                     ctx.fillStyle = '#' + words[j + 10].toString(16).padStart(6, '0');
                     ctx.fillRect(values[j + 1], values[j + 2], values[j + 3], values[j + 4]);
                 } else {
                     if (id === 0 && values[j+3]*scale >= values[j+7]) ctx.imageSmoothingQuality = 'low';
+                    if (id === 1) stepLight(ctx,model,environment,player,ground/scale-(platform?.y ?? 0),size,
+                        model.grounded && (!pit || platform));
                     if (id === 1) runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size,
                         model.grounded && (!pit || platform));
                     if (id === 1 && avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(sheets[id], values[j + 5], values[j + 6], values[j + 7], values[j + 8],
                         values[j + 1], values[j + 2] + (id === 1 ? contact : 0), values[j + 3], values[j + 4]);
                     if (id === 0) {
+                        windowRelief(ctx,values[j+1],values[j+3],values[j+4],(width-shift)/scale,runnerNight(model.time),environment);
                         arcadeWeather(ctx, values[j+1], values[j+3], values[j+4], (width-shift)/scale, model.time, environment);
                         ctx.imageSmoothingQuality = 'high';
                     }
@@ -156,6 +167,7 @@ export default class CaspianRenderer {
             }
             if (index < 0) {
                 ctx.globalAlpha = 1;
+                stepLight(ctx,model,environment,player,ground/scale-(platform?.y ?? 0),size,model.grounded && (!pit || platform));
                 runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size, model.grounded && (!pit || platform));
                 ctx.translate(player, ground / scale - frame.y + contact);
                 if (avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
