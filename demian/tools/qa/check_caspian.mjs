@@ -80,9 +80,15 @@ async function session(browser, mobile, slug, mode) {
                 const action = g.avatar.animator.animationName;
                 const sliding = action === 'slide-enter' || action.startsWith('slide-exit');
                 if (g.avatar.slug === 'helia' && sliding && !g.environment.reducedMotion) {
-                    const clip = action === 'slide-enter' ? 'slide-exit' : action;
-                    const row = g.avatar.atlas.animations[clip].framesByDirection.e.indexOf(name);
-                    if (row < 0 || (g.slideDepth <= .5 && row < 5)) throw Error('Abrupt slide ' + name);
+                    const { animations, motion } = g.avatar.atlas;
+                    const entry = animations['slide-enter'].framesByDirection.e.indexOf(sample.frameName);
+                    const clip = action === 'slide-enter' ? motion.slideExitClips[entry] : action;
+                    const arc = animations[clip]?.framesByDirection.e;
+                    if (arc?.length !== 10) throw Error('Missing slide arc for ' + sample.frameName);
+                    const row = arc.indexOf(name);
+                    if (row < 0 || (g.slideDepth <= .5 && row < 5) || (g.slideDepth > .5 && row >= 5)) {
+                        throw Error('Abrupt slide ' + name + ' at ' + g.slideDepth + ' on ' + clip);
+                    }
                 } else if (name !== sample.frameName && (name !== sample.nextFrameName || sample.progress < .5)) {
                     throw Error('Unrelated runner exposure ' + name + ' for ' + sample.frameName);
                 }
