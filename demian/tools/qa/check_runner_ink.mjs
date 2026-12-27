@@ -13,8 +13,7 @@ const data = { atlas, sheet: image(join(directory,atlas.meta.image)),
 
 async function inspect({ atlas, sheet, turnaround }) {
     const { drawClassicRunner } = await import('/rendering2d/HeliaNocturne.js');
-    const { runnerBodyPose, runnerSlidePose } = await import('/rendering2d/HeliaRunnerArms.js');
-    const { classicRunnerPose } = await import('/characters/motion/ClassicRunnerMotion.js');
+    const reference = await import('/rendering2d/HeliaNocturne.js?reference');
     const [image,art] = await Promise.all([sheet,turnaround].map(async src => {
         const element = new Image();
         element.src = src;
@@ -26,38 +25,21 @@ async function inspect({ atlas, sheet, turnaround }) {
     cell.width = cell.height = 192;
     const ctx = cell.getContext('2d',{willReadFrequently:true});
     ctx.imageSmoothingQuality = 'high';
-    let count = 0, samples = 0;
-    for (const [name,frame] of Object.entries(atlas.frames)) {
-        const { head, mirror } = classicRunnerPose(name);
-        const center = 48 + (mirror ? -1 : 1) * head.center - frame.trim.x;
-        const pose = runnerBodyPose(name,frame) ?? runnerSlidePose(name,frame,center);
-        if (!pose) continue;
-        count++;
+    function render(draw, name, frame) {
         ctx.clearRect(0,0,192,192);
-        drawClassicRunner(ctx,avatar,frame,name,0,0,192,192);
-        const pixels = ctx.getImageData(0,0,192,192).data;
-        const alpha = (x,y) => pixels[(y * 192 + x) * 4 + 3];
-        let last = pixels.length - 1;
-        while (last >= 0 && pixels[last] < 91) last -= 4;
-        const row = 1 + Math.floor(last / (192 * 4));
-        if (row !== 2 * Math.max(pose.near.floor,pose.far.floor)) throw Error(name + ' sole at ' + row);
-        for (let y=0; y<192; y++) {
-            const left = frame.trim.x * 2 - 10;
-            const right = (frame.trim.x + frame.w) * 2 + 9;
-            if (alpha(left,y) > 127 || alpha(right,y) > 127) throw Error(name + ' clipped at row ' + y);
-        }
-        const links = [[pose.neck,pose.hip]];
-        for (const { shoulder, elbow, hand } of [pose.rear,pose.front])
-            links.push([pose.neck,shoulder],[shoulder,elbow],[elbow,hand]);
-        for (const { knee, foot } of [pose.near,pose.far]) links.push([pose.hip,knee],[knee,foot]);
-        for (const [a,b] of links) for (let t=0; t<=20; t++) {
-            const axis = i => Math.round(2 * (a[i] + (b[i] - a[i]) * t / 20));
-            const x = mirror ? 191 - axis(0) : axis(0), y = axis(1);
-            samples++;
-            if (!(alpha(x,y) >= 128)) throw Error(name + ' seam at ' + x + ',' + y);
+        draw(ctx,avatar,frame,name,0,0,192,192);
+        return new Uint32Array(ctx.getImageData(0,0,192,192).data.buffer);
+    }
+    const frames = Object.entries(atlas.frames);
+    for (const [name,frame] of frames) {
+        const actual = render(drawClassicRunner,name,frame);
+        const expected = render(reference.drawClassicRunner,name,frame);
+        if (!actual.some(Boolean)) throw Error('Empty frame ' + name);
+        for (let i=0; i<actual.length; i++) {
+            if (actual[i] !== expected[i]) throw Error(name + ' differs from 3.37 at pixel ' + i);
         }
     }
-    return { count, samples };
+    return frames.length;
 }
 
 for (const engine of process.argv.includes('--webkit') ? [chromium,webkit] : [chromium]) {
@@ -65,14 +47,19 @@ for (const engine of process.argv.includes('--webkit') ? [chromium,webkit] : [ch
     try {
         const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
         await page.route('http://caspian.test/**',route => {
-            const path = new URL(route.request().url()).pathname;
+            const {pathname:path, search} = new URL(route.request().url());
+            if (search === '?reference' && /^\/rendering2d\/Helia(Nocturne|RunnerArms)\.js$/.test(path)) {
+                const archive = join(game, '../../../sources/helia-pre-travel-338', path.split('/').pop());
+                const body = readFileSync(archive,'utf8').replace('./HeliaRunnerArms.js','./HeliaRunnerArms.js?reference');
+                return route.fulfill({contentType:'text/javascript',body});
+            }
             if (path === '/') return route.fulfill({ contentType:'text/html', body:'<!doctype html>' });
             if (!/^\/(?:characters|rendering2d)\/[a-zA-Z0-9/]+\.js$/.test(path)) return route.abort();
             return route.fulfill({contentType:'text/javascript',path:join(game,path)});
         });
         await page.goto('http://caspian.test/');
         const result = await page.evaluate(inspect,data);
-        assert.deepEqual(result,{count:544,samples:125664});
+        assert.equal(result,708);
         console.log(engine.name(),result);
     } finally {
         await browser.close();

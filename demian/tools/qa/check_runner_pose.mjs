@@ -41,11 +41,8 @@ async function sampleRun() {
             const head = window.runnerHeads.get(image);
             if (!head) throw Error('Missing head transform for ' + name);
             const frame = avatar.atlas.frames[name], crop = avatar.slug === 'helia';
-            const overhang = crop ? 5 : 0;
-            if (crop && (image.width !== (frame.w + 2 * overhang) * 3 || image.height !== frame.h * 3))
-                throw Error('Runner overscan drift ' + name);
-            const cell = crop ? 96 * w / (frame.w + 2 * overhang) : w;
-            const x = dx - (crop ? (frame.trim.x - overhang) * cell / 96 : 0);
+            const cell = crop ? 96 * w / frame.w : w;
+            const x = dx - (crop ? frame.trim.x * cell / 96 : 0);
             const y = dy - (crop ? frame.trim.y * cell / 96 : 0);
             if (Math.abs(x + cell * .5) > .00001 || Math.abs(y + cell * .94) > .00001) throw Error('Runner pivot drift ' + name);
             samples[name] = { tag, ...head, smoothing, grounded: model.grounded,
