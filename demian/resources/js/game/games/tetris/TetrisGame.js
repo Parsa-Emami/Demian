@@ -58,12 +58,10 @@ export default class TetrisGame extends BaseGame {
         this.hud.setProfile(this.scoreStore.snapshot());
         this.snapshot = this.engine.start({
             seed: params.seed,
-            replay: params.replay ?? null,
         });
         this.hud.update(this.snapshot);
         this.context.eventBus.emit('tetris:session-started', {
             seed: this.snapshot.seed,
-            replay: this.snapshot.isReplay,
         });
     }
 
@@ -104,21 +102,14 @@ export default class TetrisGame extends BaseGame {
     finishSession(result) {
         if (this.completed) return;
         this.completed = true;
-        const commit = result.isReplay
-            ? { profile: this.scoreStore.snapshot(), isNewHighScore: false }
-            : this.scoreStore.commitSession(result);
+        const commit = this.scoreStore.commitSession(result);
         this.hud?.setProfile(commit.profile);
         this.hud?.announce(commit.isNewHighScore ? 'NEW HIGH SCORE' : 'GAME OVER', commit.isNewHighScore ? 'success' : 'danger');
 
-        this.context.eventBus.emit('tetris:replay-ready', {
-            replay: result.replay,
-            seed: result.seed,
-        });
         this.context.app.completeGame({
-            title: commit.isNewHighScore ? 'رکورد جدید!' : 'TETRIS · GAME OVER',
-            subtitle: result.isReplay
-                ? 'بازپخش قطعی به پایان رسید.'
-                : `Seed: ${result.seed}`,
+            title: commit.isNewHighScore ? 'رکورد جدید!' : 'پایان بازی',
+            subtitle: 'برای دور بعد، بالای صفحه را خالی نگه دار.',
+            failed: true,
             score: result.score,
             stats: {
                 'خط پاک‌شده': result.lines,
@@ -130,7 +121,6 @@ export default class TetrisGame extends BaseGame {
                 'زمان': durationLabel(result.durationSeconds),
                 'High Score': commit.profile.highScore,
             },
-            replay: result.replay,
             seed: result.seed,
             isNewHighScore: commit.isNewHighScore,
         });

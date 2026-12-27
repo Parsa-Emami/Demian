@@ -2,16 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import PracticeVisits, { roundActive } from '../../resources/js/game/performance/PracticeVisits.js';
 
-test('practice QA counts active rounds once and excludes ready screens, playback and tutorials', () => {
+test('practice QA counts active rounds once and excludes ready screens and tutorials', () => {
     const qa = new PracticeVisits(() => { throw Error('private browsing'); });
     qa.start('a');
     const game = { running: false, model: { status: 'playing' } };
     qa.observe('boss-arena', game);
-    game.replay = {};
-    game.running = true;
-    qa.observe('boss-arena', game);
     assert.deepEqual(qa.report().rounds, {});
-    game.replay = null;
+    game.running = true;
     qa.observe('boss-arena', { ...game, objectives: { mode: 'tutorial' } });
     assert.deepEqual(qa.report().rounds, {});
     qa.observe('boss-arena', game);

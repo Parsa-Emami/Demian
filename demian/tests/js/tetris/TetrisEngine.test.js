@@ -39,20 +39,14 @@ test('Tetris engine hard drop clears lines and scores', () => {
     assert.ok(events.some((event) => event.type === 'lines-cleared'));
 });
 
-test('Tetris engine exports a deterministic replay for live sessions', () => {
-    const engine = new TetrisEngine();
-    engine.start({ seed: 'record-seed' });
-    engine.update(1 / 60, { moveLeft: true });
-    engine.update(1 / 60, { hardDrop: true });
-    const result = engine.result('test');
-
-    assert.equal(result.replay.seed, 'record-seed');
-    assert.ok(result.replay.events.length >= 2);
-});
-
-test('Tetris replay reproduces the same deterministic engine state', () => {
-    const live = new TetrisEngine();
-    live.start({ seed: 'deterministic-replay' });
+test('Tetris keeps live input authoritative and never records or emits playback data', () => {
+    const events = [];
+    const live = new TetrisEngine({ onEvent: event => events.push(event) });
+    const control = new TetrisEngine();
+    const seed = 'deterministic-live';
+    const stale = { version: 1, seed: 'wrong', fixedStep: 1 / 60, events: [{ tick: 0, input: { hardDrop: true } }] };
+    live.start({ seed, replay: stale });
+    control.start({ seed });
 
     for (let tick = 0; tick < 120; tick += 1) {
         const input = {};
@@ -61,21 +55,15 @@ test('Tetris replay reproduces the same deterministic engine state', () => {
         if (tick === 30 || tick === 70 || tick === 110) input.hardDrop = true;
         if (tick >= 45 && tick < 55) input.moveRight = true;
         live.update(1 / 60, input);
+        control.update(1 / 60, input);
+        assert.deepEqual(live.snapshot(), control.snapshot());
     }
-
-    const replay = live.result('snapshot').replay;
-    const playback = new TetrisEngine();
-    playback.start({ replay });
-    for (let tick = 0; tick < 120; tick += 1) {
-        playback.update(1 / 60, {});
+    live.finish();
+    assert.equal(live.result().seed, seed);
+    assert.ok(events.some(event => event.type === 'game-over'));
+    for (const payload of [...events, live.result(), live.snapshot()]) {
+        assert.ok(!('replay' in payload) && !('isReplay' in payload));
     }
-
-    const liveSnapshot = live.snapshot();
-    const replaySnapshot = playback.snapshot();
-    assert.deepEqual(replaySnapshot.board, liveSnapshot.board);
-    assert.deepEqual(replaySnapshot.activePiece, liveSnapshot.activePiece);
-    assert.deepEqual(replaySnapshot.nextQueue, liveSnapshot.nextQueue);
-    assert.deepEqual(replaySnapshot.scoring, liveSnapshot.scoring);
 });
 
 test('Tetris lock delay waits before locking a grounded piece', () => {
@@ -88,28 +76,3 @@ test('Tetris lock delay waits before locking a grounded piece', () => {
     engine.update(0.02, {});
     assert.equal(engine.piecesLocked, 1);
 });
-
-test('Tetris engine rejects replays recorded at a different fixed step', () => {
-    const engine = new TetrisEngine();
-    assert.throws(() => engine.start({
-        replay: { version: 1, seed: 'bad-step', fixedStep: 1 / 30, events: [] },
-    }), /fixed-step/);
-});
-
-test('Tetris engine rejects replays without a finite matching fixed-step', () => {
-    const engine = new TetrisEngine();
-    const baseReplay = {
-        version: 1,
-        seed: 'replay-step-validation',
-        events: [{ tick: 0, input: {} }],
-    };
-
-    assert.throws(() => engine.start({ replay: baseReplay }), /fixed-step/);
-    assert.throws(() => engine.start({
-        replay: { ...baseReplay, fixedStep: Number.NaN },
-    }), /fixed-step/);
-    assert.throws(() => engine.start({
-        replay: { ...baseReplay, fixedStep: 1 / 30 },
-    }), /fixed-step/);
-});
-

@@ -17,7 +17,7 @@ function phaseOffset(visible, measured) {
 
 function usesHeliaContacts(animator) {
     return animator.atlas.meta?.slug === 'helia' && !animator.sideView && animator.atlas.meta.variant !== 'runner'
-        && animator.atlas.motion.phaseAwareGroundStops;
+        && animator.atlas.motion?.phaseAwareGroundStops;
 }
 
 function bridge(animator, from, to, phase) {
@@ -42,7 +42,7 @@ function bridge(animator, from, to, phase) {
 function playBridge(animator, transfer, dt) {
     animator.play(transfer.clip);
     animator.setPlaybackRate(1);
-    if (transfer.restBridge && !animator.previousSample) {
+    if (usesHeliaContacts(animator) && !animator.previousSample) {
         const previous = transfer.elapsed / transfer.duration;
         animator.seek(transfer.reverse ? 1 - previous : previous);
         animator.captureStep();
@@ -54,11 +54,12 @@ function playBridge(animator, transfer, dt) {
 }
 
 function playStride(animator, gait, dt, offset) {
+    const switching = GAITS.has(animator.animationName) && usesHeliaContacts(animator);
     animator.play(gait);
     const cycles = Math.max(1, Number(animator.animation.cycleCount) || 1);
     const frames = animator.currentFrames().length;
     animator.setPlaybackRate(Math.max(.25, animator.locomotionFrequency * frames / (animator.animation.fps * cycles)));
-    if (offset) {
+    if (offset || (switching && !animator.previousSample)) {
         const advance = animator.locomotionFrequency * dt;
         if (!animator.previousSample) {
             animator.seekLoop((animator.locomotionPhase - advance + offset) / cycles);
@@ -72,6 +73,8 @@ function playStride(animator, gait, dt, offset) {
 
 export default class WorldLocomotion {
     #actor;
+    #lastPose;
+    #handoff;
 
     constructor(actor) {
         this.#actor = actor;
@@ -123,7 +126,8 @@ export default class WorldLocomotion {
         if (moving) {
             this.heading = travelHeading(this.heading, actor.moveDirection, dx, dz, dt, this.turnTime > 0);
             this.facing = directionProfile(this.heading).horizontalSign || this.facing;
-            if (!this.turnTime || !helia) {
+            const fromRest = !this.poseHeading && REST.has(this.#lastPose?.action);
+            if (!helia || (!this.turnTime && !fromRest)) {
                 this.poseHeading = null;
                 this.reversalSign = this.heading === 's' ? -this.facing : this.facing;
             } else if (previous !== this.heading || this.poseHeading) {
@@ -200,7 +204,34 @@ export default class WorldLocomotion {
         if (!this.transfer) this.presented = gait;
     }
 
+    sampleHandoff(alpha = 1) {
+        const change = this.#handoff;
+        if (!change) return null;
+        const t = Math.min(1, (change.elapsed + change.step * alpha) / BRIDGE_SECONDS);
+        if (t >= 1) return null;
+        return { ...change, weight: 1 - t * t * (3 - 2 * t) };
+    }
+
     advance(animator, state, dt, distance) {
+        const tracked = this.follow(animator, state, dt, distance);
+        if (!usesHeliaContacts(animator)) return tracked;
+        const previous = this.#lastPose;
+        const action = animator.animationName;
+        const striding = tracked && GAITS.has(action);
+        const launch = !tracked && state === 'takeoff';
+        if (previous && ((striding && GAITS.has(previous.action) && previous.action !== action) || launch)) {
+            this.#handoff = { ...previous, launch, elapsed: 0, step: dt };
+        } else if (this.#handoff) {
+            const change = this.#handoff;
+            change.elapsed += change.step;
+            change.step = dt;
+            if (change.elapsed >= BRIDGE_SECONDS || !(change.launch ? launch : striding)) this.#handoff = null;
+        }
+        this.#lastPose = tracked ? { action, ...animator.sample() } : null;
+        return tracked;
+    }
+
+    follow(animator, state, dt, distance) {
         this.contact = null;
         const actor = this.#actor;
         const missingSkid = state === 'skid' && !animator.animations.skid;
@@ -241,7 +272,7 @@ export default class WorldLocomotion {
             this.poseOffset = 0;
             if (playBridge(animator, this.transfer, dt)) {
                 this.presented = this.transfer.to;
-                if (this.transfer.restBridge && GAITS.has(this.presented)) {
+                if (usesHeliaContacts(animator) && GAITS.has(this.presented)) {
                     this.poseOffset = phaseOffset(this.transfer.clip.endsWith('-b') ? .5 : 0, animator.locomotionPhase);
                 }
                 this.transfer = null;

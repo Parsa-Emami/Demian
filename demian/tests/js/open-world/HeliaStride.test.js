@@ -92,3 +92,35 @@ test('rest, reduced motion, side exposures and combat bypass vertical correction
         if (original.view === 'e') assert.equal(verticalStride(original), original);
     }
 });
+
+test('the first step clears the floor before transfer and meets the original contact in all eight views', () => {
+    for (const heading of headings) for (const gait of ['walk', 'run', 'sprint']) for (const reduced of [false, true]) {
+        const clip = gait === 'walk' ? 'start' : gait + '-start';
+        const flight = { amount: .5, drift: 0, clock: 0, airborne: false };
+        let clearance = 0, last;
+        for (let step = 0; step <= 20; step++) {
+            const tick = Math.floor(step / 4);
+            const pose = frame(heading, clip, tick);
+            const next = tick < 5 ? frame(heading, clip, tick + 1) : null;
+            refineAirPose(pose, next, step % 4 / 4, flight, reduced);
+            const [lead, support] = pose.legs;
+            const height = support[4][1] - lead[4][1];
+            if (height > 0) {
+                assert.equal(soleHeight(pose), support[4][1] + 6.85);
+                assert.equal(Math.abs(support[5]), 0);
+                clearance = Math.max(clearance, height);
+            }
+            for (const [i, leg] of pose.legs.entries()) {
+                for (const joint of [3, 4]) {
+                    assert.ok(distance(leg[joint], leg[joint - 1]) > 5);
+                    if (last) assert.ok(distance(leg[joint], last.legs[i][joint]) < 5.5, heading + '/' + clip + '/' + step);
+                }
+            }
+            last = pose;
+        }
+        assert.ok(clearance > 3.5, heading + '/' + clip);
+        const contact = frame(heading, gait, 0);
+        refineAirPose(contact, null, 0, flight, reduced);
+        assert.deepEqual(last.legs, contact.legs);
+    }
+});

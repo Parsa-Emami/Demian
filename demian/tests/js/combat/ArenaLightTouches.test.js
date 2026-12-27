@@ -31,6 +31,12 @@ async function fixture(t, enabled = true) {
     });
     await game.startSession();
     game.startRound(42, 'story');
+    const commands = [];
+    const stepModel = game.model.step.bind(game.model);
+    game.model.step = mask => {
+        commands.push(mask);
+        return stepModel(mask);
+    };
     let sequence = 0;
     const press = (overrides = {}, end = 'pointerup') => {
         const button = {
@@ -46,11 +52,11 @@ async function fixture(t, enabled = true) {
         input.onPointerUp({ pointerId: sequence, type: end });
     };
     const step = () => game.fixedUpdate(1 / 60, input.snapshot());
-    return { input, qa, press, step, game };
+    return { input, qa, press, step, game, commands };
 }
 
 test('a moving second finger is registered, consumed and drawn on the actual arena ticks', async t => {
-    const { input, qa, step, press, game } = await fixture(t);
+    const { input, qa, step, press, game, commands } = await fixture(t);
     step();
     press();
     assert.equal(qa.lightTouches()[0].status, 'registered');
@@ -66,7 +72,8 @@ test('a moving second finger is registered, consumed and drawn on the actual are
     assert.deepEqual([row.downTick, row.consumedTick, row.acceptedTick, row.renderedTick], [1, 2, 2, 3]);
     assert.deepEqual([row.downMs, row.registeredMs, row.consumedMs, row.acceptedMs, row.renderedMs],
         [101, 102, 103, 104, 105]);
-    assert.deepEqual(game.frames, [[1, INPUT.right], [1, INPUT.right | INPUT.light], [1, INPUT.right]]);
+    assert.equal('frames' in game, false);
+    assert.deepEqual(commands, [INPUT.right, INPUT.right | INPUT.light, INPUT.right]);
     row.status = 'changed';
     await game.startSession();
     assert.equal(qa.lightTouches()[0].status, 'accepted');
@@ -121,12 +128,13 @@ test('only trusted touch contacts are retained and diagnostics stay bounded', as
     assert.equal(rows[0].id, 5);
 });
 
-test('with QA disabled combat has identical replay masks without allocating a trace', async t => {
-    const { input, press, step, game } = await fixture(t, false);
+test('with QA disabled combat has identical live input masks without allocating a trace', async t => {
+    const { input, press, step, game, commands } = await fixture(t, false);
     step();
     press();
     step();
     step();
     assert.equal(input.arenaLight, undefined);
-    assert.deepEqual(game.frames, [[1, INPUT.right], [1, INPUT.right | INPUT.light], [1, INPUT.right]]);
+    assert.equal('frames' in game, false);
+    assert.deepEqual(commands, [INPUT.right, INPUT.right | INPUT.light, INPUT.right]);
 });

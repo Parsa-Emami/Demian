@@ -461,7 +461,7 @@ export default class ArcadeLeaderboardService {
         const result = await this.retry();
         return !durable && result.status !== 'verified'
             ? { status: 'pending', retryable: true,
-                message: 'مدرک بازپخش هنوز ذخیره و ارسال نشده است.' }
+                message: 'داده‌های اعتبارسنجی دور هنوز ذخیره و ارسال نشده‌اند.' }
             : result;
     }
     async finishGameplayRun(run, frames, ticks) {

@@ -9,10 +9,7 @@ const release = JSON.parse(await readFile(join(site, 'release-version.json'), 'u
 const assets = join(site, 'assets/characters/helia');
 const variants = ['lite', 'compact', 'runtime', 'mobile', 'detail'];
 const modules = resolve(import.meta.dirname, '../../resources/js/game');
-const sources = new Map([
-    ['/rendering2d/HeliaNocturne.js', join(modules, 'rendering2d/HeliaNocturne.js')],
-    ['/characters/CharacterFrame.js', join(modules, 'characters/CharacterFrame.js')],
-]);
+const sourceModule = /^\/(?:rendering2d|characters(?:\/motion)?)\/[a-zA-Z0-9]+\.js$/;
 const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE });
 const results = [];
 try {
@@ -25,7 +22,7 @@ try {
             const path = new URL(route.request().url()).pathname;
             if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><canvas></canvas>' });
             if (path === '/sprites.png') return route.fulfill({ path: join(assets, 'helia-spritesheet-v16-' + variant + '.png') });
-            return sources.has(path) ? route.fulfill({ path: sources.get(path) }) : route.abort();
+            return sourceModule.test(path) ? route.fulfill({ path: join(modules, path), contentType: 'text/javascript' }) : route.abort();
         });
         await page.addInitScript(trackHeliaCrops);
         await page.goto('http://127.0.0.1/');

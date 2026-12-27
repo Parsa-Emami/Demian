@@ -195,7 +195,7 @@ export default class RankedGameplayChallenge {
         }
         const nonce = this.nonce;
         this.state = 'submitting';
-        this.message('بازپخش مستقل روی سرور در حال اعتبارسنجی است...');
+        this.message('سرور در حال بررسی نتیجهٔ دور است…');
         try {
             const result = await this.context.services.leaderboards.finishGameplayRun(
                 this.run, this.frames, this.frame

@@ -8,11 +8,12 @@ import roster from '../Roster.json' with { type: 'json' };
 const project = resolve(import.meta.dirname, '..');
 const game = resolve(project, '../../demian/resources/js/game');
 const output = join(project, 'Saved/Directional');
+const rebuildHelia = process.argv.includes('--helia');
 const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE });
 mkdirSync(output, { recursive: true });
 const data = path => 'data:image/' + path.split('.').pop() + ';base64,' + readFileSync(path).toString('base64');
 
-async function bake({ slug, atlas, sheet, texture, original, keys, size, columns, rows }) {
+async function bake({ slug, atlas, sheet, texture, original, keys, size, columns, rows, preserveMotion }) {
     const { drawClassicRunner } = await import('/rendering2d/HeliaNocturne.js');
     const { drawHannanehRunner } = await import('/rendering2d/HannanehClassic.js');
     const [image, art, approved] = await Promise.all([sheet, texture, original].map(async src => {
@@ -48,7 +49,8 @@ async function bake({ slug, atlas, sheet, texture, original, keys, size, columns
         const sole = Math.floor(last / (size * 4)) - 10;
         if (sole < 1) throw Error('Missing ground reference ' + name);
         const start = sole * size * 4;
-        rgba.set(prior.subarray(start), start);
+        if (preserveMotion && !clip.startsWith('slide')) rgba.set(prior);
+        else if (slug !== 'helia' || !clip.startsWith('slide')) rgba.set(prior.subarray(start), start);
         brush.putImageData(painted, 0, 0);
         let l = size, t = size, r = -1, b = -1;
         for (let y = 0; y < size; ++y) for (let x = 0; x < size; ++x) {
@@ -72,22 +74,30 @@ try {
     });
     await page.goto('http://caspian.test/');
     for (const { slug, atlas: name } of roster.characters) {
+        if (rebuildHelia && slug !== 'helia') continue;
         const base = resolve(project, '../../playable/assets/characters', slug, 'dino-run-v16');
         const atlas = JSON.parse(readFileSync(join(base,'atlas.json')));
         const keys = roster.clips.flatMap(clip => atlas.animations[clip].framesByDirection.e.map(key => [key, clip]));
         assert.equal(new Set(keys.map(k => k[0])).size, 174);
         assert.deepEqual([atlas.pivot.x, atlas.pivot.y], roster.pivot);
-        const result = await page.evaluate(bake, {
-            slug, atlas, keys, sheet: data(join(base,atlas.meta.image)),
-            texture: data(join(output, name + 'Views.webp')),
-            original: data(join(project, 'Content/Run', name + '.png')),
-            size: roster.frameSize, columns: roster.columns, rows: roster.rows,
-        });
-        execFileSync('convert', ['png:-', '-strip', 'PNG32:' + join(output, name + 'Motion.png')], {
-            input: Buffer.from(result.png, 'base64'),
-        });
-        writeFileSync(join(output, name + 'Bounds.json'), JSON.stringify(result.boxes) + '\n');
-        console.log(slug, result.boxes.length, 'exposures');
+        const variants = rebuildHelia ? [
+            [name, resolve(project, '../../demian/public/assets/classic/helia/17.0/turnaround.webp')],
+            [name + 'Motion', join(project, 'Art/Compiled', name + 'Views.webp')],
+        ] : [[name + 'Motion', join(output, name + 'Views.webp')]];
+        for (const [target, texture] of variants) {
+            const result = await page.evaluate(bake, {
+                slug, atlas, keys, sheet: data(join(base,atlas.meta.image)),
+                texture: data(texture), preserveMotion: rebuildHelia && target !== name,
+                original: data(join(project, 'Content/Run', (rebuildHelia ? target : name) + '.png')),
+                size: roster.frameSize, columns: roster.columns, rows: roster.rows,
+            });
+            execFileSync('convert', ['png:-', '-strip', 'PNG32:' + join(output, target + '.png')], {
+                input: Buffer.from(result.png, 'base64'),
+            });
+            const bounds = rebuildHelia ? target : name;
+            writeFileSync(join(output, bounds + 'Bounds.json'), JSON.stringify(result.boxes) + '\n');
+            console.log(target, result.boxes.length, 'exposures');
+        }
     }
 } finally {
     await browser.close();

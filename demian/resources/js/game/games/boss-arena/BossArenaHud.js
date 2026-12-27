@@ -200,11 +200,11 @@ export default class BossArenaHud {
         this.error.textContent = error;
     }
 
-    showBattle(slug, replay) {
+    showBattle(slug) {
         this.form.hidden = true;
         this.form.removeAttribute('data-gamepad-scope');
         this.status.hidden = false;
-        this.touch.hidden = replay;
+        this.touch.hidden = false;
         this.status.querySelector('[data-enemy-name]').textContent = 'نگهبان کوکی';
         this.player.textContent = [...this.character.options].find(option => option.value === slug)?.text ?? slug;
     }
@@ -225,7 +225,7 @@ export default class BossArenaHud {
         updateValue(this.cue, trialCue(t));
     }
 
-    update(model, replay, objectives) {
+    update(model, objectives) {
         const objective = objectives.cue(model) ?? '';
         const tutorial = objectives.mode === 'tutorial';
         this.objective.hidden = !objective;
@@ -250,7 +250,7 @@ export default class BossArenaHud {
         else if (tick < boss.staggerUntil || player.counterUntil > 0 && tick <= player.counterUntil) cue = 'فرصت ضدحمله';
         else if (attack && tick < attack.startedAt + attack.windup + attack.pattern.active) cue = PATTERNS[attack.pattern.id];
         else if (model.projectile) cue = PATTERNS.governor;
-        updateValue(this.cue, replay ? ['بازپخش', cue].filter(Boolean).join(' · ') : cue);
+        updateValue(this.cue, cue);
     }
 
     updateSkills({ player, boss, rules, tick }) {

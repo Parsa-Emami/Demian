@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { runnerSlidePose } from '../../../demian/resources/js/game/rendering2d/HeliaRunnerArms.js';
+import { heliaRunnerLandmarks } from '../../../demian/resources/js/game/characters/motion/HeliaRunnerLandmarks.js';
+import runner from '../../../playable/assets/characters/helia/dino-run-v16/atlas.json' with { type: 'json' };
 import roster from '../Roster.json' with { type: 'json' };
 import manifest from '../../../demian/resources/game/caspian.json' with { type: 'json' };
 
@@ -29,12 +32,41 @@ function inspect(pixels, slot) {
     }
     return { bounds, digest: digest.digest('hex') };
 }
+function checkSlide(pixels) {
+    for (const clip of ['slide-enter','slide','slide-exit']) {
+        const [first] = manifest.clips[clip];
+        for (const [index,name] of runner.animations[clip].framesByDirection.e.entries()) {
+            const slot = first + index;
+            const frame = runner.frames[name];
+            const [,stem,tick] = /^(.*_)(\d+)$/.exec(name);
+            const center = 48 + heliaRunnerLandmarks[stem][Number(tick)][0] / 2 - frame.trim.x;
+            const pose = runnerSlidePose(name,frame,center);
+            assert.equal(inspect(pixels,slot).bounds[3],179, name + ' sole');
+            for (const {shoulder, elbow, hand} of [pose.rear, pose.front]) {
+                for (const [a,b] of [[pose.neck,shoulder],[shoulder,elbow],[elbow,hand]]) {
+                    for (let j = 0; j <= 20; ++j) {
+                        const coord = axis => Math.round(2 * (a[axis] + (b[axis] - a[axis]) * j / 20));
+                        const x = slot % roster.columns * size + coord(0);
+                        const y = Math.floor(slot / roster.columns) * size + coord(1);
+                        assert.ok(pixels[(y * size * roster.columns + x) * 4 + 3] >= 128, name + ' arm seam');
+                    }
+                }
+            }
+        }
+    }
+}
+
 const frames = Object.values(manifest.clips).reduce((n,[,count]) => n + count, 0);
 assert.equal(frames,174);
 for (const { slug, atlas } of roster.characters) {
     const read = suffix => rgba(resolve(project, 'Content/Run', atlas + suffix + '.png'));
     const approved = read('');
     const next = read('Motion');
+    if (slug === 'helia') {
+        checkSlide(approved);
+        checkSlide(next);
+        checkSlide(rgba(resolve(project, '../../demian/public', manifest.classic[slug].path)));
+    }
     assert.equal(next.length, size * size * roster.columns * roster.rows * 4);
     const web = rgba(resolve(project, '../../demian/public', manifest.art[slug].path));
     const max = [0,0,0,0];
