@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 34,
   "patch": 0,
-  "sourceCommit": "c40b3554550c013be13d7105f606fa6dde879f6a",
+  "sourceCommit": "89f0f43781e6d32b2755dd427130ea1287564057",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2076,9 +2076,9 @@
     },
     {
       "version": "3.34.0",
-      "sourceCommit": "c40b3554550c013be13d7105f606fa6dde879f6a",
+      "sourceCommit": "89f0f43781e6d32b2755dd427130ea1287564057",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T09:12:03+03:30",
+      "integratedAt": "2026-12-27T09:33:05+03:30",
       "includedPRs": [
         344
       ],
@@ -2089,16 +2089,18 @@
         "perf(launch): overlap sprite warmup and prevent unintended game downloads"
       ],
       "fixes": [
+        "chore(playable): ship Classic 3.34.0 with prioritized game startup",
         "chore(playable): refresh Practice 3.34.0 with the optimized high-density renderer",
         "chore(playable): refresh Classic Practice 3.34.0 with Rally lighting"
       ],
       "performance": [
+        "perf(launch): stage full covers behind small previews and share the backdrop deadline",
         "perf(world): bound high-density motion samples and clip the hidden skyline"
       ],
       "breakingChanges": []
     }
   ],
-  "releaseId": "73e92d48a6c9c6b9",
+  "releaseId": "2d89187112d7ec7a",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2114,5 +2116,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T09:12:03+03:30"
+  "buildTimestamp": "2026-12-27T09:33:05+03:30"
 }
