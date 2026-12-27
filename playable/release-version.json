@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.34.1",
+  "version": "3.35.0",
   "major": 3,
-  "minor": 34,
-  "patch": 1,
-  "sourceCommit": "4c0f12a7c28c38e6cca7510ad732c5dd2e04f195",
+  "minor": 35,
+  "patch": 0,
+  "sourceCommit": "8508f987617df7a2ff242f94ba901335c3ead18d",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2104,23 +2104,45 @@
     },
     {
       "version": "3.34.1",
-      "sourceCommit": "4c0f12a7c28c38e6cca7510ad732c5dd2e04f195",
+      "sourceCommit": "a4b86d58a3ae4a6fe1fbf452df4f8872277d1dc0",
       "bumpType": "patch",
-      "integratedAt": "2026-12-27T10:32:58+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-27T11:19:26+03:30",
+      "includedPRs": [
+        345
+      ],
       "features": [],
       "characterUpdates": [
+        "test(helia): isolate the fallback module with a file URL",
         "fix(startup): separate transfer assets from the approved Helia renderer",
         "perf(startup): reduce cold 4G transfers for Helia and Cafe Rush"
       ],
       "fixes": [
+        "chore(playable): build Practice 3.34.1 from the verified renderer",
         "chore(playable): refresh Practice 3.34.1 with compact startup assets"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.35.0",
+      "sourceCommit": "8508f987617df7a2ff242f94ba901335c3ead18d",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-27T11:22:03+03:30",
+      "includedPRs": [
+        346
+      ],
+      "features": [],
+      "characterUpdates": [
+        "feat(helia): unify eight-way motion, rebuild slide art and simplify game over"
+      ],
+      "fixes": [
+        "chore(playable): refresh Classic Practice 3.35.0"
       ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "f815779cc18721a3",
+  "releaseId": "b1f0e2d81e11b044",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2136,5 +2158,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T10:32:58+03:30"
+  "buildTimestamp": "2026-12-27T11:22:03+03:30"
 }
