@@ -32,3 +32,7 @@ Study the visual problem in each reference and use original Classic drawing code
 - [Camera design study](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers) informed framing and jump headroom.
 
 For rollback revert the complete release merge so the runtime, sealed manifests, Caspian textures and portable build stay paired.
+
+## Dino Run correction in 3.38.1
+
+Restore Helia's 3.37 runner from 5c36243b, including the original trim, arm path, slide and both Caspian textures. The 3.38 world poses, camera and environment remain active. The 3.38 joint sampler described above was specific to the replacement rig. Use the same command to compare all 708 rendered runner frames against the archived 3.37 renderer, pixel by pixel. Chromium matched all frames. Pixelorama and Caspian checks covered the slide, reference registration and native sheet integrity. Physical devices and Unreal Editor remain unverified.

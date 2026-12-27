@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.38.0",
+  "version": "3.38.1",
   "major": 3,
   "minor": 38,
-  "patch": 0,
-  "sourceCommit": "34a8f088d1cd24f1f913f2b7e7bb313445263f09",
+  "patch": 1,
+  "sourceCommit": "793680c302c6df0c964845b3cc05f3be908c8093",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2183,20 +2183,38 @@
     },
     {
       "version": "3.38.0",
-      "sourceCommit": "34a8f088d1cd24f1f913f2b7e7bb313445263f09",
+      "sourceCommit": "c4956d5878141b9ae8804631db0f4f53e9f13471",
       "bumpType": "minor",
-      "integratedAt": "2026-12-27T16:39:29+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-27T17:16:33+03:30",
+      "includedPRs": [
+        349
+      ],
       "features": [],
       "characterUpdates": [
         "feat(classic): connect Helia’s eight-way poses and layer light across eight maps"
+      ],
+      "fixes": [
+        "chore(playable): publish Classic Practice 3.38.0"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.38.1",
+      "sourceCommit": "793680c302c6df0c964845b3cc05f3be908c8093",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-27T19:24:06+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(dino-run): restore Helia’s 3.37 motion and Caspian sheets"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "c9cabc87c786b401",
+  "releaseId": "1044e72129e6b81a",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2212,5 +2230,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T16:39:29+03:30"
+  "buildTimestamp": "2026-12-27T19:24:06+03:30"
 }
