@@ -1,3 +1,4 @@
+import { projectedCanopy } from './GlassCanopy.js';
 import { halo, lightTier } from '../../../rendering2d/CityLight.js';
 import { contactShade, lightShaft, paintMaterial, rallyOn, sunGlow } from '../../../rendering2d/RallyLight.js';
 import { FOYER } from './FoyerLayout.js';
@@ -6,6 +7,8 @@ import { stamp } from './SalonAtlas.js';
 
 const furniture = [FOYER.counter, FOYER.table, FOYER.cabinet, FOYER.returnCounter, FOYER.railing, ...FOYER.planters, ...SALON_PIECES];
 const skylights = [7, -8, -24, -40, -59, -76, -94, -111, -129, -146, -162];
+
+const stainedGlass = new Set([-8, -24, -76, -111, -146]);
 
 function furnitureShade(ctx, x, y, w, h, light) {
     contactShade(ctx, x, y, w * .71, h * .22 + .48, .43);
@@ -22,6 +25,7 @@ function windowPanes(ctx, z, cold, light) {
         halo(ctx, x + 5, z, 13, 9, .23, cold ? 1 : 0);
     }
     if (light) return;
+    if (stainedGlass.has(z)) projectedCanopy(ctx, x, z, cold);
     if (rallyOn('shadows')) {
         ctx.save();
         ctx.transform(1, .3, -.65, 1, x, z);

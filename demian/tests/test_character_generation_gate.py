@@ -488,6 +488,14 @@ class ApprovedHeliaTest(unittest.TestCase):
         acting = manifest.with_name('classic-performance-335.json')
         checks.append((acting, 'Helia performance 3.35 revision changed'))
         trails = manifest.with_name('classic-trails-337.json')
+        travel = manifest.with_name('classic-travel-338.json')
+        checks.append((travel, 'Helia travel 3.38 revision changed'))
+        for key in read_json(travel)['runtime']:
+            checks.append((ROOT / 'resources/js/game/rendering2d' / f'Helia{key}.js', 'live Helia renderer'))
+            if key not in ('JointFit', 'Travel'):
+                checks.append((ROOT / 'sources/helia-pre-travel-338' / f'Helia{key}.js', 'live Helia renderer'))
+        checks.extend((ROOT / 'resources/js/game' / (k + '.js'), 'live Helia renderer')
+                      for k in read_json(travel)['related'])
         previous = ROOT / 'sources/helia-pre-trails-337'
         checks.append((trails, 'Helia trails 3.37 revision changed'))
         checks.append((previous / 'ClassicDetails.js', 'archived Lantern component'))

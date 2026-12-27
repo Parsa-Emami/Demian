@@ -3,19 +3,20 @@ import { beam, cityEnabled, halo, lightTier, rainBehind } from '../../rendering2
 const windows = [.312,.447,.578,.731];
 const lamps = [.077,.22,.41,.682,.967];
 const support = {
-    run: [-6,20,-5,-5,-7,-9,-12,-25,-29,-31,-40,-41,-12,23,21,23,22,26,-8,-7,-8,-9,-13,-27,-32,-33,-38,-39,-13,23,22,23],
-    sprint: [23,25,-15,-14,-17,-33,-37,-54,-58,-66,-33,10,17,25,27,20,26,25,-22,-23,-28,-33,-34,-55,-62,-66,-26,-25,-19,-13,30,26],
-    'run-start': [0,0,-1,0,4,-6],
-    'hard-landing': [1,1,1,3,6,8,26,-6],
-    'slide-enter': [-8,-9,-6,-5],
-    takeoff: [9,-6,-10,-12,-12,-11],
-    slide: [-8,-9,-6,-5,-5,-5,-6,-7],
-    land: [1,3,5,7,8,7,23,-6],
-    'slide-exit': [-7,-7,-7,-32,-15,-14,-12,-8,-7,-6],
+    idle: [-2,-2,-2,-2,-2,-2,-2,-2],
+    run: [23,17,11,3,-1,-3,-9,-18,-26,-29,-30,-6,24,22,23,23,24,18,12,3,-1,-3,-9,-18,-26,-29,-30,-6,24,22,23,23],
+    sprint: [30,20,4,-6,-8,-20,-31,-35,-37,-42,-10,18,23,27,29,30,30,20,4,-6,-8,-20,-32,-35,-37,-42,-9,18,23,27,28,28],
+    'run-start': [-2,-2,-2,8,15,23],
+    'hard-landing': [5,9,11,11,12,22,23,23],
+    'slide-enter': [-9,-9,-9,-9],
+    takeoff: [11,4,-11,-14,-17,-20],
+    slide: [-9,-9,-9,-9,-9,-9,-9,-9],
+    land: [5,9,11,11,12,22,23,23],
+    'slide-exit': [-9,-9,-2,0,-1,23,23,23,23,23],
 };
 
 export function runnerFoot(name) {
-    const detail = /^side_(run|run-start|sprint|takeoff|slide|land|hard-landing|slide-enter|slide-exit)_([ew])_(?:v169_)?(\d+)$/.exec(name);
+    const detail = /^side_(idle|run|run-start|sprint|takeoff|slide|land|hard-landing|slide-enter|slide-exit)(?:-\d)?_([ew])_(?:v169_)?(\d+)$/.exec(name);
     if (!detail) return 0;
     return (support[detail[1]][Number(detail[3])] ?? 0)*(detail[2] === 'w' ? -1 : 1)/192;
 }

@@ -1,0 +1,34 @@
+{
+  "character": "helia",
+  "status": "technical-revision",
+  "ownerReview": "pending",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "priorRevisionSha256": "bf55e27cf82633db4cadbe014f22cebb9f9f61316d51967bc12dfab8cd64033e",
+  "runtime": {
+    "Turnaround": "fe00d4a56fc61d914a65fff07204ef92bfbeadb06fa0bf99b87f75611a0b2cdf",
+    "Flight": "049216aa6a14b3095a14423e3915f667e84088f7d4038a863e08cda84199b68e",
+    "AirPose": "528ab17394630b53660656e25cf0253fe7e32ec8efe888f4614707bde7459637",
+    "Nocturne": "f728d6234d03a264f85a5e3e1cc8ec3cde0d92c0584e9cb62a71b8b36c77977d",
+    "RunnerArms": "358a54f71545584786cca4939fee58fdfa6ec6b85e940e9a2c35c15aaad47deb",
+    "JointFit": "040941a0da158841a37040c59e426d42b0a4842ee41929321e364f2a75fbbfa6",
+    "Travel": "a8f0d98afa28e7838b33ba6f5264f4620ef420def5bb995b8fef28a3ab72475d"
+  },
+  "related": {
+    "characters/motion/RunnerFloor": "117b27d9678ea0e6bc62f69f8541edf10ab03b50af60834ded890f41e69ef2e2",
+    "games/dino-run/RunnerContact": "06fdaa7050899bde12043f1d1ad65f53dbb55efd374aac4927ee2f217a0e3d7a"
+  },
+  "review": {
+    "reference": "3.23.0",
+    "scope": "Travel posture across eight directions, profile and diagonal slide support, runner anatomy and ground contact",
+    "checks": [
+      "tests/js/open-world/HeliaJointFit.test.js",
+      "tests/js/HeliaRunnerArms.test.js",
+      "tools/qa/check_helia_travel.mjs",
+      "tools/qa/check_helia_continuity.mjs",
+      "tools/qa/check_runner_pose.mjs"
+    ],
+    "physicalDevicesVerified": false
+  }
+}

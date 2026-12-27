@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+TRAVEL_SHA = '9cdb0d7ee0738e8c2b0cb85334fd0cfc419bfdee0b03a7d966f1fd7cf2bde18c'
 TRAILS_SHA = 'bf55e27cf82633db4cadbe014f22cebb9f9f61316d51967bc12dfab8cd64033e'
 ACTING_SHA = '0116fc6bc548dac6748b06da340532936beedd60f8868f25f2b092bfe4413b7c'
 STRIDE_SHA = '0fb73f5f4fa9b8a5bfb5c2d6b244d25588e3cd681a3fd1b162f5ca10f647d9f3'
@@ -168,13 +169,34 @@ def verify_rendering(root, decision):
         raise ValueError('invalid Helia trails 3.37 revision')
     archive = root / 'sources/helia-pre-trails-337'
     live = root / 'resources/js/game/rendering2d'
-    for name, expected in trails['runtime'].items():
+    travel_path = trails_path.with_name('classic-travel-338.json')
+    if digest(travel_path) != TRAVEL_SHA:
+        raise ValueError('Helia travel 3.38 revision changed')
+    travel = read_json(travel_path)
+    if (travel['character'] != 'helia' or travel['status'] != 'technical-revision'
+            or travel['ownerApprovalTransferred'] is not False or travel['productionAuthorization'] is not False
+            or travel['ownerReview'] != 'pending' or travel['priorRevisionSha256'] != TRAILS_SHA
+            or travel['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(travel['runtime']) != {'AirPose', 'Flight', 'Turnaround', 'Nocturne', 'RunnerArms', 'Travel', 'JointFit'}
+            or set(travel['related']) != {'characters/motion/RunnerFloor', 'games/dino-run/RunnerContact'}):
+        raise ValueError('invalid Helia travel 3.38 revision')
+    for name, expected in travel['runtime'].items():
         if digest(live / f'Helia{name}.js') != expected:
+            raise ValueError(f'live Helia renderer changed: {name}')
+    for component, expected in travel['related'].items():
+        if digest(live.parent / (component + '.js')) != expected:
+            raise ValueError(f'live Helia renderer changed: {component}')
+
+    def before_travel(name):
+        folder = root / 'sources/helia-pre-travel-338' if name in travel['runtime'] else live
+        return folder / f'Helia{name}.js'
+
+    for name, expected in trails['runtime'].items():
+        if digest(before_travel(name)) != expected:
             raise ValueError(f'live Helia renderer changed: {name}')
 
     def before_trails(name):
-        folder = archive if name in trails['runtime'] else live
-        return folder / f'Helia{name}.js'
+        return archive / f'Helia{name}.js' if name in trails['runtime'] else before_travel(name)
 
     for name, expected in acting['runtime'].items():
         if digest(before_trails(name)) != expected:

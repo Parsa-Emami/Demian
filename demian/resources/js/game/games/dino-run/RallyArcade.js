@@ -1,3 +1,4 @@
+import { harborWindow } from './Harbor.js';
 import { contactShade, lightShaft, paintMaterial, rallyOn, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
 
@@ -38,6 +39,7 @@ export function windowRelief(ctx, x, w, h, view, night, environment) {
             ctx.restore();
         }
     }
+    if (!lite && rallyOn('sky')) harborWindow(ctx, x, w, h, view, environment.reducedMotion);
 }
 
 export function runningFloor(ctx,game,frame,ground,view,scale) {

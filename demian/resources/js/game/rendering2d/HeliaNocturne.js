@@ -1,4 +1,4 @@
-import { paintRunnerSlide, runnerSlidePose, finishRunner } from './HeliaRunnerArms.js';
+import { paintRunnerSlide, runnerSlidePose, finishRunner, runnerProfile } from './HeliaRunnerArms.js';
 import { drawExpression, reaction } from './HeliaExpression.js';
 import { paintContour } from './HeliaContours.js';
 import { clearClassicFrames, drawBoundFrame, drawCharacterFrame } from '../characters/CharacterFrame.js';
@@ -213,13 +213,17 @@ function prepare(image, frame, set, runner = null, reducedMotion = false) {
         const factor = contour?.world ? worldCropDensity(face.scale * 2.25, span + 2 * margin)
             : runner ? 3 : 2;
         const padding = margin * factor;
-        const surface = canvas(w * factor + padding * 2, h * factor + padding * 2);
+        const overhang = runner?.art ? 5 : 0;
+        const profile = runner?.art && !runner.east ? runnerProfile(runner.name,frame) : null;
+        const extra = profile?.extra ?? 0;
+        const surface = canvas((w + 2 * overhang) * factor + padding * 2, (h + extra) * factor + padding * 2);
         const context = surface.getContext('2d');
         const result = context.createImageData(w * factor, h * factor);
         lightHeliaCrop(source.data, w, h, result.data, factor);
-        context.putImageData(result, padding, padding);
+        context.putImageData(result, padding + overhang * factor, padding);
         if (runner) {
-            const center = runnerCrown(source.data, w, h);
+            context.translate(overhang * factor, 0);
+            const center = profile?.center ?? runnerCrown(source.data, w, h);
             const slide = runnerSlidePose(runner.name, frame, center);
             if (slide) {
                 paintRunnerSlide(context, slide, frame, factor);
@@ -228,7 +232,7 @@ function prepare(image, frame, set, runner = null, reducedMotion = false) {
             if (runner.art) runnerHead(context, center, runner.art, runner.east, factor, runner.state);
         } else if (contour) tailor(context, contour, surface.width, surface.height, factor, padding);
         else if (face) detailHeliaFace(context, face);
-        const crop = { key, margin, canvas: surface, size: surface.width * surface.height };
+        const crop = { key, margin, overhang, extra, canvas: surface, size: surface.width * surface.height };
         while (pixels + crop.size > MAX_PIXELS || materials.size >= MAX_CROPS) {
             const oldest = materials.keys().next().value;
             materials.get(oldest).delete(oldest.key);
@@ -283,5 +287,6 @@ export function drawClassicRunner(ctx, avatar, frame, name, x, y, width, height,
     if (!crop) return drawCharacterFrame(ctx, image, frame, x, y, width, height);
     const trim = frame.trim ?? { x: 0, y: 0, w: frame.w, h: frame.h };
     const sx = width / trim.w, sy = height / trim.h;
-    ctx.drawImage(crop.canvas, x + trim.x * sx, y + trim.y * sy, frame.w * sx, frame.h * sy);
+    ctx.drawImage(crop.canvas, x + (trim.x - crop.overhang) * sx, y + trim.y * sy,
+        (frame.w + 2 * crop.overhang) * sx, (frame.h + crop.extra) * sy);
 }

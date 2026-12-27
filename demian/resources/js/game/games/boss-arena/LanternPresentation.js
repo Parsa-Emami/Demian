@@ -1,3 +1,4 @@
+import { celestialFloor, hangingLamp } from './FoundryTrim.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, rallyOn, rallyRevision, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { beam, halo, lightTier } from '../../rendering2d/CityLight.js';
 import { paintCourt } from './CourtArt.js';
@@ -156,14 +157,17 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite) {
         ctx.stroke();
         ctx.save();
         ctx.translate(x,y);
-        ctx.rotate(Math.PI/4);
-        ctx.fillStyle = '#0a1721';
-        ctx.fillRect(-7,-7,14,14);
-        ctx.strokeStyle = gold;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(-7,-7,14,14);
-        ctx.fillStyle = gold;
-        ctx.fillRect(-3,-3,6,6);
+        if (!lite && globalThis.Path2D) hangingLamp(ctx, gold, cool ? mist : gold, zone);
+        else {
+            ctx.rotate(Math.PI/4);
+            ctx.fillStyle = '#0a1721';
+            ctx.fillRect(-7,-7,14,14);
+            ctx.strokeStyle = gold;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(-7,-7,14,14);
+            ctx.fillStyle = gold;
+            ctx.fillRect(-3,-3,6,6);
+        }
         ctx.restore();
         glow(ctx,x,y,36,gold+'55');
     }
@@ -187,6 +191,7 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite) {
         ctx.fillStyle = fade;
         ctx.fillRect(-span,0,span*2,64);
     }
+    if (!lite && globalThis.Path2D) celestialFloor(ctx, span, gold, mist);
     ctx.fillStyle = gold+'aa';
     ctx.fillRect(-span,0,span*2,1.4);
     ctx.fillStyle = '#040914';

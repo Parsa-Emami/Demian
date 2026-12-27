@@ -25,7 +25,8 @@ export default class CafeCrittersRenderer {
     render(light, dt) {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
-        const key = `${rallyRevision()}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
+        const quality = this.scene.cafe.stream.profile.quality;
+        const key = `${rallyRevision()}:${quality}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#172a27', deltaTime: dt, atmosphere: light === 'moon' ? 'night' : 'day' });
         if (!this.shade || this.shadeHeight !== height) {
@@ -39,7 +40,7 @@ export default class CafeCrittersRenderer {
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,light === 'moon');
         boardSurround(ctx,width,height,light === 'moon');
-        drawPainting(ctx, this.painting, width, height, .48, light === 'moon');
+        drawPainting(ctx, this.painting, width, height, 'conservatory', light === 'moon', quality);
         this.scene.end(ctx);
         this.frameKey = key;
     }

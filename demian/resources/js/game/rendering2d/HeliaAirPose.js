@@ -1,3 +1,4 @@
+import { shapeTravel } from './HeliaTravel.js';
 import { decodeContour, paintContour } from './HeliaContours.js';
 import { projectWorldPose } from './HeliaWorldPose.js';
 
@@ -231,10 +232,13 @@ export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height
                 refineAirPose(pose, next, blend, flight, reduced,
                     curve ? gaitNeighbour(atlas, a.name, -1) : null,
                     curve ? gaitNeighbour(atlas, b.name, 1) : null, source);
-                const contact = flight.airborne ? flight.approach : 1;
-                if (contact && (pose.standing || stride.test(pose.action) || jump.test(pose.action))) {
-                    ctx.translate(0, contact * (160 * (atlas.pivot?.y ?? .94) - face.y - soleHeight(pose)));
-                }
+                const shift = shapeTravel(pose, flight, face, between);
+                if (shift) ctx.translate(shift, 0);
+                const dy = 160 * (atlas.pivot?.y ?? .94) - face.y - soleHeight(pose);
+                const contact = flight.airborne ? (flight.approach ?? 0) : 1;
+                if (flight.airborne && pose.action === 'takeoff' && dy < 0) ctx.translate(0, dy);
+                else if (contact && (pose.standing || pose.stepping || /^(idle|ready|blink|breathe|slide)$/.test(pose.action)
+                    || stride.test(pose.action) || jump.test(pose.action))) ctx.translate(0, contact * dy);
             } });
     } finally {
         ctx.restore();

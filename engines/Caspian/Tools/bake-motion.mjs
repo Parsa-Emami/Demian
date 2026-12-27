@@ -13,7 +13,7 @@ const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWS
 mkdirSync(output, { recursive: true });
 const data = path => 'data:image/' + path.split('.').pop() + ';base64,' + readFileSync(path).toString('base64');
 
-async function bake({ slug, atlas, sheet, texture, original, keys, size, columns, rows, preserveMotion }) {
+async function bake({ slug, atlas, sheet, texture, original, keys, size, columns, rows, alignProfile, rebuild }) {
     const { drawClassicRunner } = await import('/rendering2d/HeliaNocturne.js');
     const { drawHannanehRunner } = await import('/rendering2d/HannanehClassic.js');
     const [image, art, approved] = await Promise.all([sheet, texture, original].map(async src => {
@@ -24,6 +24,13 @@ async function bake({ slug, atlas, sheet, texture, original, keys, size, columns
     }));
     if (art.naturalWidth !== 1920 || art.naturalHeight !== 800) throw Error('Invalid turnaround');
     const avatar = { slug, atlas: { classicRunner: art }, texture: { image } };
+    if (alignProfile) {
+        const profile = document.createElement('canvas');
+        profile.width = art.naturalWidth;
+        profile.height = art.naturalHeight;
+        profile.getContext('2d').drawImage(art, 384, 10, 384, 276, 375, 2, 384, 276);
+        avatar.atlas.classicRunner = profile;
+    }
     const surface = document.createElement('canvas');
     surface.width = size * columns;
     surface.height = size * rows;
@@ -49,8 +56,9 @@ async function bake({ slug, atlas, sheet, texture, original, keys, size, columns
         const sole = Math.floor(last / (size * 4)) - 10;
         if (sole < 1) throw Error('Missing ground reference ' + name);
         const start = sole * size * 4;
-        if (preserveMotion && !clip.startsWith('slide')) rgba.set(prior);
-        else if (slug !== 'helia' || !clip.startsWith('slide')) rgba.set(prior.subarray(start), start);
+        if (rebuild) {
+            if (['obstacle-hit','defeat','record-break'].includes(clip)) rgba.set(prior);
+        } else if (slug !== 'helia' || !clip.startsWith('slide')) rgba.set(prior.subarray(start), start);
         brush.putImageData(painted, 0, 0);
         let l = size, t = size, r = -1, b = -1;
         for (let y = 0; y < size; ++y) for (let x = 0; x < size; ++x) {
@@ -87,7 +95,7 @@ try {
         for (const [target, texture] of variants) {
             const result = await page.evaluate(bake, {
                 slug, atlas, keys, sheet: data(join(base,atlas.meta.image)),
-                texture: data(texture), preserveMotion: rebuildHelia && target !== name,
+                texture: data(texture), alignProfile: target !== name && slug === 'helia', rebuild: rebuildHelia,
                 original: data(join(project, 'Content/Run', (rebuildHelia ? target : name) + '.png')),
                 size: roster.frameSize, columns: roster.columns, rows: roster.rows,
             });

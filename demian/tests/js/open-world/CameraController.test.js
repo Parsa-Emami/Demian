@@ -153,3 +153,20 @@ test('gesture capture respects pause, browser zoom, pointer cancellation, range 
     assert.equal(send('wheel', { deltaY: -120 }), false);
     near(camera.zoomFactor, .82);
 });
+
+test('large screens frame the full jump and hold one projection through the stride', () => {
+    for (const [width, height, scale] of [[1440,900,45],[450,920,38],[390,844,34],[844,390,24]]) {
+        const hud = { top:44, bottom:56 };
+        const camera = scene(width,height,hud);
+        const start = { x:0, z:bounds.minZ };
+        camera.setMode('FOLLOW',start,{immediate:true});
+        for (let i=0;i<60;i++) {
+            const position = { ...start, x:i/15, jumpHeight:1.45*Math.sin(Math.PI*i/60) };
+            camera.advance(position,1/60);
+            near(camera.pixelsPerUnit,scale);
+            const foot = camera.worldToScreen(position);
+            assert.ok(foot.y - (3.75 + position.jumpHeight)*scale >= camera.top);
+            assert.ok(foot.y <= height-camera.bottom);
+        }
+    }
+});
