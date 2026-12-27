@@ -21,6 +21,8 @@ Open «جلوه‌های تصویر» in Settings for individual switches and a 
 | Motion | Reprojected floor bands follow camera displacement. Tray and runner speed drive short rail and floor streaks. The actor sprite and controls stay sharp. |
 | Grade | Highlight spill, filmic roll-off and sRGB transfer on the linear sky, plus warm and cool edge falloff and dithered corners. Reduced motion holds the grain still. |
 
+On displays above one million drawing pixels, the motion pass samples two 4.8% edge strips. The soft cast and rim use bilinear sampling in a saved canvas state. Sprite detail is restored before painting the body. A partially visible skyline starts two pixels inside the covered floor boundary.
+
 Café Drift exercises all twelve controls in one moving scene. Open World, Dino Run (Caspian and fallback), Boss Arena and the two lantern presentations use layers that fit their cameras. Café Rush and After Hours use the shared actor path and light their stations and circuits. Coffee Crash and Café Critters cache the light around the boards so it cannot wash out tokens or labels. Static boards have no artificial speed blur. There is no physics displacement, second 3D camera, depth-buffer pass, per-frame pixel readback or additional runtime dependency. The character sheets, left-hand watch, foot pivots, stride, capsule and approved references remain intact.
 
 ## Reproduce the sky

@@ -78,12 +78,13 @@ export function blurPassingFloor(ctx, cache, camera, dx, dz, dt, quality, reduce
     const strength = Math.min(1, (distance / dt - 4) * .32);
     ctx.save();
     ctx.imageSmoothingQuality = 'low';
-    const samples = quality === 'high' ? 2 : 1;
+    const dense = width * height > 1000000;
+    const samples = !dense && quality === 'high' ? 2 : 1;
     for (let i = 1; i <= samples; i++) {
-        const weight = i * .5 * travel;
+        const weight = (dense ? .74 : i * .5) * travel;
         const sx = x - dx * weight * cache.pose.ppu;
         const sy = y - dz * weight * cache.pose.ppu;
-        const band = height * (i === 1 ? .13 : .07);
+        const band = dense ? Math.round(height * .048) : height * (i === 1 ? .13 : .07);
         ctx.globalAlpha = strength * (i === 1 ? .22 : .14);
         ctx.drawImage(cache.canvas, sx, sy, width * ratio, band * ratio, 0, 0, width, band);
         ctx.drawImage(cache.canvas, sx, sy + (height - band) * ratio, width * ratio, band * ratio, 0, height - band, width, band);

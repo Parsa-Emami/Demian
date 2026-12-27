@@ -73,4 +73,10 @@ test('movement samples only the cached margins and avoids pause, jumps, reduced 
     sample(.1);
     setRallyEffect('motion', true);
     assert.equal(draws.length, 4);
+    draws.length = 0;
+    const dense = { ...camera, viewportWidth:780, viewportHeight:1688, pixelsPerUnit:68 };
+    blurPassingFloor(ctx, { canvas:{width:972,height:1880}, pose:{...dense.position,ppu:68} },
+        dense,0,-.1,1/60,'high',false);
+    assert.equal(draws.length,2);
+    assert.ok(draws.every(([, , , , , , y, w, h])=> w===780 && h<=82 && (y===0 || y+h===1688)));
 });

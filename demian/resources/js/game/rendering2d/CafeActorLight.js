@@ -56,6 +56,7 @@ export function drawCafeCast(ctx, image, frame, metrics, quality, lamp) {
     ctx.imageSmoothingEnabled = true;
     ctx.globalAlpha *= 1 - .7 * Math.min(1, metrics.jumpHeight / 3.2);
     const soft = rallyOn('shadows');
+    if (soft) ctx.imageSmoothingQuality = 'low';
     const shear = (soft ? -.45 : -.37) + .58 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
     const depth = (soft ? -.29 : -.23) + .11 * (lamp?.z ?? 0) * (lamp?.energy ?? 0);
     ctx.transform(.92, 0, shear, depth, anchorX - shear * lift, screen.y - depth * lift);
@@ -76,11 +77,13 @@ export function drawCafeRim(ctx, mask, x, y, width, height, lamp) {
     const edge = Math.min(2, Math.max(.75, height * .01));
     ctx.save();
     ctx.imageSmoothingEnabled = true;
+    const scatter = rallyOn('scattering');
+    if (scatter) ctx.imageSmoothingQuality = 'low';
     if (cityEnabled) ctx.globalAlpha *= .71 + .29*(lamp?.energy ?? 0);
     const side = -1 + 2 * (lamp?.x ?? 0) * (lamp?.energy ?? 0);
     const rimX = x + edge * Math.max(-1, side);
     ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, rimX, y - edge, width, height);
-    if (rallyOn('scattering')) {
+    if (scatter) {
         ctx.globalAlpha *= .36;
         ctx.drawImage(mask, 0, SIZE, SIZE, SIZE, rimX, y - 1.62 * edge, width, height);
     }
