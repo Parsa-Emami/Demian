@@ -72,6 +72,33 @@ test('extra renders between fixed ground ticks do not repeatedly brake the camer
     at(120).forEach((z, i) => assert.ok(Math.abs(z - baseline[i]) * view.pixelsPerUnit < 1));
 });
 
+test('ground travel stops at both map edges and resumes only as the target comes back into view', () => {
+    const bounds = { minX: -20, maxX: 20, minZ: -20, maxZ: 20 };
+    const view = viewport(390, 300);
+    const edge = bounds.maxZ - view.viewportHeight / (2 * view.pixelsPerUnit);
+    for (const sign of [-1, 1]) {
+        const camera = new PixelCamera2D({ ...view, bounds });
+        for (let frame = 0; frame <= 180; frame++) {
+            const z = sign * (16.09 - 7.6 * Math.min(frame, 180 - frame) / 60);
+            camera.followCharacter({ x: 0, z }, 1 / 60);
+            assert.ok(Math.abs(camera.position.z) <= edge);
+            if (sign * camera.target.z > edge - .2) {
+                assert.ok(Math.abs(camera.position.z - camera.target.z) * view.pixelsPerUnit < .25);
+            }
+        }
+    }
+});
+
+test('a short position correction is eased while a teleport immediately resets tracking', () => {
+    const camera = new PixelCamera2D(viewport(390, 300));
+    camera.followCharacter({ x: 0, z: 0 }, 1 / 60);
+    camera.followCharacter({ x: 0, z: 3 }, 1 / 60);
+    assert.ok(camera.position.z > 0 && camera.position.z < 1);
+    camera.followCharacter({ x: 0, z: -3 }, 1 / 60);
+    assert.equal(camera.position.z, -3);
+    assert.equal(camera.rig.travelZ, 0);
+});
+
 test('café follow views reset at spawn and respect reduced motion without moving fixed boards', () => {
     let reducedMotion = false;
     const context = {

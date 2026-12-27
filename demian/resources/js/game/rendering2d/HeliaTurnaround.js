@@ -1,4 +1,5 @@
-import { sleevePose, tailoredOutline } from './HeliaTailoring.js';
+import { pocketArc, verticalStride } from './HeliaStride.js';
+import { tailoredOutline } from './HeliaTailoring.js';
 import { details, garment, grip, pendant } from './ClassicDetails.js';
 import { act, drawExpression } from './HeliaExpression.js';
 import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
@@ -93,7 +94,7 @@ function resting(ctx, pose, art, brushes) {
     ctx.restore();
 }
 
-function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter = 0) {
+function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, moving) {
     const { path, stroke, local, ramp } = brushes;
     const [upper, knee, lower] = sleeve
         ? [3.39, 3.67 + .18 * flutter, 3.47 + .24 * flutter]
@@ -119,7 +120,8 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter = 0) 
             ctx.fillRect(-32, -40, 64, 80);
         }
     });
-    local(a, turn(a, joint), () => {
+    const upperAngle = turn(a, joint), lowerAngle = turn(joint, b);
+    local(a, upperAngle, () => {
         const length = Math.hypot(joint[0] - a[0], joint[1] - a[1]);
         ctx.scale(knee / 6, length / 18);
         if (!sleeve) {
@@ -128,19 +130,20 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter = 0) 
         }
         stroke('M-5.3 2 Q-6 7 -5.7 12', '#e2a5778a', .57);
     });
-    local(joint, turn(a, joint), () => {
-        ctx.scale(knee / 6, sleeve ? .72 : 1);
+    local(joint, upperAngle, () => {
+        const fold = moving ? Math.abs(Math.sin(upperAngle - lowerAngle)) : 0;
+        ctx.scale(knee / 6, (sleeve ? .72 : 1) * (1 - .27 * fold));
         path('M-7 -1 Q-2 -2 4 -11 Q1 -4 -3 -1 L1 -2 Q-2 2 -7 2Z M6 1 Q2 -1 3 -8 L5 -3Z', '#0b090f62');
         stroke('M-5.3 -.5 Q-1 -2 2 -8 M4 -6 L5 -12', '#b0857346', .57);
         stroke('M-5.7 -2 Q-6 -7 -5.3 -12', '#efad7470', .5);
     });
-    local(joint, turn(joint, b), () => {
+    local(joint, lowerAngle, () => {
         ctx.scale(knee / 6, Math.min(sleeve ? .65 : 1, Math.hypot(b[0]-joint[0], b[1]-joint[1]) / 14));
         path('M-6 7 Q-2 1 4 1 Q-2 4 -5 10Z M6 1 Q5 8 -1 13 L3 11 L5 17Z', '#09081068');
         stroke('M-5 5 Q-2 2 0 2 M-4 9 L-1 6', '#ac87653a', .55);
         stroke('M-5.2 4 Q-6 9 -5.6 14', '#f3a26868', .52);
     });
-    if (sleeve) local(b, turn(joint,b), () => {
+    if (sleeve) local(b, lowerAngle, () => {
         path('M-4 -3 Q-1 -4 4 -2 L4 2 H-4Z', '#171219');
         stroke('M-4 -2.7 Q-.5 -3.4 4 -1.9 M-3 -.5 L-2 .4', '#956a5957', .63);
     });
@@ -167,7 +170,7 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
 }
 
 export function paintTurnaround(ctx, pose, art, brushes) {
-    if (high(art)) pose = act(pose);
+    if (high(art)) pose = act(verticalStride(pose));
     const flow = details(pose,pose.still);
     pose.fabric = flow.cloth;
     pose.swing = flow.swing;
@@ -178,6 +181,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     ctx.imageSmoothingQuality = 'high';
     if (pose.standing && art) return resting(ctx, pose, art, brushes);
 
+    const moving = !pose.still && pose.stepping && pose.action !== 'arena';
     const support = Math.max(legs[0][4][1], legs[1][4][1]);
     function leg([depth, sign, root, knee, foot, roll]) {
         const near = depth >= 0 || frontal;
@@ -188,14 +192,15 @@ export function paintTurnaround(ctx, pose, art, brushes) {
         const pitch = roll / 1000 + follow;
         const cuff = mix(knee, foot, .92);
         boot(ctx, pose, art, brushes, foot, pitch, near, sign);
-        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign, garment(pose,Math.hypot(cuff[0]-knee[0],cuff[1]-knee[1]),false));
+        cloth(ctx, art, brushes, root, knee, cuff, near, false, sign, garment(pose,Math.hypot(cuff[0]-knee[0],cuff[1]-knee[1]),false), moving);
         local(cuff, pitch + (flex - follow) * .55, () => {
             path('M-7.2 -4 Q-4 -5 1 -4 Q5 -3 6 -5 L7 -2 Q6 -.4 6.7 1.6 Q0 1 -6 1.8 L-7 -.4 Q-6 -2 -7.2 -4Z',
                 near ? '#231e21' : '#19161b', ink, .78);
             path('M-6 -3 Q-1 -5 6 -2 L4 -.3 Q1 -2 -6 0Z', '#100e15b3');
             stroke('M-5.4 -2 Q-1 -4 2 -2 M-5 .3 Q-2 -1 4 .3', '#b08a6944', .6);
-            if (view === 'n' && foot[1] - root[1] < 31) {
-                ctx.globalAlpha *= Math.min(1, (31 - foot[1] + root[1]) / 6);
+            const sole = pose.vertical ? (support - foot[1] - 3) / 10 : (31 - foot[1] + root[1]) / 6;
+            if (view === 'n' && sole > 0) {
+                ctx.globalAlpha *= Math.min(1, sole);
                 path('M-5.4 4 Q-5.6 .8 0 .4 Q5.6 .8 5.4 4 L4.6 6 Q0 7.6 -4.6 6Z',
                     ramp(-5.3,5.3,['#654b42','#352a2a','#211b22','#493733']), ink, .85);
                 stroke('M-4 3 Q0 1.8 4 3 M-3.7 5 Q0 4 3.7 5', '#14121b', .78);
@@ -205,22 +210,36 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     }
 
     function arm(original) {
-        const limb = sleevePose(pose, original);
+        const limb = pocketArc(pose, original);
         const [depth, sign, shoulder, elbow, hand] = limb;
         const stride = pose.stepping || pose.tuck > 0;
         const { size: handScale, width, angle: rotation, watch } = grip(stride && !pose.stepping ? { ...pose, stepping: true } : pose, limb);
         const near = depth >= 0 || frontal;
         const reach = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
         const cuff = mix(hand, elbow, Math.min(.76, 5.3 * handScale / Math.max(1, reach)));
-        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign, garment(pose,reach,true));
+        cloth(ctx, art, brushes, shoulder, elbow, cuff, near, true, sign, garment(pose,reach,true), moving);
         local(hand, rotation, () => {
             ctx.scale(stride && frontal ? width * (rear ? -sign : sign) : width, handScale);
             if (pose.tuck > 0) {
                 ctx.beginPath();
-                ctx.rect(-6, -8, 12, 13 - pose.tuck * pose.tuck * 5.8);
+                const lip = 5 - 6.2 * pose.tuck * pose.tuck * (3 - 2 * pose.tuck);
+                ctx.moveTo(-6, -8);
+                ctx.lineTo(6, -8);
+                ctx.lineTo(6, lip - .9);
+                ctx.quadraticCurveTo(0, lip + 1, -6, lip + .2);
+                ctx.closePath();
                 ctx.clip();
+                glove(near, watch, stride);
+                ctx.beginPath();
+                ctx.moveTo(-3.55, lip + .25);
+                ctx.quadraticCurveTo(0, lip + .63, 3.47, lip - .42);
+                ctx.globalAlpha *= Math.min(1, 4 * pose.tuck);
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.36;
+                ctx.stroke();
+            } else {
+                glove(near, watch, stride);
             }
-            glove(near, watch, stride);
         });
     }
 

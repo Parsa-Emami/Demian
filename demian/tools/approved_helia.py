@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+STRIDE_SHA = '0fb73f5f4fa9b8a5bfb5c2d6b244d25588e3cd681a3fd1b162f5ca10f647d9f3'
 CONTINUITY_SHA = 'aa6cf46360971710e7b7fe73d7712ced2943f91cfe8d45af165bbff781e710d1'
 GROUND_SHA = '299828c9aa23197eca08ff68a4066bbe22aa447873da5068826369cb9d0f62c1'
 FLIGHT_SHA = 'f599364e9e824de235ba02e4e186b203e94c3a0d13b631ae910137c3953391c6'
@@ -126,6 +127,18 @@ def verify_rendering(root, decision):
         raise ValueError('invalid Helia continuity revision')
     if digest(root / 'resources/js/game/rendering2d/HeliaTailoring.js') != continuity['runtime']['Tailoring']:
         raise ValueError('live Helia renderer changed: Tailoring')
+    stride_path = continuity_path.with_name('classic-stride.json')
+    if digest(stride_path) != STRIDE_SHA:
+        raise ValueError('Helia stride revision changed')
+    stride = read_json(stride_path)
+    if (stride['character'] != 'helia' or stride['status'] != 'technical-revision'
+            or stride['ownerApprovalTransferred'] is not False or stride['productionAuthorization'] is not False
+            or stride['ownerReview'] != 'pending' or stride['priorRevisionSha256'] != CONTINUITY_SHA
+            or stride['sourceSheetSha256'] != current['sourceSheetSha256']
+            or set(stride['runtime']) != {'Turnaround', 'Stride'}):
+        raise ValueError('invalid Helia stride revision')
+    if digest(root / 'resources/js/game/rendering2d/HeliaStride.js') != stride['runtime']['Stride']:
+        raise ValueError('live Helia renderer changed: Stride')
     for name, expected in flight['runtime'].items():
         if name in ground['runtime']:
             if digest(root / 'sources/helia-pre-ground' / f'Helia{name}.js') != expected:
@@ -144,7 +157,9 @@ def verify_rendering(root, decision):
         if key == 'Turnaround':
             if digest(root / 'sources/helia-pre-continuity/HeliaTurnaround.js') != sha:
                 raise ValueError('previous Lantern turnaround changed')
-            sha = continuity['runtime'][key]
+            if digest(root / 'sources/helia-pre-stride/HeliaTurnaround.js') != continuity['runtime'][key]:
+                raise ValueError('previous Helia continuity turnaround changed')
+            sha = stride['runtime'][key]
         if key == 'Contours':
             if digest(root / 'sources/helia-pre-flight/HeliaContours.js') != sha:
                 raise ValueError('previous Lantern contour changed')
