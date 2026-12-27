@@ -73,5 +73,5 @@ export function findGameCatalogEntry(gameId) {
 }
 
 export function coverPreview(game) {
-    return game.cover === `assets/lobby/${game.id}.webp` ? `assets/lobby/preview/${game.id}.webp` : null;
+    return game.cover === `assets/lobby/${game.id}.webp` ? `assets/lobby/${game.id}-preview.webp` : null;
 }
