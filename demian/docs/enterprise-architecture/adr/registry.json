@@ -585,6 +585,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-066",
+      "title": "Update email validation after the mobile practice audit",
+      "decision": "Use egulias/email-validator 4.0.5 for PKSA-drj8-zmg7-q2hs reported by Composer in run 52316457286. Update only the two dependencies required by this release.",
+      "consequence": "DEP-013 records the lock. Direct constraints, the PHP platform, the npm inventory and audit thresholds remain unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }

@@ -14,6 +14,9 @@ const LEVELS = [
 const TOUCH_LEVELS = LEVELS.map(({ maxPixelRatio, pixelBudget }) =>
     Object.freeze({ ...RENDER_PROFILES.high, maxPixelRatio, pixelBudget }));
 
+const RECOVERY_WINDOWS = 4;
+const MAX_RECOVERY_WINDOWS = 16;
+
 export function renderQualityProfile(preference = 'auto', detected = 'balanced') {
     return RENDER_PROFILES[preference] ?? RENDER_PROFILES[detected] ?? RENDER_PROFILES.balanced;
 }
@@ -46,6 +49,16 @@ export default class RenderQuality {
         this.samples = 0;
         this.slow = 0;
         this.stableWindows = 0;
+        this.recoveryWindows = RECOVERY_WINDOWS;
+        this.probing = false;
+    }
+
+    lowerTo(level) {
+        const retry = this.probing ? Math.min(MAX_RECOVERY_WINDOWS, this.recoveryWindows * 2) : RECOVERY_WINDOWS;
+        this.level = level;
+        this.resetMeasurements();
+        this.recoveryWindows = retry;
+        return true;
     }
 
     observe(seconds) {
@@ -60,9 +73,7 @@ export default class RenderQuality {
         if (seconds > .023) this.slow++;
         if (this.adaptiveDensity && this.level > 1 && this.samples >= 8 &&
             this.slow * 3 >= this.samples && this.duration / this.samples >= .026) {
-            this.level = this.duration / this.samples >= .036 ? 1 : this.level - 1;
-            this.resetMeasurements();
-            return true;
+            return this.lowerTo(this.duration / this.samples >= .036 ? 1 : this.level - 1);
         }
         if (this.duration < 2) return false;
 
@@ -74,14 +85,16 @@ export default class RenderQuality {
 
         const floor = this.adaptiveDensity ? 1 : 0;
         const ceiling = this.adaptiveDensity && this.ceiling > 1 ? LEVELS.length - 1 : this.ceiling;
-        if (slowShare >= .25 && this.level > floor) {
-            this.level--;
-            return true;
-        }
-        if (this.stableWindows >= 4 && this.level < ceiling) {
+        if (slowShare >= .25 && this.level > floor) return this.lowerTo(this.level - 1);
+        if (this.stableWindows >= this.recoveryWindows && this.level < ceiling) {
             this.level++;
             this.stableWindows = 0;
+            this.probing = true;
             return true;
+        }
+        if (this.probing) {
+            this.probing = false;
+            this.recoveryWindows = RECOVERY_WINDOWS;
         }
         return false;
     }

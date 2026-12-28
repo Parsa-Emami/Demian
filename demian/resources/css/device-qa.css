@@ -2,8 +2,11 @@
     position: fixed;
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
-    max-width: min(300px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
+    box-sizing: border-box;
+    max-width: min(312px, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
     overflow: auto;
     color: #fff;
     background: #152421;
@@ -15,5 +18,7 @@
 .device-qa summary { cursor: pointer; min-height: 28px; }
 .device-qa__body { display: grid; gap: 8px; padding-top: 8px; }
 .device-qa label { display: grid; gap: 4px; }
-.device-qa input { min-width: 0; width: 100%; color: #111; background: #fff; padding: 6px; }
+.device-qa :is(input, select) { box-sizing: border-box; font-size: 16px; min-height: 44px; min-width: 0; width: 100%; color: #111; background: #fff; padding: 6px; }
+.device-qa [data-qa-progress] { color: #b6fada; font-variant-numeric: tabular-nums; }
+.device-qa button:disabled { opacity: .55; }
 .device-qa button { min-height: 44px; border: 1px solid #8ba29b; border-radius: 6px; padding: 6px; }

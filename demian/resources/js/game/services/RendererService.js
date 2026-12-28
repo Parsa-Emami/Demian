@@ -222,8 +222,7 @@ export default class RendererService {
         this.logicalHeight = grid.logicalHeight;
         if (this.canvas.width !== visibleWidth) this.canvas.width = visibleWidth;
         if (this.canvas.height !== visibleHeight) this.canvas.height = visibleHeight;
-        if (this.stagingCanvas.width !== this.logicalWidth) this.stagingCanvas.width = this.logicalWidth;
-        if (this.stagingCanvas.height !== this.logicalHeight) this.stagingCanvas.height = this.logicalHeight;
+        this.resizeStaging(this.presentationMode !== 'smooth' || !this.canPresentDirect);
         this.configureContext(this.context2d);
         this.configureContext(this.stagingContext);
         this.container.dataset.rendererBackend = 'pixel-2d';
@@ -232,6 +231,13 @@ export default class RendererService {
         this.size = { width, height, logicalWidth: this.logicalWidth, logicalHeight: this.logicalHeight,
             presentationScale: this.presentationScale };
         return this.size;
+    }
+
+    resizeStaging(required) {
+        const width = required ? this.logicalWidth : 1;
+        const height = required ? this.logicalHeight : 1;
+        if (this.stagingCanvas.width !== width) this.stagingCanvas.width = width;
+        if (this.stagingCanvas.height !== height) this.stagingCanvas.height = height;
     }
 
     configureContext(context) {
@@ -271,6 +277,7 @@ export default class RendererService {
         const dimensions = this.ensureSize();
         this.frameOpen = false;
         this.directFrame = false;
+        if (clear) this.resizeStaging(true);
         this.stagingContext.setTransform(1, 0, 0, 1, 0, 0);
         this.context2d.setTransform(1, 0, 0, 1, 0, 0);
         this.configureContext(this.stagingContext);
@@ -290,8 +297,10 @@ export default class RendererService {
 
     beginFrame(clear = '#0b1020', { direct = false } = {}) {
         this.ensureSize();
+        const wasDirect = this.directFrame;
         this.directFrame = direct && this.canPresentDirect && this.presentationMode === 'smooth'
             && this.canvas.width === this.logicalWidth && this.canvas.height === this.logicalHeight;
+        if (!this.directFrame || !wasDirect) this.resizeStaging(!this.directFrame);
         const ctx = this.bufferContext;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         this.configureContext(ctx);

@@ -342,6 +342,7 @@ export default class GameApplication {
                 ).catch(() => {
                     // Game.preload() still owns surfaced failures and fallbacks.
                 });
+                if (gameId === 'dino-run') this.characterVisuals.cancelBackgroundLoads?.();
             }
             this.transitionSession(SESSION_STATES.LOADING, { gameId });
             await this.shell.showLoading(gameId, {
@@ -403,6 +404,7 @@ export default class GameApplication {
         this.transitionSession(SESSION_STATES.PLAYING, { gameId: this.activeGameId });
         this.applyRenderQuality();
         this.activeGame.resize?.();
+        this.activeGame.presentOpeningFrame?.();
         await this.shell.hideAll('playing');
         this.runtime2D.begin(this.activeGameId, this.rendererService.presentedFrames);
         this.runtime.resume({ notifyGame: false });

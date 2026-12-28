@@ -16,7 +16,7 @@ export default class DeviceQaController {
         this.soak = new RuntimeSoakProfiler();
         this.touchQa = new TouchQaTracker();
         this.onInput = event => {
-            if (!event.isTrusted || event.pointerType !== 'touch' || !this.isPlaying()
+            if (!this.session.running || !event.isTrusted || event.pointerType !== 'touch' || !this.isPlaying()
                 || this.panel.contains(event.target)) return;
             const receivedAt = performance.now();
             const timestamp = event.timeStamp > 1e12 ? event.timeStamp - performance.timeOrigin : event.timeStamp;
@@ -26,8 +26,12 @@ export default class DeviceQaController {
                 this.session.input(timestamp, receivedAt);
             }
         };
-        this.onVisibility = () => {
-            this.session.boundary(document.hidden ? 'background' : 'foreground');
+        this.onVisibility = event => {
+            if (event.type === 'pagehide') this.pageHidden = true;
+            if (event.type === 'pageshow') this.pageHidden = false;
+            const hidden = document.hidden || this.pageHidden;
+            if (hidden) this.launchSequence = null;
+            this.session.boundary(hidden ? 'background' : 'foreground');
             this.soak.boundary();
             this.touchQa.boundary();
         };
@@ -39,7 +43,7 @@ export default class DeviceQaController {
     }
 
     isPlaying() {
-        return !document.hidden && this.app.sessionState === 'playing';
+        return !this.pageHidden && !document.hidden && this.app.sessionState === 'playing';
     }
 
     mount() {
@@ -48,6 +52,7 @@ export default class DeviceQaController {
         this.panel.dataset.deviceQa = '';
         this.panel.dir = 'rtl';
         this.panel.innerHTML = `<summary>QA</summary><div class="device-qa__body">
+            <div data-qa-progress></div>
             <label>مدل دستگاه / نسخه سیستم‌عامل<input data-qa-device maxlength="100"></label>
             <label>مرحله آزمایش<input data-qa-scenario maxlength="100" placeholder="چرخش، تعویض کاراکتر…"></label>
             <label>باتری شروع (درصد؛ دستی)<input data-qa-battery-before type="number" min="0" max="100" step="1" placeholder="اختیاری"></label>
@@ -66,26 +71,42 @@ export default class DeviceQaController {
         </div>`;
         document.body.append(this.panel);
         this.status = this.panel.querySelector('[data-qa-status]');
+        this.panel.ontoggle = () => this.updateProgress();
+        this.updateProgress();
         this.panel.querySelector('[data-qa-start]').onclick = () => {
+            this.launchSequence = null;
+            const release = document.querySelector('[data-public-game-version]')?.textContent?.trim() || this.app.root.dataset.runtimeVersion;
             this.session.start({ deviceLabel: this.panel.querySelector('[data-qa-device]').value,
+                release,
                 userAgent: navigator.userAgent, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio,
                 runtimeVersion: this.app.root.dataset.runtimeVersion, startedAt: new Date().toISOString(),
                 settings: this.app.settings.snapshot() });
-            this.visits.start(document.querySelector('[data-public-game-version]')?.textContent?.trim() || this.app.root.dataset.runtimeVersion);
+            this.visits.start(release);
             this.soak.start();
             this.touchQa.reset();
             this.sampleMemory();
+            this.updateProgress();
+            this.timer = window.setInterval(() => {
+                if (document.hidden || this.pageHidden) return;
+                this.sampleMemory();
+                if (this.panel.open) this.updateProgress();
+            }, 5000);
             this.status.textContent = 'در حال ثبت؛ پنل را ببند و بازی کن.';
         };
         this.panel.querySelector('[data-qa-mark]').onclick = () => this.session.boundary(this.panel.querySelector('[data-qa-scenario]').value || 'manual');
         this.panel.querySelector('[data-qa-stop]').onclick = () => {
+            window.clearInterval(this.timer);
             this.sampleMemory();
             const report = this.session.stop();
             this.soak.stop();
+            this.updateProgress();
             this.status.textContent = report ? `${report.frameIntervalMs.count} فاصلهٔ فریم ثبت شد؛ فایل را دانلود کن.` : 'ابتدا ثبت را شروع کن.';
         };
         this.panel.querySelector('[data-qa-download]').onclick = () => this.download();
         this.unsubscribe = this.app.eventBus.on('session:changed', change => {
+            if (change.to === 'loading') {
+                this.launchSequence = this.session.running && !document.hidden ? this.app.firstPlayableFrame.pending?.sequence : null;
+            }
             if (change.to === 'loading' || change.to === 'results' || change.to === 'menu') this.visits.current = null;
             this.session.boundary(`session:${change.to}:${this.app.activeGameId}`);
             this.soak.boundary();
@@ -97,13 +118,33 @@ export default class DeviceQaController {
             this.soak.boundary();
             this.touchQa.boundary();
         });
-        this.timer = window.setInterval(() => this.sampleMemory(), 5000);
+        this.unsubscribeLaunch = this.app.eventBus.on('game:first-playable-frame', frame => {
+            if (frame.sequence === this.launchSequence && this.isPlaying()) {
+                this.session.launch(frame, this.app.characterVisuals?.activeSlug);
+            }
+            this.launchSequence = null;
+        });
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
             document.addEventListener(type, this.onInput, { capture: true, passive: true });
         document.addEventListener('visibilitychange', this.onVisibility);
+        window.addEventListener('pagehide', this.onVisibility);
+        window.addEventListener('pageshow', this.onVisibility);
         window.addEventListener('error', this.onFault);
         window.addEventListener('unhandledrejection', this.onFault);
         window.addEventListener('resize', this.onResize, { passive: true });
+    }
+
+    updateProgress() {
+        const { running, activeMs, launches } = this.session;
+        this.panel.querySelector('[data-qa-start]').disabled = running;
+        this.panel.querySelector('[data-qa-stop]').disabled = !running;
+        this.panel.querySelector('[data-qa-mark]').disabled = !running;
+        this.panel.querySelector('[data-qa-download]').disabled = !launches;
+        const seconds = Math.floor((activeMs || 0) / 1000);
+        const latest = launches?.at(-1);
+        this.panel.querySelector('[data-qa-progress]').textContent =
+            `زمان بازی از ۱۵ دقیقه — ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+            + (latest ? ` · آخرین ورود ${(latest.durationMs / 1000).toFixed(2)} ثانیه` : '');
     }
 
     sampleMemory() {
@@ -170,6 +211,7 @@ export default class DeviceQaController {
         this.session.stop();
         this.soak.stop();
         this.unsubscribe?.();
+        this.unsubscribeLaunch?.();
         this.unsubscribeSettings?.();
         this.unsubscribeFault?.();
         window.clearInterval(this.timer);
@@ -177,6 +219,8 @@ export default class DeviceQaController {
             document.removeEventListener(type, this.onInput, true);
         this.touchQa.boundary();
         document.removeEventListener('visibilitychange', this.onVisibility);
+        window.removeEventListener('pagehide', this.onVisibility);
+        window.removeEventListener('pageshow', this.onVisibility);
         window.removeEventListener('error', this.onFault);
         window.removeEventListener('unhandledrejection', this.onFault);
         this.visits.current = null;

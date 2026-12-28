@@ -10,6 +10,8 @@ const integrity = Object.freeze({
     runner: 'sha256-O0MtHxPZNsm6gVxtvuIb5C7HnW7HAjhsKge7QGjtJ3Q=',
 });
 
+export const HELIA_RUNNER_IMAGE_REVISION = 'fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad';
+
 export function heliaReference(revision, variant) {
     const expected = heliaProfileRevision(revision, variant);
     if (variant === 'runner' ? expected !== HELIA_DIRECTIONAL_PREVIEW : expected !== HELIA_GOLDEN_PREVIEW) return;

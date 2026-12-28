@@ -41,6 +41,9 @@ export default class DeviceQaSession {
         this.startedAt = this.now();
         this.endedAt = null;
         this.frames = new Distribution();
+        this.rates = new Map();
+        this.launches = [];
+        this.launchOverflow = 0;
         this.frameCpuWork = new Distribution();
         this.dispatchDelay = new Distribution();
         this.nextRenderDelay = new Distribution();
@@ -78,11 +81,22 @@ export default class DeviceQaSession {
         else this.droppedInputs += 1;
     }
 
+    launch({ gameId, durationMs, sequence }, character) {
+        if (!this.running || !Number.isFinite(durationMs) || durationMs < 0) return;
+        if (this.launches.length >= 64) {
+            this.launchOverflow++;
+            return;
+        }
+        this.launches.push({ gameId, sequence, character, durationMs });
+    }
+
     frame(timestamp, targetFps = 60, context = '') {
         if (!this.running || !Number.isFinite(timestamp)) return;
         const fps = targetFps === 30 ? 30 : 60;
         if (!this.segment || this.segment.targetFps !== fps || this.segment.context !== context) {
             this.previous = null;
+            if (!this.rates.has(fps)) this.rates.set(fps, { frames: new Distribution(), slowFrames: 0 });
+            this.rate = this.rates.get(fps);
             this.segment = { targetFps: fps, context, intervals: 0, activeMs: 0, slowFrames: 0 };
             if (this.segments.length < 100) this.segments.push(this.segment);
             else this.segmentOverflow += 1;
@@ -91,11 +105,13 @@ export default class DeviceQaSession {
             const interval = timestamp - this.previous;
             const budget = 1000 / fps;
             this.frames.add(interval);
+            this.rate.frames.add(interval);
             this.activeMs += interval;
             this.segment.intervals += 1;
             this.segment.activeMs += interval;
             if (interval > budget * 1.5) {
                 this.slowFrames += 1;
+                this.rate.slowFrames += 1;
                 this.segment.slowFrames += 1;
             }
             this.missedFrames += Math.max(0, Math.round(interval / budget) - 1);
@@ -133,6 +149,11 @@ export default class DeviceQaSession {
             schemaVersion: 1, evidenceType: 'unverified-browser-session', physicalPhoneVerified: false,
             metadata: { ...this.metadata }, elapsedMs: (this.endedAt ?? this.now()) - this.startedAt,
             activeGameplayMs: this.activeMs, frameIntervalMs: this.frames.snapshot(),
+            frameRates: Array.from(this.rates, ([targetFps, { frames, slowFrames }]) => ({
+                targetFps, frameIntervalMs: frames.snapshot(), slowFrames, activeGameplayMs: frames.total,
+                averageRenderedFps: frames.total ? frames.count * 1000 / frames.total : null,
+            })),
+            firstPlayableFrames: this.launches.map(launch => ({ ...launch })), launchOverflow: this.launchOverflow,
             frameCpuWorkMs: this.frameCpuWork.snapshot(),
             averageRenderedFps: this.activeMs ? this.frames.count * 1000 / this.activeMs : null,
             slowFrames: this.slowFrames, estimatedMissedFrames: this.missedFrames,

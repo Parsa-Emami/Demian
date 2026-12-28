@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.42.0",
+  "version": "3.43.0",
   "major": 3,
-  "minor": 42,
+  "minor": 43,
   "patch": 0,
-  "sourceCommit": "514d201429a0d202870db574dab54e4a14766d62",
+  "sourceCommit": "c0adc38be5c4f38dd8160f1eeb4ff45ae14a2ec5",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2278,13 +2278,17 @@
     },
     {
       "version": "3.42.0",
-      "sourceCommit": "514d201429a0d202870db574dab54e4a14766d62",
+      "sourceCommit": "393b0d6c4fc6835aed9213ca9400767d9483ba26",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T15:37:40+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T16:23:18+03:30",
+      "includedPRs": [
+        354
+      ],
       "features": [],
       "characterUpdates": [],
       "fixes": [
+        "test(arcade): capture WebGL2 on activation before adaptive Canvas fallback",
+        "chore(playable): refresh the 3.42.0 Practice release for compact coffee boards",
         "fix(coffee-crash): keep all 56 cups visible and wide enough on short screens",
         "test(arcade): verify paired runner exposures and record the audited Composer lock",
         "fix(deps): update league/commonmark to 2.12.0 for the Composer audit",
@@ -2292,9 +2296,23 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.43.0",
+      "sourceCommit": "c0adc38be5c4f38dd8160f1eeb4ff45ae14a2ec5",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T17:29:21+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): stabilize mobile sessions and accelerate Classic game entry"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "598d3efc815b9bfe",
+  "releaseId": "504c5736c55fc321",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2310,5 +2328,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T15:37:40+03:30"
+  "buildTimestamp": "2026-12-28T17:29:21+03:30"
 }

@@ -42,6 +42,8 @@ const classic = {
     phase: 'Classic-17',
     reviewed: {
         ...d2d11.reviewed,
+        // 3.43 page lifecycle isolation. The historical D2D-11 pin stays intact.
+        'demian/resources/js/game/runtime/GameRuntime.js': '6d5425b6f53dc44828664813289cca711a414a830614ef31f7b2fc16a3c3f909',
         'demian/resources/js/game/characters/manifests/CharacterManifestRegistry.js': 'ab7d120ed6b0b307a1644b269c42c7bc5d7c10c54774ee80f1fa8c3e62a8bc89',
         'demian/resources/js/game/characters/motion/HeliaWorldMotion.js': '4846f0220a2ceab53740408f9b0259ad5b38b432827b06f375823370c94f216e',
     },

@@ -36,6 +36,14 @@ export default class StageFinish {
         this.id = null;
         this.subscriptions = [
             events.on('game:first-playable-frame', ({ gameId }) => this.start(gameId)),
+            events.on('game:session-paused', () => {
+                this.paused = true;
+                this.refresh();
+            }),
+            events.on('game:session-resumed', () => {
+                this.paused = false;
+                this.refresh();
+            }),
             events.on('settings:applied', settings => {
                 this.settings = settings;
                 this.refresh();
@@ -74,8 +82,8 @@ export default class StageFinish {
         const net = globalThis.navigator?.connection;
         const eligible = !this.contrast?.matches && wantsStage(this.settings, this.surface.quality, net, rallyOn('grade'));
         const mode = eligible ? this.settings.finish : 'classic';
-        const upgrade = eligible && this.playable && net?.effectiveType !== '3g'
-            && (!globalThis.document?.hidden || Boolean(this.session));
+        const upgrade = eligible && this.playable && !this.overloaded && net?.effectiveType !== '3g'
+            && !globalThis.document?.hidden && (!this.paused || Boolean(this.session));
         if (this.mode === mode && this.upgrade === upgrade) return;
         this.mode = mode;
         this.upgrade = upgrade;
@@ -138,7 +146,10 @@ export default class StageFinish {
         if (!this.session || !(seconds > 0) || document.hidden) return;
         if (seconds > .042) this.slow++;
         if (++this.samples === 36) {
-            if (this.slow >= 12) this.release();
+            if (this.slow >= 12) {
+                this.overloaded = true;
+                this.refresh();
+            }
             this.slow = this.samples = 0;
         }
     }
@@ -161,6 +172,7 @@ export default class StageFinish {
 
     stop() {
         this.playable = this.upgrade = false;
+        this.paused = this.overloaded = false;
         this.id = this.mode = null;
         this.release();
     }

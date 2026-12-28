@@ -8,6 +8,7 @@ from pathlib import Path
 from approved_helia import HEADINGS, verify_approved
 from audit_playable_human_animation import audit_atlas, atlas_path, digest, read_json
 from character_sheet_review import REVIEWS, SLUG, SURFACES, sheet_targets, verify_sheet
+from classic_pair_standard import anchor_signature, check_textures, read_standard, verify_pair
 from validate_character_scene_evidence import validate_scene_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,6 +164,10 @@ def check_sprite_timing(atlas, baseline):
             for direction, frames in reference['framesByDirection'].items():
                 if len(clip.get('framesByDirection', {}).get(direction, [])) != len(frames):
                     raise ValueError(f'{group}/{name}/{direction}: Helia exposure count mismatch')
+                if clip['framesByDirection'][direction] != frames:
+                    raise ValueError(f'{group}/{name}/{direction}: Helia exposure order mismatch')
+            if clip.get('frames') != reference.get('frames'):
+                raise ValueError(f'{group}/{name}: Helia default exposure order mismatch')
 
 
 def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion=False, decision=None):
@@ -207,6 +212,12 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
         raise ValueError('exact seven-profile seal required')
     if new_motion:
         verify_sheet(root, slug, policy, decision, record, pack)
+        subjects = read_standard(root)['subjects']
+        classic = root / 'public/assets/classic' / slug / '17.0'
+        has_classic = classic.is_dir() or (root.parent / 'playable/assets/classic' / slug / '17.0').is_dir()
+        if has_classic and slug not in subjects:
+            check_textures(classic, subjects, slug)
+        anchors = subjects.get(slug, {}).get('worldAnchorSha256')
         reference = root.parent / 'playable/assets/characters/helia'
         world_reference = read_json(atlas_path(reference, 'helia', 16, 'lite'))
         runner_reference = read_json(atlas_path(reference, 'helia', 16, 'runner'))
@@ -223,6 +234,11 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
             check_sprite_timing(atlas, runner_reference if profile == 'runner' else world_reference)
             if profile != 'runner':
                 check_world_locomotion(atlas, result, policy, contract)
+                if has_classic and slug != 'helia':
+                    profile_anchors = anchor_signature(atlas)
+                    if anchors is not None and anchors != profile_anchors:
+                        raise ValueError(f'{slug}/{profile}: incompatible subject anchors')
+                    anchors = profile_anchors
     if row or manifest.get('activation', {}).get('enabled') is True:
         if row and check_owner_activation(root, seal_path, record, policy):
             if manifest.get('activation') != {'enabled': True, 'scope': 'all-modes', 'basis': 'owner-authorized-art-release'}:
@@ -265,6 +281,7 @@ def main():
         parser.error('trusted full base SHA required')
     policy, contract = read_json(POLICY_PATH), read_json(CONTRACT_PATH)
     decision = verify_approved(ROOT, policy)
+    verify_pair(ROOT)
     if (policy['reference']['contract'] != contract['id']
             or set(policy['requiredProfiles']) != set(contract['geometry']['profileCells'])
             or contract['world']['directions'] != list(HEADINGS)

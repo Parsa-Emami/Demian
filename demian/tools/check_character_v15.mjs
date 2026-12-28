@@ -46,6 +46,7 @@ const candidateRevision = character === 'helia'
     : candidate ? candidate.artRevision : arsalCandidate ? process.env.DEMIAN_QA_ARSAL_ART_REVISION ?? '16.0'
         : daryaCandidate ? DARYA_ART_REVISION : undefined;
 const mojtaba = character === 'mojtaba' && candidateRevision === HELIA_GOLDEN_PREVIEW;
+const legacyHelia = character === 'helia' && candidateRevision === '16.4';
 const unifiedHelia = mojtaba || character === 'helia' && [HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision);
 const actionVersion = unifiedHelia ? 'v' + candidateRevision.replace('.', '') : 'v166';
 const rigHelia = character === 'helia' && candidateRevision === HELIA_RIG_PREVIEW;
@@ -395,7 +396,7 @@ async function waitForRunnerCycle(page, state, direction, expectedExposures) {
         await page.waitForFunction(count => window.atlasDraws.seen.size === count, expectedExposures);
         return;
     }
-    if (starlight && !traceEnabled && (state === 'run' || state === 'sprint')) {
+    if ((starlight || legacyHelia) && !traceEnabled && (state === 'run' || state === 'sprint')) {
         const coverage = await page.evaluate(({ state, direction }) => {
             const game = window.demianGameApplication.activeGame;
             const { animator, atlas } = game.avatar;
@@ -697,7 +698,7 @@ try {
         if (['16.3', '16.4', '16.5'].includes(candidateRevision) || heliaV166Actions || daryaCandidate || candidate) {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'idle');
             await watchAtlasDraws(page, 'open-world', ['start', 'walk', 'stop', 'stop-b']);
-            if (character === 'helia' && candidateRevision === '16.4') {
+            if (legacyHelia) {
                 await checkLegacyWalk(page);
             } else {
                 await page.keyboard.down('d');
@@ -883,7 +884,7 @@ try {
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
         }
 
-        let worldAirDraw;
+        let worldAirDraw, liveWorldAirDraw;
         if (checksAirAndSlideExtension) await watchAtlasDraws(page, 'open-world', ['takeoff', 'jump', 'fall', 'land']);
         await page.waitForFunction(() => {
             const actor = window.demianGameApplication.characterManager.activeEntity;
@@ -901,9 +902,34 @@ try {
         if (!mobile) await page.keyboard.up('Space');
         await page.waitForFunction(() => { const e=window.demianGameApplication.characterManager.activeEntity; return e.grounded && e.stateLock<=0; });
         if (checksAirAndSlideExtension) {
-            worldAirDraw = await page.evaluate(() => window.atlasDraws.stop());
-            assertDrawnAtlas(worldAirDraw);
-            for (const pose of runnerTransitions ? ['takeoff', 'jump', 'fall', 'land'] : ['launch', 'tuck', 'descend', 'impact']) {
+            const poses = runnerTransitions ? ['takeoff', 'jump', 'fall', 'land'] : ['launch', 'tuck', 'descend', 'impact'];
+            const live = await page.evaluate(() => window.atlasDraws.stop());
+            assertDrawnAtlas(live);
+            worldAirDraw = live;
+            if (legacyHelia) {
+                // Preserve the live input, flight, landing and actual draw above.
+                // Sample a second jump on the same clock as the legacy walk.
+                // A long RAF can otherwise cross a short pose between draws.
+                liveWorldAirDraw = live;
+                for (const pose of ['takeoff', 'fall', 'land']) {
+                    assert.ok(live.frames.some(frame => frame.includes(`_${pose}-`)), 'live ' + pose);
+                }
+                await watchAtlasDraws(page, 'open-world', ['takeoff', 'jump', 'fall', 'land']);
+                worldAirDraw = await withFixedWorldClock(page, async untilDrawn => {
+                    if (mobile) await page.locator('[data-control-surface="world"] [data-input-press="jump"]').tap();
+                    else await page.keyboard.press('Space');
+                    for (const pose of poses) {
+                        await untilDrawn(runnerTransitions ? { state: pose } : { suffix: '_' + pose });
+                    }
+                    return page.evaluate(() => window.atlasDraws.stop());
+                });
+                assertDrawnAtlas(worldAirDraw);
+                await page.waitForFunction(() => {
+                    const actor = window.demianGameApplication.characterManager.activeEntity;
+                    return actor.grounded && actor.stateLock <= 0;
+                });
+            }
+            for (const pose of poses) {
                 assert.ok(worldAirDraw.frames.some(frame => runnerTransitions ? frame.includes(`_${pose}-`) : frame.endsWith(`_${pose}`)), pose);
             }
         }
@@ -1165,7 +1191,7 @@ try {
             cafeMovement:'passed',cafeJump:'passed',cafeCelebrate:'passed',selectionSurvivesReload:true,
             companion,runnerGaits,runnerDraws,runnerBodyScale,runnerAirDraw,walkScale,runScale,directions:[...observed],
             worldMotionContinuity,worldPhysics,eightWay,runnerProbe,arenaProbe,
-            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
+            games,renderedAtlases,crawlDirections:[...crawled],crawlDraw,worldSlideDraw,worldActionDraws,worldAirDraw,liveWorldAirDraw,offlineRunner,offlineWorld,heliaReferenceDraw,
             ...(rosterWidths.length ? { rosterWidths } : {}),
             ...(Object.keys(renderedPortraits).length ? { renderedPortraits } : {}),
             ...(runnerTransitions ? { nativeForwardFacing: 'e', runnerSlideTransitions: ['slide-enter', 'slide', 'slide-exit'] } : {}),

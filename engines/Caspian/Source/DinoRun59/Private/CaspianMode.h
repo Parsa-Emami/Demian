@@ -67,4 +67,10 @@ private:
     TArray<TObjectPtr<UTexture2D>> CombatSheets;
     bool bCombatFailed = false;
     void DrawCombat(ACaspianController& Controller);
+#if WITH_EDITOR
+    FString ComparisonRun;
+    int32 ComparisonIndex = 0;
+    int32 ComparisonHold = 0;
+    void CaptureComparison(caspian::Stage& Stage);
+#endif
 };

@@ -43,7 +43,12 @@ export function classicSubjectEnabled(slug) {
 }
 
 function joints(signal) {
-    if (signal) return starlightAsset(HELIA_CONTOURS, signal);
+    if (geometry) return geometry;
+    if (signal) return starlightAsset(HELIA_CONTOURS, signal).then(data => {
+        signal.throwIfAborted();
+        geometry ??= Promise.resolve(data);
+        return data;
+    });
     return geometry ??= starlightAsset(HELIA_CONTOURS).catch(error => {
         geometry = null;
         throw error;

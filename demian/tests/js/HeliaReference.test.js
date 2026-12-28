@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { assertHeliaSheet, heliaReference } from '../../resources/js/game/characters/runtime/HeliaReference.js';
+import { assertHeliaSheet, heliaReference, HELIA_RUNNER_IMAGE_REVISION } from '../../resources/js/game/characters/runtime/HeliaReference.js';
 
 const profiles = release => JSON.parse(readFileSync(new URL(
     '../../docs/character-standards/cqa-01/helia-v' + release + '.json', import.meta.url))).profiles;
@@ -13,6 +13,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 
 test('Golden world pins every tier and preserves the 16.9 dedicated runner', () => {
     const runner = profiles('169').runner;
+    assert.equal(HELIA_RUNNER_IMAGE_REVISION, runner.imageSha256);
     for (const key of ['atlasSha256', 'imageSha256', 'motionSha256']) assert.equal(golden.runner[key], runner[key]);
     for (const [variant, seal] of Object.entries(golden)) {
         const pin = 'sha256-' + Buffer.from(seal.atlasSha256, 'hex').toString('base64');

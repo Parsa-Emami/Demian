@@ -39,9 +39,11 @@ test('D2D-11 pins bounded simulation catch-up and preserves historical gameplay 
     assert.equal(d2d11.phase, 'D2D-11');
     assert.deepEqual(Object.keys(d2d11.reviewed), [character, locomotion, ...spatial, runtime]);
     assert.deepEqual(d2d11.reviewed, { ...d2d04.reviewed, [runtime]: d2d11.reviewed[runtime] });
-    assert.deepEqual(d2d11.changed, { ...original.changed, gameplay: cast });
+    assert.equal(d2d11.reviewed[runtime], '08f5e0fb16f2b83e9d40fe5ab7a1931e8db3e7e42fbc4c978dbfca16e30d3633');
+    assert.deepEqual(d2d11.changed, { ...original.changed, gameplay: [runtime, ...cast] });
     const current = compare('--compare-classic', 0);
     assert.equal(current.phase, 'Classic-17');
+    assert.notEqual(current.reviewed[runtime], d2d11.reviewed[runtime]);
     assert.deepEqual(Object.keys(current.reviewed), [...Object.keys(d2d11.reviewed), ...cast]);
     assert.equal(reference.sha256.gameplay[runtime], '5763fb08f8101d2f10484b11c65545adf334692bfd8471348d53a8fa6db5163b');
     for (const file of Object.keys(current.reviewed)) {
