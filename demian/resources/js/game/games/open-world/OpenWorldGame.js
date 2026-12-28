@@ -163,9 +163,12 @@ export default class OpenWorldGame extends BaseGame {
 
         this.focusCharacter({ close: true, follow: true });
 
-        // Draw once after the final camera pose as well. The runtime will own all
-        // subsequent frames, but the scene is already visible before the loading
-        // screen is removed.
+        this.openingPending = true;
+    }
+
+    presentOpeningFrame() {
+        if (!this.openingPending) return;
+        this.openingPending = false;
         this.renderScene({ phase: 'ready', strict: false });
         this.backgroundHydrationPending = true;
     }

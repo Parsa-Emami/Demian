@@ -15,6 +15,7 @@ from check_helia_v1618 import SEAL, verify_motion, verify_site
 from audit_cqa02 import check_pair, compare_routes
 from approved_helia import APPROVAL, APPROVAL_SHA, SPRITE, SPRITE_SHA, check_route, verify_approved
 from character_sheet_review import REVIEWS, OBSERVATIONS, draft, own_source, sheet_targets, verify_sheet
+from classic_pair_standard import STANDARD, STANDARD_SHA, anchor_signature, check_textures, read_standard, verify_pair
 from enforce_character_generation import (
     ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
 )
@@ -425,6 +426,48 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
             reference.check_inputs(golden)
 
 
+class ClassicPairTest(unittest.TestCase):
+    def test_reference_art_and_each_profile_preserve_the_subject_anchors(self):
+        expected = verify_pair(ROOT)['hannaneh']['worldAnchorSha256']
+        pack = ROOT / 'public/assets/characters/hannaneh'
+        for profile in ('lite', 'compact', 'runtime', 'mobile', 'desktop', 'detail'):
+            atlas = read_json(pack / f'hannaneh-atlas-v16-{profile}.json')
+            self.assertEqual(anchor_signature(atlas), expected, profile)
+        last = atlas['animations']['sprint']['framesByDirection']['n'][-1]
+        point = atlas['frames'][last]['midNeck']
+        point[0] += 1
+        self.assertNotEqual(anchor_signature(atlas), expected)
+        point[2] *= -1
+        with self.assertRaisesRegex(ValueError, 'half-step facing'):
+            anchor_signature(atlas)
+        del atlas['frames'][last]['midNeck']
+        with self.assertRaisesRegex(ValueError, 'half-step coverage'):
+            anchor_signature(atlas)
+
+    def test_donated_art_and_oversized_new_textures_are_rejected(self):
+        subjects = read_standard(ROOT)['subjects']
+        with tempfile.TemporaryDirectory() as output:
+            folder = Path(output)
+            for slug in subjects:
+                shutil.copyfile(ROOT / 'public/assets/classic' / slug / '17.0/portrait.webp', folder / 'portrait.webp')
+                with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, 'copied Classic'):
+                    check_textures(folder, subjects, 'rez')
+            size = max(s['textures']['portrait'][2] for s in subjects.values())
+            (folder / 'portrait.webp').write_bytes(b'x' * (size + 1))
+            with self.assertRaisesRegex(ValueError, 'transfer exceeds'):
+                check_textures(folder, subjects, 'rez')
+
+    def test_technical_measurements_do_not_transfer_approval(self):
+        standard = read_standard(ROOT)
+        self.assertIs(standard['ownerApprovalTransferred'], False)
+        with tempfile.TemporaryDirectory() as output:
+            file = Path(output) / STANDARD
+            file.parent.mkdir(parents=True)
+            file.write_text(json.dumps({**standard, 'ownerApprovalTransferred': True}))
+            with self.assertRaisesRegex(ValueError, 'technical standard changed'):
+                read_standard(Path(output))
+
+
 class ApprovedHeliaTest(unittest.TestCase):
     def test_exact_owner_decision_and_reviewed_presentation(self):
         policy = read_json(POLICY_PATH)
@@ -453,6 +496,11 @@ class ApprovedHeliaTest(unittest.TestCase):
             candidate = read_json(ROOT / 'public/assets/characters/hannaneh' / file.replace('helia-', 'hannaneh-'))
             check_sprite_timing(candidate, baseline)
             clip = next(iter(candidate[group].values()))
+            exposures = next(iter(clip['framesByDirection'].values()))
+            exposures[:2] = reversed(exposures[:2])
+            with self.assertRaisesRegex(ValueError, 'exposure order mismatch'):
+                check_sprite_timing(candidate, baseline)
+            exposures[:2] = reversed(exposures[:2])
             clip['fps'] += 1
             with self.assertRaisesRegex(ValueError, 'timing mismatch'):
                 check_sprite_timing(candidate, baseline)
@@ -586,6 +634,7 @@ class ApprovedHeliaTest(unittest.TestCase):
                 text = path.read_text(encoding='utf8')
                 self.assertIn('cqa-01/' + Path(APPROVAL).name, text)
                 self.assertIn('cqa-01/' + Path(SPRITE).name, text)
+                self.assertIn('cqa-01/' + STANDARD.name, text)
                 self.assertIn('SHEET-TO-GAME.fa.md', text)
                 self.assertNotIn('helia-3.18.1.json', text)
 
@@ -695,6 +744,9 @@ class CharacterSheetReviewTest(unittest.TestCase):
 
     def test_draft_is_unsigned_and_completed_evidence_is_rechecked(self):
         self.assertEqual(self.review['referenceSha256'], APPROVAL_SHA)
+        self.assertEqual(self.review['technicalReferenceSha256'], STANDARD_SHA)
+        for field in ('ownerApprovalTransferred', 'independentReview', 'physicalDeviceMeasured', 'productionAuthorization'):
+            self.assertIs(self.review[field], False)
         with self.assertRaisesRegex(ValueError, 'reviewer'):
             self.verify()
         self.review.update(reviewer='test fixture', observations={k: 'tested ' + k for k in OBSERVATIONS})
@@ -716,7 +768,8 @@ class CharacterSheetReviewTest(unittest.TestCase):
 
     def test_missing_hand_and_joint_observations_block_a_new_sheet_or_redesign(self):
         self.review.update(reviewer='test fixture', observations={k: 'tested ' + k for k in OBSERVATIONS})
-        for key in ('northArmsAndJoints', 'southArmsAndJoints', 'handScaleAndWrist', 'strideAndJointContinuity'):
+        for key in ('northArmsAndJoints', 'southArmsAndJoints', 'handScaleAndWrist', 'strideAndJointContinuity',
+                    'materialsAndLighting', 'combatTiming', 'textureAndFrameBudget'):
             value = self.review['observations'].pop(key)
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
                 self.verify()
@@ -759,7 +812,8 @@ class CharacterSheetReviewTest(unittest.TestCase):
 
     def test_legacy_or_transferred_receipt_cannot_cover_new_art(self):
         for key, value in [('character', 'negar'), ('artRevision', '16.999'), ('referenceSha256', '0' * 64),
-                           ('spriteReferenceSha256', APPROVAL_SHA)]:
+                           ('spriteReferenceSha256', APPROVAL_SHA), ('technicalReferenceSha256', SPRITE_SHA),
+                           ('ownerApprovalTransferred', True), ('productionAuthorization', True)]:
             self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
             self.review[key] = value
             with self.subTest(field=key), self.assertRaisesRegex(ValueError, 'does not match'):

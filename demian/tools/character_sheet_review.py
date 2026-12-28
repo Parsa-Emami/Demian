@@ -8,11 +8,14 @@ from pathlib import Path
 from PIL import Image
 from approved_helia import APPROVAL_SHA, HEADINGS, SPRITE_SHA, check_route, verify_approved
 from audit_playable_human_animation import ROOT, atlas_path, digest, read_json
+from classic_pair_standard import SEPARATE_DECISIONS, STANDARD_SHA, verify_pair
 
 REVIEWS = Path('docs/character-standards/sheet-reviews')
-OBSERVATIONS = ('faceAndProportions', 'profileStance', 'northArmsAndJoints', 'southArmsAndJoints',
-                'handScaleAndWrist', 'strideAndJointContinuity', 'asymmetry',
-                'turnsAndLandings', 'lightweightFallback', 'runner', 'portraitsAndGames')
+HANNANEH_342_REVIEW = '22050557fe59bc09c573173db24f58306e0edbd933da016f854d9ca29f6a3cc3'
+SHEET_OBSERVATIONS = ('faceAndProportions', 'profileStance', 'northArmsAndJoints', 'southArmsAndJoints',
+                      'handScaleAndWrist', 'strideAndJointContinuity', 'asymmetry',
+                      'turnsAndLandings', 'lightweightFallback', 'runner', 'portraitsAndGames')
+OBSERVATIONS = (*SHEET_OBSERVATIONS, 'materialsAndLighting', 'combatTiming', 'textureAndFrameBudget')
 SURFACES = ('characters', 'lobby', 'starlight', 'classic', 'combat/directional-jump-v1')
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
@@ -105,6 +108,10 @@ def verify_sheet(root, slug, policy, decision, seal, pack):
     if not (folder / 'review.json').is_file():
         raise ValueError(f'{slug}: missing sheet review. See {policy["sheetWorkflow"]["guide"]}')
     review = read_json(folder / 'review.json')
+    historical = slug == 'hannaneh' and digest(folder / 'review.json') == HANNANEH_342_REVIEW
+    if not historical and (review.get('technicalReferenceSha256') != STANDARD_SHA or any(
+            review.get(flag) is not False for flag in SEPARATE_DECISIONS)):
+        raise ValueError(f'{slug}: sheet review does not match the paired technical standard')
     if (review.get('character') != slug or seal['character'] != slug
             or review.get('artRevision') != seal['artRevision'] or review.get('referenceSha256') != APPROVAL_SHA
             or review.get('spriteReferenceSha256') != SPRITE_SHA):
@@ -151,7 +158,8 @@ def verify_sheet(root, slug, policy, decision, seal, pack):
             raise ValueError(f'{slug}: {profile} atlas hash mismatch')
         check_route(route, read_json(atlas)['animations'])
     notes = review['observations']
-    for key in ('reviewer', *OBSERVATIONS):
+    required = SHEET_OBSERVATIONS if historical else OBSERVATIONS
+    for key in ('reviewer', *required):
         value = review.get(key) if key == 'reviewer' else notes.get(key)
         if not isinstance(value, str) or not value.strip() or value.strip().lower() in ('pass', 'pending', 'todo'):
             raise ValueError(f'{slug}: missing review detail for {key}')
@@ -166,6 +174,7 @@ def draft(root, slug, seal, sheet, drawings):
         views[direction] = own_source(root, slug, path)
     source = own_source(root, slug, sheet)
     return dict(character=slug, artRevision=seal['artRevision'], referenceSha256=APPROVAL_SHA,
+                technicalReferenceSha256=STANDARD_SHA, **dict.fromkeys(SEPARATE_DECISIONS, False),
                 spriteReferenceSha256=SPRITE_SHA, artSha256=art_hash(root, slug, seal, source, views), sheet=source, views=views,
                 evidence={f: digest(folder / f) if (folder / f).is_file() else None
                           for f in ('comparison.webp', 'normal.json', 'save-data.json')},
@@ -182,6 +191,7 @@ def main():
         parser.error('use a character slug and supply --drawn only with --sheet')
     policy = read_json(ROOT / 'resources/game/character-generation-policy-v1.json')
     decision = verify_approved(ROOT, policy)
+    verify_pair(ROOT)
     seal = read_json(ROOT / policy['acceptanceDirectory'] / f'{args.slug}.json')
     if args.sheet:
         print(json.dumps(draft(ROOT, args.slug, seal, args.sheet, args.drawn), indent=2))

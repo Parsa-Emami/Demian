@@ -47,6 +47,7 @@ try {
         await page.locator('[data-device-qa] summary').click();
         await page.locator('[data-qa-device]').fill('Automated Chromium emulation');
         await page.locator('[data-qa-start]').click();
+        assert.ok(await page.locator('[data-qa-start]').isDisabled());
         await page.locator('[data-device-qa] summary').click();
         await page.evaluate(() => window.demianGameApplication.launchGame('coffee-crash'));
         await page.locator('[data-coffee-dialog-action="skip"]').click();
@@ -77,6 +78,12 @@ try {
         const download = await downloadPromise;
         const downloaded = JSON.parse(await readFile(await download.path(), 'utf8'));
         assert.equal(downloaded.metadata.deviceLabel, 'Automated Chromium emulation');
+        assert.equal(downloaded.metadata.release, downloaded.practiceVisits.version);
+        assert.equal(downloaded.firstPlayableFrames[0].gameId, 'coffee-crash');
+        assert.ok(downloaded.firstPlayableFrames[0].durationMs > 0);
+        assert.equal(downloaded.frameRates.reduce((sum, row) => sum + row.frameIntervalMs.count, 0), count);
+        assert.ok(await page.locator('[data-qa-stop]').isDisabled());
+        assert.match(await page.locator('[data-qa-progress]').textContent(), /آخرین ورود/);
         assert.ok(downloaded.markers.some(marker => marker.label === 'pause-resume'));
         assert.equal(downloaded.physicalPhoneVerified, false);
         assert.equal(downloaded.practiceVisits.observedFault, false);

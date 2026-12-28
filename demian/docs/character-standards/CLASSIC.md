@@ -2,6 +2,10 @@
 
 The [paired Practice review](sheet-reviews/cinematic-duet.md) covers the shared movement and material pass in 3.42.0. Use the same input sequence for both subjects and export the two atlases separately.
 
+For future designs, use the [3.42.0 technical measurements](cqa-01/classic-pair-3.42.0.json) and the [comparison procedure](SHEET-TO-GAME.fa.md). The reference identifies the release and the earlier sheet capture separately. Each texture entry records width, height, encoded bytes and SHA-256. The generation gate checks the original sheets, released Classic textures, subject-specific anchors and a separate review for each redesign. The JavaScript test compares named poses to their playback order, including repeated holds and interpolated steps. The offline sheet comparison also checks page dimensions, recorded bounds and PNG hashes across exports from one build. Keep the two original subjects in the comparison when adding another.
+
+For Pixelorama, retain ordered names and holds through export. For Caspian, compare left and right combat at identical simulation ticks before transforming coordinates. Keep the grid pivots separate from collisions. These checks do not certify an Unreal render, physical-device performance or artistic acceptance.
+
 The owner selected [Helia in Demian 3.23.0](cqa-01/helia-3.23.0.json) as the movement and sprite reference across all eight games. Match her contact phase, frame cadence, reaction timing, facial acting and secondary motion. Draw each subject from their own supplied sheet. New art requires a separate [sheet review](SHEET-TO-GAME.fa.md).
 
 Render playable characters through Canvas 2D in every game. The gallery must work with WebGL disabled. Maintain high visual detail by default, readable silhouettes at phone scale, explicit player preferences, grounded feet and fixed-step simulation. The scene inspector and collision geometry are separate from character presentation.

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Check','Review','Win64','Wasm','Both')]
+    [ValidateSet('Check','Review','Compare','Win64','Wasm','Both')]
     [string]$Target = 'Check',
     [ValidatePattern('^[a-z][a-z0-9_]{0,47}$')]
     [string]$ReviewId = 'helia_run'
@@ -38,6 +38,10 @@ if ($Results.failed -ne 0 -or $Passed -notcontains 'Demian.DinoRun59.Replay' -or
     $Passed -notcontains 'Demian.DinoRun59.Assets' -or $Passed -notcontains 'Demian.DinoRun59.Combat2D') { throw "Incomplete Unreal automation in $Report" }
 Write-Host "Editor automation passed in $Report"
 if ($Target -eq 'Check') { return }
+if ($Target -eq 'Compare') {
+    Invoke-CaspianTool 'node' @((Join-Path $Root 'Tools/compare.mjs'), '--editor')
+    return
+}
 
 if ($Target -eq 'Review') {
     $Studio = Join-Path $Root 'Saved/ModelStudio'

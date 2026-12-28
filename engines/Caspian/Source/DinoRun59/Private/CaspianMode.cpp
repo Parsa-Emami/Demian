@@ -12,6 +12,10 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UObject/StrongObjectPtr.h"
+#if WITH_EDITOR
+#include "PracticeComparison.h"
+#include "UnrealClient.h"
+#endif
 
 CSV_DEFINE_CATEGORY(Demian2D,true);
 
@@ -268,6 +272,15 @@ void ACaspianHUD::BeginPlay()
     FString Review, Slot;
     const bool bRequested = FParse::Value(FCommandLine::Get(), TEXT("CaspianReview="), Review)
         && FParse::Value(FCommandLine::Get(), TEXT("CaspianSlot="), Slot);
+    if (!bRequested && FParse::Param(FCommandLine::Get(), TEXT("game")) &&
+        !FParse::Param(FCommandLine::Get(), TEXT("NullRHI")) &&
+        FParse::Value(FCommandLine::Get(), TEXT("CaspianComparison="), ComparisonRun))
+    {
+        bool bValidId = ComparisonRun.Len()==32 && ComparisonRun.StartsWith(TEXT("capture_"));
+        for (const TCHAR C : ComparisonRun.Right(24))
+            bValidId &= (C>='0' && C<='9') || (C>='a' && C<='f');
+        if (!bValidId) ComparisonRun.Reset();
+    }
     bool bValidReview = !Review.IsEmpty() && Review.Len() <= 48;
     for (const TCHAR C : Review)
     {
@@ -313,6 +326,33 @@ void ACaspianHUD::BeginPlay()
 #endif
 }
 
+#if WITH_EDITOR
+void ACaspianHUD::CaptureComparison(caspian::Stage& Stage)
+{
+    using namespace caspian::comparison;
+    if (ComparisonHold >= 6 && !FScreenshotRequest::IsScreenshotRequested())
+    {
+        ComparisonHold = 0;
+        if (++ComparisonIndex == 2 * PerHero)
+        {
+            ComparisonRun.Reset();
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+    }
+    const int32 Hero = ComparisonIndex / PerHero;
+    const int32 Tick = Ticks[ComparisonIndex % PerHero];
+    Stage = pose(Hero, Tick, false);
+    if (++ComparisonHold != 6) return;
+    const FString Name = FString::Printf(TEXT("%d-%d.png"), Hero, Tick);
+    const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(
+        FPaths::ProjectSavedDir(), TEXT("Comparison"), ComparisonRun, TEXT("editor"), Name));
+    UE_LOG(LogTemp, Display, TEXT("Caspian frame %s %d %d %d %d %d"), *ComparisonRun,
+        Hero, Tick, Stage.frame(), Canvas->SizeX, Canvas->SizeY);
+    FScreenshotRequest::RequestScreenshot(File, false, false, false);
+}
+#endif
+
 void ACaspianHUD::DrawHUD()
 {
     Super::DrawHUD();
@@ -321,6 +361,9 @@ void ACaspianHUD::DrawHUD()
     if (Controller->bCombat) { DrawCombat(*Controller); return; }
     if (Sheets.Num() < caspian::CoreSheets) return;
     auto& Stage = Controller->Runner;
+#if WITH_EDITOR
+    if (!ComparisonRun.IsEmpty()) CaptureComparison(Stage);
+#endif
     caspian::renderCast(Stage, Canvas->SizeX, Canvas->SizeY, false);
     for (const auto& Op : Stage.list)
     {

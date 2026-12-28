@@ -14,6 +14,28 @@ The web renderer draws a tiled arcade beneath the playable track on the Caspian 
 
 The shared simulation matched 270,939 runner ticks with maximum error below 1e-12. The combat comparison passed 390,127 ticks in 150 scenarios. The sanitizer run used `ASAN_OPTIONS=detect_leaks=0`. Leak scanning, physical phones and an Unreal Editor render remain unverified.
 
+## Comparing Classic runners in Practice 3.43
+
+Run from this directory with Node 24, a C++20 compiler and the project's Playwright Chromium installed. Set `DEMIAN_BROWSER_EXECUTABLE` for a local Chromium or `DEMIAN_QA_SITE` for a built site outside `../../playable`.
+
+```sh
+node Tools/publish.mjs --check
+node --test Tests/comparison.mjs
+node Tools/compare.mjs
+```
+
+The last command checks the five source textures, shipped web images and embedded preview Wasm. It builds the native C++ HUD draw list and replays its PNGs on Canvas 2D. An independent input sequence drives the shipped Caspian preview with seed 271. For Helia and Hannaneh, ticks 4, 12, 24, 36, 60, 68, 80 and 96 cover takeoff, jump, fall, landing, run and the three slide phases. Normal and reduced motion at 1280×720 and 390×844 give 64 pairs. Compare each character to their own atlas slot. The two characters can hold different exposures of the same action.
+
+Each run writes paired images and `report.json` in a fresh `Saved/Comparison/capture_*` folder. Allow about 150 MiB per run. Sprite IDs, tint, atlas coordinates and pose must agree. Floating draw parameters allow 0.001 drift. The maximum accepted mean absolute RGB differences on a 0–255 scale are 5 for a scene and 2 inside the runner mask, where source alpha is at least 192. The report records the local revision, modified tree flag, site version, browser and renderer. The integrated game has separate live-pose tests above.
+
+The initial comparison against the 3.42.0 Caspian preview used Chromium 158 with GPU rendering disabled. All 64 pairs passed, covering 9,836 commands. The largest parameter drift was below 0.000006. Scene means stayed below 2.136 and runner means below 0.830. The Unreal installation preflight stopped for insufficient disk space. These measurements cover the native draw list and browser only.
+
+### Standalone Unreal capture
+
+Set `UE_ROOT` to a built Unreal 5.9 installation on a graphics workstation. Run `bash Tools/linux.sh compare` on Linux or `./Tools/windows.ps1 -Target Compare` in a Visual Studio Developer PowerShell with `cl` available. Both commands build the game module and use `node Tools/compare.mjs --editor` to launch a standalone game window. Normal gameplay and packaged builds ignore the capture path.
+
+The Editor HUD requests 16 screenshots at 1280×720 with normal motion. The verifier requires the matching session log, exact hero, tick, slot, dimensions and fresh PNGs. It checks each real capture against both the native-list replay and the shipped browser preview. A blank runner or a scene or runner mean above 35 fails the gross-error check. Review the saved pairs at 1× for foot contact, pose timing and atlas bleed before accepting the render (A02, A04, B06). A successful automated check leaves visual review pending. A run without the Editor reports zero Editor frames and provides no graphics hardware certification.
+
 ## Building the integrated scene
 
 Run from this directory with Node 24, ImageMagick and the Emscripten 6.0.10 environment loaded. Keep the approved Helia preview in playable because the legacy public atlas lacks the full run-start sequence.

@@ -1,0 +1,55 @@
+{
+  "version": "3.42.0",
+  "commit": "393b0d6c4fc6835aed9213ca9400767d9483ba26",
+  "captureCommit": "6892b552857d3eb911fcb3df85ab8a421cea5539",
+  "captureReleaseId": "69866591e85a634c",
+  "scope": "Classic Practice technical references",
+  "identityDecision": "helia-3.18.4.json",
+  "motionDecision": "helia-3.23.0.json",
+  "runtime": "classic-duet.json",
+  "runtimeSha256": "e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa",
+  "ownerApprovalTransferred": false,
+  "independentReview": false,
+  "physicalDeviceMeasured": false,
+  "productionAuthorization": false,
+  "tickRate": 60,
+  "groups": {
+    "world": {
+      "clips": 376, "frames": 4226, "pages": 30, "cell": 256, "pivot": [0.5, 0.94],
+      "timelineSha256": "91a7eb48534681312e56c7c490d506db9de865439b3808410cd2d909fed0cfef"
+    },
+    "runner": {
+      "clips": 76, "frames": 708, "pages": 5, "cell": 192, "pivot": [0.5, 0.94],
+      "timelineSha256": "e50398eefb475fc0fbef3c732d36d60fc5b6bc0f3fe6e53d9463833473d00cb0"
+    },
+    "combat": {
+      "clips": 84, "frames": 1574, "pages": 11, "cell": 256, "pivot": [0.5, 0.88],
+      "timelineSha256": "bf273f17250d48bf5b74b6f2088b605b19e2570e8480562733a6e5719c5f2c34"
+    }
+  },
+  "subjects": {
+    "helia": {
+      "source": "sources/helia-v1615/helia.webp",
+      "sheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+      "runnerEyes": [161, 184.5],
+      "identity": ["chestnut waves", "pendant", "watch on anatomical left", "wide trousers", "platform soles", "rabbit"],
+      "textures": {
+        "turnaround": [1920, 800, 253420, "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608"],
+        "portrait": [688, 688, 94984, "243a9318ef9b007382014d22f55d8acbdd2e93908e21941e6ddf87e3450363f4"],
+        "nocturne": [442, 1230, 120254, "dabbb39e362691f418b7b3db5d67811514ed67241f0ee4993d0457e8cb83a6e2"]
+      }
+    },
+    "hannaneh": {
+      "source": "sources/hannaneh-v17/hannaneh.webp",
+      "sheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+      "runnerEyes": [142, 168],
+      "worldAnchorSha256": "6589964e113ef3b2e0005842dc8c3fcd9f491b3c46808f2245ca2ced24cce803",
+      "identity": ["dark bob", "pale face-framing strands", "ribbed collar", "loose sleeves", "narrow trousers", "laced boots", "Insight Boost"],
+      "textures": {
+        "turnaround": [1920, 800, 334360, "b807c49d8cd8fb339e3073c3c53223a9bbd31fd0718d481daf1ddd9634f41852"],
+        "portrait": [688, 688, 97362, "eb47ae2d55ae9cb49d3af1429603950ce76b8c5f6452ecad6fbf17bd8afd5ad8"],
+        "nocturne": [381, 1230, 87680, "5b85f64ad886569e33a497e859fb55f0ab714e7aa56993c64540371128f23ff4"]
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
+import { verifyClassicSheet } from './classic_sheet_standard.mjs';
+import standard from '../../docs/character-standards/cqa-01/classic-pair-3.42.0.json' with { type: 'json' };
 
 const site = resolve(process.env.DEMIAN_QA_SITE || '_site');
 const character = process.argv[3] ?? 'helia';
@@ -14,7 +16,6 @@ const modules = resolve(import.meta.dirname,'../../resources/js/game');
 const server = serveLoadingSite(site);
 const {version, releaseId, sourceCommit} = JSON.parse(readFileSync(join(site,'release-version.json')));
 const record = { version, releaseId, sourceCommit, tickRate:60, character, pages:[], clips:[] };
-const limits = { world:4226, runner:708, combat:1574 };
 const columns = 12;
 const capacity = columns ** 2;
 mkdirSync(output,{recursive:true});
@@ -139,7 +140,8 @@ try {
     await once(server,'listening');
     browser = await chromium.launch({executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE});
     record.browser = browser.version();
-    for (const [group,expected] of Object.entries(limits)) {
+    for (const [group, spec] of Object.entries(standard.groups)) {
+        const expected = spec.frames;
         for (let start=0; start<expected; start+=capacity*5) {
             const page = await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});
             page.on('requestfailed', r=>console.error('Unavailable', r.url(), r.failure()));
@@ -155,8 +157,7 @@ try {
             assert.equal(count,expected,group);
             assert.ok(clips.every(c=>c.frames.length && (c.fps>0 || c.ticks.every(t=>t>0))));
             if (!start) record.clips.push(...clips);
-            const size = group === 'runner' ? 192 : 256;
-            const pivot = [.5,group === 'combat' ? .88 : .94];
+            const { cell:size, pivot } = spec;
             for (let offset=start;offset<Math.min(count,start+capacity*5);offset+=capacity) {
                 const {png,keys,bounds} = await page.evaluate(paint,{offset,count:capacity,size,columns});
                 const name = group+'-'+String(1+offset/capacity).padStart(2,'0')+'.png';
@@ -169,6 +170,7 @@ try {
             console.log(group,start,count,clips.length);
         }
     }
+    verifyClassicSheet(record, output);
     writeFileSync(join(output,'atlas.json'),JSON.stringify(record)+'\n');
 } finally {
     await browser?.close();

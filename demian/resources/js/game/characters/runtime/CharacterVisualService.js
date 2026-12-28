@@ -4,8 +4,8 @@ import { bindClassicFrames, hasClassicPainter } from '../ClassicFrames.js';
 import CanvasCharacterAvatar from '../CanvasCharacterAvatar.js';
 import CanvasAvatarHydrator from './CanvasAvatarHydrator.js';
 import { bindContours, bindWorldArt, bindFaceArt, starlightAsset, starlightFiles, classicEnabled, fetchEntryArt, loadWorldArt, startupMotionPath, useStarlight } from '../HeliaStarlight.js';
-import { assertHeliaSheet, heliaReference } from './HeliaReference.js';
-import { fetchPracticeAtlas } from './PracticeAtlas.js';
+import { assertHeliaSheet, heliaReference, HELIA_RUNNER_IMAGE_REVISION } from './HeliaReference.js';
+import { fetchPracticeAtlas, practiceAtlasPin } from './PracticeAtlas.js';
 import {
     BUILTIN_CHARACTER_SLUGS,
     assertPlayableHumanAtlas,
@@ -324,15 +324,30 @@ export default class CharacterVisualService {
             timedOut = true;
             controller.abort();
         }, LOAD_TIMEOUT_MS);
+        let earlyImage;
         try {
             const entry = characterManifestEntry(slug);
+            // A menu warmup can be promoted by a press. Until then its world
+            // contours must be interruptible without aborting a shared runner.
+            const options = { runner: Boolean(runner), signal: background && !runner ? controller.signal : undefined };
             const subject = hasClassicPainter(slug) && classicSubjectEnabled(slug)
-                ? classicSubjectArt(slug, { runner: variant === 'runner' }).catch(() => null) : null;
+                ? classicSubjectArt(slug, options).catch(() => null) : null;
             const helia = slug === 'helia' && classicSubjectEnabled(slug)
                 ? (variant === 'runner' && limitedStartupBandwidth() && optionalAssetPolicy().reason === 'normal'
                     ? runnerHeadTexture().then(turnaround => ({ turnaround }))
-                    : classicSubjectArt(slug, { runner: variant === 'runner' })).catch(() => null) : null;
+                    : classicSubjectArt(slug, options)).catch(() => null) : null;
             const integrity = slug === 'helia' ? heliaReference(entry.artRevision, variant) : undefined;
+            // Only the pinned practice release can predict this exact sheet.
+            // Never bind its pixels until the pinned motion and path checks pass.
+            if (runner && integrity && practiceAtlasPin(slug, variant)
+                && optionalAssetPolicy().reason === 'normal') {
+                const transfer = new AbortController();
+                controller.signal.addEventListener('abort', () => transfer.abort(), { once: true });
+                const url = characterSpriteRevisionUrl(pair.spriteUrl, { meta: { imageRevision: HELIA_RUNNER_IMAGE_REVISION } });
+                const ready = this.loadImage(url, transfer.signal, { background, variant });
+                ready.catch(() => undefined);
+                earlyImage = { url, ready, transfer };
+            }
             const preload = startup && slug === 'helia' && variant === 'lite' && useStarlight(entry.artRevision)
                 ? fetchEntryArt(controller.signal) : null;
             const transfer = integrity ? resolveCharacterAssetUrl(startupMotionPath(variant)) : pair.atlasUrl;
@@ -402,7 +417,9 @@ export default class CharacterVisualService {
             const spriteSource = optimized
                 ? pair.spriteUrl.replace(/\.png(?=[?#]|$)/, '.webp') : pair.spriteUrl;
             const spriteUrl = characterSpriteRevisionUrl(spriteSource, atlas);
-            const image = await this.loadImage(spriteUrl, controller.signal, { background, variant });
+            if (earlyImage && earlyImage.url !== spriteUrl) earlyImage.transfer.abort();
+            const image = await (earlyImage?.url === spriteUrl
+                ? earlyImage.ready : this.loadImage(spriteUrl, controller.signal, { background, variant }));
             if (controller.signal.aborted || this.disposed) throw abortedError();
             if (integrity) assertHeliaSheet(atlas, image);
             if (slug === 'helia' && variant === 'runner' && atlas.meta.artRevision === HELIA_DIRECTIONAL_PREVIEW && classicEnabled()) {
@@ -420,6 +437,7 @@ export default class CharacterVisualService {
             }
             throw error;
         } finally {
+            earlyImage?.transfer.abort();
             globalThis.clearTimeout(timeout);
             signal?.removeEventListener('abort', onAbort);
             this.controllers.delete(controller);

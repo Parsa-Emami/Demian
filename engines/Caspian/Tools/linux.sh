@@ -9,6 +9,10 @@ pin=3eff67728f3af055923319b71972e86b39cc77bd
 version="$engine/Engine/Build/Build.version"
 
 verify_version() {
+    if [[ ! -f "$version" ]]; then
+        echo "Unreal 5.9 not found. Set UE_ROOT to a built installation." >&2
+        return 2
+    fi
     python3 - "$version" <<'PY'
 import json,sys
 with open(sys.argv[1]) as f:
@@ -62,6 +66,10 @@ case "${1:-check}" in
     install-engine) install_engine; build_editor ;;
     install-web) install_web ;;
     install) install_web; install_engine; build_editor ;;
+    compare)
+        build_editor
+        UE_ROOT="$engine" node Tools/compare.mjs --editor
+        ;;
     check)
         build_editor
         mkdir -p "$PWD/Saved/Automation"
@@ -97,5 +105,5 @@ PY
           -platform="$platform" -clientconfig=Development -build -cook -map=/Engine/Maps/Entry \
           -stage -pak -archive -archivedirectory="$PWD/Saved/Builds/$platform"
         ;;
-    *) echo "Use install-engine, install-web, install, check, profile, linux or web" >&2; exit 1 ;;
+    *) echo "Use install-engine, install-web, install, check, compare, profile, linux or web" >&2; exit 1 ;;
 esac

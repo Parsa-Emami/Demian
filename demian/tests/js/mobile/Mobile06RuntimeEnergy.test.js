@@ -5,7 +5,7 @@ import GameRuntime from '../../../resources/js/game/runtime/GameRuntime.js';
 function testHarness({ observeWork = null } = {}) {
     const pending = new Map(), canceled = [], idle = new Map(), idleCanceled = [];
     let id = 0, idleId = 0, updates = 0, renders = 0, fixed = 0, polls = 0;
-    const visibility = Object.assign(new EventTarget(), { hidden: false });
+    const visibility = Object.assign(new EventTarget(), { hidden: false, defaultView:new EventTarget() });
     const runtime = new GameRuntime({
         visibilityTarget: visibility,
         requestFrame: fn => { pending.set(++id, fn); return id; },
@@ -120,5 +120,74 @@ test('optional work samples only observe active frames and cannot throw into gam
     h.runtime.pause();
     assert.equal(h.pending.size, 0);
     assert.equal(times.length, 1);
+    h.runtime.dispose();
+});
+
+test('pagehide independently suspends play and pageshow discards elapsed time and stale callbacks', () => {
+    const h = testHarness();
+    const page = h.visibility.defaultView;
+    h.runtime.start();
+    h.fire(10);
+    h.fire(35);
+    const stale = [...h.pending.values()][0];
+    const before = h.counts();
+    page.dispatchEvent(new Event('pagehide'));
+    assert.equal(h.pending.size, 0);
+    assert.equal(h.runtime.accumulator, 0);
+    h.runtime.tick(999);
+    h.runtime.step(.05);
+    h.visibility.dispatchEvent(new Event('visibilitychange'));
+    assert.deepEqual(h.counts(), before);
+    assert.equal(h.pending.size, 0);
+    page.dispatchEvent(new Event('pageshow'));
+    page.dispatchEvent(new Event('pageshow'));
+    stale(60000);
+    assert.equal(h.pending.size, 1);
+    assert.deepEqual(h.counts(), before);
+    h.fire(70000);
+    assert.equal(h.counts().fixed, before.fixed);
+    h.fire(70017);
+    assert.equal(h.counts().fixed, before.fixed + 1);
+    h.runtime.dispose();
+});
+
+test('a cached paused page waits for visibility and rejects canceled gamepad callbacks', () => {
+    const h = testHarness();
+    const page = h.visibility.defaultView;
+    h.runtime.start();
+    h.runtime.pause();
+    const stale = [...h.idle.values()][0];
+    page.dispatchEvent(new Event('pagehide'));
+    assert.equal(h.idle.size, 0);
+    h.visibility.hidden = true;
+    h.visibility.dispatchEvent(new Event('visibilitychange'));
+    page.dispatchEvent(new Event('pageshow'));
+    assert.equal(h.idle.size, 0);
+    h.visibility.hidden = false;
+    h.visibility.dispatchEvent(new Event('visibilitychange'));
+    stale();
+    assert.equal(h.runtime.paused, true);
+    assert.equal(h.pending.size, 0);
+    assert.equal(h.counts().polls, 0);
+    assert.equal(h.idle.size, 1);
+    h.fireIdle();
+    assert.equal(h.counts().polls, 1);
+    h.runtime.dispose();
+    page.dispatchEvent(new Event('pagehide'));
+    page.dispatchEvent(new Event('pageshow'));
+    assert.equal(h.pending.size + h.idle.size, 0);
+});
+
+test('normal first pageshow preserves gameplay timing, a persisted restore resets it', () => {
+    const h = testHarness();
+    const page = h.visibility.defaultView;
+    h.runtime.start();
+    h.fire(20);
+    page.dispatchEvent(new Event('pageshow'));
+    h.fire(37);
+    assert.equal(h.counts().fixed, 1);
+    page.dispatchEvent(Object.assign(new Event('pageshow'), {persisted:true}));
+    h.fire(120000);
+    assert.equal(h.counts().fixed, 1);
     h.runtime.dispose();
 });

@@ -42,6 +42,7 @@ export default class GameRuntime {
         this.cancelIdlePoll = cancelIdlePoll;
         this.idlePollIntervalMs = idlePollIntervalMs;
         this.idlePollRequest = null;
+        this.idleToken = 0;
         this.currentGame = null;
         this.running = false;
         this.paused = false;
@@ -54,6 +55,8 @@ export default class GameRuntime {
         this.disposed = false;
         this.faulted = false;
         this.visibilityTarget = visibilityTarget;
+        this.pageTarget = visibilityTarget?.defaultView;
+        this.pageHidden = false;
         this.canRender = canRender;
         this.observeFrame = observeFrame;
         this.observeRender = observeRender;
@@ -66,8 +69,14 @@ export default class GameRuntime {
 
         this.tick = this.tick.bind(this);
         this.onVisibilityChange = this.onVisibilityChange.bind(this);
-        this.pollWhilePaused = this.pollWhilePaused.bind(this);
+        this.onPageTransition = this.onPageTransition.bind(this);
         this.visibilityTarget?.addEventListener('visibilitychange', this.onVisibilityChange);
+        this.pageTarget?.addEventListener('pagehide', this.onPageTransition);
+        this.pageTarget?.addEventListener('pageshow', this.onPageTransition);
+    }
+
+    get suspended() {
+        return this.pageHidden || this.visibilityTarget?.hidden;
     }
 
     setGame(game) {
@@ -114,7 +123,7 @@ export default class GameRuntime {
 
     scheduleFrame() {
         if (!this.disposed && !this.faulted && this.running && !this.paused
-            && !this.visibilityTarget?.hidden && this.frameRequest === null) {
+            && !this.suspended && this.frameRequest === null) {
             const token = ++this.frameToken;
             this.frameRequest = this.requestFrame((timestamp) => {
                 if (token !== this.frameToken || this.frameRequest === null) return;
@@ -124,15 +133,19 @@ export default class GameRuntime {
     }
 
     schedulePausedInput() {
-        if (this.running && this.paused && !this.visibilityTarget?.hidden && this.idlePollRequest === null) {
+        if (this.running && this.paused && !this.suspended && this.idlePollRequest === null) {
             // Gamepad pause/resume must remain usable, but no visual RAF or
             // gameplay simulation is needed. Poll controllers only ~8 Hz.
-            this.idlePollRequest = this.scheduleIdlePoll(this.pollWhilePaused, this.idlePollIntervalMs);
+            const token = ++this.idleToken;
+            this.idlePollRequest = this.scheduleIdlePoll(() => {
+                if (token === this.idleToken && this.idlePollRequest !== null) this.pollWhilePaused();
+            }, this.idlePollIntervalMs);
         }
     }
 
     cancelPausedInput() {
         if (this.idlePollRequest !== null) {
+            this.idleToken++;
             this.cancelIdlePoll(this.idlePollRequest);
             this.idlePollRequest = null;
         }
@@ -140,7 +153,7 @@ export default class GameRuntime {
 
     pollWhilePaused() {
         this.idlePollRequest = null;
-        if (!this.running || !this.paused || this.visibilityTarget?.hidden) return;
+        if (!this.running || !this.paused || this.suspended) return;
         try { this.inputRouter.poll?.(); } catch (error) { this.reportError('input', error); }
         finally { this.schedulePausedInput(); }
     }
@@ -162,7 +175,7 @@ export default class GameRuntime {
         this.frameRequest = null;
 
         try {
-            if (!this.running || this.visibilityTarget?.hidden || this.disposed
+            if (!this.running || this.suspended || this.disposed
                 || this.faulted) return;
             if (this.paused) {
                 // Legacy direct tick calls still allow pause-menu navigation.
@@ -198,7 +211,7 @@ export default class GameRuntime {
             } catch (error) {
                 this.reportError('frame', error, timestamp);
             } finally {
-                if (workStartedAt !== null && !this.paused && !this.visibilityTarget?.hidden) {
+                if (workStartedAt !== null && !this.paused && !this.suspended) {
                     const spentMs = Math.max(0,
                         (globalThis.performance?.now?.() ?? Date.now()) - workStartedAt);
                     try { this.observeWork?.(spentMs); } catch {
@@ -214,7 +227,7 @@ export default class GameRuntime {
 
     step(frameDelta, timestamp = globalThis.performance?.now?.() ?? Date.now()) {
         const game = this.currentGame;
-        if (!game || this.paused || this.faulted || this.disposed) return;
+        if (!game || this.paused || this.suspended || this.faulted || this.disposed) return;
 
         const version = this.lifecycleVersion;
         const elapsed = Number.isFinite(frameDelta) ? Math.max(frameDelta, 0) : 0;
@@ -359,11 +372,23 @@ export default class GameRuntime {
         this.eventBus?.emit('runtime:resumed');
     }
 
+    onPageTransition(event) {
+        if (this.disposed) return;
+        const hidden = event.type === 'pagehide';
+        if (hidden === this.pageHidden) {
+            if (hidden || !event.persisted) return;
+            this.cancelPausedInput();
+            this.cancelScheduledFrame();
+        }
+        this.pageHidden = hidden;
+        this.onVisibilityChange();
+    }
+
     onVisibilityChange() {
         if (this.disposed) return;
         this.lifecycleVersion++;
         this.resetClock();
-        if (this.visibilityTarget?.hidden) {
+        if (this.suspended) {
             this.cancelPausedInput();
             this.cancelScheduledFrame();
         } else {
@@ -386,6 +411,8 @@ export default class GameRuntime {
         this.disposed = true;
         this.stop();
         this.visibilityTarget?.removeEventListener('visibilitychange', this.onVisibilityChange);
+        this.pageTarget?.removeEventListener('pagehide', this.onPageTransition);
+        this.pageTarget?.removeEventListener('pageshow', this.onPageTransition);
         this.currentGame = null;
         this.errorCounts.clear();
         this.lastErrorReport.clear();

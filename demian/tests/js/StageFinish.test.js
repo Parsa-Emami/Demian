@@ -188,3 +188,39 @@ test('hiding the window cancels a pending context until the stage becomes visibl
     assert.equal(stage.surface.container.dataset.stageFinish, 'three');
     assert.deepEqual(calls, ['append','draw']);
 });
+
+test('backgrounding frees an active GPU pass and a paused session does not rebuild it until resume', async t => {
+    const { stage, calls, events } = fixture(t, 'fast', 'cinema');
+    stage.start('after-hours');
+    await stage.prepare(stage.generation);
+    document.hidden = true;
+    stage.refresh();
+    assert.deepEqual(calls, ['append','draw','remove','dispose','lost']);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'cinema');
+    assert.equal(stage.context, null);
+    events.emit('game:session-paused');
+    document.hidden = false;
+    stage.refresh();
+    assert.equal(stage.upgrade, false);
+    events.emit('game:session-resumed');
+    assert.equal(stage.upgrade, true);
+    await stage.prepare(stage.generation);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'three');
+    assert.deepEqual(calls.slice(5), ['append','draw']);
+});
+
+test('a stage already demoted by sustained load stays on canvas across background changes', async t => {
+    const { stage } = fixture(t, 'fast', 'cinema');
+    stage.start('dino-run');
+    await stage.prepare(stage.generation);
+    for (let i = 0; i < 36; i++) stage.observe(1 / 18);
+    document.hidden = true;
+    stage.refresh();
+    document.hidden = false;
+    stage.refresh();
+    assert.equal(stage.upgrade, false);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'cinema');
+    stage.prime('cafe-rush');
+    stage.start('cafe-rush');
+    assert.equal(stage.upgrade, true);
+});
