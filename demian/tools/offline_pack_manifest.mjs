@@ -1,3 +1,4 @@
+import { scorePath } from '../resources/js/game/services/LanternScore.js';
 import { runnerPreview } from '../resources/js/game/performance/OpeningBackdrop.js';
 import caspian from '../resources/game/caspian.json' with { type: 'json' };
 import { FOYER_ART, GARDEN_ART, SALON_ART } from '../resources/js/game/games/open-world/render/GardenArt.js';
@@ -133,7 +134,7 @@ export function buildOfflinePackManifest({
         const bytes = statSync(absolute).size;
         const classic = path.startsWith('assets/classic/') || path.startsWith('caspian/');
         if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
-        const mustHash = (classic || path.startsWith('assets/environments/caspian-v1/') || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
+        const mustHash = (classic || path.startsWith('assets/score/') || path.startsWith('assets/environments/caspian-v1/') || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
         return {
             path, bytes,
@@ -164,7 +165,7 @@ export function buildOfflinePackManifest({
         'assets/environments/demian-fbx/polished-v1/preview.webp',
         'assets/lobby/demian-at-dusk.webp',
         ...CLASSIC_LOBBY,
-        'assets/lobby/nocturne.mp3',
+        'assets/lobby/nocturne.mp3', scorePath('lobby'),
         ...GAME_CATALOG.map(game => game.cover).filter(Boolean),
         ...GAME_CATALOG.map(coverPreview).filter(Boolean),
     ];
@@ -227,7 +228,7 @@ export function buildOfflinePackManifest({
     };
     const coreBytes = core.reduce((sum, asset) => sum + asset.bytes, 0);
     const games = Object.keys(chunks.games).map(id => {
-        const files = unique([...extras[id], ...chunks.games[id]]);
+        const files = unique([...extras[id], ...chunks.games[id], scorePath(id)]);
         const bytes = files.reduce((sum, asset) => sum + asset.bytes, 0);
         if (coreBytes + bytes > OFFLINE_MAX_PACK_BYTES) {
             throw new Error('Offline pack exceeds 96 MiB budget: ' + id);

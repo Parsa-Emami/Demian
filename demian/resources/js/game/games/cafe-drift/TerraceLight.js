@@ -1,3 +1,4 @@
+import { coastline } from '../../rendering2d/CaspianBeacon.js';
 import { swallows } from '../../rendering2d/Horizon.js';
 import { DRIFT, clamp } from './CafeDriftModel.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
@@ -68,6 +69,32 @@ function railMarquetry(ctx, view) {
     }
 }
 
+function aqueduct(ctx, center, horizon, radius) {
+    ctx.save();
+    ctx.translate(center, horizon - radius * .156);
+    ctx.scale(radius / 100, radius / 100);
+    const haze = ctx.createLinearGradient(0, -6, 0, 16);
+    haze.addColorStop(0, '#462e47c5');
+    haze.addColorStop(.59, '#75465799');
+    haze.addColorStop(1, '#ac6d5f00');
+    ctx.fillStyle = haze;
+    ctx.beginPath();
+    for (let x = -110; x < 110; x += 22) {
+        ctx.moveTo(x, 16);
+        ctx.lineTo(x, -6);
+        ctx.lineTo(x + 22, -6);
+        ctx.lineTo(x + 22, 16);
+        ctx.lineTo(x + 20, 16);
+        ctx.lineTo(x + 20, 8);
+        ctx.bezierCurveTo(x + 20, -5, x + 2, -5, x + 2, 8);
+        ctx.lineTo(x + 2, 16);
+    }
+    ctx.fill();
+    ctx.fillStyle = '#ffda94c9';
+    ctx.fillRect(-100, -6.8, 200, 1.1);
+    ctx.restore();
+}
+
 export function paintSunset(ctx, view) {
     const { width, height, horizon, center, halfRoad, portrait } = view;
     const sunY = height * (portrait ? .274 : .219);
@@ -86,7 +113,12 @@ export function paintSunset(ctx, view) {
         ctx.lineTo(center + radius,horizon);
         ctx.clip();
         rallySky(ctx,center - radius * 1.92,crown,radius * 3,horizon - crown,.24);
-        if (!light) swallows(ctx, center - radius * .22, sunY - radius * .27, radius / 80);
+        if (!light) {
+            aqueduct(ctx, center, horizon, radius);
+            ctx.globalAlpha *= .68;
+            coastline(ctx, center - radius * .77, horizon - radius * .211, radius * .425, false, -1);
+            swallows(ctx, center - radius * .22, sunY - radius * .27, radius / 80);
+        }
         ctx.restore();
     }
     if (rallyOn('volumetric')) {

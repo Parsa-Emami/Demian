@@ -1,3 +1,4 @@
+import { roseWindow } from '../../rendering2d/CafeRosette.js';
 import { celestialFloor, hangingLamp } from './FoundryTrim.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, rallyOn, rallyRevision, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { beam, halo, lightTier } from '../../rendering2d/CityLight.js';
@@ -139,6 +140,14 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite) {
     ctx.fillStyle = air;
     ctx.fillRect(-span,-floor/scale,width/scale,floor/scale+90);
     rallySky(ctx,-span,-floor/scale,span*2,floor/scale,.17,true);
+    if (!lite && rallyOn('sky')) {
+        ctx.save();
+        ctx.globalAlpha *= .31;
+        roseWindow(ctx, 0, -208, 103, zone);
+        ctx.globalAlpha *= .68;
+        for (const side of [-1, 1]) roseWindow(ctx, side * 324, -208, 73, zone);
+        ctx.restore();
+    }
     for (let i = -3; i <= 3; i++) {
         const x = shift + i*162, y = -208 + (i%2 ? 42 : 0);
         const cool = i%2 === 0;

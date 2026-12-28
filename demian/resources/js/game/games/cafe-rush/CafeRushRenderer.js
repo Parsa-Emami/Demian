@@ -1,3 +1,4 @@
+import { coffeeBranches } from '../../rendering2d/CoffeeBranch.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, sunGlow } from '../../rendering2d/RallyLight.js';
 import { spillRadius } from '../../shared/cafe/WetFloor.js';
@@ -78,6 +79,7 @@ export default class CafeRushRenderer {
             lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,.47);
             contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
         }
+        coffeeBranches(ctx, board, p * 4.3, this.scene.cafe.stream.profile.quality);
         const objective = rushObjective(model);
         const nearby = model.nearby();
         const reduced = this.context.settings.resolvedReducedMotion();

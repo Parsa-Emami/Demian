@@ -1,3 +1,7 @@
+import { coffeeBranches } from './CoffeeBranch.js';
+import { coastline } from './CaspianBeacon.js';
+import { swallows } from './Horizon.js';
+import { rallyOn } from './RallySettings.js';
 import { sunGlow } from './RallyLight.js';
 import { lightTier } from './CityLight.js';
 
@@ -15,12 +19,36 @@ export function loadPainting(src) {
     return image;
 }
 
+function horizon(ctx, left, top, width, height, night) {
+    if (!rallyOn('sky')) return;
+    ctx.save();
+    ctx.translate(left, top);
+    ctx.globalAlpha *= .84;
+    coastline(ctx, width * .385, height * .425, height * .111, rallyOn('reflection'));
+    if (night) {
+        const r = height * .024;
+        ctx.fillStyle = '#fff6db';
+        ctx.beginPath();
+        ctx.arc(width * .268, height * .351, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#faffead1';
+        for (let i = 0; i < 36; i++) {
+            const x = width * (.322 + ((19 * i) % 37) * .00965);
+            const y = height * (.192 + .094 * Math.sin(i * 5.7) ** 2);
+            const side = height * (.002 + i % 4 * .00073);
+            ctx.fillRect(x, y, side, side);
+        }
+    } else swallows(ctx, width * .395, height * .236, width / 517);
+    ctx.restore();
+}
+
 export function drawPainting(ctx, image, w, h, scene, night, quality) {
     if (!image?.naturalWidth || !image.naturalHeight || !w || !h) return;
     const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
-    const left = (w - width) * (w < h ? .86 : .5);
+    const focus = scene === 'patisserie' ? .792 : .332;
+    const left = Math.max(w - width, Math.min(0, w * .5 - width * focus));
     const top = (h - height) * .5;
     ctx.save();
     ctx.globalAlpha = scene === 'patisserie' ? .94 : night ? .6 : .71;
@@ -35,6 +63,8 @@ export function drawPainting(ctx, image, w, h, scene, night, quality) {
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, w, h);
     if (!lightTier(quality)) {
+        if (scene === 'conservatory') horizon(ctx, left, top, width, height, night);
+        else coffeeBranches(ctx, { x: 0, y: 0, width: w, height: h }, h * .33, quality);
         ctx.globalCompositeOperation = 'screen';
         for (const [u, v, r] of lamps[scene]) {
             const x = left + u * width, y = top + v * height;

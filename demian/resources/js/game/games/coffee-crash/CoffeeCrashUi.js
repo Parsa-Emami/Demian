@@ -2,10 +2,11 @@ import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
 import { COLS, ROWS, INGREDIENTS, LEVELS, SPECIAL_LABELS, digits } from './CoffeeCrashData.js';
 import { ingredientArt } from './CoffeeCrashArt.js';
 const n = value => digits.format(value);
-const GUIDE = `<p>دو خوراکیِ کنار هم را جابه‌جا کن تا حداقل سه تای یکسان در یک ردیف یا ستون قرار بگیرند. سفارش‌های بالای صفحه را پیش از تمام شدن حرکت‌ها آماده کن.</p>
+const GUIDE = `<p>دو خوراکی کنار هم را جابه‌جا کن. سه تا یا بیشتر را ردیف کن تا سفارش کامل شود.</p>
+    <details class="chapter-help"><summary>ترکیب‌ها و کنترل‌ها</summary>
     <ul><li>۴تایی: فنجان راه‌راه، پاک‌کنندهٔ یک ردیف یا ستون.</li><li>شکل T یا L: بمب قهوه، پاک‌کنندهٔ خانه‌های اطراف.</li><li>۵تایی: فنجان رنگین؛ با هر خوراکی جابه‌جا شود، همان رنگ را جمع می‌کند.</li><li>دو آیتم ویژه را کنار هم جابه‌جا کن تا هر دو فعال شوند.</li></ul>
     <p>لمس: روی دو خانه بزن یا یک خانه را به جهت همسایه بکش. صفحه‌کلید: فلش‌ها برای جابه‌جایی نشانگر و Enter یا Space برای انتخاب. دسته: جهت‌ها و دکمهٔ تأیید.</p>
-    <p>حرکت نامعتبر رایگان است. راهنما رایگان است. هر مرحله یک بار بازگشت حرکت دارد. صفحهٔ بدون حرکت خودکار بازچینی می‌شود.</p>`;
+    <p>حرکت نامعتبر رایگان است. راهنما رایگان است. هر مرحله یک بار بازگشت حرکت دارد. صفحهٔ بدون حرکت خودکار بازچینی می‌شود.</p></details>`;
 
 export default class CoffeeCrashUi {
     constructor(root, actions, levels = LEVELS) {
@@ -62,7 +63,7 @@ export default class CoffeeCrashUi {
         this.dialog.className = 'coffee-dialog';
         this.dialog.dataset.gameDialog = 'coffee-crash';
         this.dialog.setAttribute('aria-labelledby', 'coffee-dialog-title');
-        this.dialog.innerHTML = `<span class="coffee-eyebrow" lang="en" dir="ltr">DEMIAN / COFFEE CRASH</span><h2 id="coffee-dialog-title">جورچین قهوه</h2><div class="coffee-guide">${GUIDE}</div><fieldset class="coffee-levels"><legend>سه مرحلهٔ این هفته</legend>${levels.map(level => `<button type="button" data-coffee-level-choice="${level.id}" aria-pressed="false"><b>${n(level.id)}</b><span>${level.name}</span><small></small></button>`).join('')}</fieldset><div class="coffee-dialog-actions"><button type="button" data-coffee-dialog-action="start" data-shift-action="confirm">شروع سفارش</button><button type="button" data-coffee-dialog-action="skip">متوجه شدم و دیگر نمایش نده</button><button type="button" data-coffee-dialog-action="close">بازگشت</button></div>`;
+        this.dialog.innerHTML = `<span class="coffee-eyebrow" lang="en" dir="ltr">DEMIAN / COFFEE CRASH</span><h2 id="coffee-dialog-title">جورچین قهوه</h2><div class="coffee-guide">${GUIDE}</div><fieldset class="coffee-levels"><legend>سه مرحلهٔ این هفته</legend>${levels.map(level => `<button type="button" data-coffee-level-choice="${level.id}" aria-pressed="false"><b>${n(level.id)}</b><span>${level.name}</span><small></small></button>`).join('')}</fieldset><div class="coffee-dialog-actions"><button type="button" data-coffee-dialog-action="start" data-shift-action="confirm">شروع سفارش</button><button type="button" data-coffee-dialog-action="skip">دیگر نمایش نده</button><button type="button" data-coffee-dialog-action="close">بازگشت</button></div>`;
         root.querySelector('[data-game-overlay-host]').append(this.dialog);
         this.dialog.addEventListener('click', event => {
             const choice = event.target.closest('[data-coffee-level-choice]');
@@ -172,8 +173,9 @@ export default class CoffeeCrashUi {
         this.view = view;
         this.pointer = null;
         const entry = view === 'entry';
-        this.dialog.querySelector('h2').textContent = entry ? 'سفارش بعدی تو چیست؟' : 'راهنمای جورچین قهوه';
+        this.dialog.querySelector('h2').textContent = entry ? 'جورچین قهوه' : 'راهنمای جورچین قهوه';
         this.dialog.querySelector('.coffee-guide').hidden = entry && store.skipGuide;
+        this.dialog.querySelector('.chapter-help').open = !entry;
         this.dialog.querySelector('.coffee-levels').hidden = !entry;
         this.dialog.querySelector('[data-coffee-dialog-action="skip"]').hidden = !entry || store.skipGuide;
         this.dialog.querySelector('[data-coffee-dialog-action="start"]').textContent = entry ? 'شروع سفارش' : 'متوجه شدم';

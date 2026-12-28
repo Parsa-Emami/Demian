@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+LIGHT_SHA = '313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500'
 TRAVEL_SHA = '9cdb0d7ee0738e8c2b0cb85334fd0cfc419bfdee0b03a7d966f1fd7cf2bde18c'
 TRAILS_SHA = 'bf55e27cf82633db4cadbe014f22cebb9f9f61316d51967bc12dfab8cd64033e'
 ACTING_SHA = '0116fc6bc548dac6748b06da340532936beedd60f8868f25f2b092bfe4413b7c'
@@ -180,9 +181,28 @@ def verify_rendering(root, decision):
             or set(travel['runtime']) != {'AirPose', 'Flight', 'Turnaround', 'Nocturne', 'RunnerArms', 'Travel', 'JointFit'}
             or set(travel['related']) != {'characters/motion/RunnerFloor', 'games/dino-run/RunnerContact'}):
         raise ValueError('invalid Helia travel 3.38 revision')
+    light_path = travel_path.with_name('classic-lantern-light.json')
+    if digest(light_path) != LIGHT_SHA:
+        raise ValueError('Classic lantern light revision changed')
+    light = read_json(light_path)
+    if (light['character'] != 'helia' or light['status'] != 'technical-revision'
+            or light['ownerApprovalTransferred'] is not False or light['productionAuthorization'] is not False
+            or light['ownerReview'] != 'pending' or light['priorRevisionSha256'] != TRAVEL_SHA
+            or light['sourceSheetSha256'] != current['sourceSheetSha256']
+            or light['hannanehSheetSha256'] != digest(root / 'sources/hannaneh-v17/hannaneh.webp')
+            or light['portraitSha256'] != digest(root / 'resources/js/ui/PlayerPortrait.js')
+            or set(light['runtime']) != {'HeliaTurnaround', 'HeliaNocturne', 'HannanehClassic', 'ClassicHairLight'}):
+        raise ValueError('invalid Classic lantern light revision')
+    for name, expected in light['runtime'].items():
+        if digest(live / f'{name}.js') != expected:
+            if name.startswith('Helia'):
+                raise ValueError(f'live Helia renderer changed: {name}')
+            raise ValueError(f'Lantern component changed: {name}')
+    before_light = root / 'sources/helia-pre-lantern-light'
     dino_337 = {name: acting['runtime'][name] for name in ('RunnerArms', 'Nocturne')}
     for name, expected in (travel['runtime'] | dino_337).items():
-        if digest(live / f'Helia{name}.js') != expected:
+        folder = before_light if name in {'Turnaround', 'Nocturne'} else live
+        if digest(folder / f'Helia{name}.js') != expected:
             raise ValueError(f'live Helia renderer changed: {name}')
     for component, expected in travel['related'].items():
         if digest(live.parent / (component + '.js')) != expected:
@@ -220,7 +240,10 @@ def verify_rendering(root, decision):
             if digest(archive / 'ClassicDetails.js') != expected:
                 raise ValueError('archived Lantern component changed: ClassicDetails')
             expected = trails['related'][component]
-        if digest(root / 'resources/js/game' / (component + '.js')) != expected:
+        component_path = root / 'resources/js/game' / (component + '.js')
+        if component == 'rendering2d/HannanehClassic':
+            component_path = before_light / 'HannanehClassic.js'
+        if digest(component_path) != expected:
             raise ValueError(f'Lantern component changed: {component}')
     for key, sha in performance['runtime'].items():
         if key in lantern['runtime']:

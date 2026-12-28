@@ -1,10 +1,12 @@
+import { coastline } from '../../../rendering2d/CaspianBeacon.js';
+import { lightTier } from '../../../rendering2d/CityLight.js';
 import { compass } from '../../../rendering2d/CafeCompass.js';
 
 const turn = Math.PI * 2;
 const accent = '#f5ce88';
 const numeral = new Intl.NumberFormat('fa-IR');
 
-export function mapPaper(ctx, width, height) {
+export function mapPaper(ctx, width, height, quality) {
     const ink = ctx.createLinearGradient(0, 0, width, height);
     ink.addColorStop(0, '#101c2c');
     ink.addColorStop(.38, '#19383d');
@@ -15,10 +17,52 @@ export function mapPaper(ctx, width, height) {
     ctx.strokeStyle = '#eec8885c';
     ctx.lineWidth = 1;
     ctx.strokeRect(6, 6, width - 12, height - 12);
+    const edge = Math.min(width, height);
+    if (edge >= 180 && !lightTier(quality)) {
+        const size = Math.min(width * .102, height * .135, 92);
+        ctx.strokeStyle = '#7ce0d024';
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+            const y = height * (.08 + i * .076);
+            ctx.moveTo(10, y);
+            ctx.bezierCurveTo(width * .32, y - size, width * .56, y + size, width - 10, y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = .68;
+        coastline(ctx, width - size - 12, size + 12, size, true);
+        ctx.save();
+        ctx.translate(size + 12, size + 12);
+        compass(ctx, size * .82, true);
+        ctx.restore();
+    }
     ctx.translate(width / 2, height / 2);
     const radius = Math.min(width, height);
     ctx.globalAlpha = .1;
     compass(ctx, radius * .64, true);
+    ctx.restore();
+}
+
+export function chartBearing(ctx, x, y, radius, forward) {
+    const fx = Number(forward?.x) || 0;
+    const fz = Number(forward?.z) || 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(radius, radius);
+    ctx.fillStyle = '#ff5772';
+    ctx.strokeStyle = '#fff3d0';
+    ctx.lineWidth = .32;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (fx || fz) {
+        ctx.rotate(Math.atan2(fx, -fz));
+        ctx.moveTo(0, -1.65);
+        ctx.lineTo(1, .95);
+        ctx.lineTo(0, .56);
+        ctx.lineTo(-1, .95);
+        ctx.closePath();
+    } else ctx.arc(0, 0, 1, 0, turn);
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
 }
 

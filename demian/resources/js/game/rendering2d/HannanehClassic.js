@@ -1,3 +1,4 @@
+import { paintHairLight } from './ClassicHairLight.js';
 import { paintClassicRunner, runnerHeadAnchor } from '../characters/motion/ClassicRunnerMotion.js';
 import { paintHannanehBody } from './HannanehBody.js';
 import { cuts, projectArenaPose, projectWorldPose, sheetUnit } from './HeliaWorldPose.js';
@@ -104,6 +105,13 @@ function head(ctx, pose, art) {
         ctx.drawImage(art, sx + 294, 0, 90, 276, 0, -102, 61.875, 190);
         ctx.restore();
     } else ctx.drawImage(art, sx, 0, 384, 276, left, 30, 264, 190);
+    if (!pose.head) {
+        ctx.save();
+        ctx.translate(left, 30);
+        ctx.scale(264 / 192, 190 / 138);
+        paintHairLight(ctx, 'hannaneh', pose.view, (view.side < 0) !== pose.mirror, pose.hair);
+        ctx.restore();
+    }
     expression(ctx, view, pose.mood, pose.blink);
     ctx.restore();
 }
@@ -119,6 +127,7 @@ export function drawHannanehRunner(ctx, art, name, x, y, width, height, options 
 export function paintHannanehContour(ctx, pose, face, factor, combat, world) {
     if (combat?.pitch && !combat.reducedMotion) pose.angle += combat.pitch * face.side;
     const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose, combat.expression);
+    world?.refine?.(fitted);
     fitted.still = !!(world?.reducedMotion || combat?.reducedMotion);
     if (fitted.still) fitted.flutter = fitted.follow = 0;
     if (combat) fitted.expression = combat.expression;

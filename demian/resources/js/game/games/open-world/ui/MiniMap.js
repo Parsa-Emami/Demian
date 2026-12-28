@@ -1,5 +1,5 @@
 import { UI_LAYER, assignUiLayer } from '../../../ui/UiLayer.js';
-import { PIXEL_PALETTE as P } from '../../../rendering2d/PixelPalette.js';
+import { chartBearing, mapPaper } from './CafeChart.js';
 import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { cafeMapCamera } from './CafeMapProjection.js';
 
@@ -70,82 +70,62 @@ export default class MiniMap {
         const { width, height } = canvasSize(this.canvas);
         const context = this.context;
         context.imageSmoothingEnabled = false;
-        context.fillStyle = P.void;
-        context.fillRect(0, 0, width, height);
+        const bounds = this.manifest.bounds;
+        const camera = cafeMapCamera(bounds, width, height, 7);
 
-        this.cafe.prepare(cafeMapCamera(this.manifest.bounds, width, height, 7));
+        this.cafe.prepare(camera);
         if (!this.sceneCanvas || this.sceneCanvas.width !== width || this.sceneCanvas.height !== height || this.sceneRevision !== this.cafe.revision) {
             this.sceneRevision = this.cafe.revision;
             this.sceneCanvas = document.createElement('canvas');
             this.sceneCanvas.width = width; this.sceneCanvas.height = height;
             const scene = this.sceneCanvas.getContext('2d');
-            this.cafe.draw(scene, cafeMapCamera(this.manifest.bounds, width, height, 7), { grid: false, detail: false });
+            mapPaper(scene, width, height, 'performance');
+            this.cafe.draw(scene, camera, { grid: false, detail: false });
         }
         context.drawImage(this.sceneCanvas, 0, 0);
 
-        // Discovery remains an overlay; the miniature shares the real floorplan.
-        context.fillStyle = 'rgba(67,230,233,.05)';
-        const grid = Math.max(8, Math.round(width / 8));
-        for (let x = 0; x < width; x += grid) context.fillRect(x, 0, 1, height);
-        for (let y = 0; y < height; y += grid) context.fillRect(0, y, width, 1);
-
+        context.save();
+        const nw = camera.worldToScreen({ x: bounds.minX, z: bounds.minZ });
+        const se = camera.worldToScreen({ x: bounds.maxX, z: bounds.maxZ });
+        context.beginPath();
+        context.rect(nw.x, nw.y, se.x - nw.x, se.y - nw.y);
+        context.clip();
         for (const chunk of this.manifest.chunks) {
-            const topLeft = this.project({ x: chunk.bounds.minX, z: chunk.bounds.minZ }, width, height);
-            const bottomRight = this.project({ x: chunk.bounds.maxX, z: chunk.bounds.maxZ }, width, height);
+            const a = camera.worldToScreen({ x: chunk.bounds.minX, z: chunk.bounds.minZ });
+            const b = camera.worldToScreen({ x: chunk.bounds.maxX, z: chunk.bounds.maxZ });
             const discovered = this.discovery.isChunkDiscovered(chunk.id);
             const active = this.activeChunks.has(chunk.id);
-            const x = pixel(topLeft.x) + 1;
-            const y = pixel(topLeft.y) + 1;
-            const w = Math.max(1, pixel(bottomRight.x - topLeft.x) - 2);
-            const h = Math.max(1, pixel(bottomRight.y - topLeft.y) - 2);
-
-            context.fillStyle = discovered
-                ? (active ? 'rgba(165,210,184,.12)' : 'rgba(16,29,32,.1)')
-                : 'rgba(5,7,13,.82)';
+            if (discovered && !active) continue;
+            const x = pixel(a.x), y = pixel(a.y);
+            const w = pixel(b.x) - x, h = pixel(b.y) - y;
+            context.fillStyle = discovered ? '#b5efde50' : '#0a1422c4';
             context.fillRect(x, y, w, h);
-            context.strokeStyle = discovered
-                ? (active ? P.cyan : '#52627a')
-                : '#151c2c';
-            context.lineWidth = active ? 2 : 1;
-            context.strokeRect(pixel(topLeft.x) + 0.5, pixel(topLeft.y) + 0.5, Math.max(1, pixel(bottomRight.x - topLeft.x) - 1), Math.max(1, pixel(bottomRight.y - topLeft.y) - 1));
+            if (active) {
+                context.strokeStyle = '#80ead0';
+                context.lineWidth = 1;
+                context.strokeRect(x + .5, y + .5, w - 1, h - 1);
+            }
         }
-
+        context.restore();
+        context.lineWidth = 1;
+        context.strokeStyle = '#f4c28396';
+        context.strokeRect(nw.x, nw.y, se.x - nw.x, se.y - nw.y);
         for (const point of this.manifest.savePoints) {
             if (!this.discovery.isSavePointUnlocked(point.id)) continue;
-            const projected = this.project(point.position, width, height);
-            const x = pixel(projected.x);
-            const y = pixel(projected.y);
-            const size = Math.max(3, pixel(width * 0.014));
-            context.fillStyle = P.green;
-            context.fillRect(x - size, y - size, size * 2 + 1, size * 2 + 1);
-            context.fillStyle = P.white;
-            context.fillRect(x, y - Math.max(1, size - 1), 1, Math.max(3, size * 2 - 1));
-            context.fillRect(x - Math.max(1, size - 1), y, Math.max(3, size * 2 - 1), 1);
+            const { x, y } = camera.worldToScreen(point.position);
+            const size = Math.max(2, pixel(width * .015));
+            context.save();
+            context.translate(x, y);
+            context.rotate(Math.PI / 4);
+            context.fillStyle = '#17494b';
+            context.fillRect(-size, -size, size * 2, size * 2);
+            context.strokeStyle = '#a4f5d6';
+            context.strokeRect(-size, -size, size * 2, size * 2);
+            context.restore();
         }
 
-        const player = this.project(this.player, width, height);
-        const x = pixel(player.x);
-        const y = pixel(player.y);
-        const fx = Number(this.player.forward?.x) || 0;
-        const fz = Number(this.player.forward?.z) || 0;
-        const stepX = Math.sign(fx);
-        const stepY = Math.sign(fz);
-        const marker = Math.max(3, pixel(width * 0.022));
-
-        context.fillStyle = P.pinkDark;
-        context.fillRect(x - marker, y - marker, marker * 2 + 1, marker * 2 + 1);
-        context.fillStyle = P.pink;
-        context.fillRect(x - marker + 1, y - marker + 1, marker * 2 - 1, marker * 2 - 1);
-        context.fillStyle = P.white;
-        context.fillRect(x, y, 1, 1);
-        context.fillRect(x + stepX * marker, y + stepY * marker, Math.max(1, Math.abs(stepY)), Math.max(1, Math.abs(stepX)));
-
-        context.strokeStyle = P.pink;
-        context.lineWidth = 2;
-        context.strokeRect(1, 1, width - 2, height - 2);
-        context.strokeStyle = P.cyanDark;
-        context.lineWidth = 1;
-        context.strokeRect(4.5, 4.5, Math.max(1, width - 9), Math.max(1, height - 9));
+        const at = camera.worldToScreen(this.player);
+        chartBearing(context, at.x, at.y, Math.max(3, width * .026), this.player.forward);
     }
 
     dispose() {

@@ -1,3 +1,4 @@
+import { circuitTrim } from './CircuitTrim.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { finishRally, paintMaterial } from '../../rendering2d/RallyLight.js';
 import { circuitLight } from '../../rendering2d/RallyRoom.js';
@@ -129,6 +130,7 @@ export default class AfterHoursRenderer {
             const beacon = camera.pixelsPerUnit;
             paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
                 {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:.44});
+            circuitTrim(ctx, rect, beacon, dark, this.scene.cafe.stream.profile.quality);
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;

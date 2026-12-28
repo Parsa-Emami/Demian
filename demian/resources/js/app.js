@@ -28,6 +28,7 @@ import '../css/round-finish.css';
 import '../css/nocturne-stage.css';
 import '../css/opal.css';
 import '../css/cafe-stamps.css';
+import '../css/lantern.css';
 import { mountShowcase } from './game/characters/TenantCharacterShowcase.js';
 import { mountEnvironment } from './game/rendering2d/EnvironmentPresentation.js';
 import { mountBrand } from './ui/TenantBranding.js';

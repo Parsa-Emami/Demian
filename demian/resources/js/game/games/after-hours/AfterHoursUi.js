@@ -24,14 +24,15 @@ const TOUCH_ACTIONS = {
 };
 
 const BRIEFING = `
-    <p>دو کارت شیفت را پیدا کن، برق خروجی را وصل کن و پیش از پایان وقت بیرون برو.</p>
-    <p>در گوشی، نمای افقی دید بیشتری از مسیر فرار می‌دهد.</p>
-    <p>دو مدار هم‌زمان روشن می‌مانند. دویدن و باز کردن محفظهٔ فلزی صدا ایجاد می‌کند و سایه را خبر می‌کند.</p>
-    <div class="shift-guide__controls">
-        <span class="shift-guide__keyboard">حرکت <kbd>WASD / ↑↓←→</kbd> · دویدن <kbd>Shift</kbd> · تعامل <kbd>E</kbd></span>
-        <span class="shift-guide__touch">جوی‌استیک برای حرکت · دکمهٔ «دویدن» · دکمهٔ «تعامل» کنار هر علامت</span>
-        <span>دستهٔ بازی · استیک چپ برای حرکت، دکمهٔ دویدن و تعامل طبق تنظیمات دمیان</span>
-    </div>
+    <p>دو کارت را بردار، برق خروجی را وصل کن و از سایه فرار کن.</p>
+    <details class="chapter-help"><summary>مدارها و کنترل‌ها</summary>
+        <p>فقط دو مدار هم‌زمان روشن می‌مانند. صدای دویدن و باز کردن محفظهٔ فلزی سایه را خبر می‌کند.</p>
+        <div class="shift-guide__controls">
+            <span class="shift-guide__keyboard">حرکت <kbd>WASD / ↑↓←→</kbd> · دویدن <kbd>Shift</kbd> · تعامل <kbd>E</kbd></span>
+            <span class="shift-guide__touch">جوی‌استیک برای حرکت · دکمهٔ «دویدن» · دکمهٔ «تعامل» کنار هر علامت</span>
+            <span>دستهٔ بازی · استیک چپ برای حرکت، دکمهٔ دویدن و تعامل طبق تنظیمات دمیان</span>
+        </div>
+    </details>
 `;
 
 function setText(element, value) {
@@ -147,6 +148,7 @@ export default class AfterHoursUi {
 
     show(view, { guide = true, difficulty = 'standard', darkCircuit } = {}) {
         this.view = view;
+        this.dialog.querySelector('.chapter-help').open = view === 'help';
         this.dialog.dataset.shiftView = view;
         this.parts.briefing.hidden = !guide || view === 'power';
         this.parts.levels.hidden = view !== 'entry';
@@ -156,7 +158,7 @@ export default class AfterHoursUi {
         this.buttons.cancel.hidden = view === 'help';
         const title = view === 'power' ? 'تابلو برق اضطراری' : view === 'help' ? 'راهنمای خاموشی کافه' : 'خاموشی کافه';
         this.dialog.querySelector('h2').textContent = title;
-        this.buttons.confirm.textContent = view === 'entry' && !guide ? 'شروع شیفت' : 'متوجه شدم';
+        this.buttons.confirm.textContent = view === 'entry' ? 'شروع شیفت' : 'متوجه شدم';
         if (view === 'entry') this.selectDifficulty(difficulty);
         if (view === 'power') {
             for (const button of this.switches) {
