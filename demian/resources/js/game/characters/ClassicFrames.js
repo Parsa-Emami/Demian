@@ -31,6 +31,8 @@ function bindWorldFrames(atlas, data, turnaround, painter) {
         }
     }
     bindContours(atlas, data, null, null, turnaround);
+    atlas.contours.paintWorld = (ctx, row, face, factor, combat, world) =>
+        painter.contour(ctx, decodeContour(row), face, factor, combat, world);
     for (const [name, frame] of Object.entries(frames)) {
         const [nx, ny, side] = frame.neck ?? [];
         if (!Number.isFinite(nx) || !Number.isFinite(ny) || Math.abs(nx) > 16000 || Math.abs(ny) > 16000 || Math.abs(side) !== 1) {

@@ -1,3 +1,6 @@
+import { rallyOn } from './RallySettings.js';
+import { stageFinish } from './StageSurface.js';
+
 const bound = x => Math.max(-1, Math.min(1, x));
 const turn = [0, -.42, -.9, .62, .24, 0];
 const stop = [0, .61, .82, .24, -.23, -.12, 0, 0];
@@ -28,9 +31,7 @@ export function leftWrist(pose, arm) {
 }
 
 export function grip(pose, arm, hannaneh = false) {
-    const [, sign, , elbow, hand] = arm;
-    const x = hand[0] - (hannaneh && pose.stepping && pose.view === 'n' ? sign * 1.24 : 0);
-    const y = hand[1];
+    const [, , , elbow, [x, y]] = arm;
     const angle = Math.atan2(elbow[0] - x, y - elbow[1]);
     const moving = pose.stepping || pose.inFlight || pose.tuck > 0;
     const size = hannaneh ? (pose.runner ? 1.38 : pose.frontal ? 1.075 : 1)
@@ -48,4 +49,19 @@ export function pendant(pose, swing) {
 export function garment(pose, length, sleeve) {
     const weight = Math.max(0,Math.min(1,(length-2)/7));
     return weight * (sleeve ? 1 : .7) * (pose.fabric ?? pose.flutter ?? 0);
+}
+
+export function fabricLight(ctx, panel, x, y, radius, reversed, flow) {
+    const mode = stageFinish(ctx);
+    if ((mode !== 'cinema' && mode !== 'three') || !rallyOn('grade') || !rallyOn('roughness')) return;
+    const spread = reversed ? -radius : radius;
+    const shift = .09 * radius * bound(flow);
+    const light = ctx.createLinearGradient(x - spread, y, x + spread, y + shift + radius * .15);
+    light.addColorStop(0, '#ffb66d50');
+    light.addColorStop(.21, '#ffb38e1c');
+    light.addColorStop(.46, '#ffab9200');
+    light.addColorStop(.74, '#2a1a4012');
+    light.addColorStop(1, '#acbfff42');
+    ctx.fillStyle = light;
+    ctx.fill(panel);
 }

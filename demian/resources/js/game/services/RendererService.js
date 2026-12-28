@@ -1,4 +1,5 @@
 import { UI_LAYER, assignUiLayer } from '../ui/UiLayer.js';
+import { bindStageContext } from '../rendering2d/StageSurface.js';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -71,6 +72,8 @@ export default class RendererService {
         this.stagingCanvas = document.createElement('canvas');
         this.stagingContext = this.stagingCanvas.getContext('2d', { alpha: false });
         if (!this.stagingContext) throw new Error('Canvas 2D backbuffer could not be created.');
+        bindStageContext(this.context2d, this.container);
+        bindStageContext(this.stagingContext, this.container);
 
         this.referenceHeight = clamp(
             Math.round(Number(referenceHeight) || DEFAULT_REFERENCE_HEIGHT),

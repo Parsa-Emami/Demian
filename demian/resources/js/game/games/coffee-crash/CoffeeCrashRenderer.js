@@ -1,3 +1,4 @@
+import { cinematicLighting } from '../../rendering2d/CutGlass.js';
 import { drawPainting, loadPainting } from '../../rendering2d/BoardPainting.js';
 import { rallyRevision } from '../../rendering2d/RallyLight.js';
 import { boardSurround } from '../../rendering2d/RallyRoom.js';
@@ -16,7 +17,8 @@ export default class CoffeeCrashRenderer {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
         const quality = this.scene.cafe.stream.profile.quality;
-        const key = `${rallyRevision()}:${quality}:${width}:${height}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
+        const cinema = cinematicLighting(this.context.renderer, quality);
+        const key = `${cinema}:${rallyRevision()}:${quality}:${width}:${height}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#273b30', deltaTime: dt, atmosphere: 'day' });
         const tint = ctx.createRadialGradient(width*.48,height*.45,height*.08,width*.5,height*.5,Math.hypot(width,height)*.6);
@@ -27,7 +29,7 @@ export default class CoffeeCrashRenderer {
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,false);
         boardSurround(ctx,width,height,false);
-        drawPainting(ctx, this.painting, width, height, 'patisserie', false, quality);
+        drawPainting(ctx, this.painting, width, height, 'patisserie', false, quality, cinema);
         this.scene.end(ctx);
         this.frameKey = key;
     }

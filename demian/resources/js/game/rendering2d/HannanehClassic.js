@@ -130,14 +130,14 @@ export function drawHannanehRunner(ctx, art, name, x, y, width, height, options 
 export function paintHannanehContour(ctx, pose, face, factor, combat, world) {
     if (combat?.pitch && !combat.reducedMotion) pose.angle += combat.pitch * face.side;
     const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose, combat.expression);
-    world?.refine?.(fitted);
-    fitted.still = !!(world?.reducedMotion || combat?.reducedMotion);
-    if (fitted.still) fitted.flutter = fitted.follow = 0;
-    if (combat) fitted.expression = combat.expression;
     const scale = face.scale * 2.25 * factor;
     ctx.save();
     ctx.translate(face.x * factor, face.y * factor);
     ctx.scale(face.side * scale, scale);
+    world?.refine?.(fitted);
+    fitted.still = !!(world?.reducedMotion || combat?.reducedMotion);
+    if (fitted.still) fitted.flutter = fitted.follow = 0;
+    if (combat) fitted.expression = combat.expression;
     paintHannaneh(ctx, fitted, (world ?? combat).art);
     ctx.restore();
 }

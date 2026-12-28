@@ -1,0 +1,46 @@
+{
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "version": "3.42.0",
+  "priorRevisionSha256": "d5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c",
+  "baseCommit": "fc5597343a1ccbc0aff4193f9643c0549cbf4f83",
+  "characters": [
+    "helia",
+    "hannaneh"
+  ],
+  "status": "technical-revision",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "runtime": {
+    "characters/ClassicFrames": "43c43661425c99a207cb4fc5f1ce5fa787fa6cd5462d2261f364f461d4bd8db5",
+    "characters/motion/WorldLocomotion": "9b4a22564f0842d873db4d96b62c2e0d5f169a1e6f06d248a333b17a6c391b10",
+    "games/dino-run/RunnerContact": "8cc225b1410fabc8ad174d7c92b77c762419b6c44cbedb894360ae346f92a826",
+    "rendering2d/CafeActorLight": "97a492be8086cf1f931497e55d15457aad32116d92a482901283cd712d788988",
+    "rendering2d/ClassicActing": "60ebcf708f597eb702638e4c35dd0da34687e5d2cec88441af37c39f4594776d",
+    "rendering2d/ClassicDetails": "b01ab7cf8f633b40365e72c1f49aefd64d8428396826896dda0d81a07fd1f0c6",
+    "rendering2d/ClassicHairLight": "9bf4f0756ca1b973dca55f1bb476799ca66b7b89cd94b54a966f0d6bbdbb3a0a",
+    "rendering2d/HannanehBody": "4668b0e2e33042bd532cfcbc6867dc93cd5d771ee0aaccd6a42934c5a8cf458a",
+    "rendering2d/HannanehClassic": "1fd81e63b720bd10184ecb08a96c26563bb636c086bba06038feeed075a0cc4b",
+    "rendering2d/HeliaAirPose": "e73c5ab5c63d613c7ed3d95be7902e01b95d319a84882190f1d75cdc0f472d94",
+    "rendering2d/HeliaFlight": "54737c3b4a9242614a43c3dea9af583d1b0c719fe63d3181abb669658baf5682",
+    "rendering2d/HeliaJointFit": "a4e142c1ff1845670f4e52dc72e50a2b6286ae89667c5e3e04195512e6f189cc",
+    "rendering2d/HeliaTurnaround": "5894ad6a0eb7be0a03fa86e3947133aeb646f76930c4b1cf274d03ea74ffef2b",
+    "rendering2d/PixelActorRenderer": "0346f76e4cc310ffd2f76b7186acd9663080865ff81afc2c4ae8718f9493cd64",
+    "rendering2d/StageSurface": "2c79f6e99a68726ad9f5887bf367b147645018712a2241fc7a43af4dacc79407"
+  },
+  "review": {
+    "scope": "Classic Practice",
+    "reference": "3.23.0",
+    "physicalDevicesVerified": false,
+    "independentReview": false,
+    "checks": [
+      "tests/js/CinematicDuet.test.js",
+      "tools/qa/export_helia_sheets.mjs",
+      "tools/qa/check_hannaneh_games.mjs",
+      "tools/qa/check_prism_acting.mjs",
+      "tools/qa/check_stage_finish.mjs",
+      "../engines/Caspian/Tests/characters.mjs"
+    ]
+  }
+}

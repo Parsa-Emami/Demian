@@ -1,8 +1,9 @@
 import { silkMoth } from '../../rendering2d/SilkMoth.js';
 import { roseWindow } from '../../rendering2d/CafeRosette.js';
-import { celestialFloor, hangingLamp } from './FoundryTrim.js';
+import { celestialFloor, gateInlay, hangingLamp, shelfInlay, steamVent } from './FoundryTrim.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, rallyOn, rallyRevision, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { beam, halo, lightTier } from '../../rendering2d/CityLight.js';
+import { courtColors, courtLighting, paintBolt, paintSeal, trialLighting } from './CourtLighting.js';
 import { paintCourt } from './CourtArt.js';
 import { Trial } from './LanternTrial.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
@@ -46,8 +47,6 @@ export const tactics = [
 export function enemyName(t) {
     return t.capacity ? techniques[t.technique].split(' · ')[0] : trials[t.mode].title;
 }
-
-const courtColors = ['#ffc06c','#8cf4df','#ff97ac','#74f3ec','#ffe09a','#afe5ff','#f8b3ff','#c1cbff','#ff9b6b','#90fce2'];
 
 export const actions = ['combat-idle','combat-walk','combat-run','start-run','settle','jump','landing','dodge-roll',
     'light-1','light-2','light-3','heavy','jump-attack','guard-idle','parry','hit-reaction','victory','defeat','special','ultimate','charged','counter'];
@@ -98,18 +97,18 @@ const schemes = [['#122b39','#8cf4df','#f2ce89'], ['#321832','#ff979b','#ffe3a2'
 
 const backdrops = new WeakMap();
 
-export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality) {
+export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality, court = null) {
     const lite = lightTier(quality);
     const height = Math.ceil(floor + 96*scale);
     const padding = Math.ceil(88*scale);
     const dim = Math.ceil(width + 2*padding);
     let layer = backdrops.get(ctx);
-    if (!layer || layer.lite !== lite || layer.revision !== rallyRevision() || layer.zone !== zone || layer.floor !== floor || layer.width !== width || Math.abs(layer.scale-scale) > scale*.08) {
+    if (!layer || layer.court !== court || layer.lite !== lite || layer.revision !== rallyRevision() || layer.zone !== zone || layer.floor !== floor || layer.width !== width || Math.abs(layer.scale-scale) > scale*.08) {
         const canvas = layer?.canvas ?? document.createElement('canvas');
         canvas.width = dim;
         canvas.height = height;
-        paintBackdrop(canvas.getContext('2d'),dim,floor,scale,zone,lite);
-        layer = { zone, width, floor, scale, canvas, lite, revision: rallyRevision() };
+        paintBackdrop(canvas.getContext('2d'),dim,floor,scale,zone,lite,court);
+        layer = { court, zone, width, floor, scale, canvas, lite, revision: rallyRevision() };
         backdrops.set(ctx,layer);
     }
     const shift = reduced ? 0 : (400-focus)*.1;
@@ -136,8 +135,10 @@ export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone
     }
 }
 
-function paintBackdrop(ctx, width, floor, scale, zone, lite) {
-    const [ink, mist, gold] = schemes[zone];
+function paintBackdrop(ctx, width, floor, scale, zone, lite, court) {
+    const [baseInk, tint, gold] = schemes[zone];
+    const ink = court?.ink ?? baseInk;
+    const mist = court?.accent ?? tint;
     const shift = 0;
     ctx.save();
     ctx.translate(width/2, floor);
@@ -177,7 +178,8 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite) {
         ctx.stroke();
         ctx.save();
         ctx.translate(x,y);
-        if (!lite && globalThis.Path2D) hangingLamp(ctx, gold, cool ? mist : gold, zone);
+        if (court && !i && globalThis.Path2D) paintSeal(ctx, court, gold);
+        else if (!lite && globalThis.Path2D) hangingLamp(ctx, gold, cool ? mist : gold, zone);
         else {
             ctx.rotate(Math.PI/4);
             ctx.fillStyle = '#0a1721';
@@ -189,7 +191,7 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite) {
             ctx.fillRect(-3,-3,6,6);
         }
         ctx.restore();
-        glow(ctx,x,y,36,gold+'55');
+        if (i || !court) glow(ctx,x,y,36,gold+'55');
     }
     const shade = ctx.createLinearGradient(0,0,0,92);
     shade.addColorStop(0,'#05091933');
@@ -340,6 +342,15 @@ function courtEnemy(renderer, ctx, t, index, reduced, accent) {
     ctx.restore();
 }
 
+function shot(ctx, court, x, y, facing, reduced) {
+    glow(ctx,x,y,24,'#ff9849cc');
+    if (court) return paintBolt(ctx, court, x, y, facing, reduced);
+    ctx.fillStyle='#ffefbc';
+    ctx.beginPath();
+    ctx.arc(x,y,8,0,Math.PI*2);
+    ctx.fill();
+}
+
 function counterLight(ctx,t,reduced,accent) {
     if (t.hero ^ t.ally) return;
     const left=t.facing<0;
@@ -391,16 +402,19 @@ export function renderTrial(renderer, t, anim, reduced) {
     if (index<0) ctx.drawImage(art.background,fieldX,floor-bg*(.787*2/3),bg,bg*2/3);
     else ctx.drawImage(art.rooms,(index%3)*512+4,Math.floor(index/3)*341+4,504,333,fieldX,floor-bg*.548,bg,bg*333/504);
     const zone = t.duel() ? [0,0,1,0,2,2,1,2,1,0][t.technique] : Math.floor(t.round/3)%3;
-    atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone,surface.quality?.quality);
+    const court = courtLighting(surface, t.technique);
+    atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone,surface.quality?.quality,court);
     const accent = courtColors[t.technique];
     ctx.save();
     ctx.translate(width/2-center*scale,floor);
     ctx.scale(scale,scale);
     if (t.platforms()) {
+        const detailed = court && globalThis.Path2D;
         for (let i=0;i<3;i++) {
             const x=t.shelf(i), y=-t.height(i);
             ctx.fillStyle='#0b1624';
             ctx.fillRect(x-58,y,116,12);
+            if (detailed) shelfInlay(ctx, x, y, court);
             ctx.fillStyle=accent;
             ctx.fillRect(x-58,y,116,2);
             for (const side of [-1,1]) ctx.fillRect(x+side*51-1,y+2,2,6);
@@ -409,6 +423,7 @@ export function renderTrial(renderer, t, anim, reduced) {
             for (const x of [295,516]) {
                 ctx.fillStyle='#ff915a80';
                 ctx.fillRect(x-30,-25,60,25);
+                if (detailed) steamVent(ctx, x);
                 ctx.fillStyle='#ffe3ab';
                 ctx.fillRect(x-30,-25,60,2);
             }
@@ -416,6 +431,7 @@ export function renderTrial(renderer, t, anim, reduced) {
         const x=t.mode === Trial.Tower ? t.shelf(2)+24 : 749;
         const y=t.mode === Trial.Tower ? -t.height(2) : 0;
         glow(ctx,x,y-32,55,t.life?'#8c829058':accent+'a6');
+        if (detailed) gateInlay(ctx, x, y, court, t.life > 0);
         ctx.strokeStyle=t.life?'#90919a':accent;
         ctx.lineWidth=3;
         ctx.beginPath();
@@ -424,6 +440,7 @@ export function renderTrial(renderer, t, anim, reduced) {
         ctx.lineTo(x+16,y);
         ctx.stroke();
     }
+    if (court && !reduced) trialLighting(ctx, court, t);
     if (t.frost) {
         ctx.fillStyle='#8de7ffb5';
         ctx.fillRect(t.frostX-58,-4,116,4);
@@ -475,12 +492,9 @@ export function renderTrial(renderer, t, anim, reduced) {
         ctx.restore();
     }
     if (t.mode===Trial.Titan && t.turn && (t.rest>14 || t.counter)) glow(ctx,t.enemy,-55,32,'#fff7caff');
-    if (t.shots) for (const [x,y] of [[t.bolt,-18], [t.shots===2?t.second:-100,-83]]) {
-        glow(ctx,x,y,24,'#ff9849cc');
-        ctx.fillStyle='#ffefbc';
-        ctx.beginPath();
-        ctx.arc(x,y,8,0,Math.PI*2);
-        ctx.fill();
+    if (t.shots) {
+        shot(ctx, court, t.bolt, -18, t.boltDir, reduced);
+        if (t.shots === 2) shot(ctx, court, t.second, -83, -t.boltDir, reduced);
     }
     if (!reduced && !t.y && Math.abs(t.vx)>1) sparks(ctx,t.x,0,28,t.tick/60,.7,true);
     renderer.drawShadow(ctx,t.x,22);

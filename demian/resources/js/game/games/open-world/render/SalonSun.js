@@ -1,4 +1,5 @@
 import { swallows } from '../../../rendering2d/Horizon.js';
+import { glint } from '../../../rendering2d/CutGlass.js';
 import { roseWindow } from '../../../rendering2d/CafeRosette.js';
 import { projectedCanopy } from './GlassCanopy.js';
 import { halo, lightTier } from '../../../rendering2d/CityLight.js';
@@ -115,6 +116,40 @@ export function glazedPatch(ctx, images, x, y, rx, ry) {
         stamp(ctx, images, 'lamp', .1, -1.22, .76, 2.34);
     }
     ctx.restore();
+}
+
+export function skylightFacets(ctx, camera, seconds, reduced) {
+    const { pixelsPerUnit: p, viewportWidth: w, viewportHeight: h } = camera;
+    if (p < 8 || !rallyOn('sky') || !rallyOn('reflection')) return;
+    const origin = camera.worldToScreen({ x: 0, z: 0 });
+    const time = reduced || !rallyOn('motion') ? 0 : seconds * .87;
+    for (const z of skylights) {
+        const cy = origin.y + z * p;
+        if (cy < -6 * p || cy > h + 6 * p) continue;
+        const cx = origin.x + (z === -8 ? 0 : Math.sin(z) * 4) * p;
+        if (cx < -8 * p || cx > w + 8 * p) continue;
+        const glass = stainedGlass.has(z);
+        const count = glass ? 12 : 8;
+        for (let i = 0; i < count; i++) {
+            const angle = i * Math.PI * 2 / count + (glass ? z * .12 : 0);
+            const u = Math.sin(angle), v = -Math.cos(angle);
+            const x = cx + p * (glass ? 5.78 * u - 1.87 * v : 5 * u - 1.05 * v);
+            const y = cy + p * (glass ? 2.21 * u + 4.165 * v : 2.45 * u + 2.9 * v);
+            if (x < -p || x > w + p || y < -p || y > h + p) continue;
+            const light = (.5 + .5 * Math.cos(time + angle * 2 + z)) ** 4;
+            const cool = z < -96 ? i % 3 !== 2 : i % 3 === 2;
+            ctx.save();
+            ctx.globalAlpha *= .14 + .26 * light;
+            ctx.fillStyle = cool ? '#7cdfea' : '#ffc571';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + p * .43, y + p * .08);
+            ctx.lineTo(x - p * 1.2, y + p * .78);
+            ctx.fill();
+            ctx.restore();
+            glint(ctx, x, y, p * (.17 + .37 * light), cool, .68 * light);
+        }
+    }
 }
 
 export function passingShadows(ctx, camera, seconds, quality, reduced) {

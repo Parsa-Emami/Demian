@@ -29,20 +29,47 @@ const locks = {
 };
 
 export function attackFocus(action) {
-    return /^(light-|heavy|charged|counter|special|ultimate|jump-attack)/.test(action);
+    return /^(light-|heavy|charged|counter|special|ultimate|jump-attack|downward-attack)/.test(action);
 }
 
 const unit = x => Math.min(1, Math.max(0, x));
 
+function intent(pose) {
+    if (pose.still || pose.mood || pose.action !== 'arena' || !attackFocus(pose.actionKey)) return 0;
+    const t = unit((7 - (pose.phase ?? 0)) / 4);
+    return t * t * (3 - 2 * t);
+}
+
 export function eyelidClosure(pose) {
     if (pose.still || pose.mood) return 0;
     if (pose.action === 'arena' && attackFocus(pose.actionKey)) {
-        return .25 * (1 - unit(((pose.phase ?? 0) - 3) / 4));
+        return .25 * intent(pose);
     }
     const phase = pose.action === 'blink' ? pose.phase : pose.blinkPhase;
     if (!Number.isFinite(phase)) return pose.blink ? 1 : 0;
     const t = unit(Math.min(phase / 1.8, (5 - phase) / 2.45));
     return t * t * (3 - 2 * t);
+}
+
+function profile(ctx, slug, focus) {
+    const helia = slug === 'helia';
+    const x = helia ? 53 : 44;
+    const y = helia ? 75 : 61;
+    const end = helia ? 75 : 59;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 2);
+    ctx.quadraticCurveTo(x + 7, y - 7 + focus * 3, end, y - 4);
+    ctx.quadraticCurveTo(x + 9, y - 3 + focus * 5, x, y + 2 + focus * 4);
+    ctx.closePath();
+    ctx.fillStyle = '#28131a';
+    ctx.fill();
+    ctx.beginPath();
+    const cheek = helia ? 100 : 94;
+    ctx.moveTo(x + 3, cheek);
+    ctx.quadraticCurveTo(x + 8, cheek + 2, x + 16, cheek);
+    ctx.quadraticCurveTo(x + 8, cheek + 5, x + 3, cheek);
+    ctx.fillStyle = '#ce764381';
+    ctx.fill();
 }
 
 function lid(ctx, x, y, rx, ry, closure) {
@@ -118,6 +145,7 @@ export function paintClassicActing(ctx, slug, pose, reversed, flow = 0) {
     const features = eyes[slug][pose.view];
     if (features && !pose.mood) {
         const closure = eyelidClosure(pose);
+        if (pose.action === 'arena' && pose.view === 'e') profile(ctx, slug, intent(pose));
         for (const [x, y, rx, ry, gx, gy] of features) {
             if (closure < .55) {
                 ctx.fillStyle = '#fffbea';

@@ -1,6 +1,6 @@
 import { CHARACTER_STRIDE_LENGTHS } from '../CharacterLocomotionModel.js';
 import { DIRECTIONS, directionProfile } from '../DirectionResolver.js';
-import { travelHeading } from './HeliaWorldMotion.js';
+import { followsClassicMotion, travelHeading } from './HeliaWorldMotion.js';
 
 const GAITS = new Set(['walk', 'run', 'sprint']);
 const REST = new Set(['idle', 'ready', 'blink', 'breathe']);
@@ -16,7 +16,8 @@ function phaseOffset(visible, measured) {
 }
 
 function usesHeliaContacts(animator) {
-    return animator.atlas.meta?.slug === 'helia' && !animator.sideView && animator.atlas.meta.variant !== 'runner'
+    return followsClassicMotion(animator.atlas) && !animator.sideView && animator.atlas.meta.variant !== 'runner'
+        && (animator.atlas.meta.slug === 'helia' || !!animator.atlas.contours?.paintWorld)
         && animator.atlas.motion?.phaseAwareGroundStops;
 }
 

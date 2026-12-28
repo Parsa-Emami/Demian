@@ -1,4 +1,5 @@
 import { contactShade, finishRally, sparks } from '../../rendering2d/RallyLight.js';
+import { courtLighting, guardianLighting, paintBolt } from './CourtLighting.js';
 import { atmosphere } from './LanternPresentation.js';
 import { paintImpact, paintSlash, strikePose } from './StrikePresentation.js';
 import { combatContour, drawClassicCombatFrame } from '../../combat/CombatReferenceAnimation.js';
@@ -122,7 +123,8 @@ export default class BossArenaRenderer {
         this.drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reducedMotion);
 
         const clock = model.tick + alpha + outro;
-        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1, surface.quality?.quality);
+        const court = courtLighting(surface, 1);
+        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1, surface.quality?.quality, court);
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
         const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
         ctx.save();
@@ -132,6 +134,7 @@ export default class BossArenaRenderer {
         if (!reducedMotion && !model.invisible && playerY < 1 && model.player.speed > 0) {
             sparks(ctx,playerX,0,30,clock/60,.75,true);
         }
+        if (court && !reducedMotion) guardianLighting(ctx, court, model.boss, bossX, clock);
         this.drawTelegraph(ctx, model, clock, reducedMotion, avatar.slug === 'hannaneh');
         if (!model.invisible) this.drawShadow(ctx, playerX, 24 - Math.min(9, playerY / 9));
         this.drawShadow(ctx, bossX, 57);
@@ -148,7 +151,7 @@ export default class BossArenaRenderer {
             this.drawPlayer(ctx, model, avatar, playerX, playerY, alpha, referenceAnimation, reducedMotion, outro);
         }
         this.drawBoss(ctx, presentation, bossX);
-        this.drawProjectile(ctx, model);
+        this.drawProjectile(ctx, model, court, reducedMotion);
         this.drawEffects(ctx, clock, reducedMotion);
         ctx.restore();
         finishRally(ctx,width,height,clock/60,true,reducedMotion,surface.quality?.quality);
@@ -324,9 +327,10 @@ export default class BossArenaRenderer {
         ctx.restore();
     }
 
-    drawProjectile(ctx, model) {
+    drawProjectile(ctx, model, court, reduced) {
         if (!model.projectile) return;
         const { x, direction } = model.projectile;
+        if (court) return paintBolt(ctx, court, x, -26, direction, reduced, true);
         ctx.fillStyle = '#cf7d54';
         ctx.fillRect(x - direction * 17 - 5, -31, 12, 9);
         ctx.fillStyle = '#fff1b1';

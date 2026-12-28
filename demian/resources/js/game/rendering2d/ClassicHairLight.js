@@ -46,16 +46,29 @@ const hannaneh = {
 
 const cache = new Map();
 
+function reflection(ctx, warm, flow) {
+    if (!ctx.createLinearGradient) return warm ? '#ffcb88' : '#a69ad9';
+    const shift = 11 * flow;
+    const light = ctx.createLinearGradient(94, 8 + shift, 112, 138 + shift);
+    light.addColorStop(0, warm ? '#ffb56fac' : '#bb99d2bb');
+    light.addColorStop(.26, warm ? '#fff1be' : '#eee4ff');
+    light.addColorStop(.39, warm ? '#ffca85' : '#bdc8ff');
+    light.addColorStop(.61, warm ? '#eb8d628f' : '#9984b195');
+    light.addColorStop(1, warm ? '#ffc482e6' : '#85d4ff');
+    return light;
+}
+
 export function paintHairLight(ctx, slug, view, reversed, flow = 0) {
     const paths = (slug === 'helia' ? helia : slug === 'hannaneh' ? hannaneh : null)?.[view];
     if (!Array.isArray(paths) || typeof Path2D !== 'function') return;
     if (!cache.has(paths)) cache.set(paths, paths.map(d => new Path2D(d)));
     const [left, right] = cache.get(paths);
     ctx.save();
-    ctx.globalAlpha *= .41 + .09 * Math.max(-1, Math.min(1, flow));
-    ctx.fillStyle = '#ffcb88';
+    const drift = Math.max(-1, Math.min(1, flow));
+    ctx.globalAlpha *= .43 + .06 * drift;
+    ctx.fillStyle = reflection(ctx, true, drift);
     ctx.fill(reversed ? right : left);
-    ctx.fillStyle = '#a69ad9';
+    ctx.fillStyle = reflection(ctx, false, drift);
     ctx.fill(reversed ? left : right);
     ctx.restore();
 }

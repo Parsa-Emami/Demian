@@ -3,16 +3,41 @@ import { sampleHeliaFlight } from '../game/rendering2d/HeliaFlight.js';
 import ViewerMotion from './ViewerMotion.js';
 import { drawActorShowcase, nearestHeliaPose } from '../game/rendering2d/HeliaNocturne.js';
 import { drawHeliaRabbit } from '../game/characters/HeliaRabbit.js';
+import { wantsStage } from '../game/rendering2d/StageFinish.js';
+import { bindStageContext } from '../game/rendering2d/StageSurface.js';
+import { rallyOn } from '../game/rendering2d/RallySettings.js';
 
 const views = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'];
 const wrap = index => ((Math.round(index) % views.length) + views.length) % views.length;
 
-function dial() {
+function dial(light) {
     const canvas = document.createElement('canvas');
     canvas.width = 840;
     canvas.height = 960;
     const ctx = canvas.getContext('2d');
     ctx.translate(420,420);
+    if (light) {
+        ctx.save();
+        ctx.rotate(-.43);
+        const disc = ctx.createLinearGradient(-340, 0, 340, 0);
+        disc.addColorStop(0, '#ffb55e00');
+        disc.addColorStop(.23, '#ffdc9d48');
+        disc.addColorStop(.5, '#fff3de24');
+        disc.addColorStop(.89, light);
+        disc.addColorStop(1, '#fff3de00');
+        ctx.fillStyle = disc;
+        ctx.beginPath();
+        ctx.arc(0, 0, 288, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = disc;
+        ctx.lineWidth = 3;
+        for (const radius of [278, 352, 358]) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, -.98, 3.91);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
     ctx.strokeStyle = '#ffdda164';
     for (const radius of [291,312,319]) {
         ctx.beginPath();
@@ -31,6 +56,20 @@ function dial() {
             ctx.restore();
         }
     }
+    if (light) {
+        ctx.lineWidth = 3;
+        const gold = ctx.createLinearGradient(-306,0,306,0);
+        gold.addColorStop(0, '#fff3bc00');
+        gold.addColorStop(.3,'#ffdea686');
+        gold.addColorStop(.64,light);
+        gold.addColorStop(1,'#ffde9300');
+        ctx.strokeStyle = gold;
+        for (const r of [207, 276, 302]) {
+            ctx.beginPath();
+            ctx.ellipse(0, 435, r, r * .19, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+    }
     ctx.translate(0,435);
     ctx.scale(1,.17);
     const shadow = ctx.createRadialGradient(0,0,0,0,0,248);
@@ -39,6 +78,22 @@ function dial() {
     ctx.fillStyle = shadow;
     ctx.fillRect(-248,-248,496,496);
     return canvas;
+}
+
+function markView(ctx, sector) {
+    ctx.save();
+    ctx.translate(420,420);
+    ctx.rotate(-sector * Math.PI / 4);
+    ctx.strokeStyle = '#ffdfa2';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0,0,313,Math.PI / 2 - .16,Math.PI / 2 + .16);
+    ctx.stroke();
+    ctx.translate(0,328);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#fff5cb';
+    ctx.fillRect(-8,-8,16,16);
+    ctx.restore();
 }
 
 export async function showClassicCharacter(dialog, visuals, settings, slug, name) {
@@ -77,7 +132,12 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
     const motion = new ViewerMotion(pack);
     const { actor } = motion;
     const { animator } = actor;
-    const scene = dial();
+    const config = settings.snapshot();
+    const cinema = wantsStage(config, { quality: config.quality, maxPixelRatio: devicePixelRatio },
+        navigator.connection, rallyOn('grade')) && !matchMedia('(prefers-contrast: more)').matches;
+    canvas.parentElement.dataset.stageFinish = cinema ? 'cinema' : 'classic';
+    bindStageContext(ctx, canvas.parentElement);
+    const scene = dial(cinema && (slug === 'hannaneh' ? '#e5c4ff55' : '#acf6fb55'));
     const vignette = ctx.createLinearGradient(0, 715, 0, 954);
     vignette.addColorStop(0, 'black');
     vignette.addColorStop(1, 'transparent');
@@ -175,7 +235,10 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
         const ground = portrait ? 92 + height : 855;
         ctx.clearRect(0,0,840,960);
         if (portrait) ctx.drawImage(scene, 0, 0, 840, 790, 0, 0, 840, 790);
-        else ctx.drawImage(scene, 0, 0);
+        else {
+            ctx.drawImage(scene, 0, 0);
+            if (cinema) markView(ctx, views.indexOf(animator.direction));
+        }
         ctx.imageSmoothingEnabled = Boolean(atlas.render?.smoothSampling);
         ctx.imageSmoothingQuality = 'high';
         const x = 420 - size * pivot.x, y = ground - size * pivot.y - (portrait ? 0 : motion.height * (reduced ? 12 : 88));

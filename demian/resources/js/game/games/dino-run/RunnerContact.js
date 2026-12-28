@@ -1,4 +1,5 @@
 import { runnerFloor } from '../../characters/motion/RunnerFloor.js';
+import { CLASSIC_PRACTICE_CAST } from '../../characters/ReleaseCast.js';
 
 export function runnerContact(name, grounded) {
     if (!grounded) return 0;
@@ -12,7 +13,7 @@ export function advanceSlide(depth, model, dt) {
 
 export function runnerFrame(avatar, sample, depth, reduced) {
     const { frameName, nextFrameName, progress } = sample;
-    if (avatar.slug !== 'helia' || reduced) return frameName;
+    if (!CLASSIC_PRACTICE_CAST.includes(avatar.slug) || reduced) return frameName;
     const action = avatar.animator.animationName;
     if (action === 'slide-enter' || /^slide-exit(?:-\d+)?$/.test(action)) {
         const { animations, motion } = avatar.atlas;

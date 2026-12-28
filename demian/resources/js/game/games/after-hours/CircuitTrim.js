@@ -1,7 +1,8 @@
 import { lightTier } from '../../rendering2d/CityLight.js';
+import { glint } from '../../rendering2d/CutGlass.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 
-export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0) {
+export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0, cinema = false) {
     if (unit < 8 || lightTier(quality) || !rallyOn('normals')) return;
     const left = rect.x + rect.width * .5;
     const depth = rect.height / unit;
@@ -52,6 +53,21 @@ export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0) {
             ctx.moveTo(0, .21);
             ctx.lineTo(0, .55);
             ctx.stroke();
+            if (cinema) {
+                ctx.lineWidth = .092;
+                ctx.strokeStyle = dark ? '#93c8ff94' : '#ffe4a3c4';
+                ctx.beginPath();
+                for (let i = 0; i < 4; i++) {
+                    const start = i * Math.PI * .5 + .31;
+                    ctx.moveTo(.83 * Math.cos(start), .83 * Math.sin(start));
+                    ctx.ellipse(0, 0, .83, .83, 0, start, start + .95);
+                }
+                ctx.stroke();
+                if (!dark && rallyOn('reflection')) {
+                    const pulse = rallyOn('motion') ? Math.cos(seconds * 2.4 + side * level * Math.PI) : 0;
+                    glint(ctx, 0, 0, .54, false, .69 + .28 * pulse);
+                }
+            }
             ctx.restore();
         }
         ctx.restore();

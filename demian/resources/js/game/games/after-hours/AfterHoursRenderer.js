@@ -1,4 +1,7 @@
 import { circuitTrim } from './CircuitTrim.js';
+import { hasClassicSubject } from '../../characters/ClassicSubject.js';
+import { cinematicLighting } from '../../rendering2d/CutGlass.js';
+import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { finishRally, paintMaterial } from '../../rendering2d/RallyLight.js';
 import { circuitLight } from '../../rendering2d/RallyRoom.js';
@@ -70,7 +73,7 @@ export default class AfterHoursRenderer {
     render(model, avatar, alpha, dt) {
         const camera = this.scene.camera;
         const player = model.player.position;
-        const focus = avatar.slug === 'helia' ? characterRenderPose(avatar, alpha) : player;
+        const focus = hasClassicSubject(avatar.slug) ? characterRenderPose(avatar, alpha) : player;
         const ctx = this.scene.begin({ clear: '#090e19', target: { x: focus.x, z: focus.z - (camera.viewportWidth < camera.viewportHeight ? 3.5 : 0) }, deltaTime: dt });
         this.drawLighting(ctx, camera, model);
         this.drawNoise(ctx, camera, model);
@@ -112,9 +115,13 @@ export default class AfterHoursRenderer {
         ctx.rect(0, 0, camera.viewportWidth, camera.viewportHeight);
         ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
         ctx.fill('evenodd');
+        const quality = this.scene.cafe.stream.profile.quality;
+        const cinema = cinematicLighting(this.context.renderer, quality);
+        if (cinema) sideWindows(ctx, camera, bounds, true);
         ctx.beginPath();
         ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
         ctx.clip();
+        const seconds = this.context.settings.resolvedReducedMotion() ? 0 : model.elapsed;
         for (const circuit of CIRCUITS) {
             const rect = sceneRect(camera, circuit.minZ, circuit.maxZ);
             if (rect.y>camera.viewportHeight || rect.y+rect.height<0) continue;
@@ -130,8 +137,7 @@ export default class AfterHoursRenderer {
             const beacon = camera.pixelsPerUnit;
             paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
                 {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:.44});
-            circuitTrim(ctx, rect, beacon, dark, this.scene.cafe.stream.profile.quality,
-                this.context.settings.resolvedReducedMotion() ? 0 : model.elapsed);
+            circuitTrim(ctx, rect, beacon, dark, quality, seconds, cinema);
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;

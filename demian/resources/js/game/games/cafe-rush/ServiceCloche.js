@@ -1,4 +1,5 @@
 import { lightTier } from '../../rendering2d/CityLight.js';
+import { glint } from '../../rendering2d/CutGlass.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 import { RECIPES } from './CafeRushMap.js';
 
@@ -28,7 +29,7 @@ function cup(ctx, color) {
     ctx.fillRect(-9, -15, 15, 3);
 }
 
-export function serviceCloche(ctx, x, y, unit, order, time, quality, reduced) {
+export function serviceCloche(ctx, x, y, unit, order, time, quality, reduced, cinema = false) {
     if (unit < 8 || lightTier(quality) || !globalThis.Path2D || !rallyOn('normals')) return;
     const dish = RECIPES[order.recipe];
     const ready = order.state === 'ready';
@@ -59,5 +60,10 @@ export function serviceCloche(ctx, x, y, unit, order, time, quality, reduced) {
     ink(ctx, 'copper');
     ink(ctx, 'gold');
     ink(ctx, 'shade');
+    if (cinema) {
+        const still = reduced || !rallyOn('motion');
+        const shine = still ? .65 : .45 + .22 * Math.cos(time * 2) + .28 * Math.sin(lift * Math.PI);
+        glint(ctx, -12, -14, 9 + lift * 4, ready, shine);
+    }
     ctx.restore();
 }
