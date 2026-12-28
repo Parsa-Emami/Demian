@@ -27,6 +27,13 @@ assert.ok(pwa?.isDynamicEntry, 'PWA controller must load after hydration');
 assert.ok(!eager.has('build/' + pwa.file), 'PWA controller included in startup');
 assert.ok(graph.core.includes('build/' + pwa.file), 'PWA absent from offline core');
 assert.ok(offline.core.some(row => row.path === 'build/' + pwa.file), 'PWA absent from emitted offline pack');
+const stage = vite['resources/js/game/core/PostProcessingPipeline.js'];
+assert.ok(stage?.isDynamicEntry, 'The stage shader must load on demand');
+for (const chunk of [stage, ...stage.imports.map(key => vite[key]).filter(row => row.name === 'three.module')]) {
+    const path = 'build/' + chunk.file;
+    assert.ok(!eager.has(path), 'Stage module in initial download ' + path);
+    assert.ok(graph.core.includes(path) && offline.core.some(row => row.path === path && row.sha256), 'Missing offline ' + path);
+}
 const viewer = vite['resources/js/ui/ClassicCharacterViewer.js'];
 assert.ok(viewer?.isDynamicEntry, 'Classic viewer must load on demand');
 const viewerPath = 'build/' + viewer.file;

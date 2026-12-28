@@ -714,6 +714,14 @@
                                     <option value="high">جزئیات بیشتر</option>
                                 </select>
                             </label>
+                            <label class="settings-field">
+                                <span><b>نور و رنگ</b><small>در حالت سبک، تصویر کلاسیک می‌ماند.</small></span>
+                                <select name="finish">
+                                    <option value="auto">خودکار</option>
+                                    <option value="cinema">سینمایی · Three.js</option>
+                                    <option value="classic">کلاسیک · Canvas 2D</option>
+                                </select>
+                            </label>
                             <details class="control-settings rally-settings" data-rally-settings>
                                 <summary>جلوه‌های تصویر <span data-rally-count aria-live="polite" aria-atomic="true"></span></summary>
                                 <p>تغییرات بلافاصله اعمال می‌شوند. در حالت سبک، صرفه‌جویی داده یا کاهش حرکت، بعضی جلوه‌ها محدود می‌شوند.</p>

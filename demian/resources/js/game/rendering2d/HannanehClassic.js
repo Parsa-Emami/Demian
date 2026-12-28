@@ -1,3 +1,4 @@
+import { paintClassicActing } from './ClassicActing.js';
 import { paintHairLight } from './ClassicHairLight.js';
 import { paintClassicRunner, runnerHeadAnchor } from '../characters/motion/ClassicRunnerMotion.js';
 import { paintHannanehBody } from './HannanehBody.js';
@@ -109,10 +110,12 @@ function head(ctx, pose, art) {
         ctx.save();
         ctx.translate(left, 30);
         ctx.scale(264 / 192, 190 / 138);
-        paintHairLight(ctx, 'hannaneh', pose.view, (view.side < 0) !== pose.mirror, pose.hair);
+        const reversed = (view.side < 0) !== pose.mirror;
+        paintHairLight(ctx, 'hannaneh', pose.view, reversed, pose.hair);
+        paintClassicActing(ctx, 'hannaneh', pose, reversed, pose.hair);
         ctx.restore();
     }
-    expression(ctx, view, pose.mood, pose.blink);
+    expression(ctx, view, pose.mood, pose.head && pose.blink);
     ctx.restore();
 }
 

@@ -2,7 +2,20 @@ import { lightTier } from '../../rendering2d/CityLight.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 
 const cell = 192;
-const capacity = 40;
+const capacity = 39;
+const bounceTiles = new WeakMap();
+
+function paintRim(ink, image, u, v, dx, dy, tint) {
+    ink.clearRect(0, 0, cell, cell);
+    ink.save();
+    ink.drawImage(image, u, v, cell, cell, 0, 0, cell, cell);
+    ink.globalCompositeOperation = 'destination-out';
+    ink.drawImage(image, u, v, cell, cell, dx, dy, cell, cell);
+    ink.globalCompositeOperation = 'source-in';
+    ink.fillStyle = tint;
+    ink.fillRect(0, 0, cell, cell);
+    ink.restore();
+}
 
 export function edgeTile(cache, image, u, v, create = () => document.createElement('canvas')) {
     const key = v * image.naturalWidth + u;
@@ -18,21 +31,29 @@ export function edgeTile(cache, image, u, v, create = () => document.createEleme
     }
     const ink = tile.getContext('2d');
     if (!ink) return null;
-    ink.clearRect(0, 0, cell, cell);
-    ink.save();
-    ink.drawImage(image, u, v, cell, cell, 0, 0, cell, cell);
-    ink.globalCompositeOperation = 'destination-out';
-    ink.drawImage(image, u, v, cell, cell, 2, 2, cell, cell);
-    ink.globalCompositeOperation = 'source-in';
+    let bounce = bounceTiles.get(cache);
+    if (!bounce) {
+        bounce = create();
+        bounce.width = bounce.height = cell;
+        bounceTiles.set(cache, bounce);
+    }
+    const fill = bounce.getContext('2d');
+    if (!fill) return null;
     const sun = ink.createLinearGradient(46, 10, 106, 175);
     sun.addColorStop(0, '#fff3bfcc');
     sun.addColorStop(.26, '#ffb564b0');
     sun.addColorStop(.59, '#f4a4764f');
     sun.addColorStop(.93, '#a0ace891');
     sun.addColorStop(1, '#a0ace800');
-    ink.fillStyle = sun;
-    ink.fillRect(0, 0, cell, cell);
-    ink.restore();
+    paintRim(ink, image, u, v, 2, 2, sun);
+    const sky = fill.createLinearGradient(100, 8, 118, 178);
+    sky.addColorStop(0, '#ceaeff75');
+    sky.addColorStop(.33, '#afa8fa62');
+    sky.addColorStop(.66, '#79a7ec50');
+    sky.addColorStop(.92, '#7ce4ffac');
+    sky.addColorStop(1, '#7ce4ff00');
+    paintRim(fill, image, u, v, -2, -1, sky);
+    ink.drawImage(bounce, 0, 0);
     cache.set(key, tile);
     return tile;
 }

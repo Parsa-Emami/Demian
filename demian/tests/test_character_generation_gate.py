@@ -490,6 +490,13 @@ class ApprovedHeliaTest(unittest.TestCase):
         trails = manifest.with_name('classic-trails-337.json')
         travel = manifest.with_name('classic-travel-338.json')
         checks.append((travel, 'Helia travel 3.38 revision changed'))
+        prism = manifest.with_name('classic-prism-acting.json')
+        checks.append((prism, 'Classic acting revision changed'))
+        checks.append((ROOT / 'resources/js/game/games/dino-run/RunnerEdge.js', 'invalid Classic acting revision'))
+        checks.append((ROOT / 'resources/js/game/rendering2d/ClassicActing.js', 'Lantern component changed'))
+        prism_archive = ROOT / 'sources/helia-pre-prism'
+        checks.append((prism_archive / 'HannanehClassic.js', 'Lantern component changed'))
+        checks.extend((prism_archive / name, 'live Helia renderer') for name in ['HeliaAirPose.js', 'HeliaTurnaround.js'])
         light = manifest.with_name('classic-lantern-light.json')
         checks.append((light, 'Classic lantern light revision changed'))
         checks.append((ROOT / 'resources/js/ui/PlayerPortrait.js', 'invalid Classic lantern light revision'))

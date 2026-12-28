@@ -1,6 +1,7 @@
 import MotionComparisonScreen from './screens/MotionComparisonScreen.js';
 import { GAME_CATALOG, findGameCatalogEntry } from '../catalog/GameCatalog';
 import ScreenManager from './ScreenManager';
+import ChapterMotion from './ChapterMotion.js';
 import BootScreen from './screens/BootScreen';
 import CafeMenuScreen from './screens/CafeMenuScreen';
 import GameSelectionScreen from './screens/GameSelectionScreen';
@@ -85,6 +86,7 @@ export default class GameShell {
         if (this.booted || !this.shellRoot) return;
         this.booted = true;
 
+        this.chapterMotion = new ChapterMotion(this.root, this.shellRoot);
         const screen = (id) => this.shellRoot.querySelector(`[data-screen="${id}"]`);
         this.bootScreen = new BootScreen({ id: SCREEN_IDS.BOOT, element: screen(SCREEN_IDS.BOOT), animation: this.animation });
         this.cafeScreen = new CafeMenuScreen({ id: SCREEN_IDS.CAFE, element: screen(SCREEN_IDS.CAFE), animation: this.animation });
@@ -111,7 +113,10 @@ export default class GameShell {
             this.resultsScreen,
             this.leaderboardScreen,
             this.couponWalletScreen,
-        ].forEach((entry) => this.manager.register(entry));
+        ].forEach((entry) => {
+            entry.chapterMotion = this.chapterMotion;
+            this.manager.register(entry);
+        });
 
         this.root.addEventListener('click', this.onClick);
         // User intent only: overlap active sprite fetch with entry to Open World.
@@ -126,6 +131,8 @@ export default class GameShell {
         this.onNetworkChange();
 
         this.unsubscribers.push(
+            this.eventBus.on('settings:applied', this.chapterMotion.checkPreference),
+            this.eventBus.on('game:first-playable-frame', ({ gameId }) => this.chapterMotion.reveal(gameId)),
             this.eventBus.on('screen:changed', ({ id }) => {
                 const screen = this.manager.screens.get(id);
                 if (this.announcer && screen?.element) {
@@ -200,6 +207,7 @@ export default class GameShell {
 
     showPause(definition) {
         return this.manager.show(SCREEN_IDS.PAUSE, {
+            gameId: this.app.activeGameId,
             title: definition?.title,
             hasGuide: typeof this.app.activeGame?.showGuide === 'function',
         });
@@ -436,6 +444,7 @@ export default class GameShell {
         document.removeEventListener('input:gamepad-ui', this.onGamepadUi);
         this.unsubscribers.forEach((unsubscribe) => unsubscribe?.());
         this.unsubscribers = [];
+        this.chapterMotion?.dispose();
         await this.manager.dispose();
     }
 }

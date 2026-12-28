@@ -4883,3 +4883,14 @@ html[data-input-device="gamepad"] .virtual-stick { opacity: .18; }
 @media (prefers-reduced-motion: reduce) { .touch-action, .mobile-action-tray { transition: none; } }
 
 .manager-shell[data-session-state="paused"] .shell-toast--info { display: none; }
+
+@keyframes stage-light {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .manager-shell[data-motion="full"] .demian-scene[data-stage-finish="three"] canvas[data-stage-finish="prism"] {
+        animation: stage-light 320ms ease-out;
+    }
+}

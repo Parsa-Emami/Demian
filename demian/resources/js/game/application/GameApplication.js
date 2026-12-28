@@ -15,6 +15,7 @@ import CharacterVisualService from '../characters/runtime/CharacterVisualService
 import MenuCharacterRoster from '../characters/MenuCharacterRoster.js';
 import AnimationService from '../services/AnimationService';
 import GameFeedbackDirector from '../services/GameFeedbackDirector.js';
+import StageFinish from '../rendering2d/StageFinish.js';
 import RendererService from '../services/RendererService';
 import CollisionWorld from '../shared/collision/CollisionWorld';
 import InteractionService from '../shared/interaction/InteractionService';
@@ -78,6 +79,7 @@ export default class GameApplication {
             }),
         ];
         this.rendererService = new RendererService(container);
+        this.rendererService.finish = new StageFinish(this.rendererService, this.eventBus);
         this.performanceProfile = new PerformanceProfile(this.rendererService.renderer);
         this.renderQuality = new RenderQuality(this.performanceProfile.tier);
         this.root.dataset.performanceTier = this.performanceProfile.tier;
@@ -117,6 +119,7 @@ export default class GameApplication {
             eventBus: this.eventBus,
             canRender: () => this.rendererService.isAvailable(),
             observeFrame: (seconds) => {
+                this.rendererService.finish.observe(seconds);
                 if (this.sessionState === SESSION_STATES.PLAYING && !this.activeGame?.cameraGestures?.touches?.size
                     && this.renderQuality.observe(seconds)) this.applyRenderQuality();
             },

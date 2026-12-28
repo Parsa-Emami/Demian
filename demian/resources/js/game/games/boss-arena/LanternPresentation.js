@@ -1,3 +1,4 @@
+import { silkMoth } from '../../rendering2d/SilkMoth.js';
 import { roseWindow } from '../../rendering2d/CafeRosette.js';
 import { celestialFloor, hangingLamp } from './FoundryTrim.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, rallyOn, rallyRevision, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
@@ -115,6 +116,16 @@ export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone
     ctx.drawImage(layer.canvas, -padding+shift*scale, 0, dim, height);
     ctx.fillStyle='#040813';
     ctx.fillRect(0, height-1, width, floor);
+    if (!lite && !reduced && rallyOn('particles') && rallyOn('motion')) {
+        for (let i = 0; i < 2; i++) {
+            const phase = clock * (i ? .016 : .019) + i * Math.PI;
+            const x = shift + (i ? 55 : 38) * Math.cos(phase);
+            const y = -208 + 22 * Math.sin(phase) + 6 * Math.cos(phase * 3);
+            const spread = .66 + .33 * Math.cos(phase * 18);
+            silkMoth(ctx, width / 2 + x * scale, floor + y * scale, (i ? 11 : 16) * scale,
+                -.81 * Math.sin(phase), spread, schemes[zone][1 + i]);
+        }
+    }
     if (!reduced) {
         ctx.fillStyle = schemes[zone][1]+'8e';
         const count = lite ? 8 : 34;

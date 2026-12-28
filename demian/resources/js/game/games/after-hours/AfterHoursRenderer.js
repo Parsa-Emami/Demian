@@ -130,7 +130,8 @@ export default class AfterHoursRenderer {
             const beacon = camera.pixelsPerUnit;
             paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
                 {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:.44});
-            circuitTrim(ctx, rect, beacon, dark, this.scene.cafe.stream.profile.quality);
+            circuitTrim(ctx, rect, beacon, dark, this.scene.cafe.stream.profile.quality,
+                this.context.settings.resolvedReducedMotion() ? 0 : model.elapsed);
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;

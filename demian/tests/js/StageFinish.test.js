@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import EventBus from '../../resources/js/game/core/EventBus.js';
+import StageFinish, { stagePalette, wantsStage } from '../../resources/js/game/rendering2d/StageFinish.js';
+import SettingsStore from '../../resources/js/game/settings/SettingsStore.js';
+import { RENDER_PROFILES as profiles } from '../../resources/js/game/performance/RenderQuality.js';
+
+const games = ['open-world','dino-run','after-hours','cafe-rush','cafe-critters','coffee-crash','cafe-drift','boss-arena'];
+
+test('each stage has its own two light colours and light position', () => {
+    const lights = games.map(stagePalette);
+    assert.equal(new Set(lights.map(p => p.join())).size, games.length);
+    assert.ok(lights.every(p => p.length === 8 && p.every(x => x >= 0 && x <= 1)));
+    assert.equal(stagePalette('constructor'), null);
+});
+
+test('finish preferences persist independently of density and reset safely', () => {
+    const data = new Map();
+    const storage = { getItem:key => data.get(key), setItem:(key, value) => data.set(key, value) };
+    const load = () => new SettingsStore({ storage });
+    const store = load();
+    assert.equal(store.snapshot().finish, 'auto');
+    store.update({finish:'cinema'});
+    assert.equal(load().snapshot().finish, 'cinema');
+    assert.equal(load().qualityExplicit, false);
+    store.update({finish:'classic'});
+    assert.equal(load().snapshot().finish, 'classic');
+    store.reset();
+    assert.equal(load().snapshot().finish, 'auto');
+    assert.equal(store.update({ finish:'invalid' }).finish, 'auto');
+});
+
+test('limited connections, high contrast, grade toggle and performance settings win', () => {
+    const cinema = { finish:'cinema' };
+    const auto = { finish:'auto' };
+    assert.ok(wantsStage(auto, profiles.high, undefined, true));
+    assert.ok(!wantsStage(auto, profiles.balanced, undefined, true));
+    assert.ok(!wantsStage(auto, profiles.high, {effectiveType:'3g'}, true));
+    assert.ok(wantsStage(cinema, profiles.balanced, undefined, true));
+    assert.ok(!wantsStage(cinema, profiles.performance, {}, true));
+    assert.ok(!wantsStage(cinema, profiles.high, {}, false));
+    assert.ok(!wantsStage({...cinema, hudContrast:'high'}, profiles.high, {}, true));
+    for (const net of [{saveData:true}, {effectiveType:'slow-2g'}, {effectiveType:'2g'}]) {
+        assert.ok(!wantsStage(cinema, profiles.high, net, true));
+    }
+});
+
+function fixture(t, adapter='fast') {
+    const events = new EventBus();
+    const calls = [];
+    const gl = {
+        isContextLost: () => false,
+        getExtension: () => ({ loseContext:() => calls.push('lost') }),
+        getParameter: () => adapter,
+    };
+    const layer = Object.assign(new EventTarget(), {
+        setAttribute() {}, dataset:{}, style:{}, getContext:() => gl, remove:() => calls.push('remove'),
+    });
+    globalThis.document = { createElement:() => layer, hidden:false };
+    const surface = { quality:profiles.high, canvas:{}, container:{ dataset:{}, append:() => calls.push('append') } };
+    const createStage = () => ({ render:() => calls.push('draw'), dispose:() => calls.push('dispose') });
+    const stage = new StageFinish(surface, events, async () => ({ createStage }));
+    t.after(() => {
+        stage.dispose();
+        delete globalThis.document;
+    });
+    events.emit('settings:applied', { finish:'auto' });
+    events.emit('game:first-playable-frame', { gameId:'after-hours' });
+    return { events, stage, calls };
+}
+
+test('returning to menu while Three loads drops the pending frame and its context', async t => {
+    const { events, stage, calls } = fixture(t);
+    const pending = stage.prepare(stage.generation);
+    events.emit('application:menu-shown');
+    await pending;
+    assert.deepEqual(calls, ['remove','lost']);
+    stage.dispose();
+    events.emit('game:first-playable-frame', { gameId:'dino-run' });
+    assert.equal(stage.id, null);
+});
+
+test('automatic mode bypasses software devices before the module is downloaded', async t => {
+    const { stage, calls } = fixture(t, 'ANGLE SwiftShader');
+    stage.load = () => calls.push('download');
+    await stage.prepare(stage.generation);
+    assert.deepEqual(calls, ['lost']);
+    stage.start('cafe-rush');
+    assert.equal(stage.context, null);
+});
+
+test('slow automatic presentation releases once while the original surface stays available', async t => {
+    const { stage, calls } = fixture(t);
+    await stage.prepare(stage.generation);
+    for (let i=0; i<36; i++) stage.observe(1 / 30);
+    assert.ok(stage.session);
+    for (let i=0; i<36; i++) stage.observe(1 / 18);
+    stage.draw();
+    assert.deepEqual(calls, ['append','draw','remove','dispose','lost']);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'classic');
+    assert.equal(stage.session, null);
+});

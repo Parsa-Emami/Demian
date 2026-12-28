@@ -1,3 +1,4 @@
+import { skyFerry } from '../../rendering2d/SkyFerry.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 import { swallows } from '../../rendering2d/Horizon.js';
 
@@ -63,6 +64,7 @@ export function harborWindow(ctx, x, w, h, view, reduced, coastline) {
     ctx.imageSmoothingQuality = 'low';
     ctx.globalAlpha *= .75;
     const rows = rallyOn('reflection') ? boat.height : 138;
+    skyFerry(ctx, 110 + drift * 54, 108, 34, drift * 3);
     coastline?.(ctx, 21 + drift * 35, 146, 36, rallyOn('reflection'));
     ctx.drawImage(boat, 0, 0, boat.width, rows, -39 + drift * 78, 126, 40, 40 * rows / boat.width);
     ctx.drawImage(boat, 0, 0, boat.width, rows, 92 + drift * 96, 135, 21, 21 * rows / boat.width);
