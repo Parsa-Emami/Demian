@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+PRISM_SHA = 'd5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c'
 LIGHT_SHA = '313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500'
 TRAVEL_SHA = '9cdb0d7ee0738e8c2b0cb85334fd0cfc419bfdee0b03a7d966f1fd7cf2bde18c'
 TRAILS_SHA = 'bf55e27cf82633db4cadbe014f22cebb9f9f61316d51967bc12dfab8cd64033e'
@@ -193,15 +194,32 @@ def verify_rendering(root, decision):
             or light['portraitSha256'] != digest(root / 'resources/js/ui/PlayerPortrait.js')
             or set(light['runtime']) != {'HeliaTurnaround', 'HeliaNocturne', 'HannanehClassic', 'ClassicHairLight'}):
         raise ValueError('invalid Classic lantern light revision')
-    for name, expected in light['runtime'].items():
-        if digest(live / f'{name}.js') != expected:
-            if name.startswith('Helia'):
-                raise ValueError(f'live Helia renderer changed: {name}')
-            raise ValueError(f'Lantern component changed: {name}')
+    prism_path = light_path.with_name('classic-prism-acting.json')
+    if digest(prism_path) != PRISM_SHA:
+        raise ValueError('Classic acting revision changed')
+    prism = read_json(prism_path)
+    if (prism['character'] != 'helia' or prism['status'] != 'technical-revision'
+            or prism['ownerApprovalTransferred'] is not False or prism['productionAuthorization'] is not False
+            or prism['ownerReview'] != 'pending' or prism['priorRevisionSha256'] != LIGHT_SHA
+            or prism['sourceSheetSha256'] != light['sourceSheetSha256']
+            or prism['hannanehSheetSha256'] != light['hannanehSheetSha256']
+            or prism['runnerEdgeSha256'] != digest(live.parent / 'games/dino-run/RunnerEdge.js')
+            or set(prism['runtime']) != {'HeliaTurnaround', 'HeliaAirPose', 'HannanehClassic', 'ClassicActing'}):
+        raise ValueError('invalid Classic acting revision')
+    before_prism = root / 'sources/helia-pre-prism'
+    for revision in (prism, light):
+        for name, expected in revision['runtime'].items():
+            folder = before_prism if revision is light and name in prism['runtime'] else live
+            if digest(folder / f'{name}.js') != expected:
+                if name.startswith('Helia'):
+                    raise ValueError(f'live Helia renderer changed: {name}')
+                raise ValueError(f'Lantern component changed: {name}')
     before_light = root / 'sources/helia-pre-lantern-light'
     dino_337 = {name: acting['runtime'][name] for name in ('RunnerArms', 'Nocturne')}
     for name, expected in (travel['runtime'] | dino_337).items():
         folder = before_light if name in {'Turnaround', 'Nocturne'} else live
+        if name == 'AirPose':
+            folder = before_prism
         if digest(folder / f'Helia{name}.js') != expected:
             raise ValueError(f'live Helia renderer changed: {name}')
     for component, expected in travel['related'].items():

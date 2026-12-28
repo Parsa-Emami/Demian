@@ -82,7 +82,7 @@ function render(focus, options = {}) {
             calls.push([image.name, this.globalAlpha, ...coords]);
         },
         createRadialGradient: () => ({ addColorStop() {} }),
-        translate() {}, scale() {}, rect() {}, clip() {}, fillRect() {}, beginPath() {}, moveTo() {}, stroke() {},
+        translate() {}, scale() {}, rect() {}, clip() {}, fillRect() {}, fill() {}, beginPath() {}, moveTo() {}, stroke() {},
         bezierCurveTo(...coords) { calls.push(['steam', ...coords]); },
     };
     const images = new Map([['salon', { name: 'salon', naturalWidth: 1024 }], ['loggia', { name: 'trim', naturalWidth: 1056 }]]);

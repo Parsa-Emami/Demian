@@ -1,3 +1,4 @@
+import { attackFocus, paintClassicActing } from './ClassicActing.js';
 import { paintHairLight } from './ClassicHairLight.js';
 import { dressPose } from './HeliaSilhouette.js';
 import { fittedLegs, fittedSleeve, fabricAxis } from './HeliaJointFit.js';
@@ -351,15 +352,19 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 });
             }
             patch(ctx, art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
-            if (classic) paintHairLight(ctx, 'helia', view, (side < 0) !== pose.mirror, flow.hair);
+            if (classic) {
+                const reversed = (side < 0) !== pose.mirror;
+                paintHairLight(ctx, 'helia', view, reversed, flow.hair);
+                paintClassicActing(ctx, 'helia', pose, reversed, flow.hair);
+            }
             if (pose.mood) {
                 drawExpression(ctx, view, pose.mood);
-            } else if (!pose.still && face === 'blink' && pose.phase > 0 && pose.phase < 5) {
+            } else if (!classic && !pose.still && face === 'blink' && pose.phase > 0 && pose.phase < 5) {
                 eyelids(ctx, eyesForView, Math.min(1, pose.phase * .55, (5 - pose.phase) * .52));
-            } else if (pose.blink || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
+            } else if ((!classic && pose.blink) || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
                 eyelids(ctx, eyesForView);
             } else if (classic && pose.action === 'arena') {
-                const focus = /^(light-|heavy|charged|counter|special|ultimate|jump-attack)/.test(pose.actionKey);
+                const focus = attackFocus(pose.actionKey);
                 stroke(focus ? 'M52 79 Q62 76 75 69' : 'M53 76 Q64 70 76 72', '#331a1c', focus ? 4.2 : 3.4);
                 stroke('M56 99 Q61 102 69 99', '#ce764381', 1.6);
             }

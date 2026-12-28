@@ -1,3 +1,4 @@
+import { serviceCloche } from './ServiceCloche.js';
 import { coffeeBranches } from '../../rendering2d/CoffeeBranch.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, sunGlow } from '../../rendering2d/RallyLight.js';
@@ -91,6 +92,10 @@ export default class CafeRushRenderer {
             const active = spot.id === objective.id;
             const color = spot === nearby ? '#b7ffdb' : active ? '#ffe196' : '#edc18caa';
             stationLight(ctx, at.x, at.y, p * (active ? 1.74 : 1.2), color, active, model.elapsed, quality, reduced);
+            if (spot.kind === 'station') {
+                const order = model.stationOrder(spot.id);
+                if (order) serviceCloche(ctx, at.x, at.y, p, order, model.elapsed, quality, reduced);
+            }
         }
         model.puddles.forEach((point) => this.drawPuddle(ctx, camera, point));
         ctx.restore();

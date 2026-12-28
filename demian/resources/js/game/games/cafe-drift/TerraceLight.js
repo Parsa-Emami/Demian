@@ -1,3 +1,4 @@
+import { skyFerry } from '../../rendering2d/SkyFerry.js';
 import { coastline } from '../../rendering2d/CaspianBeacon.js';
 import { swallows } from '../../rendering2d/Horizon.js';
 import { DRIFT, clamp } from './CafeDriftModel.js';
@@ -248,6 +249,23 @@ export function paintRunway(ctx, view, time, pool) {
     const { playerY, height, horizon } = view;
     const depth = playerY - horizon;
     const light = lightTier(view.surface.quality?.quality);
+    if (!light && view.terrace?.naturalWidth && rallyOn('sky')) {
+        const radius = view.plateWidth * (view.portrait ? .176 : .105);
+        const phase = rallyOn('motion') ? time / 77 : 0;
+        const x = view.center + radius * (.56 + .09 * Math.sin(phase * .51));
+        const y = height * (view.portrait ? .258 : .195);
+        const size = Math.min(radius * .63, height * .171);
+        skyFerry(ctx, x, y, size, phase);
+        if (pool && rallyOn('reflection')) {
+            ctx.save();
+            clipRoad(ctx, view, pool.start, pool.end);
+            ctx.translate(0, height);
+            ctx.scale(1, -(height - horizon) / horizon);
+            ctx.globalAlpha *= .23;
+            skyFerry(ctx, x, y, size, phase);
+            ctx.restore();
+        }
+    }
     if (time && !light && rallyOn('motion')) railWake(ctx, view, time);
     const normals = rallyOn('normals'), polish = rallyOn('roughness') && !light;
     if (!normals && !polish) return;

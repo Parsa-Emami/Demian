@@ -256,3 +256,68 @@
     .manager-shell [data-game-shell] .library-screen .demian-game,
     .manager-shell [data-game-shell] .lobby .lobby__shortcuts .lobby-tile { border: 1px solid ButtonText; }
 }
+
+.chapter-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(42px, 13%, 156px);
+    pointer-events: none;
+    opacity: 0;
+    color: var(--chapter-light);
+    background:
+        linear-gradient(var(--inward), var(--chapter-ink), transparent 82%),
+        linear-gradient(var(--inward), currentColor, transparent 4% 91%, currentColor 92%, transparent 93%);
+    mask-image: linear-gradient(transparent 6%, #000 44% 56%, transparent 94%);
+}
+.chapter-edge--left {
+    left: 0;
+    --inward: to right;
+    transform-origin: left center;
+}
+.chapter-edge--right {
+    right: 0;
+    --inward: to left;
+    transform-origin: right center;
+}
+.chapter-edge::before, .chapter-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    aspect-ratio: 1;
+    width: 52%;
+    height: auto;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, var(--chapter-ink), #0c1527b0);
+    border: 1px solid currentColor;
+    outline: 1px solid #ffdfa377;
+    outline-offset: 4px;
+}
+.chapter-edge::after {
+    width: 38%;
+    background: currentColor;
+    transform: none;
+    clip-path: polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);
+}
+@media (max-width: 620px) {
+    .chapter-edge { width: min(8.5%, 44px); }
+}
+@media (forced-colors: active) {
+    .chapter-edge { display: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .manager-shell[data-motion=full]:not([data-quality-preference=performance], [data-render-quality=economy]) .library-screen .demian-game__art::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: var(--z-local-raised);
+        pointer-events: none;
+        transform: translateX(100%);
+        background: linear-gradient(112deg, transparent 32%, #fff8df38 46%, #fff8df14 47% 54%, transparent 58%);
+    }
+    .manager-shell[data-motion=full]:not([data-quality-preference=performance], [data-render-quality=economy]) .library-screen .demian-game__launch:is(:hover, :focus-visible) .demian-game__art::before {
+        transform: translateX(-100%);
+        transition: transform .6s cubic-bezier(.2,.52,.45,.95);
+    }
+}

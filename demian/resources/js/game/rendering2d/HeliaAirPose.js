@@ -129,7 +129,11 @@ export function refineAirPose(pose, next, t, flight, reduced, prev, after, sourc
         }
     }
     if (reduced) return;
-    if (flight.clock % 4.1 > 3.98 && !jump.test(pose.action)) pose.blink = true;
+    const beat = flight.clock % 4.1;
+    if (beat > 3.98 && !jump.test(pose.action)) {
+        pose.blink = true;
+        pose.blinkPhase = (beat - 3.98) * (5 / .12);
+    }
     const wind = transition * weight * (.54 + drift * .21);
     pose.follow = clamp(.79 * pose.follow + wind * .55, -1, 1);
     pose.flutter = clamp(.68 * pose.flutter + wind * .62, 0, 1);

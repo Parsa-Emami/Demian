@@ -49,6 +49,7 @@ export default class BaseScreen {
         this.element.hidden = false;
         this.element.setAttribute('aria-hidden', 'false');
         this.element.dataset.screenState = 'entering';
+        this.chapterMotion?.enter(this.id, this.element);
         this.active = true;
         if (this.layer === 'modal') {
             this.element.addEventListener('keydown', this.onModalKeyDown);
@@ -85,6 +86,7 @@ export default class BaseScreen {
 
         await this.beforeClose(reason);
         this.element.dataset.screenState = 'leaving';
+        this.chapterMotion?.cancel();
         const motion = this.animation?.animate(this.element, {
             opacity: [1, 0],
             y: [0, this.layer === 'modal' ? 8 : -8],

@@ -99,6 +99,7 @@ export default class RendererService {
         this.recovery.hidden = true;
         this.recovery.textContent = 'در حال بازیابی تصویر بازی…';
         this.onContextLost = (event) => {
+            this.finish?.release();
             this.lostContexts.add(event.currentTarget);
             this.container.dataset.renderState = 'recovering';
             this.recovery.hidden = false;
@@ -329,6 +330,7 @@ export default class RendererService {
 
     present() {
         if (!this.directFrame) this.copyFrame();
+        this.finish?.draw();
         this.frameOpen = false;
         this.presentedFrames++;
         return true;
@@ -344,6 +346,7 @@ export default class RendererService {
     }
 
     dispose() {
+        this.finish?.dispose();
         this.resizeObserver?.disconnect();
         if (this.resizeFrame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.resizeFrame);
         for (const surface of [this.canvas, this.stagingCanvas]) {

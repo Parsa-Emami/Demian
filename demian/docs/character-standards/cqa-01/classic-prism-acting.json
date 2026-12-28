@@ -1,0 +1,32 @@
+{
+  "character": "helia",
+  "status": "technical-revision",
+  "ownerReview": "pending",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "version": "3.40.0",
+  "priorRevisionSha256": "313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500",
+  "baseCommit": "b8bbf3657c40485ec110dbaa9573e174c07c7233",
+  "runtime": {
+    "HeliaTurnaround": "1ecf2b26fd410e9b1314e8198025df3b82b2bcae870bf402d27afcc144c518b9",
+    "HeliaAirPose": "0eca5d8f861007c588a5193bfae90b4f6f82df0ba805db1cb9b25841e564a502",
+    "HannanehClassic": "39733d406c3894d2eb1c9fa640de6474db3b251e1e549b4ee59501d8ac0ff2f6",
+    "ClassicActing": "04c74ddba467cb88166f3db42c5c22b2cbd030384afec6b8653b41acef9e0be1"
+  },
+  "runnerEdgeSha256": "542e607b71905db1af8f4152c190208e2191995c07351b7f26b4eb44d501f047",
+  "review": {
+    "reference": "3.23.0",
+    "scope": "Both Classic sheets retain their five master views. New layers follow existing hair motion, blink exposures and attack recoveries. Caspian uses two light directions on the existing runner frames.",
+    "checks": [
+      "tests/js/ClassicActing.test.js",
+      "tests/js/RunnerEdge.test.js",
+      "tools/qa/check_prism_acting.mjs",
+      "tools/qa/check_classic_light.mjs",
+      "tools/qa/check_runner_ink.mjs",
+      "tools/qa/check_runner_pose.mjs"
+    ],
+    "physicalDevicesVerified": false
+  }
+}

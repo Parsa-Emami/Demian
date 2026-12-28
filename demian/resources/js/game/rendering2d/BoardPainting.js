@@ -1,3 +1,4 @@
+import { silkMoth } from './SilkMoth.js';
 import { coffeeBranches } from './CoffeeBranch.js';
 import { coastline } from './CaspianBeacon.js';
 import { swallows } from './Horizon.js';
@@ -65,6 +66,13 @@ export function drawPainting(ctx, image, w, h, scene, night, quality) {
     if (!lightTier(quality)) {
         if (scene === 'conservatory') horizon(ctx, left, top, width, height, night);
         else coffeeBranches(ctx, { x: 0, y: 0, width: w, height: h }, h * .33, quality);
+        if (rallyOn('particles')) {
+            const [u, v] = lamps[scene][0];
+            const side = scene === 'patisserie' ? -1 : 1;
+            const x = left + u * width, y = top + v * height;
+            silkMoth(ctx, x + side * height * .11, y + height * .059, height * .042, -side * .68, 1, night ? '#81dfe7' : '#fbc475');
+            silkMoth(ctx, x + side * height * .077, y + height * .092, height * .03, -side * .19, .8, '#b8f5de');
+        }
         ctx.globalCompositeOperation = 'screen';
         for (const [u, v, r] of lamps[scene]) {
             const x = left + u * width, y = top + v * height;

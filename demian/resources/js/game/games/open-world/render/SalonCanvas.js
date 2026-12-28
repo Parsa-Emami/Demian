@@ -1,3 +1,5 @@
+import { lightTier } from '../../../rendering2d/CityLight.js';
+import { rallyOn } from '../../../rendering2d/RallySettings.js';
 import { projectFoyerPiece } from './FoyerLayout.js';
 
 export function paint(ctx, image, rect, x, y, width, height) {
@@ -23,21 +25,25 @@ export function glow(ctx, x, y, rx, ry, color) {
 }
 
 export function steam(ctx, x, y, size, time) {
+    if (size < 6 || lightTier() || !rallyOn('motion') || !rallyOn('particles')) return;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(size, size);
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#fff4da';
     const alpha = ctx.globalAlpha;
+    ctx.fillStyle = '#ffefce';
     for (let i = 0; i < 3; i++) {
-        const t = (time * .43 + i / 3) % 1;
-        const drift = Math.cos(time * 1.7 + i * 3) * .17;
-        ctx.globalAlpha = alpha * Math.sin(t * Math.PI) * .46;
-        ctx.lineWidth = .032 + .04 * t;
+        const t = (time * .45 + i / 3) % 1;
+        const wind = Math.cos(time * 1.7 + i * 3);
+        const drift = wind * t * .39;
+        const breadth = .065 + .18 * t;
+        const rise = .49 + t * .36;
+        const curl = .32 * Math.sin(i * 3 + t * 5);
+        ctx.globalAlpha = alpha * Math.sin(t * Math.PI) * (.54 - t * .3);
         ctx.beginPath();
         ctx.moveTo(drift * .5, -t);
-        ctx.bezierCurveTo(-.21 + drift, -.17 - t, .14 + drift, -.3 - t, drift, -.54 - t);
-        ctx.stroke();
+        ctx.bezierCurveTo(drift - curl, -.23 - t, drift + curl - breadth, -.41 - t, drift, -rise - t);
+        ctx.bezierCurveTo(drift + curl + breadth, -.41 - t, drift - curl + breadth, -.23 - t, drift * .5, -t);
+        ctx.fill();
     }
     ctx.restore();
 }

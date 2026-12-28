@@ -1,3 +1,4 @@
+import { swallows } from '../../../rendering2d/Horizon.js';
 import { roseWindow } from '../../../rendering2d/CafeRosette.js';
 import { projectedCanopy } from './GlassCanopy.js';
 import { halo, lightTier } from '../../../rendering2d/CityLight.js';
@@ -114,4 +115,23 @@ export function glazedPatch(ctx, images, x, y, rx, ry) {
         stamp(ctx, images, 'lamp', .1, -1.22, .76, 2.34);
     }
     ctx.restore();
+}
+
+export function passingShadows(ctx, camera, seconds, quality, reduced) {
+    const { pixelsPerUnit: scale, viewportWidth: width, viewportHeight: height } = camera;
+    if (reduced || scale < 8 || lightTier(quality) || !rallyOn('sky') || !rallyOn('shadows') || !rallyOn('motion')) return;
+    const origin = camera.worldToScreen({ x: 0, z: 0 });
+    for (const z of skylights) {
+        const y = origin.y + z * scale;
+        if (y < -5 * scale || y > height + 5 * scale) continue;
+        const t = (seconds * .22 - z * .49) % 3;
+        if (t >= 1) continue;
+        const x = origin.x + ((z === -8 ? 0 : Math.sin(z) * 4) + (t - .5) * 15) * scale;
+        if (x < -4 * scale || x > width + 4 * scale) continue;
+        ctx.save();
+        ctx.globalAlpha *= Math.sin(t * Math.PI) * .38;
+        ctx.transform(scale, scale * .36, -scale * .26, scale * .81, x, y + (t - .5) * scale * 5);
+        swallows(ctx, 0, 0, .108, seconds * 11);
+        ctx.restore();
+    }
 }

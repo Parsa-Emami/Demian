@@ -50,7 +50,7 @@ try {
         page.on('request', req => {
             const path = new URL(req.url()).pathname;
             if (path.startsWith('/assets/') && !clean(path)) issues.push(path);
-            if (/\/(HeliaSurface|HeliaViewer|WorldFaces|WorldCast|HeliaTravel)-/.test(path)) issues.push(path);
+            if (/\/(HeliaSurface|HeliaViewer|WorldFaces|WorldCast|HeliaTravel|PostProcessingPipeline|three\.module)-/.test(path)) issues.push(path);
         });
         await page.addInitScript(({slug, mobile}) => {
             if (localStorage.getItem('demian.character.slug.v1') == null) {
@@ -58,14 +58,19 @@ try {
             }
             localStorage.setItem('demian.platform.settings.v1', JSON.stringify({
                 worldCharacters: 'on', heliaTravel: 'float', quality: 'high', motion: mobile ? 'reduced' : 'full',
+                finish: mobile ? 'auto' : 'classic',
             }));
             if (mobile) Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
             window.glRequests = [];
             for (const canvas of [HTMLCanvasElement, globalThis.OffscreenCanvas].filter(Boolean)) {
                 const original = canvas.prototype.getContext;
                 canvas.prototype.getContext = function(type, ...rest) {
-                    if (/webgl|webgpu/i.test(type)) window.glRequests.push(type);
-                    return original.call(this,type,...rest);
+                    const context = original.call(this,type,...rest);
+                    if (/webgl|webgpu/i.test(type)) {
+                        window.glRequests.push({ type, stage:this.dataset?.stageFinish, created:Boolean(context),
+                            auto:rest[0]?.failIfMajorPerformanceCaveat });
+                    }
+                    return context;
                 };
             }
         }, { slug: retired, mobile });
@@ -116,6 +121,7 @@ try {
         const expectedActors = mobile ? 1 : cast.length;
         await page.waitForFunction(count =>
             window.demianGameApplication.activeGame.characterManager.entities.size === count, expectedActors);
+        await page.waitForFunction(() => window.demianGameApplication.rendererService.finish.mode === 'classic');
         const state = await page.evaluate(async slug => {
             const app = window.demianGameApplication, game = app.activeGame, manager = game.characterManager;
             const rejected = await manager.select('builtin-' + slug).then(() => false, () => true);
@@ -131,6 +137,17 @@ try {
             classic: true, hasFrame: true, world: 'classic', travel: 'classic', quality: 'high', webgl: [],
             renderErrors: 0, saved: 'helia' });
         await page.screenshot({ path: resolve(out, 'world-2d-' + width + '.png') });
+        if (!mobile) {
+            await page.evaluate(() => window.demianGameApplication.settings.update({ finish:'auto' }));
+            await page.waitForFunction(() => window.glRequests.length > 0);
+            const frames = await page.evaluate(() => window.demianGameApplication.rendererService.presentedFrames);
+            await page.waitForFunction(n => window.demianGameApplication.rendererService.presentedFrames > n, frames);
+            assert.deepEqual(await page.evaluate(() => window.glRequests),
+                [{ type:'webgl2', stage:'prism', created:false, auto:true }]);
+            assert.equal(await page.locator('canvas[data-stage-finish]').count(), 0);
+            assert.equal(await page.evaluate(() => window.demianGameApplication.rendererService.container.dataset.stageFinish), 'classic');
+            await page.evaluate(() => window.demianGameApplication.settings.update({ finish:'classic' }));
+        }
         if (cast.includes('hannaneh')) {
             await page.evaluate(async () => {
                 const manager = window.demianGameApplication.activeGame.characterManager;

@@ -123,11 +123,11 @@ export default class DinoRunGame extends BaseGame {
         this.ready.innerHTML = `
             <span dir="ltr">DINO RUN · ULTIMATE</span>
             <h2>از شکاف بپر، زیر تابلو سُر بخور</h2>
-            <p>برای برج‌ها دو بار بپر. زیر سایبان پرش رو زود رها کن و از دروازهٔ سبز ایستاده رد شو.</p>
+            <p>برج‌ها را با دو پرش رد کن. زیر سایبان کوتاه بپر و از دروازهٔ سبز بدو.</p>
             <button type="button" data-input-press="jump" data-input-hold="jumpHeld">شروع دویدن <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
-            <small data-runner-keyboard-guide>Space یا ↑ برای پرش، دوباره برای پرش دوم · ↓ برای اسلاید یا فرود سریع</small>
-            <small data-runner-touch-guide>برای فرود سریع انگشتت رو به پایین بکش.</small>
-            <p data-run-ranking-mode role="status">رکورد روی این دستگاه ذخیره می‌شه.</p>`;
+            <small data-runner-keyboard-guide>پرش با ↑ یا Space · اسلاید و فرود سریع با ↓</small>
+            <small data-runner-touch-guide>برای فرود سریع به پایین بکش.</small>
+            <p data-run-ranking-mode role="status">ذخیرهٔ رکورد روی همین دستگاه</p>`;
         const lesson = document.createElement('button');
         lesson.type = 'button';
         lesson.className = 'runner-ready__lesson';

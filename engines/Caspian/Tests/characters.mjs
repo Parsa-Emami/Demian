@@ -85,8 +85,10 @@ async function exercise(slug, mobile, mode) {
             },{slug,id});
             if (portrait) {
                 const animated = page.locator('canvas[data-helia-portrait]');
-                if (slug === 'helia' && mode !== 'economy') {
+                if (mode !== 'economy') {
                     await animated.waitFor({ state: 'visible' });
+                    assert.equal(await animated.getAttribute('data-helia-portrait'), slug);
+                    assert.equal(await animated.count(), 1);
                     const snapshot = await animated.evaluate(c => c.toDataURL());
                     await page.waitForFunction(first => document.querySelector('canvas[data-helia-portrait]')?.toDataURL() !== first, snapshot);
                 } else {

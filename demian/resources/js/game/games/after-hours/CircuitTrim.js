@@ -1,7 +1,7 @@
 import { lightTier } from '../../rendering2d/CityLight.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 
-export function circuitTrim(ctx, rect, unit, dark, quality) {
+export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0) {
     if (unit < 8 || lightTier(quality) || !rallyOn('normals')) return;
     const left = rect.x + rect.width * .5;
     const depth = rect.height / unit;
@@ -24,6 +24,19 @@ export function circuitTrim(ctx, rect, unit, dark, quality) {
             ctx.lineTo(6.485 + offset, depth);
         }
         ctx.stroke();
+        if (!dark && seconds > 0 && rallyOn('motion')) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineDashOffset = side * (seconds * 3 % 8);
+            ctx.setLineDash([.82, 7.18]);
+            ctx.lineWidth = .32;
+            ctx.strokeStyle = '#ffae463b';
+            ctx.stroke();
+            ctx.lineWidth = .071;
+            ctx.strokeStyle = '#fff0b6';
+            ctx.stroke();
+            ctx.restore();
+        }
         for (const level of [.25, .75]) {
             ctx.save();
             ctx.translate(4.6, depth * level);

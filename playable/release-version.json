@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.39.0",
+  "version": "3.40.0",
   "major": 3,
-  "minor": 39,
+  "minor": 40,
   "patch": 0,
-  "sourceCommit": "4cac45936819c2d227b4d5da91d99cf571a9278c",
+  "sourceCommit": "c0027ed3883ba088ed12c3af62dad5ba56cfd421",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2219,22 +2219,41 @@
     },
     {
       "version": "3.39.0",
-      "sourceCommit": "4cac45936819c2d227b4d5da91d99cf571a9278c",
+      "sourceCommit": "b8bbf3657c40485ec110dbaa9573e174c07c7233",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T04:28:25+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T05:34:22+03:30",
+      "includedPRs": [
+        351
+      ],
       "features": [
         "feat(arcade): light the Classic cast and café maps, refine the lobby and score eight games"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "test(arcade): exercise the new Coffee Crash guide and restore keyboard focus",
+        "chore(playable): publish Demian 3.39.0 with the Lantern soundtrack and Classic art"
+      ],
       "performance": [
         "perf(arcade): integrate Lantern with full-size WebP rooms under the arena offline limit"
       ],
       "breakingChanges": []
+    },
+    {
+      "version": "3.40.0",
+      "sourceCommit": "c0027ed3883ba088ed12c3af62dad5ba56cfd421",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T06:46:25+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(arcade): light eight Classic stages with Three.js, refine character acting and animate chapter transitions"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "e0bff1abb40995ed",
+  "releaseId": "9691d5a68fdf0cf3",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2250,5 +2269,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T04:28:25+03:30"
+  "buildTimestamp": "2026-12-28T06:46:25+03:30"
 }

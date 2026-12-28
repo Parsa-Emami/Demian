@@ -1,3 +1,4 @@
+import { passingShadows } from './SalonSun.js';
 import { animateWayfinding, drawKeepsake, drawWaystone } from './Wayfinder.js';
 import { finishRally, rallyRevision } from '../../../rendering2d/RallyLight.js';
 import { blurPassingFloor, FootfallSpray } from './SalonMotion.js';
@@ -218,6 +219,7 @@ export default class OpenWorldPixelRenderer {
                 deltaTime, quality, reducedMotion);
         }
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
+        if (salon) passingShadows(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
         if (this.context.app?.options?.debug) this.drawChunks(ctx, loadedChunks, activeChunkIds);
         const clock = animateWayfinding(quality, reducedMotion) ? this.visualElapsed : 0;
         this.queueWorldFinds(loadedChunks, finds, clock);
