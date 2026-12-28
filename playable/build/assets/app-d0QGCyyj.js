@@ -1,0 +1,1 @@
+import{t as e}from"./app-B_ojC4PT.js";e();
