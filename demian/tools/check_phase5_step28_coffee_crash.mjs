@@ -6,7 +6,7 @@ import { extname, resolve, sep } from 'node:path';
 import { RECORD_GAMES } from '../resources/js/game/leaderboard/GameRecord.js';
 
 const root = resolve(import.meta.dirname, '../_site');
-const output = resolve(import.meta.dirname, '../docs/phase5-step28');
+const output = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(import.meta.dirname, '../docs/phase5-step28'));
 if (!existsSync(resolve(root, 'index.html'))) throw Error('Build static release before Step 28 browser QA');
 mkdirSync(output, { recursive: true });
 
@@ -41,6 +41,7 @@ try {
     await new Promise(ready => server.listen(0, '127.0.0.1', ready));
     const { chromium } = await import('playwright');
     browser = await chromium.launch({
+        executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE,
         headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     });
     const url = 'http://127.0.0.1:' + server.address().port + '/';
@@ -67,8 +68,23 @@ try {
             const guide = card.locator('details');
             const guideToggle = guide.locator('summary');
             await guideToggle.click();
-            await guide.getByText('خوراکی‌ها را جابه‌جا کن، ترکیب ویژه بساز و سفارش‌های سه مرحلهٔ هر هفته را آماده کن.', { exact: true }).waitFor();
-            await guideToggle.click();
+            const dialog = guide.getByRole('dialog', { name: 'راهنمای جورچین قهوه', exact: true });
+            await dialog.waitFor({ state: 'visible' });
+            assert.equal(await dialog.locator('.game-card__goal').innerText(),
+                'هدف: مهره‌های کنار هم را جابه‌جا کن و هدف مرحله را با حرکت محدود کامل کن.');
+            const steps = dialog.locator('.game-card__learning-steps li');
+            assert.equal(await steps.count(), 3);
+            await dialog.getByText('دو مهرهٔ مجاور را برای ساخت یک ترکیب جابه‌جا کن.', { exact: true }).waitFor();
+            const more = dialog.locator('[data-guide-more]');
+            const modes = dialog.locator('[data-guide-modes]');
+            assert.equal(await modes.isVisible(), false);
+            await more.click();
+            await modes.waitFor({ state: 'visible' });
+            assert.equal(await more.getAttribute('aria-expanded'), 'true');
+            assert.match(await modes.innerText(), /برنامه‌ریزی برای مراحل کمپین و مدیریت حرکات/);
+            await dialog.getByRole('button', { name: 'بستن', exact: true }).click();
+            await dialog.waitFor({ state: 'hidden' });
+            assert.ok(await guideToggle.evaluate(el => document.activeElement === el && !el.closest('details').open));
             await card.getByRole('button', { name: /اجرای COFFEE CRASH/ }).click();
             await wait(page, () => {
                 const g = window.demianGameApplication?.activeGame;
