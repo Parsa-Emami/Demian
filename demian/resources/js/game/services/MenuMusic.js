@@ -1,3 +1,5 @@
+import { scorePath } from './LanternScore.js';
+
 export default class MenuMusic {
     constructor(create = () => new Audio()) {
         this.create = create;
@@ -42,9 +44,17 @@ export default class MenuMusic {
                 this.track.loop = true;
                 this.track.preload = 'none';
                 this.track.volume = .58;
-                this.track.src = 'assets/lobby/nocturne.mp3';
+                const fallback = 'assets/lobby/nocturne.mp3';
+                let original = Boolean(globalThis.navigator?.connection?.saveData);
+                this.track.src = original ? fallback : scorePath('lobby');
                 this.track.onplaying = this.track.onpause = () => this.render();
                 this.track.onerror = () => {
+                    if (!original) {
+                        original = true;
+                        this.track.src = fallback;
+                        this.sync();
+                        return;
+                    }
                     this.release();
                     this.render();
                 };

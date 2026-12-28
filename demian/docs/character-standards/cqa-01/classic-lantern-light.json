@@ -1,0 +1,29 @@
+{
+  "character": "helia",
+  "status": "technical-revision",
+  "ownerReview": "pending",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "priorRevisionSha256": "9cdb0d7ee0738e8c2b0cb85334fd0cfc419bfdee0b03a7d966f1fd7cf2bde18c",
+  "baseCommit": "fb0b7b746e0d86b2bbeb9f0580c1f26d9ef87413",
+  "runtime": {
+    "HeliaTurnaround": "8f2eb86f6a398d4d4399c03a18ccc7d3e1e6071d7081fbd680d12db0bb97be76",
+    "HeliaNocturne": "46baea01c5b00bd6de9a4f48e44f868178dbbb58f049c654d580bb7542f376f7",
+    "HannanehClassic": "be3522db35683d8c7667fd48608c138412eb62194059bebbe8e3d8e24c0d725b",
+    "ClassicHairLight": "2878e1aa57e375d4ad1de4e8016ff08d3bdf808b8c7f548526878d290a01b6db"
+  },
+  "portraitSha256": "758ef3e5c6096ff2aaeb3d98e7d119091ccafb52ba0dd795553b147cd20fab76",
+  "review": {
+    "reference": "3.23.0",
+    "scope": "Original five views, hair highlights, pleats, eyelids, three-quarter runner reactions and two Practice portraits. Runner exposures and pivots retained.",
+    "checks": [
+      "tests/js/ClassicPortrait.test.js",
+      "tools/qa/check_runner_ink.mjs",
+      "tools/qa/check_runner_pose.mjs",
+      "tools/qa/check_scene_graphics.mjs"
+    ],
+    "physicalDevicesVerified": false
+  }
+}

@@ -1,16 +1,15 @@
+import { gameInsignia } from '../GameInsignia.js';
 import BaseScreen from './BaseScreen.js';
 
 const TIPS = Object.freeze({
-    'open-world': [
-        'با حرکت آرام شروع کن؛ جزئیات محیط بعد از صحنهٔ اصلی آماده می‌شوند.',
-        'در Open World می‌توانی محیط کافه را آزادانه کشف کنی.',
-        'اگر اینترنت ضعیف است، حالت سبک در تنظیمات به پایداری کمک می‌کند.',
-    ],
-    'dino-run': ['برای پرش، ضربهٔ کوتاه بزن.', 'زمان‌بندی مهم‌تر از عجله است.', 'رکورد رسمی فقط بعد از تأیید سرور ثبت می‌شود.'],
-    'after-hours': ['به نشانه‌های محیط دقت کن.', 'با حرکت‌های کوتاه کنترل دقیق‌تری داری.', 'پیش از شروع می‌توانی راهنما را ببینی.'],
-    'cafe-rush': ['اول مسیر را ببین، سپس سرعت بگیر.', 'در صفحه‌های کوچک کنترل لمسی در دسترس است.'],
-    'cafe-critters': ['سرنخ‌ها را دنبال کن.', 'هر مرحله فرصت کشف یک جزئیات تازه است.'],
-    'coffee-crash': ['هر حرکت را با دقت انتخاب کن.', 'تمرین آفلاین هم در دسترس است.'],
+    'open-world': ['نقشه را باز کن و مقصدت را پیدا کن.', 'کنار هر نشانه، دکمهٔ تعامل را بزن.'],
+    'dino-run': ['برای پرش بلندتر، دکمه را نگه دار.', 'برای عبور از زیر تابلو، سر بخور.'],
+    'after-hours': ['دو کارت شیفت را پیدا کن.', 'صدای دویدن، سایه را خبر می‌کند.'],
+    'cafe-rush': ['در پیچ‌ها آرام برو تا سینی نریزد.', 'اول سفارش را از پیشخوان بگیر.'],
+    'cafe-critters': ['پیش از چیدن میز، سرنخ خرگوش را بخوان.', 'نور، خوراکی و دکور را با هم بسنج.'],
+    'coffee-crash': ['سه خوراکی یکسان را ردیف کن.', 'چهار خوراکی یکسان یک فنجان راه‌راه می‌سازند.'],
+    'cafe-drift': ['برای هدایت سینی، انگشتت را روی مسیر بکش.', 'پیش از رسیدن به صندلی‌ها مسیرت را عوض کن.'],
+    'boss-arena': ['درست پیش از برخورد گارد بگیر.', 'بعد از دفاع، فرصت ضدحمله داری.'],
     default: [
         'بازی روی دستگاه تو اجرا می‌شود؛ لودینگ منتظر منابع ضروری است.',
         'در اولین ورود تصاویر و کد دریافت می‌شوند؛ دفعات بعد معمولاً سریع‌تر است.',
@@ -25,6 +24,7 @@ const TIPS = Object.freeze({
 export default class LoadingScreen extends BaseScreen {
     constructor(options) {
         super(options);
+        this.mark = this.element.querySelector('[data-loading-insignia]');
         this.title = this.element.querySelector('[data-loading-title]');
         this.step = this.element.querySelector('[data-loading-step]');
         this.bar = this.element.querySelector('[data-loading-progress-bar]');
@@ -46,6 +46,8 @@ export default class LoadingScreen extends BaseScreen {
     async beforeOpen(payload = {}) {
         this.clearTimer();
         this.gameId = payload.gameId ?? null;
+        this.element.dataset.chapter = this.gameId ?? '';
+        this.mark?.setAttribute('d', gameInsignia(this.gameId));
         this.tipIndex = 0;
         this.startedAt = globalThis.performance?.now?.() ?? Date.now();
         if (this.title) this.title.textContent = payload.title ?? 'آماده‌سازی بازی';
@@ -105,7 +107,7 @@ export default class LoadingScreen extends BaseScreen {
     }
 
     refreshTip() {
-        const list = TIPS[this.gameId] ?? TIPS.default;
+        const list = Object.hasOwn(TIPS, this.gameId) ? TIPS[this.gameId] : TIPS.default;
         if (this.tipText) this.tipText.textContent = list[this.tipIndex % list.length];
     }
 

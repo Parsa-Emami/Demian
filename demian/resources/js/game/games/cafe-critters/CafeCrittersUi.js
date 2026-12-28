@@ -7,13 +7,14 @@ export const critterDigits = new Intl.NumberFormat('fa-IR', { useGrouping: false
 const paddedDigits = new Intl.NumberFormat('fa-IR', { useGrouping: false, minimumIntegerDigits: 2 });
 const number = (value) => critterDigits.format(value);
 const BRIEFING = `
-    <p>در گوشی، نمای عمودی سرنخ‌ها و انتخاب‌های میز را پشت سر هم می‌چیند.</p>
-    <p><span data-critters-player></span> دفترچه‌ای کنار پنجره پیدا کرده است. نوشتهٔ دفترچه و سرنخ خرگوش را بخوان، نور و خوراکی و دکور میز را انتخاب کن و مهمان را دعوت کن.</p>
-    <p>بعد از دو چیدمان اشتباهِ متفاوت، یک سرنخ دقیق‌تر می‌گیری. هر کشف یک صفحه و یک یادگاری به دفترچه اضافه می‌کند.</p>
-    <div class="shift-guide__controls">
-        <span class="shift-guide__keyboard">جابجایی با <kbd>Tab</kbd> و انتخاب با <kbd>Enter</kbd> یا <kbd>Space</kbd></span>
-        <span class="shift-guide__touch">روی گزینه‌ها و دکمهٔ «دعوت مهمان» بزن.</span>
-    </div>
+    <p>با <span data-critters-player></span> سرنخ‌ها را بخوان، میز را بچین و مهمان را دعوت کن.</p>
+    <details class="chapter-help"><summary>سرنخ‌ها و کنترل‌ها</summary>
+        <p>نور، خوراکی و دکور را از روی دفترچه و سرنخ خرگوش انتخاب کن. بعد از دو اشتباه متفاوت، سرنخ دقیق‌تری می‌گیری. هر کشف یک صفحه و یک یادگاری به دفترچه اضافه می‌کند.</p>
+        <div class="shift-guide__controls">
+            <span class="shift-guide__keyboard">جابجایی با <kbd>Tab</kbd> و انتخاب با <kbd>Enter</kbd> یا <kbd>Space</kbd></span>
+            <span class="shift-guide__touch">روی گزینه‌ها و دکمهٔ «دعوت مهمان» بزن.</span>
+        </div>
+    </details>
 `;
 
 function pishiArt() {
@@ -179,6 +180,7 @@ export default class CafeCrittersUi {
 
     show(view, { difficulty = 'standard', guide = true, discovered = new Set() } = {}) {
         this.view = view;
+        this.dialog.querySelector('.chapter-help').open = view === 'help';
         this.dialog.dataset.crittersView = view;
         const entry = view === 'entry';
         const album = view === 'album';
@@ -188,7 +190,7 @@ export default class CafeCrittersUi {
         this.skip.hidden = !entry || !guide;
         this.cancel.hidden = !entry;
         this.album.hidden = !album;
-        this.confirm.textContent = album ? 'بستن دفترچه' : entry && !guide ? 'شروع نوبت' : 'متوجه شدم';
+        this.confirm.textContent = album ? 'بستن دفترچه' : entry ? 'شروع نوبت' : 'متوجه شدم';
         if (album) this.album.innerHTML = albumPages(discovered);
         if (entry) this.selectDifficulty(difficulty);
         if (!this.dialog.open) this.dialog.showModal();

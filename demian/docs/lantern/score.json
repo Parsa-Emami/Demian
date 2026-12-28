@@ -1,0 +1,160 @@
+{
+  "sourceFormat": "WAV 48000 Hz stereo 16 bit",
+  "gameFormat": "MP3 stereo 44100 Hz 96 kb/s",
+  "loop": "Whole gapless decode, equal-power join, overlap moved to the tail",
+  "tracks": [
+    {
+      "id": "open-world",
+      "title": "Harbour of Lamps",
+      "source": "Sound",
+      "brief": "At a lantern-lit port at blue hour. 80 bpm 4/4. Rippling harp and mellow felt piano, a lyrical solo cello against soft breathing viola chords. Begin directly on a gentle repeating figure, build a hopeful second phrase, return to that figure.",
+      "sourceSha256": "84bebb4a50b5e0f95766b37b49341613c74b13bae4059487357b4e658706dce7",
+      "duration": 45.0,
+      "overlapStart": [
+        0.69,
+        45.69
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.44,
+      "peakDbtp": -8.77,
+      "bytes": 540855,
+      "sha256": "5685044ce4c83c300b82bda5a15fdb9a137f7772f9ca4ca4a2686d710c758a8e"
+    },
+    {
+      "id": "dino-run",
+      "title": "Swallows on the Line",
+      "source": "Sound",
+      "brief": "A joyful rooftop sprint in 6/8 at 120 dotted beats per minute. Springing chamber string figures, brushed frame drum, bright offbeat piano and a quick flute response, bold clear downbeats. Open with running strings, climb and resolve to the opening pulse.",
+      "sourceSha256": "2a74c0b3cb98c021d7377bd581ba3fdaca03dcf12f08e8b193d048e90bbc8e39",
+      "duration": 40.0,
+      "overlapStart": [
+        1.18,
+        41.18
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.44,
+      "peakDbtp": -3.39,
+      "bytes": 480987,
+      "sha256": "8f20a808679227f45ebcf51072fa846dccc7a69c2c05989151db4833cd2fc6c3"
+    },
+    {
+      "id": "after-hours",
+      "title": "Key Under the Saucer",
+      "source": "Sound",
+      "brief": "A mysterious midnight caf\u00e9 at 72 bpm in 3/4. Muted piano plays a descending question over dusky bass clarinet, harmonics from a small string ensemble, ticking pizzicato. Initially tense then a soft warmly lit answer. Return to the piano question.",
+      "sourceSha256": "857d78fae8c057bcc670aaec9fae15996326b853ad4f1a5f3b2fefdd1f39de19",
+      "duration": 45.0,
+      "overlapStart": [
+        0.56,
+        45.56
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.17,
+      "peakDbtp": -2.92,
+      "bytes": 540859,
+      "sha256": "667c8cd6bcbe648349ef4f1a594284d91d3da619fec06cab955e2abd974f2735"
+    },
+    {
+      "id": "cafe-rush",
+      "title": "Four Cups to Go",
+      "source": "Sound",
+      "brief": "A bustling sunny cafe dance, 120 bpm, 4/4. Staccato clarinet and pizzicato violin trade syncopated lines over upright bass, muted brushed kit and jaunty upright piano. Lilting pauses and quick answers over constant bouncing bass. Finish in the opening groove.",
+      "sourceSha256": "6a2195854accd39346206f3135d059b8bff9b18ddf037508d552e533766776f3",
+      "duration": 40.0,
+      "overlapStart": [
+        3.31,
+        43.31
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.44,
+      "peakDbtp": -3.83,
+      "bytes": 480982,
+      "sha256": "b1aa14af96272d5f748a21e86d9211ed73d5a87d8de579ebe42d960b9192acc0"
+    },
+    {
+      "id": "cafe-critters",
+      "title": "Thimble Garden",
+      "source": "Sound",
+      "brief": "A playful little chamber waltz, 90 bpm in 3/4. Celesta, short plucked cello, soft bassoon and a graceful alto flute trade a tiptoe motif. Start playful, one dreamy legato passage then return to the tiny plucked steps.",
+      "sourceSha256": "884bcd4c632102ca24df3846d30a6fe9be37e267d571bd160d4df3e041e828d7",
+      "duration": 44.0,
+      "overlapStart": [
+        2.49,
+        46.49
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.43,
+      "peakDbtp": -3.19,
+      "bytes": 528941,
+      "sha256": "45d42c4f576ded28c84947524c62847a2e95a7d9a778af863f9e68927bc7faa0"
+    },
+    {
+      "id": "coffee-crash",
+      "title": "Porcelain Stars",
+      "source": "Sound",
+      "brief": "A poised puzzle rhythm in 4/4 at 100 bpm, rounded marimba and felt piano interlock with a pulsing warm viola bed, subdued hand drum and double bass. Sparkling small ascending calls and tumbling replies over a mellow repeating groove.",
+      "sourceSha256": "3f3496923d0957868bc5f20a1f522fd345570c5a4dc710cc6cf67f367da8beea",
+      "duration": 38.4,
+      "overlapStart": [
+        3.49,
+        41.89
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.44,
+      "peakDbtp": -8.21,
+      "bytes": 461546,
+      "sha256": "a28c5f1c1941ae6fc46bcaf87722e2744869eac14a6f9a108b49920473694635"
+    },
+    {
+      "id": "cafe-drift",
+      "title": "Rain on Copper",
+      "source": "Sound",
+      "brief": "A fast neon coastal night race in 4/4, 128 bpm. Controlled low analog synth pulse, repeated palm-muted electric guitar, soaring small string section, taut dry breakbeat. Open on the pulse, climb through a daring long viola melody, return to the pulse.",
+      "sourceSha256": "3af7a9b0f548440a69f690270dbc48318bc107ba744275efc63af94ec95bb718",
+      "duration": 45.0,
+      "overlapStart": [
+        1.49,
+        46.49
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.44,
+      "peakDbtp": -5.08,
+      "bytes": 540853,
+      "sha256": "352eb3309f4ffc30842564e1848bdef67067a3cccacb331b55dd9d5eb71b7a0e"
+    },
+    {
+      "id": "boss-arena",
+      "title": "The Kiln Keeper",
+      "source": "Sound",
+      "brief": "An imposing lantern keeper duel, cinematic chamber orchestra in 4/4 at 120 bpm. Urgent low cello ostinato, heavy frame drums, brief French horn calls and counterpoint from high strings. Tense opening rhythm, rising answer, retreat to the same inexorable pulse.",
+      "sourceSha256": "6f5d8359f9f9e38ba66cf90603ffaf2a478e27f6cedf93143909e48038303005",
+      "duration": 40.0,
+      "overlapStart": [
+        3.38,
+        43.38
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.57,
+      "peakDbtp": -3.3,
+      "bytes": 480982,
+      "sha256": "e709ed54a28bd51eaff0e003077a0e29f15a4b13d1a88ef870830e18b2fc770b"
+    },
+    {
+      "id": "lobby",
+      "title": "When the Shutters Open",
+      "source": "Sound",
+      "brief": "A wistful and welcoming night caf\u00e9 theme in 3/4 at 75 bpm, clear close felt piano and a singing viola, delicate santoor responses over warm suspended string chords, soft breathy room. Open on a lilting piano phrase, rise to a tender duet, then leave room for the first phrase again.",
+      "sourceSha256": "7a3b630f3d4a7710340277fe409d794d828ca34032766e3a28d4176ab1b75840",
+      "duration": 38.4,
+      "overlapStart": [
+        1.3,
+        39.7
+      ],
+      "overlapSeconds": 0.65,
+      "lufs": -18.44,
+      "peakDbtp": -3.8,
+      "bytes": 461553,
+      "sha256": "ef2a265a10dc8f77fc2b0f9d5476c9f59329cf81302708cdc03a0272a460e15b"
+    }
+  ]
+}

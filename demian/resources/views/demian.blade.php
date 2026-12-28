@@ -526,7 +526,6 @@
                                     <path d="M409 7h17l55 59V19q0-10-12-10V7h28v2q-11 0-11 10v68l-62-67v51q0 10 12 10v2h-28v-2q11 0 11-10V15l-10-6z"/>
                                 </svg>
                                 <h1>شبِ بازی <span>در دمیان</span></h1>
-                                <p>در کافه قدم بزن یا رکورد این هفته را بشکن.</p>
                                 <div class="cafe-menu__actions lobby__actions">
                                     <button type="button" data-shell-action="play" data-screen-autofocus class="lobby-button lobby-button--primary">
                                         انتخاب بازی
@@ -549,17 +548,17 @@
                                     <span><img data-lobby-active-avatar src="assets/classic/helia/17.0/portrait.webp" alt="" width="128" height="128" decoding="async" fetchpriority="low"></span>
                                 </span>
                                 <span class="lobby-tile__label">
-                                    <strong>کاراکتر من</strong>
+                                    <strong>شخصیت</strong>
                                     <small data-lobby-active-name>هلیا</small>
                                 </span>
                             </button>
                             <button type="button" data-shell-action="leaderboard" class="lobby-tile">
                                 <span class="lobby-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg></span>
-                                <span class="lobby-tile__label"><strong>رتبه‌بندی هفتگی</strong><small>رکوردهای بازیکنان</small></span>
+                                <span class="lobby-tile__label"><strong>رتبه‌بندی هفتگی</strong></span>
                             </button>
                             <button type="button" data-shell-action="rewards" class="lobby-tile">
                                 <span class="lobby-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7Zm10 0v2m0 2v2m0 2v2"/></svg></span>
-                                <span class="lobby-tile__label"><strong>تخفیف‌های من</strong><small>جایزه‌های کافه</small></span>
+                                <span class="lobby-tile__label"><strong>تخفیف‌های من</strong></span>
                             </button>
                         </div>
                         <footer class="lobby__footer">
@@ -645,13 +644,12 @@
                     <img class="demian-backdrop" src="assets/lobby/demian-at-dusk.webp" width="1672" height="941" alt="" decoding="async">
                     <div class="loading-console loading-experience" dir="rtl">
                         <div class="loading-experience__ambient" aria-hidden="true"></div>
-                        <svg class="nocturne-seal" viewBox="0 0 280 88" aria-hidden="true" fill="none" stroke="currentColor"><use href="#nocturne-star"/></svg>
+                        <svg class="chapter-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-loading-insignia/></svg>
                         <div class="loading-experience__orb" aria-hidden="true">
                             <span class="loading-experience__orb-ring"></span>
                             <span class="loading-experience__orb-core">D</span>
                             <span class="loading-experience__orb-spark"></span>
                         </div>
-                        <p class="shell-kicker loading-experience__eyebrow">DEMIAN · GAME LOADING</p>
                         <h2 data-loading-title>OPEN WORLD</h2>
                         <p data-loading-step class="loading-experience__stage" role="status" aria-live="polite" aria-atomic="true">در حال آماده‌سازی بازی…</p>
                         <div class="loading-experience__track-head">
@@ -680,7 +678,6 @@
                     hidden
                 >
                     <div class="shell-modal pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-                        <p class="shell-kicker">GAME PAUSED</p>
                         <h2 id="pause-title">توقف بازی</h2>
                         <p data-pause-game-title>DEMIAN GAME</p>
                         <div class="shell-modal__actions">

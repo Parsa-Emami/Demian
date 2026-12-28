@@ -19,7 +19,7 @@ const videoDirectory = process.env.DEMIAN_QA_VIDEO_DIR;
 const types = {
     '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.css': 'text/css',
     '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
-    '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
+    '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
 };
 
 let networkAvailable = true;
@@ -39,6 +39,11 @@ const server = createServer((request, response) => {
 });
 
 const menu = page => page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
+const waitForMusic = page => page.waitForFunction(() => {
+    const { score, musicNodes } = window.demianGameApplication.activeGame.audio;
+    return score.source?.loop && score.source.buffer.duration > 0 && score.context.state === 'running'
+        && score.context.currentTime > score.started && musicNodes.length === 0;
+});
 const tick = page => page.evaluate(() => window.demianGameApplication.activeGame.model.tick);
 const entry = page => page.locator('[data-boss-entry]');
 const selection = page => page.locator('[data-screen="game-selection"]');
@@ -240,7 +245,7 @@ try {
     await entry(page).locator('[name="mode"]').selectOption('speed');
     await start(page, 'story', 'helia');
     await page.locator('[data-boss-objective]').filter({ hasText: 'زمان تا پایان چالش' }).waitFor();
-    await page.waitForFunction(() => window.demianGameApplication.activeGame.audio.musicNodes.length === 2);
+    await waitForMusic(page);
     assert.deepEqual(await page.evaluate(() => {
         const { left, right } = window.demianGameApplication.activeGame.art;
         return [left.atlas.direction, right.atlas.direction, left.sprites.complete, right.sprites.complete];
@@ -264,12 +269,15 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.demianGameApplication.sessionState === 'paused');
     const frozen = await tick(page);
-    assert.equal(await page.evaluate(() => window.demianGameApplication.activeGame.audio.musicNodes.length), 0);
+    assert.deepEqual(await page.evaluate(() => {
+        const { score, musicNodes } = window.demianGameApplication.activeGame.audio;
+        return [score.source, score.pending, musicNodes.length, score.offset > 0];
+    }), [null, null, 0, true]);
     await page.waitForTimeout(200);
     assert.equal(await tick(page), frozen);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.demianGameApplication.sessionState === 'playing');
-    await page.waitForFunction(() => window.demianGameApplication.activeGame.audio.musicNodes.length === 2);
+    await waitForMusic(page);
 
     const terminal = page.evaluate(driveUsingKeyboard);
     await page.waitForFunction(() => window.demianGameApplication.activeGame.model.boss.phase === 2);

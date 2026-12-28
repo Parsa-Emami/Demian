@@ -217,7 +217,7 @@ export default class WorldMap {
         const context = this.context;
         context.imageSmoothingEnabled = false;
         context.textBaseline = 'middle';
-        mapPaper(context, width, height);
+        mapPaper(context, width, height, this.cafe.stream.profile.quality);
         const mapCamera = this.mapCamera(width,height);
         this.cafe.prepare(mapCamera);
         const sceneKey = `${width}:${height}:${this.mapZoom}:${mapCamera.position.x}:${mapCamera.position.z}:${this.cafe.revision}`;

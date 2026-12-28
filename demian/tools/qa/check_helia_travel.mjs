@@ -82,7 +82,7 @@ function travel({index, reduced}) {
 let browser;
 try {
     await new Promise(ok => server.listen(0,'127.0.0.1',ok));
-    browser = await engine.launch();
+    browser = await engine.launch(engine === chromium ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {});
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'});
     await page.addInitScript(flag=>{
         localStorage.setItem('demian.character.slug.v1','helia');

@@ -1,3 +1,4 @@
+import LanternScore from './LanternScore.js';
 import { footfallBuffer } from './FootfallSound.js';
 import { CAFE_SOUNDTRACKS, cafeMusicFrame } from './CafeSoundtrack.js';
 export const FEEDBACK_TONES = Object.freeze({
@@ -36,6 +37,7 @@ export default class FeedbackAudioEngine {
         this.musicBus = null;
         this.voices = new Set();
         this.musicNodes = [];
+        this.score = new LanternScore();
         this.musicTimer = null;
         this.musicStep = 0;
         this.lastPlayed = new Map();
@@ -88,10 +90,13 @@ export default class FeedbackAudioEngine {
 
     setGame(gameId, { paused = false } = {}) {
         if (this.disposed) return;
-        const changed = gameId !== this.gameId;
+        const previous = this.gameId;
         this.gameId = gameId && this.soundtrack(gameId, 0) ? gameId : null;
         this.paused = Boolean(paused);
-        if (changed) this.stopMusic();
+        if (previous !== this.gameId) {
+            this.stopMusic();
+            this.score.reset();
+        }
         this.syncMusic();
     }
 
@@ -134,6 +139,7 @@ export default class FeedbackAudioEngine {
             osc.start(now);
             osc.stop(now + duration + .005);
             this.lastPlayed.set(kind, time);
+            if (['collision', 'error', 'player-hit', 'phase', 'guard-break', 'perfect-parry'].includes(kind)) this.score.duck();
             return true;
         } catch {
             this.stopVoices();
@@ -192,7 +198,7 @@ export default class FeedbackAudioEngine {
             this.stopMusic();
             return;
         }
-        if (this.musicNodes.length) return;
+        if (this.musicNodes.length || this.score.play(this.gameId, this.context, this.musicBus, () => this.syncMusic())) return;
         try {
             const frame = this.soundtrack(this.gameId, 0);
             if (!frame) return;
@@ -247,6 +253,7 @@ export default class FeedbackAudioEngine {
     }
 
     stopMusic() {
+        this.score.pause();
         if (this.musicTimer !== null) globalThis.clearTimeout(this.musicTimer);
         this.musicTimer = null;
         this.musicStep = 0;
@@ -262,6 +269,7 @@ export default class FeedbackAudioEngine {
         if (this.disposed) return;
         this.disposed = true;
         this.stopMusic();
+        this.score.reset();
         this.stopVoices();
         this.lastPlayed.clear();
         this.contactBuffers.clear();

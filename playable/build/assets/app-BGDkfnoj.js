@@ -1,0 +1,1 @@
+import{t as e}from"./app-BrigSkgA.js";e();

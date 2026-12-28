@@ -1,0 +1,47 @@
+import { lightTier } from '../../rendering2d/CityLight.js';
+import { rallyOn } from '../../rendering2d/RallySettings.js';
+
+export function circuitTrim(ctx, rect, unit, dark, quality) {
+    if (unit < 8 || lightTier(quality) || !rallyOn('normals')) return;
+    const left = rect.x + rect.width * .5;
+    const depth = rect.height / unit;
+    ctx.save();
+    ctx.translate(left, rect.y);
+    ctx.scale(unit, unit);
+    ctx.strokeStyle = dark ? '#93bcff75' : '#ffc072a1';
+    ctx.fillStyle = dark ? '#122643b8' : '#593122ba';
+    ctx.lineWidth = .064;
+    for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.beginPath();
+        for (const offset of [0, .23]) {
+            ctx.moveTo(6.485 + offset, 0);
+            ctx.lineTo(6.485 + offset, 1.5);
+            ctx.lineTo(4.485 + offset, 3.5);
+            ctx.lineTo(4.485 + offset, depth - 3.5);
+            ctx.lineTo(6.485 + offset, depth - 1.5);
+            ctx.lineTo(6.485 + offset, depth);
+        }
+        ctx.stroke();
+        for (const level of [.25, .75]) {
+            ctx.save();
+            ctx.translate(4.6, depth * level);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, .67, .67, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.lineWidth = .14;
+            ctx.beginPath();
+            ctx.moveTo(0, -.55);
+            ctx.lineTo(0, -.27);
+            ctx.lineTo(dark ? .35 : 0, .21);
+            ctx.moveTo(0, .21);
+            ctx.lineTo(0, .55);
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+    ctx.restore();
+}
