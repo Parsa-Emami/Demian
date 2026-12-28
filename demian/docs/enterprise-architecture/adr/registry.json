@@ -576,6 +576,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-065",
+      "title": "Update CommonMark after the Classic Practice dependency audit",
+      "decision": "Use league/commonmark 2.12.0 to address PKSA-xfng-ksst-nh51 reported by the Composer audit in run 52287667322.",
+      "consequence": "DEP-012 records the new lock. The direct dependency constraints, PHP platform, npm inventory and audit thresholds remain unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }
