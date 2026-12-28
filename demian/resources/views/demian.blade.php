@@ -200,6 +200,7 @@
     <main
         data-character-manager
         data-manager-shell
+        data-finish="cinema"
         data-ui-layer-root
         data-api-base="{{ route('characters.index') }}"
         data-event-api-base="{{ url('/api/v1/events') }}"
@@ -717,9 +718,9 @@
                             <label class="settings-field">
                                 <span><b>نور و رنگ</b><small>در حالت سبک، تصویر کلاسیک می‌ماند.</small></span>
                                 <select name="finish">
+                                    <option value="cinema" selected>سینمایی</option>
                                     <option value="auto">خودکار</option>
-                                    <option value="cinema">سینمایی · Three.js</option>
-                                    <option value="classic">کلاسیک · Canvas 2D</option>
+                                    <option value="classic">کلاسیک</option>
                                 </select>
                             </label>
                             <details class="control-settings rally-settings" data-rally-settings>

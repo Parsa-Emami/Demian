@@ -15,7 +15,7 @@ export default class SidebarController {
 
         this.onToggle = this.onToggle.bind(this);
         this.onKeyDown = this.onKeyDown.bind(this);
-        this.onBackdrop = this.onBackdrop.bind(this);
+        this.collapse = this.collapse.bind(this);
         this.onBreakpointChange = this.onBreakpointChange.bind(this);
         this.onCharacterActivated = this.onCharacterActivated.bind(this);
 
@@ -28,7 +28,7 @@ export default class SidebarController {
         }
 
         this.toggleButtons.forEach((button) => button.addEventListener('click', this.onToggle));
-        this.backdrop?.addEventListener('click', this.onBackdrop);
+        this.backdrop?.addEventListener('click', this.collapse);
         this.root.addEventListener('character-ui:activated', this.onCharacterActivated);
         window.addEventListener('keydown', this.onKeyDown);
         this.mobileQuery.addEventListener?.('change', this.onBreakpointChange);
@@ -43,7 +43,7 @@ export default class SidebarController {
         if (this.state === 'expanded') this.sidebar.querySelector('.character-sheet-close')?.focus({ preventScroll: true });
     }
 
-    onBackdrop() {
+    collapse() {
         if (this.state !== 'collapsed') {
             this.state = 'collapsed';
             this.persistState();
@@ -169,7 +169,7 @@ export default class SidebarController {
 
     dispose() {
         this.toggleButtons.forEach((button) => button.removeEventListener('click', this.onToggle));
-        this.backdrop?.removeEventListener('click', this.onBackdrop);
+        this.backdrop?.removeEventListener('click', this.collapse);
         this.root.removeEventListener('character-ui:activated', this.onCharacterActivated);
         window.removeEventListener('keydown', this.onKeyDown);
         this.mobileQuery.removeEventListener?.('change', this.onBreakpointChange);

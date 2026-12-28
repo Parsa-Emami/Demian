@@ -6,6 +6,16 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100e1e;color:#ffe5a0;font:600 16px system-ui;overflow:hidden;touch-action:none;overscroll-behavior:none}
 canvas{display:block;width:100vw;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
+body.cinema::after{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 55% 28%,rgb(255 181 107 / .12),transparent 58%),
+  radial-gradient(ellipse at 50% 43%,transparent 42%,rgb(6 6 22 / .22) 100%),
+  linear-gradient(to top,rgb(173 173 255 / .085),transparent 45%);
+}
+@media (forced-colors:active),(prefers-contrast:more),(prefers-reduced-data:reduce){
+ body.cinema::after{content:none}
+}
 output{position:fixed;inset:47% 0 auto;text-align:center;letter-spacing:3px}
 </style>
 <canvas aria-label="Dino Run. Space to jump, down to slide, left or right to switch runner, P to pause."></canvas>
@@ -26,6 +36,26 @@ async function Caspian(){
 (async()=>{
  const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
  const config=new URLSearchParams(location.search);
+ const settingsKey='demian.platform.settings.v1',rallyKey='demian.graphics.rally.v1';
+ function updateFinish(){
+   let settings,mask;
+   try{
+     mask=localStorage.getItem(rallyKey);
+     settings=JSON.parse(localStorage.getItem(settingsKey));
+   }catch{}
+   const gradeBit=1<<11;
+   const gradeDisabled=/^\d+$/.test(mask) && Number(mask)<=4095 && !(Number(mask)&gradeBit);
+   const connection=navigator.connection;
+   const enabled=settings?.finish!=='classic' && settings?.quality!=='performance' && settings?.hudContrast!=='high'
+     && !connection?.saveData && !['2g','slow-2g'].includes(connection?.effectiveType)
+     && !gradeDisabled && config.get('rally')!=='off' && config.get('city')!=='off';
+   document.body.classList.toggle('cinema',enabled);
+ }
+ updateFinish();
+ navigator.connection?.addEventListener?.('change',updateFinish);
+ addEventListener('storage',({key})=>{
+   if(key===settingsKey || key===rallyKey || key===null)updateFinish();
+ });
  const sources=["../assets/environments/caspian-v1/interior-ea4b40f227d0690e.webp","../assets/environments/caspian-v1/helia-e1d5d0d24ac17d2c.webp","../assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp","../assets/environments/caspian-v1/props-f0bd28e50df85217.webp","../assets/environments/caspian-v1/kit-c70859c8c822ad33.webp"];
  async function load(index){
     const image=new Image();image.src=sources[index];await image.decode();

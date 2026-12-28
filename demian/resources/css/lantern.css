@@ -321,3 +321,138 @@
         transition: transform .6s cubic-bezier(.2,.52,.45,.95);
     }
 }
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+    .manager-shell[data-finish=cinema]:not(
+        [data-hud-contrast=high], [data-save-data=true], [data-grade=false], [data-render-quality=performance],
+        [data-quality-preference=performance], [data-render-quality=economy]
+    ) [data-game-shell] {
+        & .nocturne-embers {
+            z-index: var(--z-local-underlay);
+            background:
+                radial-gradient(ellipse 52% 55% at 90% 50%, #070c1eaa, transparent),
+                radial-gradient(ellipse 42% 60% at 4% 12%, #ff8f2f47, transparent),
+                linear-gradient(0deg,#070c18 1%, transparent 25% 80%, #06102c44);
+        }
+        & .nocturne-embers::before {
+            content: "";
+            position: absolute;
+            inset: 0 34% 25% 0;
+            background: conic-gradient(from 100deg at 10% 18%, transparent 6deg,
+                #ffce8524 12deg, transparent 12.5deg 15deg, #ffdb992e 21deg,
+                transparent 22deg 25deg, #ffeab632 28deg, transparent 45deg);
+            mask-image: radial-gradient(ellipse 90% 80% at 10% 18%, #000 33%, transparent);
+        }
+        & .lobby__player:has(img:not([hidden])) {
+            background: radial-gradient(ellipse 46% 42% at 48% 42%, #ffe1a769, #ffc38324 52%, transparent);
+        }
+        & .lobby__player:has(img:not([hidden]))::before {
+            width: min(79%, 51dvh);
+            height: min(7dvh, 8vw, 12%);
+            max-width: none;
+            animation: var(--lantern-reflection, none);
+            background: radial-gradient(ellipse,
+                #090a15f2 11%, #0c0810ab 27%, #1a141b57 47%, #eaae6666 50%,
+                #27172552 52% 54%, #ffc6799e 56%, #f9ad4838 59%, transparent 70%);
+        }
+        & .lobby__intro {
+            background: radial-gradient(ellipse closest-side, #11101c75, transparent);
+        }
+        & .lobby__intro h1 {
+            color: #ffda99;
+            text-shadow: 0 2px 6px #050818;
+        }
+        & .lobby__actions .lobby-button--primary {
+            color: #261422;
+            background: radial-gradient(ellipse at 68% 0, #fff5cd, transparent 65%),
+                linear-gradient(114deg, #e39953, #ffdd90 47%, #f0ad5d);
+            box-shadow: inset 0 0 0 3px #ffd487, inset 0 0 0 4px #874517b0, 0 5px 16px #0e0a1566, 0 0 24px #ffbf503b;
+        }
+        & .lobby__actions .lobby-button--primary:is(:hover, :focus-visible) {
+            background: linear-gradient(110deg, #ffc574, #fff1bd 60%, #ffc268);
+        }
+        & .lobby__shortcuts {
+            background: linear-gradient(90deg, transparent, #0d1d2fe6 8%, #163039e0 50%, #0d1d2fe6 92%, transparent);
+            border-image: linear-gradient(90deg, transparent, #e3b57194 16%, #fff0bee0, #e3b57194 84%, transparent) 1;
+        }
+        & .demian-backdrop { opacity: .36; }
+        & .demian-library__header {
+            background: radial-gradient(ellipse 60% 180% at 50% 140%, #244655, transparent),
+                linear-gradient(100deg,#191c2b,#0d1627);
+            border-image: linear-gradient(90deg, #cf91502e, #ffdb96, #cf91502e) 1;
+        }
+        & .demian-game, & .loading-console, & .boot-console {
+            --gilt: color-mix(in srgb, var(--chapter-light) 60%, transparent);
+            --filigree: radial-gradient(circle at 0 0, transparent 21px, var(--gilt) 22px, transparent 23px 26px, var(--gilt) 27px, transparent 28px);
+        }
+        & .demian-game__art::after {
+            background: var(--filigree), linear-gradient(0deg, #08122575, transparent 28%);
+            outline: 1px solid var(--gilt);
+            outline-offset: -5px;
+            border-radius: 0 17px 0 0;
+            box-shadow: inset 0 0 0 4px #090f214d;
+        }
+        & .demian-game__art > .demian-game__play {
+            box-shadow: 0 0 0 2px #0a101fe6, 0 0 0 3px var(--gilt), 0 0 10px 3px #05091966;
+        }
+        & .demian-game__launch {
+            background: radial-gradient(ellipse at 105% 110%, var(--chapter-ink), transparent 60%), #090f20;
+        }
+        & :is(.boot-console, .loading-console.loading-experience) {
+            border-color: var(--gilt);
+            border-radius: 4px 24px;
+            background: var(--filigree),
+                radial-gradient(circle at 100% 100%, transparent 21px, var(--gilt) 22px, transparent 23px 26px, var(--gilt) 27px, transparent 28px),
+                radial-gradient(ellipse 70% 50% at 50% 0, var(--chapter-ink), transparent),
+                linear-gradient(140deg, #0e1b2af0, #080e1cf9);
+            box-shadow: inset 0 0 0 1px var(--gilt), inset 0 0 0 4px #061125a1, inset 0 0 0 5px var(--gilt), 0 14px 36px #0006;
+        }
+        & .boot-console {
+            max-height: 94dvh;
+            overflow: auto;
+            padding: clamp(16px, 4dvh, 32px);
+        }
+        & .boot-console__logo { max-width: 90%; margin-block-end: 2dvh; }
+        & .loading-experience__tip {
+            background: linear-gradient(110deg, #080e1c, var(--chapter-ink));
+            border-color: var(--gilt);
+            border-radius: 3px 15px;
+        }
+        & .loading-experience__tip button {
+            background: #0c1624;
+            color: var(--chapter-light);
+            border-color: var(--gilt);
+        }
+        & .loading-experience .shell-progress {
+            background: #05091a;
+            border-color: var(--gilt);
+        }
+        & .loading-experience .shell-progress span {
+            background: linear-gradient(90deg, #fff4d9, var(--chapter-light), var(--chapter-ink));
+        }
+        @media (orientation: portrait) and (max-width: 1000px) {
+            & .nocturne-embers {
+                background:
+                    radial-gradient(ellipse 71% 21% at 20% 5%, #ffbf7742, transparent),
+                    linear-gradient(0deg,#080e1e 8%, #071021bd 32%, transparent 51%);
+            }
+            & .nocturne-embers::before { inset: 0 0 40%; }
+            & .lobby__intro { background: radial-gradient(ellipse 76% 74% at 50% 16%, #0a111cdb, transparent); }
+        }
+        @media (orientation: portrait) and (max-height: 580px) {
+            & .lobby__player { --foot: 6%; }
+            & .lobby__player img { max-height: 95%; }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .manager-shell[data-motion=full] {
+        --lantern-reflection: lantern-reflection .74s cubic-bezier(.16,.64,.26,1);
+    }
+}
+
+@keyframes lantern-reflection {
+    from { opacity: .35; transform: translate(-50%, 44%) scale(.48); }
+    to { opacity: 1; transform: translate(-50%, 44%) scale(1); }
+}

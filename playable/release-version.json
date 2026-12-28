@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.40.0",
+  "version": "3.41.0",
   "major": 3,
-  "minor": 40,
+  "minor": 41,
   "patch": 0,
-  "sourceCommit": "c0027ed3883ba088ed12c3af62dad5ba56cfd421",
+  "sourceCommit": "199330e7cf0bb8d30389f3fc13c15b23f7faf92c",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2240,20 +2240,39 @@
     },
     {
       "version": "3.40.0",
-      "sourceCommit": "c0027ed3883ba088ed12c3af62dad5ba56cfd421",
+      "sourceCommit": "931db48316f6aad5a1d57ae3cc524bdb8092e513",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T06:46:25+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T07:28:37+03:30",
+      "includedPRs": [
+        352
+      ],
       "features": [],
       "characterUpdates": [
+        "test(arcade): separate classic character isolation from the optional WebGL2 stage probe",
         "feat(arcade): light eight Classic stages with Three.js, refine character acting and animate chapter transitions"
       ],
+      "fixes": [
+        "chore(playable): publish Demian 3.40.0 with the Prism lighting pass and Classic sprites"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.41.0",
+      "sourceCommit": "199330e7cf0bb8d30389f3fc13c15b23f7faf92c",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T11:50:00+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): light every stage from the first frame and default to cinematic presentation"
+      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "9691d5a68fdf0cf3",
+  "releaseId": "5d571da9cb679111",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2269,5 +2288,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T06:46:25+03:30"
+  "buildTimestamp": "2026-12-28T11:50:00+03:30"
 }

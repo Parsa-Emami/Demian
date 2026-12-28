@@ -4884,12 +4884,33 @@ html[data-input-device="gamepad"] .virtual-stick { opacity: .18; }
 
 .manager-shell[data-session-state="paused"] .shell-toast--info { display: none; }
 
+.demian-scene[data-stage-finish="cinema"]::before,
+.manager-shell[data-finish="cinema"] .demian-scene[data-stage-finish="three"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-local-raised);
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at var(--stage-lamp), rgb(var(--stage-key) / .12), transparent 58%),
+        radial-gradient(ellipse at 50% 43%, transparent 42%, rgb(6 6 22 / .22)),
+        linear-gradient(to top, rgb(var(--stage-shade) / .085), transparent 45%);
+}
+
+.manager-shell[data-finish="cinema"] .demian-scene[data-stage-finish="three"]::before {
+    opacity: .24;
+}
+
 @keyframes stage-light {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .manager-shell[data-motion="full"] .demian-scene[data-stage-finish="three"]::before {
+        transition: opacity 320ms ease-out;
+    }
+
     .manager-shell[data-motion="full"] .demian-scene[data-stage-finish="three"] canvas[data-stage-finish="prism"] {
         animation: stage-light 320ms ease-out;
     }

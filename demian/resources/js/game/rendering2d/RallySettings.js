@@ -7,6 +7,13 @@ const storageKey = 'demian.graphics.rally.v1';
 const bits = new Map(RALLY_KEYS.map((key, index) => [key, 1 << index]));
 const all = (1 << RALLY_KEYS.length) - 1;
 let revision = 0;
+const gradeListeners = new Set();
+
+export function watchGrade(listener) {
+    gradeListeners.add(listener);
+    listener(rallyOn('grade'));
+    return () => gradeListeners.delete(listener);
+}
 
 function initial() {
     const params = new URLSearchParams(globalThis.location?.search);
@@ -28,9 +35,11 @@ function bit(key) {
 
 function apply(value) {
     if (mask === value) return false;
+    const gradeChanged = (mask ^ value) & bit('grade');
     mask = value;
     revision++;
     try { globalThis.localStorage?.setItem(storageKey, String(mask)); } catch {}
+    if (gradeChanged) for (const listener of gradeListeners) listener(rallyOn('grade'));
     return true;
 }
 

@@ -81,6 +81,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         application.handleLayoutChange();
     });
 
+    application.eventBus.on('session:changed', ({ to }) => {
+        if (to === 'loading') sidebar.collapse();
+    });
     sidebar.boot();
     mobileUI.boot();
 

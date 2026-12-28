@@ -71,6 +71,7 @@ async function exercise(slug, mobile, mode) {
         }
         for(const [id,button,portrait] of games) {
             await page.evaluate(id=>window.demianGameApplication.launchGame(id,{seed:127}),id);
+            assert.equal(await page.locator('[data-manager-shell]').getAttribute('data-sidebar-state'),'collapsed');
             if(button) await page.locator(button).first().click();
             if(portrait) await page.waitForFunction(({slug,expected})=>{
                 const img=document.querySelector('[data-player-portrait]');
