@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.43.0",
+  "version": "3.44.0",
   "major": 3,
-  "minor": 43,
+  "minor": 44,
   "patch": 0,
-  "sourceCommit": "c0adc38be5c4f38dd8160f1eeb4ff45ae14a2ec5",
+  "sourceCommit": "9a7884a3081b8aacad7c039c01b5c37675e8cd84",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2299,12 +2299,34 @@
     },
     {
       "version": "3.43.0",
-      "sourceCommit": "c0adc38be5c4f38dd8160f1eeb4ff45ae14a2ec5",
+      "sourceCommit": "789be531ef7e3878892d3c28f0ad20638e966006",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T17:29:21+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T19:05:15+03:30",
+      "includedPRs": [
+        355
+      ],
       "features": [
         "feat(arcade): stabilize mobile sessions and accelerate Classic game entry"
+      ],
+      "characterUpdates": [
+        "test(arcade): verify legacy Helia flight and run poses on fixed ticks"
+      ],
+      "fixes": [
+        "docs(deps): record the audited email validation lock for mobile practice",
+        "fix(deps): update email validation and its two required dependencies",
+        "chore(playable): publish Demian 3.43.0 for sustained Classic practice"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.44.0",
+      "sourceCommit": "9a7884a3081b8aacad7c039c01b5c37675e8cd84",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T20:51:37+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): optimize world rendering and measure sustained mobile play"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -2312,7 +2334,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "504c5736c55fc321",
+  "releaseId": "b55dd547b1c0d0e9",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2328,5 +2350,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T17:29:21+03:30"
+  "buildTimestamp": "2026-12-28T20:51:37+03:30"
 }
