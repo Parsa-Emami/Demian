@@ -139,7 +139,8 @@ export default class WorldLocomotion {
             this.turnTime = .10;
         } else {
             this.turnTime = Math.max(0, this.turnTime - dt);
-            this.turnProgress = 0;
+            if (this.poseHeading) this.turnPose(previous, this.heading, dt);
+            else this.turnProgress = 0;
         }
         if (actor.direction !== this.heading) actor.setDirection(this.heading);
         actor.setFacing(this.facing);
