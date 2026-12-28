@@ -541,6 +541,8 @@ class ApprovedHeliaTest(unittest.TestCase):
         prism = manifest.with_name('classic-prism-acting.json')
         duet = manifest.with_name('classic-duet.json')
         checks.append((duet, 'Classic duet revision changed'))
+        checks.append((manifest.with_name('classic-turn-344.json'), 'Classic turn revision changed'))
+        checks.append((ROOT / 'sources/helia-pre-turn-344/WorldLocomotion.js', 'previous Classic duet locomotion changed'))
         for component in read_json(duet)['runtime']:
             error = 'Lantern component changed' if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')) else 'live Helia renderer'
             checks.append((ROOT / 'resources/js/game' / (component + '.js'), error))

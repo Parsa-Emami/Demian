@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+TURN_SHA = 'fa5ed9a1eacac2b34101a9acb79ef25207106b84d6696ca618ea40652a7bfe20'
 DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
 PRISM_SHA = 'd5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c'
 LIGHT_SHA = '313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500'
@@ -218,7 +219,21 @@ def verify_rendering(root, decision):
             or duet['sourceSheetSha256'] != prism['sourceSheetSha256']
             or duet['hannanehSheetSha256'] != prism['hannanehSheetSha256']):
         raise ValueError('invalid Classic duet revision')
-    for component, expected in duet['runtime'].items():
+    turn_path = duet_path.with_name('classic-turn-344.json')
+    if digest(turn_path) != TURN_SHA:
+        raise ValueError('Classic turn revision changed')
+    turn = read_json(turn_path)
+    locomotion = 'characters/motion/WorldLocomotion'
+    if (turn['characters'] != duet['characters'] or turn['status'] != 'technical-revision'
+            or turn['ownerApprovalTransferred'] is not False or turn['productionAuthorization'] is not False
+            or turn['ownerReview'] != 'pending' or turn['priorRevisionSha256'] != DUET_SHA
+            or turn['sourceSheetSha256'] != duet['sourceSheetSha256']
+            or turn['hannanehSheetSha256'] != duet['hannanehSheetSha256']
+            or set(turn['runtime']) != {locomotion} or turn['version'] != '3.44.0'):
+        raise ValueError('invalid Classic turn revision')
+    if digest(root / 'sources/helia-pre-turn-344/WorldLocomotion.js') != duet['runtime'][locomotion]:
+        raise ValueError('previous Classic duet locomotion changed')
+    for component, expected in (duet['runtime'] | turn['runtime']).items():
         if digest(live.parent / (component + '.js')) != expected:
             if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')):
                 raise ValueError(f'Lantern component changed: {component}')

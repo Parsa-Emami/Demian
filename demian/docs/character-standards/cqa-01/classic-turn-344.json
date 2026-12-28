@@ -1,0 +1,30 @@
+{
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "version": "3.44.0",
+  "priorRevisionSha256": "e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa",
+  "baseCommit": "789be531ef7e3878892d3c28f0ad20638e966006",
+  "characters": [
+    "helia",
+    "hannaneh"
+  ],
+  "status": "technical-revision",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "runtime": {
+    "characters/motion/WorldLocomotion": "e78c1a4363281a5c9b3b70e35551dcb1e39ee26cf3ca2f1b4375bfe0f4e4b6a9"
+  },
+  "review": {
+    "scope": "Classic Practice",
+    "reference": "3.23.0",
+    "physicalDevicesVerified": false,
+    "independentReview": false,
+    "checks": [
+      "tests/js/open-world/WorldLocomotion.test.js",
+      "tests/test_character_generation_gate.py",
+      "tools/check_character_v15.mjs",
+      "tools/qa/check_stage_finish.mjs"
+    ]
+  }
+}
