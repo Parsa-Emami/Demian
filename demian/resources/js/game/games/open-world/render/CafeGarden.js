@@ -7,7 +7,7 @@ import { CAFE_FBX } from '../../../shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeRelief } from '../../../rendering2d/CafeRelief.js';
 import { FOYER_ART, GARDEN_ART, SALON_ART } from './GardenArt.js';
 import { drawSalonFloor } from './SalonFloor.js';
-import { drawSkyline } from './SalonAtmosphere.js';
+import { drawSkyline, SkylineCache } from './SalonAtmosphere.js';
 import { drawFoyerFloor } from './FoyerPresentation.js';
 
 const tau = 2 * Math.PI;
@@ -52,6 +52,22 @@ export function coveredRows(camera, joined) {
 
 export function interiorCoversView(camera, joined) {
     return coveredRows(camera, joined) === camera.viewportHeight;
+}
+
+export function clipSkyline(ctx, camera, rows) {
+    const { viewportWidth: width, viewportHeight: height } = camera;
+    ctx.beginPath();
+    ctx.rect(0, rows, width, height - rows);
+    for (const band of cafeSilhouette) {
+        const start = camera.worldToScreen({ x: band.left, z: band.top });
+        const end = camera.worldToScreen({ x: band.right, z: band.bottom });
+        const left = Math.max(0, Math.ceil(start.x + 2));
+        const top = Math.max(rows, Math.ceil(start.y + 2));
+        const right = Math.min(width, Math.floor(end.x - 2));
+        const bottom = Math.min(height, Math.floor(end.y - 2));
+        if (right > left && bottom > top) ctx.rect(left, top, right - left, bottom - top);
+    }
+    ctx.clip('evenodd');
 }
 
 function clipBuilding(ctx, camera) {
@@ -181,6 +197,7 @@ export function drawPetals(ctx, camera, time, quality, reducedMotion, player) {
 export default class CafeGarden {
     constructor(ImageClass = globalThis.Image, network = optionalAssetPolicy(), { paced = false } = {}) {
         this.revision = 0;
+        this.sky = new SkylineCache();
         this.salonReady = false;
         this.images = new Map();
         this.pending = new Set();
@@ -215,6 +232,7 @@ export default class CafeGarden {
         for (const [name, path] of Object.entries(art)) {
             if (name === 'canal' && network.reason === 'limited-3g') continue;
             load(name, path, (key, image) => {
+                this.sky.dispose();
                 this.images.set(key, image);
                 this.revision++;
                 if (Object.hasOwn(FOYER_ART, key) && --missing === 0) {
@@ -244,12 +262,9 @@ export default class CafeGarden {
         const rows = coveredRows(camera, this.salonReady);
         if (rows === h) return;
         if (this.salonReady) {
-            if (!rows) return drawSkyline(ctx, camera, this.images, reducedMotion, time, quality);
             ctx.save();
-            ctx.beginPath();
-            ctx.rect(0, rows, w, h - rows);
-            ctx.clip();
-            drawSkyline(ctx, camera, this.images, reducedMotion, time, quality);
+            clipSkyline(ctx, camera, rows);
+            drawSkyline(ctx, camera, this.images, reducedMotion, time, quality, this.sky);
             ctx.restore();
             return;
         }
@@ -306,6 +321,7 @@ export default class CafeGarden {
     }
 
     dispose() {
+        this.sky.dispose();
         for (const image of this.pending) {
             image.onload = image.onerror = null;
             image.removeAttribute('src');

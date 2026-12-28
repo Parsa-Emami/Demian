@@ -12,20 +12,30 @@ export default class CharacterAbilityHud {
     update(entity) {
         const controller = entity?.abilityController;
         const ability = controller?.primary;
-        if (this.hint) this.hint.hidden = !ability;
+        const hidden = !ability;
+        if (this.hint && this.hint.hidden !== hidden) this.hint.hidden = hidden;
         if (ability && this.hintLabel && this.hintLabel.textContent !== ability.label) {
             this.hintLabel.textContent = ability.label;
         }
         if (!this.button) return;
-        this.button.hidden = !ability;
-        if (!ability) return;
+        if (this.button.hidden !== hidden) this.button.hidden = hidden;
+        if (hidden) return;
         const remaining = Math.ceil(controller.remaining());
+        const disabled = remaining > 0 || !entity.grounded || entity.stateLock > 0;
+        if (disabled !== this.disabled) {
+            this.button.disabled = disabled;
+            this.button.setAttribute('aria-disabled', String(disabled));
+            this.disabled = disabled;
+        }
+        const binding = this.input?.device === 'gamepad' ? 'LB' : this.input?.bindings.bindings.ability ?? 'q';
+        if (remaining === this.remaining && ability.label === this.label && binding === this.binding) return;
         const text = remaining > 0 ? `${ability.label} · ${remaining}ث` : ability.label;
         if (this.button.textContent !== text) this.button.textContent = text;
-        this.button.disabled = remaining > 0 || !entity.grounded || entity.stateLock > 0;
-        const key = this.input?.device === 'gamepad' ? 'LB' : keyLabel(this.input?.bindings.bindings.ability ?? 'q');
+        const key = keyLabel(binding);
         this.button.setAttribute('aria-label', `${ability.label} · ${key}${remaining > 0 ? ` · ${remaining} ثانیه انتظار` : ''}`);
-        this.button.setAttribute('aria-disabled', String(this.button.disabled));
+        this.remaining = remaining;
+        this.label = ability.label;
+        this.binding = binding;
     }
 
     dispose() {
