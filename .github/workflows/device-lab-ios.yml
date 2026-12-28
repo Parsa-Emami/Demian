@@ -1,0 +1,35 @@
+name: Build iPhone measurement app
+
+on:
+  pull_request:
+    paths:
+      - demian/tools/device-lab/ios/**
+      - .github/workflows/device-lab-ios.yml
+  push:
+    branches: [main]
+    paths:
+      - demian/tools/device-lab/ios/**
+      - .github/workflows/device-lab-ios.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: demian/tools/device-lab/ios
+          filter: blob:none
+      - name: Compile the unsigned iPhone app
+        working-directory: demian/tools/device-lab/ios
+        run: |
+          set -eu
+          xcodebuild -version
+          xcodebuild -project DemianLab.xcodeproj -target DemianLab -sdk iphoneos \
+            -configuration Release CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            SYMROOT="$RUNNER_TEMP/products" OBJROOT="$RUNNER_TEMP/intermediates" build
+          test -x "$RUNNER_TEMP/products/Release-iphoneos/DemianLab.app/DemianLab"

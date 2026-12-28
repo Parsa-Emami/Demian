@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import PixelRenderQueue from '../../../resources/js/game/rendering2d/PixelRenderQueue.js';
 import ContactBlend from '../../../resources/js/game/games/open-world/render/ContactBlend.js';
-import { revealHeight } from '../../../resources/js/game/games/open-world/render/PlayerReveal.js';
+import PlayerReveal, { revealHeight } from '../../../resources/js/game/games/open-world/render/PlayerReveal.js';
 import { compareContacts, CROSSING_SPAN, frontWeight, SpriteSurface } from '../../../resources/js/game/games/open-world/render/WorldDepth.js';
 
 test('crossing is monotone in world units up to the exact tie where the painter takes over', () => {
@@ -86,4 +86,27 @@ test('a tucked pose lowers the readability mask without changing the foot pivot'
     assert.ok(Math.abs(height(60) - 34) < .001);
     assert.equal(height(90), 28);
     assert.equal(revealHeight({ metrics, frame: {} }), 80);
+});
+
+test('transparent corners skip the reveal mask while covered crowns and airborne poses retain it', () => {
+    const reveal = new PlayerReveal();
+    let masks = 0;
+    reveal.surface.acquire = () => { masks++; return null; };
+    const sprite = { metrics: { frameWidth: 180, frameHeight: 180, bodyWidth: 64, bodyHeight: 128,
+        pivotY: .94, anchorX: 100, anchorY: 180 }, frame: {} };
+    const ctx = { canvas: { width: 200, height: 200 } };
+    const player = { kind: 'player', bounds: { left: 10, top: 10, right: 190, bottom: 190 } };
+    const check = (left, top, expected) => {
+        const part = { left, top, right: left + 6, bottom: top + 6 };
+        reveal.capture(ctx, sprite, player, [{ bounds: player.bounds, behind: player, covered: [part] }]);
+        assert.equal(masks, expected);
+    };
+    check(136, 75, 0);
+    check(98, 30, 0);
+    check(98, 50, 1);
+    sprite.metrics.flight = { amount: .8 };
+    check(136, 75, 2);
+    player.bounds.left -= 70;
+    sprite.metrics.anchorX -= 70;
+    check(2, 60, 3);
 });

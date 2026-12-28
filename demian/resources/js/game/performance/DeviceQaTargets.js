@@ -19,6 +19,36 @@ function intervalCheck(rate, targetMs) {
     };
 }
 
+function sustained60(rate, minimumMs) {
+    const pacing = rate?.pacing;
+    const windows = pacing?.windows;
+    const target = { targetFps: 60, minWindowFps: 58, maxP95Ms: 20, maxP99Ms: 34, minimumMs };
+    const incomplete = { ...target, status: 'insufficient-data' };
+    if (!Array.isArray(windows) || !windows.length || pacing.overflow !== 0
+        || !Number.isFinite(rate.activeGameplayMs) || rate.activeGameplayMs < minimumMs) return incomplete;
+    let activeMs = 0, count = 0, worstFps = Infinity, worstP95Ms = 0, worstP99Ms = 0;
+    const failedMinutes = [];
+    for (const [i, row] of windows.entries()) {
+        if (!row || !Number.isSafeInteger(row.intervals) || row.intervals <= 0
+            || ![row.activeMs, row.p95Ms, row.p99Ms].every(x => Number.isFinite(x) && x > 0)
+            || row.p95Ms > row.p99Ms || (i < windows.length - 1 && row.activeMs < 60_000)) return incomplete;
+        activeMs += row.activeMs;
+        count += row.intervals;
+        if (row.activeMs < 5000) continue;
+        const fps = 1000 * row.intervals / row.activeMs;
+        worstFps = Math.min(worstFps, fps);
+        worstP95Ms = Math.max(worstP95Ms, row.p95Ms);
+        worstP99Ms = Math.max(worstP99Ms, row.p99Ms);
+        if (fps < target.minWindowFps || row.p95Ms > target.maxP95Ms || row.p99Ms > target.maxP99Ms) {
+            failedMinutes.push(i + 1);
+        }
+    }
+    if (!Number.isFinite(worstFps) || Math.abs(activeMs - rate.activeGameplayMs) > .01
+        || count !== rate.frameIntervalMs?.count) return incomplete;
+    return { ...target, status: failedMinutes.length ? 'outside-target' : 'within-target',
+        worstFps, worstP95Ms, worstP99Ms, failedMinutes };
+}
+
 export function evaluateDeviceQaTargets(report = {}, { minActiveMs = 15 * 60_000 } = {}) {
     const high = atRate(report ?? {}, 60);
     const low = atRate(report ?? {}, 30);
@@ -34,6 +64,7 @@ export function evaluateDeviceQaTargets(report = {}, { minActiveMs = 15 * 60_000
             observedMs: activeMs, targetMs: minActiveMs },
         // Same 20% submission allowance at either cap.
         frameP95: intervalCheck(high, 20),
+        sustained60: sustained60(high, minActiveMs),
         frameP95At30: intervalCheck(low, 40),
         averageFps60: { status: !validFps ? 'insufficient-data' : fps >= 55 ? 'within-target' : 'below-target',
             observedFps: validFps ? fps : null, targetFps: 60 },

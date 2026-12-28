@@ -4,6 +4,10 @@ import { UI_LAYER, assignUiLayer } from '../../../ui/UiLayer.js';
 
 const countFormat = new Intl.NumberFormat('fa-IR');
 
+function updateText(node, value) {
+    if (node && node.textContent !== value) node.textContent = value;
+}
+
 export default class OpenWorldHud {
     constructor({ host, overlayHost = host, manifest, discovery, onFastTravel, onMapClosed } = {}) {
         this.host = host;
@@ -37,9 +41,9 @@ export default class OpenWorldHud {
         const chunks = this.root?.querySelector('[data-world-chunks]');
         const ai = this.root?.querySelector('[data-world-ai]');
         const districtLabel = this.root?.querySelector('[data-world-district]');
-        if (chunks) chunks.textContent = `${chunkStats?.active ?? 0}/${chunkStats?.loaded ?? 0}`;
-        if (ai) ai.textContent = String(aiStats?.frameUpdates ?? 0);
-        if (districtLabel) districtLabel.textContent = district?.label ?? 'حاشیه کافه';
+        updateText(chunks, `${chunkStats?.active ?? 0}/${chunkStats?.loaded ?? 0}`);
+        updateText(ai, String(aiStats?.frameUpdates ?? 0));
+        updateText(districtLabel, district?.label ?? 'حاشیه کافه');
         const found = this.root?.querySelector('[data-world-finds]');
         const count = countFormat.format(findsCount);
         if (found && found.textContent !== count) found.textContent = count;

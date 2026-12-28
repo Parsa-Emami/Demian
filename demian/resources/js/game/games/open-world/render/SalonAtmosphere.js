@@ -1,3 +1,4 @@
+import { rallyRevision } from '../../../rendering2d/RallySettings.js';
 import { rallySky } from '../../../rendering2d/RallyLight.js';
 import { halo, lightTier, rainBehind } from '../../../rendering2d/CityLight.js';
 import { box } from './SalonCanvas.js';
@@ -29,12 +30,39 @@ function lintel(ctx, images, y, width, scale, left, right) {
     }
 }
 
-export function drawSkyline(ctx, camera, images, reducedMotion, time, quality) {
-    const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit } = camera;
-    const overview = pixelsPerUnit < 8;
-    const y = overview || !images.has('canal') ? Infinity : camera.worldToScreen({ x: 0, z: SALON_THRESHOLD }).y;
-    const dx = reducedMotion ? 0 : -.025 * Math.tanh(position.x / 9);
-    const dy = reducedMotion ? 0 : -.024 * Math.tanh((position.z + 62) / 51);
+export class SkylineCache {
+    draw(ctx, width, height, key, paint) {
+        if (width * height > 400000 || !ctx.canvas?.ownerDocument) {
+            this.dispose();
+            return paint(ctx);
+        }
+        if (this.last !== key) {
+            this.last = key;
+            return paint(ctx);
+        }
+        this.ink ??= ctx.canvas.ownerDocument.createElement('canvas').getContext('2d');
+        if (!this.ink || this.ink.isContextLost?.()) {
+            this.dispose();
+            return paint(ctx);
+        }
+        const { canvas } = this.ink;
+        if (this.baked !== key) {
+            if (canvas.width !== width) canvas.width = width;
+            if (canvas.height !== height) canvas.height = height;
+            this.ink.clearRect(0, 0, width, height);
+            paint(this.ink);
+            this.baked = key;
+        }
+        ctx.drawImage(canvas, 0, 0);
+    }
+
+    dispose() {
+        if (this.ink) this.ink.canvas.width = this.ink.canvas.height = 1;
+        this.ink = this.last = this.baked = null;
+    }
+}
+
+function paintSky(ctx, images, w, h, dx, dy, y, overview, night) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'medium';
@@ -48,8 +76,27 @@ export function drawSkyline(ctx, camera, images, reducedMotion, time, quality) {
         ctx.restore();
     }
     box(ctx, overview ? '#0b1028ae' : '#090c233e', 0, 0, w, h);
-    rallySky(ctx, 0, 0, w, h, overview ? .17 : .46, position.z < -96);
+    rallySky(ctx, 0, 0, w, h, overview ? .17 : .46, night);
     halo(ctx,w*.54,h*.43,w*.74,h*.57,.13,1);
+    ctx.restore();
+}
+
+export function drawSkyline(ctx, camera, images, reducedMotion, time, quality, cache) {
+    const { viewportWidth: w, viewportHeight: h, position, pixelsPerUnit } = camera;
+    const overview = pixelsPerUnit < 8;
+    const y = overview || !images.has('canal') ? Infinity : camera.worldToScreen({ x: 0, z: SALON_THRESHOLD }).y;
+    const dx = reducedMotion ? 0 : -.025 * Math.tanh(position.x / 9);
+    const dy = reducedMotion ? 0 : -.024 * Math.tanh((position.z + 62) / 51);
+    const night = position.z < -96;
+    const paint = target => paintSky(target, images, w, h, dx, dy, y, overview, night);
+    if (cache) {
+        const key = [w, h, Math.round(dx * w * 8), Math.round(dy * h * 8), Math.max(0, Math.min(h, y)),
+            overview, night, rallyRevision()].join('/');
+        cache.draw(ctx, w, h, key, paint);
+    } else paint(ctx);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'medium';
     rainBehind(ctx,0,0,w,h,time,reducedMotion,quality,dx);
     const left = camera.worldToScreen({ x: -15.84, z: 0 }).x;
     const right = camera.worldToScreen({ x: 15.84, z: 0 }).x;

@@ -7,10 +7,12 @@ int main() {
                                  Clip::SlideEnter, Clip::Slide, Clip::SlideExit};
     for (int width : {1280,390}) {
         const int height = width==1280 ? 720 : 844;
+        int index = 0;
         for (bool reduced : {false,true}) for (int hero : {0,1}) {
             for (int i=0; i<comparison::PerHero; ++i) {
                 const int tick = comparison::Ticks[i];
-                auto stage = comparison::pose(hero,tick,reduced);
+                auto stage = comparison::pose(index++);
+                if (stage.hero!=hero || stage.reduced!=reduced) return 2;
                 if (stage.game.tick!=tick || stage.game.status!=Status::Running || stage.clip!=expected[i]) return 1;
                 renderCast(stage,width,height,false);
                 std::printf("{\"width\":%d,\"height\":%d,\"hero\":%d,\"reduced\":%d,\"tick\":%d,"
@@ -25,5 +27,6 @@ int main() {
                 std::puts("]}");
             }
         }
+        if (index!=comparison::PerViewport) return 3;
     }
 }

@@ -56,7 +56,7 @@ test('interpolated contacts drive shadows, actor, independent companions, finds 
     renderer.dispose();
 });
 
-test('overlapping baked regions restore each body before another can reuse its patch', () => {
+test('opaque covers clip without a readback and only crossing bodies reuse the shared patch', () => {
     const queue = new PixelRenderQueue(compareContacts);
     const camera = cameraAt(6, -22);
     const order = [];
@@ -64,14 +64,16 @@ test('overlapping baked regions restore each body before another can reuse its p
         getContext: () => ({ canvas: { width: 300, height: 150 }, drawImage() { order.push('sample'); } }),
     }) } };
     const shared = new SpriteSurface();
-    for (const [id, y] of [['front', -20], ['back', -25], ['middle', -22]]) {
+    for (const [id, y] of [['front', -20], ['back', -25], ['middle', -22], ['crossing', -20.95], ['crossing2', -20.68]]) {
         queue.add({ id, kind: 'actor', y, layer: 20,
             bounds: { left: 388, right: 413, top: 221, bottom: 293 }, draw: () => order.push(id) });
     }
     queueBakedCover(queue, camera, shared, true, true);
-    queue.flush({ canvas: buffer, save: empty, restore: empty, beginPath: empty, rect: empty, clip: empty,
+    queue.flush({ canvas: buffer, save: empty, restore: empty, beginPath: empty, rect: empty,
+        clip(rule) { if (rule) order.push(rule); },
         drawImage() { order.push('restore'); } });
-    assert.deepEqual(order, ['sample', 'back', 'restore', 'sample', 'middle', 'restore', 'front']);
+    assert.deepEqual(order, ['evenodd', 'back', 'evenodd', 'middle',
+        'sample', 'crossing', 'restore', 'sample', 'crossing2', 'restore', 'front']);
     const surface = shared.ink.canvas;
     shared.dispose();
     assert.equal(surface.width * surface.height, 1);
@@ -131,4 +133,21 @@ test('missing or oversized scratch surfaces skip the effect and a failed draw ne
     assert.throws(() => queue.flush({}), /failed frame/);
     assert.equal(queue.items.length, 0);
     assert.equal(queue.serial, 0);
+});
+
+test('pilaster gaps do not obscure the player or trigger a reveal and clips survive exceptions', () => {
+    const queue = new PixelRenderQueue(compareContacts);
+    const camera = cameraAt(15, -5);
+    const shared = new SpriteSurface();
+    for (const [left, expected] of [[398, false], [402, true]]) {
+        const bounds = { left, right: left + 2, top: 300, bottom: 302 };
+        queue.add({ id: 'hero', kind: 'player', y: -5, layer: 20, bounds, draw() { throw Error('abort'); } });
+        queueBakedCover(queue, camera, shared, true, true);
+        assert.equal(queue.items.some(item => item.behind), expected);
+        let saves = 0;
+        assert.throws(() => queue.flush({ canvas: { width: 800, height: 600 }, save() { saves++; },
+            restore() { saves--; }, beginPath: empty, rect: empty, clip: empty }), /abort/);
+        assert.equal(saves, 0);
+        assert.equal(shared.ink, null);
+    }
 });

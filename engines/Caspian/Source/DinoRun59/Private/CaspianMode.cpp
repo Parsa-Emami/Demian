@@ -333,22 +333,21 @@ void ACaspianHUD::CaptureComparison(caspian::Stage& Stage)
     if (ComparisonHold >= 6 && !FScreenshotRequest::IsScreenshotRequested())
     {
         ComparisonHold = 0;
-        if (++ComparisonIndex == 2 * PerHero)
+        if (++ComparisonIndex == PerViewport)
         {
             ComparisonRun.Reset();
             FPlatformMisc::RequestExit(false);
             return;
         }
     }
-    const int32 Hero = ComparisonIndex / PerHero;
-    const int32 Tick = Ticks[ComparisonIndex % PerHero];
-    Stage = pose(Hero, Tick, false);
+    Stage = pose(ComparisonIndex);
     if (++ComparisonHold != 6) return;
-    const FString Name = FString::Printf(TEXT("%d-%d.png"), Hero, Tick);
+    const FString Name = FString::Printf(TEXT("%d-%d-%dx%d-%d.png"), Stage.hero,
+        int32(Stage.game.tick), Canvas->SizeX, Canvas->SizeY, int32(Stage.reduced));
     const FString File = FPaths::ConvertRelativePathToFull(FPaths::Combine(
         FPaths::ProjectSavedDir(), TEXT("Comparison"), ComparisonRun, TEXT("editor"), Name));
-    UE_LOG(LogTemp, Display, TEXT("Caspian frame %s %d %d %d %d %d"), *ComparisonRun,
-        Hero, Tick, Stage.frame(), Canvas->SizeX, Canvas->SizeY);
+    UE_LOG(LogTemp, Display, TEXT("Caspian frame %s %d %d %d %d %d %d"), *ComparisonRun,
+        Stage.hero, int32(Stage.game.tick), Stage.frame(), Canvas->SizeX, Canvas->SizeY, int32(Stage.reduced));
     FScreenshotRequest::RequestScreenshot(File, false, false, false);
 }
 #endif

@@ -55,3 +55,41 @@ test('bounded launch and rate evidence survives marker overflow and resets on a 
     assert.deepEqual(qa.report().frameRates, []);
     assert.deepEqual(qa.stop().firstPlayableFrames, []);
 });
+
+test('a late slow minute fails sustained pacing even when both aggregate targets pass', () => {
+    const qa = new DeviceQaSession();
+    qa.start();
+    qa.frame(0);
+    let time = 0;
+    for (let i = 0; i < 14 * 3750; i++) qa.frame(time += 16);
+    for (let i = 0; i < 2000; i++) qa.frame(time += 30);
+    const report = qa.stop();
+    const { checks } = assess(report);
+    assert.equal(checks.averageFps60.status, 'within-target');
+    assert.equal(checks.frameP95.status, 'within-target');
+    assert.equal(checks.sustained60.status, 'outside-target');
+    assert.deepEqual(checks.sustained60.failedMinutes, [15]);
+    assert.equal(checks.sustained60.worstP95Ms, 30);
+    assert.equal(report.frameRates[0].pacing.windows.length, 15);
+});
+
+test('sustained windows isolate frame rates, exclude pauses and require complete evidence', () => {
+    const qa = new DeviceQaSession();
+    qa.start();
+    for (let i = 0; i <= 3750; i++) qa.frame(i * 16);
+    qa.boundary('background');
+    for (let i = 0; i <= 30000; i++) qa.frame(120000 + i * 33, 30);
+    assert.equal(assess(qa.report()).checks.sustained60.status, 'insufficient-data');
+    for (let i = 0; i <= 14 * 3750; i++) qa.frame(2000000 + i * 16);
+    const report = qa.stop();
+    assert.equal(assess(report).checks.sustained60.status, 'within-target');
+    report.frameRates[0].pacing.windows.pop();
+    assert.equal(assess(report).checks.sustained60.status, 'insufficient-data');
+    assert.equal(qa.report().frameRates[0].pacing.windows.length, 15);
+    qa.start();
+    for (let i = 0; i <= 100; i++) qa.frame(i * 60000);
+    const pacing = qa.report().frameRates[0].pacing;
+    assert.equal(pacing.windows.length, 60);
+    assert.equal(pacing.overflow, 40);
+    assert.equal(assess(qa.report()).checks.sustained60.status, 'insufficient-data');
+});

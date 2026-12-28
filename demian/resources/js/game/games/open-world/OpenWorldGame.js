@@ -532,7 +532,9 @@ export default class OpenWorldGame extends BaseGame {
             });
             if (!rendered) return false;
             this.renderFailureCount = 0;
-            this.context.container.dataset.openWorldRenderState = 'ready';
+            if (this.context.container.dataset.openWorldRenderState !== 'ready') {
+                this.context.container.dataset.openWorldRenderState = 'ready';
+            }
             if (!this.firstFrameRendered) {
                 this.firstFrameRendered = true;
                 this.context.eventBus.emit('world:first-frame-rendered', {

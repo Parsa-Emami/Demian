@@ -1,0 +1,135 @@
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        D00000000000000000000001 = {
+            isa = PBXProject;
+            attributes = { LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+            buildConfigurationList = D0000000000000000000000A;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = D00000000000000000000002;
+            productRefGroup = D00000000000000000000003;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (D00000000000000000000004);
+        };
+        D00000000000000000000002 = {
+            isa = PBXGroup;
+            children = (D00000000000000000000005, D00000000000000000000003);
+            sourceTree = "<group>";
+        };
+        D00000000000000000000003 = {
+            isa = PBXGroup;
+            children = (D00000000000000000000006);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        D00000000000000000000004 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = D0000000000000000000000B;
+            buildPhases = (D00000000000000000000008, D00000000000000000000009);
+            buildRules = ();
+            dependencies = ();
+            name = DemianLab;
+            productName = DemianLab;
+            productReference = D00000000000000000000006;
+            productType = "com.apple.product-type.application";
+        };
+        D00000000000000000000005 = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = DemianLab.swift;
+            sourceTree = "<group>";
+        };
+        D00000000000000000000006 = {
+            isa = PBXFileReference;
+            explicitFileType = wrapper.application;
+            includeInIndex = 0;
+            path = DemianLab.app;
+            sourceTree = BUILT_PRODUCTS_DIR;
+        };
+        D00000000000000000000007 = { isa = PBXBuildFile; fileRef = D00000000000000000000005; };
+        D00000000000000000000008 = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (D00000000000000000000007);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        D00000000000000000000009 = {
+            isa = PBXFrameworksBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        D0000000000000000000000A = {
+            isa = XCConfigurationList;
+            buildConfigurations = (D0000000000000000000000C, D0000000000000000000000D);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        D0000000000000000000000B = {
+            isa = XCConfigurationList;
+            buildConfigurations = (D0000000000000000000000E, D0000000000000000000000F);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        D0000000000000000000000C = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                SDKROOT = iphoneos;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                SWIFT_VERSION = 5.0;
+            };
+            name = Debug;
+        };
+        D0000000000000000000000D = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                SDKROOT = iphoneos;
+                SWIFT_COMPILATION_MODE = wholemodule;
+                SWIFT_VERSION = 5.0;
+            };
+            name = Release;
+        };
+        D0000000000000000000000E = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = dev.demian.DemianLab;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTS_MACCATALYST = NO;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Debug;
+        };
+        D0000000000000000000000F = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = dev.demian.DemianLab;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTS_MACCATALYST = NO;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Release;
+        };
+    };
+    rootObject = D00000000000000000000001;
+}
