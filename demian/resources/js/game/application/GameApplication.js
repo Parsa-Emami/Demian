@@ -15,7 +15,8 @@ import CharacterVisualService from '../characters/runtime/CharacterVisualService
 import MenuCharacterRoster from '../characters/MenuCharacterRoster.js';
 import AnimationService from '../services/AnimationService';
 import GameFeedbackDirector from '../services/GameFeedbackDirector.js';
-import StageFinish from '../rendering2d/StageFinish.js';
+import { watchGrade } from '../rendering2d/RallySettings.js';
+import StageFinish, { limitedData } from '../rendering2d/StageFinish.js';
 import RendererService from '../services/RendererService';
 import CollisionWorld from '../shared/collision/CollisionWorld';
 import InteractionService from '../shared/interaction/InteractionService';
@@ -173,6 +174,15 @@ export default class GameApplication {
         this.loadingTimings = [];
 
         this.onResize = this.handleLayoutChange.bind(this);
+        this.unsubscribeGrade = watchGrade(enabled => {
+            this.root.dataset.grade = String(enabled);
+            this.rendererService.finish.refresh();
+        });
+        this.onDataChange = () => {
+            this.root.dataset.saveData = String(limitedData(globalThis.navigator?.connection));
+        };
+        this.onDataChange();
+        globalThis.navigator?.connection?.addEventListener?.('change', this.onDataChange);
         this.unsubscribeSettings = this.settings.subscribe(
             ({ current }) => this.applySettings(current),
             { immediate: true }
@@ -388,6 +398,7 @@ export default class GameApplication {
         this.root.dataset.activeGame = this.activeGameId;
         this.applyOrientationPreference(this.activeDefinition.orientation);
         this.input.setContext(this.activeDefinition.inputContext);
+        this.rendererService.finish?.prime(this.activeGameId);
         await this.activeGame.startSession?.(params);
         this.transitionSession(SESSION_STATES.PLAYING, { gameId: this.activeGameId });
         this.applyRenderQuality();
@@ -591,6 +602,7 @@ export default class GameApplication {
         this.animation.setReducedMotion(this.settings.resolvedReducedMotion());
         this.root.dataset.motion = this.animation.reducedMotion ? 'reduced' : 'full';
         this.root.dataset.qualityPreference = settings.quality;
+        this.root.dataset.finish = settings.finish;
         this.renderQuality.setPreference(settings.quality,
             this.performanceProfile.coarsePointer && !this.settings.qualityExplicit);
         this.characterVisuals.quality = settings.quality;
@@ -660,8 +672,10 @@ export default class GameApplication {
         window.removeEventListener('resize', this.onResize);
         document.removeEventListener('visibilitychange', this.onVisibility);
         this.resizeObserver?.disconnect();
+        globalThis.navigator?.connection?.removeEventListener?.('change', this.onDataChange);
         if (this.layoutFrame !== null) window.cancelAnimationFrame(this.layoutFrame);
         this.unsubscribeSettings?.();
+        this.unsubscribeGrade?.();
         this.unsubscribeRuntimeFatal?.();
         this.deviceQa?.dispose();
         this.startupDiagnostics?.dispose();

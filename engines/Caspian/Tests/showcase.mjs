@@ -33,6 +33,12 @@ try {
         if(mobile)await link.tap();else await link.click();
         const game=await popup;
         await game.waitForFunction(()=>document.querySelector('output')?.hidden);
+        const checkFinish=enabled=>game.waitForFunction(expected=>{
+            const style=getComputedStyle(document.body,'::after');
+            return expected ? style.content!=='none' && style.backgroundImage.includes('radial-gradient')
+                && style.pointerEvents==='none' : style.content==='none';
+        },enabled,{timeout:3000});
+        await checkFinish(true);
         const url=new URL(game.url());
         assert.equal(url.pathname,'/caspian/index.html');
         assert.equal(url.searchParams.get('hero'),slug);
@@ -60,10 +66,26 @@ try {
             assert.deepEqual(stats,[character,true,true,true,146]);
             await game.screenshot({path:resolve(dest,mode+'-run-'+character+'.jpg')});
         }
+        for(const settings of [{finish:'classic'},{quality:'performance'},{hudContrast:'high'}]){
+            await page.evaluate(value=>localStorage.setItem('demian.platform.settings.v1',JSON.stringify(value)),settings);
+            await checkFinish(false);
+            await page.evaluate(()=>localStorage.removeItem('demian.platform.settings.v1'));
+            await checkFinish(true);
+        }
+        await page.evaluate(()=>localStorage.setItem('demian.graphics.rally.v1','2047'));
+        await checkFinish(false);
+        await page.evaluate(()=>localStorage.removeItem('demian.graphics.rally.v1'));
+        await checkFinish(true);
+        await game.emulateMedia({forcedColors:'active'});
+        await checkFinish(false);
+        await game.emulateMedia({forcedColors:'none'});
+        await checkFinish(true);
+        await game.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));
         const requests=[];
         game.on('request',request=>requests.push(request.url()));
         await game.goto(origin+'/caspian/index.html?qa&manual&cast=higgsfield');
         await game.waitForFunction(()=>window.qa);
+        await checkFinish(false);
         assert.ok(await game.evaluate(()=>{
             const {api}=qa;
             const count=api._paint(390,844),offset=api._data()>>>2;
@@ -71,7 +93,7 @@ try {
         }));
         assert.ok(requests.every(url=>!/(?:Select-|Motion-|\/caspian\/(helia|hannaneh)\/)/i.test(url)));
         assert.deepEqual(errors,[]);
-        console.log(mode,slug,'launch, selection, two runs and classic-only legacy link passed');
+        console.log(mode,slug,'cinematic launch, settings, Save Data, selection, two runs and classic-only legacy link passed');
         await context.close();
     }
 } finally {

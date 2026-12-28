@@ -113,7 +113,10 @@ export function createStage(context, source, palette) {
                 vec3 split = mix(shade, light, smoothstep(.04,.82,y));
                 color += (split-vec3(.71)) * .135 * (1.-abs(2.*y-1.));
                 color += (1.-color)*light*(glow*.19 + field*y*.078);
-                vec2 corner = coord - .5;
+                float bounce = (1.-smoothstep(.0,.48,coord.y)) * (1.-field);
+                color += (1.-color) * shade * bounce * .056 * smoothstep(.015,.19,y);
+                color += (1.-color) * light * field * .043 * (1.-edge);
+                vec2 corner = coord - vec2(.5,.56);
                 color *= 1. - .105 * smoothstep(.14,.51,dot(corner,corner));
                 gl_FragColor = vec4(clamp(color,0.,1.),1.);
             }`,

@@ -162,36 +162,47 @@ async function visibleBodyScale(page, mode) {
             bodyScale:entity.bodyRoot?.scale?.y??1,variant:atlas.meta.variant,pixelRatio:1/(cell*referenceRatio)};
     }, { mode, runnerRatio });
 }
-async function checkLegacyWalk(page) {
-    await page.evaluate(() => window.demianGameApplication.runtime.cancelScheduledFrame());
-    const untilDrawn = state => page.evaluate(state => {
+async function withFixedWorldClock(page, check) {
+    await page.evaluate(() => {
+        const { runtime } = window.demianGameApplication;
+        runtime.cancelScheduledFrame();
+        runtime.resetClock();
+    });
+    const untilDrawn = target => page.evaluate(({ state, suffix }) => {
         const { runtime, activeGame } = window.demianGameApplication;
+        const matches = suffix ? frame => frame.endsWith(suffix) : frame => frame.includes('_' + state + '-');
         for (let tick = 0; tick < 90; tick++) {
             runtime.inputRouter.poll?.();
             runtime.step(runtime.fixedStep);
-            if (runtime.faulted || runtime.errorCounts.size) throw Error('Legacy world simulation or render failed');
-            if ([...window.atlasDraws.seen].some(frame => frame.includes('_' + state + '-'))) return;
+            if (runtime.faulted || runtime.errorCounts.size) throw Error('World simulation or render failed');
+            if ([...window.atlasDraws.seen].some(matches)) return;
         }
         const animator = activeGame.characterManager.activeEntity.animator;
-        throw Error('Missing rendered ' + state + ' in Helia 16.4, last pose ' + animator.currentFrameName()
+        throw Error('Missing rendered ' + (suffix ?? state) + ', last pose ' + animator.currentFrameName()
             + ', observed ' + [...window.atlasDraws.seen].join(', '));
-    }, state);
+    }, target);
     try {
-        await page.keyboard.down('d');
-        try {
-            await untilDrawn('start');
-            await untilDrawn('walk');
-        } finally {
-            await page.keyboard.up('d');
-        }
-        await untilDrawn('stop');
+        return await check(untilDrawn);
     } finally {
         await page.evaluate(() => {
             const { runtime } = window.demianGameApplication;
-            runtime.lastTimestamp = null;
+            runtime.resetClock();
             runtime.scheduleFrame();
         });
     }
+}
+
+async function checkLegacyWalk(page) {
+    await withFixedWorldClock(page, async untilDrawn => {
+        await page.keyboard.down('d');
+        try {
+            await untilDrawn({ state: 'start' });
+            await untilDrawn({ state: 'walk' });
+        } finally {
+            await page.keyboard.up('d');
+        }
+        await untilDrawn({ state: 'stop' });
+    });
 }
 
 async function watchAtlasDraws(page, gameId, states) {
@@ -806,21 +817,25 @@ try {
                 return actor.grounded && actor.stateLock <= 0;
             });
             await watchAtlasDraws(page, 'open-world', ['slide']);
-            if (mobile) {
-                const button = page.locator('[data-control-surface="world"] [data-input-press="slide"]');
-                if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
-                await press(button);
-            } else await page.keyboard.press('g');
-            await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                (candidate && !mojtaba) || rigHelia ? '_slide-04' : heliaV166Actions || mojtaba ? `_slide-${actionVersion}-04`
-                    : daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide');
-            if (checksAirAndSlideExtension) {
-                await page.waitForFunction(suffix => [...window.atlasDraws.seen].some(frame => frame.endsWith(suffix)),
-                    (candidate && !mojtaba) || rigHelia ? '_slide-06' : heliaV166Actions || mojtaba ? `_slide-${actionVersion}-06`
-                        : daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend');
-                await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
-            }
-            worldSlideDraw = await page.evaluate(() => window.atlasDraws.stop());
+            worldSlideDraw = await withFixedWorldClock(page, async untilDrawn => {
+                if (mobile) {
+                    const button = page.locator('[data-control-surface="world"] [data-input-press="slide"]');
+                    if (!await button.isVisible()) await press(page.locator('[data-mobile-actions-toggle]'));
+                    await press(button);
+                } else await page.keyboard.press('g');
+                await untilDrawn({
+                    suffix: (candidate && !mojtaba) || rigHelia ? '_slide-04' : heliaV166Actions || mojtaba ? `_slide-${actionVersion}-04`
+                        : daryaCandidate ? '_slide-02' : refinedHelia ? '_slide-low' : '_slide-glide',
+                });
+                if (checksAirAndSlideExtension) {
+                    await untilDrawn({
+                        suffix: (candidate && !mojtaba) || rigHelia ? '_slide-06' : heliaV166Actions || mojtaba ? `_slide-${actionVersion}-06`
+                            : daryaCandidate ? '_slide-05' : refinedHelia ? '_slide-hold' : '_slide-extend',
+                    });
+                    await page.screenshot({path:resolve(screenshots, `${character}-world-slide-${width}.png`)});
+                }
+                return page.evaluate(() => window.atlasDraws.stop());
+            });
             assertDrawnAtlas(worldSlideDraw);
             await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.stateLock <= 0);
         }

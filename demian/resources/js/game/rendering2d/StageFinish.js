@@ -16,10 +16,13 @@ export function stagePalette(id) {
     return Object.hasOwn(palettes, id) ? palettes[id] : null;
 }
 
+export function limitedData(connection) {
+    return Boolean(connection?.saveData || connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g');
+}
+
 export function wantsStage(settings, profile, connection, graded) {
     if (!settings || !profile || !graded || settings.hudContrast === 'high' || settings.finish === 'classic'
-        || profile.quality === 'performance' || connection?.saveData
-        || connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') return false;
+        || profile.quality === 'performance' || limitedData(connection)) return false;
     return settings.finish === 'cinema'
         || (profile.quality === 'high' && profile.maxPixelRatio >= 1.5 && connection?.effectiveType !== '3g');
 }
@@ -41,26 +44,43 @@ export default class StageFinish {
                 .map(event => events.on(event, () => this.stop())),
         ];
         this.refreshPreference = () => this.refresh();
+        this.contrast = globalThis.matchMedia?.('(forced-colors: active), (prefers-contrast: more)');
+        this.contrast?.addEventListener?.('change', this.refreshPreference);
         globalThis.document?.addEventListener?.('visibilitychange', this.refreshPreference);
         globalThis.navigator?.connection?.addEventListener?.('change', this.refreshPreference);
     }
 
-    start(id) {
+    prime(id) {
         this.stop();
-        if (!stagePalette(id)) return;
+        const palette = stagePalette(id);
+        if (!palette) return;
         this.id = id;
+        const { style } = this.surface.container;
+        const rgb = offset => palette.slice(offset, offset + 3).map(v => Math.round(v * 255)).join(' ');
+        style.setProperty('--stage-key', rgb(0));
+        style.setProperty('--stage-shade', rgb(3));
+        style.setProperty('--stage-lamp', Math.round(palette[6] * 100) + '% ' + Math.round(palette[7] * 100) + '%');
+        this.refresh();
+    }
+
+    start(id) {
+        if (this.id !== id) this.prime(id);
+        this.playable = true;
         this.refresh();
     }
 
     refresh() {
         if (!this.id) return;
-        const eligible = wantsStage(this.settings, this.surface.quality, globalThis.navigator?.connection, rallyOn('grade'));
+        const net = globalThis.navigator?.connection;
+        const eligible = !this.contrast?.matches && wantsStage(this.settings, this.surface.quality, net, rallyOn('grade'));
         const mode = eligible ? this.settings.finish : 'classic';
-        if (globalThis.document?.hidden && eligible && !this.session) return;
-        if (this.mode === mode) return;
-        this.release();
+        const upgrade = eligible && this.playable && net?.effectiveType !== '3g'
+            && (!globalThis.document?.hidden || Boolean(this.session));
+        if (this.mode === mode && this.upgrade === upgrade) return;
         this.mode = mode;
-        if (!eligible || (mode === 'auto' && this.software)) return;
+        this.upgrade = upgrade;
+        this.release();
+        if (!upgrade || this.software) return;
         this.slow = 0;
         this.samples = 0;
         const ticket = this.generation;
@@ -69,10 +89,7 @@ export default class StageFinish {
 
     async prepare(ticket) {
         if (ticket !== this.generation) return;
-        if (document.hidden) {
-            this.mode = null;
-            return;
-        }
+        if (document.hidden) return this.refresh();
         const { canvas, container } = this.surface;
         const layer = assignUiLayer(document.createElement('canvas'), UI_LAYER.LOCAL_BASE);
         layer.setAttribute('aria-hidden', 'true');
@@ -81,15 +98,13 @@ export default class StageFinish {
             pointerEvents:'none', display:'block', visibility:'hidden' });
         try {
             const gl = layer.getContext('webgl2', { alpha:false, depth:false, stencil:false, antialias:false,
-                failIfMajorPerformanceCaveat:this.mode === 'auto', powerPreference:'default' });
+                failIfMajorPerformanceCaveat:true, powerPreference:'default' });
             if (!gl) return;
             this.context = gl;
-            if (this.mode === 'auto') {
-                const info = gl.getExtension('WEBGL_debug_renderer_info');
-                if (info && /swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
-                    this.software = true;
-                    return this.release();
-                }
+            const info = gl.getExtension('WEBGL_debug_renderer_info');
+            if (info && /swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+                this.software = true;
+                return this.release();
             }
             this.layer = layer;
             this.lost = () => this.release();
@@ -120,7 +135,7 @@ export default class StageFinish {
     }
 
     observe(seconds) {
-        if (!this.session || this.mode !== 'auto' || !(seconds > 0) || document.hidden) return;
+        if (!this.session || !(seconds > 0) || document.hidden) return;
         if (seconds > .042) this.slow++;
         if (++this.samples === 36) {
             if (this.slow >= 12) this.release();
@@ -131,7 +146,7 @@ export default class StageFinish {
     release() {
         this.generation++;
         clearTimeout(this.timer);
-        this.surface.container.dataset.stageFinish = 'classic';
+        this.surface.container.dataset.stageFinish = this.mode === 'cinema' ? 'cinema' : 'classic';
         if (this.layer) {
             this.layer.removeEventListener('webglcontextlost', this.lost);
             this.layer.remove();
@@ -145,6 +160,7 @@ export default class StageFinish {
     }
 
     stop() {
+        this.playable = this.upgrade = false;
         this.id = this.mode = null;
         this.release();
     }
@@ -152,6 +168,7 @@ export default class StageFinish {
     dispose() {
         this.stop();
         for (const unsubscribe of this.subscriptions) unsubscribe();
+        this.contrast?.removeEventListener?.('change', this.refreshPreference);
         globalThis.document?.removeEventListener?.('visibilitychange', this.refreshPreference);
         globalThis.navigator?.connection?.removeEventListener?.('change', this.refreshPreference);
     }

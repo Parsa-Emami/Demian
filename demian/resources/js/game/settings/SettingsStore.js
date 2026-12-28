@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     version: 1,
     motion: 'system',
     quality: 'high',
-    finish: 'auto',
+    finish: 'cinema',
     heliaTravel: 'classic',
     worldCharacters: 'classic',
     frameRate: '60',

@@ -19,15 +19,20 @@ test('finish preferences persist independently of density and reset safely', () 
     const storage = { getItem:key => data.get(key), setItem:(key, value) => data.set(key, value) };
     const load = () => new SettingsStore({ storage });
     const store = load();
-    assert.equal(store.snapshot().finish, 'auto');
+    assert.equal(store.snapshot().finish, 'cinema');
+    data.set(store.storageKey, JSON.stringify({ musicEnabled:false }));
+    assert.equal(load().snapshot().finish, 'cinema');
+    assert.equal(load().snapshot().musicEnabled, false);
+    store.update({finish:'auto'});
+    assert.equal(load().snapshot().finish, 'auto');
     store.update({finish:'cinema'});
     assert.equal(load().snapshot().finish, 'cinema');
     assert.equal(load().qualityExplicit, false);
     store.update({finish:'classic'});
     assert.equal(load().snapshot().finish, 'classic');
     store.reset();
-    assert.equal(load().snapshot().finish, 'auto');
-    assert.equal(store.update({ finish:'invalid' }).finish, 'auto');
+    assert.equal(load().snapshot().finish, 'cinema');
+    assert.equal(store.update({ finish:'invalid' }).finish, 'cinema');
 });
 
 test('limited connections, high contrast, grade toggle and performance settings win', () => {
@@ -45,7 +50,7 @@ test('limited connections, high contrast, grade toggle and performance settings 
     }
 });
 
-function fixture(t, adapter='fast') {
+function fixture(t, adapter='fast', mode='auto') {
     const events = new EventBus();
     const calls = [];
     const gl = {
@@ -57,15 +62,16 @@ function fixture(t, adapter='fast') {
         setAttribute() {}, dataset:{}, style:{}, getContext:() => gl, remove:() => calls.push('remove'),
     });
     globalThis.document = { createElement:() => layer, hidden:false };
-    const surface = { quality:profiles.high, canvas:{}, container:{ dataset:{}, append:() => calls.push('append') } };
+    const style = { setProperty(key, value) { this[key] = value; } };
+    const surface = { quality:profiles.high, canvas:{}, container:{ style, dataset:{}, append:() => calls.push('append') } };
     const createStage = () => ({ render:() => calls.push('draw'), dispose:() => calls.push('dispose') });
     const stage = new StageFinish(surface, events, async () => ({ createStage }));
     t.after(() => {
         stage.dispose();
         delete globalThis.document;
     });
-    events.emit('settings:applied', { finish:'auto' });
-    events.emit('game:first-playable-frame', { gameId:'after-hours' });
+    events.emit('settings:applied', { finish:mode });
+    if (mode === 'auto') events.emit('game:first-playable-frame', { gameId:'after-hours' });
     return { events, stage, calls };
 }
 
@@ -99,4 +105,86 @@ test('slow automatic presentation releases once while the original surface stays
     assert.deepEqual(calls, ['append','draw','remove','dispose','lost']);
     assert.equal(stage.surface.container.dataset.stageFinish, 'classic');
     assert.equal(stage.session, null);
+});
+
+test('cinema colours each first frame before the optional renderer is scheduled', t => {
+    const { stage, calls, events } = fixture(t, 'fast', 'cinema');
+    const { dataset, style } = stage.surface.container;
+    for (const id of games) {
+        stage.prime(id);
+        stage.draw();
+        assert.equal(dataset.stageFinish, 'cinema');
+        assert.equal(stage.upgrade, false);
+        assert.equal(style['--stage-lamp'], stagePalette(id).slice(6).map(v => Math.round(v*100) + '%').join(' '));
+        assert.match(style['--stage-key'], /^\d+ \d+ \d+$/);
+        assert.notEqual(style['--stage-key'], style['--stage-shade']);
+    }
+    assert.equal(stage.timer, undefined);
+    assert.deepEqual(calls, []);
+    events.emit('game:first-playable-frame', { gameId:games.at(-1) });
+    assert.ok(stage.upgrade);
+    events.emit('game:completed');
+    assert.equal(dataset.stageFinish, 'classic');
+});
+
+test('loss, a slow renderer and a failed import keep the cinematic canvas lit', async t => {
+    const { stage, events } = fixture(t, 'fast', 'cinema');
+    const { dataset } = stage.surface.container;
+    for (const reason of ['loss','slow','missing']) {
+        stage.prime('dino-run');
+        stage.start('dino-run');
+        if (reason === 'missing') stage.load = async () => { throw Error('offline'); };
+        await stage.prepare(stage.generation);
+        if (reason !== 'missing') assert.equal(dataset.stageFinish, 'three');
+        if (reason === 'loss') stage.layer.dispatchEvent(new Event('webglcontextlost'));
+        if (reason === 'slow') for (let i=0; i<36; i++) stage.observe(1 / 18);
+        stage.draw();
+        assert.equal(stage.session, null);
+        assert.equal(dataset.stageFinish, 'cinema');
+    }
+    events.emit('settings:applied', { finish:'cinema', hudContrast:'high' });
+    assert.equal(dataset.stageFinish, 'classic');
+    events.emit('settings:applied', { finish:'cinema' });
+    assert.equal(dataset.stageFinish, 'cinema');
+    events.emit('settings:applied', { finish:'classic' });
+    assert.equal(dataset.stageFinish, 'classic');
+});
+
+test('software rendering keeps cinematic colour and skips the module across restarts', async t => {
+    const { stage, calls } = fixture(t, 'SwiftShader', 'cinema');
+    stage.start('open-world');
+    await stage.prepare(stage.generation);
+    stage.prime('open-world');
+    stage.start('open-world');
+    assert.deepEqual(calls, ['lost']);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'cinema');
+    assert.equal(stage.software, true);
+});
+
+test('a late shader cannot replace the colours of the next session', async t => {
+    const { stage, calls } = fixture(t, 'fast', 'cinema');
+    stage.start('coffee-crash');
+    const pending = stage.prepare(stage.generation);
+    stage.prime('cafe-rush');
+    await pending;
+    assert.equal(stage.id, 'cafe-rush');
+    assert.equal(stage.surface.container.style['--stage-lamp'], '71% 14%');
+    assert.equal(stage.surface.container.dataset.stageFinish, 'cinema');
+    assert.deepEqual(calls, ['remove','lost']);
+});
+
+test('hiding the window cancels a pending context until the stage becomes visible', async t => {
+    const { stage, calls } = fixture(t, 'fast', 'cinema');
+    stage.start('cafe-drift');
+    const ticket = stage.generation;
+    document.hidden = true;
+    stage.refresh();
+    await stage.prepare(ticket);
+    assert.deepEqual(calls, []);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'cinema');
+    document.hidden = false;
+    stage.refresh();
+    await stage.prepare(stage.generation);
+    assert.equal(stage.surface.container.dataset.stageFinish, 'three');
+    assert.deepEqual(calls, ['append','draw']);
 });
