@@ -214,6 +214,7 @@ async function watchAtlasDraws(page, gameId, states) {
         const render = game.render;
         const capture = traceEnabled && ['open-world', 'dino-run'].includes(gameId);
         const followPose = avatar.atlas.meta.presentationRevision === '16.19';
+        const followRunner = gameId === 'dino-run' && avatar.slug === 'helia' && typeof game.runnerFrameAt === 'function';
         const slots = { s: 0, se: 1, e: 2, n: 3, ne: 4 };
         const translate = ctx.translate, scale = ctx.scale;
         let placement, projected, classicSource;
@@ -232,7 +233,7 @@ async function watchAtlasDraws(page, gameId, states) {
                 placement = null;
             };
         }
-        if (capture || followPose) game.render = function (alpha, ...rest) {
+        if (capture || followPose || followRunner) game.render = function (alpha, ...rest) {
             renderAlpha = Number.isFinite(alpha) ? alpha : 1;
             return render.call(this, alpha, ...rest);
         };
@@ -261,7 +262,8 @@ async function watchAtlasDraws(page, gameId, states) {
             }
             const rect = args.slice(0, 4).join(',');
             const sample = followPose && avatar.animator.sample(renderAlpha);
-            let currentFrame = sample?.frameName ?? avatar.animator.currentFrameName();
+            let currentFrame = followRunner ? game.runnerFrameAt(renderAlpha)
+                : sample?.frameName ?? avatar.animator.currentFrameName();
             const projection = direct ? projected : null;
             if (direct) {
                 const data = observedAtlas.contours.data;
@@ -332,7 +334,7 @@ async function watchAtlasDraws(page, gameId, states) {
             async stop() {
                 ctx.drawImage = draw;
                 if (followPose) { ctx.translate = translate; ctx.scale = scale; }
-                if (capture || followPose) game.render = render;
+                if (capture || followPose || followRunner) game.render = render;
                 if (capture) {
                     // The exposed binding lives in the test process across reloads.
                     await window.recordCharacterTrace({ gameId, states, truncated:trace.length===4096, samples:trace });
@@ -380,10 +382,39 @@ async function waitForRunnerCycle(page, state, direction, expectedExposures) {
         await page.waitForFunction(count => window.atlasDraws.seen.size === count, expectedExposures);
         return;
     }
+    if (starlight && !traceEnabled && (state === 'run' || state === 'sprint')) {
+        const coverage = await page.evaluate(({ state, direction }) => {
+            const game = window.demianGameApplication.activeGame;
+            const { animator, atlas } = game.avatar;
+            const route = animator.animations[state].framesByDirection[direction];
+            const crops = new Set(route.map(name => {
+                const { x, y, w, h } = atlas.frames[name];
+                return [x, y, w, h].join(',');
+            }));
+            const { seen, regions } = window.atlasDraws;
+            const missing = () => route.filter(name => !seen.has(name));
+            for (let i = 0; i < 120 && missing().length; i++) {
+                const tick = game.model.tick;
+                game.fixedUpdate(1 / 60, {});
+                if (game.model.tick !== tick + 1 || game.model.status !== 'running') throw Error('Runner stalled at ' + tick);
+                for (const alpha of [.5, 1]) {
+                    const frame = game.runnerFrameAt(alpha);
+                    if (route.includes(frame) && !seen.has(frame)) game.render(alpha);
+                }
+            }
+            return { missing: missing(), absent: [...crops].filter(rect => !regions.has(rect)),
+                extra: [...regions].filter(rect => !crops.has(rect)) };
+        }, { state, direction });
+        assert.deepEqual(coverage, { missing: [], absent: [], extra: [] }, state + ' ' + direction);
+        return;
+    }
     const expectedRegions = await page.evaluate(({ state, direction }) => {
         const { atlas, animator } = window.demianGameApplication.activeGame.avatar;
         const route = animator.animations[state].framesByDirection[direction];
-        return new Set(route.map(name => JSON.stringify(atlas.frames[name]))).size;
+        return new Set(route.map(name => {
+            const { x, y, w, h } = atlas.frames[name];
+            return [x, y, w, h].join(',');
+        })).size;
     }, { state, direction });
     await page.waitForFunction(count => window.atlasDraws.regions.size === count, expectedRegions);
 }

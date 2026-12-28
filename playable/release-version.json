@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.38.1",
+  "version": "3.39.0",
   "major": 3,
-  "minor": 38,
-  "patch": 1,
-  "sourceCommit": "793680c302c6df0c964845b3cc05f3be908c8093",
+  "minor": 39,
+  "patch": 0,
+  "sourceCommit": "4cac45936819c2d227b4d5da91d99cf571a9278c",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2201,20 +2201,40 @@
     },
     {
       "version": "3.38.1",
-      "sourceCommit": "793680c302c6df0c964845b3cc05f3be908c8093",
+      "sourceCommit": "fb0b7b746e0d86b2bbeb9f0580c1f26d9ef87413",
       "bumpType": "patch",
-      "integratedAt": "2026-12-27T19:24:06+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-27T19:57:16+03:30",
+      "includedPRs": [
+        350
+      ],
       "features": [],
       "characterUpdates": [
         "fix(dino-run): restore Helia’s 3.37 motion and Caspian sheets"
       ],
-      "fixes": [],
+      "fixes": [
+        "chore(playable): publish Dino Run correction 3.38.1"
+      ],
       "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.39.0",
+      "sourceCommit": "4cac45936819c2d227b4d5da91d99cf571a9278c",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T04:28:25+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): light the Classic cast and café maps, refine the lobby and score eight games"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [
+        "perf(arcade): integrate Lantern with full-size WebP rooms under the arena offline limit"
+      ],
       "breakingChanges": []
     }
   ],
-  "releaseId": "1044e72129e6b81a",
+  "releaseId": "e0bff1abb40995ed",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2230,5 +2250,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-27T19:24:06+03:30"
+  "buildTimestamp": "2026-12-28T04:28:25+03:30"
 }
