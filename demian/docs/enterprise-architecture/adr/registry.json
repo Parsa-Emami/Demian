@@ -603,6 +603,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-068",
+      "title": "Apply the audited Nette Utils patch",
+      "decision": "Use nette/utils 4.1.7 to address PKSA-n1cr-865k-z8y6 reported by Composer in run 52352920903.",
+      "consequence": "DEP-015 records the patch. Other locked versions, direct constraints and audit thresholds stay unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }
