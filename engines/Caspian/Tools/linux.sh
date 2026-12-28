@@ -15,7 +15,7 @@ verify_version() {
     fi
     python3 - "$version" <<'PY'
 import json,sys
-with open(sys.argv[1]) as f:
+with open(sys.argv[1], encoding='utf-8-sig') as f:
     version=json.load(f)
 if (version['MajorVersion'],version['MinorVersion'])!=(5,9):
     raise SystemExit('UE_ROOT must point to an Unreal Engine 5.9 installation')
@@ -66,11 +66,7 @@ case "${1:-check}" in
     install-engine) install_engine; build_editor ;;
     install-web) install_web ;;
     install) install_web; install_engine; build_editor ;;
-    compare)
-        build_editor
-        UE_ROOT="$engine" node Tools/compare.mjs --editor
-        ;;
-    check)
+    check|compare)
         build_editor
         mkdir -p "$PWD/Saved/Automation"
         rm -f "$PWD/Saved/Automation/index.json"
@@ -78,12 +74,15 @@ case "${1:-check}" in
           -ExecCmds="Automation RunTests Demian.DinoRun59" -TestExit="Automation Test Queue Empty" -ReportExportPath="$PWD/Saved/Automation"
         python3 - "$PWD/Saved/Automation/index.json" <<'PY'
 import json,sys
-with open(sys.argv[1]) as file:
+with open(sys.argv[1], encoding='utf-8-sig') as file:
     report=json.load(file)
 passed={test['fullTestPath'] for test in report['tests'] if test['state']=='Success'}
 if report['failed'] or not {'Demian.DinoRun59.Replay','Demian.DinoRun59.Assets','Demian.DinoRun59.Combat2D'} <= passed:
     raise SystemExit('Missing or failing Unreal test')
 PY
+        if [[ "${1:-check}" == compare ]]; then
+            UE_ROOT="$engine" node Tools/compare.mjs --editor
+        fi
         ;;
     profile)
         build_editor

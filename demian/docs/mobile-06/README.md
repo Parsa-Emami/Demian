@@ -110,3 +110,30 @@ node tools/qa/compare_practice_entry.mjs /path/to/previous _site 2 > entry.json
 ```
 
 The opt-in QA path and the browser comparison support diagnosis. Physical acceptance remains pending until matching handset traces are reviewed. See the [Caspian comparison procedure](../../../engines/Caspian/README.md) for the separate Unreal run.
+
+## 3.44.0 frame pacing and measurement
+
+Follow the [device lab protocol](device-lab.md) to record Android battery statistics or iOS battery level and thermal state, optionally alongside a surface probe. The public Practice link contains no native measurement code. The comparison tool checks local recordings and leaves physical approval to the reviewer.
+
+Open World now excludes opaque floor and architecture pixels before drawing the sky and passing bodies. Partial crossings retain weighted restoration. The sky can reuse a stable panorama of at most 400,000 pixels. Rain, contact lighting, actors and UI remain live. Hot HUD values only write to the DOM on change. Presentation density, motion preferences, fixed-step simulation and collision data keep their existing contracts.
+
+### Reproduce a browser run
+
+From this directory's project root (`demian/`), build the static preview or set `DEMIAN_QA_RELEASE_DIR` to an exported site. Use new private output paths for each run. Set `DEMIAN_BROWSER_EXECUTABLE` for a local Chromium executable if needed.
+
+```sh
+node tools/device-lab/benchmark.mjs phone "$HOME/demian-phone.json" 900
+node tools/device-lab/benchmark.mjs desktop "$HOME/demian-desktop.json" 900 --strict
+```
+
+The benchmark uses a fresh browser context with software rendering. It moves for six seconds and rests for three, changes between Helia and Hannaneh every five cycles, and visits save points. Phone emulation uses 390 × 844 at DPR 2 and touch events. Desktop uses 1366 × 768 and keyboard events. The output contains sampled cache and chunk counts, JS callback work and the raw opt-in report. Run one profile at a time under comparable load. Keep the data private.
+
+The separate `sustained60` assessment requires at least 900,000 active milliseconds of 60 Hz samples. It uses successive active minutes per rate, splitting at the first whole frame after each minute. A window fails below 58 submissions/s, above 20 ms p95 or above 34 ms p99. Any final partial window of at least five seconds also counts. The aggregate still includes shorter tails. Pauses contribute no time. A missing, truncated or inconsistent series is inconclusive. The bounded recording stores 60 complete windows per rate and one partial window. The optional `--strict` flag fails after writing evidence unless this assessment passes. Legacy aggregate markers retain their previous definitions. All times describe browser submissions. Actual display pacing requires device capture.
+
+### Verification notes
+
+The performance and visual QA pass used draw-call profiling, real touch events in Chromium emulation, contact and clip tests, both Classic examples and the Caspian comparison workflow. The initial development run passed 1,570 JavaScript tests and the skill integrity, UI and motion checks. In a short software run, 4,639 intervals over 98.91 seconds averaged 46.9 FPS. The first minute failed the pacing thresholds. This leaves sustained hardware performance open. See [Caspian](../../../engines/Caspian/README.md) for the separate 64-frame comparison with desktop, portrait, standard and reduced motion. A standalone C++ replay alone provides no Editor evidence.
+
+### Short turns after releasing input
+
+The legacy 16.4 browser test exposed a stop facing south after a northeast input. The world heading had already changed while the animated pose was still partway through its turn. Releasing the controls reset visual progress on every stationary tick. The motion driver now completes the remaining sectors during the stop without moving the feet or issuing another contact. The regression checks both bound Classic characters, every pair of eight directions and holds of one, two and three fixed ticks. That gives 384 cases. The original browser assertion still requires the exact directional idle exposure.

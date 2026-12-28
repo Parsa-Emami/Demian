@@ -30,6 +30,32 @@ class Distribution {
     }
 }
 
+class PacingWindows {
+    current = new Distribution();
+    completed = [];
+    overflow = 0;
+
+    add(interval) {
+        this.current.add(interval);
+        if (this.current.total < 60_000) return;
+        if (this.completed.length < 60) this.completed.push(this.snapshot());
+        else this.overflow++;
+        this.current = new Distribution();
+    }
+
+    snapshot() {
+        const { count, total, max } = this.current;
+        return { intervals: count, activeMs: total, fps: 1000 * count / total,
+            p95Ms: this.current.percentile(.95), p99Ms: this.current.percentile(.99), maxMs: max };
+    }
+
+    report() {
+        const windows = this.completed.map(row => ({ ...row }));
+        if (this.current.count) windows.push(this.snapshot());
+        return { windows, overflow: this.overflow };
+    }
+}
+
 export default class DeviceQaSession {
     constructor({ now = () => performance.now() } = {}) {
         this.now = now;
@@ -95,7 +121,7 @@ export default class DeviceQaSession {
         const fps = targetFps === 30 ? 30 : 60;
         if (!this.segment || this.segment.targetFps !== fps || this.segment.context !== context) {
             this.previous = null;
-            if (!this.rates.has(fps)) this.rates.set(fps, { frames: new Distribution(), slowFrames: 0 });
+            if (!this.rates.has(fps)) this.rates.set(fps, { frames: new Distribution(), pacing: new PacingWindows(), slowFrames: 0 });
             this.rate = this.rates.get(fps);
             this.segment = { targetFps: fps, context, intervals: 0, activeMs: 0, slowFrames: 0 };
             if (this.segments.length < 100) this.segments.push(this.segment);
@@ -106,6 +132,7 @@ export default class DeviceQaSession {
             const budget = 1000 / fps;
             this.frames.add(interval);
             this.rate.frames.add(interval);
+            this.rate.pacing.add(interval);
             this.activeMs += interval;
             this.segment.intervals += 1;
             this.segment.activeMs += interval;
@@ -149,8 +176,8 @@ export default class DeviceQaSession {
             schemaVersion: 1, evidenceType: 'unverified-browser-session', physicalPhoneVerified: false,
             metadata: { ...this.metadata }, elapsedMs: (this.endedAt ?? this.now()) - this.startedAt,
             activeGameplayMs: this.activeMs, frameIntervalMs: this.frames.snapshot(),
-            frameRates: Array.from(this.rates, ([targetFps, { frames, slowFrames }]) => ({
-                targetFps, frameIntervalMs: frames.snapshot(), slowFrames, activeGameplayMs: frames.total,
+            frameRates: Array.from(this.rates, ([targetFps, { frames, pacing, slowFrames }]) => ({
+                targetFps, frameIntervalMs: frames.snapshot(), pacing: pacing.report(), slowFrames, activeGameplayMs: frames.total,
                 averageRenderedFps: frames.total ? frames.count * 1000 / frames.total : null,
             })),
             firstPlayableFrames: this.launches.map(launch => ({ ...launch })), launchOverflow: this.launchOverflow,

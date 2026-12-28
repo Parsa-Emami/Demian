@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.43.0",
+  "version": "3.44.0",
   "major": 3,
-  "minor": 43,
+  "minor": 44,
   "patch": 0,
-  "sourceCommit": "c0adc38be5c4f38dd8160f1eeb4ff45ae14a2ec5",
+  "sourceCommit": "e196b814767fb350e37533a26e5e509fe6368c15",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2299,20 +2299,48 @@
     },
     {
       "version": "3.43.0",
-      "sourceCommit": "c0adc38be5c4f38dd8160f1eeb4ff45ae14a2ec5",
+      "sourceCommit": "789be531ef7e3878892d3c28f0ad20638e966006",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T17:29:21+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T19:05:15+03:30",
+      "includedPRs": [
+        355
+      ],
       "features": [
         "feat(arcade): stabilize mobile sessions and accelerate Classic game entry"
       ],
+      "characterUpdates": [
+        "test(arcade): verify legacy Helia flight and run poses on fixed ticks"
+      ],
+      "fixes": [
+        "docs(deps): record the audited email validation lock for mobile practice",
+        "fix(deps): update email validation and its two required dependencies",
+        "chore(playable): publish Demian 3.43.0 for sustained Classic practice"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.44.0",
+      "sourceCommit": "e196b814767fb350e37533a26e5e509fe6368c15",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T21:32:13+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): optimize world rendering and measure sustained mobile play"
+      ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "fix(motion): complete turns during deceleration and hold the pose at walls",
+        "fix(deps): apply the audited Nette Utils 4.1.7 patch",
+        "chore(playable): refresh 3.44.0 after the directional stop fix",
+        "fix(deps): update email validation to 4.0.7 after the locked dependency audit",
+        "chore(playable): publish Demian 3.44.0 with per-minute frame timing"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "504c5736c55fc321",
+  "releaseId": "6bea788d1e3b69e2",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2328,5 +2356,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T17:29:21+03:30"
+  "buildTimestamp": "2026-12-28T21:32:13+03:30"
 }

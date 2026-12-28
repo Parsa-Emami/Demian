@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from '../../../demian/node_modules/playwright/index.mjs';
@@ -10,11 +10,12 @@ import { serveLoadingSite } from '../../../demian/tools/check_loading_budget.mjs
 
 const root = resolve(import.meta.dirname, '..');
 const site = resolve(process.env.DEMIAN_QA_SITE ?? join(root,'../../playable'));
-const json = path => JSON.parse(readFileSync(path,'utf8'));
+const json = path => JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''));
 const digest = data => createHash('sha256').update(data).digest('hex');
 const roster = json(join(root,'Roster.json'));
 const art = ['Arcade','Helia','Hannaneh','Props','Kit'];
 const windows = process.platform === 'win32';
+const viewports = [[1280,720],[390,844]];
 
 export function compile(output) {
     const core = join(root,'Source/DinoRun59/Private/Run');
@@ -30,27 +31,67 @@ export function compile(output) {
     return rows;
 }
 
-function capture(run, output) {
+export function editorFilename({hero,tick,width,height,reduced}) {
+    return [hero,tick,width+'x'+height,reduced].join('-')+'.png';
+}
+
+export function checkImageList(files, rows) {
+    assert.deepEqual([...files].sort(),rows.map(editorFilename).sort(),'Unexpected or missing Editor screenshots');
+}
+
+export function checkMotionPairs(samples) {
+    const frames = new Map(samples.map(s=>[editorFilename(s),s.unreal]));
+    const pixels = new Map();
+    let pairs = 0;
+    for (const sample of samples) {
+        const name = editorFilename(sample);
+        const {pixelSha256,referencePixelSha256} = sample.unreal ?? {};
+        assert.ok(pixelSha256 && referencePixelSha256,'Inconclusive Editor pixels for '+name);
+        assert.ok(!pixels.has(pixelSha256),'Reused Editor pixels in '+name+' and '+pixels.get(pixelSha256));
+        pixels.set(pixelSha256,name);
+        if (sample.reduced===0) {
+            const reduced = frames.get(editorFilename({...sample,reduced:1}));
+            assert.ok(reduced?.referencePixelSha256 && reduced.referencePixelSha256!==referencePixelSha256,
+                'Inconclusive motion reference for '+name);
+            pairs++;
+        }
+    }
+    assert.ok(pairs>0 && pairs*2===samples.length && frames.size===samples.length,'Inconclusive Editor motion pairs');
+    return pairs;
+}
+
+export function checkCapture(log, run, rows) {
+    const prefix = 'Caspian frame ';
+    const actual = log.split(/\r?\n/).filter(s=>s.includes(prefix)).map(s=>s.slice(s.indexOf(prefix)+prefix.length).trim());
+    assert.equal(rows.length,32);
+    assert.equal(actual.length,rows.length,'Incomplete Editor HUD capture');
+    assert.deepEqual(actual,rows.map(r=>[run,r.hero,r.tick,r.slot,r.width,r.height,r.reduced].join(' ')),
+        'Editor session, viewport, subject, tick, frame or motion mismatch');
+}
+
+function capture(run, output, rows) {
     if (!process.env.UE_ROOT) throw Error('Set UE_ROOT to a built Unreal 5.9 installation for --editor');
     const engine = join(resolve(process.env.UE_ROOT),'Engine');
     const version = json(join(engine,'Build/Build.version'));
     assert.deepEqual([version.MajorVersion,version.MinorVersion],[5,9]);
     const editor = join(engine,'Binaries',windows ? 'Win64/UnrealEditor.exe' : 'Linux/UnrealEditor');
-    const log = join(output,'editor.log');
-    mkdirSync(join(output,'editor'));
-    execFileSync(editor,[join(root,'DinoRun59.uproject'),'-game','-windowed','-ForceRes','-ResX=1280','-ResY=720',
-        '-unattended','-NoSound','-NoSplash','-NoScreenMessages','-nop4','-abslog='+log,'-CaspianComparison='+run],
-        {cwd:root,timeout:180000,stdio:'inherit'});
-    const bytes=readFileSync(log);
-    return {log:bytes.toString(bytes[0]===255 && bytes[1]===254 ? 'utf16le' : 'utf8'),version:version.PatchVersion};
-}
-
-export function checkCapture(log, run, rows) {
-    const prefix = 'Caspian frame '+run+' ';
-    const actual = log.split(/\r?\n/).filter(s=>s.includes(prefix)).map(s=>s.slice(s.indexOf(prefix)+prefix.length).trim());
-    assert.equal(actual.length,16,'Incomplete Editor HUD capture');
-    assert.deepEqual(actual,rows.filter(r=>!r.reduced && r.width===1280)
-        .map(r=>[r.hero,r.tick,r.slot,r.width,r.height].join(' ')),'Editor viewport, subject, tick or frame mismatch');
+    const destination = join(output,'editor');
+    mkdirSync(destination);
+    const logs = [];
+    for (const [width,height] of viewports) {
+        const file = 'editor-'+width+'x'+height+'.log';
+        const log = join(output,file);
+        execFileSync(editor,[join(root,'DinoRun59.uproject'),'-game','-windowed','-ForceRes','-ResX='+width,'-ResY='+height,
+            '-unattended','-NoSound','-NoSplash','-NoScreenMessages','-nop4','-abslog='+log,'-CaspianComparison='+run],
+            {cwd:root,timeout:180000,stdio:'inherit'});
+        const bytes = readFileSync(log);
+        const text = bytes.toString(bytes[0]===255 && bytes[1]===254 ? 'utf16le' : 'utf8');
+        const frames = rows.filter(r=>r.width===width && r.height===height);
+        checkCapture(text,run,frames);
+        logs.push({file,width,height,frames:frames.length,sha256:digest(bytes)});
+    }
+    checkImageList(readdirSync(destination),rows);
+    return {logs,version:version.PatchVersion};
 }
 
 export async function setupPage(browser, origin, images, width, height, slug, reduced) {
@@ -153,6 +194,14 @@ export async function inspect({row,editor}) {
         unreal={...difference(rgba),vsWeb:difference(rgba,shipped)};
         for (const pair of [unreal,unreal.vsWeb])
             check(pair.mean<=35 && pair.heroMean<=35,'Editor image diverged '+JSON.stringify(pair));
+        check(window.crypto?.subtle,'Inconclusive Editor pixels without Web Crypto');
+        const pixelDigest = async data=>{
+            for (let i=3;i<data.length;i+=4) data[i]=255;
+            const hash = await crypto.subtle.digest('SHA-256',data);
+            return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+        };
+        unreal.pixelSha256=await pixelDigest(rgba);
+        unreal.referencePixelSha256=await pixelDigest(expected);
     }
     return {worst,web,unreal,canvas:surface.toDataURL(),replay:native.canvas.toDataURL()};
 }
@@ -175,11 +224,11 @@ async function compare(editor) {
     assert.equal(digest(wasm),json(join(root,'Preview/build.json')).sha256);
     assert.ok(readFileSync(join(site,'caspian/index.html'),'utf8').includes(wasm.toString('base64')));
     const rows = compile(output);
-    const captured = editor ? capture(run,output) : null;
-    if (captured) checkCapture(captured.log,run,rows);
+    const captured = editor ? capture(run,output,rows) : null;
     const report = {source,modified,release:release.releaseId,version:release.version,run,seed:271,
         wasm:digest(wasm),editor:captured ? '5.9.'+captured.version : null,
-        imageReview:'pending',hardwareCertified:false,renderer:'C++ HUD list replayed on Canvas2D vs shipped Caspian preview',samples:[]};
+        editorLogs:captured?.logs ?? [],imageReview:'pending',hardwareCertified:false,
+        renderer:'C++ HUD list replayed on Canvas2D vs shipped Caspian preview'+(captured?' vs UnrealEditor -game':''),samples:[]};
     const server = serveLoadingSite(site);
     server.listen(0,'127.0.0.1');
     await once(server,'listening');
@@ -187,22 +236,23 @@ async function compare(editor) {
     try {
         browser = await chromium.launch({executablePath:process.env.DEMIAN_BROWSER_EXECUTABLE,args:['--disable-gpu']});
         report.chromium = browser.version();
-        for (const width of [1280,390]) for (const reduced of [0,1]) for (const hero of [0,1]) {
-            const subset = rows.filter(r=>r.hero===hero && r.reduced===reduced && r.width===width);
+        for (const [width,height] of viewports) for (const reduced of [0,1]) for (const hero of [0,1]) {
+            const subset = rows.filter(r=>r.hero===hero && r.reduced===reduced && r.width===width && r.height===height);
             assert.deepEqual(subset.map(r=>r.tick),[4,12,24,36,60,68,80,96]);
             const slug = roster.characters[hero].slug;
             const page = await setupPage(browser,'http://127.0.0.1:'+server.address().port,
-                images,width,subset[0].height,slug,reduced);
+                images,width,height,slug,reduced);
             for (const row of subset) {
-                const {tick,slot,clip,height,draws} = row;
+                const {tick,slot,clip,draws} = row;
                 const name = [slug,width,reduced?'reduced':'normal',tick].join('-');
-                const image = captured && !reduced && width===1280 ? readFileSync(join(output,'editor',hero+'-'+tick+'.png')) : null;
+                const editorFile = captured ? 'editor/'+editorFilename(row) : null;
+                const image = editorFile ? readFileSync(join(output,editorFile)) : null;
                 const {canvas,replay,...result} = await page.evaluate(inspect,{row,
                     editor:image?'data:image/png;base64,'+image.toString('base64'):null});
                 for (const [label,png] of [['canvas',canvas],['replay',replay]])
                     writeFileSync(join(output,name+'-'+label+'.png'),Buffer.from(png.split(',')[1],'base64'));
-                report.samples.push({name,width,height,tick,slot,action:roster.clips[clip],drawCount:draws.length,
-                    editorSha256:image?digest(image):null,...result});
+                report.samples.push({name,width,height,hero,reduced,tick,slot,action:roster.clips[clip],drawCount:draws.length,
+                    editorFile,editorSha256:image?digest(image):null,...result});
             }
             await page.close();
         }
@@ -210,15 +260,20 @@ async function compare(editor) {
         await browser?.close();
         server.close();
     }
+    const differences = report.samples.flatMap(s=>s.unreal ? [s.unreal,s.unreal.vsWeb] : []);
     report.summary = {
         samples:report.samples.length,
         editorFrames:report.samples.filter(s=>s.unreal).length,
+        editorMotionPairs:captured ? checkMotionPairs(report.samples) : null,
+        maxEditorSceneMean:captured ? Math.max(...differences.map(pair=>pair.mean)) : null,
+        maxEditorRunnerMean:captured ? Math.max(...differences.map(pair=>pair.heroMean)) : null,
         draws:report.samples.reduce((sum,s)=>sum+s.drawCount,0),
         maxDrawParameterDrift:Math.max(...report.samples.map(s=>s.worst)),
         maxSceneMean:Math.max(...report.samples.map(s=>s.web.mean)),
         maxRunnerMean:Math.max(...report.samples.map(s=>s.web.heroMean))
     };
-    assert.equal(report.summary.editorFrames,editor ? 16 : 0);
+    assert.equal(report.summary.samples,rows.length);
+    assert.equal(report.summary.editorFrames,editor ? rows.length : 0);
     writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
     console.log(output, report.samples.length+' comparisons',report.editor?'Editor capture needs visual review':'Editor not run');
 }

@@ -1,7 +1,8 @@
+import { SkylineCache } from '../../../resources/js/game/games/open-world/render/SalonAtmosphere.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import CafeGarden, { cafeSilhouette, coveredRows, drawPetals, interiorCoversView } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
+import CafeGarden, { cafeSilhouette, clipSkyline, coveredRows, drawPetals, interiorCoversView } from '../../../resources/js/game/games/open-world/render/CafeGarden.js';
 import { FOYER_ART, GARDEN_ART } from '../../../resources/js/game/games/open-world/render/GardenArt.js';
 import { CAFE_FBX } from '../../../resources/js/game/shared/cafe/CafeWalkthroughScene.js';
 import { drawCafeCast, drawCafeRim } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
@@ -115,4 +116,43 @@ test('joined floors cull the hidden skyline while preserving uncovered wings, pi
     assert.equal(interiorCoversView(camera(8, 11, 100, 100, 100), true), true);
     assert.equal(interiorCoversView(camera(-8, 11, 100, 100, 100), true), true);
     assert.equal(interiorCoversView(camera(0, -171.5, 96, 96, 100), true), false);
+});
+
+test('partial skyline clips leave the doorway and outer pixels visible on both sides', () => {
+    for (const x of [-14, 0, 14]) {
+        const camera = { viewportWidth: 400, viewportHeight: 800, pixelsPerUnit: 30, position: { x, z: 3 },
+            worldToScreen: p => ({ x: 200 + (p.x - x) * 30, y: 400 + (p.z - 3) * 30 }) };
+        const rectangles = [];
+        clipSkyline({ beginPath() {}, rect(...args) { rectangles.push(args); },
+            clip(mode) { assert.equal(mode, 'evenodd'); } }, camera, coveredRows(camera, true));
+        const visible = (u, v) => rectangles.filter(([l, t, w, h]) => u >= l && u < l+w && v >= t && v < t+h).length % 2;
+        assert.equal(visible(200, 200), 0);
+        assert.equal(visible(200, 670), 1);
+        assert.equal(visible(200, 770), 1);
+        if (x !== 0) {
+            assert.equal(visible(200 + Math.sign(x) * 54, 200), 1);
+            assert.equal(visible(200 + Math.sign(x) * 110, 200), 1);
+        }
+    }
+});
+
+test('sky cache skips moving views, invalidates a changed grade and releases oversized buffers', () => {
+    const cache = new SkylineCache(), canvas = {};
+    let paints = 0, hits = 0;
+    const ink = { canvas, clearRect() {} };
+    const ctx = { canvas: { ownerDocument: { createElement: () => ({ getContext: () => ink }) } },
+        drawImage(source) { assert.equal(source, canvas); hits++; } };
+    const frame = (key, width = 390) => cache.draw(ctx, width, 844, key, () => { paints++; });
+    frame('first');
+    frame('moving');
+    assert.equal(cache.ink, undefined);
+    frame('moving');
+    frame('moving');
+    assert.deepEqual([paints, hits, canvas.width, canvas.height], [3, 2, 390, 844]);
+    frame('new-grade');
+    frame('new-grade');
+    assert.equal(paints, 5);
+    frame('tablet', 1024);
+    assert.deepEqual([paints, hits, canvas.width, canvas.height], [6, 3, 1, 1]);
+    assert.equal(cache.ink, null);
 });
