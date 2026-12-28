@@ -1,4 +1,5 @@
 import { skyFerry } from '../../rendering2d/SkyFerry.js';
+import { cinematicLighting, glint } from '../../rendering2d/CutGlass.js';
 import { coastline } from '../../rendering2d/CaspianBeacon.js';
 import { swallows } from '../../rendering2d/Horizon.js';
 import { DRIFT, clamp } from './CafeDriftModel.js';
@@ -244,6 +245,32 @@ function railWake(ctx, view, time) {
     ctx.restore();
 }
 
+export function railLights(ctx, view, time) {
+    if (!rallyOn('reflection') || !rallyOn('normals')) return;
+    const span = (view.height - view.horizon) / (view.playerY - view.horizon);
+    const phase = rallyOn('motion') ? time / 39 : 0;
+    for (let i = 3; i <= 12; i += 2) {
+        const t = (i / 13) ** 2 * span;
+        const { y, size } = view.project(0, t);
+        const r = Math.min(size * .024, view.height * .015);
+        if (r < 1.2 || size * 1.12 > view.center + 2 * r) continue;
+        const light = (.5 + .5 * Math.cos(i * .71 - phase)) ** 4;
+        for (const side of [-1, 1]) {
+            const x = view.center + size * 1.12 * side;
+            ctx.save();
+            ctx.fillStyle = side < 0 ? '#217477' : '#9a5031';
+            ctx.strokeStyle = '#ffcf7e';
+            ctx.lineWidth = Math.max(.7, r * .16);
+            ctx.beginPath();
+            ctx.ellipse(x, y, r, r * .74, 0, 0, TAU);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+            glint(ctx, x, y, r * (1.1 + 1.6 * light), side < 0, .39 + .58 * light);
+        }
+    }
+}
+
 export function paintRunway(ctx, view, time, pool) {
     if (pool) paintMirror(ctx, view, pool);
     const { playerY, height, horizon } = view;
@@ -267,6 +294,7 @@ export function paintRunway(ctx, view, time, pool) {
         }
     }
     if (time && !light && rallyOn('motion')) railWake(ctx, view, time);
+    if (cinematicLighting(view.surface, view.surface.quality?.quality)) railLights(ctx, view, time);
     const normals = rallyOn('normals'), polish = rallyOn('roughness') && !light;
     if (!normals && !polish) return;
     ctx.save();

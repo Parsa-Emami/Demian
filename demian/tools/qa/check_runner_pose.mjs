@@ -11,6 +11,7 @@ async function sampleRun() {
     const app = window.demianGameApplication, game = app.activeGame;
     app.runtime.pause({ notifyGame: false });
     await game.startSession({ seed: 271 });
+    game.resize();
     const { avatar, model, context } = game;
     const ctx = context.renderer.bufferContext;
     const raw = ctx.drawImage, trace = [], samples = {}, actions = new Set(['run', 'jump', 'slide', 'sprint']);
@@ -29,8 +30,9 @@ async function sampleRun() {
             if (model.status !== 'running') throw Error('Runner stopped on tick ' + i);
             const tag = avatar.animator.animationName, logical = avatar.animator.sample(1).frameName;
             const name = game.runnerFrameAt(1);
-            if (avatar.slug !== 'helia' && name !== logical) throw Error('Unexpected companion pose');
-            trace.push([model.tick, model.y, model.distance, avatar.state, tag, logical, model.playerBounds()]);
+            const presented = [game.runnerFrameAt(.25), game.runnerFrameAt(.5), game.runnerFrameAt(.75), name];
+            if (presented.some(key => !avatar.atlas.frames[key])) throw Error('Unbound pose on tick ' + i);
+            trace.push([model.tick, model.y, model.distance, avatar.state, tag, logical, presented, model.playerBounds()]);
             if (tag === 'sprint') sprint ??= i;
             if (i > sprint + 110) break;
             if (!actions.has(tag) || samples[name]) continue;
@@ -54,7 +56,7 @@ async function sampleRun() {
     } finally {
         ctx.drawImage = raw;
     }
-    return { trace, samples };
+    return { trace, samples, stage: [game.width, game.height, game.scale, game.ground] };
 }
 
 async function capture(browser, url, slug, mobile) {
@@ -85,6 +87,7 @@ async function capture(browser, url, slug, mobile) {
 }
 
 function compare(reference, candidate) {
+    assert.deepEqual(candidate.stage, reference.stage, 'Compare the same logical viewport');
     assert.deepEqual(candidate.trace, reference.trace);
     assert.deepEqual(Object.keys(candidate.samples).sort(), Object.keys(reference.samples).sort());
     const totals = {};

@@ -1,11 +1,9 @@
-import { attackFocus, paintClassicActing } from './ClassicActing.js';
+import { paintClassicActing } from './ClassicActing.js';
 import { paintHairLight } from './ClassicHairLight.js';
-import { dressPose } from './HeliaSilhouette.js';
-import { fittedLegs, fittedSleeve, fabricAxis } from './HeliaJointFit.js';
-import { verticalStride } from './HeliaStride.js';
+import { fitClassicPose, fabricAxis } from './HeliaJointFit.js';
 import { tailoredOutline } from './HeliaTailoring.js';
-import { details, garment, grip, pendant } from './ClassicDetails.js';
-import { act, drawExpression } from './HeliaExpression.js';
+import { details, garment, grip, pendant, fabricLight } from './ClassicDetails.js';
+import { drawExpression } from './HeliaExpression.js';
 import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
 
 const ink = '#100d15';
@@ -203,8 +201,7 @@ function boot(ctx, pose, art, brushes, foot, turn, near, sign) {
 }
 
 export function turnaroundPose(pose, art) {
-    const tailored = high(art) ? dressPose(act(verticalStride(pose))) : pose;
-    return { ...tailored, legs: fittedLegs(tailored), arms: tailored.arms.map(arm => fittedSleeve(tailored, arm)) };
+    return fitClassicPose(pose, high(art));
 }
 
 export function paintTurnaround(ctx, pose, art, brushes) {
@@ -297,6 +294,7 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 if (!panelMasks.has(view)) panelMasks.set(view, new Path2D(panels[view]));
                 ctx.clip(panelMasks.get(view));
                 patch(ctx, art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
+                if (high(art)) fabricLight(ctx, panelMasks.get(view), cx, 143, 38, (side < 0) !== pose.mirror, flow.cloth);
                 ctx.restore();
                 if (high(art)) necklace(pose,brushes);
                 if (view === 'e') {
@@ -363,10 +361,6 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 eyelids(ctx, eyesForView, Math.min(1, pose.phase * .55, (5 - pose.phase) * .52));
             } else if ((!classic && pose.blink) || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
                 eyelids(ctx, eyesForView);
-            } else if (classic && pose.action === 'arena') {
-                const focus = attackFocus(pose.actionKey);
-                stroke(focus ? 'M52 79 Q62 76 75 69' : 'M53 76 Q64 70 76 72', '#331a1c', focus ? 4.2 : 3.4);
-                stroke('M56 99 Q61 102 69 99', '#ce764381', 1.6);
             }
         });
     }

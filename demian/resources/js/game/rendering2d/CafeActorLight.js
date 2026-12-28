@@ -1,6 +1,7 @@
 import { rallyOn } from './RallySettings.js';
 import { cityEnabled } from './CityLight.js';
 import { drawCharacterFrame } from '../characters/CharacterFrame.js';
+import { drawHeliaAirPose } from './HeliaAirPose.js';
 
 const SIZE = 128;
 const masks = new WeakMap();
@@ -29,26 +30,33 @@ function createMask(ctx) {
     return { canvas, ink };
 }
 
-function silhouette(ctx, image, frame) {
+function silhouette(ctx, image, frame, live) {
     if (!masks.has(ctx)) masks.set(ctx, createMask(ctx));
     const mask = masks.get(ctx);
     if (!mask) return null;
-    if (mask.frame === frame && mask.source?.deref() === image) return mask.canvas;
+    if (mask.frame === frame && mask.source?.deref() === image
+        && mask.reduced === live?.reduced && (!live || mask.track === live.flight.track)) return mask.canvas;
     const { ink, canvas } = mask;
     ink.clearRect(0, 0, SIZE, SIZE * 2);
-    drawCharacterFrame(ink, image, frame, 0, 0, SIZE, SIZE);
-    drawCharacterFrame(ink, image, frame, 0, SIZE, SIZE, SIZE);
+    if (live && drawHeliaAirPose(ink, live.atlas, live.exposure, live.flight, 0, 0, SIZE, SIZE, live.reduced)) {
+        ink.drawImage(canvas, 0, 0, SIZE, SIZE, 0, SIZE, SIZE, SIZE);
+    } else {
+        drawCharacterFrame(ink, image, frame, 0, 0, SIZE, SIZE);
+        drawCharacterFrame(ink, image, frame, 0, SIZE, SIZE, SIZE);
+    }
     ink.globalCompositeOperation = 'source-in';
     ink.fillRect(0, 0, SIZE, SIZE * 2);
     ink.globalCompositeOperation = 'source-over';
     if (globalThis.WeakRef && mask.source?.deref() !== image) mask.source = new WeakRef(image);
     mask.frame = frame;
+    mask.track = live?.flight.track;
+    mask.reduced = live?.reduced;
     return canvas;
 }
 
 export function drawCafeCast(ctx, image, frame, metrics, quality, lamp) {
     if ((quality !== 'balanced' && quality !== 'high') || metrics.bodyHeight < 40) return null;
-    const mask = silhouette(ctx, image, frame);
+    const mask = silhouette(ctx, image, frame, quality === 'high' ? metrics.lightPose : null);
     if (!mask) return null;
     const { anchorX, anchorY, screen, frameWidth, frameHeight, pivotX, pivotY } = metrics;
     const lift = Math.max(0, screen.y - anchorY);

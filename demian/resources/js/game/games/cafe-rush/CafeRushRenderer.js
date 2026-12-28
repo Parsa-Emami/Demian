@@ -1,4 +1,8 @@
 import { serviceCloche } from './ServiceCloche.js';
+import { hasClassicSubject } from '../../characters/ClassicSubject.js';
+import { cinematicLighting, glint } from '../../rendering2d/CutGlass.js';
+import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
+import { rallyOn } from '../../rendering2d/RallySettings.js';
 import { coffeeBranches } from '../../rendering2d/CoffeeBranch.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { contactShade, finishRally, lightShaft, paintMaterial, sunGlow } from '../../rendering2d/RallyLight.js';
@@ -38,7 +42,7 @@ export default class CafeRushRenderer {
 
     render(model, avatars, cue, alpha, dt) {
         const camera = this.scene.camera;
-        if (avatars.player.slug === 'helia' && camera.viewportHeight > camera.viewportWidth * 1.4) {
+        if (hasClassicSubject(avatars.player.slug) && camera.viewportHeight > camera.viewportWidth * 1.4) {
             const focus = characterRenderPose(avatars.player, alpha);
             if (!this.framed) {
                 frameRush(camera);
@@ -62,6 +66,9 @@ export default class CafeRushRenderer {
         ctx.rect(0, 0, camera.viewportWidth, camera.viewportHeight);
         ctx.rect(board.x, board.y, board.width, board.height);
         ctx.fill('evenodd');
+        const quality = this.scene.cafe.stream.profile.quality;
+        const cinematic = cinematicLighting(this.context.renderer, quality);
+        if (cinematic) sideWindows(ctx, camera, board, false);
         ctx.strokeStyle = '#c99363';
         ctx.lineWidth = 1;
         ctx.strokeRect(board.x, board.y, board.width, board.height);
@@ -80,11 +87,11 @@ export default class CafeRushRenderer {
             lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,.47);
             contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
         }
-        coffeeBranches(ctx, board, p * 4.3, this.scene.cafe.stream.profile.quality);
+        coffeeBranches(ctx, board, p * 4.3, quality);
         const objective = rushObjective(model);
         const nearby = model.nearby();
         const reduced = this.context.settings.resolvedReducedMotion();
-        const quality = this.scene.cafe.stream.profile.quality;
+        const polished = cinematic && rallyOn('reflection') && p >= 8;
         for (const spot of RUSH_SPOTS) {
             const at = camera.worldToScreen(spot);
             contactShade(ctx,at.x,at.y,p*1.52,p*.64,.6);
@@ -92,9 +99,15 @@ export default class CafeRushRenderer {
             const active = spot.id === objective.id;
             const color = spot === nearby ? '#b7ffdb' : active ? '#ffe196' : '#edc18caa';
             stationLight(ctx, at.x, at.y, p * (active ? 1.74 : 1.2), color, active, model.elapsed, quality, reduced);
+            if (polished && active) {
+                const phase = reduced || !rallyOn('motion') ? 0 : model.elapsed * 1.4;
+                for (const side of [-1, 1]) {
+                    glint(ctx, at.x + side * p * 1.74, at.y, p * .55, spot === nearby, .64 + .28 * Math.cos(phase) * side);
+                }
+            }
             if (spot.kind === 'station') {
                 const order = model.stationOrder(spot.id);
-                if (order) serviceCloche(ctx, at.x, at.y, p, order, model.elapsed, quality, reduced);
+                if (order) serviceCloche(ctx, at.x, at.y, p, order, model.elapsed, quality, reduced, polished);
             }
         }
         model.puddles.forEach((point) => this.drawPuddle(ctx, camera, point));

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.41.0",
+  "version": "3.42.0",
   "major": 3,
-  "minor": 41,
+  "minor": 42,
   "patch": 0,
-  "sourceCommit": "199330e7cf0bb8d30389f3fc13c15b23f7faf92c",
+  "sourceCommit": "6892b552857d3eb911fcb3df85ab8a421cea5539",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2259,20 +2259,37 @@
     },
     {
       "version": "3.41.0",
-      "sourceCommit": "199330e7cf0bb8d30389f3fc13c15b23f7faf92c",
+      "sourceCommit": "fc5597343a1ccbc0aff4193f9643c0549cbf4f83",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T11:50:00+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T12:22:30+03:30",
+      "includedPRs": [
+        353
+      ],
       "features": [
         "feat(arcade): light every stage from the first frame and default to cinematic presentation"
       ],
+      "characterUpdates": [],
+      "fixes": [
+        "test(arcade): sample diagonal stops on fixed ticks and release paired controls together",
+        "chore(playable): publish Demian 3.41.0 with cinematic startup and adaptive lighting"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.42.0",
+      "sourceCommit": "6892b552857d3eb911fcb3df85ab8a421cea5539",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T15:10:30+03:30",
+      "includedPRs": [],
+      "features": [],
       "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "5d571da9cb679111",
+  "releaseId": "69866591e85a634c",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2288,5 +2305,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T11:50:00+03:30"
+  "buildTimestamp": "2026-12-28T15:10:30+03:30"
 }

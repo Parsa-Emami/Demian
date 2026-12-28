@@ -1,5 +1,6 @@
-import { details, garment, grip } from './ClassicDetails.js';
-import { act, reaction } from './HeliaExpression.js';
+import { details, garment, grip, fabricLight } from './ClassicDetails.js';
+import { reaction } from './HeliaExpression.js';
+import { fitClassicPose } from './HeliaJointFit.js';
 
 const ink = '#100d15';
 const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -38,13 +39,17 @@ function local(ctx, point, angle) {
 }
 
 const ribs = Array.from({ length: 19 }, (_, i) => 'M' + (i - 9) * 1.65 + ' -8 v48').join('');
+const drape = Array.from({ length: 15 }, (_, i) => {
+    const x = (i - 7) * 1.68;
+    return 'M' + x * .87 + ' -3 Q' + x * 1.14 + ' 8 ' + x + ' 15 T' + x * 1.08 + ' 25';
+}).join('');
 
-function knit(ctx, shape, near) {
+function knit(ctx, shape, relaxed = false) {
     ctx.save();
     ctx.clip(shape);
-    paint(ctx, ribs, null, '#0f0b1796', .76);
+    paint(ctx, relaxed ? drape : ribs, null, relaxed ? '#0f0b1779' : '#0f0b1796', .76);
     ctx.translate(.51, 0);
-    paint(ctx, ribs, null, near ? '#ae776f39' : '#98706c2b', .36);
+    paint(ctx, relaxed ? drape : ribs, null, '#ae776f39', .36);
     ctx.restore();
 }
 
@@ -60,7 +65,8 @@ function panel(shape, start, end, top, bottom, puff) {
     shape.closePath();
 }
 
-function cloth(ctx, a, joint, b, near, sleeve, flutter, runner) {
+function cloth(ctx, a, joint, b, near, sleeve, flutter, pose) {
+    const { runner, mirror } = pose;
     const shape = new Path2D();
     const [upper, middle, lower] = runner ? (sleeve ? [5.66, 6.14 + .3 * flutter, 4.93] : [5.96, 4.87, 4.1]) : sleeve ? [4.85, 5.32 + .3 * flutter, 4.12] : [5.15, 3.94 + .24 * flutter, 3.57 + .21 * flutter];
     panel(shape, a, joint, upper, middle, sleeve ? .93 : .17);
@@ -80,10 +86,23 @@ function cloth(ctx, a, joint, b, near, sleeve, flutter, runner) {
             paint(ctx, ribs, null, '#0d0a158c', .78);
             ctx.translate(.59, 0);
             paint(ctx, ribs, null, '#ab7b6638', .39);
+            ctx.translate(-.59, 0);
+        }
+        if (!runner) {
+            const reverse = (end[1] < start[1]) !== !!mirror;
+            ctx.scale((reverse ? -1 : 1) * radius / 5, Math.max(.25, extent / 16));
+            paint(ctx, 'M-4.3 1 Q-5 5 -4.5 10 M-4.35 11 L-4.1 12.6', null, near ? '#ffd59b9c' : '#e5aa826c', .61);
+            paint(ctx, 'M4.4 3 Q4.9 6 4.2 12.6', null, near ? '#bcbfff78' : '#aba3df48', .55);
         }
         ctx.restore();
     }
     local(ctx, joint, turn(joint, b));
+    if (!runner) {
+        const bend = Math.abs(Math.sin(turn(a, joint) - turn(joint, b)));
+        ctx.scale(1, 1 - .27 * bend);
+        paint(ctx, 'M-5 -3 Q0 -4 3 -9 Q1 -4 -2 -2 L-5 -1Z M3 3 Q2 6 -1 8 L4 5Z', '#0b08194a');
+        paint(ctx, 'M-4.5 -3.2 Q-1 -4 1 -6 M2 4 L.2 6', null, '#d4977b65', .56);
+    }
     if (sleeve) {
         paint(ctx, 'M-7 -3 Q-3 1 4 -3 L-1 1 L4 .1 L-4 3 L-6 2Z M6 1 L1 4 L3 3 L2 8Z', '#0d0a14af');
         paint(ctx, 'M-5 -3 Q-3 -.5 .3 -1.6 M-4 2 L.5 .2 M-4 5 L-3.5 9', null, '#ca866e59', .55);
@@ -147,7 +166,7 @@ function leg(ctx, pose, [depth, sign, root, knee, foot, roll], support) {
     const bend = Math.atan2(Math.sin(delta), Math.cos(delta));
     const lift = Math.min(1, (support - foot[1]) / 9);
     const pitch = roll / 1000 + (pose.runner ? 0 : lift) * Math.sign(bend) * Math.max(0, Math.abs(bend) - .65);
-    cloth(ctx, root, knee, between(knee, foot, .88), near, false, garment(pose,length(knee,foot),false), pose.runner);
+    cloth(ctx, root, knee, between(knee, foot, .88), near, false, garment(pose,length(knee,foot),false), pose);
     boot(ctx, pose, knee, foot, pitch, near, sign);
 }
 
@@ -157,13 +176,24 @@ function arm(ctx, pose, limb) {
     const hand = [x,y];
     const near = depth >= 0 || pose.frontal;
     const reach = length(elbow, hand);
-    const pocket = pose.standing;
-    const cuff = between(hand, elbow, pocket ? .22 : Math.min(.72, 6.2 / Math.max(1, reach)));
-    cloth(ctx, shoulder, elbow, cuff, near, true, pose.runner ? pose.flutter : garment(pose,reach,true), pose.runner);
+    const tuck = pose.tuck ?? (pose.standing ? 1 : 0);
+    const pocket = tuck * tuck * (3 - 2 * tuck);
+    const cuff = between(hand, elbow, .22 * pocket + (1 - pocket) * Math.min(.72, 6.2 / Math.max(1, reach)));
+    cloth(ctx, shoulder, elbow, cuff, near, true, pose.runner ? pose.flutter : garment(pose,reach,true), pose);
     local(ctx, hand, angle);
-    if (!pocket) {
+    if (pocket < 1) {
         ctx.save();
         ctx.scale(size * (pose.rear ? -sign : sign), size);
+        if (pocket > 0) {
+            const lip = 4.7 - 5.6 * pocket;
+            ctx.beginPath();
+            ctx.moveTo(-5, -8);
+            ctx.lineTo(5, -8);
+            ctx.lineTo(5, lip - .64);
+            ctx.quadraticCurveTo(0, lip + .5, -5, lip);
+            ctx.closePath();
+            ctx.clip();
+        }
         paint(ctx, 'M-2.75 -6.5 H2.72 L3 -2 L3.56 .3 L2.8 3 Q1.6 4.1 -.7 3.9 L-2.9 3 L-3.7 .3 L-2.84 -2Z',
             near ? ramp(ctx, -3.6, 3.6, '#e58a58', '#ffc68d', '#ffad70', '#bf623e') : '#d27a4d', ink, 1.13);
         paint(ctx, 'M-2.75 -1.5 Q-4.6 -.2 -3.2 1.24 Q-2 2 -1 -.64', near ? '#ffc58d' : '#da8559', '#883d30', .62);
@@ -171,7 +201,7 @@ function arm(ctx, pose, limb) {
         paint(ctx, 'M-.78 -.79 Q1 -1.4 2.2 -.65', null, '#ffe4ba', .63);
         ctx.restore();
     }
-    if (!pocket) ctx.translate(0, -Math.min(pose.runner ? 4.65 : 3.2, reach * .41));
+    if (pocket < 1) ctx.translate(0, (pocket - 1) * Math.min(pose.runner ? 4.65 : 3.2, reach * .41));
     paint(ctx, 'M-5.4 -4 Q.3 -2.55 5.15 -4 L4.2 .7 Q.2 2.1 -4.29 .7Z',
         ramp(ctx, -5, 5, '#594042', '#382731', '#231d29', '#19141e'), ink, .85);
     paint(ctx, 'M-3.8 -3 L-3.2 .42 M-2.3 -3 L-1.8 .69 M-.6 -2.9 L-.3 1 M1 -2.9 L1 .88 M2.5 -3 L2.2 .6 M4 -3.2 L3.44 .35',
@@ -186,9 +216,10 @@ function sweater(ctx, pose) {
     ctx.translate(0, -25);
     const torso = outline('M-7 -1.6 C-13 -.7 -13.1 4.6 -12.3 13 L-12.14 17 Q-13.6 20 -12.45 23.8 L-11.82 27.1 Q-.8 29.45 11.78 27.1 L12.34 22 C13.6 18.4 11.8 15 12.35 11 Q13 1.3 7 -1.6Z');
     paint(ctx, torso, ramp(ctx, -13, 13, '#684346', '#382932', '#30232e', '#261d27', '#1e1821', '#221a27', '#332531'), ink, 1.3);
-    knit(ctx, torso, true);
+    knit(ctx, torso, !pose.runner);
+    if (!pose.runner) fabricLight(ctx, torso, 0, 0, 13, pose.mirror, pose.fabric);
     paint(ctx, 'M-12 2 Q-11 12 -7 18 Q-10 14 -11 8 M11 7 Q9 15 4 20 L10 17 L12 10 M-12 18 L-6 22 L-11 21Z', '#100c16a8');
-    local(ctx, [0, -.62 * pose.flutter], pose.follow * .032);
+    local(ctx, [0, -.62 * (pose.fabric ?? pose.flutter)], (pose.swing ?? pose.follow) * .032);
     if (!pose.rear) {
         paint(ctx, 'M-11 20 L-7.5 16 M7.5 16 L11 20', null, '#150f1a', 1.16);
         paint(ctx, 'M-11 20.86 L-7.8 17 M7.8 17 L11 20.86', null, '#74535570', .48);
@@ -196,7 +227,7 @@ function sweater(ctx, pose) {
     paint(ctx, 'M-12 23 Q-5.2 20.4 2 21.7 L11.54 20.1 L11.91 25 H-11.72Z', '#100e1891');
     const hem = outline('M-12 23.4 Q-3 24.7 12 23.4 L11.86 27.75 Q1.1 29.8 -11.85 27.75Z');
     paint(ctx, hem, ramp(ctx, -12, 12, '#432e35', '#30242c', '#211c27', '#251d29'), ink, 1.02);
-    knit(ctx, hem, true);
+    knit(ctx, hem);
     paint(ctx, 'M-11.4 23.88 Q-5 24.6 0 24.3', null, '#9c69604d', .67);
     ctx.restore();
     ctx.restore();
@@ -207,25 +238,30 @@ function collar(ctx, pose) {
     ctx.scale(pose.frontal ? 1.14 : 1, 1.15);
     const fold = outline('M-9 -4.4 Q0 -3 8.67 -4.4 Q10.8 -2.3 9.6 1.1 Q8.07 5.1 5.84 6.1 Q1.43 8.5 -4.4 6.64 Q-10.55 4.06 -9 -4.4Z');
     paint(ctx, fold, ramp(ctx, -10, 10, '#634245', '#362633', '#30242f', '#291e29', '#211824', '#453138'), ink, 1.17);
-    knit(ctx, fold, true);
+    knit(ctx, fold);
     paint(ctx, 'M-8.8 -3 Q-1 .9 7.94 -2.3 M-7.9 3.1 Q-.8 7.83 7.5 2.7', null, '#160f1daa', .89);
     paint(ctx, 'M-8 1.5 Q-5.5 3.4 -3.2 3.72', null, '#b073604c', .68);
     ctx.restore();
 }
 
+export function hannanehPose(fitted) {
+    if (fitted.runner) return { ...fitted, mood: reaction(fitted.expression) };
+    const pose = fitClassicPose(fitted);
+    const flow = details(pose, pose.still);
+    pose.fabric = flow.cloth;
+    pose.hair = flow.hair;
+    pose.swing = flow.swing;
+    return pose;
+}
+
 export function paintHannanehBody(ctx, fitted, drawHead) {
-    const pose = fitted.runner ? { ...fitted, mood: reaction(fitted.expression) } : act(fitted);
-    if (!pose.runner) {
-        const flow = details(pose, pose.still);
-        pose.fabric = flow.cloth;
-        pose.hair = flow.hair;
-    }
+    const pose = hannanehPose(fitted);
     const { arms, legs, frontal, rear } = pose;
     const support = Math.max(legs[0][4][1], legs[1][4][1]);
     const behind = a => frontal ? rear : a[0] < 0;
     ctx.save();
     ctx.lineJoin = ctx.lineCap = 'round';
-    const backStride = pose.stepping && pose.view === 'n';
+    const backStride = (pose.stepping || pose.standing) && pose.view === 'n';
     if (!backStride) for (const limb of arms) if (behind(limb)) arm(ctx, pose, limb);
     const first = legs[0][0] < legs[1][0] ? 0 : 1;
     leg(ctx, pose, legs[first], support);

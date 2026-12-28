@@ -21,7 +21,8 @@ function advanceHeliaFlight(actor, dt, speed, state) {
 }
 
 export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
-    if ((actor.slug ?? actor.atlas?.meta?.slug) !== 'helia') return null;
+    const slug = actor.slug ?? actor.atlas?.meta?.slug;
+    if (slug !== 'helia' && (!actor.atlas?.contours?.paintWorld || actor.atlas.meta?.slug !== slug)) return null;
     const clock = actor.presentationTime ?? 0;
     let state = flights.get(actor);
     if (!state || state.clock > clock) {

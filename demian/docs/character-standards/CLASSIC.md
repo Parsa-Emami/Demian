@@ -1,5 +1,7 @@
 # Classic characters in Demian
 
+The [paired Practice review](sheet-reviews/cinematic-duet.md) covers the shared movement and material pass in 3.42.0. Use the same input sequence for both subjects and export the two atlases separately.
+
 The owner selected [Helia in Demian 3.23.0](cqa-01/helia-3.23.0.json) as the movement and sprite reference across all eight games. Match her contact phase, frame cadence, reaction timing, facial acting and secondary motion. Draw each subject from their own supplied sheet. New art requires a separate [sheet review](SHEET-TO-GAME.fa.md).
 
 Render playable characters through Canvas 2D in every game. The gallery must work with WebGL disabled. Maintain high visual detail by default, readable silhouettes at phone scale, explicit player preferences, grounded feet and fixed-step simulation. The scene inspector and collision geometry are separate from character presentation.

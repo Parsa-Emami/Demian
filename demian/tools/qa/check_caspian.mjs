@@ -81,7 +81,7 @@ async function session(browser, mobile, slug, mode) {
                 const sample = g.avatar.animator.sample(1);
                 const action = g.avatar.animator.animationName;
                 const sliding = action === 'slide-enter' || action.startsWith('slide-exit');
-                if (g.avatar.slug === 'helia' && sliding && !g.environment.reducedMotion) {
+                if (sliding && !g.environment.reducedMotion) {
                     const { animations, motion } = g.avatar.atlas;
                     const entry = animations['slide-enter'].framesByDirection.e.indexOf(sample.frameName);
                     const clip = action === 'slide-enter' ? motion.slideExitClips[entry] : action;
@@ -100,7 +100,7 @@ async function session(browser, mobile, slug, mode) {
                 livePose = false;
                 g.render(1);
                 const r = g.context.renderer;
-                const direct = g.avatar.slug === 'helia' && r.canPresentDirect && r.presentationMode === 'smooth'
+                const direct = r.canPresentDirect && r.presentationMode === 'smooth'
                     && r.logicalWidth === r.canvas.width && r.logicalHeight === r.canvas.height;
                 if ((r.bufferCanvas === r.canvas) !== direct) throw Error('Wrong runner canvas');
                 if (mode === 'normal') {
