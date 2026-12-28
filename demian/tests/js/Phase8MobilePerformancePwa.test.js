@@ -36,6 +36,7 @@ function fixture(t) {
         'assets/environments/salon-v1/arcade.webp', 'assets/environments/salon-v1/banquette.webp', 'assets/environments/salon-v1/counterwork.webp',
         'assets/environments/foyer-v1/parquet.webp', 'assets/environments/foyer-v1/salon.webp', 'assets/environments/foyer-v1/loggia.webp',
         'assets/classic/helia/17.0/nocturne.webp', 'assets/classic/helia/17.0/portrait.webp', 'assets/lobby/nocturne.mp3',
+        ...['lobby', ...OFFLINE_GAME_IDS].map(id => 'assets/score/lantern-v1/' + id + '.mp3'),
         'assets/lobby/demian-at-dusk.webp', ...OFFLINE_GAME_IDS.map(id=>'assets/lobby/'+id+'.webp'),
         ...OFFLINE_GAME_IDS.map(id=>'assets/lobby/'+id+'-preview.webp'),
         'assets/environments/demian-fbx/floorplan.webp',

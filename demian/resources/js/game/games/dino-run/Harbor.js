@@ -46,7 +46,7 @@ function sailboat(doc) {
     return vessel = boat;
 }
 
-export function harborWindow(ctx, x, w, h, view, reduced) {
+export function harborWindow(ctx, x, w, h, view, reduced, coastline) {
     const center = x + w * .578;
     if (!(h > 0) || center < -w * .19 || center > view + w * .19 || !ctx.canvas?.ownerDocument || !globalThis.Path2D) return;
     const boat = sailboat(ctx.canvas.ownerDocument);
@@ -63,9 +63,10 @@ export function harborWindow(ctx, x, w, h, view, reduced) {
     ctx.imageSmoothingQuality = 'low';
     ctx.globalAlpha *= .75;
     const rows = rallyOn('reflection') ? boat.height : 138;
+    coastline?.(ctx, 21 + drift * 35, 146, 36, rallyOn('reflection'));
     ctx.drawImage(boat, 0, 0, boat.width, rows, -39 + drift * 78, 126, 40, 40 * rows / boat.width);
     ctx.drawImage(boat, 0, 0, boat.width, rows, 92 + drift * 96, 135, 21, 21 * rows / boat.width);
-    swallows(ctx, 19 + drift * 84, 106 + Math.sin(drift * 5) * 8, .91, drift * 17);
+    swallows(ctx, 19 + drift * 84, 99 + Math.sin(drift * 5) * 6, .91, drift * 17);
     swallows(ctx, -113 + drift * 91, 102, .58, drift * 9);
     ctx.restore();
 }

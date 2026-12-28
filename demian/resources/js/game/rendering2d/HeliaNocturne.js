@@ -183,7 +183,7 @@ function runnerHead(ctx, center, art, east, factor, state) {
         ctx.translate(-20.5, 0);
         ctx.scale(41 / 192, 27 / 138);
         ctx.translate(0, -5);
-        drawExpression(ctx, 'e', mood);
+        drawExpression(ctx, 'se', mood);
     }
     ctx.restore();
 }

@@ -156,7 +156,7 @@ export default class GameFeedbackDirector {
             gameId: this.activeGameId,
             state: this.sessionState,
             audioVoices: this.audio.voices.size,
-            musicVoices: this.audio.musicNodes.length,
+            musicVoices: this.audio.score?.source ? 1 : this.audio.musicNodes.length,
             effectNodes: this.visual?.nodes.length ?? 0,
             activeEffects: this.visual?.active.size ?? 0,
         });

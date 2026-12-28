@@ -118,7 +118,7 @@ test('runner support follows the authored sole cycle and is absent on jump and g
     runnerPatch(ctx,{slug:'helia'},'side_slide_e_v169_001',90,120,64,true);
     const [,x,y]=ctx.trace.find(([op])=>op==='ellipse');
     assert.equal(y,120);
-    assert.equal(x,87);
+    assert.equal(x,90 - 8.5 * 64 / 192);
 });
 
 test('large smooth viewports retain moving overscan and cap static memory without resizing actors', () => {

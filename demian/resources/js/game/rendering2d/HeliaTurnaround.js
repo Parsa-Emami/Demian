@@ -1,3 +1,4 @@
+import { paintHairLight } from './ClassicHairLight.js';
 import { dressPose } from './HeliaSilhouette.js';
 import { fittedLegs, fittedSleeve, fabricAxis } from './HeliaJointFit.js';
 import { verticalStride } from './HeliaStride.js';
@@ -40,8 +41,15 @@ const classicEyes = {
     s: [[78,91,11], [115,91,11]], se: [[63,91,8], [96,91,11]], e: [[63,91,7]], n: [], ne: [],
 };
 
-function eyelids(ctx, eyes) {
+function eyelids(ctx, eyes, closure = 1) {
     for (const [x, y, radius] of eyes) {
+        ctx.save();
+        const line = y - 10 * (1 - closure);
+        if (closure < 1) {
+            ctx.beginPath();
+            ctx.rect(x - radius - 2, y - 12, 2 * radius + 4, line - y + 15);
+            ctx.clip();
+        }
         ctx.fillStyle = '#ffbc87';
         ctx.beginPath();
         ctx.ellipse(x, y, radius + 1.5, 10.8, 0, 0, 2 * Math.PI);
@@ -49,9 +57,10 @@ function eyelids(ctx, eyes) {
         ctx.strokeStyle = ink;
         ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(x - radius, y);
-        ctx.quadraticCurveTo(x, y + 6, x + radius, y);
+        ctx.moveTo(x - radius, line);
+        ctx.quadraticCurveTo(x, line + closure * 6, x + radius, line);
         ctx.stroke();
+        ctx.restore();
     }
 }
 
@@ -156,6 +165,13 @@ function cloth(ctx, art, brushes, a, joint, b, near, sleeve, sign, flutter, movi
         stroke('M5.3 3 Q5.1 7 2 10 M4 12 L5.6 16', near ? '#acb4e55f' : '#a7a3d038', .66);
         ctx.globalAlpha *= 1 - .76 * crease;
         stroke('M-5.2 4 Q-6 9 -5.6 14', near ? '#ffd19caa' : '#f3a26868', .73);
+    });
+    if (!sleeve && near) local(joint, lowerAngle, () => {
+        const length = Math.hypot(b[0] - joint[0], b[1] - joint[1]);
+        ctx.scale(knee / 7, length / 18);
+        path('M-3.8 1 Q-.7 5 -2 17 L.1 16 Q1 8 -3.8 1 M4 2 L2 12 L4 16 Q3 9 4 2Z', '#0a08176e');
+        stroke('M-4.1 2 Q-1.6 6 -2.7 14 M-2.7 15 L-3 16', '#fdbe8d43', .64);
+        stroke('M4.6 4 Q3.7 9 4.7 13', '#bbb7ea43', .7);
     });
     if (sleeve) local(b, lowerAngle, () => {
         path('M-4 -3 Q-1 -4 4 -2 L4 2 H-4Z', '#171219');
@@ -335,8 +351,11 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 });
             }
             patch(ctx, art, slot * 192, 0, 192, cy + 2, 0, 0, 192, cy + 2);
+            if (classic) paintHairLight(ctx, 'helia', view, (side < 0) !== pose.mirror, flow.hair);
             if (pose.mood) {
                 drawExpression(ctx, view, pose.mood);
+            } else if (!pose.still && face === 'blink' && pose.phase > 0 && pose.phase < 5) {
+                eyelids(ctx, eyesForView, Math.min(1, pose.phase * .55, (5 - pose.phase) * .52));
             } else if (pose.blink || /victory|celebrate|^win$|defeat|hit-reaction|knockdown/.test(face)) {
                 eyelids(ctx, eyesForView);
             } else if (classic && pose.action === 'arena') {

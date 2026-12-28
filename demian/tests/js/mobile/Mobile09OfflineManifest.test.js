@@ -45,6 +45,7 @@ function fixture() {
         'assets/environments/demian-fbx/floorplan-detail.webp',
         'assets/environments/demian-fbx/polished-v1/lod-1024/0-0.webp',
         'assets/classic/helia/17.0/nocturne.webp', 'assets/classic/helia/17.0/portrait.webp', 'assets/lobby/nocturne.mp3',
+        ...['lobby', ...OFFLINE_GAME_IDS].map(id => 'assets/score/lantern-v1/' + id + '.mp3'),
         'assets/lobby/demian-at-dusk.webp',
         ...OFFLINE_GAME_IDS.map(id => 'assets/lobby/' + id + '.webp'),
         ...OFFLINE_GAME_IDS.map(id => 'assets/lobby/' + id + '-preview.webp'),

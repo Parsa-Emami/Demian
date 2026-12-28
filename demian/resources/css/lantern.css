@@ -1,0 +1,258 @@
+.manager-shell {
+    --chapter-light: #ffd48b;
+    --chapter-ink: #153139;
+}
+
+:is([data-chapter="open-world"], [data-active-game="open-world"]) { --chapter-light: #9af4d1; --chapter-ink: #164b48; }
+:is([data-chapter="dino-run"], [data-active-game="dino-run"]) { --chapter-light: #ffd38a; --chapter-ink: #60361f; }
+:is([data-chapter="after-hours"], [data-active-game="after-hours"]) { --chapter-light: #b7caff; --chapter-ink: #253064; }
+:is([data-chapter="cafe-rush"], [data-active-game="cafe-rush"]) { --chapter-light: #ffbaaa; --chapter-ink: #602f39; }
+:is([data-chapter="cafe-critters"], [data-active-game="cafe-critters"]) { --chapter-light: #c9ef9c; --chapter-ink: #2b482e; }
+:is([data-chapter="coffee-crash"], [data-active-game="coffee-crash"]) { --chapter-light: #f3bbff; --chapter-ink: #542a61; }
+:is([data-chapter="cafe-drift"], [data-active-game="cafe-drift"]) { --chapter-light: #91e5ff; --chapter-ink: #144568; }
+:is([data-chapter="boss-arena"], [data-active-game="boss-arena"]) { --chapter-light: #ffa47f; --chapter-ink: #602725; }
+
+.lobby .lobby__header .lobby-button {
+    background: #081522dc;
+    border-radius: 22px;
+    box-shadow: none;
+    border-color: #ffe4ad78;
+}
+.lobby .lobby__header .nocturne-music[aria-pressed=true] {
+    background: #ffdfa3;
+    color: #281a1c;
+    border-color: #fff1d2;
+}
+.lobby .lobby__actions .lobby-button {
+    border-radius: 4px 19px;
+    font-weight: 850;
+    background: linear-gradient(110deg, #1d3842ea, #091824e6);
+    border-color: #f1d08fb5;
+    box-shadow: inset 0 1px #ffedc030;
+}
+.lobby .lobby__actions .lobby-button--primary {
+    border-color: #fff2c6;
+    background: linear-gradient(105deg, #eda862, #ffe2a5 60%, #ffd284);
+    box-shadow: 0 5px 16px #0e0a1566, inset 0 0 0 3px #ffd68d, inset 0 0 0 4px #90633996;
+}
+.lobby .lobby__shortcuts {
+    background: linear-gradient(90deg, transparent, #0d1d2ee8 14% 86%, transparent);
+    border-block: 1px solid;
+    border-image: linear-gradient(90deg, transparent, #f8d49c91 13% 87%, transparent) 1;
+    gap: 0;
+}
+.manager-shell [data-game-shell] .lobby .lobby__shortcuts .lobby-tile {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    justify-content: center;
+    background: transparent;
+    min-height: clamp(62px, 9dvh, 86px);
+}
+.lobby .lobby-tile + .lobby-tile::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    height: 66%;
+    width: 1px;
+    background: linear-gradient(transparent, #eac68196, transparent);
+}
+.lobby .lobby-tile::after { display: none; }
+.lobby .lobby-tile .lobby-tile__icon {
+    border: 1px solid #e8c78980;
+    background: radial-gradient(circle, #315153, #112636);
+    box-shadow: 0 0 0 3px #ffd5970f;
+    color: #ffdd9e;
+}
+.lobby .lobby-tile__portraits > span:only-child {
+    border-radius: 50%;
+    aspect-ratio: 1;
+    height: auto;
+}
+.lobby .lobby-tile__label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .38em; }
+.lobby .lobby-tile__label [data-lobby-active-name] { font-size: inherit; font-weight: 750; }
+
+.manager-shell [data-game-shell] .library-screen .demian-library__header {
+    background: linear-gradient(110deg, #102634, #0e1e2c 58%, #1b2535);
+    border-radius: 3px;
+    padding-inline: clamp(6px, 1.4vw, 20px);
+}
+.demian-library__header > div { display: flex; align-items: baseline; gap: 10px; }
+.demian-library__header [data-game-library-count] { color: #ffdc9b; font-weight: 750; white-space: nowrap; }
+.manager-shell [data-game-shell] .library-screen .demian-game {
+    border-radius: 3px 17px;
+    border-color: color-mix(in srgb, var(--chapter-light) 60%, transparent);
+    background: #0a121f;
+}
+.manager-shell [data-game-shell] .library-screen .demian-game__launch {
+    background: linear-gradient(122deg, #0a111f 0%, var(--chapter-ink) 128%);
+}
+.manager-shell [data-game-shell] .library-screen .demian-game__art::after {
+    background: linear-gradient(0deg,#0b1426a6, transparent 24%);
+    border-radius: 0;
+    box-shadow: inset 0 1px #fff3d964;
+}
+.manager-shell [data-game-shell] .library-screen .demian-game__art > .demian-game__play {
+    background: #0a101fe6;
+    color: var(--chapter-light);
+    border-color: currentColor;
+    box-shadow: none;
+}
+.library-screen .demian-game .demian-game__caption {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 9px;
+    padding: 5px 12px 5px 44px;
+    border-color: color-mix(in srgb, var(--chapter-light) 35%, transparent);
+}
+.library-screen .demian-game .demian-game__caption strong { font-size: clamp(.78rem, 1.38vw, 1rem); }
+.library-screen .demian-game .demian-game__caption [lang=en] {
+    color: var(--chapter-light);
+    letter-spacing: .07em;
+}
+.demian-game__caption .chapter-mark {
+    grid-row: 1 / 3;
+    align-self: center;
+    width: clamp(22px, 2.4vw, 34px);
+    height: auto;
+    color: var(--chapter-light);
+}
+.manager-shell [data-game-shell] .library-screen .demian-game .game-card__guide-details > summary,
+.manager-shell [data-game-shell] .library-screen .game-card__guide-body strong { color: var(--chapter-light); }
+.manager-shell [data-game-shell] .library-screen .demian-game .game-card__guide-body {
+    font-size: .82rem;
+    color: #f4ede3;
+    background: linear-gradient(150deg,var(--chapter-ink),#0b1422 64%);
+    border-radius: 4px;
+    max-block-size: none;
+    min-height: 0;
+    padding: 14px;
+    margin: 0;
+    touch-action: pan-y;
+}
+
+.library-screen .chapter-guide[open] {
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    padding: 10px;
+    color: #fff1d2;
+    width: min(92vw, 29rem);
+    max-height: min(85dvh, 38rem);
+    background: #0e1a29;
+    border: 1px solid var(--chapter-light);
+    border-radius: 4px 19px;
+    overflow: hidden;
+}
+.chapter-guide::backdrop { background: #030916c9; }
+.library-screen .chapter-guide header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 8px;
+    font-size: 1.08rem;
+    color: var(--chapter-light);
+    margin-block-end: 8px;
+}
+.library-screen .chapter-guide button {
+    background: #0c1624;
+    border: 1px solid var(--chapter-light);
+    color: var(--chapter-light);
+    padding: 6px 12px;
+    font-size: .85rem;
+    font-weight: 750;
+    min-height: 44px;
+    border-radius: 4px 11px;
+    cursor: pointer;
+}
+.library-screen .chapter-guide [data-guide-more] { width: 100%; margin-top: 6px; }
+.library-screen .chapter-guide [data-guide-more][aria-expanded=true] { background: var(--chapter-ink); }
+.library-screen .chapter-guide .game-card__guide-body:focus-visible { outline: 2px solid var(--chapter-light); }
+
+.manager-shell [data-game-shell] .loading-console.loading-experience {
+    border-color: var(--chapter-light);
+    background: linear-gradient(105deg,#0c1726f7,#0b1321f2), var(--chapter-ink);
+    box-shadow: inset 0 3px #fff0c11a, inset 0 -3px #fff0c11a;
+}
+.loading-console .chapter-mark {
+    width: clamp(40px, 8dvh, 70px);
+    color: var(--chapter-light);
+    background: radial-gradient(circle, var(--chapter-ink), transparent 70%);
+}
+.manager-shell [data-game-shell] .loading-experience h2 {
+    color: var(--chapter-light);
+    font-family: Georgia, Vazirmatn, serif;
+    letter-spacing: .09em;
+}
+.manager-shell [data-game-shell] .loading-experience .shell-progress span {
+    background: linear-gradient(105deg, #fff4d9, var(--chapter-light));
+}
+.manager-shell [data-game-shell] .loading-experience__tip { background: var(--chapter-ink); border-color: var(--chapter-light); }
+.manager-shell [data-game-shell] .loading-experience__heartbeat { display: none; }
+
+.manager-shell[data-active-game]:not([data-active-game=""]):not([data-hud-contrast="high"]) {
+    --stage-brass: var(--chapter-light);
+    --stage-rule: color-mix(in srgb, var(--chapter-light) 45%, transparent);
+    --stage-plate: linear-gradient(140deg, color-mix(in srgb, var(--chapter-ink) 95%, transparent), #0c111ef7 78%);
+    --stage-ribbon: linear-gradient(105deg, var(--chapter-light), #fff0ca);
+    --opal-brass: var(--chapter-light);
+    --opal-gilding: var(--stage-ribbon);
+}
+.manager-shell[data-active-game]:not([data-hud-contrast="high"]) :is(.shift-dialog, .coffee-dialog, .boss-arena__entry, .drift-entry, .runner-ready, .pause-panel, .results-panel) {
+    background: var(--opal-arc), radial-gradient(ellipse at 0 0, var(--chapter-ink), transparent 68%), linear-gradient(155deg,#152432,#0e1220 80%);
+    border-color: var(--chapter-light);
+    box-shadow: inset 0 0 0 4px #0c1421, inset 0 0 0 5px var(--stage-rule), 0 14px 36px #0006;
+}
+.manager-shell[data-active-game]:not([data-hud-contrast="high"]) :is(.shift-dialog__header p, .coffee-dialog .coffee-eyebrow, .runner-wordmark, .shift-dialog__badge, .results-crest, .results-panel__score strong) {
+    color: var(--chapter-light);
+}
+.manager-shell[data-active-game] .chapter-help > summary {
+    min-height: 44px;
+    align-content: center;
+    padding-block: 8px;
+    font-weight: 750;
+    font-size: .85rem;
+    color: var(--chapter-light);
+    cursor: pointer;
+}
+.manager-shell[data-active-game] .chapter-help[open] { padding-block-end: 8px; }
+.manager-shell[data-active-game] .chapter-help :is(p, li) { font-size: .84rem; line-height: 1.8; }
+.manager-shell[data-active-game] .chapter-help > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (hover: hover) {
+    .manager-shell [data-game-shell] .library-screen .demian-game:is(:hover, :focus-within) {
+        border-color: var(--chapter-light);
+        box-shadow: 0 0 0 1px var(--chapter-light), 0 8px 26px #050a1599;
+    }
+    .manager-shell [data-game-shell] .library-screen .demian-game__launch:hover .demian-game__play {
+        color: #101523;
+        border-color: #fff1dc;
+        background: var(--chapter-light);
+    }
+    .manager-shell [data-game-shell] .lobby .lobby__shortcuts .lobby-tile:hover {
+        background: radial-gradient(ellipse, #47848966, transparent 72%);
+    }
+    .lobby .lobby__actions .lobby-button:hover { border-color: #fffade; }
+    .lobby .lobby__actions .lobby-button--primary:hover { background: #ffe9b6; }
+}
+@media (max-width: 890px) {
+    .library-screen .demian-game .demian-game__caption { padding-inline-start: 8px; gap: 2px 6px; }
+    .library-screen .demian-game .demian-game__caption [lang=en] { letter-spacing: .02em; }
+    .demian-library__header > div { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+@media (max-width: 420px), (min-width: 620px) and (max-width: 730px) {
+    .demian-game__caption .chapter-mark { display: none; }
+    .library-screen .demian-game .demian-game__caption { grid-template-columns: minmax(0, 1fr); }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+    .lobby .lobby-tile__label { justify-content: center; }
+    .lobby .lobby-tile__label [data-lobby-active-name] { font-size: .72rem; }
+    .lobby .lobby__shortcuts { background: #0d1d2e99; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+    .manager-shell [data-game-shell] .lobby .lobby__shortcuts .lobby-tile { min-height: 52px; }
+    .loading-console .chapter-mark { width: 32px; }
+}
+@media (forced-colors: active) {
+    .manager-shell [data-game-shell] .library-screen .demian-game,
+    .manager-shell [data-game-shell] .lobby .lobby__shortcuts .lobby-tile { border: 1px solid ButtonText; }
+}

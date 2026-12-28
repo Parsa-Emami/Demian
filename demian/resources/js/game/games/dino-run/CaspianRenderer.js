@@ -1,3 +1,4 @@
+import { paintRunnerEdge } from './RunnerEdge.js';
 import { runnerNight } from './DinoRunEnvironment.js';
 import { runningFloor, stepLight, windowRelief } from './RallyArcade.js';
 import { arcadeWeather, litInterior, runnerPatch } from './ArcadeLight.js';
@@ -158,6 +159,7 @@ export default class CaspianRenderer {
                     if (id === 1 && avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(sheets[id], values[j + 5], values[j + 6], values[j + 7], values[j + 8],
                         values[j + 1], values[j + 2] + (id === 1 ? contact : 0), values[j + 3], values[j + 4]);
+                    if (id === 1) paintRunnerEdge(ctx, state, j, contact, environment);
                     if (id === 0) {
                         windowRelief(ctx,values[j+1],values[j+3],values[j+4],(width-shift)/scale,runnerNight(model.time),environment);
                         arcadeWeather(ctx, values[j+1], values[j+3], values[j+4], (width-shift)/scale, model.time, environment);

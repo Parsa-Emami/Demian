@@ -1,3 +1,4 @@
+import { roseWindow } from '../../../rendering2d/CafeRosette.js';
 import { projectedCanopy } from './GlassCanopy.js';
 import { halo, lightTier } from '../../../rendering2d/CityLight.js';
 import { contactShade, lightShaft, paintMaterial, rallyOn, sunGlow } from '../../../rendering2d/RallyLight.js';
@@ -26,6 +27,15 @@ function windowPanes(ctx, z, cold, light) {
     }
     if (light) return;
     if (stainedGlass.has(z)) projectedCanopy(ctx, x, z, cold);
+    else if (rallyOn('sky')) {
+        ctx.save();
+        ctx.transform(1, .49, -.21, .58, x, z);
+        ctx.imageSmoothingEnabled = true;
+        const threshold = z === 7 || z === -162;
+        ctx.globalAlpha *= threshold ? .17 : .235;
+        roseWindow(ctx, 0, 0, threshold ? 6.4 : 7.8, cold ? 2 : z < -44 ? 1 : 0);
+        ctx.restore();
+    }
     if (rallyOn('shadows')) {
         ctx.save();
         ctx.transform(1, .3, -.65, 1, x, z);

@@ -490,6 +490,13 @@ class ApprovedHeliaTest(unittest.TestCase):
         trails = manifest.with_name('classic-trails-337.json')
         travel = manifest.with_name('classic-travel-338.json')
         checks.append((travel, 'Helia travel 3.38 revision changed'))
+        light = manifest.with_name('classic-lantern-light.json')
+        checks.append((light, 'Classic lantern light revision changed'))
+        checks.append((ROOT / 'resources/js/ui/PlayerPortrait.js', 'invalid Classic lantern light revision'))
+        checks.append((ROOT / 'resources/js/game/rendering2d/ClassicHairLight.js', 'Lantern component changed'))
+        light_archive = ROOT / 'sources/helia-pre-lantern-light'
+        checks.append((light_archive / 'HannanehClassic.js', 'Lantern component changed'))
+        checks.extend((light_archive / name, 'live Helia renderer') for name in ['HeliaNocturne.js', 'HeliaTurnaround.js'])
         for key in read_json(travel)['runtime']:
             checks.append((ROOT / 'resources/js/game/rendering2d' / f'Helia{key}.js', 'live Helia renderer'))
             if key not in ('JointFit', 'Travel'):

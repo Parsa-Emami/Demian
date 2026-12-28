@@ -9,14 +9,14 @@ const STATES = Object.freeze({
 });
 const TARGETS = Object.fromEntries(RUSH_SPOTS.map((spot) => [spot.id, spot.label]));
 const BRIEFING = `
-    <p>از پیشخوان برگه بگیر، خوراکی را در ایستگاه آماده کن و سینی را به میز درست برسان.</p>
-    <p>در گوشی، نمای افقی فضای بیشتری برای دنبال کردن مقصدها دارد.</p>
-    <p>دو دقیقه برای پر کردن سهمیه وقت داری. در پیچ آهسته شو تا سینی نریزد. هر سه تحویل پیاپی ۵۰ امتیاز اضافه دارد.</p>
-    <p>در ۳۰ ثانیهٔ پایانی سفارش ویژه به میز ۲ می‌رسد.</p>
-    <div class="shift-guide__controls">
-        <span class="shift-guide__keyboard">حرکت <kbd>WASD / ↑↓←→</kbd> · دویدن <kbd>Shift</kbd> · تعامل <kbd>E</kbd></span>
-        <span class="shift-guide__touch">جوی‌استیک · دکمهٔ «دویدن» · دکمهٔ «تعامل» کنار ایستگاه</span>
-    </div>
+    <p>از پیشخوان سفارش بگیر، آماده‌اش کن و به میز برسان. در پیچ‌ها آهسته برو.</p>
+    <details class="chapter-help"><summary>امتیاز و کنترل‌ها</summary>
+        <p>هر سه تحویل پیاپی ۵۰ امتیاز اضافه دارد. در ۳۰ ثانیهٔ پایانی، میز ۲ سفارش ویژه دارد.</p>
+        <div class="shift-guide__controls">
+            <span class="shift-guide__keyboard">حرکت <kbd>WASD / ↑↓←→</kbd> · دویدن <kbd>Shift</kbd> · تعامل <kbd>E</kbd></span>
+            <span class="shift-guide__touch">جوی‌استیک · دکمهٔ «دویدن» · دکمهٔ «تعامل» کنار ایستگاه</span>
+        </div>
+    </details>
 `;
 
 function clock(seconds) {
@@ -122,6 +122,7 @@ export default class CafeRushUi {
 
     show(view, { difficulty = 'standard', guide = true } = {}) {
         this.view = view;
+        this.dialog.querySelector('.chapter-help').open = view === 'help';
         const entry = view === 'entry';
         this.dialog.dataset.rushView = view;
         this.dialog.querySelector('h2').textContent = entry ? 'سفارش آخر' : 'راهنمای سفارش آخر';
@@ -129,7 +130,7 @@ export default class CafeRushUi {
         this.levels.hidden = !entry;
         this.skip.hidden = !entry || !guide;
         this.cancel.hidden = !entry;
-        this.confirm.textContent = entry && !guide ? 'شروع شیفت' : 'متوجه شدم';
+        this.confirm.textContent = entry ? 'شروع شیفت' : 'متوجه شدم';
         if (entry) this.select(difficulty);
         if (!this.dialog.open) this.dialog.showModal();
         (entry ? this.choices.find((button) => button.dataset.rushChoice === difficulty) : this.confirm)?.focus();
