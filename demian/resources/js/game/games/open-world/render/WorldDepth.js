@@ -95,29 +95,45 @@ function isolate(body, surface) {
     };
 }
 
-function excludeShadows(shadow, piece, origin, scale) {
-    if (!shadow.exclusions) {
-        const draw = shadow.draw;
-        shadow.exclusions = [];
-        shadow.draw = ctx => {
+function exclude(item, parts) {
+    if (!item.exclusions) {
+        const draw = item.draw;
+        item.exclusions = [];
+        item.draw = ctx => {
             ctx.save();
-            for (const part of shadow.exclusions) {
-                ctx.beginPath();
-                ctx.rect(0, 0, ctx.canvas.width, ctx.canvas.height);
-                ctx.rect(origin.x + part.x * scale, origin.y + part.z * scale, part.width * scale, part.height * scale);
-                ctx.clip('evenodd');
+            try {
+                for (const { left, top, right, bottom } of item.exclusions) {
+                    ctx.beginPath();
+                    ctx.rect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                    ctx.rect(left, top, right - left, bottom - top);
+                    ctx.clip('evenodd');
+                }
+                draw(ctx);
+            } finally {
+                ctx.restore();
             }
-            draw(ctx);
-            ctx.restore();
         };
     }
-    for (const part of piece.parts ?? [piece]) {
-        const left = origin.x + part.x * scale, top = origin.y + part.z * scale;
-        if (intersects(shadow.bounds, { left, top, right: left + part.width * scale, bottom: top + part.height * scale })) {
-            shadow.exclusions.push(part);
-        }
-    }
+    item.exclusions.push(...parts);
 }
+
+function pieceParts(piece, origin, scale, bounds) {
+    if (!piece.parts) return [bounds];
+    return piece.parts.map(part => {
+        const left = origin.x + part.x * scale, top = origin.y + part.z * scale;
+        return { left, top, right: left + part.width * scale, bottom: top + part.height * scale };
+    });
+}
+
+function coveredParts(item, parts) {
+    const { left, top, right, bottom } = item.bounds;
+    return parts.filter(part => intersects(item.bounds, part)).map(part => ({
+        left: Math.max(Math.floor(left), part.left), top: Math.max(Math.floor(top), part.top),
+        right: Math.min(Math.ceil(right), part.right), bottom: Math.min(Math.ceil(bottom), part.bottom),
+    }));
+}
+
+function keepCover() {}
 
 export function queueBakedCover(queue, camera, surface, foyer, salon) {
     const bodies = queue.items.filter(isBody);
@@ -133,14 +149,23 @@ export function queueBakedCover(queue, camera, surface, foyer, salon) {
             const left = origin.x + piece.x * scale, right = left + piece.width * scale;
             if (right <= 0 || left >= camera.viewportWidth) continue;
             const bounds = { left, top, right, bottom };
+            let parts;
             for (const shadow of shadows) {
-                if (intersects(shadow.bounds, bounds)) excludeShadows(shadow, piece, origin, scale);
+                if (!intersects(shadow.bounds, bounds)) continue;
+                parts ??= pieceParts(piece, origin, scale, bounds);
+                const hits = parts.filter(part => intersects(shadow.bounds, part));
+                if (hits.length) exclude(shadow, hits);
             }
             for (const body of bodies) {
                 if (contact(body.y) >= contact(piece.depth) || !intersects(body.bounds, bounds)) continue;
-                body.restore ??= isolate(body, surface);
+                parts ??= pieceParts(piece, origin, scale, bounds);
+                const hits = coveredParts(body, parts);
+                if (!hits.length) continue;
+                const crossing = frontWeight(body.y, piece.depth) > 0;
+                if (crossing) body.restore ??= isolate(body, surface);
+                else exclude(body, hits);
                 queue.add({ layer: 20, y: piece.depth, kind, id: piece.id, bounds, behind: body,
-                    draw: ctx => body.restore(ctx, piece, origin, scale) });
+                    covered: hits, draw: crossing ? ctx => body.restore(ctx, piece, origin, scale) : keepCover });
             }
         }
     };

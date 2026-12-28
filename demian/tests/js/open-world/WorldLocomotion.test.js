@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import SpriteCharacter from '../../../resources/js/game/characters/SpriteCharacter.js';
 import FrameAnimator from '../../../resources/js/game/characters/FrameAnimator.js';
 import { DIRECTIONS } from '../../../resources/js/game/characters/DirectionResolver.js';
+import { bindClassicFrames } from '../../../resources/js/game/characters/ClassicFrames.js';
 import WorldLocomotion from '../../../resources/js/game/characters/motion/WorldLocomotion.js';
 import { travelHeading } from '../../../resources/js/game/characters/motion/HeliaWorldMotion.js';
 import { heliaContact } from '../../../resources/js/game/characters/motion/HeliaContactAudio.js';
@@ -599,5 +600,40 @@ test('each authored gait transfer preserves the plant at its exit on either supp
         close(start.progress, 0);
         assert.ok(m.continuousProgress() - support <= 2.2 * dt);
         assert.ok(m.locomotionPhase > support + 1.05);
+    }
+});
+
+test('both Classic actors finish every one to three tick turn after release, one sector per step', () => {
+    const data = read('assets/starlight/helia/16.19/world/contours.json');
+    for (const slug of ['helia', 'hannaneh']) {
+        const { character, atlas } = roster.find(row => row.character.slug === slug);
+        const art = slug === 'helia' ? atlas : bindClassicFrames(atlas, {
+            slug, data, turnaround: { naturalWidth: 1920, naturalHeight: 800 },
+        }).atlas;
+        for (let from = 0; from < 8; from++) for (let to = 0; to < 8; to++) {
+            for (let held = 1; held <= 3; held++) {
+                const actor = create({ character, atlas: art });
+                const m = actor.animator;
+                frames(actor, input('walk', from), 24);
+                frames(actor, rest, 45);
+                frames(actor, input('walk', to), held);
+                assert.equal(actor.direction, DIRECTIONS[to]);
+                const gap = Math.abs(to - from);
+                let remaining = Math.max(0, Math.min(gap, 8 - gap) - held);
+                for (let i = 0; i < 4; i++) {
+                    const old = DIRECTIONS.indexOf(m.direction);
+                    actor.update(dt, rest);
+                    const sectors = Math.abs(old - DIRECTIONS.indexOf(m.direction));
+                    assert.equal(Math.min(sectors, 8 - sectors), Number(remaining > 0),
+                        [slug, DIRECTIONS[from], DIRECTIONS[to], held, i].join('/'));
+                    remaining = Math.max(0, remaining - 1);
+                    assert.equal(m.worldLocomotion.contact, null);
+                }
+                frames(actor, rest, 36);
+                assert.equal(m.direction, DIRECTIONS[to]);
+                assert.equal(m.worldLocomotion.poseHeading, null);
+                assert.ok(m.currentFrameName().startsWith('world_' + DIRECTIONS[to] + '_idle'));
+            }
+        }
     }
 });

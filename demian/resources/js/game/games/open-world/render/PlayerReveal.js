@@ -28,10 +28,15 @@ export default class PlayerReveal {
         const bottom = Math.min(ctx.canvas.height, player.bounds.bottom, Math.ceil(anchorY - height * .21));
         const width = right - left, rows = bottom - top;
         if (width <= 0 || rows <= 0) return;
-        const inset = Math.max(0, metrics.frameWidth*.5 - metrics.bodyWidth*.9);
-        const body = { left: left + inset, top, right: right - inset, bottom };
+        const upright = !metrics.rotation && !metrics.flight?.amount;
+        const reach = metrics.bodyWidth * (upright ? .5 : .9);
+        const body = {
+            left: Math.max(left, metrics.anchorX - reach), right: Math.min(right, metrics.anchorX + reach),
+            top: upright ? Math.max(top, Math.floor(anchorY - height) - 2) : top, bottom,
+        };
+        if (body.left >= body.right || body.top >= body.bottom) return;
         if (!items.some(item => item.bounds && intersects(item.artBounds ?? item.bounds, body) && (item.layer === 22
-            || item.behind?.kind === 'player'
+            || item.behind?.kind === 'player' && (!item.covered || item.covered.some(part => intersects(part, body)))
             || item.layer === 20 && !item.behind && compareContacts(item, player) > 0))) return;
 
         const ink = this.surface.acquire(ctx, width, rows);

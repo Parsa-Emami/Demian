@@ -14,7 +14,7 @@ The web renderer draws a tiled arcade beneath the playable track on the Caspian 
 
 The shared simulation matched 270,939 runner ticks with maximum error below 1e-12. The combat comparison passed 390,127 ticks in 150 scenarios. The sanitizer run used `ASAN_OPTIONS=detect_leaks=0`. Leak scanning, physical phones and an Unreal Editor render remain unverified.
 
-## Comparing Classic runners in Practice 3.43
+## Comparing Classic runners in Practice 3.44
 
 Run from this directory with Node 24, a C++20 compiler and the project's Playwright Chromium installed. Set `DEMIAN_BROWSER_EXECUTABLE` for a local Chromium or `DEMIAN_QA_SITE` for a built site outside `../../playable`.
 
@@ -28,13 +28,17 @@ The last command checks the five source textures, shipped web images and embedde
 
 Each run writes paired images and `report.json` in a fresh `Saved/Comparison/capture_*` folder. Allow about 150 MiB per run. Sprite IDs, tint, atlas coordinates and pose must agree. Floating draw parameters allow 0.001 drift. The maximum accepted mean absolute RGB differences on a 0–255 scale are 5 for a scene and 2 inside the runner mask, where source alpha is at least 192. The report records the local revision, modified tree flag, site version, browser and renderer. The integrated game has separate live-pose tests above.
 
-The initial comparison against the 3.42.0 Caspian preview used Chromium 158 with GPU rendering disabled. All 64 pairs passed, covering 9,836 commands. The largest parameter drift was below 0.000006. Scene means stayed below 2.136 and runner means below 0.830. The Unreal installation preflight stopped for insufficient disk space. These measurements cover the native draw list and browser only.
+The expanded test against the 3.43.0 Caspian preview used Chromium 158 with GPU rendering disabled. All 64 pairs passed, covering 9,836 commands. The largest parameter drift was below 0.000006. Scene means stayed below 2.136 and runner means below 0.830. The Unreal installation preflight stopped for insufficient disk space. These measurements cover the native draw list and browser only.
 
 ### Standalone Unreal capture
 
-Set `UE_ROOT` to a built Unreal 5.9 installation on a graphics workstation. Run `bash Tools/linux.sh compare` on Linux or `./Tools/windows.ps1 -Target Compare` in a Visual Studio Developer PowerShell with `cl` available. Both commands build the game module and use `node Tools/compare.mjs --editor` to launch a standalone game window. Normal gameplay and packaged builds ignore the capture path.
+Set `UE_ROOT` to a built Unreal 5.9 installation on a graphics workstation. Run `bash Tools/linux.sh compare` on Linux or `./Tools/windows.ps1 -Target Compare` in a Visual Studio Developer PowerShell with `cl` available. Both commands build the game module and require the Replay, Assets and Combat2D automation tests to pass. Then `node Tools/compare.mjs --editor` launches two standalone `UnrealEditor -game` processes, one at 1280×720 and one at 390×844. Normal gameplay and packaged builds ignore the capture path.
 
-The Editor HUD requests 16 screenshots at 1280×720 with normal motion. The verifier requires the matching session log, exact hero, tick, slot, dimensions and fresh PNGs. It checks each real capture against both the native-list replay and the shipped browser preview. A blank runner or a scene or runner mean above 35 fails the gross-error check. Review the saved pairs at 1× for foot contact, pose timing and atlas bleed before accepting the render (A02, A04, B06). A successful automated check leaves visual review pending. A run without the Editor reports zero Editor frames and provides no graphics hardware certification.
+Each process captures 32 frames spanning both characters, eight poses and both motion settings. The verifier requires exactly 64 fresh PNGs and two session logs matching hero, tick, slot, dimensions and motion setting in order. It checks each screenshot against both the native-list replay and the shipped browser preview. A blank runner or a scene or runner mean above 35 fails the gross-error check. The report lists each screenshot and log with its SHA-256 digest and records the worst scene and runner means across both comparisons.
+
+The verifier also compares decoded pixels with alpha normalized to 255. Reusing an Editor frame fails even if the PNG metadata changes. All 32 normal and reduced-motion pairs need distinct reference images. Missing or indistinguishable references stop the run as inconclusive.
+
+Review the saved frames at 1× for foot contact, pose timing and atlas bleed before accepting the render (A02, A04, B06). A successful automated check leaves visual review pending. The portrait viewport checks composition only. It cannot certify phone hardware or frame rate. A run without the Editor reports zero Editor frames and null Editor metrics.
 
 ## Building the integrated scene
 

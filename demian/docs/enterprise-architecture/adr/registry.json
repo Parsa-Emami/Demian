@@ -594,6 +594,24 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-067",
+      "title": "Apply the second December 28 email validation update",
+      "decision": "Use egulias/email-validator 4.0.7 to address PKSA-q5t3-8g8c-p7t9 and PKSA-vkg8-98zx-4wms reported by Composer in run 52346778298.",
+      "consequence": "DEP-014 records the patch. All other locked versions, direct constraints and audit thresholds stay unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
+    },
+    {
+      "id": "ADR-068",
+      "title": "Apply the audited Nette Utils patch",
+      "decision": "Use nette/utils 4.1.7 to address PKSA-n1cr-865k-z8y6 reported by Composer in run 52352920903.",
+      "consequence": "DEP-015 records the patch. Other locked versions, direct constraints and audit thresholds stay unchanged.",
+      "status": "proposed",
+      "phase": "DEA-57",
+      "supersedes": []
     }
   ]
 }
