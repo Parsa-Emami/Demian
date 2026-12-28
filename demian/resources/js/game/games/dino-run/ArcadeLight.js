@@ -1,4 +1,5 @@
 import { beam, cityEnabled, halo, lightTier, rainBehind } from '../../rendering2d/CityLight.js';
+import { classicRunnerPose, hasRunnerExposure } from '../../characters/motion/ClassicRunnerMotion.js';
 
 const windows = [.312,.447,.578,.731];
 const lamps = [.077,.22,.41,.682,.967];
@@ -21,9 +22,30 @@ export function runnerFoot(name) {
     return (support[detail[1]][Number(detail[3])] ?? 0)*(detail[2] === 'w' ? -1 : 1)/192;
 }
 
+const supportByFrame = new Map();
+
+export function hannanehFoot(name) {
+    if (supportByFrame.has(name)) return supportByFrame.get(name);
+    if (!hasRunnerExposure(name)) return 0;
+    const { mirror, legs } = classicRunnerPose(name);
+    let total = 0, contact = 0;
+    for (const [, , , , foot, roll] of legs) {
+        const pitch = roll / 1000;
+        const c = Math.cos(pitch), s = Math.sin(pitch);
+        const floor = foot[1] + 6.85 * c + (pitch < 0 ? -5.4 : 12) * s;
+        const weight = Math.max(0, 1 + floor / 2);
+        const sole = 3.3 + Math.min(1, Math.max(-1, pitch * 5)) * 8.7;
+        contact += weight * (foot[0] + sole * c - 6.85 * s);
+        total += weight;
+    }
+    const x = total > 0 ? (mirror ? -1 : 1) * contact / (total * 160) : 0;
+    supportByFrame.set(name, x);
+    return x;
+}
+
 export function runnerPatch(ctx, avatar, name, x, ground, size, planted) {
     if (!cityEnabled || !planted) return;
-    const dx = avatar.slug === 'helia' ? runnerFoot(name)*size : 0;
+    const dx = avatar.slug === 'helia' ? runnerFoot(name)*size : avatar.slug === 'hannaneh' ? hannanehFoot(name)*size : 0;
     ctx.save();
     ctx.fillStyle = '#190f2380';
     ctx.beginPath();

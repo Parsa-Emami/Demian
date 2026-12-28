@@ -491,6 +491,13 @@ class ApprovedHeliaTest(unittest.TestCase):
         travel = manifest.with_name('classic-travel-338.json')
         checks.append((travel, 'Helia travel 3.38 revision changed'))
         prism = manifest.with_name('classic-prism-acting.json')
+        duet = manifest.with_name('classic-duet.json')
+        checks.append((duet, 'Classic duet revision changed'))
+        for component in read_json(duet)['runtime']:
+            error = 'Lantern component changed' if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')) else 'live Helia renderer'
+            checks.append((ROOT / 'resources/js/game' / (component + '.js'), error))
+        checks.extend((file, 'live Helia renderer|Lantern component changed')
+                      for file in (ROOT / 'sources/helia-pre-duet').glob('*.js'))
         checks.append((prism, 'Classic acting revision changed'))
         checks.append((ROOT / 'resources/js/game/games/dino-run/RunnerEdge.js', 'invalid Classic acting revision'))
         checks.append((ROOT / 'resources/js/game/rendering2d/ClassicActing.js', 'Lantern component changed'))

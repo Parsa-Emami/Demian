@@ -1,4 +1,5 @@
 import { silkMoth } from './SilkMoth.js';
+import { glint } from './CutGlass.js';
 import { coffeeBranches } from './CoffeeBranch.js';
 import { coastline } from './CaspianBeacon.js';
 import { swallows } from './Horizon.js';
@@ -43,7 +44,52 @@ function horizon(ctx, left, top, width, height, night) {
     ctx.restore();
 }
 
-export function drawPainting(ctx, image, w, h, scene, night, quality) {
+function pendants(ctx, w, h, garden, night) {
+    const r = Math.min(w * .022, h * .031);
+    if (r < 5 || !rallyOn('normals')) return;
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {
+            const x = w * .5 + side * (w * .5 - (2.1 + i * 1.94) * r);
+            const y = h * (.19 + side * .018 + (garden ? .083 : -.054) * (1 - i));
+            const size = r * (i === 1 ? 1 : .58);
+            const mint = garden ? i !== 1 : i === 1;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size, size);
+            ctx.lineWidth = .094;
+            ctx.strokeStyle = '#ffdb91d6';
+            ctx.beginPath();
+            ctx.moveTo(0, -y / size);
+            ctx.lineTo(0, -1.02);
+            ctx.moveTo(0, .94);
+            ctx.lineTo(0, 1.53);
+            ctx.stroke();
+            ctx.fillStyle = mint ? '#12575fd1' : '#873a2cd1';
+            ctx.beginPath();
+            ctx.moveTo(0, -1.06);
+            ctx.lineTo(.64, -.21);
+            ctx.lineTo(.48, .55);
+            ctx.lineTo(0, 1.06);
+            ctx.lineTo(-.48, .55);
+            ctx.lineTo(-.64, -.21);
+            ctx.lineTo(0, -1.06);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = mint ? '#91f2d8' : '#ffc06a';
+            ctx.beginPath();
+            ctx.moveTo(0, -.87);
+            ctx.lineTo(.27, -.19);
+            ctx.lineTo(0, .89);
+            ctx.lineTo(-.27, -.19);
+            ctx.fill();
+            ctx.fillRect(-.11, 1.52, .22, .22);
+            ctx.restore();
+            glint(ctx, x, y - size * .15, size * 1.22, mint || night, .92);
+        }
+    }
+}
+
+export function drawPainting(ctx, image, w, h, scene, night, quality, cinema = false) {
     if (!image?.naturalWidth || !image.naturalHeight || !w || !h) return;
     const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
     const width = image.naturalWidth * scale;
@@ -73,6 +119,7 @@ export function drawPainting(ctx, image, w, h, scene, night, quality) {
             silkMoth(ctx, x + side * height * .11, y + height * .059, height * .042, -side * .68, 1, night ? '#81dfe7' : '#fbc475');
             silkMoth(ctx, x + side * height * .077, y + height * .092, height * .03, -side * .19, .8, '#b8f5de');
         }
+        if (cinema) pendants(ctx, w, h, scene === 'conservatory', night);
         ctx.globalCompositeOperation = 'screen';
         for (const [u, v, r] of lamps[scene]) {
             const x = left + u * width, y = top + v * height;

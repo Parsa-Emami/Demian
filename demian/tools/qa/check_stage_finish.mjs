@@ -25,8 +25,18 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE,
     args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-rasterization','--disable-accelerated-2d-canvas'] });
 
-function compare() {
-    const { canvas, finish } = window.demianGameApplication.rendererService;
+function compare(watchFirstFrame = false) {
+    const { canvas, container, finish } = window.demianGameApplication.rendererService;
+    if (watchFirstFrame) {
+        window.firstStageFrame = null;
+        const observer = new MutationObserver(() => {
+            if (container.dataset.stageFinish !== 'three') return;
+            observer.disconnect();
+            window.firstStageFrame = { id:finish.id, sample:compare() };
+        });
+        observer.observe(container, { attributes:true, attributeFilter:['data-stage-finish'] });
+        return;
+    }
     finish.draw();
     const stage = finish.layer;
     if (!stage || stage.width !== canvas.width || stage.height !== canvas.height
@@ -61,8 +71,7 @@ try {
         if (/\/(PostProcessingPipeline|three\.module)-/.test(r.url())) requested.push(r.url());
     });
     const menu = () => page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
-    const ready = () => page.waitForFunction(() => window.demianGameApplication.rendererService.container.dataset.stageFinish === 'three',
-        null, { timeout:12000 });
+    const ready = id => page.waitForFunction(game => window.firstStageFrame?.id === game, id, { timeout:12000 });
     const exit = async () => {
         await page.evaluate(() => window.demianGameApplication.showMenu());
         await menu();
@@ -91,9 +100,10 @@ try {
     });
     assert.deepEqual(requested, []);
     for (const { id } of packs.games) {
+        await page.evaluate(compare, true);
         await page.evaluate(id => window.demianGameApplication.launchGame(id, { seed:271 }), id);
         try {
-            await ready();
+            await ready(id);
         } catch (error) {
             console.error(id, errors, await page.evaluate(() => {
                 const app = window.demianGameApplication;
@@ -113,7 +123,7 @@ try {
             assert.match(light.colour, /radial-gradient/);
             assert.equal(light.gpu, false);
         }
-        const sample = await page.evaluate(compare);
+        const sample = await page.evaluate(() => window.firstStageFrame.sample);
         console.log(id, sample);
         assert.equal(sample.error, 0);
         assert.ok(sample.mean > .25 && sample.mean < 15 && sample.changed > .18, id + ' colour or orientation');

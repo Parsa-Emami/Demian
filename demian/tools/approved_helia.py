@@ -13,6 +13,7 @@ SPRITE = 'docs/character-standards/cqa-01/helia-3.23.0.json'
 SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
+DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
 PRISM_SHA = 'd5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c'
 LIGHT_SHA = '313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500'
 TRAVEL_SHA = '9cdb0d7ee0738e8c2b0cb85334fd0cfc419bfdee0b03a7d966f1fd7cf2bde18c'
@@ -155,8 +156,9 @@ def verify_rendering(root, decision):
             or set(acting['runtime']) != {'Flight', 'AirPose', 'Turnaround', 'Nocturne', 'Silhouette', 'RunnerArms'}
             or set(acting['related']) != {'characters/motion/WorldLocomotion'}):
         raise ValueError('invalid Helia performance 3.35 revision')
+    before_duet = root / 'sources/helia-pre-duet'
     for component, expected in acting['related'].items():
-        if digest(root / 'resources/js/game' / (component + '.js')) != expected:
+        if digest(before_duet / (component.split('/')[-1] + '.js')) != expected:
             raise ValueError(f'live Helia renderer changed: {component}')
     trails_path = acting_path.with_name('classic-trails-337.json')
     if digest(trails_path) != TRAILS_SHA:
@@ -206,10 +208,28 @@ def verify_rendering(root, decision):
             or prism['runnerEdgeSha256'] != digest(live.parent / 'games/dino-run/RunnerEdge.js')
             or set(prism['runtime']) != {'HeliaTurnaround', 'HeliaAirPose', 'HannanehClassic', 'ClassicActing'}):
         raise ValueError('invalid Classic acting revision')
+    duet_path = prism_path.with_name('classic-duet.json')
+    if digest(duet_path) != DUET_SHA:
+        raise ValueError('Classic duet revision changed')
+    duet = read_json(duet_path)
+    if (duet['characters'] != ['helia', 'hannaneh'] or duet['status'] != 'technical-revision'
+            or duet['ownerApprovalTransferred'] is not False or duet['productionAuthorization'] is not False
+            or duet['ownerReview'] != 'pending' or duet['priorRevisionSha256'] != PRISM_SHA
+            or duet['sourceSheetSha256'] != prism['sourceSheetSha256']
+            or duet['hannanehSheetSha256'] != prism['hannanehSheetSha256']):
+        raise ValueError('invalid Classic duet revision')
+    for component, expected in duet['runtime'].items():
+        if digest(live.parent / (component + '.js')) != expected:
+            if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')):
+                raise ValueError(f'Lantern component changed: {component}')
+            raise ValueError(f'live Helia renderer changed: {component}')
     before_prism = root / 'sources/helia-pre-prism'
     for revision in (prism, light):
         for name, expected in revision['runtime'].items():
-            folder = before_prism if revision is light and name in prism['runtime'] else live
+            if revision is light and name in prism['runtime']:
+                folder = before_prism
+            else:
+                folder = before_duet if 'rendering2d/' + name in duet['runtime'] else live
             if digest(folder / f'{name}.js') != expected:
                 if name.startswith('Helia'):
                     raise ValueError(f'live Helia renderer changed: {name}')
@@ -220,10 +240,13 @@ def verify_rendering(root, decision):
         folder = before_light if name in {'Turnaround', 'Nocturne'} else live
         if name == 'AirPose':
             folder = before_prism
+        elif name in {'Flight', 'JointFit'}:
+            folder = before_duet
         if digest(folder / f'Helia{name}.js') != expected:
             raise ValueError(f'live Helia renderer changed: {name}')
     for component, expected in travel['related'].items():
-        if digest(live.parent / (component + '.js')) != expected:
+        source_file = before_duet / 'RunnerContact.js' if component == 'games/dino-run/RunnerContact' else live.parent / (component + '.js')
+        if digest(source_file) != expected:
             raise ValueError(f'live Helia renderer changed: {component}')
 
     def before_travel(name):
@@ -261,6 +284,8 @@ def verify_rendering(root, decision):
         component_path = root / 'resources/js/game' / (component + '.js')
         if component == 'rendering2d/HannanehClassic':
             component_path = before_light / 'HannanehClassic.js'
+        if component in {'rendering2d/ClassicDetails', 'rendering2d/HannanehBody'}:
+            component_path = before_duet / (component.split('/')[-1] + '.js')
         if digest(component_path) != expected:
             raise ValueError(f'Lantern component changed: {component}')
     for key, sha in performance['runtime'].items():

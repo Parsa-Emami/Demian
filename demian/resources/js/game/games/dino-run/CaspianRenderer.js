@@ -156,7 +156,7 @@ export default class CaspianRenderer {
                         model.grounded && (!pit || platform));
                     if (id === 1) runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size,
                         model.grounded && (!pit || platform));
-                    if (id === 1 && avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
+                    if (id === 1) ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(sheets[id], values[j + 5], values[j + 6], values[j + 7], values[j + 8],
                         values[j + 1], values[j + 2] + (id === 1 ? contact : 0), values[j + 3], values[j + 4]);
                     if (id === 1) paintRunnerEdge(ctx, state, j, contact, environment);
@@ -172,7 +172,7 @@ export default class CaspianRenderer {
                 stepLight(ctx,model,environment,player,ground/scale-(platform?.y ?? 0),size,model.grounded && (!pit || platform));
                 runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size, model.grounded && (!pit || platform));
                 ctx.translate(player, ground / scale - frame.y + contact);
-                if (avatar.slug === 'helia') ctx.imageSmoothingQuality = 'high';
+                ctx.imageSmoothingQuality = 'high';
                 ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;
                 drawClassicRunner(ctx, avatar, avatar.atlas.frames[name], name, -size * .5, -size * .94,
                     size, size, game.terminalExpression ?? avatar.state, environment.reducedMotion);

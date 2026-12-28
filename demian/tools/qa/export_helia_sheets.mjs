@@ -7,23 +7,25 @@ import { chromium } from 'playwright';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 
 const site = resolve(process.env.DEMIAN_QA_SITE || '_site');
-const output = resolve(process.argv[2] || 'storage/app/qa/helia-sheets');
+const character = process.argv[3] ?? 'helia';
+assert.ok(['helia', 'hannaneh'].includes(character), 'Expected a Classic character');
+const output = resolve(process.argv[2] || 'storage/app/qa/' + character + '-sheets');
 const modules = resolve(import.meta.dirname,'../../resources/js/game');
 const server = serveLoadingSite(site);
 const {version, releaseId, sourceCommit} = JSON.parse(readFileSync(join(site,'release-version.json')));
-const record = { version, releaseId, sourceCommit, tickRate:60, character:'helia', pages:[], clips:[] };
+const record = { version, releaseId, sourceCommit, tickRate:60, character, pages:[], clips:[] };
 const limits = { world:4226, runner:708, combat:1574 };
 const columns = 12;
 const capacity = columns ** 2;
 mkdirSync(output,{recursive:true});
 
-async function prepare(group) {
+async function prepare({group, character}) {
     const app = window.demianGameApplication;
     await app.launchGame(group === 'world' ? 'open-world' : group === 'runner' ? 'dino-run' : 'boss-arena', {seed:271});
     app.runtime.pause({ notifyGame:false });
     const game = app.activeGame;
     const actor = group === 'world' ? game.characterManager.activeEntity : game.avatar;
-    if ((actor.slug ?? actor.atlas.meta.slug) !== 'helia') throw Error('Expected Helia');
+    if ((actor.slug ?? actor.atlas.meta.slug) !== character) throw Error('Unexpected actor');
     const atlas = actor.atlas;
     const entries = new Map();
     const clips = [];
@@ -33,7 +35,7 @@ async function prepare(group) {
     };
     if (group === 'combat') {
         const pack = game.referenceAnimation.pack;
-        if (pack.classicContours?.slug !== 'helia') throw Error('Missing Classic combat');
+        if (pack.classicContours?.slug !== character) throw Error('Missing Classic combat');
         const plain = document.createElement('canvas').getContext('2d');
         for (const set of [pack,pack.directionalJump]) {
             for (const [direction,all] of Object.entries(set.clips)) {
@@ -62,10 +64,11 @@ async function prepare(group) {
     } else {
         const { drawHeliaAirPose } = await import('/source/rendering2d/HeliaAirPose.js');
         const { drawClassicRunner } = await import('/source/rendering2d/HeliaNocturne.js');
+        const { drawHannanehRunner } = await import('/source/rendering2d/HannanehClassic.js');
         const { runnerContact } = await import('/source/games/dino-run/RunnerContact.js');
         const world = group === 'world';
         if ((world ? atlas.contours?.turnaround : atlas.classicRunner)?.naturalWidth !== 1920) throw Error('Missing Classic texture');
-        const base = world ? await fetch('assets/characters/helia/helia-atlas-v16-detail.json').then(r=>r.json()) : atlas;
+        const base = world ? await fetch('assets/characters/'+character+'/'+character+'-atlas-v16-detail.json').then(r=>r.json()) : atlas;
         for (const [name,clip] of Object.entries({...base.animations,...(world ? base.arenaAnimations : {})})) {
             for (const [direction,keys] of Object.entries(clip.framesByDirection)) {
                 const frames = [];
@@ -80,6 +83,8 @@ async function prepare(group) {
                             if (world) {
                                 const flight = { clock:0, amount:speed, drift:0, airborne };
                                 if (!drawHeliaAirPose(ctx,atlas,{frameName},flight,0,0,size,size,false)) throw Error(frameName);
+                            } else if (character === 'hannaneh') {
+                                drawHannanehRunner(ctx, atlas.classicRunner, key, 0, 0, size, size, { state:name });
                             } else {
                                 drawClassicRunner(ctx,actor,frame,key,0,size*runnerContact(key,!airborne),size,size,name,false);
                             }
@@ -143,10 +148,10 @@ try {
                 if (!/^\/source\/(?:rendering2d|characters|characters\/motion|games\/dino-run)\/[A-Za-z0-9]+\.js$/.test(path)) return route.abort();
                 return route.fulfill({contentType:'text/javascript',path:join(modules,path.slice(8))});
             });
-            await page.addInitScript(()=>localStorage.setItem('demian.character.slug.v1','helia'));
+            await page.addInitScript(slug=>localStorage.setItem('demian.character.slug.v1',slug), character);
             await page.goto('http://127.0.0.1:'+server.address().port);
             await page.waitForFunction(()=>window.demianGameApplication?.sessionState==='menu');
-            const { count, clips } = await page.evaluate(prepare,group);
+            const { count, clips } = await page.evaluate(prepare,{group, character});
             assert.equal(count,expected,group);
             assert.ok(clips.every(c=>c.frames.length && (c.fps>0 || c.ticks.every(t=>t>0))));
             if (!start) record.clips.push(...clips);

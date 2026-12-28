@@ -1,9 +1,34 @@
 import { coastline } from '../../rendering2d/CaspianBeacon.js';
+import { glint } from '../../rendering2d/CutGlass.js';
 import { harborWindow } from './Harbor.js';
 import { contactShade, lightShaft, paintMaterial, rallyOn, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
 
 const panes = [.312,.447,.578,.731];
+const sconces = [[47, 70], [135, 65], [250, 66], [415, 65], [570, 45], [592, 70]];
+
+export function lampReflections(ctx, x, w, h, view, night, reduced) {
+    if (!rallyOn('reflection') || h < 90) return;
+    const steady = reduced || !rallyOn('motion');
+    const unit = h / 256;
+    for (const [u, v] of sconces) {
+        const lamp = x + w * u / 612;
+        if (lamp < -unit * 12 || lamp > view + unit * 12) continue;
+        const phase = steady ? 0 : (lamp - view * .5) / h;
+        const shine = steady ? .56 : .33 + .55 / (1 + phase * phase * 25);
+        glint(ctx, lamp, v * unit, unit * (v === 45 ? 5 : 10), false, shine);
+        ctx.save();
+        ctx.globalAlpha *= shine * (.6 + .34 * night);
+        ctx.fillStyle = '#ffdb8d';
+        for (let i = 0; i < 6; i++) {
+            const length = unit * (3 + 2.4 * Math.sin(i * 11 + phase * 7));
+            const offset = unit * 2 * Math.cos(i * 7 - phase * 4);
+            ctx.fillRect(lamp + offset - length, unit * (211 + i * 1.49), length * 2, unit * .55);
+            ctx.globalAlpha *= .8;
+        }
+        ctx.restore();
+    }
+}
 
 export function windowRelief(ctx, x, w, h, view, night, environment) {
     const lite = lightTier(environment.tier);
@@ -41,6 +66,7 @@ export function windowRelief(ctx, x, w, h, view, night, environment) {
         }
     }
     if (!lite && rallyOn('sky')) harborWindow(ctx, x, w, h, view, environment.reducedMotion, coastline);
+    if (!lite && environment.cinema) lampReflections(ctx, x, w, h, view, night, environment.reducedMotion);
 }
 
 export function runningFloor(ctx,game,frame,ground,view,scale) {

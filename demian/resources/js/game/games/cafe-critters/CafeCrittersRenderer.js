@@ -1,3 +1,4 @@
+import { cinematicLighting } from '../../rendering2d/CutGlass.js';
 import { drawPainting, loadPainting } from '../../rendering2d/BoardPainting.js';
 import { rallyRevision } from '../../rendering2d/RallyLight.js';
 import { boardSurround } from '../../rendering2d/RallyRoom.js';
@@ -26,7 +27,8 @@ export default class CafeCrittersRenderer {
         const { width, height } = this.context.renderer.logicalDimensions();
         this.scene.cafe.prepare(this.scene.camera);
         const quality = this.scene.cafe.stream.profile.quality;
-        const key = `${rallyRevision()}:${quality}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
+        const cinema = cinematicLighting(this.context.renderer, quality);
+        const key = `${cinema}:${rallyRevision()}:${quality}:${width}:${height}:${light}:${this.scene.cafe.revision}:${this.painting?.naturalWidth || 0}:${this.context.renderer.surfaceRevision}`;
         if (key === this.frameKey) return;
         const ctx = this.scene.begin({ clear: '#172a27', deltaTime: dt, atmosphere: light === 'moon' ? 'night' : 'day' });
         if (!this.shade || this.shadeHeight !== height) {
@@ -40,7 +42,7 @@ export default class CafeCrittersRenderer {
         ctx.fillRect(0, 0, width, height);
         windowLight(ctx,width,height,light === 'moon');
         boardSurround(ctx,width,height,light === 'moon');
-        drawPainting(ctx, this.painting, width, height, 'conservatory', light === 'moon', quality);
+        drawPainting(ctx, this.painting, width, height, 'conservatory', light === 'moon', quality, cinema);
         this.scene.end(ctx);
         this.frameKey = key;
     }

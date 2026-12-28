@@ -1,7 +1,14 @@
-import { pocketArc } from './HeliaStride.js';
+import { act } from './HeliaExpression.js';
+import { dressPose } from './HeliaSilhouette.js';
+import { pocketArc, verticalStride } from './HeliaStride.js';
 
 const ease = t => t * t * (3 - 2 * t);
 const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+export function fitClassicPose(pose, classic = true) {
+    const tailored = classic ? dressPose(act(verticalStride(pose))) : pose;
+    return { ...tailored, legs: fittedLegs(tailored), arms: tailored.arms.map(arm => fittedSleeve(tailored, arm)) };
+}
 
 function projectedLength(length, minimum) {
     const d = length - minimum;

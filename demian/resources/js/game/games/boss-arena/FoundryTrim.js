@@ -91,3 +91,49 @@ export function celestialFloor(ctx, span, gold, mist) {
     }
     ctx.restore();
 }
+
+export function shelfInlay(ctx, x, y, court) {
+    ctx.save();
+    ctx.translate(x, y);
+    shape(ctx, 'M-56 4H56L48 11H25L0 18L-25 11H-48Z', court.ink, '#d09a5e', 1);
+    shape(ctx, 'M-43 7H-12L0 15L12 7H43L8 10L0 17L-8 10Z', '#ffdb95');
+    shape(ctx, 'M0 4L6 10L0 16L-6 10Z', court.accent, '#17162a', 1.5);
+    ctx.fillStyle = '#fff6d8';
+    ctx.fillRect(-1, 7, 2, 4);
+    ctx.fillRect(-52, 4, 3, 5);
+    ctx.fillRect(49, 4, 3, 5);
+    ctx.restore();
+}
+
+export function gateInlay(ctx, x, y, court, closed) {
+    ctx.save();
+    ctx.translate(x, y);
+    const trim = closed ? '#8e91a4' : '#f9d692';
+    shape(ctx, 'M-15 0V-41Q-16 -54 0 -57Q16 -54 15 -41V0Z', closed ? '#192132cc' : court.ink + 'a8');
+    shape(ctx, 'M-19 0H-12V-41Q-12 -50 0 -55Q12 -50 12 -41V0H19V-41Q19 -51 0 -64Q-19 -51 -19 -41Z', '#151627', trim, 1);
+    shape(ctx, 'M-21 -36H-10V-40H-21ZM21 -36H10V-40H21ZM0 -69L5 -62L0 -56L-5 -62Z', trim, '#171829', .9);
+    if (closed) {
+        shape(ctx, 'M-6 -30V-35A6 6 0 0 1 6 -35V-30H3V-35A3 3 0 0 0 -3 -35V-30Z', trim);
+        shape(ctx, 'M-8 -31H8V-19H-8Z', trim, '#191928', 1);
+        ctx.fillStyle = '#171829';
+        ctx.fillRect(-1.5,-28,3,6);
+    } else {
+        shape(ctx, 'M0 -47L9 -28L0 -10L-9 -28Z', court.accent, '#0f1b2c', 1);
+        shape(ctx, 'M0 -40L4 -28L0 -16L-4 -28Z', '#fffce7');
+    }
+    ctx.restore();
+}
+
+export function steamVent(ctx, x) {
+    ctx.save();
+    ctx.translate(x, 0);
+    shape(ctx, 'M-29 0L-25 -5H25L29 0Z', '#402638', '#ffba6f', 1);
+    for (let i = 0; i < 3; i++) {
+        ctx.save();
+        ctx.translate((i - 1) * 17, -4);
+        if (i !== 1) ctx.scale(-1, .84);
+        shape(ctx, 'M-3 -1C-11 -9 5 -11 -1 -18C9 -10 -4 -9 3 -1Z', '#fff2bf');
+        ctx.restore();
+    }
+    ctx.restore();
+}

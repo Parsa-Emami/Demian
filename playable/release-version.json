@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.41.0",
+  "version": "3.42.0",
   "major": 3,
-  "minor": 41,
+  "minor": 42,
   "patch": 0,
-  "sourceCommit": "199330e7cf0bb8d30389f3fc13c15b23f7faf92c",
+  "sourceCommit": "514d201429a0d202870db574dab54e4a14766d62",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2259,20 +2259,42 @@
     },
     {
       "version": "3.41.0",
-      "sourceCommit": "199330e7cf0bb8d30389f3fc13c15b23f7faf92c",
+      "sourceCommit": "fc5597343a1ccbc0aff4193f9643c0549cbf4f83",
       "bumpType": "minor",
-      "integratedAt": "2026-12-28T11:50:00+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-28T12:22:30+03:30",
+      "includedPRs": [
+        353
+      ],
       "features": [
         "feat(arcade): light every stage from the first frame and default to cinematic presentation"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "test(arcade): sample diagonal stops on fixed ticks and release paired controls together",
+        "chore(playable): publish Demian 3.41.0 with cinematic startup and adaptive lighting"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.42.0",
+      "sourceCommit": "514d201429a0d202870db574dab54e4a14766d62",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-28T15:37:40+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(coffee-crash): keep all 56 cups visible and wide enough on short screens",
+        "test(arcade): verify paired runner exposures and record the audited Composer lock",
+        "fix(deps): update league/commonmark to 2.12.0 for the Composer audit",
+        "chore(playable): publish Demian 3.42.0 with paired Classic motion and court lighting"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "5d571da9cb679111",
+  "releaseId": "598d3efc815b9bfe",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2288,5 +2310,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-28T11:50:00+03:30"
+  "buildTimestamp": "2026-12-28T15:37:40+03:30"
 }

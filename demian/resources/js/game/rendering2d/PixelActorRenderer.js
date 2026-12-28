@@ -146,6 +146,9 @@ export function sampleSprite(camera, entity, alpha = 1, pose = characterRenderPo
     const frameName = sample?.frameName ?? entity?.animator?.currentFrameName?.();
     const frame = entity?.atlas?.frames?.[frameName];
     const metrics = isDrawableImage(image) && frame ? spriteDrawMetrics(camera, entity, frame, pose, alpha, reducedMotion) : null;
+    if (metrics?.flight && entity.atlas.meta?.classicRevision && entity.atlas.contours?.turnaround) {
+        metrics.lightPose = { atlas: entity.atlas, exposure, flight: metrics.flight, reduced: reducedMotion };
+    }
     return { image, sample, exposure, frame, metrics, pose };
 }
 

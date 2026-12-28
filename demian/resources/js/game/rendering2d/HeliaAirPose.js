@@ -146,12 +146,17 @@ export function soleHeight(pose) {
 
 function exposure(atlas, name) {
     const frame = atlas.frames[name];
-    if (!frame?.face || !frame.trim) return null;
+    if (!frame || (!frame.neck && !(frame.face && frame.trim))) return null;
     const { data } = atlas.contours;
     const row = data.joints[data.world[name]];
     const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
     if (!row || !lateral) return null;
+    if (atlas.contours.paintWorld && frame.neck) {
+        const [x, y, side] = frame.neck;
+        return { name, row, lateral, side, x: x / 16000, y: y / 16000 };
+    }
     const { face, trim } = frame;
+    if (!face || !trim) return null;
     return { name, row, lateral, side: face.side, x: (trim.x + face.x) / trim.w, y: (trim.y + face.y) / trim.h };
 }
 
@@ -218,7 +223,9 @@ function handoffPose(atlas, sample, change, face) {
 }
 
 export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height, reduced) {
-    if (!flight || !sample || atlas.meta?.slug !== 'helia' || !atlas.meta.classicRevision || !atlas.contours?.turnaround) return false;
+    if (!flight || !sample || !atlas.meta?.classicRevision || !atlas.contours?.turnaround) return false;
+    const paint = atlas.meta.slug === 'helia' ? paintContour : atlas.contours.paintWorld;
+    if (!paint) return false;
     const preview = arrivalSample(sample, flight.approach);
     const current = resolveExposure(atlas, preview) ?? (preview !== sample && resolveExposure(atlas, sample));
     if (!current) return false;
@@ -229,7 +236,7 @@ export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height
     try {
         ctx.translate(x, y);
         ctx.scale(width / 160, height / 160);
-        paintContour(ctx, a.row, face, 1, null, { name: a.name, lateral: a.lateral,
+        paint(ctx, a.row, face, 1, null, { name: a.name, lateral: a.lateral,
             art: atlas.contours.turnaround, reducedMotion: reduced,
             refine(pose) {
                 const curve = next && !reduced && pose.action === next.action && pose.mirror === next.mirror;

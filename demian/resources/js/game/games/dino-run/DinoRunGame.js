@@ -1,4 +1,6 @@
 import { drawArcadeVault } from './ArcadeVault.js';
+import { cinematicLighting } from '../../rendering2d/CutGlass.js';
+import { CLASSIC_PRACTICE_CAST } from '../../characters/ReleaseCast.js';
 import { finishRally } from '../../rendering2d/RallyLight.js';
 import { runningFloor, stepLight } from './RallyArcade.js';
 import { runnerPatch } from './ArcadeLight.js';
@@ -302,7 +304,7 @@ export default class DinoRunGame extends BaseGame {
         const gait = this.actor.speed === 0 ? 'idle' : this.actor.speed > sprintThreshold ? 'sprint' : 'run';
         this.actor.motionState = this.runnerMotionState(model, gait);
         this.avatar.sync(this.actor, dt);
-        if (this.avatar.slug === 'helia') {
+        if (CLASSIC_PRACTICE_CAST.includes(this.avatar.slug)) {
             this.lastSlide = this.slideDepth ?? 0;
             this.slideDepth = advanceSlide(this.lastSlide, model, dt);
         }
@@ -422,7 +424,8 @@ export default class DinoRunGame extends BaseGame {
     }
     render(alpha) {
         if (!this.context) return;
-        const ctx = this.context.renderer.beginFrame('#eee9dc', { direct: this.avatar.slug === 'helia' });
+        const ctx = this.context.renderer.beginFrame('#eee9dc', { direct: CLASSIC_PRACTICE_CAST.includes(this.avatar.slug) });
+        this.environment.cinema = cinematicLighting(this.context.renderer, this.environment.tier);
         const { width: w, height: h, scale: s, ground: ground } = this;
         const frame = this.model.snapshot(alpha); const distance = frame.distance;
         ctx.save();
