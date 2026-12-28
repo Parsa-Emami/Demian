@@ -168,17 +168,19 @@ async function withFixedWorldClock(page, check) {
         runtime.cancelScheduledFrame();
         runtime.resetClock();
     });
-    const untilDrawn = target => page.evaluate(({ state, suffix }) => {
+    const untilDrawn = target => page.evaluate(({ state, suffix, exact, walking }) => {
         const { runtime, activeGame } = window.demianGameApplication;
+        const actor = activeGame.characterManager.activeEntity;
         const matches = suffix ? frame => frame.endsWith(suffix) : frame => frame.includes('_' + state + '-');
         for (let tick = 0; tick < 90; tick++) {
             runtime.inputRouter.poll?.();
             runtime.step(runtime.fixedStep);
             if (runtime.faulted || runtime.errorCounts.size) throw Error('World simulation or render failed');
-            if ([...window.atlasDraws.seen].some(matches)) return;
+            if (walking) {
+                if (actor.state === 'walk' && actor.direction === walking) return;
+            } else if (exact ? window.atlasDraws.seen.has(exact) : [...window.atlasDraws.seen].some(matches)) return;
         }
-        const animator = activeGame.characterManager.activeEntity.animator;
-        throw Error('Missing rendered ' + (suffix ?? state) + ', last pose ' + animator.currentFrameName()
+        throw Error('Missing ' + (exact ?? suffix ?? state ?? 'walk ' + walking) + ', last pose ' + actor.animator.currentFrameName()
             + ', observed ' + [...window.atlasDraws.seen].join(', '));
     }, target);
     try {
@@ -908,21 +910,19 @@ try {
         let heliaReferenceDraw;
         if (character === 'helia') {
             await watchAtlasDraws(page, 'open-world', ['idle', 'celebrate']);
-            for (const [direction, keys] of [['ne', ['d', 'w']], ['nw', ['a', 'w']], ['s', ['s']]]) {
-                for (const key of keys) await page.keyboard.down(key);
-                await page.waitForFunction(direction => {
-                    const actor = window.demianGameApplication.characterManager.activeEntity;
-                    return actor.state === 'walk' && actor.direction === direction;
-                }, direction);
-                await page.evaluate(keys => {
-                    for (const key of keys) {
-                        window.dispatchEvent(new KeyboardEvent('keyup', { key, code: `Key${key.toUpperCase()}` }));
+            const revision = [HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision)
+                ? '-' + actionVersion + '-00' : rigHelia ? '-00' : '';
+            await withFixedWorldClock(page, async untilDrawn => {
+                for (const [direction, keys] of [['ne', ['d', 'w']], ['nw', ['a', 'w']], ['s', ['s']]]) {
+                    for (const key of keys) await page.keyboard.down(key);
+                    try {
+                        await untilDrawn({ walking: direction });
+                    } finally {
+                        for (const key of keys) await page.keyboard.up(key);
                     }
-                }, keys);
-                for (const key of keys) await page.keyboard.up(key);
-                await page.waitForFunction(name => window.atlasDraws.seen.has(name),
-                    `world_${direction}_idle${[HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(candidateRevision) ? '-' + actionVersion + '-00' : rigHelia ? '-00' : ''}`);
-            }
+                    await untilDrawn({ exact: `world_${direction}_idle${revision}` });
+                }
+            });
         }
         await page.keyboard.press('o');
         await page.waitForFunction(() => window.demianGameApplication.characterManager.activeEntity.state === 'celebrate');
