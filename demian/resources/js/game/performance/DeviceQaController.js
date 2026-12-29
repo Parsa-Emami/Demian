@@ -5,6 +5,12 @@ import TouchQaTracker from './TouchQaTracker.js';
 import { evaluateDeviceQaTargets } from './DeviceQaTargets.js';
 import { assignUiLayer, UI_LAYER } from '../ui/UiLayer.js';
 
+const RUN_MS = evaluateDeviceQaTargets().checks.fifteenMinutes.targetMs;
+
+function clock(seconds) {
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
 export default class DeviceQaController {
     constructor(app) {
         this.app = app;
@@ -51,29 +57,45 @@ export default class DeviceQaController {
         this.panel.className = 'device-qa';
         this.panel.dataset.deviceQa = '';
         this.panel.dir = 'rtl';
-        this.panel.innerHTML = `<summary>QA</summary><div class="device-qa__body">
-            <div data-qa-progress></div>
+        this.panel.innerHTML = `<summary aria-label="آزمون عملکرد بازی">QA</summary><div class="device-qa__body">
+            <div class="device-qa__readings">
+                <strong data-qa-verdict></strong>
+                <progress data-qa-meter max="${RUN_MS}" value="0" aria-label="زمان بازی فعال از ۱۵ دقیقه"></progress>
+                <div data-qa-progress></div>
+                <div data-qa-metrics dir="ltr"></div>
+            </div>
+            <output data-qa-status aria-live="polite">آمادهٔ ثبت در مرورگر</output>
+            <label class="device-qa__auto"><input type="checkbox" data-qa-auto-stop>توقف خودکار پس از ۱۵ دقیقه بازی فعال</label>
+            <div class="device-qa__actions">
+                <button type="button" data-qa-start>شروع ثبت</button>
+                <button type="button" data-qa-stop>توقف ثبت</button>
+                <button type="button" data-qa-download>دانلود JSON</button>
+            </div>
             <label>مدل دستگاه / نسخه سیستم‌عامل<input data-qa-device maxlength="100"></label>
             <label>مرحله آزمایش<input data-qa-scenario maxlength="100" placeholder="چرخش، تعویض کاراکتر…"></label>
-            <label>باتری شروع (درصد؛ دستی)<input data-qa-battery-before type="number" min="0" max="100" step="1" placeholder="اختیاری"></label>
-            <label>باتری پایان (درصد؛ دستی)<input data-qa-battery-after type="number" min="0" max="100" step="1" placeholder="اختیاری"></label>
+            <button type="button" data-qa-mark>ثبت مرحله</button>
+            <div class="device-qa__battery">
+                <label>باتری شروع (درصد دستی)<input data-qa-battery-before type="number" min="0" max="100" step="1" placeholder="اختیاری"></label>
+                <label>باتری پایان (درصد دستی)<input data-qa-battery-after type="number" min="0" max="100" step="1" placeholder="اختیاری"></label>
+            </div>
             <label>گرمای دستگاه پس از ۱۵ دقیقه (مشاهدهٔ دستی)<select data-qa-thermal>
                 <option value="not-measured">اندازه‌گیری نشده</option>
                 <option value="cool">خنک</option>
                 <option value="warm">گرم</option>
                 <option value="hot">خیلی گرم</option>
             </select></label>
-            <button type="button" data-qa-start>شروع ثبت</button>
-            <button type="button" data-qa-mark>ثبت مرحله</button>
-            <button type="button" data-qa-stop>توقف ثبت</button>
-            <button type="button" data-qa-download>دانلود JSON</button>
-            <output data-qa-status aria-live="polite">آماده؛ اندازه‌گیری دستگاه واقعی هنوز تأیید نشده است.</output>
+            <small>آمار مربوط به ارسال فریم در مرورگر است. عملکرد نمایشگر، دما و مصرف باتری نیاز به اندازه‌گیری جداگانه دارند.</small>
         </div>`;
         document.body.append(this.panel);
         this.status = this.panel.querySelector('[data-qa-status]');
-        this.panel.ontoggle = () => this.updateProgress();
+        this.autoStop = this.panel.querySelector('[data-qa-auto-stop]');
+        this.panel.ontoggle = () => {
+            if (this.panel.open) this.updateProgress();
+        };
         this.updateProgress();
-        this.panel.querySelector('[data-qa-start]').onclick = () => {
+        this.panel.querySelector('[data-qa-start]').onclick = event => {
+            this.stopAtTarget = event.isTrusted && this.autoStop.checked;
+            this.autoStop.checked = this.stopAtTarget;
             this.launchSequence = null;
             const release = document.querySelector('[data-public-game-version]')?.textContent?.trim() || this.app.root.dataset.runtimeVersion;
             this.session.start({ deviceLabel: this.panel.querySelector('[data-qa-device]').value,
@@ -91,17 +113,10 @@ export default class DeviceQaController {
                 this.sampleMemory();
                 if (this.panel.open) this.updateProgress();
             }, 5000);
-            this.status.textContent = 'در حال ثبت؛ پنل را ببند و بازی کن.';
+            this.status.textContent = 'در حال ثبت. پنل را ببند و بازی کن.';
         };
         this.panel.querySelector('[data-qa-mark]').onclick = () => this.session.boundary(this.panel.querySelector('[data-qa-scenario]').value || 'manual');
-        this.panel.querySelector('[data-qa-stop]').onclick = () => {
-            window.clearInterval(this.timer);
-            this.sampleMemory();
-            const report = this.session.stop();
-            this.soak.stop();
-            this.updateProgress();
-            this.status.textContent = report ? `${report.frameIntervalMs.count} فاصلهٔ فریم ثبت شد؛ فایل را دانلود کن.` : 'ابتدا ثبت را شروع کن.';
-        };
+        this.panel.querySelector('[data-qa-stop]').onclick = () => this.stopRecording();
         this.panel.querySelector('[data-qa-download]').onclick = () => this.download();
         this.unsubscribe = this.app.eventBus.on('session:changed', change => {
             if (change.to === 'loading') {
@@ -134,17 +149,46 @@ export default class DeviceQaController {
         window.addEventListener('resize', this.onResize, { passive: true });
     }
 
-    updateProgress() {
-        const { running, activeMs, launches } = this.session;
+    stopRecording(automatic = false) {
+        if (!this.session.running) return;
+        window.clearInterval(this.timer);
+        this.stopAtTarget = false;
+        this.autoStop.checked = false;
+        this.sampleMemory();
+        const report = this.session.stop();
+        this.soak.stop();
+        this.updateProgress(report);
+        this.status.textContent = automatic ? 'ثبت خودکار متوقف شد. فایل آمادهٔ دانلود است.'
+            : 'ثبت متوقف شد. فایل آمادهٔ دانلود است.';
+    }
+
+    updateProgress(report = this.session.report()) {
+        const { running, activeMs = 0, launches } = this.session;
+        this.autoStop.disabled = running;
         this.panel.querySelector('[data-qa-start]').disabled = running;
         this.panel.querySelector('[data-qa-stop]').disabled = !running;
         this.panel.querySelector('[data-qa-mark]').disabled = !running;
         this.panel.querySelector('[data-qa-download]').disabled = !launches;
-        const seconds = Math.floor((activeMs || 0) / 1000);
         const latest = launches?.at(-1);
+        const left = Math.ceil(Math.max(0, RUN_MS - activeMs) / 1000);
+        this.panel.querySelector('[data-qa-meter]').value = Math.min(activeMs, RUN_MS);
         this.panel.querySelector('[data-qa-progress]').textContent =
-            `زمان بازی از ۱۵ دقیقه — ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+            `زمان فعال ${clock(Math.floor(activeMs / 1000))} · باقی‌مانده ${clock(left)}`
             + (latest ? ` · آخرین ورود ${(latest.durationMs / 1000).toFixed(2)} ثانیه` : '');
+        const result = evaluateDeviceQaTargets(report).checks.sustained60;
+        const verdict = this.panel.querySelector('[data-qa-verdict]');
+        verdict.dataset.state = result.status;
+        const high = report?.frameRates.find(row => row.targetFps === 60 && row.frameIntervalMs.count);
+        const rate = high ?? report?.frameRates.find(row => row.frameIntervalMs.count);
+        const readings = this.panel.querySelector('[data-qa-metrics]');
+        readings.hidden = !rate;
+        readings.textContent = rate ? `${rate.averageRenderedFps.toFixed(2)} FPS · P95 ${rate.frameIntervalMs.p95} ms · P99 ${rate.frameIntervalMs.p99} ms` : '';
+        if (result.status === 'within-target') verdict.textContent = 'معیار ۶۰ فریم در ثانیه تأمین شد';
+        else if (result.status === 'outside-target') verdict.textContent =
+            `معیار ۶۰ فریم در ${result.failedMinutes.length} بازه تأمین نشد`;
+        else if (!report) verdict.textContent = 'آزمون ۱۵ دقیقه‌ای پایداری ۶۰ فریم';
+        else if (rate && !high) verdict.textContent = 'هدف ۳۰ فریم است. آزمون ۶۰ فریم کامل نیست.';
+        else verdict.textContent = 'دادهٔ کافی برای ارزیابی ۶۰ فریم ثبت نشده است';
     }
 
     sampleMemory() {
@@ -171,6 +215,7 @@ export default class DeviceQaController {
         if (this.isPlaying()) {
             this.session.sampleFrameWork(milliseconds);
             this.soak.work(milliseconds, this.app.activeGameId, Number(this.app.root.dataset.renderFps));
+            if (this.stopAtTarget && this.session.activeMs >= RUN_MS) this.stopRecording(true);
         }
     }
 

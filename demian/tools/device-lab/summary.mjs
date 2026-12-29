@@ -11,7 +11,9 @@ const between = (x, min, max) => Number.isFinite(x) && x >= min && x <= max;
 const optional = (x, min, max) => x == null || between(x, min, max);
 const timestamp = value => {
     if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)
-        || !Number.isFinite(Date.parse(value))) throw Error('A UTC timestamp is required.');
+        || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 19) !== value.slice(0, 19)) {
+        throw Error('A UTC timestamp is required.');
+    }
     return Date.parse(value);
 };
 
@@ -106,6 +108,69 @@ function surfaceReadings(probe, start, end, warnings) {
         firstC: first.temperature, maxC: peak, lastC: last.temperature };
 }
 
+function hasCoverage(rows, start, end) {
+    return rows.length >= 2 && rows[0].elapsedMs - start <= 20000 && end - rows.at(-1).elapsedMs <= 20000
+        && rows.every((row, i) => i === 0 || row.elapsedMs - rows[i - 1].elapsedMs <= 25000);
+}
+
+function drop(rows, key) {
+    if (rows.some((row, i) => row[key] == null || (i && row[key] > rows[i - 1][key]))) return null;
+    const change = rows[0][key] - rows.at(-1)[key];
+    return change > 0 ? change : null;
+}
+
+function alignWindows(qa, rows, { start, levels, target, comparable, batteryDrop, chargeDrop }) {
+    const unavailable = reason => ({ status: 'unavailable', reason, windows: [] });
+    const [rate] = qa.frameRates;
+    const [segment] = qa.targetSegments;
+    if (!comparable || qa.frameRates.length !== 1 || rate.targetFps !== 60 || qa.targetSegments.length !== 1
+        || qa.firstPlayableFrames.length > 1 || qa.markers.some(m => /^(settings|viewport)(:|$)/.test(m.label))
+        || (Object.hasOwn(segment, 'targetFps') && segment.targetFps !== rate.targetFps)
+        || (Object.hasOwn(segment, 'intervals') && segment.intervals !== rate.frameIntervalMs.count)
+        || (Object.hasOwn(segment, 'activeMs') && (!Number.isFinite(segment.activeMs)
+            || Math.abs(segment.activeMs - rate.activeGameplayMs) > 0.001))) return unavailable('ambiguous-session');
+    if (target.status === 'insufficient-data' || rate.frameIntervalMs.p95 !== qa.frameIntervalMs.p95) {
+        return unavailable('insufficient-pacing');
+    }
+    const { windows } = rate.pacing;
+    if (windows.length > 61 || windows.some(row => !Number.isFinite(row.maxMs) || row.maxMs <= 0
+        || row.p99Ms > Math.ceil(row.maxMs) || row.activeMs > 60_000 + row.maxMs
+        || row.maxMs > row.activeMs || row.activeMs > row.intervals * row.maxMs + 0.001 || !Number.isFinite(row.fps)
+        || Math.abs(row.fps - 1000 * row.intervals / row.activeMs) > 0.001)) return unavailable('invalid-pacing');
+    if (windows.every(row => !Object.hasOwn(row, 'startOffsetMs') && !Object.hasOwn(row, 'endOffsetMs'))) {
+        return unavailable('missing-offsets');
+    }
+    if (windows.some(({ startOffsetMs: from, endOffsetMs: to, activeMs }, i) =>
+        !between(from, 0, qa.elapsedMs) || !between(to, from, qa.elapsedMs) || to <= from
+        || Math.abs(to - from - activeMs) > 0.001
+        || (i && Math.abs(from - windows[i - 1].endOffsetMs) > 0.001))) return unavailable('invalid-offsets');
+
+    let cursor = 0;
+    const timeline = windows.map(({ startOffsetMs, endOffsetMs, activeMs, fps, p95Ms, p99Ms }, i) => {
+        const from = start + startOffsetMs, to = start + endOffsetMs;
+        while (cursor < rows.length && rows[cursor].elapsedMs < from) cursor++;
+        const first = cursor;
+        while (cursor < rows.length && (rows[cursor].elapsedMs < to
+            || (i === windows.length - 1 && rows[cursor].elapsedMs === to))) cursor++;
+        const samples = rows.slice(first, cursor);
+        const covered = hasCoverage(samples, from, to);
+        const present = key => covered && samples.every(row => row[key] != null);
+        const charge = covered && chargeDrop !== null ? drop(samples, 'chargeUAh') : null;
+        return {
+            minute: i + 1, startOffsetMs, endOffsetMs, activeMs, fps, p95Ms, p99Ms,
+            pacingStatus: activeMs < 5000 ? 'insufficient-data'
+                : target.failedMinutes.includes(i + 1) ? 'outside-target' : 'within-target',
+            coverage: covered ? 'observed' : 'insufficient-data', sampleCount: samples.length,
+            observedMs: samples.length ? samples.at(-1).elapsedMs - samples[0].elapsedMs : 0,
+            worstThermal: present('thermal') ? levels[Math.max(...samples.map(row => levels.indexOf(row.thermal)))] : null,
+            maxBatteryC: present('batteryC') ? Math.max(...samples.map(row => row.batteryC)) : null,
+            batteryDropPoints: covered && batteryDrop !== null ? drop(samples, 'batteryPct') : null,
+            chargeDropMah: charge === null ? null : charge / 1000
+        };
+    });
+    return { status: 'aligned', reason: null, windows: timeline };
+}
+
 export function summarize(native, qa = native?.qa, probe) {
     if (native?.schema !== 1 || typeof native.source !== 'string' || !Object.hasOwn(thermalLevels, native.source)) {
         throw Error('Unknown device recording.');
@@ -128,17 +193,16 @@ export function summarize(native, qa = native?.qa, probe) {
     const first = rows[0], last = rows.at(-1), warnings = [];
     const { games, interrupted } = sessionDetails(qa, warnings);
     if (qa.activeGameplayMs < 900000) warnings.push('under-15-active-minutes');
-    if (first.elapsedMs - start > 20000 || end - last.elapsedMs > 20000
-        || rows.some((r, i) => i && (r.elapsedMs - rows[i - 1].elapsedMs > 25000))) warnings.push('sampling-gap');
+    if (!hasCoverage(rows, start, end)) warnings.push('sampling-gap');
     if (interrupted || rows.some(r => r.interrupted)) warnings.push('interrupted');
     if (rows.some(r => r.power !== 'discharging')) warnings.push('power-source-not-confirmed');
     const comparable = !warnings.length;
-    const drop = key => {
-        if (!comparable || rows.some((r, i) => r[key] == null || (i && r[key] > rows[i - 1][key]))) return null;
-        return first[key] > last[key] ? first[key] - last[key] : null;
-    };
-    const batteryDropPoints = drop('batteryPct');
-    const chargeDrop = drop('chargeUAh');
+    const batteryDropPoints = comparable ? drop(rows, 'batteryPct') : null;
+    const chargeDrop = comparable ? drop(rows, 'chargeUAh') : null;
+    const sustained60 = evaluateDeviceQaTargets(qa).checks.sustained60;
+    const windowTimeline = alignWindows(qa, rows, {
+        start, levels, target: sustained60, comparable, batteryDrop: batteryDropPoints, chargeDrop
+    });
     if (batteryDropPoints == null) warnings.push('battery-change-unresolved');
     if (native.source === 'android-adb' && chargeDrop == null) warnings.push('charge-change-unresolved');
     const temperatures = rows.map(r => r.batteryC).filter(Number.isFinite);
@@ -151,7 +215,7 @@ export function summarize(native, qa = native?.qa, probe) {
         physicalPhoneVerified: false, productionCertified: false, sampleCount: rows.length, activeMs: qa.activeGameplayMs,
         observedMs: last.elapsedMs - first.elapsedMs, frameIntervalP95Ms: qa.frameIntervalMs.p95,
         games, frameIntervalP95At60Ms, frameRates: qa.frameRates,
-        sustained60: evaluateDeviceQaTargets(qa).checks.sustained60,
+        sustained60, windowTimeline,
         batteryDropPoints, chargeDropMah: chargeDrop == null ? null : chargeDrop / 1000, energyWh: null,
         worstThermal: levels[worst] ?? null, maxBatteryC: temperatures.length ? Math.max(...temperatures) : null,
         surface: surfaceReadings(probe, qaStart, qaStart + qa.elapsedMs, warnings),

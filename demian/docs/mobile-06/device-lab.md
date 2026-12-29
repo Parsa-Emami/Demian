@@ -78,3 +78,28 @@ Run `node --test tests/js/mobile/DeviceLab*.test.js` to check the fixtures and r
 The benchmark starts a passive animation-frame observer after the first playable frame and stops it before opening the export panel. Each sample and the final result include cumulative `cadence` values. Compare callbacks per second, intervals over 20 or 34 ms, and callbacks without another renderer presentation. The observer measures intervals between adjacent browser callbacks and changes in the existing presentation counter. Its time boundaries differ slightly from the QA session. A callback gap can include work done by the game and by other processes.
 
 The observer runs only inside the benchmark. It cannot change the render loop or the QA acceptance result. A 900-second run with `--strict` must still meet the original per-minute limits. A recorded callback or Canvas submission cannot establish display refresh, input-to-photon latency, battery or temperature.
+
+## 3.47.0 · Reviewing a session on the phone
+
+Open the Practice site with `?deviceQa=1`. Open QA, set the device label, optionally enable **توقف خودکار پس از ۱۵ دقیقه بازی فعال** and press **شروع ثبت**. Close QA and play. Auto-stop ends the recorder only. It never pauses the game, submits a result or uploads the recording. A fresh recording defaults to manual stop. The iPhone wrapper controls its own session and uses manual stop. Export before starting another run.
+
+The progress bar counts active time across rates. The verdict uses the existing 60 Hz windows only. In a mixed run the metrics show the 60 Hz samples if present. At 30 Hz, or when fewer than 900 seconds target 60 Hz, a completed timer alone cannot give a passing 60 Hz result. Keep the game, quality and display settings fixed for field comparisons. Record real Android or iOS samples separately using the instructions above.
+
+Each `frameRates[].pacing.windows[]` entry carries offsets in milliseconds from recording start. `startOffsetMs` is the previous submission for its first interval. `endOffsetMs` is its last submission. The difference can exceed `activeMs` across pauses. `slowestOffsetMs` identifies the end of the first longest interval. `precedingWorkP95Ms` and `slowestPrecedingWorkMs` summarize loop work observed after the previous submission and before the next one, including callbacks without a draw. `workIntervals` counts intervals with work measurements. Missing measurements are null. These diagnostics cannot separate GPU execution, OS scheduling, browser composition and game work, and never alter acceptance.
+
+The summary and both sides of a comparison expose `windowTimeline`. A continuous single-rate, single-game trace can align QA timestamps with discharging OS samples. Each sample belongs to at most one window. An exact end timestamp belongs to the following window, except at the end of the recording. Coverage needs at least two readings, the first and last within 20 seconds of the window edges and no gap over 25 seconds. Inspect `coverage`, `sampleCount` and `observedMs` before interpreting a change. Unavailable readings remain null. Window drops exclude gaps between observations and do not sum to the whole-device total. Increasing or flat readings cannot prove a saving. OS pressure is categorical. Only Android reports battery temperature. The separate external surface probe keeps its own summary.
+
+Interrupted or mixed records cannot establish per-minute correlations. Older exports with no offsets retain aggregate comparisons. Partial or inconsistent offsets invalidate the paired analysis. The timestamps cannot attest to device identity or the cause of a slowdown.
+
+### Reproducible two-game browser checks
+
+Run these commands from `demian` after building `_site`. Use unused filenames in a private folder.
+
+```sh
+node tools/device-lab/benchmark.mjs phone "$HOME/demian-lab/world.json" 900 --game=open-world --strict
+node tools/device-lab/benchmark.mjs phone "$HOME/demian-lab/runner.json" 900 --game=dino-run --strict
+```
+
+Open World is the default for existing callers. Dino Run uses the Ultimate practice course with seed 127 and sends jump and slide inputs through touch or keyboard. A loss restarts through the game with the other character. The runner requires both the requested active time and the equivalent number of simulated running ticks across rounds. Read `samples[].runningSeconds` separately from the QA active time. The auxiliary browser callback probe spans round transitions. These multi-round sessions test rendering and controls. For a field timeline use a single continuous session.
+
+On a performance branch that changes the packaged release metadata or a matching pull request, the workflow measures both games in separate jobs. It checks the committed Practice package and records outside-target measurements as warnings. Manual strict mode fails when a window misses the target. Each artifact pairs the captured report with its package version. These software-rendered tests do not authorize production or certify a physical device.

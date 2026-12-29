@@ -15,12 +15,8 @@ function inspect({ native, qa = native?.qa, probe, conditions }) {
         || qa.markers.some(m => /^(settings|viewport)(:|$)/.test(m.label))) {
         throw Error('Expected continuous 60 Hz gameplay with complete pacing windows and stable settings.');
     }
-    const { windows } = report.frameRates[0].pacing;
-    if (windows.length > 61 || windows.some(row => !Number.isFinite(row.maxMs) || row.maxMs <= 0
-        || row.p99Ms > Math.ceil(row.maxMs) || row.activeMs > 60_000 + row.maxMs
-        || row.maxMs > row.activeMs || !Number.isFinite(row.fps)
-        || Math.abs(row.fps - 1000 * row.intervals / row.activeMs) > 0.001)) {
-        throw Error('Inconsistent minute windows.');
+    if (report.windowTimeline.status !== 'aligned' && report.windowTimeline.reason !== 'missing-offsets') {
+        throw Error('Inconsistent minute windows or interrupted gameplay.');
     }
     const { viewport, dpr, userAgent, settings } = qa.metadata;
     if (!Array.isArray(viewport) || viewport.length !== 2
@@ -51,7 +47,7 @@ function inspect({ native, qa = native?.qa, probe, conditions }) {
         browser: [viewport, dpr, userAgent, settings],
         results: { release: report.release, ...fields, worstThermal: report.worstThermal,
             sustained60: report.sustained60.status, failedMinutes: report.sustained60.failedMinutes,
-            warnings: report.warnings },
+            warnings: report.warnings, windowTimeline: report.windowTimeline },
         fields
     };
 }

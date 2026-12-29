@@ -7,9 +7,21 @@ on:
         description: Require every measured minute to meet the 60 FPS target
         type: boolean
         default: true
+  push:
+    branches:
+      - 'perf/**'
+    paths:
+      - playable/release-version.json
   pull_request:
     paths:
+      - playable/release-version.json
+      - demian/resources/js/game/performance/**
+      - demian/resources/js/game/runtime/**
+      - demian/resources/js/game/rendering2d/**
+      - demian/resources/js/game/games/open-world/**
+      - demian/resources/js/game/games/dino-run/**
       - demian/tools/device-lab/benchmark.mjs
+      - demian/tools/device-lab/runner-benchmark.mjs
       - demian/tools/device-lab/browser-cadence.mjs
       - .github/workflows/device-lab-browser.yml
 
@@ -22,7 +34,13 @@ concurrency:
 
 jobs:
   record:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [open-world, dino-run]
+    env:
+      GAME: ${{ matrix.game }}
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     defaults:
@@ -40,7 +58,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
       - name: Record 900 active seconds in software Chromium
-        run: node tools/device-lab/benchmark.mjs phone "$RUNNER_TEMP/frames.json" 900
+        run: node tools/device-lab/benchmark.mjs phone "$RUNNER_TEMP/frames.json" 900 --game="$GAME"
         env:
           DEMIAN_QA_RELEASE_DIR: ../playable
       - name: Summarize measured performance separately from test completion
@@ -51,14 +69,17 @@ jobs:
           import { readFileSync, appendFileSync } from 'node:fs';
           const read = path => JSON.parse(readFileSync(path, 'utf8'));
           const { version, releaseId, sourceCommit } = read('../playable/release-version.json');
-          const { report, cadence, targets, browser } = read(process.env.RUNNER_TEMP + '/frames.json');
+          const { gameId, report, cadence, targets, browser, samples } = read(process.env.RUNNER_TEMP + '/frames.json');
+          if (gameId !== process.env.GAME || report.metadata.release !== 'v' + version) throw Error('Unexpected benchmark release or game');
           const result = targets.checks.sustained60;
           const { p95, p99 } = report.frameIntervalMs;
           const line = [
-            '## Practice ' + version + ' · ' + result.status,
+            '## Practice ' + version + ' · ' + gameId + ' · ' + result.status,
             'Portable release ' + releaseId + ' from ' + sourceCommit,
             'Software Chromium ' + browser + ', 390 × 844 touch emulation, High',
             'Active seconds ' + (report.activeGameplayMs / 1000).toFixed(2),
+            ...(gameId === 'dino-run' ? ['Simulated running seconds ' + samples.at(-1).runningSeconds.toFixed(2)
+              + ', completed rounds ' + samples.filter(s => s.state === 'results').length] : []),
             'Mean submissions/s ' + report.averageRenderedFps.toFixed(2),
             'p95 ' + p95 + ' ms and p99 ' + p99 + ' ms',
             'Browser callbacks/s ' + cadence.callbacksPerSecond.toFixed(2),
@@ -67,7 +88,9 @@ jobs:
           ].join('\n\n');
           console.log(line);
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
-          if (!['within-target', 'outside-target'].includes(result.status) || report.targetSegments.some(s => s.context !== 'open-world:high')) throw Error('Incomplete or changed settings');
+          if (!['within-target', 'outside-target'].includes(result.status) || !report.targetSegments.length
+            || report.targetSegments.some(s => s.context !== gameId + ':high' || s.targetFps !== 60)
+            || (gameId === 'dino-run' && !(samples.at(-1).runningSeconds >= 900))) throw Error('Incomplete or changed settings');
           if (result.status === 'outside-target') {
             console.log('::warning::Sustained 60 FPS was not achieved in this run.');
             if (process.env.STRICT === 'true') process.exitCode = 1;
@@ -76,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: practice-frame-timing-${{ github.sha }}
+          name: practice-frame-timing-${{ matrix.game }}-${{ github.sha }}
           path: |
             ${{ runner.temp }}/frames.json
             playable/release-version.json
