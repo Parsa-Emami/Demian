@@ -217,7 +217,16 @@ export default class CafeRushRenderer {
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'center';
         ctx.direction = 'rtl';
-        const width = ctx.measureText(label).width + 19;
+        const fonts = ctx.canvas?.ownerDocument?.fonts;
+        this.metrics ??= new Map();
+        let metric = this.metrics.get(spot);
+        if (!metric || metric.size !== size || metric.label !== label || metric.fontsReady !== fonts?.ready
+            || fonts?.status === 'loading') {
+            metric = { size, label, fontsReady: fonts?.ready, width: ctx.measureText(label).width + 19 };
+            if (fonts?.status === 'loaded') this.metrics.set(spot, metric);
+            else this.metrics.delete(spot);
+        }
+        const { width } = metric;
         const body = camera.worldToScreen(model.player.position);
         const unit = camera.pixelsPerUnit;
         const range = Math.max(2.2*unit,16);

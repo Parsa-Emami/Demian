@@ -156,25 +156,26 @@ export default class CafeRushUi {
             : `ظرفیت صف ${rushDigits.format(model.rules.capacity)}`;
         text(nodes.vip, vip);
         text(nodes.notice, notice);
-        this.hud.dataset.urgent = String(model.remaining <= 15);
+        if (this.hud.dataset.urgent !== String(model.remaining <= 15)) this.hud.dataset.urgent = String(model.remaining <= 15);
         const focus = rushObjective(model);
         text(nodes.goal, focus.label);
         const urgent = model.orders.reduce((soonest, order) => order.due - model.elapsed <= 6
             && (!soonest || order.due < soonest.due) ? order : soonest, null);
-        nodes.urgent.hidden = !urgent;
+        if (nodes.urgent.hidden !== !urgent) nodes.urgent.hidden = !urgent;
         if (urgent) text(nodes.urgent, `! فوری · #${rushDigits.format(urgent.id)} · میز ${rushDigits.format(urgent.table)} · ${rushDigits.format(Math.max(0, Math.ceil(urgent.due - model.elapsed)))} ث`);
         const carrying = model.carriedOrder;
-        nodes.tray.hidden = !carrying;
+        if (nodes.tray.hidden !== !carrying) nodes.tray.hidden = !carrying;
         if (carrying) {
             text(nodes.destination, `${RECIPES[carrying.recipe].name} · میز ${rushDigits.format(carrying.table)}`);
             const value = 1 - model.tray.risk;
-            nodes.balance.value = value;
-            nodes.tray.dataset.risk = value < .34 ? 'high' : value < .68 ? 'medium' : 'low';
+            if (nodes.balance.value !== value) nodes.balance.value = value;
+            const risk = value < .34 ? 'high' : value < .68 ? 'medium' : 'low';
+            if (nodes.tray.dataset.risk !== risk) nodes.tray.dataset.risk = risk;
             text(nodes.risk, value < .34 ? '! سینی در خطر · آهسته‌تر' : value < .68 ? '△ تعادل سینی کم شده' : '✓ سینی متعادل');
         }
         this.updateTickets(model);
         const spot = model.status === 'running' && !this.dialog.open ? model.nearby() : null;
-        nodes.prompt.hidden = !spot;
+        if (nodes.prompt.hidden !== !spot) nodes.prompt.hidden = !spot;
         if (!spot) {
             setTouchInteractionLabel(this.touchLabel);
             return;
@@ -193,7 +194,7 @@ export default class CafeRushUi {
         for (const [id, entry] of this.tickets) {
             if (!active.has(id)) { entry.card.remove(); this.tickets.delete(id); }
         }
-        this.empty.hidden = model.orders.length > 0;
+        if (this.empty.hidden !== (model.orders.length > 0)) this.empty.hidden = model.orders.length > 0;
         for (const order of model.orders) {
             const recipe = RECIPES[order.recipe];
             let entry = this.tickets.get(order.id);
@@ -212,8 +213,8 @@ export default class CafeRushUi {
                 this.nodes.tickets.append(card);
             }
             const remaining = Math.max(0, order.due - model.elapsed);
-            entry.card.dataset.state = order.state;
-            entry.card.dataset.urgent = String(remaining <= 6);
+            if (entry.card.dataset.state !== order.state) entry.card.dataset.state = order.state;
+            if (entry.card.dataset.urgent !== String(remaining <= 6)) entry.card.dataset.urgent = String(remaining <= 6);
             entry.card.style.setProperty('--rush-patience', String(Math.min(1, remaining / (order.vip ? 30 : model.rules.patience))));
             text(entry.time, `${rushDigits.format(Math.ceil(remaining))} ث`);
             text(entry.state, STATES[order.state]);

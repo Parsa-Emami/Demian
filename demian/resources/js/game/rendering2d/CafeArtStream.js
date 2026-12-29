@@ -100,11 +100,15 @@ export default class CafeArtStream {
     prepare(camera, padding = 0) {
         if (this.disposed) return;
         const network = this.networkPolicy();
-        const viewKey = [camera.position.x, camera.position.z, camera.pixelsPerUnit,
-            camera.viewportWidth, camera.viewportHeight, padding, this.profile.quality, network.reason].join(':');
+        const { position: { x, z }, pixelsPerUnit, viewportWidth, viewportHeight } = camera;
+        const { reason, deferBackground } = network;
+        const view = this.viewKey;
         const now = this.clock();
-        if (this.viewKey === viewKey && now < this.retryAt) return;
-        this.viewKey = viewKey; this.retryAt = Infinity;
+        if (view && now < this.retryAt && view.x === x && view.z === z && view.pixelsPerUnit === pixelsPerUnit
+            && view.viewportWidth === viewportWidth && view.viewportHeight === viewportHeight && view.padding === padding
+            && view.reason === reason && view.deferBackground === deferBackground && view.profile === this.profile) return;
+        this.viewKey = { x, z, pixelsPerUnit, viewportWidth, viewportHeight, padding, profile: this.profile, reason, deferBackground };
+        this.retryAt = Infinity;
         // Low-bandwidth and hidden/offline sessions keep the inexpensive
         // floorplan preview. High-resolution tiles are always optional.
         this.level = network.deferBackground ? null : cafeArtLevel(camera, this.profile);
