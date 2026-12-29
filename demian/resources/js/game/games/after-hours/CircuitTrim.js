@@ -1,3 +1,4 @@
+import { relayLens } from './RelayLens.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
 import { glint } from '../../rendering2d/CutGlass.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
@@ -24,6 +25,13 @@ export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0, cinema 
             ctx.lineTo(6.485 + offset, depth - 1.5);
             ctx.lineTo(6.485 + offset, depth);
         }
+        if (cinema && rallyOn('occlusion')) {
+            ctx.save();
+            ctx.strokeStyle = '#0609239c';
+            ctx.lineWidth = .19;
+            ctx.stroke();
+            ctx.restore();
+        }
         ctx.stroke();
         if (!dark && seconds > 0 && rallyOn('motion')) {
             ctx.save();
@@ -41,10 +49,16 @@ export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0, cinema 
         for (const level of [.25, .75]) {
             ctx.save();
             ctx.translate(4.6, depth * level);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, .67, .67, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            const lens = cinema && relayLens(ctx, dark);
+            if (lens) {
+                ctx.strokeStyle = dark ? '#a4e8ff' : '#fff4c8';
+                ctx.lineCap = 'round';
+            } else {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, .67, .67, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
             ctx.lineWidth = .14;
             ctx.beginPath();
             ctx.moveTo(0, -.55);
@@ -65,7 +79,7 @@ export function circuitTrim(ctx, rect, unit, dark, quality, seconds = 0, cinema 
                 ctx.stroke();
                 if (!dark && rallyOn('reflection')) {
                     const pulse = rallyOn('motion') ? Math.cos(seconds * 2.4 + side * level * Math.PI) : 0;
-                    glint(ctx, 0, 0, .54, false, .69 + .28 * pulse);
+                    glint(ctx, lens ? -.31 : 0, lens ? -.27 : 0, lens ? .36 : .54, false, .69 + .28 * pulse);
                 }
             }
             ctx.restore();

@@ -1,3 +1,5 @@
+import { cinematicLighting } from '../../rendering2d/CutGlass.js';
+import { glazeRoad, terracePetals } from './TerraceGlass.js';
 import { compass } from '../../rendering2d/CafeCompass.js';
 import { beam, halo, rainBehind } from '../../rendering2d/CityLight.js';
 import { clamp, DRIFT } from './CafeDriftModel.js';
@@ -129,7 +131,9 @@ export default class CafeDriftRenderer {
         const { width:w, height:h, center:cx, halfRoad:road, horizon:y, plateWidth } = this;
         const revision = rallyRevision();
         const quality = this.surface.quality?.quality;
-        if (this.revision !== revision || this.plateQuality !== quality) {
+        const cinema = cinematicLighting(this.surface, quality);
+        if (this.revision !== revision || this.plateQuality !== quality || this.plateCinema !== cinema) {
+            this.plateCinema = cinema;
             this.releaseBackdrop();
             this.revision = revision;
             this.plateQuality = quality;
@@ -141,6 +145,7 @@ export default class CafeDriftRenderer {
                 plate.width = w;
                 plate.height = h;
                 this.paintTerrace(paint);
+                if (cinema) glazeRoad(paint, this);
                 this.plate = plate;
             }
         }
@@ -149,6 +154,7 @@ export default class CafeDriftRenderer {
         else this.paintTerrace(ctx);
         paintRunway(ctx,this,time,this.mirror);
         this.inlay(ctx);
+        if (cinema) terracePetals(ctx, this, time);
         rainBehind(ctx,cx-plateWidth*.115,y*.53,plateWidth*.23,y*.435,time,!time,this.surface.quality?.quality);
         const brass = ctx.createLinearGradient(0,y,0,h);
         brass.addColorStop(0,'#ffebaa4a');

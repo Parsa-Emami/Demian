@@ -181,3 +181,46 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .coffee-grid button:hover:not([aria-disabled="true"]) .coffee-piece { transform: translateY(-2px); }
 }
+
+@media (forced-colors: none) {
+    .manager-shell[data-active-game="coffee-crash"]:not([data-hud-contrast="high"], [data-grade="false"], [data-save-data="true"], [data-render-quality="economy"], [data-quality-preference="performance"]) .coffee-worktop {
+        background:
+            radial-gradient(ellipse at 20% 0, #fffaf0, transparent 54%),
+            repeating-linear-gradient(107deg, #78462108 0 1px, transparent 1px 5px),
+            linear-gradient(126deg, #f8d09b, #fff3d9 32%, #f3deb8 73%, #d8ae78);
+        box-shadow: 0 12px 40px #09091296, inset 0 0 0 2px #fff3d7, inset 0 0 0 3px #855228, inset 0 0 0 5px #ffd999, inset 0 0 0 6px #92653a;
+        & .coffee-receipt {
+            border-color: #987048;
+            background: repeating-linear-gradient(0deg, #b8834817 0 1px, transparent 1px 16px), linear-gradient(110deg, #fff8e8, #f8e6bf);
+            box-shadow: inset 0 2px 4px #84461e16, 0 1px #fff7d8;
+        }
+        & .coffee-moves, & .coffee-tools button:first-child {
+            background: radial-gradient(ellipse at 12% 0, #38706b, transparent 72%), linear-gradient(132deg, #173e47, #061e2e);
+            box-shadow: inset 0 1px #ffedb5aa, inset 0 -3px #051625b8, inset 0 0 0 2px #16333a, inset 0 0 0 3px #d4a653, 0 2px 3px #6934194d;
+        }
+        & .coffee-tray {
+            background: linear-gradient(139deg, #306460, #102e34 27%, #1e4748 45%, #06141e 81%, #315455);
+            box-shadow: inset 0 0 0 1px #f8d88b, inset 0 0 0 3px #62331e, inset 0 0 0 4px #d4a56b, 0 2px #7a3e23, 0 5px 9px #532b1c58;
+        }
+        & .coffee-grid button:not([aria-pressed="true"], [data-hint="true"], [data-special="rainbow"], [data-clearing="true"]) {
+            --glaze: #f7e3be;
+            --edge: #bc8351;
+            border-radius: 21% 12%;
+            background:
+                radial-gradient(ellipse 34% 9% at 52% 83%, #4a231c77, transparent),
+                linear-gradient(136deg, #fff9 8%, transparent 27%, transparent 68%, #fff5 70%, transparent 77%),
+                radial-gradient(ellipse at 38% 32%, #fffcef, var(--glaze) 65%, var(--edge) 132%);
+            box-shadow: inset 0 1px #fff, inset 0 -2px var(--edge), inset 1px 0 #fffae3ad, inset -1px 0 #683d272b;
+            &[data-tile^="0/"] { --glaze: #d2e5e7; --edge: #638593; }
+            &[data-tile^="1/"] { --glaze: #ffe0bd; --edge: #bd7454; }
+            &[data-tile^="2/"] { --glaze: #ffdae1; --edge: #b4687d; }
+            &[data-tile^="3/"] { --glaze: #e4dbf3; --edge: #8470a5; }
+            &[data-tile^="4/"] { --glaze: #ffe6a0; --edge: #c87725; }
+        }
+        & .coffee-special:not(:empty) {
+            background: radial-gradient(circle at 40% 15%, #29625b, #0b2938 80%);
+            color: #fff6cf;
+            box-shadow: 0 0 0 1px #f9c96d, 0 1px 3px #231820;
+        }
+    }
+}

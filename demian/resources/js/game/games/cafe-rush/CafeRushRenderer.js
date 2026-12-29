@@ -1,3 +1,4 @@
+import { serviceCounters } from './ServiceCounter.js';
 import { serviceCloche } from './ServiceCloche.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { cinematicLighting, glint } from '../../rendering2d/CutGlass.js';
@@ -77,20 +78,38 @@ export default class CafeRushRenderer {
         ctx.beginPath();
         ctx.rect(board.x, board.y, board.width, board.height);
         ctx.clip();
-        ctx.fillStyle = 'rgba(249, 196, 125, .12)';
-        ctx.fillRect(board.x, board.y, board.width, board.height);
+        if (cinematic) {
+            if (this.lightingWidth !== board.width) {
+                this.lightingWidth = board.width;
+                const shade = this.serviceShade = ctx.createLinearGradient(0, 0, board.width, 0);
+                shade.addColorStop(0, '#100c23b8');
+                shade.addColorStop(.28, '#20122664');
+                shade.addColorStop(.5, '#2a16102b');
+                shade.addColorStop(.74, '#1e152c53');
+                shade.addColorStop(1, '#0d1527b8');
+            }
+            ctx.save();
+            ctx.translate(board.x, board.y);
+            ctx.fillStyle = this.serviceShade;
+            ctx.fillRect(0, 0, board.width, board.height);
+            ctx.restore();
+        } else {
+            ctx.fillStyle = 'rgba(249, 196, 125, .12)';
+            ctx.fillRect(board.x, board.y, board.width, board.height);
+        }
         const p = camera.pixelsPerUnit;
         paintMaterial(ctx,board.x,board.y,board.width,board.height,
-            {kind:'wood',scale:p/28,offsetX:board.x,offsetY:board.y,alpha:.49});
+            {kind:'wood',scale:p/28,offsetX:board.x,offsetY:board.y,alpha:cinematic ? .21 : .49});
         for (const sign of [-1,1]) {
             const x = board.x + board.width*(.5+.4*sign);
-            lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,.47);
+            lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,cinematic ? .27 : .47);
             contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
         }
         coffeeBranches(ctx, board, p * 4.3, quality);
         const objective = rushObjective(model);
         const nearby = model.nearby();
         const reduced = this.context.settings.resolvedReducedMotion();
+        if (cinematic) serviceCounters(ctx, camera, quality, reduced, model.elapsed);
         const polished = cinematic && rallyOn('reflection') && p >= 8;
         for (const spot of RUSH_SPOTS) {
             const at = camera.worldToScreen(spot);

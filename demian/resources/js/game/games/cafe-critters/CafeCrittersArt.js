@@ -99,9 +99,46 @@ export function shelfStamps(discovered, guests) {
 
 const vista = globalThis.navigator?.connection?.saveData ? '' : new URL('./art/conservatory.webp', import.meta.url).href;
 
+const sidePanel = `<g id="critters-panel">
+    <rect x="-82" y="0" width="82" height="286" fill="url(#critters-lacquer)"/>
+    <path d="M-80 0v286M-74 0v286M-8 0v286M-2 0v286" stroke="#c88c4c" stroke-width="2"/>
+    <path d="M-41 6Q-39 41-13 54V232Q-39 248-41 280Q-43 248-69 232V54Q-43 41-41 6Z" fill="#153e42" stroke="#eac58a" stroke-width="1.5"/>
+    <path d="M-41 30v226M-64 62l46 162M-18 62l-46 162" stroke="#92b3a6" opacity=".35" fill="none"/>
+    <g fill="#80ac8d" stroke="#dcbc78" stroke-width="1.4">
+        <path d="M-41 110Q-64 108-61 77Q-42 81-41 110ZM-41 96Q-43 74-22 63Q-18 90-41 96Z"/>
+        <path d="M-41 176Q-18 178-21 209Q-40 205-41 176ZM-41 191Q-39 213-60 224Q-64 197-41 191Z"/>
+    </g>
+    <path d="M-41 108Q-38 140-14 143Q-38 146-41 178Q-44 146-68 143Q-44 140-41 108Z" fill="#aa6338" stroke="#ffd385" stroke-width="2"/>
+    <path d="M-41 129l8 14-8 14-8-14Z" fill="#fff0b3"/>
+    <circle cx="-41" cy="54" r="4" fill="#ffcf81"/><circle cx="-41" cy="232" r="4" fill="#ffcf81"/>
+</g>`;
+
+const placeSetting = `<g id="critters-saucer">
+    <ellipse cy="6" rx="39" ry="13" fill="#4e231f" opacity=".37"/>
+    <ellipse cy="3" rx="38" ry="13" fill="#94572b"/>
+    <ellipse rx="38" ry="13" fill="url(#critters-glaze)" stroke="#ffe09f" stroke-width="2"/>
+    <ellipse rx="29" ry="9" fill="none" stroke="#295453" stroke-width="2"/>
+    <path d="M-25 1Q-16-7 12-5M-32 4Q-16 14 11 10" stroke="#fffaf0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <path d="M-35 0l3-2 3 2-3 2ZM35 0l-3-2-3 2 3 2Z" fill="#b0713d"/>
+</g>`;
+
 export const TABLE_SCENE = `
     <svg class="critters-scene__picture" viewBox="0 0 660 286" aria-hidden="true" focusable="false">
         <defs>
+            <linearGradient id="critters-lacquer">
+                <stop stop-color="#0d2132"/><stop offset=".5" stop-color="#325650"/><stop offset="1" stop-color="#0d2132"/>
+            </linearGradient>
+            <linearGradient id="critters-glaze" x2=".3" y2="1">
+                <stop stop-color="#fffced"/><stop offset=".7" stop-color="#e0dec4"/><stop offset="1" stop-color="#bc9b72"/>
+            </linearGradient>
+            <radialGradient id="critters-vignette" r=".66">
+                <stop offset=".57" stop-color="#091128" stop-opacity="0"/><stop offset="1" stop-color="#0b111d" stop-opacity=".55"/>
+            </radialGradient>
+            <linearGradient id="critters-ray" x2=".35" y2=".95">
+                <stop stop-color="#fff3af" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6ab" stop-opacity="0"/>
+            </linearGradient>
+            ${sidePanel}
+            ${placeSetting}
             <linearGradient id="critters-wall" x2="0" y2="1"><stop stop-color="#54736c"/><stop offset="1" stop-color="#223e42"/></linearGradient>
             <linearGradient id="critters-sky" x2="0" y2="1"><stop class="critters-sky-top"/><stop offset="1" class="critters-sky-bottom"/></linearGradient>
             <linearGradient id="critters-wood" x2="0" y2="1"><stop stop-color="#efc994"/><stop offset="1" stop-color="#c28559"/></linearGradient>
@@ -109,6 +146,9 @@ export const TABLE_SCENE = `
             <pattern id="critters-wainscot" width="28" height="29" patternUnits="userSpaceOnUse"><path d="M1 0v29m4-29v29" stroke="#374d46" stroke-opacity=".38"/></pattern>
             <clipPath id="critters-window"><rect x="126" y="20" width="416" height="154" rx="15"/></clipPath>
         </defs>
+        <g class="critters-inlay">
+            <use href="#critters-panel"/><use href="#critters-panel" transform="translate(660 0) scale(-1 1)"/>
+        </g>
         <path d="M0 0h660v286H0z" fill="url(#critters-wall)"/>
         <path d="M0 188h660v98H0z" fill="#536d5b"/><path d="M0 188h660v98H0z" fill="url(#critters-wainscot)"/>
         <path d="M0 187h660" stroke="#b2b28d" stroke-width="5"/>
@@ -149,12 +189,25 @@ export const TABLE_SCENE = `
                 <circle cx="177" cy="82" r="12" fill="#eefaff"/>
                 <path d="M145 42v12m-6-6h12m80-10v10m-5-5h10m204 3v8m-4-4h8m32 22v9m-4-5h8" stroke="#fef7cb" stroke-width="1.7"/>
             </g>
-            <path class="critters-sun" d="M138 12l135 0 148 274h-207Z" fill="#ffdda4" opacity=".22"/>
+            <g class="critters-sun" fill="url(#critters-ray)">
+                <path d="M143 61L221 61L494 286H264Z"/>
+                <path d="M122 74L137 74L235 286H185Z" opacity=".67"/>
+            </g>
             <g data-critters-table-shelf transform="translate(265 134)"></g>` : '<g data-critters-table-shelf transform="translate(84 168)"></g>'}
         <ellipse class="critters-light-pool" cx="330" cy="232" rx="220" ry="54" fill="url(#critters-pool)"/>
-        <ellipse cx="224" cy="240" rx="35" ry="12" fill="#f0ddaf" stroke="#aa7e5c" stroke-width="2"/>
-        <ellipse cx="431" cy="236" rx="33" ry="12" fill="#b69770" opacity=".6"/>
-        <ellipse cx="331" cy="240" rx="36" ry="9" fill="#6f513f" opacity=".23"/>
+        <g class="critters-inlay">
+            <rect width="660" height="286" fill="url(#critters-vignette)"/>
+            <path d="M6 28Q28 28 28 6H632Q632 28 654 28V258Q632 258 632 280H28Q28 258 6 258Z" fill="none" stroke="#ffdd93" stroke-opacity=".8" stroke-width="2"/>
+            <path d="M12 12h9l-9 9ZM648 12h-9l9 9ZM12 274h9l-9-9ZM648 274h-9l9-9Z" fill="#ffd989"/>
+            <g class="critters-moon" fill="#d7f3ff">
+                <path d="M171 122l23 2-34 8 47 3-46 4 27 6-66 1 29-7-13-1 43-10-26-1Z" opacity=".62"/>
+                <path d="M234 32l3 8 7 3-7 2-3 9-2-9-8-2 8-3ZM354 48l1 5 5 2-5 1-1 6-2-6-5-1 5-2Z"/>
+                <ellipse cx="256" cy="229" rx="104" ry="16" opacity=".15"/>
+            </g>
+        </g>
+        <use href="#critters-saucer" x="224" y="240"/>
+        <use href="#critters-saucer" transform="translate(431 236) scale(.94)"/>
+        <ellipse cx="331" cy="240" rx="36" ry="9" fill="#522e20" opacity=".29"/>
         <g data-critters-table-food transform="translate(200 197)"></g>
         <g data-critters-table-decor transform="translate(404 182) scale(1.1)"></g>
         <g data-critters-table-guest transform="translate(274 151) scale(1.15)"></g>

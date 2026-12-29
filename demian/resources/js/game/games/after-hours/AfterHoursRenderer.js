@@ -3,7 +3,7 @@ import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { cinematicLighting } from '../../rendering2d/CutGlass.js';
 import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
-import { finishRally, paintMaterial } from '../../rendering2d/RallyLight.js';
+import { contactShade, finishRally, paintMaterial, rallyOn } from '../../rendering2d/RallyLight.js';
 import { circuitLight } from '../../rendering2d/RallyRoom.js';
 import { cityEnabled, halo as poolLight } from '../../rendering2d/CityLight.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
@@ -11,6 +11,11 @@ import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
 import { CAFE_BOUNDS, CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
 import { CIRCUITS, SHIFT_BOUNDS, distance } from './AfterHoursMap.js';
+
+const circuitPalettes = {
+    classic: { dark: ['#0b1028bb', '#0c1e39a8', '#160f33bd'], lit: ['#100f348c', '#13244155', '#24163494'] },
+    cinema: { dark: ['#03091de3', '#03142ccc', '#090525e5'], lit: ['#080b28ae', '#081c3772', '#170e2cab'] },
+};
 
 function sceneRect(camera, minZ, maxZ) {
     return camera.worldRect({ x: 0, z: (minZ + maxZ) / 2 }, {
@@ -122,35 +127,38 @@ export default class AfterHoursRenderer {
         ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
         ctx.clip();
         const seconds = this.context.settings.resolvedReducedMotion() ? 0 : model.elapsed;
+        const palette = cinema ? circuitPalettes.cinema : circuitPalettes.classic;
         for (const circuit of CIRCUITS) {
             const rect = sceneRect(camera, circuit.minZ, circuit.maxZ);
             if (rect.y>camera.viewportHeight || rect.y+rect.height<0) continue;
             const dark = circuit.id === model.darkCircuit;
             const level = ctx.createLinearGradient(0,rect.y,0,rect.y+rect.height);
-            level.addColorStop(0,dark ? '#0b1028bb' : '#100f348c');
-            level.addColorStop(.52,dark ? '#0c1e39a8' : '#13244155');
-            level.addColorStop(1,dark ? '#160f33bd' : '#24163494');
+            const colors = dark ? palette.dark : palette.lit;
+            level.addColorStop(0, colors[0]);
+            level.addColorStop(.52, colors[1]);
+            level.addColorStop(1, colors[2]);
             ctx.fillStyle = level;
             ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
             ctx.fillStyle = dark ? 'rgba(116, 156, 218, .34)' : 'rgba(254, 191, 109, .25)';
             ctx.fillRect(rect.x, rect.y, rect.width, 2);
             const beacon = camera.pixelsPerUnit;
             paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
-                {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:.44});
-            circuitTrim(ctx, rect, beacon, dark, quality, seconds, cinema);
+                {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:cinema ? .19 : .44});
+            if (!cinema) circuitTrim(ctx, rect, beacon, dark, quality, seconds);
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;
                 circuitLight(ctx,x,y,beacon,sign,dark);
                 if (cityEnabled) {
                     const tint = dark ? 1 : 0;
-                    poolLight(ctx,x,y,beacon*5.5,beacon*5.5,.27,tint);
+                    poolLight(ctx,x,y,beacon*5.5,beacon*5.5,cinema ? .14 : .27,tint);
                     poolLight(ctx,x,y,beacon*1.8,beacon*1.8,dark ? .17 : .27,tint);
                 } else {
                     halo(ctx,x,y,beacon*5.5,dark ? '#386ad856' : '#ffae5755');
                     halo(ctx,x,y,beacon*1.8,dark ? '#6395d932' : '#ffd87958');
                 }
             }
+            if (cinema) circuitTrim(ctx, rect, beacon, dark, quality, seconds, true);
         }
         const interior = camera.worldRect({ x: 0, z: 0 }, { x: SHIFT_BOUNDS.maxX, z: 1 });
         const left = ctx.createLinearGradient(bounds.x, 0, interior.x, 0);
@@ -166,8 +174,12 @@ export default class AfterHoursRenderer {
         ctx.fillStyle = right;
         ctx.fillRect(innerRight, bounds.y, outerRight - innerRight, bounds.height);
         const screen = camera.worldToScreen(model.player.position);
-        if (this.context.renderer.quality?.quality !== 'performance') ctx.globalCompositeOperation = 'screen';
-        halo(ctx, screen.x, screen.y, camera.pixelsPerUnit * 9.2, 'rgba(235, 157, 78, .27)');
+        if (cinema) {
+            if (rallyOn('scattering')) poolLight(ctx, screen.x, screen.y, camera.pixelsPerUnit * 5.4, camera.pixelsPerUnit * 4.2, .25);
+        } else {
+            if (this.context.renderer.quality?.quality !== 'performance') ctx.globalCompositeOperation = 'screen';
+            halo(ctx, screen.x, screen.y, camera.pixelsPerUnit * 9.2, 'rgba(235, 157, 78, .27)');
+        }
         ctx.restore();
     }
 
@@ -206,6 +218,9 @@ export default class AfterHoursRenderer {
             : target.kind === 'panel' ? 'ϟ' : target.kind === 'exit' ? '↗' : model.relic ? '✓' : '◇';
 
         ctx.save();
+        if (cinematicLighting(this.context.renderer, this.scene.cafe.stream.profile.quality)) {
+            contactShade(ctx, x + size * .36, y + size * .75, size * 1.35, size * .93, .84, -.4);
+        }
         stationLight(ctx, x, y + size * .59, size * 1.65, color, active, model.elapsed,
             this.scene.cafe.stream.profile.quality, this.context.settings.resolvedReducedMotion());
         halo(ctx, x, y, size * 3, target.kind === 'card' ? 'rgba(97, 219, 232, .28)' : 'rgba(254, 172, 78, .23)');

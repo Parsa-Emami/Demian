@@ -1,3 +1,4 @@
+import { paneCast } from './PrismLight.js';
 import { coastline } from '../../rendering2d/CaspianBeacon.js';
 import { glint } from '../../rendering2d/CutGlass.js';
 import { harborWindow } from './Harbor.js';
@@ -36,6 +37,7 @@ export function windowRelief(ctx, x, w, h, view, night, environment) {
         const px = x + w * panes[i];
         if (px < -.32*h || px > view+.32*h) continue;
         const dusk = i===0 ? 1 : night;
+        if (!lite && environment.cinema) paneCast(ctx, px, h, view, dusk, environment.reducedMotion);
         const drift = (.46-panes[i])*h*.84;
         if (dusk < 1) lightShaft(ctx,px,.205*h,.33*h,.66*h,drift,.55*(1-dusk));
         if (dusk > 0) lightShaft(ctx,px,.205*h,.33*h,.66*h,drift,.55*dusk,true);
