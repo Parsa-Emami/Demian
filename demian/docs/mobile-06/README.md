@@ -137,3 +137,20 @@ The performance and visual QA pass used draw-call profiling, real touch events i
 ### Short turns after releasing input
 
 The legacy 16.4 browser test exposed a stop facing south after a northeast input. The world heading had already changed while the animated pose was still partway through its turn. Releasing the controls reset visual progress on every stationary tick. The motion driver now completes the remaining sectors during the stop without moving the feet or issuing another contact. The regression checks both bound Classic characters, every pair of eight directions and holds of one, two and three fixed ticks. That gives 384 cases. The original browser assertion still requires the exact directional idle exposure.
+
+## 3.45.0 · Sharing a pose within one frame
+
+In Open World, the water reflection, player reveal and contact mask can need the same animated body. The player layer uses integral screen bounds with a two-pixel guard on each edge. The painter keeps its fractional anchor, and the body is copied at native scale. Floor lighting, rim light, cover, the reveal gradient and abilities stay separate. The layer is cleared before reuse. Only the canvas allocation survives the frame. It occupies at most 512 × 512 RGBA pixels (1 MiB of pixel data). The original path handles small poses, rotation, missing or lost canvases and oversize bounds. The game still uses the same art, camera, display budgets and simulation clock.
+
+Dino Run projects each encounter once per snapshot and skips unchanged HUD writes. The course, collision, rewards, interpolation, jump and slide timing are unchanged. The device lab now compares two local recordings on the same phone. Use the [measurement guide](device-lab.md) to compare the worst gameplay minute alongside whole-device battery use and thermal status.
+
+The performance-optimization and Game Studios QA guides informed profiling and review. Run these checks from demian after building the Practice release.
+
+```sh
+node --test tests/js/open-world/*.test.js tests/js/dino-run/RunnerFrameWork.test.js tests/js/mobile/DeviceLab*.test.js
+node tools/device-lab/benchmark.mjs phone /tmp/demian-345-phone.json 900 --strict
+```
+
+Use a new output path on each run. The benchmark saves the report before the strict assertion. Keep an outside-target result and investigate the per-minute intervals. A successful software run cannot certify physical display timing. Separate measurements on Android and iPhone and the Unreal texture HUD check remain open.
+
+On the development build, 1,579 JavaScript tests and 55 character generation checks passed. At fixed input ticks across both Classic players with standard and reduced motion, all 40 sampled Dino Run frames matched the previous canvas pixels exactly. The 124 Open World samples matched pose and camera. About 0.493% of Open World pixels changed across all samples, primarily around the composited body and water. The comparison used software Chromium and excluded the DOM and hardware post-processing. No character artwork or approvals changed.
