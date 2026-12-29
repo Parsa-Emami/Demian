@@ -72,3 +72,9 @@ The comparison checks raw recordings from two different releases with non-overla
 `candidateMinusBaseline` gives signed differences. Battery percentage points and Android mAh are scaled to 15 minutes of observed OS time. An unavailable measure stays null and at least one shared battery measure is required. Read `warnings`, `worstThermal` and `failedMinutes` even when the command succeeds. A successful comparison can show a regression. For each evaluated gameplay minute, including a final window of at least five seconds, the target is ≥58 render submissions/s, p95 ≤20 ms and p99 ≤34 ms. Physical display timing and device identity remain unverified.
 
 Run `node --test tests/js/mobile/DeviceLab*.test.js` to check the fixtures and reporting contract. Hardware and Xcode validation require separate runs.
+
+### Browser scheduling diagnostics in 3.46.0
+
+The benchmark starts a passive animation-frame observer after the first playable frame and stops it before opening the export panel. Each sample and the final result include cumulative `cadence` values. Compare callbacks per second, intervals over 20 or 34 ms, and callbacks without another renderer presentation. The observer measures intervals between adjacent browser callbacks and changes in the existing presentation counter. Its time boundaries differ slightly from the QA session. A callback gap can include work done by the game and by other processes.
+
+The observer runs only inside the benchmark. It cannot change the render loop or the QA acceptance result. A 900-second run with `--strict` must still meet the original per-minute limits. A recorded callback or Canvas submission cannot establish display refresh, input-to-photon latency, battery or temperature.

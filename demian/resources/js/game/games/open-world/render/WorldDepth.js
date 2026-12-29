@@ -43,9 +43,16 @@ export function frameBounds(metrics) {
     return { left: Math.floor(x - rx), right: Math.ceil(x + rx), top: Math.floor(y - ry), bottom: Math.ceil(y + ry) };
 }
 
+const SHRINK_WINDOW = 30;
+
 export class SpriteSurface {
     constructor() {
         this.ink = null;
+        this.resetDemand();
+    }
+
+    resetDemand() {
+        this.smallUses = this.maxWidth = this.maxHeight = 0;
     }
 
     acquire(ctx, width, height) {
@@ -54,14 +61,27 @@ export class SpriteSurface {
         this.ink ??= ctx.canvas?.ownerDocument?.createElement('canvas')?.getContext('2d');
         if (!this.ink) return null;
         const { canvas } = this.ink;
-        if (fresh || canvas.width < width) canvas.width = 64 * Math.ceil(width / 64);
-        if (fresh || canvas.height < height) canvas.height = 64 * Math.ceil(height / 64);
+        const w = 64 * Math.ceil(width / 64), h = 64 * Math.ceil(height / 64);
+        if (fresh || w > canvas.width || h > canvas.height) {
+            if (fresh || w > canvas.width) canvas.width = w;
+            if (fresh || h > canvas.height) canvas.height = h;
+            this.resetDemand();
+        } else if (2 * w * h <= canvas.width * canvas.height) {
+            this.maxWidth = Math.max(this.maxWidth, w);
+            this.maxHeight = Math.max(this.maxHeight, h);
+            if (++this.smallUses === SHRINK_WINDOW) {
+                if (this.maxWidth < canvas.width) canvas.width = this.maxWidth;
+                if (this.maxHeight < canvas.height) canvas.height = this.maxHeight;
+                this.resetDemand();
+            }
+        } else if (this.smallUses) this.resetDemand();
         return this.ink;
     }
 
     dispose() {
         if (this.ink) this.ink.canvas.width = this.ink.canvas.height = 1;
         this.ink = null;
+        this.resetDemand();
     }
 }
 

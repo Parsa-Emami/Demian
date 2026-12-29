@@ -278,6 +278,73 @@ test('30 Hz presentation keeps the original 60 Hz simulation and accumulates ren
     assert.ok(Math.abs(game.renders.slice(1).reduce((sum, render) => sum + render.delta, 0) - 1) < 1e-9);
 });
 
+test('bounded early RAF jitter preserves the display cadence without changing simulation or input', () => {
+    for (const [hz, cap] of [[60, 60], [120, 60], [60, 30], [90, 30]]) {
+        const { runtime, inputCalls, events } = createRuntime();
+        const game = createGame();
+        runtime.setGame(game);
+        runtime.setRenderRate(cap);
+        runtime.start();
+        for (let i = 0; i <= 10 * hz; i++) {
+            const early = i % (2 * hz / cap) === hz / cap;
+            runtime.tick(i * 1000 / hz - (early ? 1.5 : 0));
+        }
+        assert.equal(game.renders.length, 1 + cap * 10, `${hz} Hz at ${cap} FPS`);
+        assert.ok(game.renders.slice(1).every(frame => Math.abs(frame.delta - 1 / cap) < .00151));
+        assert.equal(game.fixed.length, 600);
+        assert.equal(inputCalls.length, 600);
+        assert.deepEqual(events, []);
+        runtime.dispose();
+    }
+});
+
+test('early render credit is repaid on faster displays and never lifts the selected cap', () => {
+    for (const [hz, cap] of [[61, 60], [120, 60], [144, 60], [121, 30]]) {
+        const { runtime } = createRuntime();
+        const game = createGame();
+        runtime.setGame(game);
+        runtime.setRenderRate(cap);
+        runtime.start();
+        for (let i = 0; i <= hz * 10; i++) runtime.tick(i * 1000 / hz);
+        assert.equal(game.renders.length, 1 + cap * 10, `${hz} Hz at ${cap} FPS`);
+        assert.equal(game.fixed.length, 600);
+        runtime.dispose();
+    }
+});
+
+test('repaying a simulation stall cannot spend a second presentation slot at 120 Hz', () => {
+    const { runtime } = createRuntime({ recoverTransientTime: true });
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.setRenderRate(60);
+    runtime.start();
+    runtime.tick(0);
+    runtime.tick(150);
+    runtime.tick(150 + 1000 / 120);
+    assert.equal(game.renders.length, 2);
+    runtime.tick(150 + 1000 / 60);
+    assert.equal(game.renders.length, 3);
+    assert.equal(game.fixed.length, 10);
+    assert.ok(Math.abs(game.renders.reduce((sum, frame) => sum + frame.delta, 0) - 10 / 60) < 1e-9);
+    runtime.dispose();
+});
+
+test('a 59.94 Hz clock retains its fractional phase without duplicating repeated callbacks', () => {
+    const { runtime } = createRuntime();
+    const game = createGame();
+    runtime.setGame(game);
+    runtime.setRenderRate(60);
+    runtime.start();
+    for (let i = 0; i <= 3600; i++) {
+        const at = i * 1001 / 60 - (i % 2 ? 1.5 : 0);
+        runtime.tick(at);
+        if (i % 5 === 0) runtime.tick(at);
+    }
+    assert.equal(game.renders.length, 3601);
+    assert.equal(game.fixed.length, 3603);
+    runtime.dispose();
+});
+
 test('a hidden page cancels the pending frame and starts with zero elapsed time on return', () => {
     const target = Object.assign(new EventTarget(), { hidden: false });
     const callbacks = new Map();

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.45.0",
+  "version": "3.46.0",
   "major": 3,
-  "minor": 45,
+  "minor": 46,
   "patch": 0,
-  "sourceCommit": "e44ff4e107d9f8873635fa27ca9fe51b81b15970",
+  "sourceCommit": "7a881caddcc30b063f4ab5a0af3d0f9064725375",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2345,12 +2345,31 @@
     },
     {
       "version": "3.45.0",
-      "sourceCommit": "e44ff4e107d9f8873635fa27ca9fe51b81b15970",
+      "sourceCommit": "2f12e4e47ceea2478628dd447be8a537ee832573",
       "bumpType": "minor",
-      "integratedAt": "2026-12-29T08:56:20+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-29T09:42:53+03:30",
+      "includedPRs": [
+        357
+      ],
       "features": [
         "feat(arcade): reuse full-resolution player poses and compare sustained device runs"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "test(arcade): verify atlas draws when the player layer reaches the world canvas",
+        "chore(playable): publish Demian 3.45.0 Practice and document frame verification"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.46.0",
+      "sourceCommit": "7a881caddcc30b063f4ab5a0af3d0f9064725375",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-29T10:31:00+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): keep presentation deadlines in phase and reclaim oversized canvas buffers"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -2358,7 +2377,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "5b7fa6511370a017",
+  "releaseId": "51f7019c29c757c3",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2374,5 +2393,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T08:56:20+03:30"
+  "buildTimestamp": "2026-12-29T10:31:00+03:30"
 }

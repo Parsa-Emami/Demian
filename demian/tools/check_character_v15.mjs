@@ -506,6 +506,10 @@ try {
             for (const testWidth of mobile ? [width, 360] : [width]) {
                 if (testWidth !== width) await page.setViewportSize({ width: testWidth, height });
                 assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(card => card.dataset.characterCard)), cast.map(slug => 'builtin-' + slug));
+                await page.waitForFunction(() => {
+                    const card = document.querySelector('[data-character-card]');
+                    return card && card.getBoundingClientRect().width > 40;
+                }, null, { timeout: 5000 });
                 await cards.first().click({ trial: true });
                 const box = await cards.first().boundingBox();
                 assert.ok(box && box.x >= 0 && box.width > 40 && box.x + box.width <= testWidth);

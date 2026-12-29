@@ -7,6 +7,12 @@ import {
 } from '../game/characters/CharacterVisualContract.js';
 import { characterManifestEntry } from '../game/characters/manifests/CharacterManifestRegistry.js';
 
+function updateLabels(labels, text) {
+    for (const label of labels) {
+        if (label.textContent !== text) label.textContent = text;
+    }
+}
+
 export default class CharacterManagerUI {
     constructor({ root, manager = null, managerProvider = null, settings, visuals, eventBus }) {
         this.root = root;
@@ -475,21 +481,10 @@ export default class CharacterManagerUI {
         const z = Number.isFinite(Number(position.z)) ? Number(position.z) : 0;
         const cameraMode = String(frame.cameraMode ?? 'OVERVIEW');
 
-        this.stateLabels.forEach((label) => {
-            label.textContent = state.toUpperCase();
-        });
-
-        this.speedLabels.forEach((label) => {
-            label.textContent = Number.isFinite(speed) ? speed.toFixed(2) : '0.00';
-        });
-
-        this.positionLabels.forEach((label) => {
-            label.textContent = `${x.toFixed(1)} / ${z.toFixed(1)}`;
-        });
-
-        this.cameraLabels.forEach((label) => {
-            label.textContent = cameraMode;
-        });
+        updateLabels(this.stateLabels, state.toUpperCase());
+        updateLabels(this.speedLabels, Number.isFinite(speed) ? speed.toFixed(2) : '0.00');
+        updateLabels(this.positionLabels, `${x.toFixed(1)} / ${z.toFixed(1)}`);
+        updateLabels(this.cameraLabels, cameraMode);
     }
 
     renderActiveCharacter(record) {
