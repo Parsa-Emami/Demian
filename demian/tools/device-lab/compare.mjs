@@ -5,7 +5,7 @@ import { read, summarize } from './summary.mjs';
 
 const optionalWarnings = new Set(['thermal-pressure', 'battery-change-unresolved', 'charge-change-unresolved']);
 
-function inspect({ native, qa = native?.qa, probe, conditions }) {
+export function inspect({ native, qa = native?.qa, probe, conditions }) {
     const report = summarize(native, qa, probe);
     const problems = report.warnings.filter(warning => !optionalWarnings.has(warning));
     if (problems.length) throw Error(`Unusable session: ${problems.join(', ')}.`);
@@ -81,7 +81,7 @@ export function compareRuns(baseline, candidate) {
     };
 }
 
-function loadRun(folder) {
+export function loadRun(folder) {
     const native = read(join(folder, 'device.json'));
     const probe = join(folder, 'surface.json');
     return {

@@ -88,6 +88,10 @@ try {
         const downloaded = JSON.parse(await readFile(await download.path(), 'utf8'));
         assert.equal(downloaded.metadata.deviceLabel, 'Automated Chromium emulation');
         assert.equal(downloaded.metadata.release, downloaded.practiceVisits.version);
+        const build = JSON.parse(await readFile(resolve(release, 'release-version.json'), 'utf8'));
+        assert.equal(downloaded.metadata.sourceCommit, build.sourceCommit);
+        assert.equal(downloaded.targetSegments[0].character, downloaded.firstPlayableFrames[0].character);
+        assert.ok(downloaded.targetSegments[0].character);
         assert.equal(downloaded.firstPlayableFrames[0].gameId, 'coffee-crash');
         assert.ok(downloaded.firstPlayableFrames[0].durationMs > 0);
         assert.equal(downloaded.frameRates.reduce((sum, row) => sum + row.frameIntervalMs.count, 0), count);

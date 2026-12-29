@@ -141,7 +141,7 @@ test('iPhone bridge starts and finishes the QA session, preserving rates and str
     const session = new DeviceQaSession({ now: () => elapsed });
     const panel = {
         querySelector(key) {
-            if (key === '[data-qa-start]') return { click: () => session.start({ ...qa.metadata, deviceLabel: 'private', userAgent: 'private', viewport: [390, 844], dpr: 2,
+            if (key === '[data-qa-start]') return { click: () => session.start({ ...qa.metadata, sourceCommit: 'a'.repeat(40), deviceLabel: 'private', userAgent: 'private', viewport: [390, 844], dpr: 2,
                 settings: { frameRate: '60', quality: 'high', nickname: 'private' } }) };
             assert.equal(key, '[data-qa-stop]');
             return { click: () => session.stop() };
@@ -159,14 +159,16 @@ test('iPhone bridge starts and finishes the QA session, preserving rates and str
     session.boundary('viewport:390x844');
     session.boundary('background');
     session.boundary('foreground');
-    for (elapsed = 0; elapsed <= 30000; elapsed += 16) session.frame(elapsed, 60, 'dino-run:high');
+    for (elapsed = 0; elapsed <= 30000; elapsed += 16) session.frame(elapsed, 60, 'dino-run:high', 'hannaneh');
     const report = JSON.parse(JSON.stringify(finish()));
-    assert.deepEqual(report.metadata, { ...qa.metadata, viewport: [390, 844], dpr: 2,
+    assert.deepEqual(report.metadata, { ...qa.metadata, sourceCommit: 'a'.repeat(40), viewport: [390, 844], dpr: 2,
         settings: { frameRate: '60', quality: 'high' } });
     assert.equal(report.frameRates[0].targetFps, 60);
     assert.equal(JSON.stringify(report).includes('private'), false);
     assert.deepEqual(report.markers, [{ label: 'settings' }, { label: 'viewport' }, { label: 'background' }, { label: 'foreground' }]);
-    assert.deepEqual(report.targetSegments, [{ context: 'dino-run:high' }]);
+    assert.deepEqual(report.targetSegments, [{ context: 'dino-run:high', character: 'hannaneh',
+        targetFps: 60, intervals: 1875, activeMs: 30000 }]);
+    assert.deepEqual(report.eventToRenderSubmissionMs, { count: 0 });
     assert.deepEqual(report.firstPlayableFrames, [{ gameId: 'dino-run' }]);
     assert.equal(report.physicalPhoneVerified, false);
     assert.equal(session.running, false);

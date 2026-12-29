@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دمیان | بازبینی حرکت شخصیت‌ها</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ede4cf;background:#10171d;font:15px/1.75 Tahoma,Arial,sans-serif}
+main{width:min(1120px,93%);margin:2rem auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,4vw,27px)}h2{font-size:21px;color:#edc377}
+header{margin-bottom:20px}footer{margin-top:20px}small,output,footer{font-size:13px;color:#aabfbd}
+header small{letter-spacing:.13em;color:#e3ba78}header p{font-size:13px;padding:4px 12px;border:1px solid #977e57;color:#e3ba78;border-radius:20px}
+section{display:grid;grid-template-columns:255px 1fr;gap:16px}
+aside,article{background:#1b262f;border:1px solid #344450;border-radius:16px;padding:16px;min-width:0}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:14px}
+button,select{font:inherit;background:#243440;color:#e5e8e4;border:1px solid #3b505e;border-radius:8px;cursor:pointer;padding:7px 10px}
+button:hover,select:hover{border-color:#e3ba78}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #e3ba78}
+button[aria-pressed=true],#play{background:#e8bc78;border-color:#e8bc78;color:#1b2226}
+nav button{font-size:14px;padding:7px 0}
+#stage{aspect-ratio:1.75;position:relative;border-radius:12px;overflow:hidden;margin:16px 0;background:radial-gradient(ellipse at center,#586873,#2a3946 96%)}
+canvas{display:block;width:100%;height:auto}
+#stage small{position:absolute;bottom:5%;left:10%;color:#e1e9e9}
+#stage output{position:absolute;top:3%;left:3%;color:#ffdc97}
+#detail{color:#c3d1d1;font-size:14px;min-height:1.75em}
+#transport{margin-top:12px;gap:6px}input{accent-color:#e3ba78}input[type=range]{min-width:70px;flex:1}
+#action{min-width:0;flex:1}#play{min-width:66px}
+code{direction:ltr;overflow-wrap:anywhere;display:block;font-size:12px;margin:6px 0;color:#acbdbf}
+details{margin-top:12px}summary{cursor:pointer}
+@media(max-width:850px){section{display:flex;flex-direction:column}main{margin:1rem auto}aside{padding:10px}nav{display:flex;overflow-x:auto;padding-bottom:5px;margin:0}nav button{padding:6px 12px;white-space:nowrap}aside>small{display:none}article{padding:12px}#stage small{font-size:10px}#stage output{font-size:11px}button,select{font-size:14px;padding:6px 8px}.row{gap:7px}}
+</style>
+<main>
+<header><div><small dir="ltr">DEMIAN · CLASSIC / 3.48.1</small><h1>بازبینی حرکت شخصیت‌ها</h1></div><p>پیش‌نویس برای بررسی هنری</p></header>
+<section>
+<aside><small>شخصیت‌ها · ۲۴ نفر</small><nav id="cast" aria-label="شخصیت‌ها"></nav></aside>
+<article>
+<div class="row"><h2 id="who"></h2><div class="row" id="modes">
+<button value="world">جهان</button><button value="runner">دینو ران</button><button value="combat">مبارزه</button>
+</div></div>
+<p id="detail"></p>
+<div id="stage"><canvas id="screen" width="1120" height="640"></canvas><output id="count" dir="ltr"></output><small>طرح اصلی</small></div>
+<div class="row">
+<select id="action" dir="ltr" aria-label="حرکت"></select>
+<select id="direction" aria-label="جهت"></select>
+<select id="speed" dir="ltr" aria-label="سرعت"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1½×</option></select>
+</div>
+<div id="transport" class="row" dir="ltr">
+<button id="play"></button><button id="prev" aria-label="فریم قبل">−۱</button><input id="seek" type="range" min="0" aria-label="فریم"><button id="next" aria-label="فریم بعد">+۱</button>
+</div>
+<div class="row" style="margin-top:14px">
+<label><input id="bones" type="checkbox"> مفصل‌ها</label>
+<label><input id="still" type="checkbox"> کاهش حرکت</label>
+<button id="export">ذخیرهٔ فریم‌ها</button>
+</div>
+<details><summary>مشخصات منبع و حرکت</summary><code id="record"></code><code id="identity"></code></details>
+</article>
+</section>
+<footer><span>حرکت‌ها برای بازبینی تکرار می‌شوند. کلیدهای چپ و راست برای مرور فریم‌ها هستند.</span><span>فقط برای بازبینی محلی</span></footer>
+</main>
+<script type="application/json" id="payload">DATA_BLOCK</script>
+<script>SCRIPT_BLOCK</script>
+</html>

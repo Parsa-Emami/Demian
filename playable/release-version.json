@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.48.0",
+  "version": "3.48.1",
   "major": 3,
   "minor": 48,
-  "patch": 0,
-  "sourceCommit": "17820326d6f12b2c0903e1b1870aedddfce62c5d",
+  "patch": 1,
+  "sourceCommit": "917a5ebd2a134ba2433715e3cece6a78cb0c584a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2382,27 +2382,35 @@
     },
     {
       "version": "3.47.0",
-      "sourceCommit": "2e083ac0f260382fbe76be45a44bc2c16b87b9e2",
+      "sourceCommit": "e43b48ed6be9cd8730556c4eaa814f20cfb38425",
       "bumpType": "minor",
-      "integratedAt": "2026-12-29T14:39:12+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-29T16:46:35+03:30",
+      "includedPRs": [
+        359
+      ],
       "features": [
         "feat(arcade): align frame windows with device readings and benchmark Dino Run alongside Open World"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "chore(playable): package Demian 3.47.0 Practice and retain six generations of offline assets"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "3.47.1",
-      "sourceCommit": "8e6f9ca03465180682982e908bc83c0ccd744615",
+      "sourceCommit": "d96da321e1a9780532b3c19fcfeec3523e44d486",
       "bumpType": "patch",
-      "integratedAt": "2026-12-29T15:36:02+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-29T16:47:21+03:30",
+      "includedPRs": [
+        360
+      ],
       "features": [],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "chore(playable): package 3.47.1 with six generations of verified offline assets"
+      ],
       "performance": [
         "perf(arcade): reduce recurring frame work and verify all eight Practice routes in 3.47.1"
       ],
@@ -2410,20 +2418,39 @@
     },
     {
       "version": "3.48.0",
-      "sourceCommit": "17820326d6f12b2c0903e1b1870aedddfce62c5d",
+      "sourceCommit": "43fdeceae7abc143099a26ddcc90674bea84c1d7",
       "bumpType": "minor",
-      "integratedAt": "2026-12-29T15:45:59+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-29T16:47:50+03:30",
+      "includedPRs": [
+        361
+      ],
       "features": [
         "feat(arcade): light eight Classic stages with layered scenery and cached materials in 3.48.0"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "test(critters): isolate the Save Data module instance using a file URL",
+        "chore(playable): package Demian 3.48.0 with the verified Classic pair and offline history"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.48.1",
+      "sourceCommit": "917a5ebd2a134ba2433715e3cece6a78cb0c584a",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-29T23:02:36+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "fix(arcade): bind device captures to the 3.48.1 build and reconstruct the Classic cast for review"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "b748628e15ebb67b",
+  "releaseId": "115ce1ea46876d8d",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2439,5 +2466,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T15:45:59+03:30"
+  "buildTimestamp": "2026-12-29T23:02:36+03:30"
 }

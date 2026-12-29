@@ -159,7 +159,8 @@ if (daryaPreview) {
 }
 if (brandProfile !== null) html = html.replace('name="theme-color" content="#111b19"',
     'name="theme-color" content="' + pwa.theme_color + '"');
-html = releaseCredit(html, version.version);
+html = releaseCredit(html, version.version).replace('</head>',
+    `    <meta name="demian-source-commit" content="${version.sourceCommit}">\n</head>`);
 // Three self-contained Persian legal pages share the release fingerprint.
 buildLegalPages(out);
 // Do not claim the custom domain or change old Pages routing before DNS is verified.

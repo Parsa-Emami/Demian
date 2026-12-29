@@ -99,7 +99,7 @@ export default class DeviceQaController {
             this.launchSequence = null;
             const release = document.querySelector('[data-public-game-version]')?.textContent?.trim() || this.app.root.dataset.runtimeVersion;
             this.session.start({ deviceLabel: this.panel.querySelector('[data-qa-device]').value,
-                release,
+                release, sourceCommit: document.querySelector('meta[name="demian-source-commit"]')?.content ?? null,
                 userAgent: navigator.userAgent, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio,
                 runtimeVersion: this.app.root.dataset.runtimeVersion, startedAt: new Date().toISOString(),
                 settings: this.app.settings.snapshot() });
@@ -206,7 +206,7 @@ export default class DeviceQaController {
             const fps = Number(this.app.root.dataset.renderFps);
             if (this.session.running) this.visits.observe(this.app.activeGameId, this.app.activeGame);
             this.session.frame(timestamp, fps,
-                `${this.app.activeGameId}:${this.app.root.dataset.renderQuality}`);
+                `${this.app.activeGameId}:${this.app.root.dataset.renderQuality}`, this.app.characterVisuals?.activeSlug);
             this.soak.frame(timestamp, this.app.activeGameId, fps);
         }
     }

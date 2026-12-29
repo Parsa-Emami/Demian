@@ -158,17 +158,20 @@ private final class Capture: ObservableObject {
           qa.panel.querySelector('[data-qa-stop]').click()
           const { schemaVersion, evidenceType, physicalPhoneVerified, activeGameplayMs, elapsedMs, markers,
                   markerOverflow, targetSegments, segmentOverflow, firstPlayableFrames, launchOverflow,
-                  frameIntervalMs, frameRates, metadata } = qa.session.report()
+                  frameIntervalMs, frameRates, eventToRenderSubmissionMs, metadata } = qa.session.report()
           const settings = Object.fromEntries(['frameRate','quality','finish','motion','hudContrast','hudVisible','worldCharacters','heliaTravel']
               .map(key => [key, metadata.settings?.[key]]).filter(([,value]) => value !== undefined))
           return { schemaVersion, evidenceType, physicalPhoneVerified, activeGameplayMs, elapsedMs,
                    markers: markers.filter(m => ['background', 'foreground', 'settings'].includes(m.label) || m.label.startsWith('viewport:') ||
                                   m.label.startsWith('session:paused:'))
                                    .map(m => ({ label: m.label.startsWith('viewport:') ? 'viewport' : m.label.split(':', 2).join(':') })),
-                   targetSegments: targetSegments.map(s => ({ context: s.context.split(':', 2).join(':') })),
+                   targetSegments: targetSegments.map(s => ({ context: s.context.split(':', 2).join(':'), character:
+                     ['helia', 'hannaneh', 'mixed'].includes(s.character) ? s.character : null,
+                     targetFps: s.targetFps, intervals: s.intervals, activeMs: s.activeMs })),
+                   eventToRenderSubmissionMs: { count: eventToRenderSubmissionMs.count },
                    firstPlayableFrames: firstPlayableFrames.map(({ gameId }) => ({ gameId })),
                    markerOverflow, segmentOverflow, launchOverflow,
-                   frameIntervalMs, frameRates, metadata: { release: metadata.release, startedAt: metadata.startedAt,
+                   frameIntervalMs, frameRates, metadata: { release: metadata.release, sourceCommit: /^[0-9a-f]{40}$/.test(metadata.sourceCommit) ? metadata.sourceCommit : null, startedAt: metadata.startedAt,
                      viewport: metadata.viewport, dpr: metadata.dpr, settings } }
         })()
         """) { [weak self] result, _ in
