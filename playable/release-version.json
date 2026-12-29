@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.46.0",
+  "version": "3.47.0",
   "major": 3,
-  "minor": 46,
+  "minor": 47,
   "patch": 0,
-  "sourceCommit": "7a881caddcc30b063f4ab5a0af3d0f9064725375",
+  "sourceCommit": "2e083ac0f260382fbe76be45a44bc2c16b87b9e2",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2364,12 +2364,30 @@
     },
     {
       "version": "3.46.0",
-      "sourceCommit": "7a881caddcc30b063f4ab5a0af3d0f9064725375",
+      "sourceCommit": "7cabff888ca64b1fcff72d6ae6d670ccaf9e77b0",
       "bumpType": "minor",
-      "integratedAt": "2026-12-29T10:31:00+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-29T11:04:12+03:30",
+      "includedPRs": [
+        358
+      ],
       "features": [
         "feat(arcade): keep presentation deadlines in phase and reclaim oversized canvas buffers"
+      ],
+      "characterUpdates": [],
+      "fixes": [
+        "chore(playable): package Demian 3.46.0 Practice with six generations of compatible assets"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.47.0",
+      "sourceCommit": "2e083ac0f260382fbe76be45a44bc2c16b87b9e2",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-29T14:39:12+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): align frame windows with device readings and benchmark Dino Run alongside Open World"
       ],
       "characterUpdates": [],
       "fixes": [],
@@ -2377,7 +2395,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "51f7019c29c757c3",
+  "releaseId": "0b7b8e621f69b2f7",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2393,5 +2411,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T10:31:00+03:30"
+  "buildTimestamp": "2026-12-29T14:39:12+03:30"
 }
