@@ -46,6 +46,9 @@ try {
             'idle menu should not render at full gameplay refresh rate');
         await page.locator('[data-device-qa] summary').click();
         const autoStop = page.locator('[data-qa-auto-stop]');
+        const field = page.locator('[data-qa-field]');
+        assert.equal(await field.isChecked(), false);
+        if (width === 390) await field.check();
         const meter = page.locator('[data-qa-meter]');
         const verdict = page.locator('[data-qa-verdict]');
         assert.equal(await autoStop.isChecked(), false);
@@ -55,10 +58,15 @@ try {
         await page.locator('[data-qa-device]').fill('Automated Chromium emulation');
         await page.locator('[data-qa-start]').click();
         assert.equal(await autoStop.isDisabled(), true);
+        assert.equal(await field.isDisabled(), true);
         assert.equal(await page.evaluate(() => window.demianGameApplication.deviceQa.stopAtTarget), mobile);
         assert.ok(await page.locator('[data-qa-start]').isDisabled());
         await page.locator('[data-device-qa] summary').click();
         await page.evaluate(() => window.demianGameApplication.launchGame('coffee-crash'));
+        if (width === 390) {
+            await page.waitForFunction(() => window.demianGameApplication.activeGame?.ui?.dialog?.open);
+            assert.equal(await page.evaluate(() => window.demianGameApplication.deviceQa.session.activeMs), 0);
+        }
         await page.locator('[data-coffee-dialog-action="skip"]').click();
         const cell = page.locator('[data-coffee-cell="0"]');
         if (mobile) await cell.tap();
@@ -90,6 +98,12 @@ try {
         assert.equal(downloaded.metadata.release, downloaded.practiceVisits.version);
         const build = JSON.parse(await readFile(resolve(release, 'release-version.json'), 'utf8'));
         assert.equal(downloaded.metadata.sourceCommit, build.sourceCommit);
+        assert.equal(downloaded.metadata.activeRounds === true, width === 390);
+        if (width === 390) {
+            const [segment] = downloaded.targetSegments;
+            assert.ok(segment.inputSamples > 0);
+            assert.ok(Math.abs(segment.endOffsetMs - segment.startOffsetMs - downloaded.activeGameplayMs) < .001);
+        }
         assert.equal(downloaded.targetSegments[0].character, downloaded.firstPlayableFrames[0].character);
         assert.ok(downloaded.targetSegments[0].character);
         assert.equal(downloaded.firstPlayableFrames[0].gameId, 'coffee-crash');

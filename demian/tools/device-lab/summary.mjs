@@ -62,9 +62,10 @@ function validateRates(qa) {
 
 function sessionDetails(qa, warnings) {
     const overflows = [qa.markerOverflow, qa.segmentOverflow, qa.launchOverflow];
-    if (!Array.isArray(qa.markers) || qa.markers.length > 100 || qa.markers.some(m => typeof m?.label !== 'string')
+    const field = qa.metadata.activeRounds === true;
+    if (!Array.isArray(qa.markers) || qa.markers.length > (field ? 400 : 100) || qa.markers.some(m => typeof m?.label !== 'string')
         || !Array.isArray(qa.targetSegments) || qa.targetSegments.length > 100
-        || !Array.isArray(qa.firstPlayableFrames) || qa.firstPlayableFrames.length > 64
+        || !Array.isArray(qa.firstPlayableFrames) || qa.firstPlayableFrames.length > (field ? 100 : 64)
         || overflows.some(count => !Number.isSafeInteger(count) || count < 0)) {
         throw Error('Missing or malformed QA lifecycle history.');
     }
@@ -119,16 +120,50 @@ function drop(rows, key) {
     return change > 0 ? change : null;
 }
 
+function roundSpans(qa, windows) {
+    const segments = qa.targetSegments;
+    let previous = 0, intervals = 0, active = 0, touches = 0;
+    for (const segment of segments) {
+        const { startOffsetMs: from, endOffsetMs: to, activeMs, inputSamples } = segment;
+        if (!between(from, previous, previous + 30000) || !between(to, from, qa.elapsedMs) || from >= to
+            || segment.targetFps !== 60 || !Number.isSafeInteger(segment.intervals) || segment.intervals <= 0
+            || !Number.isSafeInteger(inputSamples) || inputSamples < 0
+            || !Number.isFinite(activeMs) || Math.abs(to - from - activeMs) > 0.001) return null;
+        previous = to;
+        active += activeMs;
+        intervals += segment.intervals;
+        touches += inputSamples;
+    }
+    if (!segments.length || qa.elapsedMs - previous > 30000 || Math.abs(active - qa.activeGameplayMs) > 0.001
+        || intervals !== qa.frameIntervalMs.count || touches !== qa.eventToRenderSubmissionMs?.count) return null;
+    const result = [];
+    previous = 0;
+    for (const { startOffsetMs: from, endOffsetMs: to, activeMs } of windows) {
+        if (!between(from, previous, qa.elapsedMs) || !between(to, from, qa.elapsedMs) || from >= to) return null;
+        const spans = segments.filter(s => s.startOffsetMs < to && s.endOffsetMs > from).map(s => ({
+            startOffsetMs: Math.max(s.startOffsetMs, from), endOffsetMs: Math.min(s.endOffsetMs, to),
+        }));
+        const observed = spans.reduce((sum, s) => sum + (s.endOffsetMs - s.startOffsetMs), 0);
+        if (spans[0]?.startOffsetMs !== from || spans.at(-1)?.endOffsetMs !== to
+            || Math.abs(activeMs - observed) > 0.001) return null;
+        result.push(spans);
+        previous = to;
+    }
+    return result;
+}
+
 function alignWindows(qa, rows, { start, levels, target, comparable, batteryDrop, chargeDrop }) {
     const unavailable = reason => ({ status: 'unavailable', reason, windows: [] });
     const [rate] = qa.frameRates;
     const [segment] = qa.targetSegments;
-    if (!comparable || qa.frameRates.length !== 1 || rate.targetFps !== 60 || qa.targetSegments.length !== 1
-        || qa.firstPlayableFrames.length > 1 || qa.markers.some(m => /^(settings|viewport)(:|$)/.test(m.label))
+    const field = qa.metadata.activeRounds === true;
+    if (!comparable || qa.frameRates.length !== 1 || rate.targetFps !== 60
+        || qa.markers.some(m => /^(settings|viewport)(:|$)/.test(m.label))) return unavailable('ambiguous-session');
+    if (!field && (qa.targetSegments.length !== 1 || qa.firstPlayableFrames.length > 1
         || (Object.hasOwn(segment, 'targetFps') && segment.targetFps !== rate.targetFps)
         || (Object.hasOwn(segment, 'intervals') && segment.intervals !== rate.frameIntervalMs.count)
         || (Object.hasOwn(segment, 'activeMs') && (!Number.isFinite(segment.activeMs)
-            || Math.abs(segment.activeMs - rate.activeGameplayMs) > 0.001))) return unavailable('ambiguous-session');
+            || Math.abs(segment.activeMs - rate.activeGameplayMs) > 0.001)))) return unavailable('ambiguous-session');
     if (target.status === 'insufficient-data' || rate.frameIntervalMs.p95 !== qa.frameIntervalMs.p95) {
         return unavailable('insufficient-pacing');
     }
@@ -140,7 +175,9 @@ function alignWindows(qa, rows, { start, levels, target, comparable, batteryDrop
     if (windows.every(row => !Object.hasOwn(row, 'startOffsetMs') && !Object.hasOwn(row, 'endOffsetMs'))) {
         return unavailable('missing-offsets');
     }
-    if (windows.some(({ startOffsetMs: from, endOffsetMs: to, activeMs }, i) =>
+    const rounds = field ? roundSpans(qa, windows) : null;
+    if (field && !rounds) return unavailable('invalid-round-offsets');
+    if (!field && windows.some(({ startOffsetMs: from, endOffsetMs: to, activeMs }, i) =>
         !between(from, 0, qa.elapsedMs) || !between(to, from, qa.elapsedMs) || to <= from
         || Math.abs(to - from - activeMs) > 0.001
         || (i && Math.abs(from - windows[i - 1].endOffsetMs) > 0.001))) return unavailable('invalid-offsets');
@@ -152,22 +189,28 @@ function alignWindows(qa, rows, { start, levels, target, comparable, batteryDrop
         const first = cursor;
         while (cursor < rows.length && (rows[cursor].elapsedMs < to
             || (i === windows.length - 1 && rows[cursor].elapsedMs === to))) cursor++;
-        const samples = rows.slice(first, cursor);
-        const covered = hasCoverage(samples, from, to);
+        const wall = rows.slice(first, cursor);
+        const spans = rounds?.[i];
+        const split = spans?.length > 1;
+        const samples = split ? wall.filter(row => spans.some(s =>
+            row.elapsedMs >= start + s.startOffsetMs && row.elapsedMs <= start + s.endOffsetMs)) : wall;
+        const covered = hasCoverage(wall, from, to) && samples.length >= 2;
         const present = key => covered && samples.every(row => row[key] != null);
-        const charge = covered && chargeDrop !== null ? drop(samples, 'chargeUAh') : null;
+        const charge = !split && covered && chargeDrop !== null ? drop(samples, 'chargeUAh') : null;
         return {
             minute: i + 1, startOffsetMs, endOffsetMs, activeMs, fps, p95Ms, p99Ms,
+            ...(spans ? { activeSpans: spans } : {}),
             pacingStatus: activeMs < 5000 ? 'insufficient-data'
                 : target.failedMinutes.includes(i + 1) ? 'outside-target' : 'within-target',
             coverage: covered ? 'observed' : 'insufficient-data', sampleCount: samples.length,
-            observedMs: samples.length ? samples.at(-1).elapsedMs - samples[0].elapsedMs : 0,
+            observedMs: split ? null : samples.length ? samples.at(-1).elapsedMs - samples[0].elapsedMs : 0,
             worstThermal: present('thermal') ? levels[Math.max(...samples.map(row => levels.indexOf(row.thermal)))] : null,
             maxBatteryC: present('batteryC') ? Math.max(...samples.map(row => row.batteryC)) : null,
-            batteryDropPoints: covered && batteryDrop !== null ? drop(samples, 'batteryPct') : null,
+            batteryDropPoints: !split && covered && batteryDrop !== null ? drop(samples, 'batteryPct') : null,
             chargeDropMah: charge === null ? null : charge / 1000
         };
     });
+    if (field && qa.targetSegments.length > 1) return { status: 'segmented', reason: 'round-breaks', windows: timeline };
     return { status: 'aligned', reason: null, windows: timeline };
 }
 

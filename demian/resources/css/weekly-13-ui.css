@@ -33,11 +33,11 @@ details.ranking-panel__mode > summary { cursor: pointer; min-height: 44px; align
     padding: 12px; color: #f7dbab; line-height: 1.8;
 }
 .coupon-wallet-panel [data-wallet-restore-hint][hidden] { display: none; }
-.coupon-wallet-list { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 12px; }
+.coupon-wallet-list { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .wallet-card {
     background: linear-gradient(145deg, rgba(34, 75, 64, .42), rgba(16, 25, 41, .88));
     border: 1px solid rgba(142, 203, 191, .38); border-radius: 16px;
-    padding: 16px; display: grid; gap: 12px; overflow-wrap: anywhere;
+    padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere;
 }
 .wallet-card[data-wallet-state="revoked"], .wallet-card[data-wallet-state="expired"],
 .wallet-card[data-wallet-state="redeemed"] { opacity: .8; border-color: rgba(183, 186, 192, .25); }
@@ -49,18 +49,32 @@ details.ranking-panel__mode > summary { cursor: pointer; min-height: 44px; align
 }
 .wallet-card__meta { color: #d2ded9; font-size: .8rem; line-height: 1.85; margin: 0; }
 .wallet-card__code { display: flex; align-items: stretch; flex-wrap: wrap; gap: 10px; }
-.wallet-card__code input {
-    flex: 1 1 230px; min-width: 0; padding: .75rem; border-radius: 10px;
-    border: 1px solid rgba(185, 230, 217, .55);
-    background: #101d23; color: #f5fbf3; font-family: ui-monospace, monospace;
-    font-size: clamp(.7rem, 2.4vw, .89rem); text-align: center;
+.wallet-card__code textarea {
+    flex: 1 1 320px; min-width: 0; min-height: 44px; padding: 10px; border-radius: 10px 3px;
+    border: 1px solid #c59d66a6;
+    background: #102330; color: #f5fbf3; font-family: ui-monospace, monospace;
+    font-size: .92rem; line-height: 1.5; text-align: center;
+    field-sizing: content; resize: none; word-break: break-all;
 }
 .wallet-card__code button { flex: 0 0 auto; min-height: 44px; }
+.wallet-card[data-wallet-state="issued"] .wallet-card__state { color: #a4ead6; }
+.wallet-card[data-wallet-state="reserved"] .wallet-card__state { color: #f4d18e; }
+.wallet-card__service {
+    display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 12px; border-block-start: 1px solid #d3b17d52;
+}
+.wallet-card__service .wallet-card__meta:empty { display: none; }
+.wallet-card__service summary { padding-inline: 8px; cursor: pointer; min-height: 44px; align-content: center; }
+.wallet-card__service select, .wallet-card__service .shell-button {
+    min-height: 44px; width: 100%; max-width: 100%; min-width: 0; padding: 6px 10px;
+}
+.wallet-card__service details .shell-button { margin-block-start: 8px; }
+.wallet-card__service :focus-visible { outline: 2px solid #f4d18e; outline-offset: 2px; }
 @media (max-width: 430px) {
     .coupon-wallet-panel { width: calc(100vw - 16px); max-height: calc(100dvh - 32px); padding: 14px; }
     .wallet-card { padding: 12px; gap: 9px; }
     .wallet-card__code { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .wallet-card__code input { flex-basis: auto; width: 100%; min-height: 44px; }
+    .wallet-card__code textarea { width: 100%; }
     .wallet-card__code button { width: 100%; }
     .ranking-panel__scroll th, .ranking-panel__scroll td { padding: .5rem .34rem; font-size: .79rem; }
 }

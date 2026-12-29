@@ -23,14 +23,18 @@ export function deviceMatrix(build, recording) {
             if (qa.metadata.sourceCommit !== build.sourceCommit || qa.metadata.release.replace(/^v/, '') !== build.version) {
                 return { ...row, status: 'wrong-build' };
             }
-            const [segment] = qa.targetSegments;
-            if (segment?.context !== game + ':high' || segment.character !== character || segment.targetFps !== 60
-                || qa.targetSegments.length !== 1 || qa.firstPlayableFrames.some(f => f.gameId !== game
-                    || (f.character !== undefined && f.character !== character))) return { ...row, status: 'wrong-route' };
+            const segments = qa.targetSegments;
+            if (qa.metadata.activeRounds !== true || qa.metadata.settings?.quality !== 'high' || !segments.length
+                || segments.some(s => s.context !== game + ':high' || s.character !== character || s.targetFps !== 60)
+                || qa.firstPlayableFrames.some(f => f.gameId !== game || f.character !== character)) {
+                return { ...row, status: 'wrong-route' };
+            }
             const touches = qa.eventToRenderSubmissionMs?.count;
-            if (!Number.isSafeInteger(touches) || touches < 1) return { ...row, status: 'no-input' };
-            const { start, end, report, results } = inspect({ ...run, qa });
-            if (report.windowTimeline.status !== 'aligned' || report.games[0] !== game
+            if (!Number.isSafeInteger(touches) || touches < 1 || segments.some(s => !s.inputSamples)) {
+                return { ...row, status: 'no-input' };
+            }
+            const { start, end, report, results } = inspect({ ...run, qa }, { field: true });
+            if (!['aligned', 'segmented'].includes(report.windowTimeline.status) || report.games[0] !== game
                 || report.windowTimeline.windows.some(w => w.activeMs >= 60000 && w.coverage !== 'observed')) return row;
             if (results.batteryPointsPer15Min === null && results.chargeMahPer15Min === null) {
                 return { ...row, status: 'energy-unresolved' };
@@ -40,7 +44,8 @@ export function deviceMatrix(build, recording) {
                 batteryPointsPer15Min, chargeMahPer15Min, maxSurfaceC, activeMs } = results;
             return { ...row, status: report.warnings.includes('thermal-pressure') ? 'thermal-pressure' : results.sustained60,
                 meanFps, worstFps, worstP95Ms, worstP99Ms, failedMinutes, worstThermal, maxBatteryC, maxSurfaceC,
-                batteryPointsPer15Min, chargeMahPer15Min, activeMs, touches };
+                batteryPointsPer15Min, chargeMahPer15Min, activeMs, touches, segments: segments.length,
+                outsideGameplayMs: qa.elapsedMs - activeMs, observedMs: report.observedMs, energyScope: 'whole-session' };
         } catch {
             return row;
         }

@@ -1,4 +1,4 @@
-import PracticeVisits from './PracticeVisits.js';
+import PracticeVisits, { roundActive } from './PracticeVisits.js';
 import DeviceQaSession from './DeviceQaSession.js';
 import RuntimeSoakProfiler from './RuntimeSoakProfiler.js';
 import TouchQaTracker from './TouchQaTracker.js';
@@ -9,6 +9,14 @@ const RUN_MS = evaluateDeviceQaTargets().checks.fifteenMinutes.targetMs;
 
 function clock(seconds) {
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function fieldRoundActive(id, game) {
+    if (!game || game.lessonStep || game.startingRanked || game.ui?.dialog?.open) return false;
+    if (id === 'open-world') return game.firstFrameRendered === true && !game.mapOpen
+        && game.context?.root?.dataset.sidebarState !== 'expanded';
+    if (id === 'coffee-crash') return game.model?.status === 'playing';
+    return roundActive(id, game);
 }
 
 export default class DeviceQaController {
@@ -23,6 +31,7 @@ export default class DeviceQaController {
         this.touchQa = new TouchQaTracker();
         this.onInput = event => {
             if (!this.session.running || !event.isTrusted || event.pointerType !== 'touch' || !this.isPlaying()
+                || !this.captureGameplay()
                 || this.panel.contains(event.target)) return;
             const receivedAt = performance.now();
             const timestamp = event.timeStamp > 1e12 ? event.timeStamp - performance.timeOrigin : event.timeStamp;
@@ -52,6 +61,10 @@ export default class DeviceQaController {
         return !this.pageHidden && !document.hidden && this.app.sessionState === 'playing';
     }
 
+    captureGameplay() {
+        return !this.session.metadata?.activeRounds || fieldRoundActive(this.app.activeGameId, this.app.activeGame);
+    }
+
     mount() {
         this.panel = assignUiLayer(document.createElement('details'), UI_LAYER.SYSTEM_OVERLAY);
         this.panel.className = 'device-qa';
@@ -66,6 +79,7 @@ export default class DeviceQaController {
             </div>
             <output data-qa-status aria-live="polite">آمادهٔ ثبت در مرورگر</output>
             <label class="device-qa__auto"><input type="checkbox" data-qa-auto-stop>توقف خودکار پس از ۱۵ دقیقه بازی فعال</label>
+            <label class="device-qa__auto"><input type="checkbox" data-qa-field>آزمون میدانی · فقط زمان دورهای فعال</label>
             <div class="device-qa__actions">
                 <button type="button" data-qa-start>شروع ثبت</button>
                 <button type="button" data-qa-stop>توقف ثبت</button>
@@ -89,6 +103,7 @@ export default class DeviceQaController {
         document.body.append(this.panel);
         this.status = this.panel.querySelector('[data-qa-status]');
         this.autoStop = this.panel.querySelector('[data-qa-auto-stop]');
+        this.field = this.panel.querySelector('[data-qa-field]');
         this.panel.ontoggle = () => {
             if (this.panel.open) this.updateProgress();
         };
@@ -100,6 +115,7 @@ export default class DeviceQaController {
             const release = document.querySelector('[data-public-game-version]')?.textContent?.trim() || this.app.root.dataset.runtimeVersion;
             this.session.start({ deviceLabel: this.panel.querySelector('[data-qa-device]').value,
                 release, sourceCommit: document.querySelector('meta[name="demian-source-commit"]')?.content ?? null,
+                ...(this.field.checked ? { activeRounds: true } : {}),
                 userAgent: navigator.userAgent, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio,
                 runtimeVersion: this.app.root.dataset.runtimeVersion, startedAt: new Date().toISOString(),
                 settings: this.app.settings.snapshot() });
@@ -165,6 +181,7 @@ export default class DeviceQaController {
     updateProgress(report = this.session.report()) {
         const { running, activeMs = 0, launches } = this.session;
         this.autoStop.disabled = running;
+        this.field.disabled = running;
         this.panel.querySelector('[data-qa-start]').disabled = running;
         this.panel.querySelector('[data-qa-stop]').disabled = !running;
         this.panel.querySelector('[data-qa-mark]').disabled = !running;
@@ -205,15 +222,20 @@ export default class DeviceQaController {
         if (this.isPlaying()) {
             const fps = Number(this.app.root.dataset.renderFps);
             if (this.session.running) this.visits.observe(this.app.activeGameId, this.app.activeGame);
-            this.session.frame(timestamp, fps,
-                `${this.app.activeGameId}:${this.app.root.dataset.renderQuality}`, this.app.characterVisuals?.activeSlug);
+            if (this.captureGameplay()) {
+                this.session.frame(timestamp, fps,
+                    `${this.app.activeGameId}:${this.app.root.dataset.renderQuality}`, this.app.characterVisuals?.activeSlug);
+            } else if (this.session.running && this.session.segment) {
+                this.session.boundary('round-inactive');
+                this.touchQa.boundary();
+            }
             this.soak.frame(timestamp, this.app.activeGameId, fps);
         }
     }
 
     frameWork(milliseconds) {
         if (this.isPlaying()) {
-            this.session.sampleFrameWork(milliseconds);
+            if (this.captureGameplay()) this.session.sampleFrameWork(milliseconds);
             this.soak.work(milliseconds, this.app.activeGameId, Number(this.app.root.dataset.renderFps));
             if (this.stopAtTarget && this.session.activeMs >= RUN_MS) this.stopRecording(true);
         }

@@ -167,11 +167,15 @@ private final class Capture: ObservableObject {
                                    .map(m => ({ label: m.label.startsWith('viewport:') ? 'viewport' : m.label.split(':', 2).join(':') })),
                    targetSegments: targetSegments.map(s => ({ context: s.context.split(':', 2).join(':'), character:
                      ['helia', 'hannaneh', 'mixed'].includes(s.character) ? s.character : null,
-                     targetFps: s.targetFps, intervals: s.intervals, activeMs: s.activeMs })),
+                     targetFps: s.targetFps, intervals: s.intervals, activeMs: s.activeMs,
+                     ...(metadata.activeRounds === true ? { startOffsetMs: s.startOffsetMs, endOffsetMs: s.endOffsetMs,
+                         inputSamples: s.inputSamples } : {}) })),
                    eventToRenderSubmissionMs: { count: eventToRenderSubmissionMs.count },
-                   firstPlayableFrames: firstPlayableFrames.map(({ gameId }) => ({ gameId })),
+                   firstPlayableFrames: firstPlayableFrames.map(({ gameId, character }) => ({ gameId,
+                     ...(metadata.activeRounds === true ? { character: ['helia', 'hannaneh'].includes(character) ? character : null } : {}) })),
                    markerOverflow, segmentOverflow, launchOverflow,
                    frameIntervalMs, frameRates, metadata: { release: metadata.release, sourceCommit: /^[0-9a-f]{40}$/.test(metadata.sourceCommit) ? metadata.sourceCommit : null, startedAt: metadata.startedAt,
+                     ...(metadata.activeRounds === true ? { activeRounds: true } : {}),
                      viewport: metadata.viewport, dpr: metadata.dpr, settings } }
         })()
         """) { [weak self] result, _ in

@@ -5,17 +5,18 @@ import { read, summarize } from './summary.mjs';
 
 const optionalWarnings = new Set(['thermal-pressure', 'battery-change-unresolved', 'charge-change-unresolved']);
 
-export function inspect({ native, qa = native?.qa, probe, conditions }) {
+export function inspect({ native, qa = native?.qa, probe, conditions }, { field = false } = {}) {
     const report = summarize(native, qa, probe);
     const problems = report.warnings.filter(warning => !optionalWarnings.has(warning));
     if (problems.length) throw Error(`Unusable session: ${problems.join(', ')}.`);
+    const segmented = field && report.windowTimeline.status === 'segmented';
     if (report.frameRates.length !== 1 || report.frameRates[0].targetFps !== 60
         || report.sustained60.status === 'insufficient-data' || report.frameIntervalP95At60Ms !== report.frameIntervalP95Ms
-        || !qa.targetSegments.length || qa.elapsedMs - report.activeMs > 30_000
+        || !qa.targetSegments.length || (!segmented && qa.elapsedMs - report.activeMs > 30_000)
         || qa.markers.some(m => /^(settings|viewport)(:|$)/.test(m.label))) {
         throw Error('Expected continuous 60 Hz gameplay with complete pacing windows and stable settings.');
     }
-    if (report.windowTimeline.status !== 'aligned' && report.windowTimeline.reason !== 'missing-offsets') {
+    if (!segmented && report.windowTimeline.status !== 'aligned' && report.windowTimeline.reason !== 'missing-offsets') {
         throw Error('Inconsistent minute windows or interrupted gameplay.');
     }
     const { viewport, dpr, userAgent, settings } = qa.metadata;
