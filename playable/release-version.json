@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.47.0",
+  "version": "3.47.1",
   "major": 3,
   "minor": 47,
-  "patch": 0,
-  "sourceCommit": "2e083ac0f260382fbe76be45a44bc2c16b87b9e2",
+  "patch": 1,
+  "sourceCommit": "8e6f9ca03465180682982e908bc83c0ccd744615",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2393,9 +2393,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.47.1",
+      "sourceCommit": "8e6f9ca03465180682982e908bc83c0ccd744615",
+      "bumpType": "patch",
+      "integratedAt": "2026-12-29T15:36:02+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [
+        "perf(arcade): reduce recurring frame work and verify all eight Practice routes in 3.47.1"
+      ],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "0b7b8e621f69b2f7",
+  "releaseId": "c9d07f70eab9c546",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2411,5 +2425,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T14:39:12+03:30"
+  "buildTimestamp": "2026-12-29T15:36:02+03:30"
 }
