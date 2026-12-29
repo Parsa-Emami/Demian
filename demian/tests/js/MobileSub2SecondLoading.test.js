@@ -69,9 +69,25 @@ test('Mobile speed: Dino Run only awaits the player and draws clockwork obstacle
     assert.match(preload, /this\.avatar = avatar;\s+const interior = prioritizeActor \? this\.environment\.load\(\) : null;/);
     assert.doesNotMatch(preload, /RUNNER_CONFIG\.attackers|Promise\.all/);
     assert.doesNotMatch(code, /hydrateAttackers|attackAvatars|ATTACKER_LABELS/);
-    assert.match(code, /this\.drawClockworks\(ctx, frame\.obstacles\)/);
+    assert.match(code, /this\.drawClockworks\(ctx, frame\.obstacles, ground\)/);
     assert.match(code, /response === 'duck' \? 1 : -1/);
     assert.match(code, /this\.disposed = true/);
+});
+
+test('clockwork obstacles use the projected track without changing the model', async () => {
+    const { default: DinoRunGame } = await import('../../resources/js/game/games/dino-run/DinoRunGame.js');
+    const obstacle = Object.freeze({ attacker: 'brass', response: 'duck', x: 90, y: 14, w: 26, h: 44 });
+    const runner = { width: 390, ground: 475, scale: 2, shift: 0, environment: { reducedMotion: true } };
+    for (const projected of [475, 497]) {
+        const offsets = [];
+        const ctx = new Proxy({
+            translate: (...xy) => offsets.push(xy),
+            createLinearGradient: () => ({ addColorStop() {} }),
+        }, { get: (target, key) => target[key] ?? (() => {}) });
+        DinoRunGame.prototype.drawClockworks.call(runner, ctx, [obstacle], projected);
+        assert.deepEqual(offsets[0], [206, projected - 28]);
+        assert.equal(runner.ground, 475);
+    }
 });
 
 test('Mobile speed: Café Rush loads only the scoring player and never requests retired staff', () => {

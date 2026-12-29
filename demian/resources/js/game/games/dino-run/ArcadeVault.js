@@ -88,8 +88,8 @@ export function vaultPanels(frame, scale, shift, width, reduced) {
     return { start, count, panels };
 }
 
-export function drawArcadeVault(ctx, game, frame) {
-    const { ground, width, height, scale, shift, environment } = game;
+export function drawArcadeVault(ctx, game, frame, ground = game.ground) {
+    const { width, height, scale, shift, environment } = game;
     const y = Math.ceil(ground + 21 * scale);
     if (!ctx.canvas?.ownerDocument || !(scale > 0) || y >= height || typeof Path2D === 'undefined') return;
     const resolution = scale > 1.25 ? 2 : 1;

@@ -8,6 +8,7 @@ import { rallyOn, rallyRevision } from '../../rendering2d/RallySettings.js';
 import { finishRally } from '../../rendering2d/RallyLight.js';
 import { LOOKAHEAD, mirrorSpan, paintRunway, paintSunset, reflect, roadProgress, shadeSupport } from './TerraceLight.js';
 import TrayWake from './TrayWake.js';
+import { contactFan } from '../ActionAccent.js';
 
 const MAX_X = DRIFT.targetMax * DRIFT.targetUnit;
 const TAU = Math.PI * 2;
@@ -454,11 +455,13 @@ export default class CafeDriftRenderer {
         }
         this.wake.paint(ctx,this,clock,effect);
         this.drawTray(ctx,model,alpha,reduced);
-        if (effect && !reduced && model.tick - effect.tick < 25) {
+        if (effect && !reduced && rallyOn('motion') && model.tick - effect.tick < 25) {
             const age = (model.tick - effect.tick + alpha) / 25;
             const spot = this.project(effect.x, 1);
+            const color = effect.kind === 'hit' ? '#ff8b78' : '#ffe0a0';
+            if (this.plateCinema) contactFan(ctx, spot.x, spot.y, Math.min(62, this.width * .1), age * 1.45, color);
             ctx.globalAlpha = 1 - age;
-            ctx.strokeStyle = effect.kind === 'hit' ? '#ff8b78' : '#ffe0a0';
+            ctx.strokeStyle = color;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.ellipse(spot.x, spot.y, 13 + age * 28, 6 + age * 14, 0, 0, TAU);

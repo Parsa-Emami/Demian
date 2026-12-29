@@ -2,6 +2,7 @@ import { serviceCounters } from './ServiceCounter.js';
 import { serviceCloche } from './ServiceCloche.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { cinematicLighting, glint } from '../../rendering2d/CutGlass.js';
+import { frameStation } from '../ActionAccent.js';
 import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 import { coffeeBranches } from '../../rendering2d/CoffeeBranch.js';
@@ -118,6 +119,7 @@ export default class CafeRushRenderer {
             const active = spot.id === objective.id;
             const color = spot === nearby ? '#b7ffdb' : active ? '#ffe196' : '#edc18caa';
             stationLight(ctx, at.x, at.y, p * (active ? 1.74 : 1.2), color, active, model.elapsed, quality, reduced);
+            if (cinematic && nearby === spot) frameStation(ctx, at.x, at.y, p * 1.95, color, model.elapsed, reduced);
             if (polished && active) {
                 const phase = reduced || !rallyOn('motion') ? 0 : model.elapsed * 1.4;
                 for (const side of [-1, 1]) {

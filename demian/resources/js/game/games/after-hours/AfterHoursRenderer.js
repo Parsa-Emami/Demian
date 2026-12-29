@@ -1,6 +1,7 @@
 import { circuitTrim } from './CircuitTrim.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { cinematicLighting } from '../../rendering2d/CutGlass.js';
+import { frameStation } from '../ActionAccent.js';
 import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
 import { contactShade, finishRally, paintMaterial, rallyOn } from '../../rendering2d/RallyLight.js';
@@ -82,8 +83,9 @@ export default class AfterHoursRenderer {
         const ctx = this.scene.begin({ clear: '#090e19', target: { x: focus.x, z: focus.z - (camera.viewportWidth < camera.viewportHeight ? 3.5 : 0) }, deltaTime: dt });
         this.drawLighting(ctx, camera, model);
         this.drawNoise(ctx, camera, model);
+        const nearby = model.nearby();
         for (const target of model.targets()) {
-            if (!target.collected) this.drawMarker(ctx, camera, target, model);
+            if (!target.collected) this.drawMarker(ctx, camera, target, model, nearby?.id === target.id);
         }
         const shadow = model.shadow;
         // Both figures are sorted by the same world-Z depth used by the
@@ -206,7 +208,7 @@ export default class AfterHoursRenderer {
         ctx.restore();
     }
 
-    drawMarker(ctx, camera, target, model) {
+    drawMarker(ctx, camera, target, model, nearby) {
         const { x, y } = camera.worldToScreen(target);
         if (x < -30 || y < -30 || x > camera.viewportWidth + 30 || y > camera.viewportHeight + 30) return;
         const size = Math.max(7, Math.min(camera.pixelsPerUnit * .8, 18));
@@ -220,6 +222,8 @@ export default class AfterHoursRenderer {
         ctx.save();
         if (cinematicLighting(this.context.renderer, this.scene.cafe.stream.profile.quality)) {
             contactShade(ctx, x + size * .36, y + size * .75, size * 1.35, size * .93, .84, -.4);
+            if (nearby) frameStation(ctx, x, y - size * .28, size * 2.45, color, model.elapsed,
+                this.context.settings.resolvedReducedMotion());
         }
         stationLight(ctx, x, y + size * .59, size * 1.65, color, active, model.elapsed,
             this.scene.cafe.stream.profile.quality, this.context.settings.resolvedReducedMotion());
@@ -247,7 +251,7 @@ export default class AfterHoursRenderer {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(symbol, x, y - size * .38);
-        if (target.kind === 'panel' && model.nearby()?.id === target.id) {
+        if (target.kind === 'panel' && nearby) {
             ctx.font = '700 12px Vazirmatn, sans-serif';
             const width = ctx.measureText(target.label).width + 14;
             ctx.fillStyle = '#152033';

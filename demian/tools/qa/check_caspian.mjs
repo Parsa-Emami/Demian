@@ -67,10 +67,13 @@ async function session(browser, mobile, slug, mode) {
             const frames = new Set(), states = new Set();
             const ctx = g.context.renderer.bufferContext;
             const draw = ctx.drawImage;
-            let crop, livePose;
+            let crop, transform, livePose;
             ctx.drawImage = function (image, ...args) {
                 const layers = g.caspian?.active?.sheets;
-                if (image === layers?.[1]) crop = args;
+                if (image === layers?.[1]) {
+                    crop = args;
+                    transform = this.getTransform();
+                }
                 if (layers && !layers.includes(image) && window.runnerHeads.has(image)) livePose = true;
                 draw.call(this, image, ...args);
             };
@@ -115,9 +118,20 @@ async function session(browser, mobile, slug, mode) {
                         const sole = moving && phase >= 11 && phase <= 13 ? 176 :
                             moving && (phase === 10 || phase === 14 || (phase === 9 && slot >= 46)) ? 178 : 180;
                         const pivot = g.avatar.slug === 'helia' && g.model.grounded ? sole / 192 : .94;
+                        const travel = g.environment.cinema && !g.environment.reducedMotion
+                            ? Math.floor(Math.min(g.height * .045, g.scale * 26)) : 0;
+                        const progress = Math.min(1, Math.max(0, (g.model.y - 18) / 204));
+                        const lift = travel * progress * progress * (3 - 2 * progress);
+                        const contact = transform.transformPoint({ x: x + sw * .5, y: y + sh * pivot });
+                        if (Math.abs(transform.a - g.scale) > .0001 || Math.abs(transform.d - g.scale) > .0001
+                            || transform.b !== 0 || transform.c !== 0
+                            || Math.abs(contact.x - g.shift - playerX * g.scale) > .003
+                            || Math.abs(contact.y - g.ground - lift + g.model.y * g.scale) > .003) {
+                            throw Error('Wrong projected runner contact ' + name);
+                        }
                         if (u !== slot%14*192 || v !== Math.floor(slot/14)*192 || w !== 192 || h !== 192
                             || Math.abs(sw-state.size)>.001 || sw !== sh || Math.abs(x+sw*.5-playerX)>.001
-                            || Math.abs(y+sh*pivot-g.ground/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
+                            || Math.abs(y+sh*pivot-(g.ground+travel)/g.scale+g.model.y)>.001) throw Error('Wrong runner crop or pivot '+name);
                     } else if (!livePose || crop || g.caspian.lastFrame !== -1) {
                         throw Error('Missing live transition '+name);
                     }
