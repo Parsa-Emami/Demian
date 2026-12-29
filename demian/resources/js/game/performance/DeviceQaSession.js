@@ -32,20 +32,32 @@ class Distribution {
 
 class PacingWindows {
     current = new Distribution();
+    work = new Distribution();
     completed = [];
     overflow = 0;
 
-    add(interval) {
+    add(interval, startOffsetMs, endOffsetMs, precedingWorkMs) {
+        if (!this.current.count) this.startOffsetMs = startOffsetMs;
+        this.endOffsetMs = endOffsetMs;
+        if (interval > this.current.max) {
+            this.slowestOffsetMs = endOffsetMs;
+            this.slowestPrecedingWorkMs = precedingWorkMs;
+        }
+        if (precedingWorkMs !== null) this.work.add(precedingWorkMs);
         this.current.add(interval);
         if (this.current.total < 60_000) return;
         if (this.completed.length < 60) this.completed.push(this.snapshot());
         else this.overflow++;
         this.current = new Distribution();
+        this.work = new Distribution();
     }
 
     snapshot() {
         const { count, total, max } = this.current;
         return { intervals: count, activeMs: total, fps: 1000 * count / total,
+            startOffsetMs: this.startOffsetMs, endOffsetMs: this.endOffsetMs,
+            slowestOffsetMs: this.slowestOffsetMs, slowestPrecedingWorkMs: this.slowestPrecedingWorkMs,
+            workIntervals: this.work.count, precedingWorkP95Ms: this.work.percentile(.95),
             p95Ms: this.current.percentile(.95), p99Ms: this.current.percentile(.99), maxMs: max };
     }
 
@@ -87,12 +99,14 @@ export default class DeviceQaSession {
         this.markers = [];
         this.markerOverflow = 0;
         this.previous = null;
+        this.precedingWorkMs = null;
         this.running = true;
     }
 
     boundary(label = 'boundary') {
         if (!this.running) return;
         this.previous = null;
+        this.precedingWorkMs = null;
         this.discardedInputs += this.pending.length;
         this.pending.length = 0;
         this.segment = null;
@@ -132,7 +146,7 @@ export default class DeviceQaSession {
             const budget = 1000 / fps;
             this.frames.add(interval);
             this.rate.frames.add(interval);
-            this.rate.pacing.add(interval);
+            this.rate.pacing.add(interval, this.previous - this.startedAt, timestamp - this.startedAt, this.precedingWorkMs);
             this.activeMs += interval;
             this.segment.intervals += 1;
             this.segment.activeMs += interval;
@@ -144,6 +158,7 @@ export default class DeviceQaSession {
             this.missedFrames += Math.max(0, Math.round(interval / budget) - 1);
         }
         this.previous = timestamp;
+        this.precedingWorkMs = null;
         for (const eventTime of this.pending) this.nextRenderDelay.add(Math.max(0, timestamp - eventTime));
         this.pending.length = 0;
     }
@@ -151,6 +166,7 @@ export default class DeviceQaSession {
     sampleFrameWork(milliseconds) {
         if (!this.running || !Number.isFinite(milliseconds) || milliseconds < 0) return;
         this.frameCpuWork.add(milliseconds);
+        if (this.previous !== null) this.precedingWorkMs = (this.precedingWorkMs ?? 0) + milliseconds;
     }
 
     sampleMemory(bytes) {
@@ -190,6 +206,8 @@ export default class DeviceQaSession {
             discardedAtBoundaryInputSamples: this.discardedInputs,
             jsHeap: { ...this.memory }, markers: this.markers.map(marker => ({ ...marker })), markerOverflow: this.markerOverflow,
             limitations: ['Percentiles use 1 ms histogram buckets; intervals >= 1000 ms use the observed maximum.',
+                'Window offsets are relative to recording start. A span may include gaps excluded from active time.',
+                'Preceding work sums measured loop callbacks from the prior submission through the callback before this one. It does not identify the cause of a stall.',
                 'Frames are successful game render submissions while playing, excluding lifecycle boundaries.',
                 'Frame CPU work measures JavaScript callback wall time (input, simulation, render submission); it is not GPU execution time, power draw or energy consumption.',
                 'Input latency is an event-to-render-submission proxy, not touch-to-photon latency or confirmed action response.',

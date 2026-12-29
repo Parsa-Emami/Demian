@@ -45,8 +45,17 @@ try {
         assert.equal(await page.evaluate(() => window.demianGameApplication.root.dataset.renderFps), '30',
             'idle menu should not render at full gameplay refresh rate');
         await page.locator('[data-device-qa] summary').click();
+        const autoStop = page.locator('[data-qa-auto-stop]');
+        const meter = page.locator('[data-qa-meter]');
+        const verdict = page.locator('[data-qa-verdict]');
+        assert.equal(await autoStop.isChecked(), false);
+        assert.equal(await meter.evaluate(node => node.value), 0);
+        assert.equal(await verdict.getAttribute('data-state'), 'insufficient-data');
+        if (mobile) await autoStop.check();
         await page.locator('[data-qa-device]').fill('Automated Chromium emulation');
         await page.locator('[data-qa-start]').click();
+        assert.equal(await autoStop.isDisabled(), true);
+        assert.equal(await page.evaluate(() => window.demianGameApplication.deviceQa.stopAtTarget), mobile);
         assert.ok(await page.locator('[data-qa-start]').isDisabled());
         await page.locator('[data-device-qa] summary').click();
         await page.evaluate(() => window.demianGameApplication.launchGame('coffee-crash'));
@@ -82,6 +91,20 @@ try {
         assert.equal(downloaded.firstPlayableFrames[0].gameId, 'coffee-crash');
         assert.ok(downloaded.firstPlayableFrames[0].durationMs > 0);
         assert.equal(downloaded.frameRates.reduce((sum, row) => sum + row.frameIntervalMs.count, 0), count);
+        const windows = downloaded.frameRates.flatMap(rate => rate.pacing.windows);
+        assert.ok(windows.length > 0);
+        for (const row of windows) {
+            assert.ok(row.startOffsetMs >= 0 && row.startOffsetMs < row.slowestOffsetMs
+                && row.slowestOffsetMs <= row.endOffsetMs && row.endOffsetMs <= downloaded.elapsedMs);
+            assert.ok(row.endOffsetMs - row.startOffsetMs >= row.activeMs - .001);
+            assert.ok(row.workIntervals > 0 && row.workIntervals <= row.intervals && row.precedingWorkP95Ms >= 0);
+        }
+        assert.equal(await autoStop.isChecked(), false);
+        assert.equal(await autoStop.isDisabled(), false);
+        assert.ok(await meter.evaluate(node => node.value > 0 && node.value < node.max));
+        assert.equal(await verdict.getAttribute('data-state'), 'insufficient-data');
+        assert.match(await page.locator('[data-qa-metrics]').textContent(), /FPS.*P95.*P99/);
+        assert.ok(await page.locator('[data-device-qa]').evaluate(node => node.scrollWidth <= node.clientWidth + 1));
         assert.ok(await page.locator('[data-qa-stop]').isDisabled());
         assert.match(await page.locator('[data-qa-progress]').textContent(), /آخرین ورود/);
         assert.ok(downloaded.markers.some(marker => marker.label === 'pause-resume'));
@@ -89,6 +112,7 @@ try {
         assert.equal(downloaded.practiceVisits.observedFault, false);
         assert.equal(downloaded.practiceVisits.version, await page.locator('[data-public-game-version]').first().textContent()
             .then(version => version.trim()));
+        await page.locator('[data-device-qa]').evaluate(node => { node.scrollTop = 0; });
         await page.screenshot({ path: resolve(out, `qa-${width}x${height}.png`) });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         await page.evaluate(async () => {

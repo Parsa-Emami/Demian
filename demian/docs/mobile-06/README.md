@@ -164,3 +164,9 @@ At 60 Hz with alternating 1.5 ms early callbacks, the 10-second synthetic replay
 The player, reveal and contact surfaces keep their full native bounds. After 30 consecutive uses that require half the allocation or less, each surface retains the largest width and height needed during that window, rounded up in 64-pixel blocks. A 384 × 384 surface used at 186 × 186 therefore contracts to 192 × 192 without scaling the drawing. Growth is immediate. A static scene repaint at constant dimensions resets its context once. Hidden minimaps stop drawing, and identical character labels stop replacing text nodes.
 
 The performance optimization, Game Studios QA planning and evidence review guides informed the work. The focused runtime, buffer, HUD and cadence tests passed. The comparison of browser animation callbacks with submitted frames is diagnostic. Physical frame timing, power and heat on Android and iPhone and the independent Unreal texture HUD still require hardware evidence.
+
+## 3.47.0 · On-device diagnostics and two-game verification
+
+In the opt-in QA panel, a player can see remaining active time, frame delivery and the current 60 Hz verdict, then stop recording automatically at 15 minutes. Normal gameplay does not mount this panel. The [device lab guide](device-lab.md) covers per-minute time alignment with OS samples, gaps, the independent Dino Run and Open World browser checks and the distinction between loop work and display timing.
+
+Performance profiling and Game Studios QA planning and evidence review informed this change. Focused tests exercised minute boundaries, loss and restart, incomplete thermal samples, controller lifecycle, missing measurements and backward compatibility. The thresholds, simulation step, character artwork and render settings are unchanged. Physical Android and iPhone measurements and the Unreal texture HUD remain separate checks.
