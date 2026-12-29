@@ -1,0 +1,1 @@
+import{t as e}from"./app-DC2CNKKB.js";e();
