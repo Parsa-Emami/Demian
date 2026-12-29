@@ -109,3 +109,20 @@ On a performance branch that changes the packaged release metadata or a matching
 Use the same command with `--game=after-hours`, `--game=cafe-rush`, `--game=cafe-critters`, `--game=coffee-crash`, `--game=cafe-drift` or `--game=boss-arena`. Build Practice with the combat preview enabled. The six routes send movement, guest selections, tile swaps, tray steering or combat inputs. An early result starts another round. Each route must record both character identities and 900 seconds of play after entry prompts. Keep `playingMs` separate from the full QA time. The two board games can update their DOM while retaining a static canvas. Compare `cadence.submitted` with the render-loop times before interpreting any board result.
 
 Each matrix job recomputes its status from the raw windows and checks for touch samples, progress, the requested game, target rate, quality, duration, segment overflow and both characters. No aggregate average can conceal a failed minute. The maximum p95 is 20 ms and maximum p99 is 34 ms, with at least 58 submissions/s for each eligible interval. Inspect the printed verdict even on a green automatic run.
+
+## 3.48.1 · Field coverage for the Classic pair
+
+The opt-in recorder attaches the static build's source commit and the active character to each capture. Switching actors during an interval marks it mixed without restarting the frame clock. The iPhone bridge passes the two shipped slugs, timing counters and source revision without the free-text labels. Rebuild the local app from the matching Swift source.
+
+Use the release metadata from the actual deployment being measured. A downloadable preview and a Pages build may have the same version but different commits. Keep all recordings private.
+
+```sh
+node tools/device-lab/matrix.mjs /private/release-version.json /private/field --prepare
+node tools/device-lab/matrix.mjs /private/release-version.json /private/field
+```
+
+Preparation creates empty directories for Android and iOS, all eight games and both characters without replacing recordings. Each folder, such as `android/dino-run/helia`, uses the paired-comparison layout above. Include a stable private device label, scenario and ambient temperature in conditions.json. Store OS samples as device.json and, for Android only, add the QA download as qa.json. The optional surface.json follows the existing probe format.
+
+Use a single continuous high-detail segment at 60 Hz with real touch input for at least 15 active minutes. Begin inside the selected game. Multiple launches, viewport or settings changes, gaps, charging, and overlapping runs on the same device cannot close a slot. Missing energy deltas and elevated thermal pressure require review. The matrix prints timing, battery and thermal readings without labels, device identifiers or exact timestamps. Inspect rejected folders privately with summary.mjs. Exit 2 indicates outstanding coverage or measurements outside the targets. Exit 1 indicates an invalid invocation or build. Exit 0 on a complete evaluation means ready for human review. Device and production approval stay separate.
+
+Run `node --test tests/js/mobile/DeviceLab*.test.js` and `node tools/check_device_qa.mjs` with a fresh static export. Studio QA planning, evidence review and frame-budget profiling informed these checks. Synthetic fixtures verify the reader only. They are never device observations.

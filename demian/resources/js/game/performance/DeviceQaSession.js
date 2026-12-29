@@ -130,7 +130,7 @@ export default class DeviceQaSession {
         this.launches.push({ gameId, sequence, character, durationMs });
     }
 
-    frame(timestamp, targetFps = 60, context = '') {
+    frame(timestamp, targetFps = 60, context = '', character) {
         if (!this.running || !Number.isFinite(timestamp)) return;
         const fps = targetFps === 30 ? 30 : 60;
         if (!this.segment || this.segment.targetFps !== fps || this.segment.context !== context) {
@@ -138,8 +138,11 @@ export default class DeviceQaSession {
             if (!this.rates.has(fps)) this.rates.set(fps, { frames: new Distribution(), pacing: new PacingWindows(), slowFrames: 0 });
             this.rate = this.rates.get(fps);
             this.segment = { targetFps: fps, context, intervals: 0, activeMs: 0, slowFrames: 0 };
+            if (character !== undefined) this.segment.character = character;
             if (this.segments.length < 100) this.segments.push(this.segment);
             else this.segmentOverflow += 1;
+        } else if (this.segment.character !== character && this.segment.character !== 'mixed') {
+            this.segment.character = 'mixed';
         }
         if (this.previous !== null && timestamp > this.previous) {
             const interval = timestamp - this.previous;
