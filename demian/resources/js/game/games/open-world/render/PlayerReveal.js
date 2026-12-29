@@ -17,7 +17,7 @@ export default class PlayerReveal {
         this.region = null;
     }
 
-    capture(ctx, sprite, player, items) {
+    measure(ctx, sprite, player, items) {
         const { metrics } = sprite;
         if (!metrics || !ctx.canvas) return;
         const { anchorY } = metrics;
@@ -39,6 +39,12 @@ export default class PlayerReveal {
             || item.behind?.kind === 'player' && (!item.covered || item.covered.some(part => intersects(part, body)))
             || item.layer === 20 && !item.behind && compareContacts(item, player) > 0))) return;
 
+        return { left, top, width, rows, anchorY, height };
+    }
+
+    capture(ctx, sprite, player, items, region = this.measure(ctx, sprite, player, items)) {
+        if (!region) return;
+        const { left, top, width, rows, anchorY, height } = region;
         const ink = this.surface.acquire(ctx, width, rows);
         if (!ink) return;
         ink.clearRect(0, 0, width, rows);

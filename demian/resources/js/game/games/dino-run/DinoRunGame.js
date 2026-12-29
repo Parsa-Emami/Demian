@@ -49,6 +49,10 @@ function collisionGuide(model) {
 
 const prompts = { run: 'بدَو', short: 'پرش کوتاه', double: 'دو پرش', duck: 'اسلاید', jump: 'پرش' };
 
+function setText(node, value) {
+    if (node.textContent !== value) node.textContent = value;
+}
+
 export function runnerCue(obstacles, body) {
     const [first] = obstacles;
     if (first.double) return '↑↑ شکاف بلند · دو بار بپر';
@@ -350,31 +354,32 @@ export default class DinoRunGame extends BaseGame {
     }
     updateHud() {
         if (!this.hud) return;
-        const score = this.lessonStep ? 0 : this.model.score;
-        this.scoreNode.textContent = scoreDigits.format(score);
-        this.bestNode.textContent = scoreDigits.format(Math.max(this.best, score));
-        if (this.timeNode) this.timeNode.textContent = statDigits.format(Math.floor(this.model.time));
-        if (this.passedNode) this.passedNode.textContent = statDigits.format(this.lessonStep ? 0 : this.model.passed);
-        this.ready.hidden = this.starting || Boolean(this.lessonStep) || this.model.status !== 'ready';
-        this.hud.hidden = !this.ready.hidden;
         const model = this.model;
+        const score = this.lessonStep ? 0 : model.score;
+        setText(this.scoreNode, scoreDigits.format(score));
+        setText(this.bestNode, scoreDigits.format(Math.max(this.best, score)));
+        if (this.timeNode) setText(this.timeNode, statDigits.format(Math.floor(model.time)));
+        if (this.passedNode) setText(this.passedNode, statDigits.format(this.lessonStep ? 0 : model.passed));
+        const ready = !this.starting && !this.lessonStep && model.status === 'ready';
+        if (this.ready.hidden !== !ready) this.ready.hidden = !ready;
+        if (this.hud.hidden !== ready) this.hud.hidden = ready;
         if (this.ultimateHud) {
-            this.waveNode.textContent = statDigits.format(model.difficulty.level);
-            this.distanceNode.textContent = statDigits.format(Math.floor(model.distance / 10));
-            this.pickupsNode.textContent = statDigits.format(model.scoring.pickups);
-            this.comboNode.textContent = model.scoring.combo ? `×${statDigits.format(model.scoring.combo)}` : '—';
-            this.comboTimer.value = Math.max(0, model.scoring.expires - model.tick);
+            setText(this.waveNode, statDigits.format(model.difficulty.level));
+            setText(this.distanceNode, statDigits.format(Math.floor(model.distance / 10)));
+            setText(this.pickupsNode, statDigits.format(model.scoring.pickups));
+            setText(this.comboNode, model.scoring.combo ? `×${statDigits.format(model.scoring.combo)}` : '—');
+            const remaining = Math.max(0, model.scoring.expires - model.tick);
+            if (this.comboTimer.value !== remaining) this.comboTimer.value = remaining;
         }
         const upcoming = model.status === 'running' && (!this.lessonStep || this.lessonActive)
             ? model.obstacles.filter(entry => !entry.scored && entry.x + entry.w >= RUNNER_CONFIG.playerX
                 && entry.x - RUNNER_CONFIG.playerX < model.speed * 1.4)
             : [];
         const [obstacle] = upcoming;
-        this.threat.hidden = !obstacle;
+        if (this.threat.hidden !== !obstacle) this.threat.hidden = !obstacle;
         if (obstacle) {
-            const cue = runnerCue(upcoming, model.body);
-            this.threat.dataset.response = obstacle.response;
-            if (this.threat.textContent !== cue) this.threat.textContent = cue;
+            if (this.threat.dataset.response !== obstacle.response) this.threat.dataset.response = obstacle.response;
+            setText(this.threat, runnerCue(upcoming, model.body));
         }
     }
     finish() {

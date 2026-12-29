@@ -5,6 +5,9 @@ import { finishRally, rallyRevision } from '../../../rendering2d/RallyLight.js';
 import { blurPassingFloor, FootfallSpray } from './SalonMotion.js';
 import { shadeTouchZone } from '../../../rendering2d/SubjectLight.js';
 import ContactBlend from './ContactBlend.js';
+import PlayerLayer from './PlayerLayer.js';
+import { floorDetail } from '../../../rendering2d/SurfaceContact.js';
+import { entranceWater } from '../../../shared/cafe/WetFloor.js';
 import PlayerReveal from './PlayerReveal.js';
 import { compareContacts, frameBounds, queueBakedCover, SpriteSurface } from './WorldDepth.js';
 import { drawCafeCast } from '../../../rendering2d/CafeActorLight.js';
@@ -18,7 +21,7 @@ import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { environmentPalette } from '../../../rendering2d/EnvironmentPresentation.js';
 import StaticSceneCache from '../../../rendering2d/StaticSceneCache.js';
 import PixelRenderQueue from '../../../rendering2d/PixelRenderQueue.js';
-import { drawSpriteFrames, drawFloorDetail, setSpriteSampling, drawSpriteCharacter, drawCharacterSpeech, sampleSprite, drawSpriteGround, drawSpriteLabel } from '../../../rendering2d/PixelActorRenderer.js';
+import { drawSpriteFrames, setSpriteSampling, drawSpriteCharacter, drawCharacterSpeech, sampleSprite, drawSpriteGround, drawSpriteLabel } from '../../../rendering2d/PixelActorRenderer.js';
 import { PIXEL_PALETTE as P } from '../../../rendering2d/PixelPalette.js';
 import { drawPixelSceneEffects } from '../../../rendering2d/PixelSceneEffects.js';
 import { drawCafeAmbientMotes } from '../../../rendering2d/CafeAtmosphere2D.js';
@@ -44,6 +47,7 @@ export default class OpenWorldPixelRenderer {
             { maxPixels: tier === 'high' ? 2200000 : tier === 'performance' ? 950000 : 1600000 });
         this.queue = new PixelRenderQueue(compareContacts);
         this.reveal = new PlayerReveal();
+        this.playerLayer = new PlayerLayer();
         this.contacts = new ContactBlend();
         this.seals = new Map();
         this.underlay = new SpriteSurface();
@@ -140,6 +144,12 @@ export default class OpenWorldPixelRenderer {
         if (player && cafeLight === 'high') sprite.lamp = characterLighting(pose);
         const label = kind === 'actor' ? entity.character?.name ?? entity.character?.slug ?? id : '';
         const options = { sprite, alpha, player, cafeLight, reducedMotion, ground: false, label: metrics ? '' : label };
+        const reusable = player && metrics?.lightPose && !metrics.rotation && metrics.frameWidth >= 160;
+        let prepared = false;
+        const paint = target => {
+            setSpriteSampling(target, entity);
+            drawSpriteFrames(target, entity, sprite, null, reducedMotion);
+        };
         if (metrics) {
             const reach = player ? metrics.frameWidth : metrics.bodyWidth;
             const base = { left: point.x - reach, right: point.x + reach,
@@ -147,20 +157,29 @@ export default class OpenWorldPixelRenderer {
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
                 if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp);
-                if (player) drawFloorDetail(ctx, this.camera, entity, sprite, cafeLight, reducedMotion);
+                if (player) floorDetail(ctx, this.camera, entity, sprite, cafeLight, reducedMotion, entranceWater, target => {
+                    prepared = reusable && this.playerLayer.prepare(ctx, bounds, paint);
+                    if (!prepared) return paint(target);
+                    target.imageSmoothingEnabled = true;
+                    target.imageSmoothingQuality = 'high';
+                    this.playerLayer.stamp(target);
+                });
                 drawSpriteGround(ctx, metrics, player, cafeLight, player && cafeLight, true);
                 ctx.restore();
             } });
         }
         let painted = false;
         const body = { layer: 20, kind, id, y: pose.z, bounds, draw: ctx => {
-            painted = drawSpriteCharacter(ctx, this.camera, entity, options);
-            if (player) this.reveal.capture(ctx, sprite, body, this.queue.items);
+            const region = player && this.reveal.measure(ctx, sprite, body, this.queue.items);
+            if (region && reusable && !prepared) prepared = this.playerLayer.prepare(ctx, bounds, paint);
+            painted = prepared ? this.playerLayer.present(ctx, entity, options)
+                : drawSpriteCharacter(ctx, this.camera, entity, options);
+            if (region) this.reveal.capture(ctx, sprite, body, this.queue.items, region);
         } };
         if (metrics) body.silhouette = ctx => {
             if (!painted) return;
-            setSpriteSampling(ctx, entity);
-            drawSpriteFrames(ctx, entity, sprite, null, reducedMotion);
+            if (prepared) this.playerLayer.stamp(ctx);
+            else paint(ctx);
         };
         this.queue.add(body);
         if (label && metrics) {
@@ -278,6 +297,7 @@ export default class OpenWorldPixelRenderer {
         this.cafe.dispose();
         this.sceneCache.dispose();
         this.reveal.dispose();
+        this.playerLayer.dispose();
         this.contacts.dispose();
         this.underlay.dispose();
         this.seals.clear();

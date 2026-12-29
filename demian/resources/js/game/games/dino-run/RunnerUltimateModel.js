@@ -134,17 +134,21 @@ export default class RunnerUltimateModel {
         const t = Math.min(1, Math.max(0, alpha));
         const distance = mix(ultimateDistance(previousTick), this.distance, t);
         const screenX = x => rules.playerX + x - distance;
-        return { distance, y: mix(this.previousY, this.y, t),
-            obstacles: this.course.flatMap(({ hazards }) => hazards.map(hazard => {
+        const obstacles = [], gaps = [], platforms = [], pickups = [];
+        for (const encounter of this.course) {
+            const { hazards, gap, platform } = encounter;
+            for (const hazard of hazards) {
                 const previous = hazardPose(hazard, previousTick);
                 const current = hazardPose(hazard, this.tick);
-                return { ...hazard, x: screenX(mix(previous.x, current.x, t)), y: mix(previous.y, current.y, t) };
-            })),
-            gaps: this.course.flatMap(({ gap }) => gap ? [{ ...gap, x: screenX(gap.x) }] : []),
-            platforms: this.course.flatMap(({ platform }) => platform ? [{ ...platform, x: screenX(platform.x),
-                y: mix(platformHeight(platform, previousTick), platformHeight(platform, this.tick), t) }] : []),
-            pickups: this.course.flatMap(({ pickups }) => pickups.filter(pickup => !pickup.collected)
-                .map(pickup => ({ ...pickup, x: screenX(pickup.x) }))),
-        };
+                obstacles.push({ ...hazard, x: screenX(mix(previous.x, current.x, t)), y: mix(previous.y, current.y, t) });
+            }
+            if (gap) gaps.push({ ...gap, x: screenX(gap.x) });
+            if (platform) platforms.push({ ...platform, x: screenX(platform.x),
+                y: mix(platformHeight(platform, previousTick), platformHeight(platform, this.tick), t) });
+            for (const pickup of encounter.pickups) {
+                if (!pickup.collected) pickups.push({ ...pickup, x: screenX(pickup.x) });
+            }
+        }
+        return { distance, y: mix(this.previousY, this.y, t), obstacles, gaps, platforms, pickups };
     }
 }

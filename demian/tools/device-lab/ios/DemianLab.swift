@@ -159,14 +159,17 @@ private final class Capture: ObservableObject {
           const { schemaVersion, evidenceType, physicalPhoneVerified, activeGameplayMs, elapsedMs, markers,
                   markerOverflow, targetSegments, segmentOverflow, firstPlayableFrames, launchOverflow,
                   frameIntervalMs, frameRates, metadata } = qa.session.report()
+          const settings = Object.fromEntries(['frameRate','quality','finish','motion','hudContrast','hudVisible','worldCharacters','heliaTravel']
+              .map(key => [key, metadata.settings?.[key]]).filter(([,value]) => value !== undefined))
           return { schemaVersion, evidenceType, physicalPhoneVerified, activeGameplayMs, elapsedMs,
-                   markers: markers.filter(m => ['background', 'foreground'].includes(m.label) ||
+                   markers: markers.filter(m => ['background', 'foreground', 'settings'].includes(m.label) || m.label.startsWith('viewport:') ||
                                   m.label.startsWith('session:paused:'))
-                                   .map(m => ({ label: m.label.split(':', 2).join(':') })),
-                   targetSegments: targetSegments.map(s => ({ context: s.context.split(':', 1)[0] })),
+                                   .map(m => ({ label: m.label.startsWith('viewport:') ? 'viewport' : m.label.split(':', 2).join(':') })),
+                   targetSegments: targetSegments.map(s => ({ context: s.context.split(':', 2).join(':') })),
                    firstPlayableFrames: firstPlayableFrames.map(({ gameId }) => ({ gameId })),
                    markerOverflow, segmentOverflow, launchOverflow,
-                   frameIntervalMs, frameRates, metadata: { release: metadata.release, startedAt: metadata.startedAt } }
+                   frameIntervalMs, frameRates, metadata: { release: metadata.release, startedAt: metadata.startedAt,
+                     viewport: metadata.viewport, dpr: metadata.dpr, settings } }
         })()
         """) { [weak self] result, _ in
             self?.finish(result as? [String: Any])
