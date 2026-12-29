@@ -251,8 +251,47 @@ async function watchAtlasDraws(page, gameId, states) {
             renderAlpha = Number.isFinite(alpha) ? alpha : 1;
             return render.call(this, alpha, ...rest);
         };
+        const layer = gameId === 'open-world' && game.pixelRenderer.playerLayer;
+        const prepare = layer?.prepare;
+        let pending = [];
+        if (layer) layer.prepare = function (target, bounds, paint) {
+            pending = [];
+            return prepare.call(this, target, bounds, ink => {
+                const originals = { drawImage: ink.drawImage, translate: ink.translate, scale: ink.scale };
+                const prior = [placement, projected];
+                placement = projected = null;
+                if (followPose) {
+                    ink.translate = ctx.translate;
+                    ink.scale = ctx.scale;
+                }
+                ink.drawImage = function (image, ...args) {
+                    originals.drawImage.call(this, image, ...args);
+                    pending.push({ image, args, pose: projected, matrix: this.getTransform(), smooth: this.imageSmoothingEnabled });
+                };
+                try {
+                    paint(ink);
+                } finally {
+                    Object.assign(ink, originals);
+                    [placement, projected] = prior;
+                }
+            });
+        };
         ctx.drawImage = function (image, ...args) {
             draw.call(this, image, ...args);
+            if (pending.length && image === layer.ink.canvas && args.length === 2) {
+                const stamp = this.getTransform().translate(args[0], args[1]);
+                const prior = projected;
+                for (const op of pending) {
+                    projected = op.pose && { ...op.pose, transform: stamp.multiply(op.pose.transform) };
+                    observe(op.image, op.args, op.smooth, () => stamp.multiply(op.matrix));
+                }
+                projected = prior;
+                pending = [];
+                return;
+            }
+            observe(image, args, this.imageSmoothingEnabled, () => this.getTransform());
+        };
+        function observe(image, args, smooth, transform) {
             const crop = window.heliaCrops?.get(image);
             if (crop && args.length === 4) {
                 image = crop.source;
@@ -282,7 +321,7 @@ async function watchAtlasDraws(page, gameId, states) {
             if (direct) {
                 const data = observedAtlas.contours.data;
                 const row = data.joints[data.world[currentFrame]];
-                const matrix = this.getTransform();
+                const matrix = transform();
                 if (!row || args[0] !== slots[row[0]] * 384 || !Number.isFinite(matrix.e + matrix.f)
                     || Math.abs(matrix.a * matrix.d - matrix.b * matrix.c) < 1e-9) {
                     throw Error('Wrong Classic view or degenerate transform for ' + currentFrame);
@@ -306,14 +345,14 @@ async function watchAtlasDraws(page, gameId, states) {
                 window.atlasDraws.last = frame;
                 seen.add(frame);
                 regions.add(rect);
-                smoothing.add(this.imageSmoothingEnabled);
+                smoothing.add(smooth);
                 if (capture && trace.length < 4096) {
                     const atlas = observedAtlas;
                     const packed = atlas.frames[frame];
                     const cell = atlas.meta.frameSize.w;
                     const trim = packed.trim ?? { x: 0, y: 0, w: cell, h: cell };
                     const [,, sw, sh, dx, dy, dw, dh] = args;
-                    const m = projection?.transform ?? this.getTransform();
+                    const m = projection?.transform ?? transform();
                     // Recover the logical canvas, not the trimmed crop.
                     const sx = projection ? projection.width / cell : dw / sw;
                     const sy = projection ? projection.height / cell : dh / sh;
@@ -341,12 +380,13 @@ async function watchAtlasDraws(page, gameId, states) {
                         runnerDistance:runner?.distance ?? null, runnerY:runner?.y ?? null });
                 }
             }
-        };
+        }
         window.atlasDraws = {
             seen,
             regions,
             async stop() {
                 ctx.drawImage = draw;
+                if (layer) layer.prepare = prepare;
                 if (followPose) { ctx.translate = translate; ctx.scale = scale; }
                 if (capture || followPose || followRunner) game.render = render;
                 if (capture) {
