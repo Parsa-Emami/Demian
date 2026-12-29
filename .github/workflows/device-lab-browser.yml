@@ -1,0 +1,83 @@
+name: Measure Practice frame pacing
+
+on:
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: Require every measured minute to meet the 60 FPS target
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - demian/tools/device-lab/benchmark.mjs
+      - demian/tools/device-lab/browser-cadence.mjs
+      - .github/workflows/device-lab-browser.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: practice-pacing-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    defaults:
+      run:
+        working-directory: demian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: demian/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Record 900 active seconds in software Chromium
+        run: node tools/device-lab/benchmark.mjs phone "$RUNNER_TEMP/frames.json" 900
+        env:
+          DEMIAN_QA_RELEASE_DIR: ../playable
+      - name: Summarize measured performance separately from test completion
+        env:
+          STRICT: ${{ inputs.strict }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const read = path => JSON.parse(readFileSync(path, 'utf8'));
+          const { version, releaseId, sourceCommit } = read('../playable/release-version.json');
+          const { report, cadence, targets, browser } = read(process.env.RUNNER_TEMP + '/frames.json');
+          const result = targets.checks.sustained60;
+          const { p95, p99 } = report.frameIntervalMs;
+          const line = [
+            '## Practice ' + version + ' · ' + result.status,
+            'Portable release ' + releaseId + ' from ' + sourceCommit,
+            'Software Chromium ' + browser + ', 390 × 844 touch emulation, High',
+            'Active seconds ' + (report.activeGameplayMs / 1000).toFixed(2),
+            'Mean submissions/s ' + report.averageRenderedFps.toFixed(2),
+            'p95 ' + p95 + ' ms and p99 ' + p99 + ' ms',
+            'Browser callbacks/s ' + cadence.callbacksPerSecond.toFixed(2),
+            'Windows outside target ' + (result.failedMinutes?.join(', ') || 'none reported'),
+            'No physical-device or production certification.'
+          ].join('\n\n');
+          console.log(line);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
+          if (!['within-target', 'outside-target'].includes(result.status) || report.targetSegments.some(s => s.context !== 'open-world:high')) throw Error('Incomplete or changed settings');
+          if (result.status === 'outside-target') {
+            console.log('::warning::Sustained 60 FPS was not achieved in this run.');
+            if (process.env.STRICT === 'true') process.exitCode = 1;
+          }
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: practice-frame-timing-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/frames.json
+            playable/release-version.json
+          retention-days: 7

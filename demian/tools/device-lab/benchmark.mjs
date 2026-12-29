@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { observeBrowserCadence } from './browser-cadence.mjs';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 import { evaluateDeviceQaTargets } from '../../resources/js/game/performance/DeviceQaTargets.js';
 
@@ -74,18 +75,19 @@ try {
     await page.evaluate(() => window.demianGameApplication.launchGame('open-world'));
     await page.waitForFunction(() => window.demianGameApplication.firstPlayableFrame.last);
     const cdp = mobile ? await context.newCDPSession(page) : null;
+    const observer = await page.evaluateHandle(observeBrowserCadence);
     const start = performance.now(), samples = [];
     for (let i = 0; ; i++) {
         assert.ok(performance.now() - start < (seconds + 150) * 1000, 'Inactive gameplay');
-        const sample = await page.evaluate(() => {
+        const sample = await page.evaluate(probe => {
             const app = window.demianGameApplication, game = app.activeGame;
             const chunks = game.chunkManager.stats();
             const qa = app.deviceQa.session.report();
-            return { state: app.sessionState, character: game.characterManager.activeEntity.character.slug,
+            return { cadence: probe.snapshot(), state: app.sessionState, character: game.characterManager.activeEntity.character.slug,
                 activeMs: qa.activeGameplayMs, fps: qa.averageRenderedFps, p95: qa.frameIntervalMs.p95,
                 loaded: chunks.loaded, limit: chunks.maxLoadedChunks, dimensions: app.rendererService.logicalDimensions(),
                 spriteBytes: app.characterVisuals.memorySnapshot().cacheBytesEstimated };
-        });
+        }, observer);
         samples.push(sample);
         assert.equal(sample.state, 'playing');
         assert.ok(sample.loaded <= sample.limit);
@@ -94,13 +96,15 @@ try {
         if (i && i % 5 === 0) await travel(page, i / 5);
         await move(page, cdp, i);
     }
+    const cadence = await observer.evaluate(probe => probe.stop());
+    await observer.dispose();
     await activate(panel);
     await activate('[data-qa-stop]');
     const pending = page.waitForEvent('download');
     await activate('[data-qa-download]');
     const report = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
     const targets = evaluateDeviceQaTargets(report);
-    const run = { report, targets, samples, errors, profile, viewport, deviceScaleFactor,
+    const run = { report, targets, samples, cadence, errors, profile, viewport, deviceScaleFactor,
         browser: browser.version(), renderer: 'software', physicalPhoneVerified: false };
     await writeFile(output, JSON.stringify(run, null, 2), { flag: 'wx' });
     console.log(report.averageRenderedFps, report.frameIntervalMs, targets.checks.sustained60.status);

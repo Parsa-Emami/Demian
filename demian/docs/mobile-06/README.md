@@ -154,3 +154,13 @@ node tools/device-lab/benchmark.mjs phone /tmp/demian-345-phone.json 900 --stric
 Use a new output path on each run. The benchmark saves the report before the strict assertion. Keep an outside-target result and investigate the per-minute intervals. A successful software run cannot certify physical display timing. Separate measurements on Android and iPhone and the Unreal texture HUD check remain open.
 
 On the development build, 1,579 JavaScript tests and 55 character generation checks passed. At fixed input ticks across both Classic players with standard and reduced motion, all 40 sampled Dino Run frames matched the previous canvas pixels exactly. The 124 Open World samples matched pose and camera. About 0.493% of Open World pixels changed across all samples, primarily around the composited body and water. The comparison used software Chromium and excluded the DOM and hardware post-processing. No character artwork or approvals changed.
+
+## 3.46.0 · Presentation deadlines and working memory
+
+The Classic 2D runtime schedules presentation against elapsed callbacks. It carries the fractional deadline forward, including up to 2 ms of early arrival at 60 Hz, and discards missed presentation slots after a stall. Repayment of simulation debt cannot spend a second presentation slot. The 60 Hz physics accumulator, scoring, render quality, pixel budgets and the per-minute acceptance thresholds are unchanged.
+
+At 60 Hz with alternating 1.5 ms early callbacks, the 10-second synthetic replay includes the initial draw and reaches 601 presentations while retaining 600 fixed steps. Coverage also includes the 30 FPS cap, duplicate callbacks, 59.94, 61, 120 and 144 Hz inputs, recovery, suspension and resume. The current Classic runtime digest was reviewed for this scheduling change. Historical pins remain unchanged.
+
+The player, reveal and contact surfaces keep their full native bounds. After 30 consecutive uses that require half the allocation or less, each surface retains the largest width and height needed during that window, rounded up in 64-pixel blocks. A 384 × 384 surface used at 186 × 186 therefore contracts to 192 × 192 without scaling the drawing. Growth is immediate. A static scene repaint at constant dimensions resets its context once. Hidden minimaps stop drawing, and identical character labels stop replacing text nodes.
+
+The performance optimization, Game Studios QA planning and evidence review guides informed the work. The focused runtime, buffer, HUD and cadence tests passed. The comparison of browser animation callbacks with submitted frames is diagnostic. Physical frame timing, power and heat on Android and iPhone and the independent Unreal texture HUD still require hardware evidence.

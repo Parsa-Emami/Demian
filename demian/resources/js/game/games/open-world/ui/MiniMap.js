@@ -3,9 +3,8 @@ import { chartBearing, mapPaper } from './CafeChart.js';
 import CafePixelRenderer from '../../../rendering2d/CafePixelRenderer.js';
 import { cafeMapCamera } from './CafeMapProjection.js';
 
-function canvasSize(canvas) {
+function canvasSize(canvas, rect) {
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
     const width = Math.max(1, Math.round(rect.width * dpr));
     const height = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== width || canvas.height !== height) {
@@ -46,7 +45,14 @@ export default class MiniMap {
         if (this.context) this.context.imageSmoothingEnabled = false;
         this.root.addEventListener('click', this.onClick);
         this.host.append(this.root);
-        this.draw();
+        if (typeof ResizeObserver === 'function') {
+            this.resizeObserver = new ResizeObserver(([entry]) => {
+                if (entry?.target !== this.canvas) return;
+                this.rect = entry.contentRect;
+                this.draw();
+            });
+            this.resizeObserver.observe(this.canvas);
+        } else this.draw();
     }
 
     update({ position, forward, activeChunkIds = [] } = {}) {
@@ -67,7 +73,9 @@ export default class MiniMap {
 
     draw() {
         if (!this.context || !this.canvas) return;
-        const { width, height } = canvasSize(this.canvas);
+        const rect = this.resizeObserver ? this.rect : this.canvas.getBoundingClientRect();
+        if (!(rect?.width > 0 && rect.height > 0)) return;
+        const { width, height } = canvasSize(this.canvas, rect);
         const context = this.context;
         context.imageSmoothingEnabled = false;
         const bounds = this.manifest.bounds;
@@ -129,6 +137,9 @@ export default class MiniMap {
     }
 
     dispose() {
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
+        this.rect = null;
         this.cafe.dispose();
         this.root?.removeEventListener('click', this.onClick);
         this.root?.remove();

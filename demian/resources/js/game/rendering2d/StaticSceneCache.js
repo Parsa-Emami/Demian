@@ -33,8 +33,15 @@ export default class StaticSceneCache {
             const pad = density < 1 ? 48 : Math.max(0, Math.min(this.maxPad,
                 (Math.sqrt((camera.viewportWidth - camera.viewportHeight) ** 2 + 4 * this.maxPixels)
                     - camera.viewportWidth - camera.viewportHeight) / 4));
-            this.canvas.width = Math.floor((camera.viewportWidth + pad * 2)*density);
-            this.canvas.height = Math.floor((camera.viewportHeight + pad * 2)*density);
+            const w = Math.floor((camera.viewportWidth + pad * 2) * density);
+            const h = Math.floor((camera.viewportHeight + pad * 2) * density);
+            if (this.canvas.width === w && this.canvas.height === h) {
+                if (typeof cacheContext.reset === 'function') cacheContext.reset();
+                else this.canvas.width = w;
+            } else {
+                if (this.canvas.width !== w) this.canvas.width = w;
+                if (this.canvas.height !== h) this.canvas.height = h;
+            }
             const cachedCamera = new PixelCamera2D({ bounds: camera.bounds,
                 viewportWidth: this.canvas.width, viewportHeight: this.canvas.height, pixelsPerUnit: ppu*density,
                 pixelSnap: camera.pixelSnap });

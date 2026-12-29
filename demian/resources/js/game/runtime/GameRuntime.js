@@ -1,5 +1,6 @@
 const DEFAULT_FIXED_STEP = 1 / 60;
 const ERROR_REPORT_INTERVAL = 1000;
+const MAX_RENDER_LEAD_SECONDS = .002;
 
 /**
  * One deterministic fixed-step loop shared by all games.
@@ -286,12 +287,14 @@ export default class GameRuntime {
             || this.paused || this.faulted) return;
 
         this.renderDelta += delta;
-        this.renderElapsed += delta;
-        if (!this.firstRender
-            && this.renderElapsed + .0005 < this.renderInterval) return;
-        this.renderElapsed = this.renderInterval
-            ? Math.max(0, this.renderElapsed - this.renderInterval) % this.renderInterval
-            : 0;
+        if (!this.firstRender && this.renderInterval > 0) {
+            const lead = Math.min(MAX_RENDER_LEAD_SECONDS, this.renderInterval / 8);
+            this.renderElapsed += elapsed;
+            if (!elapsed || this.renderElapsed + lead < this.renderInterval) return;
+            this.renderElapsed = elapsed >= this.renderInterval * 1.5
+                ? (this.renderElapsed + lead) % this.renderInterval - lead
+                : Math.min(this.renderElapsed - this.renderInterval, this.renderInterval);
+        }
         const renderDelta = this.renderDelta;
         this.renderDelta = 0;
         this.firstRender = false;
