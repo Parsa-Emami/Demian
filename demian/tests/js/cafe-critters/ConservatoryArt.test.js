@@ -25,7 +25,9 @@ test('Save Data can assemble the board and light controls without the conservato
     const previous = Object.getOwnPropertyDescriptor(navigator, 'connection');
     try {
         Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
-        const { TABLE_SCENE: scene } = await import('../../../resources/js/game/games/cafe-critters/CafeCrittersArt.js?save-data');
+        const moduleUrl = new URL('../../../resources/js/game/games/cafe-critters/CafeCrittersArt.js', import.meta.url);
+        moduleUrl.searchParams.set('scenario', 'save-data');
+        const { TABLE_SCENE: scene } = await import(moduleUrl);
         verifyScene(scene);
         assert.doesNotMatch(scene, /conservatory\.webp/);
         assert.match(scene, /class="critters-moon"/);
