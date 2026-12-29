@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.48.1",
+  "version": "3.49.0",
   "major": 3,
-  "minor": 48,
-  "patch": 1,
-  "sourceCommit": "917a5ebd2a134ba2433715e3cece6a78cb0c584a",
+  "minor": 49,
+  "patch": 0,
+  "sourceCommit": "9cc9c52d746aac6131c08234032bc397077fb2d8",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2448,9 +2448,23 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.49.0",
+      "sourceCommit": "9cc9c52d746aac6131c08234032bc397077fb2d8",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-29T23:06:51+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): follow jumps, landings and interactions across eight Classic games in 3.49.0"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "115ce1ea46876d8d",
+  "releaseId": "3611defaa9aeb8af",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2466,5 +2480,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T23:02:36+03:30"
+  "buildTimestamp": "2026-12-29T23:06:51+03:30"
 }
