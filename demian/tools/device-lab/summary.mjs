@@ -159,7 +159,7 @@ export function summarize(native, qa = native?.qa, probe) {
     };
 }
 
-function read(path) {
+export function read(path) {
     const stat = statSync(path);
     if (!stat.isFile() || stat.size > 2097152) throw Error('Expected a local JSON file up to 2 MiB.');
     try { return JSON.parse(readFileSync(path, 'utf8')); }

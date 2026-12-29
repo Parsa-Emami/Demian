@@ -53,4 +53,22 @@ Use strictly increasing timestamps and no more than 15,000 samples or 2 MiB. The
 - [Android thermal status](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android15-release/services/core/java/com/android/server/power/ThermalManagerService.java#663) and [Apple thermal state](https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.enum) are pressure categories. The iPhone harness reads [battery level](https://developer.apple.com/documentation/uikit/uidevice/batterylevel) and system pressure only. For a numerical surface temperature, log an external probe separately with its location and timestamps.
 - Missing, increasing or flat levels yield null for that change. External or unknown power, short runs, mixed or unidentified games, pauses, background transitions, incomplete lifecycle history and large OS coverage gaps suppress both drops. Check warnings. Sparse samples can miss spikes. A time match cannot prove device identity.
 
-Run `node --test tests/js/mobile/DeviceLab.test.js` to check the fixtures and reporting contract. Hardware and Xcode validation require separate runs.
+## Compare releases on one phone
+
+Keep each run in its own private directory outside the checkout. Use `device.json` for the Android collector or iPhone export. Include `qa.json` for Android only. To compare surface temperatures, include `surface.json` from the same probe position in both directories. For each run save a `conditions.json` like the example below, substituting your own values.
+
+```json
+{"device":"phone-A","scenario":"open-world-helia-route1-high-60","ambientC":22}
+```
+
+Use a local alias for the same physical phone and a scenario label for the same browser, route, character, display and quality settings. Record ambient temperature in °C. Use the current iPhone harness for both versions. It keeps the viewport, pixel ratio, render settings and game quality while omitting the browser identifier, device label and manual notes. Check the OS and browser version manually. Start at comparable charge levels. Keep brightness fixed. Repeat the pair after cooldown.
+
+```sh
+node tools/device-lab/compare.mjs "$HOME/demian-lab/baseline" "$HOME/demian-lab/candidate"
+```
+
+The comparison checks raw recordings from two different releases with non-overlapping clocks. Each must have at least 15 active minutes at a fixed 60 Hz target and at most 30 seconds outside gameplay. Both active and OS observation durations must match within 30 seconds, two OS sampling intervals. The starting thermal category must match. Ambient, Android battery and optional surface starting temperatures must each match within 1 °C. These tolerances apply to the paired analysis only. Use the individual summary commands above to diagnose rejected runs.
+
+`candidateMinusBaseline` gives signed differences. Battery percentage points and Android mAh are scaled to 15 minutes of observed OS time. An unavailable measure stays null and at least one shared battery measure is required. Read `warnings`, `worstThermal` and `failedMinutes` even when the command succeeds. A successful comparison can show a regression. For each evaluated gameplay minute, including a final window of at least five seconds, the target is ≥58 render submissions/s, p95 ≤20 ms and p99 ≤34 ms. Physical display timing and device identity remain unverified.
+
+Run `node --test tests/js/mobile/DeviceLab*.test.js` to check the fixtures and reporting contract. Hardware and Xcode validation require separate runs.
