@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.47.1",
+  "version": "3.48.0",
   "major": 3,
-  "minor": 47,
-  "patch": 1,
-  "sourceCommit": "8e6f9ca03465180682982e908bc83c0ccd744615",
+  "minor": 48,
+  "patch": 0,
+  "sourceCommit": "17820326d6f12b2c0903e1b1870aedddfce62c5d",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2407,9 +2407,23 @@
         "perf(arcade): reduce recurring frame work and verify all eight Practice routes in 3.47.1"
       ],
       "breakingChanges": []
+    },
+    {
+      "version": "3.48.0",
+      "sourceCommit": "17820326d6f12b2c0903e1b1870aedddfce62c5d",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-29T15:45:59+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): light eight Classic stages with layered scenery and cached materials in 3.48.0"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "c9d07f70eab9c546",
+  "releaseId": "b748628e15ebb67b",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2425,5 +2439,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T15:36:02+03:30"
+  "buildTimestamp": "2026-12-29T15:45:59+03:30"
 }

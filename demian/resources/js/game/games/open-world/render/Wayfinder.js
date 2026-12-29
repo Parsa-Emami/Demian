@@ -1,3 +1,4 @@
+import { waystoneSetting } from './Marquetry.js';
 import { halo, lightTier } from '../../../rendering2d/CityLight.js';
 import { rallyOn } from '../../../rendering2d/RallySettings.js';
 import { compass } from '../../../rendering2d/CafeCompass.js';
@@ -17,12 +18,14 @@ function sealSprite(active) {
     return image;
 }
 
-export function drawWaystone(ctx, camera, point, state, cache, time) {
+export function drawWaystone(ctx, camera, point, state, cache, time, cinema = false) {
     const radius = sealRadius * camera.pixelsPerUnit;
     const { x, y } = camera.worldToScreen(point);
-    if (x < -radius || y < -radius || x > camera.viewportWidth + radius || y > camera.viewportHeight + radius) return;
+    const extent = cinema ? radius * 1.25 : radius;
+    if (x < -extent || y < -extent || x > camera.viewportWidth + extent || y > camera.viewportHeight + extent) return;
     ctx.save();
     ctx.translate(x, y);
+    if (cinema) waystoneSetting(ctx, radius, state, time);
     if (radius > 17 && !cache.has(state)) cache.set(state, sealSprite(state));
     const image = cache.get(state);
     if (image && radius > 17) {

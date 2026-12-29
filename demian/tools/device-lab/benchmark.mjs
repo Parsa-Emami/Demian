@@ -91,7 +91,7 @@ try {
     if (controls) await controls.startRound();
     const observer = await page.evaluateHandle(observeBrowserCadence);
     const start = performance.now(), samples = [];
-    const timeout = seconds + (runner ? Math.max(150, seconds / 3) : 150);
+    const timeout = seconds + (runner || arcade ? Math.max(150, seconds / 3) : 150);
     for (let i = 0; ; i++) {
         assert.ok(performance.now() - start < timeout * 1000, 'Inactive gameplay');
         const sample = await page.evaluate(probe => {

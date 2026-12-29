@@ -1,3 +1,4 @@
+import { dappledShade } from './Marquetry.js';
 import { swallows } from '../../../rendering2d/Horizon.js';
 import { glint } from '../../../rendering2d/CutGlass.js';
 import { roseWindow } from '../../../rendering2d/CafeRosette.js';
@@ -120,7 +121,7 @@ export function glazedPatch(ctx, images, x, y, rx, ry) {
 
 export function skylightFacets(ctx, camera, seconds, reduced) {
     const { pixelsPerUnit: p, viewportWidth: w, viewportHeight: h } = camera;
-    if (p < 8 || !rallyOn('sky') || !rallyOn('reflection')) return;
+    if (p < 8 || !rallyOn('sky') || (!rallyOn('reflection') && !rallyOn('shadows'))) return;
     const origin = camera.worldToScreen({ x: 0, z: 0 });
     const time = reduced || !rallyOn('motion') ? 0 : seconds * .87;
     for (const z of skylights) {
@@ -128,6 +129,8 @@ export function skylightFacets(ctx, camera, seconds, reduced) {
         if (cy < -6 * p || cy > h + 6 * p) continue;
         const cx = origin.x + (z === -8 ? 0 : Math.sin(z) * 4) * p;
         if (cx < -8 * p || cx > w + 8 * p) continue;
+        dappledShade(ctx, cx, cy, p, z, seconds, reduced);
+        if (!rallyOn('reflection')) continue;
         const glass = stainedGlass.has(z);
         const count = glass ? 12 : 8;
         for (let i = 0; i < count; i++) {

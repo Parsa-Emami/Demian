@@ -123,10 +123,10 @@ export default class OpenWorldPixelRenderer {
         }
     }
 
-    drawSavePoints(ctx, discovery, time) {
+    drawSavePoints(ctx, discovery, time, cinema) {
         for (const point of this.manifest.savePoints) {
             const unlocked = Boolean(discovery?.isSavePointUnlocked?.(point.id));
-            drawWaystone(ctx, this.camera, point.position, unlocked, this.seals, time);
+            drawWaystone(ctx, this.camera, point.position, unlocked, this.seals, time, cinema);
         }
     }
 
@@ -239,14 +239,15 @@ export default class OpenWorldPixelRenderer {
                 deltaTime, quality, reducedMotion);
         }
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
+        const cinema = cinematicLighting(this.context.renderer, quality);
         if (salon) {
             passingShadows(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
-            if (cinematicLighting(this.context.renderer, quality)) skylightFacets(ctx, this.camera, this.visualElapsed, reducedMotion);
+            if (cinema) skylightFacets(ctx, this.camera, this.visualElapsed, reducedMotion);
         }
         if (this.context.app?.options?.debug) this.drawChunks(ctx, loadedChunks, activeChunkIds);
         const clock = animateWayfinding(quality, reducedMotion) ? this.visualElapsed : 0;
         this.queueWorldFinds(loadedChunks, finds, clock);
-        this.drawSavePoints(ctx, discovery, clock);
+        this.drawSavePoints(ctx, discovery, clock, cinema);
         const feedback = characterManager?.activeEntity?.feedback;
         feedback?.draw(ctx, this.camera, { reducedMotion });
 

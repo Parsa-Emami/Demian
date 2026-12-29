@@ -1,3 +1,4 @@
+import { movingGleam, paintObservatory } from './ObservatoryFloor.js';
 import { silkMoth } from '../../rendering2d/SilkMoth.js';
 import { roseWindow } from '../../rendering2d/CafeRosette.js';
 import { celestialFloor, gateInlay, hangingLamp, shelfInlay, steamVent } from './FoundryTrim.js';
@@ -97,24 +98,31 @@ const schemes = [['#122b39','#8cf4df','#f2ce89'], ['#321832','#ff979b','#ffe3a2'
 
 const backdrops = new WeakMap();
 
-export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality, court = null) {
+export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality, court = null, viewportHeight = 0) {
     const lite = lightTier(quality);
-    const height = Math.ceil(floor + 96*scale);
+    const floorHeight = Math.ceil(floor + 96*scale);
     const padding = Math.ceil(88*scale);
     const dim = Math.ceil(width + 2*padding);
+    const room = court && !lite && viewportHeight > floor && dim * viewportHeight <= 2600000 ? viewportHeight : 0;
+    const height = room || floorHeight;
     let layer = backdrops.get(ctx);
-    if (!layer || layer.court !== court || layer.lite !== lite || layer.revision !== rallyRevision() || layer.zone !== zone || layer.floor !== floor || layer.width !== width || Math.abs(layer.scale-scale) > scale*.08) {
+    if (!layer || layer.room !== room || layer.court !== court || layer.lite !== lite || layer.revision !== rallyRevision() || layer.zone !== zone || layer.floor !== floor || layer.width !== width || Math.abs(layer.scale-scale) > scale*.08) {
         const canvas = layer?.canvas ?? document.createElement('canvas');
         canvas.width = dim;
         canvas.height = height;
-        paintBackdrop(canvas.getContext('2d'),dim,floor,scale,zone,lite,court);
-        layer = { court, zone, width, floor, scale, canvas, lite, revision: rallyRevision() };
+        const ink = canvas.getContext('2d');
+        paintBackdrop(ink,dim,floor,scale,zone,lite,court);
+        const dial = room && paintObservatory(ink, width, height, floor, padding, court, schemes[zone][2]);
+        layer = { dial, room, court, zone, width, floor, scale, canvas, lite, revision: rallyRevision() };
         backdrops.set(ctx,layer);
     }
     const shift = reduced ? 0 : (400-focus)*.1;
     ctx.drawImage(layer.canvas, -padding+shift*scale, 0, dim, height);
-    ctx.fillStyle='#040813';
-    ctx.fillRect(0, height-1, width, floor);
+    if (room) movingGleam(ctx, layer.dial, width / 2 + shift * scale, clock, reduced);
+    else {
+        ctx.fillStyle='#040813';
+        ctx.fillRect(0, height-1, width, floor);
+    }
     if (!lite && !reduced && rallyOn('particles') && rallyOn('motion')) {
         for (let i = 0; i < 2; i++) {
             const phase = clock * (i ? .016 : .019) + i * Math.PI;
@@ -403,7 +411,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     else ctx.drawImage(art.rooms,(index%3)*512+4,Math.floor(index/3)*341+4,504,333,fieldX,floor-bg*.548,bg,bg*333/504);
     const zone = t.duel() ? [0,0,1,0,2,2,1,2,1,0][t.technique] : Math.floor(t.round/3)%3;
     const court = courtLighting(surface, t.technique);
-    atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone,surface.quality?.quality,court);
+    atmosphere(ctx,width,floor,scale,center,t.tick,reduced,zone,surface.quality?.quality,court,height);
     const accent = courtColors[t.technique];
     ctx.save();
     ctx.translate(width/2-center*scale,floor);
