@@ -2,6 +2,28 @@ import { UI_LAYER, assignUiLayer } from '../../ui/UiLayer.js';
 import { COLS, ROWS, INGREDIENTS, LEVELS, SPECIAL_LABELS, digits } from './CoffeeCrashData.js';
 import { ingredientArt } from './CoffeeCrashArt.js';
 const n = value => digits.format(value);
+
+export function fallRows(cleared) {
+    const holes = new Set(cleared);
+    const rows = new Uint8Array(ROWS * COLS);
+    for (let x = 0; x < COLS; x++) {
+        let destination = ROWS - 1;
+        for (let y = ROWS - 1; y >= 0; y--) {
+            if (holes.has(y * COLS + x)) continue;
+            rows[destination * COLS + x] = destination - y;
+            destination--;
+        }
+        for (let y = destination; y >= 0; y--) rows[y * COLS + x] = destination + 1;
+    }
+    return rows;
+}
+
+function swapDelta(cells, [a, b]) {
+    const start = cells[a].getBoundingClientRect();
+    const end = cells[b].getBoundingClientRect();
+    return { x: end.x - start.x, y: end.y - start.y };
+}
+
 const GUIDE = `<p>دو خوراکی کنار هم را جابه‌جا کن. سه تا یا بیشتر را ردیف کن تا سفارش کامل شود.</p>
     <details class="chapter-help"><summary>ترکیب‌ها و کنترل‌ها</summary>
     <ul><li>۴تایی: فنجان راه‌راه، پاک‌کنندهٔ یک ردیف یا ستون.</li><li>شکل T یا L: بمب قهوه، پاک‌کنندهٔ خانه‌های اطراف.</li><li>۵تایی: فنجان رنگین؛ با هر خوراکی جابه‌جا شود، همان رنگ را جمع می‌کند.</li><li>دو آیتم ویژه را کنار هم جابه‌جا کن تا هر دو فعال شوند.</li></ul>
@@ -14,14 +36,14 @@ export default class CoffeeCrashUi {
         this.selected = null;
         this.focused = 0;
         this.blocked = false;
-        this.motionReduced = root.dataset.motion === 'reduced';
+        this.reduced = root.dataset.motion === 'reduced';
         this.hud = assignUiLayer(document.createElement('section'), UI_LAYER.LOCAL_BASE);
         this.hud.className = 'coffee-hud';
         this.hud.setAttribute('aria-label', 'جورچین قهوه');
         this.hud.innerHTML = `<div class="coffee-worktop" data-gamepad-scope>
             <header class="coffee-heading"><div><span class="coffee-eyebrow" lang="en" dir="ltr">DEMIAN / COFFEE CRASH</span><h2>یک فنجان، یک ترکیب</h2><p data-coffee-level></p></div><span class="coffee-seal"><img data-player-portrait hidden alt=""><b aria-hidden="true">d<span>کافه دمیان</span></b></span></header>
             <div class="coffee-order"><div class="coffee-moves"><span>حرکت</span><b data-coffee-moves></b></div><div class="coffee-receipt"><span class="coffee-eyebrow">سفارش این نوبت</span><div data-coffee-goals></div></div></div>
-            <div class="coffee-tray"><div class="coffee-grid" role="grid" aria-label="سینی جورچین، هفت ستون و هشت ردیف" aria-rowcount="8" aria-colcount="7" dir="ltr">${Array.from({ length: ROWS }, (_, row) => `<div class="coffee-row" role="row">${Array.from({ length: COLS }, (_, col) => `<div role="gridcell" aria-rowindex="${row + 1}" aria-colindex="${col + 1}"><button type="button" data-coffee-cell="${row * COLS + col}" tabindex="${row + col === 0 ? 0 : -1}" aria-pressed="false"><span class="coffee-piece"></span><span class="coffee-special" aria-hidden="true"></span></button></div>`).join('')}</div>`).join('')}</div></div>
+            <div class="coffee-tray"><div class="coffee-grid" role="grid" aria-label="سینی جورچین، هفت ستون و هشت ردیف" aria-rowcount="8" aria-colcount="7" dir="ltr">${Array.from({ length: ROWS }, (_, row) => `<div class="coffee-row" role="row">${Array.from({ length: COLS }, (_, col) => `<div role="gridcell" aria-rowindex="${row + 1}" aria-colindex="${col + 1}"><button type="button" data-coffee-cell="${row * COLS + col}" tabindex="${row + col === 0 ? 0 : -1}" aria-pressed="false"><span class="coffee-motion"><span class="coffee-piece"></span><span class="coffee-special" aria-hidden="true"></span></span></button></div>`).join('')}</div>`).join('')}</div></div>
             <div class="coffee-summary"><span>امتیاز <b data-coffee-score>۰</b></span><span data-coffee-chain>با حوصله ترکیب بساز</span><span data-coffee-best></span></div>
             <footer class="coffee-tools"><button type="button" data-coffee-action="hint">✧ راهنما</button><button type="button" data-coffee-action="undo">↶ یک حرکت قبل</button><button type="button" data-coffee-action="help">؟ روش بازی</button></footer>
             <p class="coffee-feedback" role="status" aria-live="polite" data-coffee-feedback>دو خوراکیِ همسایه را جابه‌جا کن.</p>
@@ -93,6 +115,18 @@ export default class CoffeeCrashUi {
         }
     }
 
+    get motionReduced() { return this.reduced; }
+
+    set motionReduced(value) {
+        if (value && !this.reduced) {
+            this.drops = null;
+            for (const animation of this.hud.getAnimations({ subtree: true })) {
+                if (animation.effect?.target?.classList.contains('coffee-motion')) animation.cancel();
+            }
+        }
+        this.reduced = value;
+    }
+
     focus(index) {
         this.cells[this.focused].tabIndex = -1;
         this.focused = index;
@@ -121,6 +155,11 @@ export default class CoffeeCrashUi {
 
     draw(frame, model, store) {
         const { board, cleared = [], affected = [] } = frame;
+        const drops = !this.motionReduced && frame.kind === 'fall' ? this.drops : null;
+        this.drops = !this.motionReduced && frame.kind === 'clear' ? fallRows(cleared) : null;
+        const pitch = drops ? this.cells[COLS].getBoundingClientRect().top - this.cells[0].getBoundingClientRect().top : 0;
+        const swap = !this.motionReduced && (frame.kind === 'swap' || frame.kind === 'invalid') && affected.length === 2
+            ? swapDelta(this.cells, affected) : null;
         this.nodes.level.textContent = `مرحلهٔ ${n(model.level.id)} · ${model.level.name}`;
         this.nodes.moves.textContent = n(frame.moves);
         this.hud.dataset.urgent = String(frame.moves <= 5);
@@ -150,15 +189,17 @@ export default class CoffeeCrashUi {
             }
             button.dataset.clearing = String(cleared.includes(i));
             button.dataset.hint = 'false';
-            if (!this.motionReduced && typeof piece.animate === 'function') {
-                if (frame.kind === 'swap' && affected.includes(i)) {
-                    const other = affected.find(at => at !== i);
-                    const rect = button.getBoundingClientRect();
-                    const target = this.cells[other].getBoundingClientRect();
-                    piece.animate([{ transform: `translate(${target.x - rect.x}px, ${target.y - rect.y}px)` }, { transform: 'translate(0, 0)' }], { duration: 160, easing: 'ease-out' });
-                } else if (frame.kind === 'fall' && changed) {
-                    piece.animate([{ transform: 'translateY(-45%)', opacity: .3 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,.7,.3,1)' });
-                }
+            const motion = piece.parentElement;
+            if (swap && affected.includes(i)) {
+                const sign = affected[0] === i ? 1 : -1;
+                motion.animate?.([{ transform: `translate(${sign * swap.x}px, ${sign * swap.y}px)` }, { transform: 'translate(0, 0)' }],
+                    { duration: 160, easing: 'cubic-bezier(.3,0,.2,1)' });
+            } else if (drops?.[i] && pitch > 0) {
+                motion.animate?.([
+                    { transform: `translateY(${-pitch * drops[i]}px)`, easing: 'cubic-bezier(.32,.08,.68,1)' },
+                    { transform: 'translateY(1.5px)', offset: .82 },
+                    { transform: 'translateY(0)' },
+                ], { duration: 208 });
             }
         }
         this.undoButton.disabled = this.blocked || !model.history || model.usedUndo || model.status !== 'playing';

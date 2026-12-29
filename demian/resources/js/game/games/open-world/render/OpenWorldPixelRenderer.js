@@ -5,6 +5,7 @@ import { finishRally, rallyRevision } from '../../../rendering2d/RallyLight.js';
 import { blurPassingFloor, FootfallSpray } from './SalonMotion.js';
 import { shadeTouchZone } from '../../../rendering2d/SubjectLight.js';
 import ContactBlend from './ContactBlend.js';
+import WorldFocus from './WorldFocus.js';
 import PlayerLayer from './PlayerLayer.js';
 import { floorDetail } from '../../../rendering2d/SurfaceContact.js';
 import { entranceWater } from '../../../shared/cafe/WetFloor.js';
@@ -53,6 +54,15 @@ export default class OpenWorldPixelRenderer {
         this.underlay = new SpriteSurface();
         this.visualElapsed = 0;
         this.spray = new FootfallSpray();
+        this.attention = new WorldFocus();
+        this.stopFind = context.eventBus?.on?.('world:find-collected', ({ find }) => {
+            this.attention.notify(find, this.visualElapsed);
+        });
+        this.stopSave = context.eventBus?.on?.('world:saved', ({ state }) => {
+            if (state.reason === 'save-point') this.attention.notify({
+                position: state.savePoint.position, kind: 'save-point',
+            }, this.visualElapsed);
+        });
         this.releaseSpray = context.eventBus?.on?.('feedback:contact', ({ gameId, kind }) => {
             if (gameId === 'open-world') this.spray.spawn(this.followEntity, kind);
         });
@@ -203,7 +213,7 @@ export default class OpenWorldPixelRenderer {
             silhouette: ctx => draw(ctx, 'body'), draw: ctx => draw(ctx, 'body') });
     }
 
-    render({ characterManager, rabbit, loadedChunks, activeChunkIds, discovery, finds, deltaTime = 0, alpha = 1, environmentPractice = false }) {
+    render({ characterManager, rabbit, loadedChunks, activeChunkIds, discovery, finds, interaction, deltaTime = 0, alpha = 1, environmentPractice = false }) {
         const logical = this.context.renderer.logicalDimensions();
         const layout = this.context.root?.dataset;
         if (logical.width !== this.camera.viewportWidth || logical.height !== this.camera.viewportHeight
@@ -212,9 +222,14 @@ export default class OpenWorldPixelRenderer {
         const entity = characterManager?.activeEntity;
         const focus = entity ? characterRenderPose(entity, alpha) : characterManager?.position?.() ?? this.manifest.spawn;
         const reducedMotion = this.context.settings?.resolvedReducedMotion?.() ?? false;
+        const quality = this.cafe.stream.profile.quality;
+        const cinema = cinematicLighting(this.context.renderer, quality);
+        const framed = cinema && this.camera.mode === 'FOLLOW';
+        const animated = framed && animateWayfinding(quality, reducedMotion);
         const { position: { x: oldX, z: oldZ }, pixelsPerUnit: oldScale } = this.camera;
         if (this.followEntity !== entity) this.spray.clear();
-        this.camera.advance(focus, deltaTime, { reducedMotion, changedActor: this.followEntity !== entity });
+        const subject = this.attention.frame(focus, interaction, deltaTime, animated && this.followEntity === entity);
+        this.camera.advance(subject, deltaTime, { reducedMotion, changedActor: this.followEntity !== entity });
         this.followEntity = entity;
 
         const ctx = this.context.renderer.beginFrame(P.voidBlue, { direct: true });
@@ -230,7 +245,6 @@ export default class OpenWorldPixelRenderer {
             if (ready && !this.garden.pending.size) this.cafe.prepare(this.camera, 96);
         } else if (!this.cafe.stream.disposed) this.cafe.stream.dispose();
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
-        const quality = this.cafe.stream.profile.quality;
         this.garden.drawExterior(ctx, this.camera, reducedMotion, this.visualElapsed, quality);
         const foyer = salon || this.garden.foyerReady(this.camera);
         this.sceneCache.draw(ctx, this.camera, `day:${quality}:${this.cafe.revision}:${this.environmentPalette}:${this.garden.revision}:${foyer}:${this.camera.pixelsPerUnit >= 8}:${rallyRevision()}`);
@@ -239,7 +253,6 @@ export default class OpenWorldPixelRenderer {
                 deltaTime, quality, reducedMotion);
         }
         this.visualElapsed += Number.isFinite(deltaTime) ? Math.min(.05, Math.max(0, deltaTime)) : 0;
-        const cinema = cinematicLighting(this.context.renderer, quality);
         if (salon) {
             passingShadows(ctx, this.camera, this.visualElapsed, quality, reducedMotion);
             if (cinema) skylightFacets(ctx, this.camera, this.visualElapsed, reducedMotion);
@@ -248,6 +261,7 @@ export default class OpenWorldPixelRenderer {
         const clock = animateWayfinding(quality, reducedMotion) ? this.visualElapsed : 0;
         this.queueWorldFinds(loadedChunks, finds, clock);
         this.drawSavePoints(ctx, discovery, clock, cinema);
+        if (framed) this.attention.draw(ctx, this.camera, interaction, focus, this.visualElapsed, animated);
         const feedback = characterManager?.activeEntity?.feedback;
         feedback?.draw(ctx, this.camera, { reducedMotion });
 
@@ -292,6 +306,9 @@ export default class OpenWorldPixelRenderer {
     }
 
     dispose() {
+        this.stopFind?.();
+        this.stopSave?.();
+        this.attention.reset();
         this.releaseSpray?.();
         this.spray.clear();
         this.garden.dispose();

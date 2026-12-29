@@ -8,6 +8,7 @@ import { drawActorFrame } from '../../rendering2d/HeliaNocturne.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { ARENA } from '../../combat/CombatRules.js';
 import { guardianPresentation, GUARDIAN_OUTRO_TICKS } from './GuardianPresentation.js';
+import { contactFan } from '../ActionAccent.js';
 
 const IMPACT_COLORS = Object.freeze({
     'boss-hit': '#ffd08a', 'player-hit': '#ff978b', parry: '#a2f6d0', 'perfect-parry': '#fff3a7',
@@ -28,7 +29,8 @@ export function duelCamera(width, height, playerX, bossX, reducedMotion) {
         return { scale: overview, left: (width - ARENA.width * overview) / 2 };
     }
     const distance = Math.abs(playerX - bossX);
-    const span = Math.max(318, distance + 156);
+    const blend = Math.max(0, 24 - Math.abs(distance - 162));
+    const span = Math.max(318, distance + 156) + blend * blend / 96;
     const scale = Math.min(width / span, height / 376);
     const half = width / (2 * scale);
     const middle = (playerX + bossX) / 2;
@@ -130,6 +132,10 @@ export default class BossArenaRenderer {
         ctx.save();
         ctx.translate(stageLeft + shake * scale, floor);
         ctx.scale(scale, scale);
+        if (court && !reducedMotion && this.shake && shakeAge < 15) {
+            contactFan(ctx, this.shake.x, 0, this.shake.type === 'perfect-parry' ? 49 : 34,
+                shakeAge / 15, IMPACT_COLORS[this.shake.type]);
+        }
 
         if (!reducedMotion && !model.invisible && playerY < 1 && model.player.speed > 0) {
             sparks(ctx,playerX,0,30,clock/60,.75,true);

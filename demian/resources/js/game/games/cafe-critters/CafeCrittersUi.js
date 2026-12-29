@@ -269,13 +269,17 @@ export default class CafeCrittersUi {
     }
 
     renderTable(selection, id) {
-        this.scene.dataset.crittersLight = selection.light ?? 'none';
-        const key = `${selection.food}/${selection.decor}/${id}`;
-        if (key === this.currentTable) return;
-        this.currentTable = key;
-        this.nodes['table-food'].innerHTML = tableObject(selection.food);
-        this.nodes['table-decor'].innerHTML = tableObject(selection.decor);
-        this.nodes['table-guest'].innerHTML = id ? `<g class="critters-visit" data-critters-visitor="${id}">${guestDrawing(id)}</g>` : '';
+        const light = selection.light ?? 'none';
+        if (this.scene.dataset.crittersLight !== light) this.scene.dataset.crittersLight = light;
+        for (const field of ['food', 'decor']) {
+            if (this.currentTable && this.currentTable[field] === selection[field]) continue;
+            const art = tableObject(selection[field]);
+            this.nodes['table-' + field].innerHTML = art ? `<g class="critters-placement">${art}</g>` : '';
+        }
+        if (!this.currentTable || this.currentTable.id !== id) {
+            this.nodes['table-guest'].innerHTML = id ? `<g class="critters-visit" data-critters-visitor="${id}">${guestDrawing(id)}</g>` : '';
+        }
+        this.currentTable = { food: selection.food, decor: selection.decor, id };
     }
 
     renderCollection(album) {

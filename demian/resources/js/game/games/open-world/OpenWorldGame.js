@@ -526,6 +526,7 @@ export default class OpenWorldGame extends BaseGame {
                 activeChunkIds,
                 discovery: this.discovery,
                 finds: this.finds,
+                interaction: this.mapOpen ? null : this.context.services?.interaction?.active?.(this.interactionActorId),
                 environmentPractice: true,
                 deltaTime,
                 alpha,

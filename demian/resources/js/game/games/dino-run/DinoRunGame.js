@@ -1,4 +1,5 @@
 import { drawArcadeVault } from './ArcadeVault.js';
+import { drawLanding, runnerProjection } from './RunnerFraming.js';
 import { cinematicLighting } from '../../rendering2d/CutGlass.js';
 import { CLASSIC_PRACTICE_CAST } from '../../characters/ReleaseCast.js';
 import { finishRally } from '../../rendering2d/RallyLight.js';
@@ -209,6 +210,7 @@ export default class DinoRunGame extends BaseGame {
     startLesson() {
         this.context.input.clearTouch();
         this.model = new RunnerUltimateModel(0, this.lessonStep);
+        this.landing = null;
         this.lastSlide = this.slideDepth = 0;
         this.ultimateHud.hidden = true;
         this.lessonActive = true;
@@ -259,6 +261,7 @@ export default class DinoRunGame extends BaseGame {
             const courseSeed = (seed ?? Date.now()) >>> 0;
             this.run = { mode: 'ultimate', seed: courseSeed };
             this.model = new RunnerUltimateModel(courseSeed);
+            this.landing = null;
             this.lastSlide = this.slideDepth = 0;
             this.bestKey = ULTIMATE_BEST_KEY;
             this.best = context.app.nativeRunner ? 0 : readBest(this.bestKey);
@@ -287,6 +290,12 @@ export default class DinoRunGame extends BaseGame {
         input = ultimateInput(input, model.grounded, this.gesture?.consume());
         const passedBefore = model.passed;
         model.step(dt, input);
+        if (model.body?.landingSpeed >= 200) {
+            this.landing = { tick: model.tick, distance: model.distance, surface: model.body.surface,
+                hard: model.body.landingSpeed >= 740 };
+        } else if (this.landing && (!model.grounded || model.tick - this.landing.tick >= 15)) {
+            this.landing = null;
+        }
         if (!this.lessonStep) {
             const rewards = model.scoring?.rewards ?? [];
             const cue = rewards.some(reward => reward.kind === 'pickups') ? 'pickup'
@@ -431,23 +440,26 @@ export default class DinoRunGame extends BaseGame {
         if (!this.context) return;
         const ctx = this.context.renderer.beginFrame('#eee9dc', { direct: CLASSIC_PRACTICE_CAST.includes(this.avatar.slug) });
         this.environment.cinema = cinematicLighting(this.context.renderer, this.environment.tier);
-        const { width: w, height: h, scale: s, ground: ground } = this;
+        const { width: w, height: h, scale: s } = this;
         const frame = this.model.snapshot(alpha); const distance = frame.distance;
+        const view = runnerProjection(this, frame);
+        const { ground, offset } = view;
         ctx.save();
-        ctx.translate(this.shift, 0);
+        ctx.translate(this.shift, offset);
         const avatar = this.avatar, frameName = this.runnerFrameAt(alpha);
-        if (this.caspian?.draw(ctx, this, frame, frameName)) {
+        if (this.caspian?.draw(ctx, this, frame, frameName, view)) {
+            drawLanding(ctx, this, frame, ground, alpha);
             ctx.restore();
-            drawArcadeVault(ctx, this, frame);
+            drawArcadeVault(ctx, this, frame, ground + offset);
             finishRally(ctx,w,h,this.model.time,runnerNight(this.model.time)>.5,this.environment.reducedMotion,this.environment.tier);
             this.context.renderer.present();
             return;
         }
-        const light = this.environment.draw(ctx, { width: w - this.shift, height: h, ground, scale: s, distance, time: this.model.time });
+        const light = this.environment.draw(ctx, { width: w - this.shift, height: view.height, ground, scale: s, distance, time: this.model.time });
         runningFloor(ctx,this,frame,ground,w-this.shift,s);
-        if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: h, width: w - this.shift, scale: s, night: light.night });
+        if (frame.gaps) drawUltimateTrack(ctx, frame, { ground, height: view.height, width: w - this.shift, scale: s, night: light.night });
         this.environment.drawObstacles(ctx, frame.obstacles, { ground, scale: s, time: this.model.time, night: light.night });
-        this.drawClockworks(ctx, frame.obstacles);
+        this.drawClockworks(ctx, frame.obstacles, ground);
         const onPlatform = frame.platforms?.find(platform => platform.anchor === this.model.body.surface);
         const surface = ground - (onPlatform?.y ?? 0) * s;
         const gapBelow = frame.gaps?.some(gap => RUNNER_CONFIG.playerX >= gap.x && RUNNER_CONFIG.playerX < gap.x + gap.w);
@@ -479,17 +491,18 @@ export default class DinoRunGame extends BaseGame {
                 -spriteSize * (avatar.atlas.pivot?.x ?? .5), -spriteSize * (avatar.atlas.pivot?.y ?? .965), spriteSize, spriteSize, this.terminalExpression ?? avatar.state, this.environment.reducedMotion);
             ctx.restore();
         }
+        drawLanding(ctx, this, frame, ground, alpha);
         ctx.restore();
-        drawArcadeVault(ctx, this, frame);
+        drawArcadeVault(ctx, this, frame, ground + offset);
         finishRally(ctx,w,h,this.model.time,light.night>.5,this.environment.reducedMotion,this.environment.tier);
         this.context.renderer.present();
     }
-    drawClockworks(ctx, obstacles) {
+    drawClockworks(ctx, obstacles, ground = this.ground) {
         const s = this.scale;
         for (const { attacker, x, y, w, h, response } of obstacles) {
             if (!attacker || x * s + this.shift > this.width || (x + w) * s + this.shift < 0) continue;
             ctx.save();
-            ctx.translate((x + w*.5)*s, this.ground - y*s);
+            ctx.translate((x + w*.5)*s, ground - y*s);
             ctx.scale(s,s);
             ctx.fillStyle = '#20142688';
             ctx.beginPath();

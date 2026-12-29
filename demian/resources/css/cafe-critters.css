@@ -498,6 +498,7 @@
 .critters-album-page p { margin: 2px 0; line-height: 1.45; }
 .critters-album-page[data-critter-unlocked="false"] { background: #e0e3cb; }
 
+.critters-placement,
 .critters-visit,
 .critters-visit :is(.critters-ear, .critters-wing, .critters-head) {
     transform-box: fill-box;
@@ -519,6 +520,19 @@
 .critters-visit .critters-wing { animation: critters-gesture .22s .27s ease-in-out 4 alternate both; }
 .critters-visit .critters-head { animation: critters-gesture .76s .56s ease-in-out 2 alternate both; }
 
+@media (prefers-reduced-motion: no-preference) {
+    .manager-shell:not([data-motion="reduced"]) .critters-placement {
+        animation: critters-set-down .32s ease-out both;
+    }
+    .manager-shell:not([data-motion="reduced"]) .critters-light-pool { transition: opacity .34s ease-in-out; }
+}
+
+@keyframes critters-set-down {
+    from { opacity: 0; transform: translateY(-13px) rotate(-6deg); }
+    70% { opacity: 1; transform: translateY(1px) rotate(1deg); }
+    to { transform: none; }
+}
+
 @keyframes critters-arrive {
     0% { opacity: 0; transform: translate(-60px, -14px) scale(.7); }
     41% { opacity: 1; transform: translate(-24px, var(--critters-hop)) rotate(var(--critters-tilt)) scale(1.05); }
@@ -533,6 +547,7 @@
 
 .manager-shell[data-motion="reduced"] .critters-visit,
 .manager-shell[data-motion="reduced"] .critters-visit * { animation: none; }
+.manager-shell:is([data-session-state="paused"], [data-critters-dialog]) .critters-placement,
 .manager-shell:is([data-session-state="paused"], [data-critters-dialog]) .critters-visit,
 .manager-shell:is([data-session-state="paused"], [data-critters-dialog]) .critters-visit * { animation-play-state: paused; }
 

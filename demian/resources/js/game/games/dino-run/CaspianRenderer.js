@@ -102,12 +102,13 @@ export default class CaspianRenderer {
         this.dispose();
     }
 
-    draw(ctx, game, frame, name) {
+    draw(ctx, game, frame, name, view = game) {
         const state = this.active;
         if (!state || state.avatar !== game.avatar) return false;
         ctx.save();
         try {
-            const { scale, width, shift, height, ground, avatar, model, environment } = game;
+            const { scale, width, shift, avatar, model, environment } = game;
+            const { ground, height } = view;
             const { marks, core, indices, size, sheets, values, words } = state;
             const total = frame.gaps.length + frame.platforms.length + frame.obstacles.length + frame.pickups.length;
             if (total > capacity || !avatar.atlas.frames[name]) return false;
