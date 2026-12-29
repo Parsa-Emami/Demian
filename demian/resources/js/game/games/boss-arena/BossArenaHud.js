@@ -24,6 +24,11 @@ function updateValue(element, text) {
     if (element.textContent !== text) element.textContent = text;
 }
 
+function setGauge(gauge, value, max) {
+    if (max !== undefined && gauge.max !== max) gauge.max = max;
+    if (gauge.position === -1 || gauge.value !== value) gauge.value = value;
+}
+
 export default class BossArenaHud {
     constructor(host, { characters, slug, difficulty, onStart, fromWorld }) {
         this.root = assignUiLayer(document.createElement('section'), UI_LAYER.LOCAL_BASE);
@@ -215,32 +220,31 @@ export default class BossArenaHud {
         updateValue(this.phase, t.mode === 0 ? digits.format(t.phase) + ' / ' + digits.format(t.phases)
             : digits.format(t.round+1) + ' / ' + digits.format(t.rooms));
         updateValue(this.time, digits.format(t.mode === 8 ? Math.ceil((1800-t.tick)/60) : Math.floor(t.tick/60)) + ' ثانیه');
-        this.playerHealth.value = t.hp;
-        this.bossHealth.max = t.capacity || 1;
-        this.bossHealth.value = t.life;
-        this.bossPosture.value = t.warning ? 100 * (1-t.warning/t.windup) : t.shield * 50;
-        this.energy.value = t.energy;
-        this.stamina.value = t.stamina;
-        this.skills.hidden = this.objective.hidden = true;
+        setGauge(this.playerHealth, t.hp);
+        setGauge(this.bossHealth, t.life, t.capacity || 1);
+        setGauge(this.bossPosture, t.warning ? 100 * (1-t.warning/t.windup) : t.shield * 50);
+        setGauge(this.energy, t.energy);
+        setGauge(this.stamina, t.stamina);
+        if (!this.skills.hidden) this.skills.hidden = true;
+        if (!this.objective.hidden) this.objective.hidden = true;
         updateValue(this.cue, trialCue(t));
     }
 
     update(model, objectives) {
         const objective = objectives.cue(model) ?? '';
         const tutorial = objectives.mode === 'tutorial';
-        this.objective.hidden = !objective;
+        if (this.objective.hidden !== (!objective)) this.objective.hidden = !objective;
         if (this.objective.hasAttribute('aria-live') !== tutorial) {
             if (tutorial) this.objective.setAttribute('aria-live', 'polite');
             else this.objective.removeAttribute('aria-live');
         }
         updateValue(this.objective, objective);
         const { player, boss, difficulty, tick } = model;
-        this.bossHealth.max = difficulty.bossHealth;
-        this.bossHealth.value = boss.hp;
-        this.bossPosture.value = boss.posture;
-        this.playerHealth.value = player.hp;
-        this.stamina.value = player.stamina;
-        this.energy.value = player.energy;
+        setGauge(this.bossHealth, boss.hp, difficulty.bossHealth);
+        setGauge(this.bossPosture, boss.posture);
+        setGauge(this.playerHealth, player.hp);
+        setGauge(this.stamina, player.stamina);
+        setGauge(this.energy, player.energy);
         this.updateSkills(model);
         updateValue(this.phase, `مرحلهٔ ${digits.format(boss.phase)} از ۳`);
         updateValue(this.time, `${digits.format(Math.floor(tick / COMBAT_TICK_RATE))} ثانیه`);
@@ -254,7 +258,7 @@ export default class BossArenaHud {
     }
 
     updateSkills({ player, boss, rules, tick }) {
-        this.skills.hidden = !rules.charge;
+        if (this.skills.hidden !== (!rules.charge)) this.skills.hidden = !rules.charge;
         if (!rules.charge) return;
         for (const element of this.skillLabels) {
             const id = element.dataset.skill;
@@ -279,7 +283,7 @@ export default class BossArenaHud {
             else if (tick < readyAt) effects.push('پنهان‌کاری ' + secondsLeft(readyAt - tick));
             else effects.push('جاخالی نامرئی آماده');
         }
-        this.effects.hidden = effects.length === 0;
+        if (this.effects.hidden !== (effects.length === 0)) this.effects.hidden = effects.length === 0;
         updateValue(this.effects, effects.join(' · '));
     }
 

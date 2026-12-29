@@ -18,10 +18,11 @@ on:
       - demian/resources/js/game/performance/**
       - demian/resources/js/game/runtime/**
       - demian/resources/js/game/rendering2d/**
-      - demian/resources/js/game/games/open-world/**
-      - demian/resources/js/game/games/dino-run/**
+      - demian/resources/js/game/games/**
       - demian/tools/device-lab/benchmark.mjs
       - demian/tools/device-lab/runner-benchmark.mjs
+      - demian/tools/device-lab/arcade-benchmark.mjs
+      - demian/tools/device-lab/verify-route.mjs
       - demian/tools/device-lab/browser-cadence.mjs
       - .github/workflows/device-lab-browser.yml
 
@@ -38,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [open-world, dino-run]
+        game: [open-world, dino-run, after-hours, cafe-rush, cafe-critters, coffee-crash, cafe-drift, boss-arena]
     env:
       GAME: ${{ matrix.game }}
     runs-on: ubuntu-24.04
@@ -67,11 +68,13 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, appendFileSync } from 'node:fs';
+          import { verifyRoute } from './tools/device-lab/verify-route.mjs';
           const read = path => JSON.parse(readFileSync(path, 'utf8'));
           const { version, releaseId, sourceCommit } = read('../playable/release-version.json');
-          const { gameId, report, cadence, targets, browser, samples } = read(process.env.RUNNER_TEMP + '/frames.json');
-          if (gameId !== process.env.GAME || report.metadata.release !== 'v' + version) throw Error('Unexpected benchmark release or game');
-          const result = targets.checks.sustained60;
+          const run = read(process.env.RUNNER_TEMP + '/frames.json');
+          const { gameId, report, cadence, browser, samples } = run;
+          const result = verifyRoute(run, process.env.GAME, version);
+          const last = samples.at(-1);
           const { p95, p99 } = report.frameIntervalMs;
           const line = [
             '## Practice ' + version + ' · ' + gameId + ' · ' + result.status,
@@ -80,6 +83,10 @@ jobs:
             'Active seconds ' + (report.activeGameplayMs / 1000).toFixed(2),
             ...(gameId === 'dino-run' ? ['Simulated running seconds ' + samples.at(-1).runningSeconds.toFixed(2)
               + ', completed rounds ' + samples.filter(s => s.state === 'results').length] : []),
+            ...(last.playingMs ? ['Arcade play seconds ' + (last.playingMs / 1000).toFixed(2)
+              + ', rounds ' + last.round + ', inputs ' + last.actions] : []),
+            'Worst eligible window ' + result.worstFps.toFixed(2) + ' submissions/s',
+            'Loop work p95 ' + report.frameCpuWorkMs.p95 + ' ms',
             'Mean submissions/s ' + report.averageRenderedFps.toFixed(2),
             'p95 ' + p95 + ' ms and p99 ' + p99 + ' ms',
             'Browser callbacks/s ' + cadence.callbacksPerSecond.toFixed(2),
@@ -88,9 +95,6 @@ jobs:
           ].join('\n\n');
           console.log(line);
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
-          if (!['within-target', 'outside-target'].includes(result.status) || !report.targetSegments.length
-            || report.targetSegments.some(s => s.context !== gameId + ':high' || s.targetFps !== 60)
-            || (gameId === 'dino-run' && !(samples.at(-1).runningSeconds >= 900))) throw Error('Incomplete or changed settings');
           if (result.status === 'outside-target') {
             console.log('::warning::Sustained 60 FPS was not achieved in this run.');
             if (process.env.STRICT === 'true') process.exitCode = 1;

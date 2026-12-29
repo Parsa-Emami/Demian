@@ -377,8 +377,16 @@ export default class CafeDriftRenderer {
             halo(ctx,2,11,6,.35,.25);
         }
         ctx.rotate(reduced ? 0 : model.velocity * .0015);
-        const metal = ctx.createLinearGradient(-12,0,12,0);
-        for (const [n,c] of [[0,'#ab5823'],[.15,'#fff1a3'],[.48,'#cf8137'],[.67,'#fff4cf'],[1,'#d88b36']]) metal.addColorStop(n,c);
+        if (this.trayPaint?.ctx !== ctx) {
+            const metal = ctx.createLinearGradient(-12,0,12,0);
+            for (const [n,c] of [[0,'#ab5823'],[.15,'#fff1a3'],[.48,'#cf8137'],[.67,'#fff4cf'],[1,'#d88b36']]) metal.addColorStop(n,c);
+            this.trayPaint = { ctx, metal, cups: 0, glazes: [] };
+        }
+        const { metal, glazes } = this.trayPaint;
+        if (this.trayPaint.cups !== model.cups) {
+            glazes.length = 0;
+            this.trayPaint.cups = model.cups;
+        }
         if (!reflection) ellipse(ctx,0,3.8,13,4.1,'#200b16aa');
         ellipse(ctx,0,1,12.8,4.9,'#542818');
         ellipse(ctx,0,.42,12.8,4.9,metal);
@@ -391,11 +399,15 @@ export default class CafeDriftRenderer {
         }
         for (let cup = 0; cup < model.cups; cup++) {
             const x = (cup - (model.cups - 1) / 2) * 6.6;
-            const glaze = ctx.createLinearGradient(x-2.65,0,x+2.65,0);
-            glaze.addColorStop(0,'#d8b88c');
-            glaze.addColorStop(.29,'#fffdf0');
-            glaze.addColorStop(.75,'#fff2cd');
-            glaze.addColorStop(1,'#bc8d5f');
+            if (!glazes[cup]) {
+                const glaze = ctx.createLinearGradient(x-2.65,0,x+2.65,0);
+                glaze.addColorStop(0,'#d8b88c');
+                glaze.addColorStop(.29,'#fffdf0');
+                glaze.addColorStop(.75,'#fff2cd');
+                glaze.addColorStop(1,'#bc8d5f');
+                glazes[cup] = glaze;
+            }
+            const glaze = glazes[cup];
             ellipse(ctx,x,.35,3.36,1.24,metal);
             ellipse(ctx,x+.22,.18,2.75,.87,'#efe1bd');
             ellipse(ctx,x+2.56,-3.82,1.4,1.66,'#f8d99f');
@@ -430,8 +442,10 @@ export default class CafeDriftRenderer {
         if (reduced && this.reflection) this.releaseMirror();
         this.mirror = reduced ? null : mirrorSpan(this,clock);
         this.backdrop(ctx,clock);
-        const visible = model.gates.slice(Math.max(0, model.index - 1), model.index + 5).reverse();
-        for (const gate of visible) this.drawGate(ctx, gate, time);
+        const first = Math.max(0, model.index - 1);
+        for (let i = Math.min(model.gates.length, model.index + 5) - 1; i >= first; i--) {
+            this.drawGate(ctx, model.gates[i], time);
+        }
         this.wake.paint(ctx,this,clock,effect);
         this.drawTray(ctx,model,alpha,reduced);
         if (effect && !reduced && model.tick - effect.tick < 25) {

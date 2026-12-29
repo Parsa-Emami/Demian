@@ -4,6 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { runnerControls, runnerProgress, runnerSeed } from './runner-benchmark.mjs';
+import { arcadeControls, arcadeGames } from './arcade-benchmark.mjs';
 import { observeBrowserCadence } from './browser-cadence.mjs';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 import { evaluateDeviceQaTargets } from '../../resources/js/game/performance/DeviceQaTargets.js';
@@ -13,11 +14,12 @@ const seconds = Number(duration);
 const gameId = flags.find(flag => flag.startsWith('--game='))?.slice(7) ?? 'open-world';
 const strict = flags.includes('--strict');
 const runner = gameId === 'dino-run';
+const arcade = arcadeGames.includes(gameId);
 if (!['phone', 'desktop'].includes(profile) || !output || !Number.isInteger(seconds) || seconds < 9
-    || seconds > 1800 || !['open-world', 'dino-run'].includes(gameId)
+    || seconds > 1800 || (!arcade && !runner && gameId !== 'open-world')
     || flags.some(flag => flag !== '--strict' && flag !== '--game=' + gameId)
     || new Set(flags).size !== flags.length) {
-    throw Error('Usage: node tools/device-lab/benchmark.mjs phone|desktop output.json [9–1800 seconds] [--game=open-world|dino-run] [--strict]');
+    throw Error('Usage: node tools/device-lab/benchmark.mjs phone|desktop output.json [9–1800 seconds] [--game=game-id] [--strict]');
 }
 
 async function travel(page, index) {
@@ -73,7 +75,7 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}/?deviceQa=1`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
     const cdp = mobile ? await context.newCDPSession(page) : null;
-    const controls = runner ? runnerControls(page, cdp) : null;
+    const controls = runner ? runnerControls(page, cdp) : arcade ? arcadeControls(page, cdp, gameId) : null;
     const activate = selector => page.locator(selector)[mobile ? 'tap' : 'click']();
     const panel = '[data-device-qa] summary';
     await activate(panel);
@@ -86,7 +88,7 @@ try {
         await app.launchGame(gameId, gameId === 'dino-run' ? { seed: runnerSeed } : {});
     }, { gameId, runnerSeed });
     await page.waitForFunction(() => window.demianGameApplication.firstPlayableFrame.last);
-    if (runner) await controls.startRound();
+    if (controls) await controls.startRound();
     const observer = await page.evaluateHandle(observeBrowserCadence);
     const start = performance.now(), samples = [];
     const timeout = seconds + (runner ? Math.max(150, seconds / 3) : 150);
@@ -102,6 +104,14 @@ try {
             if (app.activeGameId === 'dino-run') return { ...shared, character: game.avatar.slug,
                 seed: game.run.seed, tick: game.model.tick,
                 passed: game.model.passed, endReason: game.model.endReason };
+            if (app.activeGameId !== 'open-world') {
+                const model = game.model;
+                const character = (game.avatar ?? game.avatars?.player)?.slug
+                    ?? document.querySelector('[data-player-portrait]')?.dataset.playerPortrait;
+                if (character !== app.characterVisuals.activeSlug || game.renderFailureCount) throw Error('Arcade render mismatch');
+                return { ...shared, character, status: model.status ?? (game.active ? 'running' : 'over'),
+                    progress: model.tick ?? model.playedSeconds ?? model.elapsed ?? model.score };
+            }
             const chunks = game.chunkManager.stats();
             return { ...shared, character: game.characterManager.activeEntity.character.slug,
                 loaded: chunks.loaded, limit: chunks.maxLoadedChunks };
@@ -115,6 +125,10 @@ try {
             sample.runningTicks = progress.runningTicks;
             sample.runningSeconds = progress.runningSeconds;
             remaining = progress.remaining;
+        } else if (arcade) {
+            assert.ok(['playing', 'results'].includes(sample.state));
+            controls.record(sample, samples.at(-1));
+            remaining = seconds - sample.playingMs / 1000;
         } else {
             assert.equal(sample.state, 'playing');
             assert.ok(sample.loaded <= sample.limit);
@@ -125,6 +139,10 @@ try {
         if (runner) {
             if (sample.state === 'results') await controls.nextRound();
             await controls.playUntil(sample.activeMs + Math.min(9000, Math.max(1000, remaining * 1000)));
+            continue;
+        }
+        if (arcade) {
+            await controls.step(sample);
             continue;
         }
         if (i && i % 5 === 0) await travel(page, i / 5);
@@ -150,6 +168,10 @@ try {
     assert.ok(report.targetSegments.length && report.targetSegments.every(s => s.context === gameId + ':high' && s.targetFps === 60));
     assert.deepEqual(report.frameRates.map(row => row.targetFps), [60]);
     if (runner) assert.ok(samples.some(s => s.passed > 0), 'No hazards cleared');
+    if (arcade) {
+        assert.ok(samples.some(s => s.actions > 0 && s.progress > 0), 'Missing arcade gameplay');
+        assert.ok(samples.at(-1).playingMs >= seconds * 1000);
+    }
     if (strict) assert.equal(targets.checks.sustained60.status, 'within-target');
 } finally {
     await browser?.close();

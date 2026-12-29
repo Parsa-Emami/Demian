@@ -180,8 +180,9 @@ export default class AfterHoursUi {
 
     update(model, radio) {
         const nodes = this.nodes;
-        this.hud.dataset.alert = model.shadow.mode;
-        this.hud.dataset.urgent = String(model.remaining <= 60);
+        if (this.hud.dataset.alert !== model.shadow.mode) this.hud.dataset.alert = model.shadow.mode;
+        const urgent = String(model.remaining <= 60);
+        if (this.hud.dataset.urgent !== urgent) this.hud.dataset.urgent = urgent;
         setText(nodes.level, `${model.rules.label} · ${digits.format(model.rules.level)} از ۱۰`);
         setText(nodes.time, shiftTime(model.remaining));
         setText(nodes.cards, `${digits.format(model.cardCount)} / ۲`);
@@ -192,15 +193,15 @@ export default class AfterHoursUi {
         setText(nodes.goal, model.exitReady ? 'به درِ خروج برو'
             : dark?.id === 'exit' ? 'تابلو برق · مدار خروجی را روشن کن' : 'کارت‌های شیفت را پیدا کن');
         setText(nodes.radio, radio);
-        nodes.relic.hidden = !model.relic;
+        if (nodes.relic.hidden !== !model.relic) nodes.relic.hidden = !model.relic;
         for (const node of this.circuitNodes) {
             const powered = node.dataset.shiftCircuit !== model.darkCircuit;
-            node.dataset.powered = String(powered);
+            if (node.dataset.powered !== String(powered)) node.dataset.powered = String(powered);
             setText(node.querySelector('small'), `${powered ? '✓ روشن' : '× خاموش'}${node.dataset.shiftCircuit === zone ? ' · اینجا' : ''}`);
         }
         const target = model.status === 'running' && !this.dialog.open ? model.nearby() : null;
         setTouchInteractionLabel(this.touchLabel, TOUCH_ACTIONS[target?.kind]);
-        nodes.prompt.hidden = !target;
+        if (nodes.prompt.hidden !== !target) nodes.prompt.hidden = !target;
         if (target) setText(nodes.prompt, `تعامل · ${target.label}`);
     }
 

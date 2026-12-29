@@ -170,3 +170,9 @@ The performance optimization, Game Studios QA planning and evidence review guide
 In the opt-in QA panel, a player can see remaining active time, frame delivery and the current 60 Hz verdict, then stop recording automatically at 15 minutes. Normal gameplay does not mount this panel. The [device lab guide](device-lab.md) covers per-minute time alignment with OS samples, gaps, the independent Dino Run and Open World browser checks and the distinction between loop work and display timing.
 
 Performance profiling and Game Studios QA planning and evidence review informed this change. Focused tests exercised minute boundaries, loss and restart, incomplete thermal samples, controller lifecycle, missing measurements and backward compatibility. The thresholds, simulation step, character artwork and render settings are unchanged. Physical Android and iPhone measurements and the Unreal texture HUD remain separate checks.
+
+## 3.47.1 · Eight Practice routes
+
+After Hours and Café Rush skip unchanged HUD writes. Rush stores one sign metric per station and invalidates it on text, font or scale changes. Boss health indicators keep stable attributes. Drift reuses local tray materials for the current context and cup count. The common café tile selector compares the camera, loading policy, profile and retry deadline before doing work.
+
+The performance optimization guide and the Game Studios QA plan and evidence review informed the profiling and regression checks. The arcade and mobile test suites cover cache invalidation and actual player progress. See [device lab](device-lab.md) for the per-game evidence. The two character sheets, poses, step rate, frame budgets and scoring rules are unchanged. Phone measurements and independent Unreal Editor testing require separate evidence.
