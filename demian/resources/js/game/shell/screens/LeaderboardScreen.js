@@ -3,6 +3,7 @@ import { RECORD_GAMES, recordHeading, formatGameRecord } from '../../leaderboard
 import BaseScreen from './BaseScreen.js';
 import SkillLeaguePanel from '../../leaderboard/SkillLeaguePanel.js';
 import { remainingWeeklySeconds, formatWeeklyCountdown } from '../../leaderboard/WeeklyCountdown.js';
+import { weeklyView, matchWeeklyBoard, entryDeadline, qualificationText, personalStanding, boardSummary } from '../../leaderboard/WeeklyStandings.js';
 
 export default class LeaderboardScreen extends BaseScreen {
     constructor({ service, ...options }) {
@@ -25,6 +26,8 @@ export default class LeaderboardScreen extends BaseScreen {
         this.skillLeagues = new SkillLeaguePanel(this.service, this.status, this.week);
         this.progressPanels = [];
         this.countdown = this.element.querySelector('[data-ranking-countdown]');
+        this.info = this.element.querySelector('[data-ranking-info]');
+        this.defaultInfo = this.info.textContent;
         this.personalBest = this.element.querySelector('[data-ranking-personal-best]');
         this.form = this.element.querySelector('[data-ranking-name-form]');
         this.recovery = this.element.querySelector('[data-ranking-recovery]');
@@ -324,6 +327,7 @@ export default class LeaderboardScreen extends BaseScreen {
         this.week.replaceChildren(first);
         try {
             const weeks = await this.service.weeklyWeeks();
+            if (this.week.firstChild !== first) return;
             for (const week of weeks) {
                 if (week.status === 'current' || !/^\d{4}-\d{2}-\d{2}$/.test(week.week)) continue;
                 const option = document.createElement('option');
@@ -334,8 +338,7 @@ export default class LeaderboardScreen extends BaseScreen {
             }
             this.weeksLoaded = true;
         } catch {
-            // Keep live leaderboard available when archive listing fails.
-            this.weeksLoaded = false;
+            if (this.week.firstChild === first) this.weeksLoaded = false;
         }
     }
 
@@ -356,12 +359,14 @@ export default class LeaderboardScreen extends BaseScreen {
         // clock reaches zero instead of displaying the expired week's ranks.
         const expiredKey = this.snapshot?.period_key;
         if (remaining === 0 && this.period.value === 'weekly'
-            && (this.game.value !== 'all-games' || this.week.value === '') && expiredKey
+            && (this.week.disabled || this.week.value === '') && expiredKey
             && this.lastForcedRolloverKey !== expiredKey) {
             // At most one extra request per expired season, even if a stale API
             // response keeps reporting the previous boundary for a few seconds.
             this.lastForcedRolloverKey = expiredKey;
             this.nextRefreshAt = now;
+            this.weeksLoaded = false;
+            if (!this.week.disabled) void this.loadWeeks();
         }
         if (!this.loading && now >= this.nextRefreshAt) void this.load();
     }
@@ -371,10 +376,15 @@ export default class LeaderboardScreen extends BaseScreen {
             && (this.week.disabled || this.week.value === '');
         this.countdown.hidden = !isWeekly;
         if (!isWeekly) return null;
-        const remaining = remainingWeeklySeconds(this.snapshot, this.receivedAtMs, this.monotonicNow());
+        const now = this.monotonicNow();
+        const remaining = remainingWeeklySeconds(this.snapshot, this.receivedAtMs, now);
+        const cutoff = entryDeadline(this.snapshot, this.schedule, now, this.receivedAtMs, this.scheduleAtMs);
         this.countdown.textContent = remaining == null
             ? 'زمان پایان هفته در انتظار سرور'
-            : `تا پایان رقابت این هفته: ${formatWeeklyCountdown(remaining)}`;
+            : remaining === 0 ? 'دوره به پایان رسید. در انتظار جدول هفتهٔ جدید…'
+            : 'تا پایان رقابت این هفته ' + formatWeeklyCountdown(remaining)
+                + (cutoff == null ? '' : cutoff === 0 ? ' · مهلت شروع دور تازه تمام شد'
+                    : ' · فرصت شروع دور تازه ' + formatWeeklyCountdown(cutoff));
         return remaining;
     }
 
@@ -385,25 +395,41 @@ export default class LeaderboardScreen extends BaseScreen {
         this.status.textContent = 'در حال دریافت امتیازهای تأییدشده…';
         this.personalBest.textContent = '';
         this.body.replaceChildren();
-        this.personalBest.textContent = '';
+        this.schedule = null;
+        this.info.textContent = '';
         this.snapshot = null;
         this.renderCountdown();
         try {
             const activeGame = this.game?.value ?? 'dino-run';
             const shared = activeGame === 'all-games' && this.service.connected;
+            const { token, player_id } = this.service.identity ?? {};
             const chosenWeek = !this.week.disabled ? this.week.value : '';
+            const view = shared ? await weeklyView(this.service, chosenWeek) : null;
             const ownScore = shared
-                ? this.service.myWeeklyRanking(chosenWeek)
+                ? view.own
                 : !['device', 'practice'].includes(this.period.value) && ['dino-run', 'cafe-drift'].includes(activeGame)
                     ? this.service.personalBest(this.period.value, activeGame, chosenWeek) : Promise.resolve(null);
             const result = shared
-                ? await this.service.weeklyRanking(chosenWeek)
+                ? view.board
                 : await this.service.list(this.period.value, activeGame, chosenWeek);
             if (generation !== this.generation) return;
+            if (shared && !matchWeeklyBoard(result, chosenWeek)) {
+                this.status.textContent = 'جدول دریافتی با هفتهٔ انتخابی تطابق ندارد. در انتظار به‌روزرسانی…';
+                return;
+            }
             this.scoreHeading.textContent = recordHeading(activeGame, this.period.value, result.rules_version);
             this.snapshot = result.mode === 'online' && (!chosenWeek || result.is_current) ? result : null;
             this.receivedAtMs = this.monotonicNow();
             if (shared) {
+                this.info.textContent = [boardSummary(result), this.defaultInfo].filter(Boolean).join(' ');
+                if (!chosenWeek) {
+                    void this.service.weeklySchedule().then(schedule => {
+                        if (generation !== this.generation) return;
+                        this.schedule = schedule;
+                        this.scheduleAtMs = this.monotonicNow();
+                        this.renderCountdown();
+                    }).catch(() => {});
+                }
                 this.status.textContent = result.status === 'finalized'
                     ? 'جدول نهایی و آرشیوشده · امتیازهای تأییدشده و نسخه ثابت قوانین'
                     : result.status === 'live_preview'
@@ -453,9 +479,7 @@ export default class LeaderboardScreen extends BaseScreen {
                     const note = document.createElement('small');
                     note.className = 'ranking-panel__mode';
                     note.dataset.qualified = String(row.qualified === true);
-                    note.textContent = row.qualified
-                        ? 'واجد حداقل مشارکت · تأییدشده'
-                        : 'موقت · شرکت‌کننده کمتر از ۲۰';
+                    note.textContent = qualificationText(row, result);
                     td.append(note);
                     tr.append(td);
                 }
@@ -464,19 +488,15 @@ export default class LeaderboardScreen extends BaseScreen {
             this.renderCountdown();
             const own = await ownScore;
             if (generation !== this.generation) return;
+            if (this.service.identity?.token !== token || this.service.identity?.player_id !== player_id) {
+                this.personalBest.textContent = 'نشست تغییر کرده است. برای دیدن رتبهٔ شخصی، جدول را دوباره باز کن.';
+                return;
+            }
             if (shared) {
                 if (!this.service.identity?.token) {
                     this.personalBest.textContent = 'برای نمایش رتبه دقیق خود، حساب آنلاین را بازیابی کنید.';
-                } else if (own?.my_best) {
-                    const format = new Intl.NumberFormat('fa-IR');
-                    this.personalBest.textContent = 'رتبهٔ شما: ' + format.format(own.my_rank)
-                        + ' از ' + format.format(own.participants ?? 0)
-                        + ' · ' + format.format(own.my_best.competition_points) + ' از ۱۰۰۰'
-                        + ' · ' + own.my_best.source_game_id
-                        + (own.my_best.qualified ? ' · دارای حداقل مشارکت' : ' · موقت')
-                        + (result.status === 'live_preview' ? ' · هنوز نهایی نشده' : '');
                 } else {
-                    this.personalBest.textContent = 'هنوز رکورد رقابتی ثبت نکرده‌ای؛ رتبه شخصی پس از تأیید سرور نمایش داده می‌شود.';
+                    this.personalBest.textContent = personalStanding(result, own);
                 }
             } else {
                 this.personalBest.textContent = result.mode === 'online' && !['dino-run', 'cafe-drift'].includes(activeGame)
@@ -507,6 +527,8 @@ export default class LeaderboardScreen extends BaseScreen {
         this.generation++;
         this.loading = false;
         this.snapshot = null;
+        this.personalBest.textContent = '';
+        this.schedule = null;
         this.recoveryLink.value = '';
         this.backupCode.value = '';
         this.loginForm?.reset();

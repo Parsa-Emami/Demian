@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import DeviceQaController, { fieldRoundActive } from '../../../resources/js/game/performance/DeviceQaController.js';
 import DeviceQaSession from '../../../resources/js/game/performance/DeviceQaSession.js';
 import { deviceMatrix } from '../../../tools/device-lab/matrix.mjs';
+import { summarize } from '../../../tools/device-lab/summary.mjs';
+import { inspect } from '../../../tools/device-lab/compare.mjs';
 
 const build = { version: '3.48.1', releaseStatus: 'built', sourceCommit: 'a'.repeat(40) };
 
@@ -19,10 +24,11 @@ function sample({ platform, game, character }, index) {
     }));
     const frameIntervalMs = { count: 54000, p95: 17, p99: 18 };
     const qa = { schemaVersion: 1, evidenceType: 'unverified-browser-session', physicalPhoneVerified: false,
-        metadata: { release: 'v' + build.version, sourceCommit: build.sourceCommit, startedAt, userAgent: 'private-agent',
+        metadata: { activeRounds: true, release: 'v' + build.version, sourceCommit: build.sourceCommit, startedAt, userAgent: 'private-agent',
             settings: { quality: 'high', frameRate: '60' }, viewport: [390, 844], dpr: 2 },
         activeGameplayMs: 900000, elapsedMs: 900000, frameIntervalMs,
-        targetSegments: [{ targetFps: 60, context: game + ':high', character, activeMs: 900000, intervals: 54000 }],
+        targetSegments: [{ targetFps: 60, context: game + ':high', character, activeMs: 900000, intervals: 54000,
+            startOffsetMs: 0, endOffsetMs: 900000, inputSamples: 50 }],
         firstPlayableFrames: [], markerOverflow: 0, segmentOverflow: 0, launchOverflow: 0, markers: [],
         frameRates: [{ targetFps: 60, frameIntervalMs, activeGameplayMs: 900000, pacing: { windows, overflow: 0 } }],
         eventToRenderSubmissionMs: { count: 50 } };
@@ -85,4 +91,130 @@ test('overlapping captures on one phone are rejected symmetrically and zero data
     assert.equal(data.measured, 0);
     assert.equal(data.readyForReview, false);
     assert.throws(() => deviceMatrix({ ...build, sourceCommit: '' }, sample), /build/);
+});
+
+test('field gates omit prompts, tutorials and maps and include tile animations during a turn', () => {
+    const running = { model: { status: 'running' } };
+    for (const id of ['after-hours', 'cafe-rush', 'dino-run']) {
+        assert.equal(fieldRoundActive(id, running), true);
+        assert.equal(fieldRoundActive(id, { model: { status: 'ready' } }), false);
+    }
+    assert.equal(fieldRoundActive('dino-run', { ...running, lessonStep: 'jump' }), false);
+    const board = { model: { status: 'playing' }, ui: { blocked: true, dialog: { open: false } } };
+    for (const id of ['coffee-crash', 'cafe-critters']) {
+        assert.equal(fieldRoundActive(id, board), true);
+        assert.equal(fieldRoundActive(id, { ...board, ui: { dialog: { open: true } } }), false);
+    }
+    assert.equal(fieldRoundActive('boss-arena', { ...board, running: true }), true);
+    assert.equal(fieldRoundActive('boss-arena', { ...board, running: true, objectives: { mode: 'tutorial' } }), false);
+    assert.equal(fieldRoundActive('open-world', { firstFrameRendered: true }), true);
+    assert.equal(fieldRoundActive('open-world', { firstFrameRendered: true, mapOpen: true }), false);
+    assert.equal(fieldRoundActive('cafe-drift', { model: { tick: 0 } }), false);
+    assert.equal(fieldRoundActive('cafe-drift', { model: { tick: 9, done: false } }), true);
+});
+
+test('manual field capture only counts in-round submissions and touches and keeps legacy timing intact', () => {
+    for (const activeRounds of [true, false]) {
+        const game = { model: { status: 'ready' } };
+        const controller = new DeviceQaController({ root: { dataset: { renderFps: '60', renderQuality: 'high' } },
+            activeGameId: 'cafe-rush', activeGame: game, characterVisuals: { activeSlug: 'helia' } });
+        controller.isPlaying = () => true;
+        controller.panel = { contains: () => false };
+        let elapsed = 0;
+        controller.session = new DeviceQaSession({ now: () => elapsed });
+        controller.session.start({ activeRounds });
+        controller.visits.start('test');
+        const touch = () => controller.onInput({ type: 'pointerdown', pointerType: 'touch', isTrusted: true,
+            pointerId: 1, timeStamp: 0 });
+        const frame = timestamp => controller.rendered(elapsed = timestamp);
+        frame(0);
+        touch();
+        frame(100);
+        game.model.status = 'running';
+        frame(120);
+        touch();
+        frame(137);
+        assert.equal(controller.session.activeMs, activeRounds ? 17 : 137);
+        game.model.status = 'finished';
+        frame(154);
+        game.model = { status: 'running' };
+        frame(1000);
+        touch();
+        frame(1017);
+        const report = controller.session.stop();
+        assert.equal(report.activeGameplayMs, activeRounds ? 34 : 1017);
+        assert.equal(report.targetSegments.length, activeRounds ? 2 : 1);
+        if (activeRounds) assert.deepEqual(report.targetSegments.map(s => [s.startOffsetMs, s.endOffsetMs, s.inputSamples]),
+            [[120, 137, 1], [1000, 1017, 1]]);
+    }
+});
+
+function twoRounds(slot, index) {
+    const row = sample(slot, index);
+    let elapsed = 0;
+    const session = new DeviceQaSession({ now: () => elapsed });
+    session.start(row.qa.metadata);
+    for (const start of [0, 465000]) {
+        elapsed = start;
+        session.boundary('session:playing:' + slot.game);
+        session.launch({ gameId: slot.game, durationMs: 20, sequence: start }, slot.character);
+        session.input(start);
+        for (let i = 0; i <= 27000; i++) {
+            elapsed = start + Math.round(i * 1000 / 60);
+            session.frame(elapsed, 60, slot.game + ':high', slot.character);
+        }
+    }
+    const rows = row.native.samples;
+    rows.push({ ...rows.at(-1), elapsedMs: elapsed });
+    rows.splice(31, 0, { ...rows[30], elapsedMs: 457500, thermal: slot.platform === 'ios' ? 'fair' : 'moderate' });
+    if (slot.platform === 'ios') {
+        const source = readFileSync(new URL('../../../tools/device-lab/ios/DemianLab.swift', import.meta.url), 'utf8');
+        const script = [...source.matchAll(/web\.evaluateJavaScript\("""([\s\S]*?)"""/g)][1][1];
+        const panel = { querySelector: () => ({ click: () => session.stop() }) };
+        const window = { demianGameApplication: { deviceQa: { session, panel } } };
+        row.native.qa = row.qa = JSON.parse(JSON.stringify(runInNewContext(script, { window })));
+    } else row.qa = session.stop();
+    return row;
+}
+
+test('split active minutes retain real clocks on Android and the iOS bridge and omit idle samples', () => {
+    const data = deviceMatrix(build, (slot, i) => {
+        if (i !== 0 && i !== 16) return null;
+        const row = twoRounds(slot, i);
+        const report = summarize(row.native, row.qa);
+        assert.equal(report.windowTimeline.status, 'segmented');
+        assert.equal(report.activeMs, 900000);
+        assert.equal(report.observedMs, 915000);
+        const minute = report.windowTimeline.windows[7];
+        assert.deepEqual(minute.activeSpans, [{ startOffsetMs: 420000, endOffsetMs: 450000 },
+            { startOffsetMs: 465000, endOffsetMs: 495000 }]);
+        assert.equal(minute.sampleCount, 5);
+        assert.equal(minute.observedMs, null);
+        assert.equal(minute.batteryDropPoints, null);
+        assert.equal(minute.chargeDropMah, null);
+        assert.equal(minute.worstThermal, slot.platform === 'ios' ? 'nominal' : 'light');
+        assert.throws(() => inspect(row), /interrupted/);
+        return row;
+    });
+    assert.equal(data.passed, 2);
+    assert.equal(data.rows[16].segments, 2);
+    assert.equal(data.rows[0].outsideGameplayMs, 15000);
+});
+
+test('a later round cannot hide an actor switch, missing input, overlapping offsets or compressed wall time', () => {
+    const data = deviceMatrix(build, (slot, i) => {
+        if (i > 6) return null;
+        const row = twoRounds(slot, i);
+        const second = row.qa.targetSegments[1];
+        if (i === 0) second.character = 'mixed';
+        if (i === 1) second.inputSamples = 0;
+        if (i === 2) second.startOffsetMs = 449000;
+        if (i === 3) row.qa.frameRates[0].pacing.windows[7].endOffsetMs -= 15000;
+        if (i === 4) delete row.qa.metadata.activeRounds;
+        if (i === 5) second.intervals -= 1;
+        if (i === 6) second.endOffsetMs = 900000;
+        return row;
+    });
+    assert.deepEqual(data.rows.slice(0, 7).map(row => row.status),
+        ['wrong-route', 'no-input', 'invalid', 'invalid', 'wrong-route', 'invalid', 'invalid']);
 });

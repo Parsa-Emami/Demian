@@ -1,0 +1,57 @@
+name: Weekly standings and wallet read load
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/weekly-read-lab.yml'
+      - 'demian/tools/load/weekly_read_*'
+      - 'demian/app/Services/Arcade/Weekly*'
+      - 'demian/app/Services/Arcade/Coupon*'
+      - 'demian/resources/js/game/leaderboard/**'
+      - 'demian/tests/js/arcade/WeeklyReadLab.test.js'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/weekly-read-lab.yml'
+      - 'demian/tools/load/weekly_read_*'
+      - 'demian/app/Services/Arcade/Weekly*'
+      - 'demian/app/Services/Arcade/Coupon*'
+      - 'demian/resources/js/game/leaderboard/**'
+      - 'demian/tests/js/arcade/WeeklyReadLab.test.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: demian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, xml, pdo_sqlite, curl, fileinfo, opcache
+          ini-values: "opcache.enable_cli=1"
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --optimize-autoloader
+      - run: node --test tests/js/arcade/WeeklyReadLab.test.js
+      - name: Read public and personal standings and empty wallets on disposable SQLite
+        run: |
+          set -euo pipefail
+          node tools/load/weekly_read_lab.mjs | tee "$RUNNER_TEMP/weekly.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: weekly-reads-${{ github.sha }}
+          path: ${{ runner.temp }}/weekly.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.49.0",
+  "version": "3.50.0",
   "major": 3,
-  "minor": 49,
+  "minor": 50,
   "patch": 0,
-  "sourceCommit": "9cc9c52d746aac6131c08234032bc397077fb2d8",
+  "sourceCommit": "71fc184d8e66e9fd6a33164fd049f71a164070be",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2462,9 +2462,23 @@
       "fixes": [],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.50.0",
+      "sourceCommit": "71fc184d8e66e9fd6a33164fd049f71a164070be",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-29T23:13:50+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arcade): verify multi-round play, weekly standings and private coupon support under load in 3.50.0"
+      ],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "3611defaa9aeb8af",
+  "releaseId": "da2841a9393e4559",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2480,5 +2494,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T23:06:51+03:30"
+  "buildTimestamp": "2026-12-29T23:13:50+03:30"
 }

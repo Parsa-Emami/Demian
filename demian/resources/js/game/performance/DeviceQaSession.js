@@ -110,7 +110,7 @@ export default class DeviceQaSession {
         this.discardedInputs += this.pending.length;
         this.pending.length = 0;
         this.segment = null;
-        if (this.markers.length < 100) this.markers.push({ elapsedMs: this.now() - this.startedAt, label: String(label).slice(0, 150) });
+        if (this.markers.length < (this.metadata.activeRounds ? 400 : 100)) this.markers.push({ elapsedMs: this.now() - this.startedAt, label: String(label).slice(0, 150) });
         else this.markerOverflow += 1;
     }
 
@@ -123,7 +123,7 @@ export default class DeviceQaSession {
 
     launch({ gameId, durationMs, sequence }, character) {
         if (!this.running || !Number.isFinite(durationMs) || durationMs < 0) return;
-        if (this.launches.length >= 64) {
+        if (this.launches.length >= (this.metadata.activeRounds ? 100 : 64)) {
             this.launchOverflow++;
             return;
         }
@@ -132,6 +132,7 @@ export default class DeviceQaSession {
 
     frame(timestamp, targetFps = 60, context = '', character) {
         if (!this.running || !Number.isFinite(timestamp)) return;
+        if (this.metadata.activeRounds && timestamp < this.startedAt) return;
         const fps = targetFps === 30 ? 30 : 60;
         if (!this.segment || this.segment.targetFps !== fps || this.segment.context !== context) {
             this.previous = null;
@@ -139,6 +140,10 @@ export default class DeviceQaSession {
             this.rate = this.rates.get(fps);
             this.segment = { targetFps: fps, context, intervals: 0, activeMs: 0, slowFrames: 0 };
             if (character !== undefined) this.segment.character = character;
+            if (this.metadata.activeRounds) {
+                this.segment.startOffsetMs = timestamp - this.startedAt;
+                this.segment.inputSamples = 0;
+            }
             if (this.segments.length < 100) this.segments.push(this.segment);
             else this.segmentOverflow += 1;
         } else if (this.segment.character !== character && this.segment.character !== 'mixed') {
@@ -161,6 +166,10 @@ export default class DeviceQaSession {
             this.missedFrames += Math.max(0, Math.round(interval / budget) - 1);
         }
         this.previous = timestamp;
+        if (this.metadata.activeRounds) {
+            this.segment.endOffsetMs = timestamp - this.startedAt;
+            this.segment.inputSamples += this.pending.length;
+        }
         this.precedingWorkMs = null;
         for (const eventTime of this.pending) this.nextRenderDelay.add(Math.max(0, timestamp - eventTime));
         this.pending.length = 0;

@@ -573,6 +573,12 @@ export default class ArcadeLeaderboardService {
         return this.request('/player/competition/league', { authenticated: true });
     }
 
+    async weeklySchedule() {
+        if (!this.connected) return null;
+        const schedule = await this.request('/competition/weekly');
+        return schedule.current ?? null;
+    }
+
     async weeklyRanking(week = '') {
         if (!this.connected) throw new Error('لیدربورد مشترک به سرور آنلاین نیاز دارد.');
         if (week && !/^\d{4}-\d{2}-\d{2}$/.test(week)) {
@@ -589,6 +595,24 @@ export default class ArcadeLeaderboardService {
         return Array.isArray(data.weeks) ? data.weeks : [];
     }
 
+    async ownerRequest(path, options = {}) {
+        const owner = this.identity;
+        const token = owner?.token;
+        const playerId = owner?.player_id;
+        if (!this.connected || !token) return null;
+        const current = () => this.identity === owner && owner.token === token && owner.player_id === playerId;
+        try {
+            const result = await this.request(path, { ...options, authenticated: true });
+            return current() ? result : null;
+        } catch (error) {
+            if (error.status === 401 && current()) {
+                this.identity = null;
+                safeWrite(this.identityStorage, this.identityKey, null);
+            }
+            throw error;
+        }
+    }
+
     /**
      * Authenticated rank is computed by the server from the bearer identity,
      * including positions below the public top 20. Never send a player ID.
@@ -599,80 +623,51 @@ export default class ArcadeLeaderboardService {
             throw new Error('تاریخ هفته معتبر نیست.');
         }
         const query = week ? '?week=' + encodeURIComponent(week) : '';
-        try {
-            return await this.request('/player/competition/leaderboard' + query,
-                { authenticated: true });
-        } catch (error) {
-            if (error.status === 401) {
-                this.identity = null;
-                safeWrite(this.identityStorage, this.identityKey, null);
-            }
-            // Failure of a private rank lookup cannot erase the public table.
-            return null;
-        }
+        return this.ownerRequest('/player/competition/leaderboard' + query).catch(() => null);
     }
 
     async acknowledgeCoupon(couponId) {
         if (!this.connected || !this.identity?.token || !Number.isSafeInteger(couponId)
             || couponId < 1) throw new Error('حساب یا شناسه کد معتبر نیست.');
-        const response = await this.request('/player/coupons/' + couponId + '/acknowledge', {
-            method: 'POST', authenticated: true,
+        const response = await this.ownerRequest('/player/coupons/' + couponId + '/acknowledge', {
+            method: 'POST',
         });
-        return response.data;
+        return response?.data;
     }
-    async reportCoupon(couponId, category, description = '') {
+    async reportCoupon(couponId, category, description = '', requestKey = globalThis.crypto?.randomUUID?.()) {
         if (!this.connected || !this.identity?.token || !Number.isSafeInteger(couponId)
             || couponId < 1 || !['not_received', 'invalid_code', 'redemption',
                 'terms', 'other'].includes(category)
-            || description.length > 300 || !globalThis.crypto?.randomUUID) {
+            || typeof description !== 'string' || description.length > 300
+            || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestKey)) {
             throw new Error('مشخصات درخواست رسیدگی معتبر نیست.');
         }
-        const response = await this.request('/player/coupons/' + couponId + '/disputes', {
-            method: 'POST', authenticated: true,
-            body: { request_key: globalThis.crypto.randomUUID(),
-                category, description },
+        const response = await this.ownerRequest('/player/coupons/' + couponId + '/disputes', {
+            method: 'POST',
+            body: { request_key: requestKey, category, description },
         });
-        return response.data;
+        return response?.data;
     }
 
     async quietHours() {
         if (!this.connected || !this.identity?.token) return { available: false, eligible: false, data: [] };
-        return this.request('/player/quiet-hours', { authenticated: true });
+        return this.ownerRequest('/player/quiet-hours');
     }
 
     async claimQuietHours(id) {
         if (!this.connected || !this.identity?.token || !Number.isSafeInteger(id) || id < 1) throw new Error('Invalid offer');
-        return this.request('/player/quiet-hours/' + id + '/claim', { method: 'POST', authenticated: true });
+        return this.ownerRequest('/player/quiet-hours/' + id + '/claim', { method: 'POST' });
     }
 
     async myCoupons() {
-        if (!this.connected || !this.identity?.token) return [];
-        try {
-            const data = await this.request('/player/coupons', { authenticated: true });
-            return Array.isArray(data.data) ? data.data : [];
-        } catch (error) {
-            if (error.status === 401) {
-                this.identity = null;
-                safeWrite(this.identityStorage, this.identityKey, null);
-            }
-            throw error;
-        }
+        const data = await this.ownerRequest('/player/coupons');
+        return Array.isArray(data?.data) ? data.data : [];
     }
     async personalBest(period = 'weekly', gameId = 'dino-run', week = '') {
-        if (!this.connected || !this.identity?.token) return null;
-        try {
-            const query = new URLSearchParams({ period });
-            if (gameId !== 'dino-run') query.set('game_id', gameId);
-            if (week) query.set('week', week);
-            return await this.request(`/player/best?${query}`,
-                { authenticated: true });
-        } catch (error) {
-            if (error.status === 401) {
-                this.identity = null;
-                safeWrite(this.identityStorage, this.identityKey, null);
-            }
-            return null; // Personal stats must never prevent public leaderboard.
-        }
+        const query = new URLSearchParams({ period });
+        if (gameId !== 'dino-run') query.set('game_id', gameId);
+        if (week) query.set('week', week);
+        return this.ownerRequest(`/player/best?${query}`).catch(() => null);
     }
     async eraseAccount() {
         if (this.accountKnown && !this.connected) {
