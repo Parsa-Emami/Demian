@@ -155,21 +155,26 @@ export default class OpenWorldPixelRenderer {
         const label = kind === 'actor' ? entity.character?.name ?? entity.character?.slug ?? id : '';
         const options = { sprite, alpha, player, cafeLight, reducedMotion, ground: false, label: metrics ? '' : label };
         const reusable = player && metrics?.lightPose && !metrics.rotation && metrics.frameWidth >= 160;
-        let prepared = false;
+        let prepared;
         const paint = target => {
             setSpriteSampling(target, entity);
             drawSpriteFrames(target, entity, sprite, null, reducedMotion);
         };
+        const prepare = ctx => prepared ??= reusable && this.playerLayer.prepare(ctx, bounds, paint);
         if (metrics) {
             const reach = player ? metrics.frameWidth : metrics.bodyWidth;
             const base = { left: point.x - reach, right: point.x + reach,
                 top: point.y - Math.max(4, metrics.frameHeight * .08), bottom: point.y + Math.max(4, metrics.frameHeight * .36) };
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
-                if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp);
+                const stamp = reusable ? target => {
+                    if (!prepare(ctx)) return false;
+                    this.playerLayer.stamp(target);
+                    return true;
+                } : null;
+                if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp, stamp);
                 if (player) floorDetail(ctx, this.camera, entity, sprite, cafeLight, reducedMotion, entranceWater, target => {
-                    prepared = reusable && this.playerLayer.prepare(ctx, bounds, paint);
-                    if (!prepared) return paint(target);
+                    if (!prepare(ctx)) return paint(target);
                     target.imageSmoothingEnabled = true;
                     target.imageSmoothingQuality = 'high';
                     this.playerLayer.stamp(target);
@@ -181,7 +186,7 @@ export default class OpenWorldPixelRenderer {
         let painted = false;
         const body = { layer: 20, kind, id, y: pose.z, bounds, draw: ctx => {
             const region = player && this.reveal.measure(ctx, sprite, body, this.queue.items);
-            if (region && reusable && !prepared) prepared = this.playerLayer.prepare(ctx, bounds, paint);
+            if (region) prepare(ctx);
             painted = prepared ? this.playerLayer.present(ctx, entity, options)
                 : drawSpriteCharacter(ctx, this.camera, entity, options);
             if (region) this.reveal.capture(ctx, sprite, body, this.queue.items, region);
