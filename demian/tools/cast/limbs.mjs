@@ -1,7 +1,10 @@
+import { bracePalm } from '../../resources/js/game/characters/motion/HeliaRunnerFit.js';
 import { sleeveDetails } from './tailoring.mjs';
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { ink, gold, rim, seam, ivory, mix, angle, distance, stitch } from './cloth.mjs';
 import { paintEffects } from './special.mjs';
+import { followsHelia } from './motion-family.mjs';
+import { heliaBoot, heliaWrist } from '../../resources/js/game/rendering2d/HeliaLandmarks.js';
 
 function panel(shape,from,to,top,bottom,fullness,round) {
     const turn=angle(from,to), c=Math.cos(turn), s=Math.sin(turn);
@@ -63,23 +66,41 @@ function tattoos({ctx,line,dot},a,left) {
 }
 
 const peace = new Set(['mojtaba','rez','kiana','mohana','marjan','sadro','tiam','mobina','elaheh','hanna']);
-function grip(box,a,p,row,hand,elbow,near) {
+function grip(box,a,p,row,hand,elbow,near,wrist) {
     const {ctx,at,path,line,wash,dot,cloth}=box;
     const turn=angle(elbow,hand);
     const cheer=/^(win|celebrate|victory|record-break)$/.test(p.actionKey??p.action);
     const high=hand[1]<p.collar[1]+3;
     const greeting=high && (p.action==='wave'||cheer);
     const tuck=p.tuck??(p.standing?1:0);
-    const pocket=tuck>.05 && !a.bag && a.wings!=='raven' && !a.hood;
+    const pocket=wrist ? wrist.lip!==null : tuck>.05 && !a.bag && a.wings!=='raven' && !a.hood;
     const left=leftWrist(p,row);
     const wear=left && (a.watch || a.bracelet);
     const scale=p.runner?1.13:p.frontal?1.06:1;
-    at(hand,turn+(greeting?.23*p.sway:.08*p.force),()=>{
-        ctx.scale((left!==!!p.mirror?-1:1)*scale,scale);
+    const open=near && p.runnerPalm;
+    const angleAtHand=open ? turn*(1-.8*open) : wrist ? wrist.angle : turn+(greeting?.23*p.sway:.08*p.force);
+    at(hand,angleAtHand,()=>{
+        if (open) {
+            const {outline,crease}=bracePalm(open);
+            path(outline,cloth(5,a.skin),ink,1.05);
+            line(crease,'#843621bb',.69);
+            return;
+        }
+        if (wrist) ctx.scale(wrist.width,wrist.size);
+        else ctx.scale((left!==!!p.mirror?-1:1)*scale,scale);
         if (pocket) {
             ctx.beginPath();
-            ctx.rect(-5,-7,10,11.43-4.9*tuck);
+            if (wrist) {
+                ctx.moveTo(-6,-8);
+                ctx.lineTo(6,-8);
+                ctx.lineTo(6,wrist.lip-.9);
+                ctx.quadraticCurveTo(0,wrist.lip+1,-6,wrist.lip+.2);
+                ctx.closePath();
+            } else ctx.rect(-5,-7,10,11.43-4.9*tuck);
             ctx.clip();
+        }
+        if (wrist && a.sleeve>=.97) {
+            path('M-2.65 -5.7H2.71L2.74 -2H-2.65Z',cloth(3.35,a.skin),ink,.75);
         }
         if (greeting) {
             if (cheer && peace.has(a.slug)) {
@@ -100,12 +121,17 @@ function grip(box,a,p,row,hand,elbow,near) {
         if (!near) wash(fist,'#39082030');
     });
     if (pocket) at(hand,turn,()=>{
-        ctx.globalAlpha*=tuck;
-        ctx.translate(0,4.43-4.9*tuck);
+        if (wrist) ctx.scale(wrist.width,wrist.size);
+        ctx.globalAlpha*=wrist?Math.min(1,4*tuck):tuck;
+        ctx.translate(0,wrist?wrist.lip:4.43-4.9*tuck);
         line('M-3.59 -.32Q-.13 1.02 3.57 -.3',ink,1.08);
         line('M-3.12 .31Q-.05 1.52 3.15 .5',rim,.48);
     });
-    if (wear) at(mix(elbow,hand,Math.max(.3,1-4.2/Math.max(1,distance(elbow,hand)))),turn,()=>{
+    if (wear) at(wrist?hand:mix(elbow,hand,Math.max(.3,1-4.2/Math.max(1,distance(elbow,hand)))),turn,()=>{
+        if (wrist) {
+            ctx.scale(wrist.width,wrist.size);
+            ctx.translate(0,-3.5);
+        }
         const metal=a.watch==='silver'?'#dcd3c6':a.bracelet?gold:'#16121a';
         path('M-3.38 -1.53Q-.32 -.4 3.33 -1.5L3.18 .99Q0 2.2 -3.16 1.09Z',metal,ink,.64);
         line('M-2.94 -.91Q-.9 -.25 .5 -.6',ivory,.42);
@@ -124,7 +150,9 @@ export function paintArm(box,a,p,row,far) {
     const [, ,shoulder,elbow,hand]=row;
     const left=leftWrist(p,row);
     const long=a.sleeve>.61&&!a.apron;
-    const cuff=mix(elbow,hand,Math.min(.8,(a.sleeve-.51)*1.75,Math.max(.24,1-4.45/Math.max(1,distance(elbow,hand)))));
+    const wrist=!p.runner && followsHelia(a.slug) ? heliaWrist(p,row) : null;
+    const cuff=wrist && a.sleeve>=.97 ? wrist.cuff
+        : mix(elbow,hand,Math.min(.8,(a.sleeve-.51)*1.75,Math.max(.24,1-4.45/Math.max(1,distance(elbow,hand)))));
     const roll=mix(shoulder,elbow,a.apron?.91:Math.max(.59,a.sleeve*1.41));
     const r=(p.runner?5.11:4.54)*a.width;
     const t=r*(a.rib||a.hood||!long?1.13:.95);
@@ -133,8 +161,8 @@ export function paintArm(box,a,p,row,far) {
     const armWidth=p.runner?3.29:3.01;
     if (a.sleeve<.97) {
         const joint=long?mix(elbow,hand,.23):elbow;
-        const wrist=mix(elbow,hand,Math.max(.49,1-1.42/Math.max(1,distance(elbow,hand))));
-        limb(box,long?elbow:roll,joint,wrist,[armWidth,armWidth,armWidth*.88],a.skin,far,.12,(upper,h)=>{
+        const bareWrist=mix(elbow,hand,Math.max(.49,1-1.42/Math.max(1,distance(elbow,hand))));
+        limb(box,long?elbow:roll,joint,bareWrist,[armWidth,armWidth,armWidth*.88],a.skin,far,.12,(upper,h)=>{
             if (!upper && a.tattoo) {
                 ctx.save();
                 ctx.scale(1,Math.min(1,h/10));
@@ -171,18 +199,18 @@ export function paintArm(box,a,p,row,far) {
         if(a.rib||a.hood) line('M-3 -.14v2.23M-1.5 .28v2.4M0 .48v2.21M1.5 .29v2.18M3 -.02v2.16',seam,.5);
         line('M-3.54 -1.04Q-2.26 -.12 -.27 -.31',rim,.64);
     });
-    grip(box,a,p,row,hand,elbow,!far);
+    grip(box,a,p,row,hand,elbow,!far,wrist);
     paintEffects(ctx,a,p,'hand',row);
 }
 
-function shoe(box,a,p,row,far) {
+function shoe(box,a,p,row,far,boot) {
     const {ctx,at,path,line,wash,cloth}=box;
     const [,sign,,,foot,turn]=row;
     const light=a.toe||a.cargo?'#f5e1c4':'#382e34';
     const heel=a.slug==='hanna';
     const dress=a.slug==='ainaz'||a.slug==='arsal'||a.slug==='hossein'||a.slug==='dandelox'||a.slug==='zohre';
     const rear=p.rear;
-    at(foot,turn/1000,()=>{
+    at(foot,boot ? boot.pitch : turn/1000,()=>{
         if (p.frontal) ctx.scale(sign<0?-1:1,1);
         if(heel) {
             path('M-3.1 -3L3 -3L4.1 2L-3 1Z',a.skin);
@@ -237,7 +265,8 @@ export function paintLeg(box,a,p,row,far) {
     const flare=a.slug==='ainaz'||a.slug==='zohre'||a.slug==='kiana';
     const fold=loose?1.19:flare?1.14:1;
     const t=a.shorts?3.44:width;
-    const cuff=mix(knee,ankle,Math.max(.22,1-4.25/Math.max(1,distance(knee,ankle))));
+    const boot=!p.runner && followsHelia(a.slug) ? heliaBoot(p,row) : null;
+    const cuff=boot ? boot.cuff : mix(knee,ankle,Math.max(.22,1-4.25/Math.max(1,distance(knee,ankle))));
     if(a.skirt) limb(box,root,knee,ankle,[5.46,4.27,2.86],a.pants,far,.54);
     else if(a.shorts) limb(box,knee,ankle,null,[t,2.77],a.skin,far,.2);
     if(!a.skirt) {
@@ -281,10 +310,10 @@ export function paintLeg(box,a,p,row,far) {
             ctx.restore();
         },a.shorts);
     }
-    shoe(box,a,p,row,far);
-    if(!a.shorts&&!a.skirt) at(cuff,angle(knee,ankle),()=>{
+    shoe(box,a,p,row,far,boot);
+    if(!a.shorts&&!a.skirt) at(cuff,boot ? boot.cuffPitch : angle(knee,ankle),()=>{
         ctx.scale(width/5*fold,1);
-        ctx.rotate((loose?.12:.044)*p.hem*sign);
+        if (!boot) ctx.rotate((loose?.12:.044)*p.hem*sign);
         if(loose||flare) {
             path('M-4.36 -4.55L-5.45 -2.1Q-6.02 -.92 -4.97 .43Q-.68 2.22 5.13 .04L5.26 -2.84L4.62 -4.44',cloth(5,a.pants),seam,.76);
             wash('M-4.62 -2.43Q.27 -.43 4.92 -4.11L2.41 -1.69L4.17 -1.32L-.42 -.57Z',seam);

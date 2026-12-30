@@ -14,6 +14,7 @@ SPRITE_SHA = '0f5a59b32456bf924fdbc8883ba526252ec3daf0fbdaabe378659b64ffe946fb'
 SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c772dce35'
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
 TURN_SHA = 'fa5ed9a1eacac2b34101a9acb79ef25207106b84d6696ca618ea40652a7bfe20'
+MOTION_SHA = 'f0fbc89bd72ffb6cddb33de209a24fdbf8b32c91e18e926f3ba2407acc3b650c'
 DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
 PRISM_SHA = 'd5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c'
 LIGHT_SHA = '313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500'
@@ -233,7 +234,25 @@ def verify_rendering(root, decision):
         raise ValueError('invalid Classic turn revision')
     if digest(root / 'sources/helia-pre-turn-344/WorldLocomotion.js') != duet['runtime'][locomotion]:
         raise ValueError('previous Classic duet locomotion changed')
-    for component, expected in (duet['runtime'] | turn['runtime']).items():
+    motion_path = turn_path.with_name('classic-motion-353.json')
+    if digest(motion_path) != MOTION_SHA:
+        raise ValueError('Classic motion revision changed')
+    motion = read_json(motion_path)
+    prior = duet['runtime'] | turn['runtime']
+    changed = {'rendering2d/HannanehClassic', 'rendering2d/HannanehBody'}
+    if (motion['characters'] != turn['characters'] + list(motion['sheets']) or len(motion['characters']) != 16
+            or motion['ownerApprovalTransferred'] is not False or motion['productionAuthorization'] is not False
+            or motion['ownerReview'] != 'pending' or motion['status'] != 'technical-revision'
+            or motion['priorRevisionSha256'] != TURN_SHA or motion['version'] != '3.53.0'
+            or motion['sourceSheetSha256'] != turn['sourceSheetSha256']
+            or motion['hannanehSheetSha256'] != turn['hannanehSheetSha256']
+            or set(motion['runtime']).intersection(prior) != changed):
+        raise ValueError('invalid Classic motion revision')
+    for component in changed:
+        archived = root / 'sources/hannaneh-pre-motion-353' / (component.rsplit('/', 1)[-1] + '.js')
+        if digest(archived) != prior[component]:
+            raise ValueError('previous Classic Hannaneh motion changed')
+    for component, expected in (prior | motion['runtime']).items():
         if digest(live.parent / (component + '.js')) != expected:
             if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')):
                 raise ValueError(f'Lantern component changed: {component}')

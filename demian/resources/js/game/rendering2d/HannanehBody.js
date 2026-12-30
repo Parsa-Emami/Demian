@@ -1,3 +1,5 @@
+import { bracePalm } from '../characters/motion/HeliaRunnerFit.js';
+import { heliaBoot, heliaLayers, heliaWrist } from './HeliaLandmarks.js';
 import { details, garment, grip, fabricLight } from './ClassicDetails.js';
 import { reaction } from './HeliaExpression.js';
 import { fitClassicPose } from './HeliaJointFit.js';
@@ -160,37 +162,50 @@ function boot(ctx, pose, knee, foot, pitch, near, sign) {
     ctx.restore();
 }
 
-function leg(ctx, pose, [depth, sign, root, knee, foot, roll], support) {
+function leg(ctx, pose, limb) {
+    const [depth, sign, root, knee, foot, roll] = limb;
     const near = depth >= 0 || pose.frontal;
-    const delta = turn(knee, foot) - roll / 1000;
-    const bend = Math.atan2(Math.sin(delta), Math.cos(delta));
-    const lift = Math.min(1, (support - foot[1]) / 9);
-    const pitch = roll / 1000 + (pose.runner ? 0 : lift) * Math.sign(bend) * Math.max(0, Math.abs(bend) - .65);
-    cloth(ctx, root, knee, between(knee, foot, .88), near, false, garment(pose,length(knee,foot),false), pose);
+    const { pitch, cuff } = pose.runner
+        ? { pitch: roll / 1000, cuff: between(knee, foot, .88) }
+        : heliaBoot(pose, limb);
+    cloth(ctx, root, knee, cuff, near, false, garment(pose, length(knee, cuff), false), pose);
     boot(ctx, pose, knee, foot, pitch, near, sign);
 }
 
+function runnerWrist(pose, limb) {
+    const [, sign, , elbow, hand] = limb;
+    const wrist = grip(pose, limb, true);
+    const tuck = pose.tuck ?? (pose.standing ? 1 : 0);
+    const pocket = tuck * tuck * (3 - 2 * tuck);
+    const cuff = between(hand, elbow, .22 * pocket + (1 - pocket) * Math.min(.72, 6.2 / Math.max(1, length(hand, elbow))));
+    return { ...wrist, width: wrist.size * (pose.rear ? -sign : sign), lip: pocket ? 4.7 - 5.6 * pocket : null, cuff };
+}
+
 function arm(ctx, pose, limb) {
-    const [depth, sign, shoulder, elbow] = limb;
-    const { x, y, angle, size } = grip(pose,limb,true);
-    const hand = [x,y];
+    const [depth, , shoulder, elbow, hand] = limb;
+    const { angle, size, width, lip, cuff } = pose.runner ? runnerWrist(pose, limb) : heliaWrist(pose, limb);
     const near = depth >= 0 || pose.frontal;
     const reach = length(elbow, hand);
     const tuck = pose.tuck ?? (pose.standing ? 1 : 0);
     const pocket = tuck * tuck * (3 - 2 * tuck);
-    const cuff = between(hand, elbow, .22 * pocket + (1 - pocket) * Math.min(.72, 6.2 / Math.max(1, reach)));
     cloth(ctx, shoulder, elbow, cuff, near, true, pose.runner ? pose.flutter : garment(pose,reach,true), pose);
     local(ctx, hand, angle);
-    if (pocket < 1) {
+    if (pose.runnerPalm && near) {
+        const { outline, crease } = bracePalm(pose.runnerPalm);
         ctx.save();
-        ctx.scale(size * (pose.rear ? -sign : sign), size);
-        if (pocket > 0) {
-            const lip = 4.7 - 5.6 * pocket;
+        ctx.rotate(-angle * .8 * pose.runnerPalm);
+        paint(ctx, outline, ramp(ctx, -4, 10, '#e58a58', '#ffc68d', '#ffad70', '#bf623e'), ink, 1.05);
+        paint(ctx, crease, null, '#9e482d', .69);
+        ctx.restore();
+    } else if (pocket < 1 || !pose.runner) {
+        ctx.save();
+        ctx.scale(width, size);
+        if (lip !== null) {
             ctx.beginPath();
-            ctx.moveTo(-5, -8);
-            ctx.lineTo(5, -8);
-            ctx.lineTo(5, lip - .64);
-            ctx.quadraticCurveTo(0, lip + .5, -5, lip);
+            ctx.moveTo(-6, -8);
+            ctx.lineTo(6, -8);
+            ctx.lineTo(6, lip - .9);
+            ctx.quadraticCurveTo(0, lip + 1, -6, lip + .2);
             ctx.closePath();
             ctx.clip();
         }
@@ -256,22 +271,20 @@ export function hannanehPose(fitted) {
 
 export function paintHannanehBody(ctx, fitted, drawHead) {
     const pose = hannanehPose(fitted);
-    const { arms, legs, frontal, rear } = pose;
-    const support = Math.max(legs[0][4][1], legs[1][4][1]);
-    const behind = a => frontal ? rear : a[0] < 0;
+    const { arms, legs } = pose;
+    const { backStride, behind, headFirst } = heliaLayers(pose);
     ctx.save();
     ctx.lineJoin = ctx.lineCap = 'round';
-    const backStride = (pose.stepping || pose.standing) && pose.view === 'n';
     if (!backStride) for (const limb of arms) if (behind(limb)) arm(ctx, pose, limb);
-    const first = legs[0][0] < legs[1][0] ? 0 : 1;
-    leg(ctx, pose, legs[first], support);
-    leg(ctx, pose, legs[1 - first], support);
+    const first = legs[0][0] <= legs[1][0] ? 0 : 1;
+    leg(ctx, pose, legs[first]);
+    leg(ctx, pose, legs[1 - first]);
     if (backStride) for (const limb of arms) arm(ctx, pose, limb);
     sweater(ctx, pose);
     collar(ctx, pose);
-    const raised = pose.action === 'arena' || pose.action === 'record-break';
+    const raised = headFirst || (pose.runner && pose.action === 'record-break');
     if (raised) drawHead(ctx, pose);
-    for (const limb of arms) if (!behind(limb)) arm(ctx, pose, limb);
+    if (!backStride) for (const limb of arms) if (!behind(limb)) arm(ctx, pose, limb);
     if (!raised) drawHead(ctx, pose);
     ctx.restore();
 }
