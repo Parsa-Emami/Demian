@@ -1,0 +1,102 @@
+name: Measure Practice ensemble
+
+on:
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: Fail if any of the 232 active rounds misses the short pacing target
+        type: boolean
+        default: true
+      pin_high:
+        description: Explicitly choose High in settings to pin render density
+        type: boolean
+        default: false
+  pull_request:
+  push:
+    branches: ['perf/classic-352*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensemble-pacing-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEMIAN_QA_RELEASE_DIR: ../playable
+  STRICT: ${{ inputs.strict }}
+
+jobs:
+  record:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'feat/classic-352'))
+    strategy:
+      fail-fast: false
+      matrix:
+        density: ${{ fromJSON(github.event_name == 'pull_request' && '["default","high"]' || inputs.pin_high && '["high"]' || '["default"]') }}
+        game: [open-world, dino-run, after-hours, cafe-rush, cafe-critters, coffee-crash, cafe-drift, boss-arena]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      GAME: ${{ matrix.game }}
+      DEMIAN_PIN_HIGH: ${{ matrix.density == 'high' }}
+    defaults:
+      run:
+        working-directory: demian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: demian/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Play all 29 characters with real touch input
+        run: node tools/device-lab/ensemble-pacing.mjs "$GAME" "$RUNNER_TEMP/ensemble"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.density }}-${{ matrix.game }}
+          path: ${{ runner.temp }}/ensemble/${{ matrix.game }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  summarize:
+    needs: record
+    if: always() && !cancelled() && needs.record.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        density: ${{ fromJSON(github.event_name == 'pull_request' && '["default","high"]' || inputs.pin_high && '["high"]' || '["default"]') }}
+    env:
+      DEMIAN_PIN_HIGH: ${{ matrix.density == 'high' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ${{ matrix.density }}-*
+          path: ${{ runner.temp }}/ensemble
+      - name: Recompute coverage and timing from raw evidence
+        working-directory: demian
+        run: |
+          for folder in "$RUNNER_TEMP/ensemble"/${{ matrix.density }}-*; do
+            name=$(basename "$folder")
+            mv -- "$folder" "$RUNNER_TEMP/ensemble/${name#*-}"
+          done
+          node tools/device-lab/ensemble-report.mjs "$RUNNER_TEMP/ensemble"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ensemble-${{ matrix.density }}-${{ github.sha }}
+          path: ${{ runner.temp }}/ensemble/ensemble.json
+          if-no-files-found: error
+          retention-days: 7

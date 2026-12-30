@@ -1,10 +1,11 @@
+import CircuitPlates from './CircuitPlates.js';
 import { circuitTrim } from './CircuitTrim.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { cinematicLighting } from '../../rendering2d/CutGlass.js';
 import { frameStation } from '../ActionAccent.js';
 import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
-import { contactShade, finishRally, paintMaterial, rallyOn } from '../../rendering2d/RallyLight.js';
+import { contactShade, finishRally, paintMaterial, rallyOn, rallyRevision } from '../../rendering2d/RallyLight.js';
 import { circuitLight } from '../../rendering2d/RallyRoom.js';
 import { cityEnabled, halo as poolLight } from '../../rendering2d/CityLight.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
@@ -32,9 +33,38 @@ function halo(ctx, x, y, radius, color) {
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
+function paintCircuit(ctx, rect, palette, dark, beacon, cinema, quality, seconds) {
+    const level = ctx.createLinearGradient(0,rect.y,0,rect.y+rect.height);
+    const colors = dark ? palette.dark : palette.lit;
+    level.addColorStop(0, colors[0]);
+    level.addColorStop(.52, colors[1]);
+    level.addColorStop(1, colors[2]);
+    ctx.fillStyle = level;
+    ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    ctx.fillStyle = dark ? 'rgba(116, 156, 218, .34)' : 'rgba(254, 191, 109, .25)';
+    ctx.fillRect(rect.x, rect.y, rect.width, 2);
+    paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
+        {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:cinema ? .19 : .44});
+    if (!cinema) circuitTrim(ctx, rect, beacon, dark, quality, seconds);
+    for (const sign of [-1,1]) {
+        const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
+        const y = rect.y + rect.height * .45;
+        circuitLight(ctx,x,y,beacon,sign,dark,cinema);
+        if (cityEnabled) {
+            const tint = dark ? 1 : 0;
+            poolLight(ctx,x,y,beacon*5.5,beacon*5.5,cinema ? .14 : .27,tint);
+            poolLight(ctx,x,y,beacon*1.8,beacon*1.8,dark ? .17 : .27,tint);
+        } else {
+            halo(ctx,x,y,beacon*5.5,dark ? '#386ad856' : '#ffae5755');
+            halo(ctx,x,y,beacon*1.8,dark ? '#6395d932' : '#ffd87958');
+        }
+    }
+}
+
 export default class AfterHoursRenderer {
     constructor(context) {
         this.context = context;
+        this.plates = new CircuitPlates();
         this.scene = new CafeGameRenderer2D(context, {
             bounds: SHIFT_BOUNDS, staticColliders: CAFE_STATIC_COLLIDERS,
         }, { atmosphere: 'night', furnished: true });
@@ -113,15 +143,17 @@ export default class AfterHoursRenderer {
     drawLighting(ctx, camera, model) {
         const bounds = sceneRect(camera, SHIFT_BOUNDS.minZ, SHIFT_BOUNDS.maxZ);
         ctx.save();
-        const backdrop = ctx.createLinearGradient(0, 0, 0, camera.viewportHeight);
-        backdrop.addColorStop(0, '#17243a');
-        backdrop.addColorStop(.58, '#10192a');
-        backdrop.addColorStop(1, '#090e19');
-        ctx.fillStyle = backdrop;
-        ctx.beginPath();
-        ctx.rect(0, 0, camera.viewportWidth, camera.viewportHeight);
-        ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
-        ctx.fill('evenodd');
+        if (bounds.x > 0 || bounds.y > 0 || bounds.x + bounds.width < camera.viewportWidth || bounds.y + bounds.height < camera.viewportHeight) {
+            const backdrop = ctx.createLinearGradient(0, 0, 0, camera.viewportHeight);
+            backdrop.addColorStop(0, '#17243a');
+            backdrop.addColorStop(.58, '#10192a');
+            backdrop.addColorStop(1, '#090e19');
+            ctx.fillStyle = backdrop;
+            ctx.beginPath();
+            ctx.rect(0, 0, camera.viewportWidth, camera.viewportHeight);
+            ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+            ctx.fill('evenodd');
+        }
         const quality = this.scene.cafe.stream.profile.quality;
         const cinema = cinematicLighting(this.context.renderer, quality);
         if (cinema) sideWindows(ctx, camera, bounds, true);
@@ -134,47 +166,31 @@ export default class AfterHoursRenderer {
             const rect = sceneRect(camera, circuit.minZ, circuit.maxZ);
             if (rect.y>camera.viewportHeight || rect.y+rect.height<0) continue;
             const dark = circuit.id === model.darkCircuit;
-            const level = ctx.createLinearGradient(0,rect.y,0,rect.y+rect.height);
-            const colors = dark ? palette.dark : palette.lit;
-            level.addColorStop(0, colors[0]);
-            level.addColorStop(.52, colors[1]);
-            level.addColorStop(1, colors[2]);
-            ctx.fillStyle = level;
-            ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-            ctx.fillStyle = dark ? 'rgba(116, 156, 218, .34)' : 'rgba(254, 191, 109, .25)';
-            ctx.fillRect(rect.x, rect.y, rect.width, 2);
             const beacon = camera.pixelsPerUnit;
-            paintMaterial(ctx,rect.x,rect.y+2,rect.width,rect.height-2,
-                {kind:dark ? 'stone' : 'wood',scale:beacon/28,offsetX:rect.x,offsetY:rect.y,alpha:cinema ? .19 : .44});
-            if (!cinema) circuitTrim(ctx, rect, beacon, dark, quality, seconds);
-            for (const sign of [-1,1]) {
-                const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
-                const y = rect.y + rect.height * .45;
-                circuitLight(ctx,x,y,beacon,sign,dark,cinema);
-                if (cityEnabled) {
-                    const tint = dark ? 1 : 0;
-                    poolLight(ctx,x,y,beacon*5.5,beacon*5.5,cinema ? .14 : .27,tint);
-                    poolLight(ctx,x,y,beacon*1.8,beacon*1.8,dark ? .17 : .27,tint);
-                } else {
-                    halo(ctx,x,y,beacon*5.5,dark ? '#386ad856' : '#ffae5755');
-                    halo(ctx,x,y,beacon*1.8,dark ? '#6395d932' : '#ffd87958');
-                }
-            }
-            if (cinema) circuitTrim(ctx, rect, beacon, dark, quality, seconds, true);
+            if (cinema) {
+                const key = `${beacon}:${dark}:${quality}:${rallyRevision()}:${ctx.imageSmoothingEnabled}:${ctx.imageSmoothingQuality}`;
+                this.plates.draw(ctx, circuit.id, rect, key, (ink, area) =>
+                    paintCircuit(ink, area, palette, dark, beacon, true, quality, 0));
+                circuitTrim(ctx, rect, beacon, dark, quality, seconds, true);
+            } else paintCircuit(ctx, rect, palette, dark, beacon, false, quality, seconds);
         }
         const interior = camera.worldRect({ x: 0, z: 0 }, { x: SHIFT_BOUNDS.maxX, z: 1 });
-        const left = ctx.createLinearGradient(bounds.x, 0, interior.x, 0);
-        left.addColorStop(0, '#142035');
-        left.addColorStop(1, 'transparent');
-        ctx.fillStyle = left;
-        ctx.fillRect(bounds.x, bounds.y, interior.x - bounds.x, bounds.height);
+        if (interior.x > 0 && bounds.x < camera.viewportWidth) {
+            const left = ctx.createLinearGradient(bounds.x, 0, interior.x, 0);
+            left.addColorStop(0, '#142035');
+            left.addColorStop(1, 'transparent');
+            ctx.fillStyle = left;
+            ctx.fillRect(bounds.x, bounds.y, interior.x - bounds.x, bounds.height);
+        }
         const innerRight = interior.x + interior.width;
         const outerRight = bounds.x + bounds.width;
-        const right = ctx.createLinearGradient(innerRight, 0, outerRight, 0);
-        right.addColorStop(0, 'transparent');
-        right.addColorStop(1, '#142035');
-        ctx.fillStyle = right;
-        ctx.fillRect(innerRight, bounds.y, outerRight - innerRight, bounds.height);
+        if (innerRight < camera.viewportWidth && outerRight > 0) {
+            const right = ctx.createLinearGradient(innerRight, 0, outerRight, 0);
+            right.addColorStop(0, 'transparent');
+            right.addColorStop(1, '#142035');
+            ctx.fillStyle = right;
+            ctx.fillRect(innerRight, bounds.y, outerRight - innerRight, bounds.height);
+        }
         const screen = camera.worldToScreen(model.player.position);
         if (cinema) {
             if (rallyOn('scattering')) poolLight(ctx, screen.x, screen.y, camera.pixelsPerUnit * 5.4, camera.pixelsPerUnit * 4.2, .25);
@@ -313,6 +329,7 @@ export default class AfterHoursRenderer {
     dispose() {
         this.details?.removeEventListener('toggle', this.updateInsets);
         this.resizeObserver?.disconnect();
+        this.plates.dispose();
         this.scene.dispose();
     }
 }

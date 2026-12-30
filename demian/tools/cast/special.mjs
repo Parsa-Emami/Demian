@@ -98,27 +98,63 @@ const coverts = [
     [2,0,7,7,.72],[6,-3,13,7,.76],[9,-6,19,3,.75],[13,-10,24,-2,.68],[17,-13,27,-7,.71],
 ].map(vaneMount);
 
+function feather(c,palette,hot,deep,shade) {
+    draw(c,vane,shade,palette.edge,.63);
+    draw(c,barb,palette.quill);
+    draw(c,glint,deep ? palette.flash : palette.tip);
+    if (hot && !deep) draw(c,'M-2.5 10Q-3.1 13 -1.6 16Q-2 14 -2.5 10Z','#ffca23');
+    if (hot) draw(c,'M.9 22.8Q2.6 12 3 10.1',null,deep?'#ef4e75':'#ffe34b',.62);
+}
+
+const plumageTiles=new Map();
+export function clearPlumage() {
+    for (const tile of plumageTiles.values()) tile.width=tile.height=0;
+    plumageTiles.clear();
+}
+
+function plumageTile(kind,deep) {
+    const key=kind+Number(deep);
+    if (!plumageTiles.has(key)) {
+        const palette=plumage[kind];
+        const tile=document.createElement('canvas');
+        tile.width=28;
+        tile.height=deep?98:76;
+        const c=tile.getContext('2d');
+        c.scale(tile.width/12,tile.height/28);
+        c.translate(6,2);
+        c.lineJoin=c.lineCap='round';
+        feather(c,palette,kind==='ember',deep,gradient(c,0,24,deep?palette.deep:palette.mid));
+        plumageTiles.set(key,tile);
+    }
+    return plumageTiles.get(key);
+}
+
 function wing(c,kind,time,spread,air) {
     const palette = plumage[kind];
     const hot = kind === 'ember';
-    const farColor = gradient(c,0,24,palette.deep);
-    const nearColor = gradient(c,0,24,palette.mid);
+    const {a,b,c:skew,d}=c.getTransform();
+    const stampable=Math.max(a*a+b*b,skew*skew+d*d)<=1.3**2 && c.globalAlpha===1
+        && c.globalCompositeOperation==='source-over' && !c.shadowBlur && !c.shadowOffsetX && !c.shadowOffsetY
+        && (!c.filter || c.filter==='none');
+    if (stampable) {
+        c.imageSmoothingEnabled=true;
+        c.imageSmoothingQuality='high';
+    }
     if (hot) {
         halo(c,18,-8,26,'#ff852a80');
         halo(c,19,19,30,'#ff433054');
     }
     const feathers = (rows,deep) => {
+        const tile=stampable && plumageTile(kind,deep);
+        const shade=!tile && gradient(c,0,24,deep?palette.deep:palette.mid);
         for (const [x,y,angle,w,h] of rows) {
             const sweep = air * (deep ? .37 : .17) + .043*Math.sin(time-x*.14);
             c.save();
             c.translate(x,y);
             c.rotate(angle - sweep*spread);
             c.scale(w,h);
-            draw(c,vane,deep?farColor:nearColor,palette.edge,.63);
-            draw(c,barb,palette.quill);
-            draw(c,glint,deep ? palette.flash : palette.tip);
-            if (hot && !deep) draw(c,'M-2.5 10Q-3.1 13 -1.6 16Q-2 14 -2.5 10Z','#ffca23');
-            if (hot) draw(c,'M.9 22.8Q2.6 12 3 10.1',null,deep?'#ef4e75':'#ffe34b',.62);
+            if (tile) c.drawImage(tile,-6,-2,12,28);
+            else feather(c,palette,hot,deep,shade);
             c.restore();
         }
     };
