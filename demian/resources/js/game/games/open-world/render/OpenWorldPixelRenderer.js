@@ -167,12 +167,11 @@ export default class OpenWorldPixelRenderer {
                 top: point.y - Math.max(4, metrics.frameHeight * .08), bottom: point.y + Math.max(4, metrics.frameHeight * .36) };
             this.queue.add({ layer: 10, kind: 'ground', id, y: pose.z, bounds: base, draw: ctx => {
                 ctx.save();
-                const stamp = reusable ? target => {
-                    if (!prepare(ctx)) return false;
-                    this.playerLayer.stamp(target);
-                    return true;
-                } : null;
-                if (player) options.rim = drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp, stamp);
+                if (player) {
+                    options.rim = cafeLight === 'high' && metrics.bodyHeight >= 40 && prepare(ctx)
+                        ? this.playerLayer.cast(ctx, metrics, sprite.lamp)
+                        : drawCafeCast(ctx, image, frame, metrics, cafeLight, sprite.lamp);
+                }
                 if (player) floorDetail(ctx, this.camera, entity, sprite, cafeLight, reducedMotion, entranceWater, target => {
                     if (!prepare(ctx)) return paint(target);
                     target.imageSmoothingEnabled = true;

@@ -30,23 +30,7 @@ function createMask(ctx) {
     return { canvas, ink };
 }
 
-function projectPlayer(ink, metrics, stamp) {
-    if (!stamp || metrics.rotation) return false;
-    const { frameWidth, frameHeight, pivotX, pivotY, anchorX, anchorY } = metrics;
-    ink.save();
-    try {
-        ink.imageSmoothingEnabled = true;
-        ink.imageSmoothingQuality = 'high';
-        ink.scale(SIZE / frameWidth, SIZE / frameHeight);
-        ink.translate(pivotX * frameWidth - anchorX, pivotY * frameHeight - anchorY);
-        return stamp(ink);
-    } finally {
-        ink.restore();
-    }
-}
-
-function silhouette(ctx, image, frame, metrics, quality, stamp) {
-    const live = quality === 'high' ? metrics.lightPose : null;
+function silhouette(ctx, image, frame, live) {
     if (!masks.has(ctx)) masks.set(ctx, createMask(ctx));
     const mask = masks.get(ctx);
     if (!mask) return null;
@@ -54,8 +38,7 @@ function silhouette(ctx, image, frame, metrics, quality, stamp) {
         && mask.reduced === live?.reduced && (!live || mask.track === live.flight.track)) return mask.canvas;
     const { ink, canvas } = mask;
     ink.clearRect(0, 0, SIZE, SIZE * 2);
-    if (live && (projectPlayer(ink, metrics, stamp)
-        || drawHeliaAirPose(ink, live.atlas, live.exposure, live.flight, 0, 0, SIZE, SIZE, live.reduced))) {
+    if (live && drawHeliaAirPose(ink, live.atlas, live.exposure, live.flight, 0, 0, SIZE, SIZE, live.reduced)) {
         ink.drawImage(canvas, 0, 0, SIZE, SIZE, 0, SIZE, SIZE, SIZE);
     } else {
         drawCharacterFrame(ink, image, frame, 0, 0, SIZE, SIZE);
@@ -71,9 +54,9 @@ function silhouette(ctx, image, frame, metrics, quality, stamp) {
     return canvas;
 }
 
-export function drawCafeCast(ctx, image, frame, metrics, quality, lamp, stamp) {
+export function drawCafeCast(ctx, image, frame, metrics, quality, lamp) {
     if ((quality !== 'balanced' && quality !== 'high') || metrics.bodyHeight < 40) return null;
-    const mask = silhouette(ctx, image, frame, metrics, quality, stamp);
+    const mask = silhouette(ctx, image, frame, quality === 'high' ? metrics.lightPose : null);
     if (!mask) return null;
     const { anchorX, anchorY, screen, frameWidth, frameHeight, pivotX, pivotY } = metrics;
     const lift = Math.max(0, screen.y - anchorY);

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import PlayerLayer from '../../../resources/js/game/games/open-world/render/PlayerLayer.js';
-import { drawCafeCast } from '../../../resources/js/game/rendering2d/CafeActorLight.js';
 
 function fixture() {
     const events = [];
@@ -65,37 +64,24 @@ test('the shadow and rim share the native pose with the player at fractional scr
         canvas: { ownerDocument: { createElement: () => ({ getContext: () => mask }) } },
         globalAlpha: 1, save() {}, restore() {}, transform() {}, rotate() {}, drawImage() {},
     };
-    const image = {}, frame = { x: 0, y: 0, w: 72, h: 72 };
     const metrics = {
         anchorX: 213.25, anchorY: 344.5, screen: { y: 350 }, jumpHeight: .2, rotation: 0,
         frameWidth: 256, frameHeight: 192, bodyHeight: 144, pivotX: .5, pivotY: .9375,
         lightPose: { reduced: false, flight: { track: 'jump' } },
     };
     let poses = 0;
-    const project = target => {
-        assert.equal(target, mask);
-        assert.equal(target.imageSmoothingQuality, 'high');
-        const ready = layer.prepare(ctx, { left: 85, top: 164, right: 342, bottom: 357 }, () => poses++);
-        if (ready) layer.stamp(target);
-        return ready;
-    };
-    const draw = () => drawCafeCast(scene, image, frame, metrics, 'high', null, project);
-    const rim = draw();
+    assert.ok(layer.prepare(ctx, { left: 85, top: 164, right: 342, bottom: 357 }, () => poses++));
+    const rim = layer.cast(scene, metrics, null);
     assert.deepEqual(operations, [
-        'save', ['scale', .5, 128 / 192], ['translate', -85.25, -164.5],
-        ['drawImage', ink.canvas, 83, 162], 'restore', ['drawImage', rim, 0, 0, 128, 128, 0, 128, 128, 128],
+        ['drawImage', ink.canvas, 2.25, 2.5, 256, 192, 0, 0, 128, 128],
+        ['drawImage', ink.canvas, 2.25, 2.5, 256, 192, 0, 128, 128, 128],
     ]);
     const shown = [];
     layer.present({ drawImage: (...args) => shown.push(args) }, {}, { sprite: { metrics } });
     assert.deepEqual(shown, [[ink.canvas, 83, 162]]);
-    assert.equal(draw(), rim);
     assert.equal(poses, 1);
-    metrics.lightPose.flight.track = 'landing';
-    ink.isContextLost = () => true;
-    assert.equal(draw(), rim);
-    assert.equal(poses, 1);
-    assert.deepEqual(operations.slice(-3), [
-        'restore', ['drawImage', image, 0, 0, 72, 72, 0, 0, 128, 128],
-        ['drawImage', image, 0, 0, 72, 72, 0, 128, 128, 128],
-    ]);
+    metrics.anchorX += .2;
+    assert.equal(layer.cast(scene, metrics, null), rim);
+    assert.equal(operations.length, 4);
+    assert.notEqual(operations[0][2], operations[2][2]);
 });
