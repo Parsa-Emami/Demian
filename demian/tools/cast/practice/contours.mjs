@@ -3,7 +3,7 @@ import { paint } from '../paint.mjs';
 import { dress } from '../poses.mjs';
 import { paintContour as original, decodeContour } from '../../../resources/js/game/rendering2d/HeliaContours.js';
 import { projectWorldPose, projectArenaPose } from '../../../resources/js/game/rendering2d/HeliaWorldPose.js';
-import { fitClassicPose } from '../../../resources/js/game/rendering2d/HeliaJointFit.js';
+import { fitClassicPose } from '../fit.mjs';
 import counts from 'virtual:ensemble-counts';
 
 export { decodeContour };

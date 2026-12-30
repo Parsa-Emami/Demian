@@ -10,6 +10,7 @@ import { subjects, directions } from './subjects.mjs';
 import { pair, benchmarks } from './lock.mjs';
 
 const site=resolve(process.argv[2] ?? 'storage/app/qa/ensemble/Practice');
+const publicCopy=readFileSync(join(site,'play.html'),'utf8').includes('name="practice-copy" content="public"');
 const output=resolve(site,'../Review');
 const checks=resolve(site,'../'+basename(site)+'-checks/chromium');
 const gameOrder=['open-world','dino-run','after-hours','cafe-rush','cafe-critters','coffee-crash','cafe-drift','boss-arena'];
@@ -108,6 +109,6 @@ const write=(name,data)=>writeFileSync(join(output,name+'.json'),JSON.stringify(
 mkdirSync(output,{recursive:true});
 write('shared',{release:motion.releaseId,practice:true, physicalDevice:false,productionApproval:false,
     browser:'Chromium', gameOrder, technicalReferenceSha256, groups, tickRate:motion.tickRate, stride,combatTiming,
-    app:digest(join(site,'play.html')), picker:digest(join(site,'index.html')), manifest:digest(join(site,'build/manifest.json'))});
+    app:digest(join(site,'play.html')), picker:digest(join(site,publicCopy?'cast.html':'index.html')), manifest:digest(join(site,publicCopy?'ensemble-build':'build','manifest.json'))});
 for(const record of records)write(record.slug,record);
 console.log(records.length,'records verified across',records.length*gameOrder.length*2,'browser cases');

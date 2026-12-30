@@ -23,7 +23,10 @@ export function prepareSubject(actor) {
 export async function renderLab(output, site, external=false) {
     const motion = buildMotion(site);
     const cast = subjects.map(prepareSubject);
-    const bundle = await build({ configFile: false, publicDir: false, logLevel:'error', build: {
+    const pairMotion = { name:'cast-pair-motion', enforce:'pre', resolveId(id,importer) {
+        if (id==='./HeliaJointFit.js' && importer?.startsWith(join(root,'resources/js/game/rendering2d/'))) return join(import.meta.dirname,'fit.mjs');
+    }};
+    const bundle = await build({ configFile: false, publicDir: false, plugins:[pairMotion], logLevel:'error', build: {
         write:false, lib:{entry:join(import.meta.dirname,'review.mjs'), name:'ClassicLab', formats:['iife']},
         target: 'es2022', minify:'oxc',
     }});

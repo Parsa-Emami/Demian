@@ -1,7 +1,7 @@
 import { classicRunnerPose, runnerHeadAnchor } from '../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
 import { projectArenaPose, projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
-import { fitClassicPose } from '../../resources/js/game/rendering2d/HeliaJointFit.js';
+import { fitClassicPose } from './fit.mjs';
 import { details } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { reaction } from '../../resources/js/game/rendering2d/HeliaExpression.js';
 import { directions } from './subjects.mjs';

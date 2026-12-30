@@ -56,6 +56,7 @@ const review={
         if(id==='virtual:ensemble-counts')return '\0counts';
         if(!importer?.startsWith(source+sep)||!id.startsWith('.'))return;
         const path=relative(source,resolve(importer,'..',id)).split(sep).join('/');
+        if (path==='game/rendering2d/HeliaJointFit.js')return join(import.meta.dirname,'fit.mjs');
         if (path==='../game/caspian.json')return '\0scene';
         if (path==='game/performance/PwaUpdateController.js') return '\0offline';
         const adapter=adapters[path];
