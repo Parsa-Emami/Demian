@@ -1,0 +1,1 @@
+import{t as e}from"./app-CAF4GB_5.js";e();
