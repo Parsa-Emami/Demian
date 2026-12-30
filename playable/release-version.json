@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.54.0",
+  "version": "3.55.0",
   "major": 3,
-  "minor": 54,
+  "minor": 55,
   "patch": 0,
-  "sourceCommit": "653bcde461e53a402c128b0cc87ee2b9ef341059",
+  "sourceCommit": "72ea9ea31cb7caaf69552c92dd00d68f780cc464",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2558,20 +2558,37 @@
     },
     {
       "version": "3.54.0",
-      "sourceCommit": "653bcde461e53a402c128b0cc87ee2b9ef341059",
+      "sourceCommit": "bc3fe4a9301bd94d34a7f08f93d96a0c3785473d",
       "bumpType": "minor",
-      "integratedAt": "2026-12-30T13:11:56+03:30",
+      "integratedAt": "2026-12-30T14:04:02+03:30",
+      "includedPRs": [
+        368
+      ],
+      "features": [],
+      "characterUpdates": [
+        "chore(playable): ship Demian 3.54.0 Practice with the complete Helia-motion cast",
+        "feat(classic): match all 13 male characters to Helia across eight games"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.55.0",
+      "sourceCommit": "72ea9ea31cb7caaf69552c92dd00d68f780cc464",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-30T15:16:42+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(classic): match all 13 male characters to Helia across eight games"
+        "feat(classic): open Practice with 29 heroes, Helia sheets and scoped offline updates"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "87b645a3af99c79f",
+  "releaseId": "96b9f74d60d5a930",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2587,5 +2604,36 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-30T13:11:56+03:30"
+  "buildTimestamp": "2026-12-30T15:16:42+03:30",
+  "practiceCharacters": [
+    "helia",
+    "hannaneh",
+    "negar",
+    "mojtaba",
+    "rez",
+    "zohre",
+    "sinoo",
+    "matin",
+    "pezhman",
+    "darya",
+    "arsal",
+    "ainaz",
+    "amin",
+    "amirreza",
+    "dandelox",
+    "elaheh",
+    "hanna",
+    "hossein",
+    "iman",
+    "kiana",
+    "marjan",
+    "mobina",
+    "mohana",
+    "mori",
+    "sadro",
+    "setayesh",
+    "tiam",
+    "uzudi",
+    "yalda"
+  ]
 }

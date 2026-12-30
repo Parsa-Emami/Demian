@@ -17,7 +17,7 @@ const lips = {
     dandelox:[92,111,108,111,137,112,8],
     elaheh:[87,106,108,106,135,106,8],
     hanna:[86,94,100,94,130,94,8],
-    hossein:[102,133,112,133,134,132,9],
+    hossein:[76,121,105,120,130,122,8],
     iman:[88,126,112,125,133,126,14],
     kiana:[91,89,108,89,126,89,7],
     marjan:[89,112,109,112,137,111,10],
@@ -32,7 +32,7 @@ const lips = {
 };
 const shades = {
     hanna:[[68,78,13],[104,78,13]],
-    hossein:[[78,103,14],[123,103,14]],
+    hossein:[[54,90,14],[96,90,14]],
 };
 const glasses = new Set(['mojtaba','pezhman','mori','mohana','tiam']);
 const silent = new Set(['uzudi','arsal','sinoo']);

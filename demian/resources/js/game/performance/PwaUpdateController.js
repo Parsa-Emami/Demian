@@ -23,18 +23,29 @@ export default function registerDemianPwa({
         scope: scope.pathname,
         updateViaCache: 'none',
     }).then(registration => {
+        if (!registration) return null;
         let accepted = false;
         let reloadPending = false;
         let disposed = false;
         const safeToReload = () => !disposed && app?.sessionState === 'menu'
             && !app?.leaderboards?.pending && !app?.runtime?.faulted;
         const view = documentRef.defaultView;
+        let lastCheck = 0;
+        const refresh = () => {
+            if (!safeToReload() || registration.installing || registration.waiting ||
+                documentRef.hidden || Date.now() - lastCheck < 60000 || !registration.update) return;
+            lastCheck = Date.now();
+            registration.update().catch(() => { lastCheck = 0; });
+        };
         const onOnline = () => {
+            refresh();
             if (app?.sessionState === 'menu' && app?.leaderboards?.pending) {
                 void app.leaderboards.retry();
             }
         };
         view?.addEventListener('online', onOnline);
+        view?.addEventListener('pageshow', refresh);
+        documentRef.addEventListener?.('visibilitychange', refresh);
         // An actionable notice belongs to an explicit, scrollable screen.
         // It must never be a body-level overlay or a competing grid child.
         const host = documentRef.querySelector('[data-pwa-update-host]');
@@ -97,6 +108,8 @@ export default function registerDemianPwa({
             dispose() {
                 disposed = true;
                 view?.removeEventListener('online', onOnline);
+                view?.removeEventListener('pageshow', refresh);
+                documentRef.removeEventListener?.('visibilitychange', refresh);
                 unsubscribe?.();
                 registration.removeEventListener('updatefound', onInstalling);
                 navigatorRef.serviceWorker.removeEventListener('controllerchange', onController);

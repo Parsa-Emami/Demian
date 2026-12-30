@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شیت شخصیت‌های دمیان</title>
+<style>
+@font-face{font-family:Vazir;src:url(FONT_PATH) format('woff2');font-weight:900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 12px 26px;background:radial-gradient(ellipse at 50% 10%,#232040,#080a1a 72%);min-height:100vh;color:#fff5d8;font:900 16px/1.55 Vazir,sans-serif}
+main{width:min(100%,1448px);margin:auto}
+nav,.picker,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between;margin:0 auto 14px;max-width:min(1448px,max(890px,calc((100vh - 130px)*4/3)))}
+.picker,.actions{justify-content:center}
+select,button,a{color:inherit;font:inherit;background:#181831;border:1px solid #6f5487;border-radius:9px;cursor:pointer;padding:8px 14px;min-height:46px;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:#ff7fbc}
+:focus-visible{outline:3px solid #ffda66;outline-offset:2px}
+select{min-width:140px}
+button:disabled{opacity:.55;cursor:wait}
+#launch{background:#ffd25b;color:#18152e}
+#save{background:#a22b61}
+figure{margin:0 auto;max-width:max(700px,calc((100vh - 145px)*4/3))}
+#viewport{max-width:100%;overflow:auto;direction:ltr;overscroll-behavior-x:contain}
+#zoom{width:100%;display:block;padding:0;background:none;border:0;cursor:zoom-in}
+#zoom[aria-pressed=true]{width:max(1448px,125%);cursor:zoom-out}
+#zoom:focus-visible{outline-offset:-4px}
+#viewport:has(#zoom[aria-pressed=true]){max-height:74vh}
+canvas{width:100%;height:auto;display:block}
+figcaption{text-align:center;font-size:15px;min-height:24px;margin-top:9px;color:#f0dbed}
+#retry{display:block;margin:1em auto}
+[hidden]{display:none!important}
+@media(max-width:868px){nav{justify-content:center}nav>*{width:100%}}
+@media(max-width:500px){body{padding:10px 5px}.actions,.picker{gap:5px}select,button,a{padding:8px 10px;font-size:14px}.picker select{min-width:145px}figcaption{font-size:14px}}
+@page{size:landscape;margin:6mm}
+@media print{body{padding:0;background:white;min-height:0}nav,figcaption,#retry{display:none}figure{max-width:100%}#zoom[aria-pressed],#viewport:has(#zoom){width:100%;max-height:none;overflow:visible}canvas{width:100%;height:97vh;object-fit:contain}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="شیت شخصیت‌های دمیان">
+<div class="picker">
+<button id="previous" type="button" aria-label="شخصیت قبلی">قبلی</button>
+<select id="roster" aria-label="شخصیت"></select>
+<button id="next" type="button" aria-label="شخصیت بعدی">بعدی</button>
+</div>
+<div class="actions">
+<a id="launch" href="./">بازی</a>
+<a id="motion" href="cast.html">حرکت‌ها</a>
+<button id="save" type="button" disabled>ذخیره PNG</button>
+<button id="print" type="button" disabled>چاپ</button>
+</div>
+</nav>
+<figure>
+<div id="viewport"><button id="zoom" type="button" aria-label="بزرگ‌نمایی شیت" aria-pressed="false">
+<canvas id="page" width="1448" height="1086" role="img" aria-describedby="status"></canvas>
+</button></div>
+<figcaption id="status" aria-live="polite"></figcaption>
+</figure>
+<button id="retry" type="button" hidden>تلاش دوباره</button>
+</main>
+<script id="payload" type="application/json">SHEET_DATA</script>
+<script>SHEET_APP</script>
+</body>
+</html>

@@ -1,9 +1,12 @@
 import SidebarController from '../../../resources/js/ui/SidebarController.js';
 import { subjects } from '../subjects.mjs';
 import { look, studio } from './session.mjs';
+import { galleryArt } from './portraits.mjs';
+import { lightCard, lobbyHero, showcase } from './showcase.mjs';
 import './sidebar.css';
 
 const roster=[{slug:'helia',name:'هلیا'}, {slug:'hannaneh',name:'حنانه'}, ...subjects];
+const selected=roster.find(row=>row.slug===look);
 const count=roster.length.toLocaleString('fa-IR');
 
 export default class PracticePicker extends SidebarController {
@@ -23,6 +26,8 @@ export default class PracticePicker extends SidebarController {
         this.panel=document.createElement('div');
         this.panel.className='ensemble-choices';
         this.sidebar.querySelector('.character-selection').append(this.panel);
+        this.opener=lobbyHero(this.root);
+        this.toggleButtons.push(this.opener);
         super.boot();
     }
 
@@ -33,6 +38,8 @@ export default class PracticePicker extends SidebarController {
         for(const button of this.toggleButtons) {
             button.title=button.ariaLabel=expanded?'بستن انتخاب شخصیت':'انتخاب از میان '+count+' شخصیت';
         }
+        this.opener.title=this.opener.ariaLabel='تغییر شخصیت '+selected.name;
+        this.showcase?.restore();
         this.cardSize?.disconnect();
         if(expanded) {
             const card=this.panel.querySelector('.is-active');
@@ -45,6 +52,7 @@ export default class PracticePicker extends SidebarController {
     }
 
     dispose() {
+        this.showcase?.restore();
         this.cardSize?.disconnect();
         super.dispose();
     }
@@ -55,6 +63,8 @@ export default class PracticePicker extends SidebarController {
     }
 
     populate() {
+        const hero=this.sidebar.querySelector('[data-selection-hero]');
+        this.showcase=showcase(this.root,hero,selected,()=>this.leave());
         const compare=document.createElement('a');
         compare.href=studio+'#'+look;
         compare.tabIndex=0;
@@ -64,11 +74,13 @@ export default class PracticePicker extends SidebarController {
         grid.setAttribute('role','list');
         grid.setAttribute('aria-label','شخصیت‌ها');
         this.panel.append(grid,compare);
-        for(const {slug,name} of roster) {
+        for(const row of roster) {
+            const {slug,name}=row;
             const card=document.createElement('article');
             card.className='character-card character-card--portrait';
             card.classList.toggle('is-active',slug===look);
             card.setAttribute('role','listitem');
+            lightCard(card,slug);
             const button=document.createElement('button');
             button.type='button';
             button.dataset.lookChoice=slug;
@@ -82,16 +94,21 @@ export default class PracticePicker extends SidebarController {
             face.loading='lazy';
             face.decoding='async';
             face.className='character-card__preview-canvas';
-            face.src=slug==='helia'||slug==='hannaneh'
-                ?'assets/classic/'+slug+'/17.0/portrait.webp':'ensemble/cards/'+slug+'-tile.webp';
+            face.src=galleryArt(slug).tile;
             const label=document.createElement('span');
             label.textContent=name;
             label.className='character-card__name';
             icon.append(face);
             button.append(icon,label);
+            button.addEventListener('focus',()=>this.showcase.preview(row));
+            button.addEventListener('blur',this.showcase.restore);
+            button.addEventListener('pointerenter',event=>{
+                if(event.pointerType==='mouse')this.showcase.preview(row);
+            });
+            button.addEventListener('pointerleave',this.showcase.restore);
             button.addEventListener('click',()=>{
                 if(slug===look)return this.collapse();
-                if(this.leave()) location.href='play.html?look='+slug;
+                if(this.leave()) location.search='?look='+slug;
             });
             card.append(button);
             grid.append(card);

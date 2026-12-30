@@ -1,6 +1,6 @@
 {
-  "version": "3.54.0",
-  "release": "87b645a3af99c79f",
+  "version": "3.55.0",
+  "release": "96b9f74d60d5a930",
   "practice": true,
   "ranked": false,
   "skins": [
@@ -81,8 +81,8 @@
     },
     {
       "slug": "hossein",
-      "sheetSha256": "359bcf11e0aae66e0900631d0bbf4a6d7d8012c0e9b7c7950308635c5a367977",
-      "stripSha256": "d4c26edfd90a04c03b600b34ee0582bb1789f1552342616380acaf361a4d1508"
+      "sheetSha256": "a046a01684a793ab939d850ebdc5c3af386bed7d2432c5dc02e14881f456e868",
+      "stripSha256": "31b6df420a6332cdb88494bbe5393b2f36f08dc4463f889f846ea3b6a94b28fd"
     },
     {
       "slug": "iman",
@@ -139,5 +139,37 @@
       "sheetSha256": "64f2e1eabc9c4ae8ab73cb17ed5d235979025f1e3c5932550da41e6cd18a05ae",
       "stripSha256": "5d59894b30254b399f9d3a569eeba76aa37fa9cac66c05972b603b5e49fb73eb"
     }
+  ],
+  "defaultEntry": "index.html",
+  "roster": [
+    "helia",
+    "hannaneh",
+    "negar",
+    "mojtaba",
+    "rez",
+    "zohre",
+    "sinoo",
+    "matin",
+    "pezhman",
+    "darya",
+    "arsal",
+    "ainaz",
+    "amin",
+    "amirreza",
+    "dandelox",
+    "elaheh",
+    "hanna",
+    "hossein",
+    "iman",
+    "kiana",
+    "marjan",
+    "mobina",
+    "mohana",
+    "mori",
+    "sadro",
+    "setayesh",
+    "tiam",
+    "uzudi",
+    "yalda"
   ]
 }

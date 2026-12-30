@@ -3,11 +3,12 @@ import { ink, gold, rim, seam, ivory, mix, stitch } from './cloth.mjs';
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 
 const pleats=[-.79,-.56,-.27,.05,.31,.59,.79];
+const gathers=[-.64,-.19,.26,.62];
 
 export function skirt(box,a,p) {
     const {ctx,path,line,mask}=box;
     const {hip:[x,y],legs}=p;
-    const lace=a.slug==='dandelox';
+    const lace=box.cut.folds==='pleat';
     const wind=p.fabric??p.flutter??0;
     const low=Math.max(...legs.map(row=>row[4][1]));
     const sweep=p.frontal?0:Math.min(11,Math.max(0,p.angle)*14+(p.stepping?3:0));
@@ -43,21 +44,22 @@ export function skirt(box,a,p) {
     panel.bezierCurveTo(front,y+(bY-y)*.31,front,y+(bY-y)*.19,x+9,y-5);
     panel.closePath();
     const tone=ctx.createLinearGradient(left,0,right,0);
-    for(const [t,color] of [[0,'#1b1420'],[.18,'#473442'],[.45,a.pants],[.71,'#201823'],[1,'#100d17']]) tone.addColorStop(t,color);
+    for(const [t,color] of [[0,'#1b1420'],[.18,lace?'#473442':'#373442'],[.45,a.pants],[.71,lace?'#201823':'#15141d'],[1,'#100d17']]) tone.addColorStop(t,color);
     path(panel,tone,ink,1.17);
     mask(panel,()=>{
-        for(const t of pleats) {
-            const start=x+t*10, end=left+(t+1)*spread*.5+1.52*p.hem*Math.sin(t*5);
+        for(const t of (lace?pleats:gathers)) {
+            const start=x+t*10, end=left+(t+1)*spread*.5+1.52*p.hem*Math.sin(t*5)-(lace?0:spread*.39);
+            const curve=lace?.28:.66;
             const fold=new Path2D();
             fold.moveTo(start,y-1);
-            fold.quadraticCurveTo(start+(end-start)*.28,(y+fall)*.59-y*.18,end,fall+2);
+            fold.quadraticCurveTo(start+(end-start)*curve,(y+fall)*.59-y*.18,end,fall+2);
             fold.lineTo(end+spread*.093,fall+2);
-            fold.quadraticCurveTo(start+(end-start)*.32,(y+fall)*.54-y*.08,start,y-1);
+            fold.quadraticCurveTo(start+(end-start)*(curve+.04),(y+fall)*.54-y*.08,start,y-1);
             fold.closePath();
             path(fold,'#100d18a8',null);
             const edge=new Path2D();
             edge.moveTo(start-.5,y+2);
-            edge.quadraticCurveTo(start+(end-start)*.28-.7,(y+fall)*.59-y*.18,end-.7,fall+2);
+            edge.quadraticCurveTo(start+(end-start)*curve-.7,(y+fall)*.59-y*.18,end-.7,fall+2);
             line(edge,lace?'#c7937552':'#cfadc13c',lace?.57:.48);
         }
         const seamLine=new Path2D();
@@ -91,12 +93,14 @@ function crest(box,a,p) {
             wash('M-3.5 13h1v1h-1v1h-1v1h-1v3h1v-1h1v2h2v-1h-1v-1h5v1h-1v1h2v-2h1v1h1v-3h-1v-1h-1v-1h-1v-1h1v-1h-1v1h-1v1h-3v-1h-1v-1h-1ZM-2.5 15h1v1h-1ZM1.5 15h1v1h-1Z',ivory);
             wash('M-2.8 15.5h1.7v1.15h-1.7ZM1.1 15.5h1.7v1.15H1.1Z',ink);
         }
-    } else if (a.chest==='demian') {
-        label(box,p,'DEMIAN',0,11.85,3.23,ivory,p.frontal?9.8:12.27);
+    } else if (a.chest==='demian'||a.slug==='setayesh') {
+        label(box,p,'DEMIAN',0,12.31,3.87,ivory,p.frontal?11.94:12.9);
     } else if(a.slug==='mobina') {
-        label(box,p,'MEOW!',-3.85,8.53,2.77);
-        label(box,p,'CATS',-3.85,11.55,2.29);
-        label(box,p,'SQUAD',-3.85,15.2,2.21);
+        const sign=p.side;
+        label(box,p,'MEOW!',-2.33*sign,8.44,2.83,ivory,5.89);
+        label(box,p,'CATS',-2.33*sign,11.53,2.35,ivory,5.31);
+        label(box,p,'SQUAD',-2.33*sign,14.93,2.08,ivory,5.54);
+        ctx.scale(sign*.76,1);
         path('M1 7L.4 4.7L2.81 6H5.91L8.26 4.4L8 9Q4 14 1 9Z',ivory,ink,.64);
         path('M1.54 11H7.67L8 15.3H.8Z','#f19335',ink,.65);
         wash('M1.48 15.6H7L6.84 18.39H4.57L4.1 16.8L3.6 18.39H1.39Z','#99aac6');
@@ -104,14 +108,18 @@ function crest(box,a,p) {
         dot(5.96,8.02,1.19,gold,ink);
         line('M3.3 13H6.26','#8b2437',1.22);
     } else if(a.shorts) {
-        path('M-4.02 5.52H6.06V17H-4.02Z','#6e432d',ink,.59);
-        dot(1.13,11.29,3.31,'#15141c','#e08c47');
-        line('M-2.83 8.19L3.15 14L3.93 8.9L-1 13','#fdc162',.62);
-        label(box,p,'URBAN',1.23,7.79,1.86);
+        wash('M-5 6L-1 5L1 6L4 6L6 15L1 16L-5 14Z','#6e432d');
+        wash('M-5 10Q0 1 5 8L4 13L2 14L1 10L0 15L-3 14L-2 12L-5 14Z','#cdc2a9');
+        wash('M-.34 4.9L2.08 9.77L.48 9.2L2.21 11.3L.61 10.9L.15 14.5L-.54 12.43L-1.64 10.46L-.39 10.71L-1.73 8.3L-.65 8.83Z',ink);
+        label(box,p,'FEAR OF GOD',0,17.74,1.66,ivory,10.19);
     } else if(a.chest==='strokes') {
-        line('M-7 6L5 15L-6.1 13L4 18','#bc2934',1.81);
-        line('M-5 5L4 10L-5 9M-6.7 14L-2 17','#c3b2a1',.84);
-        line('M-.3 14Q5.68 22 7.72 16C12 6 0 7.52 2 14Q5.43 20 6.72 15C8 10.1 3.32 10 3.68 13.22Q4.22 15.78 5.7 15.1','#fff4d69f',.57);
+        ctx.scale(p.side,1);
+        line('M-6.1 12L-3.3 14.6L-3.5 16.2M5.4 17.5L4.48 15.8','#bc2934',.98);
+        line('M-5.9 8L-4.66 9.15L-3.27 8.04M3.8 10L-.2 19.82M-.28 17.24L-2 19.36','#c3b2a1',.62);
+        line('M2.32 11.36Q3 7.81 5.8 12.71M2.48 12.3Q3.91 10.19 5.5 13.35M3 13.05L3.98 14.08','#fff4d698',.62);
+    } else if(a.slug==='yalda') {
+        label(box,p,'Club',4*p.side,9.29,2.13,ivory,4.88);
+        label(box,p,'Sports',4*p.side,11.65,2.07,ivory,5.1);
     }
 }
 
@@ -152,11 +160,11 @@ function trim(box,a,p) {
             path('M-7.03 .04L0 10.43L7 -.18Z',ivory,seam,.57);
             line('M-7.61 2.41L.04 11.54L7.22 2.4','#8a192d',1.51);
         } else {
-            const end=polo?11:zip?14:24;
+            const end=polo?11:zip?14:a.slug==='sadro'?5:24;
             ctx.fillStyle=seam;
             ctx.fillRect(-.9,3,1.62,end-3);
             if(zip) {
-                line('M-.58 4V14M-8 9H-3.64',ivory,.61);
+                line('M-.58 4V14',ivory,.61);
                 dot(.11,6.53,.81,gold,ink);
             } else {
                 for(let y=8;y<end;y+=4.5) dot(-.14,y,.61,a.slug==='marjan'?gold:ivory,seam);
@@ -188,7 +196,7 @@ function trim(box,a,p) {
         const tie=path('M-1.82 0H1.82L.99 3L2.36 17.57L.15 20.48L-2.43 17.61L-.83 3Z','#681d27',ink,.75);
         mask(tie,()=>{
             line('M-3 5L3 2M-3 9L3 6M-3 13L3 10M-3 17L3 14M-3 21L3 18',gold,1.22);
-            line('M-3 7L3 4M-3 11L3 8M-3 15L3 12M-3 19L3 16',ivory,.61);
+            line('M-3 5L3 9M-3 9L3 13M-3 13L3 17M-3 17L3 21',ivory,.64);
         });
     });
 }
@@ -232,6 +240,7 @@ function jacket(box,a,p) {
     const long=!!a.skirt;
     if(p.rear) {
         if(long) path('M-10.76 18L-14.74 35Q-5.57 36.06 0 34.54Q6.3 36.32 14.76 35L10.38 18',cloth(12,color));
+        if(a.slug==='dandelox') line('M0 20L-10 31L-7 26L-10 26M0 20L10 31L7 26H10M0 23L-3 29L0 32L3 29Z','#d7a38255',.72);
         line('M0 4V26',seam,.67);
         return;
     }
@@ -283,18 +292,26 @@ export function paintBag(box,a,p) {
 export function paintTorso(box,a,p) {
     const {ctx,at,path,line,wash,mask,cloth}=box;
     const {collar,axis,angle}=p;
-    const batwing=a.hood||a.slug==='zohre'||a.slug==='mobina';
+    const batwing=a.hood||a.slug==='zohre'||a.slug==='mobina'||a.slug==='kiana';
     const reverse=p.rear?-1:1;
     const side=p.view==='e';
     const width=a.width*(p.frontal?1.05:side?.91:1)*(p.runner?1.1:1)*(batwing?1.07:1);
     at(collar,angle,()=>{
         ctx.scale(width*(1+p.lift*.035),axis/26);
-        const body=path('M-11.88 5.87Q-11.22 .49 -5.39 -.68Q.57 -2.4 5.39 -.68Q10.98 .27 11.79 5.3L10.97 16.38Q12.94 21.26 11 25.49Q.08 29.07 -11.1 25.6Q-12.66 22.14 -10.81 16.42Z',cloth(12,a.coat,p.mirror));
+        const body=path(box.cut.panel,cloth(12,a.coat,p.mirror));
         mask(body,()=>{
-            if(a.rib) stitch(box,false);
+            if(a.rib && a.slug!=='rez' && a.slug!=='mori' && a.slug!=='kiana') stitch(box,false);
+            if(a.slug==='kiana'||a.slug==='rez'||a.slug==='mori'||a.slug==='sadro') {
+                wash('M-11 16Q-4 19 6 10L-1 17L5 15L-2 20L-9 17.4L-6 18Z M7.62 8.6L10.81 4L9.71 13L4 16Z','#160e224e');
+                line('M-5.6 19.1Q.1 22 6.1 17.8M1.14 13.3L3.1 11.56','#d9c4ee36',.77);
+            } else if(a.slug==='matin'||a.slug==='mojtaba') {
+                line('M-8.51 4.32Q-.51 8.19 5.69 2.5M-6.1 19L-2.08 20.38','#d4b79e47',.52);
+                wash('M-8 17L5 10L-3 17L-1 17L-7 19ZM1.91 19.4L10 12L7.1 17Z','#0f0d203a');
+            }
+            wash('M-10.9 1L-6.4 2.3L-2.6 3.6L6.7 2.3L10.6 1Q7.79 5.3 -.64 5.44Q-8.37 4.2 -10.9 1Z','#1f10202f');
             wash('M-12 0L-6.26 13.2L-10 9.85L-8.48 18.48L-12 16.23ZM12 6Q10 14 3 19L10.85 16L10 19L13 18Z M-11 21Q-5 25 6 20L-.5 24.27L7.06 22.74L1.76 25.22L-3.12 26.43L-11.95 23.27Z','#0c081552');
             line('M-10.91 4Q-9.23 .83 -6.48 .79M-9.58 19.25L-4.68 21.2M1.61 23.48L6.36 21.38',rim,.59);
-            line('M10.45 6.43Q10.02 15.21 7.95 15.78','#c5c6fd52',.57);
+            line('M10.45 6.43Q10.02 15.21 7.95 15.78',a.wings==='ember'?'#ffb034c7':'#c5c6fd52',.57);
             if(a.rib||a.hood) at([0,(p.fabric??0)*.53],0,()=>{
                 path('M-12 23.2Q.48 25.65 12 23.2L12 27.1Q-.55 30.31 -12 27.1Z',cloth(11,a.coat),seam,.79);
                 ctx.beginPath();
@@ -314,10 +331,19 @@ export function paintTorso(box,a,p) {
             line('M-11.32 27.94L-7.03 30.15M11.32 27.94L7.03 30.15',rim,.55);
         }
         const squeeze=p.frontal?1:side?.47:.82;
+        if(!a.skirt&&!a.shorts&&!a.apron&&!p.rear && !side && !a.chest) {
+            at([shift,26.82],0,()=>{
+                line('M-.89 -.05L-.74 5.03L.12 6.68L1.52 5.04L1.26 0',seam,.61);
+                line('M-2.2 1.2L-3.25 5.8M2.42 1.21L3 4.59','#fceacc35',.46);
+            });
+        }
         if(a.jacket) jacket(box,a,p);
         at([shift,0],0,()=>{
             ctx.scale(squeeze,1);
-            if(a.belt&&!p.rear) path('M-2.4 24.46H2.44V27.78H-2.41Z',ink,'#ddcbbd',.84);
+            if(a.belt&&!p.rear) {
+                path('M-2.4 24.46H2.44V27.78H-2.41Z',ink,'#ddcbbd',.84);
+                line('M2.18 26.12H.54M-2.23 24.72H.23',ivory,.58);
+            }
             trim(box,a,p);
             if(a.apron) apron(box,p);
             crest(box,a,p);

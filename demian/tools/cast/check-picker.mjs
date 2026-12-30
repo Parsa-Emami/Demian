@@ -34,6 +34,7 @@ async function verifyCards(page) {
         canvas.width=canvas.height=64;
         const ctx=canvas.getContext('2d',{willReadFrequently:true});
         const results={figure:new Set(),face:new Set(),tile:new Set()};
+        const image=new Image();
         for (const slug of slugs) {
             const pair=['helia','hannaneh'].includes(slug);
             const preview=document.querySelector('[data-look-choice="'+slug+'"] img');
@@ -44,9 +45,8 @@ async function verifyCards(page) {
             const face=prefix+(pair?'portrait':'face')+'.webp';
             const figure=prefix+(pair?'nocturne':'figure')+'.webp';
             const tile=pair?face:prefix+'tile.webp';
-            if (!preview.src.endsWith(tile)) throw Error('Unexpected thumbnail '+slug);
+            if (!new URL(preview.src).pathname.endsWith(tile)) throw Error('Unexpected thumbnail '+slug);
             for(const [part,url] of Object.entries({tile,face,figure})){
-                const image=new Image();
                 image.src=url;
                 await image.decode();
                 const height=part==='figure'?1230:part==='face'||pair?688:176;
@@ -58,6 +58,7 @@ async function verifyCards(page) {
                 for(let i=3;i<pixels.length;i+=4) if(pixels[i]>128)area++;
                 if(area<650 || area>3860) throw Error('Invalid silhouette '+slug+' '+part);
                 results[part].add(canvas.toDataURL());
+                image.removeAttribute('src');
             }
         }
         return Object.values(results).map(set=>set.size);
@@ -76,12 +77,16 @@ try {
     try {
         for(const mobile of [true,false]){
             const tag=mobile?'touch':'keyboard';
-            const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},
-                isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
-            page.setDefaultTimeout(45000);
             const errors=[];
-            page.on('pageerror',e=>errors.push(e.message));
-            page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()]);});
+            const openPage=async()=>{
+                const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},
+                    isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
+                page.setDefaultTimeout(45000);
+                page.on('pageerror',e=>errors.push(e.message));
+                page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()]);});
+                return page;
+            };
+            let page=await openPage();
             const ready=async slug=>{
                 const name=roster.find(a=>a.slug===slug).name;
                 await page.waitForFunction(([slug,name])=>{
@@ -93,16 +98,17 @@ try {
                         window.demianGameApplication?.sessionState==='menu' &&
                         document.querySelector('[data-lobby-active-name]')?.textContent===name &&
                         avatar.dataset.lobbyActiveSlug===slug && avatar.naturalWidth===688 &&
-                        avatar.src.endsWith(prefix+(classic?'portrait':'face')+'.webp') &&
-                        figure.src.endsWith(prefix+(classic?'nocturne':'figure')+'.webp') &&
+                        new URL(avatar.src).pathname.endsWith(prefix+(classic?'portrait':'face')+'.webp') &&
+                        new URL(figure.src).pathname.endsWith(prefix+(classic?'nocturne':'figure')+'.webp') &&
                         !figure.hidden && figure.naturalHeight===1230;
                 },[slug,name]);
             };
             await page.goto(origin+gallery+'#mojtaba');
             await page.locator('#launch[href="play.html?look=mojtaba"]').click();
             await ready('mojtaba');
-            const open=async()=>{
-                if(mobile)await page.locator('.menu-character-button').first().tap();
+            const open=async(fromFigure=false)=>{
+                if (fromFigure) await page.locator('.ensemble-opener').click();
+                else if(mobile)await page.locator('.menu-character-button').first().tap();
                 else await page.keyboard.press('p');
                 await page.locator('.ensemble-choices button').first().waitFor({state:'visible'});
                 assert.equal(await page.locator('[data-look-choice]').count(),29);
@@ -111,19 +117,43 @@ try {
                     const hero=document.querySelector('[data-selection-hero]');
                     const art=hero.querySelector('[data-selection-art]');
                     const active=document.querySelector('[data-look-choice][aria-pressed=true]');
+                    const figure=hero.querySelector('[data-ensemble-figure]');
+                    const lobby=document.querySelector('[data-lobby-figure]');
                     const bounds=active.getBoundingClientRect();
                     const grid=active.closest('.character-portrait-grid').getBoundingClientRect();
                     return bounds.top>=grid.top && bounds.bottom<=grid.bottom &&
+                        figure?.naturalHeight===1230 && figure.src===lobby.src &&
+                        figure.dataset.ensembleFigure===active.dataset.lookChoice &&
+                        figure.clientHeight>130 && getComputedStyle(figure).visibility==='visible' &&
                         !hero.hidden && art.naturalWidth===688 && art.clientHeight>130 &&
                         art.src===document.querySelector('[data-lobby-active-avatar]').src &&
                         hero.dataset.selectedSlug===active.dataset.lookChoice &&
                         active.textContent===hero.querySelector('[data-selection-name]').textContent;
                 });
+                const sheet=page.locator('[data-ensemble-sheet]');
+                if(published) {
+                    const slug=await page.locator('[data-look-choice][aria-pressed=true]').getAttribute('data-look-choice');
+                    assert.equal(await sheet.getAttribute('href'),'sheets.html#'+slug);
+                    assert.ok(await sheet.isVisible());
+                } else assert.equal(await sheet.count(),0);
             };
             await open();
             assert.ok(await page.locator('[data-look-choice=mojtaba][aria-pressed=true]').isVisible());
             await verifyCards(page);
             await page.screenshot({path:join(out,tag+'.png')});
+            const zoom=page.locator('.ensemble-zoom');
+            if(mobile)await zoom.tap();else await zoom.click();
+            await page.locator('[data-selection-art]').waitFor({timeout:4000});
+            if(mobile)await zoom.tap();else await zoom.click();
+            await page.locator('[data-ensemble-figure]').waitFor({timeout:4000});
+            if(!mobile) {
+                await page.locator('[data-look-choice=helia]').focus();
+                await page.locator('[data-preview=helia] .ensemble-peek img').waitFor();
+                assert.equal(await page.locator('[data-selection-name]').innerText(),'هلیا');
+                assert.equal(await page.locator('[data-lobby-active-name]').textContent(),'مجتبی');
+                await page.locator('[data-helia-view]').focus();
+                assert.equal(await page.locator('[data-selection-name]').innerText(),'مجتبی');
+            }
             await page.locator('[data-helia-view]').click();
             await page.locator('[data-orbit-canvas][data-direction]').waitFor();
             assert.equal(await page.locator('[data-helia-orbit] h2 small').innerText(),'MOJTABA');
@@ -141,12 +171,14 @@ try {
             await open();
             await page.locator('[data-look-choice='+other+']').click();
             await page.waitForSelector('[data-character-manager][data-sidebar-state="collapsed"]');
-            await open();
+            await open(true);
             await page.locator('.ensemble-choices a').click();
             await page.locator('#cast [data-slug='+other+'][aria-pressed=true]').waitFor();
             assert.equal(await page.locator('#cast img.thumb').count(),29);
             if(all && mobile) for (const {slug} of roster) {
-                await page.goto(origin+'play.html?look='+slug);
+                await page.close();
+                page=await openPage();
+                await page.goto(origin+(published?'':'play.html')+'?look='+slug);
                 await ready(slug);
                 await open();
             }

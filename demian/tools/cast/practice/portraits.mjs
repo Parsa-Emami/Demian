@@ -3,12 +3,19 @@ import * as standard from '../../../resources/js/ui/HeliaSelectionPortrait.js';
 
 export * from '../../../resources/js/ui/HeliaSelectionPortrait.js';
 
-const base=actor && 'ensemble/cards/'+actor.slug;
-const art=actor && {
-    portrait:base+'-face.webp',
-    figure:base+'-figure.webp',
-    turnaround:'ensemble/'+actor.slug+'.webp',
-};
+export function galleryArt(slug) {
+    const classic=standard.classicArt(slug);
+    if (classic) return {...classic,tile:classic.portrait};
+    const base='ensemble/cards/'+slug;
+    return {
+        portrait:base+'-face.webp'+__CAST_REVISION__,
+        figure:base+'-figure.webp'+__CAST_REVISION__,
+        tile:base+'-tile.webp'+__CAST_REVISION__,
+        turnaround:'ensemble/'+slug+'.webp'+__CAST_REVISION__,
+    };
+}
+
+const art=actor && galleryArt(actor.slug);
 
 export function classicArt(slug) {
     return art && slug===rig ? art : standard.classicArt(slug);
@@ -16,7 +23,10 @@ export function classicArt(slug) {
 
 export function bindCastImage(image,slug,part,preview) {
     if (!art || slug!==rig) return standard.bindCastImage(image,slug,part,preview);
-    image.onerror=null;
+    image.onerror=()=>{
+        image.onerror=null;
+        image.src=art.tile;
+    };
     if(image.getAttribute('src')!==art[part])image.src=art[part];
 }
 

@@ -66,14 +66,20 @@ function readArchive(path) {
     return data;
 }
 
-export function mergeCompatibleAssets({ release, archive = null, releaseId, requireArchive = false, epoch = 0 } = {}) {
+export function mergeCompatibleAssets({ release, archive = null, releaseId, requireArchive = false, epoch = 0, directory = 'build' } = {}) {
     if (!ID.test(releaseId ?? '')) throw Error('Invalid release ID');
-    const build = resolve(release, 'build');
+    if (!['build', 'ensemble-build'].includes(directory)) throw Error('Unknown chunk directory');
+    const build = resolve(release, directory);
     const current = { id: releaseId, assets: inventory(build) };
     const archiveRoot = archive && resolve(archive);
     const hasArchive = archiveRoot && existsSync(join(archiveRoot, 'compat.json'));
     if (requireArchive && !hasArchive) throw Error('Previous hashed chunks are required for this release');
     const previous = hasArchive ? readArchive(join(archiveRoot, 'compat.json')) : { generations: [] };
+    if (!hasArchive && directory === 'ensemble-build' && archiveRoot && existsSync(join(archiveRoot,'manifest.json'))) {
+        const assets = inventory(archiveRoot);
+        previous.epoch = epoch;
+        previous.generations.push({ id:createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0,16), assets });
+    }
     const compatible = (previous.epoch ?? 0) === epoch ? previous.generations : [];
     const generations = [current, ...compatible.filter(g => g.id !== releaseId)
         .slice(0, MAX_COMPAT_GENERATIONS - 1)];
@@ -104,8 +110,8 @@ export function mergeCompatibleAssets({ release, archive = null, releaseId, requ
         retainedAssets: [...new Set(generations.slice(1).flatMap(g => g.assets.map(a => a.path)))].length };
 }
 
-export function validateCompatibleAssets(release) {
-    const build = resolve(release, 'build');
+export function validateCompatibleAssets(release, directory = 'build') {
+    const build = resolve(release, directory);
     const compat = readArchive(join(build, 'compat.json'));
     if (!compat.generations.length) throw Error('Compatibility history is empty');
     for (const generation of compat.generations) {

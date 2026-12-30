@@ -3,8 +3,11 @@ import { subjects } from '../subjects.mjs';
 const query = new URLSearchParams(location.search);
 const preference='demian.practice.classic.look';
 let previous;
-try { previous=localStorage.getItem(preference); } catch {}
-const requested = query.get('look') ?? previous;
+try {
+    previous=localStorage.getItem(preference) ?? localStorage.getItem('demian.character.slug.v1');
+} catch {}
+const choice=query.get('look');
+const requested=choice==='helia' || choice==='hannaneh' || subjects.some(row=>row.slug===choice) ? choice : previous;
 export const studio = document.querySelector('meta[name="practice-copy"]')?.content==='public'?'cast.html':'index.html';
 export const actor = subjects.find(row=>row.slug===requested);
 export const rig = requested==='hannaneh'?'hannaneh':'helia';
@@ -17,12 +20,12 @@ if (!document.querySelector('meta[name="practice-copy"]') || document.querySelec
     throw Error('A standalone practice copy is required');
 }
 root.dataset.look=look;
-export const leadName=actor?.name ?? 'هلیا';
+export const leadName=actor?.name ?? (rig==='hannaneh'?'حنانه':'هلیا');
 const link=document.querySelector('[data-screen="cafe-menu"] .menu-character-button');
 
 const ready = (async ()=>{
     if (actor) {
-        head.src = new URL('ensemble/'+actor.slug+'.webp',document.baseURI).href;
+        head.src = new URL('ensemble/'+actor.slug+'.webp'+__CAST_REVISION__,document.baseURI).href;
         await head.decode();
         if (head.naturalWidth!==1344 || head.naturalHeight!==208) throw Error('Invalid character strip');
     }

@@ -167,3 +167,39 @@ test('only the exact cast query can reopen the offline game shell',async()=>{
         if(response)await response;
     }
 });
+
+test('Practice only accepts scoped, exact roster URLs and validated gallery paths',async()=>{
+    const {handlers}=worker(source.replace("'__DEMIAN_LOOKS__'",'["helia","mobina"]'));
+    for (const [suffix,allowed] of [
+        ['',true],['?look=mobina',true],['index.html?look=helia',true],['play.html?look=mobina',true],
+        ['play.html',true],['sheets.html',true],['cast.html',true],['classic.html',true],
+        ['?look=removed',false],['?look=mobina&look=helia',false],['play.html?look=helia&token=abc',false],
+        ['sheets.html?look=mobina',false],['privacy/?look=helia',false],['api/play.html',false],
+    ]) {
+        let response;
+        handlers.fetch({request:{url:base+suffix,method:'GET',mode:'navigate',headers:{has:()=>false}},respondWith:p=>response=p});
+        assert.equal(Boolean(response),allowed,suffix);
+        if(response) await response;
+    }
+    const normal=worker();
+    for(const suffix of ['?look=helia','sheets.html','play.html']) {
+        normal.handlers.fetch({request:{url:base+suffix,method:'GET',mode:'navigate',headers:{has:()=>false}},respondWith:()=>assert.fail(suffix)});
+    }
+});
+
+test('a stale Pages manifest retries by release and cannot authorize a corrupt install',async()=>{
+    const code=source.replace("'__DEMIAN_LOOKS__'",'["helia"]');
+    for (const valid of [true,false]) {
+        const urls=[];
+        const runtime={URL,Response,Request,TextDecoder,Uint8Array,crypto:globalThis.crypto,
+            self:{registration:{scope:base},addEventListener(){}},caches:{open:async()=>({put:async()=>{}})},
+            fetch:async url=>{
+                urls.push(String(url));
+                return new Response(valid && urls.length===2 ? pack : pack.replace(release,'2222222222222222'));
+            }};
+        const read=runInNewContext(code+'\nreadManifest;',runtime);
+        if(valid) assert.equal((await read({installing:true})).release,release);
+        else await assert.rejects(read({installing:true}),/checksum mismatch/);
+        assert.deepEqual(urls,[base+'offline-packs.json',base+'offline-packs.json?release='+release]);
+    }
+});

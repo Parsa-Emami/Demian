@@ -73,7 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Build unranked Practice only
-        run: npm run build:static -- --helia-v16-18-preview
+        run: npm run build:static -- --helia-v16-18-preview --stage-pages
         env:
           DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
           DEMIAN_PAGES_CUSTOM_DOMAIN: ${{ vars.DEMIAN_PAGES_CUSTOM_DOMAIN || '' }}
@@ -85,7 +85,7 @@ jobs:
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
             import { validatePublicRelease } from "./tools/release_version.mjs";
-            const read = name => readFileSync("./_site/" + name, "utf8");
+            const read = name => readFileSync("./_pages/" + name, "utf8");
             const releaseId = JSON.parse(read("offline-packs.json")).release;
             const result = validatePublicRelease(JSON.parse(read("release-version.json")),
                 { html: read("index.html"), releaseId, sourceCommit: process.env.GITHUB_SHA });
@@ -131,12 +131,18 @@ jobs:
             demian/_site/build/compat.json
           retention-days: 90
           if-no-files-found: error
+      - name: Verify the staged Pages application and offline roster
+        run: |
+          node tools/qa/phase11_release_audit.mjs --site=_pages --source=. --sha="$GITHUB_SHA" --output="$RUNNER_TEMP/pages-bundle.json"
+          test -f _pages/ensemble.json
+          node tools/validate_build_bundle.mjs --build-root _pages/ensemble-build
+          node tools/cast/check-pages.mjs _pages
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request'
         with:
-          path: demian/_site
+          path: demian/_pages
   deploy:
     permissions:
       contents: read
@@ -184,6 +190,7 @@ jobs:
           base="${PAGE_URL%/}/"
           for attempt in $(seq 1 12); do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-public.html &&
+               grep -Fq 'name="demian-players" content="29"' /tmp/demian-public.html &&
                grep -Fq 'data-welcome-design="demian-game-room"' /tmp/demian-public.html &&
                grep -Fq "<bdi data-public-game-version dir=\"ltr\">v${EXPECTED_VERSION}</bdi>" /tmp/demian-public.html &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}release-version.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-release.json &&
