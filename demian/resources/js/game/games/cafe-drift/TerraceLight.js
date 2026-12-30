@@ -5,7 +5,7 @@ import { swallows } from '../../rendering2d/Horizon.js';
 import { DRIFT, clamp } from './CafeDriftModel.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
-import { lightShaft, paintMaterial, rallySky, sunGlow } from '../../rendering2d/RallyLight.js';
+import { floorProjection, lightShaft, paintMaterial, rallySky, sunGlow } from '../../rendering2d/RallyLight.js';
 
 export const LOOKAHEAD = 112;
 const EDGE = DRIFT.targetMax * DRIFT.targetUnit;
@@ -139,6 +139,10 @@ export function paintSunset(ctx, view) {
         paintMaterial(ctx, 0, horizon, width, height - horizon, {
             kind:'wood', scale:clamp(halfRoad / 245,.85,2), offsetX:center, offsetY:horizon, alpha:.53,
         });
+    }
+    if (cinematicLighting(view.surface, view.surface.quality?.quality)) {
+        const depth = view.playerY - horizon;
+        floorProjection(ctx, 'terrace', center, horizon + depth * .44, halfRoad * 1.42, depth * .28, .23);
     }
     if (rallyOn('occlusion')) {
         const recess = ctx.createLinearGradient(0,horizon,0,height);

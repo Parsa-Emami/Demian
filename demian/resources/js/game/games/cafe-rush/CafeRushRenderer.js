@@ -103,7 +103,7 @@ export default class CafeRushRenderer {
             {kind:'wood',scale:p/28,offsetX:board.x,offsetY:board.y,alpha:cinematic ? .21 : .49});
         for (const sign of [-1,1]) {
             const x = board.x + board.width*(.5+.4*sign);
-            lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,cinematic ? .27 : .47);
+            lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,cinematic ? .27 : .47,false,cinematic ? 'awning' : null);
             contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
         }
         coffeeBranches(ctx, board, p * 4.3, quality);

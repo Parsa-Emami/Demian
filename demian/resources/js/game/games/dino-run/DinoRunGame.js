@@ -482,7 +482,7 @@ export default class DinoRunGame extends BaseGame {
             }
             const contact = avatar.slug === 'helia' ? runnerContact(frameName, this.model.grounded) : 0;
             stepLight(ctx,this.model,this.environment,x,surface,spriteSize,this.model.grounded && (!gapBelow || onPlatform));
-            runnerPatch(ctx, avatar, frameName, x, surface, spriteSize, this.model.grounded && (!gapBelow || onPlatform));
+            runnerPatch(ctx, avatar, frameName, x, surface, spriteSize, this.model.grounded && (!gapBelow || onPlatform), this.environment);
             ctx.save(); ctx.translate(x, y + contact * spriteSize);
             if (light.night) subjectLight(ctx, 0, -spriteSize * .45, spriteSize * .6, '#ffeac454');
             ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;

@@ -1,3 +1,4 @@
+import { runnerKinetics } from '../../rendering2d/ClassicKinetics.js';
 import { heliaRunnerLandmarks } from './HeliaRunnerLandmarks.js';
 
 const rad = Math.PI / 180;
@@ -206,7 +207,7 @@ export function classicRunnerPose(frameName, { state, reducedMotion = false } = 
     }
     pose.arms = [arm(pose, 0, sign, rear ? near : far, !rear), arm(pose, 1, -sign, rear ? far : near, rear)];
     pose.legs = [leg(hip, a, 0, sign, slide, airborne, straight), leg(hip, b, 1, -sign, slide, airborne, straight)];
-    return pose;
+    return runnerKinetics(pose, tick, heliaRunnerLandmarks[stem].length, reducedMotion);
 }
 
 export function paintClassicRunner(ctx, texture, name, x, y, width, height, paint, options) {

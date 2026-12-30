@@ -1,31 +1,105 @@
-# Classic cast studies · 3.48.1
+# Classic 2D · 29-character practice
 
-This offline review covers all 23 legacy subjects outside the Classic pair plus Rez. The lab pairs each source view with a moving Canvas 2D study. It writes no files into the game, loads no remote assets and makes no roster, collision, unlock or approval changes. Helia and Hannaneh stay out of the candidate list.
+Helia anchors motion. Hannaneh keeps her own sweater, boots, two-tone bob and gaze. Her live runner now uses the same fabric response, hair reflections and facial acting as the comparison viewer. The other 27 characters are selectable appearances for Helia's controller. Players get the same timings and collisions. Wings, companions, clothing and action effects are visual. The existing two-character release and the archived 3.18.4 decision stay intact.
 
-## Run locally
+## Public Practice
 
-From the inner `demian/` directory, use the project's Node version, installed npm dependencies, ImageMagick with WebP support and the matching sibling `playable/` export.
+The static unranked 16.18 export adds `play.html` for play and `cast.html` for frame inspection. The sidebar links to this build. The optional gallery loads relative textures from this release. The separately downloadable viewer embeds its own textures. The game loads the selected strip before creating an avatar. There is no leaderboard submission or production roster expansion. Save Data and reduced motion keep the compact portrait path. Open World, After Hours, Café Rush, Dino Run and the arena use actors. Café Critters, Coffee Crash and Café Drift use portraits.
+
+The review used Classic 2D and Caspian, animation and collision, game AI, game feel, materials and effects guidance. Checks include `ClassicKinetics.test.js`, `ClassicCastActing.test.js`, `ProjectedGlass.test.js`, `BossPatterns.test.js`, the shared native Lantern simulation, and the browser matrix below. Physical Android, iOS and the Unreal Editor HUD need separate runs. See the [cue sheet and prompts](ENSEMBLE.fa.md).
+
+## Run
+
+Use the project's Node version and npm dependencies in the inner `demian/` directory, with the matching `playable/` export alongside it. The standalone viewer opens from disk. For the eight games start the local server.
 
 ```sh
-node tools/cast/build.mjs
-node --test tests/js/ClassicCastLab.test.js
-node tools/cast/check.mjs
+node tools/cast/build.mjs storage/app/qa/ensemble/review.html
+node tools/cast/practice.mjs
+node storage/app/qa/ensemble/serve.mjs --open
 ```
 
-Open `storage/app/qa/cast-3481/index.html` directly in a browser. The builder also accepts an output HTML path and an optional Practice directory as positional arguments. Pass the same HTML path to the browser check. Set `DEMIAN_BROWSER_EXECUTABLE` to a local Chromium executable if Playwright's browser is unavailable. The check saves desktop and phone captures, a cast comparison and a PNG export beside the lab.
+The practice builder also accepts a target directory. Give it a new directory named `Practice` to install the local launchers next to it. The server listens on loopback. A busy port selects a temporary origin with separate browser settings. Python 3 can also serve the Practice directory. No API credentials, account, network or worker installation are needed for play. Local review packages must stay separate from the published PWA.
 
-Select a character, motion family, action and direction. The transport repeats single actions for comparison, including attacks normally played once. Pause and step with the arrows or scrub individual exposures. A reduced-motion preference starts playback paused and suppresses secondary movement. The joint overlay shows the fitted limbs, collar and hip. PNG export omits the guide and background, uses eight columns at most and preserves the reference cell and pivot. The JSON payload retains named slots, timing and loop metadata. PNG rows alone cannot carry all that information.
+Select a character, motion family, action and direction. Compare with Helia, slow the clock or use the arrow keys to step. The viewer repeats even one-shot actions. The reduced-motion preference starts playback paused. The joint overlay is available on the 27 new rigs. PNG export omits the overlay and background, uses up to eight columns and preserves each family's pivot. Use the embedded timeline for exact durations.
 
-## Art and timing
+Choose ورود به بازی‌ها to open the game menu. The character tile, in-game selector and P shortcut share all 29 choices. Changing appearance starts a new session. Cancel or select the same person to keep the current one. The local URL selects the controller even if storage is unavailable.
 
-[Subject registration](../../tools/cast/subjects.mjs) records the source path, crop, chin, gaze, directional order, outfit and accessories for each study. Negar, Mojtaba, Rez, Zohre, Darya and Arsal use the newer turnarounds. The other eighteen use their own archived v14 sheets. The lab extracts eight views in S, SE, E, NE, N, NW, W, SW order. A negative source slot indicates a reflected view where the archive lacked that facing. The original source and layout SHA-256 digests, normalized strip dimensions, encoded bytes and digest travel with each study.
+## Reference and scope
 
-The studies use source faces, individually fitted clothing, anatomical left-wrist accessories and independently drawn secondary details. The torso, arms, legs and footwear move on the existing joint paths. The lab compares both released world and runner catalogs and checks the [3.42.0 timeline digests](cqa-01/classic-pair-3.42.0.json) before it builds.
+The [motion table](../../tools/cast/timeline.mjs) validates the timing digests of the [reference pair](cqa-01/classic-pair-3.42.0.json). The [identity lock](../../tools/cast/lock.mjs) checks both master sheets, both turnarounds, the runner atlas and texture, and the shared joint data. A mismatch stops the build. Artists can compare the approved pair side by side with each new rig in the same frame.
 
-| Motion family | Directional clips | Named exposures |
-| --- | ---: | ---: |
-| World | 376 | 4,226 |
-| Dino Run | 76 | 708 |
-| Combat and directional jump | 84 | 1,574 |
+| Family | Directional clips | Unique slots | Exposures with holds | Cell | Pivot |
+| --- | ---: | ---: | ---: | ---: | --- |
+| World | 376 | 4,226 | 4,250 | 256 | 0.50, 0.94 |
+| Dino Run | 76 | 708 | 780 | 192 | 0.50, 0.94 |
+| Combat and directional jump | 84 | 1,574 | 1,574 | 256 | 0.50, 0.88 |
 
-These are inspectable draft rigs. Reflected views, hair and wing edges, limb overlaps, expression drawings and secondary details need individual art review. The lab preserves named timing for blinking and reactions. It does not supply new hand-drawn facial expression sheets. A successful export or browser smoke test grants no production acceptance. Follow the [sheet-to-game review](SHEET-TO-GAME.fa.md) separately for each proposed promotion, including the original reference pair, all required devices, contacts, transitions, facial acting and game captures.
+World, After Hours and Café Rush use live body poses. The runner uses measured gaze, pitch and foot landmarks. Caspian keeps the 2D scene and uses the live character layer for custom appearances. Boss Arena preserves combat windows and named half frames. Café Critters, Coffee Crash and Café Drift use portraits, with static portraits for Save Data or reduced motion. The world and runner tick rate remains 60 Hz. Browser comparisons cannot establish physical refresh rate or device endurance.
+
+## Sheet register
+
+The 20 supplied files contain 19 unique sheets. Sadro appeared twice. The pair matched their two original masters byte for byte. Seventeen additional subjects use supplied images. Ten use their previous individual archives. The [layout](../../tools/cast/heads/layout.json) records each original digest and filename, eight source mappings, eye positions, eyelids, chin and encoded bytes. Missing angles use that subject's archive, reflected or composed views. Each of the 27 strips measures 1344 × 208, with 168 × 208 cells ordered S, SE, E, NE, N, NW, W, SW. Only the selected strip is required for play. A decoded strip costs 1,118,208 RGBA bytes. The live runner bounds the cache at 36 canvases of 320 × 320.
+
+| Sheet | Reference | Visible checks |
+| --- | --- | --- |
+| Helia | Matched master | Hair contour, silver pendant, belt, wrist and foot support |
+| Hannaneh | Matched master | Blonde locks, dark bob, ribbed turtleneck, boot laces and gaze |
+| Negar | Supplied | Floral scarf and tail, yellow overshirt and left watch |
+| Mojtaba | Supplied | Glasses, dark beard, ember wings and violet spirit |
+| Rez | Supplied | Curls, rings, cargo pockets and cream shoes |
+| Zohre | Supplied | Red knit, ivory collar and bangs |
+| Sinoo | Supplied | Black hood and two hand-bound flames |
+| Matin | Supplied | Bun, tattoos and left silver watch |
+| Pezhman | Supplied | Pale glasses, apron, straps and coffee splash |
+| Darya | Archive | Dark tee, loose trousers and tuxedo cat |
+| Arsal | Archive | Slicked hair, moustache and gold detailing |
+| Ainaz | Archive | Long straight hair and cream tailoring |
+| Amin | Archive | Turquoise polo and metal watch |
+| Amirreza | Archive | Blue shirt, ivory feathers and back emblem |
+| Dandelox | Supplied | Pleats in jump and slide, black cat and book |
+| Elaheh | Supplied | Short curls, high collar, worn denim and cup |
+| Hanna | Supplied | Sunglasses, gold-trim bag, skirt and heels |
+| Hossein | Archive | Aviators, close beard and silver buckle |
+| Iman | Archive | Red accents on polo and round watch |
+| Kiana | Supplied | Long dark hair with violet highlights and trailing strands |
+| Marjan | Supplied | Rolled cuffs, chestnut hair and heart mug |
+| Mobina | Supplied | Red curls, cat print and paw burst |
+| Mohana | Supplied | Red glasses, navy knit and light shoes |
+| Mori | Supplied | Round glasses, blue knit and idea effect |
+| Sadro | Supplied | Earrings, cross and dark trousers |
+| Setayesh | Archive | Copper curls, pendant and forearm detail |
+| Tiam | Supplied | Plaid, black glasses and archived shoulder companion |
+| Uzudi | Archive | Raven wings, shorts and arm tattoo |
+| Yalda | Archive | Navy zip jacket and pale shoe tips |
+
+## Reproduce the checks
+
+Set `DEMIAN_BROWSER_EXECUTABLE` for a local Chromium executable when needed. WebKit uses the Playwright browser installation. ImageMagick with WebP support is required for strip verification and optional recompilation. Compiling from original sheets accepts a private input directory and an optional separate output directory. Original uploads are unnecessary when building from the checked strips.
+
+```sh
+node --test tests/js/ClassicPairStandard.test.js tests/js/ClassicCastLab.test.js
+node tools/cast/check-heads.mjs
+node tools/cast/check.mjs storage/app/qa/ensemble/review.html
+node tools/cast/check-effects.mjs --full
+site=storage/app/qa/ensemble/Practice
+node tools/cast/check-picker.mjs storage/app/qa/ensemble
+node tools/cast/check-practice.mjs "$site" --batch
+DEMIAN_QA_SITE="$site" node tools/qa/check_runner_pose.mjs --ensemble
+node tools/cast/records.mjs "$site"
+node tools/cast/check-draw-cost.mjs "$site"
+node tools/validate_build_bundle.mjs --build-root "$site/build"
+```
+
+For focused runs use `DEMIAN_LOOKS`, `DEMIAN_VIEWS` and `DEMIAN_WORKERS`. The batch option sends browser clicks to the start dialogs. Omit it for touch input on every dialog. Add `--webkit` to the practice check for WebKit. Runner comparisons use the same logical viewport and a fixed device scale for the ensemble. The original pair test retains its high-density mobile profile.
+
+The records command requires successful Chromium results in both normal and Save Data modes. It writes one record per subject, plus shared tick windows, seam displacement and movement coverage. Only the 27 new drawings use the adapter's draw counter. The original pair uses its own renderer.
+
+This review used the project guidance for classic sprite authoring, motion and collision, Canvas presentation and Caspian. See the [sheet workflow](SHEET-TO-GAME.fa.md) before any promotion. Owner likeness decisions, physical Android and iOS, the Unreal Editor HUD, independent review and ranked release remain separate from this local exercise.
+
+## Review run on the 3.50.0 base
+
+The 29 identities produced distinct drawings. The offline viewer passed 1,044 samples across the action families, PNG export and desktop and phone layouts. The 27 additional strips yielded 216 distinct directional cells, 200 visible eye landmarks and 1,919,686 encoded bytes. The local browser matrix passed 464 Chromium cases across eight games, 29 looks and two data profiles. WebKit exercised both Hannaneh and Mojtaba in all eight games in both profiles. The picker returned the expected appearance after keyboard and touchscreen selection.
+
+The paired runner trace compared 28 subjects against Helia in each of two viewports. Each trace checked 536 fixed steps and 79 drawn poses, broken down into 32 running, 32 sprinting, eight sliding and seven jumping frames. The shared native simulation matched 270,939 JavaScript ticks. Native controls passed the address and undefined-behavior checks with leak detection disabled on the traced host. The game tests passed 1,678 checks. Deployment and device certification were outside this run.
+
+The drawing benchmark samples uncached 256-pixel Canvas 2D actors after warmup and forces a synchronous pixel read. Its timings exclude the surrounding level, the HUD and display refresh. Run it with other tests idle to separate rendering from host contention.

@@ -1,3 +1,4 @@
+import { kineticPose } from './ClassicKinetics.js';
 import { act } from './HeliaExpression.js';
 import { dressPose } from './HeliaSilhouette.js';
 import { pocketArc, verticalStride } from './HeliaStride.js';
@@ -7,7 +8,7 @@ const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 export function fitClassicPose(pose, classic = true) {
     const tailored = classic ? dressPose(act(verticalStride(pose))) : pose;
-    return { ...tailored, legs: fittedLegs(tailored), arms: tailored.arms.map(arm => fittedSleeve(tailored, arm)) };
+    return kineticPose({ ...tailored, legs: fittedLegs(tailored), arms: tailored.arms.map(arm => fittedSleeve(tailored, arm)) });
 }
 
 function projectedLength(length, minimum) {

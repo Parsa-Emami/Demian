@@ -42,10 +42,10 @@ export function boardSurround(ctx,w,h,night) {
     finishRally(ctx,w,h,0,night,true);
 }
 
-export function circuitLight(ctx,x,y,size,sign,dark) {
+export function circuitLight(ctx,x,y,size,sign,dark,cinema=false) {
     contactShade(ctx,x,y,size*2.5,size,.4);
     contactShade(ctx,x-sign*size*.48,y+size*1.1,size*1.1,size*3.1,.42,-sign*.6);
-    lightShaft(ctx,x+sign*size*2.5,y-size*6,size*6,size*10,-sign*size*4.8,.46,dark);
+    lightShaft(ctx,x+sign*size*2.5,y-size*6,size*6,size*10,-sign*size*4.8,.46,dark,cinema ? 'circuit' : null);
     sunGlow(ctx,x,y,size*2,size*1.3,.46,dark);
     if (rallyOn('reflection')) {
         ctx.save();

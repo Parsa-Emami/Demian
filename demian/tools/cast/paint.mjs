@@ -1,230 +1,219 @@
-import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
+import { accent, acting } from './acting.mjs';
 import { headPlacement } from './poses.mjs';
+import { paintEffects } from './special.mjs';
+import { paintBox, ink, gold, angle, distance } from './cloth.mjs';
+import { paintArm, paintLeg } from './limbs.mjs';
+import { paintTorso, paintBag, skirt } from './wardrobe.mjs';
 
-const ink = '#1f1623', gold = '#edbe65', rim = '#ffefc152', seam = '#25151b77';
-const mix = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
+function streamingHair(a,p,head) {
+    if(!a.hair || p.standing) return false;
+    const support=Math.max(p.legs[0][4][1],p.legs[1][4][1]);
+    return !p.frontal || head.y+head.h+a.hair>support;
+}
 
-export function paint(ctx, a, image, p, guide = false) {
+function hair(box,a,p,head) {
+    const {ctx,at,path,line,cloth}=box;
+    const straight=a.slug==='kiana'||a.slug==='ainaz';
+    const movement=p.hair??0;
+    const slide=!p.frontal&&p.action.startsWith('slide');
+    const waving=!p.frontal&&(p.stepping||p.inFlight||p.runner||p.action==='jump'||slide)&&!p.standing;
+    const sway=p.still?0:p.stepping?.47:p.inFlight?.61:p.runner?.34:.24;
+    const flow=movement*.129+(waving?sway*(1-(p.tuck??0)):0)+(slide?.31:0);
+    const color='#'+a.hairTone;
+    const radius=p.frontal?17:p.view==='e'?12.4:15.5;
+    const bottom=head.y+head.h;
+    const room=Math.min(a.hair,Math.max(7,Math.max(...p.legs.map(row=>row[4][1]))-bottom+(waving?16:0)));
+    const home=p.frontal?0:p.view==='e'?8:5.7;
+    const fly=p.angle*.43+flow;
+    const scale=(room+8)/31*(1+.029*p.lift);
+    at([head.x-home,bottom-9],fly,()=>{
+        ctx.scale(radius/16,scale);
+        ctx.transform(1,0,-.071*p.sway,1,0,0);
+        const mass=path(straight?'M-5 -9Q-14 -8 -15 5C-17.7 11 -19 20 -15 29L-14 25Q-12 30 -9 29L-10 26Q-1 32 .68 31L3 28L4 31Q13 30 14 23L14.2 28Q18 22 15 9L11 -7Z'
+            :'M-12 -7C-20 1 -11 10 -20 16Q-17 16 -16 13C-17 20 -23 28 -12 29Q-8 32 -4 28Q1 33 8 28Q17 31 16 22Q20 23 19 18C14 17 20 1 11 -7Z',cloth(16,color),ink,.94);
+        box.mask(mass,()=>{
+            if(a.slug==='kiana') {
+                path('M-12 -1C-11 13 -19 22 -11 31C-15 18 -7 12 -12 -1ZM5 4C-.61 14 8 21 3 31C13 20 1 11 5 4Z','#a2579261',null);
+                line('M-11 4Q-12 15 -13 21M3 8C1 15 8 17 4.49 27','#d59ab9a8',.72);
+            }
+            for(let i=-13;i<=14;i+=6) at([i,0],(i%5)*.021+movement*.031,()=>{
+                path(straight?'M-.4 3C-3 15 3 19 -.69 30Q-3 19 -.4 3Z':'M0 4C-9 16 7 19 -3 29C3 23 -4 17 0 4Z','#130b17c6',null);
+                line(straight?'M-.77 1Q-1.11 10 .68 17L.8 24':'M-1.41 3C-6 10 .92 13 0 19Q0 24 -4 26','#f7a97948',.66);
+                line(straight?'M-2.69 11L-2.65 15':'M-2.67 13L-1.5 16','#ffd7a531',.76);
+            });
+        });
+        if(waving) {
+            line(straight?'M-13 3Q-23 11 -15 27':'M-14 4C-13 10 -25 17 -17 23',color,1.19);
+            line(straight?'M-15 17Q-14 27 -8 29':'M-12 5C-11 13 -19 15 -13 26','#e3b18d48',.75);
+        }
+    });
+}
+
+function expression(box,a,p) {
+    const {ctx,at,line}=box;
+    if((!p.blink||p.still)&&!p.mood) return;
+    if(!a.lids[p.facing].length) return;
+    const glasses=/^(mojtaba|pezhman|mori|mohana|tiam)$/.test(a.slug);
+    for(const [x,y,r,skin] of a.lids[p.facing]) {
+        at([x,y],0,()=>{
+            ctx.scale(r,r);
+            const sx=glasses?1.01:1.26;
+            const sy=glasses?.97:1.14;
+            const shade=ctx.createRadialGradient(0,0,.61,0,0,sx+.05);
+            shade.addColorStop(0,skin);
+            shade.addColorStop(.72,skin);
+            shade.addColorStop(1,skin+'6a');
+            ctx.fillStyle=shade;
+            ctx.beginPath();
+            ctx.ellipse(0,0,sx,sy,0,0,Math.PI*2);
+            ctx.fill();
+            if(p.mood==='hurt') {
+                ctx.scale(x<a.lids[p.facing].reduce((n,eye)=>n+eye[0],0)/a.lids[p.facing].length?1:-1,1);
+                line('M-.81 -.5L.64 .03L-.81 .32','#331319',.34);
+                line('M-.72 .57L-.28 .52','#aa5636',.18);
+            } else if(p.mood==='win') {
+                line('M-.86 .2Q-.1 -1.08 .92 .14','#260f16',.33);
+                line('M-.67 .63L-.5 .39M-.29 .62L-.14 .45','#d16052',.14);
+            } else if(p.mood==='loss') {
+                line('M-.81 .04Q-.12 .57 .82 -.02','#27151d',.29);
+                line('M-.65 -.37Q.03 -.42 .66 -.74','#4b2824',.16);
+            } else line('M-.91 -.06Q-.11 .45 .88 -.07','#291414',.33);
+        });
+    }
+}
+
+function paintFace(box,a,p,image,head) {
+    const {ctx,at}=box;
+    const {x,y,h,w,pitch}=head;
+    at([x,y+h],pitch,()=>{
+        const height=a.faceHeight??a.chin;
+        const flow=streamingHair(a,p,head);
+        if (flow) {
+            const profile=p.heading==='e'||p.heading==='w';
+            ctx.beginPath();
+            ctx.moveTo(-44,-54);
+            ctx.lineTo(44,-54);
+            ctx.lineTo(44,-19);
+            if(profile) {
+                ctx.bezierCurveTo(26,-8,26,-1,17,1.5);
+                ctx.lineTo(9,1);
+                ctx.bezierCurveTo(2,-3,-9,-6,-17,2);
+            } else {
+                ctx.bezierCurveTo(21,-10,28,-6,20,-1.5);
+                ctx.lineTo(21,-5);
+                ctx.bezierCurveTo(19,-1,14,2,7,1);
+                ctx.bezierCurveTo(1,2,-5,-5,-10,-1);
+                ctx.bezierCurveTo(-17,-2,-18,1,-21,1);
+                ctx.lineTo(-19,-3);
+                ctx.quadraticCurveTo(-24,0,-28,-1);
+            }
+            ctx.lineTo(-44,-21);
+            ctx.closePath();
+            ctx.clip();
+        }
+        ctx.scale(p.side*w/168,h/a.chin);
+        ctx.translate(-84,-a.chin);
+        ctx.drawImage(image,p.facing*168,0,168,height,0,0,168,height);
+        expression(box,a,p);
+        acting(box,a,p);
+    });
+}
+
+function looseStrands(box,p,a,head) {
+    const {at,ctx,line,path,cloth}=box;
+    const {x,y,h,pitch}=head;
+    const color='#'+a.hairTone;
+    const wave=a.slug!=='ainaz'&&a.slug!=='kiana';
+    const side=p.view==='e';
+    const wind=p.hair??0;
+    const curl=(p.stepping?.26:.03)+p.sway*.18+p.lift*.09;
+    const length=Math.min(a.hair,Math.max(7,Math.max(...p.legs.map(row=>row[4][1]))-y-h+4));
+    const r=side?15:16;
+    at([x-r,y+h-5],pitch+.08*wind+curl,()=>{
+        ctx.scale(1,(length+1)*.044);
+        path(wave?'M-4 -1C-5 5 -10 8 -5 14Q-9 13 -9 10Q-9 18 -15 17C-10 21 -3 15 -5 10Q-1 16 -3 20Q2 18 -1 11Q-2 8 2 4'
+            :'M-4 -1C-7 14 -14 11 -10 22Q-9 18 -7 17L-8 21Q-.1 15 .2 3',cloth(10,color),null);
+        line(wave?'M-3.5 .02C-6.8 7 -8.6 7 -6.4 12M-2 5Q-4 9 -3 13M-4 15Q-7 19 -11 18':'M-3 1Q-5 10 -8 12.31L-8.8 15.3',wave?'#e7a5735a':'#d99eb44d',.64);
+        line(wave?'M-5 3Q-9 9 -6 15M-3 14Q-6 21 -12 19':'M-4 3C-8 14 -11 10 -11 21',ink,.68);
+    });
+}
+
+function scarf(box,p,head) {
+    const {ctx,at,path,line,dot}=box;
+    const profile=p.view==='e';
+    const tilt=(p.hair??0)*.24+(p.stepping?.47:.09)+p.sway*.17;
+    at([head.x-(p.frontal?0:profile?13:10.4),head.y+head.h-1.42],tilt+p.angle*.36,()=>{
+        ctx.transform(1,0,-.18*p.sway,1+.11*p.lift,0,0);
+        path('M0 0Q-7 1 -7.52 8.53Q-4.2 6.03 -2.57 6.68L-.45 2Z','#d4a0b7');
+        path('M-1 0Q-1.6 6.19 1.67 10.77Q2.21 7 4.1 8Q5.75 4 .47 -.07Z','#f1c8b3');
+        line('M-5 5.2L0 0L1.56 6.73','#90607b',.61);
+        dot(.04,.04,2.1,'#fed4cd',ink);
+        for(const [x,y] of [[-.5,.69],[2.62,5.63],[-3.21,3.98]]) {
+            dot(x,y,.88,'#e27b9c');
+            dot(x+.21,y+.09,.31,'#fee6b1');
+        }
+    });
+}
+
+function neck(box,a,p,head) {
+    const {ctx,at,path,cloth}=box;
+    const root=[head.x,head.y+head.h-9];
+    const join=[p.collar[0],p.collar[1]+4];
+    at(root,angle(root,join),()=>{
+        ctx.scale(a.width,Math.max(.5,distance(root,join)/12));
+        path('M-4.1 -.2H4.1L3.71 7.16L5.5 11Q-.11 14 -5.7 11L-3.68 7.12Z',cloth(4,a.skin),ink,.61);
+        path('M-4.1 -.2H4.1L3.7 8Q.2 11 -3.8 8Z','#79412663',null);
+    });
+}
+
+function bones(box,p) {
+    const {line,dot}=box;
+    for(const row of [...p.arms,...p.legs]) {
+        const guide=new Path2D();
+        guide.moveTo(...row[2]);
+        guide.lineTo(...row[3]);
+        guide.lineTo(...row[4]);
+        line(guide,'#7cffea',.63);
+        row.slice(2,5).forEach(([x,y])=>dot(x,y,1.4,'#e1fff5',ink));
+    }
+    dot(...p.collar,1.7,gold,ink);
+    dot(...p.hip,1.7,gold,ink);
+}
+
+export function paint(ctx,a,image,p,guide=false) {
+    p=accent(a,p);
+    const box=paintBox(ctx);
+    const head=headPlacement(p,a);
+    const far=row=>p.frontal?p.rear:row[0]<0;
+    const [leg0,leg1]=p.legs;
+    const swap=leg0[0]>leg1[0];
+    const raised=p.action==='arena'||p.action==='record-break'||p.action==='wave'||p.mood==='win';
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.scale(p.side,1);
-    ctx.lineJoin = ctx.lineCap = 'round';
-    const local = ([x,y],angle,fn) => {
-        ctx.save();
-        ctx.translate(x,y);
-        ctx.rotate(angle);
-        fn();
-        ctx.restore();
+    ctx.lineJoin=ctx.lineCap='round';
+    paintEffects(ctx,a,p,'back');
+    const movingHair=streamingHair(a,p,head);
+    if(movingHair&&!p.rear) hair(box,a,p,head);
+    if(!p.frontal) for(const row of p.arms) if(far(row)) paintArm(box,a,p,row,true);
+    paintLeg(box,a,p,swap?leg1:leg0,!p.frontal);
+    paintLeg(box,a,p,swap?leg0:leg1,false);
+    if(a.skirt) skirt(box,a,p);
+    if(p.frontal&&p.rear) for (const row of p.arms) paintArm(box,a,p,row,true);
+    neck(box,a,p,head);
+    paintTorso(box,a,p);
+    if(a.bag) paintBag(box,a,p);
+    paintEffects(ctx,a,p,'rear');
+    if(movingHair&&p.rear) hair(box,a,p,head);
+    if(a.slug==='negar'&&(!p.frontal||p.rear)) scarf(box,p,head);
+    const face=()=>{
+        paintFace(box,a,p,image,head);
+        if(movingHair && a.hair>16 && !p.rear && !p.frontal) looseStrands(box,p,a,head);
     };
-    const path = (d,fill,edge=ink,width=.85) => {
-        const shape = new Path2D(d);
-        if (fill) {
-            ctx.fillStyle = fill;
-            ctx.fill(shape);
-        }
-        if (edge) {
-            ctx.lineWidth = width;
-            ctx.strokeStyle = edge;
-            ctx.stroke(shape);
-        }
-    };
-    const line = (d,color=seam,w=.65) => path(d,null,color,w);
-    const dot = (x,y,r,color,edge) => {
-        ctx.beginPath();
-        ctx.arc(x,y,r,0,Math.PI*2);
-        ctx.fillStyle = color;
-        ctx.fill();
-        if (edge) {
-            ctx.lineWidth = .55;
-            ctx.strokeStyle = edge;
-            ctx.stroke();
-        }
-    };
-    const fabric = (r,color) => {
-        const g = ctx.createLinearGradient(-r,0,r,0);
-        const rgb = [1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
-        for (const [t,f,l] of [[0,.66,0],[.22,.96,31],[.43,1,6],[.76,.94,0],[1,.54,0]]) {
-            g.addColorStop(t,'rgb('+rgb.map(v=>v*f+l).join(',')+')');
-        }
-        return g;
-    };
-    const segment = (from,to,r,t,color,detail) => {
-        const x=to[0]-from[0], y=to[1]-from[1], h=Math.hypot(x,y);
-        local(from,-Math.atan2(x,y),()=>{
-            path(`M${-r} 0 Q0 ${-r*1.6} ${r} 0 L${t} ${h} Q0 ${h+t*1.6} ${-t} ${h}Z`,fabric(r,color));
-            line(`M${-r*.68} 0 L${-t*.72} ${h*.66}`,rim,.49);
-            detail?.(t,h);
-        });
-    };
-    const { hip,collar,axis,angle,follow=0,flutter=0 } = p;
-    const frontal = p.frontal || p.view.length===2;
-    const head = headPlacement(p,a);
-    const arm = row => {
-        const [, ,shoulder,elbow,hand] = row;
-        const cuff = mix(elbow,hand,Math.min(.83,(a.sleeve-.5)*1.8));
-        const wrist = mix(elbow,hand,.74);
-        segment(shoulder,elbow,4.4*a.width,3.8,a.coat);
-        segment(elbow,hand,3.25,2.52,a.skin,(_,h)=>{
-            if (a.tattoo) line(`M-2 2l2 2 2 -2 -1 ${h*.36} -2 1z`,ink,1);
-        });
-        if (a.sleeve>.59) segment(elbow,cuff,4,3.4,a.coat,(t,h)=>{
-            line(`M-3 ${h-1} q3 1 6 0`,rim);
-        });
-        if ((a.watch || a.bracelet) && leftWrist(p,row)) {
-            const color = a.bracelet ? gold : a.watch==='black' ? ink : '#cdd2dc';
-            local(wrist,-Math.atan2(hand[0]-elbow[0],hand[1]-elbow[1]),()=>{
-                line('M-3 0H3',color,a.bracelet ? 1.1 : 2.6);
-                if (a.watch) dot(0,0,1.76,ink,'#ccb984');
-            });
-        }
-        local(hand,0,()=>{
-            path('M-3.1 -1C-3 -4 3 -4.4 3.3 -1Q4.5 3.4 .3 3.8Q-4 3.4 -3.1 -1Z',fabric(3,a.skin));
-            line('M2 -1Q0 -1.5 .4 .7L2 1',seam,.51);
-        });
-    };
-    const leg = ([,sign,root,knee,ankle,turn]) => {
-        const r = 5.2*a.leg;
-        const plaid = (t,h) => {
-            if (!a.plaid) return;
-            for (let y=1;y<h;y+=4) line(`M${-t} ${y}h${2*t}`,seam,1.2);
-            for (let x=-t+1;x<t;x+=4) line(`M${x} 0v${h}`,seam,1.5);
-        };
-        segment(root,knee,r*1.15,r,a.pants,(t,h)=>{
-            plaid(t,h);
-            if (a.cargo) path(`M-4 ${h*.42}h8v6l-4 1 -4 -1Z m0 2h8`,a.pants,seam);
-            if (a.shorts) path(`M-4 ${h*.6}l3 -4 5 1 -2 3h-3l1 3z`,seam,null);
-        });
-        const t = a.shorts ? 3.6 : r;
-        segment(knee,ankle,t,t*.93,a.shorts?a.skin:a.pants,(width,h)=>{
-            plaid(width,h);
-            if (!a.shorts) {
-                line(`M${-width} ${h-3}q5 2 ${width*1.8} 0`,a.denim?rim:seam,1.3);
-                line('M-3 2Q-1 4 3 3',seam,.8);
-            }
-        });
-        local(ankle,turn/1000,()=>{
-            if (p.frontal) ctx.scale(sign<0?-.7:.7,1);
-            path('M-5 -2Q-2 0 3 -2L7 .4Q12 .6 12 4L11 6.4H-5.3Z',fabric(6,a.shoes));
-            path('M-5 4Q6 5 12 3.5L11.8 6.5H-5.2Z',a.toe?'#fff1d2':'#433439',ink,.61);
-            line('M2 0l-2 2m4 -1 -2 2',rim);
-        });
-    };
-    const torso = () => local(collar,angle,()=>{
-        ctx.scale(a.width * (frontal ? 1 : .86),axis/26);
-        if (a.skirt) {
-            path('M-10 22L-16 58Q-2 64 16 58L10 22Z',fabric(14,a.pants));
-            for(let i=-2;i<=2;i++) line(`M${i*4} 25L${i*6} 58`,seam,1.7);
-        }
-        path('M-11 5Q-10 -1 0 -1T11 5L10 16L11 26Q3 30 -11 26L-10 16Z',fabric(11,a.coat));
-        path('M-10 20L5 24L-7 23L9 26L-9 25Z',seam,null);
-        if (a.rib) for (let i=-9;i<10;i+=2) line(`M${i} 24v3`,rim,.5);
-        if (a.belt) {
-            path('M-10 25h20v3h-20Z',ink);
-            path('M-2 25h4v3h-4Z',null,'#baa897');
-        }
-        if (p.rear) {
-            if (a.emblem) path('M0 5l1 3 4 1 -3 2 .3 4 -2.3 -2 -3 2 1 -4 -3 -2 4 -1Z',gold,seam);
-            return;
-        }
-        ctx.translate(p.frontal?0:p.view==='e'?7:3,0);
-        ctx.scale(p.view==='e'?.44:.95,1);
-        if (a.jacket) for(const side of [-1,1]) {
-            local([0,0],0,()=>{
-                ctx.scale(side,1);
-                path('M1 22L4 2L8 4 6 8 8 9Z','#'+a.jacket,seam);
-                line('M3 19L7 18',rim);
-            });
-        }
-        if (a.collar) {
-            line('M0 4V26',rim);
-            if (a.collar!=='zip') path('M-6 0L-4 7 0 4 4 7 6 0Z',a.collar==='ivory'?'#ffebc5':a.coat);
-            if (a.collar==='shirt') for(let i=8;i<23;i+=4) dot(1,i,.54,'#efe0c8');
-        }
-        if (a.chain) {
-            line('M-5 2Q0 21 5 2',gold,.69);
-            if (a.chain==='cross') line('M0 11v5m-2 -3h4',gold,1.1);
-        }
-        if (a.chest==='demian') {
-            ctx.font='bold 3px sans-serif';
-            ctx.fillStyle='#eee1de';
-            ctx.fillText('DEMIAN',-6,11);
-        }
-        if (a.chest==='patch') path('M2 7h5v6l-2 1 -3 -1Z','#924127',gold);
-        if (a.chest==='gold') line('M-2 3L2 9 -2 14 2 19 -2 23',gold);
-        if (a.chest==='strokes') line('M-6 6L5 14M-4 11L4 17','#a72535',1.8);
-        if (a.bag) {
-            line('M5 0L-8 22',gold,1.1);
-            path('M-12 17h9v8h-9Z',a.coat,gold);
-        }
-    });
-    const plumage = () => {
-        const colors = {ember:['#ffce46','#dc3543','#a52268'],raven:['#4b454a','#373541','#201e23'],ivory:['#fffae9','#eddcca','#bfada8']}[a.wings];
-        for (const side of frontal?[-1,1]:[-1]) local(collar,angle,()=>{
-            ctx.scale(side,1);
-            ctx.translate(4,8);
-            ctx.rotate(.1*follow-.35*flutter);
-            for (let i=0;i<6;i++) {
-                const x=20+i*2, y=40-i*7;
-                path(`M2 8Q${x} -25 ${x} ${y}Q${x-4} ${y-8} 2 8Z`,colors[i%3],seam);
-                line(`M8 3Q${x-5} -8 ${x-1} ${y-5}`,rim);
-            }
-        });
-    };
-    const cat = () => {
-        const color = '#342533';
-        const bob = p.still?0:Math.abs(follow)*3;
-        const seat = [-38,-14-bob-p.y];
-        local(seat,follow*.1,()=>{
-            line(`M0 10Q-13 12 -11 ${-5+flutter*6}`,ink,3.6);
-            path('M-3 0Q-10 13 -4 14H4Q10 10 3 0Z',fabric(6,color));
-            path('M-6 0L-6 -9 -2 -6H2L6 -9 6 0Q0 7 -6 0Z',fabric(6,color));
-            for(const sign of [-1,1]) {
-                dot(sign*2.7,-1.5,1.26,gold);
-                dot(sign*2.7,-1.4,.63,ink);
-                dot(sign*2.7,12.6,1.51,color,ink);
-            }
-            dot(0,.27,.68,'#ed939d');
-        });
-    };
-    const hair = () => local(collar,angle+follow*.07,()=>{
-        const h=a.hair;
-        ctx.translate(p.frontal?0:-7,-10);
-        path(`M-16 -3Q-18 17 ${-17-flutter*12} ${h}Q-5 ${h+6} 12 ${h-2}L13 0Z`,fabric(15,'#'+a.hairTone));
-        for(let i=-13;i<9;i+=5) line(`M${i} 0Q${i+3} ${h/2} ${i-1-flutter*6} ${h-2}`,seam,1.4);
-    });
-    const face = () => local([head.x,head.y+head.h],head.pitch,()=>{
-        ctx.scale(p.side,1);
-        const { h,w } = head;
-        if (a.wings) {
-            ctx.beginPath();
-            const shift = p.frontal ? 0 : p.side * (p.rear ? .025 : .05);
-            const radius = a.wings==='ember' ? .415 : .485;
-            ctx.ellipse(h*shift,-h*.55,h*radius,h*.576,0,0,Math.PI*2);
-            ctx.clip();
-        }
-        const height = a.companion==='homayoun' ? 100 : a.chin;
-        ctx.drawImage(image,p.facing*168,0,168,height,-w/2,-h,w,height*h/a.chin);
-    });
-    const far = row => p.frontal?p.rear:row[0]<0;
-    if (a.wings && !p.rear) plumage();
-    if (a.hair && !p.rear) hair();
-    p.arms.filter(far).forEach(arm);
-    [...p.legs].sort((a,b)=>a[0]-b[0]).forEach(leg);
-    segment(collar,[head.x,head.y+head.h-9],4.6,5,a.skin);
-    torso();
-    if (a.wings && p.rear) plumage();
-    if (a.hair && p.rear) hair();
-    if (p.action==='arena') face();
-    p.arms.filter(row=>!far(row)).forEach(arm);
-    if (p.action!=='arena') face();
-    if (a.companion && a.companion!=='homayoun') cat();
-    if (guide) {
-        for(const row of [...p.arms,...p.legs]) {
-            line('M'+row.slice(2,5).join('L'),'#7cffea',.63);
-            row.slice(2,5).forEach(([x,y])=>dot(x,y,1.4,'#e1fff5',ink));
-        }
-        dot(...collar,1.7,gold,ink);
-        dot(...hip,1.7,gold,ink);
-    }
+    if(raised) face();
+    for(const row of p.arms) if(!far(row)) paintArm(box,a,p,row,false);
+    if(!raised) face();
+    paintEffects(ctx,a,p,'front');
+    if(guide) bones(box,p);
     ctx.restore();
 }
