@@ -167,8 +167,8 @@ function fromArchive(actor,pixels,index,chin) {
         const cut = cuts[id]?.[side];
         if (cut) {
             if (yy>boundary(cut,z)) continue;
-        } else if (['arsal','hossein','iman','amin','mori','rez','sadro'].includes(id)) {
-            const delta=side===4 ? -9 : side===3 && (id==='hossein'||id==='iman') ? -8 : side===3 ? -2 : 0;
+        } else if (['arsal','iman','amin','mori','rez','sadro'].includes(id)) {
+            const delta=side===4 ? -9 : side===3 && id==='iman' ? -8 : side===3 ? -2 : 0;
             const bottom=sourceChin+delta;
             const pivot=side===0||side===4?84:side===1?98:side===3 ? 93 : 103;
             if(yy>bottom-(side===3 ? .003 : .007)*(z-pivot)**2) continue;
@@ -200,19 +200,19 @@ function rearQuarter(back,profile,id) {
         return {image:output,lids:[]};
     }
     const [earX,earY,shadow] = {
-        matin:[84,90,37],pezhman:[89,93,37],sinoo:[93,95,42],mojtaba:[88,91,35],
+        matin:[84,90,37],pezhman:[89,93,37],sinoo:[93,95,42],mojtaba:[88,91,35],hossein:[93,97,42],
     }[id];
     for (let y=0;y<height;y++) for(let x=0;x<width;x++) {
         const i=4*(y*width+x);
         const j=i-4*6;
-        const outer=({matin:138,sinoo:139,pezhman:140,mojtaba:151})[id];
+        const outer=({matin:138,sinoo:139,pezhman:140,mojtaba:151,hossein:142})[id];
         if (x>6 && back.image[j+3] && x<outer+Math.max(0,84-y)*.37-.007*Math.max(0,y-76)**2) {
             back.image.copy(output,i,j,j+4);
         }
         const u=x+shadow;
         const k=4*(y*width+u);
         if(u>=168 || !profile.image[k+3]) continue;
-        const contour=({matin:30,sinoo:21,pezhman:21,mojtaba:22})[id]+(y-90)**2*.009;
+        const contour=({matin:30,sinoo:21,pezhman:21,mojtaba:22,hossein:31})[id]+(y-90)**2*.009;
         const cheek=x>contour && x<56 && y>50+Math.max(0,x-23)*.84 && y<119+Math.min(0,x-36)*.85;
         const ear=(u-earX)**2/355+(y-earY)**2/435<=1;
         if(!cheek&&!ear) continue;
@@ -248,7 +248,7 @@ function isolate(image) {
 
 function bake(actor,files) {
     const id=actor.slug, spec=turnarounds[id];
-    const original=spec ? files.get(supplied[id]) : join(root,actor.source);
+    const original=actor.input ? files.get(supplied[id]) : join(root,actor.source);
     if(!original) throw Error('Expected '+actor.input+' for '+id+' with SHA-256 '+supplied[id]);
     let slots,chin=actor.chin,quarter;
     if (spec) {
@@ -256,7 +256,7 @@ function bake(actor,files) {
         const raw=run('convert',[original,'-crop','1000x320+440+225','+repage','-depth','8','rgba:-']);
         const [s,sw,w,n]=spec.map((m,i)=>sheetFace(raw,m,chin,actor.skin,id,i));
         let nw,ne;
-        if (actor.source) {
+        if (actor.order) {
             const old=archive(actor);
             ne=fromArchive(actor,old,3,chin);
             nw=fromArchive(actor,old,5,chin);

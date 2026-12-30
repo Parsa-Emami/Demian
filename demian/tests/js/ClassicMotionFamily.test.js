@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import revision from '../../docs/character-standards/cqa-01/classic-motion-353.json' with { type:'json' };
 import castRevision from '../../docs/character-standards/cqa-01/classic-motion-354.json' with { type:'json' };
+import turnarounds from '../../docs/character-standards/cqa-01/classic-turnaround-355.json' with { type:'json' };
 import { heliaFamily, heliaWomen, heliaMen, followsHelia } from '../../tools/cast/motion-family.mjs';
 import { subjects } from '../../tools/cast/subjects.mjs';
 import { buildMotion } from '../../tools/cast/timeline.mjs';
@@ -26,8 +27,18 @@ test('the registered sheets use one motion source without changing the 3.53 refe
     assert.equal(followsHelia('unregistered'),false);
     const prior = readFileSync(new URL('../../docs/character-standards/cqa-01/classic-motion-353.json',import.meta.url));
     assert.equal(createHash('sha256').update(prior).digest('hex'),castRevision.priorRevisionSha256);
+    const priorCast = readFileSync(new URL('../../docs/character-standards/cqa-01/classic-motion-354.json',import.meta.url));
+    assert.equal(createHash('sha256').update(priorCast).digest('hex'),turnarounds.priorRevisionSha256);
+    assert.deepEqual(Object.keys(turnarounds.sheets),['hossein']);
     for (const actor of followers) {
-        const registration = castRevision.sheets[actor.slug];
+        const update = turnarounds.sheets[actor.slug];
+        const registration = update ?? castRevision.sheets[actor.slug];
+        if (update) {
+            assert.equal(actor.master,update.master);
+            const reference = readFileSync(new URL('../../'+update.master,import.meta.url));
+            assert.equal(createHash('sha256').update(reference).digest('hex'),update.sheetSha256);
+            assert.deepEqual(actor.quarter,{ source:'own-back-and-profile' });
+        }
         assert.equal(actor.sheetSha256,registration?.sheetSha256 ?? revision.sheets[actor.slug]);
         if (registration) {
             assert.equal(actor.stripSha256,registration.stripSha256);

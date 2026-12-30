@@ -19,6 +19,16 @@ const manifestURL = new URL('offline-packs.json', scope).href;
 const indexURL = new URL('index.html', scope).href;
 const isPublicCast = url => url.search === '?cast=higgsfield'
     && (url.pathname === scope.pathname || url.pathname === new URL(indexURL).pathname);
+const roster = '__DEMIAN_LOOKS__';
+const practice = Array.isArray(roster);
+const playPaths = [scope.pathname, new URL(indexURL).pathname];
+const galleryPaths = [];
+if (practice) {
+    playPaths.push(new URL('play.html', scope).pathname);
+    for (const page of ['cast.html', 'sheets.html', 'classic.html']) galleryPaths.push(new URL(page, scope).pathname);
+}
+const publicQuery = url => !url.search || isPublicCast(url) || (practice && playPaths.includes(url.pathname)
+    && roster.some(slug => url.search === '?look=' + slug));
 const legalURLs = ['privacy/index.html', 'terms/index.html', 'competition-rules/index.html']
     .map(path => new URL(path, scope).href);
 const iconURLs = [
@@ -105,7 +115,16 @@ async function readManifest({ installing = false } = {}) {
     if (!response) {
         response = await fetch(manifestURL, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!response.ok) throw new Error('Offline pack manifest is unavailable.');
-        await validatePackManifest(response.clone());
+        try {
+            await validatePackManifest(response.clone());
+        } catch (error) {
+            if (!installing || !practice) throw error;
+            response = await fetch(manifestURL + '?release=' + RELEASE_ID, {
+                cache: 'no-store', credentials: 'omit', redirect: 'error',
+            });
+            if (!response.ok) throw error;
+            await validatePackManifest(response.clone());
+        }
         if (installing) await (await caches.open(CACHE_NAME)).put(manifestURL, response.clone());
     }
     return validatePackManifest(response);
@@ -263,7 +282,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
     if (!event.source?.url) return;
     const caller = new URL(event.source.url);
-    if (caller.origin !== scope.origin || (caller.search && !isPublicCast(caller)) || ![scope.pathname, new URL(indexURL).pathname].includes(caller.pathname)) return;
+    if (caller.origin !== scope.origin || !publicQuery(caller) || (!playPaths.includes(caller.pathname)
+        && !(practice && caller.pathname === new URL('classic.html', scope).pathname))) return;
     const type = event.data?.type;
     if (type === 'DEMIAN_ACTIVATE_UPDATE') {
         // A caller may bind an activation acknowledgement to this exact
@@ -330,7 +350,7 @@ self.addEventListener('fetch', event => {
         request.headers.has('Authorization') ||
         (request.mode !== 'navigate' && request.credentials === 'include' && !publicStatic)) return;
     if (request.mode === 'navigate') {
-        if ((url.search && !isPublicCast(url)) || ![scope.pathname, new URL('index.html', scope).pathname,
+        if (!publicQuery(url) || ![...playPaths, ...galleryPaths,
             ...legalURLs.map(value => new URL(value).pathname),
             ...legalURLs.map(value => new URL('./', value).pathname)].includes(url.pathname)) return;
         event.respondWith((async () => {
@@ -344,8 +364,8 @@ self.addEventListener('fetch', event => {
                     ? new URL(legalPath + 'index.html', scope).href : null;
                 return (legalIndex ? await readExistingCache(CACHE_NAME, legalIndex) : null) ||
                     await readExistingCache(CACHE_NAME, request) ||
-                    ([scope.pathname, new URL(indexURL).pathname].includes(url.pathname)
-                        ? await fromOfflineCaches(new URL(indexURL)) : null) ||
+                    (playPaths.includes(url.pathname) ? await fromOfflineCaches(new URL(indexURL)) : null) ||
+                    (galleryPaths.includes(url.pathname) ? await fromOfflineCaches(url) : null) ||
                     await readExistingCache(CACHE_NAME, offlineURL) || Response.error();
                 });
             }

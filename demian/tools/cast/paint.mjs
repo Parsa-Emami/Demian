@@ -1,4 +1,5 @@
 import { fitHeliaRunner } from '../../resources/js/game/characters/motion/HeliaRunnerFit.js';
+import { silhouettes } from './silhouettes.mjs';
 import { accent, acting } from './acting.mjs';
 import { headPlacement } from './poses.mjs';
 import { paintEffects } from './special.mjs';
@@ -49,6 +50,24 @@ function hair(box,a,p,head) {
             line(straight?'M-13 3Q-23 11 -15 27':'M-14 4C-13 10 -25 17 -17 23',color,1.19);
             line(straight?'M-15 17Q-14 27 -8 29':'M-12 5C-11 13 -19 15 -13 26','#e3b18d48',.75);
         }
+    });
+}
+
+const kianaEnds=[
+    'M49 81Q29 122 24 191L31 171Q33 196 41 204L42 178Q45 186 54 189L69 147L134 165Q141 191 147 193L146 174L152 179Q140 130 118 86Z',
+    'M52 83Q31 113 20 165L25 158Q20 184 27 196L30 183L35 191Q42 175 44 148L122 129Q129 171 140 193L139 179Q145 196 151 198L148 182L155 190Q141 145 112 72Z',
+    'M39 70Q22 117 27 176L30 165Q28 182 35 194L36 177Q39 192 45 197L46 189L50 195Q54 147 94 112L94 72Z',
+];
+
+function longLocks({at,ctx,path,line},a,p,head) {
+    const slot=Math.min(p.facing,8-p.facing);
+    const scale=head.h/a.chin;
+    at([head.x,head.y+head.h],head.pitch,()=>{
+        ctx.scale((p.facing>4?-p.side:p.side)*scale,scale);
+        ctx.translate(-84,-a.chin);
+        path(kianaEnds[slot],'#21151f',ink,2);
+        line('M35 133Q31 164 34 178M41 127Q44 152 40 171M47 154Q45 176 43 186','#774557',1.6);
+        if(slot!==2) line('M131 118Q130 166 145 183M136 120Q139 153 146 174','#664154',1.8);
     });
 }
 
@@ -187,6 +206,7 @@ export function paint(ctx,a,image,p,guide=false) {
     if (p.runner && followsHelia(a.slug)) p=fitHeliaRunner(p);
     p=accent(a,p);
     const box=paintBox(ctx);
+    box.cut=silhouettes[a.slug];
     const head=headPlacement(p,a);
     const layers=!p.runner && followsHelia(a.slug) ? heliaLayers(p) : null;
     const torso=layers ? {
@@ -205,6 +225,7 @@ export function paint(ctx,a,image,p,guide=false) {
     paintEffects(ctx,a,back,'back');
     const movingHair=streamingHair(a,p,head);
     if(movingHair&&!p.rear) hair(box,a,p,head);
+    else if(a.slug==='kiana'&&!p.rear) longLocks(box,a,p,head);
     if(!backStride) for(const row of p.arms) if(far(row)) paintArm(box,a,p,row,!p.frontal);
     paintLeg(box,a,p,swap?leg1:leg0,!p.frontal);
     paintLeg(box,a,p,swap?leg0:leg1,false);

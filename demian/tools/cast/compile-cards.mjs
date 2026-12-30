@@ -122,4 +122,4 @@ function compile({slug,master,sheetSha256}) {
 }
 mkdirSync(output,{recursive:true});
 const requested=process.argv.slice(3);
-for (const subject of subjects) if (!requested.length || requested.includes(subject.slug)) compile(subject);
+for (const subject of subjects) if (!sheetFrames[subject.slug] && (!requested.length || requested.includes(subject.slug))) compile(subject);

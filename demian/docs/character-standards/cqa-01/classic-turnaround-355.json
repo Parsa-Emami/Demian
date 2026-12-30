@@ -1,0 +1,16 @@
+{
+  "priorRevisionSha256": "0b1b3ff3beaceb900323dd2f4b878917434f74be77a4c42b5fd8c22a7d7a37b2",
+  "sheets": {
+    "hossein": {
+      "master": "public/assets/characters/hossein/source-v14/reference.png",
+      "sheetSha256": "a046a01684a793ab939d850ebdc5c3af386bed7d2432c5dc02e14881f456e868",
+      "uploadSha256": "d97bdb3e41a576f91b761ea884df8daa0c7b3b7361a6426e57c49e90f6d6bf3d",
+      "stripSha256": "31b6df420a6332cdb88494bbe5393b2f36f08dc4463f889f846ea3b6a94b28fd",
+      "gaze": [
+        104,
+        91
+      ],
+      "chin": 137
+    }
+  }
+}

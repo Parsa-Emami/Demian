@@ -97,7 +97,7 @@ jobs:
           jq -e '.jobs | any(.name == "protected-review" and .conclusion == "success")' <<< "$jobs" >/dev/null
           echo "Phase 11 protected same-SHA review verified; ranked frontend build authorized by repository owner."
       - name: Build static release (API opt-in only after provisioning)
-        run: npm run build:static -- ${{ (github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true') && '--helia-v16-18-preview' || '' }}
+        run: npm run build:static -- ${{ (github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true') && '--helia-v16-18-preview' || '' }} --stage-pages
         env:
           DEMIAN_PUBLIC_ORIGIN: https://demiancafe.ir
           # Set only after domain DNS and GitHub Pages verification.
@@ -109,7 +109,7 @@ jobs:
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
             import { validatePublicRelease } from "./tools/release_version.mjs";
-            const read = name => readFileSync("./_site/" + name, "utf8");
+            const read = name => readFileSync("./_pages/" + name, "utf8");
             const releaseId = JSON.parse(read("offline-packs.json")).release;
             const result = validatePublicRelease(JSON.parse(read("release-version.json")),
                 { html: read("index.html"), releaseId, sourceCommit: process.env.GITHUB_SHA });
@@ -414,10 +414,18 @@ jobs:
             demian/docs/phase6-step31/browser-compatibility.json
             demian/docs/phase6-step31/mobile-characters-browser.json
             demian/docs/phase6-step31/mobile-home-*.png
+      - name: Verify the staged Pages application and offline roster
+        run: |
+          node tools/qa/phase11_release_audit.mjs --site=_pages --source=. --sha="$GITHUB_SHA" --output="$RUNNER_TEMP/pages-bundle.json"
+      - name: Verify the public Practice roster on a returning browser
+        if: github.ref != 'refs/heads/main' || vars.DEMIAN_ARCADE_ENABLE_RANKED != 'true'
+        run: |
+          node tools/validate_build_bundle.mjs --build-root _pages/ensemble-build
+          node tools/cast/check-pages.mjs _pages
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: demian/_site
+          path: demian/_pages
   helia-final-review:
     if: github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'helia-v166-final-candidate' || startsWith(github.event.pull_request.head.ref, 'dcs-v166-')) && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
@@ -553,6 +561,7 @@ jobs:
         if: steps.current-main.outputs.publish == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          RANKED_ENABLED: ${{ vars.DEMIAN_ARCADE_ENABLE_RANKED }}
           EXPECTED_RELEASE: ${{ needs.build.outputs.welcome-release }}
           EXPECTED_VERSION: ${{ needs.build.outputs.public-version }}
           EXPECTED_HELIA: ${{ needs.build.outputs.helia-art-revision }}
@@ -565,6 +574,7 @@ jobs:
           base="${PAGE_URL%/}/"
           for attempt in $(seq 1 12); do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-public.html &&
+               { [[ "$RANKED_ENABLED" == true ]] || grep -Fq 'name="demian-players" content="29"' /tmp/demian-public.html; } &&
                grep -Fq 'data-welcome-design="demian-game-room"' /tmp/demian-public.html &&
                grep -Fq "<bdi data-public-game-version dir=\"ltr\">v${EXPECTED_VERSION}</bdi>" /tmp/demian-public.html &&
                curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${base}release-version.json?verify=${GITHUB_SHA}-${attempt}" -o /tmp/demian-release.json &&

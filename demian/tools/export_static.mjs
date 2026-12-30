@@ -274,12 +274,12 @@ const packBytes = JSON.stringify(offlinePacks, null, 2) + '\n';
 writeFileSync(join(out, 'offline-packs.json'), packBytes);
 if (!workerTemplate.includes('__DEMIAN_RELEASE_ID__')) throw new Error('PWA worker version placeholder missing.');
 writeFileSync(join(out, 'service-worker.js'),
-    workerTemplate.replaceAll('__DEMIAN_RELEASE_ID__', releaseId)
+    workerTemplate.replace("'__DEMIAN_LOOKS__'",'null').replaceAll('__DEMIAN_RELEASE_ID__', releaseId)
         .replaceAll('__DEMIAN_PACK_DIGEST__', createHash('sha256').update(packBytes).digest('hex')));
 cpSync(join(root, 'tools/templates/offline.html'), join(out, 'offline.html'));
 cpSync(join(root, 'tools/templates/static-host.htaccess'), join(out, '.htaccess'));
 writeFileSync(join(out, '.nojekyll'), '');
-if (starlight) execFileSync(process.execPath, [join(root,'tools/cast/practice.mjs'),out,'--public'], { cwd:root, stdio:'inherit' });
+
 const report = validateReleaseAssets({
     root: out,
     sourceAssets,
@@ -288,3 +288,14 @@ const report = validateReleaseAssets({
 console.log('Mobile-02 release: ' + report.output.fileCount + ' files, ' +
     report.output.totalBytes + ' bytes (' + report.removedAssetBytes + ' asset bytes pruned).');
 console.log(`Static release: ${out}`);
+const staging = process.argv.includes('--stage-pages');
+const pages = staging ? join(root, '_pages') : out;
+if (staging) {
+    if (out !== join(root, '_site')) throw Error('Stage Pages from the default export only');
+    rmSync(pages, { recursive:true, force:true });
+    cpSync(out, pages, { recursive:true });
+}
+if (starlight && !process.argv.includes('--pair-reference')) {
+    const { publishEnsemble } = await import('./cast/publish.mjs');
+    await publishEnsemble({site:pages, entry, viteManifest, practiceRoster, releaseRoster, daryaPreview, workerTemplate});
+}

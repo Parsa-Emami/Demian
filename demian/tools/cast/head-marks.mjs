@@ -19,6 +19,12 @@ export const supplied = {
 };
 
 export const turnarounds = {
+    hossein: [
+        [170,35,185,65,[136,183,132,14],[128,170,151,184,166,185,181,179,197,170,215,157]],
+        [401,35,184,69,[355,401,132,14],[357,172,374,185,387,183,414,173,436,157]],
+        [629,35,184,71,[580,132,9],[574,183,594,184,616,175,630,161,654,157]],
+        [856,34,173,68,[],[800,156,823,170,839,174,872,174,891,168,908,154]],
+    ],
     negar: [
         [178,32,165,96,[166,216,124,11],[125,178,152,169,163,165,196,165,209,170,231,176]],
         [424,32,165,98,[367,405,126,10],[366,166,383,165,404,163,429,150,444,163,465,178]],
@@ -129,7 +135,6 @@ export const legacyFaces = {
     ainaz: [[69,94,54,6],[91,112,54,5],[102,54,4]],
     amin: [[71,95,62,6],[88,111,62,5],[108,62,4]],
     amirreza: [[72,96,57,5],[88,109,57,4],[117,57,4]],
-    hossein: [[80,110,66,8],[91,117,66,8],[114,66,6]],
     iman: [[72,99,63,6],[88,111,62,5],[110,62,4]],
     setayesh: [[66,98,75,7],[86,113,75,7],[109,75,6]],
     uzudi: [[71,99,58,5],[94,115,58,5],[116,58,4]],
@@ -152,7 +157,7 @@ export const sources = {
     dandelox: {input:'42734(1).webp',skin:'#e8a473',source:'public/assets/characters/dandelox/source-v14/master.png',top:50,bottom:196,order:[0,7,6,5,4,3,2,1],offsets:[17,-17,-15,-16,16,15,16,16],chin:61,tail:64},
     elaheh: {input:'42393.webp',skin:'#f0b47d',source:'public/assets/characters/elaheh/source-v14/master.png',top:30,bottom:171,order:[0,7,6,5,4,3,2,1],chin:91,tail:92},
     hanna: {input:'30718.webp',skin:'#e8a36a',source:'public/assets/characters/hanna/source-v14/master.png',top:19,bottom:208,centers:[113,286,458,637,819,989,1164,1344],order:[0,7,6,5,4,3,2,1],chin:70,tail:119},
-    hossein: {skin:'#d5925a',source:'public/assets/characters/hossein/source-v14/master.png',top:44,bottom:265,centers:[125,313,503,688,866,1041,1231,1410],order:[0,1,2,5,4,3,6,-1],chin:95,tail:95},
+    hossein: {skin:'#d5925a',source:'public/assets/characters/hossein/source-v14/reference.png'},
     iman: {skin:'#d9965e',source:'public/assets/characters/iman/source-v14/master.png',top:11,bottom:226,centers:[125,317,503,693,872,1052,1232,1409],order:[0,1,2,5,4,3,-6,-7],chin:96,tail:96},
     kiana: {input:'42850(1).webp',skin:'#ebac78',source:'public/assets/characters/kiana/source-v14/master.png',top:34,bottom:197,order:[0,7,6,5,4,3,2,1],chin:71,tail:130},
     marjan: {input:'42828(1).webp',skin:'#eaa973',source:'public/assets/characters/marjan/source-v14/master.png',top:33,bottom:159,order:[0,7,6,5,4,3,2,1],chin:74,tail:113},

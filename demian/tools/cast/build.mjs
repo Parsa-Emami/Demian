@@ -35,11 +35,11 @@ export async function renderLab(output, site, external=false) {
     const { references, runner } = benchmarks(directory);
     for(const actor of [...cast,...references]) {
         const path=actor.baseline?'assets/classic/'+actor.slug+'/17.0/portrait.webp':'cards/'+actor.slug+'-tile.webp';
-        actor.thumbnail=external?(actor.baseline?path:'ensemble/'+path)
+        actor.thumbnail=external?(actor.baseline?path:'ensemble/'+path+'?rev='+motion.releaseId)
             :'data:image/webp;base64,'+readFileSync(join(actor.baseline?directory:import.meta.dirname,path)).toString('base64');
     }
     if (external) {
-        for (const actor of cast) actor.texture='ensemble/'+actor.slug+'.webp';
+        for (const actor of cast) actor.texture='ensemble/'+actor.slug+'.webp?rev='+motion.releaseId;
         for (const actor of references) actor.texture='assets/classic/'+actor.slug+'/17.0/turnaround.webp';
         runner.texture='assets/characters/helia/dino-run-v16/sprites.webp';
     }

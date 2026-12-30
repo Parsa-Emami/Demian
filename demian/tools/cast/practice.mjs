@@ -1,5 +1,6 @@
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { build } from 'vite';
 import { releaseCharacters } from '../publish_cast.mjs';
 import { threeObjectIds } from '../three_object_ids.mjs';
@@ -59,7 +60,7 @@ const review={
         const path=relative(source,resolve(importer,'..',id)).split(sep).join('/');
         if (path==='game/rendering2d/HeliaJointFit.js')return join(import.meta.dirname,'fit.mjs');
         if (path==='../game/caspian.json')return '\0scene';
-        if (path==='game/performance/PwaUpdateController.js') return '\0offline';
+        if (!publish && path==='game/performance/PwaUpdateController.js') return '\0offline';
         const adapter=adapters[path];
         if (!adapter)return;
         used.add(adapter);
@@ -78,7 +79,7 @@ const review={
         if (id==='\0offline')return 'export default async function(){return null}';
     },
 };
-const html=read(join(base,'index.html'));
+const html=read(join(base,existsSync(join(base,'classic.html'))?'classic.html':'index.html'));
 if (!html.includes('name="demian-arcade-api" content=""') || !html.includes('name="demian-static-release" content="true"')) {
     throw Error('Practice requires the static local game');
 }
@@ -91,9 +92,15 @@ if(!publish) for(const file of ['assets','icons','characters.json','release-vers
 mkdirSync(join(target,'ensemble'),{recursive:true});
 for(const row of subjects) cpSync(join(root,row.source),join(target,'ensemble',basename(row.source)));
 cpSync(join(import.meta.dirname,'cards'),join(target,'ensemble','cards'),{recursive:true});
+const artHash=createHash('sha256');
+for (const row of subjects) {
+    artHash.update(row.stripSha256);
+    for (const part of ['face','tile','figure']) artHash.update(readFileSync(join(target,'ensemble/cards',row.slug+'-'+part+'.webp')));
+}
+const revision=publish?'?rev='+artHash.digest('hex').slice(0,16):'';
 const directory=publish?'ensemble-build':'build';
 const buildDir=join(target,directory);
-await build({root,configFile:false,publicDir:false,base:'./',plugins:[review,releaseCharacters(),threeObjectIds(),tailwindcss()],
+await build({root,define:{__CAST_REVISION__:JSON.stringify(revision)},configFile:false,publicDir:false,base:'./',plugins:[review,releaseCharacters(),threeObjectIds(),tailwindcss()],
     mode:'production',logLevel:'error',build:{manifest:'manifest.json',outDir:buildDir,emptyOutDir:true,
         rolldownOptions:{input:join(source,'app.js'),output:{chunkFileNames:'assets/ensemble-[name]-[hash].js',codeSplitting:true,strictExecutionOrder:true}}}});
 for(const name of Object.values(adapters)) if(!used.has(name)) throw Error('Disconnected renderer '+name);
@@ -107,7 +114,9 @@ const page=html.replace(/<link rel="stylesheet" href="build\/assets\/app-[^"]+\.
     links+'\n<script type="module" src="'+directory+'/'+entry.file+'"></script>')
     .replace('<meta name="demian-caspian" content="caspian/index.html">','')
     .replace(/<a data-cast-entry[^>]*>[^<]+<\/a>/,'')
-    .replace('<link rel="manifest" href="manifest.webmanifest">','<meta name="practice-copy" content="'+(publish?'public':'local')+'"><meta name="robots" content="noindex">');
+    .replace('<link rel="manifest" href="manifest.webmanifest">',publish
+        ? '<link rel="manifest" href="manifest.webmanifest"><meta name="practice-copy" content="public"><meta name="demian-players" content="'+(subjects.length+2)+'">'
+        : '<meta name="practice-copy" content="local"><meta name="robots" content="noindex">');
 if(!page.includes(entry.file))throw Error('No matching Vite bootstrap');
 writeFileSync(join(target,'play.html'),page);
 const lab=join(target,publish?'cast.html':'index.html');

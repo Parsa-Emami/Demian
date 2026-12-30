@@ -1,6 +1,6 @@
 # دمیان — راهنمای جاری مخزن (Demian)
 
-[۲۹ شخصیت و هشت بازی در حالت تمرین](playable/play.html) · [گالری حرکت](playable/cast.html) · [پرامپت‌های کارگردانی و جزئیات هر شخصیت](demian/docs/character-standards/ENSEMBLE.fa.md)
+[۲۹ شخصیت و هشت بازی در حالت تمرین](https://parsa-emami.github.io/Demian/) · [شیت‌های ۲۹ شخصیت](https://parsa-emami.github.io/Demian/sheets.html) · [گالری حرکت](playable/cast.html) · [پرامپت‌های کارگردانی و جزئیات هر شخصیت](demian/docs/character-standards/ENSEMBLE.fa.md)
 
 دمیان مجموعه‌ای از **۷ بازی دوبعدی تک‌نفره** با لیدربورد **غیرهمزمان** و هویت بصری کافه است. فهرست فعال بازی‌ها از [GameCatalog.js](demian/resources/js/game/catalog/GameCatalog.js) و فهرست ۲۴ کاراکتر از [Character Manifest](demian/public/assets/characters/character-manifest-v4.json) خوانده می‌شود. در صورت تغییر کد، این راهنما و تست هماهنگی باید با هم اصلاح شوند.
 
