@@ -73,3 +73,25 @@ for (const [mode,group] of Object.entries(motion.groups)) {
         assert.equal(slots.size,group.spec.frames);
     });
 }
+
+test('each selectable guest has three independent transparent sheet assets within the portrait budget', () => {
+    const seen = new Set();
+    let bytes = 0;
+    for (const { slug } of subjects) {
+        for (const [name, size] of [['face', 688], ['tile', 176], ['figure', 1230]]) {
+            const data = readFileSync(resolve(root, 'tools/cast/cards', slug + '-' + name + '.webp'));
+            const id = createHash('sha256').update(data).digest('hex');
+            assert.ok(!seen.has(id), slug + ' ' + name);
+            seen.add(id);
+            assert.equal(data.toString('ascii', 8, 16), 'WEBPVP8X');
+            assert.equal(data[20] & 16, 16);
+            const width = data.readUIntLE(24, 3) + 1;
+            assert.equal(data.readUIntLE(27, 3) + 1, size);
+            if (name === 'figure') assert.ok(width > 200 && width <= size);
+            else assert.equal(width, size);
+            bytes += data.length;
+        }
+    }
+    assert.equal(seen.size, 81);
+    assert.ok(bytes < 8 * 1024 * 1024);
+});

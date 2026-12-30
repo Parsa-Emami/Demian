@@ -75,6 +75,13 @@ for(const actor of roster){
     const file=candidate?'ensemble/'+slug+'.webp':'assets/classic/'+slug+'/17.0/turnaround.webp';
     const buffer=readFileSync(join(site,file));
     if(candidate) assert.equal(hash(buffer),actor.stripSha256);
+    const art=candidate?['face','tile','figure'].map(part=>'ensemble/cards/'+slug+'-'+part+'.webp')
+        :['portrait','nocturne'].map(part=>'assets/classic/'+slug+'/17.0/'+part+'.webp');
+    const presentation=art.map(path=>{
+        const sha256=digest(join(site,path));
+        if(candidate) assert.equal(sha256,digest(join(import.meta.dirname,'cards',basename(path))));
+        return {path,sha256};
+    });
     const games={};
     for(const mode of ['normal','save']){
         const row=json(join(checks,slug+'-'+mode+'.json'));
@@ -93,7 +100,7 @@ for(const actor of roster){
         games[mode]=row.results;
     }
     const width=candidate?1344:1920,height=candidate?208:800;
-    records.push({slug,name,reference, technicalReferenceSha256,
+    records.push({slug,name,reference,presentation, technicalReferenceSha256,
         master:master??source,sheetSha256, slotSources, rig:slug==='hannaneh'?'hannaneh':'helia',
         materialsAndLighting:{shirt:actor.coat,trousers:actor.pants,shoes:actor.shoes,
             overlay:actor.jacket,wing:actor.wings,companion:actor.companion,

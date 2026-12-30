@@ -31,7 +31,13 @@ export async function renderLab(output, site, external=false) {
         target: 'es2022', minify:'oxc',
     }});
     const script = bundle[0].output.find(item => item.type === 'chunk').code;
-    const { references, runner } = benchmarks(site ?? resolve(root,'../playable'));
+    const directory=site ?? resolve(root,'../playable');
+    const { references, runner } = benchmarks(directory);
+    for(const actor of [...cast,...references]) {
+        const path=actor.baseline?'assets/classic/'+actor.slug+'/17.0/portrait.webp':'cards/'+actor.slug+'-tile.webp';
+        actor.thumbnail=external?(actor.baseline?path:'ensemble/'+path)
+            :'data:image/webp;base64,'+readFileSync(join(actor.baseline?directory:import.meta.dirname,path)).toString('base64');
+    }
     if (external) {
         for (const actor of cast) actor.texture='ensemble/'+actor.slug+'.webp';
         for (const actor of references) actor.texture='assets/classic/'+actor.slug+'/17.0/turnaround.webp';
