@@ -3,7 +3,8 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import revision from '../../docs/character-standards/cqa-01/classic-motion-353.json' with { type:'json' };
-import { heliaFamily, followsHelia } from '../../tools/cast/motion-family.mjs';
+import castRevision from '../../docs/character-standards/cqa-01/classic-motion-354.json' with { type:'json' };
+import { heliaFamily, heliaWomen, heliaMen, followsHelia } from '../../tools/cast/motion-family.mjs';
 import { subjects } from '../../tools/cast/subjects.mjs';
 import { buildMotion } from '../../tools/cast/timeline.mjs';
 import { samplePose, frameAt, frameStart } from '../../tools/cast/poses.mjs';
@@ -15,13 +16,24 @@ import { portraitPose } from '../../resources/js/ui/PlayerPortrait.js';
 const motion = buildMotion();
 const followers = subjects.filter(a => followsHelia(a.slug));
 
-test('the two original rigs and fourteen individually registered sheets use Helia motion', () => {
-    assert.deepEqual(heliaFamily,revision.characters);
-    assert.deepEqual(['helia','hannaneh',...followers.map(a => a.slug)],heliaFamily);
-    assert.equal(new Set(heliaFamily).size,16);
-    assert.equal(subjects.length - followers.length,13);
+test('the registered sheets use one motion source without changing the 3.53 reference group', () => {
+    assert.deepEqual(heliaWomen,revision.characters);
+    assert.deepEqual(heliaMen,Object.keys(castRevision.sheets));
+    assert.equal(heliaMen.length,13);
+    assert.equal(new Set(heliaFamily).size,29);
+    assert.deepEqual(new Set(['helia','hannaneh',...subjects.map(a => a.slug)]),new Set(heliaFamily));
+    assert.equal(followers.length,subjects.length);
+    assert.equal(followsHelia('unregistered'),false);
+    const prior = readFileSync(new URL('../../docs/character-standards/cqa-01/classic-motion-353.json',import.meta.url));
+    assert.equal(createHash('sha256').update(prior).digest('hex'),castRevision.priorRevisionSha256);
     for (const actor of followers) {
-        assert.equal(actor.sheetSha256,revision.sheets[actor.slug]);
+        const registration = castRevision.sheets[actor.slug];
+        assert.equal(actor.sheetSha256,registration?.sheetSha256 ?? revision.sheets[actor.slug]);
+        if (registration) {
+            assert.equal(actor.stripSha256,registration.stripSha256);
+            assert.deepEqual(actor.gaze,registration.gaze);
+            assert.equal(actor.chin,registration.chin);
+        }
         const bytes = readFileSync(new URL('../../'+actor.source,import.meta.url));
         assert.equal(createHash('sha256').update(bytes).digest('hex'),actor.stripSha256);
     }
