@@ -63,7 +63,7 @@ export default class CafeGameRenderer2D {
             if (!garden.salonReady) this.cafe.prepare(this.camera,48);
             const bake = !this.followEnabled && (quality === 'performance' || reducedMotion);
             this.staticPresentation = bake ? presentation : null;
-            this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}:${bake}:${rallyRevision()}`);
+            this.room.draw(ctx,this.camera,`${garden.roomKey(this.camera, this.cafe)}:${quality}:${this.camera.pixelsPerUnit >= 8}:${bake}:${rallyRevision()}`);
             if (!bake) this.furnish(ctx,this.camera,presentation);
         } else {
             this.cafe.draw(ctx, this.camera, { atmosphere });

@@ -8,8 +8,20 @@ const cast = [...references,...others];
 const localBuild = !!document.querySelector('meta[name="practice-copy"]');
 const linked=localBuild && location.protocol!=='file:';
 if (localBuild && !linked) $('local-help').hidden=false;
-runner.image = Object.assign(new Image(), { src:runner.texture });
-const images = cast.map(({ texture }) => Object.assign(new Image(), { src:texture }));
+runner.image=new Image();
+const images=cast.map(()=>new Image());
+const pending=new WeakMap();
+const decoded=new WeakSet();
+function load(image,texture) {
+    if (!pending.has(image)) {
+        image.src=texture;
+        pending.set(image,image.decode().then(()=>decoded.add(image),error=>{
+            pending.delete(image);
+            throw error;
+        }));
+    }
+    return pending.get(image);
+}
 const dirNames = {e:'شرق', w:'غرب', s:'جنوب', n:'شمال', ne:'شمال شرق', nw:'شمال غرب', sw:'جنوب غرب', se:'جنوب شرق', right:'راست', left:'چپ'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen = $('screen').getContext('2d');
@@ -30,7 +42,31 @@ function render(target,i,p,guide=false) {
     else paint(target,cast[i],images[i],p,guide);
 }
 
+function prepare() {
+    const needed=[[asset(),actor().texture]];
+    if ($('compare').checked) needed.push([images[0],cast[0].texture]);
+    if (group==='runner' && (person===0 || $('compare').checked)) needed.push([runner.image,runner.texture]);
+    const missing=needed.filter(([image])=>!decoded.has(image));
+    $('export').disabled=missing.length>0;
+    $('stage').setAttribute('aria-busy',String(missing.length>0));
+    if (!missing.length) { draw(); return; }
+    screen.clearRect(0,0,1120,640);
+    $('reference').textContent='';
+    $('caption').textContent='';
+    $('count').textContent='در حال بارگذاری…';
+    const selected=person,mode=group,compare=$('compare').checked;
+    const current=()=>selected===person && mode===group && compare===$('compare').checked;
+    Promise.all(missing.map(([image,texture])=>load(image,texture))).then(()=>{
+        if (current()) prepare();
+    },()=>{
+        if (!current()) return;
+        $('stage').setAttribute('aria-busy','false');
+        $('count').textContent='برای تلاش دوباره، شخصیت را انتخاب کن.';
+    });
+}
+
 function draw() {
+    if ($('export').disabled) return;
     const p = sample(frame);
     screen.clearRect(0,0,1120,640);
     screen.fillStyle = '#09111a30';
@@ -110,7 +146,7 @@ function selectSubject(i) {
     $('compare').disabled=i===0;
     $('compare').checked=i!==0 && comparePreferred;
     [...$('cast').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
-    draw();
+    prepare();
 }
 
 function selectClip(mode,name,dir) {
@@ -125,7 +161,8 @@ function selectClip(mode,name,dir) {
     $('direction').replaceChildren(...choices.map(c=>new Option(dirNames[c.direction],c.direction,false,c===clip)));
     $('seek').max=clip.frames.length-1;
     poses.clear();
-    seek(0);
+    frame=time=0;
+    prepare();
 }
 
 function exportStrip() {
@@ -156,20 +193,16 @@ function exportStrip() {
 }
 
 async function start() {
-    await Promise.all([...images,runner.image].map(image=>image.decode()));
+    if (cast[0].texture.startsWith('data:')) {
+        await Promise.all([...images.map((image,i)=>load(image,cast[i].texture)),load(runner.image,runner.texture)]);
+    }
     cast.forEach(({name},i)=>{
         const button=document.createElement('button');
-        const tile=document.createElement('span');
+        const tile=new Image();
         tile.className='thumb';
-        if (cast[i].baseline) {
-            tile.style.backgroundSize='500% auto';
-            tile.style.backgroundPosition='0 4%';
-        } else {
-            const k=34/Math.max(145,cast[i].chin+6);
-            tile.style.backgroundSize=1344*k+'px auto';
-            tile.style.backgroundPosition=(17-84*k)+'px 0';
-        }
-        tile.style.backgroundImage='url('+cast[i].texture+')';
+        tile.alt='';
+        tile.decoding='async';
+        tile.src=cast[i].thumbnail;
         button.append(tile,document.createTextNode(name));
         button.dataset.slug=cast[i].slug;
         button.onclick=()=>selectSubject(i);
@@ -178,7 +211,7 @@ async function start() {
     modeButtons.forEach(button=>button.onclick=()=>selectClip(button.value,clip.name,button.value==='combat'?'right':'e'));
     for (const id of ['direction','action']) $(id).onchange=()=>selectClip(group,$('action').value,$('direction').value);
     $('bones').onchange=draw;
-    $('compare').onchange=()=>{ comparePreferred=$('compare').checked; draw(); };
+    $('compare').onchange=()=>{ comparePreferred=$('compare').checked; prepare(); };
     $('still').checked=reduce;
     $('still').onchange=()=>{
         if ($('still').checked) toggle(false);
@@ -196,9 +229,10 @@ async function start() {
         pauseAt(frame+(e.key==='ArrowRight'?1:-1));
     });
     document.addEventListener('visibilitychange',()=>{ stamp=performance.now(); });
-    selectClip('world','run','se');
     const initial=cast.findIndex(a=>a.slug===location.hash.slice(1));
-    selectSubject(initial<0?1:initial);
+    person=initial<0?1:initial;
+    selectClip('world','run','se');
+    selectSubject(person);
     $('cast').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
     toggle(!reduce);
     requestAnimationFrame(advance);
