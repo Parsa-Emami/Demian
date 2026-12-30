@@ -2,13 +2,23 @@ import { actor, head, mark } from './session.mjs';
 import { paint } from '../paint.mjs';
 import { dress } from '../poses.mjs';
 import { classicRunnerPose } from '../../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
+import { clearPlumage } from '../special.mjs';
+import { clearExposures } from './exposures.mjs';
 import { paintContour } from './contours.mjs';
-import { drawActorFrame as drawOriginal, drawClassicRunner as original } from '../../../resources/js/game/rendering2d/HeliaNocturne.js';
+import { clearHeliaMaterials as clearOriginal, drawActorFrame as drawOriginal, drawClassicRunner as original } from '../../../resources/js/game/rendering2d/HeliaNocturne.js';
 import counts from 'virtual:ensemble-counts';
 
 export * from '../../../resources/js/game/rendering2d/HeliaNocturne.js';
 
 const frames=new Map();
+export function clearHeliaMaterials() {
+    clearOriginal();
+    clearExposures();
+    clearPlumage();
+    for (const {canvas} of frames.values()) canvas.width=canvas.height=0;
+    frames.clear();
+}
+
 export function drawClassicRunner(ctx,avatar,frame,name,x,y,width,height,state=avatar.state,reducedMotion=false) {
     if (!actor || avatar.slug!=='helia') return original(ctx,avatar,frame,name,x,y,width,height,state,reducedMotion);
     if (!head.naturalWidth) return;
