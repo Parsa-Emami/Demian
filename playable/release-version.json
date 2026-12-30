@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.53.0",
+  "version": "3.54.0",
   "major": 3,
-  "minor": 53,
+  "minor": 54,
   "patch": 0,
-  "sourceCommit": "6fb729c2ff087fb9e2a5a783c88b72836148f41d",
+  "sourceCommit": "653bcde461e53a402c128b0cc87ee2b9ef341059",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2541,20 +2541,37 @@
     },
     {
       "version": "3.53.0",
-      "sourceCommit": "6fb729c2ff087fb9e2a5a783c88b72836148f41d",
+      "sourceCommit": "ed84b8df274fb61743544161fe1099167f52ffce",
       "bumpType": "minor",
-      "integratedAt": "2026-12-30T11:59:25+03:30",
+      "integratedAt": "2026-12-30T12:35:23+03:30",
+      "includedPRs": [
+        367
+      ],
+      "features": [],
+      "characterUpdates": [
+        "chore(playable): ship Demian 3.53.0 Practice with Helia motion parity across all eight games",
+        "feat(classic): align all female cast motion with Helia across eight games"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.54.0",
+      "sourceCommit": "653bcde461e53a402c128b0cc87ee2b9ef341059",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-30T13:11:56+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "feat(classic): align all female cast motion with Helia across eight games"
+        "feat(classic): match all 13 male characters to Helia across eight games"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "24206f3cd85c796f",
+  "releaseId": "87b645a3af99c79f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2570,5 +2587,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-30T11:59:25+03:30"
+  "buildTimestamp": "2026-12-30T13:11:56+03:30"
 }
