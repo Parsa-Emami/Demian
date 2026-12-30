@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.50.0",
+  "version": "3.51.0",
   "major": 3,
-  "minor": 50,
+  "minor": 51,
   "patch": 0,
-  "sourceCommit": "71fc184d8e66e9fd6a33164fd049f71a164070be",
+  "sourceCommit": "003907cca5aa8844c81479ea8b06dc287a8490ee",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2437,13 +2437,16 @@
     },
     {
       "version": "3.48.1",
-      "sourceCommit": "917a5ebd2a134ba2433715e3cece6a78cb0c584a",
+      "sourceCommit": "bc97d61ceea0f347c4d5ea3805d25357e7b092e6",
       "bumpType": "patch",
-      "integratedAt": "2026-12-29T23:02:36+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-29T23:55:49+03:30",
+      "includedPRs": [
+        362
+      ],
       "features": [],
       "characterUpdates": [],
       "fixes": [
+        "chore(playable): ship Demian 3.48.1 Practice with six generations of offline assets",
         "fix(arcade): bind device captures to the 3.48.1 build and reconstruct the Classic cast for review"
       ],
       "performance": [],
@@ -2451,34 +2454,62 @@
     },
     {
       "version": "3.49.0",
-      "sourceCommit": "9cc9c52d746aac6131c08234032bc397077fb2d8",
+      "sourceCommit": "d4cad697d2c256d56772c5caa6c5b34eafb9849d",
       "bumpType": "minor",
-      "integratedAt": "2026-12-29T23:06:51+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-30T00:31:26+03:30",
+      "includedPRs": [
+        363
+      ],
       "features": [
         "feat(arcade): follow jumps, landings and interactions across eight Classic games in 3.49.0"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "test(arcade): verify both atlas pivots and projected Caspian screen contacts",
+        "chore(playable): ship Demian 3.49.0 Practice with six generations of offline assets"
+      ],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "3.50.0",
-      "sourceCommit": "71fc184d8e66e9fd6a33164fd049f71a164070be",
+      "sourceCommit": "7418fb3914d4c7fe69b9a4e6a9541f053fc80d4d",
       "bumpType": "minor",
-      "integratedAt": "2026-12-29T23:13:50+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-30T00:31:53+03:30",
+      "includedPRs": [
+        364
+      ],
       "features": [
         "feat(arcade): verify multi-round play, weekly standings and private coupon support under load in 3.50.0"
       ],
       "characterUpdates": [],
-      "fixes": [],
+      "fixes": [
+        "chore(playable): ship Demian 3.50.0 Practice with six generations of offline assets"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.51.0",
+      "sourceCommit": "003907cca5aa8844c81479ea8b06dc287a8490ee",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-30T08:02:43+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(practice): animate 29 characters, light eight stages and expand Guardian and Lantern combat"
+      ],
+      "characterUpdates": [
+        "fix(practice): layer cast animation over the unchanged approved joint solver"
+      ],
+      "fixes": [
+        "fix(lobby): keep game clicks on the button while full covers replace previews",
+        "chore(playable): ship Demian 3.51.0 with public cast and eight Practice games"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "da2841a9393e4559",
+  "releaseId": "78e12b55259a2929",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2494,5 +2525,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-29T23:13:50+03:30"
+  "buildTimestamp": "2026-12-30T08:02:43+03:30"
 }

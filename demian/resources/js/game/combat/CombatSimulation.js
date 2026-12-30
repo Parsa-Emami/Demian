@@ -15,7 +15,8 @@ export function combatDifficulty(value) {
 }
 
 export default class CombatSimulation {
-    constructor({ seed, difficulty, character, version = character === 'helia' ? HELIA_RULES_VERSION : COMBAT_RULES_VERSION }) {
+    constructor({ seed, difficulty, character, expandedGuardian = false,
+        version = character === 'helia' ? HELIA_RULES_VERSION : COMBAT_RULES_VERSION }) {
         if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Invalid combat seed');
         this.rules = combatSkillRules(version);
         if (this.rules.veil && character !== 'helia') throw new RangeError('Moonstep requires Helia');
@@ -39,7 +40,7 @@ export default class CombatSimulation {
             x: ARENA.bossX, y: 0, facing: -1, hp: this.difficulty.bossHealth,
             halfWidth: CLOCKWORK_GUARDIAN.halfWidth, bodyHeight: CLOCKWORK_GUARDIAN.bodyHeight,
             phase: 1, posture: 0, staggerUntil: 0, phaseUntil: 0, readyAt: GUARDIAN_TIMING.opening,
-            lastPattern: null, cooldowns: Object.create(null), attack: null,
+            lastPattern: null, cooldowns: Object.create(null), attack: null, expanded: expandedGuardian,
         };
         if (this.rules.charge) {
             this.player.charge = null;

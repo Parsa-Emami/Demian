@@ -2,7 +2,7 @@ import { paneCast } from './PrismLight.js';
 import { coastline } from '../../rendering2d/CaspianBeacon.js';
 import { glint } from '../../rendering2d/CutGlass.js';
 import { harborWindow } from './Harbor.js';
-import { contactShade, lightShaft, paintMaterial, rallyOn, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
+import { contactShade, floorProjection, lightShaft, paintMaterial, rallyOn, rallySky, sparks, sunGlow } from '../../rendering2d/RallyLight.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
 
 const panes = [.312,.447,.578,.731];
@@ -55,6 +55,10 @@ export function windowRelief(ctx, x, w, h, view, night, environment) {
                 if (night > 0) rallySky(ctx,px-.17*w,.17*h,.26*w,.315*h,.24*night,true);
                 ctx.restore();
             }
+        }
+        if (!lite && environment.cinema && rallyOn('sky')) {
+            if (dusk < 1) floorProjection(ctx, 'harbor', px + drift, .835 * h, .41 * h, .088 * h, .4 * (1 - dusk));
+            if (dusk > 0) floorProjection(ctx, 'harbor', px + drift, .835 * h, .41 * h, .088 * h, .4 * dusk, true);
         }
         if (rallyOn('reflection')) {
             ctx.save();

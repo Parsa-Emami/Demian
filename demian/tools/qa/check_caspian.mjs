@@ -65,10 +65,11 @@ async function session(browser, mobile, slug, mode) {
             if (mode === 'broken' && !g.caspian?.failure) throw Error('Invalid module accepted');
             if (mode === 'normal' && !g.caspian?.active) throw Error(g.caspian?.failure ?? 'Scene missing');
             const frames = new Set(), states = new Set();
-            const ctx = g.context.renderer.bufferContext;
-            const draw = ctx.drawImage;
+            const { context2d, stagingContext, bufferContext } = g.context.renderer;
+            const contexts = new Map([context2d, stagingContext, bufferContext]
+                .filter(Boolean).map(ctx => [ctx, ctx.drawImage]));
             let crop, transform, livePose;
-            ctx.drawImage = function (image, ...args) {
+            for (const [ctx, draw] of contexts) ctx.drawImage = function (image, ...args) {
                 const layers = g.caspian?.active?.sheets;
                 if (image === layers?.[1]) {
                     crop = args;
@@ -138,7 +139,7 @@ async function session(browser, mobile, slug, mode) {
                     states.add(g.avatar.animator.animationName);
                 }
             }
-            ctx.drawImage = draw;
+            for (const [ctx, draw] of contexts) ctx.drawImage = draw;
             g.updateHud();
             return { score:g.model.score, count:frames.size, states:[...states], active:Boolean(g.caspian?.active) };
         }, {inputs,mode,playerX:RUNNER_CONFIG.playerX});

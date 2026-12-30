@@ -7,25 +7,39 @@ import { CLASSIC_PRACTICE_CAST, releasedAsset } from '../../resources/js/game/ch
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { frameAt, frameStart, headPlacement, samplePose, sole } from '../../tools/cast/poses.mjs';
 import { directions, subjects } from '../../tools/cast/subjects.mjs';
+import { benchmarks } from '../../tools/cast/lock.mjs';
 import { buildMotion } from '../../tools/cast/timeline.mjs';
 
 const root = resolve(import.meta.dirname,'../..');
 const motion = buildMotion();
-const expected = 'ainaz amin amirreza arsal dandelox darya elaheh hanna hossein iman kiana marjan mobina mohana mojtaba mori negar rez sadro setayesh tiam uzudi yalda zohre'.split(' ');
+const expected = 'ainaz amin amirreza arsal dandelox darya elaheh hanna hossein iman kiana marjan matin mobina mohana mojtaba mori negar pezhman rez sadro setayesh sinoo tiam uzudi yalda zohre'.split(' ');
 
-test('the 24 cast studies use independent sources and stay outside both release rosters',()=>{
+test('the original pair, runner and shared joints are still pinned to the reviewed release',()=>{
+    const { references, runner } = benchmarks(resolve(root,'../playable'));
+    assert.deepEqual(references.map(a=>a.slug),['helia','hannaneh']);
+    assert.ok(motion.groups.runner.keys.every(key=>runner.frames[key]));
+    assert.equal(new Set([...references,...subjects].map(actor=>actor.sheetSha256)).size,29);
+    assert.equal(subjects.filter(a=>a.master.endsWith('.webp') && !a.master.includes('/')).length,17);
+    assert.deepEqual(subjects.filter(a=>a.wings).map(a=>[a.slug,a.wings]),
+        [['mojtaba','ember'],['amirreza','ivory'],['uzudi','raven']]);
+});
+
+test('the 27 cast studies use independent sources and stay outside both release rosters',()=>{
     assert.deepEqual(subjects.map(row=>row.slug).sort(),expected);
     const sheets = new Set();
     for (const actor of subjects) {
         assert.equal(releasedAsset('characters/'+actor.slug+'/atlas.json',CLASSIC_PRACTICE_CAST),false);
         const bytes=readFileSync(resolve(root,actor.source));
-        sheets.add(createHash('sha256').update(bytes).digest('hex'));
+        assert.equal(createHash('sha256').update(bytes).digest('hex'),actor.stripSha256);
+        assert.equal(bytes.length,actor.bytes);
+        assert.ok(bytes.length<=334360);
+        sheets.add(actor.stripSha256);
         JSON.parse(readFileSync(resolve(root,actor.layout)));
         assert.ok(actor.chin>actor.gaze[1] && actor.gaze[0]>84 && actor.gaze[0]<168);
         assert.equal(actor.order.length,8);
         assert.ok(actor.order.every(index=>Number.isInteger(index)&&Math.abs(index)<8));
     }
-    assert.equal(sheets.size,24);
+    assert.equal(sheets.size,expected.length);
 });
 
 for (const [mode,group] of Object.entries(motion.groups)) {
@@ -50,7 +64,8 @@ for (const [mode,group] of Object.entries(motion.groups)) {
                 }
                 for (const a of subjects) {
                     const eyes=[(168-a.gaze[0])*384/168,a.gaze[1]*276/a.chin];
-                    const h=headPlacement(pose,{...a,eyes});
+                    assert.deepEqual(a.eyes,eyes);
+                    const h=headPlacement(pose,a);
                     assert.ok(Object.values(h).every(Number.isFinite));
                 }
             }

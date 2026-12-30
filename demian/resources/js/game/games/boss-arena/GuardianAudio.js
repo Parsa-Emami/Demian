@@ -7,6 +7,8 @@ const CUES = Object.freeze({
     'boiler-slam': [116, 72, .31, .13, 'triangle', 100],
     ratchet: [291, 655, .19, .11, 'triangle', 100],
     governor: [650, 490, .24, .105, 'sine', 100],
+    'steam-vent': [186, 815, .27, .09, 'sine', 100],
+    flywheel: [472, 92, .23, .11, 'triangle', 100],
     'boss-contact': [165, 61, .11, .078, 'triangle', 100],
     swing: [310, 165, .11, .065, 'triangle', 75],
     'boss-hit': [195, 91, .13, .115, 'triangle', 80],

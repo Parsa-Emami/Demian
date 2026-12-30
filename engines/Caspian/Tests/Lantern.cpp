@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <iostream>
 #include <limits>
+#include <string_view>
 
 using namespace caspian::lantern;
 static void inspect(Stage& s,int w,int h) {
@@ -78,6 +79,31 @@ int main(int argc, char**) {
         scene.press(Motion);
         inspect(scene,390,844);
     }
+    for (int boss=0;boss<10;boss++) {
+        Stage arena;
+        arena.style=boss;
+        arena.difficulty=2;
+        arena.press(Confirm);
+        auto& t=arena.game;
+        t.phase=2;
+        t.turn=1;
+        t.prepare();
+        assert(t.pattern>=6 && t.pattern<=8);
+        constexpr std::string_view warning[]{"Vault","Columns","Pincer"};
+        for (int pass=0;pass<2;pass++) {
+            arena.reduced=pass!=0;
+            inspect(arena,pass?390:1280,pass?844:720);
+            bool shown=false;
+            for (const auto& label:arena.labels)
+                if (std::string_view(label.text).starts_with(warning[t.pattern-6])) shown=true;
+            assert(shown);
+        }
+        for (int i=0;i<80;i++) {
+            arena.update(caspian::Dt);
+            inspect(arena,390,844);
+        }
+        assert(t.hp==84 && !t.shots);
+    }
     if (argc==2) {
         Stage profile;
         for(int i=0;i<36000;++i) {
@@ -100,7 +126,8 @@ int main(int argc, char**) {
             auto& t=s.game;
             t.step(mask);
             if (i%9==0) inspect(s,i%2?390:1366,i%2?844:768);
-            std::cout<<t.tick<<' '<<t.x<<' '<<t.y<<' '<<t.vy<<' '<<t.clip<<' '<<t.elapsed<<' '<<t.hp<<' '<<t.stamina<<' '<<t.energy<<' '<<t.enemy<<' '<<t.life<<' '<<t.phase<<' '<<t.aim<<' '<<t.pattern<<' '<<t.warning<<' '<<t.round<<' '<<t.ally<<' '<<t.score<<' '<<t.result<<' '<<t.seed<<' '<<t.reveal<<' '<<t.impact<<' '<<t.contactX<<' '<<t.contactY<<' '<<t.courtFrame()<<' '<<t.shield<<' '<<t.breach<<' '<<t.rebound<<' '<<t.plunge<<' '<<t.frost<<' '<<t.followUp<<' '<<t.enemyY<<' '<<t.signature<<' '<<s.frame()<<'\n';
+            std::cout<<t.tick<<' '<<t.x<<' '<<t.y<<' '<<t.vy<<' '<<t.clip<<' '<<t.elapsed<<' '<<t.hp<<' '<<t.stamina<<' '<<t.energy<<' '<<t.enemy<<' '<<t.life<<' '<<t.phase<<' '<<t.aim<<' '<<t.pattern<<' '<<t.warning<<' '<<t.round<<' '<<t.ally<<' '<<t.score<<' '<<t.result<<' '<<t.seed<<' '<<t.reveal<<' '<<t.impact<<' '<<t.contactX<<' '<<t.contactY<<' '<<t.courtFrame()<<' '<<t.shield<<' '<<t.breach<<' '<<t.rebound<<' '<<t.plunge<<' '<<t.frost<<' '<<t.followUp<<' '<<t.enemyY<<' '<<t.signature<<' '<<s.frame()
+                <<' '<<t.active<<' '<<t.rest<<' '<<t.launchY<<' '<<t.rushHit<<' '<<t.shots<<' '<<t.bolt<<' '<<t.second<<'\n';
         }
     }
 }

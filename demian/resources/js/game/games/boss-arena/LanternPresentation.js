@@ -51,7 +51,8 @@ export function enemyName(t) {
 
 export const actions = ['combat-idle','combat-walk','combat-run','start-run','settle','jump','landing','dodge-roll',
     'light-1','light-2','light-3','heavy','jump-attack','guard-idle','parry','hit-reaction','victory','defeat','special','ultimate','charged','counter'];
-const warnings = ['ضربه · دفع', 'کوبش · پرش', 'یورش · جاخالی', 'پرتابه · پرش', 'بخار · از محدوده خارج شو', 'دو سایه · پرش'];
+const warnings = ['ضربه · دفع', 'کوبش · پرش', 'یورش · جاخالی', 'پرتابه · پرش', 'بخار · از محدوده خارج شو', 'دو سایه · پرش',
+    'فرود سنگین · موقع فرود بپر', 'سه ستون · بین ستون‌ها بایست', 'موج قیچی · با نزدیک شدن موج‌ها بپر'];
 
 export function syncTrial(anim, t) {
     anim.direction = t.facing > 0 ? 'right' : 'left';
@@ -64,7 +65,7 @@ export function trialCue(t) {
     if (!t.life && t.platforms()) return t.mode === Trial.Tower ? 'به فانوس بالایی برس' : 'به در سمت راست برو';
     if (t.followUp) return 'ضربهٔ دوم · پرش';
     if (t.frost) return 'یخ روی زمین · دور شو';
-    if (t.warning || t.active) {
+    if (t.warning || t.active || (t.shots && t.pattern === 8)) {
         if (t.pattern === 4 && t.signature === 5) return 'یخ · از محدوده بیرون برو';
         if (t.pattern === 5 && t.twin()) return 'دو ضربهٔ پیاپی · بپر';
         return warnings[t.pattern];
@@ -171,7 +172,7 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite, court) {
     for (let i = -3; i <= 3; i++) {
         const x = shift + i*162, y = -208 + (i%2 ? 42 : 0);
         const cool = i%2 === 0;
-        lightShaft(ctx,x,y,168,-y*1.14,-i*24,.69,cool);
+        lightShaft(ctx,x,y,168,-y*1.14,-i*24,.69,cool,!lite && court ? 'lantern' : null);
         contactShade(ctx,x-i*22,16,30,36,.48,i*.9);
         sunGlow(ctx,x,y,46,57,.83,cool);
         halo(ctx,x,y*.51,92,111,.085,1);
@@ -253,7 +254,33 @@ function mark(ctx,x,w,h,t,reduced) {
         ctx.lineTo(a,0);
     }
     ctx.stroke();
-    if (t.pattern===2 || t.pattern===3) {
+    if (t.pattern===6 || t.pattern===7 || t.pattern===8) {
+        ctx.strokeStyle = '#fff2ba';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (const side of [-1,1]) {
+            const center=x+w*.5;
+            if (t.pattern===8) {
+                for (let i=0;i<3;i++) {
+                    const a=center+side*(42+16*i);
+                    ctx.moveTo(a+side*7,-23);
+                    ctx.lineTo(a,-16);
+                    ctx.lineTo(a+side*7,-9);
+                }
+            } else {
+                const a = center+side*(t.pattern===6 ? 61 : 16);
+                const b = t.pattern===6 ? -56 : -h+23;
+                ctx.moveTo(a-7,b-7);
+                ctx.lineTo(a,b);
+                ctx.lineTo(a+7,b-7);
+                if (t.pattern===7) {
+                    ctx.moveTo(a,-h+6);
+                    ctx.lineTo(a,t.active ? -2 : b);
+                }
+            }
+        }
+        ctx.stroke();
+    } else if (t.pattern===2 || t.pattern===3) {
         for (let i=1;i<=3;i++) {
             const center=x+w*.5+(i-2)*14;
             ctx.beginPath();
@@ -469,7 +496,14 @@ export function renderTrial(renderer, t, anim, reduced) {
         ctx.fillRect(t.echoX-42,1,84*(1-t.followUp/24),3);
     }
     if (t.active || t.warning) {
-        if (t.pattern >= 4) {
+        if (t.pattern >= 6) {
+            const start = t.aim-t.span()/2;
+            if (t.pattern === 7) {
+                for (let i=-1;i<=1;i++) mark(ctx,start+i*120,t.span(),200,t,reduced);
+            } else if (t.pattern !== 8 || t.warning) {
+                mark(ctx,start,t.span(),t.pattern===8?31:42,t,reduced);
+            }
+        } else if (t.pattern >= 4) {
             const r=t.pattern===4?58:42;
             mark(ctx,t.aim-r,2*r,42,t,reduced);
             if (t.pattern===5 && !t.twin()) mark(ctx,800-t.aim-r,2*r,42,t,reduced);
@@ -493,7 +527,7 @@ export function renderTrial(renderer, t, anim, reduced) {
         renderer.drawShadow(ctx,t.enemy,50);
         ctx.save();
         ctx.translate(0,-t.enemyY);
-        const attack = ['punch','slam','ratchet','governor','slam','governor'][t.pattern];
+        const attack = ['punch','slam','ratchet','governor','slam','governor','slam','governor','governor'][t.pattern];
         const frame = !t.life?'defeat':t.warning?attack+'-windup':t.active?attack+'-active':t.shock?'stagger':t.rest?'recovery':'travel';
         if (t.shock) glow(ctx,t.enemy,-45,75,'#fff3ccaa');
         renderer.drawBoss(ctx,{ frame, facing:t.face, lean:0, scaleY:1 },t.enemy);
@@ -502,7 +536,7 @@ export function renderTrial(renderer, t, anim, reduced) {
     if (t.mode===Trial.Titan && t.turn && (t.rest>14 || t.counter)) glow(ctx,t.enemy,-55,32,'#fff7caff');
     if (t.shots) {
         shot(ctx, court, t.bolt, -18, t.boltDir, reduced);
-        if (t.shots === 2) shot(ctx, court, t.second, -83, -t.boltDir, reduced);
+        if (t.shots === 2) shot(ctx, court, t.second, t.pattern===8?-18:-83, -t.boltDir, reduced);
     }
     if (!reduced && !t.y && Math.abs(t.vx)>1) sparks(ctx,t.x,0,28,t.tick/60,.7,true);
     renderer.drawShadow(ctx,t.x,22);

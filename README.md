@@ -3,6 +3,8 @@
 Demian is a mobile-first café arcade by Parsa Emami. Explore a pixel-art café, try short single-player games, and replay them to improve your run. Competition is asynchronous; Demian is not a live multiplayer game.
 
 [Play the browser preview](https://parsa-emami.github.io/Demian/) · [راهنمای فارسی](README.fa.md) · [Development guide](demian/README.md) · [Mobile playtest feedback](https://github.com/Parsa-Emami/Demian/discussions/239)
+The [ensemble Practice build](playable/play.html) includes Boss Arena alongside the seven café games. Serve the playable directory over HTTP. Press P or open the character tile for all 29 choices. See the [cast guide](demian/docs/character-standards/CAST-LAB.md) and [motion prompts in Persian](demian/docs/character-standards/ENSEMBLE.fa.md).
+
 
 ## Start playing
 

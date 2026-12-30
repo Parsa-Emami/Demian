@@ -4,7 +4,7 @@ import { coffeeBranches } from './CoffeeBranch.js';
 import { coastline } from './CaspianBeacon.js';
 import { swallows } from './Horizon.js';
 import { rallyOn } from './RallySettings.js';
-import { sunGlow } from './RallyLight.js';
+import { floorProjection, sunGlow } from './RallyLight.js';
 import { lightTier } from './CityLight.js';
 
 const lamps = {
@@ -119,7 +119,13 @@ export function drawPainting(ctx, image, w, h, scene, night, quality, cinema = f
             silkMoth(ctx, x + side * height * .11, y + height * .059, height * .042, -side * .68, 1, night ? '#81dfe7' : '#fbc475');
             silkMoth(ctx, x + side * height * .077, y + height * .092, height * .03, -side * .19, .8, '#b8f5de');
         }
-        if (cinema) pendants(ctx, w, h, scene === 'conservatory', night);
+        if (cinema) {
+            const rail = Math.min(w * .24, h * .31);
+            for (const side of [-1, 1]) {
+                floorProjection(ctx, scene, w * .5 + side * (w * .5 - rail * .48), h * .69, rail, rail * .64, .48, night);
+            }
+            pendants(ctx, w, h, scene === 'conservatory', night);
+        }
         ctx.globalCompositeOperation = 'screen';
         for (const [u, v, r] of lamps[scene]) {
             const x = left + u * width, y = top + v * height;

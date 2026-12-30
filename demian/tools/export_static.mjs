@@ -149,6 +149,8 @@ if (heliaPreviewRevision) {
 }
 if (starlight) {
     publishPractice(out);
+    html = html.replace('<section class="arcade-panel character-selection">',
+        '<a data-cast-entry href="play.html" class="helia-view">بازی با ۲۹ شخصیت</a><section class="arcade-panel character-selection">');
     html = html.replace('</head>', `    <meta name="demian-caspian" content="caspian/index.html">\n    <meta name="demian-helia-presentation" content="${HELIA_PRESENTATION}">\n    <meta name="demian-helia-classic" content="${HELIA_CLASSIC_PRESENTATION}">\n</head>`);
 }
 for (const candidate of practiceRoster) html = html.replace('</head>', `    ${practiceCharacterMeta(candidate)}\n</head>`);
@@ -277,6 +279,7 @@ writeFileSync(join(out, 'service-worker.js'),
 cpSync(join(root, 'tools/templates/offline.html'), join(out, 'offline.html'));
 cpSync(join(root, 'tools/templates/static-host.htaccess'), join(out, '.htaccess'));
 writeFileSync(join(out, '.nojekyll'), '');
+if (starlight) execFileSync(process.execPath, [join(root,'tools/cast/practice.mjs'),out,'--public'], { cwd:root, stdio:'inherit' });
 const report = validateReleaseAssets({
     root: out,
     sourceAssets,

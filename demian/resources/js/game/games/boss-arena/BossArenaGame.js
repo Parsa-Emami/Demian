@@ -222,7 +222,8 @@ export default class BossArenaGame extends BaseGame {
 
     startRound(seed, difficulty) {
         this.difficulty = difficulty;
-        this.model = new CombatSimulation({ seed, difficulty, character: this.avatar.slug });
+        this.model = new CombatSimulation({ seed, difficulty, character: this.avatar.slug,
+            expandedGuardian: this.objectives.mode !== 'tutorial' });
         this.renderer.reset();
         this.referenceAnimation?.reset();
         this.airMotion.reset();
@@ -281,7 +282,9 @@ export default class BossArenaGame extends BaseGame {
         t.step(combatInput(input));
         if (t.event === 1) this.context.eventBus.emit('game:milestone', { gameId: 'boss-arena', kind: 'hit' });
         syncTrial(this.trialActors[t.ally], t);
-        if (!t.pauseTicks && t.warning && t.warning === t.windup) this.audio.play(['escapement','boiler-slam','ratchet','governor','boiler-slam','governor'][t.pattern]);
+        if (!t.pauseTicks && t.warning && t.warning === t.windup) {
+            this.audio.play(['escapement','boiler-slam','ratchet','governor','boiler-slam','governor','boiler-slam','steam-vent','governor'][t.pattern]);
+        }
         if (t.event) this.audio.play(['', 'boss-hit', 'perfect-parry', 'block', 'player-hit'][t.event]);
         if (t.event || this.uiBudget.shouldRefresh(1 / COMBAT_TICK_RATE)) this.hud.updateTrial(t);
         if (!t.result) return;
