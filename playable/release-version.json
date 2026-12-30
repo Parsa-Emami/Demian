@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 51,
   "patch": 0,
-  "sourceCommit": "44c663fa52190c678aba1d6fe9e488bc9e74dc3d",
+  "sourceCommit": "003907cca5aa8844c81479ea8b06dc287a8490ee",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2491,9 +2491,9 @@
     },
     {
       "version": "3.51.0",
-      "sourceCommit": "44c663fa52190c678aba1d6fe9e488bc9e74dc3d",
+      "sourceCommit": "003907cca5aa8844c81479ea8b06dc287a8490ee",
       "bumpType": "minor",
-      "integratedAt": "2026-12-30T07:32:14+03:30",
+      "integratedAt": "2026-12-30T08:02:43+03:30",
       "includedPRs": [],
       "features": [
         "feat(practice): animate 29 characters, light eight stages and expand Guardian and Lantern combat"
@@ -2501,12 +2501,15 @@
       "characterUpdates": [
         "fix(practice): layer cast animation over the unchanged approved joint solver"
       ],
-      "fixes": [],
+      "fixes": [
+        "fix(lobby): keep game clicks on the button while full covers replace previews",
+        "chore(playable): ship Demian 3.51.0 with public cast and eight Practice games"
+      ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "734a13609707ec92",
+  "releaseId": "78e12b55259a2929",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2522,5 +2525,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-30T07:32:14+03:30"
+  "buildTimestamp": "2026-12-30T08:02:43+03:30"
 }
