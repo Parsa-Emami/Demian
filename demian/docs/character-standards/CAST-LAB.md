@@ -4,9 +4,31 @@ Helia anchors motion. Hannaneh keeps her own sweater, boots, two-tone bob and ga
 
 ## Public Practice
 
-The static unranked 16.18 export adds `play.html` for play and `cast.html` for frame inspection. The sidebar links to this build. The optional gallery loads relative textures from this release. The separately downloadable viewer embeds its own textures. The game loads the selected strip before creating an avatar. There is no leaderboard submission or production roster expansion. Save Data and reduced motion keep the compact portrait path. Open World, After Hours, Café Rush, Dino Run and the arena use actors. Café Critters, Coffee Crash and Café Drift use portraits.
+The static unranked 16.18 export adds `play.html` for play and `cast.html` for frame inspection. The sidebar links to this build. The optional gallery loads relative textures from this release. The separately downloadable viewer embeds its own textures. The game loads the selected strip before creating an avatar. There is no leaderboard submission or production roster expansion. Save Data and reduced motion keep the static sheet face in the portrait games. Open World, After Hours, Café Rush, Dino Run and the arena use actors. Café Critters, Coffee Crash and Café Drift use portraits.
 
 The review used Classic 2D and Caspian, animation and collision, game AI, game feel, materials and effects guidance. Checks include `ClassicKinetics.test.js`, `ClassicCastActing.test.js`, `ProjectedGlass.test.js`, `BossPatterns.test.js`, the shared native Lantern simulation, and the browser matrix below. Physical Android, iOS and the Unreal Editor HUD need separate runs. See the [cue sheet and prompts](ENSEMBLE.fa.md).
+
+## Character selection and pacing in 3.52
+
+The selector, lobby and inspection gallery use the same identity. Each of the 27 additional characters has a 176-pixel thumbnail, a 688-pixel transparent portrait and a 1230-pixel-high figure. Seventeen come from the supplied sheets, seven from individual archived covers and three from archived master poses (Ainaz, Amin and Amirreza). Helia and Hannaneh retain their original files. The grid loads on demand and the game loads the large art for the selected character. To reproduce the extra sprites, use ImageMagick 7 and run `node tools/cast/compile-cards.mjs /path/to/original-sheets` with the original filenames. The private source sheets stay outside the build.
+
+The Game Studios performance review covered the Canvas renderer, Classic 2D animation, interface and Caspian. The renderer reuses a pose only when its inputs match. A close-up still draws directly. The runner retains its existing 320-pixel cells, timings and limit. Open World projects the prepared player layer into the lighting mask. Adjacent furniture bands share a paint only where the sorted queue has no intervening actor or contact mask. After Hours retains up to 3.2 million native pixels for static light plates and draws the moving trim, shadow and glow separately. The scene key tracks floor dependencies independently of sky loading.
+
+Local checks covered 244 pose comparisons and 7,302 effect draws. The lighting comparison sampled five positions and three power states at each of 390 × 844 and 780 × 1688. The largest mean absolute RGB channel difference from direct painting was below 0.6 on a 0–255 scale. Pixel edges can differ after compositing. Timings from the shared local software browser vary with host load and some miss 60 FPS.
+
+Use the following checks with a refreshed public export. The ensemble workflow repeats the route command for each of the eight game IDs, then recomputes the combined report from the raw files. The default browser emulates touch at DPR 2 and records density transitions. Set `DEMIAN_PIN_HIGH=true` for a separate fixed High run. `STRICT=true` makes timing misses fail the command. Missing routes, incorrect identities and invalid evidence always fail. The short check requires at least 30 seconds of active play per combination, 58 FPS per window, p95 at most 20 ms and p99 at most 34 ms. The 15-minute route check, physical devices and Unreal Editor HUD remain separate.
+
+```sh
+node tools/cast/check-picker.mjs _site --public --all
+node tools/cast/verify-exposures.mjs
+DEMIAN_VIEWS=normal,save,desktop node tools/cast/check-practice.mjs _site --batch
+node tools/cast/records.mjs _site
+for game in open-world dino-run after-hours cafe-rush cafe-critters coffee-crash cafe-drift boss-arena
+do
+    DEMIAN_QA_RELEASE_DIR=_site node tools/device-lab/ensemble-pacing.mjs "$game" storage/app/qa/ensemble-pacing
+done
+node tools/device-lab/ensemble-report.mjs storage/app/qa/ensemble-pacing
+```
 
 ## Run
 
