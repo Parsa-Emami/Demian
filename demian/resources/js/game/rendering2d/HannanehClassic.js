@@ -2,7 +2,8 @@ import { paintClassicActing } from './ClassicActing.js';
 import { paintHairLight } from './ClassicHairLight.js';
 import { paintClassicRunner, runnerHeadAnchor } from '../characters/motion/ClassicRunnerMotion.js';
 import { paintHannanehBody } from './HannanehBody.js';
-import { cuts, projectArenaPose, projectWorldPose, sheetUnit } from './HeliaWorldPose.js';
+import { heliaHeadPitch } from './HeliaLandmarks.js';
+import { projectArenaPose, projectWorldPose } from './HeliaWorldPose.js';
 
 const views = {
     s:  { slot: 0, side: 1, cx: 250, eyes: [[218, 146, 1], [276, 146, -1]], mouth: [249, 179] },
@@ -70,10 +71,9 @@ function expression(ctx, view, mood, blink) {
     ctx.restore();
 }
 
-function head(ctx, pose, art) {
+function head(ctx, pose, art, headFollow) {
     const view = views[pose.head?.view ?? pose.view];
     const left = centers[view.slot] - 132;
-    const lag = pose.follow * (pose.frontal ? .014 : .025);
     ctx.save();
     if (pose.head) {
         ctx.scale(160 / 96, 160 / 96);
@@ -82,15 +82,8 @@ function head(ctx, pose, art) {
         ctx.scale(view.side * 40 / 264, 27 / 190);
         ctx.translate(-centers[view.slot], -30);
     } else {
-        if (pose.standing) {
-            const heel = pose.legs[0][4][1];
-            const { floor, cy } = cuts[pose.view];
-            const rise = Math.min(3.2, Math.max(-1, (floor - heel) * 2));
-            ctx.translate(pose.hip[0], heel + 6.85 - (396 - cy) * sheetUnit + sheetUnit * rise * (1 - 91 / 222));
-        } else {
-            ctx.translate(...pose.collar);
-            ctx.rotate((pose.nod ?? 0) + pose.angle * .27 + lag);
-        }
+        ctx.translate(...pose.collar);
+        ctx.rotate(heliaHeadPitch(pose, headFollow));
         ctx.scale(view.side * unit, unit);
         ctx.translate(-view.cx, -220);
     }
@@ -120,7 +113,7 @@ function head(ctx, pose, art) {
 }
 
 export function paintHannaneh(ctx, fitted, art) {
-    paintHannanehBody(ctx, fitted, (target, pose) => head(target, pose, art));
+    paintHannanehBody(ctx, fitted, (target, pose) => head(target, pose, art, fitted.follow));
 }
 
 export function drawHannanehRunner(ctx, art, name, x, y, width, height, options = {}) {

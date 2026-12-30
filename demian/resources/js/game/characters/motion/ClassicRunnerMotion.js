@@ -1,5 +1,6 @@
 import { runnerKinetics } from '../../rendering2d/ClassicKinetics.js';
 import { heliaRunnerLandmarks } from './HeliaRunnerLandmarks.js';
+import { fitHeliaRunner } from './HeliaRunnerFit.js';
 
 const rad = Math.PI / 180;
 const unit = 160 / 96;
@@ -215,6 +216,6 @@ export function paintClassicRunner(ctx, texture, name, x, y, width, height, pain
     ctx.save();
     ctx.translate(x + width * .5, y + height * .94);
     ctx.scale((pose.mirror ? -1 : 1) * width / 160, height / 160);
-    paint(ctx, pose, texture);
+    paint(ctx, fitHeliaRunner(pose, name), texture);
     ctx.restore();
 }

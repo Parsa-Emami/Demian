@@ -1,3 +1,4 @@
+import { fitHeliaRunner } from '../../../resources/js/game/characters/motion/HeliaRunnerFit.js';
 import { paintHannaneh as original } from '../../../resources/js/game/rendering2d/HannanehClassic.js';
 import { runnerHeadAnchor } from '../../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
 import { paintHairLight } from '../../../resources/js/game/rendering2d/ClassicHairLight.js';
@@ -9,6 +10,7 @@ export * from '../../../resources/js/game/rendering2d/HannanehClassic.js';
 
 export function paintHannaneh(ctx, pose, art) {
     if (!pose.head) return original(ctx,pose,art);
+    pose=fitHeliaRunner(pose);
     const {hair:flow,cloth,swing}=details(pose,pose.still);
     original(ctx,{...pose,hair:flow,fabric:cloth,swing},art);
     const view = pose.head.view;
