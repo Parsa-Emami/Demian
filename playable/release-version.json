@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.51.0",
+  "version": "3.52.0",
   "major": 3,
-  "minor": 51,
+  "minor": 52,
   "patch": 0,
-  "sourceCommit": "003907cca5aa8844c81479ea8b06dc287a8490ee",
+  "sourceCommit": "5b9c4dd9c0963e0dca1fbf34964083bebde82928",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2491,10 +2491,12 @@
     },
     {
       "version": "3.51.0",
-      "sourceCommit": "003907cca5aa8844c81479ea8b06dc287a8490ee",
+      "sourceCommit": "e2233affc6c4f0174ed7b66648f7cd0da8707c1a",
       "bumpType": "minor",
-      "integratedAt": "2026-12-30T08:02:43+03:30",
-      "includedPRs": [],
+      "integratedAt": "2026-12-30T08:29:19+03:30",
+      "includedPRs": [
+        365
+      ],
       "features": [
         "feat(practice): animate 29 characters, light eight stages and expand Guardian and Lantern combat"
       ],
@@ -2502,14 +2504,40 @@
         "fix(practice): layer cast animation over the unchanged approved joint solver"
       ],
       "fixes": [
+        "chore(playable): refresh Practice build with stable game card presses",
         "fix(lobby): keep game clicks on the button while full covers replace previews",
         "chore(playable): ship Demian 3.51.0 with public cast and eight Practice games"
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.52.0",
+      "sourceCommit": "5b9c4dd9c0963e0dca1fbf34964083bebde82928",
+      "bumpType": "minor",
+      "integratedAt": "2026-12-30T09:46:10+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(art): restore sheet faces and full-height lobby art for 27 Classic characters"
+      ],
+      "characterUpdates": [
+        "chore(playable): ship Demian 3.52.0 Practice with the 29-character lobby and renderer updates",
+        "feat(lobby): match all 29 character cards, full figures and eight-way viewers to the Classic pair"
+      ],
+      "fixes": [
+        "fix(world): pass the native layer through the approved unmodified lighting renderer",
+        "test(practice): measure active frame pacing and pixel density across 29 looks in eight games"
+      ],
+      "performance": [
+        "perf(runner): preserve stride cells across aerial poses and measure both High density modes",
+        "perf(world): project the full-resolution player layer into the cafe lighting mask",
+        "perf(practice): retain exact actor poses, plumage and materials within bounded caches",
+        "perf(canvas): reuse full-density circuit lighting and combine only uninterrupted scenery spans"
+      ],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "78e12b55259a2929",
+  "releaseId": "808557a3c78e2db6",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2525,5 +2553,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-30T08:02:43+03:30"
+  "buildTimestamp": "2026-12-30T09:46:10+03:30"
 }

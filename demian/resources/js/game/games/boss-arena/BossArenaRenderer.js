@@ -1,3 +1,4 @@
+import { ARENA_CLEAR } from './CourtPlate.js';
 import { contactShade, finishRally, sparks } from '../../rendering2d/RallyLight.js';
 import { courtLighting, guardianLighting, paintBolt } from './CourtLighting.js';
 import { atmosphere } from './LanternPresentation.js';
@@ -81,7 +82,7 @@ export default class BossArenaRenderer {
         ctx.fillRect(backdropLeft, Math.max(0, floor - stageHeight * .787), backdropWidth, stageHeight);
     }
 
-    drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reduced) {
+    drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reduced, defer = false) {
         const cacheable = portrait && width * height <= 2200000;
         if (!cacheable || !ctx.canvas?.ownerDocument) {
             this.stage = null;
@@ -107,12 +108,13 @@ export default class BossArenaRenderer {
             this.paintStage(ink, width, floor, stageHeight, opening.scale);
             this.stage = { canvas, width, height, image, reduced };
         }
+        if (defer) return this.stage;
         ctx.drawImage(this.stage.canvas, 0, 0);
     }
 
     render(model, avatar, alpha, reducedMotion, referenceAnimation, outro = 0) {
         const { surface } = this;
-        const ctx = surface.beginFrame('#090e14', { direct:true });
+        const ctx = surface.beginFrame(ARENA_CLEAR, { direct:true });
         const { width, height } = surface.logicalDimensions();
         if (model.status !== 'playing') alpha = 1;
         const playerX = lerp(model.previous.playerX, model.player.x, alpha);
@@ -124,11 +126,11 @@ export default class BossArenaRenderer {
         const compact = surface.size.height <= 480;
         const floor = height * (portrait ? .65 : compact ? .67 : .77);
         const stageHeight = portrait ? height * .86 : stageWidth * 2 / 3;
-        this.drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reducedMotion);
+        const stage = this.drawStage(ctx, width, height, floor, stageHeight, scale, portrait, reducedMotion, true);
 
         const clock = model.tick + alpha + outro;
         const court = courtLighting(surface, 1);
-        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1, surface.quality?.quality, court, height);
+        atmosphere(ctx, width, floor, scale, (playerX + bossX) / 2, clock, reducedMotion, model.boss.phase - 1, surface.quality?.quality, court, height, stage);
         const shakeAge = this.shake ? clock - this.shake.tick : 100;
         const shake = reducedMotion || shakeAge >= 9 ? 0 : (1 - shakeAge / 9) * Math.sin(shakeAge * 1.9) * 3;
         ctx.save();

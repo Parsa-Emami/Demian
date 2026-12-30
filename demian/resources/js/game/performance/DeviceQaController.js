@@ -264,7 +264,9 @@ export default class DeviceQaController {
         report.limitations.push('Opt-in QA only. UTC return days are local to this version. Missing observations are unknown. Faults exclude process kills.');
         report.runtimeSoak = this.soak.report();
         report.openWorld = this.app.activeGame?.chunkManager?.stats() ?? null;
-        report.staticCanvasCache = this.app.activeGame?.pixelRenderer?.sceneCache?.stats() ?? null;
+        const scene = this.app.activeGame?.renderer;
+        report.staticCanvasCache = this.app.activeGame?.pixelRenderer?.sceneCache?.stats() ?? scene?.scene?.room?.stats?.() ?? null;
+        report.circuitPlates = scene?.plates?.stats?.() ?? null;
         report.limitations.push('Sprite cache decoded pixel bytes are estimates for retained references, not native/GPU memory.');
         const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
         const link = document.createElement('a');

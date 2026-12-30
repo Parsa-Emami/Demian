@@ -1,5 +1,5 @@
 import { SpriteSurface } from './WorldDepth.js';
-import { drawCafeRim } from '../../../rendering2d/CafeActorLight.js';
+import { drawCafeCast, drawCafeRim } from '../../../rendering2d/CafeActorLight.js';
 import { drawCharacterAbility } from '../../../characters/abilities/CharacterAbilityRenderer.js';
 
 export default class PlayerLayer extends SpriteSurface {
@@ -19,6 +19,12 @@ export default class PlayerLayer extends SpriteSurface {
         this.left = left;
         this.top = top;
         return true;
+    }
+
+    cast(ctx, metrics, lamp) {
+        const { frameWidth: w, frameHeight: h, anchorX, anchorY, pivotX, pivotY } = metrics;
+        const frame = { x: anchorX - w * pivotX - this.left, y: anchorY - h * pivotY - this.top, w, h };
+        return drawCafeCast(ctx, this.ink.canvas, frame, { ...metrics, lightPose: null }, 'high', lamp);
     }
 
     stamp(ctx) {

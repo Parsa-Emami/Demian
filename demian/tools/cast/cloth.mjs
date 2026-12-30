@@ -3,7 +3,7 @@ export const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 export const angle = (a,b) => Math.atan2(a[0]-b[0],b[1]-a[1]);
 export const distance = (a,b) => Math.hypot(a[0]-b[0],b[1]-a[1]);
 
-const outlines = new Map(), shades = new Map();
+const outlines = new Map(), shades = new Map(), clothGradients = new Map();
 
 export function outline(d) {
     if (typeof d !== 'string') return d;
@@ -58,6 +58,9 @@ export function paintBox(ctx) {
             shades.set(color,[tone(.58,7,3,6),tone(.95,28,21,17),tone(1,6,4,2),tone(.8,2,2,4),tone(.5,0,0,4)]);
         }
         const span=reverse?-radius:radius;
+        const key=color+'/'+span;
+        const cached=clothGradients.get(key);
+        if (cached) return cached;
         const gradient=ctx.createLinearGradient(-span,0,span,0);
         const tones=shades.get(color);
         gradient.addColorStop(0,tones[0]);
@@ -65,6 +68,8 @@ export function paintBox(ctx) {
         gradient.addColorStop(.43,tones[2]);
         gradient.addColorStop(.76,tones[3]);
         gradient.addColorStop(1,tones[4]);
+        if (clothGradients.size>=256) clothGradients.delete(clothGradients.keys().next().value);
+        clothGradients.set(key,gradient);
         return gradient;
     }
     return {ctx,at,path,line,wash,mask,dot,cloth};

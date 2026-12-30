@@ -1,3 +1,4 @@
+import { drawCourtPlate } from './CourtPlate.js';
 import { movingGleam, paintObservatory } from './ObservatoryFloor.js';
 import { silkMoth } from '../../rendering2d/SilkMoth.js';
 import { roseWindow } from '../../rendering2d/CafeRosette.js';
@@ -99,7 +100,7 @@ const schemes = [['#122b39','#8cf4df','#f2ce89'], ['#321832','#ff979b','#ffe3a2'
 
 const backdrops = new WeakMap();
 
-export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality, court = null, viewportHeight = 0) {
+export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone, quality, court = null, viewportHeight = 0, stage = null) {
     const lite = lightTier(quality);
     const floorHeight = Math.ceil(floor + 96*scale);
     const padding = Math.ceil(88*scale);
@@ -118,7 +119,7 @@ export function atmosphere(ctx, width, floor, scale, focus, clock, reduced, zone
         backdrops.set(ctx,layer);
     }
     const shift = reduced ? 0 : (400-focus)*.1;
-    ctx.drawImage(layer.canvas, -padding+shift*scale, 0, dim, height);
+    drawCourtPlate(ctx, stage, layer, -padding+shift*scale, dim, height);
     if (room) movingGleam(ctx, layer.dial, width / 2 + shift * scale, clock, reduced);
     else {
         ctx.fillStyle='#040813';

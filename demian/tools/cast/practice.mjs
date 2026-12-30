@@ -47,6 +47,7 @@ const adapters={
     'game/games/dino-run/CaspianRenderer.js':'caspian',
     'game/characters/runtime/CharacterVisualService.js':'visuals',
     'ui/SidebarController':'sidebar',
+    'ui/ClassicCharacterViewer.js':'viewer',
     'ui/HeliaSelectionPortrait.js':'portraits',
 };
 const used=new Set();
@@ -89,6 +90,7 @@ if(!publish) for(const file of ['assets','icons','characters.json','release-vers
 }
 mkdirSync(join(target,'ensemble'),{recursive:true});
 for(const row of subjects) cpSync(join(root,row.source),join(target,'ensemble',basename(row.source)));
+cpSync(join(import.meta.dirname,'cards'),join(target,'ensemble','cards'),{recursive:true});
 const directory=publish?'ensemble-build':'build';
 const buildDir=join(target,directory);
 await build({root,configFile:false,publicDir:false,base:'./',plugins:[review,releaseCharacters(),threeObjectIds(),tailwindcss()],

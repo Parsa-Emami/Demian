@@ -1,5 +1,5 @@
 import { actor, head, mark } from './session.mjs';
-import { paint } from '../paint.mjs';
+import { paintExposure } from './exposures.mjs';
 import { dress } from '../poses.mjs';
 import { paintContour as original, decodeContour } from '../../../resources/js/game/rendering2d/HeliaContours.js';
 import { projectWorldPose, projectArenaPose } from '../../../resources/js/game/rendering2d/HeliaWorldPose.js';
@@ -26,7 +26,7 @@ export function paintContour(ctx,row,face,factor,combat,world) {
     const progress=combat ? counts.combat[key] : pose.phase/(counts.world[pose.actionKey ?? pose.action] ?? 1);
     const p=dress(fitClassicPose(pose),key,Math.min(1,progress ?? 0));
     ctx.scale(p.side,1);
-    paint(ctx,actor,head,p);
+    paintExposure(ctx,actor,head,p,!!world?.refine);
     ctx.restore();
     mark(family,key,p.heading);
 }
