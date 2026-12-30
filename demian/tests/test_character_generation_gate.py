@@ -543,6 +543,12 @@ class ApprovedHeliaTest(unittest.TestCase):
         checks.append((duet, 'Classic duet revision changed'))
         checks.append((manifest.with_name('classic-turn-344.json'), 'Classic turn revision changed'))
         checks.append((ROOT / 'sources/helia-pre-turn-344/WorldLocomotion.js', 'previous Classic duet locomotion changed'))
+        motion = manifest.with_name('classic-motion-353.json')
+        checks.append((motion, 'Classic motion revision changed'))
+        for name in ['HannanehClassic.js', 'HannanehBody.js']:
+            checks.append((ROOT / 'sources/hannaneh-pre-motion-353' / name, 'previous Classic Hannaneh motion changed'))
+        for component in set(read_json(motion)['runtime']) - set(read_json(duet)['runtime']):
+            checks.append((ROOT / 'resources/js/game' / (component + '.js'), 'live Helia renderer'))
         for component in read_json(duet)['runtime']:
             error = 'Lantern component changed' if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')) else 'live Helia renderer'
             checks.append((ROOT / 'resources/js/game' / (component + '.js'), error))

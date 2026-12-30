@@ -43,9 +43,14 @@ export function hannanehFoot(name) {
     return x;
 }
 
+export function runnerSupport(avatar, name) {
+    if (avatar.slug === 'helia' || (avatar.slug === 'hannaneh' && avatar.atlas?.classicRunner)) return runnerFoot(name);
+    return avatar.slug === 'hannaneh' ? hannanehFoot(name) : 0;
+}
+
 export function runnerPatch(ctx, avatar, name, x, ground, size, planted) {
     if (!cityEnabled || !planted) return;
-    const dx = avatar.slug === 'helia' ? runnerFoot(name)*size : avatar.slug === 'hannaneh' ? hannanehFoot(name)*size : 0;
+    const dx = runnerSupport(avatar, name) * size;
     ctx.save();
     ctx.fillStyle = '#190f2380';
     ctx.beginPath();

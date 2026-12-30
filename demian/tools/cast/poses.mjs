@@ -1,10 +1,12 @@
 import { classicRunnerPose, runnerHeadAnchor } from '../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
-import { projectArenaPose, projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
+import { cuts, projectArenaPose, projectWorldPose, sheetUnit } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 import { fitClassicPose } from './fit.mjs';
 import { details } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { reaction } from '../../resources/js/game/rendering2d/HeliaExpression.js';
 import { directions } from './subjects.mjs';
+import { followsHelia } from './motion-family.mjs';
+import { heliaHeadPitch } from '../../resources/js/game/rendering2d/HeliaLandmarks.js';
 
 export function sole([, , , , foot, pitch]) {
     const radians = pitch / 1000;
@@ -48,6 +50,7 @@ export function samplePose(motion, clip, ordinal, reduced = false) {
             pose.expression = name;
             y = dy / 100;
         }
+        if (reduced) pose.follow = pose.flutter = 0;
         pose = fitClassicPose({ ...pose, still:reduced });
         if (pose.standing || pose.stepping || /^(combat-walk|combat-run|combat-idle|slide)$/.test(clip.name)) {
             y = -Math.max(...pose.legs.map(sole));
@@ -73,6 +76,10 @@ export function headPlacement(pose, actor) {
     if (pose.runner) {
         const [x,y] = runnerHeadAnchor(pose.head, eyes, 27 * ratio, 27);
         return { x:x * 5/3, y:y * 5/3, w:45 * ratio, h:45, pitch:pose.head.pitch };
+    }
+    if (followsHelia(actor.slug)) {
+        const h = cuts[pose.view].cy * sheetUnit;
+        return { x:pose.collar[0], y:pose.collar[1] - h, w:h * ratio, h, pitch:heliaHeadPitch(pose) };
     }
     const h = 43;
     return { x:pose.collar[0], y:pose.collar[1] - h + 2, w:h * ratio, h,

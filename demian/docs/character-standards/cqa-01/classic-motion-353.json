@@ -1,0 +1,68 @@
+{
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "version": "3.53.0",
+  "priorRevisionSha256": "fa5ed9a1eacac2b34101a9acb79ef25207106b84d6696ca618ea40652a7bfe20",
+  "baseCommit": "15ec3e854dc8c69aaa379ed21eebfe4c3009b182",
+  "characters": [
+    "helia",
+    "hannaneh",
+    "negar",
+    "zohre",
+    "darya",
+    "ainaz",
+    "dandelox",
+    "elaheh",
+    "hanna",
+    "kiana",
+    "marjan",
+    "mobina",
+    "mohana",
+    "setayesh",
+    "tiam",
+    "yalda"
+  ],
+  "status": "technical-revision",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "runtime": {
+    "rendering2d/HannanehBody": "5aae5d6f54f5698e21890577baa953a666c72fe1be0ad8163cbfa928a2d7f06c",
+    "rendering2d/HannanehClassic": "d72e276810885ab8d3840a6defe6088f638c8b6ff615771563f42f564ba4ea8f",
+    "rendering2d/HeliaLandmarks": "b95c399a4232df325f2723f5e8b7c56b39ea47fd96b7e209ca45ca97df460741",
+    "characters/motion/ClassicRunnerMotion": "6da46131219fc86d66e1acd9fd69b3e0558a967f5649179f91a32ab514b24bc1",
+    "characters/motion/HeliaRunnerFit": "b3d4dc0723d1b2ec69c800a46f66740096e3f2333d04d30a0dfc7c412642087b",
+    "games/dino-run/ArcadeLight": "e7894136d6fc6e628e5e240d69394fd6957c59c13086379e137c4033c65ee661"
+  },
+  "review": {
+    "scope": "Classic Practice",
+    "reference": "3.23.0",
+    "physicalDevicesVerified": false,
+    "independentReview": false,
+    "checks": [
+      "tests/js/ClassicHeliaLandmarks.test.js",
+      "tests/js/ClassicMotionFamily.test.js",
+      "tests/js/HeliaRunnerFit.test.js",
+      "tests/test_character_generation_gate.py",
+      "tools/qa/check_helia_family.mjs",
+      "tools/qa/check_runner_pose.mjs",
+      "tools/cast/check-practice.mjs"
+    ]
+  },
+  "sheets": {
+    "negar": "e5ee8a40750ccdf68a66c8ef02a6992b59e4891332722baae82c3e08d44a6b6c",
+    "zohre": "ee79a5c190d33edef550ad2912896f863086cf98340942621e25f527281c3e36",
+    "darya": "28f39d8f60b32a549b71f0f61df51300ff138d30e8d6c59fa58bc331d907abba",
+    "ainaz": "86878c8b1d38c72f8469d7a7a974e395c6062d8f0fc7ef4a9ce80c7cde685825",
+    "dandelox": "524e94ed50a5a60b27ef8de62042682e1f2154d7df74f3a73b77136eb85042ec",
+    "elaheh": "c549ac43de12410384e29df8b43ab60a74b309aae45a851245b95cbf1aa35135",
+    "hanna": "88d21145d48013790ef4d720841b6e524b57aac5a6ce87ae0e47073c3d810be0",
+    "kiana": "272e7bfa5937b3539fe5607a3fd44c75d5e872f7ba9f00c12d58704eb7e5b0d4",
+    "marjan": "645ae55e5f9b4cf8377c0cbd5e9a2548bc28e23f3ca54b678eb43d2ab9caf93a",
+    "mobina": "65a3a8390dbefa53130e56a8b292ee678df1c1a64479cdb53c3bd775eb1ef162",
+    "mohana": "55c9b9f12eeb3d06d82fc8efee33d9a24cb0d8ff363be5e55263f0a35f3e3e65",
+    "setayesh": "531e1d58658a5dc99ae07f0b75722499ac4fa9ca8e59a2fdee679f4cfdab9237",
+    "tiam": "cf81ace395a39c3738ac0de38ca96ca999060ae910af4766606054072610e184",
+    "yalda": "64f2e1eabc9c4ae8ab73cb17ed5d235979025f1e3c5932550da41e6cd18a05ae"
+  }
+}

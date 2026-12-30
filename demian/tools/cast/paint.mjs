@@ -1,9 +1,12 @@
+import { fitHeliaRunner } from '../../resources/js/game/characters/motion/HeliaRunnerFit.js';
 import { accent, acting } from './acting.mjs';
 import { headPlacement } from './poses.mjs';
 import { paintEffects } from './special.mjs';
 import { paintBox, ink, gold, angle, distance } from './cloth.mjs';
 import { paintArm, paintLeg } from './limbs.mjs';
 import { paintTorso, paintBag, skirt } from './wardrobe.mjs';
+import { followsHelia } from './motion-family.mjs';
+import { heliaLayers } from '../../resources/js/game/rendering2d/HeliaLandmarks.js';
 
 function streamingHair(a,p,head) {
     if(!a.hair || p.standing) return false;
@@ -51,7 +54,7 @@ function hair(box,a,p,head) {
 
 function expression(box,a,p) {
     const {ctx,at,line}=box;
-    if((!p.blink||p.still)&&!p.mood) return;
+    if(!(p.eyeClosure===undefined ? p.blink&&!p.still : p.eyeClosure>=.95)&&!p.mood) return;
     if(!a.lids[p.facing].length) return;
     const glasses=/^(mojtaba|pezhman|mori|mohana|tiam)$/.test(a.slug);
     for(const [x,y,r,skin] of a.lids[p.facing]) {
@@ -181,13 +184,16 @@ function bones(box,p) {
 }
 
 export function paint(ctx,a,image,p,guide=false) {
+    if (p.runner && followsHelia(a.slug)) p=fitHeliaRunner(p);
     p=accent(a,p);
     const box=paintBox(ctx);
     const head=headPlacement(p,a);
-    const far=row=>p.frontal?p.rear:row[0]<0;
+    const layers=!p.runner && followsHelia(a.slug) ? heliaLayers(p) : null;
+    const far=layers ? layers.behind : row=>p.frontal?p.rear:row[0]<0;
+    const backStride=layers ? layers.backStride : p.frontal&&p.rear;
     const [leg0,leg1]=p.legs;
     const swap=leg0[0]>leg1[0];
-    const raised=p.action==='arena'||p.action==='record-break'||p.action==='wave'||p.mood==='win';
+    const raised=layers ? layers.headFirst : p.action==='arena'||p.action==='record-break'||p.action==='wave'||p.mood==='win';
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.scale(p.side,1);
@@ -195,13 +201,16 @@ export function paint(ctx,a,image,p,guide=false) {
     paintEffects(ctx,a,p,'back');
     const movingHair=streamingHair(a,p,head);
     if(movingHair&&!p.rear) hair(box,a,p,head);
-    if(!p.frontal) for(const row of p.arms) if(far(row)) paintArm(box,a,p,row,true);
+    if(!backStride) for(const row of p.arms) if(far(row)) paintArm(box,a,p,row,!p.frontal);
     paintLeg(box,a,p,swap?leg1:leg0,!p.frontal);
     paintLeg(box,a,p,swap?leg0:leg1,false);
     if(a.skirt) skirt(box,a,p);
-    if(p.frontal&&p.rear) for (const row of p.arms) paintArm(box,a,p,row,true);
+    if(backStride) for (const row of p.arms) paintArm(box,a,p,row,!layers);
     neck(box,a,p,head);
-    paintTorso(box,a,p);
+    if (layers) {
+        const collar=[p.hip[0]+p.axis*Math.sin(p.angle),p.hip[1]-p.axis*Math.cos(p.angle)];
+        paintTorso(box,a,{ ...p, collar, lift:0 });
+    } else paintTorso(box,a,p);
     if(a.bag) paintBag(box,a,p);
     paintEffects(ctx,a,p,'rear');
     if(movingHair&&p.rear) hair(box,a,p,head);
@@ -211,7 +220,7 @@ export function paint(ctx,a,image,p,guide=false) {
         if(movingHair && a.hair>16 && !p.rear && !p.frontal) looseStrands(box,p,a,head);
     };
     if(raised) face();
-    for(const row of p.arms) if(!far(row)) paintArm(box,a,p,row,false);
+    if(!backStride) for(const row of p.arms) if(!far(row)) paintArm(box,a,p,row,false);
     if(!raised) face();
     paintEffects(ctx,a,p,'front');
     if(guide) bones(box,p);
