@@ -46,7 +46,7 @@ async function session(browser,{slug,name},view) {
     page.on('response',r=>{if(r.status()>=400 && r.url().includes('/ensemble/'))errors.push(r.url());});
     if(economy) await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));
     try {
-        await page.goto(origin+'/play.html?measure=1&look='+slug);
+        await page.goto(origin+(metadata.defaultEntry ? '/' : '/play.html')+'?measure=1&look='+slug);
         await page.waitForFunction(a=>document.documentElement.dataset.lookReady===a&&window.demianGameApplication?.sessionState==='menu',slug);
         await page.waitForFunction(label=>document.querySelector('[data-lobby-active-name]')?.textContent===label,name);
         assert.equal(await page.evaluate(()=>window.demianGameApplication.characterVisuals.activeSlug),player);
@@ -86,7 +86,7 @@ async function session(browser,{slug,name},view) {
                 const img=document.querySelector('[data-player-portrait="'+player+'"]');
                 const path=styled?'ensemble/cards/'+slug+'-face.webp':'assets/classic/'+slug+'/17.0/portrait.webp';
                 return img && !img.hidden && img.complete && img.naturalWidth===688 && img.naturalHeight===688
-                    && img.currentSrc.endsWith('/'+path);
+                    && new URL(img.currentSrc).pathname.endsWith('/'+path);
             },{player,styled,slug});
             if(styled) await page.waitForFunction(({kind,start})=>window.demianPreview.metrics[kind]>start,{kind,start});
             const row=await page.evaluate(({kind,start})=>{

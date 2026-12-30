@@ -4,6 +4,7 @@ import { fitHeliaRunner } from '../../resources/js/game/characters/motion/HeliaR
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { heliaMen } from '../../tools/cast/motion-family.mjs';
 import { paint } from '../../tools/cast/paint.mjs';
+import { silhouettes } from '../../tools/cast/silhouettes.mjs';
 import { samplePose } from '../../tools/cast/poses.mjs';
 import { subjects } from '../../tools/cast/subjects.mjs';
 import { buildMotion } from '../../tools/cast/timeline.mjs';
@@ -38,6 +39,7 @@ function render(actor, pose) {
         restore() { depth--; },
         translate(x,y) { if (depth === 2) joint ??= pointKey(x,y); },
         fill() { record(this.fillStyle); },
+        fillText(text) { record(text); },
         stroke() { record(this.strokeStyle); },
         clip() { if (depth === 2) record('clip'); },
         drawImage(image,...region) { faces.push([image,...region]); },
@@ -102,6 +104,43 @@ test('the 13 men keep their turnaround cells, wearable details, wing roots and f
                 if (watch.length && !p.runner) {
                     const arm = p.arms.find(row => leftWrist(p,row));
                     assert.equal(watch[0],pointKey(...arm[4]),id);
+                }
+            }
+        }
+    }
+});
+
+test('each supporting silhouette follows both ankle pivots in all eight headings, runner and combat', t => {
+    mockPaths(t);
+    assert.deepEqual(Object.keys(silhouettes).sort(),subjects.map(a => a.slug).sort());
+    const variants = new Set(Object.values(silhouettes).map(cut => JSON.stringify(cut)));
+    assert.equal(variants.size,subjects.length);
+    const details = {
+        zohre:['#ea4565'], negar:['#fedc52'], dandelox:['#c7937552'], hanna:['#cfadc13c'],
+        elaheh:['#dbb5afae'], marjan:['#f8e6bf'], mobina:['MEOW!','CATS','SQUAD','#99aac6'],
+        tiam:['DEMIAN','#24102cc0'], setayesh:['DEMIAN'], darya:['DEMIAN'],
+        ainaz:['#f3ddb7'], yalda:['Club','Sports','#ccb6a4a8'], kiana:['#774557'], mohana:['#dcd3c6','#f4dfc8'],
+        hossein:['#a39fa5ae'], uzudi:['FEAR OF GOD'], amin:['#077364'], iman:['#b99b77'],
+    };
+    for (const [name,group] of Object.entries(motion.groups)) {
+        const clips = group.clips.filter(c => c.name === (name==='combat'?'combat-run':'run') || (name==='world'&&c.name==='idle'));
+        assert.ok(clips.length);
+        if (name==='world') assert.equal(new Set(clips.map(c => c.direction)).size,8);
+        for (const clip of clips) {
+            const pose = samplePose(motion,clip,Math.floor(clip.frames.length/4));
+            const p = fitHeliaRunner(pose);
+            for (const actor of subjects) {
+                const marks = render(actor,pose);
+                const cut = silhouettes[actor.slug];
+                const id = actor.slug+' '+pose.key;
+                for (const leg of p.legs) {
+                    assert.ok(marks(p.rear?'#140f19':cut.trim).includes(pointKey(...leg[4])),id+' ankle');
+                }
+                if (clip.name==='idle' && clip.direction==='s') for (const mark of details[actor.slug] ?? []) {
+                    assert.ok(marks(mark).length,id+' '+mark);
+                }
+                if (clip.name==='idle' && clip.direction==='n' && actor.slug==='dandelox') {
+                    assert.ok(marks('#d7a38255').length>=2,id+' brocade');
                 }
             }
         }

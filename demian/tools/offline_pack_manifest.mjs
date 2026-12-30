@@ -122,7 +122,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false, practiceRoster = false, releaseRoster = null,
+    release, entry, releaseId, viteManifest = null, ensemble = false, daryaPreview = false, practiceRoster = false, releaseRoster = null,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -132,7 +132,7 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const classic = path.startsWith('assets/classic/') || path.startsWith('caspian/');
+        const classic = path.startsWith('ensemble/') || path.startsWith('assets/classic/') || path.startsWith('caspian/');
         if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
         const mustHash = (classic || path.startsWith('assets/score/') || path.startsWith('assets/environments/caspian-v1/') || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
@@ -193,6 +193,16 @@ export function buildOfflinePackManifest({
     const starlight = existsSync(join(release, worldArt[0]));
     if (starlight) {
         corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND, ...practiceArt(practiceRoster));
+    }
+    if (ensemble) {
+        const graph = splitOfflineModules(JSON.parse(readFileSync(join(release, 'ensemble-build/manifest.json'), 'utf8')));
+        const path = name => 'ensemble-' + name;
+        corePaths.push(...graph.core.map(path), 'play.html', 'classic.html', 'cast.html', 'sheets.html');
+        for (const row of ensemble) {
+            corePaths.push('ensemble/' + row.slug + '.webp');
+            for (const kind of ['face', 'figure', 'tile']) corePaths.push('ensemble/cards/' + row.slug + '-' + kind + '.webp');
+        }
+        for (const [id, files] of Object.entries(chunks.games)) files.push(...graph.games[id].map(path));
     }
     const core = unique(corePaths);
     const artRoot = 'assets/environments/demian-fbx/polished-v1/';

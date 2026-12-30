@@ -44,7 +44,7 @@ jobs:
       - run: pip install -r tools/requirements-ci-art.txt
       - run: npm ci
       - run: npm run validate:character-art
-      - run: npm run build:static -- --helia-v16-18-preview
+      - run: npm run build:static -- --helia-v16-18-preview --pair-reference
         env:
           VITE_DEMIAN_COMBAT_PREVIEW: '1'
       - run: npm run validate:build

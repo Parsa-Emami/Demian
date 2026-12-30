@@ -63,6 +63,8 @@ Boss Arena Practice is the foundation pilot for these gates before adding new re
 
 ## Helia Practice comparison
 
+Follow [the character master, §63.26](DCS-V16-ULTIMATE-MASTER-PROMPT.md) and [the per-fighter brief](cqa-01/classic-gallery-355.md). Compare the actor’s startup, impact, recovery and return to idle on both sides with Helia. Use the subject’s own silhouette, prop attachment and wrist orientation. Keep the hit window and gameplay values independent of the card illustration.
+
 [Helia 16.8](cqa-01/helia-v168.md) restores the published 16.6 full-body poses in Boss Arena. Verify both facings on the world atlas, including the wave and dash attack mappings. The [16.7 dedicated clips](cqa-01/helia-v167.md) remain available for historical comparison. For subsequent characters compare both directions with the matching profile, then verify the exact frame sampled at contact and the outcome at the last in-range and first out-of-range positions. Exercise forward, vertical and backward jumps through ascent, apex and descent. Keep move windows, reach, energy and damage in the simulation. Record any fallback shown while art loads. Test a new pack on its own identity and evidence.
 
 [Helia 16.12](cqa-01/helia-v1612.md) supplies the directional gait cycles for the Practice world atlas. Keep the 16.8 whole-body Boss Arena route and its existing wave and dash mappings. Verify both facings, takeoff, landing and the first frame back in locomotion. The animation clock cannot change active ticks or simulation range.
