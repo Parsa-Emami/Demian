@@ -1,3 +1,4 @@
+import { stampLayer } from './FurnitureStamps.js';
 import { lightTier } from '../../../rendering2d/CityLight.js';
 import { rallyOn } from '../../../rendering2d/RallySettings.js';
 import { projectFoyerPiece } from './FoyerLayout.js';
@@ -5,6 +6,7 @@ import { projectFoyerPiece } from './FoyerLayout.js';
 export function paint(ctx, image, rect, x, y, width, height) {
     const [sourceWidth, left, top, w, h] = rect;
     const ratio = image.naturalWidth / sourceWidth;
+    if (stampLayer(ctx)?.draw(ctx, image, left * ratio, top * ratio, w * ratio, h * ratio, x, y, width, height)) return;
     ctx.drawImage(image, left * ratio, top * ratio, w * ratio, h * ratio, x, y, width, height);
 }
 
@@ -58,6 +60,19 @@ export function enqueue(queue, camera, piece, elevation, pad, draw) {
     };
     const rows = piece.id === 'foyer-table' ? 4 : piece.kind === 'reading' ? 2 : 1;
     const length = piece.height / rows;
+    const paintSpan = (ctx, first, bottom) => {
+        ctx.save();
+        if (first !== bounds.top || bottom !== bounds.bottom) {
+            ctx.beginPath();
+            ctx.rect(0, first, camera.viewportWidth, bottom - first);
+            ctx.clip();
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'medium';
+        ctx.translate(rect.x, rect.y);
+        draw(ctx, rect.width, rect.height, camera.pixelsPerUnit);
+        ctx.restore();
+    };
     let top = bounds.top;
     for (let i = 1; i <= rows; i++) {
         const y = i === rows ? piece.depth : piece.z + length * i;
@@ -66,20 +81,11 @@ export function enqueue(queue, camera, piece, elevation, pad, draw) {
         top = bottom;
         if (bottom <= 0 || first >= camera.viewportHeight) continue;
         const section = { left: bounds.left, right: bounds.right, top: first, bottom };
+        const drawSection = ctx => paintSpan(ctx, first, bottom);
         queue.add({ layer: piece.overhead ? 22 : 20, y, kind: 'scenery', id: piece.id, bounds: section,
             artBounds: { left: rect.x, right: rect.x+rect.width, top: Math.max(rect.y,first),
-                bottom: Math.min(rect.y+rect.height,bottom) }, draw: ctx => {
-            ctx.save();
-            if (first !== bounds.top || bottom !== bounds.bottom) {
-                ctx.beginPath();
-                ctx.rect(0, first, camera.viewportWidth, bottom - first);
-                ctx.clip();
-            }
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'medium';
-            ctx.translate(rect.x, rect.y);
-            draw(ctx, rect.width, rect.height, camera.pixelsPerUnit);
-            ctx.restore();
-        } });
+                bottom: Math.min(rect.y+rect.height,bottom) },
+            draw: drawSection, drawSection, paintSpan,
+        });
     }
 }

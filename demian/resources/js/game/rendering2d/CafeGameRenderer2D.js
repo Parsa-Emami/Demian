@@ -1,3 +1,4 @@
+import FurnitureStamps from '../games/open-world/render/FurnitureStamps.js';
 import { rallyRevision } from './RallySettings.js';
 import CafeGarden from '../games/open-world/render/CafeGarden.js';
 import { queueSalon, characterLighting } from '../games/open-world/render/SalonFurnishings.js';
@@ -28,6 +29,7 @@ export default class CafeGameRenderer2D {
         this.queue = new PixelRenderQueue();
         this.visualElapsed = 0;
         if (furnished) {
+            if (!follow) this.stamps = new FurnitureStamps();
             this.garden = new CafeGarden(globalThis.Image, undefined, { paced: true });
             const budget = context.services?.performanceProfile?.tier === 'performance' ? 900000 : 1800000;
             this.room = new StaticSceneCache((ctx,camera) => {
@@ -43,7 +45,8 @@ export default class CafeGameRenderer2D {
         if (!garden.salonReady && !garden.foyerReady(camera)) return;
         queueFoyer(queue,camera,garden.images,presentation);
         if (garden.salonReady) queueSalon(queue,camera,garden.images,presentation);
-        queue.flush(ctx);
+        if (this.stamps && !this.staticPresentation && camera.pixelsPerUnit >= 28) this.stamps.flush(ctx,camera,queue);
+        else queue.flush(ctx);
     }
 
     begin({ clear = '#17130f', target = null, deltaTime = 0, atmosphere = this.atmosphere } = {}) {
@@ -63,7 +66,7 @@ export default class CafeGameRenderer2D {
             if (!garden.salonReady) this.cafe.prepare(this.camera,48);
             const bake = !this.followEnabled && (quality === 'performance' || reducedMotion);
             this.staticPresentation = bake ? presentation : null;
-            this.room.draw(ctx,this.camera,`${this.cafe.revision}:${quality}:${garden.revision}:${bake}:${rallyRevision()}`);
+            this.room.draw(ctx,this.camera,`${garden.roomKey(this.camera, this.cafe)}:${quality}:${this.camera.pixelsPerUnit >= 8}:${bake}:${rallyRevision()}`);
             if (!bake) this.furnish(ctx,this.camera,presentation);
         } else {
             this.cafe.draw(ctx, this.camera, { atmosphere });
@@ -87,6 +90,7 @@ export default class CafeGameRenderer2D {
     }
 
     resize() {
+        this.stamps?.dispose();
         this.cafe.setQuality(this.context.renderer.quality?.quality);
         const dimensions = this.context.renderer.resizeSmooth();
         this.camera.resize(dimensions.logicalWidth, dimensions.logicalHeight);
@@ -94,5 +98,5 @@ export default class CafeGameRenderer2D {
         return dimensions;
     }
 
-    dispose() { this.garden?.dispose(); this.room?.dispose?.(); this.cafe.dispose(); this.queue.items.length = 0; }
+    dispose() { this.stamps?.dispose(); this.garden?.dispose(); this.room?.dispose?.(); this.cafe.dispose(); this.queue.items.length = 0; }
 }

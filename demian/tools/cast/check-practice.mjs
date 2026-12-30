@@ -82,10 +82,12 @@ async function session(browser,{slug,name},view) {
                 if(mobile) await page.locator('[data-boss-touch] [data-input-press="light"]').tap({force:batch});
                 else await page.keyboard.press('KeyJ');
             }
-            if(kind==='portrait')await page.waitForFunction(({player,styled})=>{
+            if(kind==='portrait')await page.waitForFunction(({player,styled,slug})=>{
                 const img=document.querySelector('[data-player-portrait="'+player+'"]');
-                return img && !img.hidden && img.complete && img.naturalWidth===(styled?344:688);
-            },{player,styled});
+                const path=styled?'ensemble/cards/'+slug+'-face.webp':'assets/classic/'+slug+'/17.0/portrait.webp';
+                return img && !img.hidden && img.complete && img.naturalWidth===688 && img.naturalHeight===688
+                    && img.currentSrc.endsWith('/'+path);
+            },{player,styled,slug});
             if(styled) await page.waitForFunction(({kind,start})=>window.demianPreview.metrics[kind]>start,{kind,start});
             const row=await page.evaluate(({kind,start})=>{
                 const app=window.demianGameApplication, g=app.activeGame;

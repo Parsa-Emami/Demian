@@ -49,3 +49,39 @@ test('outsize or lost surfaces use the original renderer and a failed paint unwi
     assert.throws(() => layer.prepare(ctx, box, abort), /paint/);
     assert.equal(events.at(-1), 'restore');
 });
+
+test('the shadow and rim share the native pose with the player at fractional screen coordinates', () => {
+    const { layer, ctx, ink } = fixture();
+    const operations = [];
+    const mask = {
+        createLinearGradient: () => ({ addColorStop() {} }), clearRect() {}, fillRect() {},
+        save() { operations.push('save'); }, restore() { operations.push('restore'); },
+        scale(...args) { operations.push(['scale', ...args]); },
+        translate(...args) { operations.push(['translate', ...args]); },
+        drawImage(...args) { operations.push(['drawImage', ...args]); },
+    };
+    const scene = {
+        canvas: { ownerDocument: { createElement: () => ({ getContext: () => mask }) } },
+        globalAlpha: 1, save() {}, restore() {}, transform() {}, rotate() {}, drawImage() {},
+    };
+    const metrics = {
+        anchorX: 213.25, anchorY: 344.5, screen: { y: 350 }, jumpHeight: .2, rotation: 0,
+        frameWidth: 256, frameHeight: 192, bodyHeight: 144, pivotX: .5, pivotY: .9375,
+        lightPose: { reduced: false, flight: { track: 'jump' } },
+    };
+    let poses = 0;
+    assert.ok(layer.prepare(ctx, { left: 85, top: 164, right: 342, bottom: 357 }, () => poses++));
+    const rim = layer.cast(scene, metrics, null);
+    assert.deepEqual(operations, [
+        ['drawImage', ink.canvas, 2.25, 2.5, 256, 192, 0, 0, 128, 128],
+        ['drawImage', ink.canvas, 2.25, 2.5, 256, 192, 0, 128, 128, 128],
+    ]);
+    const shown = [];
+    layer.present({ drawImage: (...args) => shown.push(args) }, {}, { sprite: { metrics } });
+    assert.deepEqual(shown, [[ink.canvas, 83, 162]]);
+    assert.equal(poses, 1);
+    metrics.anchorX += .2;
+    assert.equal(layer.cast(scene, metrics, null), rim);
+    assert.equal(operations.length, 4);
+    assert.notEqual(operations[0][2], operations[2][2]);
+});

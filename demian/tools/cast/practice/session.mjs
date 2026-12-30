@@ -19,26 +19,12 @@ if (!document.querySelector('meta[name="practice-copy"]') || document.querySelec
 root.dataset.look=look;
 export const leadName=actor?.name ?? 'هلیا';
 const link=document.querySelector('[data-screen="cafe-menu"] .menu-character-button');
-let portrait;
+
 const ready = (async ()=>{
     if (actor) {
         head.src = new URL('ensemble/'+actor.slug+'.webp',document.baseURI).href;
         await head.decode();
         if (head.naturalWidth!==1344 || head.naturalHeight!==208) throw Error('Invalid character strip');
-        const canvas=document.createElement('canvas');
-        canvas.width=canvas.height=344;
-        const ctx=canvas.getContext('2d');
-        const background=ctx.createRadialGradient(174,184,30,172,140,231);
-        background.addColorStop(0,'#97755e');
-        background.addColorStop(1,'#192737');
-        ctx.fillStyle=background;
-        ctx.fillRect(0,0,344,344);
-        ctx.imageSmoothingQuality='high';
-        const k=324/Math.max(162,actor.chin);
-        ctx.drawImage(head,0,0,168,208,172-84*k,172-actor.chin*k/2,168*k,208*k);
-        portrait=canvas.toDataURL();
-        const avatar=document.querySelector('[data-lobby-active-avatar]');
-        if (avatar) avatar.src=portrait;
     }
     try { localStorage.setItem(preference,look); } catch {}
     root.dataset.lookReady=look;
@@ -49,7 +35,6 @@ const ready = (async ()=>{
 });
 
 export { ready };
-export const picture=()=>portrait;
 export function mark(kind, key, heading) {
     metrics[kind]++;
     metrics.last={kind,key,heading};

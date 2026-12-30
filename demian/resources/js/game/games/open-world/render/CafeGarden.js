@@ -288,6 +288,12 @@ export default class CafeGarden {
         return camera.pixelsPerUnit >= 8 && this.images.has('parquet') && this.images.has('salon') && this.images.has('loggia');
     }
 
+    roomKey(camera, cafe) {
+        const accents = Number(this.images.has('runner')) + 2 * Number(this.images.has('planter'));
+        if (this.salonReady) return `salon:${accents}`;
+        return `${cafe.revision}:${this.foyerReady(camera)}:${accents}`;
+    }
+
     drawRoom(ctx, camera, cafe, environmentPalette) {
         const { quality } = cafe.stream.profile;
         ctx.save();

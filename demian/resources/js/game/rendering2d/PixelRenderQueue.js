@@ -17,7 +17,21 @@ export default class PixelRenderQueue {
     flush(context) {
         try {
             this.items.sort(this.compare);
-            for (const item of this.items) item.draw(context);
+            for (let i = 0; i < this.items.length; i++) {
+                const item = this.items[i];
+                if (!item.paintSpan || item.draw !== item.drawSection) {
+                    item.draw(context);
+                    continue;
+                }
+                let bottom = item.bounds.bottom;
+                while (i + 1 < this.items.length) {
+                    const next = this.items[i + 1];
+                    if (next.paintSpan !== item.paintSpan || next.draw !== next.drawSection || next.bounds.top !== bottom) break;
+                    bottom = next.bounds.bottom;
+                    i++;
+                }
+                item.paintSpan(context, item.bounds.top, bottom);
+            }
         } finally {
             this.items.length = 0;
             this.serial = 0;
