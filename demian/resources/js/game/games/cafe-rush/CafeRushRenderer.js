@@ -3,11 +3,10 @@ import { serviceCloche } from './ServiceCloche.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
 import { cinematicLighting, glint } from '../../rendering2d/CutGlass.js';
 import { frameStation } from '../ActionAccent.js';
-import { sideWindows } from '../../rendering2d/CafeSpandrel.js';
+import RushFloor from './RushFloor.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
-import { coffeeBranches } from '../../rendering2d/CoffeeBranch.js';
 import { stationLight } from '../../rendering2d/CafeBeacon.js';
-import { contactShade, finishRally, lightShaft, paintMaterial, sunGlow } from '../../rendering2d/RallyLight.js';
+import { contactShade, finishRally, sunGlow } from '../../rendering2d/RallyLight.js';
 import { spillRadius } from '../../shared/cafe/WetFloor.js';
 import { characterRenderPose } from '../../characters/CharacterRenderState.js';
 import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
@@ -32,12 +31,14 @@ export function frameRush(camera) {
 export default class CafeRushRenderer {
     constructor(context) {
         this.context = context;
+        this.floor = new RushFloor();
         this.scene = new CafeGameRenderer2D(context, {
             bounds: RUSH_BOUNDS, staticColliders: CAFE_STATIC_COLLIDERS,
         }, { follow: false, furnished: true });
     }
 
     resize() {
+        this.floor.dispose();
         this.scene.resize();
         this.framed = false;
     }
@@ -55,58 +56,14 @@ export default class CafeRushRenderer {
         const ctx = this.scene.begin({ clear: '#29201c', deltaTime: dt });
         this.signs = [];
         const board = camera.worldRect(BOARD.position, BOARD.extents);
-        if (this.backdropHeight !== camera.viewportHeight) {
-            this.backdropHeight = camera.viewportHeight;
-            this.backdrop = ctx.createLinearGradient(0, 0, 0, camera.viewportHeight);
-            this.backdrop.addColorStop(0, '#14223493');
-            this.backdrop.addColorStop(.54, '#152132b3');
-            this.backdrop.addColorStop(1, '#1e101bea');
-        }
-        ctx.save();
-        ctx.fillStyle = this.backdrop;
-        ctx.beginPath();
-        ctx.rect(0, 0, camera.viewportWidth, camera.viewportHeight);
-        ctx.rect(board.x, board.y, board.width, board.height);
-        ctx.fill('evenodd');
         const quality = this.scene.cafe.stream.profile.quality;
         const cinematic = cinematicLighting(this.context.renderer, quality);
-        if (cinematic) sideWindows(ctx, camera, board, false);
-        ctx.strokeStyle = '#c99363';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(board.x, board.y, board.width, board.height);
-        ctx.strokeStyle='#f8dc9e72';
-        ctx.strokeRect(board.x-4,board.y-4,board.width+8,board.height+8);
+        this.floor.draw(ctx, camera, board, quality, cinematic);
+        ctx.save();
         ctx.beginPath();
         ctx.rect(board.x, board.y, board.width, board.height);
         ctx.clip();
-        if (cinematic) {
-            if (this.lightingWidth !== board.width) {
-                this.lightingWidth = board.width;
-                const shade = this.serviceShade = ctx.createLinearGradient(0, 0, board.width, 0);
-                shade.addColorStop(0, '#100c23b8');
-                shade.addColorStop(.28, '#20122664');
-                shade.addColorStop(.5, '#2a16102b');
-                shade.addColorStop(.74, '#1e152c53');
-                shade.addColorStop(1, '#0d1527b8');
-            }
-            ctx.save();
-            ctx.translate(board.x, board.y);
-            ctx.fillStyle = this.serviceShade;
-            ctx.fillRect(0, 0, board.width, board.height);
-            ctx.restore();
-        } else {
-            ctx.fillStyle = 'rgba(249, 196, 125, .12)';
-            ctx.fillRect(board.x, board.y, board.width, board.height);
-        }
         const p = camera.pixelsPerUnit;
-        paintMaterial(ctx,board.x,board.y,board.width,board.height,
-            {kind:'wood',scale:p/28,offsetX:board.x,offsetY:board.y,alpha:cinematic ? .21 : .49});
-        for (const sign of [-1,1]) {
-            const x = board.x + board.width*(.5+.4*sign);
-            lightShaft(ctx,x,board.y,board.width*.54,board.height*.88,-sign*board.width*.4,cinematic ? .27 : .47,false,cinematic ? 'awning' : null);
-            contactShade(ctx,x,board.y+board.height*.45,p*2.9,p*5,.39,sign*.55);
-        }
-        coffeeBranches(ctx, board, p * 4.3, quality);
         const objective = rushObjective(model);
         const nearby = model.nearby();
         const reduced = this.context.settings.resolvedReducedMotion();
@@ -321,5 +278,5 @@ export default class CafeRushRenderer {
         ctx.restore();
     }
 
-    dispose() { this.scene.dispose(); }
+    dispose() { this.floor.dispose(); this.scene.dispose(); }
 }

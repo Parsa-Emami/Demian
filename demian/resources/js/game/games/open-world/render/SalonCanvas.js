@@ -1,3 +1,4 @@
+import { stampLayer } from './FurnitureStamps.js';
 import { lightTier } from '../../../rendering2d/CityLight.js';
 import { rallyOn } from '../../../rendering2d/RallySettings.js';
 import { projectFoyerPiece } from './FoyerLayout.js';
@@ -5,6 +6,7 @@ import { projectFoyerPiece } from './FoyerLayout.js';
 export function paint(ctx, image, rect, x, y, width, height) {
     const [sourceWidth, left, top, w, h] = rect;
     const ratio = image.naturalWidth / sourceWidth;
+    if (stampLayer(ctx)?.draw(ctx, image, left * ratio, top * ratio, w * ratio, h * ratio, x, y, width, height)) return;
     ctx.drawImage(image, left * ratio, top * ratio, w * ratio, h * ratio, x, y, width, height);
 }
 
