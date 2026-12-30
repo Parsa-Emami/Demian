@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 52,
   "patch": 0,
-  "sourceCommit": "5b9c4dd9c0963e0dca1fbf34964083bebde82928",
+  "sourceCommit": "5b0e815a15bce2a1b12384ce8cf7d2c6983ae229",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2513,9 +2513,9 @@
     },
     {
       "version": "3.52.0",
-      "sourceCommit": "5b9c4dd9c0963e0dca1fbf34964083bebde82928",
+      "sourceCommit": "5b0e815a15bce2a1b12384ce8cf7d2c6983ae229",
       "bumpType": "minor",
-      "integratedAt": "2026-12-30T09:46:10+03:30",
+      "integratedAt": "2026-12-30T10:21:15+03:30",
       "includedPRs": [],
       "features": [
         "feat(art): restore sheet faces and full-height lobby art for 27 Classic characters"
@@ -2529,6 +2529,7 @@
         "test(practice): measure active frame pacing and pixel density across 29 looks in eight games"
       ],
       "performance": [
+        "perf(arcade): reuse stationary furniture and court backdrops at native density",
         "perf(runner): preserve stride cells across aerial poses and measure both High density modes",
         "perf(world): project the full-resolution player layer into the cafe lighting mask",
         "perf(practice): retain exact actor poses, plumage and materials within bounded caches",
@@ -2537,7 +2538,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "808557a3c78e2db6",
+  "releaseId": "8ef7110061167db1",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2553,5 +2554,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2026-12-30T09:46:10+03:30"
+  "buildTimestamp": "2026-12-30T10:21:15+03:30"
 }
