@@ -60,8 +60,8 @@ export default class AfterHoursShadow {
             this.changeMode('chase', player);
         } else if (active && noise && noise !== this.lastHeard) {
             this.lastHeard = noise;
-            const clearance = this.terrain.soundClear(this.position, noise) ? 1 : 0.48;
-            if (distance(this.position, noise) <= noise.radius * clearance) {
+            const range = distance(this.position, noise);
+            if (range <= noise.radius * .48 || (range <= noise.radius && this.terrain.soundClear(this.position, noise))) {
                 const target = { x: noise.x, z: noise.z };
                 if (this.mode === 'investigate') {
                     this.target = target;

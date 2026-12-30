@@ -37,6 +37,11 @@ try {
         const canvas=document.createElement('canvas');
         const ctx=canvas.getContext('2d',{willReadFrequently:true});
         const tiles=new Set();
+        const mask=document.createElement('canvas');
+        mask.width=128;
+        mask.height=256;
+        const ink=mask.getContext('2d');
+        ink.setTransform(.8,0,0,.8,64,64);
         const direct=[],cached=[];
         let count=0;
         function check(test,reason) { if (!test) throw Error(reason); }
@@ -63,25 +68,30 @@ try {
             const image=new Image();
             image.src=actor.texture;
             await image.decode();
-            const compare=(p,zoom,live)=>{
+            const compare=(p,zoom,live,shared=false)=>{
                 const label=actor.slug+' '+p.key;
                 const ref=render(actor,image,p,zoom,'direct',live);
                 const initial=render(actor,image,p,zoom,'first',live);
-                const repeat=zoom===1 ? render(actor,image,{...p},zoom,'repeat',live) : initial;
-                let area=0,error=0;
+                const repeat=zoom===1 || shared ? render(actor,image,{...p},zoom,'repeat',live) : initial;
+                let area=0,error=0,colorError=0;
                 for (let i=3;i<ref.length;i+=4) {
                     if (ref[i]>64) area++;
                     if (ref[i]>64 && !initial[i]) throw Error('Clipped '+label+' at '+(i>>2)%canvas.width+','+Math.floor(i/4/canvas.width));
                     error+=Math.abs(initial[i]-ref[i]);
                     for (let j=i-3;j<=i;j++) {
                         if (initial[j]!==repeat[j]) throw Error('Stale exposure '+label);
-                        if (zoom>1 && initial[j]!==ref[j]) throw Error('Zoom lost detail '+label);
+                        if (shared) colorError+=Math.abs(initial[j]*initial[i]-ref[j]*ref[i])/255;
+                        else if (zoom>1 && initial[j]!==ref[j]) throw Error('Zoom lost detail '+label);
                     }
                 }
                 check(area>800 && error/area<1,'Coverage changed '+label+' '+error/area);
+                if (shared) check(colorError/area<2,'Changed cast colors '+label+' '+colorError/area);
                 count++;
             };
             for (const p of poses) compare(p,1,p.key.startsWith('world_'));
+            paintExposure(ink,actor,image,poses[1],true);
+            compare(poses[1],1.25,true,true);
+            compare({...poses[1],progress:.321},1.25,true);
             compare(poses[1],3,true);
             if (actor.wings || actor.companion || actor.slug==='sinoo') {
                 const p=poses[1];
@@ -105,8 +115,17 @@ try {
             paintExposure(ctx,actor,image,{...poses[3],progress:i/96},false);
             paintExposure(ctx,actor,image,{...poses[0],phase:i/96},true);
         }
+        paintExposure(ink,actor,image,poses[1],true);
+        ctx.setTransform(1.075,0,0,1.075,120,88);
+        let shared=false;
+        ctx.drawImage=function(tile,...args) {
+            shared=tiles.has(tile) && tile.width===260 && tile.height===220 && args.join(',')==='-104,-76,208,176';
+            return draw.call(this,tile,...args);
+        };
+        paintExposure(ctx,actor,image,{...poses[1]},true);
+        check(shared,'The cast mask and live body did not share the supersampled exposure');
         const pixels=[...tiles].reduce((n,t)=>n+t.width*t.height,0);
-        check(tiles.size>1 && pixels<=2*1024*1024,'Surface budget exceeded '+pixels);
+        check(tiles.size===49 && pixels<=2*1024*1024,'Surface budget exceeded '+pixels);
         clearExposures();
         check([...tiles].every(t=>!t.width && !t.height),'Surfaces survived game exit');
         const median=times=>Number(times.sort((a,b)=>a-b)[times.length>>1].toFixed(2));

@@ -1,0 +1,157 @@
+{
+  "version": "3.54.0",
+  "status": "technical-revision",
+  "scope": "Classic Practice",
+  "baseCommit": "ed84b8df274fb61743544161fe1099167f52ffce",
+  "priorRevisionSha256": "f0fbc89bd72ffb6cddb33de209a24fdbf8b32c91e18e926f3ba2407acc3b650c",
+  "reference": "helia",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "physicalDevicesVerified": false,
+  "sheets": {
+    "mojtaba": {
+      "master": "43794(2).webp",
+      "reference": "عینک مشکی، ریش کامل و بال‌های شعله‌ور",
+      "sheetSha256": "ebc9d197389b74e617610d385318755f30184588773ac1289bc2dbee457bde32",
+      "stripSha256": "da3f20b3f1f99854d3b19207a50e061f8028a8f6adec2f15edbd1a1437397fea",
+      "gaze": [
+        104,
+        85
+      ],
+      "chin": 137
+    },
+    "rez": {
+      "master": "42899(3).webp",
+      "reference": "حلقهٔ گوش، پلیور زغالی، شلوار کارگو و کتانی کرم",
+      "sheetSha256": "de824068a4567e77a2bd6b4a03f80bf9819f030010ff671e8ab560c6e4f5e1c6",
+      "stripSha256": "37b61639d5c589d0ba882d0ec3b5349ce6a59bb92e133e347ae845bda79e8656",
+      "gaze": [
+        103,
+        90
+      ],
+      "chin": 136
+    },
+    "sinoo": {
+      "master": "43795(1).webp",
+      "reference": "موی شانه‌شده، هودی مشکی و شعله روی هر دو دست",
+      "sheetSha256": "f32cd51352c3c4a7597963c5f0c2876d30fe65d4cc7679df4485aba2b5287de8",
+      "stripSha256": "7fed24de07f45bf6984af83174e2d1d16518554ba48a8bd94b936d847ea61ac9",
+      "gaze": [
+        106,
+        89
+      ],
+      "chin": 137
+    },
+    "matin": {
+      "master": "42888.webp",
+      "reference": "موی بسته، ریش مشکی، خالکوبی ساعدها و ساعت نقره‌ای",
+      "sheetSha256": "274f95c9bab3a1fa7b502a08232206de9080b32d8996a7dd811d926cf2828c37",
+      "stripSha256": "5f39b7191923046d8e48394912e2ba0ac2f8a07f8ac7faf98f8da2a9e06b04d0",
+      "gaze": [
+        120,
+        76
+      ],
+      "chin": 133
+    },
+    "pezhman": {
+      "master": "42889.webp",
+      "reference": "عینک روشن، پیش‌بند قهوه‌ای و نقش روی ساعد",
+      "sheetSha256": "f0e5ee731d480dbc902783a56ba417c49935376286cea6a49ed82192ccb14d04",
+      "stripSha256": "5b8e978e5c913df1d47d946bab472a9f22c1e45962d7097ef84937ffac82c052",
+      "gaze": [
+        103,
+        80
+      ],
+      "chin": 137
+    },
+    "arsal": {
+      "master": "sources/arsal-v16-rebuild/turnaround.webp",
+      "reference": "موهای شانه‌شده، سبیل، کت تیره و طرح طلایی",
+      "sheetSha256": "96abcdcfd627d82466e4fade85d9aa596613460b4ed11e026fc2b97a01ec308a",
+      "stripSha256": "715976b1e54c6d41979aa9b3d268341e4cea8ff0854135e681d593fe6fc0553f",
+      "gaze": [
+        104,
+        104
+      ],
+      "chin": 150
+    },
+    "amin": {
+      "master": "public/assets/characters/amin/source-v14/master.png",
+      "reference": "چهرهٔ گرد، پولوشرت فیروزه‌ای و ساعت فلزی",
+      "sheetSha256": "a8c18a6f423e4b97d3df04c5090e0eef954e4fdff7376701e813cc011646b3f5",
+      "stripSha256": "11c772194c5bf51b38b08f0cb3f61c4e5496425a4cb6e83457590e8f5d46bb0f",
+      "gaze": [
+        110,
+        101
+      ],
+      "chin": 157
+    },
+    "amirreza": {
+      "master": "public/assets/characters/amirreza/source-v14/master.png",
+      "reference": "پیراهن آبی دکمه‌دار، بال سفید و ستارهٔ پشت",
+      "sheetSha256": "00429f9d87297ef715d3cd9d00c0324138c8d82456504397060a96c295311fe5",
+      "stripSha256": "dc9f687bbe15fbab1863c3ca4a28c7e632e987b399f7e0ad883aad7978d3ac9e",
+      "gaze": [
+        107,
+        89
+      ],
+      "chin": 132
+    },
+    "hossein": {
+      "master": "public/assets/characters/hossein/source-v14/master.png",
+      "reference": "ریش کوتاه، عینک خلبانی، کمربند با سگک نقره‌ای",
+      "sheetSha256": "359bcf11e0aae66e0900631d0bbf4a6d7d8012c0e9b7c7950308635c5a367977",
+      "stripSha256": "d4c26edfd90a04c03b600b34ee0582bb1789f1552342616380acaf361a4d1508",
+      "gaze": [
+        115,
+        102
+      ],
+      "chin": 147
+    },
+    "iman": {
+      "master": "public/assets/characters/iman/source-v14/master.png",
+      "reference": "پولوشرت قرمز و مشکی، ریش کوتاه و ساعت گرد",
+      "sheetSha256": "1fb57244c8395b3f584b2aeb6a54bea12401bb6dca7c57dea4c3d8c99e99dab8",
+      "stripSha256": "cec58bc641e41017aca006a7c46833e803fdda611b0c33401af087f3189f18e8",
+      "gaze": [
+        108,
+        96
+      ],
+      "chin": 149
+    },
+    "mori": {
+      "master": "42659(1).webp",
+      "reference": "عینک گرد، پلیور آبی بافت‌دار و شلوار جین نیلی",
+      "sheetSha256": "96406d0e874f69a1f5e7a342c77f6c84ced4029051a59b1ea368b60d0193ecc6",
+      "stripSha256": "795aa38403ad3b250a3486d1cfc2e9ac77d70c0a124b1ffcf272ea87ac36ceeb",
+      "gaze": [
+        103,
+        92
+      ],
+      "chin": 137
+    },
+    "sadro": {
+      "master": "42562(1).webp",
+      "reference": "حلقهٔ گوش، آویز صلیب و شلوار زغالی آزاد",
+      "sheetSha256": "a12d4e94e2e1c2efa0a3cd794da7eff274e6a90994b669c1588aebc404340b23",
+      "stripSha256": "77dbfb5c6057d276b98ac8693319b826d2df7595c6702162d51fd1426e827495",
+      "gaze": [
+        103,
+        94
+      ],
+      "chin": 137
+    },
+    "uzudi": {
+      "master": "public/assets/characters/uzudi/source-v14/master.png",
+      "reference": "سبیل، بال سیاه، شلوارک ارتشی و نقش روی بازو",
+      "sheetSha256": "78aab7d901f6d04bd227b20f1328819a692a11eb5deb297cfa8e9441c5ee002f",
+      "stripSha256": "67960c8870466e37781f14d43a779dbffad4c250c2580564f07c08d88b0e98a4",
+      "gaze": [
+        115,
+        87
+      ],
+      "chin": 126
+    }
+  }
+}
