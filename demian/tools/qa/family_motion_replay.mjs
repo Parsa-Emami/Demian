@@ -1,4 +1,4 @@
-export async function replayFamilyMotion({slug, directions, save}) {
+export async function replayFamilyMotion({slug, directions, save, chin, cuts, sheetUnit}) {
     const app = window.demianGameApplication;
     const game = app.activeGame;
     const manager = game.characterManager;
@@ -83,29 +83,58 @@ export async function replayFamilyMotion({slug, directions, save}) {
         game.renderer?.scene?.camera.jumpTo(player.position);
         draw = null;
         game.render(.5, dt);
-        check(!game.renderFailureCount && draw && Number.isFinite(draw.pitch), 'head not rendered');
+        check(!game.renderFailureCount && draw && [draw.x, draw.y, draw.pitch, draw.scaleX, draw.scaleY].every(Number.isFinite), 'head not rendered');
+        check(draw.scaleX > 0 && draw.scaleY > 0, 'empty head transform');
+        if (styled) {
+            const last = window.demianPreview.metrics.last;
+            check(last?.kind === 'world' && last.heading === draw.heading, 'stale head exposure');
+        }
         if (stage.includes('/')) check(draw.heading === stage.split('/')[0], 'drawn heading ' + draw.heading);
         draws.push(draw);
     }
     const sheet = styled ? ['s','se','e','ne','n','nw','w','sw'] : rig === 'helia'
         ? ['s','se','e','n','ne'] : ['s','se','e','ne','n'];
     let draw;
+    const cached = new WeakMap();
+    function capture(ctx, head, matrix) {
+        const { slot } = head;
+        const view = sheet[slot];
+        const anchor = cuts[view.replace('w', 'e')];
+        const mirrored = matrix.a * matrix.d - matrix.b * matrix.c < 0;
+        const left = !styled && (view === 'e' || view === 'se' || (view === 'ne' && rig !== 'helia'));
+        const heading = mirrored === left ? view : view.replace('e', 'w');
+        check(!styled || !mirrored, 'mirrored head strip');
+        const neck = styled ? [84, chin] : rig === 'helia'
+            ? [anchor.cx, anchor.cy] : [[250, 675, 1066, 1507, 1927][slot], 220];
+        const unit = styled ? anchor.cy * sheetUnit / chin : rig === 'helia' ? sheetUnit : .209;
+        const { x, y } = matrix.transformPoint({ x: neck[0], y: neck[1] });
+        const scaleX = Math.hypot(matrix.a, matrix.b) / unit;
+        const scaleY = Math.hypot(matrix.c, matrix.d) / unit;
+        const buffer = [ctx.canvas.width, ctx.canvas.height];
+        draw = { tick: tape.length, heading, pitch: Math.atan2(-matrix.c, matrix.d),
+            x, y, scaleX, scaleY, cell: atlas.meta.frameSize.w, buffer };
+    }
     const originals = [];
     for (const layer of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
         if (!layer) continue;
         const drawImage = layer.prototype.drawImage;
         originals.push(() => { layer.prototype.drawImage = drawImage; });
         layer.prototype.drawImage = function(image, ...args) {
+            if (cached.has(image)) {
+                const head = cached.get(image);
+                const [x, y, width = image.width, height = image.height] = args;
+                check(x === -104 && y === -76 && width === 208 && height === 176, 'wrong exposure placement');
+                const placement = this.getTransform().translate(x, y).scale(width / image.width, height / image.height);
+                capture(this, head, placement.multiply(head.matrix));
+            }
             if (args.length === 8 && args[1] === 0 && (styled ? image.currentSrc?.endsWith('/ensemble/' + slug + '.webp') : image === turnaround)) {
                 const slot = args[0] / (styled ? 168 : 384);
                 if (Number.isInteger(slot)) {
-                    const { a, b, c, d } = this.getTransform();
-                    const view = sheet[slot];
-                    const mirrored = a * d - b * c < 0;
-                    const left = !styled && (view === 'e' || view === 'se' || (view === 'ne' && rig !== 'helia'));
-                    const heading = mirrored === left ? view : view?.replace('e', 'w');
-                    check(heading && (!styled || !mirrored), 'head orientation');
-                    draw = { tick: tape.length, heading, pitch: Math.atan2(-c, d) };
+                    check(sheet[slot], 'unknown sheet slot');
+                    const head = { slot, matrix: this.getTransform() };
+                    const { width, height } = this.canvas;
+                    if (styled && ((width === 208 && height === 176) || (width === 260 && height === 220))) cached.set(this.canvas, head);
+                    else capture(this, head, head.matrix);
                 }
             }
             return drawImage.call(this, image, ...args);

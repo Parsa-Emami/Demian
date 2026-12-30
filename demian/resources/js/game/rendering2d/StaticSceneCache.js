@@ -16,7 +16,7 @@ export default class StaticSceneCache {
         this.hits = 0;
     }
 
-    draw(ctx, camera, key = 'day') {
+    draw(ctx, camera, key = 'day', scroll = false) {
         const ppu = camera.pixelsPerUnit;
         const widthBudget = camera.viewportWidth + 96;
         const heightBudget = camera.viewportHeight + 96;
@@ -35,24 +35,50 @@ export default class StaticSceneCache {
                     - camera.viewportWidth - camera.viewportHeight) / 4));
             const w = Math.floor((camera.viewportWidth + pad * 2) * density);
             const h = Math.floor((camera.viewportHeight + pad * 2) * density);
-            if (this.canvas.width === w && this.canvas.height === h) {
-                if (typeof cacheContext.reset === 'function') cacheContext.reset();
-                else this.canvas.width = w;
-            } else {
-                if (this.canvas.width !== w) this.canvas.width = w;
-                if (this.canvas.height !== h) this.canvas.height = h;
-            }
             const cachedCamera = new PixelCamera2D({ bounds: camera.bounds,
-                viewportWidth: this.canvas.width, viewportHeight: this.canvas.height, pixelsPerUnit: ppu*density,
+                viewportWidth: w, viewportHeight: h, pixelsPerUnit: ppu*density,
                 pixelSnap: camera.pixelSnap });
             // Camera clamping must not change the cached world origin at edges.
             const ahead = (offset, slack) => camera.pixelSnap || !this.pose || this.key !== key ? 0
                 : Math.max(-slack, Math.min(slack,-offset*.62))/ppu;
             const margin = (pad-2)*.62;
             cachedCamera.position = { x: camera.position.x+ahead(dx,margin), z: camera.position.z+ahead(dy,margin) };
-            cacheContext.imageSmoothingEnabled = camera.pixelSnap === false;
-            cacheContext.imageSmoothingQuality = 'high';
-            this.drawScene(cacheContext, cachedCamera, key);
+            const unit = cachedCamera.pixelsPerUnit;
+            const sameSize = this.canvas.width === w && this.canvas.height === h;
+            const move = scroll && sameSize && this.pose?.ppu === unit && key === this.key
+                && !camera.pixelSnap && typeof cacheContext.drawImage === 'function';
+            const sx = move ? Math.round((this.pose.x - cachedCamera.position.x) * unit) : 0;
+            const sy = move ? Math.round((this.pose.z - cachedCamera.position.z) * unit) : 0;
+            const reuse = (sx || sy) && Math.abs(sx) < w / 2 && Math.abs(sy) < h / 2;
+            if (reuse) {
+                cachedCamera.position.x = this.pose.x - sx / unit;
+                cachedCamera.position.z = this.pose.z - sy / unit;
+                cacheContext.save();
+                cacheContext.globalCompositeOperation = 'copy';
+                cacheContext.imageSmoothingEnabled = false;
+                cacheContext.drawImage(this.canvas, sx, sy);
+                cacheContext.restore();
+                cacheContext.save();
+                cacheContext.beginPath();
+                if (sx) cacheContext.rect(sx > 0 ? 0 : w + sx, 0, Math.abs(sx), h);
+                if (sy) cacheContext.rect(0, sy > 0 ? 0 : h + sy, w, Math.abs(sy));
+                cacheContext.clip();
+                cacheContext.beginPath();
+                cacheContext.clearRect(0, 0, w, h);
+            } else if (sameSize) {
+                if (typeof cacheContext.reset === 'function') cacheContext.reset();
+                else this.canvas.width = w;
+            } else {
+                if (this.canvas.width !== w) this.canvas.width = w;
+                if (this.canvas.height !== h) this.canvas.height = h;
+            }
+            try {
+                cacheContext.imageSmoothingEnabled = camera.pixelSnap === false;
+                cacheContext.imageSmoothingQuality = 'high';
+                this.drawScene(cacheContext, cachedCamera, key);
+            } finally {
+                if (reuse) cacheContext.restore();
+            }
             this.pose = { ...cachedCamera.position, ppu: ppu*density };
             this.key = key;
             this.builds += 1;

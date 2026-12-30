@@ -189,6 +189,10 @@ export function paint(ctx,a,image,p,guide=false) {
     const box=paintBox(ctx);
     const head=headPlacement(p,a);
     const layers=!p.runner && followsHelia(a.slug) ? heliaLayers(p) : null;
+    const torso=layers ? {
+        ...p, lift:0, collar:[p.hip[0]+p.axis*Math.sin(p.angle),p.hip[1]-p.axis*Math.cos(p.angle)],
+    } : p;
+    const back=a.wings ? torso : p;
     const far=layers ? layers.behind : row=>p.frontal?p.rear:row[0]<0;
     const backStride=layers ? layers.backStride : p.frontal&&p.rear;
     const [leg0,leg1]=p.legs;
@@ -198,7 +202,7 @@ export function paint(ctx,a,image,p,guide=false) {
     ctx.translate(p.x,p.y);
     ctx.scale(p.side,1);
     ctx.lineJoin=ctx.lineCap='round';
-    paintEffects(ctx,a,p,'back');
+    paintEffects(ctx,a,back,'back');
     const movingHair=streamingHair(a,p,head);
     if(movingHair&&!p.rear) hair(box,a,p,head);
     if(!backStride) for(const row of p.arms) if(far(row)) paintArm(box,a,p,row,!p.frontal);
@@ -207,12 +211,9 @@ export function paint(ctx,a,image,p,guide=false) {
     if(a.skirt) skirt(box,a,p);
     if(backStride) for (const row of p.arms) paintArm(box,a,p,row,!layers);
     neck(box,a,p,head);
-    if (layers) {
-        const collar=[p.hip[0]+p.axis*Math.sin(p.angle),p.hip[1]-p.axis*Math.cos(p.angle)];
-        paintTorso(box,a,{ ...p, collar, lift:0 });
-    } else paintTorso(box,a,p);
+    paintTorso(box,a,torso);
     if(a.bag) paintBag(box,a,p);
-    paintEffects(ctx,a,p,'rear');
+    paintEffects(ctx,a,back,'rear');
     if(movingHair&&p.rear) hair(box,a,p,head);
     if(a.slug==='negar'&&(!p.frontal||p.rear)) scarf(box,p,head);
     const face=()=>{

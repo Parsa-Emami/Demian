@@ -25,6 +25,10 @@ function sceneRect(camera, minZ, maxZ) {
     });
 }
 
+function matchesViewport(ctx, camera) {
+    return ctx.canvas?.width === camera.viewportWidth && ctx.canvas.height === camera.viewportHeight;
+}
+
 function halo(ctx, x, y, radius, color) {
     const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
     gradient.addColorStop(0, color);
@@ -142,8 +146,11 @@ export default class AfterHoursRenderer {
 
     drawLighting(ctx, camera, model) {
         const bounds = sceneRect(camera, SHIFT_BOUNDS.minZ, SHIFT_BOUNDS.maxZ);
+        const quality = this.scene.cafe.stream.profile.quality;
+        const cinema = cinematicLighting(this.context.renderer, quality);
         ctx.save();
-        if (bounds.x > 0 || bounds.y > 0 || bounds.x + bounds.width < camera.viewportWidth || bounds.y + bounds.height < camera.viewportHeight) {
+        const border = bounds.x > 0 || bounds.y > 0 || bounds.x + bounds.width < camera.viewportWidth || bounds.y + bounds.height < camera.viewportHeight;
+        if (border) {
             const backdrop = ctx.createLinearGradient(0, 0, 0, camera.viewportHeight);
             backdrop.addColorStop(0, '#17243a');
             backdrop.addColorStop(.58, '#10192a');
@@ -153,13 +160,13 @@ export default class AfterHoursRenderer {
             ctx.rect(0, 0, camera.viewportWidth, camera.viewportHeight);
             ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
             ctx.fill('evenodd');
+            if (cinema) sideWindows(ctx, camera, bounds, true);
         }
-        const quality = this.scene.cafe.stream.profile.quality;
-        const cinema = cinematicLighting(this.context.renderer, quality);
-        if (cinema) sideWindows(ctx, camera, bounds, true);
-        ctx.beginPath();
-        ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
-        ctx.clip();
+        if (border || !matchesViewport(ctx, camera)) {
+            ctx.beginPath();
+            ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+            ctx.clip();
+        }
         const seconds = this.context.settings.resolvedReducedMotion() ? 0 : model.elapsed;
         const palette = cinema ? circuitPalettes.cinema : circuitPalettes.classic;
         for (const circuit of CIRCUITS) {
@@ -285,6 +292,9 @@ export default class AfterHoursRenderer {
         };
         const { x, y } = camera.worldToScreen(point);
         const scale = camera.pixelsPerUnit;
+        const padding = 4.5 * scale + 2;
+        if (matchesViewport(ctx, camera) && (x < -padding || x > camera.viewportWidth + padding
+            || y < -padding || y > camera.viewportHeight + padding)) return;
         const alert = shadow.mode === 'chase' || shadow.sightTime > 0;
         const edge = alert ? '#ff9b8d' : shadow.mode === 'investigate' ? '#ffd096' : '#8fa5d3';
         ctx.save();

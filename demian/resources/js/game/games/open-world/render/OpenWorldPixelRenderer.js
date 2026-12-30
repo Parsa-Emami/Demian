@@ -251,7 +251,7 @@ export default class OpenWorldPixelRenderer {
         this.environmentPalette = environmentPalette({practice:environmentPractice,quality:this.cafe.stream.profile.quality});
         this.garden.drawExterior(ctx, this.camera, reducedMotion, this.visualElapsed, quality);
         const foyer = salon || this.garden.foyerReady(this.camera);
-        this.sceneCache.draw(ctx, this.camera, `day:${quality}:${this.garden.roomKey(this.camera, this.cafe)}:${this.environmentPalette}:${foyer}:${this.camera.pixelsPerUnit >= 8}:${rallyRevision()}`);
+        this.sceneCache.draw(ctx, this.camera, `day:${quality}:${this.garden.roomKey(this.camera, this.cafe)}:${this.environmentPalette}:${foyer}:${this.camera.pixelsPerUnit >= 8}:${rallyRevision()}`, true);
         if (oldScale === this.camera.pixelsPerUnit) {
             blurPassingFloor(ctx, this.sceneCache, this.camera, this.camera.position.x - oldX, this.camera.position.z - oldZ,
                 deltaTime, quality, reducedMotion);

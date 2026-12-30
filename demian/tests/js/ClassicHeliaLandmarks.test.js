@@ -19,7 +19,7 @@ const { paint } = await import('../../tools/cast/paint.mjs');
 redirect.deregister();
 
 const motion = buildMotion();
-const girls = subjects.filter(a => followsHelia(a.slug));
+const followers = subjects.filter(a => followsHelia(a.slug));
 const noop = () => {};
 const gradient = () => ({ addColorStop:noop });
 const near = (a,b) => Math.abs(a-b) < 1e-8;
@@ -28,6 +28,7 @@ function trace(draw) {
     const parts = [];
     let depth = 0;
     const ctx = new Proxy({
+        getTransform() { return {a:2,b:0,c:0,d:2}; },
         globalAlpha:1, createLinearGradient:gradient, createRadialGradient:gradient,
         save() {
             if (++depth <= 2) parts.push({});
@@ -79,7 +80,7 @@ test('cast draw calls follow Helia placement, pitch, grip and depth through eigh
     globalThis.Path2D = class { constructor() { return new Proxy({}, { get:() => noop }); } };
     t.after(() => original ? globalThis.Path2D = original : delete globalThis.Path2D);
     const art = { naturalWidth:1920 };
-    assert.equal(girls.length,14);
+    assert.equal(followers.length,27);
     for (const clip of [...motion.groups.world.clips,...motion.groups.combat.clips]) {
         const mid = Math.floor(clip.frames.length/2);
         const cycle = /^(walk|run|sprint|combat-walk|combat-run)$/.test(clip.name);
@@ -88,7 +89,7 @@ test('cast draw calls follow Helia placement, pitch, grip and depth through eigh
             const pose = samplePose(motion,clip,frame);
             const reference = trace(ctx => paintReference(ctx,'helia',art,motion,clip,pose));
             const expected = landmarks(reference,pose);
-            for (const actor of frame === mid ? girls : [girls[frame % girls.length]]) {
+            for (const actor of followers) {
                 const parts = trace(ctx => paint(ctx,actor,{},pose));
                 assert.deepEqual(landmarks(parts,pose,actor),expected,actor.slug+' '+pose.key);
             }

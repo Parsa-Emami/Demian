@@ -1,15 +1,11 @@
-import { followsHelia } from '../motion-family.mjs';
 import { actor } from './session.mjs';
 import { cityEnabled, lightTier } from '../../../resources/js/game/rendering2d/CityLight.js';
 import { runnerSupport, runnerPatch as original } from '../../../resources/js/game/games/dino-run/ArcadeLight.js';
 
 export * from '../../../resources/js/game/games/dino-run/ArcadeLight.js';
 
-const procedural = { slug:'hannaneh' };
-
 export function runnerPatch(ctx, avatar, name, x, ground, size, planted, environment) {
-    const fitted = actor && !followsHelia(actor.slug) && avatar.slug==='helia' ? procedural : avatar;
-    original(ctx, fitted, name, x, ground, size, planted);
+    original(ctx, avatar, name, x, ground, size, planted);
     if (!cityEnabled || !planted || !environment || environment.reducedMotion || lightTier(environment.tier)) return;
     const match = /^side_(land|hard-landing|slide|sprint|run)_([ew])_(?:v169_)?(\d+)$/.exec(name);
     if (!match) return;
@@ -19,7 +15,7 @@ export function runnerPatch(ctx, avatar, name, x, ground, size, planted, environ
     const tick = +index % (slide ? 4 : 16);
     if (!slide && tick>5) return;
     const age = tick / (slide ? 4 : 6);
-    const heel = runnerSupport(fitted,name);
+    const heel = runnerSupport(avatar,name);
     const strength = landing ? 1.25 : action==='sprint' ? 1 : .72;
     const fade = (1-age) * strength;
     const sign = side==='w' ? -1 : 1;

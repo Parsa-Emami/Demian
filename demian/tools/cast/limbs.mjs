@@ -73,7 +73,7 @@ function grip(box,a,p,row,hand,elbow,near,wrist) {
     const high=hand[1]<p.collar[1]+3;
     const greeting=high && (p.action==='wave'||cheer);
     const tuck=p.tuck??(p.standing?1:0);
-    const pocket=wrist ? wrist.lip!==null : tuck>.05 && !a.bag && a.wings!=='raven' && !a.hood;
+    const pocket=!a.hood && a.wings!=='raven' && (wrist ? wrist.lip!==null : tuck>.05 && !a.bag);
     const left=leftWrist(p,row);
     const wear=left && (a.watch || a.bracelet);
     const scale=p.runner?1.13:p.frontal?1.06:1;
