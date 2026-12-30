@@ -1,14 +1,21 @@
 import { frameAt, frameStart, samplePose } from './poses.mjs';
+import { paintReference } from './pair.mjs';
 import { paint } from './paint.mjs';
 
 const $ = id => document.getElementById(id);
-const { motion, cast } = JSON.parse($('payload').textContent);
+const { motion, cast:others, references, runner } = JSON.parse($('payload').textContent);
+const cast = [...references,...others];
+const localBuild = !!document.querySelector('meta[name="practice-copy"]');
+const linked=localBuild && location.protocol!=='file:';
+if (localBuild && !linked) $('local-help').hidden=false;
+runner.image = Object.assign(new Image(), { src:runner.texture });
 const images = cast.map(({ texture }) => Object.assign(new Image(), { src:texture }));
 const dirNames = {e:'شرق', w:'غرب', s:'جنوب', n:'شمال', ne:'شمال شرق', nw:'شمال غرب', sw:'جنوب غرب', se:'جنوب شرق', right:'راست', left:'چپ'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen = $('screen').getContext('2d');
 const modeButtons = [...$('modes').children];
 let person = 0, group='world', clip, frame=0, playing=false, time=0, stamp=0;
+let comparePreferred=$('compare').checked;
 const poses = new Map();
 const actor = () => cast[person];
 const asset = () => images[person];
@@ -18,6 +25,11 @@ const sample = i => {
     return poses.get(id);
 };
 
+function render(target,i,p,guide=false) {
+    if (cast[i].baseline) paintReference(target,cast[i].slug,images[i],motion,clip,p,runner);
+    else paint(target,cast[i],images[i],p,guide);
+}
+
 function draw() {
     const p = sample(frame);
     screen.clearRect(0,0,1120,640);
@@ -25,17 +37,33 @@ function draw() {
     screen.fillRect(0,540,1120,100);
     screen.fillStyle = '#cee9ee42';
     screen.fillRect(0,539,1120,2);
-    screen.fillRect(338,105,1,397);
-    screen.drawImage(asset(),p.facing*168,0,168,208,2,111,336,416);
-    screen.save();
-    screen.translate(718,540);
-    screen.scale(3.84,3.84);
-    screen.beginPath();
-    screen.ellipse(0,0,34,4,0,0,Math.PI*2);
-    screen.fillStyle = '#10172672';
-    screen.fill();
-    paint(screen,actor(),asset(),p,$('bones').checked);
-    screen.restore();
+    const compare = $('compare').checked;
+    const castAt = (i,x,scale) => {
+        screen.save();
+        screen.translate(x,540);
+        screen.scale(scale,scale);
+        screen.beginPath();
+        screen.ellipse(0,0,34,4,0,0,Math.PI*2);
+        screen.fillStyle = '#10172672';
+        screen.fill();
+        render(screen,i,p,i===person && $('bones').checked);
+        screen.restore();
+    };
+    if (compare) {
+        screen.fillRect(559,92,2,397);
+        castAt(0,278,3.43);
+        castAt(person,840,3.43);
+    } else {
+        screen.fillRect(337,105,1,397);
+        if (actor().baseline) {
+            const slot = ({s:0,se:1,e:2,n:3,ne:4})[p.head?.view ?? p.view];
+            const index = person===1 && slot>=3 ? 7-slot : slot;
+            screen.drawImage(asset(),index*384,0,384,276,6,168,325,234);
+        } else screen.drawImage(asset(),p.facing*168,0,168,208,2,111,336,416);
+        castAt(person,725,3.68);
+    }
+    $('reference').textContent=compare?'هلیا':'نمای چهره';
+    $('caption').textContent=actor().name;
     $('seek').value=frame;
     $('count').textContent=(frame+1)+' / '+clip.frames.length;
     $('record').textContent=group+' · '+p.key+' · '+(clip.ticks ? clip.ticks[frame]+' ticks @ 60 Hz' : clip.fps+' fps')+' · '+(clip.loop?'loop':'one-shot');
@@ -71,7 +99,16 @@ function selectSubject(i) {
     person=i;
     $('who').textContent=actor().name;
     $('detail').textContent=actor().reference;
-    $('identity').textContent=[actor().source,actor().sheetSha256,'Source slots (negative = reflected) '+actor().order.join(', '),'Reference '+motion.releaseId].join(' · ');
+    if(localBuild && location.protocol!=='file:') history.replaceState(null,'','#'+actor().slug);
+    $('identity').textContent=[actor().master ?? actor().source, actor().sheetSha256, actor().baseline?'Classic 17.0':'Source slots '+(actor().slotSources ?? actor().order).join(', '),'Reference '+motion.releaseId].join(' · ');
+    $('bones').disabled=actor().baseline;
+    $('launch').hidden=!linked;
+    if (linked) {
+        $('launch').href='play.html?look='+actor().slug;
+        $('launch').textContent='بازی با '+actor().name;
+    }
+    $('compare').disabled=i===0;
+    $('compare').checked=i!==0 && comparePreferred;
     [...$('cast').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
     draw();
 }
@@ -106,7 +143,7 @@ function exportStrip() {
         ctx.clip();
         ctx.translate(pivot[0]*cell,pivot[1]*cell);
         ctx.scale(cell/160,cell/160);
-        paint(ctx,actor(),asset(),sample(i));
+        render(ctx,person,sample(i));
         ctx.restore();
     });
     page.toBlob(blob=>{
@@ -119,16 +156,29 @@ function exportStrip() {
 }
 
 async function start() {
-    await Promise.all(images.map(image=>image.decode()));
+    await Promise.all([...images,runner.image].map(image=>image.decode()));
     cast.forEach(({name},i)=>{
         const button=document.createElement('button');
-        button.textContent=name;
+        const tile=document.createElement('span');
+        tile.className='thumb';
+        if (cast[i].baseline) {
+            tile.style.backgroundSize='500% auto';
+            tile.style.backgroundPosition='0 4%';
+        } else {
+            const k=34/Math.max(145,cast[i].chin+6);
+            tile.style.backgroundSize=1344*k+'px auto';
+            tile.style.backgroundPosition=(17-84*k)+'px 0';
+        }
+        tile.style.backgroundImage='url('+cast[i].texture+')';
+        button.append(tile,document.createTextNode(name));
+        button.dataset.slug=cast[i].slug;
         button.onclick=()=>selectSubject(i);
         $('cast').append(button);
     });
     modeButtons.forEach(button=>button.onclick=()=>selectClip(button.value,clip.name,button.value==='combat'?'right':'e'));
     for (const id of ['direction','action']) $(id).onchange=()=>selectClip(group,$('action').value,$('direction').value);
     $('bones').onchange=draw;
+    $('compare').onchange=()=>{ comparePreferred=$('compare').checked; draw(); };
     $('still').checked=reduce;
     $('still').onchange=()=>{
         if ($('still').checked) toggle(false);
@@ -147,7 +197,9 @@ async function start() {
     });
     document.addEventListener('visibilitychange',()=>{ stamp=performance.now(); });
     selectClip('world','run','se');
-    selectSubject(0);
+    const initial=cast.findIndex(a=>a.slug===location.hash.slice(1));
+    selectSubject(initial<0?1:initial);
+    $('cast').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
     toggle(!reduce);
     requestAnimationFrame(advance);
 }

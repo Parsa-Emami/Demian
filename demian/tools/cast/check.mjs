@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { pair } from './lock.mjs';
 import { subjects, directions } from './subjects.mjs';
 
 const file = resolve(process.argv[2] ?? 'storage/app/qa/cast-3481/index.html');
@@ -17,14 +18,14 @@ try {
     page.on('request',req=>{if (/^https?:/.test(req.url())) errors.push(req.url());});
     await page.goto(pathToFileURL(file).href);
     await page.waitForSelector('#cast button',{timeout:10000});
-    assert.equal(await page.locator('#cast button').count(),subjects.length);
+    assert.equal(await page.locator('#cast button').count(),subjects.length+pair.length);
     await page.screenshot({path:resolve(out,'desktop.png')});
     const result = await page.evaluate(dirs=>{
         const $ = id=>document.getElementById(id);
         const first = [...$('cast').children];
         const target = document.createElement('canvas');
         target.width=6*188;
-        target.height=4*205;
+        target.height=Math.ceil(first.length/6)*205;
         const ctx = target.getContext('2d');
         const frames = new Set();
         const select = (id,name) => {
@@ -47,6 +48,7 @@ try {
             return hash;
         };
         $('still').click();
+        if ($('compare').checked) $('compare').click();
         first.forEach((button,i)=>{
             $('modes').children[0].click();
             select('action','run');
@@ -85,7 +87,7 @@ try {
         return { count, unique:frames.size, png:target.toDataURL() };
     },directions);
     writeFileSync(resolve(out,'lineup.png'),Buffer.from(result.png.split(',')[1],'base64'));
-    assert.equal(result.unique,subjects.length);
+    assert.equal(result.unique,subjects.length+pair.length);
     const download = page.waitForEvent('download');
     await page.locator('#export').click();
     const png = await download;

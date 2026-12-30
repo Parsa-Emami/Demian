@@ -4,7 +4,7 @@ import { glint } from '../../../rendering2d/CutGlass.js';
 import { roseWindow } from '../../../rendering2d/CafeRosette.js';
 import { projectedCanopy } from './GlassCanopy.js';
 import { halo, lightTier } from '../../../rendering2d/CityLight.js';
-import { contactShade, lightShaft, paintMaterial, rallyOn, sunGlow } from '../../../rendering2d/RallyLight.js';
+import { contactShade, floorProjection, lightShaft, paintMaterial, rallyOn, sunGlow } from '../../../rendering2d/RallyLight.js';
 import { FOYER } from './FoyerLayout.js';
 import { SALON_PIECES } from './SalonLayout.js';
 import { stamp } from './SalonAtlas.js';
@@ -132,6 +132,7 @@ export function skylightFacets(ctx, camera, seconds, reduced) {
         dappledShade(ctx, cx, cy, p, z, seconds, reduced);
         if (!rallyOn('reflection')) continue;
         const glass = stainedGlass.has(z);
+        if (glass) floorProjection(ctx, 'salon', cx - 1.7 * p, cy + 2.4 * p, 10.1 * p, 4.2 * p, .26, z < -96);
         const count = glass ? 12 : 8;
         for (let i = 0; i < count; i++) {
             const angle = i * Math.PI * 2 / count + (glass ? z * .12 : 0);

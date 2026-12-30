@@ -19,6 +19,8 @@ const ATTACK_MARKS = Object.freeze({
     'boiler-slam': { color: '#ff8d97', dash: [3, 5] },
     ratchet: { color: '#ffd092', dash: [13, 4, 3, 4] },
     governor: { color: '#a5eaff', dash: [2, 5] },
+    'steam-vent': { color: '#ffac90', dash: [16, 5] },
+    flywheel: { color: '#ffda73', dash: [8, 3, 8, 8] },
 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const FA_DIGITS = new Intl.NumberFormat('fa-IR');
@@ -312,7 +314,25 @@ export default class BossArenaRenderer {
             ctx.fill();
             ctx.restore();
         }
-        if (pattern.id === 'boiler-slam') {
+        if (pattern.targeted) {
+            const center = start + width / 2;
+            for (const sign of [-1, 1]) {
+                const x = center + sign * width * .28;
+                ctx.beginPath();
+                ctx.moveTo(x, -pattern.height + 16);
+                ctx.lineTo(x, -pattern.height + 38);
+                ctx.moveTo(x-6, -pattern.height + 32);
+                ctx.lineTo(x, -pattern.height + 38);
+                ctx.lineTo(x+6, -pattern.height + 32);
+                ctx.stroke();
+            }
+        } else if (pattern.followUp) {
+            for (const offset of [-9, 9]) {
+                ctx.beginPath();
+                ctx.arc(start + width / 2 + offset, -pattern.height + 14, 6, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        } else if (pattern.id === 'boiler-slam') {
             for (let x = start + 16; x < start + width - 8; x += 28) {
                 ctx.beginPath();
                 ctx.moveTo(x - 5, -pattern.height + 13);

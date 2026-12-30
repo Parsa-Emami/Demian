@@ -42,6 +42,8 @@ const report = { schema: 1, step: 31, status: 'pending', emulatedDevices: true,
 async function launchFromLibrary(page, engine, game) {
     const button = page.locator('[data-screen="game-selection"] [data-game-launch="' + game + '"]');
     const previousClicks = await page.evaluate(() => window.__step31Clicks.length);
+    const coverTarget = await button.locator('.demian-game__art img').evaluate(image => getComputedStyle(image).pointerEvents);
+    assert.equal(coverTarget, 'none', engine + '/' + game + ' replaceable cover can intercept the launch press');
     await button.click({ timeout: 8000 });
     const clickEvidence = await page.evaluate(({ id, previousClicks }) => {
         const button = document.querySelector('[data-screen="game-selection"] [data-game-launch="' + id + '"]');

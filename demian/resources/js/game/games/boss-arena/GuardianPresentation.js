@@ -7,6 +7,8 @@ const ATTACK_CLIPS = {
     'boiler-slam': ['slam-windup', 'slam-active', 3, 4],
     ratchet: ['ratchet-windup', 'ratchet-active', 7, -3],
     governor: ['governor-windup', 'governor-active', 4, -4],
+    'steam-vent': ['governor-windup', 'slam-active', 4, 5],
+    flywheel: ['ratchet-windup', 'punch-active', 8, -3],
 };
 
 const clamp = value => Math.max(0, Math.min(1, value));

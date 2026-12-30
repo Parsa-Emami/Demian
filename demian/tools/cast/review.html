@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دمیان | بازبینی حرکت شخصیت‌ها</title>
+<title>دمیان | انتخاب شخصیت</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#ede4cf;background:#10171d;font:15px/1.75 Tahoma,Arial,sans-serif}
@@ -29,17 +29,29 @@ canvas{display:block;width:100%;height:auto}
 code{direction:ltr;overflow-wrap:anywhere;display:block;font-size:12px;margin:6px 0;color:#acbdbf}
 details{margin-top:12px}summary{cursor:pointer}
 @media(max-width:850px){section{display:flex;flex-direction:column}main{margin:1rem auto}aside{padding:10px}nav{display:flex;overflow-x:auto;padding-bottom:5px;margin:0}nav button{padding:6px 12px;white-space:nowrap}aside>small{display:none}article{padding:12px}#stage small{font-size:10px}#stage output{font-size:11px}button,select{font-size:14px;padding:6px 8px}.row{gap:7px}}
+body{background:radial-gradient(ellipse at 68% 0,#223445 0,transparent 58%),#0b111c;color:#f6eee0}
+aside,article{background:#121e2ae6;box-shadow:0 12px 30px #0001}
+nav{max-height:min(70vh,680px);overflow:auto;scrollbar-width:thin;scrollbar-color:#506579 transparent}
+nav button{display:flex;align-items:center;gap:6px;padding:4px;background:#1a2936;color:#e0e5e9;font-size:13px;border:1px solid #2e414f}
+button[disabled],input[disabled]{opacity:.5}
+.thumb{pointer-events:none;display:inline-block;width:34px;height:34px;border-radius:8px;background:#476170 left top/800% auto no-repeat;flex-shrink:0}
+#stage{background:radial-gradient(ellipse at 25% 60%,#78828966,transparent 48%),radial-gradient(ellipse at 77% 55%,#6e6977aa,transparent 53%),linear-gradient(160deg,#203345,#5a6872)}
+#stage small{bottom:4%;left:25%;transform:translateX(-50%);font-size:clamp(11px,1vw,15px)}
+#stage #caption{left:75%;color:#ffe7b0}
+#launch{color:#172321;background:#8ad6be;border-radius:10px;padding:7px 12px;text-decoration:none}
+@media(min-width:851px){#transport>button,select{min-height:44px}}
+@media(max-width:850px){nav button{padding:4px 8px}article{padding:10px}label{font-size:13px}#stage small{bottom:2%}h2{font-size:18px}#stage{margin:8px 0}#detail{font-size:12px}#transport{margin-top:7px}footer{margin-top:10px}}
 </style>
 <main>
-<header><div><small dir="ltr">DEMIAN · CLASSIC / 3.48.1</small><h1>بازبینی حرکت شخصیت‌ها</h1></div><p>پیش‌نویس برای بررسی هنری</p></header>
+<header><div><small dir="ltr">DEMIAN  /  CLASSIC 2D</small><h1>انتخاب شخصیت</h1></div><div class="row"><p>۲۹ شخصیت · ۸ بازی</p><a id="launch" hidden>ورود به بازی‌ها</a></div></header>
 <section>
-<aside><small>شخصیت‌ها · ۲۴ نفر</small><nav id="cast" aria-label="شخصیت‌ها"></nav></aside>
+<aside><small>شخصیت‌ها · ۲۹ نفر</small><nav id="cast" aria-label="شخصیت‌ها"></nav></aside>
 <article>
 <div class="row"><h2 id="who"></h2><div class="row" id="modes">
 <button value="world">جهان</button><button value="runner">دینو ران</button><button value="combat">مبارزه</button>
 </div></div>
 <p id="detail"></p>
-<div id="stage"><canvas id="screen" width="1120" height="640"></canvas><output id="count" dir="ltr"></output><small>طرح اصلی</small></div>
+<div id="stage"><canvas id="screen" width="1120" height="640"></canvas><output id="count" dir="ltr"></output><small id="reference"></small><small id="caption"></small></div>
 <div class="row">
 <select id="action" dir="ltr" aria-label="حرکت"></select>
 <select id="direction" aria-label="جهت"></select>
@@ -49,14 +61,16 @@ details{margin-top:12px}summary{cursor:pointer}
 <button id="play"></button><button id="prev" aria-label="فریم قبل">−۱</button><input id="seek" type="range" min="0" aria-label="فریم"><button id="next" aria-label="فریم بعد">+۱</button>
 </div>
 <div class="row" style="margin-top:14px">
+<label><input id="compare" type="checkbox" checked> کنار هلیا</label>
 <label><input id="bones" type="checkbox"> مفصل‌ها</label>
 <label><input id="still" type="checkbox"> کاهش حرکت</label>
 <button id="export">ذخیرهٔ فریم‌ها</button>
 </div>
+<p id="local-help" hidden>برای بازی، فایل Start-Demian.cmd را از پوشهٔ اصلی اجرا کن یا راهنمای اجرای محلی را بخوان.</p>
 <details><summary>مشخصات منبع و حرکت</summary><code id="record"></code><code id="identity"></code></details>
 </article>
 </section>
-<footer><span>حرکت‌ها برای بازبینی تکرار می‌شوند. کلیدهای چپ و راست برای مرور فریم‌ها هستند.</span><span>فقط برای بازبینی محلی</span></footer>
+<footer><span>حرکت‌ها برای بازبینی تکرار می‌شوند. کلیدهای چپ و راست برای مرور فریم‌ها هستند.</span><span>دمیان · نسخهٔ تمرینی</span></footer>
 </main>
 <script type="application/json" id="payload">DATA_BLOCK</script>
 <script>SCRIPT_BLOCK</script>

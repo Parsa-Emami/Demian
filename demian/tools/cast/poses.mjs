@@ -1,7 +1,9 @@
 import { classicRunnerPose, runnerHeadAnchor } from '../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
 import { projectArenaPose, projectWorldPose } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
-import { fitClassicPose } from '../../resources/js/game/rendering2d/HeliaJointFit.js';
+import { fitClassicPose } from './fit.mjs';
+import { details } from '../../resources/js/game/rendering2d/ClassicDetails.js';
+import { reaction } from '../../resources/js/game/rendering2d/HeliaExpression.js';
 import { directions } from './subjects.mjs';
 
 export function sole([, , , , foot, pitch]) {
@@ -51,10 +53,18 @@ export function samplePose(motion, clip, ordinal, reduced = false) {
             y = -Math.max(...pose.legs.map(sole));
         }
     }
-    if (reduced) pose.flutter = pose.follow = 0;
+    const progress = ordinal / Math.max(1, clip.frames.length - Number(!clip.loop));
+    return dress({ ...pose, still:reduced }, key, progress, x, y, slot);
+}
+
+export function dress(pose, key, progress, x=0, y=0, slot=0) {
     const profile = pose.head?.view ?? pose.view;
     const heading = pose.mirror ? profile.replace('e','w') : profile;
-    return { ...pose, key, x, y, slot, heading, facing:directions.indexOf(heading), side:pose.mirror ? -1 : 1 };
+    const flow = details(pose, pose.still);
+    const mood = pose.mood ?? reaction(pose.expression ?? pose.action);
+    return { ...pose, key, progress, x, y, slot, heading, facing:directions.indexOf(heading), side:pose.mirror ? -1 : 1,
+        mood, hair:flow.hair, fabric:flow.cloth, swing:flow.swing,
+        flutter:pose.still ? 0 : pose.flutter, follow:pose.still ? 0 : pose.follow };
 }
 
 export function headPlacement(pose, actor) {
@@ -66,5 +76,5 @@ export function headPlacement(pose, actor) {
     }
     const h = 43;
     return { x:pose.collar[0], y:pose.collar[1] - h + 2, w:h * ratio, h,
-        pitch:pose.angle * .27 + (pose.follow ?? 0) * .026 };
+        pitch:(pose.nod ?? 0) + pose.angle * .27 + (pose.follow ?? 0) * .026 };
 }

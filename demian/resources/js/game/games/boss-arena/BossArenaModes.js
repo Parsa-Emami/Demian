@@ -1,7 +1,7 @@
 import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
 
 export const BOSS_ARENA_BOSSES = Object.freeze([
-    Object.freeze({ id: 'clockwork-guardian', title: 'نگهبان کوکی', description: 'سه مرحله و چهار الگوی حمله در کارگاه قهوه.' }),
+    Object.freeze({ id: 'clockwork-guardian', title: 'نگهبان کوکی', description: 'سه مرحله و شش الگوی حمله در کارگاه قهوه.' }),
 ]);
 
 const SPEED_LIMIT = 90 * COMBAT_TICK_RATE;

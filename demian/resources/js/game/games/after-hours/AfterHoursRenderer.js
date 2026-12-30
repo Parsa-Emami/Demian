@@ -150,7 +150,7 @@ export default class AfterHoursRenderer {
             for (const sign of [-1,1]) {
                 const x = rect.x + rect.width * .5 + sign * beacon * 4.6;
                 const y = rect.y + rect.height * .45;
-                circuitLight(ctx,x,y,beacon,sign,dark);
+                circuitLight(ctx,x,y,beacon,sign,dark,cinema);
                 if (cityEnabled) {
                     const tint = dark ? 1 : 0;
                     poolLight(ctx,x,y,beacon*5.5,beacon*5.5,cinema ? .14 : .27,tint);

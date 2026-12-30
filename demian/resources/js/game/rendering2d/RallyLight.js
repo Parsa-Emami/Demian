@@ -1,3 +1,4 @@
+import { glassMask } from './ProjectedGlass.js';
 import { skyRadiance } from './RallySky.js';
 import { rallyOn } from './RallySettings.js';
 
@@ -99,13 +100,27 @@ function shaft(ctx, night) {
     });
 }
 
-export function lightShaft(ctx,x,y,width,height,lean,alpha=1,night=false) {
+export function floorProjection(ctx, motif, x, y, width, height, alpha, night = false) {
+    if (!rallyOn('grade') || !rallyOn('reflection') || globalThis.navigator?.connection?.saveData
+        || !(width > 0 && height > 0 && alpha > 0) || !Number.isFinite(width + height + x + y + alpha)) return;
+    const key = 'projection:' + motif + (night ? ':moon' : ':sun');
+    let plate = layers.get(key);
+    if (!plate) {
+        const sample = glassMask(motif, night);
+        if (!sample) return;
+        plate = bake(ctx, key, 96, 48, sample);
+    }
+    stamp(ctx, plate, x - width / 2, y - height / 2, width, height, alpha);
+}
+
+export function lightShaft(ctx,x,y,width,height,lean,alpha=1,night=false,motif=null) {
     if (!rallyOn('volumetric') || !ctx.transform || !(width>0 && height>0)) return;
     const image = shaft(ctx,!!night);
     if (!image) return;
     ctx.save();
     ctx.transform(1,0,lean/height,1,x,y);
     stamp(ctx,image,-width/2,0,width,height,alpha);
+    if (motif) floorProjection(ctx, motif, 0, height * .88, width, Math.min(height * .24, width * .5), alpha * .57, night);
     ctx.restore();
 }
 

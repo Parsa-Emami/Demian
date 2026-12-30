@@ -7,18 +7,19 @@ import { chromium, webkit } from 'playwright';
 import { CLASSIC_PRACTICE_CAST, LEAD } from '../../resources/js/game/characters/ReleaseCast.js';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 
-async function sampleRun() {
+async function sampleRun(styled) {
     const app = window.demianGameApplication, game = app.activeGame;
     app.runtime.pause({ notifyGame: false });
     await game.startSession({ seed: 271 });
     game.resize();
     const { avatar, model, context } = game;
-    const ctx = context.renderer.bufferContext;
-    const raw = ctx.drawImage, trace = [], samples = {}, actions = new Set(['run', 'jump', 'slide', 'sprint']);
+    const contexts = new Map([context.renderer.context2d, context.renderer.stagingContext, context.renderer.bufferContext]
+        .filter(Boolean).map(ctx => [ctx, ctx.drawImage]));
+    const trace = [], samples = {}, actions = new Set(['run', 'jump', 'slide', 'sprint']);
     let draw, sprint;
     model.course = [];
     model.nextEncounter = Infinity;
-    ctx.drawImage = function (image, ...args) {
+    for (const [ctx,raw] of contexts) ctx.drawImage = function (image, ...args) {
         raw.call(this, image, ...args);
         if (args.length === 4 && window.runnerHeads.has(image)) draw = { image, args, matrix: this.getTransform(), smoothing: this.imageSmoothingEnabled };
     };
@@ -42,7 +43,7 @@ async function sampleRun() {
             const { image, args: [dx, dy, w, h], matrix, smoothing } = draw;
             const head = window.runnerHeads.get(image);
             if (!head) throw Error('Missing head transform for ' + name);
-            const frame = avatar.atlas.frames[name], crop = avatar.slug === 'helia';
+            const frame = avatar.atlas.frames[name], crop = !styled && avatar.slug === 'helia';
             const cell = crop ? 96 * w / frame.w : w;
             const x = dx - (crop ? frame.trim.x * cell / 96 : 0);
             const y = dy - (crop ? frame.trim.y * cell / 96 : 0);
@@ -54,31 +55,36 @@ async function sampleRun() {
                 x: matrix.e, y: matrix.f + model.y * game.scale * matrix.d, sx: matrix.a, sy: matrix.d };
         }
     } finally {
-        ctx.drawImage = raw;
+        for (const [ctx,raw] of contexts) ctx.drawImage = raw;
     }
     return { trace, samples, stage: [game.width, game.height, game.scale, game.ground] };
 }
 
+const ensemble=process.argv.includes('--ensemble');
+const skins=ensemble?(await import('../cast/subjects.mjs')).subjects:[];
+const filter=process.env.DEMIAN_LOOKS?.split(',');
 async function capture(browser, url, slug, mobile) {
+    const skin=skins.find(a=>a.slug===slug);
+    const rig=skin?'helia':slug;
     const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-        deviceScaleFactor: mobile ? 2 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
+        deviceScaleFactor: mobile && !ensemble ? 2 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     try {
-        await page.addInitScript(id => localStorage.setItem('demian.character.slug.v1', id), slug);
-        assert.ok(eyeCenters[slug], 'Register the eye center in the three-quarter slot for ' + slug);
-        await page.addInitScript(observeRunnerHeads, eyeCenters[slug]);
-        await page.goto(url + '#runner=classic');
+        await page.addInitScript(id => localStorage.setItem('demian.character.slug.v1', id), rig);
+        assert.ok(skin?.gaze || eyeCenters[slug], 'Register the eye center in the three-quarter slot for ' + slug);
+        await page.addInitScript(observeRunnerHeads, skin?[...skin.gaze,true]:eyeCenters[slug]);
+        await page.goto(url + (ensemble?'/play.html?look='+slug:'')+'#runner=classic');
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 271 }));
         await page.waitForFunction(id => {
             const avatar = window.demianGameApplication.activeGame?.avatar;
             return avatar?.slug === id && avatar.atlas?.classicRunner?.naturalWidth === 1920;
-        }, slug);
+        }, rig);
         assert.equal(await page.locator('[data-cast-choice],meta[name="demian-cast"]').count(), 0);
         assert.ok(!await page.evaluate(() => performance.getEntriesByType('resource')
             .some(r => /\/caspian\/(helia|hannaneh)\//.test(r.name))));
-        const result = await page.evaluate(sampleRun);
+        const result = await page.evaluate(sampleRun,!!skin);
         assert.deepEqual(errors, []);
         return result;
     } finally {
@@ -118,7 +124,7 @@ try {
         try {
             for (const mobile of [true, false]) {
                 const reference = await capture(browser, url, LEAD, mobile);
-                for (const slug of CLASSIC_PRACTICE_CAST.filter(id => id !== LEAD)) {
+                for (const slug of [...CLASSIC_PRACTICE_CAST,...skins.map(a=>a.slug)].filter(id => id !== LEAD && (!filter || filter.includes(id)))) {
                     const candidate = await capture(browser, url, slug, mobile);
                     compare(reference, candidate);
                     console.log(engine.name(), mobile ? 'phone' : 'desktop', slug, candidate.trace.length, 'ticks,',

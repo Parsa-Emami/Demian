@@ -438,6 +438,7 @@
     touch-action: manipulation;
 }
 
+.demian-game__launch > * { pointer-events: none; }
 .demian-game__launch[aria-disabled="true"] { opacity: .65; cursor: default; }
 
 .manager-shell [data-game-shell] .demian-game .demian-game__art {
