@@ -23,7 +23,8 @@ test('portrait duels keep both fighters and the intervening attack lane visible 
 
 test('each Guardian attack shows its own contact pose on the first active tick in either direction', () => {
     const model = new CombatSimulation({ seed: 15 });
-    const expected = ['punch', 'slam', 'ratchet', 'governor'];
+    const expected = ['punch', 'slam', 'ratchet', 'governor', 'governor', 'ratchet'];
+    const impact = ['punch', 'slam', 'ratchet', 'governor', 'slam', 'punch'];
     for (const [index, pattern] of CLOCKWORK_GUARDIAN.patterns.entries()) {
         for (const direction of [-1, 1]) {
             const startedAt = 160;
@@ -35,7 +36,7 @@ test('each Guardian attack shows its own contact pose on the first active tick i
             model.tick++;
             const contact = guardianPresentation(model, model.tick, 0, true);
             assert.deepEqual(contact, {
-                clip: 'contact', frame: expected[index] + '-active', facing: direction, lean: 0, scaleY: 1,
+                clip: 'contact', frame: impact[index] + '-active', facing: direction, lean: 0, scaleY: 1,
             });
             model.tick += pattern.active;
             assert.equal(guardianPresentation(model, model.tick, 0, false).clip, 'recovery');

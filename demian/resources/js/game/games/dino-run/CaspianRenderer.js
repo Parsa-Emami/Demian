@@ -156,7 +156,7 @@ export default class CaspianRenderer {
                     if (id === 1) stepLight(ctx,model,environment,player,ground/scale-(platform?.y ?? 0),size,
                         model.grounded && (!pit || platform));
                     if (id === 1) runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size,
-                        model.grounded && (!pit || platform));
+                        model.grounded && (!pit || platform), environment);
                     if (id === 1) ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(sheets[id], values[j + 5], values[j + 6], values[j + 7], values[j + 8],
                         values[j + 1], values[j + 2] + (id === 1 ? contact : 0), values[j + 3], values[j + 4]);
@@ -171,7 +171,7 @@ export default class CaspianRenderer {
             if (index < 0) {
                 ctx.globalAlpha = 1;
                 stepLight(ctx,model,environment,player,ground/scale-(platform?.y ?? 0),size,model.grounded && (!pit || platform));
-                runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size, model.grounded && (!pit || platform));
+                runnerPatch(ctx, avatar, name, player, ground/scale-(platform?.y ?? 0), size, model.grounded && (!pit || platform), environment);
                 ctx.translate(player, ground / scale - frame.y + contact);
                 ctx.imageSmoothingQuality = 'high';
                 ctx.imageSmoothingEnabled = avatar.atlas.render?.smoothSampling !== false;

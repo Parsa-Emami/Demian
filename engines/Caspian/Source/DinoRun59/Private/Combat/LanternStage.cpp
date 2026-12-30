@@ -182,7 +182,17 @@ void Stage::draw(int width,int height) {
             box(x,0,widthUnits*(1-float(t.warning)/t.windup),3,0xffdd9e);
             if (heroId) box(x,high,widthUnits*t.warning/t.windup,3,0xffe88d);
         };
-        if (t.pattern>=4) {
+        if (t.pattern>=6) {
+            const int start=t.aim-t.span()/2;
+            if (t.pattern==7) {
+                for (int i=-1;i<=1;i++) warn(start+i*120,t.span(),200);
+            } else if (t.pattern==6) warn(start,t.span(),42);
+            else if (t.warning) {
+                warn(start,t.span(),31);
+                for (int side:{-1,1}) for (int j=-2;j<=2;j++)
+                    box(t.aim+side*(48+std::abs(j)*3),14+j*3,4,4,0xffefac);
+            }
+        } else if (t.pattern>=4) {
             const int r=t.pattern==4 ? 58:42;
             warn(t.aim-r,2*r,42);
             if (t.pattern==5 && !t.twin()) warn(800-t.aim-r,2*r,42);
@@ -211,13 +221,13 @@ void Stage::draw(int width,int height) {
             for (int i=0;i<t.shield;i++) box(t.enemy+(38+5*i)*t.face,t.enemyY+15,3,52,0xfff1bc);
         }
     } else if (t.capacity) {
-        constexpr int attack[]{4,6,8,10,6,10};
+        constexpr int attack[]{4,6,8,10,6,10,6,10,10};
         const int pose=!t.life?15:t.warning?attack[t.pattern]:t.active?attack[t.pattern]+1:t.shock?13:t.rest?12:1;
         box(t.enemy-44,-3,88,6,0x060914,.65f);
         sprite(t.face>0?East:West,ox+(t.enemy-78)*s,base-(t.enemyY+109)*s,156*s,114*s,156*(pose%4),114*(pose/4),156,114);
     }
     if (t.shots) box(t.bolt-8,10,16,16,0xffc681);
-    if (t.shots==2) box(t.second-8,75,16,16,0xffc681);
+    if (t.shots==2) box(t.second-8,t.pattern==8?10:75,16,16,0xffc681);
     if (!heroId) {
         const int f=!t.vx || reduced ? 0 : (t.tick/6)%4+1;
         sprite(Rabbit,ox+(t.rabbit-12)*s,base-23*s,24*s,24*s,64*f,0,64,64);
@@ -260,8 +270,9 @@ void Stage::draw(int width,int height) {
     label(heroId?"Hannaneh":"Helia",.03f,.145f);
     if (t.followUp) label("Second hit / Jump",.32f,.22f);
     else if (t.frost) label("Leave the ice",.32f,.22f);
-    else if (t.warning) {
-        constexpr const char* Alert[]{"Punch / Parry","Slam / Jump","Rush / Dash","Bolt / Jump","Steam / Move","Twins / Jump"};
+    else if (t.warning || (t.shots && t.pattern==8)) {
+        constexpr const char* Alert[]{"Punch / Parry","Slam / Jump","Rush / Dash","Bolt / Jump","Steam / Move","Twins / Jump",
+            "Vault / Jump on landing","Columns / Stand in a gap","Pincer / Jump as waves meet"};
         label(t.signature==5 && t.pattern==4?"Ice / Move":Alert[t.pattern],.32f,.22f);
     } else if (t.shield) label("Heavy breaks shield",.32f,.22f);
     else if (t.breach) label("Guard broken",.32f,.22f);

@@ -41,7 +41,8 @@ for (const hero of [0,1]) for (const [mode,style,duel] of matrix) for (const lev
         const mask=level && !duel ? (stream&3) | (1<<((stream>>>9)%10+2)) : route(t);
         commands.push(mask);
         t.step(mask);
-        rows.push([t.tick,t.x,t.y,t.vy,t.clip,t.elapsed,t.hp,t.stamina,t.energy,t.enemy,t.life,t.phase,t.aim,t.pattern,t.warning,t.round,t.ally,t.score,t.result,t.seed,t.reveal,t.impact,t.contactX,t.contactY,t.courtFrame(),t.shield,t.breach,t.rebound,t.plunge,t.frost,t.followUp,t.enemyY,t.signature,frame(t)].join(' '));
+        rows.push([t.tick,t.x,t.y,t.vy,t.clip,t.elapsed,t.hp,t.stamina,t.energy,t.enemy,t.life,t.phase,t.aim,t.pattern,t.warning,t.round,t.ally,t.score,t.result,t.seed,t.reveal,t.impact,t.contactX,t.contactY,t.courtFrame(),t.shield,t.breach,t.rebound,t.plunge,t.frost,t.followUp,t.enemyY,t.signature,frame(t),
+            t.active,t.rest,t.launchY,t.rushHit,t.shots,t.bolt,t.second].join(' '));
     }
     if (!level || duel) {
         assert.equal(t.result,1,'Route failed '+mode);

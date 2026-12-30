@@ -12,6 +12,8 @@ const PATTERNS = Object.freeze({
     'boiler-slam': 'کوبش دیگ · بپر یا جاخالی بده',
     ratchet: 'یورش چرخ‌دنده · گارد یا دفع',
     governor: 'پرتابهٔ تنظیم‌گر · بپر یا دفع کن',
+    'steam-vent': 'ستون بخار · از نوار خارج شو',
+    flywheel: 'دو ضربه · دفع کن یا گارد بگیر و بعد بپر',
 });
 const SKILL_NAMES = Object.freeze({ charged: 'شارژی', special: 'ویژه', ultimate: 'نهایی' });
 const EFFECT_NAMES = Object.freeze({ focus: 'تمرکز', exposed: 'دفاع ضعیف نگهبان', exhausted: 'فرسودگی' });

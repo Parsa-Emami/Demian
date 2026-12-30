@@ -30,11 +30,22 @@ export const CLOCKWORK_GUARDIAN = Object.freeze({
             reach: 18, height: 38, damage: 24, stress: 28, cooldown: 144, weight: 7,
             projectileSpeed: 12, parryable: true, blockable: true, pose: 'punch',
         }),
+        definePattern('steam-vent', [2, 3], {
+            min: 0, max: 290, windup: 42, active: 8, recovery: 34,
+            reach: 72, height: 186, damage: 19, stress: 0, cooldown: 127, weight: 6,
+            expanded: true, targeted: true, parryable: false, blockable: false, pose: 'slam',
+        }),
+        definePattern('flywheel', [2, 3], {
+            min: 0, max: 130, windup: 31, active: 5, recovery: 42,
+            reach: 136, height: 68, damage: 13, stress: 24, cooldown: 156, weight: 7,
+            expanded: true, followUp: 'boiler-slam', parryable: true, blockable: true, pose: 'punch',
+        }),
     ]),
 });
 
-export function selectGuardianPattern({ phase, distance, tick, lastPattern, cooldowns, random }) {
+export function selectGuardianPattern({ phase, distance, tick, lastPattern, cooldowns, random, expanded = false }) {
     const eligible = CLOCKWORK_GUARDIAN.patterns.filter(pattern => pattern.phases.includes(phase)
+        && (expanded || !pattern.expanded)
         && distance >= pattern.min && distance <= pattern.max && tick >= (cooldowns[pattern.id] ?? 0));
     const alternate = eligible.filter(pattern => pattern.id !== lastPattern);
     const pool = alternate.length ? alternate : eligible;
@@ -51,11 +62,20 @@ export function stepGuardian(boss, player, tick, difficulty, random, targetHidde
     if (boss.attack) {
         const { pattern, windup, startedAt, direction, origin } = boss.attack;
         const age = tick - startedAt;
+        if (pattern.followUp && age >= windup + pattern.active) {
+            const next = CLOCKWORK_GUARDIAN.patterns.find(move => move.id === pattern.followUp);
+            boss.cooldowns[pattern.id] = startedAt + pattern.cooldown;
+            boss.attack = {
+                pattern: next, direction, origin: boss.x, startedAt: tick,
+                windup: 30 + difficulty.telegraphBonus, resolved: false,
+            };
+            return next;
+        }
         if (age >= windup + pattern.active + pattern.recovery) {
             boss.attack = null;
             boss.lastPattern = pattern.id;
             boss.cooldowns[pattern.id] = startedAt + pattern.cooldown;
-            boss.readyAt = tick + 10;
+            boss.readyAt = tick + (boss.expanded && difficulty.telegraphBonus < 0 ? 3 : 10);
             return null;
         }
         if (pattern.travel && age >= windup && age < windup + pattern.active) {
@@ -71,10 +91,12 @@ export function stepGuardian(boss, player, tick, difficulty, random, targetHidde
     const distance = Math.abs(player.x - boss.x);
     const pattern = selectGuardianPattern({
         phase: boss.phase, distance, tick, lastPattern: boss.lastPattern, cooldowns: boss.cooldowns, random,
+        expanded: boss.expanded,
     });
     if (pattern) {
         boss.attack = {
-            pattern, direction, origin: boss.x, startedAt: tick, windup: pattern.windup + difficulty.telegraphBonus,
+            pattern, direction, origin: pattern.targeted ? player.x - direction * pattern.reach / 2 : boss.x,
+            startedAt: tick, windup: pattern.windup + difficulty.telegraphBonus,
             resolved: false,
         };
         return pattern;
