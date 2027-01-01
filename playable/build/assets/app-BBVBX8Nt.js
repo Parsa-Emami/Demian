@@ -1,0 +1,1 @@
+import{t as e}from"./app-DKIj_-Pe.js";e();

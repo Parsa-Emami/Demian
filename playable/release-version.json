@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.55.0",
+  "version": "3.55.1",
   "major": 3,
   "minor": 55,
-  "patch": 0,
-  "sourceCommit": "6785d3e8be3dfeac9025113bd69a15d648d39e2e",
+  "patch": 1,
+  "sourceCommit": "c4ce1369b0a44f39ec4dbe2aea67e5c8577fee9a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2575,22 +2575,41 @@
     },
     {
       "version": "3.55.0",
-      "sourceCommit": "6785d3e8be3dfeac9025113bd69a15d648d39e2e",
+      "sourceCommit": "51ec3e33c64abafae775096ff2e6b758a9de8c03",
       "bumpType": "minor",
-      "integratedAt": "2027-01-01T08:55:29+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T09:05:40+03:30",
+      "includedPRs": [
+        370
+      ],
       "features": [
         "feat(classic): ground shared movement and add the Lantern rooftop ascent"
       ],
       "characterUpdates": [],
       "fixes": [
+        "chore(playable): ship Demian 3.55.0 Practice with Lantern Rooftops",
         "fix(practice): include rooftop training in keyboard navigation"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.55.1",
+      "sourceCommit": "c4ce1369b0a44f39ec4dbe2aea67e5c8577fee9a",
+      "bumpType": "patch",
+      "integratedAt": "2027-01-01T09:18:29+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(animation): correct Drift portrait steering, wall grips and landscape combat framing"
+      ],
+      "fixes": [
+        "fix(combat): reserve space for controls on narrow landscape displays"
       ],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "0bd2697e9a586bed",
+  "releaseId": "4578d8b25daaa686",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2606,5 +2625,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T08:55:29+03:30"
+  "buildTimestamp": "2027-01-01T09:18:29+03:30"
 }
