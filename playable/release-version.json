@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.55.1",
+  "version": "3.56.0",
   "major": 3,
-  "minor": 55,
-  "patch": 1,
-  "sourceCommit": "c4ce1369b0a44f39ec4dbe2aea67e5c8577fee9a",
+  "minor": 56,
+  "patch": 0,
+  "sourceCommit": "cc23d6971f3a93659ce549617772b02013216cd7",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2594,12 +2594,15 @@
     },
     {
       "version": "3.55.1",
-      "sourceCommit": "c4ce1369b0a44f39ec4dbe2aea67e5c8577fee9a",
+      "sourceCommit": "cc03f765b487773e2591654ba7840f4b7486fd47",
       "bumpType": "patch",
-      "integratedAt": "2027-01-01T09:18:29+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T09:23:16+03:30",
+      "includedPRs": [
+        371
+      ],
       "features": [],
       "characterUpdates": [
+        "chore(playable): ship Demian 3.55.1 Practice animation fixes",
         "fix(animation): correct Drift portrait steering, wall grips and landscape combat framing"
       ],
       "fixes": [
@@ -2607,9 +2610,21 @@
       ],
       "performance": [],
       "breakingChanges": []
+    },
+    {
+      "version": "3.56.0",
+      "sourceCommit": "cc23d6971f3a93659ce549617772b02013216cd7",
+      "bumpType": "minor",
+      "integratedAt": "2027-01-01T10:59:27+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
     }
   ],
-  "releaseId": "4578d8b25daaa686",
+  "releaseId": "df012fef232839a4",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2625,5 +2640,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T09:18:29+03:30"
+  "buildTimestamp": "2027-01-01T10:59:27+03:30"
 }
