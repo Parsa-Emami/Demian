@@ -229,15 +229,15 @@ export default class DinoRunGame extends BaseGame {
         this.characterManager.activeRecord = this.characterManager.characters.find((r) => r.is_active);
     }
     async selectCharacter(slug) {
-        if (!BUILTIN_CHARACTER_SLUGS.includes(slug) || this.selecting || this.starting) return;
+        if (!BUILTIN_CHARACTER_SLUGS.includes(slug) || this.selecting || this.starting) return false;
         if (this.model.status === 'running') {
             this.context.app.shell.toast('کاراکتر تا پایان این دور ثابت است.');
-            return;
+            return false;
         }
         this.selecting = true;
         try {
             const avatar = await this.context.services.characterVisuals.createCanvasAvatar(slug, { player: true, sideView: true });
-            if (this.disposed) return;
+            if (this.disposed) return false;
             this.avatar = avatar;
             void this.caspian?.select(avatar);
             avatar.sync(this.actor, 0);

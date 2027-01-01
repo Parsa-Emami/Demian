@@ -9,6 +9,7 @@ import { pair } from './lock.mjs';
 
 const root=resolve(process.argv[2] ?? 'storage/app/qa/ensemble/Practice');
 const batch=process.argv.includes('--batch');
+const lobby=process.argv.includes('--lobby');
 const engine=process.argv.includes('--webkit') ? webkit:chromium;
 const dir=resolve(root,'../'+basename(root)+'-checks',engine.name());
 const roster=[...pair,...subjects];
@@ -36,6 +37,7 @@ async function session(browser,{slug,name},view) {
     const mobile=view!=='desktop';
     const economy=view==='save';
     const id=slug+'-'+view;
+    const portrait=lobby?slug:null;
     const player=slug==='hannaneh'?'hannaneh':'helia';
     const styled=slug!==player;
     const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},
@@ -46,7 +48,7 @@ async function session(browser,{slug,name},view) {
     page.on('response',r=>{if(r.status()>=400 && r.url().includes('/ensemble/'))errors.push(r.url());});
     if(economy) await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));
     try {
-        await page.goto(origin+'/play.html?measure=1&look='+slug);
+        await page.goto(origin+(lobby?'/':'/play.html')+'?measure=1&look='+slug);
         await page.waitForFunction(a=>document.documentElement.dataset.lookReady===a&&window.demianGameApplication?.sessionState==='menu',slug);
         await page.waitForFunction(label=>document.querySelector('[data-lobby-active-name]')?.textContent===label,name);
         assert.equal(await page.evaluate(()=>window.demianGameApplication.characterVisuals.activeSlug),player);
@@ -79,6 +81,12 @@ async function session(browser,{slug,name},view) {
             }
             if(game==='boss-arena') {
                 await page.waitForFunction(()=>window.demianGameApplication.activeGame.model?.tick>5);
+                if(slug==='arsal') {
+                    const panel=page.locator('.boss-arena');
+                    assert.match(await panel.locator('select[name="character"] option:checked').textContent(),/ارسل/);
+                    assert.match(await panel.locator('[data-boss-player]').textContent(),/ارسل/);
+                    assert.doesNotMatch(await panel.textContent(),/هلیا/);
+                }
                 if(mobile) await page.locator('[data-boss-touch] [data-input-press="light"]').tap({force:batch});
                 else await page.keyboard.press('KeyJ');
             }
@@ -87,7 +95,7 @@ async function session(browser,{slug,name},view) {
                 const path=styled?'ensemble/cards/'+slug+'-face.webp':'assets/classic/'+slug+'/17.0/portrait.webp';
                 return img && !img.hidden && img.complete && img.naturalWidth===688 && img.naturalHeight===688
                     && img.currentSrc.endsWith('/'+path);
-            },{player,styled,slug});
+            },{player:portrait??player,styled,slug});
             if(styled) await page.waitForFunction(({kind,start})=>window.demianPreview.metrics[kind]>start,{kind,start});
             const row=await page.evaluate(({kind,start})=>{
                 const app=window.demianGameApplication, g=app.activeGame;
@@ -102,7 +110,7 @@ async function session(browser,{slug,name},view) {
             assert.equal(row.look,slug);
             assert.equal(row.failures,0);
             assert.equal(row.rig,player);
-            if(kind==='portrait')assert.equal(row.portrait,player);
+            if(kind==='portrait')assert.equal(row.portrait,portrait??player);
             else {assert.equal(row.body,player);if(game==='dino-run')assert.equal(row.runner,1920);else assert.equal(row.revision,'17.0');}
             assert.deepEqual(errors,[]);
             results.push(row);

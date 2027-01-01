@@ -1,3 +1,4 @@
+import { restoreLook } from './ui/LobbyLooks.js';
 import '../css/app.css';
 import '../css/mobile-character-polish.css';
 import '../css/mobile-performance-fix.css';
@@ -89,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         await application.boot();
+        await restoreLook(application.characterVisuals);
         const ui = new CharacterManagerUI({
             visuals: application.characterVisuals,
             settings: application.settings,
