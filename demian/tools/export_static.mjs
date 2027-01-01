@@ -17,6 +17,7 @@ import { retainedCharacterAssets, shouldExportAsset, practiceReleaseManifest } f
 import { validateReleaseAssets } from './validate_release_assets.mjs';
 import { HELIA_CLASSIC_PRESENTATION, HELIA_PRESENTATION } from '../resources/js/game/characters/HeliaStarlight.js';
 import { BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
+import { publishLobbyArt } from './cast/lobby-art.mjs';
 import { buildOfflinePackManifest } from './offline_pack_manifest.mjs';
 import { compressPracticeAtlases } from './compress_practice_atlases.mjs';
 import { mergeCompatibleAssets } from './compatible_build_assets.mjs';
@@ -199,6 +200,7 @@ for (const [path, bytes] of retainedCharacters) {
 }
 html = compressPracticeAtlases(out, html, practiceRoster, daryaPreview, starlight);
 writeFileSync(join(out, 'index.html'), html);
+if (starlight) publishLobbyArt(out);
 const provisional = buildOfflinePackManifest({ release: out, entry, viteManifest,
     releaseId: '0000000000000000', daryaPreview, practiceRoster, releaseRoster });
 // Hash the actual offline-critical assets as well as the atomic app bundle.

@@ -8,9 +8,11 @@ const root = resolve(import.meta.dirname, '../_site');
 const output = resolve(import.meta.dirname, '../docs/phase6-step31');
 const index = resolve(root, 'index.html');
 if (!existsSync(index)) throw Error('Build the static release before Step 31 QA');
-const cast = releaseCastForMarkup(readFileSync(index, 'utf8'));
+const html = readFileSync(index, 'utf8');
+const cast = releaseCastForMarkup(html);
 const expectedCards = cast
     .map(slug => `builtin-${slug}`);
+if (html.includes('data-cast-entry')) expectedCards.push('builtin-arsal');
 mkdirSync(output, { recursive: true });
 const mime = {
     '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',

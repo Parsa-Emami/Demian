@@ -1,3 +1,6 @@
+import { chooseLook, lobbyCards, lobbyEnabled } from './LobbyLooks.js';
+import { arsal, displayedLook } from '../game/characters/FeaturedLook.js';
+import { mountCharacterSheet } from './CharacterSheet.js';
 import { bindCastImage, classicArt, selectionPortrait } from './HeliaSelectionPortrait.js';
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
@@ -39,6 +42,8 @@ export default class CharacterManagerUI {
         this.npcLabels = [...document.querySelectorAll('[data-npc-label]')];
         this.selectedAnnouncement = root.querySelector('[data-character-selection-live]');
         this.rosterCount = root.querySelector('[data-roster-count]');
+        this.lobbyLooks = lobbyEnabled();
+        if (this.lobbyLooks) this.showSheetFor = mountCharacterSheet(root);
         this.selectionHero = root.querySelector('[data-selection-hero]');
         this.orbit = root.querySelector('[data-helia-orbit]');
         this.orbitButton = root.querySelector('[data-helia-view]');
@@ -59,7 +64,8 @@ export default class CharacterManagerUI {
             try {
                 const { showClassicCharacter } = await import('./ClassicCharacterViewer.js');
                 if (serial === this.orbitSerial && this.orbit.open) {
-                    await showClassicCharacter(this.orbit, visuals, settings, this.orbitSlug, this.selectionName.textContent);
+                    const rig = this.orbitSlug === arsal.slug ? 'helia' : this.orbitSlug;
+                    await showClassicCharacter(this.orbit, visuals, settings, rig, this.selectionName.textContent);
                 }
             } catch {
                 if (serial === this.orbitSerial) this.orbit.close();
@@ -180,6 +186,7 @@ export default class CharacterManagerUI {
             }, { root: this.listElement, rootMargin: '0px 120px', threshold: 0 })
             : null;
 
+        if (this.lobbyLooks) characters = lobbyCards(characters);
         if (this.rosterCount) this.rosterCount.textContent = characters.length.toLocaleString('fa-IR');
         const focused = this.listElement.contains(document.activeElement)
             ? document.activeElement?.closest('[data-character-card]')?.dataset.characterCard : null;
@@ -270,7 +277,8 @@ export default class CharacterManagerUI {
                 </div>
             `;
 
-            if (BUILTIN_CHARACTER_SLUGS.includes(character.slug)) {
+            const featured = this.lobbyLooks && character.slug === arsal.slug;
+            if (featured || BUILTIN_CHARACTER_SLUGS.includes(character.slug)) {
                 const name = String(character.name).split('/').at(-1).trim();
                 card.classList.add('character-card--portrait');
                 card.innerHTML = `<button type="button" data-select-character="${this.escape(String(character.id))}"
@@ -285,13 +293,14 @@ export default class CharacterManagerUI {
             if (focused === card.dataset.characterCard) card.querySelector('button')?.focus({ preventScroll: true });
             const previewCanvas = card.querySelector('[data-character-preview]');
             if (previewCanvas) {
-                const selectionPortrait = character.slug === 'darya' && isDaryaArtPreview()
+                const selectionPortrait = featured ? classicArt(arsal.slug).portrait
+                    : character.slug === 'darya' && isDaryaArtPreview()
                     ? `${DARYA_SELECTION_PORTRAIT}?art_rev=${DARYA_ART_REVISION}`
                     : characterManifestEntry(character.slug)?.selectionPortrait;
                 const previewUrl = selectionPortrait
                     ? resolveCharacterAssetUrl(selectionPortrait)
                     : builtinCharacterPreviewUrl(character.slug);
-                const record = BUILTIN_CHARACTER_SLUGS.includes(character.slug)
+                const record = featured || BUILTIN_CHARACTER_SLUGS.includes(character.slug)
                     ? { ...character, preview_url: previewUrl, portrait: true, portraitFramed: Boolean(selectionPortrait) }
                     : character;
                 this.previewRows.set(previewCanvas, record);
@@ -303,10 +312,23 @@ export default class CharacterManagerUI {
             .querySelectorAll('[data-select-character]')
             .forEach((button) => {
                 button.addEventListener('click', async () => {
-                    await this.guard(() =>
-                        this.getManager()?.select(button.dataset.selectCharacter)
-                    );
-                    this.root.dispatchEvent(new CustomEvent('character-ui:activated', { bubbles: true }));
+                    await this.guard(async () => {
+                        const manager = this.getManager();
+                        const id = button.dataset.selectCharacter;
+                        const record = manager?.characters.find(row => String(row.id) === id);
+                        if (this.lobbyLooks && (record?.is_builtin || id === arsal.id)) {
+                            const slug = id === arsal.id ? arsal.slug : record.slug;
+                            await chooseLook(slug, rig => {
+                                const target = manager.characters.find(row => row.slug === rig);
+                                return target && manager === this.getManager() ? manager.select(target.id) : false;
+                            });
+                            this.renderList(manager.characters);
+                            this.renderActiveCharacter(manager.activeRecord);
+                        } else {
+                            await manager?.select(id);
+                        }
+                        this.root.dispatchEvent(new CustomEvent('character-ui:activated', { bubbles: true }));
+                    });
 
                 });
             });
@@ -492,6 +514,7 @@ export default class CharacterManagerUI {
             return;
         }
 
+        if (this.lobbyLooks && displayedLook(record.slug) === arsal.slug) record = arsal;
         for (const card of this.listElement?.querySelectorAll('.character-card--portrait') ?? []) {
             const selected = card.dataset.characterCard === String(record.id);
             card.classList.toggle('is-active', selected);
@@ -509,17 +532,19 @@ export default class CharacterManagerUI {
         const avatar = lobby?.querySelector('[data-lobby-active-avatar]');
         const lobbyName = lobby?.querySelector('[data-lobby-active-name]');
         const slug = String(record.slug ?? '').trim().toLowerCase();
-        const builtin = BUILTIN_CHARACTER_SLUGS.includes(slug);
+        const featured = this.lobbyLooks && slug === arsal.slug;
+        const builtin = featured || BUILTIN_CHARACTER_SLUGS.includes(slug);
+        this.showSheetFor?.(slug);
         this.displayedSlug = slug;
         const figure = lobby?.querySelector('[data-lobby-figure]');
         if (figure) {
             figure.hidden = !builtin;
             if (builtin) {
-                bindCastImage(figure, slug, 'figure', builtinCharacterPreviewUrl(slug));
+                bindCastImage(figure, slug, 'figure', featured ? null : builtinCharacterPreviewUrl(slug));
             }
         }
         const entry = builtin ? characterManifestEntry(slug) : null;
-        const portrait = slug === 'mojtaba' && entry?.selectionPortrait
+        const portrait = featured ? classicArt(slug).portrait : slug === 'mojtaba' && entry?.selectionPortrait
             ? resolveCharacterAssetUrl(entry.selectionPortrait) : null;
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;

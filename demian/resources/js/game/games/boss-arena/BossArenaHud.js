@@ -1,3 +1,4 @@
+import { label, leadName } from '../../characters/PracticeNames.js';
 import { trials, techniques, trialCue, tactics, enemyName } from './LanternPresentation.js';
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
@@ -154,7 +155,7 @@ export default class BossArenaHud {
         this.character.addEventListener('change', () => this.updateMode());
         this.difficulty = this.form.elements.namedItem('difficulty');
         for (const character of characters) {
-            this.character.add(new Option(character.name, character.slug, false, slug === character.slug));
+            this.character.add(new Option(character.slug === 'helia' && label ? label : character.name, character.slug, false, slug === character.slug));
         }
         this.difficulty.value = difficulty;
         this.form.querySelector('[data-boss-world]').hidden = !fromWorld;
@@ -192,7 +193,7 @@ export default class BossArenaHud {
             this.modeHelp.textContent += ' بینش حنانه زمان باقی‌مانده تا ضربهٔ نگهبان را با حلقهٔ طلایی نشان می‌دهد. پیش از خالی شدن حلقه جاخالی بده.';
         }
         if (this.character.value === 'helia') {
-            this.modeHelp.textContent += ' با جاخالی، هلیا ۱٫۵ ثانیه از دید نگهبان پنهان می‌شود. هر ۸ ثانیه یک بار. حمله، شارژ، گارد یا ضربه‌خوردن او را آشکار می‌کند. حمله‌های قبلی هنوز خطر دارند.';
+            this.modeHelp.textContent += ' با جاخالی، ' + leadName + ' ۱٫۵ ثانیه از دید نگهبان پنهان می‌شود. هر ۸ ثانیه یک بار. حمله، شارژ، گارد یا ضربه‌خوردن او را آشکار می‌کند. حمله‌های قبلی هنوز خطر دارند.';
         }
         this.start.textContent = mode === 'tutorial' ? 'شروع آموزش' : 'شروع مبارزه';
     }
@@ -218,7 +219,7 @@ export default class BossArenaHud {
 
     updateTrial(t) {
         updateValue(this.status.querySelector('[data-enemy-name]'), enemyName(t));
-        updateValue(this.player, (t.hero ^ t.ally) ? 'حنانه' : 'هلیا');
+        updateValue(this.player, (t.hero ^ t.ally) ? 'حنانه' : leadName);
         updateValue(this.phase, t.mode === 0 ? digits.format(t.phase) + ' / ' + digits.format(t.phases)
             : digits.format(t.round+1) + ' / ' + digits.format(t.rooms));
         updateValue(this.time, digits.format(t.mode === 8 ? Math.ceil((1800-t.tick)/60) : Math.floor(t.tick/60)) + ' ثانیه');

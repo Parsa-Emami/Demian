@@ -6,6 +6,12 @@ const art = new Map(CLASSIC_PRACTICE_CAST.map(slug => {
         turnaround: root + 'turnaround.webp' })];
 }));
 
+art.set('arsal', Object.freeze({
+    portrait: 'ensemble/cards/arsal-face.webp',
+    figure: 'ensemble/cards/arsal-figure.webp',
+    turnaround: 'ensemble/arsal.webp',
+}));
+
 export function bindCastImage(image, slug, part, preview) {
     const source = classicArt(slug)?.[part];
     const paths = [...new Set([source, preview].filter(Boolean))];

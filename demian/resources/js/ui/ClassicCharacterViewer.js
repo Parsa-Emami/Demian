@@ -1,3 +1,4 @@
+import { displayedLook } from '../game/characters/FeaturedLook.js';
 import { drawHeliaAirPose } from '../game/rendering2d/HeliaAirPose.js';
 import { sampleHeliaFlight } from '../game/rendering2d/HeliaFlight.js';
 import ViewerMotion from './ViewerMotion.js';
@@ -105,7 +106,7 @@ export async function showClassicCharacter(dialog, visuals, settings, slug, name
     const actions = [...dialog.querySelectorAll('[data-orbit-motion]')];
     const title = dialog.querySelector('h2');
     title.firstChild.textContent = name + ' ';
-    title.querySelector('small').textContent = slug.toUpperCase();
+    title.querySelector('small').textContent = displayedLook(slug).toUpperCase();
     canvas.setAttribute('aria-label', name + '، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن');
     status.textContent = 'در حال آماده‌سازی ' + name + '…';
     ctx.clearRect(0, 0, canvas.width, canvas.height);

@@ -1,3 +1,4 @@
+import { publishLobbyArt } from './lobby-art.mjs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { build } from 'vite';
@@ -5,7 +6,7 @@ import { releaseCharacters } from '../publish_cast.mjs';
 import { threeObjectIds } from '../three_object_ids.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import { buildMotion } from './timeline.mjs';
-import { samplePose } from './poses.mjs';
+import { motionCounts } from './motion-counts.mjs';
 import { renderLab } from './build.mjs';
 import { subjects } from './subjects.mjs';
 
@@ -20,22 +21,9 @@ const read=file=>readFileSync(file,'utf8');
 if (publish && !existsSync(join(target,'release-version.json'))) throw Error('A built Practice site is required');
 if (!publish && existsSync(target) && readdirSync(target).length && !existsSync(join(target,marker))) throw Error('Use an empty review directory');
 const motion=buildMotion(base);
-const idle=motion.groups.world.clips.find(c=>c.name==='idle' && c.direction==='se');
-const counts={ rest:samplePose(motion,idle,0) };
-for(const [group,{clips,keys}] of Object.entries(motion.groups)) {
-    const index=counts[group]={};
-    for (const clip of clips) {
-        const duration=Math.max(1,clip.frames.length-Number(!clip.loop));
-        if (group==='runner') clip.frames.forEach((f,i)=>{index[keys[f]]??=i/duration;});
-        else if(group==='combat') clip.frames.forEach((f,i)=>{
-            const key=keys[f].split('/')[1];
-            if (index[key]!==undefined && index[key]!==i/duration) throw Error('Ambiguous combat timing '+key);
-            index[key]=i/duration;
-        });
-        else index[clip.name]=duration/(['walk','run','sprint'].includes(clip.name)?2:1);
-    }
-}
+const counts=motionCounts(motion);
 const adapters={
+    'game/characters/PracticeNames.js':'session',
     'game/rendering2d/HeliaContours.js':'contours',
     'game/combat/ClassicCombatRenderer.js':'combat',
     'game/rendering2d/HeliaNocturne.js':'runner',
@@ -65,13 +53,6 @@ const review={
         used.add(adapter);
         return join(import.meta.dirname,'practice',adapter+'.mjs');
     },
-    transform(code,id) {
-        const name=relative(source,id).split(sep).join('/');
-        if(!['game/games/boss-arena/BossArenaHud.js','game/games/boss-arena/LanternPresentation.js'].includes(name))return;
-        const localized=code.replaceAll("'هلیا'","leadName").replace("با جاخالی، هلیا ۱","با جاخالی، ' + leadName + ' ۱");
-        if(localized===code || localized.includes('هلیا'))throw Error('Missing practice label in '+name);
-        return 'import {leadName} from '+JSON.stringify(join(import.meta.dirname,'practice/session.mjs'))+';\n'+localized;
-    },
     load(id) {
         if (id==='\0scene') return 'import scene from '+JSON.stringify(join(root,'resources/game/caspian.json'))+'; import {actor} from '+JSON.stringify(join(import.meta.dirname,'practice/session.mjs'))+'; export default actor ? {...scene,characters:{...scene.characters,helia:{...scene.characters.helia,rabbit:false}}} : scene';
         if (id==='\0counts')return 'export default '+JSON.stringify(counts);
@@ -91,6 +72,7 @@ if(!publish) for(const file of ['assets','icons','characters.json','release-vers
 mkdirSync(join(target,'ensemble'),{recursive:true});
 for(const row of subjects) cpSync(join(root,row.source),join(target,'ensemble',basename(row.source)));
 cpSync(join(import.meta.dirname,'cards'),join(target,'ensemble','cards'),{recursive:true});
+publishLobbyArt(target);
 const directory=publish?'ensemble-build':'build';
 const buildDir=join(target,directory);
 await build({root,configFile:false,publicDir:false,base:'./',plugins:[review,releaseCharacters(),threeObjectIds(),tailwindcss()],
