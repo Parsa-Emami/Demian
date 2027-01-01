@@ -142,9 +142,20 @@ try {
             await page.locator('[data-look-choice='+other+']').click();
             await page.waitForSelector('[data-character-manager][data-sidebar-state="collapsed"]');
             await open();
-            await page.locator('.ensemble-choices a').click();
+            const links=page.locator('.ensemble-choices');
+            const course=links.locator('a[href="roofline.html?look='+other+'"]');
+            assert.equal(await course.count(),1);
+            assert.ok(await course.isVisible());
+            const comparison=links.locator('a[href="'+(published?'cast.html':'index.html')+'#'+other+'"]');
+            await comparison.click();
             await page.locator('#cast [data-slug='+other+'][aria-pressed=true]').waitFor();
             assert.equal(await page.locator('#cast img.thumb').count(),29);
+            await page.locator('#family-open').click();
+            await page.locator('#sheet button[data-slug="'+other+'"]').waitFor();
+            assert.equal(await page.locator('#sheet canvas').count(),roster.length);
+            await page.locator('#sheet button[data-slug="hannaneh"]').click();
+            assert.equal(await page.locator('#compare').isChecked(),true);
+            assert.equal(await page.locator('#launch').getAttribute('href'),'play.html?look=hannaneh');
             if(all && mobile) for (const {slug} of roster) {
                 await page.goto(origin+'play.html?look='+slug);
                 await ready(slug);
