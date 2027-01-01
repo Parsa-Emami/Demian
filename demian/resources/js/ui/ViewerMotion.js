@@ -15,8 +15,14 @@ export default class ViewerMotion {
 
     turn(view, sector) {
         const angle = sector * Math.PI / 4;
+        this.requestedView = view;
         this.forward = { x: Math.sin(angle), z: Math.cos(angle) };
         if (this.speed > 0 && !this.height && this.actor.animator.worldLocomotion) return;
+        this.faceRequestedView();
+    }
+
+    faceRequestedView() {
+        const view = this.requestedView;
         this.actor.setDirection(view);
         this.actor.setFacing(view.includes('w') ? -1 : 1);
         this.actor.followGroundTravel();
@@ -52,6 +58,10 @@ export default class ViewerMotion {
         const gait = !this.speed ? 'idle' : this.speed <= movement.walk_speed ? 'walk'
             : this.speed <= movement.run_speed ? 'run' : 'sprint';
         const land = gait === 'idle' ? 'land' : 'land-' + gait;
+        if (gait === 'idle' && !this.height && !this.landing &&
+            (actor.direction !== this.requestedView || actor.animator.direction !== this.requestedView)) {
+            this.faceRequestedView();
+        }
         actor.sync({
             forward, position: { x: x + forward.x * distance, z: z + forward.z * distance },
             travelledDistance: distance, speed: this.speed, grounded: !this.height,
