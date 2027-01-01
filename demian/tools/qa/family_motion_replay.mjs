@@ -104,9 +104,8 @@ export async function replayFamilyMotion({slug, directions, save, chin, cuts, sh
         const left = !styled && (view === 'e' || view === 'se' || (view === 'ne' && rig !== 'helia'));
         const heading = mirrored === left ? view : view.replace('e', 'w');
         check(!styled || !mirrored, 'mirrored head strip');
-        const neck = styled ? [84, chin] : rig === 'helia'
-            ? [anchor.cx, anchor.cy] : [[250, 675, 1066, 1507, 1927][slot], 220];
-        const unit = styled ? anchor.cy * sheetUnit / chin : rig === 'helia' ? sheetUnit : .209;
+        const neck = styled ? [84, chin] : [anchor.cx, anchor.cy];
+        const unit = styled ? anchor.cy * sheetUnit / chin : sheetUnit;
         const { x, y } = matrix.transformPoint({ x: neck[0], y: neck[1] });
         const scaleX = Math.hypot(matrix.a, matrix.b) / unit;
         const scaleY = Math.hypot(matrix.c, matrix.d) / unit;

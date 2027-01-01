@@ -16,9 +16,7 @@ test('both leads share one complete traversal, timing and scale with bounded lim
         for (const still of [false,true]) {
             const a = roofPose(s,'helia',still);
             const b = roofPose(s,'hannaneh',still);
-            assert.deepEqual(a.legs,b.legs);
-            assert.deepEqual(a.hip,b.hip);
-            assert.deepEqual(a.collar,b.collar);
+            assert.deepEqual(b,a,s.mode + " at tick " + s.tick);
             for (const pose of [a,b]) {
                 for (const limb of [...pose.arms,...pose.legs]) for (const index of [2,3]) {
                     const [x,y]=limb[index], [u,v]=limb[index+1];

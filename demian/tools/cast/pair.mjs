@@ -1,8 +1,7 @@
 import { paintContour, decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
 import { drawClassicRunner } from '../../resources/js/game/rendering2d/HeliaNocturne.js';
 import { runnerContact } from '../../resources/js/game/games/dino-run/RunnerContact.js';
-import { paintHannanehContour } from '../../resources/js/game/rendering2d/HannanehClassic.js';
-import { paintHannaneh } from './practice/knit.mjs';
+import { drawHannanehRunner, paintHannanehContour } from './practice/knit.mjs';
 
 export function paintReference(ctx, slug, art, motion, clip, pose, runner) {
     const { data } = motion;
@@ -15,10 +14,7 @@ export function paintReference(ctx, slug, art, motion, clip, pose, runner) {
             const contact = 160 * runnerContact(key,grounded);
             drawClassicRunner(ctx,avatar,runner.frames[key],key,-80,-150.4+contact,160,160,clip.name,still);
         } else {
-            ctx.save();
-            ctx.scale(side,1);
-            paintHannaneh(ctx,pose,art);
-            ctx.restore();
+            drawHannanehRunner(ctx,art,key,-80,-150.4,160,160,{state:clip.name,reducedMotion:still});
         }
         return;
     }

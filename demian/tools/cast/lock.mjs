@@ -15,6 +15,8 @@ const pinned = {
     'characters/helia/dino-run-v16/sprites.webp':'fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad',
     'characters/helia/dino-run-v16/atlas.json':'3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774',
     'starlight/helia/16.19/world/contours.json':'56231679a8ea22f7055593c27610190370ada63bb134f6b288ef5887a6498813',
+    'starlight/helia/16.19/world/detail.json':'22f15bf43679427574cc64100e2addf6b9ed5bd72044ea0718b155a8bd2d572b',
+    'starlight/helia/16.19/world/faces.json':'f110942a0cfda8bb46e7ad88b44a0a1971602d0e75a52ab09dcec5ffe44fd29f',
 };
 
 export function benchmarks(site) {

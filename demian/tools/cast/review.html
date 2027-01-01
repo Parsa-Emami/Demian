@@ -41,6 +41,17 @@ button[disabled],input[disabled]{opacity:.5}
 #launch{color:#172321;background:#8ad6be;border-radius:10px;padding:7px 12px;text-decoration:none}
 @media(min-width:851px){#transport>button,select{min-height:44px}}
 @media(max-width:850px){nav button{padding:4px 8px}article{padding:10px}label{font-size:13px}#stage small{bottom:2%}h2{font-size:18px}#stage{margin:8px 0}#detail{font-size:12px}#transport{margin-top:7px}footer{margin-top:10px}}
+#family{width:min(1070px,96vw);max-width:none;max-height:92dvh;padding:0 14px 16px;background:#101c28;color:#eee6d8;border:1px solid #4b6270;border-radius:16px;scrollbar-color:#506579 transparent}
+#family::backdrop{background:#030812ca}
+#family header{position:sticky;top:0;padding:12px 0;background:#101c28;margin:0 0 6px;border-bottom:1px solid #344450}
+#sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,44%),1fr));gap:8px}
+#sheet button{padding:0 0 4px;background:#243440;font-size:14px;overflow:hidden}
+#sheet button:first-child{border-color:#edc377;color:#ffda97}
+#sheet button:nth-child(2){border-color:#8ad6be;color:#8ad6be}
+#sheet canvas{margin-bottom:4px}
+#sheet-note{display:block;padding:4px 0 10px}
+#save-sheet{background:#8ad6be;color:#102326}
+@media(max-width:540px){#family{padding:0 9px 10px}#family h2{font-size:16px}#family header{gap:6px}#sheet{gap:6px}#family button{font-size:13px}}
 </style>
 <main>
 <header><div><small dir="ltr">DEMIAN  /  CLASSIC 2D</small><h1>انتخاب شخصیت</h1></div><div class="row"><p>۲۹ شخصیت · ۸ بازی</p><a id="launch" hidden>ورود به بازی‌ها</a></div></header>
@@ -64,6 +75,7 @@ button[disabled],input[disabled]{opacity:.5}
 <label><input id="compare" type="checkbox" checked> کنار هلیا</label>
 <label><input id="bones" type="checkbox"> مفصل‌ها</label>
 <label><input id="still" type="checkbox"> کاهش حرکت</label>
+<button id="family-open" aria-haspopup="dialog">شیت گروهی</button>
 <button id="export">ذخیرهٔ فریم‌ها</button>
 </div>
 <p id="local-help" hidden>برای بازی، فایل Start-Demian.cmd را از پوشهٔ اصلی اجرا کن یا راهنمای اجرای محلی را بخوان.</p>
@@ -72,6 +84,11 @@ button[disabled],input[disabled]{opacity:.5}
 </section>
 <footer><span>حرکت‌ها برای بازبینی تکرار می‌شوند. کلیدهای چپ و راست برای مرور فریم‌ها هستند.</span><span>دمیان · نسخهٔ تمرینی</span></footer>
 </main>
+<dialog id="family" aria-labelledby="family-title">
+<header><div><h2 id="family-title">شیت گروهی با الگوی هلیا</h2><small id="family-pose" dir="ltr"></small></div>
+<div class="row"><button id="save-sheet" disabled>ذخیرهٔ شیت</button><button id="family-close" autofocus>بستن</button></div></header>
+<small id="sheet-note" role="status"></small><div id="sheet"></div>
+</dialog>
 <script type="application/json" id="payload">DATA_BLOCK</script>
 <script>SCRIPT_BLOCK</script>
 </html>

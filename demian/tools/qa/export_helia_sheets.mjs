@@ -145,9 +145,14 @@ try {
         for (let start=0; start<expected; start+=capacity*5) {
             const page = await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});
             page.on('requestfailed', r=>console.error('Unavailable', r.url(), r.failure()));
+            await page.route('**/game/*.json', route => {
+                const path = new URL(route.request().url()).pathname;
+                if (!/^\/game\/[a-z0-9-]+\.json$/.test(path)) return route.abort();
+                return route.fulfill({contentType:'application/json', path:join(modules,'../..',path)});
+            });
             await page.route('**/source/**',route=>{
                 const path = new URL(route.request().url()).pathname;
-                if (!/^\/source\/(?:rendering2d|characters|characters\/motion|games\/dino-run)\/[A-Za-z0-9]+\.js$/.test(path)) return route.abort();
+                if (!/^\/source\/(?:rendering2d|characters|characters\/(?:motion|manifests)|games\/dino-run)\/[A-Za-z0-9]+\.js$/.test(path)) return route.abort();
                 return route.fulfill({contentType:'text/javascript',path:join(modules,path.slice(8))});
             });
             await page.addInitScript(slug=>localStorage.setItem('demian.character.slug.v1',slug), character);

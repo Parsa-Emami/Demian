@@ -21,8 +21,15 @@ export function heliaBoot(pose, [, , , knee, foot, roll]) {
 export function heliaWrist(pose, limb) {
     const [, sign, , elbow, hand] = limb;
     const { x, y, angle, size, width } = grip(pose, limb);
-    const stride = pose.stepping || pose.tuck > 0 || pose.inFlight;
     const reach = distance(hand, elbow);
+    if (pose.runner) {
+        const tuck = pose.tuck ?? (pose.standing ? 1 : 0);
+        const pocket = tuck * tuck * (3 - 2 * tuck);
+        const cuff = mix(hand, elbow, .22 * pocket + (1 - pocket) * Math.min(.72, 6.2 / Math.max(1, reach)));
+        const lip = pocket ? 4.7 - 5.6 * pocket : null;
+        return { x, y, angle, size, width: width * (pose.rear ? -sign : sign), lip, cuff };
+    }
+    const stride = pose.stepping || pose.tuck > 0 || pose.inFlight;
     const cuff = mix(hand, elbow, Math.min(.76, 5.3 * size / Math.max(1, reach)));
     const lip = pose.tuck > 0 ? 5 - 5.95 * pose.tuck * pose.tuck * (3 - 2 * pose.tuck) : null;
     return { x, y, angle, size, width: stride && pose.frontal ? width * (pose.rear ? -sign : sign) : width, lip, cuff };

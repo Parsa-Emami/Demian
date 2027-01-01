@@ -75,13 +75,9 @@ async function run(browser, view, slug, reference) {
                         const pitch = Math.abs(shot.pitch - ref.pitch);
                         const scale = Math.max(Math.abs(shot.scaleX - ref.scaleX), Math.abs(shot.scaleY - ref.scaleY));
                         const dx = shot.x - ref.x, dy = shot.y - ref.y;
-                        const compact = save && slug === 'hannaneh' && ref.cell === 50;
-                        const xQuantization = compact ? .016 * ref.scaleX : 0;
-                        const yQuantization = compact && row.stage === 'jump-spin' ? .024 * ref.scaleY : 0;
-                        const residual = Math.hypot(dx - Math.min(0, Math.max(-xQuantization, dx)), Math.max(0, Math.abs(dy) - yQuantization));
                         assert.ok(pitch < 1e-5, label + ' pitch delta ' + pitch);
                         assert.ok(scale < 1e-5, label + ' scale delta ' + scale);
-                        assert.ok(residual < 1e-3, label + ' collar delta ' + dx + ',' + dy);
+                        assert.ok(Math.hypot(dx, dy) < 1e-3, label + ' collar delta ' + dx + ',' + dy);
                         maxPitchDelta = Math.max(maxPitchDelta, pitch);
                         maxCollarDelta = Math.max(maxCollarDelta, Math.hypot(dx, dy));
                         maxScaleDelta = Math.max(maxScaleDelta, scale);

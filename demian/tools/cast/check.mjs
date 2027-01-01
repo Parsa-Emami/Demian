@@ -96,6 +96,37 @@ try {
     await page.setViewportSize({width:360,height:800});
     await page.screenshot({path:resolve(out,'phone.png')});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for (const mode of ['world','runner','combat']) {
+        await page.locator('#modes button[value="'+mode+'"]').click();
+        const frame = await page.locator('#count').innerText();
+        await page.locator('#family-open').click();
+        await page.waitForSelector('#sheet button[data-slug="hannaneh"]');
+        const sheet = await page.evaluate(() => {
+            const dialog = document.getElementById('family');
+            const images = [...dialog.querySelectorAll('canvas')];
+            return {
+                fits:dialog.scrollWidth<=dialog.clientWidth && dialog.offsetWidth<=innerWidth,
+                unique:new Set(images.map(item=>item.toDataURL())).size,
+                ids:[...dialog.querySelectorAll('[data-slug]')].map(item=>item.dataset.slug),
+            };
+        });
+        assert.ok(sheet.fits,mode);
+        assert.equal(sheet.unique,subjects.length+pair.length);
+        assert.deepEqual(sheet.ids,[...pair,...subjects].map(actor=>actor.slug));
+        if (mode==='world') {
+            const download = page.waitForEvent('download');
+            await page.locator('#save-sheet').click();
+            const png = await download;
+            assert.ok(png.suggestedFilename().endsWith('-family.png'));
+            await png.saveAs(resolve(out,'family.png'));
+        }
+        await page.keyboard.press('ArrowRight');
+        await page.locator('#sheet button[data-slug="hannaneh"]').click();
+        assert.equal(await page.locator('#count').innerText(),frame);
+        assert.equal(await page.locator('#family').isVisible(),false);
+        assert.equal(await page.locator('#compare').isChecked(),true);
+        assert.equal(await page.locator('#who').innerText(),pair[1].name);
+    }
     const label=await page.locator('#count').innerText();
     await page.locator('#play').click();
     await page.waitForFunction(text=>document.getElementById('count').innerText!==text,label);

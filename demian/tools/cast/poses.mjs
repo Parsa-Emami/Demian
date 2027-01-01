@@ -2,10 +2,10 @@ import { classicRunnerPose, runnerHeadAnchor } from '../../resources/js/game/cha
 import { decodeContour } from '../../resources/js/game/rendering2d/HeliaContours.js';
 import { cuts, projectArenaPose, projectWorldPose, sheetUnit } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 import { fitClassicPose } from './fit.mjs';
+import { fitClassicPose as fitClimber } from '../../resources/js/game/rendering2d/HeliaJointFit.js';
 import { details } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { reaction } from '../../resources/js/game/rendering2d/HeliaExpression.js';
 import { directions } from './subjects.mjs';
-import { followsHelia } from './motion-family.mjs';
 import { heliaHeadPitch } from '../../resources/js/game/rendering2d/HeliaLandmarks.js';
 
 export function sole([, , , , foot, pitch]) {
@@ -60,6 +60,10 @@ export function samplePose(motion, clip, ordinal, reduced = false) {
     return dress({ ...pose, still:reduced }, key, progress, x, y, slot);
 }
 
+export function climberPose(pose) {
+    return dress({ ...fitClimber(pose), headFollow:pose.follow }, pose.action, pose.phase % 1);
+}
+
 export function dress(pose, key, progress, x=0, y=0, slot=0) {
     const profile = pose.head?.view ?? pose.view;
     const heading = pose.mirror ? profile.replace('e','w') : profile;
@@ -77,11 +81,6 @@ export function headPlacement(pose, actor) {
         const [x,y] = runnerHeadAnchor(pose.head, eyes, 27 * ratio, 27);
         return { x:x * 5/3, y:y * 5/3, w:45 * ratio, h:45, pitch:pose.head.pitch };
     }
-    if (followsHelia(actor.slug)) {
-        const h = cuts[pose.view].cy * sheetUnit;
-        return { x:pose.collar[0], y:pose.collar[1] - h, w:h * ratio, h, pitch:heliaHeadPitch(pose) };
-    }
-    const h = 43;
-    return { x:pose.collar[0], y:pose.collar[1] - h + 2, w:h * ratio, h,
-        pitch:(pose.nod ?? 0) + pose.angle * .27 + (pose.follow ?? 0) * .026 };
+    const h = cuts[pose.view].cy * sheetUnit;
+    return { x:pose.collar[0], y:pose.collar[1] - h, w:h * ratio, h, pitch:heliaHeadPitch(pose) };
 }

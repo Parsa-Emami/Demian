@@ -58,12 +58,12 @@ test('every slide recovery keeps the pelvis moving continuously while the bracin
     }
 });
 
-test('the sweater follows a different arc without changing the stride, registered gaze or contact timing', () => {
+test('Hannaneh shares Helia’s recoil, landing and slide recovery on both sides', () => {
     for (const side of ['e', 'w']) for (const name of ['takeoff', 'jump', 'fall', 'land', 'hard-landing', 'slide-exit']) {
         const base = clip(name, side);
         const knit = clip(name, side, { slug: 'hannaneh' });
         const still = clip(name, side, { slug: 'hannaneh', reducedMotion: true });
-        assert.ok(knit.some((pose, i) => pose.follow !== base[i].follow));
+        assert.deepEqual(knit, base);
         for (const [i, pose] of knit.entries()) {
             for (const key of ['hip', 'head', 'arms', 'legs']) {
                 assert.deepEqual(pose[key], base[i][key]);

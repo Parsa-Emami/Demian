@@ -1,5 +1,7 @@
 # Classic characters in Demian
 
+The [Helia family reference](cqa-01/helia-family.json) applies to all playable characters and selectable appearances. Helia defines the Classic sheet, style and motion. Hannaneh is the finalized second reference for fitting that performance to an individual face, body and costume. Align both at their shared 164 cm height and support point. The wider trousers on Helia and the narrower boots on Hannaneh should remain distinct without moving the planted sole. Follow [§63.26](DCS-V16-ULTIMATE-MASTER-PROMPT.md) for each new sheet or change.
+
 The [paired Practice review](sheet-reviews/cinematic-duet.md) covers the shared movement and material pass in 3.42.0. Use the same input sequence for both subjects and export the two atlases separately.
 
 For future designs, use the [3.42.0 technical measurements](cqa-01/classic-pair-3.42.0.json) and the [comparison procedure](SHEET-TO-GAME.fa.md). The reference identifies the release and the earlier sheet capture separately. Each texture entry records width, height, encoded bytes and SHA-256. The generation gate checks the original sheets, released Classic textures, subject-specific anchors and a separate review for each redesign. The JavaScript test compares named poses to their playback order, including repeated holds and interpolated steps. The offline sheet comparison also checks page dimensions, recorded bounds and PNG hashes across exports from one build. Keep the two original subjects in the comparison when adding another.
@@ -12,7 +14,7 @@ Render playable characters through Canvas 2D in every game. The gallery must wor
 
 ## Helia in motion
 
-Practice keeps Helia and Hannaneh in Classic 2D even when an older URL requests illustrated art. Helia uses [grounded locomotion](sheet-reviews/helia/ground.md). The earlier [flight experiment](sheet-reviews/helia/flight.md) is archived. The world, runner and combat use the original collision positions. Keep her shadow at the support surface during jumps. Preserve Hannaneh's own Classic sheet, cadence, grips and grounded motion.
+Practice keeps Helia and Hannaneh in Classic 2D even when an older URL requests illustrated art. Helia uses [grounded locomotion](sheet-reviews/helia/ground.md). The earlier [flight experiment](sheet-reviews/helia/flight.md) is archived. The world, runner and combat use the original collision positions. Keep her shadow at the support surface during jumps. Preserve Hannaneh’s own Classic sheet while matching Helia’s cadence, grips and grounded motion.
 
 ## Helia 17.0
 

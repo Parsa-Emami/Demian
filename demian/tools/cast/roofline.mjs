@@ -7,7 +7,7 @@ import { roofPose } from '../../resources/js/game/games/roofline/RoofPose.js';
 import { paintRoof } from '../../resources/js/game/games/roofline/RoofStage.js';
 import { subjects } from './subjects.mjs';
 import { paint } from './paint.mjs';
-import { dress } from './poses.mjs';
+import { climberPose } from './poses.mjs';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas');
@@ -46,7 +46,7 @@ function size() {
 function actor(ctx,state,reduced) {
     const pose=roofPose(state,slug,reduced);
     ctx.lineCap=ctx.lineJoin='round';
-    if (subject) paint(ctx,subject,art,dress(pose,pose.action,state.phase%1));
+    if (subject) paint(ctx,subject,art,climberPose(pose));
     else if (slug==='helia') paintClimber(ctx,pose,art);
     else {
         ctx.scale(pose.mirror?-1:1,1);

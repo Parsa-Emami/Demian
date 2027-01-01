@@ -1,4 +1,3 @@
-import { followsHelia } from './motion-family.mjs';
 import { eyelidClosure } from '../../resources/js/game/rendering2d/ClassicActing.js';
 
 const lips = {
@@ -66,13 +65,8 @@ export function accent(a,p) {
     const hem=p.still?0:lift+.52*p.fabric+.56*force;
     const sway=p.still?0:.75*p.swing+.72*force+Math.sin(phase-drag)*(walking?.48:idle?.16:.26);
     const shine=p.still?0:Math.pow(Math.max(0,Math.cos(phase-1.6)),4);
-    if (followsHelia(a.slug)) {
-        return { ...p, hem, sway, lift, shine, force, eyeClosure:eyelidClosure(p),
-            hair:p.still?0:p.hair, swing:p.still?0:p.swing, fabric:p.still?0:p.fabric };
-    }
-    return { ...p, hem, sway, lift, shine, force,
-        hair:p.still?0:p.hair+.38*sway+.37*force,
-        swing:sway, fabric:hem };
+    return { ...p, hem, sway, lift, shine, force, eyeClosure:eyelidClosure(p),
+        hair:p.still?0:p.hair, swing:p.still?0:p.swing, fabric:p.still?0:p.fabric };
 }
 
 function mouth(box,a,p) {
@@ -135,25 +129,12 @@ export function acting(box,a,p) {
     const dark=shades[a.slug];
     const glass=dark||glasses.has(a.slug);
     const eyes=a.lids[p.facing];
-    const shared=p.eyeClosure!==undefined;
-    const closure=shared?p.eyeClosure:eyelidClosure(p);
-    const focus=!p.still&&!p.mood&&(strikeWindow(p.actionKey??p.action) || /^(dash|sprint|skid|sprint-start)$/.test(p.action));
+    const closure=p.eyeClosure;
     for (const [x,y,r,skin] of eyes) at([x,y],0,()=>{
         ctx.scale(r,r);
         if (!p.mood) {
-            if (shared) {
-                if (closure<.55) dot(-.22+.072*p.hair,-.26-.061*unit(p.flutter??0),.135,'#fffbeadf');
-                if (closure>0 && closure<.95) eyelid(ctx,closure,skin,glass);
-            } else if (focus || (closure>0&&closure<.95)) {
-                const flip=eyes.length===1?p.side:x===eyes[0][0]?1:-1;
-                ctx.save();
-                ctx.scale(flip,1);
-                const drop=focus?.38+.15*p.force:closure;
-                ctx.translate(0,-.83+drop*.86);
-                line('M-.83 -.21Q-.1 -.42 .91 .12','#281317',.28);
-                ctx.restore();
-            }
-            if(!shared&&(!p.blink||p.still)&&closure<.55) dot(-.22,-.26,.105+.096*p.shine,'#fff6dfcf');
+            if (closure<.55) dot(-.22+.072*p.hair,-.26-.061*unit(p.flutter??0),.135,'#fffbeadf');
+            if (closure>0 && closure<.95) eyelid(ctx,closure,skin,glass);
         } else if (p.mood==='loss'&&!p.still) {
             const fall=unit((p.progress-.25)*2);
             if(fall>0) {

@@ -3,7 +3,6 @@ import { sleeveDetails } from './tailoring.mjs';
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { ink, gold, rim, seam, ivory, mix, angle, distance, stitch } from './cloth.mjs';
 import { paintEffects } from './special.mjs';
-import { followsHelia } from './motion-family.mjs';
 import { heliaBoot, heliaWrist } from '../../resources/js/game/rendering2d/HeliaLandmarks.js';
 
 function panel(shape,from,to,top,bottom,fullness,round) {
@@ -66,19 +65,18 @@ function tattoos({ctx,line,dot},a,left) {
 }
 
 const peace = new Set(['mojtaba','rez','kiana','mohana','marjan','sadro','tiam','mobina','elaheh','hanna']);
-function grip(box,a,p,row,hand,elbow,near,wrist) {
+function grip(box,a,p,row,hand,near,wrist) {
     const {ctx,at,path,line,wash,dot,cloth}=box;
-    const turn=angle(elbow,hand);
+    const turn=wrist.angle;
     const cheer=/^(win|celebrate|victory|record-break)$/.test(p.actionKey??p.action);
     const high=hand[1]<p.collar[1]+3;
     const greeting=high && (p.action==='wave'||cheer);
     const tuck=p.tuck??(p.standing?1:0);
-    const pocket=!a.hood && a.wings!=='raven' && (wrist ? wrist.lip!==null : tuck>.05 && !a.bag);
+    const pocket=!a.hood && a.wings!=='raven' && wrist.lip!==null && !(p.runner && a.bag);
     const left=leftWrist(p,row);
     const wear=left && (a.watch || a.bracelet);
-    const scale=p.runner?1.13:p.frontal?1.06:1;
     const open=near && p.runnerPalm;
-    const angleAtHand=open ? turn*(1-.8*open) : wrist ? wrist.angle : turn+(greeting?.23*p.sway:.08*p.force);
+    const angleAtHand=open ? turn*(1-.8*open) : turn;
     at(hand,angleAtHand,()=>{
         if (open) {
             const {outline,crease}=bracePalm(open);
@@ -86,20 +84,17 @@ function grip(box,a,p,row,hand,elbow,near,wrist) {
             line(crease,'#843621bb',.69);
             return;
         }
-        if (wrist) ctx.scale(wrist.width,wrist.size);
-        else ctx.scale((left!==!!p.mirror?-1:1)*scale,scale);
+        ctx.scale(wrist.width,wrist.size);
         if (pocket) {
             ctx.beginPath();
-            if (wrist) {
-                ctx.moveTo(-6,-8);
-                ctx.lineTo(6,-8);
-                ctx.lineTo(6,wrist.lip-.9);
-                ctx.quadraticCurveTo(0,wrist.lip+1,-6,wrist.lip+.2);
-                ctx.closePath();
-            } else ctx.rect(-5,-7,10,11.43-4.9*tuck);
+            ctx.moveTo(-6,-8);
+            ctx.lineTo(6,-8);
+            ctx.lineTo(6,wrist.lip-.9);
+            ctx.quadraticCurveTo(0,wrist.lip+1,-6,wrist.lip+.2);
+            ctx.closePath();
             ctx.clip();
         }
-        if (wrist && a.sleeve>=.97) {
+        if (a.sleeve>=.97) {
             path('M-2.65 -5.7H2.71L2.74 -2H-2.65Z',cloth(3.35,a.skin),ink,.75);
         }
         if (greeting) {
@@ -121,17 +116,15 @@ function grip(box,a,p,row,hand,elbow,near,wrist) {
         if (!near) wash(fist,'#39082030');
     });
     if (pocket) at(hand,turn,()=>{
-        if (wrist) ctx.scale(wrist.width,wrist.size);
-        ctx.globalAlpha*=wrist?Math.min(1,4*tuck):tuck;
-        ctx.translate(0,wrist?wrist.lip:4.43-4.9*tuck);
+        ctx.scale(wrist.width,wrist.size);
+        ctx.globalAlpha*=Math.min(1,4*tuck);
+        ctx.translate(0,wrist.lip);
         line('M-3.59 -.32Q-.13 1.02 3.57 -.3',ink,1.08);
         line('M-3.12 .31Q-.05 1.52 3.15 .5',rim,.48);
     });
-    if (wear) at(wrist?hand:mix(elbow,hand,Math.max(.3,1-4.2/Math.max(1,distance(elbow,hand)))),turn,()=>{
-        if (wrist) {
-            ctx.scale(wrist.width,wrist.size);
-            ctx.translate(0,-3.5);
-        }
+    if (wear) at(hand,turn,()=>{
+        ctx.scale(wrist.width,wrist.size);
+        ctx.translate(0,-3.5);
         const metal=a.watch==='silver'?'#dcd3c6':a.bracelet?gold:'#16121a';
         path('M-3.38 -1.53Q-.32 -.4 3.33 -1.5L3.18 .99Q0 2.2 -3.16 1.09Z',metal,ink,.64);
         line('M-2.94 -.91Q-.9 -.25 .5 -.6',ivory,.42);
@@ -150,8 +143,8 @@ export function paintArm(box,a,p,row,far) {
     const [, ,shoulder,elbow,hand]=row;
     const left=leftWrist(p,row);
     const long=a.sleeve>.61&&!a.apron;
-    const wrist=!p.runner && followsHelia(a.slug) ? heliaWrist(p,row) : null;
-    const cuff=wrist && a.sleeve>=.97 ? wrist.cuff
+    const wrist=heliaWrist(p,row);
+    const cuff=a.sleeve>=.97 ? wrist.cuff
         : mix(elbow,hand,Math.min(.8,(a.sleeve-.51)*1.75,Math.max(.24,1-4.45/Math.max(1,distance(elbow,hand)))));
     const roll=mix(shoulder,elbow,a.apron?.91:Math.max(.59,a.sleeve*1.41));
     const r=(p.runner?5.11:4.54)*a.width;
@@ -199,7 +192,7 @@ export function paintArm(box,a,p,row,far) {
         if(a.rib||a.hood) line('M-3 -.14v2.23M-1.5 .28v2.4M0 .48v2.21M1.5 .29v2.18M3 -.02v2.16',seam,.5);
         line('M-3.54 -1.04Q-2.26 -.12 -.27 -.31',rim,.64);
     });
-    grip(box,a,p,row,hand,elbow,!far,wrist);
+    grip(box,a,p,row,hand,!far,wrist);
     paintEffects(ctx,a,p,'hand',row);
 }
 
@@ -265,7 +258,7 @@ export function paintLeg(box,a,p,row,far) {
     const flare=a.slug==='ainaz'||a.slug==='zohre'||a.slug==='kiana';
     const fold=loose?1.19:flare?1.14:1;
     const t=a.shorts?3.44:width;
-    const boot=!p.runner && followsHelia(a.slug) ? heliaBoot(p,row) : null;
+    const boot=p.runner ? null : heliaBoot(p,row);
     const cuff=boot ? boot.cuff : mix(knee,ankle,Math.max(.22,1-4.25/Math.max(1,distance(knee,ankle))));
     if(a.skirt) limb(box,root,knee,ankle,[5.46,4.27,2.86],a.pants,far,.54);
     else if(a.shorts) limb(box,knee,ankle,null,[t,2.77],a.skin,far,.2);

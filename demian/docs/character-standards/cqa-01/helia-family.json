@@ -1,0 +1,82 @@
+{
+  "version": "3.56.0",
+  "baseCommit": "cc03f765b487773e2591654ba7840f4b7486fd47",
+  "priorRevisionSha256": "a9ca7171c9ec332389556d67e3909df2904e9540536c0359902739ab13172275",
+  "status": "reference-locked",
+  "directionDate": "2027-01-01",
+  "scope": "Classic 2D Practice, character sheets and all current and future playable looks",
+  "reference": "helia",
+  "characters": [
+    "helia",
+    "hannaneh"
+  ],
+  "decision": "Helia defines figure construction, pose, style and timing. Hannaneh is the second reference for applying this design to a distinct identity.",
+  "identity": "Preserve each source face, hair, outfit, palette and accessories. Apply identity after the shared pose and contact solve.",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "standardSha256": "b1ac907b9e0a0a3f591066191557a276aa909bb26a6eb3430be0e00de3b62c8b",
+  "posePrecision": 0.0001,
+  "heliaTracks": {
+    "world": {
+      "exposures": 4250,
+      "normal": "97c1867dcd9b65db678279235e0a140986833cdbf5b1b110094f605b43ed0573",
+      "reduced": "47bdf5dcea8ef36f539d8cfa802f5ea18067638803ab2c74709b81a1d871ff62"
+    },
+    "runner": {
+      "exposures": 780,
+      "normal": "ec6553a087b7bec5d2b583a36dcf256ffc60b635dac0e2f112608001bab7b3b9",
+      "reduced": "5f70fb1e1ec6e71679e3cdc328310f04d460f80d5882a3f83686fec6e0b3335c"
+    },
+    "combat": {
+      "exposures": 1574,
+      "normal": "0a960044749429053f3bf2fe81b98aa7e99fb54535aab7f780e4b7eaca1529e5",
+      "reduced": "917394276ff4ebef55364256852a3ca9c7b3d19f1bafb79ec479ae62f6477df4"
+    },
+    "lantern": {
+      "exposures": 803,
+      "normal": "533c14a08ddf7744b3be02dbaa3652fe4fca3ac093ccf5b66d27be3387897c56",
+      "reduced": "2691b166f53cefd4aa1cd2562ae7ae6fda49c8a60b9ccce48aae699cd602a576"
+    }
+  },
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "physicalDevicesVerified": false,
+  "independentReview": false,
+  "archive": {
+    "characters/HeliaStarlight": "7acd9450d24435127a05526696d2f3baa820f718a07045b25b56234d8841b6c5",
+    "characters/motion/ClassicRunnerMotion": "c69aac1396dbc1f87bdb10e81780889b521f882eb9b2c673811d4cc110909f76",
+    "combat/ClassicCombatRenderer": "3b21a7f1a05966b70d9e202e1369c22c4494489880b503bef4fb1b4863e369e9",
+    "games/roofline/RoofPose": "d92e8f37e817c21f1f83654ec0c8912c5efa5ff56c4786a2716565d59343c339",
+    "rendering2d/ClassicActing": "60ebcf708f597eb702638e4c35dd0da34687e5d2cec88441af37c39f4594776d",
+    "rendering2d/ClassicDetails": "b01ab7cf8f633b40365e72c1f49aefd64d8428396826896dda0d81a07fd1f0c6",
+    "rendering2d/HannanehBody": "442f71d0427437b903d5757d73e7b3ae184c12a27842cd4e34d92647ba27518d",
+    "rendering2d/HannanehClassic": "d72e276810885ab8d3840a6defe6088f638c8b6ff615771563f42f564ba4ea8f",
+    "rendering2d/HeliaLandmarks": "b95c399a4232df325f2723f5e8b7c56b39ea47fd96b7e209ca45ca97df460741"
+  },
+  "runtime": {
+    "characters/HeliaStarlight": "03e9480d123744a39f5019daa599814e299a3dd5a063214892090f663b48ac2c",
+    "characters/motion/ClassicRunnerMotion": "67fef98318c562dd4b2bf0940c6bf57fee243d07a41a7bec5254bd921222ccb3",
+    "combat/ClassicCombatRenderer": "1b9e994f8563afdfe9ce4e28fc3ed6ba473c375793363a1bbf30926084973290",
+    "games/roofline/RoofPose": "eb404fba9b7c067a15c770f00bb21c545be7e26c766b1d2ef042eca8c78c533f",
+    "rendering2d/ClassicActing": "86bd4302854cbdfedf0e07da3d7540169a849eaccb62c88d5b148990aeb788c4",
+    "rendering2d/ClassicDetails": "61eb07600478efd6ac4ffb6b1a5d475d62cb771823d68849fbb19bef6eee9deb",
+    "rendering2d/HannanehBody": "162b4c0194c39c95ac0c52d478e9c35f4acff380f5f3d839a3606fb76f4a1903",
+    "rendering2d/HannanehClassic": "aef2cd4e1849d890d5480797e41925c78b7064aaf179deffe51749f030e6661e",
+    "rendering2d/HeliaLandmarks": "dead16ea1f97231ceb549ec2e2b41009e0dd0c9f6f9fbe45353f5914a42a5ed1"
+  },
+  "cast": {
+    "tools/cast/acting.mjs": "bd505a2d8831516a693e12d58a18a95f758cd90e6ef4ffc2d330a67c872c8092",
+    "tools/cast/fit.mjs": "9345a853a8518926cd96253563555a2f132bb0819188b61fadb02535587b0b76",
+    "tools/cast/heads/layout.json": "4e1e783b65c628bbef36ebfb5ce70796a78a38d86907182626fcf2b32324652a",
+    "tools/cast/limbs.mjs": "c5d8cc062678303855cc463d4938f3022cde7b6d1b34c8725e17319436314f2a",
+    "tools/cast/lock.mjs": "cfa9729d96df8dad79b0ad71bddffdf6efc7336fd1518e9de777ad044a6f5aac",
+    "tools/cast/motion-family.mjs": "8fd4828427e3ecbb56db7b4136512a67fb26a4d640ea0ac86b3ec9eb856fc181",
+    "tools/cast/paint.mjs": "feaf392bca08ad330c2c870c73958572da1f9b13338302a4a5008d57ff3b3f1f",
+    "tools/cast/pair.mjs": "735ad0ba5e62efcabc983a74f645a1fb92fa6a610f70e1952ba3509b7c396ca9",
+    "tools/cast/poses.mjs": "9aae6094c2a2a44bbcd44563ee0b412d91cd77e188093c1f1523ee869a02d2f8",
+    "tools/cast/practice/knit.mjs": "4ef2b00d7b2e41ae018d6c8f820423ec620a092f12a16e69386d66f7f44ed521",
+    "tools/cast/roofline.mjs": "98047e317153d3b9af9c38ffbabe61c45aac3216c746c67d02188f136c4137cc",
+    "tools/cast/subjects.mjs": "381815a0ffe996a236676badd26e9fa59f0c1e7e7894d0d9b4c798063d7ecc08",
+    "tools/cast/timeline.mjs": "2167769cf48bc34d6e8ce009f5becd5afa4640d124f326871a9bf6ad51cbeb84"
+  }
+}
