@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.58.0",
+  "version": "3.58.1",
   "major": 3,
   "minor": 58,
-  "patch": 0,
-  "sourceCommit": "b7bcf3e30a1e6c0964594a171bfbbfee79f66e3e",
+  "patch": 1,
+  "sourceCommit": "4e778a8286f4876fa7a3e86e953792bdef23a1c1",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2659,20 +2659,39 @@
     },
     {
       "version": "3.58.0",
-      "sourceCommit": "b7bcf3e30a1e6c0964594a171bfbbfee79f66e3e",
+      "sourceCommit": "3f992982cf0886560bb6aadb23daac362e975bc6",
       "bumpType": "minor",
-      "integratedAt": "2027-01-01T15:52:03+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T15:57:26+03:30",
+      "includedPRs": [
+        375
+      ],
       "features": [],
       "characterUpdates": [
         "feat(arsal): bring Arsal to the main Practice lobby and character viewer"
+      ],
+      "fixes": [
+        "test(arsal): verify the third Practice card separately from the motion rigs",
+        "chore(playable): ship Arsal in the 3.58.0 lobby and wait for mobile sheet dismissal"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.58.1",
+      "sourceCommit": "4e778a8286f4876fa7a3e86e953792bdef23a1c1",
+      "bumpType": "patch",
+      "integratedAt": "2027-01-01T16:02:00+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(arsal): match Helia’s native head and shoulder motion in the main lobby"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "fcc9afc09ba9b1cf",
+  "releaseId": "0b797508e2de2595",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2688,5 +2707,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T15:52:03+03:30"
+  "buildTimestamp": "2027-01-01T16:02:00+03:30"
 }
