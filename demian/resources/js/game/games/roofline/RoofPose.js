@@ -1,4 +1,4 @@
-import { clamp, hangDepth, ladder, smooth, wall } from './RoofCourse.js';
+import { clamp, hangDepth, ladder, smooth, wall, wallRails } from './RoofCourse.js';
 
 const tau = 2 * Math.PI;
 const one = n => clamp(n, 0, 1);
@@ -18,6 +18,15 @@ function rung(y, surface, offset, side) {
     const progress = one((fraction(step)-.53)/.47);
     const index = Math.floor(step) + smooth(progress) - side;
     return [surface.top + index * 2 * surface.pitch - y, Math.sin(Math.PI*progress)];
+}
+
+function wallGrip(state, side, dx) {
+    const rail = side > 0 ? wallRails.left : wallRails.right;
+    const room = side * (rail - state.x);
+    const rise = (wallRails.bottom + hangDepth - state.y) / wall.pitch;
+    const weight = smooth(one(room / wall.pitch)) * smooth(one(rise + 1.5));
+    const reach = Math.min(side * dx, Math.max(wall.pitch, room));
+    return mix(dx, side * reach, weight);
 }
 
 function climbPose(state, still) {
@@ -45,11 +54,15 @@ function climbPose(state, still) {
         const swap = one((travel - .5) * 2);
         const shift = 24 * (.25 + smooth(swap) - travel) * (1-free);
         const wrist = [s*handX, handY];
-        if (mode === 'wall' || mode === 'hang' || (pull && ![2,6].includes(deck))) {
+        if (mode === 'wall' || state.wallPull) {
+            const contact = pull ? 1 - smooth(one(age/8)) : 1;
+            const edge = clamp(wrist[0]+shift, wall.left-state.x, wall.right-state.x);
+            wrist[0] = wallGrip(state, s, mix(wrist[0], edge, contact));
+            wrist[1] += contact * ((pull && s < 0 ? wall.pitch : 0) - 2.5 * Math.sin(Math.PI*swap));
+        } else if (mode === 'hang' || (pull && deck !== 6)) {
             wrist[0] += shift;
             wrist[1] -= 2.5 * Math.sin(Math.PI * swap) * (1-free);
-            if (mode === 'wall') wrist[0] = clamp(wrist[0], wall.left-state.x, wall.right-state.x);
-            else if (!attached) wrist[0] = clamp(wrist[0], platforms[deck].x-state.x, platforms[deck].end-state.x);
+            wrist[0] = clamp(wrist[0], platforms[deck].x-state.x, platforms[deck].end-state.x);
         }
         const root = [hip[0]+s*5,hip[1]];
         const kneeLift = 12*lift*(s<0?1:.6);

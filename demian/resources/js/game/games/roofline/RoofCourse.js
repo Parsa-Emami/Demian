@@ -27,8 +27,13 @@ export const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 export const smooth = t => t * t * (3 - 2 * t);
 const toward = (value, target, delta) => value + clamp(target - value, -delta, delta);
 const above = (p, x) => x >= p.x && x <= p.end;
-export const barred = (x,y) => x > 578 && x < 640 && y < 238 && y > 155;
 export const hangDepth = 80;
+const slick = { left: 578, right: 640, top: 155, bottom: 238 };
+export const barred = (x,y) => x > slick.left && x < slick.right && y < slick.bottom && y > slick.top;
+export const wallRails = {
+    left: slick.left + wall.pitch, right: slick.right - wall.pitch,
+    top: wall.top + wall.pitch, bottom: slick.bottom - hangDepth - wall.pitch/2,
+};
 
 export class RoofCourse {
     constructor() {
@@ -42,10 +47,11 @@ export class RoofCourse {
         const deck = this.checkpoint;
         Object.assign(this, { deck, x: checkpoint[deck], y: this.platforms[deck].y,
             vx: 0, vy: 0, mode: 'ground', facing: 1, phase: 0, landing: 0, impact: 0,
-            age: 0, coyote: 5, buffer: 0, release: 0, refused: 0, blend: 0 });
+            age: 0, coyote: 5, buffer: 0, release: 0, refused: 0, blend: 0, wallPull: false });
     }
 
     enter(mode, deck = -1) {
+        this.wallPull = mode === 'mantle' && this.mode === 'wall';
         this.mode = mode;
         this.age = 0;
         this.deck = deck;
