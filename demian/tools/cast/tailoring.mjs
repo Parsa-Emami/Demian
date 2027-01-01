@@ -9,13 +9,19 @@ export function chestPanels(box,a,p) {
         }
         return;
     }
-    if(a.slug==='ainaz'||a.slug==='arsal') {
-        const silk=a.slug==='ainaz';
-        wash('M-5 0L0 19L5 0Z',silk?'#483834':'#29232c');
+    if(a.slug==='arsal') {
+        line('M-5.94 1.43L-3.64 6.71L-.14 4.28L3.39 6.86L6.29 1.32',ink,.91);
+        line('M-3.56 6.05L-.21 3.74L3.17 6.17M-10 19L-4.91 22.83M5 22L9 20','#d7b58a72',.51);
+        if(p.view!=='e') at([p.side*5.61,8.5],0,()=>{
+            path('M-2.61 0H2.61L2.53 5.36L.04 6.58L-2.55 5.39Z','#2c2b2c',ink,.51);
+            line('M-2.24 .77H2.31M-2.17 1.59V4.79L-.26 5.89','#d8c7ae66',.43);
+        });
+    } else if(a.slug==='ainaz') {
+        wash('M-5 0L0 19L5 0Z','#483834');
         for (const sign of [-1,1]) at([0,0],.035*p.sway,()=>{
             ctx.scale(sign,1);
-            path('M4.6 .8L7.56 4.8L5.76 6.46L8.03 8.35L.1 21.82Z',silk?'#f3ddb7':'#392f38',seam,.72);
-            line('M6.55 4.55L4.85 6.2L7.11 8.43L1.33 18.83',silk?'#fff8df':'#a7857066',.59);
+            path('M4.6 .8L7.56 4.8L5.76 6.46L8.03 8.35L.1 21.82Z','#f3ddb7',seam,.72);
+            line('M6.55 4.55L4.85 6.2L7.11 8.43L1.33 18.83','#fff8df',.59);
             line('M5.12 19.89L9.52 18.82',ink,.87);
             line('M5.37 20.48L9.63 19.53',rim,.49);
         });

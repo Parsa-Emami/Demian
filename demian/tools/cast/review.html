@@ -23,6 +23,7 @@ nav button{font-size:14px;padding:7px 0}
 canvas{display:block;width:100%;height:auto}
 #stage small{position:absolute;bottom:5%;left:10%;color:#e1e9e9}
 #stage output{position:absolute;top:3%;left:3%;color:#ffdc97}
+#signature{padding:4px 12px;font-size:14px;color:#ffdf9a;border-color:#ad7852;background:#372b2e}
 #detail{color:#c3d1d1;font-size:14px;min-height:1.75em}
 #transport{margin-top:12px;gap:6px}input{accent-color:#e3ba78}input[type=range]{min-width:70px;flex:1}
 #action{min-width:0;flex:1}#play{min-width:66px}
@@ -61,7 +62,7 @@ button[disabled],input[disabled]{opacity:.5}
 <div class="row"><h2 id="who"></h2><div class="row" id="modes">
 <button value="world">جهان</button><button value="runner">دینو ران</button><button value="combat">مبارزه</button>
 </div></div>
-<p id="detail"></p>
+<div class="row"><p id="detail"></p><button id="signature" hidden>اسلاید خونسرد</button></div>
 <div id="stage"><canvas id="screen" width="1120" height="640"></canvas><output id="count" dir="ltr"></output><small id="reference"></small><small id="caption"></small></div>
 <div class="row">
 <select id="action" dir="ltr" aria-label="حرکت"></select>

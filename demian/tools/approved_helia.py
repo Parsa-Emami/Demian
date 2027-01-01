@@ -18,6 +18,7 @@ MOTION_SHA = 'f0fbc89bd72ffb6cddb33de209a24fdbf8b32c91e18e926f3ba2407acc3b650c'
 CAST_SHA = '0b1b3ff3beaceb900323dd2f4b878917434f74be77a4c42b5fd8c22a7d7a37b2'
 TRAVERSAL_SHA = 'a9ca7171c9ec332389556d67e3909df2904e9540536c0359902739ab13172275'
 FAMILY_SHA = '425a36592629ee624d37b6593cfd80da5db2e7db2d7b76b0d977960d6b29bffc'
+ARSAL_SHA = '0d80555382783c2ee11e0084297b57c2ce747af117c839582d66db94bdb66796'
 PRE_FAMILY = 'sources/classic-pre-family'
 PRE_TRAVERSAL = 'sources/classic-pre-motion-355'
 DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
@@ -112,10 +113,28 @@ def verify_family(root, motion_path, motion, previous):
         archived = root / PRE_FAMILY / (component.rsplit('/', 1)[-1] + '.js')
         if digest(archived) != expected:
             raise ValueError(f'previous Classic family component changed: {component}')
-    for file, expected in record['cast'].items():
+    verify_arsal(root, path.with_name('arsal-3.57.0.json'), record['cast'])
+    return previous | record['runtime']
+
+
+def verify_arsal(root, path, cast):
+    if digest(path) != ARSAL_SHA:
+        raise ValueError('Arsal Practice revision changed')
+    record = read_json(path)
+    replaced = {'tools/cast/' + name + '.mjs' for name in ('limbs', 'paint', 'subjects')}
+    if (record['familySha256'] != FAMILY_SHA or record['character'] != 'arsal'
+            or record['motionReference'] != 'helia' or record['status'] != 'practice-candidate'
+            or record['ownerApprovalTransferred'] is not False or record['productionAuthorization'] is not False
+            or record['physicalDevicesVerified'] is not False or record['independentReview'] is not False
+            or set(record['runtime']) & set(cast) != replaced):
+        raise ValueError('invalid Arsal Practice revision')
+    for file in replaced:
+        archived = root / 'sources/classic-pre-arsal' / file.split('/')[-1]
+        if digest(archived) != cast[file]:
+            raise ValueError(f'previous Classic cast component changed: {file}')
+    for file, expected in (cast | record['runtime'] | record['assets']).items():
         if digest(root / file) != expected:
             raise ValueError(f'Classic cast reference changed: {file}')
-    return previous | record['runtime']
 
 
 def verify_rendering(root, decision):

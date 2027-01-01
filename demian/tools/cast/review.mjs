@@ -135,6 +135,7 @@ function selectSubject(i) {
     person=i;
     $('who').textContent=actor().name;
     $('detail').textContent=actor().reference;
+    $('signature').hidden=actor().slug!=='arsal';
     if(localBuild && location.protocol!=='file:') history.replaceState(null,'','#'+actor().slug);
     $('identity').textContent=[actor().master ?? actor().source, actor().sheetSha256, actor().baseline?'Classic 17.0':'Source slots '+(actor().slotSources ?? actor().order).join(', '),'Reference '+motion.releaseId].join(' · ');
     $('bones').disabled=actor().baseline;
@@ -302,6 +303,10 @@ async function start() {
         if ($('still').checked) toggle(false);
         draw();
     };
+    $('signature').onclick=()=>{
+        selectClip('runner','slide',clip.direction==='w'?'w':'e');
+        toggle(!$('still').checked);
+    };
     $('play').onclick=()=>toggle(!playing);
     $('export').onclick=exportStrip;
     $('family-open').onclick=showFamily;
@@ -319,7 +324,8 @@ async function start() {
     document.addEventListener('visibilitychange',()=>{ stamp=performance.now(); });
     const initial=cast.findIndex(a=>a.slug===location.hash.slice(1));
     person=initial<0?1:initial;
-    selectClip('world','run','se');
+    if (new URLSearchParams(location.search).get('pose')==='slide') selectClip('runner','slide','e');
+    else selectClip('world','run','se');
     selectSubject(person);
     $('cast').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
     toggle(!reduce);

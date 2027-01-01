@@ -1,0 +1,63 @@
+{
+  "version": "3.57.0",
+  "baseCommit": "59cfdef87c76de0922fb0aa9c3f03013cd399cb0",
+  "familySha256": "425a36592629ee624d37b6593cfd80da5db2e7db2d7b76b0d977960d6b29bffc",
+  "character": "arsal",
+  "motionReference": "helia",
+  "status": "practice-candidate",
+  "ownerApprovalTransferred": false,
+  "physicalDevicesVerified": false,
+  "productionAuthorization": false,
+  "independentReview": false,
+  "identity": {
+    "sheet": "sources/arsal-v17/arsal.webp",
+    "heightCm": 178,
+    "eyes": [
+      104,
+      104
+    ],
+    "chin": 150,
+    "directions": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "views": [
+      "archive[0]",
+      "archive[1]",
+      "archive[2]",
+      "archive[3]",
+      "archive[4]",
+      "archive[5]",
+      "archive[6]",
+      "archive[7]"
+    ],
+    "turnaround": "sources/arsal-v16-rebuild/turnaround.webp",
+    "face": "Keep the existing Arsal turnaround with swept dark hair, narrow moustache and low eyelids. The supplied sheet shows the same person in front, three-quarter, side and back views. The other angles come from the archived eight-view strip.",
+    "wardrobe": "Charcoal shirt tucked into pressed trousers, diamond-patterned tie, Retro Mind back print and polished shoes. Keep the tie above the palm and the sole. Read the back print in both diagonal views.",
+    "performance": "Deadpan Focus. The trailing hand forms the victory V from the sheet. The planted hand skims the floor. Gold-rimmed shades follow the two eye slots during a slide. Keep the regular expression, idle, landing and failure poses outside the slide.",
+    "control": "Use the Helia landmarks in both directions. Match the runner stance, shoe pitch, wrists, gaze, collision trace and all eight exits. Remove the glint, sparks and tie flutter with reduced motion."
+  },
+  "assets": {
+    "sources/arsal-v17/arsal.webp": "4ac194e229c1bc99c1b56000e1f8b049bc4911faa9710cf02508cc39b9c29245",
+    "sources/arsal-v16-rebuild/turnaround.webp": "96abcdcfd627d82466e4fade85d9aa596613460b4ed11e026fc2b97a01ec308a",
+    "tools/cast/heads/arsal.webp": "715976b1e54c6d41979aa9b3d268341e4cea8ff0854135e681d593fe6fc0553f",
+    "tools/cast/cards/arsal-face.webp": "13a08a0ab883c7f79b51de548290aafe51daa373eb4158cd32f0b9e39548cdff",
+    "tools/cast/cards/arsal-figure.webp": "3e1229e255f133590613f94ae1fb28fd5c3cd046074755cfbcb075c86d3ca104",
+    "tools/cast/cards/arsal-tile.webp": "8932fb93f987620296c6bbf5541adea84eafd43466bfb4b268e1b8cb81180014"
+  },
+  "runtime": {
+    "tools/cast/arsal-slide.mjs": "4cd850835566a5ea9bb51fbfc28e8d88ade3cc7abd86e99008a4a3e9f7cc6be9",
+    "tools/cast/arsal-garment.mjs": "8925cfe141148ab62dd581a90eba32c45fe1d0ace545f0a4628f51a37fb1d781",
+    "tools/cast/limbs.mjs": "b2198088aaa47f27c5c9536a0c4ba428e79b6868259ea8ec10c92b012db02854",
+    "tools/cast/paint.mjs": "fa83234d35d3c2386704f15fbad306ed97f5671665e4e1957eebd79e878fbdf5",
+    "tools/cast/subjects.mjs": "6c98671f4fe7b76da02e538ed3024d328a4e694ee5b15a2279ea1448f0f001ea",
+    "tools/cast/tailoring.mjs": "31a1684cd6e4d9f1da2baafe831859911c8bf3c05f2243033ffb3609783fa527",
+    "tools/cast/wardrobe.mjs": "8632027d7166301f1a2a34610c3dcd5a4554a1a24fdbb5c9c38b67edc2c78d2d"
+  }
+}

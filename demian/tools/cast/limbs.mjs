@@ -64,7 +64,7 @@ function tattoos({ctx,line,dot},a,left) {
     }
 }
 
-const peace = new Set(['mojtaba','rez','kiana','mohana','marjan','sadro','tiam','mobina','elaheh','hanna']);
+const peace = new Set(['mojtaba','rez','arsal','kiana','mohana','marjan','sadro','tiam','mobina','elaheh','hanna']);
 function grip(box,a,p,row,hand,near,wrist) {
     const {ctx,at,path,line,wash,dot,cloth}=box;
     const turn=wrist.angle;
@@ -214,6 +214,17 @@ function shoe(box,a,p,row,far,boot) {
         const front=p.frontal;
         if(dress) {
             const shape=path(front?'M-4 -3.58H4L5.47 2Q5.64 6.24 2.74 6.29H-3.42Q-5.67 5.84 -5.21 1Z':'M-5.22 -4H2.43Q5.34 .24 9.51 1.07Q12.74 1.62 11.55 5.96H3.5L-.77 5.13L-1.33 6.31H-5.27Z',cloth(7,a.shoes),ink,1.06);
+            if(a.slug==='arsal') {
+                wash(front?'M-4.85 3.77Q0 4.79 5.03 3.72L4.44 5.65Q.42 6.36 -4.42 5.73Z':'M-4.9 3.46Q2.85 4.19 11.48 3.71L11.17 5.68H3.65L-.83 4.83L-1.65 5.99H-4.88Z','#0f0d12');
+                line(front?'M-4.31 3.98Q0 4.74 4.35 3.98':'M-4.6 3.82Q5.3 4.62 11.02 3.95','#a48c72',.58);
+                line(front?'M-3.52 1.86Q-2.13 .56 -.85 .91M.11 .96L1.1 1.16':'M5.5 1.08L4.89 3.68M-3.49 .15L-.28 2.73',seam,.68);
+                if(!rear) {
+                    line(front?'M-2.97 1.64Q-1.73 .81 -.68 1.05M.02 1.18L.73 1.33':'M6.78 1.83Q7.64 1.58 9.3 2.19M9.94 2.37L10.33 2.67',ivory,.69);
+                    line(front?'M-2.23 -.94L2.2 .09M2.23 -.94L-2.2 .09':'M.89 -1.6L.08 .41M2.4 -.94L1.69 1.11M3.76 .28L3.17 1.85',rim,.58);
+                }
+                if(far) wash(shape,'#100e253a');
+                return;
+            }
             line(front?'M-4.55 4.54Q0 5.43 4.86 4.49':'M-4.72 4.23Q1.03 5.27 1.8 4.44L11.26 4.63',seam,1.2);
             line(front?'M-3.09 2.36Q-1.04 .67 1.29 1.41':'M5.51 1.56L8.47 2.08',rim,.82);
             if(!rear)line(front?'M-3.32 -.61Q.14 .41 3.61 -.66':'M1.12 -1.02L-.49 2.41M2.85 .27L2.06 2.71',a.slug==='ainaz'?'#f7d99a':rim,.74);
@@ -267,6 +278,10 @@ export function paintLeg(box,a,p,row,far) {
             if(a.plaid) stitch(box,true);
             ctx.save();
             ctx.scale((sign>0?1:-1)*r/5,Math.max(.08,h/17));
+            if(a.slug==='arsal') {
+                wash(upper?'M-1.4 2L.48 15L1.42 6Z':'M.53 1L-.69 15L2.46 7Z','#09081354');
+                line(upper?'M-1.42 2.11L.01 12.8':'M.17 3.12L-.68 11.02','#decdb151',.6);
+            }
             if (upper) {
                 wash('M-5 0Q-4 9 2 15L-1 13L.26 16L-4 14Z M4 3L1 12L4 7Z','#12091d48');
                 line('M4 3L3.4 11M-3.6 4Q-2 9 .4 12.3',a.denim?rim:'#e3ae932f',.57);
@@ -313,6 +328,10 @@ export function paintLeg(box,a,p,row,far) {
             line('M-4.44 -2.86L-2.79 -2.34M1.12 -2.61L3.28 -3.5',rim,.44);
         }
         path('M-5 -1.55Q-.1 .5 5.04 -1.45L5.12 2.23Q-.2 3.95 -5.19 2.18Z',cloth(5,a.pants),ink,.82);
+        if(a.slug==='arsal') {
+            wash('M-5.09 -.46L-4.37 -3.44L-1.89 -2.51L4.63 -4.57L5.07 -.31L.98 .97Z',a.pants);
+            line('M-4.49 -1.26L-2.79 -1.61L-1.61 -1.31L3.49 -3.24','#b59d854d',.54);
+        }
         if(a.denim||a.cargo||a.plaid) line('M-4.53 .19Q.02 1.49 4.44 .12',a.plaid?seam:rim,a.plaid?1.53:.59);
         line('M-4.27 1.52L-.4 2.06',rim,.47);
     });

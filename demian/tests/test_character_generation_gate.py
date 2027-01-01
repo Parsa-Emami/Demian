@@ -559,6 +559,15 @@ class ApprovedHeliaTest(unittest.TestCase):
                            'live Helia renderer|Lantern component changed'))
         for component in lock['cast']:
             checks.append((ROOT / component, 'Classic cast reference changed'))
+        arsal = manifest.with_name('arsal-3.57.0.json')
+        checks.append((arsal, 'Arsal Practice revision changed'))
+        revision = read_json(arsal)
+        for file in revision['runtime'] | revision['assets']:
+            if file in lock['cast']:
+                checks.append((ROOT / 'sources/classic-pre-arsal' / Path(file).name,
+                               'previous Classic cast component changed'))
+            else:
+                checks.append((ROOT / file, 'Classic cast reference changed'))
         record = read_json(traversal)
         self.assertEqual(len(record['archive']), 10)
         self.assertEqual(set(record['runtime']), set(record['archive']) | {'rendering2d/ClassicFootPlant'})
