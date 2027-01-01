@@ -1,3 +1,4 @@
+import { trackSigns } from '../../rendering2d/SurfaceRail.js';
 import { drawCanal } from './Canal.js';
 import { rallyOn } from '../../rendering2d/RallySettings.js';
 import { lightTier } from '../../rendering2d/CityLight.js';
@@ -90,6 +91,7 @@ export function vaultPanels(frame, scale, shift, width, reduced) {
 
 export function drawArcadeVault(ctx, game, frame, ground = game.ground) {
     const { width, height, scale, shift, environment } = game;
+    trackSigns(ctx, game, frame, ground);
     const y = Math.ceil(ground + 21 * scale);
     if (!ctx.canvas?.ownerDocument || !(scale > 0) || y >= height || typeof Path2D === 'undefined') return;
     const resolution = scale > 1.25 ? 2 : 1;

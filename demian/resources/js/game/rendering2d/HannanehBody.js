@@ -243,6 +243,8 @@ function sweater(ctx, pose) {
     const hem = outline('M-12 23.4 Q-3 24.7 12 23.4 L11.86 27.75 Q1.1 29.8 -11.85 27.75Z');
     paint(ctx, hem, ramp(ctx, -12, 12, '#432e35', '#30242c', '#211c27', '#251d29'), ink, 1.02);
     knit(ctx, hem);
+    paint(ctx, 'M-11.3 26.4 Q-.5 28.9 11.4 26.4', null, '#96747366', .54);
+    paint(ctx, 'M-10.6 24.4 L-10.4 26.3 M-8.9 24.5 L-8.6 26.6 M-7.3 24.8 L-7 26.8', null, '#d1977166', .48);
     paint(ctx, 'M-11.4 23.88 Q-5 24.6 0 24.3', null, '#9c69604d', .67);
     ctx.restore();
     ctx.restore();
@@ -254,6 +256,8 @@ function collar(ctx, pose) {
     const fold = outline('M-9 -4.4 Q0 -3 8.67 -4.4 Q10.8 -2.3 9.6 1.1 Q8.07 5.1 5.84 6.1 Q1.43 8.5 -4.4 6.64 Q-10.55 4.06 -9 -4.4Z');
     paint(ctx, fold, ramp(ctx, -10, 10, '#634245', '#362633', '#30242f', '#291e29', '#211824', '#453138'), ink, 1.17);
     knit(ctx, fold);
+    paint(ctx, 'M-8 -1.1 Q-6.3 2 1.9 2.2 L6.7 1.7 Q1 5 -5.4 2.6Z', '#160f1b94');
+    paint(ctx, 'M-7 -1.5 Q-4.4 .72 -1 .58 M4.5 4 L7.4 2.5', null, '#be8c7966', .56);
     paint(ctx, 'M-8.8 -3 Q-1 .9 7.94 -2.3 M-7.9 3.1 Q-.8 7.83 7.5 2.7', null, '#160f1daa', .89);
     paint(ctx, 'M-8 1.5 Q-5.5 3.4 -3.2 3.72', null, '#b073604c', .68);
     ctx.restore();

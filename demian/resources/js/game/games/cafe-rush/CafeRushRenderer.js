@@ -1,3 +1,4 @@
+import { floorRoute } from '../../rendering2d/FloorRoutes.js';
 import { serviceCounters } from './ServiceCounter.js';
 import { serviceCloche } from './ServiceCloche.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
@@ -13,6 +14,11 @@ import CafeGameRenderer2D from '../../rendering2d/CafeGameRenderer2D.js';
 import { drawSpriteCharacter } from '../../rendering2d/PixelActorRenderer.js';
 import { CAFE_STATIC_COLLIDERS } from '../../shared/cafe/CafeReferenceLayout.js';
 import { RECIPES, RUSH_BOUNDS, RUSH_SPOTS, VIP_AT, rushObjective } from './CafeRushMap.js';
+
+const tickets = RUSH_SPOTS.find(spot => spot.id === 'tickets');
+const aisles = new Map(RUSH_SPOTS.filter(spot => spot !== tickets).map(spot => [
+    spot.id, [[tickets.x, tickets.z], [spot.x, spot.z]],
+]));
 
 const BOARD = {
     position: { x: 0, z: (RUSH_BOUNDS.minZ + RUSH_BOUNDS.maxZ) / 2 },
@@ -65,6 +71,8 @@ export default class CafeRushRenderer {
         ctx.clip();
         const p = camera.pixelsPerUnit;
         const objective = rushObjective(model);
+        const aisle = aisles.get(objective.id);
+        if (aisle) floorRoute(ctx, camera, aisle, 'service', quality);
         const nearby = model.nearby();
         const reduced = this.context.settings.resolvedReducedMotion();
         if (cinematic) serviceCounters(ctx, camera, quality, reduced, model.elapsed);

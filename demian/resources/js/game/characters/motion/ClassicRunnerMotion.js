@@ -16,6 +16,37 @@ export function runnerHeadAnchor(head, eyes, width, height) {
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const point = (x, y) => [unit * x, unit * y];
 const blend = (a, b, t) => t <= 0 ? a : t >= 1 ? b : a.map((v, i) => v + (b[i] - v) * t);
+const ease = value => {
+    const t = clamp(value, 0, 1);
+    return t * t * (3 - 2 * t);
+};
+const recoveryLift = [0, 0, 0, 0, 1, 4, -1.5, 0];
+const heelFold = {
+    takeoff: [0, .08, .22, .48, .73, .86],
+    jump: [.86, .91, .96, 1, 1, .98, .95, .9],
+    fall: [.9, .77, .53, .32, .15, .04, 0, 0],
+};
+const recoil = {
+    'run-start': [0, -.3, -.45, .16, .34, 0],
+    takeoff: [0, -.32, -.48, -.22, .04, .26],
+    jump: [.26, .43, .56, .65, .72, .78, .83, .86],
+    fall: [.86, .99, 1.12, 1.18, 1.14, .96, .72, .41],
+    land: [.41, .02, -.36, -.45, -.14, .15, .1, 0],
+    'hard-landing': [.41, -.13, -.46, -.48, -.33, .24, .19, 0],
+    'slide-exit': [0, -.12, -.29, -.39, -.26, .02, .21, .25, .1, 0],
+};
+
+function followThrough(pose, tick, slug) {
+    const action = pose.action.startsWith('slide-exit') ? 'slide-exit' : pose.action;
+    const keys = recoil[action];
+    if (!keys) return pose;
+    const force = keys[tick];
+    const trail = tick === 0 || tick === keys.length - 1 ? 0 : keys[tick - 1] - force;
+    const delay = slug === 'hannaneh' ? .46 : .22;
+    pose.follow = clamp(pose.follow + force + delay * trail, -1, 1);
+    pose.flutter = clamp(pose.flutter + .55 * force - .32 * trail, -1, 1);
+    return pose;
+}
 
 const rest = [-2, 0, 0, -3, 0, 0];
 const gather = [6, 0, 0, -6, 0, 24];
@@ -137,14 +168,29 @@ function leg(hip, foot, i, sign, folded, airborne, straight) {
 
 function arm(pose, i, sign, target, rear) {
     const { collar, angle, standing } = pose;
-    const shoulder = [collar[0] - Math.sin(angle) * 5 + (rear ? -3.2 : 3.2), collar[1] + 4];
+    const shoulder = [collar[0] - Math.sin(angle) * 5 + 3.2 - 6.4 * rear, collar[1] + 4];
     const wrist = standing ? [pose.hip[0] + 1, pose.hip[1]] : point(...target);
     const distance = Math.hypot(wrist[0] - shoulder[0], wrist[1] - shoulder[1]);
     const ratio = Math.min(1, 40 / Math.max(distance, .01));
     const hand = shoulder.map((n, k) => n + (wrist[k] - n) * ratio);
-    const elbow = joint(shoulder, hand, 20, standing ? 8.2 : rear ? Math.max(5.2, 12 - distance * .25) : 10, -1);
+    const elbow = joint(shoulder, hand, 20, standing ? 8.2 : 10 + rear * Math.max(-4.8, 2 - distance * .25), -1);
     if (elbow[1] > -7.5) elbow[1] = Math.min(-7.5, 2 * shoulder[1] - elbow[1]);
     return [i ? 1 : -1, sign, shoulder, elbow, hand, false];
+}
+
+function easeWrist(target, previous, next, x) {
+    const delta = (key, i) => key[x + 1] ? key[x + i] / 2 - target[i] : 0;
+    for (let i = 0; i < 2; i++) target[i] += .26 * (delta(previous, i) + delta(next, i));
+}
+
+function passingArms(pose, sign, cycle, near, far) {
+    const pass = pose.action === 'dash' ? cycle % 16 / 12 : ease((cycle % 16 - 2) / 7);
+    const t = cycle < 16 ? pass : 1 - pass;
+    const swing = 4 * t * (1 - t);
+    const drop = pose.action === 'walk' ? 2 : pose.action === 'run' ? 4 : 10;
+    const wrist = (a, b, offset) => t === 0 ? a : t === 1 ? b
+        : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + swing * (drop + offset)];
+    return [arm(pose, 0, sign, wrist(near, far, 1), t), arm(pose, 1, -sign, wrist(far, near, -1), 1 - t)];
 }
 
 export function hasRunnerExposure(name) {
@@ -152,10 +198,11 @@ export function hasRunnerExposure(name) {
     return Array.isArray(heliaRunnerLandmarks[stem]?.[Number(number)]);
 }
 
-export function classicRunnerPose(frameName, { state, reducedMotion = false } = {}) {
+export function classicRunnerPose(frameName, { state, reducedMotion = false, slug } = {}) {
     const [, stem, number] = /^(.*?)(\d+)$/.exec(frameName) ?? [];
     const tick = Number(number);
-    const sample = heliaRunnerLandmarks[stem]?.[tick];
+    const samples = heliaRunnerLandmarks[stem];
+    const sample = samples?.[tick];
     if (!sample) throw Error('Missing Helia runner exposure: ' + frameName);
     const [, action, side] = /^side_([a-z0-9-]+)_([ew])/.exec(stem);
     const mirror = side === 'w';
@@ -165,19 +212,32 @@ export function classicRunnerPose(frameName, { state, reducedMotion = false } = 
     const slide = action.startsWith('slide') && (!action.includes('exit') || tick < 3);
     const cheer = action === 'record-break' && tick >= 5 && tick <= 12;
     const moving = action === 'run-to-sprint-b' ? 16 : 0;
-    const cycle = action === 'dash' ? tick * 4 : stepping ? tick : moving;
+    const legacy = !stem.includes('v169');
+    const gaitTick = action === 'walk' && legacy ? tick * 2 : tick;
+    const cycle = action === 'dash' ? tick * 4 : stepping ? gaitTick : moving;
     const phase = (action === 'record-break' ? tick : cycle) * Math.PI / 8;
     const sway = reducedMotion || standing ? 0 : action.startsWith('run-to-sprint') ? .77 + .23 * tick / 5
         : action === 'sprint' ? 1 : action === 'walk' ? .42 : .77;
-    const pins = feet(action, tick, mirror, !stem.includes('v169'));
-    const a = ankle(...pins.slice(0, 3)), b = ankle(...pins.slice(3));
+    const pins = feet(action, tick, mirror, legacy);
+    const fold = heelFold[action]?.[tick] ?? 0;
+    const a = ankle(...pins.slice(0, 3));
+    const b = ankle(pins[3] - 11 * fold, pins[4] + 2.5 * fold, pins[5] + 19 * fold);
     const centerX = center / 2;
     const neckX = centerX - (profile ? 3 : 2.95);
     const collar = point(neckX, top + 25.65);
     const airborne = action === 'jump' || action === 'takeoff' && tick > 0 || action === 'fall' && tick < 2;
-    const hipHeight = clamp(-top - 44, slide ? 8 : airborne ? 14 : 11, 28.5);
+    const exiting = action.startsWith('slide-exit');
+    const landing = action === 'land' || action === 'hard-landing';
+    const striding = stepping || action === 'dash';
+    const passing = striding && cycle % 16 !== 0;
+    const previous = samples[tick - 1], next = samples[(tick + 1) % samples.length];
+    const launch = action === 'run-start' && tick > 0 && tick < samples.length - 1;
+    const rise = landing ? recoveryLift[tick] : passing || launch ? .2 * (2 * top - previous[1] - next[1]) : 0;
+    const hipHeight = clamp(-top - 44, slide ? 8 : airborne ? 14 : 11, 28.5) + rise;
     const atRest = standing || action === 'skid' && tick === 7;
-    const hipX = slide ? -9 : atRest ? -2.7 : cheer ? 0 : clamp(neckX * .24 - 2.8, -7, 0);
+    const stance = atRest ? -2.7 : cheer ? 0 : clamp(neckX * .24 - 2.8, -7, 0);
+    const drive = stepping ? Math.sin(phase / 2) ** 2 * (action === 'sprint' ? 1.5 : action === 'run' ? .9 : .35) : 0;
+    const hipX = exiting && tick < 6 ? -9 + (stance + 9) * ease(tick / 6) : slide ? -9 : stance - drive;
     const hip = point(hipX, -hipHeight);
     const angle = Math.atan2(collar[0] - hip[0], hip[1] - collar[1]);
     const axis = Math.hypot(collar[0] - hip[0], collar[1] - hip[1]);
@@ -196,9 +256,10 @@ export function classicRunnerPose(frameName, { state, reducedMotion = false } = 
         far[1] = top + 8;
     }
     if (slide) near[1] = -3.2;
-    if (stepping && !backY && action !== 'sprint') {
-        far[0] = neckX - 1;
-        far[1] = top + 36;
+    if (striding && !backY) {
+        const sprinting = action === 'sprint' || action === 'dash';
+        far[0] = sprinting ? -15 : neckX - 1;
+        far[1] = top + (sprinting ? 28 : 36);
     }
     if (straight && !cheer && (action !== 'run-start' || tick === 0)) {
         far[0] = hipX - 2;
@@ -206,9 +267,15 @@ export function classicRunnerPose(frameName, { state, reducedMotion = false } = 
         near[0] = hipX + 2;
         near[1] = -hipHeight;
     }
-    pose.arms = [arm(pose, 0, sign, rear ? near : far, !rear), arm(pose, 1, -sign, rear ? far : near, rear)];
+    if (passing || launch || ((landing || fold) && tick > 0 && tick < samples.length - 1)) {
+        easeWrist(far, previous, next, 3);
+        easeWrist(near, previous, next, 5);
+    }
+    pose.arms = striding ? passingArms(pose, sign, cycle, near, far)
+        : [arm(pose, 0, sign, rear ? near : far, !rear), arm(pose, 1, -sign, rear ? far : near, rear)];
     pose.legs = [leg(hip, a, 0, sign, slide, airborne, straight), leg(hip, b, 1, -sign, slide, airborne, straight)];
-    return runnerKinetics(pose, tick, heliaRunnerLandmarks[stem].length, reducedMotion);
+    const animated = runnerKinetics(pose, tick, samples.length, reducedMotion);
+    return reducedMotion ? animated : followThrough(animated, tick, slug);
 }
 
 export function paintClassicRunner(ctx, texture, name, x, y, width, height, paint, options) {

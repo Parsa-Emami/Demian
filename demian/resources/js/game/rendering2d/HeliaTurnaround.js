@@ -296,7 +296,16 @@ export function paintTurnaround(ctx, pose, art, brushes) {
                 patch(ctx, art, slot * 192, 130, 192, 140, 0, 130, 192, 140);
                 if (high(art)) fabricLight(ctx, panelMasks.get(view), cx, 143, 38, (side < 0) !== pose.mirror, flow.cloth);
                 ctx.restore();
-                if (high(art)) necklace(pose,brushes);
+                if (high(art)) {
+                    necklace(pose,brushes);
+                    if (!rear && view !== 'e') {
+                        local([view === 's' ? 96 : 81, 221], -.035 * flow.swing, () => {
+                            path('M-8 -6H8V6H-8Z', '#1a161b', '#d2c4b7', 2.3);
+                            stroke('M-7 3V-5H1 M1 0H7', '#fff3e1', 1.45);
+                            stroke('M-7 7H8V3', '#534852', 1.5);
+                        });
+                    }
+                }
                 if (view === 'e') {
                     const denim = ctx.createLinearGradient(0, 226, 0, 256);
                     denim.addColorStop(0, '#261f27');

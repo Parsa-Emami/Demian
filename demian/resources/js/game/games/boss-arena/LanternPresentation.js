@@ -1,3 +1,5 @@
+import { cafePennant } from '../../rendering2d/CafePennant.js';
+import { railEnds } from '../../rendering2d/SurfaceRail.js';
 import { drawCourtPlate } from './CourtPlate.js';
 import { movingGleam, paintObservatory } from './ObservatoryFloor.js';
 import { silkMoth } from '../../rendering2d/SilkMoth.js';
@@ -168,6 +170,12 @@ function paintBackdrop(ctx, width, floor, scale, zone, lite, court) {
         roseWindow(ctx, 0, -208, 103, zone);
         ctx.globalAlpha *= .68;
         for (const side of [-1, 1]) roseWindow(ctx, side * 324, -208, 73, zone);
+        ctx.restore();
+    }
+    if (!lite) {
+        ctx.save();
+        ctx.globalAlpha *= .68;
+        for (const side of [-1, 1]) cafePennant(ctx, side * 243, -261, 113, 'tower');
         ctx.restore();
     }
     for (let i = -3; i <= 3; i++) {
@@ -453,7 +461,12 @@ export function renderTrial(renderer, t, anim, reduced) {
             if (detailed) shelfInlay(ctx, x, y, court);
             ctx.fillStyle=accent;
             ctx.fillRect(x-58,y,116,2);
-            for (const side of [-1,1]) ctx.fillRect(x+side*51-1,y+2,2,6);
+            if (rallyOn('normals') && !lightTier(surface.quality?.quality)) {
+                const supported = t.grounded && t.y === -y && Math.abs(t.x - x) <= 58;
+                railEnds(ctx, x - 58, y, 116, supported, accent);
+            } else {
+                for (const side of [-1,1]) ctx.fillRect(x+side*51-1,y+2,2,6);
+            }
         }
         if (t.mode === Trial.Timed) {
             for (const x of [295,516]) {

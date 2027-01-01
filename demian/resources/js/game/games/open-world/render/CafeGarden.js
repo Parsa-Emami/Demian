@@ -1,3 +1,4 @@
+import { floorRoute, salonRoute } from '../../../rendering2d/FloorRoutes.js';
 import { cafeInlay } from './CafeInlay.js';
 import { rallySky } from '../../../rendering2d/RallyLight.js';
 import { cityFloor } from './CityFloor.js';
@@ -294,7 +295,7 @@ export default class CafeGarden {
         return `${cafe.revision}:${this.foyerReady(camera)}:${accents}`;
     }
 
-    drawRoom(ctx, camera, cafe, environmentPalette) {
+    drawRoom(ctx, camera, cafe, environmentPalette, showRoute = true) {
         const { quality } = cafe.stream.profile;
         ctx.save();
         clipBuilding(ctx, camera);
@@ -303,6 +304,7 @@ export default class CafeGarden {
             drawFoyerFloor(ctx, camera, this.images);
             cafeInlay(ctx, camera, quality, true);
             cityFloor(ctx,camera,quality,this.images);
+            if (showRoute) floorRoute(ctx, camera, salonRoute, 'salon', quality);
             ctx.restore();
             return;
         }
@@ -323,6 +325,7 @@ export default class CafeGarden {
         if (foyer) drawFoyerFloor(ctx, camera, this.images);
         cafeInlay(ctx, camera, quality, foyer || Boolean(rug));
         cityFloor(ctx,camera,quality,this.images);
+        if (showRoute) floorRoute(ctx, camera, salonRoute, 'salon', quality);
         ctx.restore();
     }
 

@@ -63,7 +63,7 @@ export function bindClassicFrames(source, art) {
             if (!hasRunnerExposure(name)) throw Error('Missing runner reference for ' + name);
             runnerFrames.add(frame);
             paintFrame.set(frame, (ctx, texture, x, y, width, height, reducedMotion, state) =>
-                paintClassicRunner(ctx, texture, name, x, y, width, height, painter.body, { state, reducedMotion }));
+                paintClassicRunner(ctx, texture, name, x, y, width, height, painter.body, { state, reducedMotion, slug: art.slug }));
         }
     } else bindWorldFrames(atlas, data, turnaround, painter);
     return { atlas, image: turnaround, spriteUrl: art.path };

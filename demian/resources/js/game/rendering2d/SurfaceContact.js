@@ -1,6 +1,7 @@
 import { rallyOn } from './RallySettings.js';
 import { cityEnabled, halo, lightTier } from './CityLight.js';
 import { decodeContour } from './HeliaContours.js';
+import { exposure, worldInterval } from './ClassicFootPlant.js';
 import { projectWorldPose } from './HeliaWorldPose.js';
 import { inside, radiusX, radiusZ, splashSlots } from '../shared/cafe/WetFloor.js';
 
@@ -43,23 +44,26 @@ function drawRipples(ctx, camera, entity, light) {
     }
 }
 
-function support(entity, frame) {
-    if (!frame.face || !frame.contourName) return 0;
+function support(atlas, name) {
+    const frame = atlas?.frames?.[name];
+    if (!frame || !atlas.contours?.data?.world) return 0;
     if (soles.has(frame)) return soles.get(frame);
-    const name = frame.contourName;
-    const data = entity.atlas.contours?.data;
-    if (!data?.world) return 0;
-    const row = data.joints[data.world[name]];
-    const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
-    if (!row || !lateral) return 0;
-    const { legs } = projectWorldPose(decodeContour(row),name,lateral);
+    const anchor = exposure(atlas, name);
+    if (!anchor) return 0;
+    const { legs } = projectWorldPose(decodeContour(anchor.row), name, anchor.lateral);
     const a = legs[0][4], b = legs[1][4];
-    const weight = Math.max(0,Math.min(1,.5 + (a[1]-b[1])*.35));
-    const { face,trim } = frame;
-    const center = face.x + face.side*face.scale*2.25*(a[0]*weight+b[0]*(1-weight));
-    const dx = (center+(trim?.x ?? 0))/(trim?.w ?? frame.w)-.5;
-    soles.set(frame,dx);
+    const weight = Math.max(0, Math.min(1, .5 + (a[1] - b[1]) * .35));
+    const dx = anchor.x - .5 + anchor.side * (a[0] * weight + b[0] * (1 - weight)) / 160;
+    soles.set(frame, dx);
     return dx;
+}
+
+export function contactOffset(atlas, sample) {
+    if (!sample) return 0;
+    if (!(sample.progress > 0) || !atlas?.frames?.[sample.nextFrameName]) return support(atlas, sample.frameName);
+    const { frameName, nextFrameName, progress } = worldInterval(atlas, sample);
+    const from = support(atlas, frameName);
+    return from + progress * (support(atlas, nextFrameName) - from);
 }
 
 function mirroredPose(ctx,m,paint,wave) {
@@ -125,7 +129,7 @@ export function floorDetail(ctx,camera,entity,sprite,quality,reduced,water,paint
         if (!reduced) drawRipples(ctx,camera,entity,light);
     }
     if (m.jumpHeight > .01 || m.flight?.airborne || entity.grounded === false) return;
-    const foot = m.anchorX + m.frameWidth*support(entity,frame);
+    const foot = m.anchorX + m.frameWidth*contactOffset(entity.atlas, sprite.exposure ?? sprite.sample ?? { frameName: frame?.contourName });
     if (!light && rallyOn('occlusion')) {
         halo(ctx,foot,y + .006*m.bodyHeight,m.bodyHeight*.18,m.bodyHeight*.045,.52,2);
     }

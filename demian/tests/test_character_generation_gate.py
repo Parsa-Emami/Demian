@@ -545,6 +545,18 @@ class ApprovedHeliaTest(unittest.TestCase):
         checks.append((ROOT / 'sources/helia-pre-turn-344/WorldLocomotion.js', 'previous Classic duet locomotion changed'))
         motion = manifest.with_name('classic-motion-353.json')
         checks.append((motion, 'Classic motion revision changed'))
+        checks.append((manifest.with_name('classic-motion-354.json'), 'Classic cast revision changed'))
+        traversal = manifest.with_name('classic-motion-355.json')
+        checks.append((traversal, 'Classic traversal revision changed'))
+        record = read_json(traversal)
+        self.assertEqual(len(record['archive']), 10)
+        self.assertEqual(set(record['runtime']), set(record['archive']) | {'rendering2d/ClassicFootPlant'})
+        for component in record['archive']:
+            path = ROOT / 'sources/classic-pre-motion-355' / (Path(component).name + '.js')
+            checks.append((path, 'previous Classic traversal component changed'))
+        checks.extend((ROOT / 'resources/js/game/rendering2d' / name, error) for name, error in [
+            ('ClassicFootPlant.js', 'Lantern component changed'), ('SurfaceContact.js', 'live Helia renderer'),
+        ])
         for name in ['HannanehClassic.js', 'HannanehBody.js']:
             checks.append((ROOT / 'sources/hannaneh-pre-motion-353' / name, 'previous Classic Hannaneh motion changed'))
         for component in set(read_json(motion)['runtime']) - set(read_json(duet)['runtime']):
