@@ -124,7 +124,7 @@ export function retargetHelia(pose) {
     const weight = pose.standing ? .13 : locked ? .23 : gait ? .48 : .36;
     const width = pose.frontal ? 0 : pose.view === 'e' ? 1 : .69;
     const support = Math.max(...pose.legs.map(leg => leg[4][1]));
-    const opposite = pose.runner && pose.mirror;
+    const opposite = Boolean(pose.runner && pose.mirror);
     const legs = pose.legs.map(leg => {
         const [,sign,root,,foot] = leg;
         const index = Number((sign > 0) !== opposite);

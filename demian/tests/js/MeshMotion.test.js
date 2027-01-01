@@ -52,6 +52,21 @@ test('all 536 Classic clips use pinned curves without moving support, arena targ
     assert.equal(exposures,6604);
 });
 
+test('world and combat keep separate limb tracks with an omitted runner flag',()=>{
+    for (const [key,name] of [['world','run'],['combat','light-1']]) {
+        const group = motion.groups[key];
+        for (const clip of group.clips.filter(item=>item.name===name)) {
+            const source = samplePose(motion,clip,3);
+            assert.deepEqual({...retargetHelia(source),runner:false},retargetHelia({...source,runner:false}));
+        }
+    }
+    const run = motion.groups.world.clips.find(clip=>clip.name==='run' && clip.direction==='e');
+    const pose = samplePose(motion,run,0);
+    const pair = limb=>[1,-1].map(side=>[limb[0],side,...limb.slice(2)]);
+    const result = retargetHelia({...pose,arms:pair(pose.arms[0]),legs:pair(pose.legs[0])});
+    for (const [a,b] of [result.arms,result.legs]) assert.ok(distance(a[3],b[3])>.1);
+});
+
 test('Lantern reaches the finish with unmodified grips and foot targets',()=>{
     const {state} = ascent(course=>{
         const source=roofPose(course,'helia');
