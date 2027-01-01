@@ -4,7 +4,7 @@
   "major": 3,
   "minor": 61,
   "patch": 0,
-  "sourceCommit": "d90a76af8d99e079e8f3a6ee1cb38d04d169db8f",
+  "sourceCommit": "80a9dbd2913bff57b96b46595be873402de4529a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2678,12 +2678,15 @@
     },
     {
       "version": "3.61.0",
-      "sourceCommit": "d90a76af8d99e079e8f3a6ee1cb38d04d169db8f",
+      "sourceCommit": "80a9dbd2913bff57b96b46595be873402de4529a",
       "bumpType": "minor",
-      "integratedAt": "2027-01-01T23:07:51+03:30",
+      "integratedAt": "2027-01-01T23:17:53+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
+        "fix(animation): keep left and right tracks distinct in world and combat poses",
+        "test(animation): verify rendered runner cells, pivots and texture integrity",
+        "chore(playable): publish Helia’s Mesh2Motion Practice build",
         "feat(animation): rebuild Helia with Mesh2Motion in Classic 2D"
       ],
       "fixes": [],
@@ -2691,7 +2694,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "2ba9b235714bcc25",
+  "releaseId": "0c485ea82d95ded9",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2707,5 +2710,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T23:07:51+03:30"
+  "buildTimestamp": "2027-01-01T23:17:53+03:30"
 }
