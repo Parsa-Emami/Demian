@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.56.0",
+  "version": "3.56.1",
   "major": 3,
   "minor": 56,
-  "patch": 0,
-  "sourceCommit": "cc23d6971f3a93659ce549617772b02013216cd7",
+  "patch": 1,
+  "sourceCommit": "bbcd53a0bc7863e9a3fa3e4b3ad0f02458fc2d8a",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2613,9 +2613,21 @@
     },
     {
       "version": "3.56.0",
-      "sourceCommit": "cc23d6971f3a93659ce549617772b02013216cd7",
+      "sourceCommit": "b3688156f103e5b1bb02a47c819127c9ceae9d21",
       "bumpType": "minor",
-      "integratedAt": "2027-01-01T10:59:27+03:30",
+      "integratedAt": "2027-01-01T11:02:01+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.56.1",
+      "sourceCommit": "bbcd53a0bc7863e9a3fa3e4b3ad0f02458fc2d8a",
+      "bumpType": "patch",
+      "integratedAt": "2027-01-01T11:07:34+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [],
@@ -2624,7 +2636,7 @@
       "breakingChanges": []
     }
   ],
-  "releaseId": "df012fef232839a4",
+  "releaseId": "d0c8155d054305ea",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2640,5 +2652,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T10:59:27+03:30"
+  "buildTimestamp": "2027-01-01T11:07:34+03:30"
 }
