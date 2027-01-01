@@ -17,6 +17,8 @@ TURN_SHA = 'fa5ed9a1eacac2b34101a9acb79ef25207106b84d6696ca618ea40652a7bfe20'
 MOTION_SHA = 'f0fbc89bd72ffb6cddb33de209a24fdbf8b32c91e18e926f3ba2407acc3b650c'
 CAST_SHA = '0b1b3ff3beaceb900323dd2f4b878917434f74be77a4c42b5fd8c22a7d7a37b2'
 TRAVERSAL_SHA = 'a9ca7171c9ec332389556d67e3909df2904e9540536c0359902739ab13172275'
+FAMILY_SHA = '425a36592629ee624d37b6593cfd80da5db2e7db2d7b76b0d977960d6b29bffc'
+PRE_FAMILY = 'sources/classic-pre-family'
 PRE_TRAVERSAL = 'sources/classic-pre-motion-355'
 DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
 PRISM_SHA = 'd5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c'
@@ -86,6 +88,33 @@ def verify_traversal(root, motion_path, motion, previous):
         archived = root / PRE_TRAVERSAL / (component.rsplit('/', 1)[-1] + '.js')
         if digest(archived) != expected:
             raise ValueError(f'previous Classic traversal component changed: {component}')
+    return previous | record['runtime']
+
+
+def verify_family(root, motion_path, motion, previous):
+    path = motion_path.with_name('helia-family.json')
+    if digest(path) != FAMILY_SHA:
+        raise ValueError('Classic family reference changed')
+    record = read_json(path)
+    archive = record['archive']
+    if (record['version'] != '3.56.0' or record['priorRevisionSha256'] != TRAVERSAL_SHA
+            or record['status'] != 'reference-locked' or record['reference'] != 'helia'
+            or record['characters'] != ['helia', 'hannaneh']
+            or record['sourceSheetSha256'] != motion['sourceSheetSha256']
+            or record['hannanehSheetSha256'] != motion['hannanehSheetSha256']
+            or record['standardSha256'] != digest(path.with_name('classic-pair-3.42.0.json'))
+            or record['ownerApprovalTransferred'] is not False or record['productionAuthorization'] is not False
+            or record['physicalDevicesVerified'] is not False or record['independentReview'] is not False
+            or set(archive) != set(record['runtime'])
+            or any(archive[key] != previous[key] for key in archive.keys() & previous.keys())):
+        raise ValueError('invalid Classic family reference')
+    for component, expected in archive.items():
+        archived = root / PRE_FAMILY / (component.rsplit('/', 1)[-1] + '.js')
+        if digest(archived) != expected:
+            raise ValueError(f'previous Classic family component changed: {component}')
+    for file, expected in record['cast'].items():
+        if digest(root / file) != expected:
+            raise ValueError(f'Classic cast reference changed: {file}')
     return previous | record['runtime']
 
 
@@ -294,9 +323,10 @@ def verify_rendering(root, decision):
         if digest(archived) != prior[component]:
             raise ValueError('previous Classic Hannaneh motion changed')
     previous = prior | motion['runtime'] | {'rendering2d/HeliaContours': trails['runtime']['Contours']}
-    for component, expected in verify_traversal(root, motion_path, motion, previous).items():
+    traversal = verify_traversal(root, motion_path, motion, previous)
+    for component, expected in verify_family(root, motion_path, motion, traversal).items():
         if digest(live.parent / (component + '.js')) != expected:
-            if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')):
+            if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh', 'combat/ClassicCombatRenderer')):
                 raise ValueError(f'Lantern component changed: {component}')
             raise ValueError(f'live Helia renderer changed: {component}')
     before_prism = root / 'sources/helia-pre-prism'
@@ -360,6 +390,8 @@ def verify_rendering(root, decision):
                 raise ValueError('archived Lantern component changed: ClassicDetails')
             expected = trails['related'][component]
         component_path = root / 'resources/js/game' / (component + '.js')
+        if component == 'combat/ClassicCombatRenderer':
+            component_path = root / PRE_FAMILY / 'ClassicCombatRenderer.js'
         if component == 'rendering2d/HannanehClassic':
             component_path = before_light / 'HannanehClassic.js'
         if component in {'rendering2d/ClassicDetails', 'rendering2d/HannanehBody'}:
@@ -390,7 +422,7 @@ def verify_rendering(root, decision):
     for key in REVISED:
         if digest(source / f'previous-{key}.js') != record['runtime'][key]:
             raise ValueError(f'previous Helia runtime changed: {key}')
-    if digest(root / files['presentation']['path']) != current['presentationSha256']:
+    if digest(root / PRE_FAMILY / 'HeliaStarlight.js') != current['presentationSha256']:
         raise ValueError('live Helia renderer changed: presentation')
     for name in ('key-art.webp', 'views.webp'):
         if digest(source / name) != current['masters'][name]:

@@ -70,10 +70,15 @@ export function buildMotion(site = reference) {
     const secondary = character('hannaneh/hannaneh-atlas-v16-detail.json');
     assert.deepEqual(clipsFor('world', secondary), groups.world);
     assert.deepEqual(clipsFor('runner', character('hannaneh/dino-run-v16/atlas.json')), groups.runner);
+    const layout = rig('world/detail');
+    const faces = rig('world/faces');
     const anchors = groups.world.keys.map(name => {
+        const [, , , h, tx, ty] = layout.frames[name];
+        const [, dx, dy, , side] = faces.frames[name];
+        const anchor = [Math.round(tx * 16000 / layout.cell + dx), Math.round((ty + h) * 16000 / layout.cell + dy), side];
         const frame = secondary.frames[name.replace(/~$/, '')];
-        const anchor = name.endsWith('~') ? frame.midNeck : frame.neck;
-        assert.ok(anchor?.length === 3 && anchor.every(Number.isFinite) && Math.abs(anchor[2]) === 1);
+        assert.ok(anchor.every(Number.isFinite) && Math.abs(side) === 1);
+        assert.deepEqual(name.endsWith('~') ? frame.midNeck : frame.neck, anchor, 'Hannaneh neck must match Helia in ' + name);
         assert.ok(data.joints[data.world[name]]);
         return anchor;
     });

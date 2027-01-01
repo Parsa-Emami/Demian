@@ -66,7 +66,7 @@ export function classicGrip(sample, height = 60) {
     if (!binding.tip) {
         const pose = projectArenaPose(decodeContour(row), combat.expression);
         const hand = pose.arms[0][4][0] > pose.arms[1][4][0] ? pose.arms[0] : pose.arms[1];
-        const {x,y} = grip(pose,hand,combat.slug === 'hannaneh');
+        const {x,y} = grip(pose,hand);
         const factor = face.scale * 2.25;
         binding.tip = [(sample.rect[4] - sample.pivot[0] + face.x + x * factor * face.side) / sample.bodyHeight,
             (sample.rect[5] - sample.pivot[1] + face.y + y * factor) / sample.bodyHeight];

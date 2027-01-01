@@ -1,6 +1,6 @@
 import { bracePalm } from '../characters/motion/HeliaRunnerFit.js';
 import { heliaBoot, heliaLayers, heliaWrist } from './HeliaLandmarks.js';
-import { details, garment, grip, fabricLight } from './ClassicDetails.js';
+import { details, garment, fabricLight } from './ClassicDetails.js';
 import { reaction } from './HeliaExpression.js';
 import { fitClassicPose } from './HeliaJointFit.js';
 
@@ -164,31 +164,33 @@ function boot(ctx, pose, knee, foot, pitch, near, sign) {
 
 function leg(ctx, pose, limb) {
     const [depth, sign, root, knee, foot, roll] = limb;
-    const near = depth >= 0 || pose.frontal;
-    const { pitch, cuff } = pose.runner
+    const near = pose.frontal || (pose.runner || pose.action === 'arena' ? depth >= 0 : sign < 0);
+    const { pitch, cuff, cuffPitch } = pose.runner
         ? { pitch: roll / 1000, cuff: between(knee, foot, .88) }
         : heliaBoot(pose, limb);
     cloth(ctx, root, knee, cuff, near, false, garment(pose, length(knee, cuff), false), pose);
     boot(ctx, pose, knee, foot, pitch, near, sign);
-}
-
-function runnerWrist(pose, limb) {
-    const [, sign, , elbow, hand] = limb;
-    const wrist = grip(pose, limb, true);
-    const tuck = pose.tuck ?? (pose.standing ? 1 : 0);
-    const pocket = tuck * tuck * (3 - 2 * tuck);
-    const cuff = between(hand, elbow, .22 * pocket + (1 - pocket) * Math.min(.72, 6.2 / Math.max(1, length(hand, elbow))));
-    return { ...wrist, width: wrist.size * (pose.rear ? -sign : sign), lip: pocket ? 4.7 - 5.6 * pocket : null, cuff };
+    if (pose.runner || pose.view !== 'n') return;
+    const support = Math.max(pose.legs[0][4][1], pose.legs[1][4][1]);
+    const sole = pose.vertical ? (support - foot[1] - 3) / 10 : (31 - foot[1] + root[1]) / 6;
+    if (sole <= 0) return;
+    local(ctx, cuff, cuffPitch);
+    ctx.globalAlpha *= Math.min(1, sole);
+    paint(ctx, 'M-5 4 Q-5.3 .6 0 .4 Q5.3 .6 5 4 L4.4 6 Q0 7.6 -4.4 6Z',
+        ramp(ctx, -5, 5, '#68463d', '#362932', '#1a1620', '#49333a'), ink, .85);
+    paint(ctx, 'M-4 2.8 L-1 2 L0 2.8 L1 2 L4 2.8 M-3.7 4.8 L-1 4 L0 4.8 L1 4 L3.7 4.8', null, ink, .78);
+    paint(ctx, 'M-4.5 3 Q-4 1.4 -1 1 M-3 5.7 L-1 6', null, '#cb967a9e', .55);
+    ctx.restore();
 }
 
 function arm(ctx, pose, limb) {
     const [depth, , shoulder, elbow, hand] = limb;
-    const { angle, size, width, lip, cuff } = pose.runner ? runnerWrist(pose, limb) : heliaWrist(pose, limb);
+    const { angle, size, width, lip, cuff } = heliaWrist(pose, limb);
     const near = depth >= 0 || pose.frontal;
     const reach = length(elbow, hand);
     const tuck = pose.tuck ?? (pose.standing ? 1 : 0);
     const pocket = tuck * tuck * (3 - 2 * tuck);
-    cloth(ctx, shoulder, elbow, cuff, near, true, pose.runner ? pose.flutter : garment(pose,reach,true), pose);
+    cloth(ctx, shoulder, elbow, cuff, near, true, pose.runner ? pose.fabric : garment(pose, reach, true), pose);
     local(ctx, hand, angle);
     if (pose.runnerPalm && near) {
         const { outline, crease } = bracePalm(pose.runnerPalm);
@@ -216,7 +218,7 @@ function arm(ctx, pose, limb) {
         paint(ctx, 'M-.78 -.79 Q1 -1.4 2.2 -.65', null, '#ffe4ba', .63);
         ctx.restore();
     }
-    if (pocket < 1) ctx.translate(0, (pocket - 1) * Math.min(pose.runner ? 4.65 : 3.2, reach * .41));
+    if (pocket < 1) ctx.translate(0, (pocket - 1) * (pose.runner ? 4.65 : 5.3 * size));
     paint(ctx, 'M-5.4 -4 Q.3 -2.55 5.15 -4 L4.2 .7 Q.2 2.1 -4.29 .7Z',
         ramp(ctx, -5, 5, '#594042', '#382731', '#231d29', '#19141e'), ink, .85);
     paint(ctx, 'M-3.8 -3 L-3.2 .42 M-2.3 -3 L-1.8 .69 M-.6 -2.9 L-.3 1 M1 -2.9 L1 .88 M2.5 -3 L2.2 .6 M4 -3.2 L3.44 .35',
@@ -264,8 +266,7 @@ function collar(ctx, pose) {
 }
 
 export function hannanehPose(fitted) {
-    if (fitted.runner) return { ...fitted, mood: reaction(fitted.expression) };
-    const pose = fitClassicPose(fitted);
+    const pose = fitted.runner ? { ...fitted, mood: reaction(fitted.expression) } : fitClassicPose(fitted);
     const flow = details(pose, pose.still);
     pose.fabric = flow.cloth;
     pose.hair = flow.hair;

@@ -548,6 +548,17 @@ class ApprovedHeliaTest(unittest.TestCase):
         checks.append((manifest.with_name('classic-motion-354.json'), 'Classic cast revision changed'))
         traversal = manifest.with_name('classic-motion-355.json')
         checks.append((traversal, 'Classic traversal revision changed'))
+        family = manifest.with_name('helia-family.json')
+        checks.append((family, 'Classic family reference changed'))
+        checks.append((manifest.with_name('classic-pair-3.42.0.json'), 'invalid Classic family reference'))
+        lock = read_json(family)
+        for component in lock['archive']:
+            checks.append((ROOT / 'sources/classic-pre-family' / (Path(component).name + '.js'),
+                           'previous Classic family component changed'))
+            checks.append((ROOT / 'resources/js/game' / (component + '.js'),
+                           'live Helia renderer|Lantern component changed'))
+        for component in lock['cast']:
+            checks.append((ROOT / component, 'Classic cast reference changed'))
         record = read_json(traversal)
         self.assertEqual(len(record['archive']), 10)
         self.assertEqual(set(record['runtime']), set(record['archive']) | {'rendering2d/ClassicFootPlant'})

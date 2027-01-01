@@ -5,7 +5,6 @@ import { paintEffects } from './special.mjs';
 import { paintBox, ink, gold, angle, distance } from './cloth.mjs';
 import { paintArm, paintLeg } from './limbs.mjs';
 import { paintTorso, paintBag, skirt } from './wardrobe.mjs';
-import { followsHelia } from './motion-family.mjs';
 import { heliaLayers } from '../../resources/js/game/rendering2d/HeliaLandmarks.js';
 
 function streamingHair(a,p,head) {
@@ -54,7 +53,7 @@ function hair(box,a,p,head) {
 
 function expression(box,a,p) {
     const {ctx,at,line}=box;
-    if(!(p.eyeClosure===undefined ? p.blink&&!p.still : p.eyeClosure>=.95)&&!p.mood) return;
+    if(p.eyeClosure<.95&&!p.mood) return;
     if(!a.lids[p.facing].length) return;
     const glasses=/^(mojtaba|pezhman|mori|mohana|tiam)$/.test(a.slug);
     for(const [x,y,r,skin] of a.lids[p.facing]) {
@@ -184,20 +183,17 @@ function bones(box,p) {
 }
 
 export function paint(ctx,a,image,p,guide=false) {
-    if (p.runner && followsHelia(a.slug)) p=fitHeliaRunner(p);
+    if (p.runner) p=fitHeliaRunner(p);
     p=accent(a,p);
     const box=paintBox(ctx);
     const head=headPlacement(p,a);
-    const layers=!p.runner && followsHelia(a.slug) ? heliaLayers(p) : null;
-    const torso=layers ? {
-        ...p, lift:0, collar:[p.hip[0]+p.axis*Math.sin(p.angle),p.hip[1]-p.axis*Math.cos(p.angle)],
-    } : p;
+    const {behind:far,backStride,headFirst}=heliaLayers(p);
+    const collar=p.runner ? p.collar : [p.hip[0]+p.axis*Math.sin(p.angle),p.hip[1]-p.axis*Math.cos(p.angle)];
+    const torso={ ...p, lift:0, collar };
     const back=a.wings ? torso : p;
-    const far=layers ? layers.behind : row=>p.frontal?p.rear:row[0]<0;
-    const backStride=layers ? layers.backStride : p.frontal&&p.rear;
     const [leg0,leg1]=p.legs;
     const swap=leg0[0]>leg1[0];
-    const raised=layers ? layers.headFirst : p.action==='arena'||p.action==='record-break'||p.action==='wave'||p.mood==='win';
+    const raised=headFirst || (p.runner && p.action==='record-break');
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.scale(p.side,1);
@@ -209,7 +205,7 @@ export function paint(ctx,a,image,p,guide=false) {
     paintLeg(box,a,p,swap?leg1:leg0,!p.frontal);
     paintLeg(box,a,p,swap?leg0:leg1,false);
     if(a.skirt) skirt(box,a,p);
-    if(backStride) for (const row of p.arms) paintArm(box,a,p,row,!layers);
+    if(backStride) for (const row of p.arms) paintArm(box,a,p,row,false);
     neck(box,a,p,head);
     paintTorso(box,a,torso);
     if(a.bag) paintBag(box,a,p);

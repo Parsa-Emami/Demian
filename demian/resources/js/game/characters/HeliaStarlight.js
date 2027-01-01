@@ -135,6 +135,22 @@ function worldTexture() {
     return classicEnabled() ? classicTexture().catch(fallback) : fallback();
 }
 
+const detailBottoms = [
+    13399, 13424, 13440, 13535, 13555, 13700, 13725, 13881, 13909, 13996, 14040, 14093, 14144, 14151,
+    14216, 14371, 14393, 14423, 14540, 14688, 14720, 14799, 14828, 14843, 14874, 14936, 14956, 15040,
+];
+const canonicalBottom = new Map(detailBottoms.flatMap(y => [-2,-1,0,1,2].map(delta => [y + delta, y])));
+
+function alignClassicAnchor({ trim, face, h }) {
+    if (!face || !trim) return;
+    const unit = trim.w / 16000;
+    const bottom = canonicalBottom.get(Math.round((trim.y + h) / unit));
+    if (bottom === undefined) throw Error('Unregistered Classic ground anchor');
+    const left = Math.round(trim.x / (40 * unit)) * 40;
+    face.x = (left + Math.round(face.x / unit)) * unit - trim.x;
+    face.y = (bottom + Math.round((face.y - h) / unit)) * unit - trim.y;
+}
+
 export function bindContours(atlas, data, heads, anchors, turnaround) {
     if (turnaround && !((turnaround.naturalWidth === 960 && turnaround.naturalHeight === 400)
         || (turnaround.naturalWidth === 1920 && turnaround.naturalHeight === 800))) {
@@ -145,6 +161,9 @@ export function bindContours(atlas, data, heads, anchors, turnaround) {
             && row.slice(1).every(Number.isSafeInteger))
         || !Object.keys(atlas.frames).every(name => data.joints[data.world[name]])) {
         throw Error('Invalid Helia joint set');
+    }
+    if (atlas.meta?.slug === 'helia' && turnaround?.naturalWidth === 1920 && atlas.contours?.turnaround?.naturalWidth !== 1920) {
+        for (const frame of Object.values(atlas.frames)) alignClassicAnchor(frame);
     }
     atlas.contours = { data, heads, anchors, turnaround };
     if (atlas.meta && turnaround?.naturalWidth === 1920) atlas.meta.classicRevision = HELIA_CLASSIC_PRESENTATION;

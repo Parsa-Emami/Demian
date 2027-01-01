@@ -1,4 +1,4 @@
-const eyes = {
+export const classicEyes = {
     helia: {
         s: [[76, 91, 11.9, 10.8, 80, 88], [117, 91, -12, 10.8, 114, 88]],
         se: [[63, 91, 7.6, 10.7, 66, 89], [97, 91, -12, 10.7, 97, 88]],
@@ -142,7 +142,7 @@ export function paintClassicActing(ctx, slug, pose, reversed, flow = 0) {
     ctx.save();
     lock(ctx, strands[0], !reversed, sweep, lift);
     lock(ctx, strands[1], reversed, sweep * .76, .68 * lift + .32 * sweep);
-    const features = eyes[slug][pose.view];
+    const features = classicEyes[slug][pose.view];
     if (features && !pose.mood) {
         const closure = eyelidClosure(pose);
         if (pose.action === 'arena' && pose.view === 'e') profile(ctx, slug, intent(pose));

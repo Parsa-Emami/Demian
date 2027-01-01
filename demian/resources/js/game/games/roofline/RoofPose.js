@@ -75,7 +75,7 @@ function climbPose(state, still) {
         phase, follow:.2*swing, flutter:lift*.38, still, stepping:false, inFlight:true };
 }
 
-export function roofPose(state, slug, still = false) {
+export function roofPose(state, _slug, still = false) {
     const { mode,phase,facing,age,vy,landing,impact,vx } = state;
     if (['hang','wall','ladder','mantle','descend'].includes(mode)) return climbPose(state, still);
     const jump = mode==='air';
@@ -93,7 +93,6 @@ export function roofPose(state, slug, still = false) {
     const hip = [-crouch*.28,-42.5+crouch+move*(5.5+1.7*even)];
     const collar = [hip[0]+25*Math.sin(lean),hip[1]-25*Math.cos(lean)];
     const arms = [], legs = [];
-    const knit = slug==='hannaneh';
     for (const s of [-1,1]) {
         const footPhase = fraction(phase+(s<0?.5:0));
         const past = one((footPhase-.4)/.6);
@@ -106,7 +105,7 @@ export function roofPose(state, slug, still = false) {
         const root = [hip[0]+s*2.7,hip[1]];
         const drive = -s*Math.cos((phase+.05)*tau)*move;
         const palm = [shoulder[0]+mix(4+20*drive-9*coil,s>0?-17:17,reach),
-            shoulder[1]+mix(26-15*move-6*drive, s>0?16:(knit?0:-4),reach)];
+            shoulder[1]+mix(26-15*move-6*drive, s>0?16:-4,reach)];
         if (win && s<0) { palm[0]=shoulder[0]+17; palm[1]=shoulder[1]-21; }
         arms.push(limb(-s,s,shoulder,palm,14.7,-1));
         legs.push(limb(-s,s,root,foot,18.6,1,Math.round(420*swing*(1-reach)*move)));
@@ -115,6 +114,6 @@ export function roofPose(state, slug, still = false) {
     return { view: win?'se':'e', mirror:facing<0, rear:false, frontal:false,
         action:win?'win':jump?'leap':move?'stride':'rest', mood:win?'win':null,
         angle:lean, axis:25, phase, hip, collar, arms, legs, still, tuck:0,
-        stepping:!!move && !jump, inFlight:jump, follow:still?0:flutter*(knit?.76:.92)-.73*recoil,
+        stepping:!!move && !jump, inFlight:jump, follow:still?0:flutter*.92-.73*recoil,
         flutter, nod:still?0:clamp(vy*.00026,-.1,.11), blink:!still&&!move&&!jump&&state.tick%216<5 };
 }

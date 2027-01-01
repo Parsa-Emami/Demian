@@ -183,13 +183,98 @@ function exportStrip() {
         render(ctx,person,sample(i));
         ctx.restore();
     });
+    download(page,[actor().slug,group,clip.name,clip.direction,'draft']);
+}
+
+function download(page,parts) {
     page.toBlob(blob=>{
         const link=document.createElement('a');
         link.href=URL.createObjectURL(blob);
-        link.download=[actor().slug,group,clip.name,clip.direction,'draft'].join('-')+'.png';
+        link.download=parts.join('-')+'.png';
         link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),10000);
     });
+}
+
+const family = $('family');
+const sheet = $('sheet');
+let generation = 0;
+const label = i => cast[i].name + (i===0?' · مرجع اصلی':i===1?' · مرجع دوم':'');
+
+function figure(i,p) {
+    const button=document.createElement('button');
+    const tile=document.createElement('canvas');
+    const ctx=tile.getContext('2d');
+    tile.width=tile.height=320;
+    const floor=320*motion.groups[group].spec.pivot[1];
+    const light=ctx.createRadialGradient(160,171,15,160,171,207);
+    light.addColorStop(0,i===0?'#998878':i===1?'#658f8d':'#738594');
+    light.addColorStop(1,'#293d50');
+    ctx.fillStyle=light;
+    ctx.fillRect(0,0,320,320);
+    ctx.fillStyle='#bfe0ed70';
+    ctx.fillRect(0,Math.round(floor),320,1);
+    ctx.translate(160,floor);
+    ctx.scale(2,2);
+    render(ctx,i,p);
+    button.append(tile,document.createTextNode(label(i)));
+    button.dataset.slug=cast[i].slug;
+    button.onclick=()=>{
+        family.close();
+        comparePreferred=true;
+        selectSubject(i);
+        $('cast').children[i].scrollIntoView({block:'nearest',inline:'nearest'});
+    };
+    return button;
+}
+
+async function showFamily() {
+    toggle(false);
+    const request=++generation;
+    const p=sample(frame);
+    $('family-pose').textContent=[group,clip.name,clip.direction,(frame+1)+' / '+clip.frames.length].join('  ·  ');
+    $('sheet-note').textContent='در حال آماده‌سازی شیت…';
+    $('save-sheet').disabled=true;
+    sheet.replaceChildren();
+    family.showModal();
+    family.scrollTop=0;
+    try {
+        const pending=images.map((image,i)=>load(image,cast[i].texture));
+        if (group==='runner') pending.push(load(runner.image,runner.texture));
+        await Promise.all(pending);
+        if (request!==generation || !family.open) return;
+        sheet.replaceChildren(...cast.map((_,i)=>figure(i,p)));
+        $('sheet-note').textContent='برای مقایسه با هلیا، روی یکی از شخصیت‌ها بزنید.';
+        $('save-sheet').disabled=false;
+    } catch {
+        if (request===generation) $('sheet-note').textContent='بارگذاری شیت کامل نشد. پنجره را ببندید و دوباره امتحان کنید.';
+    }
+}
+
+function saveFamily() {
+    const page=document.createElement('canvas');
+    const cols=5, w=336, h=378;
+    page.width=cols*w+16;
+    page.height=Math.ceil(cast.length/cols)*h+110;
+    const ctx=page.getContext('2d');
+    ctx.fillStyle='#101c28';
+    ctx.fillRect(0,0,page.width,page.height);
+    ctx.fillStyle='#edc377';
+    ctx.textAlign='right';
+    ctx.font='bold 32px Tahoma, sans-serif';
+    ctx.fillText($('family-title').textContent,page.width-20,63);
+    ctx.textAlign='left';
+    ctx.font='26px monospace';
+    ctx.fillText('DEMIAN  /  '+motion.version+'   ·   '+$('family-pose').textContent,20,63);
+    ctx.textAlign='center';
+    ctx.font='24px Tahoma, sans-serif';
+    sheet.querySelectorAll('canvas').forEach((tile,i)=>{
+        const x=16+(cols-1-i%cols)*w, y=100+Math.floor(i/cols)*h;
+        ctx.drawImage(tile,x,y);
+        ctx.fillStyle=i===0?'#edc377':i===1?'#8ad6be':'#eee6d8';
+        ctx.fillText(label(i),x+160,y+353);
+    });
+    download(page,['demian',motion.version,group,clip.name,clip.direction,frame+1,'family']);
 }
 
 async function start() {
@@ -219,12 +304,15 @@ async function start() {
     };
     $('play').onclick=()=>toggle(!playing);
     $('export').onclick=exportStrip;
+    $('family-open').onclick=showFamily;
+    $('family-close').onclick=()=>family.close();
+    $('save-sheet').onclick=saveFamily;
     const pauseAt=i=>{ toggle(false); seek(i); };
     $('seek').oninput=()=>pauseAt(Number($('seek').value));
     $('prev').onclick=()=>pauseAt(frame-1);
     $('next').onclick=()=>pauseAt(frame+1);
     document.addEventListener('keydown',e=>{
-        if (e.target.matches('input,select') || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+        if (family.open || e.target.matches('input,select') || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
         e.preventDefault();
         pauseAt(frame+(e.key==='ArrowRight'?1:-1));
     });

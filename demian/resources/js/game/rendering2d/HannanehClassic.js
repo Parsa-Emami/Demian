@@ -1,23 +1,34 @@
-import { paintClassicActing } from './ClassicActing.js';
+import { classicEyes, paintClassicActing } from './ClassicActing.js';
 import { paintHairLight } from './ClassicHairLight.js';
 import { paintClassicRunner, runnerHeadAnchor } from '../characters/motion/ClassicRunnerMotion.js';
 import { paintHannanehBody } from './HannanehBody.js';
 import { heliaHeadPitch } from './HeliaLandmarks.js';
-import { projectArenaPose, projectWorldPose } from './HeliaWorldPose.js';
+import { cuts, projectArenaPose, projectWorldPose, sheetUnit } from './HeliaWorldPose.js';
 
 const views = {
-    s:  { slot: 0, side: 1, cx: 250, eyes: [[218, 146, 1], [276, 146, -1]], mouth: [249, 179] },
-    se: { slot: 1, side: -1, cx: 675, eyes: [[620, 146, .68], [667, 146, -1]], mouth: [644, 178] },
-    e:  { slot: 2, side: -1, cx: 1066, eyes: [[1030, 147, .72]], mouth: [1017, 182] },
-    ne: { slot: 3, side: -1, cx: 1507, eyes: [] },
-    n:  { slot: 4, side: 1, cx: 1927, eyes: [] },
+    s:  { slot: 0, side: 1, mouth: [95, 108] },
+    se: { slot: 1, side: -1, mouth: [72, 107.5] },
+    e:  { slot: 2, side: -1, mouth: [43, 110.5] },
+    ne: { slot: 3, side: -1 },
+    n:  { slot: 4, side: 1 },
 };
-const centers = [250, 677, 1090, 1507, 1927];
-const unit = .209;
 const runnerEyes = [142, 168];
+const runnerCrop = { left: -20, top: 0, width: 40, height: 27 };
 
-function expression(ctx, view, mood, blink) {
-    if ((!mood && !blink) || !view.eyes.length) return;
+function worldCrop(view) {
+    const { cx, cy } = cuts[view];
+    const width = cy * 264 / 190;
+    const source = classicEyes.hannaneh[view], target = classicEyes.helia[view];
+    const center = eyes => (eyes[0][0] + eyes.at(-1)[0]) / 2;
+    const left = source ? center(target) - center(source) * width / 192 : cx - width / 2;
+    const top = source ? target[0][1] - source[0][1] * cy / 138 : 0;
+    return { left, top, width, height: cy };
+}
+
+const crops = Object.fromEntries(Object.keys(views).map(view => [view, worldCrop(view)]));
+
+function expression(ctx, view, mood) {
+    if (!mood || !views[view].mouth) return;
     const hurt = mood === 'hurt', win = mood === 'win', loss = mood === 'loss';
     function line(x, y, a, b, u, v, weight, tint = '#22121a') {
         ctx.beginPath();
@@ -33,10 +44,10 @@ function expression(ctx, view, mood, blink) {
         ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
         ctx.fill();
     }
-    for (const [x, y, width] of view.eyes) {
+    for (const [x, y, radius] of classicEyes.hannaneh[view]) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.scale(width, 1);
+        ctx.scale(radius / 18, 138 / 190);
         const skin = ctx.createLinearGradient(0, -19, 0, 19);
         skin.addColorStop(0, '#ffb379');
         skin.addColorStop(.58, '#ffc38d');
@@ -55,10 +66,10 @@ function expression(ctx, view, mood, blink) {
         if (win) line(-15, 11, -11, 8, -8, 9, 2, '#ef8561');
         ctx.restore();
     }
-    if (!mood) return;
     ctx.save();
-    ctx.translate(...view.mouth);
-    if (view.slot === 2) ctx.scale(.52, .88);
+    ctx.translate(...views[view].mouth);
+    ctx.scale(192 / 264, 138 / 190);
+    if (view === 'e') ctx.scale(.52, .88);
     oval(0, 0, 16, 6.5, '#ffc58f');
     if (win) {
         oval(0, 2, 12, 7, '#882a31');
@@ -72,43 +83,40 @@ function expression(ctx, view, mood, blink) {
 }
 
 function head(ctx, pose, art, headFollow) {
-    const view = views[pose.head?.view ?? pose.view];
-    const left = centers[view.slot] - 132;
+    const view = pose.head?.view ?? pose.view;
+    const { slot, side } = views[view];
+    const { left, top, width, height } = pose.head ? runnerCrop : crops[view];
     ctx.save();
     if (pose.head) {
         ctx.scale(160 / 96, 160 / 96);
-        ctx.translate(...runnerHeadAnchor(pose.head, runnerEyes, 40, 27));
+        ctx.translate(...runnerHeadAnchor(pose.head, runnerEyes, width, height));
         ctx.rotate(pose.head.pitch);
-        ctx.scale(view.side * 40 / 264, 27 / 190);
-        ctx.translate(-centers[view.slot], -30);
+        ctx.scale(side, 1);
     } else {
         ctx.translate(...pose.collar);
         ctx.rotate(heliaHeadPitch(pose, headFollow));
-        ctx.scale(view.side * unit, unit);
-        ctx.translate(-view.cx, -220);
+        ctx.scale(side * sheetUnit, sheetUnit);
+        ctx.translate(-cuts[view].cx, -cuts[view].cy);
     }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    const sx = view.slot * 384;
-    const lift = (pose.hair ?? pose.flutter) * 7;
+    const sx = slot * 384;
+    const lift = pose.hair * 7;
     if (lift && !pose.frontal) {
-        ctx.drawImage(art, sx, 0, 296, 276, left, 30, 203.5, 190);
+        ctx.drawImage(art, sx, 0, 296, 276, left, top, width * 296 / 384, height);
         ctx.save();
-        ctx.translate(left + 202, 132);
+        const pivot = 102 * height / 190;
+        ctx.translate(left + width * 294 / 384, top + pivot);
         ctx.transform(1, -lift / 80, 0, 1, 0, 0);
-        ctx.drawImage(art, sx + 294, 0, 90, 276, 0, -102, 61.875, 190);
+        ctx.drawImage(art, sx + 294, 0, 90, 276, 0, -pivot, width * 90 / 384, height);
         ctx.restore();
-    } else ctx.drawImage(art, sx, 0, 384, 276, left, 30, 264, 190);
-    if (!pose.head) {
-        ctx.save();
-        ctx.translate(left, 30);
-        ctx.scale(264 / 192, 190 / 138);
-        const reversed = (view.side < 0) !== pose.mirror;
-        paintHairLight(ctx, 'hannaneh', pose.view, reversed, pose.hair);
-        paintClassicActing(ctx, 'hannaneh', pose, reversed, pose.hair);
-        ctx.restore();
-    }
-    expression(ctx, view, pose.mood, pose.head && pose.blink);
+    } else ctx.drawImage(art, sx, 0, 384, 276, left, top, width, height);
+    ctx.translate(left, top);
+    ctx.scale(width / 192, height / 138);
+    const reversed = (side < 0) !== pose.mirror;
+    paintHairLight(ctx, 'hannaneh', view, reversed, pose.hair);
+    paintClassicActing(ctx, 'hannaneh', pose.head ? { ...pose, view } : pose, reversed, pose.hair);
+    expression(ctx, view, pose.mood);
     ctx.restore();
 }
 

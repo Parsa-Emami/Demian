@@ -36,14 +36,13 @@ const recoil = {
     'slide-exit': [0, -.12, -.29, -.39, -.26, .02, .21, .25, .1, 0],
 };
 
-function followThrough(pose, tick, slug) {
+function followThrough(pose, tick) {
     const action = pose.action.startsWith('slide-exit') ? 'slide-exit' : pose.action;
     const keys = recoil[action];
     if (!keys) return pose;
     const force = keys[tick];
     const trail = tick === 0 || tick === keys.length - 1 ? 0 : keys[tick - 1] - force;
-    const delay = slug === 'hannaneh' ? .46 : .22;
-    pose.follow = clamp(pose.follow + force + delay * trail, -1, 1);
+    pose.follow = clamp(pose.follow + force + .22 * trail, -1, 1);
     pose.flutter = clamp(pose.flutter + .55 * force - .32 * trail, -1, 1);
     return pose;
 }
@@ -198,7 +197,7 @@ export function hasRunnerExposure(name) {
     return Array.isArray(heliaRunnerLandmarks[stem]?.[Number(number)]);
 }
 
-export function classicRunnerPose(frameName, { state, reducedMotion = false, slug } = {}) {
+export function classicRunnerPose(frameName, { state, reducedMotion = false } = {}) {
     const [, stem, number] = /^(.*?)(\d+)$/.exec(frameName) ?? [];
     const tick = Number(number);
     const samples = heliaRunnerLandmarks[stem];
@@ -275,11 +274,12 @@ export function classicRunnerPose(frameName, { state, reducedMotion = false, slu
         : [arm(pose, 0, sign, rear ? near : far, !rear), arm(pose, 1, -sign, rear ? far : near, rear)];
     pose.legs = [leg(hip, a, 0, sign, slide, airborne, straight), leg(hip, b, 1, -sign, slide, airborne, straight)];
     const animated = runnerKinetics(pose, tick, samples.length, reducedMotion);
-    return reducedMotion ? animated : followThrough(animated, tick, slug);
+    return reducedMotion ? animated : followThrough(animated, tick);
 }
 
 export function paintClassicRunner(ctx, texture, name, x, y, width, height, paint, options) {
     const pose = classicRunnerPose(name, options);
+    pose.still = Boolean(options?.reducedMotion);
     ctx.save();
     ctx.translate(x + width * .5, y + height * .94);
     ctx.scale((pose.mirror ? -1 : 1) * width / 160, height / 160);

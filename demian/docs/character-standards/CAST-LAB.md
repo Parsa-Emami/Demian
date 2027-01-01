@@ -1,6 +1,14 @@
 # Classic 2D · 29-character practice
 
-Helia anchors motion. Hannaneh keeps her own sweater, boots, two-tone bob and gaze. Her live runner now uses the same fabric response, hair reflections and facial acting as the comparison viewer. The other 27 characters are selectable appearances for Helia's controller. Players get the same timings and collisions. Wings, companions, clothing and action effects are visual. The existing two-character release and the archived 3.18.4 decision stay intact.
+Use the [Helia family reference](cqa-01/helia-family.json) for every playable figure and sheet. Helia defines the style, pose and motion. Hannaneh is the finalized second reference, with her own sweater, boots, two-tone bob and eye landmarks. Open `cast.html#hannaneh` with comparison enabled. Step through the same frame on both sides, then select the target appearance. Keep the same direction, contact point and timing. The other 27 characters are selectable appearances for Helia's controller. Wings, companions, clothing and action effects are visual. The existing two-character release and the archived 3.18.4 decision stay intact.
+
+## Helia and Hannaneh in 3.56
+
+Open `cast.html#hannaneh`, choose a movement and direction, then step to the frame to review. **شیت گروهی** pauses on that exact exposure and uses the same renderer and pivot for each appearance. Select a figure to return to the paired view without resetting the frame. **ذخیرهٔ شیت** exports the group as PNG. The full gallery loads only when requested.
+
+The Classic 2D, Pixelorama, game feel, physics tuning and Caspian review used the original sheets for identity. The source comparison against `cc03f765` preserved all 4,250 world, 780 runner and 1,574 combat samples plus 803 Lantern ticks in both motion modes. Positions, rotations and secondary motion are rounded to four decimals before hashing. These are pose measurements, independent of costume pixels. The six world layouts now recover the same 4,226 detail anchors from the Helia crops. The anchor grid uses hundredths of a 160-unit frame. Horizontal crop origins are multiples of 40 in this grid. The 28 vertical crop bottoms are distinct even with the two-unit rounding error in the smallest layout.
+
+Run `node --test tests/js/HeliaFamilyReference.test.js tests/js/HannanehLandmarks.test.js tests/js/ClassicCastReference.test.js` from `demian`. The historical source hashes, previous renderer files, current files and cast bindings are checked by `tools/approved_helia.py`. Compare the output of `node tools/qa/helia_family_reference.mjs` against a reviewed baseline before changing a lock. Do not generate expected pose hashes from the candidate. A new rendering decision must preserve its predecessor and identify the reviewed changes.
 
 ## Public Practice
 
