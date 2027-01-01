@@ -8,7 +8,7 @@ from audit_playable_human_animation import CONTRACT, ROOT, atlas_path, audit_atl
 from build_helia_v16 import BUDGETS, RUNNER_BUDGET, write
 from build_helia_v164 import pack_skyline
 from check_helia_v167 import REVISION, verify_pack
-from darya_v16_motion import CELL
+from helia_pose import CELL
 from helia_v167_motion import clips_for
 
 sys.path.insert(0, str(ROOT / 'tools/combat'))

@@ -140,7 +140,6 @@
     filter: drop-shadow(0 3px 2px #190c07a8) drop-shadow(0 0 9px #f4973d2e);
 }
 
-.lobby__player img[src*="/rez/"] { transform: translate(-50%, 11%); }
 
 .lobby__player:has(img:not([hidden]))::before {
     content: "";

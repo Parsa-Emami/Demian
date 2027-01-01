@@ -17,9 +17,9 @@ const BRIEFING = `
     </details>
 `;
 
-function pishiArt() {
+function rabbitArt() {
     const rabbit = new URL('../../characters/helia-rabbit.png?inline', import.meta.url).href;
-    return `<span class="critters-pishi" aria-hidden="true" style="display:block;background:url('${rabbit}') left center / 500% 100% no-repeat"></span>`;
+    return `<span class="critters-rabbit" aria-hidden="true" style="display:block;background:url('${rabbit}') left center / 500% 100% no-repeat"></span>`;
 }
 
 function choicesMarkup() {
@@ -87,9 +87,9 @@ export default class CafeCrittersUi {
                         </div>
                         <div class="critters-page__clues" data-critters-clues>
                             <div class="critters-note"><strong>یادداشت <span data-critters-player></span></strong><p data-critters-journal></p></div>
-                            <div class="critters-note critters-note--pishi">
-                                ${pishiArt()}
-                                <div><strong>سرنخ خرگوش</strong><p data-critters-pishi></p><div class="critters-clue-art" data-critters-clue-art></div></div>
+                            <div class="critters-note critters-note--rabbit">
+                                ${rabbitArt()}
+                                <div><strong>سرنخ خرگوش</strong><p data-critters-rabbit></p><div class="critters-clue-art" data-critters-clue-art></div></div>
                             </div>
                             <p class="critters-hint" data-critters-hint aria-live="polite" hidden></p>
                         </div>
@@ -117,7 +117,7 @@ export default class CafeCrittersUi {
         this.scene = this.hud.querySelector('.critters-scene');
         this.controls = [...this.hud.querySelectorAll('[data-critters-option]')];
         this.nodes = Object.fromEntries([
-            'time', 'turn', 'count', 'mode', 'portrait', 'page', 'guest', 'guest-title', 'clues', 'journal', 'pishi', 'clue-art',
+            'time', 'turn', 'count', 'mode', 'portrait', 'page', 'guest', 'guest-title', 'clues', 'journal', 'rabbit', 'clue-art',
             'hint', 'reward', 'behavior', 'souvenir', 'picks', 'choices', 'feedback', 'index',
             'table-food', 'table-decor', 'table-guest', 'table-shelf',
         ].map((id) => [id, this.hud.querySelector(`[data-critters-${id}]`)]));
@@ -256,7 +256,7 @@ export default class CafeCrittersUi {
             nodes.portrait.innerHTML = visiting ? guestIcon(guest.id) : '<span aria-hidden="true">✦</span>';
             const clues = cluesFor(guest, difficulty);
             nodes.journal.textContent = clues.journal;
-            nodes.pishi.textContent = clues.pishi;
+            nodes.rabbit.textContent = clues.rabbit;
             nodes['clue-art'].innerHTML = clues.art.map(tableIcon).join('');
             nodes.clues.hidden = visiting;
             nodes.reward.hidden = !visiting;

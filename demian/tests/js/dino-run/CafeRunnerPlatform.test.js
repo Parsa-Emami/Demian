@@ -36,8 +36,8 @@ test('recording compacts unchanged input and retains exact edges',()=>{
 
 test('offline scores are explicitly local and never issue a network request',async()=>{
     const service=new ArcadeLeaderboardService({baseUrl:'',storage:memory(),fetcher:()=>{throw new Error('Network must not be used');}});
-    const run=await service.start({width:420,character:'darya',seed:7});assert.equal(run.mode,'practice');
-    await service.finish(run,{score:120},new RunnerReplay(),'darya');
+    const run=await service.start({width:420,character:'helia',seed:7});assert.equal(run.mode,'practice');
+    await service.finish(run,{score:120},new RunnerReplay(),'helia');
     const board=await service.list();assert.equal(board.mode,'device');assert.equal(board.data[0].score,120);
 });
 
@@ -48,7 +48,7 @@ test('retry sends the same replay, never a client score, and does not duplicate 
     }});
     service.identity={token:'x'.repeat(64)};
     const replay=new RunnerReplay();replay.record({jump:true});
-    assert.equal((await service.finish({mode:'ranked',run_id:'run-1'},{score:999999},replay,'tiam')).status,'pending');
+    assert.equal((await service.finish({mode:'ranked',run_id:'run-1'},{score:999999},replay,'hannaneh')).status,'pending');
     assert.equal((await service.retry()).status,'verified');assert.deepEqual(bodies[0],bodies[1]);assert.equal('score' in bodies[0],false);
     assert.equal(service.localScores().length,1);assert.equal(service.pending,null);
 });

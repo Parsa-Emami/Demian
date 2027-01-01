@@ -136,7 +136,7 @@ test('activation is restricted to the same scope and acknowledges the exact wait
     await send('https://example.test/b/',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     await send(base+'?token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     await send(base+'?cast=higgsfield&token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
-    await send(base+'?look=arsal&token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'?look=helia&token=fixture',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     await send(base+'?cast=other',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     await send(base+'privacy/?cast=higgsfield',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     assert.equal(skipped,0);
@@ -150,9 +150,12 @@ test('activation is restricted to the same scope and acknowledges the exact wait
     await send(base,{type:'DEMIAN_ACTIVATE_UPDATE'},false);
     assert.equal(skipped,2,'existing menu clients remain compatible');
     await send(base+'?cast=higgsfield',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'?look=expired',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    assert.equal(skipped,2);
+    await send(base+'?look=hannaneh',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     assert.equal(skipped,3);
     assert.deepEqual(messages.pop(),{type:'ACTIVATION_REQUESTED',release});
-    await send(base+'?look=arsal',{type:'DEMIAN_ACTIVATE_UPDATE',release});
+    await send(base+'?look=helia',{type:'DEMIAN_ACTIVATE_UPDATE',release});
     assert.equal(skipped,4);
     assert.deepEqual(messages.pop(),{type:'ACTIVATION_REQUESTED',release});
 });
@@ -161,9 +164,9 @@ test('only exact public cast queries can reopen the offline game shell',async()=
     const {handlers,read}=worker();
     await read();
     for(const [suffix,accepted] of [
-        ['?look=arsal',true],['index.html?look=helia',true],['?look=hannaneh',true],
-        ['?look=arsal&token=fixture',false],['?look=other',false],['?look=arsal&look=helia',false],
-        ['privacy/?look=arsal',false],['?cast=higgsfield',true],['index.html?cast=higgsfield',true],
+        ['?look=helia',true],['index.html?look=helia',true],['?look=hannaneh',true],
+        ['?look=helia&token=fixture',false],['?look=other',false],['?look=hannaneh&look=helia',false],
+        ['privacy/?look=helia',false],['?cast=higgsfield',false],['index.html?cast=higgsfield',false],
         ['?cast=higgsfield&token=fixture',false],['privacy/?cast=higgsfield',false],
         ['?cast=other',false],['index.html?cast=higgsfield&cast=higgsfield',false],
     ]){

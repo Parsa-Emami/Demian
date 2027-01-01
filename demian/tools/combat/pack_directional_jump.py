@@ -10,7 +10,7 @@ from PIL import Image
 from pack_reference_characters import (
     ROOT, STANDARD, VERSION as BASE_VERSION, CHARACTERS, FACINGS, PROFILES,
     CELL, HEIGHT, GROUND_PIVOT, check, clean, hash_json, pack_page, verify_page,
-    source_inventory, read, write,
+    source_inventory, verify_sources, read, write,
 )
 from combat_reference_rig import CombatRig, file_hash, turnaround_poses, sources
 from combat_reference_poses import Pose, sample_keys
@@ -119,11 +119,11 @@ def build(character, directory, rules):
 def verify(character, directory, rules):
     manifest = read(directory / 'manifest.json')
     base = read(BASE / character / 'manifest.json')
-    source = inventory(character)
+    verify_sources(directory, VERSION, manifest, inventory(character))
     check(manifest['characterId'] == character and manifest['assetVersion'] == VERSION
           and manifest['standardVersion'] == STANDARD and manifest['reviewStatus'] == 'practice-candidate'
-          and manifest['baseSourceHash'] == base['sourceHash'] and manifest['sources'] == source
-          and manifest['sourceHash'] == hash_json(source) and manifest['tickRate'] == rules['tickRate']
+          and manifest['baseSourceHash'] == base['sourceHash']
+          and manifest['tickRate'] == rules['tickRate']
           and set(manifest['profiles']) == set(PROFILES) and set(manifest['clips']) == set(FACINGS),
           character, 'jump manifest mismatch')
     for facing, clips in manifest['clips'].items():

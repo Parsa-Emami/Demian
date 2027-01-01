@@ -5,13 +5,9 @@ import { HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDE
 export function followsClassicMotion(atlas, slug = atlas?.meta?.slug) {
     if (!slug || slug !== atlas?.meta?.slug) return false;
     if (slug === 'helia') return true;
-    return (CLASSIC_PRACTICE_CAST.includes(slug) || slug === 'mojtaba') && atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW
+    return CLASSIC_PRACTICE_CAST.includes(slug) && atlas.meta.artRevision === HELIA_GOLDEN_PREVIEW
         && atlas.meta.motionSourceRevision === '16.9'
         && atlas.meta.motionReference?.artRevision === (atlas.meta.variant === 'runner' ? '16.9' : HELIA_GOLDEN_PREVIEW);
-}
-
-export function usesMojtabaMotion(atlas) {
-    return followsClassicMotion(atlas, 'mojtaba');
 }
 
 export function usesHeliaWorldMotion(atlas, sideView = false) {

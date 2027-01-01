@@ -284,7 +284,7 @@ try {
             await menu();
             await playing();
         }
-        const alternate = classic ? 'hannaneh' : 'darya';
+        const alternate = classic ? 'hannaneh' : 'helia';
         await page.evaluate(slug => {
             const app = window.demianGameApplication;
             app.characterVisuals.setActiveSlug(slug);

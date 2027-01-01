@@ -20,7 +20,7 @@ final class ReplayCompletionIsolationTest extends TestCase
         $created = $this->postJson('/api/v1/arcade/players', ['display_name' => 'Isolation Probe'])->assertCreated()->json();
         $player = ArcadePlayer::query()->findOrFail($created['player_id']);
         $run = ArcadeRun::query()->create(['player_id' => $player->id, 'request_id' => (string) Str::uuid(),
-            'game_id' => 'dino-run', 'rules_version' => 'test-rules', 'character_slug' => 'darya',
+            'game_id' => 'dino-run', 'rules_version' => 'test-rules', 'character_slug' => 'helia',
             'seed' => 7, 'track_width' => 420, 'status' => 'started',
             'started_at' => now()->subSeconds(10), 'expires_at' => now()->addMinutes(5)]);
         $run->refresh();
@@ -35,7 +35,7 @@ final class ReplayCompletionIsolationTest extends TestCase
         $headers = ['Authorization' => 'Bearer '.$identity['token']];
         $rules = app(\App\Services\Arcade\RunnerReplayVerifier::class)->rules();
         $run = $this->postJson('/api/v1/arcade/runs', ['request_id' => (string) Str::uuid(),
-            'game_id' => 'dino-run', 'character_slug' => 'darya', 'track_width' => 420,
+            'game_id' => 'dino-run', 'character_slug' => 'helia', 'track_width' => 420,
             'rules_version' => $rules['version']], $headers)->assertCreated()->json();
         $begins = 0;
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\TransactionBeginning::class,

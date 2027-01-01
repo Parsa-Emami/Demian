@@ -12,12 +12,12 @@ from check_helia_v167 import verify_baseline
 from check_helia_v169 import verify_slide
 from check_helia_v1610 import silhouette
 from check_helia_v1618 import SEAL, verify_motion, verify_site
-from audit_cqa02 import check_pair, compare_routes
 from approved_helia import APPROVAL, APPROVAL_SHA, SPRITE, SPRITE_SHA, check_route, verify_approved
 from character_sheet_review import REVIEWS, OBSERVATIONS, draft, own_source, sheet_targets, verify_sheet
 from classic_pair_standard import STANDARD, STANDARD_SHA, anchor_signature, check_textures, read_standard, verify_pair
+from validate_character_inventory import check_roster
 from enforce_character_generation import (
-    ROOT, POLICY_PATH, affected, signature, check_acceptance, check_owner_activation, checked_path, read_json,
+    ROOT, POLICY_PATH, affected, signature, check_acceptance, checked_path, read_json,
 )
 
 class HeliaGoldenReferenceTest(unittest.TestCase):
@@ -281,10 +281,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
             atlas['animations'][gait]['contactFrames'] = [0, 16]
 
     def test_isolated_rc1_rebuild_matches_the_reviewed_seven_profiles(self):
-        def check_dependents(pack):
-            verify_baseline(pack)
-            check_pair(pack)
-        reference.verify(on_verified_pack=check_dependents)
+        reference.verify(on_verified_pack=verify_baseline)
 
     def test_practice_golden_rejects_missing_or_mixed_sheets(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -381,6 +378,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
             verify_slide(atlas, sheet)
 
     def test_pair_rejects_retimed_clips_missing_headings_and_changed_contacts(self):
+        from enforce_character_generation import check_sprite_timing
         clip = dict(fps=24, loop=True, frames=['a', 'b'], contactFrames=[0, 1],
                     framesByDirection={'w': ['a', 'b'], 'e': ['c', 'd']})
         template = {'run': clip}
@@ -388,12 +386,7 @@ class HeliaGoldenReferenceTest(unittest.TestCase):
                        dict(framesByDirection={'w': ['a', 'b']}), dict(frames=['c', 'd']),
                        dict(framesByDirection={'w': ['a', 'b'], 'e': ['c']})):
             with self.subTest(change=change), self.assertRaises(ValueError):
-                compare_routes({'run': {**clip, **change}}, template, 'fixture')
-
-    def test_pair_allows_distinct_art_for_identical_timing(self):
-        def clip(key):
-            return {'run': dict(fps=24, loop=True, frames=[key], framesByDirection={'e': [key]})}
-        self.assertEqual(compare_routes(clip('rez'), clip('helia'), 'fixture'), 1)
+                check_sprite_timing({'animations': {'run': {**clip, **change}}}, {'animations': template})
 
     def test_mixed_missing_extra_and_replaced_files_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -451,11 +444,11 @@ class ClassicPairTest(unittest.TestCase):
             for slug in subjects:
                 shutil.copyfile(ROOT / 'public/assets/classic' / slug / '17.0/portrait.webp', folder / 'portrait.webp')
                 with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, 'copied Classic'):
-                    check_textures(folder, subjects, 'rez')
+                    check_textures(folder, subjects, 'candidate')
             size = max(s['textures']['portrait'][2] for s in subjects.values())
             (folder / 'portrait.webp').write_bytes(b'x' * (size + 1))
             with self.assertRaisesRegex(ValueError, 'transfer exceeds'):
-                check_textures(folder, subjects, 'rez')
+                check_textures(folder, subjects, 'candidate')
 
     def test_technical_measurements_do_not_transfer_approval(self):
         standard = read_standard(ROOT)
@@ -545,7 +538,6 @@ class ApprovedHeliaTest(unittest.TestCase):
         checks.append((ROOT / 'sources/helia-pre-turn-344/WorldLocomotion.js', 'previous Classic duet locomotion changed'))
         motion = manifest.with_name('classic-motion-353.json')
         checks.append((motion, 'Classic motion revision changed'))
-        checks.append((manifest.with_name('classic-motion-354.json'), 'Classic cast revision changed'))
         traversal = manifest.with_name('classic-motion-355.json')
         checks.append((traversal, 'Classic traversal revision changed'))
         family = manifest.with_name('helia-family.json')
@@ -557,17 +549,6 @@ class ApprovedHeliaTest(unittest.TestCase):
                            'previous Classic family component changed'))
             checks.append((ROOT / 'resources/js/game' / (component + '.js'),
                            'live Helia renderer|Lantern component changed'))
-        for component in lock['cast']:
-            checks.append((ROOT / component, 'Classic cast reference changed'))
-        arsal = manifest.with_name('arsal-3.57.0.json')
-        checks.append((arsal, 'Arsal Practice revision changed'))
-        revision = read_json(arsal)
-        for file in revision['runtime'] | revision['assets']:
-            if file in lock['cast']:
-                checks.append((ROOT / 'sources/classic-pre-arsal' / Path(file).name,
-                               'previous Classic cast component changed'))
-            else:
-                checks.append((ROOT / file, 'Classic cast reference changed'))
         record = read_json(traversal)
         self.assertEqual(len(record['archive']), 10)
         self.assertEqual(set(record['runtime']), set(record['archive']) | {'rendering2d/ClassicFootPlant'})
@@ -705,15 +686,15 @@ class ApprovedHeliaTest(unittest.TestCase):
             check_route(log, animations)
 
     def test_overlay_practice_and_removed_review_are_design_changes(self):
-        paths = ['demian/public/assets/classic/rose/17.0/portrait.webp',
-                 'playable/assets/classic/kiana/17.0/turnaround.webp',
-                 'demian/public/assets/starlight/rez/16.19/world/turnaround.webp',
-                 'demian/public/assets/lobby/negar/portrait.webp',
-                 'demian/public/assets/characters/arsal/special.webp',
+        paths = ['demian/public/assets/classic/fixture-a/17.0/portrait.webp',
+                 'playable/assets/classic/fixture-b/17.0/turnaround.webp',
+                 'demian/public/assets/starlight/fixture-c/16.19/world/turnaround.webp',
+                 'demian/public/assets/lobby/fixture-d/portrait.webp',
+                 'demian/public/assets/characters/fixture-e/special.webp',
                  'demian/public/assets/characters/legacy/source-v15/unused.webp',
-                 'demian/resources/game/zohre-practice.json',
-                 f'demian/{REVIEWS}/mojtaba/review.json', 'demian/public/assets/lobby/open-world.webp']
-        expected = {'rez', 'negar', 'arsal', 'zohre', 'mojtaba', 'rose', 'kiana'}
+                 'demian/resources/game/fixture-f-practice.json',
+                 f'demian/{REVIEWS}/fixture-g/review.json', 'demian/public/assets/lobby/open-world.webp']
+        expected = {f'fixture-{letter}' for letter in 'abcdefg'}
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(sheet_targets(Path(tmp), paths, expected | {'legacy'}), expected)
 
@@ -729,15 +710,15 @@ class RetiredCharacterTest(unittest.TestCase):
             (root / 'characters.json').write_text(json.dumps({'data': active}))
             manifest = folder / 'character-manifest-v4.json'
             manifest.write_text(json.dumps({'characters': active}))
-            removed = 'playable/assets/characters/rose/portrait.webp'
-            jump = 'playable/assets/combat/directional-jump-v1/rose/right.webp'
-            public = 'demian/public/assets/characters/rose/portrait.webp'
+            removed = 'playable/assets/characters/removed/portrait.webp'
+            jump = 'playable/assets/combat/directional-jump-v1/removed/right.webp'
+            public = 'demian/public/assets/characters/removed/portrait.webp'
             retained = 'playable/assets/characters/helia/portrait.webp'
-            changed = 'playable/assets/characters/rose/new.webp'
+            changed = 'playable/assets/characters/removed/new.webp'
             paths = [removed, jump, public, retained, changed]
             deleted = {removed, jump, public, retained}
             self.assertEqual(review_paths(root, paths, deleted), [public, retained, changed])
-            (folder / 'rose').mkdir()
+            (folder / 'removed').mkdir()
             self.assertEqual(review_paths(root, paths, deleted), paths)
             manifest.write_text(json.dumps({'characters': []}))
             with self.assertRaises(ValueError):
@@ -751,36 +732,34 @@ class CharacterSheetReviewTest(unittest.TestCase):
         self.root = Path(tmp.name)
         self.policy = read_json(POLICY_PATH)
         self.decision = read_json(ROOT / APPROVAL)
-        self.folder = self.root / REVIEWS / 'rez'
+        self.folder = self.root / REVIEWS / 'hannaneh'
         self.folder.mkdir(parents=True)
-        sources = self.root / 'sources/rez'
-        sources.mkdir(parents=True)
-        self.seal = read_json(ROOT / self.policy['acceptanceDirectory'] / 'rez.json')
+        self.seal = read_json(ROOT / self.policy['acceptanceDirectory'] / 'hannaneh.json')
         for pin in [*self.seal['identity'].values(), self.decision['files']['motion'],
                     self.decision['files']['presentationIndex']]:
             path = self.root / pin['path']
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / pin['path'], path)
-        self.sheet = 'sources/rez/sheet.webp'
-        shutil.copyfile(ROOT / 'sources/rez/runner-west.webp', self.root / self.sheet)
-        shutil.copyfile(ROOT / 'sources/rez/runner-east.webp', self.folder / 'comparison.webp')
-        self.pack = ROOT / 'public/assets/characters/rez'
-        art = draft(self.root, 'rez', self.seal, self.sheet, [])['artSha256']
+        self.sheet = 'sources/hannaneh-v17/hannaneh.webp'
+        shutil.copyfile(ROOT / self.sheet, self.root / self.sheet)
+        shutil.copyfile(ROOT / REVIEWS / 'hannaneh/comparison.webp', self.folder / 'comparison.webp')
+        self.pack = ROOT / 'public/assets/characters/hannaneh'
+        art = draft(self.root, 'hannaneh', self.seal, self.sheet, [])['artSha256']
         for mode, name in [('normal', 'normal'), ('save-data', 'after')]:
             report = read_json(ROOT / f'docs/helia-turnaround/mobile/{name}.json')
             profile = 'mobile' if mode == 'normal' else 'lite'
-            clips = read_json(self.pack / f'rez-atlas-v16-{profile}.json')['animations']
+            clips = read_json(self.pack / f'hannaneh-atlas-v16-{profile}.json')['animations']
             for sample in report['log']:
                 sample[5] = clips[sample[4]]['framesByDirection'][sample[3]][0]
-            report.update(character='rez', artRevision=self.seal['artRevision'], artSha256=art,
+            report.update(character='hannaneh', artRevision=self.seal['artRevision'], artSha256=art,
                           mode=mode, profile=profile, saveData=mode == 'save-data',
                           imageRevision=self.seal['profiles'][profile]['imageSha256'])
             (self.folder / f'{mode}.json').write_text(json.dumps(report))
-        self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+        self.review = draft(self.root, 'hannaneh', self.seal, self.sheet, [])
 
     def verify(self):
         (self.folder / 'review.json').write_text(json.dumps(self.review))
-        verify_sheet(self.root, 'rez', self.policy, self.decision, self.seal, self.pack)
+        verify_sheet(self.root, 'hannaneh', self.policy, self.decision, self.seal, self.pack)
 
     def test_draft_is_unsigned_and_completed_evidence_is_rechecked(self):
         self.assertEqual(self.review['referenceSha256'], APPROVAL_SHA)
@@ -791,7 +770,7 @@ class CharacterSheetReviewTest(unittest.TestCase):
             self.verify()
         self.review.update(reviewer='test fixture', observations={k: 'tested ' + k for k in OBSERVATIONS})
         self.verify()
-        self.assertEqual(sheet_targets(self.root, [], set()), {'rez'})
+        self.assertEqual(sheet_targets(self.root, [], set()), {'hannaneh'})
         (self.folder / 'save-data.json').write_text('{}')
         with self.assertRaisesRegex(ValueError, 'evidence mismatch'):
             self.verify()
@@ -816,26 +795,27 @@ class CharacterSheetReviewTest(unittest.TestCase):
             self.review['observations'][key] = value
 
     def test_other_classic_art_and_archived_portraits_are_not_new_source_sheets(self):
-        for name in ['public/assets/characters/arsal/source-v14/reference.jpg',
+        for name in ['sources/original-sheets/fixture.webp',
                      'public/assets/classic/helia/17.0/turnaround.webp', 'sources/helia-v17/views.webp']:
             donor = self.root / name
             donor.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, donor)
+            source = 'public/assets/characters/helia/helia-preview-v15.png' if name.startswith('sources/original-sheets/') else name
+            shutil.copyfile(ROOT / source, donor)
             shutil.copyfile(donor, self.root / self.sheet)
-            self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+            self.review = draft(self.root, 'hannaneh', self.seal, self.sheet, [])
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'belongs to Helia'):
                 self.verify()
 
     def test_copied_sheet_and_other_character_directory_are_rejected(self):
-        with self.assertRaisesRegex(ValueError, 'sources/rez'):
-            own_source(ROOT, 'rez', 'sources/helia-v1615/helia.webp')
+        with self.assertRaisesRegex(ValueError, 'sources/hannaneh'):
+            own_source(ROOT, 'hannaneh', 'sources/helia-v1615/helia.webp')
         shutil.copyfile(ROOT / self.decision['files']['sheet']['path'], self.root / self.sheet)
-        self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+        self.review = draft(self.root, 'hannaneh', self.seal, self.sheet, [])
         with self.assertRaisesRegex(ValueError, 'belongs to Helia'):
             self.verify()
 
     def test_supplemental_angle_must_match_the_reviewed_build(self):
-        self.review = draft(self.root, 'rez', self.seal, self.sheet,
+        self.review = draft(self.root, 'hannaneh', self.seal, self.sheet,
                             [('nw', self.seal['identity']['turnaround']['path'])])
         self.assertEqual(self.review['views']['nw'], self.seal['identity']['turnaround'])
         with self.assertRaisesRegex(ValueError, 'different build or mode'):
@@ -851,15 +831,15 @@ class CharacterSheetReviewTest(unittest.TestCase):
             self.verify()
 
     def test_legacy_or_transferred_receipt_cannot_cover_new_art(self):
-        for key, value in [('character', 'negar'), ('artRevision', '16.999'), ('referenceSha256', '0' * 64),
+        for key, value in [('character', 'helia'), ('artRevision', '16.999'), ('referenceSha256', '0' * 64),
                            ('spriteReferenceSha256', APPROVAL_SHA), ('technicalReferenceSha256', SPRITE_SHA),
                            ('ownerApprovalTransferred', True), ('productionAuthorization', True)]:
-            self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
+            self.review = draft(self.root, 'hannaneh', self.seal, self.sheet, [])
             self.review[key] = value
             with self.subTest(field=key), self.assertRaisesRegex(ValueError, 'does not match'):
                 self.verify()
-        self.review = draft(self.root, 'rez', self.seal, self.sheet, [])
-        portrait = self.root / 'public/assets/lobby/rez/portrait.webp'
+        self.review = draft(self.root, 'hannaneh', self.seal, self.sheet, [])
+        portrait = self.root / 'public/assets/lobby/hannaneh/portrait.webp'
         portrait.parent.mkdir(parents=True)
         shutil.copyfile(self.root / self.sheet, portrait)
         with self.assertRaisesRegex(ValueError, 'does not match'):
@@ -904,19 +884,18 @@ class CharacterGenerationGateTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'physical device'):
                 check_acceptance(Path(tmp),record,self.policy,{})
 
-    def test_owner_activation_is_pinned_to_negar_and_the_existing_seal(self):
+    def test_pair_only_and_no_inherited_activation(self):
         policy = read_json(POLICY_PATH)
-        path = ROOT / policy['acceptanceDirectory'] / 'negar.json'
-        seal = read_json(path)
-        self.assertTrue(check_owner_activation(ROOT, path, seal, policy))
-        self.assertFalse(check_owner_activation(ROOT, path, {**seal, 'character': 'hannaneh'}, policy))
-        with self.assertRaisesRegex(ValueError, 'exact reviewed pack'):
-            check_owner_activation(ROOT, path, {**seal, 'artRevision': '16.1'}, policy)
-        with tempfile.TemporaryDirectory() as tmp:
-            changed_path = Path(tmp) / 'negar.json'
-            changed_path.write_bytes(path.read_bytes() + b'\n')
-            with self.assertRaisesRegex(ValueError, 'exact reviewed pack'):
-                check_owner_activation(ROOT, changed_path, seal, policy)
+        duo = {'helia', 'hannaneh'}
+        self.assertNotIn('ownerArtActivation', policy)
+        check_roster(policy, {'helia'}, duo, ['helia', 'hannaneh'])
+        for installed, published in [(duo | {'retired'}, list(duo)), (duo, ['helia']),
+                                     (duo, ['helia', 'hannaneh', 'helia'])]:
+            with self.subTest(installed=installed, published=published), self.assertRaises(ValueError):
+                check_roster(policy, {'helia'}, installed, published)
+        for key, value in [('practiceCandidates', ['hannaneh', 'retired']), ('ownerArtActivation', {'retired': {}})]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_roster({**policy, key: value}, {'helia'}, duo, list(duo))
 
 
 class SceneEvidenceTest(unittest.TestCase):
@@ -959,39 +938,6 @@ class SceneEvidenceTest(unittest.TestCase):
         samples[2]['contact'] = None
         with self.assertRaisesRegex(ValueError, 'both support feet'):
             self.check(audit, report)
-
-class ZohreCleanSheetTest(unittest.TestCase):
-    def test_every_runtime_source_board_is_fresh_and_registered(self):
-        from PIL import Image
-        from prepare_zohre_v16_clean_sheet import ART, HELIA_ART, PREVIOUS, REVISION
-        from build_helia_v16 import digest, read
-        layout = read(ART / 'layout.json')
-        template = read(HELIA_ART / 'layout.json')
-        actions = read(HELIA_ART / 'v16.6.json')['additionalSource']
-        old = read(PREVIOUS)
-        self.assertEqual(layout['artRevision'], REVISION)
-        self.assertNotEqual(layout['referenceSha256'], old['referenceSha256'])
-        self.assertEqual(layout['motionReferenceAtlases'], old['motionReferenceAtlases'])
-        self.assertEqual(set(layout['sheets']), set(template['sheets']) | {'action-keys-v166'})
-        self.assertEqual(len({spec['rawSha256'] for spec in layout['sheets'].values()}), 11)
-        self.assertEqual(sum(spec['sourcePoseCount'] for spec in layout['sheets'].values()), 275)
-        for name, spec in layout['sheets'].items():
-            with self.subTest(board=name):
-                expected = actions['sha256'] if name == 'action-keys-v166' else template['sheets'][name]['sha256']
-                self.assertEqual(spec['templateSha256'], expected)
-                self.assertNotEqual(spec['sha256'], expected)
-                self.assertEqual(digest(ART / spec['file']), spec['sha256'])
-                self.assertEqual(len(spec['poses']), spec['sourcePoseCount'])
-                cols, rows = spec['grid']
-                with Image.open(ART / spec['file']) as im:
-                    self.assertEqual(im.size, (160 * cols, 160 * rows))
-                    for index, registered in enumerate(spec['poses']):
-                        col, row = index % cols, index // cols
-                        crop = im.crop((160*col,160*row,160*(col+1),160*(row+1))).convert('RGBA')
-                        self.assertEqual(set(crop.getchannel('A').get_flattened_data()), {0, 255})
-                        self.assertEqual(list(crop.getbbox()), registered['registeredBounds'])
-                        self.assertEqual(registered['registeredBounds'][3], registered['templateBounds'][3])
-
 
 if __name__ == '__main__':
     unittest.main()

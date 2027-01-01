@@ -4,7 +4,7 @@ import CanvasAvatarHydrator from '../../../resources/js/game/characters/runtime/
 import CharacterVisualService from '../../../resources/js/game/characters/runtime/CharacterVisualService.js';
 import EventBus from '../../../resources/js/game/core/EventBus.js';
 
-const pack = variant => ({ slug: 'darya', variant, image: { naturalWidth: 64, naturalHeight: 64 },
+const pack = variant => ({ slug: 'helia', variant, image: { naturalWidth: 64, naturalHeight: 64 },
     atlas: { frames: { idle: { x: 0, y: 0, w: 64, h: 64 } },
         animations: { idle: { frames: ['idle'], fps: 1, loop: true } } } });
 
@@ -14,7 +14,7 @@ test('high-quality Canvas player starts from lite and upgrades only after a pres
     const calls = [], queue = [];
     service.loadPack = async (slug, variant) => { calls.push(variant); return pack(variant); };
     service.canvasHydrator.schedule = run => queue.push(run);
-    const avatar = await service.createCanvasAvatar('darya', { player: true });
+    const avatar = await service.createCanvasAvatar('helia', { player: true });
     assert.deepEqual(calls, ['lite']);
     assert.equal(queue.length, 0);
     avatar.position.x = 17;
@@ -34,10 +34,10 @@ test('late upgrades cannot mutate a superseded avatar or a disposed scene', asyn
         service: { loadPack: () => new Promise(done => { resolve = done; }) },
         schedule: run => queue.push(run), policy: () => ({ reason: 'normal' }) });
     const avatar = slug => ({ slug, replaceVisualAssets: () => writes.push(slug) });
-    hydrator.stage(avatar('darya'), 'detail');
+    hydrator.stage(avatar('helia'), 'detail');
     bus.emit('game:first-playable-frame');
     const pending = queue.shift()();
-    hydrator.stage(avatar('tiam'), 'detail');
+    hydrator.stage(avatar('helia'), 'detail');
     resolve(pack('detail'));
     await pending;
     assert.deepEqual(writes, []);
@@ -52,7 +52,7 @@ test('failed optional upgrade keeps playable art; Save-Data does not download de
     const hydrator = new CanvasAvatarHydrator({ eventBus: bus,
         service: { loadPack: async () => { downloads++; throw Error('offline'); } },
         schedule: run => queue.push(run), policy: () => ({ reason }) });
-    hydrator.stage({ slug: 'darya', replaceVisualAssets: () => assert.fail('failed upgrade') }, 'detail');
+    hydrator.stage({ slug: 'helia', replaceVisualAssets: () => assert.fail('failed upgrade') }, 'detail');
     bus.emit('game:first-playable-frame');
     assert.equal(queue.length, 0);
     reason = 'normal';

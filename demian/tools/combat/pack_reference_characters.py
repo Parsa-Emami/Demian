@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from combat_reference_poses import ATTACK_KEYS, ACTION_KEYS, poses_for, travel_keys
 from combat_reference_rig import CombatRig, GROUND_PIVOT, file_hash, sources, turnaround_poses
-from darya_v16_motion import CELL, HEIGHT
+from helia_pose import CELL, HEIGHT
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = 'v16c-1'
@@ -27,7 +27,7 @@ PROFILES = {
     'desktop': (148, 1536, 30, 240), 'detail': (168, 1792, 36, 256),
 }
 FACINGS = {'right': 'e', 'left': 'w'}
-CHARACTERS = ('darya', 'arsal', 'helia')
+CHARACTERS = ('helia',)
 SELECTION_FILES = ('combat_reference_rig.py', 'combat_reference_poses.py')
 
 
@@ -70,9 +70,25 @@ def source_inventory(character):
     project_files = {
         file: Path(__file__).with_name(file) for file in SELECTION_FILES
     }
-    project_files['sharedRig'] = ROOT / 'tools/darya_v16_motion.py'
+    project_files['sharedRig'] = ROOT / 'tools/helia_pose.py'
     return {name: {'path': path.relative_to(ROOT).as_posix(), 'sha256': file_hash(path)}
             for name, path in {**sources(ROOT, character), **project_files}.items()}
+
+
+def verify_sources(directory, library, manifest, current):
+    recorded = manifest['sources']
+    check(hash_json(recorded) == manifest['sourceHash'], 'reference source hash mismatch')
+    if current == recorded:
+        return
+    from check_helia_reference import GOLDEN, check_files
+
+    seal = GOLDEN.with_name('helia-v167.json')
+    check(file_hash(seal) == '787895a45e0548f66a54c6766cc045ba059bc5b3ab7c656b6f9ecde1a235c2dd',
+          'Helia 16.7 combat seal changed')
+    check_files(directory, read(seal)['combat'][library])
+    changed = {key for key in current.keys() | recorded.keys() if current.get(key) != recorded.get(key)}
+    generators = {*SELECTION_FILES, 'sharedRig', 'directionalJumpAuthoring', 'referencePacker'}
+    check(changed <= generators, 'Helia 16.7 source artwork or timing changed')
 
 
 def clean(image):
@@ -283,8 +299,7 @@ def verify_page(directory, name, page, library, clips, cell, pivot):
 
 def verify(character, directory, definitions):
     manifest = read(directory / 'manifest.json')
-    inventory = source_inventory(character)
-    check(manifest['sources'] == inventory and manifest['sourceHash'] == hash_json(inventory), character, 'stale reference source')
+    verify_sources(directory, 'references/' + VERSION, manifest, source_inventory(character))
     check(manifest['assetVersion'] == VERSION and manifest['characterId'] == character
           and manifest['reviewStatus'] == 'practice-candidate' and manifest['transitionRules'] == definitions['transitions']
           and manifest['rulesVersion'] == definitions['rules'] and manifest['tickRate'] == definitions['tickRate']
@@ -342,7 +357,7 @@ def main():
             for character in CHARACTERS:
                 shutil.copytree(stage / character, OUTPUT / character, dirs_exist_ok=True)
     total_lite = sum(pack['manifestBytes'] + pack['profiles']['lite']['encodedBytes'] for pack in result.values())
-    check(total_lite <= 1536 * 1024, 'both offline reference characters exceed 1.5 MiB', total_lite)
+    check(total_lite <= 1536 * 1024, 'offline reference assets exceed 1.5 MiB', total_lite)
     data = {'status': 'passed', 'standard': STANDARD, 'assetVersion': VERSION, 'offlineReferenceBytes': total_lite,
             'characters': result}
     if options.report:

@@ -30,14 +30,14 @@ test('ranked adapter sends only recorded replay, retains failed proof in memory,
     }});
     client.useToken(token);
     const adapter=new NativeRunnerSessionAdapter(client,id);
-    const practice=await adapter.start({width:420,character:'darya',practice:true,seed:123});
+    const practice=await adapter.start({width:420,character:'helia',practice:true,seed:123});
     assert.equal(practice.mode,'practice');assert.equal(calls.length,0);
-    const started=await adapter.start({width:420,character:'darya'});
+    const started=await adapter.start({width:420,character:'helia'});
     assert.equal(started.mode,'ranked');
     assert.deepEqual(Object.keys(calls[0].body).sort(),['character','competition','request','width']);
     const proof={ticks:100,transitions:[{tick:0,mask:1}]};
     await assert.rejects(()=>adapter.finish(started,{score:99999},{valid:true,payload:()=>proof}));
-    await assert.rejects(()=>adapter.start({width:420,character:'darya'}));
+    await assert.rejects(()=>adapter.start({width:420,character:'helia'}));
     const result=await adapter.retry();
     assert.equal(result.score,42);
     assert.deepEqual(calls[1].body,{run,...proof});
@@ -48,7 +48,7 @@ test('unverified or invalid responses are not accepted',async()=>{
     const client=new NativeRuntimeClient({transport:async()=>ok({run_id:run,seed:-1,track_width:420,rules_version:'fixture',content_week:null,expires_at:'2026-12-07T12:30:00Z'})});
     client.useToken(token);
     const adapter=new NativeRunnerSessionAdapter(client,id);
-    await assert.rejects(()=>adapter.start({width:420,character:'darya'}));
+    await assert.rejects(()=>adapter.start({width:420,character:'helia'}));
     const bad=new NativeRuntimeClient({transport:async()=>new Response('not json',{status:200})});
     await assert.rejects(()=>bad.exchange(enrollment));
     assert.equal(bad.connected,false);
@@ -60,9 +60,9 @@ test('ambiguous start retries reuse identical request identity',async()=>{
         return ok({run_id:run,seed:123,track_width:420,rules_version:'fixture',content_week:null,expires_at:'2026-12-07T12:30:00Z'});
     }});
     client.useToken(token);const adapter=new NativeRunnerSessionAdapter(client,id);
-    await assert.rejects(()=>adapter.start({width:420,character:'darya'}));
-    await assert.rejects(()=>adapter.start({width:500,character:'darya'}));
-    assert.equal((await adapter.start({width:420,character:'darya'})).run_id,run);
+    await assert.rejects(()=>adapter.start({width:420,character:'helia'}));
+    await assert.rejects(()=>adapter.start({width:500,character:'helia'}));
+    assert.equal((await adapter.start({width:420,character:'helia'})).run_id,run);
     assert.deepEqual(bodies[0],bodies[1]);
 });
 
@@ -86,14 +86,14 @@ test('old adapter cannot submit or retry a replay under a replacement player ses
     }});
     client.useToken(token);
     const adapter=new NativeRunnerSessionAdapter(client,id);
-    const started=await adapter.start({width:420,character:'darya'});
+    const started=await adapter.start({width:420,character:'helia'});
     await assert.rejects(()=>adapter.finish(started,{}, {valid:true,payload:()=>({ticks:1,transitions:[{tick:0,mask:1}]})}));
     assert.equal(adapter.pending,true);
     client.useToken(enrollment);
     assert.equal(adapter.connected,false);
     assert.equal(adapter.pending,false);
     await assert.rejects(()=>adapter.retry(),/session changed/);
-    await assert.rejects(()=>adapter.start({width:420,character:'darya'}),/session changed/);
+    await assert.rejects(()=>adapter.start({width:420,character:'helia'}),/session changed/);
     assert.equal(calls.length,2);
 });
 

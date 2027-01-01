@@ -105,13 +105,13 @@ class CharacterAssetService
             : 'mobile';
 
         $character = Character::findOrFail($characterId);
-        abort_if($character->is_builtin && $this->identity->characterEntry($character->slug) === null, 404);
         $packVersion = $character->is_builtin ? $this->packVersion($character) : 0;
+        abort_if($character->is_builtin && $packVersion < 1, 404);
 
         // Include the shipped pack version so a reference rebuild cannot reuse
         // a cached legacy URL or pending status from the previous release.
         return Cache::remember(
-            "char_manifest_v14_{$characterId}_{$deviceType}_pack{$packVersion}",
+            "char_manifest_{$characterId}_{$deviceType}_pack{$packVersion}",
             3600,
             function () use ($character, $deviceType, $packVersion): array {
                 $slug = strtolower((string) ($character->slug ?: $character->name));
@@ -173,36 +173,7 @@ class CharacterAssetService
 
     protected function packVersion(Character $character): int
     {
-        $slug = strtolower((string) $character->slug);
-
-        // Installed packs come from the shared roster, overriding stale DB
-        // settings. Remaining archived characters retain their legacy fallback.
-        $shippedVersion = (int) ($this->identity->characterEntry($slug)['pack_version'] ?? 0);
-        if ($shippedVersion > 0) {
-            return $shippedVersion;
-        }
-        $bundledVersion = match ($slug) {
-            'amirreza',
-            'arsal',
-            'hossein',
-            'iman',
-            'mojtaba',
-            'parsa' => 9,
-            default => null,
-        };
-
-        if ($bundledVersion !== null) {
-            return $bundledVersion;
-        }
-
-        $settings = is_array($character->settings) ? $character->settings : [];
-        $configured = (int) ($settings['asset_pack_version'] ?? 0);
-
-        if ($configured > 0) {
-            return $configured;
-        }
-
-        return 5;
+        return (int) ($this->identity->characterEntry($character->slug)['pack_version'] ?? 0);
     }
 
     protected function customDirectory(string $slug): string
@@ -215,11 +186,7 @@ class CharacterAssetService
         $character = Character::find($characterId);
         $packVersion = $character?->is_builtin ? $this->packVersion($character) : 0;
         foreach (['desktop', 'mobile', 'compact'] as $deviceType) {
-            Cache::forget("char_manifest_v14_{$characterId}_{$deviceType}_pack{$packVersion}");
-            Cache::forget("char_manifest_v14_{$characterId}_{$deviceType}");
-            Cache::forget("char_manifest_v4_{$characterId}_{$deviceType}");
-            Cache::forget("char_manifest_{$characterId}_{$deviceType}");
-            Cache::forget("character_manifest_{$characterId}_{$deviceType}");
+            Cache::forget("char_manifest_{$characterId}_{$deviceType}_pack{$packVersion}");
         }
     }
 }

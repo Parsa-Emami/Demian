@@ -7,8 +7,8 @@ test('entities share decoded art but own independent disposable texture views', 
     const loader = new CharacterAssetLoader({ visualService: { loadPack: async () => ({
         image, atlas: {}, variant: 'lite', spriteUrl: '/art.webp', atlasUrl: '/art.json',
     }) } });
-    const first = await loader.loadCharacterAssets({ slug: 'darya' });
-    const second = await loader.loadCharacterAssets({ slug: 'darya' });
+    const first = await loader.loadCharacterAssets({ slug: 'helia' });
+    const second = await loader.loadCharacterAssets({ slug: 'helia' });
     assert.notEqual(first.texture, second.texture);
     assert.equal(first.texture.image, second.texture.image);
     assert.equal(first.texture.image, image);

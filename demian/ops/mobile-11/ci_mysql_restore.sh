@@ -31,7 +31,7 @@ VALUES
     ('22222222-2222-4222-8222-222222222222',
      '11111111-1111-4111-8111-111111111111',
      '33333333-3333-4333-8333-333333333333', 'dino-run', 'restore-fixture',
-     'darya', 12345, 420, 'verified', 42, 100, 1, REPEAT('b',64),
+     'helia', 12345, 420, 'verified', 42, 100, 1, REPEAT('b',64),
      @fixture_started_at,
      DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 MINUTE),
      UTC_TIMESTAMP(), UTC_TIMESTAMP(), UTC_TIMESTAMP());

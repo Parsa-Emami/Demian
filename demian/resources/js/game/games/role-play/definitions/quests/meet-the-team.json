@@ -1,9 +1,9 @@
 {
   "id":"meet-the-team","title":"آشنایی با تیم دمیان","description":"با هر سه عضو تیم کافه صحبت کن.",
   "objectives":[
-    {"id":"talk-setayesh","type":"talk","title":"با ستایش صحبت کن","target":"setayesh","amount":1},
-    {"id":"talk-uzudi","type":"talk","title":"با اوزودی صحبت کن","target":"uzudi","amount":1},
-    {"id":"talk-amirreza","type":"talk","title":"با امیررضا صحبت کن","target":"amirreza","amount":1}
+    {"id":"talk-host","type":"talk","title":"با میزبان صحبت کن","target":"host","amount":1},
+    {"id":"talk-barista","type":"talk","title":"با باریستا صحبت کن","target":"barista","amount":1},
+    {"id":"talk-technician","type":"talk","title":"با تعمیرکار صحبت کن","target":"technician","amount":1}
   ],
   "rewards":[{"type":"coins","amount":75},{"type":"item","itemId":"neon-token","amount":5}]
 }

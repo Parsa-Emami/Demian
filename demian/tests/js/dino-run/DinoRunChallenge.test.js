@@ -31,7 +31,7 @@ test('seeded encounters include both attackers, both attacks and all twelve dist
     const first = collect(123456);
     assert.deepEqual(first, collect(123456));
     assert.notDeepEqual(first, collect(654321));
-    assert.deepEqual([...new Set(first.filter(o => o.attacker).map(o => o.attacker))].sort(), ['amirreza', 'uzudi']);
+    assert.deepEqual([...new Set(first.filter(o => o.attacker).map(o => o.attacker))].sort(), ['hannaneh', 'helia']);
     for (const slug of RUNNER_CONFIG.attackers) {
         assert.deepEqual([...new Set(first.filter(o => o.attacker === slug).map(o => o.response))].sort(), ['duck', 'jump']);
     }
@@ -55,7 +55,7 @@ test('each attacker ends the run on contact and can be avoided by the matching m
 
 test('swept attack contact is lethal during a slow frame and a finished run stays frozen', () => {
     const model = new DinoRunModel(); model.status = 'running';
-    const attack = attackAtPlayer('amirreza', 'jump'); attack.x += 24; attack.previousX = attack.x;
+    const attack = attackAtPlayer('hannaneh', 'jump'); attack.x += 24; attack.previousX = attack.x;
     model.obstacles = [attack]; model.step(.05);
     assert.equal(model.endReason, 'attack');
     const result = { score: model.score, time: model.time, tick: model.tick, x: attack.x };

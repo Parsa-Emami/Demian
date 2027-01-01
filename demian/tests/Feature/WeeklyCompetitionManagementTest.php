@@ -44,7 +44,7 @@ final class WeeklyCompetitionManagementTest extends TestCase
                 'request_id' => $requestId ?? (string) Str::uuid(),
                 'game_id' => 'dino-run',
                 'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'],
-                'character_slug' => 'darya', 'track_width' => 420,
+                'character_slug' => 'helia', 'track_width' => 420,
             ])->assertCreated()->json();
     }
 
@@ -115,7 +115,7 @@ final class WeeklyCompetitionManagementTest extends TestCase
                 'request_id'=>(string) Str::uuid(),
                 'game_id'=>'dino-run',
                 'rules_version'=>app(RunnerReplayVerifier::class)->rules()['version'],
-                'character_slug'=>'darya','track_width'=>420,
+                'character_slug'=>'helia','track_width'=>420,
             ])->assertConflict();
         $this->assertDatabaseCount('arcade_runs',1);
         $this->travelTo(CarbonImmutable::parse('2026-11-13T20:30:00Z'));
@@ -309,7 +309,7 @@ final class WeeklyCompetitionManagementTest extends TestCase
             'id'=>$id,'player_id'=>$account['player_id'],
             'request_id'=>(string)Str::uuid(),
             'game_id'=>'cafe-critters','rules_version'=>'critters-test-frozen-v1',
-            'character_slug'=>'darya','seed'=>9,'track_width'=>420,
+            'character_slug'=>'helia','seed'=>9,'track_width'=>420,
             'status'=>'verified','score'=>150,'ticks'=>600,'passed'=>1,
             'replay_hash'=>hash('sha256',$id),
             'started_at'=>$started,

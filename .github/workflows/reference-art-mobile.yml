@@ -4,14 +4,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/reference-art-mobile.yml'
-      - 'demian/tools/check_reference_art_mobile.mjs'
       - 'demian/tools/check_helia_release.mjs'
       - 'demian/tools/check_character_v15.mjs'
       - 'demian/public/assets/characters/helia/**'
       - 'demian/resources/js/game/helia3d/**'
-      - 'demian/docs/character-reference-v2/**'
-      - 'demian/public/assets/characters/darya/**'
-      - 'demian/public/assets/characters/arsal/**'
+      - 'demian/public/assets/characters/hannaneh/**'
       - 'demian/resources/js/game/characters/**'
       - 'demian/resources/js/game/games/open-world/**'
   workflow_dispatch:

@@ -45,10 +45,6 @@ export default class MenuCharacterRoster {
         return this.select(id);
     }
 
-    create() {
-        throw new Error('برای ساخت کاراکتر اختصاصی ابتدا وارد Open World شوید.');
-    }
-
     remove() {
         throw new Error('کاراکترهای داخلی دمیان حذف نمی‌شوند.');
     }

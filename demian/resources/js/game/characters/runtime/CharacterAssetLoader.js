@@ -15,33 +15,8 @@ export default class CharacterAssetLoader {
         this.timeoutMs = timeoutMs;
     }
     characterAssetPairs(record, preferredVariant = this.runtimeVariants.active) {
-        const pairs = [];
-        const seen = new Set();
-        const add = (spriteUrl, atlasUrl, variant = null) => {
-            if (!spriteUrl || !atlasUrl) {
-                return;
-            }
-
-            const key = `${spriteUrl}::${atlasUrl}`;
-            if (seen.has(key)) {
-                return;
-            }
-
-            seen.add(key);
-            pairs.push({ spriteUrl, atlasUrl, variant });
-        };
-
-        if (BUILTIN_SLUGS.has(record.slug)) {
-            orderedSpriteVariants(preferredVariant).forEach((variant) => {
-                const pair = builtinCharacterAssetPair(record.slug, variant);
-                add(pair.spriteUrl, pair.atlasUrl, pair.variant);
-            });
-
-        } else {
-            add(record.sprite_url, record.atlas_url, 'custom');
-        }
-
-        return pairs;
+        if (!BUILTIN_SLUGS.has(record?.slug)) return [];
+        return orderedSpriteVariants(preferredVariant).map(variant => builtinCharacterAssetPair(record.slug, variant));
     }
 
     createFallbackCharacterAssets(record) {
@@ -49,24 +24,13 @@ export default class CharacterAssetLoader {
         canvas.width = 48;
         canvas.height = 64;
         const context = canvas.getContext('2d');
-        const accent = {
-            ainaz: '#e9d9b6',
-            amirreza: '#fbbf24',
-            parsa: '#ef4444',
-            darya: '#fb7185',
-            iman: '#f59e0b',
-            uzudi: '#8b5cf6',
-            setayesh: '#f43f5e',
-            negar: '#e6bc45',
-            mobina: '#ad3450',
-            hanna: '#d6ab67',
-        }[record.slug] ?? '#a78bfa';
+        const accent = '#a78bfa';
 
         context.imageSmoothingEnabled = false;
         context.clearRect(0, 0, canvas.width, canvas.height);
         context.fillStyle = 'rgba(0, 0, 0, 0.28)';
         context.fillRect(10, 59, 28, 3);
-        context.fillStyle = record.slug === 'parsa' ? '#171717' : accent;
+        context.fillStyle = accent;
         context.fillRect(14, 31, 20, 22);
         context.fillStyle = '#202020';
         context.fillRect(15, 50, 8, 10);
@@ -77,31 +41,11 @@ export default class CharacterAssetLoader {
         context.fillRect(12, 11, 24, 9);
         context.fillRect(13, 8, 20, 6);
 
-        if (record.slug === 'parsa') {
-            context.fillStyle = '#111827';
-            context.fillRect(15, 21, 8, 5);
-            context.fillRect(26, 21, 8, 5);
-            context.fillRect(23, 22, 3, 2);
-            context.fillStyle = '#2a1b17';
-            context.fillRect(16, 28, 17, 5);
-            context.fillRect(20, 33, 10, 3);
-            context.save();
-            context.translate(31, 42);
-            context.rotate(-0.48);
-            context.fillStyle = '#b91c1c';
-            context.fillRect(-5, -3, 19, 8);
-            context.fillStyle = '#ef4444';
-            context.fillRect(-1, -1, 8, 4);
-            context.fillStyle = '#3f3f46';
-            context.fillRect(12, 0, 13, 2);
-            context.restore();
-        } else {
-            context.fillStyle = '#f8fafc';
-            context.fillRect(28, 21, 3, 3);
-            context.fillStyle = accent;
-            context.fillRect(11, 35, 4, 12);
-            context.fillRect(34, 35, 4, 12);
-        }
+        context.fillStyle = '#f8fafc';
+        context.fillRect(28, 21, 3, 3);
+        context.fillStyle = accent;
+        context.fillRect(11, 35, 4, 12);
+        context.fillRect(34, 35, 4, 12);
 
         const texture = new CharacterImage(canvas);
         const frame = Object.freeze({ x: 0, y: 0, w: 48, h: 64 });

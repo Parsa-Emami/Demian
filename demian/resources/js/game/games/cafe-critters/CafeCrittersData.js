@@ -107,17 +107,17 @@ export function cluesFor(guest, difficulty) {
     const foodName = tableLabel('food', food);
     if (difficulty === 'easy' || difficulty === 'calm') return {
         journal: `${lightName}، ${foodName} و ${tableLabel('decor', decor)} را برای این مهمان روی میز بگذار.`,
-        pishi: 'خرگوش سه انتخاب را در نقاشی کنارش نشان می‌دهد.',
+        rabbit: 'خرگوش سه انتخاب را در نقاشی کنارش نشان می‌دهد.',
         art: [light, food, decor],
     };
     if (difficulty === 'standard') return {
         journal: `نور ${lightName} و بوی ${foodName} را دوست دارد. برای دکور، رفتار مهمان را بخوان.`,
-        pishi: guest.decorClue,
+        rabbit: guest.decorClue,
         art: [],
     };
     return {
         journal: guest.lightClue,
-        pishi: `خرگوش ${foodSigns[food]} را کنار ${decorSigns[decor]} دیده است.`,
+        rabbit: `خرگوش ${foodSigns[food]} را کنار ${decorSigns[decor]} دیده است.`,
         art: [food, decor],
     };
 }

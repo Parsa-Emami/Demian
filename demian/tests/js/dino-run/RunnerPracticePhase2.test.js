@@ -70,13 +70,13 @@ test('practice bypasses registration, pending retry, run start and all score upl
         storage: { getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v) },
         fetcher: async () => { requests++; throw Error('unexpected request'); },
     });
-    const run = await service.start({ width: 420, character: 'darya', practice: true });
+    const run = await service.start({ width: 420, character: 'helia', practice: true });
     assert.equal(run.mode, 'practice');
     const model = make(7, 420);
     model.score = 5000;
     const replay = { valid: true, payload: () => { throw Error('practice must never serialize a replay'); } };
     for (const session of [run, { ...run, mode: 'ranked', run_id: 'forged' }]) {
-        assert.equal((await service.finish(session, model, replay, 'darya')).status, 'beginner-practice');
+        assert.equal((await service.finish(session, model, replay, 'helia')).status, 'beginner-practice');
     }
     assert.equal(requests, 0);
     assert.equal(service.pending, null);
@@ -92,12 +92,12 @@ test('practice bypasses registration, pending retry, run start and all score upl
 });
 
 test('weekly content retains the separate beginner difficulty contract', () => {
-    const a = beginnerProfileForWeek(0, 'darya');
-    const b = beginnerProfileForWeek(30, 'darya');
+    const a = beginnerProfileForWeek(0, 'helia');
+    const b = beginnerProfileForWeek(30, 'helia');
     assert.equal(a.version, PRACTICE_VERSION);
     assert.equal(b.version, PRACTICE_VERSION);
     assert.equal(a.attackChance, BEGINNER_PROFILE.attackChance);
     assert.equal(b.startSpeed, BEGINNER_PROFILE.startSpeed);
-    assert.ok(!a.attackers.includes('darya'));
+    assert.ok(!a.attackers.includes('helia'));
     assert.notDeepEqual(a.obstacleCatalog, b.obstacleCatalog);
 });

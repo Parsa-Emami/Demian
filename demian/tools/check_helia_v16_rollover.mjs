@@ -11,11 +11,11 @@ import { HELIA_CLASSIC_PRESENTATION, HELIA_CLASSIC_TURNAROUND, HELIA_TURNAROUND 
 import { trackHeliaCrops } from './qa/track_helia_crops.mjs';
 
 const character = process.argv[2] ?? 'helia';
-assert.ok(['helia', 'arsal', 'darya'].includes(character));
+assert.ok(['helia', 'hannaneh'].includes(character));
 const base = resolve(process.env.DEMIAN_QA_BASE_SITE ?? resolve(import.meta.dirname, '../_site'));
 const candidate = resolve(process.env.DEMIAN_QA_SITE ?? '');
 const output = process.env.DEMIAN_QA_ROLLOVER_REPORT;
-const worldMotion = ['darya', 'helia'].includes(character) && process.argv.includes('--world-motion');
+const worldMotion = process.argv.includes('--world-motion');
 const runnerMotion = process.argv.includes('--runner-motion');
 const retained = process.argv.includes('--retain-turnaround');
 const classic = process.argv.includes('--classic');
@@ -23,15 +23,12 @@ const turnaround = classic || retained || process.argv.includes('--turnaround');
 const detailOnly = turnaround || process.argv.includes('--contours-only');
 if (detailOnly) assert(character === 'helia' && worldMotion && !runnerMotion);
 assert.ok(process.env.DEMIAN_QA_SITE && candidate !== base, 'Provide a separate candidate preview with DEMIAN_QA_SITE');
-async function revisionAt(site, baseline) {
-    const html = await readFile(resolve(site, 'index.html'), 'utf8');
-    const selectedDaryaPreview = /<meta name="demian-darya-preview" content="16\.\d+">/.test(html);
-    const relative = baseline && character === 'arsal' ? 'arsal-atlas-v15-lite.json'
-        : character === 'darya' && !selectedDaryaPreview ? 'dino-run-v15/atlas.json' : 'dino-run-v16/atlas.json';
+async function revisionAt(site) {
+    const relative = 'dino-run-v16/atlas.json';
     const { meta } = JSON.parse(await readFile(resolve(site, 'assets/characters', character, relative), 'utf8'));
     return meta.artRevision ?? String(meta.version);
 }
-const [baseRevision, candidateRevision] = await Promise.all([revisionAt(base, true), revisionAt(candidate, false)]);
+const [baseRevision, candidateRevision] = await Promise.all([revisionAt(base), revisionAt(candidate)]);
 if (worldMotion && !runnerMotion) assert.equal(baseRevision, candidateRevision);
 else assert.notEqual(baseRevision, candidateRevision);
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css',

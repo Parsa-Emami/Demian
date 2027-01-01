@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { kineticPose, impulse, twoBone } from '../../resources/js/game/rendering2d/ClassicKinetics.js';
 import { classicRunnerPose } from '../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
-import { buildMotion } from '../../tools/cast/timeline.mjs';
-import { samplePose, sole } from '../../tools/cast/poses.mjs';
+import { buildMotion } from '../../tools/qa/helia_timeline.mjs';
+import { samplePose, sole } from '../../tools/qa/helia_poses.mjs';
 
 const motion = buildMotion();
 

@@ -1,9 +1,9 @@
 import { drawCharacterFrame } from '../../characters/CharacterFrame.js';
 import BaseScreen from './BaseScreen.js';
 import MasterMotionController from '../../characters/motion/MasterMotionController.js';
-import { MASTER_MOTION, MOTION_CHARACTERS, MOTION_SAMPLES, motionCharacter, motionFamily, normalizedPhase } from '../../characters/motion/MasterMotionLibrary.js';
+import { MASTER_MOTION, motionCharacter, motionFamily, normalizedPhase } from '../../characters/motion/MasterMotionLibrary.js';
 import { drawMasterRig } from '../../characters/motion/MasterMotionRenderer.js';
-import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS, characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 
 export default class MotionComparisonScreen extends BaseScreen {
     constructor({ visuals, settings, ...options }) {
@@ -24,8 +24,8 @@ export default class MotionComparisonScreen extends BaseScreen {
         this.tick = this.tick.bind(this);
         this.element.addEventListener('input', this.onInput);
         this.element.addEventListener('click', this.onClick);
-        this.element.querySelector('[data-motion-roster]').textContent = MOTION_CHARACTERS.map(entry =>
-            `${entry.displayName.split('/')[1].trim()}: ${motionFamily(entry.family).label}${entry.accessories.some(item => item.kind === 'wings') ? ' + بال مستقل' : ''}`).join(' · ');
+        this.element.querySelector('[data-motion-roster]').textContent = BUILTIN_CHARACTER_SLUGS.map(motionCharacter).map(entry =>
+            `${entry.displayName.split('/')[1].trim()}: ${motionFamily(entry.family).label}`).join(' · ');
     }
 
     async beforeOpen() {
@@ -36,8 +36,8 @@ export default class MotionComparisonScreen extends BaseScreen {
         const host = this.element.querySelector('[data-motion-cards]');
         host.replaceChildren();
         const generation = ++this.generation;
-        const options = MOTION_CHARACTERS.map(entry => `<option value="${entry.slug}">${entry.displayName.split('/')[1].trim()}</option>`).join('');
-        const assignments = MOTION_SAMPLES.map((slug, index) => {
+        const options = BUILTIN_CHARACTER_SLUGS.map(motionCharacter).map(entry => `<option value="${entry.slug}">${entry.displayName.split('/')[1].trim()}</option>`).join('');
+        const assignments = BUILTIN_CHARACTER_SLUGS.map((slug, index) => {
             const article = document.createElement('article');
             article.className = 'motion-card';
             article.innerHTML = `<header><label for="motion-character-${index}">شخصیت ${index + 1}</label><select id="motion-character-${index}" data-motion-character="${index}">${options}</select></header><p data-motion-family></p><canvas width="560" height="360" aria-label="مقایسهٔ تصویر شخصیت با الگوی مادر"></canvas><div class="motion-card__legend"><span>تصویر فعلی</span><span>الگوی مادر</span></div><p class="motion-card__status" role="status" data-motion-status>در حال آماده‌سازی…</p>`;
@@ -65,8 +65,7 @@ export default class MotionComparisonScreen extends BaseScreen {
             const avatar = await this.visuals.createCanvasAvatar(slug, { variant: globalThis.matchMedia?.('(max-width: 650px)').matches ? 'lite' : 'runtime' });
             if (generation !== this.generation || card.token !== token) return;
             card.avatar = avatar;
-            status.textContent = card.controller.definition.accessories.some(item => item.kind === 'wings')
-                ? 'بدن مشترک؛ بال‌ها با فاز مستقل' : 'هم‌فاز با اعضای خانواده';
+            status.textContent = 'هم‌فاز با الگوی هلیا';
             this.render();
         } catch {
             if (generation === this.generation && card.token === token) status.textContent = 'تصویر بارگذاری نشد؛ الگوی مادر قابل بررسی است.';
@@ -170,7 +169,7 @@ export default class MotionComparisonScreen extends BaseScreen {
                 }
             }
             drawMasterRig(ctx, pose, { x: 418, ground: 302, scale: 274,
-                color: card.controller.definition.family === 'female-base-v1' ? '#d7e5ab' : '#a5d8de', attachments: card.controller.attachments });
+                color: '#d7e5ab' });
         });
     }
 

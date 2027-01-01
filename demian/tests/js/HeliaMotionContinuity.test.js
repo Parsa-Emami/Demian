@@ -6,9 +6,7 @@ import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasChar
 import FrameAnimator from '../../resources/js/game/characters/FrameAnimator.js';
 import { advanceCharacterAnimation } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 import { drawCharacterFrame } from '../../resources/js/game/characters/CharacterFrame.js';
-import { characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
-import { assetDecision, retainedCharacterAssets } from '../../tools/release_asset_policy.mjs';
 
 const candidateFile = name => process.env.DEMIAN_QA_HELIA_ASSETS
     ? resolve(process.env.DEMIAN_QA_HELIA_ASSETS, name) : new URL(`../../sources/helia-v16-rebuild/runtime/${name}`, import.meta.url);
@@ -161,8 +159,8 @@ test('trimmed sprites draw with the original logical crop, scale and grounded pi
         [image, 100, 30, 100, 100, -50, -94, 100, 100]]);
 });
 
-test('Darya V16 preserves foot phase in all 56 direction changes per gait', () => {
-    const atlas = JSON.parse(readFileSync(new URL('../../public/assets/characters/darya/darya-atlas-v16-runtime.json', import.meta.url)));
+test('Hannaneh V16 preserves foot phase in all 56 direction changes per gait', () => {
+    const atlas = JSON.parse(readFileSync(new URL('../../public/assets/characters/hannaneh/hannaneh-atlas-v16-runtime.json', import.meta.url)));
     for (const gait of ['walk', 'run', 'sprint']) {
         const routes = atlas.animations[gait].framesByDirection;
         for (const from of Object.keys(routes)) for (const to of Object.keys(routes)) {
@@ -181,76 +179,66 @@ test('Darya V16 preserves foot phase in all 56 direction changes per gait', () =
     }
 });
 
-test('Darya V16 preview changes the runner and companion together and retains the published V15 runner', () => {
-    assert.equal(characterPackVersion('darya', false), 15);
-    assert.equal(characterPackVersion('darya', true), 16);
-    for (const path of [...Object.values(dinoRunCharacterFiles('darya', true)), pishiAssetPath('atlas.json', true)]) {
-        assert.equal(assetDecision(path.slice(7)).keep, false);
-        assert.equal(assetDecision(path.slice(7), { daryaPreview: true }).keep, true);
-    }
-    const legacy = dinoRunCharacterFiles('darya', false).atlas.slice(7);
-    assert.equal(assetDecision(legacy, { daryaPreview: true }).keep, false);
-    assert.equal(assetDecision(legacy, { daryaPreview: true, retained: true }).keep, true);
-    assert.match(retainedCharacterAssets(true)[legacy], /^[a-f0-9]{64}$/);
-});
+const hannaneh = JSON.parse(readFileSync(new URL('../../public/assets/characters/hannaneh/hannaneh-atlas-v16-runtime.json', import.meta.url)));
 
-const darya = JSON.parse(readFileSync(new URL('../../public/assets/characters/darya/darya-atlas-v16-runtime.json', import.meta.url)));
-
-test('Darya brakes from the visible pose at every stride phase and settles into her standing pose', () => {
+test('Hannaneh brakes from the visible pose at every stride phase and settles into her standing pose', () => {
     const stopClips = { walk: 'stop', run: 'run-stop', sprint: 'sprint-stop' };
     for (const [gait, stop] of Object.entries(stopClips)) {
-        const { framesByDirection } = darya.animations[gait];
+        const { framesByDirection } = hannaneh.animations[gait];
         for (const [direction, frames] of Object.entries(framesByDirection)) {
             for (const [index, departingFrame] of frames.entries()) {
-                const animator = start(darya, gait);
+                const animator = start(hannaneh, gait);
                 animator.setDirection(direction);
                 animator.locomotionPhase = index / frames.length;
                 advance(animator, gait, 0);
                 assert.equal(animator.currentFrameName(), departingFrame);
                 advance(animator, 'idle', dt);
-                assert.deepEqual(darya.frames[animator.currentFrameName()], darya.frames[departingFrame],
-                    `${gait}/${direction}/${index} must keep the departure pose`);
-                const framesUntilContact = index <= 8 && index > 0 ? 8 - index : (16 - index) % 16;
-                for (let step = 1; step <= framesUntilContact; step++) {
+                const half = frames.length / 2;
+                const contact = Math.ceil(index / half) * half;
+                const wanted = contact === half ? stop + '-b' : stop;
+                const leadTicks = Math.min(contact - index, 6);
+                for (let tick = 0; tick < leadTicks; tick++) {
+                    const stride = index + Math.floor((contact - index) * tick / leadTicks);
+                    assert.equal(animator.currentFrameName(), frames[stride], `${gait}/${direction}/${index}`);
                     advance(animator, 'idle', dt);
-                    assert.deepEqual(darya.frames[animator.currentFrameName()], darya.frames[frames[(index + step) % frames.length]]);
                 }
-                const wanted = index > 0 && index <= 8 ? stop + '-b' : stop;
                 assert.equal(animator.animationName, wanted);
+                assert.equal(animator.currentFrameName(), hannaneh.animations[wanted].framesByDirection[direction][0]);
                 for (let tick = 0; animator.spriteMotionTransition && tick < 30; tick++) advance(animator, 'idle', dt);
                 assert.equal(animator.spriteMotionTransition, null);
-                assert.deepEqual(darya.frames[animator.currentFrameName()], darya.frames[darya.animations.idle.framesByDirection[direction][0]]);
+                assert.deepEqual(hannaneh.frames[animator.currentFrameName()], hannaneh.frames[hannaneh.animations.idle.framesByDirection[direction][0]]);
             }
         }
     }
 });
 
-test('Darya can resume from braking or jump immediately during either part of a braking transition', () => {
+test('Hannaneh can resume from braking or jump immediately during either part of a braking transition', () => {
     for (const brakeTicks of [2, 9]) {
-        const animator = start(darya, 'run');
+        const animator = start(hannaneh, 'run');
         animator.locomotionPhase = 3 / 16;
         advance(animator, 'run', 0);
         for (let tick = 0; tick < brakeTicks; tick++) advance(animator, 'idle', dt);
         assert.ok(animator.spriteMotionTransition);
         if (brakeTicks === 2) {
+            const frame = animator.currentFrameName();
             assert.equal(advance(animator, 'run', 0), 'run');
-            assert.equal(animator.frameIndex, 4);
+            assert.equal(animator.currentFrameName(), frame);
         } else {
-            const frame = darya.frames[animator.currentFrameName()];
+            const frame = hannaneh.frames[animator.currentFrameName()];
             advance(animator, 'run', 0);
-            assert.deepEqual(darya.frames[animator.currentFrameName()], frame);
+            assert.deepEqual(hannaneh.frames[animator.currentFrameName()], frame);
         }
         assert.equal(advance(animator, 'takeoff', dt, { jumpVelocity: 6.5 }), 'takeoff');
         assert.equal(animator.spriteMotionTransition, null);
     }
 });
 
-test('Darya retains the braking approach when quality changes mid-stride', () => {
-    const animator = start(darya, 'run');
+test('Hannaneh retains the braking approach when quality changes mid-stride', () => {
+    const animator = start(hannaneh, 'run');
     animator.locomotionPhase = 2 / 16;
     advance(animator, 'run', 0);
     advance(animator, 'idle');
-    const lite = JSON.parse(readFileSync(new URL('../../public/assets/characters/darya/darya-atlas-v16-lite.json', import.meta.url)));
+    const lite = JSON.parse(readFileSync(new URL('../../public/assets/characters/hannaneh/hannaneh-atlas-v16-lite.json', import.meta.url)));
     const copy = new FrameAnimator(lite);
     copy.adoptPlaybackFrom(animator);
     advance(copy, 'idle');
@@ -484,7 +472,7 @@ test('Helia world avatars use all three analog gaits without changing either caf
         assert.equal(avatar.chooseLocomotionState({ grounded: false, jumpVelocity: 6 }, 10, diagonal), 'takeoff');
     }
     const input = { x: .7, z: 0, run: true };
-    for (const [slug, sideView] of [['helia', true], ['darya', false]]) {
+    for (const [slug, sideView] of [['helia', true], ['hannaneh', false]]) {
         const avatar = new CanvasCharacterAvatar({ slug, atlas, sideView, image: {} });
         assert.equal(avatar.chooseLocomotionState({ motionState: 'sprint' }, 8, input), 'sprint');
     }

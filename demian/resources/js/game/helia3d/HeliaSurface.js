@@ -110,7 +110,7 @@ function compile(gl, program, type, src) {
 }
 
 export class HeliaSurface {
-    constructor(canvas, sheet, { detail = true, auto = false, profile = null } = {}) {
+    constructor(canvas, sheet, { detail = true, auto = false } = {}) {
         const gl = canvas.getContext('webgl2', { alpha: true, antialias: detail, depth: true,
             stencil: false, preserveDrawingBuffer: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: auto });
         if (!gl) throw Error('WebGL 2 unavailable');
@@ -131,7 +131,7 @@ export class HeliaSurface {
         this.frames = 0;
         try {
             this.upload();
-            if (sheet) this.select(this.createModel(sheet, profile, detail));
+            if (sheet) this.select(this.createModel(sheet, detail));
         } catch (error) {
             this.dispose();
             throw error;
@@ -151,10 +151,10 @@ export class HeliaSurface {
         gl.enable(gl.CULL_FACE);
     }
 
-    createModel(sheet, profile = null, detail = this.detail) {
+    createModel(sheet, detail = this.detail) {
         const { gl, program } = this;
-        const mesh = sculptHelia(detail, profile);
-        const model = { vao: gl.createVertexArray(), buffers: [], rig: new HeliaRig(profile?.skeleton), detail, sheet };
+        const mesh = sculptHelia(detail);
+        const model = { vao: gl.createVertexArray(), buffers: [], rig: new HeliaRig(), detail, sheet };
         this.models.add(model);
         gl.bindVertexArray(model.vao);
         const bind = (type, array) => {
@@ -244,4 +244,3 @@ export class HeliaSurface {
     }
 }
 export { headingAngle } from './HeliaRig.js';
-export { designs, loadWorldFaces } from './WorldDesigns.js';

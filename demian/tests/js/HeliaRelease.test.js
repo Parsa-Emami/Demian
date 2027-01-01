@@ -13,8 +13,8 @@ import CafeDriftRenderer from '../../resources/js/game/games/cafe-drift/CafeDrif
 import { DRIFT } from '../../resources/js/game/games/cafe-drift/CafeDriftModel.js';
 
 test('release exposes exactly one default while retaining the editable source catalog', () => {
-    const source = { production_character: 'darya', samples: ['darya'], characters: [
-        { slug: 'darya', is_default_active: true }, { slug: 'helia', is_default_active: false },
+    const source = { production_character: 'retired', samples: ['retired'], characters: [
+        { slug: 'retired', is_default_active: true }, { slug: 'helia', is_default_active: false },
     ] };
     const released = releaseCatalog(source);
     assert.deepEqual(RELEASE_CAST, ['helia']);
@@ -25,12 +25,12 @@ test('release exposes exactly one default while retaining the editable source ca
     assert.equal(source.characters[1].is_default_active, false);
     assert.throws(() => releaseCatalog({ characters: [] }));
     assert.throws(() => releaseCatalog({ characters: [...source.characters, source.characters[1]] }));
-    assert.equal(publishedCharacter('negar'), false);
+    assert.equal(publishedCharacter('retired'), false);
 });
 
 test('retired portraits, specials, pets and motion packs never enter release assets', () => {
-    for (const path of ['characters/rose/art.png', 'companions/pishi/idle.png',
-        'combat/references/v1/negar/atlas.json', 'combat/directional-jump-v1/uzudi/jump.png']) {
+    for (const path of ['characters/retired/art.png', 'companions/retired/idle.png',
+        'combat/references/v1/retired/atlas.json', 'combat/directional-jump-v1/retired/jump.png']) {
         assert.equal(releasedAsset(path), false, path);
     }
     for (const path of ['characters/helia/portrait.webp', 'characters/master-motion-v1.json',
@@ -78,9 +78,9 @@ test('classic Practice registers the two matching catalogs, while other exports 
     mkdirSync(join(dir, 'characters'));
     const roster = join(dir, 'characters', 'character-manifest-v4.json');
     const motion = join(dir, 'characters', 'master-motion-v1.json');
-    writeFileSync(roster, JSON.stringify({ characters: ['kiana', 'hannaneh', 'helia'].map(slug => ({ slug, is_default_active: true })) }));
-    writeFileSync(motion, JSON.stringify({ samples: ['kiana'], characters: [{ slug: 'helia', defaultActive: true }] }));
-    publishRoster(dir, CLASSIC_PRACTICE_CAST, practice);
+    writeFileSync(roster, JSON.stringify({ characters: ['retired', 'hannaneh', 'helia'].map(slug => ({ slug, is_default_active: true })) }));
+    writeFileSync(motion, readFileSync(new URL('../../public/assets/characters/master-motion-v1.json', import.meta.url)));
+    publishRoster(dir, CLASSIC_PRACTICE_CAST);
     const rows = JSON.parse(readFileSync(roster)).characters;
     const library = JSON.parse(readFileSync(motion));
     assert.deepEqual(rows.map(row => [row.slug, row.is_default_active]), [['helia', true], ['hannaneh', false]]);
@@ -99,8 +99,8 @@ test('each classic subject loads its own art without exposing any other characte
         assert.equal(assetDecision(path, { starlight: true }).keep, false);
         assert.equal(assetDecision(path, { starlight: true, practiceRoster: [hannaneh] }).keep, true);
     }
-    assert.equal(releasedAsset('classic/rose/17.0/portrait.webp', CLASSIC_PRACTICE_CAST), false);
-    assert.equal(classicArt('rose'), undefined);
+    assert.equal(releasedAsset('classic/retired/17.0/portrait.webp', CLASSIC_PRACTICE_CAST), false);
+    assert.equal(classicArt('retired'), undefined);
     const previous = globalThis.Image;
     t.after(() => {
         if (previous === undefined) delete globalThis.Image;

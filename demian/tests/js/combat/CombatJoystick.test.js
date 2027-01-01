@@ -118,7 +118,7 @@ test('direction, attack, dodge and jump follow the same simulation for touch and
 
 test('all shipped Practice roster lite atlases resolve visible fallback action poses in both directions', () => {
     const roster = characterRosterSlugs(true);
-    assert.ok(roster.length >= 24);
+    assert.deepEqual(roster, ['helia', 'hannaneh']);
     for (const slug of roster) {
         const path = characterAssetRelativePath(slug, 'lite', 'atlas', true, true);
         const atlas = JSON.parse(readFileSync(new URL('../../../public/' + path, import.meta.url), 'utf8'));

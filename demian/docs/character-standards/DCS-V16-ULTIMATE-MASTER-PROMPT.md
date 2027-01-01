@@ -46,7 +46,7 @@ Premium high-detail 2D pixel art، retro arcade، silhouette خوانا، pixel 
 
 ## 06. OFFICIAL CHARACTER BASELINES
 
-**هلیای ۳٫۱۸٫۴ معیار تأییدشدهٔ کیفیت و روش ساخت هر شخصیت جدید و بازطراحی است.** تصویر، چهره، فرم بدن، لباس، توانایی و ویژگی‌های اختصاصی هر شخصیت را از شیت و مشخصات خودش بگیر. روش نمایش، پیوستگی مفاصل، تماس پا و کیفیت هشت جهت را با هلیا مقایسه کن. دریا و ارسل برای ملاحظات تکمیلی آناتومی و الگوهای قدیمی V2 کاربرد دارند. فیزیک مشترک و قابلیت‌های اختصاصی هر شخصیت را حفظ کن. تأیید هلیا فقط برای نسخهٔ ثبت‌شده اعتبار دارد. بند ۶۳٫۲۶ در انتخاب مرجع مقدم است.
+**هلیای ۳٫۱۸٫۴ معیار تأییدشدهٔ کیفیت و روش ساخت هر شخصیت جدید و بازطراحی است.** تصویر، چهره، فرم بدن، لباس، توانایی و ویژگی‌های اختصاصی هر شخصیت را از شیت و مشخصات خودش بگیر. روش نمایش، پیوستگی مفاصل، تماس پا و کیفیت هشت جهت را با هلیا مقایسه کن. فیزیک مشترک و قابلیت‌های اختصاصی هر شخصیت را حفظ کن. تأیید هلیا فقط برای نسخهٔ ثبت‌شده اعتبار دارد. بند ۶۳٫۲۶ در انتخاب مرجع مقدم است.
 
 ## 07. MASTER IDENTITY SHEET
 
@@ -306,7 +306,7 @@ V14 → V15 فقط در صورت نیاز فنی اثبات‌شده و پذیر
 ### 42.2. Repository-grounded baseline and immutable inventory (MIG-03)
 
 مسیرهای واقعی مشاهده‌شده در baseline مستندات (در هر اجرا دوباره بررسی شوند):
-- demian/docs/character-standards/MOBILE_CHARACTER_V14.fa.md
+- demian/docs/character-standards/RC1-MIGRATION-ROSTER.json
 - demian/resources/game/character-animation-standard-v2.json
 - demian/public/assets/characters/character-manifest-v4.json
 - demian/public/assets/characters/[slug]/manifests/character_manifest_v4.json
@@ -315,7 +315,7 @@ V14 → V15 فقط در صورت نیاز فنی اثبات‌شده و پذیر
 - demian/tools/build_character_pack_v14.py
 - CharacterManifestRegistry.js, CharacterVisualContract.js, CharacterVisualService و معادل‌های واقعی فعلی، loader، direction resolver، game adapters، seed/URL Laravel و playable output.
 
-مثال واقعی V14 آیناز: pack_version=14؛ atlas runtime meta.version=14، generatedFrameCount=672، packedPhysicalFrameCount=316، frameSize=96×96، runtimeSamplingStride=2 و pivot=(0.50,0.94). این اعداد ویژگی همان snapshot/variant هستند، نه حد عمومی V16 یا تمام شخصیت‌ها. V14 می‌تواند 672 فریم منطقی و تعداد کمتر تصاویر فیزیکی، alias و optical-flow داشته باشد. V15 شمارش وابسته به شخصیت و legacy cache revisions دارد. هیچ عدد یا مسیر قبلی را بدون re-fetch به همه تعمیم نده.
+فهرست جاری را با `python tools/validate_character_inventory.py` و `python tools/audit_character_migration_roster.py` بررسی کن. فقط هلیا و حنانه در بازی حضور دارند. شیت‌های اصلی بایگانی‌شده در `sources/original-sheets/` نباید وارد ساخت، انتخاب یا انتشار شوند.
 
 پیش از تولید، base commit SHA و inventory از تمام source/master/reference، layout، atlas JSON/PNG/WebP، manifests/identity/motion/ability/QA، portrait، registry/snapshot، runtime paths، source-to-playable output، cache revisions و physics contracts تهیه کن. برای هر فایل SHA-256 bytes، path، size، role، version/revision و game/variant ثبت کن. فایل‌های legacy و URLهای فعال را immutable حفظ کن؛ نه overwrite، rename، delete یا تغییر silent. اگر فضای ذخیره نیاز است فقط نسخه‌های مشتق‌شده غیرضروری با سیاست retention مستقل بررسی شوند. قبل/بعد hash و reachability فایل‌های لازم برای rollback برابر باشند. baseline ناقص یا از قبل خراب را ثبت کن و بدون جعل شواهد repair scope جدا تعریف کن. مرجع خصوصی را بدون مجوز public نکن.
 
@@ -363,7 +363,7 @@ Version flags and activation records must be explicit, auditable, per-character/
 
 1. Resolve original identity/reference, old runtime packs and approved features; create identity lock and before snapshot.
 2. Analyze source sheet panel/pose layout, actual alpha, missing angles, asymmetry, companion/wings/cape/equipment; manually verify extraction boundaries. Do not crop off hair, wings or pets by naive grid.
-3. Create high-resolution Master and all eight approved directions; maintain face/hair/clothing/anatomy from submitted reference and verified identity. Do not copy Ersel/Darya/Helia's appearance. Document new unseen-view design assumptions.
+3. Create a high-resolution master and eight approved directions from the subject’s own sheet. Preserve face, hair, clothing and anatomy. Document assumptions for unseen views.
 4. Audit legacy art; reuse only valid approved poses of the same character with traceable provenance. Recreate weak or missing poses and transitions as independent V16 art. Do not merely rename V14 assets, upscale, stretch, duplicate or interpolate to inflate counts.
 5. Produce every required pack in sections 11–23 and all-game matrix, including exclusive side-view Dino Run, Fighting/Platformer asset readiness, optional capability packs and UI. For existing games all required states must work; future mechanics remain inactive.
 6. Process true-alpha frames, establish fixed body scale and calibrated pivot, extract real metadata, produce six quality variants and V16 atlases. Keep legacy data untouched.
@@ -435,7 +435,7 @@ Use actual repo validators (including validate:characters:v14 where still presen
 
 ### 42.12. Gradual roster rollout (MIG-17)
 
-Pilot Helia for V15→V16 and at least one representative actually active V14 character for direct V14→V16 (choose from registry and report why; do not assume all V14 assets active). Validate both paths independently before broad rollout. Then accepted Ersel/Darya baselines, winged/cape/companion/asymmetric examples, small batches of remaining characters by capability and risk. Per-character/per-game opt-in/flag, rollback target and performance observation; never globally flip all versions. Stop rollout on critical failure, revert only affected activation and preserve remaining roster. Existing V14/V15 characters remain playable until their own V16 accepted. No forced V14→V15 bridge. Track inventory, migration wave, dependency, gate status, owner/evidence and next action; don't claim full roster migrated from a single pilot. Retire a legacy version only after separate explicit approval, all supported clients migrated, retention/rollback needs resolved and regression evidence; this prompt does not authorize deletion.
+Use Helia’s V15 and V16 records to compare migration results. Validate Hannaneh against the paired Classic standard in Practice. Record each character’s activation scope, rollback target and performance evidence. Stop on shared regressions and verify the rollback before resuming.
 
 ### 42.13. Acceptance records, schema and deliverables (MIG-18)
 
@@ -500,7 +500,7 @@ DEMIAN CHARACTER SYSTEM V16 ULTIMATE؛ نام FA/EN، portrait تمام‌قد،
 
 ## 47. DOCUMENTATION
 
-در docs: identity/reference/design decisions، coverage، motion، game compatibility، capabilities، directory/atlas/naming، contracts/physics، budgets، provenance، known issues، tests، score/status، migration/rollback و گزارش مستقل V14→V16/V15→V16 و mixed-version طبق بخش 42. FA RTL و EN LTR؛ توضیح معماری در docs، بدون کامنت غیرضروری در کد. roadmap 30 فازی DCS16-01 تا DCS16-30 (audit، contracts، identity/scale، state machine، pipeline، world، runner، fighting، frame data، platformer، wings، cape، companion، accessories، emotes، variants، preview، QA، CI، Helia pilot، Ersel، Darya، winged reference، cape reference، roster migration، optimization، physical QA، regression، docs، release) با وضعیت و SHA واقعی ثبت شود.
+در docs: identity/reference/design decisions، coverage، motion، game compatibility، capabilities، directory/atlas/naming، contracts/physics، budgets، provenance، known issues، tests، score/status، migration/rollback و گزارش مستقل V14→V16/V15→V16 و mixed-version طبق بخش 42. FA RTL و EN LTR؛ توضیح معماری در docs، بدون کامنت غیرضروری در کد. roadmap 30 فازی DCS16-01 تا DCS16-30 (audit، contracts، identity/scale، state machine، pipeline، world، runner، fighting، frame data، platformer، wings، cape، companion، accessories، emotes، variants، preview، QA، CI، Helia، Hannaneh، roster migration، optimization، physical QA، regression، docs، release) با وضعیت و SHA واقعی ثبت شود.
 
 ## 48. GITHUB COMMIT & MAIN INTEGRATION
 
@@ -872,7 +872,7 @@ All groups below are normative. Every ID appears in the actual plan and report e
 
 Execution order: input + repo/tool discovery → version detection/legacy inventory → capability/body archetype → art contract/identity lock → approved Master/turnaround + FACE-01..03 baseline and Master Face + FACE-06 calibration → measured animation/transition/texture budget plan → independent generation batches → extraction and frame-level QA → targeted repair or blocked checkpoint → accepted Master animation library → deterministic packing and six variants + FACE-07 export checks → real all-game integration → migration/physics/regression/cache QA → performance and physical device QA → independent art review + FACE-10..15 facial acceptance + rubric + all release gates → disabled staging/commit as appropriate, accepted activation and main integration per 42 and 48 → SHA-specific CI and final acceptance evidence. Failure anywhere retains valid legacy or disables unaccepted new entry. No extra user input beyond name/reference unless essential ambiguity/permission prevents safe work.
 
-Pilot coverage before broad rollout: one actually active V14 character direct to V16; Helia for runner/fighting V15→V16; Ersel as male reference; Darya & Pishi as female/companion; Uzudi for winged/asymmetric cases; add an approved cape and non-humanoid archetype when available. These are candidates, not completed pilots. Validate real active versions and applicable paths; no one pilot substitutes for the others. Keep existing roster working and existing production gate pending until real acceptance. Apply section 60 FA-01..FA-15 per character and include every ID in the requirement ledger; do not expand the text endlessly in place of implementing and measuring the system.
+Pilot coverage includes Helia for runner and fighting migration, plus Hannaneh for equal timing with distinct costume, hair and face. Verify the complete input, contact and collision sequence for each.
 
 ## 59. FACIAL FIDELITY & ZERO VISUAL REGRESSION STANDARD — FACE-01..FACE-15
 
@@ -941,9 +941,9 @@ Execute FACE-01..FACE-03 and FACE-06 pilot/calibration before bulk frame generat
 
 ### 60.2. Roster-wide migration and regression containment
 
-For a bulk redesign request, discover the entire live roster from the authoritative registry and cross-check runtime resolvers and manifests; do not rely on a hard-coded list or filename/version alone. The snapshot in [DCS-V16-FA-ROSTER-BASELINE.json](DCS-V16-FA-ROSTER-BASELINE.json) is an auditable starting inventory, not a live registry, proof of art approval or activation instruction. Reconcile roster additions/removals and active version changes against the exact base SHA on each run; regenerate the plan rather than silently dropping a character. Existing V16 characters must undergo FA review/repair too. New characters use the name/reference input in section 00; bulk migration uses existing approved sources, and missing or ambiguous sources block only the affected character.
+Use the [technical roster](RC1-MIGRATION-ROSTER.json) to cross-check the runtime resolver and published manifests at the exact base commit. Only Helia and Hannaneh belong to this roster. Archived source sheets grant no right to build, activate or publish another character.
 
-Wave A: Helia and Zohre (already declared V16) audit and repair; validate one direct V14→V16 pilot and the V15→V16 path using Helia V16.3 as the mandatory motion and pixel-quality reference and Darya/Arsal only as supplementary anatomy/identity references. Wave B: remaining V15 including Uzudi with wing/asymmetry checks; Darya companion and sleeve/hair stability; Arsal male motion quality. Wave C: remaining V14 in small independent waves grouped by actual anatomy/capability, prioritized by observed defects and usage; direct V14→V16 permitted, no interim V15 requirement. A pilot pass never certifies other characters. Existing approved V16 is not automatically regressed to V15. Pause a wave on shared regression; repair and rerun impacted candidates before proceeding.
+Audit each character separately against the Helia motion reference. Check joint placement, hair and sleeve continuity, direct and mirrored views, and runner contacts. Recheck both whenever shared motion or rendering changes.
 
 For each character: inventory source and runtime assets, select strongest accepted references, snapshot hashes and selection ID, lock identity, author native Master and eight-view pilot, calibrate face floors and measured budgets, approve key poses, produce directional clips, compare legacy, pack six variants, integrate all applicable games, run acceptance matrix, collect independent approval and physical-device evidence, commit candidate, validate exact SHA, activate only after gates, verify deployment and rollback. Retain accepted work at each checkpoint and keep unaccepted entries inactive. Never use another character's face or body as a replacement, nor batch-resize old sheets and relabel as V16.
 
@@ -1374,15 +1374,15 @@ Test the game avatar as well as the animator. When sliding, keep the head, torso
 
 </div>
 
-### 63.25. نمونهٔ بال‌دار مجتبی ۱۶٫۱۸
+### 63.25. محدودهٔ شخصیت‌های بازی
 
-برای [مجتبی](../dcs-v16/mojtaba/README.fa.md) بند ۶۳٫۲۴ را با شیت خودش اجرا کن. ترتیب عمق بال‌ها را در چرخش‌های هشت‌جهته و تا شدن بال‌ها را در ورود، ماندن و خروج از اسلاید بررسی کن. ساعت را با مختصات ساعد چپ رسم کن. نمای شرق و غرب باید با تغییر جهت، تکیه‌گاه پا و فاز قدم را حفظ کنند. شخصیت‌های دیگر، توانایی‌ها و همراهان اختصاصی خودشان را نگه می‌دارند.
+مدل اصلی هلیا و مدل دوم حنانه است. فقط این دو شناسه در فهرست، انتخاب، لابی و بازی‌ها مجازند. شیت‌های بایگانی‌شده در تولید اطلس یا خروجی سایت استفاده نمی‌شوند.
 
 ### 63.26. مرجع تأییدشدهٔ هلیا و دستور ساخت از شیت
 
 **تصمیم مرجع در ۱ ژانویهٔ ۲۰۲۷** — طبق [مرجع ثبت‌شده](cqa-01/helia-family.json)، هلیا الگوی اصلی تمام شیت‌ها، سبک طراحی، فیگورها و انیمیشن‌هاست. حنانه نمونهٔ نهایی اجرای همان الگو با چهره و پوشش مستقل است. این دستور برای همهٔ شخصیت‌های قابل بازی فعلی و بعدی و تمام ظاهرهای انتخابی اجرا می‌شود. اگر فیگور حنانه یا هر شخصیت دیگری با هلیا تفاوت داشت، فیگور همان شخصیت را با هلیا هم‌تراز کن. مرجع هلیا را برای پوشاندن اختلاف تغییر نده.
 
-برای هر شخصیت یک حرکت امضادار از روی شیت خودش بساز. در اسلاید داینو ران، حالت انگشت‌ها، لباس، وسایل و بازتاب نور می‌توانند متفاوت باشند. محل مفصل‌ها، تماس با زمین، دوربین، زمان‌بندی، محدودهٔ برخورد و امکان قطع حرکت باید با هلیا یکسان بمانند. بازگشت را از هر هشت فریم و در هر دو جهت بسنج. در حالت کاهش حرکت، درخشش و تاب اضافه را حذف کن. [اسلاید خونسرد ارسل](cqa-01/arsal-3.57.0.json) نمونهٔ اجرای این قاعده است.
+برای هر شخصیت یک حرکت امضادار از روی شیت خودش بساز. در اسلاید داینو ران، حالت انگشت‌ها، لباس، وسایل و بازتاب نور می‌توانند متفاوت باشند. محل مفصل‌ها، تماس با زمین، دوربین، زمان‌بندی، محدودهٔ برخورد و امکان قطع حرکت باید با هلیا یکسان بمانند. بازگشت را از هر هشت فریم و در هر دو جهت بسنج. در حالت کاهش حرکت، درخشش و تاب اضافه را حذف کن.
 
 **دستور طراحی برای [نام شخصیت]**
 

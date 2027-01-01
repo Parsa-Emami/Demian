@@ -1,4 +1,4 @@
-import { MASTER_MOTION, motionCharacter, sampleMasterPose, motionAttachments, canonicalMotionState, normalizedPhase } from './MasterMotionLibrary.js';
+import { MASTER_MOTION, motionCharacter, sampleMasterPose, canonicalMotionState, normalizedPhase } from './MasterMotionLibrary.js';
 
 export default class MasterMotionController {
     constructor(slug) {
@@ -12,7 +12,6 @@ export default class MasterMotionController {
         this.elapsed = 0;
         this.events = [];
         this.pose = sampleMasterPose(definition.family);
-        this.attachments = motionAttachments(definition, this.pose);
     }
 
     advance({ state = 'idle', distance = 0, deltaTime = 0, progress = 0, facing = 1 } = {}) {
@@ -44,7 +43,6 @@ export default class MasterMotionController {
         this.phase = value;
         this.elapsed += Number.isFinite(deltaTime) ? Math.min(.25, Math.max(0, deltaTime)) : 0;
         this.pose = sampleMasterPose(this.definition.family, { state, phase: value, progress, facing, time: this.elapsed });
-        this.attachments = motionAttachments(this.definition, this.pose);
         this.previousPhase = value;
         this.previousState = mode;
         return this.pose;

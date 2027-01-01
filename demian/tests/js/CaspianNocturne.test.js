@@ -85,7 +85,7 @@ test('bounded material cache reuses a single crop without ever sharing one acros
     for (let x = 3; x < 115; x++) draw(sheet, runtime, { ...frame, x });
     draw(sheet);
     assert.notEqual(ctx.args[0], cached);
-    for (const meta of [{ slug: 'helia', variant: 'runner' }, { slug: 'darya' }]) {
+    for (const meta of [{ slug: 'helia', variant: 'runner' }, { slug: 'unknown' }]) {
         draw(sheet, { meta });
         assert.deepEqual(ctx.args, [sheet, 1, 1, 2, 2, 0, 0, 4, 4]);
     }
@@ -102,7 +102,7 @@ test('filtered Helia anchors stabilize at quarter pixels without shifting screen
     assert.deepEqual(anchor(detail), [10.25, 9.75]);
     assert.deepEqual(anchor(runtime), [10.25, 9.75]);
     assert.deepEqual(anchor({ meta: { slug: 'helia', variant: 'runner' } }), [10.36, 9.66]);
-    assert.deepEqual(anchor({ meta: { slug: 'darya' } }), [10.36, 9.66]);
+    assert.deepEqual(anchor({ meta: { slug: 'unknown' } }), [10.36, 9.66]);
     camera.pixelSnap = true;
     assert.deepEqual(anchor(detail), [10, 10]);
 });

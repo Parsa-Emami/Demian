@@ -106,16 +106,3 @@ export function sampleMasterPose(familyId, { state = 'idle', phase = 0, progress
     return { version: MASTER_MOTION.version, family: familyId, state: mode, phase: p, progress: t, joints,
         contacts, lean: lean * (facing < 0 ? -1 : 1), facing: facing < 0 ? -1 : 1 };
 }
-
-export function motionAttachments(definition, pose) {
-    return (definition?.accessories ?? []).map(accessory => {
-        const anchor = accessory.anchor === 'ground' ? point(0, 0) : pose.joints[accessory.anchor] ?? pose.joints.chest;
-        const offset = accessory.offset ?? [0, 0];
-        const wing = accessory.kind === 'wings';
-        const amplitude = wing ? accessory.amplitude : 0;
-        const phase = pose.phase + (accessory.phaseOffset ?? 0);
-        return { ...accessory, x: anchor.x + offset[0] * pose.facing, y: anchor.y + offset[1],
-            rotation: wing ? Math.sin(phase * TAU) * amplitude : 0,
-            extension: wing ? (['takeoff', 'jump', 'fall'].includes(pose.state) ? 1 : pose.state === 'slide' ? .15 : .65) : 0 };
-    });
-}

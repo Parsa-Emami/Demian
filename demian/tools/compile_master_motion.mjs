@@ -1,9 +1,10 @@
+import { installedMotion as MOTION_CHARACTERS } from './installed_motion.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import playableHumanAnimation from '../resources/game/playable-human-animation-v1.json' with { type: 'json' };
-import { MASTER_MOTION, MOTION_CHARACTERS, motionFamily } from '../resources/js/game/characters/motion/MasterMotionLibrary.js';
+import { MASTER_MOTION, motionFamily } from '../resources/js/game/characters/motion/MasterMotionLibrary.js';
 
 const root = resolve(import.meta.dirname, '..');
 const write = (path, value) => writeFileSync(resolve(root, path), JSON.stringify(value, null, 2) + '\n');
@@ -13,7 +14,7 @@ const source = readFileSync(resolve(root, 'resources/game/character-motion.json'
 const hash = createHash('sha256').update(source).digest('hex');
 const registrations = readFileSync(resolve(root, 'resources/game/character-art-registrations.json'));
 const artRegistrationsSha256 = createHash('sha256').update(registrations).digest('hex');
-write('public/assets/characters/master-motion-v1.json', { ...MASTER_MOTION, sourceSha256: hash, artRegistrationsSha256 });
+write('public/assets/characters/master-motion-v1.json', { ...MASTER_MOTION, characters: MOTION_CHARACTERS, sourceSha256: hash, artRegistrationsSha256 });
 const rosterPath = 'public/assets/characters/character-manifest-v4.json';
 const roster = JSON.parse(readFileSync(resolve(root, rosterPath), 'utf8'));
 assert.deepEqual(roster.characters.map(entry => entry.slug), MOTION_CHARACTERS.map(entry => entry.slug));
@@ -35,6 +36,7 @@ for (const definition of MOTION_CHARACTERS) {
         delete entry.animation_contract;
         delete entry.art_revision;
     }
+    if (definition.slug === 'helia') continue;
     const path = `public/assets/characters/${definition.slug}/manifests/${definition.slug}_motion_profile.json`;
     const profile = JSON.parse(readFileSync(resolve(root, path), 'utf8'));
     profile.master_motion = { version: MASTER_MOTION.version, rig_version: MASTER_MOTION.rigVersion,
@@ -43,4 +45,4 @@ for (const definition of MOTION_CHARACTERS) {
     write(path, profile);
 }
 write(rosterPath, roster);
-console.log(`Master motion compiled: ${MOTION_CHARACTERS.length} characters, 2 families, ${hash.slice(0, 12)}`);
+console.log(`Master motion compiled: ${MOTION_CHARACTERS.length} characters, 1 family, ${hash.slice(0, 12)}`);

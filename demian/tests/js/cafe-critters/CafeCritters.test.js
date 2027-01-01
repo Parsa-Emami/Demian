@@ -48,7 +48,7 @@ test('the three difficulty grades use direct, behavioral and combined clues', ()
     assert.match(cluesFor(guest, 'easy').journal, /مهتاب، هل و گلدان/);
     assert.match(cluesFor(guest, 'standard').journal, /مهتاب.*هل/);
     assert.doesNotMatch(cluesFor(guest, 'standard').journal, /گلدان/);
-    assert.equal(cluesFor(guest, 'standard').pishi, guest.decorClue);
+    assert.equal(cluesFor(guest, 'standard').rabbit, guest.decorClue);
     assert.equal(cluesFor(guest, 'hard').journal, guest.lightClue);
     assert.deepEqual(cluesFor(guest, 'hard').art, ['cardamom', 'vase']);
 });
@@ -221,7 +221,7 @@ test('all eight guests have readable unambiguous clues in each difficulty', () =
             assert.match(easy.journal, new RegExp(field.options[guest.setting[field.id]]));
         }
         assert.match(standard.journal, /نور/);
-        assert.equal(standard.pishi, guest.decorClue);
+        assert.equal(standard.rabbit, guest.decorClue);
         assert.equal(hard.journal, guest.lightClue);
         assert.deepEqual(hard.art, [guest.setting.food, guest.setting.decor]);
     }

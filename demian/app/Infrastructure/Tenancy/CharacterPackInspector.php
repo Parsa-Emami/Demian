@@ -26,7 +26,7 @@ final class CharacterPackInspector
         $manifest=$this->json($this->file('character-manifest-v4.json',262144));$result=[];
         foreach ($manifest['characters']??[] as $entry) {
             $slug=$entry['slug']??null;$pack=$entry['pack_version']??null;
-            if (!is_string($slug) || !preg_match('/\A[a-z][a-z0-9-]{0,31}\z/D',$slug) || !is_int($pack) || $pack<1 || $pack>999 ||
+            if (!in_array($slug, config('demian-arcade.characters'), true) || !is_string($slug) || !preg_match('/\A[a-z][a-z0-9-]{0,31}\z/D',$slug) || !is_int($pack) || $pack<1 || $pack>999 ||
                 ($entry['has_shipped_assets']??null)!==true || ($entry['production_status']??null)!=='gold_standard_production' ||
                 !in_array($entry['manifest']??null,[$slug.'/manifests/character_manifest_v4.json',$slug.'/manifests/character_manifest_v4-v'.$pack.'.json'],true)) continue;
             if (isset($result[$slug])) throw new DomainException('Duplicate canonical character.');

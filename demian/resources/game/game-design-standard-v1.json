@@ -103,7 +103,7 @@
       "id": "GDS-08",
       "priority": "P1",
       "area": "art",
-      "requirement": "Darya/Arsal motion references, character identity, consistent grounded anchors and human frame-by-frame signoff.",
+      "requirement": "Helia motion reference, character identity, consistent grounded anchors and human frame-by-frame signoff.",
       "evidence": "human-art"
     },
     {

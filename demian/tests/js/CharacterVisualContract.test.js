@@ -7,24 +7,26 @@ import {
     characterFrameWorldSize,
     characterPackVersion,
     characterReferenceBodyHeightRatio,
+    dinoRunCharacterFiles,
     isRemovedCombatAnimation,
     sanitizeCharacterAnimation,
 } from '../../resources/js/game/characters/CharacterVisualContract.js';
 
 test('canonical packs resolve the active version for every Demian roster member', () => {
-    assert.equal(CHARACTER_PACK_VERSION, 6);
+    assert.equal(CHARACTER_PACK_VERSION, 16);
+    assert.throws(() => builtinCharacterAssetPair('retired'), RangeError);
+    assert.equal(dinoRunCharacterFiles('retired', false, true), null);
     ['attack', 'combo', 'uppercut', 'cast', 'charge', 'hurt', 'hit'].forEach((name) => {
         assert.equal(isRemovedCombatAnimation(name), true);
         assert.equal(sanitizeCharacterAnimation(name), 'idle');
     });
 
-    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'yalda', 'mori']);
-    const versions = { arsal: 15, darya: 15, uzudi: 15, helia: 16, zohre: 16, negar: 16 };
+    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['helia']);
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
-        const version = versions[slug] ?? 14;
+        const version = 16;
         assert.equal(characterPackVersion(slug), version);
         const pair = builtinCharacterAssetPair(slug, 'mobile', 'https://example.test/game/');
-        assert.ok(pair.spriteUrl.endsWith(`${slug}-spritesheet-v${version}-mobile.${slug === 'negar' ? 'webp' : 'png'}`));
+        assert.ok(pair.spriteUrl.endsWith(`${slug}-spritesheet-v${version}-mobile.png`));
         assert.ok(pair.atlasUrl.endsWith(`${slug}-atlas-v${version}-mobile.json`));
     }
 });
@@ -53,7 +55,7 @@ test('active roster art uses measured standing height for both world and side vi
         assert.ok(Math.abs(characterFrameWorldSize(atlas).frameHeight * ratio - 3.75) < 1e-9, slug);
     }
     assert.equal(characterReferenceBodyHeightRatio({
-        meta: { slug: 'darya', version: 14 }, render: { referenceBodyHeightRatio: .73 },
+        meta: { slug: 'unknown', version: 14 }, render: { referenceBodyHeightRatio: .73 },
     }), .73);
 });
 

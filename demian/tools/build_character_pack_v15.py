@@ -3,18 +3,17 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from statistics import median
+import os
 
 import cv2
 import numpy as np
 from PIL import Image
 
-from build_character_pack_v14 import grey, read_json, write_json
 from validate_character_pack_v15 import VARIANTS
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
-CHARACTER_PACKS = ('arsal', 'darya', 'uzudi', 'helia')
+CHARACTER_PACKS = ('helia',)
 WALK = ('walk-a', 'walk-pass-a', 'walk-b', 'walk-pass-b')
 RUN = ('run-a', 'run-float-a', 'run-b', 'run-float-b')
 CRAWL = ('crawl-a', 'crawl-a-mid', 'crawl-b', 'crawl-b-mid')
@@ -27,6 +26,23 @@ ALIASES = {
     'breathe': 'idle', 'blink': 'idle', 'ready': 'idle', 'tiptoe': 'walk',
     'hop': 'jump', 'hover': 'jump', 'dodge': 'slide', 'salute': 'wave',
 }
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f'.{path.name}.work.{os.getpid()}')
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    temporary.replace(path)
+
+
+def grey(pixels):
+    alpha = pixels[:, :, 3:4] / 255
+    rgb = (pixels[:, :, :3] * alpha + 230 * (1 - alpha)).astype(np.uint8)
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
 
 
 def world_name(pose, direction):
@@ -71,114 +87,10 @@ def alpha_box(frame):
     return frame.getchannel('A').point(lambda alpha: 255 if alpha > 32 else 0).getbbox()
 
 
-def largest_component(mask):
-    _, labels, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8))
-    if len(stats) < 2:
-        raise ValueError('Darya and Pishi both need visible pixels')
-    component = labels == (1 + stats[1:, cv2.CC_STAT_AREA].argmax())
-    return cv2.dilate(component.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
-
-
-def split_companion(frame, side, seam):
-    pixels = np.array(frame)
-    alpha = pixels[:, :, 3]
-    if seam is None:
-        count, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 32).astype(np.uint8))
-        components = sorted(range(1, count), key=lambda label: stats[label, cv2.CC_STAT_AREA], reverse=True)
-        if len(components) < 2 or stats[components[1], cv2.CC_STAT_AREA] < 500:
-            raise ValueError('Pishi overlaps Darya and needs an authored seam')
-        cat = cv2.dilate((labels == components[1]).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
-        cat &= labels != components[0]
-    else:
-        y, x = np.ogrid[:frame.height, :frame.width]
-        boundary = np.interp(y, [106, 120, 135, 150], seam)
-        cat = (y >= 106) & ((x < boundary) if side == 'left' else (x >= boundary))
-    main_cat = largest_component(cat & (alpha > 32))
-    main_body = largest_component(~cat & (alpha > 32))
-    cat_mask = main_cat & (~main_body | cat)
-    body_mask = main_body & (~main_cat | ~cat)
-    return tuple(Image.fromarray(np.where(mask[:, :, None], pixels, 0))
-                 for mask in (body_mask, cat_mask))
-
-
 def offset(frame, x, y):
     translated = Image.new('RGBA', frame.size)
     translated.paste(frame, (x, y))
     return translated
-
-
-def place_companion(companion, center, baseline):
-    left, _, right, bottom = alpha_box(companion)
-    return offset(companion, round(center - (left + right) / 2), baseline - bottom)
-
-
-def separate_darya_world_art(keyframes, layout):
-    motion = layout['companion_motion']
-    ground = round(layout['pivot']['y'] * layout['cell'])
-    cats = {}
-    for direction in layout['directions']:
-        default_side = 'left' if direction in ('s', 'sw', 'e', 'se') else 'right'
-        overrides = motion['cat_screen_side_overrides'].get(direction, {})
-        seams = motion['joined_pose_seams'][direction]
-        for pose in layout['poses']:
-            name = world_name(pose, direction)
-            body, cat = split_companion(keyframes[name], overrides.get(pose, default_side), seams.get(pose))
-            lift = 2 if pose == 'tuck' or pose.startswith('run-float') else 1 if pose == 'descend' else 0
-            body = offset(body, 0, ground - lift - alpha_box(body)[3])
-            keyframes[name] = body
-            cats[name] = cat
-    for pose in WALK:
-        keyframes[world_name(pose, 'e')] = keyframes[world_name(pose, 'w')].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    for pose in ('idle', 'greet'):
-        keyframes[world_name(pose, 'nw')] = keyframes[world_name(pose, 'ne')].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    return cats
-
-
-def build_pishi(cats, layout):
-    directory = CHARACTERS.parent / 'companions/pishi'
-    directory.mkdir(parents=True, exist_ok=True)
-    directions = layout['directions']
-    states = {'idle': (('idle', 'idle-breathe'), 3), 'walk': (WALK, 8), 'run': (RUN, 12)}
-    images, animations = {}, {}
-    source_poses = ('idle', *WALK, *RUN)
-    sources = {direction: dict(zip(source_poses, sequence, strict=True))
-               for direction, sequence in layout['companion_motion']['pishi_poses'].items()}
-    for state, (poses, fps) in states.items():
-        clips = {}
-        for direction in directions:
-            clips[direction] = []
-            for pose in poses:
-                spec = sources[direction]['idle' if pose == 'idle-breathe' else pose]
-                source = cats['world_' + spec.removeprefix('~')]
-                if spec.startswith('~'):
-                    source = source.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-                bounce = 3 if pose.startswith('run-float') else 2 if 'walk-pass' in pose else 0
-                art = place_companion(source, 80, 149 - bounce)
-                if pose == 'idle-breathe':
-                    art = art.transform(art.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1.028, -4.2),
-                                        Image.Resampling.BICUBIC)
-                name = f'{direction}_{pose}'
-                images[name] = art.crop((54, 100, 106, 152)).resize((64, 64), Image.Resampling.LANCZOS)
-                clips[direction].append(name)
-        animations[state] = {'frames': clips['s'], 'framesByDirection': clips, 'fps': fps, 'loop': True}
-    packed = Image.new('RGBA', (8 * 64, math.ceil(len(images) / 8) * 64))
-    frames = {}
-    for index, (name, frame) in enumerate(images.items()):
-        x, y = index % 8 * 64, index // 8 * 64
-        packed.paste(frame, (x, y))
-        frames[name] = {'x': x, 'y': y, 'w': 64, 'h': 64}
-    image_path = directory / 'pishi.webp'
-    packed.save(image_path, lossless=True, exact=True, method=6)
-    portrait = images['s_idle']
-    portrait.crop(alpha_box(portrait)).save(directory / 'portrait.webp', lossless=True, exact=True)
-    write_json(directory / 'atlas.json', {
-        'meta': {'slug': 'pishi', 'image': image_path.name,
-                 'imageRevision': hashlib.sha256(image_path.read_bytes()).hexdigest()},
-        'pivot': {'x': .5, 'y': 49 / 52}, 'display': {'worldWidth': 1.3, 'worldHeight': 1.3},
-        'render': {'lockBodyScale': True, 'smoothSampling': True, 'referenceBodyHeightRatio': .8},
-        'motion': {'locomotionProfile': {'strideLengths': {'walk': 1.35, 'run': 2.4}, 'maxStrideHz': 3.5}},
-        'frames': frames, 'animations': animations,
-    })
 
 
 def load_crawl_art(source, layout, frames):
@@ -242,17 +154,6 @@ def authored_runner_sequences(source, layout, *, sampling=cv2.INTER_NEAREST):
     }
 
 
-def retime_darya_runner(clips, layout):
-    references = [read_json(CHARACTERS / slug / f'{slug}-atlas-v14-mobile.json')['animations']
-                  for slug in layout['motion_references']]
-    for state in ('idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide'):
-        durations = [len(reference[state]['frames']) / reference[state]['fps'] for reference in references]
-        clip = clips[state]
-        clip['fps'] = round(len(clip['frames']) / median(durations), 6)
-        if state in ('walk', 'run', 'sprint'):
-            clip['cycleCount'] = references[0][state]['cycleCount']
-
-
 def load_world_art(source, layout):
     path = source / layout['source']
     if hashlib.sha256(path.read_bytes()).hexdigest() != layout['source_sha256']:
@@ -273,7 +174,6 @@ def load_world_art(source, layout):
         keyframes[world_name('idle', 'ne')] = rear
         keyframes[world_name('idle', 'nw')] = rear.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
-    cats = separate_darya_world_art(keyframes, layout) if 'companion_motion' in layout else {}
     load_crawl_art(source, layout, keyframes)
     motion = layout.get('world_motion')
     if motion:
@@ -321,7 +221,7 @@ def load_world_art(source, layout):
         keyframes[world_name('victory', 's')] = victory
         keyframes[world_name('victory-raise', 's')] = aligned_tween(
             keyframes[world_name('idle', 's')], victory, .5)
-    return keyframes, sparse, cats
+    return keyframes, sparse
 
 
 def world_animations(directions, *, revised_slide=False):
@@ -362,121 +262,6 @@ def world_animations(directions, *, revised_slide=False):
     animations.update({alias: {**animations[target], 'sharedFrameSource': target}
                        for alias, target in ALIASES.items()})
     return animations
-
-
-def side_animations(legacy):
-    def sample(sequence, count, loop):
-        span = len(sequence) if loop else len(sequence) - 1
-        divisor = count if loop else max(1, count - 1)
-        return [f'side_{sequence[round(i * span / divisor)]}' for i in range(count)]
-
-    animations = {}
-    for state, count in SIDE_COUNTS.items():
-        old = legacy[state]
-        loop = old['loop']
-        frames = sample(old['frames'], count, loop)
-        clip = {'frames': frames, 'fps': round(old['fps'] * count / len(old['frames']), 6), 'loop': loop}
-        if 'cycleCount' in old:
-            clip['cycleCount'] = old['cycleCount']
-        if 'framesByDirection' in old:
-            clip['framesByDirection'] = {
-                d: sample(old['framesByDirection'][d], count, loop) for d in ('e', 'w')
-            }
-        animations[state] = clip
-
-    for alias, state in {**ALIASES, 'skid': 'run', 'dash': 'run', 'turn': 'idle'}.items():
-        animations[alias] = {**animations[state], 'sharedFrameSource': state}
-    return animations
-
-
-def use_reference_runner_gait(slug, side, art, reference, layout):
-    phases = ('run-a', 'run-a-mid', 'run-float-a', 'run-b', 'run-b-mid', 'run-float-b')
-    cycles = reference['run']['cycleCount']
-    cell = layout['cell']
-    pivot_x, pivot_y = (layout['pivot'][axis] * cell for axis in ('x', 'y'))
-    silhouettes = [alpha_box(art[world_name(phase, direction)])
-                   for direction in ('e', 'w') for phase in phases]
-    calibration = read_json(ROOT / 'resources/game/character-visual-standard-v2.json')
-    target_height = calibration['characters'][slug]['standingHeightRatios']['sideView'] * cell
-    inverse_scale = median(bottom - top for _, top, _, bottom in silhouettes) / target_height
-    transform = (inverse_scale, 0, pivot_x * (1 - inverse_scale),
-                 0, inverse_scale, pivot_y * (1 - inverse_scale))
-    by_direction, aliases = {}, {}
-    for direction in ('e', 'w'):
-        sequence = [f'side_run_{direction}_{phase}' for phase in phases]
-        for name, phase in zip(sequence, phases):
-            frame = art[world_name(phase, direction)]
-            art[name] = frame.transform(frame.size, Image.Transform.AFFINE, transform, Image.Resampling.BICUBIC)
-        by_direction[direction] = list(sequence)
-        for cycle in range(1, cycles):
-            repeat = [f'{name}_{cycle + 1}' for name in sequence]
-            aliases.update(zip(repeat, sequence))
-            by_direction[direction].extend(repeat)
-    set_reference_runner_timing(slug, side, reference, by_direction)
-    return aliases
-
-
-def set_reference_runner_timing(slug, side, reference, by_direction):
-    cycles = reference['run']['cycleCount']
-    for state in ('run', 'sprint'):
-        timing = reference[state]
-        if timing['cycleCount'] != cycles or any(len(sequence) != len(timing['frames']) for sequence in by_direction.values()):
-            raise ValueError(f'{slug}/{state}: Arsal runner timing no longer matches the authored gait')
-        side[state] = {'frames': by_direction['e'], 'framesByDirection': by_direction,
-                       'fps': timing['fps'], 'loop': timing['loop'], 'cycleCount': cycles}
-    for state in ('skid', 'dash'):
-        side[state] = {**side['run'], 'sharedFrameSource': 'run'}
-
-
-def build_uzudi_runner_slide(directory, layout, art, side):
-    spec = layout['runner_slide']
-    source = read_json(directory / 'source-v15' / spec['source'])
-    choices = spec['legacy_frame_indices']
-    cell = layout['cell']
-    with Image.open(directory / source['meta']['image']) as image:
-        for direction, names in side['slide']['framesByDirection'].items():
-            frames = source['animations']['slide']['framesByDirection'][direction]
-            for name, index in zip(names, choices, strict=True):
-                bounds = source['frames'][frames[index]]
-                x, y, w, h = (bounds[key] for key in ('x', 'y', 'w', 'h'))
-                frame = image.crop((x, y, x + w, y + h)).convert('RGBA')
-                art[name] = frame.resize((cell, cell), Image.Resampling.LANCZOS)
-
-
-def build_darya_side_art(directory, layout, art, side):
-    source = directory / 'source-v15'
-    sequences = authored_runner_sequences(source, layout)
-    count = SIDE_COUNTS['run']
-    gait = sequences['run']
-    sequences['run'] = [gait[i * len(gait) // count] for i in range(count)]
-    for state, frames in sequences.items():
-        if state == 'crouch':
-            continue
-        by_direction = side[state]['framesByDirection']
-        if state == 'run':
-            by_direction = {direction: [f'side_run_{direction}_{i:03d}' for i in range(count)]
-                            for direction in ('e', 'w')}
-            side[state].update(frames=by_direction['e'], framesByDirection=by_direction)
-        art.update(zip(by_direction['e'], frames, strict=True))
-        art.update(zip(by_direction['w'], (frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in frames),
-                       strict=True))
-
-    side['sprint'] = dict(side['run'])
-    retime_darya_runner(side, layout)
-    for alias, state in {**ALIASES, 'skid': 'run', 'dash': 'run', 'turn': 'idle'}.items():
-        side[alias] = {**side[state], 'sharedFrameSource': state}
-
-    legacy = read_json(directory / 'darya-atlas-v14-desktop.json')
-    gestures = dict.fromkeys(name for state in ('wave', 'celebrate', 'win') for name in side[state]['frames'])
-    cell = layout['cell']
-    ground = round(layout['pivot']['y'] * cell)
-    with Image.open(directory / legacy['meta']['image']) as image:
-        for name, seam in zip(gestures, layout['companion_motion']['runner_seams']['celebrate'], strict=True):
-            x, y, w, h = (legacy['frames'][name.removeprefix('side_')][key] for key in ('x', 'y', 'w', 'h'))
-            frame = image.crop((x, y, x + w, y + h)).convert('RGBA').resize((cell, cell), Image.Resampling.LANCZOS)
-            body, _ = split_companion(frame, 'left', seam)
-            art[name] = offset(body, 0, ground - alpha_box(body)[3])
-    art['side_turn_002'] = art[world_name('idle', 'w')]
 
 
 def pack_runner_sequences(sequences, timing):
@@ -549,27 +334,15 @@ def helia_atlas_settings(directory, layout, art):
     }
 
 
-def build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, runner_aliases, template):
+def build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, template):
     side_names = dict.fromkeys(name for clip in side.values()
                               for frames in [clip['frames'], *clip.get('framesByDirection', {}).values()]
-                              for name in frames if name not in art and name not in runner_aliases)
+                              for name in frames if name not in art)
     images = {name: frame.resize((cell, cell), Image.Resampling.LANCZOS)
               for name, frame in art.items() if variant not in ('lite', 'runtime') or name not in sparse}
-    aliases = {**runner_aliases, **(sparse if variant in ('lite', 'runtime') else {})}
+    aliases = sparse if variant in ('lite', 'runtime') else {}
     if side_names:
-        if 'frames' not in template:
-            raise ValueError(f'{slug}: missing own side-view artwork for {list(side_names)}')
-        with Image.open(directory / template['meta']['image']) as atlas:
-            seen = {}
-            for name in side_names:
-                rect = template['frames'][name.removeprefix('side_')]
-                box = (rect['x'], rect['y'], rect['x'] + rect['w'], rect['y'] + rect['h'])
-                if box in seen:
-                    aliases[name] = seen[box]
-                else:
-                    seen[box] = name
-                    frame = atlas.crop(box).convert('RGBA')
-                    images[name] = frame if frame.size == (cell, cell) else frame.resize((cell, cell), Image.Resampling.LANCZOS)
+        raise ValueError(f'{slug}: missing own side-view artwork for {list(side_names)}')
 
     columns = math.ceil(math.sqrt(len(images)))
     rows = math.ceil(len(images) / columns)
@@ -604,8 +377,6 @@ def build_variant(directory, slug, variant, cell, layout, art, sparse, animation
         **({'speech': template['speech']} if 'speech' in template else {}),
         'fallbacks': template['fallbacks'],
     }
-    if slug != 'darya' and 'companion' in template:
-        result['companion'] = template['companion']
     target = directory / f'{slug}-atlas-v15-{variant}.json'
     target.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
     print(f'{slug}/{variant}: {len(images)} physical cells, {meta["decodedBytes"] / 1048576:.2f} MiB decoded')
@@ -618,33 +389,20 @@ def build(slug):
     layout = read_json(source / 'layout.json')
     if layout['character'] != slug or layout['version'] != 15:
         raise ValueError(f'{source}: incorrect character or pack version')
-    art, sparse, cats = load_world_art(source, layout)
+    art, sparse = load_world_art(source, layout)
     animations = world_animations(layout['directions'], revised_slide='world_motion' in layout)
-    runner_aliases = {}
-    if slug == 'helia':
-        if 'turn_and_win' in layout:
-            raise_arm = world_name('victory-raise', 's')
-            victory = world_name('victory', 's')
-            idle = world_name('idle', 's')
-            animations['celebrate']['framesByDirection']['s'] = [
-                idle, raise_arm, victory, victory, victory, raise_arm, idle]
-            animations['win']['framesByDirection']['s'] = [
-                raise_arm, victory, victory, raise_arm, idle]
-        runner_art, side = build_helia_side_art(source, layout, animations)
-        art.update(runner_art)
-        templates = dict.fromkeys(VARIANTS, helia_atlas_settings(directory, layout, art))
-    else:
-        templates = {variant: read_json(directory / f'{slug}-atlas-v14-{variant}.json') for variant in VARIANTS}
-        side = side_animations(templates['mobile']['animations'])
-    if slug == 'uzudi':
-        reference = read_json(CHARACTERS / 'arsal/arsal-atlas-v15-mobile.json')['sideViewAnimations']
-        runner_aliases = use_reference_runner_gait(slug, side, art, reference, layout)
-        build_uzudi_runner_slide(directory, layout, art, side)
-    elif slug == 'darya':
-        build_darya_side_art(directory, layout, art, side)
-        build_pishi(cats, layout)
-    targets = {variant: build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side,
-                                     runner_aliases, templates[variant])
+    if 'turn_and_win' in layout:
+        raise_arm = world_name('victory-raise', 's')
+        victory = world_name('victory', 's')
+        idle = world_name('idle', 's')
+        animations['celebrate']['framesByDirection']['s'] = [
+            idle, raise_arm, victory, victory, victory, raise_arm, idle]
+        animations['win']['framesByDirection']['s'] = [
+            raise_arm, victory, victory, raise_arm, idle]
+    runner_art, side = build_helia_side_art(source, layout, animations)
+    art.update(runner_art)
+    template = helia_atlas_settings(directory, layout, art)
+    targets = {variant: build_variant(directory, slug, variant, cell, layout, art, sparse, animations, side, template)
                for variant, cell in VARIANTS.items()}
     art['world_s_idle'].resize((224, 224), Image.Resampling.LANCZOS).save(
         directory / f'{slug}-preview-v15.png', optimize=True,
@@ -659,20 +417,12 @@ def build(slug):
     write_json(manifests / animation_filename, {
         'character_key': slug, 'pack_version': 15, 'source': '../source-v15/layout.json',
         'directions': layout['directions'],
-        **({'side_view_previous_art': 'V14'} if slug != 'helia' else {
-            'world_motion_source': layout['world_motion']['source'], 'runner_clips': layout['runner_clips'],
-            **({'turn_and_win_source': layout['turn_and_win']['source']} if 'turn_and_win' in layout else {}),
-            'side_view_action_source': layout['runner_actions']['source'],
-            'side_view_run_source': layout['runner_gait']['source'],
-        }),
+        'world_motion_source': layout['world_motion']['source'], 'runner_clips': layout['runner_clips'],
+        **({'turn_and_win_source': layout['turn_and_win']['source']} if 'turn_and_win' in layout else {}),
+        'side_view_action_source': layout['runner_actions']['source'],
+        'side_view_run_source': layout['runner_gait']['source'],
         'crawl_source': layout['crawl']['source'],
         **({'world_slide_source': layout['world_slide']['source']} if 'world_slide' in layout else {}),
-        **({'side_view_run_art': 'V15', 'side_view_run_timing_reference': 'arsal',
-            'side_view_slide_art': 'V14 folded-wing poses'} if slug == 'uzudi' else {}),
-        **({'world_motion_source': layout['world_motion']['source'],
-            'side_view_action_source': layout['runner_actions']['source'],
-            'side_view_run_source': layout['runner_gait']['source'],
-            'motion_references': layout['motion_references']} if slug == 'darya' else {}),
         'states': {name: {key: clip[key] for key in ('fps', 'loop') } |
                    {'frames': len(clip['frames'])} for name, clip in animations.items()},
     })

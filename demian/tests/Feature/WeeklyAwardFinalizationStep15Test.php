@@ -95,7 +95,7 @@ final class WeeklyAwardFinalizationStep15Test extends TestCase
         DB::table('arcade_runs')->insert([
             'id' => $runId, 'player_id' => $player,
             'request_id' => (string) Str::uuid(), 'game_id' => $game,
-            'rules_version' => 'cafe-runner-v2', 'character_slug' => 'darya',
+            'rules_version' => 'cafe-runner-v2', 'character_slug' => 'helia',
             'seed' => 1, 'track_width' => 420, 'status' => 'verified',
             'score' => $score, 'ticks' => 120, 'passed' => 1,
             'replay_hash' => hash('sha256', $runId),

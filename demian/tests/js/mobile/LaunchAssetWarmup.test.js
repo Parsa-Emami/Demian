@@ -10,29 +10,29 @@ const normal = () => ({ reason: 'normal' });
 test('prewarm only the required player art, never staff, map tiles or score APIs', async () => {
     const calls = [];
     const visuals = {
-        activeSlug: 'negar',
+        activeSlug: 'hannaneh',
         runtimeVariant: () => 'lite',
         loadPack: async (...args) => { calls.push(args); return {}; },
     };
-    assert.equal(criticalSpriteSlug('open-world', visuals), 'negar');
-    assert.equal(criticalSpriteSlug('dino-run', visuals), 'negar');
-    assert.equal(criticalSpriteSlug('after-hours', visuals), 'negar');
-    assert.equal(criticalSpriteSlug('cafe-rush', visuals), 'negar');
+    assert.equal(criticalSpriteSlug('open-world', visuals), 'hannaneh');
+    assert.equal(criticalSpriteSlug('dino-run', visuals), 'hannaneh');
+    assert.equal(criticalSpriteSlug('after-hours', visuals), 'hannaneh');
+    assert.equal(criticalSpriteSlug('cafe-rush', visuals), 'hannaneh');
     assert.equal(criticalSpriteSlug('coffee-crash', visuals), null);
     assert.equal(await prewarmCriticalGameSprite('open-world', visuals, { networkPolicy: normal }), true);
     assert.equal(await prewarmCriticalGameSprite('dino-run', visuals, { networkPolicy: normal }), true);
-    visuals.activeSlug = 'yalda';
+    visuals.activeSlug = 'helia';
     assert.equal(await prewarmCriticalGameSprite('cafe-rush', visuals, { networkPolicy: normal }), true);
     assert.deepEqual(calls, [
-        ['negar', 'lite', { background: true, speculative: true, sideView: false }],
-        ['negar', 'lite', { background: true, speculative: true, sideView: true }],
-        ['yalda', 'lite', { background: true, speculative: true, sideView: false }],
+        ['hannaneh', 'lite', { background: true, speculative: true, sideView: false }],
+        ['hannaneh', 'lite', { background: true, speculative: true, sideView: true }],
+        ['helia', 'lite', { background: true, speculative: true, sideView: false }],
     ]);
 });
 
 test('do not waste bandwidth on save-data, 2G, 3G, hidden or offline', async () => {
     let calls = 0;
-    const visuals = { activeSlug: 'darya', runtimeVariant: () => 'lite',
+    const visuals = { activeSlug: 'helia', runtimeVariant: () => 'lite',
         loadPack: () => { calls++; return Promise.resolve({}); } };
     for (const reason of ['save-data', 'slow-network', 'limited-3g', 'hidden', 'offline']) {
         assert.equal(await prewarmCriticalGameSprite('open-world', visuals,
@@ -44,7 +44,7 @@ test('do not waste bandwidth on save-data, 2G, 3G, hidden or offline', async () 
 });
 
 test('speculative load failure is invisible to the player and explicit launch can retry', async () => {
-    const visuals = { activeSlug: 'darya', runtimeVariant: () => 'lite',
+    const visuals = { activeSlug: 'helia', runtimeVariant: () => 'lite',
         loadPack: () => Promise.reject(new Error('network unavailable')) };
     assert.equal(await prewarmCriticalGameSprite('open-world', visuals, { networkPolicy: normal }), false);
 });
@@ -94,7 +94,7 @@ test('failed speculative preload attempts one variant, does not poison real play
         throw new Error('missing sprite');
     };
     await assert.rejects(
-        service.loadPack('darya', 'runtime', { background: true, speculative: true }),
+        service.loadPack('helia', 'runtime', { background: true, speculative: true }),
         /missing sprite/
     );
     assert.deepEqual(attempts, ['runtime'], 'never cascade into fallback packs');
@@ -105,7 +105,7 @@ test('failed speculative preload attempts one variant, does not poison real play
         return { slug, variant, image: { naturalWidth: 64, naturalHeight: 64 },
             atlas: { meta: { size: { w: 64, h: 64 } } } };
     };
-    const pack = await service.loadPack('darya', 'runtime');
+    const pack = await service.loadPack('helia', 'runtime');
     assert.equal(pack.variant, 'runtime');
     assert.deepEqual(attempts, ['runtime', 'runtime'], 'explicit player retries same variant');
     service.dispose();
@@ -122,13 +122,13 @@ test('foreground launch promotes in-flight speculative sprite before cancelling 
         started();
         return new Promise(resolve => { finish = resolve; });
     };
-    const warmup = service.loadPack('darya', 'lite',
+    const warmup = service.loadPack('helia', 'lite',
         { background: true, speculative: true });
     await hasStarted;
-    const foreground = service.loadPack('darya', 'lite', { background: false });
+    const foreground = service.loadPack('helia', 'lite', { background: false });
     assert.equal(service.cancelBackgroundLoads(), 0,
         'joined critical sprite must not be aborted by game:loading');
-    finish({ slug: 'darya', variant: 'lite',
+    finish({ slug: 'helia', variant: 'lite',
         image: { naturalWidth: 128, naturalHeight: 128 },
         atlas: { meta: { size: { w: 128, h: 128 } } } });
     const [speculativePack, activePack] = await Promise.all([warmup, foreground]);
@@ -140,12 +140,12 @@ test('foreground launch promotes in-flight speculative sprite before cancelling 
 
 test('high-end game launches prewarm the same lite pack as first play', async () => {
     const calls = [];
-    const visuals = { activeSlug: 'negar', runtimeVariant: () => 'detail',
+    const visuals = { activeSlug: 'hannaneh', runtimeVariant: () => 'detail',
         loadPack: async (...args) => { calls.push(args); return {}; } };
     assert.equal(criticalSpriteVariant('open-world', visuals), 'lite');
     assert.equal(criticalSpriteVariant('dino-run', visuals), 'lite');
     assert.equal(await prewarmCriticalGameSprite('open-world', visuals, { networkPolicy: normal }), true);
-    assert.deepEqual(calls, [['negar', 'lite', { background: true, speculative: true, sideView: false }]]);
+    assert.deepEqual(calls, [['hannaneh', 'lite', { background: true, speculative: true, sideView: false }]]);
 });
 
 test('only a selected classic arena requests both pinned fighter assets and can retry a failed launch', async t => {

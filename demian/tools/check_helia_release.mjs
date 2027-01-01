@@ -12,7 +12,7 @@ const json = async path => JSON.parse(await readFile(resolve(site, path), 'utf8'
 const cast = releaseCastForMarkup(await readFile(resolve(site, 'index.html'), 'utf8'));
 const clean = path => {
     const name = path.replace(/^\/?assets\//, '');
-    return releasedAsset(name, cast) && !/world-faces|resident-faces|(?:^|\/)pishi[./-]/i.test(name);
+    return releasedAsset(name, cast) && !/world-faces|resident-faces/i.test(name);
 };
 assert.deepEqual((await json('characters.json')).data.map(r => [r.slug, r.is_active]), cast.map(slug => [slug, slug === 'helia']));
 for (const manifest of ['character-manifest-v4.json', 'master-motion-v1.json']) {
@@ -42,7 +42,7 @@ const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-webgl'
 try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const report = { browser: browser.version(), physicalPhoneMeasured: false, release: (await json('release-version.json')).sourceCommit, views: [] };
-    for (const [width, height, retired] of [[390, 844, 'negar'], [1440, 900, 'darya']]) {
+    for (const [width, height, retired] of [[390, 844, 'retired'], [1440, 900, 'unavailable']]) {
         const mobile = width < 500;
         const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
         const issues = [];

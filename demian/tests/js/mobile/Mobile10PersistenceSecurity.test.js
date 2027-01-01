@@ -32,7 +32,7 @@ test('401 revokes session locally without destroying outstanding replay evidence
     assert.equal(JSON.parse(storage.getItem(service.pendingKey)).player_id, 'owner');
     const next = new ArcadeLeaderboardService({ baseUrl, storage });
     assert.equal(next.hasRecoveryRequired, true);
-    const practice = await next.start({ width: 420, character: 'darya' });
+    const practice = await next.start({ width: 420, character: 'helia' });
     assert.equal(practice.mode, 'practice');
     assert.match(practice.reason, /بازیابی/);
 });
@@ -110,7 +110,7 @@ test('configured cleartext third-party arcade API cannot receive a bearer', asyn
     const service = new ArcadeLeaderboardService({ baseUrl: 'http://unsafe.example.test/api/v1/arcade',
         storage: makeStorage(), fetcher: async () => { requests++; throw new Error('unexpected'); } });
     service.identity = { player_id: 'owner', token: 'T'.repeat(64) };
-    const practice = await service.start({ width: 420, character: 'darya' });
+    const practice = await service.start({ width: 420, character: 'helia' });
     assert.equal(practice.mode, 'practice');
     assert.equal(requests, 0);
     assert.equal(service.connected, false);

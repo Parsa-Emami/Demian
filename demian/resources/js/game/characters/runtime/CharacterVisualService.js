@@ -11,7 +11,7 @@ import {
     assertPlayableHumanAtlas,
     DEFAULT_ACTIVE_SLUG,
     builtinCharacterAssetPair,
-    dinoRunCharacterFiles, isDaryaArtPreview,
+    dinoRunCharacterFiles,
     normalizeSpriteVariant,
     characterSpriteRevisionUrl,
     resolveCharacterAssetUrl,
@@ -141,7 +141,6 @@ export default class CharacterVisualService {
         if (player && slug === 'helia' && variants.active === 'lite' && ['16.2', '16.3', '16.4', '16.5', '16.6', HELIA_FINAL_PREVIEW, HELIA_RIG_PREVIEW, HELIA_RESTORED_PREVIEW, HELIA_DIRECTIONAL_PREVIEW, HELIA_STRIDE_PREVIEW, HELIA_TRAVEL_PREVIEW, HELIA_SHEET_PREVIEW, HELIA_WEIGHTED_PREVIEW, HELIA_ARENA_PREVIEW, HELIA_1615_PREVIEW, HELIA_1616_PREVIEW, HELIA_1617_PREVIEW, HELIA_GOLDEN_PREVIEW].includes(preview)) {
             return 'runtime';
         }
-        if (player && slug === 'darya' && variants.active === 'lite' && isDaryaArtPreview()) return 'runtime';
         return player ? variants.active : variants.npc;
     }
 

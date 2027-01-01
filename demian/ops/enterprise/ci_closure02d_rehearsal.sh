@@ -30,7 +30,7 @@ VALUES ('2026-10',100,'2026-12-07 10:00:00'),('2026-11',200,'2026-12-07 10:00:00
 INSERT INTO arcade_players (id,display_name,token_hash,created_at,updated_at)
 VALUES ('62345678-1234-4abc-8def-123456789ab1','Fixture player',REPEAT('a',64),'2026-11-15 10:00:00','2026-11-15 10:00:00');
 INSERT INTO arcade_runs (id,player_id,request_id,game_id,rules_version,character_slug,seed,track_width,score,status,started_at,expires_at,completed_at,created_at,updated_at)
-VALUES ('72345678-1234-4abc-8def-123456789ab1','62345678-1234-4abc-8def-123456789ab1','82345678-1234-4abc-8def-123456789ab1','dino-run','fixture','darya',1,420,100,'verified','2026-11-15 10:00:00','2026-11-15 11:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00');
+VALUES ('72345678-1234-4abc-8def-123456789ab1','62345678-1234-4abc-8def-123456789ab1','82345678-1234-4abc-8def-123456789ab1','dino-run','fixture','helia',1,420,100,'verified','2026-11-15 10:00:00','2026-11-15 11:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00','2026-11-15 10:00:00');
 INSERT INTO arcade_leaderboard_entries (player_id,run_id,game_id,rules_version,period_key,score,achieved_at)
 VALUES ('62345678-1234-4abc-8def-123456789ab1','72345678-1234-4abc-8def-123456789ab1','dino-run','fixture','weekly:tehran:2026-11-14',100,'2026-11-15 10:00:00');
 INSERT INTO arcade_replays (run_id,transitions,created_at)

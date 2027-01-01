@@ -23,6 +23,7 @@ class UpdateCharacterRequest extends FormRequest
                 'required',
                 'alpha_dash:ascii',
                 'max:100',
+                $character->is_builtin ? Rule::in([$character->slug]) : Rule::notIn(config('demian-arcade.studio_characters')),
                 Rule::unique('characters', 'slug')->ignore($character),
             ],
             'sprite_sheet' => [

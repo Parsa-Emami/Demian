@@ -1,6 +1,6 @@
 import { MASTER_MOTION, MOTION_BONES } from './MasterMotionLibrary.js';
 
-export function drawMasterRig(ctx, pose, { x, ground, scale, color = '#d6e89c', attachments = [] } = {}) {
+export function drawMasterRig(ctx, pose, { x, ground, scale, color = '#d6e89c' } = {}) {
     ctx.save();
     ctx.translate(x, ground);
     ctx.scale(scale, -scale);
@@ -26,19 +26,6 @@ export function drawMasterRig(ctx, pose, { x, ground, scale, color = '#d6e89c', 
         const p = pose.joints[side === 'near' ? 'ankleNear' : 'ankleFar'];
         ctx.fillStyle = pose.contacts[side] ? '#f4c784' : '#63726e';
         ctx.beginPath(); ctx.arc(p.x, p.y, .022, 0, Math.PI * 2); ctx.fill();
-    }
-    for (const accessory of attachments) {
-        ctx.strokeStyle = '#b5d5e0';
-        ctx.lineWidth = .012;
-        if (accessory.kind === 'wings') {
-            for (const side of [-1, 1]) {
-                ctx.beginPath(); ctx.moveTo(accessory.x, accessory.y);
-                ctx.lineTo(accessory.x + side * accessory.span, accessory.y + accessory.rotation + accessory.extension * .12);
-                ctx.stroke();
-            }
-        } else {
-            ctx.beginPath(); ctx.arc(accessory.x, accessory.y, accessory.kind === 'pishi' ? .035 : .018, 0, Math.PI * 2); ctx.stroke();
-        }
     }
     ctx.restore();
 }

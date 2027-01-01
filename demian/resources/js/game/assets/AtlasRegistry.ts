@@ -4,7 +4,7 @@
 // (desktop/mobile/compact). This class does no network I/O itself — see
 // TextureAtlasLoader.ts for fetching — it is purely an in-memory cache with
 // a small amount of bookkeeping so a caller can ask "do I already have
-// darya's mobile atlas?" before deciding to fetch it.
+// helia's mobile atlas?" before deciding to fetch it.
 //
 // Backward compatibility: `register(key, data)` / `get(key)` are the
 // original Phase 3 placeholder API and are kept unchanged (same signatures,

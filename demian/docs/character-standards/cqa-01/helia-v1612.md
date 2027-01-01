@@ -68,7 +68,7 @@ Practice 2.24.0, release `b895051f8d439ff1`, was exported from game source `dd8b
 | [Clip geometry](evidence/helia-v1612-geometry.json) | 2,236 clips, 1,536 heading checks and 1,480 transition checks passed. |
 | [Acceleration](evidence/helia-v1612-acceleration.json) | All 72 isolated Open World replays stayed below or at the target speed. Travel and final pose matched at synthetic 30, 60 and 120 Hz. Walk and Sprint used full input. Run used 80% stick travel to stay below the Sprint threshold. |
 | [Browser checks](evidence/helia-v1612-browser.json) | Software Chromium passed eight games at 390×844 and 1440×900. The walking probe now samples state and frame together to avoid crossing a transition between two browser calls. |
-| [Boss Arena](evidence/helia-v1612-arena.json) | Both desktop and emulated phone sessions completed, including phone rotation. |
+| Boss Arena (historical run) | Both desktop and emulated phone sessions completed, including phone rotation. |
 | [PWA update and rollback](evidence/helia-v1612-rollover.json) | 16.11 → 16.12 → 16.11 preserved selection. The 16.9 Runner atlas and image each matched the baseline byte for byte. |
 | [Static release audit](evidence/helia-v1612-release.json) | The local build passed the eight-game audit and retained chunk checks. |
 

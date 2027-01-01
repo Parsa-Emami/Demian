@@ -258,7 +258,7 @@ async function measure(browser, directory, label) {
             for (const slug of slugs) {
                 const row = { type: 'character-switch', profile: profile.name, slug };
                 try {
-                    Object.assign(row, await session(browser, origin, profile, slugs.find(other => other !== slug) ?? 'darya', async page => {
+                    Object.assign(row, await session(browser, origin, profile, slugs.find(other => other !== slug) ?? 'retired', async page => {
                         await page.evaluate(async () => {
                             const app = window.demianGameApplication;
                             app.eventBus.on('game:first-playable-frame', () => {

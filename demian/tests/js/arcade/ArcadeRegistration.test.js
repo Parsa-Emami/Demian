@@ -1,3 +1,4 @@
+import '../fixtures/classicPages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAME_DEFINITIONS } from '../../../resources/js/game/registry/GameDefinitions.js';
@@ -10,6 +11,6 @@ test('archived arcade games cannot be selected or launched', () => {
     }
 });
 test('shared character deck contains only installed art, without broken reference images', () => {
-    assert.deepEqual(ARCADE_CHARACTER_ROSTER.map((c) => c.slug), ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'yalda', 'mori']);
+    assert.deepEqual(ARCADE_CHARACTER_ROSTER.map((c) => c.slug), ['helia', 'hannaneh']);
     assert.ok(ARCADE_CHARACTER_ROSTER.every((c) => c.referenceCard === null));
 });

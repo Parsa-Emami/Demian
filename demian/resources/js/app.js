@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         await application.boot();
-        await restoreLook(application.characterVisuals);
+        restoreLook(application.characterVisuals);
         const ui = new CharacterManagerUI({
             visuals: application.characterVisuals,
             settings: application.settings,

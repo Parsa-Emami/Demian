@@ -10,8 +10,9 @@ namespace App\Services\Characters;
  * resources/js/game/characters/manifests/CharacterManifestRegistry.js).
  *
  * Per the Demian Full Game Rebuild Master Pack's non-negotiable directive,
- * every builtin character has a production_status of either:
- *   - gold_standard_production for installed reference-built packs, or
+ * every builtin character has a production_status of:
+ *   - gold_standard_production for ranked characters,
+ *   - practice_candidate for the static Practice roster, or
  *   - legacy_pending_reference_rebuild for unshipped character slots.
  *
  * Builtin character assets (see CharacterAssetService::packVersion() and
@@ -74,6 +75,13 @@ class CharacterIdentityService
                 return self::$cachedRoster = $fallback;
             }
 
+            $allowed = config('demian-arcade.studio_characters');
+            $decoded['characters'] = array_values(array_filter(
+                $decoded['characters'],
+                static fn ($entry) => is_array($entry) && in_array($entry['slug'] ?? null, $allowed, true)
+            ));
+            $decoded['production_character'] = $allowed[0];
+
             return self::$cachedRoster = $decoded;
         } catch (\Throwable) {
             return self::$cachedRoster = $fallback;
@@ -110,7 +118,7 @@ class CharacterIdentityService
         return $this->productionStatus($slug) === self::STATUS_GOLD_STANDARD;
     }
 
-    /** The slug the manifest marks as the default active character (falls back to "darya"). */
+    /** The slug the manifest marks as the default active character (falls back to "helia"). */
     public function defaultActiveSlug(): string
     {
         foreach ($this->roster()['characters'] ?? [] as $entry) {
@@ -119,14 +127,12 @@ class CharacterIdentityService
             }
         }
 
-        return (string) ($this->roster()['production_character'] ?? 'darya');
+        return (string) ($this->roster()['production_character'] ?? 'helia');
     }
 
     /**
      * Path (relative to the character's manifests/ folder location declared
-     * in character-manifest-v4.json) to that character's own manifest file
-     * — either its production character_manifest_v4.json, or its legacy
-     * _future_manifest.json under _legacy_archive/.
+     * in character-manifest-v4.json) to that character's own manifest file.
      */
     public function manifestRelativePath(string $slug): ?string
     {

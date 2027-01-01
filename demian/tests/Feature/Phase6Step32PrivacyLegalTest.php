@@ -65,7 +65,7 @@ final class Phase6Step32PrivacyLegalTest extends TestCase
                 'player_id' => $player['player_id'],
                 'request_id' => sprintf('00000000-0000-4000-8000-%012d', $i + 101),
                 'game_id' => 'dino-run', 'rules_version' => 'test-v1',
-                'character_slug' => 'darya', 'seed' => 1, 'track_width' => 420,
+                'character_slug' => 'helia', 'seed' => 1, 'track_width' => 420,
                 'status' => 'started', 'score' => 0, 'ticks' => 0, 'passed' => 0,
                 'started_at' => now(), 'expires_at' => now()->addMinute(),
                 'created_at' => now(), 'updated_at' => now(),
@@ -96,7 +96,7 @@ final class Phase6Step32PrivacyLegalTest extends TestCase
             'request_id' => (string) \Illuminate\Support\Str::uuid(),
             'game_id' => 'dino-run',
             'rules_version' => app(\App\Services\Arcade\RunnerReplayVerifier::class)->rules()['version'],
-            'character_slug' => 'darya',
+            'character_slug' => 'helia',
             'track_width' => 420,
         ];
         $this->postJson('/api/v1/arcade/runs', $run)->assertStatus(428);

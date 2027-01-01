@@ -32,7 +32,7 @@ final class ArcadePlatformTest extends TestCase
 
     private function createRun(array $player, array $fixture): array
     {
-        $data = ['request_id' => (string) Str::uuid(), 'game_id' => 'dino-run', 'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'], 'character_slug' => 'darya', 'track_width' => $fixture['width']];
+        $data = ['request_id' => (string) Str::uuid(), 'game_id' => 'dino-run', 'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'], 'character_slug' => 'helia', 'track_width' => $fixture['width']];
         $response = $this->withToken($player['token'])->postJson('/api/v1/arcade/runs', $data)->assertCreated()->json();
         ArcadeRun::query()->findOrFail($response['run_id'])->update(['seed' => $fixture['seed'], 'started_at' => now()->subSeconds((int) ceil($fixture['ticks'] / 60) + 1)]);
 
@@ -46,7 +46,7 @@ final class ArcadePlatformTest extends TestCase
             'request_id' => (string) Str::uuid(),
             'game_id' => 'dino-run',
             'rules_version' => 'cafe-runner-practice-v1',
-            'character_slug' => 'darya',
+            'character_slug' => 'helia',
             'track_width' => 420,
         ])->assertConflict();
         $this->assertDatabaseCount('arcade_runs', 0);
@@ -69,7 +69,11 @@ final class ArcadePlatformTest extends TestCase
         $this->withToken($player['token'])->postJson($url, $payload)->assertOk()->assertJsonPath('score', $fixture['expected']['score'])->assertJsonPath('status', 'verified');
         $this->postJson($url, $payload)->assertOk();
         $this->assertDatabaseCount('arcade_replays', 1); $this->assertDatabaseCount('arcade_leaderboard_entries', 3);
-        $this->getJson('/api/v1/arcade/leaderboards/dino-run')->assertOk()->assertJsonPath('data.0.display_name', 'Parsa')->assertJsonMissingPath('data.0.token_hash');
+        ArcadeRun::query()->whereKey($run['run_id'])->update(['character_slug' => 'retired']);
+        $this->getJson('/api/v1/arcade/leaderboards/dino-run')->assertOk()
+            ->assertJsonPath('data.0.display_name', 'Parsa')->assertJsonPath('data.0.character_slug', 'helia')
+            ->assertJsonMissingPath('data.0.token_hash');
+        $this->assertDatabaseHas('arcade_runs', ['id' => $run['run_id'], 'character_slug' => 'retired']);
     }
 
     public function test_completed_run_rejects_different_evidence(): void
@@ -131,10 +135,14 @@ final class ArcadePlatformTest extends TestCase
     public function test_start_request_retry_preserves_seed_and_rejects_reused_ids(): void
     {
         $player = $this->identity();
-        $payload = ['request_id' => (string) Str::uuid(), 'game_id' => 'dino-run', 'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'], 'character_slug' => 'tiam', 'track_width' => 420];
+        $payload = ['request_id' => (string) Str::uuid(), 'game_id' => 'dino-run', 'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'], 'character_slug' => 'helia', 'track_width' => 420];
         $one = $this->withToken($player['token'])->postJson('/api/v1/arcade/runs', $payload)->assertCreated()->json();
         $two = $this->postJson('/api/v1/arcade/runs', $payload)->assertCreated()->json(); $this->assertSame($one, $two);
-        $payload['character_slug'] = 'hanna'; $this->postJson('/api/v1/arcade/runs', $payload)->assertConflict();
+        $this->postJson('/api/v1/arcade/runs', [...$payload, 'track_width' => 500])->assertConflict();
+        foreach (['hannaneh', 'retired'] as $slug) {
+            $this->postJson('/api/v1/arcade/runs', [...$payload, 'character_slug' => $slug])
+                ->assertUnprocessable()->assertJsonValidationErrors('character_slug');
+        }
         $this->assertDatabaseCount('arcade_runs', 1);
     }
 
@@ -213,7 +221,7 @@ final class ArcadePlatformTest extends TestCase
         $player = $this->identity();
         $request = ['request_id' => (string) Str::uuid(), 'game_id' => 'cafe-rush',
             'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'],
-            'character_slug' => 'darya', 'track_width' => 420];
+            'character_slug' => 'helia', 'track_width' => 420];
         $this->withToken($player['token'])->postJson('/api/v1/arcade/runs', $request)->assertUnprocessable();
         $this->assertDatabaseCount('arcade_runs', 0);
     }

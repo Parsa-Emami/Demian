@@ -15,7 +15,7 @@ test('bundled static character roster never hits the remote endpoint', async () 
 
 test('dynamic roster starts immediately and failure cannot become an unhandled rejection', async () => {
     let resolveRoster, started = 0;
-    const rows = [{ slug: 'darya' }];
+    const rows = [{ slug: 'helia' }];
     const repo = { baseUrl: '/api/characters', list: () => {
         started++; return new Promise(resolve => { resolveRoster = resolve; });
     } };

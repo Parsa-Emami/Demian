@@ -49,7 +49,7 @@ try {
         await page.evaluate(() => window.demianGameApplication.shell.manager.show('motion-comparison'));
         await page.waitForFunction(() => {
             const screen = window.demianGameApplication.shell.motionScreen;
-            return screen.active && screen.cards.size === 4 && [...screen.cards.values()].every(card => card.avatar);
+            return screen.active && screen.cards.size === window.demianGameApplication.characterManager.characters.length && [...screen.cards.values()].every(card => card.avatar);
         });
         const screen = page.locator('[data-screen="motion-comparison"]');
         await page.waitForFunction(() => document.querySelector('[data-screen="motion-comparison"]').dataset.screenState === 'active');
@@ -70,22 +70,13 @@ try {
         });
         assert.equal(current.playing, false);
         assert(Math.abs(current.phase - .31) < 1e-9);
-        assert.deepEqual(current.cards[0].pose, current.cards[1].pose);
-        assert.deepEqual(current.cards[2].pose, current.cards[3].pose);
-        assert.notDeepEqual(current.cards[0].pose, current.cards[2].pose);
+        assert.deepEqual(current.cards.map(card => card.slug), ['helia', 'hannaneh'].slice(0, current.cards.length));
+        for (const card of current.cards) assert.deepEqual(card.pose, current.cards[0].pose);
         assert.equal(current.overflow, false);
         await page.screenshot({ path: resolve(out, `comparison-${profile.name}.png`) });
         await page.locator('[data-motion-state]').selectOption('slide');
         await screen.getByRole('button', { name: 'یک فریم جلو', exact: true }).click();
         await page.locator('[data-motion-facing]').selectOption('-1');
-        await screen.getByRole('button', { name: 'بال‌ها و همراه‌ها', exact: true }).click();
-        await page.waitForFunction(() => [...window.demianGameApplication.shell.motionScreen.cards.values()].every(card => card.avatar));
-        const accessories = await page.evaluate(() => [...window.demianGameApplication.shell.motionScreen.cards.values()]
-            .map(card => ({ slug: card.slug, attachments: card.controller.attachments.map(item => item.kind) })));
-        assert.deepEqual(accessories.map(entry => entry.slug), ['uzudi', 'amirreza', 'darya', 'tiam']);
-        assert.deepEqual(accessories[0].attachments, ['wings']);
-        assert.deepEqual(accessories[2].attachments, ['pishi']);
-        await page.screenshot({ path: resolve(out, `accessories-${profile.name}.png`) });
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => !window.demianGameApplication.shell.motionScreen.active);
         assert.equal(await page.evaluate(() => window.demianGameApplication.shell.motionScreen.request), null);

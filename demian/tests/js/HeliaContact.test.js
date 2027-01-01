@@ -27,7 +27,7 @@ test('Helia steps once per crossed contact, including wrap, and never during a s
     actor.animator = { ...animator, frameIndex: 16 };
     assert.equal(heliaContact(actor, true), null);
     assert.equal(heliaContact(actor, false, false), null);
-    actor.animator.atlas = { meta: { ...atlas.meta, slug: 'darya' } };
+    actor.animator.atlas = { meta: { ...atlas.meta, slug: 'unknown' } };
     assert.equal(heliaContact(actor, false), null);
 });
 

@@ -1,19 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import CharacterSpeechBubble from '../../resources/js/game/characters/CharacterSpeechBubble.js';
 import { drawCharacterSpeech } from '../../resources/js/game/rendering2d/PixelActorRenderer.js';
 
-const messages = ['ارادت', 'چه بازیکنی'];
+const messages = ['سلام', 'خوش اومدی'];
 
-test('every Amin quality variant carries exactly the two requested dialogue lines', () => {
-    for (const variant of ['desktop', 'mobile', 'compact', 'runtime', 'lite', 'detail']) {
-        const atlas = JSON.parse(readFileSync(new URL(`../../public/assets/characters/amin/amin-atlas-v14-${variant}.json`, import.meta.url)));
-        assert.deepEqual(atlas.speech, { duration: 3.2, messages });
-    }
-});
-
-test('the talk action selects both Amin lines without repeating the previous line', () => {
+test('the talk action selects both lines without repeating the previous line', () => {
     const spoken = [];
     const speech = { messages, lastIndex: -1, show: message => spoken.push(message) };
     for (let i = 0; i < 20; i++) CharacterSpeechBubble.prototype.showRandom.call(speech);

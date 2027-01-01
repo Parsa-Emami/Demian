@@ -35,7 +35,7 @@ final class WeeklySettlementTest extends TestCase
         DB::table('arcade_runs')->insert([
             'id' => $id, 'player_id' => $player, 'request_id' => (string) Str::uuid(),
             'game_id' => $game, 'rules_version' => $version,
-            'character_slug' => 'darya', 'seed' => 123, 'track_width' => 420,
+            'character_slug' => 'helia', 'seed' => 123, 'track_width' => 420,
             'status' => 'verified', 'score' => $score, 'ticks' => 120, 'passed' => 1,
             'replay_hash' => hash('sha256', $id), 'started_at' => $time,
             'expires_at' => CarbonImmutable::parse($started, 'UTC')->addHour()->toDateTimeString(),
@@ -157,7 +157,7 @@ final class WeeklySettlementTest extends TestCase
         DB::table('arcade_runs')->insert([
             'id' => $id, 'player_id' => $this->player(), 'request_id' => (string) Str::uuid(),
             'game_id' => 'dino-run', 'rules_version' => 'cafe-runner-v2',
-            'character_slug' => 'darya', 'seed' => 123, 'track_width' => 420,
+            'character_slug' => 'helia', 'seed' => 123, 'track_width' => 420,
             'status' => 'started', 'score' => 0, 'ticks' => 0, 'passed' => 0,
             'started_at' => '2026-11-13 20:25:00', 'expires_at' => '2026-11-13 21:00:00',
             'created_at' => now(), 'updated_at' => now(),
@@ -248,7 +248,7 @@ final class WeeklySettlementTest extends TestCase
         $run = $this->withToken($player['token'])->postJson('/api/v1/arcade/runs', [
             'request_id' => (string) Str::uuid(), 'game_id' => 'dino-run',
             'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'],
-            'character_slug' => 'darya', 'track_width' => $fixture['width'],
+            'character_slug' => 'helia', 'track_width' => $fixture['width'],
         ])->assertCreated()->json();
         $this->assertDatabaseHas('arcade_weekly_periods', [
             'period_key' => 'weekly:tehran:2026-11-07', 'status' => 'open',

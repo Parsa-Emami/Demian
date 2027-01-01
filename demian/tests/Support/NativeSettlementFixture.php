@@ -31,13 +31,13 @@ final class NativeSettlementFixture implements Clock
         $existing=\Illuminate\Support\Facades\DB::table('dea_competitions')->where(['tenant_id'=>$p->tenantId->value,'id'=>$calendar])->first();
         if ($existing) $end=\App\Infrastructure\Tenancy\TenantRows::parseTimestamp($existing->ends_at);
         else app(DatabaseTenantCompetitions::class)->create($host,$owner,$calendar,'dino-run',$version,$this->at->modify('-1 hour'),$end,'IRR',$budget,1000);
-        $run=$service->nativeStart($host,$token,$calendar,(string)Str::uuid(),'darya',420);
+        $run=$service->nativeStart($host,$token,$calendar,(string)Str::uuid(),'helia',420);
         $transitions=[['tick'=>0,'mask'=>1]];
         $week=$version===WeeklyContent::version('dino-run')?WeeklyContent::index($this->at):null;
         $lo=1;$hi=$verifier->rules()['maxTicks'];$result=null;$ticks=0;
         while ($lo<=$hi) {
             $ticks=intdiv($lo+$hi,2);
-            try {$result=$verifier->verify($run['seed'],420,$ticks,$transitions,$week,'darya');break;}
+            try {$result=$verifier->verify($run['seed'],420,$ticks,$transitions,$week,'helia');break;}
             catch (ValidationException $e) {
                 $message=$e->errors()['replay'][0]??'';
                 if ($message==='Replay ends before game over.') $lo=$ticks+1;

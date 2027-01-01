@@ -77,7 +77,7 @@ export default function () {
         const version = rules.version;
         const start = post('/runs', {
             request_id: requestId, game_id: 'dino-run',
-            rules_version: version, character_slug: 'darya', track_width: 420,
+            rules_version: version, character_slug: 'helia', track_width: 420,
         }, token);
         const result = decoded(start);
         if (start.status !== 201 || typeof result?.run_id !== 'string'

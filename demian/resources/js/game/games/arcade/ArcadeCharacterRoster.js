@@ -1,30 +1,13 @@
 import { BUILTIN_CHARACTER_SLUGS } from '../../characters/CharacterVisualContract.js';
 import { BUILTIN_CHARACTER_LABELS } from '../../characters/manifests/CharacterManifestRegistry.js';
 
-export const ARCADE_CHARACTER_LABELS = Object.freeze({
-    ...BUILTIN_CHARACTER_LABELS,
-    amirreza: 'AMIRREZA / امیررضا',
-    parsa: 'PARSA / پارسا',
-    darya: 'DARYA / دریا',
-    iman: 'IMAN / ایمان',
-    uzudi: 'UZUDI / اوزودی',
-    setayesh: 'SETAYESH / ستایش',
-    mojtaba: 'MOJTABA / مجتبی',
-    hossein: 'HOSSEIN / حسین',
-    arsal: 'ARSAL / ارسل',
-});
-
-const REFERENCE_CARD_SLUGS = new Set([
-
-]);
+export const ARCADE_CHARACTER_LABELS = BUILTIN_CHARACTER_LABELS;
 
 export const ARCADE_CHARACTER_ROSTER = Object.freeze(
     BUILTIN_CHARACTER_SLUGS.map((slug) => Object.freeze({
         slug,
         label: ARCADE_CHARACTER_LABELS[slug] ?? slug.toUpperCase(),
-        referenceCard: REFERENCE_CARD_SLUGS.has(slug)
-            ? `/assets/characters/${slug}/${slug}-character-sheet-reference-v9.jpg`
-            : null,
+        referenceCard: null,
     }))
 );
 

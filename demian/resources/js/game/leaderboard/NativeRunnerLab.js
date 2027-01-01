@@ -58,11 +58,11 @@ export function mountNativeRunner({client,root}) {
         busy=true;start.disabled=true;retry.disabled=true;delete status.dataset.verified;
         try {
             adapter=new NativeRunnerSessionAdapter(client,String(data.get('competition')));
-            const started=await adapter.start({width:420,character:'darya'});
+            const started=await adapter.start({width:420,character:'helia'});
             if(version!==generation)return;
             run=started;
             if(run.rules_version!==RUNNER_CONFIG.version && run.rules_version!==WEEKLY_VERSIONS['dino-run'])throw Error('Unsupported runner version.');
-            const profile=run.rules_version===WEEKLY_VERSIONS['dino-run']?runnerWeek(RUNNER_CONFIG,run.content_week,'darya'):RUNNER_CONFIG;
+            const profile=run.rules_version===WEEKLY_VERSIONS['dino-run']?runnerWeek(RUNNER_CONFIG,run.content_week,'helia'):RUNNER_CONFIG;
             if(run.rules_version===WEEKLY_VERSIONS['dino-run']&&!Number.isSafeInteger(run.content_week))throw Error('Missing weekly content.');
             model=new DinoRunModel({seed:run.seed,width:run.track_width});
             model.reset({seed:run.seed,width:run.track_width,profile});

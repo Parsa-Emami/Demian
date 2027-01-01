@@ -24,9 +24,7 @@ export function coffeeScoreStage(week) {
 }
 
 export function runnerWeek(rules, week, character) {
-    const cast = config.runnerCast.filter(slug => slug !== character);
-    const pairs = cast.flatMap((first, index) => cast.slice(index + 1).map(second => [first, second]));
-    const attackers = pairs[(week % pairs.length * 23) % pairs.length];
+    const attackers = config.runnerCast.filter(slug => slug !== character);
     const ground = rules.obstacleCatalog.filter(spot => spot.y === 0);
     const overhead = rules.obstacleCatalog.filter(spot => spot.y > 0);
     const groundStart = week % ground.length;

@@ -67,7 +67,7 @@ test('optional sprite image requests are canceled on navigation and do not trigg
             () => reject(Object.assign(new Error('cancelled'), { name: 'AbortError' })), { once: true }));
     };
     try {
-        const loading = service.loadPack('negar', 'lite', { background: true });
+        const loading = service.loadPack('hannaneh', 'lite', { background: true });
         await entered.promise;
         assert.equal(service.memorySnapshot().optionalInFlight, 1);
         handlers.get('game:loading')({ gameId: 'cafe-rush' });
@@ -92,9 +92,9 @@ test('foreground request joining same NPC in-flight sprite protects it from back
         return pack(slug, variant);
     };
     try {
-        const background = service.loadPack('darya', 'lite', { background: true });
+        const background = service.loadPack('helia', 'lite', { background: true });
         await entered.promise;
-        const foreground = service.loadPack('darya', 'lite');
+        const foreground = service.loadPack('helia', 'lite');
         assert.equal(service.cancelBackgroundLoads(), 0);
         finish.resolve();
         const [one, two] = await Promise.all([background, foreground]);
@@ -113,15 +113,15 @@ test('retries transient sprite errors without downloading other variants and nev
         return pack(slug, variant);
     };
     try {
-        const result = await service.loadPack('tiam', 'runtime');
+        const result = await service.loadPack('helia', 'runtime');
         assert.equal(result.variant, 'runtime');
         assert.deepEqual(calls, ['runtime', 'runtime']);
         assert.equal(service.memorySnapshot().transientRetries, 1);
-        service.failedPairs.set('tiam:runtime', { error: Object.assign(new Error('temporary'), { status: 503 }), retryAfter: Date.now() + 30000 });
-        service.failedPairs.set('darya:lite', { error: Object.assign(new Error('missing'), { status: 404 }), retryAfter: Date.now() + 30000 });
+        service.failedPairs.set('helia:runtime', { error: Object.assign(new Error('temporary'), { status: 503 }), retryAfter: Date.now() + 30000 });
+        service.failedPairs.set('helia:lite', { error: Object.assign(new Error('missing'), { status: 404 }), retryAfter: Date.now() + 30000 });
         service.clearTransientFailures();
-        assert.equal(service.failedPairs.has('tiam:runtime'), false);
-        assert.equal(service.failedPairs.has('darya:lite'), true);
+        assert.equal(service.failedPairs.has('helia:runtime'), false);
+        assert.equal(service.failedPairs.has('helia:lite'), true);
     } finally { service.dispose(); }
 });
 
@@ -129,7 +129,7 @@ test('critical foreground load works even when browser reports offline', async (
     const service = new CharacterVisualService({ storage: null });
     service.loadPair = async (slug, variant) => pack(slug, variant);
     try {
-        const result = await service.loadPack('darya', 'runtime');
+        const result = await service.loadPack('helia', 'runtime');
         assert.equal(result.variant, 'runtime');
     } finally { service.dispose(); }
 });

@@ -95,7 +95,7 @@ final class ReferralPhase15Test extends TestCase
             $run = (string) Str::uuid();
             DB::table('arcade_runs')->insert(['id' => $run, 'player_id' => $b['player_id'],
                 'request_id' => (string) Str::uuid(), 'game_id' => 'dino-run',
-                'rules_version' => 'fixture-v1', 'character_slug' => 'darya', 'seed' => 1, 'track_width' => 320,
+                'rules_version' => 'fixture-v1', 'character_slug' => 'helia', 'seed' => 1, 'track_width' => 320,
                 'status' => 'verified', 'score' => 100, 'replay_hash' => hash('sha256', $run),
                 'started_at' => $day.' 10:00:00', 'completed_at' => $day.' 10:01:00',
                 'expires_at' => $day.' 10:05:00', 'created_at' => $day.' 10:00:00', 'updated_at' => $day.' 10:01:00']);

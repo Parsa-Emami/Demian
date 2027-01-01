@@ -4,7 +4,6 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { heliaFamily } from '../cast/motion-family.mjs';
-import { subjects } from '../cast/released-subjects.mjs';
 import { cuts, sheetUnit } from '../../resources/js/game/rendering2d/HeliaWorldPose.js';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 import { DIRECTIONS } from '../../resources/js/game/characters/DirectionResolver.js';
@@ -15,12 +14,11 @@ const output = resolve(process.env.DEMIAN_QA_REPORT_DIR || 'storage/app/qa', 'he
 const build = JSON.parse(readFileSync(join(site, 'release-version.json'), 'utf8'));
 const engine = process.argv.includes('--webkit') ? webkit : chromium;
 const lobby = process.argv.includes('--lobby');
-const selected = process.env.DEMIAN_LOOKS?.split(',') ?? (lobby ? ['helia','hannaneh','arsal'] : heliaFamily);
+const selected = process.env.DEMIAN_LOOKS?.split(',') ?? heliaFamily;
 const views = process.env.DEMIAN_VIEWS?.split(',') ?? ['normal', 'save'];
-const marks = Object.fromEntries(subjects.map(a => [a.slug,a]));
 const games = ['open-world', 'cafe-rush', 'after-hours'];
-const slugs = JSON.parse(readFileSync(join(site,'ensemble.json'), 'utf8')).skins.map(row => row.slug);
-assert.deepEqual([...heliaFamily].sort(), ['helia', 'hannaneh', ...slugs].sort());
+const slugs = JSON.parse(readFileSync(join(site,'characters.json'), 'utf8')).data.map(row => row.slug);
+assert.deepEqual([...heliaFamily].sort(), slugs.sort());
 assert.ok(selected.every(s => heliaFamily.includes(s)));
 assert.ok(views.every(v => ['normal','save','desktop'].includes(v)));
 const server = serveLoadingSite(site);
@@ -58,7 +56,7 @@ async function run(browser, view, slug, reference) {
                 return app.activeGameId === game && a?.atlas?.contours?.turnaround?.naturalWidth === 1920;
             }, id);
             const rows = await page.evaluate(replayFamilyMotion, {
-                slug, save, directions: DIRECTIONS, chin: marks[slug]?.chin, cuts, sheetUnit,
+                slug, save, directions: DIRECTIONS, cuts, sheetUnit,
             });
             assert.deepEqual(errors, []);
             if (reference) {

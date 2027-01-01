@@ -42,7 +42,7 @@ try {
     const cast = await page.evaluate(async () => {
         const app = window.demianGameApplication;
         const game = app.activeGame, manager = game.characterManager;
-        const blocked = await manager.select('builtin-negar').then(() => false, () => true);
+        const blocked = await manager.select('builtin-retired').then(() => false, () => true);
         return { blocked, active:manager.activeRecord.slug, entities:manager.entities.size,
             roster:app.characterVisuals.rosterSlugs(), online:navigator.onLine };
     });

@@ -46,7 +46,7 @@ try {
         await page.waitForSelector('canvas[data-motion="ground"]',{state:'attached',timeout:8000});
         await page.waitForLoadState('networkidle');
         assert.equal(await page.locator('#cast').inputValue(),slug);
-        assert.equal(await page.locator('#cast option').count(),29);
+        assert.equal(await page.locator('#cast option').count(),heliaFamily.length);
         assert.equal(await page.evaluate(()=>document.body.scrollWidth),viewport.width);
         const folder = captures ? join(captures,slug) : null;
         if (folder) mkdirSync(folder,{recursive:true});

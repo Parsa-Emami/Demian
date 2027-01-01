@@ -37,7 +37,7 @@ export default class RolePlayHud {
                     <span><small>TIME</small><b data-rp-time>08:30</b></span>
                     <span><small>COINS</small><b data-rp-coins>0</b></span>
                     <span><small>QUESTS</small><b data-rp-quest-count>0</b></span>
-                    <span><small>REL</small><b data-rp-rel>NEUTRAL</b></span>
+                    <span><small>میزبان</small><b data-rp-rel>NEUTRAL</b></span>
                 </div>
                 <div class="role-play-hud__buttons">
                     <button type="button" data-rp-panel="quests">ماموریت</button>
@@ -94,7 +94,7 @@ export default class RolePlayHud {
         this.refs.time.textContent = snapshot.session.timeLabel;
         this.refs.coins.textContent = String(snapshot.inventory.coins);
         this.refs.count.textContent = String(snapshot.quests.active.length);
-        this.refs.rel.textContent = (snapshot.relationships.ranks.setayesh ?? 'neutral').toUpperCase();
+        this.refs.rel.textContent = (snapshot.relationships.ranks.host ?? 'neutral').toUpperCase();
         const quest = snapshot.quests.active[0];
         const objective = quest?.objectives.find((item) => item.unlocked && !item.complete);
         this.refs.objective.textContent = objective?.title ?? 'آزادانه کافه را کشف کن.';

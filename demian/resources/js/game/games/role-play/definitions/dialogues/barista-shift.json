@@ -1,0 +1,10 @@
+{
+  "id":"barista-shift","speaker":"barista","start":"hello","nodes":{
+    "hello":{"speaker":"باریستا","text":"شیفت اول همیشه شلوغه، ولی نگران نباش. فنجان‌ها کنار کانتر آماده‌ان.","actions":[{"type":"emit","event":"quest-event","payload":{"type":"talk","target":"barista"}}],"choices":[
+      {"id":"tips","text":"نکته‌ای برای بهتر کار کردن؟","next":"tip"},
+      {"id":"ready","text":"آماده‌ام.","next":"ready"}
+    ]},
+    "tip":{"speaker":"باریستا","text":"اول سفارش رو کامل کن، بعد تحویل بده. عجله بدون دقت امتیاز رابطه رو کم می‌کنه.","actions":[{"type":"relationship","npcId":"barista","amount":3,"reason":"asked-advice"}],"end":true},
+    "ready":{"speaker":"باریستا","text":"پس شروع کنیم. سه فنجان بردار و به میز شماره چهار ببر.","end":true}
+  }
+}

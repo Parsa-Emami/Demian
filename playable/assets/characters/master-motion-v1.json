@@ -62,18 +62,6 @@
       "armBendOffset": 0.04,
       "hipSway": 0.006,
       "shoulderCounterRotation": 0.018
-    },
-    "male-base-v1": {
-      "label": "الگوی پسرها",
-      "lean": {
-        "walk": 0.045,
-        "run": 0.12,
-        "sprint": 0.15
-      },
-      "armSwingScale": 1,
-      "armBendOffset": 0,
-      "hipSway": 0.004,
-      "shoulderCounterRotation": 0.014
     }
   },
   "playback": {
@@ -102,12 +90,15 @@
       "family": "female-base-v1",
       "packVersion": 16,
       "accessories": [],
+      "assetManifest": "assets/characters/hannaneh/manifests/character_manifest_v4-v16.json",
+      "artRevision": "16.18",
+      "spriteFormat": "webp",
+      "animationContract": "playable-human-animation-v1",
       "defaultActive": false,
       "skin": "hannaneh",
-      "identityContract": "assets/characters/hannaneh/manifests/hannaneh_identity_contract_v16.json",
-      "assetManifest": "assets/characters/hannaneh/manifests/character_manifest_v4-v16.json"
+      "identityContract": "assets/characters/hannaneh/manifests/hannaneh_identity_contract_v16.json"
     }
   ],
-  "sourceSha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04",
-  "artRegistrationsSha256": "fc152a3c5c952d2b7cb03e8b978441186cad296fded9b4218ef1833deb951215"
+  "sourceSha256": "826971d357c2954ac88e15cfec53b8a74345a86840696c8fabd9aea08b8e4c55",
+  "artRegistrationsSha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
 }

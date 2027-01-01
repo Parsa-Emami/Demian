@@ -1,7 +1,7 @@
 // Character Core V4 — manifest-driven texture atlas loader.
 //
 // Fetches a character's `character_manifest_v4.json` (see
-// public/assets/characters/darya/manifests/character_manifest_v4.json for
+// public/assets/characters/helia/manifests/character_manifest_v4.json for
 // the shipping example) and, on request, the atlas JSON for a given export
 // variant (desktop/mobile/compact), registering both into an AtlasRegistry.
 //

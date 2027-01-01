@@ -76,6 +76,11 @@ function removedCandidateNotes(git, baseline, commit) {
         '--no-renames', '--format=', '--name-only', `${baseline}..${commit}`, '--', pathspec).split('\n');
     const slugs = new Set(deleted.filter(path => !current.has(path))
         .map(path => /\/([a-z][a-z0-9-]*)\.json$/.exec(path)?.[1]).filter(Boolean));
+    const sheets = git('ls-tree', '-r', '--name-only', commit, '--', ':(top)demian/sources/original-sheets/');
+    for (const file of sheets.split('\n')) {
+        const slug = /\/([a-z][a-z0-9-]*)\.(?:webp|png|jpe?g)$/.exec(file)?.[1];
+        if (slug) slugs.add(slug);
+    }
     return slugs.size ? new RegExp(`\\b(?:${[...slugs].join('|')})\\b`, 'iu') : null;
 }
 

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import {
-    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS, RETAINED_ZOHRE_ASSETS,
+    assetDecision, shouldExportAsset, RELEASE_SPRITE_VARIANTS, RETAINED_HELIA_ASSETS,
 } from '../../../tools/release_asset_policy.mjs';
 import {
     BUILTIN_CHARACTER_SLUGS, characterPackVersion, dinoRunCharacterFiles,
@@ -47,44 +46,38 @@ describe('Mobile-02 production asset selection', () => {
 
     it('excludes historical, unused desktop and authoring sources without deleting live manifests', () => {
         const excluded = [
-            'characters/darya/source-v14/master.png',
-            'characters/darya/source-v12/master.png',
-            'characters/darya/darya-spritesheet-v12-desktop.png',
-            'characters/darya/darya-atlas-v13-mobile.json',
-            'characters/darya/darya-spritesheet-v14-desktop.png',
-            'characters/ronak/ronak-spritesheet-v14-runtime.png',
-            'characters/_legacy_archive/parsa/data.json',
+            'characters/helia/source-v14/master.png',
+            'characters/helia/source-v12/master.png',
+            'characters/helia/helia-spritesheet-v12-desktop.png',
+            'characters/helia/helia-atlas-v13-mobile.json',
+            'characters/helia/helia-spritesheet-v14-desktop.png',
+            'characters/retired/retired-spritesheet-v14-runtime.png',
+            'characters/_legacy_archive/retired/data.json',
             'environments/demian-fbx/cafe.glb',
-            'characters/negar/.private.png',
-            'characters/negar/file.tmp',
+            'characters/hannaneh/.private.png',
+            'characters/hannaneh/file.tmp',
         ];
         for (const path of excluded) assert.equal(assetDecision(path).keep, false, 'must prune ' + path);
-        assert.equal(assetDecision('characters/darya/manifests/character_manifest_v4.json').keep, true);
-        assert.equal(assetDecision('characters/darya/darya-character.json').keep, true);
+        assert.equal(assetDecision('characters/helia/manifests/character_manifest_v4.json').keep, true);
+        assert.equal(assetDecision('characters/helia/helia-character.json').keep, true);
         assert.equal(assetDecision('characters/character-manifest-v4.json').keep, true);
         assert.equal(assetDecision('characters/master-motion-v1.json').keep, true);
         assert.equal(assetDecision('environments/demian-fbx/polished-v1/lod-1536/0-0.webp').keep, true);
         assert.equal(assetDecision('reference/cafe/reference.png').keep, true);
     });
 
-    it('keeps the canonical Zohre V16 pack active and retains the published V14 assets', () => {
-        assert.equal(characterPackVersion('zohre'), 16);
-        assert.equal(Object.keys(RETAINED_ZOHRE_ASSETS).length, 12);
-        const oldAtlas = 'characters/zohre/zohre-atlas-v14-lite.json';
-        assert.equal(assetDecision(oldAtlas).keep, false);
-        assert.equal(assetDecision(oldAtlas, { retained: true }).keep, true);
-        assert.deepEqual(dinoRunCharacterFiles('zohre'), {
-            atlas: 'assets/characters/zohre/dino-run-v16/atlas.json',
-            sprite: 'assets/characters/zohre/dino-run-v16/sprites.webp',
-        });
-        assert.equal(assetDecision('characters/zohre/manifests/character_manifest_v4-v16.json').keep, true);
-        for (const name of ['candidate.json', 'runner/atlas.json', 'zohre-preview-v16.png']) {
-            assert.equal(assetDecision('characters/zohre/candidate-v16/' + name).keep, false);
+    it('only ships registered Practice assets, including on upgrades', () => {
+        for (const retained of [false, true]) {
+            for (const asset of ['retired-atlas-v16-lite.json', 'manifests/character_manifest_v4.json', 'dino-run-v16/sprites.webp']) {
+                assert.equal(assetDecision('characters/retired/' + asset, { practiceRoster: true, retained }).keep, false);
+            }
+            for (const file of Object.values(dinoRunCharacterFiles('hannaneh', false, true))) {
+                const path = file.slice('assets/'.length);
+                assert.equal(assetDecision(path, { retained }).keep, false);
+                assert.equal(assetDecision(path, { practiceRoster: true, retained }).keep, true);
+            }
         }
-        assert.equal(assetDecision('characters/zohre/source-v16/turn-and-profile.webp').keep, false);
-        const validator = resolve(import.meta.dirname, '../../../tools/validate_zohre_v16.py');
-        const checked = spawnSync(process.env.DEMIAN_PYTHON_BIN || 'python3', [validator], { encoding: 'utf8' });
-        assert.equal(checked.status, 0, checked.stderr || checked.error?.message);
+        assert.ok(Object.keys(RETAINED_HELIA_ASSETS).length > 0);
     });
 
     it('rejects path traversal and never exports outside the source root', () => {

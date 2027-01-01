@@ -40,7 +40,7 @@ final class WeeklyLeaderboardStep13Test extends TestCase
         DB::table('arcade_runs')->insert([
             'id' => $run, 'player_id' => $person['player_id'],
             'request_id' => (string) Str::uuid(), 'game_id' => $game,
-            'rules_version' => $version, 'character_slug' => 'darya',
+            'rules_version' => $version, 'character_slug' => 'helia',
             'seed' => 7, 'track_width' => 420,
             'status' => 'verified', 'score' => $score, 'ticks' => 120,
             'passed' => 1, 'replay_hash' => hash('sha256', $run),

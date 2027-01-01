@@ -18,13 +18,13 @@ Foot contacts use the two support markers. Takeoff and landing follow grounded s
 
 | Check | Result |
 | --- | --- |
-| [JavaScript log](evidence/helia-v1614-javascript.txt) | 1,119 tests passed across 249 files with zero failures or skips. This includes nine atomic deployment tests. The missing-character 404 in the log exercises a fallback. |
+| JavaScript log (historical run) | 1,119 tests passed across 249 files with zero failures or skips. This includes nine atomic deployment tests. The missing-character 404 in the log exercises a fallback. |
 | [Animator and geometry](evidence/helia-v1614-geometry.json) | 1,480 transitions, 1,536 direction cases, 2,236 clip checks and 249,552 canvas draw cases. The focused run against the exported atlases passed 38 tests. |
 | Identity and bounds | All 21,720 logical frame keys across seven profiles passed connected-silhouette, central head-patch and ground-bound checks. This includes reused poses. The desktop atlas is review-only. |
 | [Acceleration](evidence/helia-v1614-acceleration.json) | All 72 fixed-step trials agreed across synthetic 30, 60 and 120 Hz schedules. |
 | [Helia in eight games](evidence/helia-v1614-browser.json) | Both 390×844 touch emulation and 1440×900 desktop passed with no page or asset errors. Includes 33 isolated Open World jump trials, phone offline checks and three arena jump directions. |
 | [Dino Run](evidence/helia-v1614-dino.json) | Selected Helia through the UI at 320×568, 390×844, 844×390 and 1440×900. Confirmed the Runner revision, slide, jump, pause, restart and Ultimate replay. The default Step 23 run passed too. |
-| [Arena regression](evidence/helia-v1614-arena.json) | The separate cross-character suite covered keyboard, gamepad simulation, touch, rotation, replays and return to the world. |
+| Arena regression (historical run) | The separate cross-character suite covered keyboard, gamepad simulation, touch, rotation, replays and return to the world. |
 | [Contact audio](evidence/helia-v1614-audio.json) | Web Audio started sources in each of the five games with an animated actor on both viewports. |
 | [Update and rollback](evidence/helia-v1614-rollover.json) | 16.13 → 16.14 → 16.13 preserved the selection and switched the world and Runner assets. [The same test from 16.4](evidence/helia-v1614-rollover-legacy.json) passed. |
 | [Release audit](evidence/helia-v1614-release.json) | Static validation checked 698 runtime references and six generations of compatible chunks. PWA, lazy loading, build, UI layers, master motion, pinned files and final validation passed. |

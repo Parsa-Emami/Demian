@@ -32,6 +32,7 @@ class StoreCharacterRequest extends FormRequest
                 'required',
                 'alpha_dash:ascii',
                 'max:100',
+                Rule::notIn(config('demian-arcade.studio_characters')),
                 Rule::unique('characters', 'slug'),
             ],
 

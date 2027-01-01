@@ -63,11 +63,13 @@ final class LeaderboardService
         $competition = $gameId === CafeDriftReplayVerifier::GAME_ID && $period === 'weekly'
             ? $this->driftCompetition($key, $at) : null;
 
+        $characters = config('demian-arcade.characters');
         return ['game_id' => $gameId, ...$window, ...($competition ? ['competition' => $competition] : []),
             'rules_version' => $rulesVersion, 'verification' => 'server-replay',
             'data' => $rows->map(fn (object $row, int $i): array => ['rank' => $i + 1, 'player_id' => $row->player_id,
                 'display_name' => $row->display_name, 'score' => (int) $row->score,
-                'character_slug' => $row->character_slug, 'track_width' => (int) $row->track_width,
+                'character_slug' => in_array($row->character_slug, $characters, true) ? $row->character_slug : $characters[0],
+                'track_width' => (int) $row->track_width,
                 'ticks' => (int) $row->ticks, 'passed' => (int) $row->passed, 'achieved_at' => $row->achieved_at])->all()];
     }
 

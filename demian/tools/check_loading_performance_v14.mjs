@@ -39,7 +39,7 @@ try {
         await context.addInitScript(({ constrained }) => {
             Object.defineProperty(navigator, 'deviceMemory', { get: () => constrained ? 2 : 8 });
             Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => constrained ? 4 : 8 });
-            localStorage.setItem('demian.character.slug.v1', 'negar');
+            localStorage.setItem('demian.character.slug.v1', 'retired');
         }, { constrained: scenario === 'slow-phone' });
         if (scenario === 'failed-runtime-image') {
             await context.route(url => runtimeImage.test(url.pathname),
@@ -95,9 +95,9 @@ try {
             const selected = await page.evaluate(async () => {
                 const app = window.demianGameApplication, manager = app.activeGame.characterManager;
                 app.runtime.pause();
-                const results = await Promise.allSettled([manager.select('builtin-negar'), manager.select('builtin-helia')]);
+                const results = await Promise.allSettled([manager.select('builtin-retired'), manager.select('builtin-helia')]);
                 return { status: results.map(r => r.status), active: manager.activeRecord.slug,
-                    visual: app.characterVisuals.setActiveSlug('negar'), entities: manager.entities.size };
+                    visual: app.characterVisuals.setActiveSlug('retired'), entities: manager.entities.size };
             });
             const { entities, ...selection } = selected;
             assert.deepEqual(selection, { status: ['rejected', 'fulfilled'], active: 'helia', visual: 'helia' });

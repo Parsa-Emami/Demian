@@ -1,6 +1,6 @@
 # Helia motion in Classic Practice 3.53
 
-The reference remains Helia. The associated JSON names the two native costumes and fourteen sheet registrations. The previous Hannaneh body and renderer are preserved under `sources/hannaneh-pre-motion-353`. A costume change carries no approval or eligibility change.
+The reference remains Helia. The retained record covers Helia and Hannaneh. The previous Hannaneh body and renderer are preserved under `sources/hannaneh-pre-motion-353`. A costume change carries no approval or eligibility change.
 
 Open World, Café Rush and After Hours supply the same world poses. A joint fit can change the follow value. Use the input value for head pitch and the fitted pose for wrist, ankle and garment motion. Match Helia's collar, visible sole, north arm order and tuck timing while preserving the actor's own head strip, accessories and clothing. Boss Arena uses the same landmarks with its own attack and recovery frames.
 
@@ -15,8 +15,7 @@ With the static site built, run these from the application directory.
 ```sh
 node --test tests/js/ClassicMotionFamily.test.js tests/js/ClassicHeliaLandmarks.test.js tests/js/HeliaRunnerFit.test.js tests/js/CinematicPair.test.js
 node tools/qa/check_helia_family.mjs
-node tools/qa/check_runner_pose.mjs --ensemble
-node tools/cast/check-practice.mjs _site --batch
+node tools/qa/check_runner_pose.mjs
 python tests/test_character_generation_gate.py
 ```
 

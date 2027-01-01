@@ -1,3 +1,4 @@
+import '../fixtures/classicPages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import CharacterVisualService from '../../../resources/js/game/characters/runtime/CharacterVisualService.js';
@@ -22,17 +23,17 @@ test('tier-aware cache budgets remain conservative without navigator.deviceMemor
 });
 
 test('decoded image bytes derive from pixel dimensions, never compressed PNG size', () => {
-    assert.equal(decodedSpriteBytes(pack('darya', 'lite', 1000, 500)), 2_000_000);
+    assert.equal(decodedSpriteBytes(pack('helia', 'lite', 1000, 500)), 2_000_000);
     assert.equal(decodedSpriteBytes({ atlas: { meta: { size: { w: 100, h: 200 } } } }), 80_000);
     assert.equal(decodedSpriteBytes({ image: { naturalWidth: 0, naturalHeight: 200 } }), 0);
 });
 
 test('cache evicts old images, does not close live shared images and retains lone oversize pack', () => {
     let closeCount = 0;
-    const a = pack('darya', 'lite', 1024, 1024);
+    const a = pack('helia', 'lite', 1024, 1024);
     a.image.close = () => closeCount++;
-    const b = pack('negar', 'lite', 1024, 1024);
-    const c = pack('tiam', 'lite', 2048, 2048);
+    const b = pack('hannaneh', 'lite', 1024, 1024);
+    const c = pack('helia', 'lite', 2048, 2048);
     const cache = new Map([['a', a], ['b', b], ['c', c]]);
     assert.equal(cachedSpriteBytes(cache), 24 * MiB);
     const result = trimSpriteCache(cache, 8 * MiB);
@@ -83,18 +84,18 @@ test('single-flight still shares a decode and LRU evicts without breaking existi
         requests.push(slug + ':' + variant);
         return pack(slug, variant);
     };
-    const [first, same] = await Promise.all([service.loadPack('negar'), service.loadPack('negar')]);
+    const [first, same] = await Promise.all([service.loadPack('hannaneh'), service.loadPack('hannaneh')]);
     assert.equal(first, same);
-    assert.deepEqual(requests, ['negar:runtime']);
-    await service.loadPack('darya', 'lite');
-    await service.loadPack('setayesh', 'lite');
+    assert.deepEqual(requests, ['hannaneh:lite']);
+    await service.loadPack('helia', 'lite');
+    await service.loadPack('helia', 'runtime');
     assert.equal(service.packCache.size, 2);
     assert.equal(service.memorySnapshot().cacheBytesEstimated, 8 * MiB);
     assert.equal(service.memorySnapshot().loader.highWatermark, 1);
     assert.equal(service.memorySnapshot().evictions, 1);
-    const reloaded = await service.loadPack('negar', 'lite');
+    const reloaded = await service.loadPack('hannaneh', 'lite');
     assert.notEqual(reloaded, first, 'evicted pack is decoded only when needed again');
-    assert.deepEqual(requests, ['negar:runtime', 'darya:lite', 'setayesh:lite', 'negar:runtime']);
+    assert.deepEqual(requests, ['hannaneh:lite', 'helia:lite', 'helia:runtime', 'hannaneh:lite']);
     service.dispose();
     assert.equal(service.packCache.size, 0);
 });
@@ -107,12 +108,12 @@ test('scene transition drops only inactive cache references, not live player pac
     } };
     const service = new CharacterVisualService({ storage: null, eventBus });
     service.loadPair = async (slug, variant) => pack(slug, variant);
-    service.setActiveSlug('darya');
-    const active = await service.loadPack('darya', 'runtime');
-    const npc = await service.loadPack('negar', 'lite');
+    service.setActiveSlug('helia');
+    const active = await service.loadPack('helia', 'runtime');
+    const npc = await service.loadPack('hannaneh', 'lite');
     assert.equal(service.packCache.size, 2);
     listeners.get('game:launched')({ gameId: 'cafe-rush' });
-    assert.deepEqual([...service.packCache.keys()], ['darya:runtime']);
+    assert.deepEqual([...service.packCache.keys()], ['helia:runtime']);
     assert.ok(active.image.naturalWidth > 0);
     assert.ok(npc.image.naturalWidth > 0, 'dropping cache reference must not invalidate external consumer');
     service.dispose();
@@ -123,11 +124,11 @@ test('late decode can never resurrect cache entries after dispose', async () => 
     const service = new CharacterVisualService({ storage: null });
     let resolveLoading;
     service.loadPair = () => new Promise(resolve => { resolveLoading = resolve; });
-    const loading = service.loadPack('darya', 'runtime');
+    const loading = service.loadPack('helia', 'runtime');
     await Promise.resolve();
     await Promise.resolve();
     service.dispose();
-    resolveLoading(pack('darya', 'runtime'));
+    resolveLoading(pack('helia', 'runtime'));
     await assert.rejects(loading, /disposed/);
     assert.equal(service.packCache.size, 0);
     assert.equal(service.memorySnapshot().inFlightPairs, 0);
@@ -143,7 +144,7 @@ test('loadPair aborts real inflight atlas fetch when service is disposed', async
         signal.addEventListener('abort', () => reject(new Error('aborted by signal')), { once: true });
     });
     try {
-        const task = service.loadPack('darya', 'runtime');
+        const task = service.loadPack('helia', 'runtime');
         await fetchStarted;
         assert.equal(service.controllers.size, 1);
         service.dispose();

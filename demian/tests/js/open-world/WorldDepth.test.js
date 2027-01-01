@@ -23,7 +23,7 @@ const cameraAt = (x, z, scale = 20) => {
 test('contact ties are independent of entity insertion order and subpixel drift', () => {
     const rows = [
         ['player', 'hero', 1], ['actor', 'b', 1], ['actor', 'a', 1], ['rabbit', 'rabbit', 1],
-        ['pishi', 'pishi', 1], ['scenery', 'bar', 1 + 1e-9], ['find', 'bean', 1],
+        ['scenery', 'bar', 1 + 1e-9], ['find', 'bean', 1],
         ['scenery', 'near', 1.001], ['actor', 'far', .999],
     ];
     for (const entries of [rows, [...rows].reverse()]) {
@@ -31,11 +31,11 @@ test('contact ties are independent of entity insertion order and subpixel drift'
         const queue = new PixelRenderQueue(compareContacts);
         for (const [kind, id, y] of entries) queue.add({ kind, id, y, layer: 20, draw: () => order.push(id) });
         queue.flush({});
-        assert.deepEqual(order, ['far', 'bar', 'bean', 'rabbit', 'pishi', 'a', 'b', 'hero', 'near']);
+        assert.deepEqual(order, ['far', 'bar', 'bean', 'rabbit', 'a', 'b', 'hero', 'near']);
     }
 });
 
-test('interpolated contacts drive shadows, actor, independent companions, finds and readable labels', () => {
+test('interpolated contacts drive shadows, actor, independent rabbit, finds and readable labels', () => {
     const renderer = create();
     const owner = { group: { position: { x: 0, z: 1 } }, previousRenderPose: { x: 0, z: -1, jumpHeight: 0 },
         visual: { bob: .1 }, bodyRoot: { position: { y: 2.4 } }, texture: { image: { width: 100, height: 100 } },
@@ -43,13 +43,13 @@ test('interpolated contacts drive shadows, actor, independent companions, finds 
     renderer.camera = cameraAt(0, 0);
     renderer.queueCharacter(owner, 'helia', 'player', characterRenderPose(owner, .25), .25, true, 'high');
     renderer.queueCharacter(owner, 'npc', 'actor', characterRenderPose(owner, .75), .75, true);
-    renderer.queueCharacter(owner, 'pishi', 'pishi', { x: 0, z: -.3, jumpHeight: 1 }, 1, true);
+    renderer.queueCharacter(owner, 'guest', 'actor', { x: 0, z: -.3, jumpHeight: 1 }, 1, true);
     renderer.queueRabbit({ moving: false, position: { x: 0, z: .9 },
         previousRenderPose: { x: 0, z: -.9, jumpHeight: 0 } }, owner, .5, true);
     const find = id => ({ tier: 'active', handle: { find: { id, position: { x: 0, z: .25 } } } });
     renderer.queueWorldFinds([find('new'), find('taken'), { ...find('inactive'), tier: 'preload' }], new Set(['taken']));
     const order = renderer.queue.items.sort(renderer.queue.compare);
-    assert.deepEqual(order.map(it => it.kind), ['ground', 'ground', 'ground', 'ground', 'player', 'pishi', 'rabbit', 'find', 'actor', 'label']);
+    assert.deepEqual(order.map(it => it.kind), ['ground', 'ground', 'ground', 'ground', 'player', 'actor', 'rabbit', 'find', 'actor', 'label', 'label']);
     assert.deepEqual(order.slice(4, 9).map(it => it.y), [-.5, -.3, 0, .25, .5]);
     assert.equal(order[7].id, 'new');
     assert.ok(order[4].bounds.bottom < 300);

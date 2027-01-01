@@ -25,7 +25,7 @@ final class Mobile11IntegrityTest extends TestCase
             'request_id' => (string) Str::uuid(),
             'game_id' => 'dino-run',
             'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'],
-            'character_slug' => 'darya',
+            'character_slug' => 'helia',
             'track_width' => $fixture['width'],
         ])->assertCreated()->json();
         ArcadeRun::query()->findOrFail($start['run_id'])->update([

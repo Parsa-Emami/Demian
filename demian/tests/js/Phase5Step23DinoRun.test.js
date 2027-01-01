@@ -56,17 +56,17 @@ test('Step 23 online handshake only promotes fully validated server-issued round
         },
     });
     leaderboard.identity = { player_id: UUID, token: 'x'.repeat(64) };
-    const valid = await leaderboard.start({ width: 420, character: 'darya' });
+    const valid = await leaderboard.start({ width: 420, character: 'helia' });
     assert.equal(valid.mode, 'ranked');
     assert.equal(valid.run_id, UUID);
     response = { ...liveRound(), seed: '4294967295' };
-    const rejected = await leaderboard.start({ width: 420, character: 'darya' });
+    const rejected = await leaderboard.start({ width: 420, character: 'helia' });
     assert.equal(rejected.mode, 'practice');
     assert.equal(rejected.track_width, 420);
     assert.ok(Number.isFinite(rejected.seed));
     assert.equal(leaderboard.pending, null);
     assert.equal(requests, 2);
-    const forcedPractice = await leaderboard.start({ width: 420, character: 'darya', seed: 127 });
+    const forcedPractice = await leaderboard.start({ width: 420, character: 'helia', seed: 127 });
     assert.equal(forcedPractice.mode, 'practice');
     assert.equal(requests, 2);
 });

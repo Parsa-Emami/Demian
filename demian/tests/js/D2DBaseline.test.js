@@ -18,14 +18,14 @@ test('D2D-11 pins bounded simulation catch-up and preserves historical gameplay 
         assert.equal(run.status, status, run.stderr || run.stdout);
         const report = JSON.parse(run.stdout);
         assert.equal(report.commit, reference.commit);
-        assert.equal(report.checked, 63);
+        assert.equal(report.checked, 51);
         assert.deepEqual(report.changed.art, []);
         return report;
     };
     const spatial = ['collision/CollisionWorld', 'collision/CollisionMath', 'navigation/NavigationGrid']
         .map(name => 'demian/resources/js/game/shared/' + name + '.js');
-    const cast = ['manifests/CharacterManifestRegistry', 'motion/HeliaWorldMotion']
-        .map(name => 'demian/resources/js/game/characters/' + name + '.js');
+    const cast = ['characters/manifests/CharacterManifestRegistry', 'characters/motion/HeliaWorldMotion', 'shared/cafe/CafeReferenceLayout']
+        .map(name => 'demian/resources/js/game/' + name + '.js');
     const original = compare('--compare', 1);
     assert.deepEqual(original.changed.gameplay, [runtime, locomotion, character, ...cast, ...spatial]);
     const previous = compare('--compare-d2d-03', 1);
@@ -53,14 +53,14 @@ test('D2D-11 pins bounded simulation catch-up and preserves historical gameplay 
     assert.deepEqual(current.changed, { ...original.changed, gameplay: [] });
 });
 
-test('D2D-01 baseline identifies the original simulation and exported Helia and Mojtaba art', () => {
+test('D2D-01 baseline identifies the original simulation and exported Helia art', () => {
     assert.equal(reference.commit, '084be19e6ff317f4536d5d0d9637c4a357a4c35e');
     assert.equal(reference.hz, 60);
     assert.equal(reference.cafe.colliderCount, 317);
     assert.equal(reference.modes.length, 8);
-    assert.equal(Object.keys(reference.sha256.art).length, 25);
+    assert.equal(Object.keys(reference.sha256.art).length, 13);
     assert.equal(reference.revisions.helia.runner, '16.9');
-    for (const slug of ['helia', 'mojtaba']) {
+    for (const slug of ['helia']) {
         for (const variant of ['lite', 'compact', 'runtime', 'mobile', 'detail']) {
             assert.equal(reference.revisions[slug][variant], '16.18');
         }
@@ -68,7 +68,7 @@ test('D2D-01 baseline identifies the original simulation and exported Helia and 
 });
 
 for (const [kind, expected] of [['arcade', ['dino-run', 'after-hours']],
-    ['world', ['helia-desktop', 'helia-portrait', 'mojtaba-landscape']]]) {
+    ['world', ['helia-desktop', 'helia-portrait']]]) {
     test('D2D-01 ' + kind + ' recordings are complete, hash-matched and from the original build', () => {
         const source = new URL(kind + '/', folder);
         const report = JSON.parse(readFileSync(new URL(kind + '.json', source)));

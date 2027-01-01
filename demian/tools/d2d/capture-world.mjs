@@ -5,7 +5,6 @@ const directions = ['w', 'nw', 'n', 'ne', 'e', 'se', 's', 'sw'];
 const profiles = [
     { name: 'helia-desktop', slug: 'helia', width: 1280, height: 720, mobile: false, reduced: false },
     { name: 'helia-portrait', slug: 'helia', width: 390, height: 844, mobile: true, reduced: false },
-    { name: 'mojtaba-landscape', slug: 'mojtaba', width: 844, height: 390, mobile: true, reduced: true },
 ];
 
 async function controls(page, mobile) {

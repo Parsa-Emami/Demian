@@ -44,8 +44,9 @@ const classic = {
         ...d2d11.reviewed,
         // 3.43 page lifecycle isolation. The historical D2D-11 pin stays intact.
         'demian/resources/js/game/runtime/GameRuntime.js': '901dbebff2c43efbcdfa0e931fcffe4bc8448af5761d13669c6702293f4cce71',
-        'demian/resources/js/game/characters/manifests/CharacterManifestRegistry.js': 'ab7d120ed6b0b307a1644b269c42c7bc5d7c10c54774ee80f1fa8c3e62a8bc89',
-        'demian/resources/js/game/characters/motion/HeliaWorldMotion.js': '4846f0220a2ceab53740408f9b0259ad5b38b432827b06f375823370c94f216e',
+        'demian/resources/js/game/characters/manifests/CharacterManifestRegistry.js': '7e3515d8f1b6d3db9e7bbf6ad7d062f4b24be013a456bd935db0ef2da6adc32d',
+        'demian/resources/js/game/characters/motion/HeliaWorldMotion.js': 'af983925e330a83685224dc899bb558f7d8afbc1afea58cd7abfb6a385cf3a4d',
+        'demian/resources/js/game/shared/cafe/CafeReferenceLayout.js': '5f50cf372b7b22ccb6054e4aded555bcb1a23a05634b53bec8a000f7d87226cd',
     },
 };
 
@@ -59,8 +60,8 @@ function snapshot() {
         .toString().split('export default ')[1].trim().replace(/;$/, ''));
     const art = ['demian/resources/js/game/characters/helia-rabbit.png'];
     const revisions = {};
-    for (const slug of ['helia', 'mojtaba']) {
-        const base = 'playable/assets/characters/' + slug + '/' + (slug === 'mojtaba' ? 'practice-v16/' : '');
+    for (const slug of ['helia']) {
+        const base = 'playable/assets/characters/' + slug + '/';
         revisions[slug] = {};
         for (const variant of ['lite', 'compact', 'mobile', 'runtime', 'detail', 'runner']) {
             const folder = base + (variant === 'runner' ? 'dino-run-v16/' : '');

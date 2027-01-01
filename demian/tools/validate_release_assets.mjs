@@ -3,7 +3,7 @@ import { LEAD, releaseCastForMarkup, releasedAsset } from '../resources/js/game/
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
-import { DARYA_ART_PREVIEW, DARYA_SELECTION_PORTRAIT, characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath } from '../resources/js/game/characters/CharacterVisualContract.js';
+import { characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import { practiceRosterFromMarkup } from '../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import { BOSS_ARENA_ART, BOSS_ARENA_MODULE } from '../resources/js/game/combat/CombatPreview.js';
@@ -53,7 +53,6 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     check('build/manifest.json');
     const html = join(release, 'index.html');
     const markup = existsSync(html) ? readFileSync(html, 'utf8') : '';
-    const daryaPreview = markup.includes(DARYA_ART_PREVIEW);
     const practiceRoster = practiceRosterFromMarkup(markup);
     const rosterSlugs = releaseCastForMarkup(markup);
     if (JSON.stringify(practiceRoster.map(row => row.slug)) !== JSON.stringify(rosterSlugs.filter(slug => slug !== LEAD))) {
@@ -61,11 +60,6 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     if (practiceRoster.length && !markup.includes('name="demian-arcade-api" content=""')) {
         errors.push('Practice candidate in a ranked release.');
-    }
-    if (daryaPreview) {
-        check(DARYA_SELECTION_PORTRAIT);
-        for (const asset of Object.values(dinoRunCharacterFiles('darya', true))) check(asset);
-        for (const asset of ['atlas.json', 'pishi.webp', 'portrait.webp']) check(pishiAssetPath(asset, true));
     }
     const buildManifest = join(release, 'build/manifest.json');
     const combatPreview = existsSync(buildManifest) && Boolean(readJson(buildManifest)[BOSS_ARENA_MODULE]);
@@ -120,7 +114,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     }
     for (const row of registry.characters) {
         const slug = row.slug;
-        const version = characterPackVersion(slug, daryaPreview, practiceRoster);
+        const version = characterPackVersion(slug, false, practiceRoster);
         const rootPath = characterAssetDirectory(slug, practiceRoster);
         check(rootPath + slug + '-preview-v' + version + '.png');
         const manifestPath = 'assets/characters/' + row.manifest;
@@ -142,13 +136,13 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         const registration = characterManifestEntry(slug, practiceRoster);
         if (registration.selectionPortrait) {
             check(registration.selectionPortrait);
-            for (const asset of Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster))) check(asset);
+            for (const asset of Object.values(dinoRunCharacterFiles(slug, false, practiceRoster))) check(asset);
             if (row.pack_version !== version || row.art_revision !== registration.artRevision
                 || manifestPath !== registration.assetManifest) {
                 errors.push('Character pack registration diverged from the runtime: ' + slug);
             }
         }
-        const variants = slug === 'negar' ? [...RELEASE_SPRITE_VARIANTS, 'desktop'] : RELEASE_SPRITE_VARIANTS;
+        const variants = RELEASE_SPRITE_VARIANTS;
         for (const variant of variants) {
             const prefix = rootPath + slug + '-';
             const atlasName = slug + '-atlas-v' + version + '-' + variant + '.json';
@@ -222,7 +216,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
         }
     }
 
-    for (const [path, expected] of Object.entries(retainedCharacterAssets(daryaPreview, practiceRoster))) {
+    for (const [path, expected] of Object.entries(retainedCharacterAssets())) {
         if (!releasedAsset(path, rosterSlugs)) continue;
         check('assets/' + path);
         const file = join(assetsRoot, path);
@@ -233,7 +227,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     for (const filename of walkFiles(assetsRoot)) {
         const file = relative(assetsRoot, filename).split(sep).join('/');
         if (!releasedAsset(file, rosterSlugs)) errors.push('Non-release character art: '+file);
-        const decision = assetDecision(file, { retained: true, combatPreview, daryaPreview, practiceRoster, starlight });
+        const decision = assetDecision(file, { retained: true, combatPreview, practiceRoster, starlight });
         if (!decision.keep) errors.push('Forbidden build-only file shipped: ' + file + ' (' + decision.reason + ')');
     }
     const released = inventoryRelease(release);
@@ -242,7 +236,7 @@ export function validateReleaseAssets({ root, sourceAssets = null, reportPath = 
     if (src) {
         for (const filename of walkFiles(src)) {
             const name = relative(src, filename).split(sep).join('/');
-            const decision = !releasedAsset(name, rosterSlugs) ? {keep:false, reason:'unpublished-cast'} : assetDecision(name, { combatPreview, daryaPreview, practiceRoster, starlight });
+            const decision = !releasedAsset(name, rosterSlugs) ? {keep:false, reason:'unpublished-cast'} : assetDecision(name, { combatPreview, practiceRoster, starlight });
             if (decision.keep && !existsSync(join(assetsRoot, name))
                 && !transformedPngs.has(name)) {
                 errors.push('Unexpected missing source asset: ' + name);

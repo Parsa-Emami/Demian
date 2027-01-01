@@ -5,8 +5,8 @@ import CharacterAbilityController from '../../resources/js/game/characters/abili
 import CharacterAbilityHud from '../../resources/js/game/characters/abilities/CharacterAbilityHud.js';
 import { INPUT_CONTEXTS } from '../../resources/js/game/input/InputContexts.js';
 
-const ability = { id: 'smile-bloom', label: 'شکوفهٔ لبخند', animation: 'smile_bloom', duration: 1.6, cooldown: 6 };
-const atlas = { animations: { smile_bloom: { frames: ['a', 'b'] } }, abilities: [ability] };
+const ability = { id: 'insight-boost', label: 'تقویت بینش', animation: 'celebrate', duration: 1.6, cooldown: 6 };
+const atlas = { animations: { celebrate: { frames: ['a', 'b'] } }, abilities: [ability] };
 
 test('an ability cannot interrupt a jump or a locked action and cannot stack', () => {
     const controller = new CharacterAbilityController(atlas);
@@ -59,13 +59,12 @@ test('the touch button shows cooldown, respects grounded state and hides after c
     assert.equal(hintLabel.textContent, ability.label);
     controller.activate(); hud.update(entity); assert.equal(button.disabled, true); assert.match(button.textContent, /6/);
     controller.update(6); entity.grounded = false; hud.update(entity); assert.equal(button.disabled, true);
-    const mobinaAtlasUrl = new URL('../../public/assets/characters/mobina/mobina-atlas-v14-lite.json', import.meta.url);
-    const mobina = new CharacterAbilityController(JSON.parse(readFileSync(mobinaAtlasUrl, 'utf8')));
-    assert.equal(mobina.primary?.id, 'meow-mode');
-    assert.equal(mobina.primary?.cosmetic, true);
-    hud.update({ abilityController: mobina, grounded: true, stateLock: 0 });
-    assert.equal(hintLabel.textContent, 'حالت میو');
-    assert.equal(button.textContent, 'حالت میو');
+    const url = new URL('../../public/assets/characters/hannaneh/hannaneh-atlas-v16-lite.json', import.meta.url);
+    const insight = new CharacterAbilityController(JSON.parse(readFileSync(url, 'utf8')));
+    assert.equal(insight.primary?.id, 'insight-boost');
+    hud.update({ abilityController: insight, grounded: true, stateLock: 0 });
+    assert.equal(hintLabel.textContent, 'تقویت بینش');
+    assert.equal(button.textContent, 'تقویت بینش');
     hud.update({ abilityController: new CharacterAbilityController({}) });
     assert.equal(button.hidden, true); assert.equal(hint.hidden, true);
 });

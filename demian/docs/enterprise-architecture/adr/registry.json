@@ -612,6 +612,15 @@
       "status": "proposed",
       "phase": "DEA-57",
       "supersedes": []
+    },
+    {
+      "id": "ADR-069",
+      "title": "Limit character tooling to the Classic pair",
+      "decision": "Keep release checks for Helia and Hannaneh and remove commands for retired sprite packs.",
+      "consequence": "DEP-016 records the package script changes. No dependency versions or lock files change.",
+      "phase": "DEA-57",
+      "status": "proposed",
+      "supersedes": []
     }
   ]
 }

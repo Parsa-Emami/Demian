@@ -1,4 +1,3 @@
-import { lobbyLooks } from './tools/cast/lobby-plugin.mjs';
 import { threeObjectIds } from './tools/three_object_ids.mjs';
 import { releaseCharacters } from './tools/publish_cast.mjs';
 import { defineConfig } from 'vite';
@@ -9,7 +8,6 @@ export default defineConfig({
     base: './',
     plugins: [
         releaseCharacters(),
-        lobbyLooks(),
         threeObjectIds(),
         laravel({ input: ['resources/js/app.js'], refresh: true }),
         tailwindcss(),

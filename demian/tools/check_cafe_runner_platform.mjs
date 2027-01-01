@@ -47,7 +47,7 @@ try {
         assert.equal(ready.mode,process.env.DEMIAN_QA_ARCADE_API?'ranked':'practice');
         await page.screenshot({path:resolve(out,`ready-${width}x${height}.png`)});
         if(!process.env.DEMIAN_QA_ARCADE_API&&width!==844) {
-            for(const slug of ['tiam','amirreza','hanna','ainaz','arsal','iman','amin','hossein']) {
+            for(const slug of ['helia','hannaneh']) {
                 await page.evaluate(slug=>window.demianGameApplication.activeGame.selectCharacter(slug),slug);
                 const sample=await page.evaluate(()=>{
                     const app=window.demianGameApplication,g=app.activeGame;app.runtime.pause({notifyGame:false});
