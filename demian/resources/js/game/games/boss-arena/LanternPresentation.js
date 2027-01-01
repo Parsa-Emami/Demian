@@ -1,3 +1,4 @@
+import { leadName } from '../../characters/PracticeNames.js';
 import { cafePennant } from '../../rendering2d/CafePennant.js';
 import { railEnds } from '../../rendering2d/SurfaceRail.js';
 import { drawCourtPlate } from './CourtPlate.js';
@@ -80,7 +81,7 @@ export function trialCue(t) {
     if (t.shots) return 'پرتابه در مسیر';
     if (t.mode === Trial.Titan && t.turn && t.rest > 14) return 'اکنون ضربه بزن';
     if (t.counter) return 'فرصت ضدحمله';
-    if (t.mode === Trial.Echo) return 'نوبت ' + ((t.hero ^ t.ally) ? 'حنانه' : 'هلیا') + ' · کنش ' + t.ap;
+    if (t.mode === Trial.Echo) return 'نوبت ' + ((t.hero ^ t.ally) ? 'حنانه' : leadName) + ' · کنش ' + t.ap;
     if (t.mode === Trial.Blade) return 'دفع ' + t.streak + ' از ۵';
     if (t.mode === Trial.Soul) return 'درمان باقی‌مانده ' + t.heals;
     if (t.mode === Trial.Duel) return t.stance ? 'حالت پرخطر' : 'حالت عادی';

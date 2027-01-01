@@ -1,3 +1,4 @@
+import { arsal, displayedLook } from '../characters/FeaturedLook.js';
 import MotionComparisonScreen from './screens/MotionComparisonScreen.js';
 import { GAME_CATALOG, findGameCatalogEntry } from '../catalog/GameCatalog';
 import ScreenManager from './ScreenManager';
@@ -157,13 +158,13 @@ export default class GameShell {
     syncPlayerPortrait(gameId) {
         const portrait = this.playerPortrait;
         if (!portrait) return;
-        const slug = this.app.characterVisuals.activeSlug;
-        const name = BUILTIN_CHARACTER_LABELS[slug];
+        const slug = displayedLook(this.app.characterVisuals.activeSlug);
+        const name = slug === arsal.slug ? arsal.name : BUILTIN_CHARACTER_LABELS[slug];
         portrait.hidden = !PORTRAIT_GAMES.has(gameId) || !name;
         if (portrait.hidden) return;
         portrait.dataset.character = slug;
         portrait.alt = name.split('/').at(-1).trim();
-        bindCastImage(portrait, slug, 'portrait', builtinCharacterPreviewUrl(slug));
+        bindCastImage(portrait, slug, 'portrait', slug === arsal.slug ? null : builtinCharacterPreviewUrl(slug));
     }
 
     onNetworkChange() {

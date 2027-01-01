@@ -119,7 +119,7 @@ async function capture(browser, url, look, { mobile, caspian, save }) {
     try {
         await page.addInitScript(observeSprites);
         if (save) await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value:{ saveData:true } }));
-        await page.goto(url + '/play.html?measure=1&look=' + look + (save || caspian ? '' : '#runner=classic'));
+        await page.goto(url + (process.argv.includes('--lobby') ? '/' : '/play.html') + '?measure=1&look=' + look + (save || caspian ? '' : '#runner=classic'));
         await page.waitForFunction(id => document.documentElement.dataset.lookReady === id
             && window.demianGameApplication?.sessionState === 'menu', look);
         assert.equal(await page.evaluate(() => window.demianPreview.look), look);

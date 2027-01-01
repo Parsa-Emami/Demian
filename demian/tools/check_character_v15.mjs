@@ -33,6 +33,8 @@ const project = resolve(import.meta.dirname, '..');
 const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(project, '../playable'));
 const index = await readFile(resolve(playable, 'index.html'), 'utf8');
 const cast = releaseCastForMarkup(index);
+const expectedCards = cast.map(slug => 'builtin-' + slug);
+if (index.includes('data-cast-entry')) expectedCards.push('builtin-arsal');
 if (practiceCandidate) assert.ok(index.includes(practiceCharacterMeta(practiceCandidate)));
 const daryaCandidate = character === 'darya' && index.includes(DARYA_ART_PREVIEW);
 if (character === 'darya' && process.env.DEMIAN_QA_REQUIRE_DARYA_PREVIEW === 'true') {
@@ -505,7 +507,7 @@ try {
             await cards.first().waitFor({ state: 'visible' });
             for (const testWidth of mobile ? [width, 360] : [width]) {
                 if (testWidth !== width) await page.setViewportSize({ width: testWidth, height });
-                assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(card => card.dataset.characterCard)), cast.map(slug => 'builtin-' + slug));
+                assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(card => card.dataset.characterCard)), expectedCards);
                 await page.waitForFunction(() => {
                     const card = document.querySelector('[data-character-card]');
                     return card && card.getBoundingClientRect().width > 40;

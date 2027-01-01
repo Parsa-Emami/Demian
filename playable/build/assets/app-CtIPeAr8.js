@@ -1,0 +1,1 @@
+import{t as e}from"./app-DYUgrT8p.js";e();

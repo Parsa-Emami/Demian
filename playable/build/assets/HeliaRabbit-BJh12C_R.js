@@ -1,0 +1,1 @@
+import{t as e}from"./rolldown-runtime-CsN_8e7u.js";import{Ui as t,zi as n}from"./app-DYUgrT8p.js";import{r,t as i}from"./HeliaRabbit-CQSiCqLp.js";function a(...e){return(t??i).drawHeliaRabbit(...e)}function o(){return(o=e((()=>{n(),r()})))()}export{o as n,a as t};

@@ -1,3 +1,4 @@
+import { lobbyArt } from './cast/lobby-art.mjs';
 import { scorePath } from '../resources/js/game/services/LanternScore.js';
 import { runnerPreview } from '../resources/js/game/performance/OpeningBackdrop.js';
 import caspian from '../resources/game/caspian.json' with { type: 'json' };
@@ -132,7 +133,7 @@ export function buildOfflinePackManifest({
         const absolute = join(release, path);
         if (!existsSync(absolute) || !statSync(absolute).isFile()) throw new Error('Missing PWA asset: ' + path);
         const bytes = statSync(absolute).size;
-        const classic = path.startsWith('assets/classic/') || path.startsWith('caspian/');
+        const classic = lobbyArt.includes(path) || path.startsWith('assets/classic/') || path.startsWith('caspian/');
         if (classic && (bytes === 0 || bytes > OFFLINE_HASH_MAX_BYTES)) throw Error('Invalid offline classic image size: ' + path);
         const mustHash = (classic || path.startsWith('assets/score/') || path.startsWith('assets/environments/caspian-v1/') || /\.(?:js|css|json|html|webmanifest)$/.test(path) || /^icons\//.test(path))
             && bytes <= OFFLINE_HASH_MAX_BYTES;
@@ -192,6 +193,7 @@ export function buildOfflinePackManifest({
     const worldArt = starlightFiles('world', 'lite');
     const starlight = existsSync(join(release, worldArt[0]));
     if (starlight) {
+        if (existsSync(join(release, lobbyArt[0]))) corePaths.push(...lobbyArt);
         corePaths.push(...worldArt, HELIA_CONTOURS, HELIA_TURNAROUND, HELIA_CLASSIC_TURNAROUND, ...practiceArt(practiceRoster));
     }
     const core = unique(corePaths);

@@ -3,8 +3,8 @@
  * requests. Only same-release *complete* core + game packs serve offline.
  * Do not skipWaiting during gameplay; the menu explicitly accepts updates.
  */
-const RELEASE_ID = '0c8a5f445170192f';
-const PACK_DIGEST = '29d56641d7e2f8ca1038459d3cf5a1faf4621df97d2ff9996be14f0e80e1ebcb';
+const RELEASE_ID = 'fcc9afc09ba9b1cf';
+const PACK_DIGEST = '5e39442ac0cd53ac42639296c7e4ac192f9b982eeb19aa964067febceb89f078';
 const scope = new URL(self.registration.scope);
 const installation = encodeURIComponent(scope.href) + '|';
 const PREFIX = 'demian-offline-v2-' + installation;
@@ -17,7 +17,8 @@ const CORE_CACHE = CORE_PREFIX + RELEASE_ID;
 const offlineURL = new URL('offline.html', scope).href;
 const manifestURL = new URL('offline-packs.json', scope).href;
 const indexURL = new URL('index.html', scope).href;
-const isPublicCast = url => url.search === '?cast=higgsfield'
+const publicLooks = new Set(['?cast=higgsfield', '?look=arsal', '?look=helia', '?look=hannaneh']);
+const isPublicCast = url => publicLooks.has(url.search)
     && (url.pathname === scope.pathname || url.pathname === new URL(indexURL).pathname);
 const legalURLs = ['privacy/index.html', 'terms/index.html', 'competition-rules/index.html']
     .map(path => new URL(path, scope).href);

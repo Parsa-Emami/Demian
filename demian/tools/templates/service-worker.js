@@ -17,7 +17,8 @@ const CORE_CACHE = CORE_PREFIX + RELEASE_ID;
 const offlineURL = new URL('offline.html', scope).href;
 const manifestURL = new URL('offline-packs.json', scope).href;
 const indexURL = new URL('index.html', scope).href;
-const isPublicCast = url => url.search === '?cast=higgsfield'
+const publicLooks = new Set(['?cast=higgsfield', '?look=arsal', '?look=helia', '?look=hannaneh']);
+const isPublicCast = url => publicLooks.has(url.search)
     && (url.pathname === scope.pathname || url.pathname === new URL(indexURL).pathname);
 const legalURLs = ['privacy/index.html', 'terms/index.html', 'competition-rules/index.html']
     .map(path => new URL(path, scope).href);
