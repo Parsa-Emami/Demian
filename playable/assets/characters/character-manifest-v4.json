@@ -1,7 +1,7 @@
 {
   "manifest_version": "v4",
   "production_character": "helia",
-  "release": "mobile-runner-v14",
+  "release": "classic-duo-v16",
   "characters": [
     {
       "slug": "helia",
@@ -13,7 +13,8 @@
       "manifest": "helia/manifests/character_manifest_v4-v16.json",
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
-      "motion_accessories": []
+      "motion_accessories": [],
+      "sprite_format": "png"
     },
     {
       "slug": "hannaneh",
@@ -26,13 +27,14 @@
       "has_shipped_assets": true,
       "motion_family": "female-base-v1",
       "motion_accessories": [],
+      "sprite_format": "webp",
       "animation_contract": "playable-human-animation-v1",
       "art_revision": "16.18"
     }
   ],
   "master_motion": {
     "version": "master-motion-v1",
-    "source_sha256": "c2cbe4d933301fecdf38b1239061f926b2bd92a5c372a69b40577be1d0154a04",
+    "source_sha256": "826971d357c2954ac88e15cfec53b8a74345a86840696c8fabd9aea08b8e4c55",
     "url": "assets/characters/master-motion-v1.json"
   }
 }

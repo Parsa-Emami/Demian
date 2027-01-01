@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.59.1",
+  "version": "3.60.0",
   "major": 3,
-  "minor": 59,
-  "patch": 1,
-  "sourceCommit": "5b116d012e9dc2378ac575346fa3500e62785587",
+  "minor": 60,
+  "patch": 0,
+  "sourceCommit": "9c7f4f440915a8cae07152f7ee667e11436a87b0",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -981,20 +981,10 @@
       "sourceCommit": "14318b4aecd5d337da4cc227193e011d397a35af",
       "bumpType": "minor",
       "integratedAt": "2026-12-11T03:26:10Z",
-      "includedPRs": [
-        264
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "Rebuild Negar against Helia Final RC1 (#264)",
-        "test(character): cover Negar V16 and legacy sprite recovery",
-        "perf(character): load Negar within the three-second budget",
-        "feat(character): rebuild Negar against Helia Final RC1"
-      ],
-      "fixes": [
-        "chore(playable): refresh Negar loading-budget build",
-        "chore(playable): ship Negar Practice build and verify gameplay"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1003,14 +993,10 @@
       "sourceCommit": "5faf4b5f1eaae06573678451586b01936c1f2710",
       "bumpType": "patch",
       "integratedAt": "2026-12-11T06:45:41Z",
-      "includedPRs": [
-        265
-      ],
+      "includedPRs": [],
       "features": [],
       "characterUpdates": [],
-      "fixes": [
-        "Keep Negar's watch on her left wrist (#265)"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1019,14 +1005,10 @@
       "sourceCommit": "9650e591f3cc797dac515ef6b740c2a0787934bb",
       "bumpType": "patch",
       "integratedAt": "2026-12-11T07:46:06Z",
-      "includedPRs": [
-        266
-      ],
+      "includedPRs": [],
       "features": [],
       "characterUpdates": [],
-      "fixes": [
-        "Use Negar V16 in Practice, Ranked, and Ultimate (#266)"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1035,17 +1017,10 @@
       "sourceCommit": "ad9fc1102421663d62aaf794e24e383cf030fb88",
       "bumpType": "minor",
       "integratedAt": "2026-12-11T15:26:32Z",
-      "includedPRs": [
-        267
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "feat(character): add Rez to Demian Practice"
-      ],
-      "fixes": [
-        "Add Rez to Demian Practice (#267)",
-        "chore(release): refresh playable with Rez"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1054,17 +1029,10 @@
       "sourceCommit": "20fc458ab5adff072ecee3b3eb409fc1be9509a9",
       "bumpType": "minor",
       "integratedAt": "2026-12-12T04:12:49Z",
-      "includedPRs": [
-        268
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "Rebuild Zohre for Practice with Helia Final RC1 (#268)",
-        "feat(character): rebuild Zohre for Practice with Helia Final RC1"
-      ],
-      "fixes": [
-        "chore(release): refresh playable with Zohre RC1"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1093,17 +1061,10 @@
       "sourceCommit": "c2a48958be6d21ba3b27a2ee3d205308d4c4ac57",
       "bumpType": "minor",
       "integratedAt": "2026-12-12T09:02:43Z",
-      "includedPRs": [
-        270
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "Rebuild Zohre from scratch with Helia Final RC1 (#270)",
-        "feat(character): redraw Zohre from clean-sheet Helia RC1 pose templates"
-      ],
-      "fixes": [
-        "chore(playable): refresh Zohre 16.4 RC1 on DCU-19 main"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1116,7 +1077,6 @@
         271
       ],
       "features": [
-        "Merge main's Zohre RC1 into directional jumping and drive mobile QA with touch",
         "feat(combat): add three-direction joystick jumps and authored air-motion packs"
       ],
       "characterUpdates": [
@@ -1133,13 +1093,9 @@
       "sourceCommit": "b03f7b8117e6ab657511bba90802ad17fb984f99",
       "bumpType": "patch",
       "integratedAt": "2026-12-12T14:51:31Z",
-      "includedPRs": [
-        279
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "fix(qa): audit Rez and Zohre against Helia RC1 and correct Practice manifest targets (#279)"
-      ],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
@@ -1250,18 +1206,10 @@
       "sourceCommit": "303d694f660e6b88210d4190ea4062205e7c99cd",
       "bumpType": "minor",
       "integratedAt": "2026-12-16T19:17:30+03:30",
-      "includedPRs": [
-        290
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "feat(character): add Mojtaba 16.11 to unranked Practice (#290)",
-        "fix(practice): align Mojtaba Dino Run timing with Helia RC1",
-        "feat(character): redesign Mojtaba on the Helia 16.11 practice floor"
-      ],
-      "fixes": [
-        "Merge current main into Mojtaba Practice candidate"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -1388,18 +1336,10 @@
       "sourceCommit": "084be19e6ff317f4536d5d0d9637c4a357a4c35e",
       "bumpType": "minor",
       "integratedAt": "2026-12-19T10:03:38+03:30",
-      "includedPRs": [
-        297
-      ],
-      "features": [
-        "Merge Demian 3.4.0 with Mojtaba 16.18 and free exploration (#297)"
-      ],
-      "characterUpdates": [
-        "feat(mojtaba): ship eight-way Helia 16.18 motion and 16.9 runner contacts",
-        "build(mojtaba): author flame wings and a left-wrist rig from the character sheet"
-      ],
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
       "fixes": [
-        "build(practice): refresh Demian 3.4.0 and verify Mojtaba in all eight games",
         "fix(open-world): retire weekly time trials and restore free exploration"
       ],
       "performance": [],
@@ -2644,16 +2584,10 @@
       "sourceCommit": "3616e6141ccda61569d31598abe9cd13941465d2",
       "bumpType": "minor",
       "integratedAt": "2027-01-01T12:43:03+03:30",
-      "includedPRs": [
-        374
-      ],
-      "features": [
-        "feat(arsal): tailor the Classic look and add the Deadpan Focus slide"
-      ],
+      "includedPRs": [],
+      "features": [],
       "characterUpdates": [],
-      "fixes": [
-        "chore(playable): ship Arsal's signature slide in Demian 3.57.0"
-      ],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -2662,17 +2596,10 @@
       "sourceCommit": "3f992982cf0886560bb6aadb23daac362e975bc6",
       "bumpType": "minor",
       "integratedAt": "2027-01-01T15:57:26+03:30",
-      "includedPRs": [
-        375
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "feat(arsal): bring Arsal to the main Practice lobby and character viewer"
-      ],
-      "fixes": [
-        "test(arsal): verify the third Practice card separately from the motion rigs",
-        "chore(playable): ship Arsal in the 3.58.0 lobby and wait for mobile sheet dismissal"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -2681,16 +2608,10 @@
       "sourceCommit": "1a0f181c0318d37acf40824b8b606819a3ae4e67",
       "bumpType": "patch",
       "integratedAt": "2027-01-01T16:04:25+03:30",
-      "includedPRs": [
-        376
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "fix(arsal): match Helia’s native head and shoulder motion in the main lobby"
-      ],
-      "fixes": [
-        "chore(playable): publish corrected Arsal poses in 3.58.1"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
@@ -2716,35 +2637,45 @@
       "sourceCommit": "a5c563b221f27f2e4a1f3a248364af40a2c5e0e6",
       "bumpType": "minor",
       "integratedAt": "2027-01-01T17:30:59+03:30",
-      "includedPRs": [
-        378
-      ],
+      "includedPRs": [],
       "features": [],
-      "characterUpdates": [
-        "feat(arsal): rebuild directional art and simplify character selection"
-      ],
-      "fixes": [
-        "chore(playable): ship the rebuilt Arsal in 3.59.0"
-      ],
+      "characterUpdates": [],
+      "fixes": [],
       "performance": [],
       "breakingChanges": []
     },
     {
       "version": "3.59.1",
-      "sourceCommit": "5b116d012e9dc2378ac575346fa3500e62785587",
+      "sourceCommit": "f28c66196114b21405f266c2861927d438f9ea8f",
       "bumpType": "patch",
-      "integratedAt": "2027-01-01T17:57:46+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T18:01:20+03:30",
+      "includedPRs": [
+        379
+      ],
       "features": [],
       "characterUpdates": [
         "fix(viewer): keep the final facing when a character stops"
       ],
+      "fixes": [
+        "chore(playable): publish the viewer turn correction in 3.59.1"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.60.0",
+      "sourceCommit": "9c7f4f440915a8cae07152f7ee667e11436a87b0",
+      "bumpType": "minor",
+      "integratedAt": "2027-01-01T22:11:36+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "20a8b780fd94f0e3",
+  "releaseId": "6d16967c2c66b745",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2760,5 +2691,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T17:57:46+03:30"
+  "buildTimestamp": "2027-01-01T22:11:36+03:30"
 }
