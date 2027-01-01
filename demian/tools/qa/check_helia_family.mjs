@@ -14,7 +14,8 @@ const site = resolve(process.env.DEMIAN_QA_SITE || '_site');
 const output = resolve(process.env.DEMIAN_QA_REPORT_DIR || 'storage/app/qa', 'helia-family');
 const build = JSON.parse(readFileSync(join(site, 'release-version.json'), 'utf8'));
 const engine = process.argv.includes('--webkit') ? webkit : chromium;
-const selected = process.env.DEMIAN_LOOKS?.split(',') ?? heliaFamily;
+const lobby = process.argv.includes('--lobby');
+const selected = process.env.DEMIAN_LOOKS?.split(',') ?? (lobby ? ['helia','hannaneh','arsal'] : heliaFamily);
 const views = process.env.DEMIAN_VIEWS?.split(',') ?? ['normal', 'save'];
 const games = ['open-world', 'cafe-rush', 'after-hours'];
 const slugs = JSON.parse(readFileSync(join(site,'ensemble.json'), 'utf8')).skins.map(row => row.slug);
@@ -40,7 +41,7 @@ async function run(browser, view, slug, reference) {
     page.on('pageerror', error => errors.push(error.message));
     try {
         if (save) await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
-        await page.goto(host + '/play.html?measure=1&look=' + slug);
+        await page.goto(host + (lobby ? '/' : '/play.html') + '?measure=1&look=' + slug);
         await page.waitForFunction(s => document.documentElement.dataset.lookReady === s &&
             window.demianGameApplication?.sessionState === 'menu', slug);
         for (const id of games) {
